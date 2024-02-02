@@ -13,7 +13,7 @@ import {
   LiveConnectionElement,
   MyEditor,
   PlateComponent,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, isDatabaseConnection } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -25,6 +25,7 @@ import {
   TableButton,
   IntegrationBlock as UIIntegrationBlock,
   icons,
+  MarkType,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import {
@@ -35,7 +36,6 @@ import {
   getParentNode,
 } from '@udecode/plate-common';
 import { Hide, Show } from 'libs/ui/src/icons';
-import { MarkType } from 'libs/ui/src/organisms/PlotParams/PlotParams';
 import { ComponentProps, useCallback, useMemo, useState } from 'react';
 import { Path } from 'slate';
 import { useLiveConnectionResult } from '../contexts/LiveConnectionResultContext';
@@ -65,7 +65,7 @@ export const LiveConnectionVarName: PlateComponent = ({
   children,
 }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION_VARIABLE_NAME);
-  const editor: MyEditor = useTEditorRef();
+  const editor: MyEditor = useMyEditorRef();
   const path = findNodePath(editor, element);
   const parent: TNodeEntry<LiveConnectionElement> | undefined =
     path && getParentNode(editor, path);

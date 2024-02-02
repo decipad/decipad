@@ -1,8 +1,8 @@
 import {
   findNodePath,
   useEditorRef,
+  useEditorSelection,
   useElement,
-  usePlateSelection,
 } from '@udecode/plate-common';
 import { useMemo } from 'react';
 import { Path } from 'slate';
@@ -14,7 +14,7 @@ export const useCellAnchor = () => {
    * will become available and should be used instead.
    */
   const editor = useEditorRef();
-  const selection = usePlateSelection();
+  const selection = useEditorSelection();
   const element = useElement();
 
   return useMemo(() => {

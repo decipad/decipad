@@ -33,8 +33,7 @@
           "echo GITHUB_CLIENT_ID=$GITHUB_CLIENT_ID",
           "echo GITHUB_CLIENT_SECRET=$GITHUB_CLIENT_SECRET",
           "echo JWT_SECRET=$JWT_SECRET",
-          "echo DECI_SES_ACCESS_KEY_ID=$DECI_SES_ACCESS_KEY_ID",
-          "echo DECI_SES_SECRET_ACCESS_KEY=$DECI_SES_SECRET_ACCESS_KEY",
+          "echo SENDGRID_API_KEY=$SENDGRID_API_KEY",
           "echo DECI_INVITE_EXPIRATION_SECONDS=$DECI_INVITE_EXPIRATION_SECONDS",
           "echo DECI_KEY_VALIDATION_EXPIRATION_SECONDS=$DECI_KEY_VALIDATION_EXPIRATION_SECONDS",
           "echo DECI_FROM_EMAIL_ADDRESS=$DECI_FROM_EMAIL_ADDRESS",
@@ -58,6 +57,8 @@
           "echo STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY",
           "echo STRIPE_EXTRA_CREDITS_PRODUCT_ID=$STRIPE_EXTRA_CREDITS_PRODUCT_ID",
           "echo STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET",
+          "echo WORKSPACE_FREE_PLAN=$WORKSPACE_FREE_PLAN",
+          "echo WORKSPACE_PRO_PLAN=$WORKSPACE_PRO_PLAN",
           "echo NOTION_TOKEN=$NOTION_TOKEN"
         ],
         "parallel": 3
@@ -74,6 +75,14 @@
     },
     "test": {
       "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"]
+    },
+    "build-storybook": {
+      "inputs": [
+        "default",
+        "^production",
+        "{projectRoot}/.storybook/**/*",
+        "{projectRoot}/tsconfig.json"
+      ]
     }
   },
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
@@ -91,7 +100,9 @@
       "default",
       "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
       "!{projectRoot}/tsconfig.spec.json",
-      "!{projectRoot}/jest.config.[jt]s"
+      "!{projectRoot}/jest.config.[jt]s",
+      "!{projectRoot}/**/*.stories.@(js|jsx|ts|tsx|mdx)",
+      "!{projectRoot}/.storybook/**/*"
     ],
     "projectSpecificFiles": []
   }

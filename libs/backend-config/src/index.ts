@@ -1,6 +1,5 @@
 import { Buffer } from 'buffer';
 import { S3ClientConfig } from '@aws-sdk/client-s3';
-import { SESClientConfig } from '@aws-sdk/client-ses';
 import { defaultEnv, SupportedEnvKey } from './default';
 
 export { defaultEnv };
@@ -74,10 +73,6 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.DECI_S3_THIRD_PARTIES_BUCKET);
     case 'DECI_S3_SECRET_ACCESS_KEY':
       return valueOrDefault(name, process.env.DECI_S3_SECRET_ACCESS_KEY);
-    case 'DECI_SES_ACCESS_KEY_ID':
-      return valueOrDefault(name, process.env.DECI_SES_ACCESS_KEY_ID);
-    case 'DECI_SES_SECRET_ACCESS_KEY':
-      return valueOrDefault(name, process.env.DECI_SES_SECRET_ACCESS_KEY);
     case 'DECI_TEST_USER_SECRET':
       return valueOrDefault(name, process.env.DECI_TEST_USER_SECRET);
     case 'DISCORD_APP_ID':
@@ -110,6 +105,8 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.STRIPE_SECRET_KEY);
     case 'STRIPE_EXTRA_CREDITS_PRODUCT_ID':
       return valueOrDefault(name, process.env.STRIPE_EXTRA_CREDITS_PRODUCT_ID);
+    case 'STRIPE_SUBSCRIPTIONS_PRODUCT_ID':
+      return valueOrDefault(name, process.env.STRIPE_SUBSCRIPTIONS_PRODUCT_ID);
     case 'VITE_STRIPE_PAYMENT_LINK':
       return valueOrDefault(name, process.env.VITE_STRIPE_PAYMENT_LINK);
     case 'VITE_STRIPE_CUSTOMER_PORTAL_LINK':
@@ -126,8 +123,16 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.DECI_MAX_CREDITS_PRO);
     case 'DECI_TOKENS_TO_CREDITS':
       return valueOrDefault(name, process.env.DECI_TOKENS_TO_CREDITS);
+    case 'WORKSPACE_FREE_PLAN':
+      return valueOrDefault(name, process.env.WORKSPACE_FREE_PLAN);
+    case 'WORKSPACE_PRO_PLAN':
+      return valueOrDefault(name, process.env.WORKSPACE_PRO_PLAN);
+    case 'WORKSPACE_FREE_PLAN_NAME':
+      return valueOrDefault(name, process.env.WORKSPACE_FREE_PLAN_NAME);
     case 'OPENAI_DECIPAD_GPT_BEARER_KEY':
       return valueOrDefault(name, process.env.OPENAI_DECIPAD_GPT_BEARER_KEY);
+    case 'SENDGRID_API_KEY':
+      return valueOrDefault(name, process.env.SENDGRID_API_KEY);
   }
 }
 
@@ -215,6 +220,14 @@ export function auth() {
   };
 }
 
+export function plans() {
+  return {
+    free: env('WORKSPACE_FREE_PLAN'),
+    freePlanName: env('WORKSPACE_FREE_PLAN_NAME'),
+    pro: env('WORKSPACE_PRO_PLAN'),
+  };
+}
+
 export function limits() {
   const maxCredits = {
     free: Number(env('DECI_MAX_CREDITS_FREE')),
@@ -233,22 +246,13 @@ export function limits() {
 
 export interface EmailConfig {
   senderEmailAddress: string;
-  ses: SESClientConfig;
+  apiKey: string;
 }
 
 export function email(): EmailConfig {
-  const credentials = {
-    accessKeyId: env('DECI_SES_ACCESS_KEY_ID'),
-    secretAccessKey: env('DECI_SES_SECRET_ACCESS_KEY'),
-  };
   return {
-    ses: {
-      ...(credentials.accessKeyId && credentials.secretAccessKey
-        ? { credentials }
-        : {}),
-      region: env('AWS_REGION'),
-    },
     senderEmailAddress: env('DECI_FROM_EMAIL_ADDRESS'),
+    apiKey: env('SENDGRID_API_KEY'),
   };
 }
 
@@ -274,6 +278,7 @@ export function thirdParty() {
       secretKey: env('STRIPE_SECRET_KEY'), // 'sk_test_...
       apiKey: env('STRIPE_API_KEY'), // 'pk_test_...
       extraCreditsProdId: env('STRIPE_EXTRA_CREDITS_PRODUCT_ID'), // prod_...
+      subscriptionsProdId: env('STRIPE_SUBSCRIPTIONS_PRODUCT_ID'),
     },
     defaultTokenExpirationSeconds: Number(
       env('DECI_DEFAULT_TOKEN_EXPIRATION_SECONDS')

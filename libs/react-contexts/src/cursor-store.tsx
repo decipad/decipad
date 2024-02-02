@@ -1,4 +1,4 @@
-import { createStore } from '@udecode/plate-common';
+import { createZustandStore } from '@udecode/plate-common';
 import { BaseSelection } from 'slate';
 import { Session } from 'next-auth';
 import { OpaqueColor } from '@decipad/utils';
@@ -41,7 +41,7 @@ export const cursorsForTab = <TCursorData extends CursorData>(
       },
     }));
 
-export const cursorStore = createStore('cursor')({
+export const cursorStore = createZustandStore('cursor')({
   userCursors: [] as UserCursorState[],
   dragCursor: null as CursorState | null,
 })

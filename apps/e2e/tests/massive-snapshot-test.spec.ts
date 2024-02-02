@@ -1,3 +1,4 @@
+/* eslint-disable playwright/no-wait-for-selector */
 import { BrowserContext, Page, expect, test } from './manager/decipad-tests';
 import stringify from 'json-stringify-safe';
 import notebookSource from '../__fixtures__/001-notebook.json';
@@ -102,9 +103,14 @@ test.describe('Loading and snapshot of big notebook', () => {
   test('click publish button and extract text', async () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(5000);
+
     await page.getByRole('button', { name: 'Share' }).click();
+
     await page.getByTestId('publish-tab').click();
-    await page.locator('[aria-roledescription="enable publishing"]').click();
+    await page.getByTestId('publish-dropdown').click();
+    await page.getByTestId('publish-public').click();
+    await page.getByTestId('publish-changes').click();
+
     await page.getByTestId('copy-published-link').waitFor();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.chartsDelay);
@@ -171,5 +177,17 @@ test.describe('Loading and snapshot of big notebook', () => {
         mobile: true,
       }
     );
+  });
+
+  test('error page', async () => {
+    incognito.clearCookies();
+    publishedNotebookPage = (await incognito.newPage()) as Page;
+    publishedNotebookPage.goto(`/dfsfdfsdf`);
+
+    // Magic numbers are delayed
+    await page.getByText('The requested URL was not found').isVisible();
+    await snapshot(publishedNotebookPage, 'Decipad: Error Page', {
+      mobile: true,
+    });
   });
 });

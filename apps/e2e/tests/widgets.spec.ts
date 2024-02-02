@@ -149,7 +149,11 @@ test.describe('date widget read mode', () => {
     await page.getByTestId('publish-tab').click();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.chartsDelay);
-    await page.locator('[aria-roledescription="enable publishing"]').click();
+
+    await page.getByTestId('publish-dropdown').click();
+    await page.getByTestId('publish-public').click();
+    await page.getByTestId('publish-changes').click();
+
     await page.getByTestId('copy-published-link').click();
     sharedPageLocation = (
       (await page.evaluate('navigator.clipboard.readText()')) as string
@@ -279,13 +283,13 @@ test('dropdown widget', async ({ testUser }) => {
     await createTable(page);
     await openColTypeMenu(page, 2);
     await expect(
-      page.getByRole('menuitem').getByText('Categories')
+      page.getByRole('menuitem').getByText('From Dropdown')
     ).toBeVisible();
   });
 
   await test.step('You can open dropdown in the cell', async () => {
-    await page.getByRole('menuitem').getByText('Categories').click();
-    await page.getByRole('menuitem').getByText('Dropdown').click();
+    await page.getByRole('menuitem').getByText('From Dropdown').click();
+    await page.getByText('Dropdown').nth(2).click();
 
     await expect(page.getByTestId('dropdown-editor')).toHaveCount(3);
     await clickCell(page, 1, 2);

@@ -11,8 +11,8 @@ import {
   GetNotebookByIdQuery,
   GetNotebookMetaDocument,
   GetNotebookMetaQuery,
-  GetWorkspacesDocument,
-  GetWorkspacesQuery,
+  GetWorkspacesWithNotebooksDocument,
+  GetWorkspacesWithNotebooksQuery,
   GraphCacheConfig,
   Pad,
   Section,
@@ -26,8 +26,8 @@ import * as schema from './schema.generated.json';
 const PUBLISHED_SNAPSHOT = 'Published 1';
 
 const addNotebookToItsWorkspace = (cache: Cache, notebook: Pad) => {
-  cache.updateQuery<GetWorkspacesQuery>(
-    { query: GetWorkspacesDocument },
+  cache.updateQuery<GetWorkspacesWithNotebooksQuery>(
+    { query: GetWorkspacesWithNotebooksDocument },
     (data) => {
       data?.workspaces
         .find(({ id }) => notebook.workspace?.id === id)
@@ -42,8 +42,8 @@ const addSectionToItsWorkspace = (
   section: Section,
   workspaceId: string
 ) => {
-  cache.updateQuery<GetWorkspacesQuery>(
-    { query: GetWorkspacesDocument },
+  cache.updateQuery<GetWorkspacesWithNotebooksQuery>(
+    { query: GetWorkspacesWithNotebooksDocument },
     (data) => {
       data?.workspaces
         .find(({ id }) => workspaceId === id)
@@ -96,7 +96,13 @@ const getWorkspaceIndexAndPadIndex = (
 // This is likely a misunderstaing of Urql cache on my part, but
 // until I figure it out we need to have this as a key.
 //
-const getPadId = (pad: Pad) => `${pad.id}-section-${pad.sectionId}`;
+function getPadId(pad: Pad) {
+  if (pad.sectionId == null) {
+    return pad.id;
+  }
+
+  return `${pad.id}-section-${pad.sectionId}`;
+}
 
 export const graphCacheConfig: GraphCacheConfig = {
   schema: schema as GraphCacheConfig['schema'],
@@ -123,6 +129,14 @@ export const graphCacheConfig: GraphCacheConfig = {
       return data.count?.toString() ?? null;
     },
   },
+  optimistic: {
+    setPadPublic() {
+      return {
+        input: true,
+        output: true,
+      };
+    },
+  },
   resolvers: {
     PadSnapshot: {
       createdAt: (parent) => {
@@ -136,8 +150,8 @@ export const graphCacheConfig: GraphCacheConfig = {
   updates: {
     Mutation: {
       createWorkspace: (result, _args, cache) => {
-        cache.updateQuery<GetWorkspacesQuery>(
-          { query: GetWorkspacesDocument },
+        cache.updateQuery<GetWorkspacesWithNotebooksQuery>(
+          { query: GetWorkspacesWithNotebooksDocument },
           (data) => {
             data?.workspaces.push(result.createWorkspace as Workspace);
             return data;
@@ -170,19 +184,26 @@ export const graphCacheConfig: GraphCacheConfig = {
             },
           },
           (data) => {
-            if (!data?.getPadById || !args.localVersionHash) return data;
+            if (!data?.getPadById) return data;
 
             const publishedSnapshot = data.getPadById.snapshots.find(
               (s) => s.snapshotName === PUBLISHED_SNAPSHOT
             );
+
+            //
+            // Update the published snapshot to reflect the latest state.
+            // Useful for telling the user if they have unpublished changes.
+            //
             if (!publishedSnapshot) {
               data.getPadById.snapshots.push({
                 __typename: 'PadSnapshot',
                 snapshotName: PUBLISHED_SNAPSHOT,
-                version: args.localVersionHash,
                 createdAt: new Date().getTime(),
                 updatedAt: new Date().getTime(),
+                data: args.remoteState,
               });
+            } else {
+              publishedSnapshot.data = args.remoteState;
             }
 
             return data;
@@ -235,9 +256,9 @@ export const graphCacheConfig: GraphCacheConfig = {
           }
         );
 
-        cache.updateQuery<GetWorkspacesQuery>(
+        cache.updateQuery<GetWorkspacesWithNotebooksQuery>(
           {
-            query: GetWorkspacesDocument,
+            query: GetWorkspacesWithNotebooksDocument,
           },
           (data) => {
             if (!data) return data;
@@ -275,15 +296,36 @@ export const graphCacheConfig: GraphCacheConfig = {
               throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
             }
 
-            data.getPadById.isPublic = args.isPublic;
-            return data;
+            if (args.state) {
+              data.getPadById.initialState = args.state;
+            }
+
+            if (args.publishState === 'PUBLICLY_HIGHLIGHTED') {
+              data.getPadById.isPublic = true;
+              data.getPadById.userAllowsPublicHighlighting = true;
+              return data;
+            }
+
+            if (args.publishState === 'PUBLIC') {
+              data.getPadById.isPublic = true;
+              data.getPadById.userAllowsPublicHighlighting = false;
+              return data;
+            }
+
+            if (args.publishState === 'PRIVATE') {
+              data.getPadById.isPublic = false;
+              data.getPadById.userAllowsPublicHighlighting = false;
+              return data;
+            }
+
+            throw new Error('Should never reach this');
           }
         );
       },
       removePad: (_result, args, cache) => {
-        cache.updateQuery<GetWorkspacesQuery>(
+        cache.updateQuery<GetWorkspacesWithNotebooksQuery>(
           {
-            query: GetWorkspacesDocument,
+            query: GetWorkspacesWithNotebooksDocument,
           },
           (data) => {
             if (!data) return data;
@@ -303,9 +345,9 @@ export const graphCacheConfig: GraphCacheConfig = {
         );
       },
       movePad: (_result, args, cache) => {
-        cache.updateQuery<GetWorkspacesQuery>(
+        cache.updateQuery<GetWorkspacesWithNotebooksQuery>(
           {
-            query: GetWorkspacesDocument,
+            query: GetWorkspacesWithNotebooksDocument,
             variables: {
               id: args.id,
             },

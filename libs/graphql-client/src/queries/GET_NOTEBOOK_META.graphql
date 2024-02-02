@@ -15,6 +15,7 @@ fragment NotebookMetaData on Pad {
   status
   myPermissionType
   isPublic
+  userAllowsPublicHighlighting
   createdAt
   initialState
   gist
@@ -22,6 +23,7 @@ fragment NotebookMetaData on Pad {
     id
     name
     isPremium
+    plan
     myPermissionType
     access {
       id
@@ -42,6 +44,7 @@ fragment NotebookMetaData on Pad {
     createdAt
     updatedAt
     version
+    data
   }
   archived
   access {

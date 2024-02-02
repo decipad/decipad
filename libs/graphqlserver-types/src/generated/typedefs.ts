@@ -243,7 +243,13 @@ type Pad {
   workspace: Workspace
 
   createdAt: DateTime!
+
   isPublic: Boolean
+
+  # Has the user published to the internet?
+  # And allow us to feature this notebook on our website.
+  userAllowsPublicHighlighting: Boolean
+
   icon: String
   status: String
   archived: Boolean
@@ -288,8 +294,15 @@ input CreateOrUpdateSnapshotInput {
   notebookId: ID!
   snapshotName: String!
   remoteState: String
-  localVersionHash: String # For caching use on the frontend
   forceSearchIndexUpdate: Boolean
+}
+
+enum PUBLISH_STATE {
+  PRIVATE
+  # Anyone with a link can access the notebook.
+  PUBLIC
+  # Anyone with a link, but also featured on our website.
+  PUBLICLY_HIGHLIGHTED
 }
 
 extend type Query {
@@ -298,6 +311,7 @@ extend type Query {
   padsSharedWithMe(page: PageInput!): PagedPadResult!
   featuredPad: Pad
   searchTemplates(query: String!, page: PageInput!): PagedPadResult!
+  publiclyHighlightedPads(page: PageInput!): PagedPadResult!
 }
 
 extend type Mutation {
@@ -308,7 +322,8 @@ extend type Mutation {
   importPad(workspaceId: ID!, source: String!): Pad!
   movePad(id: ID!, workspaceId: ID!): Pad!
 
-  setPadPublic(id: ID!, isPublic: Boolean!): Boolean!
+  # State mostly used for caching on the frontend.
+  setPadPublic(id: ID!, publishState: PUBLISH_STATE!, state: String): Boolean!
 
   sharePadWithRole(
     id: ID!
@@ -347,7 +362,7 @@ extend type Mutation {
 
   createSnapshot(notebookId: ID!): Boolean!
 
-  claimNotebook(notebookId: ID!): Boolean!
+  claimNotebook(notebookId: ID!): Pad
 }
 
 extend type Subscription {
@@ -370,6 +385,43 @@ type PagedResult {
 }
 
 union Pageable = SharedResource | ExternalDataSource
+type CreditPricePlan {
+  id: ID!
+  title: String
+  description: String
+  price: Int!
+  currency: String!
+  credits: Int!
+  isDefault: Boolean
+  promotionTag: String
+}
+
+type CreditsPlan {
+  id: ID!
+  title: String
+  description: String
+  plans: [CreditPricePlan!]!
+}
+
+type SubscriptionPlan {
+  paymentLink: String
+  credits: Int
+  queries: Int
+  seats: Int
+  storage: Int
+  description: String
+  price: Int
+  currency: String
+  title: String
+  id: ID!
+  key: String!
+  isDefault: Boolean
+}
+
+extend type Query {
+  getCreditsPlans: CreditsPlan
+  getSubscriptionsPlans: [SubscriptionPlan]
+}
 extend type Mutation {
   createUserViaMagicLink(email: String!): User!
   resendRegistrationMagicLinkEmail(email: String!): Boolean
@@ -674,6 +726,9 @@ type WorkspaceSubscription {
   status: SubscriptionStatus
   workspace: Workspace
   seats: Int
+  credits: Int
+  queries: Int
+  storage: Int
 }
 
 extend type Mutation {
@@ -706,6 +761,7 @@ type Workspace {
   access: WorkspaceAccess
   secrets: [Secret!]!
   membersCount: Int
+  plan: String
 }
 
 type WorkspacesChanges {

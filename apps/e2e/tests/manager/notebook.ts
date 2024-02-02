@@ -1,3 +1,4 @@
+/* eslint-disable playwright/no-wait-for-selector */
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import { cleanText, Timeouts } from '../../utils/src';
 import { ControlPlus } from '../../utils/page/Editor';
@@ -33,6 +34,7 @@ export class Notebook {
   readonly duplicateNotebook: Locator;
   readonly topRightDuplicateNotebook: Locator;
   readonly republishNotification: Locator;
+  readonly publishingSidebar: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -61,6 +63,7 @@ export class Notebook {
       name: 'Folder Open Unarchive',
     });
     this.republishNotification = page.getByTestId('publish-notification');
+    this.publishingSidebar = page.getByTestId('publishing-sidebar');
   }
 
   /**
@@ -77,10 +80,10 @@ export class Notebook {
     await this.newTab.click();
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
-    await this.page.waitForTimeout(Timeouts.computerDelay);
+    await this.page.waitForTimeout(Timeouts.syncDelay);
 
     if (name) {
-      await this.page.keyboard.type(name, { delay: 100 });
+      await this.page.keyboard.type(name, { delay: 200 });
     }
     await this.page.keyboard.press('Enter');
   }
@@ -234,7 +237,10 @@ export class Notebook {
     } else {
       await this.getTab(oldTab).dblclick();
     }
-    await this.page.keyboard.type(newName);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
+
+    await this.page.keyboard.type(newName, { delay: 200 });
     await this.page.keyboard.press('Enter');
   }
 
@@ -519,6 +525,7 @@ export class Notebook {
    * ```
    */
   async updateNotebookTitle(title: string) {
+    await expect(this.notebookTitle).toBeVisible();
     // make sure notebook is editable in 3s
     await this.notebookTitle.click({ timeout: 3000 });
     await ControlPlus(this.page, 'A');
@@ -526,9 +533,9 @@ export class Notebook {
     await this.notebookTitle.fill(title);
     await expect(this.notebookTitle).toHaveText(title);
     await expect(async () => {
-      await expect(
-        await this.page.getByText(title.substring(0, 20)).count()
-      ).toEqual(2);
+      expect(await this.page.getByText(title.substring(0, 20)).count()).toEqual(
+        2
+      );
     }).toPass();
   }
 
@@ -886,6 +893,9 @@ export class Notebook {
     await this.page.keyboard.press('Backspace');
     await this.page.keyboard.type(identifier);
 
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.tableDelay);
+
     await this.page.click('div [data-testid="input-widget-name"] >> nth=-1');
     await this.page.keyboard.press('ArrowDown');
     // erase 100$, then focus goes to title, we come back down
@@ -1067,15 +1077,14 @@ export class Notebook {
    * ```
    */
   async publishNotebook(notebookTitle?: string) {
-    await this.page.getByRole('button', { name: 'Share' }).click();
+    await this.openPublishingSidebar();
+
     await this.page.getByTestId('publish-tab').click();
-    await this.page
-      .locator('[aria-roledescription="enable publishing"]')
-      .click();
-    await this.page.getByTestId('copy-published-link').waitFor();
-    await expect(
-      this.page.getByText('Anyone with link can view')
-    ).toBeVisible();
+
+    await this.page.getByTestId('publish-dropdown').click();
+    await this.page.getByTestId('publish-public').click();
+    await this.page.getByTestId('publish-changes').click();
+
     await this.page.getByTestId('copy-published-link').click();
     const clipboardText = (
       (await this.page.evaluate('navigator.clipboard.readText()')) as string
@@ -1311,17 +1320,40 @@ export class Notebook {
    * ```
    */
   async inviteUser(email: string, role: 'reader' | 'collaborator') {
-    await this.page.getByRole('button', { name: 'Share' }).click();
+    if (!(await this.publishingSidebar.isVisible())) {
+      await this.page.getByRole('button', { name: 'Share' }).click();
+    }
+
     await this.page.getByPlaceholder('Enter email address').fill(email);
 
+    await this.page.keyboard.press('Tab');
+    await this.page.keyboard.press('Enter');
+
     if (role === 'reader') {
-      await this.page.keyboard.press('Tab');
-      await this.page.keyboard.press('Enter');
       await this.page.getByTestId('notebook-reader').click();
+    } else {
+      await this.page.getByTestId('notebook-collaborator').click();
     }
 
     await this.page.getByTestId('send-invitation').click();
     await this.focusOnBody();
+  }
+
+  /**
+   * Opens the publishing sidebar
+   *
+   * Or it doesn't do anything if the publishing sidebar is already opened.
+   *
+   */
+  public async openPublishingSidebar(): Promise<void> {
+    if (await this.isPublishingSidebarOpen()) {
+      return;
+    }
+    await this.page.getByRole('button', { name: 'Share ' }).click();
+  }
+
+  public async isPublishingSidebarOpen(): Promise<boolean> {
+    return this.publishingSidebar.isVisible();
   }
 
   /**
@@ -1335,7 +1367,9 @@ export class Notebook {
    */
   async createEmbed(notebookTitle?: string) {
     await this.publishNotebook(notebookTitle);
-    await this.page.getByRole('button', { name: 'Share' }).click();
+
+    await this.openPublishingSidebar();
+
     await this.page.getByTestId('embed-tab').click();
     await this.page.getByTestId('copy-published-link').click();
     const clipboardText = (
@@ -1364,6 +1398,6 @@ export class Notebook {
 
   async deleteBlock(index: number) {
     await this.page.getByTestId('drag-handle').nth(index).click();
-    await this.page.getByRole('menuitem', { name: 'Delete Delete' }).click();
+    await this.page.getByRole('menuitem', { name: 'Delete' }).click();
   }
 }

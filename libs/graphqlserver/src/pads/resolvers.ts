@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { badRequest, unauthorized } from '@hapi/boom';
+import { badRequest, unauthorized, internal } from '@hapi/boom';
 import { Doc as YDoc, applyUpdate } from 'yjs';
-import { PadRecord } from '@decipad/backendtypes';
-import tables from '@decipad/tables';
+import { DynamoDbQuery, PadRecord } from '@decipad/backendtypes';
+import tables, { paginate } from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import {
   getNotebooksSharedWith,
@@ -101,6 +101,23 @@ const resolvers: Resolvers = {
           .map((r) => r.notebook) as Array<Pad>,
       };
     },
+
+    async publiclyHighlightedPads(_, { page }) {
+      // TODO: Move into helper function
+
+      const data = await tables();
+      const PUBLICLY_HIGHLIGHTED = 'highlighted';
+
+      const query: DynamoDbQuery = {
+        IndexName: 'bySnapshotName',
+        KeyConditionExpression: 'snapshotName = :snapshotName',
+        ExpressionAttributeValues: {
+          ':snapshotName': PUBLICLY_HIGHLIGHTED,
+        },
+      };
+
+      return paginate(data.docsyncsnapshots, query, page);
+    },
   },
 
   Mutation: {
@@ -159,7 +176,19 @@ const resolvers: Resolvers = {
 
       await claimNotebook(context.user.id, notebookId);
 
-      return true;
+      // We refetch the notebook to get an updated version
+      // After our changes in `claimNotebook`.
+      const modifiedPad = await padResource.getById(
+        _,
+        { id: toClaimNotebook.id },
+        context
+      );
+
+      if (modifiedPad == null) {
+        throw internal('Could not get notebook');
+      }
+
+      return modifiedPad;
     },
   },
 

@@ -124,6 +124,7 @@ test('shows workspace in dark mode mode', async ({
     }
   }).toPass();
   await page.reload({ waitUntil: 'load' });
+  await expect(page.getByTestId('dashboard')).toBeVisible();
   await snapshot(page as Page, 'Dashboard: Initial Notebooks Darkmode');
 });
 
@@ -360,6 +361,7 @@ test('reader and collaborator permissions', async ({
   await test.step('collaborator checks', async () => {
     await anotherRandomFreeUser.page.goto(notebook);
     await anotherRandomFreeUser.notebook.waitForEditorToLoad();
+
     await expect(
       anotherRandomFreeUser.page.getByText('You are in reading mode')
     ).toBeHidden();
