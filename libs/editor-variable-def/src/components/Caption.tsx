@@ -1,4 +1,4 @@
-import { Caption as UICaption, Tooltip } from '@decipad/ui';
+import { Caption as UICaption, Tooltip, cssVar, p12Bold } from '@decipad/ui';
 import {
   ELEMENT_CAPTION,
   ELEMENT_VARIABLE_DEF,
@@ -20,6 +20,7 @@ import { useFocused } from 'slate-react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useVariableEditorContext } from './VariableEditorContext';
 import { useGeneratedName } from '../hooks/useGeneratedName';
+import { css } from '@emotion/react';
 
 export const Caption: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_CAPTION) {
@@ -30,7 +31,8 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
   const focused = useFocused();
   const userEvents = useContext(ClientEventsContext);
 
-  const { generatedName, generate, accept } = useGeneratedName(element.id);
+  const { generatedName, generate, placeholder, isGenerating, accept } =
+    useGeneratedName(element);
 
   const path = useNodePath(element);
   const setIcon = usePathMutatorCallback(editor, path, 'icon', 'Caption');
@@ -80,11 +82,22 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
         icon={element.icon as UserIconKey}
         empty={getNodeString(element).length === 0}
         GenerateNameComponent={
-          <div contentEditable="false">
-            {!generatedName ? (
-              <button onClick={generate}>Generate Name</button>
+          <div
+            contentEditable="false"
+            css={{
+              display: 'flex',
+            }}
+          >
+            {generatedName ? (
+              <button css={buttonStyles} onClick={accept}>
+                Use {generatedName}
+              </button>
+            ) : !isGenerating ? (
+              <button css={buttonStyles} onClick={generate}>
+                AI
+              </button>
             ) : (
-              <button onClick={accept}>Accept {generatedName}</button>
+              <span css={buttonStyles}>{placeholder}</span>
             )}
           </div>
         }
@@ -102,3 +115,21 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
     caption
   );
 };
+
+const buttonStyles = css(p12Bold, {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+
+  border: 'none',
+  cursor: 'pointer',
+  outline: 'none',
+  whiteSpace: 'nowrap',
+  padding: '2px 4px',
+  borderRadius: '4px',
+  backgroundColor: cssVar('backgroundSubdued'),
+
+  ':hover': {
+    backgroundColor: cssVar('backgroundDefault'),
+  },
+});

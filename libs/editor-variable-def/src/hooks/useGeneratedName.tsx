@@ -4,26 +4,67 @@ import {
   findNode,
   insertText,
   isElement,
+  nanoid,
   withoutNormalizing,
 } from '@udecode/plate-common';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-export const useGeneratedName = (elementId: string) => {
+export const useGeneratedName = (element: any) => {
   const [generatedName, setGeneratedName] = useState<string | undefined>(
     undefined
   );
+
+  const [placeholder, setPlaceholder] = useState<string | undefined>(undefined);
+
+  const [isGenerating, setIsGenerating] = useState<boolean>(false);
+
+  const elementId = element.id;
 
   const editor = useMyEditorRef();
 
   const notebookId = useNotebookId();
 
-  const generate = useCallback(() => {
-    // name is a random string
-    const name = Math.random().toString(36).substring(7);
+  // generate random placeholder string every 100ms
 
-    setGeneratedName(name);
-    return name;
+  const generateRandomPlaceholder = () => {
+    return nanoid(8);
+  };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const newPlaceholder = generateRandomPlaceholder();
+
+      setPlaceholder(newPlaceholder);
+    }, 100);
+    return () => clearInterval(interval);
   }, []);
+
+  const generate = useCallback(async () => {
+    const body = {
+      currentName: element.children[0].text,
+    };
+    setIsGenerating(true);
+
+    const response = await fetch(`/api/ai/names/${notebookId}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (response.status !== 200) {
+      const err = await response.json();
+
+      throw new Error(err.message);
+    }
+
+    const message = await response.json();
+
+    setIsGenerating(false);
+
+    setGeneratedName(message.content);
+  }, [notebookId, element.children]);
 
   const accept = useCallback(() => {
     const entry = findNode<AnyElement>(editor, {
@@ -45,5 +86,5 @@ export const useGeneratedName = (elementId: string) => {
     });
   }, [editor, elementId, generatedName]);
 
-  return { generatedName, generate, accept };
+  return { generatedName, placeholder, isGenerating, generate, accept };
 };

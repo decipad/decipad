@@ -22,7 +22,7 @@ export const handler = handle(async (event) => {
   }
   const padId = event.pathParameters.padid;
   if (!padId) {
-    throw Boom.notAcceptable('missing parameter padid');
+    throw Boom.notAcceptable('missing parsameter padid');
   }
   await notebooks.expectAuthorized({
     user,
@@ -58,6 +58,30 @@ export const handler = handle(async (event) => {
 
   const { currentName } = payload;
 
+  const messages = [
+    {
+      role: 'system',
+      content:
+        'Your role is to come up with a suitable name for the variable, based on content of notebook and current variable name. Find in the document where current variable name is used, and what instead would fit. Try to keep the name very short and never use white space. Only reply with plain string (no quotes) containing only new variable name.',
+    },
+    {
+      role: 'user',
+      content: `
+        This is the existing Decipad notebook:
+        ${verbalizedDoc}
+      `,
+    },
+    {
+      role: 'user',
+      content: `
+        This is the current name of the variable:
+        ${currentName}
+      `,
+    },
+  ];
+
+  console.log(messages);
+
   const callAgent = async () => {
     try {
       const completion = await openai.chat.completions.create({
@@ -65,7 +89,8 @@ export const handler = handle(async (event) => {
         messages: [
           {
             role: 'system',
-            content: 'Create a new name for this variable:',
+            content:
+              'Your role is to come up with a suitable name for the variable, based on content of notebook and current variable name. Find in the document where current variable name is used, and what instead would fit. Try to keep the name very short and never use white space. Only reply with plain string (no quotes) containing only new variable name.',
           },
           {
             role: 'user',
@@ -82,7 +107,7 @@ export const handler = handle(async (event) => {
             `,
           },
         ],
-        temperature: 0.5,
+        temperature: 0.2,
         max_tokens: 150,
       });
 
