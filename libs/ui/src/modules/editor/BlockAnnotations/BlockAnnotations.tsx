@@ -6,7 +6,7 @@ import {
 import { css } from '@emotion/react';
 import { AnnotationsContext } from '../../annotations';
 import { fromUnixTime, format } from 'date-fns';
-import { grey400, orange300 } from 'libs/ui/src/primitives';
+import { grey400 } from 'libs/ui/src/primitives';
 import { Edit } from 'libs/ui/src/icons';
 import { useNotebookId } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';

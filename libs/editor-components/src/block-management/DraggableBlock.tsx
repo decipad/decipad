@@ -22,6 +22,7 @@ import {
   dndPreviewActions,
   useComputer,
   useIsEditorReadOnly,
+  useNotebookMetaData,
 } from '@decipad/react-contexts';
 import {
   DraggableBlock as UIDraggableBlock,
@@ -184,8 +185,14 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       onceDeleted();
     }, [parentOnDelete, event, element, onDelete, onceDeleted]);
 
+    const sidebarData = useNotebookMetaData((state) => ({
+      isSidebarOpen: state.isSidebarOpen,
+      toggleSidebar: state.toggleSidebar,
+      component: state.sidebarComponent,
+    }));
     const [showNewComment, setShowNewComment] = useState<boolean>(false);
     const handleComment = useCallback(() => {
+      sidebarData.toggleSidebar('annotations');
       setShowNewComment(true);
     }, [setShowNewComment]);
 
@@ -317,15 +324,17 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
             </BlockErrorBoundary>
           </BlockSelectable>
         </div>
-        {createPortal(
-          <BlockAnnotations
-            blockId={element.id}
-            blockRef={blockRef}
-            showNewComment={showNewComment}
-            setShowNewComment={setShowNewComment}
-          />,
-          document.getElementById('annotations-container')!
-        )}
+
+        {document.getElementById('annotations-container') &&
+          createPortal(
+            <BlockAnnotations
+              blockId={element.id}
+              blockRef={blockRef}
+              showNewComment={showNewComment}
+              setShowNewComment={setShowNewComment}
+            />,
+            document.getElementById('annotations-container')!
+          )}
       </UIDraggableBlock>
     );
   }

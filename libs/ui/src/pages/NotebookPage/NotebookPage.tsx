@@ -7,7 +7,6 @@ interface NotebookPageProps {
   readonly notebook: ReactNode;
   readonly topbar: ReactNode;
   readonly sidebar: ReactNode;
-  readonly annotations: ReactNode;
   readonly tabs: ReactNode;
   readonly isEmbed: boolean;
   // Undefined means we haven't loaded yet
@@ -42,7 +41,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
     tabs,
     isEmbed = false,
     articleRef,
-    annotations,
   } = props;
 
   const [sidebarComponent] = useNotebookMetaData((state) => [
@@ -77,8 +75,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
           </S.NotebookSpacingWrapper>
           {tabs}
         </S.ArticleWrapper>
-        {annotations}
-
         {showSidebar && (
           <S.AsideWrapper sidebarComponent={sidebarComponent}>
             {sidebar}

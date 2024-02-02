@@ -116,7 +116,6 @@ export const Notebook: FC = () => {
                   </Suspense>
                 }
                 articleRef={articleRef}
-                annotations={<Annotations />}
                 sidebar={
                   <Suspense>
                     <Sidebar {...props} />

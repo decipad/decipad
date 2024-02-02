@@ -160,6 +160,26 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           onChange={() => sidebarData.toggleSidebar('ai')}
         />
       }
+      Annotations={
+        <Button
+          type="primaryBrand"
+          onClick={() => sidebarData.toggleSidebar('annotations')}
+          testId="publish-button"
+        >
+          {hasUnpublishedChanges !== 'up-to-date' &&
+          data?.myPermissionType === 'ADMIN' ? (
+            <span
+              css={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+              data-testId="publish-notification"
+            >
+              <Dot size={8} noBorder position="relative" />
+              Annotations
+            </span>
+          ) : (
+            'Annotations'
+          )}
+        </Button>
+      }
       NotebookPublishing={
         <Button
           type="primaryBrand"

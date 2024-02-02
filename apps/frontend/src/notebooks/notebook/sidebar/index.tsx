@@ -8,6 +8,7 @@ import { useActiveEditor } from '@decipad/editor-hooks';
 import AssistantChat from './AssistantChat';
 import EditorSidebar from './EditorSidebar';
 import Publishing from './Publishing';
+import Annotations from './Annotations';
 
 import type { SidebarComponentProps } from './types';
 
@@ -20,6 +21,7 @@ const SidebarComponents: Record<
   ai: AssistantChat,
   'default-sidebar': EditorSidebar,
   publishing: Publishing,
+  annotations: Annotations,
 };
 
 /**

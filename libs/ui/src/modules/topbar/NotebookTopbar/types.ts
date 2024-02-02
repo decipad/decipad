@@ -37,6 +37,7 @@ export type TopbarGenericProps = {
   readonly UndoButtons: ReactNode;
   readonly AiModeSwitch: ReactNode;
   readonly NotebookPublishing: ReactNode;
+  readonly Annotations: ReactNode;
 
   readonly access: AccessInfo;
   readonly actions: TopbarActions;

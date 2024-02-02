@@ -83,6 +83,7 @@ const ComponentWidths: Record<SidebarComponent, string> = {
   publishing: SIDEBAR_WIDTH,
   ai: ASSISTANT_WIDTH,
   closed: '0px',
+  annotations: SIDEBAR_WIDTH,
 };
 
 export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({

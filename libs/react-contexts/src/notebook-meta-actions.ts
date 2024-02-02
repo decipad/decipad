@@ -28,7 +28,8 @@ export type SidebarComponent = 'closed' | SidebarComponentsWithoutClosed;
 export type SidebarComponentsWithoutClosed =
   | 'default-sidebar'
   | 'ai'
-  | 'publishing';
+  | 'publishing'
+  | 'annotations';
 
 export interface NotebookMetaDataType {
   readonly sidebarComponent: SidebarComponent;

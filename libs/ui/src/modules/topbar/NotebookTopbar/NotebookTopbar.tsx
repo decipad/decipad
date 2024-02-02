@@ -235,6 +235,7 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
   UndoButtons,
   AiModeSwitch,
   NotebookPublishing,
+  Annotations,
   access,
   actions,
   authors,
@@ -259,6 +260,8 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           <Help />
           <SidebarToggle {...actions} />
           <NotebookAuthors {...authors} />
+
+          <Styled.HideSmallScreen>{Annotations}</Styled.HideSmallScreen>
           <Styled.HideSmallScreen>{NotebookPublishing}</Styled.HideSmallScreen>
         </Styled.RightContainer>
       </Styled.InnerStyles>
