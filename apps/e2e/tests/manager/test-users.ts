@@ -147,7 +147,7 @@ export class User {
 
   async new(browser: Browser, email: string = randomEmail()) {
     const context = await browser.newContext();
-    const userPage = new User(await context.newPage());
+    const userPage = new User(context, await context.newPage());
     await userPage.setupWithEmail(email);
     return userPage;
   }
@@ -237,5 +237,25 @@ export class User {
         }
       }
     }, values);
+  }
+
+  /**
+   * Signout the current user and sign in with a new user.
+   */
+  async testWithNewUser(email = randomEmail()) {
+    await this.context.clearCookies();
+    const loginUrl = `${app().urlBase}/api/auth/${
+      auth().testUserSecret
+    }?email=${encodeURIComponent(email)}`;
+    await this.page.goto(loginUrl);
+    await this.page.waitForURL(/\/w\//);
+    this.email = email;
+  }
+
+  /**
+   * Signout the current user but don't sign back in.s
+   */
+  async testWithoutUser() {
+    await this.context.clearCookies();
   }
 }
