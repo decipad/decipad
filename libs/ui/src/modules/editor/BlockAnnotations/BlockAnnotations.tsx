@@ -10,6 +10,7 @@ import { grey400, orange300 } from 'libs/ui/src/primitives';
 import { Edit } from 'libs/ui/src/icons';
 import { useNotebookId } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
+import { Avatar } from 'libs/ui/src/shared';
 
 const useVerticalOffset = (
   containerRef: RefObject<HTMLElement>,
@@ -65,14 +66,11 @@ const annotationHeaderStyles = css(`
   row-gap: 3px;
 `);
 
-const avatarStyles = css(`
+const avatarContainerStyles = css(`
   width: 28px;
   height: 28px;
-  border-radius: 50%;
-  background: ${orange300.rgb};
-  box-shadow: 0px 2px 16px -4px rgba(0, 0, 0, 0.06);
   grid-column: 1 / 2;
-  grid-row: 1 / 3;
+  grid-row: 1 / 3; 
 `);
 
 const usernameStyles = css(`
@@ -97,7 +95,13 @@ const Annotation = ({ user, content, dateCreated }: Annotation) => {
   return (
     <div css={annotationContainerStyles}>
       <div css={annotationHeaderStyles}>
-        {/* <div css={avatarStyles}></div> */}
+        <div css={avatarContainerStyles}>
+          <Avatar
+            name={user?.username || ''}
+            useSecondLetter={false}
+            imageHash={user?.avatar}
+          />
+        </div>
         <div css={usernameStyles}>{user?.username}</div>
         <div css={dateStyles}>
           {format(fromUnixTime(dateCreated / 1000), `HH:mm, MMM do, yyyy`)}

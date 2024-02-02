@@ -80,7 +80,7 @@ export const Notebook: FC = () => {
           notebookId,
         },
       });
-    }, 5000);
+    }, 1000);
   }, []);
 
   return (
