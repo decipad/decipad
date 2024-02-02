@@ -136,6 +136,12 @@ export const graphCacheConfig: GraphCacheConfig = {
         output: true,
       };
     },
+    createOrUpdateSnapshot() {
+      return {
+        input: true,
+        output: true,
+      };
+    },
   },
   resolvers: {
     PadSnapshot: {
