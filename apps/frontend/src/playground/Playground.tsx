@@ -51,9 +51,9 @@ const Playground: React.FC = () => {
       articleRef={articleRef}
       annotations={<Annotations />}
       sidebar={null}
-      assistant={null}
-      isEmbed={false}
       tabs={null}
+      isEmbed={false}
+      isReadOnly={false}
     />
   );
 };
