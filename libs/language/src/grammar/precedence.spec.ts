@@ -302,6 +302,15 @@ describe('operator/implicit mul precedence', () => {
   });
 });
 
+describe.only('Variable with spaces', () => {
+  expect(prettyParse('a b c = 10')).toMatchInlineSnapshot(`
+    "(block
+      (assign
+        (def a b c)
+        10))"
+  `);
+});
+
 async function check(sourceCode: string) {
   const codeMsg = () =>
     [`\`${sourceCode}\``, prettyPrintAST(parseBlockOrThrow(sourceCode))].join(
