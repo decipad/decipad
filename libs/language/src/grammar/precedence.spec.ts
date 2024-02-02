@@ -320,6 +320,15 @@ describe('Variable with spaces', () => {
           2))"
     `);
   });
+
+  it('can use them in calculations', () => {
+    expect(prettyParse('c = `a b`')).toMatchInlineSnapshot(`
+      "(block
+        (assign
+          (def c)
+          (ref a b)))"
+    `);
+  });
 });
 
 async function check(sourceCode: string) {
