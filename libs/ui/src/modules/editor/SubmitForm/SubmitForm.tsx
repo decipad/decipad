@@ -294,7 +294,7 @@ export const SubmitForm: PlateComponent<{}> = ({ ...props }) => {
       return;
     }
     setFormStatus({ status: 'success' });
-  }, [email, secret, computer, proxyUrl]);
+  }, [email, secret, computer, proxyUrl, toast]);
 
   const resetForm = useCallback(() => {
     setFormStatus({ status: 'idle' });
