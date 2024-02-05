@@ -343,9 +343,12 @@ export const NotebookTopbar: FC<TopbarGenericProps> = (props) => {
   switch (props.access.permissionType) {
     case undefined:
     case null:
+    case 'READ': {
+      if (props.access.hasWorkspaceAccess) {
+        return <ReaderTopbar {...props} />;
+      }
       return <NoAccessReaderTopbar {...props} />;
-    case 'READ':
-      return <ReaderTopbar {...props} />;
+    }
     case 'WRITE':
     case 'ADMIN':
       return <WriterTopbar {...props} />;
