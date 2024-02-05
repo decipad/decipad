@@ -5,7 +5,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode, useCallback, useRef } from 'react';
 import { cssVar, p12Regular, p14Medium } from '../../../primitives';
 import { soonStyles } from '../../../styles/menu';
-import { useCancelingEvent } from 'libs/ui/src/utils';
+import { useCancelingEvent } from '../../../utils';
 
 const inlineMenuStyles = css({
   display: 'grid',

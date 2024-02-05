@@ -3,7 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useCallback } from 'react';
 import { cssVar } from '../../../primitives';
-import { useCancelingEvent } from 'libs/ui/src/utils';
+import { useCancelingEvent } from '../../../utils';
 
 interface DataViewTableHeaderProps {
   children?: ReactNode;

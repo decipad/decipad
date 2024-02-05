@@ -36,7 +36,7 @@ import { UserIconKey } from '@decipad/editor-types';
 
 import { noop } from '@decipad/utils';
 import { ClientEventsContext } from '@decipad/client-events';
-import { useCancelingEvent } from 'libs/ui/src/utils/useCancelingEvent';
+import { useCancelingEvent } from '../../../utils';
 
 type UITab = {
   id: string;
