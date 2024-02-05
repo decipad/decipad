@@ -9,7 +9,14 @@ import {
   Tooltip,
   HelpMenu,
 } from '../../../shared';
-import { Cards, Deci, LeftArrowShort, Show, SidebarOpen } from '../../../icons';
+import {
+  Cards,
+  Chat,
+  Deci,
+  LeftArrowShort,
+  Show,
+  SidebarOpen,
+} from '../../../icons';
 
 import { p13Bold } from '../../../primitives';
 import { Anchor } from '../../../utils';
@@ -74,6 +81,32 @@ const SidebarToggle: FC<TopbarActions> = ({
     />
   </Styled.HiddenFromSmallScreens>
 );
+
+const AnnotationsToggle: FC<TopbarActions> = ({
+  onToggleAnnotations,
+  isSidebarOpen,
+}) => {
+  return (
+    <Styled.HiddenFromSmallScreens>
+      <SegmentButtons
+        variant="darker"
+        buttons={[
+          {
+            children: (
+              <Styled.SidebarToggleTrigger>
+                <Chat />
+              </Styled.SidebarToggleTrigger>
+            ),
+            onClick: onToggleAnnotations,
+            selected: isSidebarOpen,
+            tooltip: 'Show annotations',
+            testId: 'top-bar-annotations',
+          },
+        ]}
+      />
+    </Styled.HiddenFromSmallScreens>
+  );
+};
 
 const WritingAuthors: FC<Authors> = ({ adminName }) => {
   const text = adminName ?? 'an admin';
@@ -199,6 +232,7 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({ actions, access, authors }) => {
           />
         </Styled.LeftContainer>
         <Styled.RightContainer>
+          <AnnotationsToggle {...actions} />
           <WritingAuthors {...authors} />
           <NotebookAuthors {...authors} />
           <TryOrDuplicate {...actions} {...access} />
@@ -235,7 +269,6 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
   UndoButtons,
   AiModeSwitch,
   NotebookPublishing,
-  Annotations,
   access,
   actions,
   authors,
@@ -256,12 +289,12 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           {isFlagEnabled('AI_ASSISTANT_CHAT') && AiModeSwitch}
         </Styled.LeftContainer>
         <Styled.RightContainer>
+          <AnnotationsToggle {...actions} />
           <Templates {...actions} />
           <Help />
           <SidebarToggle {...actions} />
           <NotebookAuthors {...authors} />
 
-          <Styled.HideSmallScreen>{Annotations}</Styled.HideSmallScreen>
           <Styled.HideSmallScreen>{NotebookPublishing}</Styled.HideSmallScreen>
         </Styled.RightContainer>
       </Styled.InnerStyles>

@@ -26,6 +26,7 @@ export interface TopbarActions {
   readonly onTryDecipadClick: () => void;
   readonly onClaimNotebook: () => void;
   readonly onDuplicateNotebook: () => void;
+  readonly onToggleAnnotations: () => void;
 
   // info
   readonly isSidebarOpen: boolean;
@@ -37,7 +38,6 @@ export type TopbarGenericProps = {
   readonly UndoButtons: ReactNode;
   readonly AiModeSwitch: ReactNode;
   readonly NotebookPublishing: ReactNode;
-  readonly Annotations: ReactNode;
 
   readonly access: AccessInfo;
   readonly actions: TopbarActions;

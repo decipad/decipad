@@ -29,7 +29,7 @@ import {
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import styled from '@emotion/styled';
-import { Caret } from 'libs/ui/src/icons';
+import { Caret, Chat } from 'libs/ui/src/icons';
 import { useSession } from 'next-auth/react';
 import { ClientEventsContext } from '@decipad/client-events';
 
@@ -162,26 +162,6 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           onChange={() => sidebarData.toggleSidebar('ai')}
         />
       }
-      Annotations={
-        <Button
-          type="primaryBrand"
-          onClick={() => sidebarData.toggleSidebar('annotations')}
-          testId="publish-button"
-        >
-          {hasUnpublishedChanges !== 'up-to-date' &&
-          data?.myPermissionType === 'ADMIN' ? (
-            <span
-              css={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-              data-testId="publish-notification"
-            >
-              <Dot size={8} noBorder position="relative" />
-              Annotations
-            </span>
-          ) : (
-            'Annotations'
-          )}
-        </Button>
-      }
       NotebookPublishing={
         <Button
           type="primaryBrand"
@@ -228,6 +208,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
         },
         onDuplicateNotebook: () =>
           actions.onDuplicateNotebook(notebookId, true),
+        onToggleAnnotations: () => sidebarData.toggleSidebar('annotations'),
 
         isSidebarOpen: sidebarData.component !== 'closed',
       }}

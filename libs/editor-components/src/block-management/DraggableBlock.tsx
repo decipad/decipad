@@ -192,7 +192,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     }));
     const [showNewComment, setShowNewComment] = useState<boolean>(false);
     const handleComment = useCallback(() => {
-      sidebarData.toggleSidebar('annotations');
+      if (!sidebarData.isSidebarOpen) {
+        sidebarData.toggleSidebar('annotations');
+      }
       setShowNewComment(true);
     }, [setShowNewComment]);
 
