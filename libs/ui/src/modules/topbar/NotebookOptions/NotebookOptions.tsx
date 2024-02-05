@@ -182,7 +182,10 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
         {creationDate && (
           <li css={creationDateStyles}>
             <Dates>
-              <span> Created: {format(creationDate, 'd MMM y')}</span>
+              <span>
+                Created:{' '}
+                <span id="percy-ignore">{format(creationDate, 'd MMM y')}</span>
+              </span>
             </Dates>
           </li>
         )}

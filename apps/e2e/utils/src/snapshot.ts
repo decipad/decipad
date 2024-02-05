@@ -24,6 +24,10 @@ export const snapshot = async (
       widths: [options.mobile && 375, 1380].filter((n): n is number =>
         Number.isInteger(n)
       ),
+      percyCSS: `
+        #percy-ignore: {
+          visibility: hidden
+        }`,
     });
   } catch (err) {
     // eslint-disable-next-line no-console
