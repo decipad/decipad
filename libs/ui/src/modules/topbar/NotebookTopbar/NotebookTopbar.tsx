@@ -219,8 +219,8 @@ const NoAccessReaderTopbar: FC<TopbarGenericProps> = ({
 const ReaderTopbar: FC<TopbarGenericProps> = ({
   access,
   actions,
-  authors,
   status,
+  authors,
   NotebookOptions,
   UndoButtons,
 }) => {
@@ -237,9 +237,10 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({
           </Styled.TitleContainer>
           {UndoButtons}
         </Styled.LeftContainer>
+
         <Styled.RightContainer>
-          <WritingAuthors {...authors} />
           <NotebookAuthors {...authors} />
+          <Help />
         </Styled.RightContainer>
       </Styled.InnerStyles>
     </Styled.DefaultTopbarWrapper>
