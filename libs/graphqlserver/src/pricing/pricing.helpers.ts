@@ -55,7 +55,7 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
         active: true,
       });
 
-      const subscriptionPlans = subscriptionPlansAndData.data.filter(
+      const subscriptionPlans = (subscriptionPlansAndData.data || []).filter(
         (s) => s.type === 'recurring'
       );
 
