@@ -6,6 +6,7 @@ import { useRouteParams } from 'typesafe-routes/react-router';
 
 export interface UseTabNavigateResult {
   navigateToTab: (tabId: string) => void;
+  changeNotebookTitle: (newTitle: string) => void;
   tab?: string;
   tabs: ReturnType<typeof useTabs>;
   embed?: boolean;
@@ -33,12 +34,29 @@ export const useTabNavigate = (isReadOnly: boolean): UseTabNavigateResult => {
     [nav, routeParams]
   );
 
+  const changeNotebookTitle = useCallback(
+    (newTitle: string) => {
+      nav(
+        notebooks({}).notebook({
+          ...routeParams,
+          notebook: {
+            ...routeParams.notebook,
+            name: newTitle,
+          },
+        }).$,
+        { replace: true }
+      );
+    },
+    [nav, routeParams]
+  );
+
   return useMemo(
     () => ({
       ...routeParams,
       tabs,
       navigateToTab,
+      changeNotebookTitle,
     }),
-    [navigateToTab, routeParams, tabs]
+    [changeNotebookTitle, navigateToTab, routeParams, tabs]
   );
 };
