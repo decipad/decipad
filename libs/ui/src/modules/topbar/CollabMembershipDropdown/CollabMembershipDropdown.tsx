@@ -13,6 +13,7 @@ import {
 import { Caret } from '../../../icons/Caret/Caret';
 import { MenuList } from '../../../shared/molecules';
 import { PermissionType } from '../../../types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 type CollabAccessDropdownProps = {
   isActivatedAccount?: boolean;
@@ -85,13 +86,17 @@ export const CollabMembershipDropdown: FC<CollabAccessDropdownProps> = ({
         <p css={p14Medium}>Workspace member</p>
         <p css={dropDownItemStyles}>Can edit any notebook in this workspace</p>
       </MenuItem>
-      <MenuItem
-        onSelect={() => onChange('READ')}
-        selected={currentPermission === 'READ'}
-      >
-        <p css={p14Medium}>Workspace reader</p>
-        <p css={dropDownItemStyles}>Can read any notebook in this workspace</p>
-      </MenuItem>
+      {isFlagEnabled('WORKSPACE_READERS') && (
+        <MenuItem
+          onSelect={() => onChange('READ')}
+          selected={currentPermission === 'READ'}
+        >
+          <p css={p14Medium}>Workspace reader</p>
+          <p css={dropDownItemStyles}>
+            Can read any notebook in this workspace
+          </p>
+        </MenuItem>
+      )}
 
       {onRemove && (
         <MenuItem onSelect={onRemove}>
