@@ -17,11 +17,11 @@ export const descriptiveIdParser: Parser<DescriptiveId> = {
     return `${slug(name ?? '', { lower: false })}:${id}`;
   },
   parse: (_pathSegment) => {
-    let pathSegment = _pathSegment;
-    if (!pathSegment.includes('%3A')) {
-      pathSegment = `%3A${pathSegment}`;
+    let pathSegment = decodeURIComponent(_pathSegment);
+    if (!pathSegment.includes(':')) {
+      pathSegment = `:${pathSegment}`;
     }
-    const [name, id] = decodeURIComponent(pathSegment).split(':');
+    const [name, id] = pathSegment.split(':');
     return {
       id,
       name,
