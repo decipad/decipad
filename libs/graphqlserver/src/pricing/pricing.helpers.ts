@@ -81,9 +81,9 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
           description: metadata.description,
           storage: Number(metadata.storage) || 0,
           isDefault: metadata.isDefault === 'true',
-          pricePerSeat: pricesPerSeat.find(
-            (price) => price.metadata?.key === metadata.key
-          )?.unit_amount,
+          pricePerSeat:
+            pricesPerSeat.find((price) => price.metadata?.key === metadata.key)
+              ?.unit_amount ?? 0,
         };
       });
 
