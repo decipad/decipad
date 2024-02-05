@@ -59,7 +59,7 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
         (s) => s.type === 'recurring'
       );
 
-      const pricesPerSeat = subscriptionPlansAndData.data.filter(
+      const pricesPerSeat = (subscriptionPlansAndData.data || []).filter(
         (s) => s.type === 'one_time'
       );
 

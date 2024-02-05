@@ -255,7 +255,7 @@ export interface SubscriptionPlan {
   key: string;
   isDefault?: boolean;
   storage?: number;
-  pricePerSeat?: number | null;
+  pricePerSeat?: number;
 }
 
 /* Pagination */
