@@ -22,8 +22,9 @@ import {
   WorkspaceNotebookFragment,
 } from './generated';
 import * as schema from './schema.generated.json';
+import { PublishedVersionName } from './PublishedStates';
 
-const PUBLISHED_SNAPSHOT = 'Published 1';
+const PUBLISHED_SNAPSHOT = PublishedVersionName.Published;
 
 const addNotebookToItsWorkspace = (cache: Cache, notebook: Pad) => {
   cache.updateQuery<GetWorkspacesWithNotebooksQuery>(
