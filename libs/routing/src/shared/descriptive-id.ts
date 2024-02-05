@@ -14,15 +14,14 @@ export const descriptiveIdParser: Parser<DescriptiveId> = {
         `Id must not include separator character ":", but received the following id that does: ${id}`
       );
     }
-    return (name ? `${slug(name, { lower: false })}:` : '') + id;
+    return `${slug(name ?? '', { lower: false })}:${id}`;
   },
-  parse: (pathSegment) => {
-    // Encoding seems to be done for us, but not decoding, not sure why.
-    let [name, id] = decodeURIComponent(pathSegment).split(':');
-    if (!id) {
-      id = name;
-      name = '';
+  parse: (_pathSegment) => {
+    let pathSegment = _pathSegment;
+    if (!pathSegment.includes('%3A')) {
+      pathSegment = `%3A${pathSegment}`;
     }
+    const [name, id] = decodeURIComponent(pathSegment).split(':');
     return {
       id,
       name,
