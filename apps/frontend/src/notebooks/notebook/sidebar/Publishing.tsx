@@ -1,5 +1,5 @@
 /* eslint-disable camelcase */
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { SidebarComponentProps } from './types';
 import { NotebookPublishingPopUp } from '@decipad/ui';
 import {
@@ -46,6 +46,10 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
   const actions = useNotebookMetaActions();
   const accessActions = useNotebookAccessActions();
 
+  const [isUserAboutToPublish, setIsUserAboutToPublish] = useState<
+    Publish_State | undefined
+  >(undefined);
+
   const data = meta.data?.getPadById;
 
   const manageTeamURL = data?.workspace
@@ -83,10 +87,32 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
       isAdmin={data?.myPermissionType === 'ADMIN'}
       snapshots={data?.snapshots ?? []}
       notebookId={notebookId}
-      publishingState={publishingState}
-      publishedVersionState={publishedVersionState}
-      onUpdatePublish={actions.onUpdatePublishState}
-      onPublish={actions.onPublishNotebook}
+      publishingState={isUserAboutToPublish ?? publishingState}
+      publishedVersionState={
+        isUserAboutToPublish != null
+          ? 'first-time-publish'
+          : publishedVersionState
+      }
+      onUpdatePublish={async (id, state) => {
+        if (publishingState === 'PRIVATE' && state !== 'PRIVATE') {
+          // special logic.
+          // We only want to update the backend AFTER the user clicks
+          // "Publish" green button, so we need some frontend controls.
+
+          setIsUserAboutToPublish(state);
+          return;
+        }
+
+        return actions.onUpdatePublishState(id, state);
+      }}
+      onPublish={async (id) => {
+        if (isUserAboutToPublish != null) {
+          await actions.onUpdatePublishState(id, isUserAboutToPublish);
+          setIsUserAboutToPublish(undefined);
+        }
+
+        return actions.onPublishNotebook(id);
+      }}
       onInvite={accessActions.onInviteByEmail}
       onChange={accessActions.onChangeAccess}
       onRemove={accessActions.onRemoveAccess}
