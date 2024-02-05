@@ -208,7 +208,10 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
         },
         onDuplicateNotebook: () =>
           actions.onDuplicateNotebook(notebookId, true),
-        onToggleAnnotations: () => sidebarData.toggleSidebar('annotations'),
+        onToggleAnnotations: () => {
+          console.log('toggling sidebar');
+          sidebarData.toggleSidebar('annotations');
+        },
 
         isSidebarOpen: sidebarData.component !== 'closed',
       }}

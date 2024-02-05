@@ -72,15 +72,17 @@ export const Notebook: FC = () => {
     },
   });
 
+  console.log(comments);
   useEffect(() => {
     setInterval(() => {
+      console.log('refetching');
       refetch({
         requestPolicy: 'network-only',
         variables: {
           notebookId,
         },
       });
-    }, 1000);
+    }, 60000);
   }, []);
 
   return (

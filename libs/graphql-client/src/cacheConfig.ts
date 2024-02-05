@@ -7,6 +7,9 @@ import {
   ExternalDataSource,
   GetExternalDataSourcesWorkspaceDocument,
   GetExternalDataSourcesWorkspaceQuery,
+  GetNotebookAnnotationsDocument,
+  GetNotebookAnnotationsQuery,
+  GetNotebookAnnotationsQueryVariables,
   GetNotebookByIdDocument,
   GetNotebookByIdQuery,
   GetNotebookMetaDocument,
@@ -22,6 +25,7 @@ import {
   WorkspaceNotebookFragment,
 } from './generated';
 import * as schema from './schema.generated.json';
+import { nanoid } from 'nanoid';
 
 const PUBLISHED_SNAPSHOT = 'Published 1';
 
@@ -136,6 +140,21 @@ export const graphCacheConfig: GraphCacheConfig = {
         output: true,
       };
     },
+    createComment(args) {
+      const value: ReturnType<
+        NonNullable<
+          NonNullable<GraphCacheConfig['optimistic']>['createComment']
+        >
+      > = {
+        __typename: 'Comment',
+        id: nanoid(),
+        dateCreated: new Date().getTime(),
+        dateUpdated: new Date().getTime(),
+        content: args.content,
+        pad_id: args.padId,
+      };
+      return value;
+    },
   },
   resolvers: {
     PadSnapshot: {
@@ -154,6 +173,35 @@ export const graphCacheConfig: GraphCacheConfig = {
           { query: GetWorkspacesWithNotebooksDocument },
           (data) => {
             data?.workspaces.push(result.createWorkspace as Workspace);
+            return data;
+          }
+        );
+      },
+      createComment: (_result, args, cache) => {
+        cache.updateQuery<
+          GetNotebookAnnotationsQuery,
+          GetNotebookAnnotationsQueryVariables
+        >(
+          {
+            query: GetNotebookAnnotationsDocument,
+            variables: { notebookId: args.padId },
+          },
+          (data) => {
+            if (!data) {
+              throw new Error('Data should not be null.');
+            }
+            if (!data.getCommentsByPadId) {
+              data.getCommentsByPadId = [];
+            }
+
+            data.getCommentsByPadId.push({
+              __typename: 'Comment',
+              id: nanoid(),
+              dateCreated: new Date().getTime(),
+              pad_id: args.padId,
+              block_id: args.blockId,
+              content: args.content,
+            });
             return data;
           }
         );
