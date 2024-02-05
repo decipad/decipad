@@ -182,7 +182,15 @@ const GPTClaim: FC<AccessInfo & TopbarActions> = ({
   );
 };
 
-const ReaderTopbar: FC<TopbarGenericProps> = ({ actions, access, authors }) => {
+/**
+ * A user who has no access to the notebook
+ * but the notebook is public.
+ */
+const NoAccessReaderTopbar: FC<TopbarGenericProps> = ({
+  actions,
+  access,
+  authors,
+}) => {
   return (
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
@@ -202,6 +210,36 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({ actions, access, authors }) => {
           <WritingAuthors {...authors} />
           <NotebookAuthors {...authors} />
           <TryOrDuplicate {...actions} {...access} />
+        </Styled.RightContainer>
+      </Styled.InnerStyles>
+    </Styled.DefaultTopbarWrapper>
+  );
+};
+
+const ReaderTopbar: FC<TopbarGenericProps> = ({
+  access,
+  actions,
+  authors,
+  status,
+  NotebookOptions,
+  UndoButtons,
+}) => {
+  return (
+    <Styled.DefaultTopbarWrapper>
+      <Styled.InnerStyles>
+        <Styled.LeftContainer>
+          <BackButton {...access} {...actions} />
+          <Styled.TitleContainer>
+            {NotebookOptions}
+            <Styled.Status data-testid="notebook-status">
+              {status}
+            </Styled.Status>
+          </Styled.TitleContainer>
+          {UndoButtons}
+        </Styled.LeftContainer>
+        <Styled.RightContainer>
+          <WritingAuthors {...authors} />
+          <NotebookAuthors {...authors} />
         </Styled.RightContainer>
       </Styled.InnerStyles>
     </Styled.DefaultTopbarWrapper>
@@ -305,6 +343,7 @@ export const NotebookTopbar: FC<TopbarGenericProps> = (props) => {
   switch (props.access.permissionType) {
     case undefined:
     case null:
+      return <NoAccessReaderTopbar {...props} />;
     case 'READ':
       return <ReaderTopbar {...props} />;
     case 'WRITE':
