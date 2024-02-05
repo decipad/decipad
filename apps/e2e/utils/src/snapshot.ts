@@ -25,7 +25,7 @@ export const snapshot = async (
         Number.isInteger(n)
       ),
       percyCSS: `
-        #percy-ignore: {
+        .percy-ignore: {
           visibility: hidden
         }`,
     });

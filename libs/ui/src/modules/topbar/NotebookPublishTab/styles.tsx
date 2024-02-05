@@ -258,7 +258,8 @@ export const PublishedDate: FC<{
 
   return (
     <p css={p13Regular} data-testid="version-date">
-      Current published version from <span id="percy-ignore">{date}</span>
+      Current published version from{' '}
+      <span className="percy-ignore">{date}</span>
     </p>
   );
 };
