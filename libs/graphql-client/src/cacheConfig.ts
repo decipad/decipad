@@ -316,6 +316,13 @@ export const graphCacheConfig: GraphCacheConfig = {
             if (args.publishState === 'PRIVATE') {
               data.getPadById.isPublic = false;
               data.getPadById.userAllowsPublicHighlighting = false;
+
+              const snapshots = data.getPadById.snapshots.map((s) => ({
+                ...s,
+                snapshotName: PublishedVersionName.Unpublished,
+              }));
+              data.getPadById.snapshots = snapshots;
+
               return data;
             }
 
