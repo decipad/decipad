@@ -174,7 +174,9 @@ const NewAnnotation = ({
         value={comment}
         placeholder="Add a comment..."
         onChange={(e) => setComment(e.target.value)}
-        onBlur={() => setShowNewComment(false)}
+        onBlur={() => {
+          setShowNewComment(false);
+        }}
       />
     </form>
   );

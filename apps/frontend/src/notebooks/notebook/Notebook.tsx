@@ -20,7 +20,6 @@ import {
   NotebookPage,
   TopbarPlaceholder,
   AddCreditsModal,
-  Annotations,
   useSetCssVarWidth,
   AnnotationsContext,
 } from '@decipad/ui';
