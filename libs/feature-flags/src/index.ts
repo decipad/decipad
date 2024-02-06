@@ -18,8 +18,6 @@ export const availableFlags = [
   'NOTION_CONNECTIONS',
   // Count the number of times TableCell renders
   'COUNT_TABLE_CELL_RENDERS',
-  // Tabs (bottom bar).
-  'TABS',
   'ENABLE_SUBMIT_FORM',
   'NEW_PAYMENTS',
   'WORKSPACE_READERS',
@@ -69,7 +67,6 @@ export const getQueryStringOverrides = (): Flags => {
 
 // Overrides will always have the highest priority
 let overrides: Flags = {
-  TABS: true,
   POPULATED_NEW_NOTEBOOK: false,
   SILLY_NAMES: false,
 };
