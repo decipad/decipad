@@ -1,4 +1,3 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { useAiUsage } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
@@ -47,7 +46,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   );
   const creditsLeft = Math.max(0, limit - creditsUsed);
 
-  const credits = isFlagEnabled('RESOURCE_USAGE_COUNT') && (
+  const credits = (
     <>
       {' '}
       •{' '}

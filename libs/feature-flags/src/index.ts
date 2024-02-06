@@ -20,10 +20,6 @@ export const availableFlags = [
   'COUNT_TABLE_CELL_RENDERS',
   // Tabs (bottom bar).
   'TABS',
-  // Enable AI assistant
-  'AI_ASSISTANT_CHAT',
-  // Enable UI tokens usage
-  'RESOURCE_USAGE_COUNT',
   'ENABLE_SUBMIT_FORM',
   'NEW_PAYMENTS',
   'WORKSPACE_READERS',
@@ -76,8 +72,6 @@ let overrides: Flags = {
   TABS: true,
   POPULATED_NEW_NOTEBOOK: false,
   SILLY_NAMES: false,
-  RESOURCE_USAGE_COUNT: true,
-  AI_ASSISTANT_CHAT: true,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
