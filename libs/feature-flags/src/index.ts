@@ -25,9 +25,6 @@ export const availableFlags = [
   // Enable UI tokens usage
   'RESOURCE_USAGE_COUNT',
   'ENABLE_SUBMIT_FORM',
-  // Enable buy more AI credits
-  'AI_BUY_MORE_CREDITS',
-  'TABLE_CATEGORY',
   'NEW_PAYMENTS',
   'WORKSPACE_READERS',
 ] as const;
@@ -81,7 +78,6 @@ let overrides: Flags = {
   SILLY_NAMES: false,
   RESOURCE_USAGE_COUNT: true,
   AI_ASSISTANT_CHAT: true,
-  AI_BUY_MORE_CREDITS: true,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();

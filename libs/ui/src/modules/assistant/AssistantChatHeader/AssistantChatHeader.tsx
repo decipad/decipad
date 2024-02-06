@@ -151,15 +151,13 @@ const Credits: React.FC<{
           <label>
             <span>{Math.max(0, creditsLeft)}</span>
           </label>
-          {isFlagEnabled('AI_BUY_MORE_CREDITS') && (
-            <Button
-              type="secondary"
-              styles={addMoreCreditsButton}
-              onClick={() => setIsBuyCreditsModalOpen(true)}
-            >
-              Buy more
-            </Button>
-          )}
+          <Button
+            type="secondary"
+            styles={addMoreCreditsButton}
+            onClick={() => setIsBuyCreditsModalOpen(true)}
+          >
+            Buy more
+          </Button>
         </div>
       }
       side="bottom"
