@@ -1,6 +1,6 @@
 import { useTabs } from '@decipad/editor-hooks';
 import { useCallback, useEffect, useMemo } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { notebooks } from '@decipad/routing';
 import { useRouteParams } from 'typesafe-routes/react-router';
 
@@ -16,21 +16,15 @@ export const useTabNavigate = (isReadOnly: boolean): UseTabNavigateResult => {
   const tabs = useTabs(isReadOnly);
   const routeParams = useRouteParams(notebooks({}).notebook);
   const nav = useNavigate();
-  const [searchParams] = useSearchParams();
 
   const defaultTabId = tabs.at(0)?.id;
 
   const notebookNav = notebooks({}).notebook;
   const go = useCallback(
     (params: Partial<Parameters<typeof notebookNav>[0]>, replace = false) => {
-      nav(
-        `${
-          notebookNav({ ...routeParams, ...params }).$
-        }?${searchParams.toString()}`,
-        { replace }
-      );
+      nav(`${notebookNav({ ...routeParams, ...params }).$}`, { replace });
     },
-    [nav, notebookNav, routeParams, searchParams]
+    [nav, notebookNav, routeParams]
   );
 
   useEffect(() => {
