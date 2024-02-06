@@ -39,6 +39,10 @@ const invitationButtonContentStyles = css({
 const inputContainerStyles = css({
   position: 'relative',
   height: '32px',
+  display: 'flex',
+  justifyContent: 'space-between',
+  border: `1px solid ${cssVar('borderSubdued')}`,
+  borderRadius: '6px',
 
   'div:first-of-type': {
     height: '100%',
@@ -46,17 +50,8 @@ const inputContainerStyles = css({
 
   input: {
     paddingRight: '112px',
+    border: 0,
   },
-});
-
-const inputAccessPickerStyles = css({
-  position: 'absolute',
-  right: '2px',
-  bottom: 0,
-  top: 0,
-  marginTop: 'auto',
-  marginBottom: 'auto',
-  height: 'fit-content',
 });
 
 const invitationFormStyles = css({
@@ -180,10 +175,7 @@ export const NotebookCollaborateTab = ({
               disabled={disabled}
             />
 
-            <span
-              css={inputAccessPickerStyles}
-              data-testid="select-share-permission"
-            >
+            <span data-testid="select-share-permission">
               <CollabAccessDropdown
                 isInvitationPicker
                 currentPermission={permission}

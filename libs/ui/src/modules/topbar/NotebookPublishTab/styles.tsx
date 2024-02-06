@@ -3,6 +3,7 @@ import { css } from '@emotion/react';
 import {
   componentCssVars,
   cssVar,
+  p12Regular,
   p13Medium,
   p13Regular,
   p14Bold,
@@ -167,7 +168,9 @@ export const publishMode = css({
     },
   },
   span: {
-    ...p13Regular,
+    ...p12Regular,
+    lineHeight: '16px',
+    fontWeight: 400,
     color: cssVar('textSubdued'),
   },
 });
@@ -205,12 +208,12 @@ export interface NotebookPublishTabProps {
   readonly publishedVersionState: PublishedVersionState;
   readonly link: string;
   readonly currentSnapshot:
-    | {
-        createdAt?: string;
-        updatedAt?: string;
-        snapshotName?: string;
-      }
-    | undefined;
+  | {
+    createdAt?: string;
+    updatedAt?: string;
+    snapshotName?: string;
+  }
+  | undefined;
   readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
   readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
 }
