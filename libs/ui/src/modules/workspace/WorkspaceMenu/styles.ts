@@ -9,7 +9,7 @@ export const MenuWrapper = styled.div(
     border: `1px solid ${cssVar('borderSubdued')}`,
     display: 'flex',
     flexDirection: 'column',
-    gap: 12,
+    gap: 8,
     maxHeight: 480,
     width: '100%',
     minWidth: 256,

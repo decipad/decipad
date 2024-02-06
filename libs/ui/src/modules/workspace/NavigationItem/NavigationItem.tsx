@@ -1,12 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useState } from 'react';
 
-import { Anchor } from '../../../utils';
 import * as Collapsible from '@radix-ui/react-collapsible';
 
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
-import { NavigationList } from '..';
+import { NavigationList } from '../NavigationList/NavigationList';
 import * as Styled from './styles';
+import { noop } from '@decipad/utils';
 
 export type NavigationItemProps = {
   readonly children: ReactNode | ReactNode[];
@@ -28,7 +28,7 @@ export type NavigationItemProps = {
       readonly items: ReactNode;
       readonly isActive?: never;
       readonly href?: never;
-      readonly onClick?: never;
+      readonly onClick?: () => void;
     }
 );
 
@@ -42,28 +42,32 @@ export const NavigationItem = ({
 }: NavigationItemProps): ReturnType<FC> => {
   const onButtonClick = useEventNoEffect(onClick);
 
+  const [open, setOpen] = useState(false);
+
   if (items) {
     return (
-      <Collapsible.Root asChild>
-        <Styled.Container>
+      <Collapsible.Root asChild open={open} onOpenChange={setOpen}>
+        <Styled.CollapsibleContainer>
           <Collapsible.Trigger asChild>
-            <Styled.Item>{children}</Styled.Item>
+            <Styled.ItemButton onClick={onClick ?? noop} isActive={open}>
+              {children}
+            </Styled.ItemButton>
           </Collapsible.Trigger>
           <Collapsible.Content asChild>
             <NavigationList level={level + 1}>{items}</NavigationList>
           </Collapsible.Content>
-        </Styled.Container>
+        </Styled.CollapsibleContainer>
       </Collapsible.Root>
     );
   }
 
-  return (
-    <Styled.Container>
-      {onClick ? (
-        <Styled.Item onClick={onButtonClick}>{children}</Styled.Item>
-      ) : (
-        <Anchor href={href}>{children}</Anchor>
-      )}
-    </Styled.Container>
-  );
+  if (onClick) {
+    return (
+      <Styled.ItemButton onClick={onButtonClick} isActive={isActive}>
+        {children}
+      </Styled.ItemButton>
+    );
+  }
+
+  return <Styled.ItemAnchor href={href}>{children}</Styled.ItemAnchor>;
 };

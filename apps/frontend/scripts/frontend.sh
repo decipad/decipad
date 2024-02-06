@@ -7,4 +7,4 @@ export DISABLE_ESLINT_PLUGIN=true
 export TSC_COMPILE_ON_ERROR=true
 
 node build-worker.mjs
-yarn vite
+yarn vite --debug hmr

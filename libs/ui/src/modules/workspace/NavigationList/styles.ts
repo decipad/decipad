@@ -12,6 +12,7 @@ export const List = styled.ul<ListProps>((props) => [
     margin: 0,
     padding: 0,
     paddingLeft: props.level * 24,
+    gap: 2,
   },
 ]);
 

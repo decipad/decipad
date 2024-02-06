@@ -17,6 +17,7 @@ import { Drawer } from 'vaul';
 import useMediaQuery from '../../../hooks/useMediaQuery';
 import { useLocalStorage } from '@decipad/react-utils';
 import { WorkspaceNavigation } from '../WorkspaceNavigation/WorkspaceNavigation';
+import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
 
 export type Section = {
   id: string;
@@ -146,11 +147,14 @@ export const DashboardSidebar = ({
           />
         }
       />
+      <Styled.Separator />
       <WorkspaceNavigation
         {...props}
         activeWorkspace={activeWorkspace}
         showAdminSettings={showAdminSettings}
       />
+      <Styled.Separator />
+      <WorkspaceAccount />
     </Styled.SidebarWrapper>
   );
 };

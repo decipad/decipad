@@ -1,14 +1,14 @@
 import styled from '@emotion/styled';
-import { p14Medium } from 'libs/ui/src/primitives';
+import { p15Medium } from 'libs/ui/src/primitives';
 
 export const ItemWrapper = styled.div({
+  width: '100%',
   display: 'grid',
   justifyItems: 'flex-start',
   alignItems: 'center',
   gridTemplateColumns: '24px auto',
   padding: 4,
-  borderRadius: 8,
-  border: '1px solid green',
+  gap: 2,
 });
 
 export const IconWrapper = styled.div({
@@ -17,12 +17,16 @@ export const IconWrapper = styled.div({
   justifyContent: 'center',
   width: 24,
   height: 24,
-  padding: 2,
+  padding: 3,
 });
 
-export const TextWrapper = styled.div(p14Medium, {
+export const TextWrapper = styled.span(p15Medium, {
+  lineHeight: 1,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'flex-start',
   gap: 4,
+  color: 'inherit',
+  // some things about our font are just weird, you can't fix that
+  paddingTop: 0.5,
 });

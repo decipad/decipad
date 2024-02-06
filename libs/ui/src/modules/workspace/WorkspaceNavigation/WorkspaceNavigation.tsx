@@ -1,17 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
 import { CreateSectionMutation } from '@decipad/graphql-client';
-import { useActiveElement, useStripeLinks } from '@decipad/react-utils';
+import { useStripeLinks } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
 import { FC, useContext, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import {
-  Dot,
-  ExternalHrefIcon,
-  MenuItem,
-  NavigationItem,
-  NavigationList,
-} from '../../../shared';
+import { Dot, ExternalHrefIcon, MenuItem } from '../../../shared';
 import {
   Archive,
   Chat,
@@ -39,7 +33,6 @@ import {
   hexBaseSwatches,
   swatchNames,
 } from '../../../utils';
-import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
 import {
   Section,
   SectionRecord,
@@ -47,6 +40,8 @@ import {
 } from '../DashboardSidebar/DashboardSidebar';
 import { SectionItem } from '../SectionItem/SectionItem';
 import * as Styled from './styles';
+import { NavigationList } from '../NavigationList/NavigationList';
+import { NavigationItem } from '../NavigationItem/NavigationItem';
 
 interface WorkspaceNavigationProps {
   readonly activeWorkspace: WorkspaceMeta;
@@ -93,9 +88,6 @@ export const WorkspaceNavigation = ({
 
   const [openMenu, setOpenMenu] = useState(false);
   const [openRenameMenu, setOpenRenameMenu] = useState(false);
-  const ref = useActiveElement(() => {
-    setOpenMenu(false);
-  });
 
   const location = useLocation();
   const clientEvent = useContext(ClientEventsContext);
@@ -117,7 +109,7 @@ export const WorkspaceNavigation = ({
                     <Styled.IconWrapper>
                       <Users />
                     </Styled.IconWrapper>
-                    Manage members
+                    <Styled.TextWrapper>Manage members</Styled.TextWrapper>
                   </Styled.ItemWrapper>
                 </NavigationItem>
 
@@ -127,7 +119,7 @@ export const WorkspaceNavigation = ({
                       <Styled.IconWrapper>
                         <DeciBoxes />
                       </Styled.IconWrapper>
-                      Upgrade to Pro
+                      <Styled.TextWrapper>Upgrade to Pro</Styled.TextWrapper>
                     </Styled.ItemWrapper>
                   </NavigationItem>
                 )}
@@ -138,7 +130,7 @@ export const WorkspaceNavigation = ({
                       <Styled.IconWrapper>
                         <DollarCircle />
                       </Styled.IconWrapper>
-                      Billing settings
+                      <Styled.TextWrapper>Billing settings</Styled.TextWrapper>
                     </Styled.ItemWrapper>
                   </NavigationItem>
                 )}
@@ -173,7 +165,7 @@ export const WorkspaceNavigation = ({
               <Styled.IconWrapper>
                 <Gear />
               </Styled.IconWrapper>
-              Settings
+              <Styled.TextWrapper>Settings and members</Styled.TextWrapper>
             </Styled.ItemWrapper>
           </NavigationItem>
         )}
@@ -359,8 +351,6 @@ export const WorkspaceNavigation = ({
           </Styled.ItemWrapper>
         </NavigationItem>
       </NavigationList>
-
-      <WorkspaceAccount />
 
       {openMenu && (
         <CreateOrEditSectionModal
