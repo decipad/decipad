@@ -1,20 +1,25 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { WorkspaceLogo } from './WorkspaceLogo';
+import { WorkspaceSelector } from './WorkspaceSelector';
 
 export default {
-  title: 'Organisms / UI / Workspace / Logo',
-  component: WorkspaceLogo,
+  title: 'Organisms / UI / Workspace / Selector',
+  component: WorkspaceSelector,
 } as Meta;
 
-export const Normal: StoryFn = () => (
-  <WorkspaceLogo
-    Heading="h1"
-    activeWorkspace={{
-      name: 'Active Workspace',
-      id: '42',
-      membersCount: 1,
-      sections: [],
-    }}
-    allWorkspaces={[{ id: '0', name: 'Other Workspace', membersCount: 2 }]}
+export const Free: StoryFn = () => (
+  <WorkspaceSelector
+    name="Free Workspace"
+    membersCount={1}
+    isPremium={false}
+    MenuComponent={null}
+  />
+);
+
+export const Premium: StoryFn = () => (
+  <WorkspaceSelector
+    name="Premium Workspace"
+    membersCount={5}
+    isPremium={true}
+    MenuComponent={null}
   />
 );
