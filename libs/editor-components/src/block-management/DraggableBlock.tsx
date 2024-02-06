@@ -195,7 +195,10 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       if (!sidebarData.isSidebarOpen()) {
         sidebarData.toggleSidebar('annotations');
       }
-      setShowNewComment(true);
+      // TODO if I don't do this, then creating a new comment with the sidebar closed never brings up new comment. Come back and fix this properly.
+      setTimeout(() => {
+        setShowNewComment(true);
+      }, 250);
     }, [setShowNewComment]);
 
     const handleDuplicate = useCallback(() => {
