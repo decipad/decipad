@@ -53,6 +53,7 @@ const sidebarStyles = css({
 
 interface DashboardProps {
   readonly SidebarComponent: ReactNode;
+  // We'll need this in future, but right now we pass null
   readonly MetaComponent: ReactNode;
   readonly children: ReactNode | ReactNode[];
 }
