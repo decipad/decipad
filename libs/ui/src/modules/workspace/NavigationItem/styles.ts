@@ -8,9 +8,7 @@ export const Item = styled.button({
   width: '100%',
 
   cursor: 'pointer',
-  border: '1px solid red',
-  padding: '8px',
-  borderRadius: 12,
+
   transition: 'background-color 150ms ease-out',
   '&:hover, &:focus': {
     backgroundColor: 'var(--backgroundSubdued)',

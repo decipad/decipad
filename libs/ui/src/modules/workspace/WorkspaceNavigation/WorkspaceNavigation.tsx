@@ -3,11 +3,9 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { CreateSectionMutation } from '@decipad/graphql-client';
 import { useActiveElement, useStripeLinks } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
-import { css } from '@emotion/react';
 import { FC, useContext, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
-  Divider,
   Dot,
   ExternalHrefIcon,
   MenuItem,
@@ -30,10 +28,8 @@ import {
 
 import {
   OpaqueColor,
-  cssVar,
   hexToOpaqueColor,
   opaqueColorToHex,
-  smallScreenQuery,
 } from '../../../primitives';
 import { CreateOrEditSectionModal } from '../CreateOrEditSectionModal/CreateOrEditSectionModal';
 import {
@@ -50,31 +46,7 @@ import {
   WorkspaceMeta,
 } from '../DashboardSidebar/DashboardSidebar';
 import { SectionItem } from '../SectionItem/SectionItem';
-
-const workspaceNavContainerStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2px',
-});
-
-const itemTextStyles = css({
-  padding: '8px 0',
-
-  '& > svg': {
-    marginRight: '8px',
-    height: '18px',
-    width: '18px',
-  },
-});
-const hrStyles = css({
-  padding: '12px 0',
-  textOverflow: 'ellipsis',
-  transform: 'translateX(-15px)',
-  width: 'calc(100% + 30px)',
-  hr: {
-    boxShadow: `0 0 0 0.5px ${cssVar('borderSubdued')}`,
-  },
-});
+import * as Styled from './styles';
 
 interface WorkspaceNavigationProps {
   readonly activeWorkspace: WorkspaceMeta;
@@ -88,24 +60,6 @@ interface WorkspaceNavigationProps {
   ) => Promise<any>;
   readonly onShowFeedback: () => void;
 }
-
-const NavSpacer = () => (
-  <div
-    css={{
-      flex: 1,
-      [smallScreenQuery]: {
-        flex: 0,
-        minHeight: '24px',
-      },
-    }}
-  />
-);
-const NavDivider = () => (
-  <div role="presentation" css={hrStyles}>
-    <Divider />
-  </div>
-);
-
 export const WorkspaceNavigation = ({
   activeWorkspace,
   onDeleteSection,
@@ -149,7 +103,7 @@ export const WorkspaceNavigation = ({
   const { customerPortalLink, paymentLink } = useStripeLinks(activeWorkspace);
 
   return (
-    <nav css={workspaceNavContainerStyles}>
+    <nav>
       <NavigationList>
         {showAdminSettings && (
           <NavigationItem
@@ -159,33 +113,33 @@ export const WorkspaceNavigation = ({
                   href={activeWorkspaceRoute.members({}).$}
                   isActive={isSharedPage}
                 >
-                  <span
-                    data-testid="manage-workspace-members"
-                    css={itemTextStyles}
-                  >
-                    <Users />
+                  <Styled.ItemWrapper data-testid="manage-workspace-members">
+                    <Styled.IconWrapper>
+                      <Users />
+                    </Styled.IconWrapper>
                     Manage members
-                  </span>
+                  </Styled.ItemWrapper>
                 </NavigationItem>
 
                 {!activeWorkspace.isPremium && paymentLink && (
                   <NavigationItem href={activeWorkspaceRoute.members({}).$}>
-                    <span
-                      css={itemTextStyles}
-                      data-testid="workspace_upgrade_pro"
-                    >
-                      <DeciBoxes />
+                    <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
+                      <Styled.IconWrapper>
+                        <DeciBoxes />
+                      </Styled.IconWrapper>
                       Upgrade to Pro
-                    </span>
+                    </Styled.ItemWrapper>
                   </NavigationItem>
                 )}
 
                 {activeWorkspace.isPremium && customerPortalLink && (
                   <NavigationItem href={customerPortalLink}>
-                    <span css={itemTextStyles}>
-                      <DollarCircle />
+                    <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
+                      <Styled.IconWrapper>
+                        <DollarCircle />
+                      </Styled.IconWrapper>
                       Billing settings
-                    </span>
+                    </Styled.ItemWrapper>
                   </NavigationItem>
                 )}
 
@@ -193,28 +147,34 @@ export const WorkspaceNavigation = ({
                   href={activeWorkspaceRoute.edit({}).$}
                   isActive={isSharedPage}
                 >
-                  <span css={itemTextStyles}>
-                    <Gear />
+                  <Styled.ItemWrapper>
+                    <Styled.IconWrapper>
+                      <Gear />
+                    </Styled.IconWrapper>
                     Workspace settings
-                  </span>
+                  </Styled.ItemWrapper>
                 </NavigationItem>
 
                 <NavigationItem
                   href={activeWorkspaceRoute.connections({}).codeSecrets({}).$}
                   isActive={isSharedPage}
                 >
-                  <span css={itemTextStyles}>
-                    <Key />
-                    Data Connections
-                  </span>
+                  <Styled.ItemWrapper>
+                    <Styled.IconWrapper>
+                      <Key />
+                    </Styled.IconWrapper>
+                    <Styled.TextWrapper>Data Connections</Styled.TextWrapper>
+                  </Styled.ItemWrapper>
                 </NavigationItem>
               </>
             }
           >
-            <span css={itemTextStyles}>
-              <Gear />
+            <Styled.ItemWrapper>
+              <Styled.IconWrapper>
+                <Gear />
+              </Styled.IconWrapper>
               Settings
-            </span>
+            </Styled.ItemWrapper>
           </NavigationItem>
         )}
 
@@ -225,16 +185,12 @@ export const WorkspaceNavigation = ({
                 href={activeWorkspaceRoute.$}
                 isActive={isHomePage}
               >
-                <span
-                  css={[
-                    itemTextStyles,
-                    isHomePage && { color: cssVar('textTitle') },
-                  ]}
-                  data-testid="my-notebooks-button"
-                >
-                  <Home />
-                  My Notebooks
-                </span>
+                <Styled.ItemWrapper data-testid="my-notebooks-button">
+                  <Styled.IconWrapper>
+                    <Home />
+                    My Notebooks
+                  </Styled.IconWrapper>
+                </Styled.ItemWrapper>
               </NavigationItem>
 
               {sectionsEnabled && (
@@ -295,7 +251,7 @@ export const WorkspaceNavigation = ({
                             </MenuItem>,
                           ]}
                         >
-                          <span css={itemTextStyles}>
+                          <span>
                             {selected ? (
                               <Dot
                                 color={
@@ -325,70 +281,65 @@ export const WorkspaceNavigation = ({
                     );
                   })}
                   <NavigationItem onClick={() => setOpenMenu(!openMenu)}>
-                    <div role="presentation" key="sections-part-0">
-                      <span ref={ref}>
+                    <Styled.ItemWrapper data-testid="new-section-button">
+                      <Styled.IconWrapper>
                         <Plus />
-                        <span
-                          css={itemTextStyles}
-                          data-testid="new-section-button"
-                        >
-                          New Section
-                        </span>
-                      </span>
-                    </div>
+                      </Styled.IconWrapper>
+                      New Section
+                    </Styled.ItemWrapper>
                   </NavigationItem>
                 </>
               )}
             </>
           }
         >
-          <span css={itemTextStyles}>
-            <DeciBoxes />
+          <Styled.ItemWrapper>
+            <Styled.IconWrapper>
+              <DeciBoxes />
+            </Styled.IconWrapper>
             Notebooks
-          </span>
+          </Styled.ItemWrapper>
         </NavigationItem>
 
         <NavigationItem
           href={activeWorkspaceRoute.shared({}).$}
           isActive={isSharedPage}
         >
-          <span
-            css={[
-              itemTextStyles,
-              isSharedPage && { color: cssVar('textTitle') },
-            ]}
-          >
-            <Users />
+          <Styled.ItemWrapper>
+            <Styled.IconWrapper>
+              <Users />
+            </Styled.IconWrapper>
             Shared with me
-          </span>
+          </Styled.ItemWrapper>
         </NavigationItem>
         <NavigationItem
           href={activeWorkspaceRoute.archived({}).$}
           isActive={isArchivePage}
         >
-          <span
-            css={[
-              itemTextStyles,
-              isArchivePage && { color: cssVar('textTitle') },
-            ]}
-          >
-            <Archive />
+          <Styled.ItemWrapper>
+            <Styled.IconWrapper>
+              <Archive />
+            </Styled.IconWrapper>
             Archived
-          </span>
+          </Styled.ItemWrapper>
         </NavigationItem>
 
         <NavigationItem href={'http://www.decipad.com/templates'}>
-          <span css={itemTextStyles}>
-            <Sparkles />
+          <Styled.ItemWrapper>
+            <Styled.IconWrapper>
+              <Sparkles />
+            </Styled.IconWrapper>
             Templates <ExternalHrefIcon />
-          </span>
+          </Styled.ItemWrapper>
         </NavigationItem>
 
         <NavigationItem href={docs({}).$}>
-          <span css={itemTextStyles}>
-            <Docs />
+          <Styled.ItemWrapper>
+            <Styled.IconWrapper>
+              <Docs />
+            </Styled.IconWrapper>
             Docs & Examples <ExternalHrefIcon />
-          </span>
+          </Styled.ItemWrapper>
         </NavigationItem>
         <NavigationItem
           key={'navfoot-feedback-1'}
@@ -400,12 +351,15 @@ export const WorkspaceNavigation = ({
             onShowFeedback?.();
           }}
         >
-          <Chat />
-          <span css={itemTextStyles}>Feedback</span>
+          <Styled.ItemWrapper>
+            <Styled.IconWrapper>
+              <Chat />
+            </Styled.IconWrapper>
+            Feedback
+          </Styled.ItemWrapper>
         </NavigationItem>
       </NavigationList>
 
-      <NavDivider />
       <WorkspaceAccount />
 
       {openMenu && (

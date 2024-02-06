@@ -1,5 +1,4 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 
 import { Anchor } from '../../../utils';
@@ -61,20 +60,9 @@ export const NavigationItem = ({
   return (
     <Styled.Container>
       {onClick ? (
-        <Styled.Item
-          css={[{ justifyContent: 'space-between' }]}
-          onClick={onButtonClick}
-        >
-          {children}
-        </Styled.Item>
+        <Styled.Item onClick={onButtonClick}>{children}</Styled.Item>
       ) : (
-        <Anchor
-          css={[{ justifyContent: 'space-between' }]}
-          activeStyles={css([{ color: 'red' }])}
-          href={href}
-        >
-          {children}
-        </Anchor>
+        <Anchor href={href}>{children}</Anchor>
       )}
     </Styled.Container>
   );
