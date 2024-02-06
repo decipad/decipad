@@ -202,7 +202,7 @@ process.on('unhandledRejection', (err) => {
         },
         {
           name: 'unban',
-          description: 'unbans the user',
+          description: 'unbans a user',
           type: 1,
           options: [
             {
@@ -223,6 +223,59 @@ process.on('unhandledRejection', (err) => {
             {
               name: 'email',
               description: 'The email address of the user',
+              required: true,
+              type: 3, // string
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'notebooks',
+      type: 1,
+      application_id: process.env.DISCORD_APP_ID,
+      description: 'manage notebooks',
+      options: [
+        {
+          name: 'ban',
+          description: 'bans a notebook',
+          type: 1,
+          options: [
+            {
+              name: 'url',
+              description: 'The url of the notebook to ban',
+              required: true,
+              type: 3, // string
+            },
+            {
+              name: 'reason',
+              description: 'The reason for the ban',
+              required: true,
+              type: 3, // string
+            },
+          ],
+        },
+        {
+          name: 'unban',
+          description: 'unbans a notebook',
+          type: 1,
+          options: [
+            {
+              name: 'url',
+              description: 'The url of the notebook to ban',
+              required: true,
+              type: 3, // string
+            },
+          ],
+        },
+        {
+          name: 'isbanned',
+          description: 'know if a given notebook is banned',
+          type: 1,
+          options: [
+            {
+              name: 'url',
+              description: 'The url of the notebook',
               required: true,
               type: 3, // string
             },

@@ -116,6 +116,7 @@ export type Pad = {
   icon?: string;
   tags?: string[];
   attachments?: Attachment[];
+  banned?: number;
 };
 
 export type Section = {
@@ -387,6 +388,11 @@ export interface PadRecord extends TableRecordBase {
   isTemplate?: number;
 
   gist?: 'ai';
+
+  banned?: number;
+  bannedReason?: string;
+  bannedBy?: string;
+  bannedWhen?: number | Date;
 }
 
 export interface SectionRecord extends TableRecordBase {

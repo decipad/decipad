@@ -224,6 +224,53 @@ export type BanCommandData = {
   name: 'ban';
   options: BanApplicationCommandDataOption[];
 };
+
+// notebooks
+
+export type NotebooksBanAddApplicationCommandDataOption = {
+  name: 'ban';
+  options: [
+    {
+      name: 'url';
+      value: string;
+    },
+    {
+      name: 'reason';
+      value: string;
+    }
+  ];
+};
+
+export type NotebooksUnbanAddApplicationCommandDataOption = {
+  name: 'unban';
+  options: [
+    {
+      name: 'url';
+      value: string;
+    }
+  ];
+};
+
+export type NotebooksIsBannedRemoveApplicationCommandDataOption = {
+  name: 'isbanned';
+  options: [
+    {
+      name: 'url';
+      value: string;
+    }
+  ];
+};
+
+export type NotebooksApplicationCommandDataOption =
+  | NotebooksBanAddApplicationCommandDataOption
+  | NotebooksUnbanAddApplicationCommandDataOption
+  | NotebooksIsBannedRemoveApplicationCommandDataOption;
+
+export type NotebooksCommandData = {
+  name: 'notebooks';
+  options: NotebooksApplicationCommandDataOption[];
+};
+
 // ----------
 
 export type ApplicationCommandDataOption =
@@ -241,7 +288,8 @@ export type ApplicationCommandData =
   | SuperadminsCommandData
   | TemplatesCommandData
   | FeatureCommandData
-  | BanCommandData;
+  | BanCommandData
+  | NotebooksCommandData;
 
 export type Command = APIBaseInteraction<
   InteractionType.ApplicationCommand,

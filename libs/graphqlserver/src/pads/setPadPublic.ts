@@ -51,6 +51,10 @@ export const setPadPublic: MutationResolvers['setPadPublic'] = async (
     throw new UserInputError('No such pad');
   }
 
+  if (pad.banned) {
+    throw new UserInputError('Pad is banned');
+  }
+
   const isPublic = publishState !== 'PRIVATE';
   const userAllowsPublicHighlighting = publishState === 'PUBLICLY_HIGHLIGHTED';
 

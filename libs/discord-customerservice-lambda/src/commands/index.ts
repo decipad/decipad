@@ -4,6 +4,7 @@ import superadmins from './superadmins';
 import templates from './templates';
 import feature from './feature';
 import ban from './ban';
+import notebooks from './notebooks';
 
 export default {
   allowlist,
@@ -12,4 +13,5 @@ export default {
   templates,
   feature,
   ban,
+  notebooks,
 };
