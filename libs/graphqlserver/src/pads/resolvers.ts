@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { badRequest, unauthorized } from '@hapi/boom';
+import { badRequest, unauthorized, internal } from '@hapi/boom';
 import { Doc as YDoc, applyUpdate } from 'yjs';
 import { DynamoDbQuery, PadRecord } from '@decipad/backendtypes';
 import tables, { paginate } from '@decipad/tables';
@@ -41,6 +41,7 @@ import {
   Workspace,
 } from '@decipad/graphqlserver-types';
 import { claimNotebook } from './claimNotebook';
+import { PublishedVersionName } from '@decipad/interfaces';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -176,7 +177,19 @@ const resolvers: Resolvers = {
 
       await claimNotebook(context.user.id, notebookId);
 
-      return true;
+      // We refetch the notebook to get an updated version
+      // After our changes in `claimNotebook`.
+      const modifiedPad = await padResource.getById(
+        _,
+        { id: toClaimNotebook.id },
+        context
+      );
+
+      if (modifiedPad == null) {
+        throw internal('Could not get notebook');
+      }
+
+      return modifiedPad;
     },
   },
 
@@ -279,7 +292,7 @@ const resolvers: Resolvers = {
       const snapshotName =
         (permissionType == null || permissionType === 'READ') &&
         !context.snapshotName
-          ? 'Published 1'
+          ? PublishedVersionName.Published
           : context.snapshotName;
       const initialState = await getNotebookInitialState(pad.id, snapshotName);
       if (initialState.length >= MAX_INITIAL_STATE_PAYLOAD_SIZE) {

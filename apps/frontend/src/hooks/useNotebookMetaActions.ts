@@ -1,5 +1,5 @@
 /* eslint-disable prefer-destructuring */
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   useCreateOrUpdateNotebookSnapshotMutation,
@@ -19,16 +19,14 @@ import {
   exportNotebookBackups,
   useMutationResultHandler,
 } from '../utils';
-import { NotebookMetaActionsReturn } from '@decipad/interfaces';
-import { useNotebookMetaData } from '@decipad/react-contexts';
+import {
+  NotebookMetaActionsReturn,
+  PublishedVersionName,
+} from '@decipad/interfaces';
 import { getLocalNotebookUpdates } from '@decipad/docsync';
 import { captureException } from '@sentry/browser';
-import * as Y from 'yjs';
-import { toSlateDoc } from '@decipad/slate-yjs';
-import { canonicalize } from 'json-canonicalize';
-import md5 from 'md5';
 
-const SNAPSHOT_NAME = 'Published 1';
+const SNAPSHOT_NAME = PublishedVersionName.Published;
 
 /**
  * Hook that provides actions to edit meta information about the notebook.
@@ -40,7 +38,6 @@ export function useNotebookMetaActions(
 ): NotebookMetaActionsReturn {
   const nav = useNavigate();
   const toast = useToast();
-  const [hasPublished] = useNotebookMetaData((s) => [s.hasPublished]);
 
   const deleteNotebook = useMutationResultHandler(
     useUpdateNotebookArchiveMutation()[1],
@@ -205,44 +202,47 @@ export function useNotebookMetaActions(
     [duplicateNotebook, nav, toast]
   );
 
-  const onUpdatePublishState = useCallback<
-    NotebookMetaActionsReturn['onUpdatePublishState']
-  >(
-    async (notebookId, publishState) => {
-      if (publishState === 'PRIVATE') {
-        await remoteUpdateNotebookPublishState({
-          id: notebookId,
-          publishState,
-        });
-        return;
-      }
+  /**
+   * Prevents the user from calling this function multiple times,
+   * before the mutation returns.
+   */
+  const isPublishingMutex = useRef(false);
 
-      // Let other parts of the UI know that we have published a new version
-      hasPublished.next(undefined);
+  const onPublishNotebook = useCallback<
+    NotebookMetaActionsReturn['onPublishNotebook']
+  >(
+    async (notebookId) => {
+      if (isPublishingMutex.current) return;
+      isPublishingMutex.current = true;
+
       const localState = await getLocalNotebookUpdates(notebookId);
 
-      let checksumLocal: string | undefined;
-      if (localState) {
-        const doc = new Y.Doc();
-        Y.applyUpdate(doc, localState);
-        const canonicalizedObj = canonicalize(toSlateDoc(doc.getArray()));
-        checksumLocal = md5(canonicalizedObj);
-      }
+      const base64State =
+        localState && Buffer.from(localState).toString('base64');
 
       await createOrUpdateSnapshot({
         params: {
           notebookId,
           snapshotName: SNAPSHOT_NAME,
-          remoteState: localState && Buffer.from(localState).toString('base64'),
-          localVersionHash: checksumLocal,
+          remoteState: base64State,
         },
       });
+
+      isPublishingMutex.current = false;
+    },
+    [createOrUpdateSnapshot]
+  );
+
+  const onUpdatePublishState = useCallback<
+    NotebookMetaActionsReturn['onUpdatePublishState']
+  >(
+    async (notebookId, publishState) => {
       await remoteUpdateNotebookPublishState({
         id: notebookId,
         publishState,
       });
     },
-    [createOrUpdateSnapshot, hasPublished, remoteUpdateNotebookPublishState]
+    [remoteUpdateNotebookPublishState]
   );
 
   return {
@@ -255,5 +255,6 @@ export function useNotebookMetaActions(
     onChangeStatus,
     onDuplicateNotebook,
     onUpdatePublishState,
+    onPublishNotebook,
   };
 }

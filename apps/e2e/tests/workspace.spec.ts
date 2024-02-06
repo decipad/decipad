@@ -1,5 +1,5 @@
 import { expect, test, Page } from './manager/decipad-tests';
-import { snapshot } from '../utils/src';
+import { Timeouts, snapshot } from '../utils/src';
 
 test('Section creation', async ({ randomFreeUser }) => {
   const { page, workspace } = randomFreeUser;
@@ -154,6 +154,9 @@ test('Dashboard operations', async ({
       page.waitForNavigation({ url: '/n/*' }),
     ]);
 
+    // Waits for docsync to send updates through.
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.syncDelay);
     await page.goBack();
   });
 
@@ -361,6 +364,7 @@ test('reader and collaborator permissions', async ({
   await test.step('collaborator checks', async () => {
     await anotherRandomFreeUser.page.goto(notebook);
     await anotherRandomFreeUser.notebook.waitForEditorToLoad();
+
     await expect(
       anotherRandomFreeUser.page.getByText('You are in reading mode')
     ).toBeHidden();
