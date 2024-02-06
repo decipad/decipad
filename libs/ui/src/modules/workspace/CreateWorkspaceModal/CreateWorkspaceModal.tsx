@@ -37,12 +37,9 @@ export const CreateWorkspaceModal = ({
   );
 
   return (
-    <ClosableModal
-      {...props}
-      title="Create New Workspace"
-      closeAction={closeHref}
-    >
+    <ClosableModal {...props} title="" closeAction={closeHref}>
       <form css={formWrapperStyle} onSubmit={handleSubmit}>
+        <h1>Choose a plan</h1>
         <InputField
           size="small"
           required
@@ -51,6 +48,29 @@ export const CreateWorkspaceModal = ({
           value={name}
           onChange={setName}
         />
+        <div css={planSelectionStyle}>
+          <div>
+            <input type="radio" name="plan" />
+            <div>
+              <p>Professional</p>
+              <p>No limits and all that stuff</p>
+            </div>
+          </div>
+          <div>
+            <input type="radio" name="plan" />
+            <div>
+              <p>Team</p>
+              <p>really good</p>
+            </div>
+          </div>
+          <div>
+            <input type="radio" name="plan" />
+            <div>
+              <p>Enterprise</p>
+              <p>looking at amazon</p>
+            </div>
+          </div>
+        </div>
         <div css={createWorkspaceButtonStyle}>
           <Button
             submit
@@ -72,10 +92,27 @@ export const CreateWorkspaceModal = ({
 const formWrapperStyle = css({
   display: 'grid',
   rowGap: '26px',
+  h1: {
+    fontSize: '48px',
+  },
 });
 
 const createWorkspaceButtonStyle = css({
   display: 'flex',
   gap: '8px',
   button: { flexGrow: 0 },
+});
+
+const planSelectionStyle = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '24px',
+  '& > div': {
+    display: 'flex',
+    gap: '16px',
+    'div:': {
+      display: 'flex',
+      flexDirection: 'column',
+    },
+  },
 });
