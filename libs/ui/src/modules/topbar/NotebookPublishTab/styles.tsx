@@ -3,6 +3,7 @@ import { css } from '@emotion/react';
 import {
   componentCssVars,
   cssVar,
+  p13Medium,
   p13Regular,
   p14Bold,
   p14Medium,
@@ -153,11 +154,10 @@ export const publishMode = css({
   '& > div': {
     display: 'flex',
     flexDirection: 'column',
-    gap: '4px',
+    gap: '6px',
   },
   p: {
-    ...p13Regular,
-    fontWeight: 700,
+    ...p13Medium,
     display: 'flex',
     alignItems: 'center',
     gap: '4px',
