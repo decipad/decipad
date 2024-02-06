@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC, useCallback, useMemo, useState } from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CreateSectionMutation,
   Workspace,
@@ -18,6 +18,7 @@ import useMediaQuery from '../../../hooks/useMediaQuery';
 import { useLocalStorage } from '@decipad/react-utils';
 import { WorkspaceNavigation } from '../WorkspaceNavigation/WorkspaceNavigation';
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
+import { useLocation } from 'react-router-dom';
 
 export type Section = {
   id: string;
@@ -74,9 +75,10 @@ export const DashboardSidebar = ({
   const SELECTED_WORKSPACE_KEY = 'selectedWorkspace';
 
   const isMobile = useMediaQuery(smallScreenQuery);
-  const [snap, setSnap] = useState<number | string | null>(1);
 
   const [, setSelectedWorkspace] = useLocalStorage(SELECTED_WORKSPACE_KEY, '');
+
+  const [openDrawer, setOpenDrawer] = useState(false);
 
   const handleSelectWorkspace = useCallback(
     (id: string) => {
@@ -86,21 +88,32 @@ export const DashboardSidebar = ({
     [setSelectedWorkspace, onNavigateWorkspace]
   );
 
-  const calculatedSnap = useMemo(
-    () => workspaces.length * 52 + 240,
-    [workspaces.length]
-  );
+  const location = useLocation();
+
+  // close the drawer when the location changes
+  useEffect(() => {
+    setOpenDrawer(false);
+  }, [location]);
+
+  const withCloseDrawer = <T extends any[]>(fn: (...args: T) => void) => {
+    return (...args: T) => {
+      fn(...args);
+
+      setOpenDrawer(false);
+    };
+  };
 
   if (isMobile) {
     return (
       <Drawer.Root
         shouldScaleBackground
-        snapPoints={[`${calculatedSnap}px`, 1]}
-        activeSnapPoint={snap}
-        setActiveSnapPoint={setSnap}
+        modal={false}
+        direction="left"
+        open={openDrawer}
+        onOpenChange={setOpenDrawer}
       >
         <Drawer.Trigger asChild>
-          <Styled.ToggleButton>Open Menu {calculatedSnap}</Styled.ToggleButton>
+          <Styled.ToggleButton>Open Menu</Styled.ToggleButton>
         </Drawer.Trigger>
         <Drawer.Portal>
           <Drawer.Content
@@ -109,34 +122,20 @@ export const DashboardSidebar = ({
               left: 0,
               right: 0,
               bottom: 0,
-              padding: '24px 0px 0px',
+              top: 0,
+              padding: '0px 24px 0px 0px',
               height: '100vh',
             }}
           >
             <Styled.DrawerContainer>
               <Styled.SidebarWrapper>
-                {/* <MobileWorkspaceSelector {...props} isCollapsed={snap !== 1} /> */}
-                {snap === 1 ? (
-                  <WorkspaceSelector
-                    name={activeWorkspace.name}
-                    membersCount={activeWorkspace.membersCount ?? 1}
-                    isPremium={!!activeWorkspace.isPremium}
-                    MenuComponent={
-                      <WorkspaceMenu
-                        workspaces={workspaces}
-                        onCreateWorkspace={onCreateWorkspace}
-                        onSelectWorkspace={handleSelectWorkspace}
-                      />
-                    }
-                  />
-                ) : (
-                  <WorkspaceMenu
-                    workspaces={workspaces}
-                    onCreateWorkspace={onCreateWorkspace}
-                    onSelectWorkspace={handleSelectWorkspace}
-                  />
-                )}
+                <WorkspaceMenu
+                  workspaces={workspaces}
+                  onCreateWorkspace={withCloseDrawer(onCreateWorkspace)}
+                  onSelectWorkspace={withCloseDrawer(handleSelectWorkspace)}
+                />
 
+                <Styled.Separator />
                 <WorkspaceNavigation
                   {...props}
                   activeWorkspace={activeWorkspace}

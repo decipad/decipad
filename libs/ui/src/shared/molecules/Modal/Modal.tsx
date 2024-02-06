@@ -28,38 +28,6 @@ const overlayStyles = css({
   display: 'grid',
 });
 
-const animationsDialog = css({
-  '@keyframes fadeIn': {
-    from: {
-      opacity: 0,
-    },
-
-    to: {
-      opacity: 1,
-    },
-  },
-
-  animationName: 'fadeIn',
-  animationDuration: '150ms',
-  animationTimingFunction: 'ease-in-out',
-  animationFillMode: 'both',
-});
-
-const animationsOverlay = css({
-  '@keyframes fadeIn': {
-    from: {
-      opacity: 0,
-    },
-    to: {
-      opacity: 1,
-    },
-  },
-
-  animationName: 'fadeIn',
-  animationDuration: '0.3s',
-  animationFillMode: 'both',
-});
-
 export const modalDialogStyles = css(
   {
     gridArea: '1 / 1',

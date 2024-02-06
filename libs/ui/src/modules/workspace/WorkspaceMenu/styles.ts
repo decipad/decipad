@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { deciOverflowYStyles } from '../../../styles/scrollbars';
-import { cssVar, p14Medium } from '../../../primitives';
+import { cssVar, p14Medium, smallScreenQuery } from '../../../primitives';
 
 export const MenuWrapper = styled.div(
   {
@@ -14,6 +14,12 @@ export const MenuWrapper = styled.div(
     width: '100%',
     minWidth: 256,
     padding: 8,
+
+    [smallScreenQuery]: {
+      padding: 0,
+      border: 'none',
+      borderRadius: 0,
+    },
   },
   deciOverflowYStyles
 );

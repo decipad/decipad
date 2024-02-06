@@ -16,7 +16,7 @@ export const ToggleButton = styled.button(p13Bold, {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: cssVar('backgroundSubdued'),
+  backgroundColor: cssVar('backgroundHeavy'),
   border: 'none',
   outline: 'none',
   cursor: 'pointer',
