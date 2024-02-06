@@ -37,7 +37,7 @@ export const useTabNavigate = (isReadOnly: boolean): UseTabNavigateResult => {
     if (!routeParams.tab && defaultTabId) {
       go({ tab: defaultTabId }, true);
     }
-  }, [defaultTabId, go, nav, routeParams, tabs]);
+  }, [defaultTabId, go, routeParams.tab]);
 
   const navigateToTab = useCallback(
     (tabId: string) => {
