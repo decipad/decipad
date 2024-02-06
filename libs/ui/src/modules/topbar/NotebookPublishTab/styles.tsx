@@ -207,12 +207,12 @@ export interface NotebookPublishTabProps {
   readonly publishedVersionState: PublishedVersionState;
   readonly link: string;
   readonly currentSnapshot:
-  | {
-    createdAt?: string;
-    updatedAt?: string;
-    snapshotName?: string;
-  }
-  | undefined;
+    | {
+        createdAt?: string;
+        updatedAt?: string;
+        snapshotName?: string;
+      }
+    | undefined;
   readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
   readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
 }
