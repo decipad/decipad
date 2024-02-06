@@ -4,8 +4,9 @@ import { noop } from '@decipad/utils';
 import { WorkspaceItem } from '../WorkspaceItem/WorkspaceItem';
 
 import * as Styled from './styles';
-import { WorkspaceMeta } from '../DashboardSidebar/DashboardSidebar';
+
 import { Button } from 'libs/ui/src/shared';
+import { WorkspaceMeta } from 'libs/ui/src/types';
 
 interface WorkspaceMenuProps {
   readonly workspaces: WorkspaceMeta[];

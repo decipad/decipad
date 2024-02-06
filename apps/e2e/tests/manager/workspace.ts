@@ -112,6 +112,7 @@ export class Workspace {
       create: true,
     }
   ) {
+    await this.page.getByTestId('my-notebooks').click();
     await this.page
       .getByTestId('new-section-button')
       .click({ timeout: LONG_TIMEOUT });
@@ -318,6 +319,7 @@ export class Workspace {
    * @param role - role of user to add
    */
   async addWorkspaceMember(email: string, role: 'Admin' | 'Member' = 'Member') {
+    await this.page.getByTestId('settings-and-members').click();
     await this.page.getByTestId('manage-workspace-members').click();
     await this.page.locator('input[type="email"]').fill(email);
 

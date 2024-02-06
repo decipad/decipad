@@ -2,7 +2,6 @@
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CreateSectionMutation,
-  Workspace,
   useWorkspacePermission,
 } from '@decipad/graphql-client';
 
@@ -20,27 +19,7 @@ import { WorkspaceNavigation } from '../WorkspaceNavigation/WorkspaceNavigation'
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
 import { useLocation } from 'react-router-dom';
 import { SidebarOpen } from 'libs/ui/src/icons';
-
-export type Section = {
-  id: string;
-  name: string;
-  color: string;
-};
-
-export type SectionRecord = {
-  name: string;
-  color: string;
-  workspaceId: string;
-};
-
-export type WorkspaceMeta = Pick<
-  Workspace,
-  'id' | 'name' | 'membersCount' | 'isPremium'
-> & {
-  readonly sections: Section[];
-} & {
-  readonly isSelected: boolean;
-};
+import { SectionRecord, WorkspaceMeta } from 'libs/ui/src/types/workspaces';
 
 type DashboardSidebarProps = {
   readonly name: string | undefined;

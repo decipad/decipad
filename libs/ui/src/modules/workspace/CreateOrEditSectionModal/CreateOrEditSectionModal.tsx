@@ -102,7 +102,7 @@ export const CreateOrEditSectionModal = ({
             })}
           </div>
           <Button type="secondary" submit disabled={!name || isSubmitting}>
-            {term} folder
+            {term} Folder
           </Button>
         </form>
       </ClosableModal>

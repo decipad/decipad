@@ -33,15 +33,12 @@ import {
   hexBaseSwatches,
   swatchNames,
 } from '../../../utils';
-import {
-  Section,
-  SectionRecord,
-  WorkspaceMeta,
-} from '../DashboardSidebar/DashboardSidebar';
+
 import { SectionItem } from '../SectionItem/SectionItem';
 import * as Styled from './styles';
 import { NavigationList } from '../NavigationList/NavigationList';
 import { NavigationItem } from '../NavigationItem/NavigationItem';
+import { Section, SectionRecord, WorkspaceMeta } from 'libs/ui/src/types';
 
 interface WorkspaceNavigationProps {
   readonly activeWorkspace: WorkspaceMeta;
@@ -104,6 +101,7 @@ export const WorkspaceNavigation = ({
         {showAdminSettings && (
           <NavigationItem
             key="settings-and-members"
+            data-testid="settings-and-members"
             items={[
               <NavigationItem
                 href={activeWorkspaceRoute.members({}).$}
@@ -165,6 +163,7 @@ export const WorkspaceNavigation = ({
         <NavigationItem
           href={activeWorkspaceRoute.$}
           key="notebooks"
+          data-testid="my-notebooks"
           items={[
             sections.map((section) => {
               const selected =
