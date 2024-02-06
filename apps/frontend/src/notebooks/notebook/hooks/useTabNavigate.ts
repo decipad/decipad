@@ -1,6 +1,6 @@
 import { useTabs } from '@decipad/editor-hooks';
 import { useCallback, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { notebooks } from '@decipad/routing';
 import { useRouteParams } from 'typesafe-routes/react-router';
 
@@ -16,38 +16,49 @@ export const useTabNavigate = (isReadOnly: boolean): UseTabNavigateResult => {
   const tabs = useTabs(isReadOnly);
   const routeParams = useRouteParams(notebooks({}).notebook);
   const nav = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const defaultTabId = tabs.at(0)?.id;
 
+  const notebookNav = notebooks({}).notebook;
+  const go = useCallback(
+    (params: Partial<Parameters<typeof notebookNav>[0]>, replace = false) => {
+      nav(
+        `${
+          notebookNav({ ...routeParams, ...params }).$
+        }?${searchParams.toString()}`,
+        { replace }
+      );
+    },
+    [nav, notebookNav, routeParams, searchParams]
+  );
+
   useEffect(() => {
     if (!routeParams.tab && defaultTabId) {
-      nav(notebooks({}).notebook({ ...routeParams, tab: defaultTabId }).$, {
-        replace: true,
-      });
+      go({ tab: defaultTabId }, true);
     }
-  }, [defaultTabId, nav, routeParams, tabs]);
+  }, [defaultTabId, go, nav, routeParams, tabs]);
 
   const navigateToTab = useCallback(
     (tabId: string) => {
-      nav(notebooks({}).notebook({ ...routeParams, tab: tabId }).$);
+      go({ tab: tabId });
     },
-    [nav, routeParams]
+    [go]
   );
 
   const changeNotebookTitle = useCallback(
     (newTitle: string) => {
-      nav(
-        notebooks({}).notebook({
-          ...routeParams,
+      go(
+        {
           notebook: {
             ...routeParams.notebook,
             name: newTitle,
           },
-        }).$,
-        { replace: true }
+        },
+        true
       );
     },
-    [nav, routeParams]
+    [go, routeParams.notebook]
   );
 
   return useMemo(
