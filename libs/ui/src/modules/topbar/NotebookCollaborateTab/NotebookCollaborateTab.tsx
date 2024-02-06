@@ -49,7 +49,6 @@ const inputContainerStyles = css({
   },
 
   input: {
-    paddingRight: '112px',
     border: 0,
   },
 });
