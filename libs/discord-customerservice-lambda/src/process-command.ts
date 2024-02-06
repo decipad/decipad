@@ -46,6 +46,9 @@ async function parseAndReplyToCommand(command: Command): Promise<string> {
     case 'ban': {
       return commands.ban(commandData.options, context);
     }
+    case 'notebooks': {
+      return commands.notebooks(commandData.options, context);
+    }
     default: {
       throw notImplemented(
         `command not recognized: ${(commandData as Command['data'])?.name}`
