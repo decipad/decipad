@@ -9,6 +9,13 @@ enum SubscriptionStatus {
   paused
 }
 
+enum SubscriptionPlansNames {
+  free
+  personal
+  team
+  enterprise
+}
+
 enum SubscriptionPaymentStatus {
   paid
   unpaid
@@ -21,6 +28,7 @@ type WorkspaceSubscription {
   paymentLink: String!
   status: SubscriptionStatus
   workspace: Workspace
+  plan: SubscriptionPlansNames
   seats: Int
   credits: Int
   queries: Int
