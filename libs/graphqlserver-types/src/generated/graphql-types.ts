@@ -560,6 +560,7 @@ export type Pad = {
   access: ResourceAccess;
   archived?: Maybe<Scalars['Boolean']['output']>;
   attachments: Array<Attachment>;
+  banned?: Maybe<Scalars['Boolean']['output']>;
   createdAt: Scalars['DateTime']['output'];
   document: Scalars['String']['output'];
   gist?: Maybe<Gist>;
@@ -943,6 +944,7 @@ export type SubscriptionPlan = {
   key: Scalars['String']['output'];
   paymentLink?: Maybe<Scalars['String']['output']>;
   price?: Maybe<Scalars['Int']['output']>;
+  pricePerSeat?: Maybe<Scalars['Int']['output']>;
   queries?: Maybe<Scalars['Int']['output']>;
   seats?: Maybe<Scalars['Int']['output']>;
   storage?: Maybe<Scalars['Int']['output']>;
@@ -1451,6 +1453,7 @@ export type PadResolvers<ContextType = GraphqlContext, ParentType extends Resolv
   access?: Resolver<ResolversTypes['ResourceAccess'], ParentType, ContextType>;
   archived?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   attachments?: Resolver<Array<ResolversTypes['Attachment']>, ParentType, ContextType>;
+  banned?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   document?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   gist?: Resolver<Maybe<ResolversTypes['Gist']>, ParentType, ContextType>;
@@ -1701,6 +1704,7 @@ export type SubscriptionPlanResolvers<ContextType = GraphqlContext, ParentType e
   key?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   paymentLink?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   price?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  pricePerSeat?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   queries?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   seats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   storage?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;

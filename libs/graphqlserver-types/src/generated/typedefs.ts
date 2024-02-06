@@ -267,6 +267,8 @@ type Pad {
   snapshots: [PadSnapshot!]!
   document: String!
   isTemplate: Boolean
+
+  banned: Boolean
 }
 
 type PagedPadResult {
@@ -416,6 +418,7 @@ type SubscriptionPlan {
   id: ID!
   key: String!
   isDefault: Boolean
+  pricePerSeat: Int
 }
 
 extend type Query {

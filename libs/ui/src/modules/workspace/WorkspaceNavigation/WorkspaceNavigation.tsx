@@ -23,11 +23,8 @@ import {
   ArrowDiagonalTopRight,
 } from '../../../icons';
 
-import {
-  OpaqueColor,
-  hexToOpaqueColor,
-  opaqueColorToHex,
-} from '../../../primitives';
+import { hexToOpaqueColor, opaqueColorToHex } from '../../../primitives';
+import { OpaqueColor } from '@decipad/utils';
 import { CreateOrEditSectionModal } from '../CreateOrEditSectionModal/CreateOrEditSectionModal';
 import {
   AvailableSwatchColor,
