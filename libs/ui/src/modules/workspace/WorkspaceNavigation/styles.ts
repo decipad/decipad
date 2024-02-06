@@ -1,13 +1,21 @@
 import styled from '@emotion/styled';
 import { p15Medium } from 'libs/ui/src/primitives';
 
+export const Container = styled.div({
+  width: '100%',
+  flex: 1,
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+});
+
 export const ItemWrapper = styled.div({
   width: '100%',
   display: 'grid',
   justifyItems: 'flex-start',
   alignItems: 'center',
   gridTemplateColumns: '24px auto',
-  padding: 4,
+  padding: 6,
   gap: 2,
 });
 

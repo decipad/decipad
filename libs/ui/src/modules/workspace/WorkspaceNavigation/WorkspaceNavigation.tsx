@@ -4,7 +4,7 @@ import { CreateSectionMutation } from '@decipad/graphql-client';
 import { useStripeLinks } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
 import { FC, useContext, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Dot, ExternalHrefIcon, MenuItem } from '../../../shared';
 import {
   Archive,
@@ -71,15 +71,6 @@ export const WorkspaceNavigation = ({
 
   const navigate = useNavigate();
 
-  const { '*': maybeWorkspaceFolder } = useParams();
-
-  const isArchivePage = maybeWorkspaceFolder === 'archived';
-  const isSharedPage = maybeWorkspaceFolder === 'shared';
-
-  const isHomePage = !isArchivePage && !isSharedPage;
-
-  const sectionsEnabled = !isArchivePage;
-
   const [sectionStore, setSectionStore] = useState({
     name: 'My Section',
     color: 'Malibu' as AvailableSwatchColor,
@@ -95,71 +86,58 @@ export const WorkspaceNavigation = ({
   const { customerPortalLink, paymentLink } = useStripeLinks(activeWorkspace);
 
   return (
-    <nav>
+    <Styled.Container>
       <NavigationList>
+        {!activeWorkspace.isPremium && paymentLink && (
+          <NavigationItem href={activeWorkspaceRoute.members({}).$}>
+            <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
+              <Styled.IconWrapper>
+                <DeciBoxes />
+              </Styled.IconWrapper>
+              <Styled.TextWrapper>Upgrade to Pro</Styled.TextWrapper>
+            </Styled.ItemWrapper>
+          </NavigationItem>
+        )}
         {showAdminSettings && (
           <NavigationItem
-            items={
-              <>
-                <NavigationItem
-                  href={activeWorkspaceRoute.members({}).$}
-                  isActive={isSharedPage}
-                >
-                  <Styled.ItemWrapper data-testid="manage-workspace-members">
+            items={[
+              <NavigationItem href={activeWorkspaceRoute.members({}).$}>
+                <Styled.ItemWrapper data-testid="manage-workspace-members">
+                  <Styled.IconWrapper>
+                    <Users />
+                  </Styled.IconWrapper>
+                  <Styled.TextWrapper>Manage members</Styled.TextWrapper>
+                </Styled.ItemWrapper>
+              </NavigationItem>,
+              activeWorkspace.isPremium && customerPortalLink && (
+                <NavigationItem href={customerPortalLink}>
+                  <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
                     <Styled.IconWrapper>
-                      <Users />
+                      <DollarCircle />
                     </Styled.IconWrapper>
-                    <Styled.TextWrapper>Manage members</Styled.TextWrapper>
+                    <Styled.TextWrapper>Billing settings</Styled.TextWrapper>
                   </Styled.ItemWrapper>
                 </NavigationItem>
-
-                {!activeWorkspace.isPremium && paymentLink && (
-                  <NavigationItem href={activeWorkspaceRoute.members({}).$}>
-                    <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
-                      <Styled.IconWrapper>
-                        <DeciBoxes />
-                      </Styled.IconWrapper>
-                      <Styled.TextWrapper>Upgrade to Pro</Styled.TextWrapper>
-                    </Styled.ItemWrapper>
-                  </NavigationItem>
-                )}
-
-                {activeWorkspace.isPremium && customerPortalLink && (
-                  <NavigationItem href={customerPortalLink}>
-                    <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
-                      <Styled.IconWrapper>
-                        <DollarCircle />
-                      </Styled.IconWrapper>
-                      <Styled.TextWrapper>Billing settings</Styled.TextWrapper>
-                    </Styled.ItemWrapper>
-                  </NavigationItem>
-                )}
-
-                <NavigationItem
-                  href={activeWorkspaceRoute.edit({}).$}
-                  isActive={isSharedPage}
-                >
-                  <Styled.ItemWrapper>
-                    <Styled.IconWrapper>
-                      <Gear />
-                    </Styled.IconWrapper>
-                    Workspace settings
-                  </Styled.ItemWrapper>
-                </NavigationItem>
-
-                <NavigationItem
-                  href={activeWorkspaceRoute.connections({}).codeSecrets({}).$}
-                  isActive={isSharedPage}
-                >
-                  <Styled.ItemWrapper>
-                    <Styled.IconWrapper>
-                      <Key />
-                    </Styled.IconWrapper>
-                    <Styled.TextWrapper>Data Connections</Styled.TextWrapper>
-                  </Styled.ItemWrapper>
-                </NavigationItem>
-              </>
-            }
+              ),
+              <NavigationItem href={activeWorkspaceRoute.edit({}).$}>
+                <Styled.ItemWrapper>
+                  <Styled.IconWrapper>
+                    <Gear />
+                  </Styled.IconWrapper>
+                  <Styled.TextWrapper>Workspace settings</Styled.TextWrapper>
+                </Styled.ItemWrapper>
+              </NavigationItem>,
+              <NavigationItem
+                href={activeWorkspaceRoute.connections({}).codeSecrets({}).$}
+              >
+                <Styled.ItemWrapper>
+                  <Styled.IconWrapper>
+                    <Key />
+                  </Styled.IconWrapper>
+                  <Styled.TextWrapper>Data Connections</Styled.TextWrapper>
+                </Styled.ItemWrapper>
+              </NavigationItem>,
+            ]}
           >
             <Styled.ItemWrapper>
               <Styled.IconWrapper>
@@ -171,151 +149,127 @@ export const WorkspaceNavigation = ({
         )}
 
         <NavigationItem
-          items={
-            <>
-              <NavigationItem
-                href={activeWorkspaceRoute.$}
-                isActive={isHomePage}
-              >
-                <Styled.ItemWrapper data-testid="my-notebooks-button">
-                  <Styled.IconWrapper>
-                    <Home />
-                    My Notebooks
-                  </Styled.IconWrapper>
-                </Styled.ItemWrapper>
-              </NavigationItem>
-
-              {sectionsEnabled && (
-                <>
-                  {sections.map((section) => {
-                    const selected =
-                      location.pathname ===
-                      activeWorkspaceRoute.section({
-                        sectionId: section.id,
-                      }).$;
-                    return (
-                      <NavigationItem
-                        key={`section-${section.id}`}
-                        href={
-                          selected
-                            ? activeWorkspaceRoute.$
-                            : activeWorkspaceRoute.section({
-                                sectionId: section.id,
-                              }).$
-                        }
-                        isActive={selected}
-                      >
-                        <SectionItem
-                          key={`section-${section.id}`}
-                          dndInfo={{
-                            target: DNDItemTypes.ICON,
+          href={activeWorkspaceRoute.$}
+          items={[
+            sections.map((section) => {
+              const selected =
+                location.pathname ===
+                activeWorkspaceRoute.section({
+                  sectionId: section.id,
+                }).$;
+              return (
+                <NavigationItem
+                  key={`section-${section.id}`}
+                  href={
+                    selected
+                      ? activeWorkspaceRoute.$
+                      : activeWorkspaceRoute.section({
+                          sectionId: section.id,
+                        }).$
+                  }
+                >
+                  <SectionItem
+                    key={`section-${section.id}`}
+                    dndInfo={{
+                      target: DNDItemTypes.ICON,
+                      id: section.id,
+                    }}
+                    isActive={selected}
+                    backgroundColor={
+                      hexToOpaqueColor(section.color) ||
+                      colorSwatches.Catskill.base
+                    }
+                    menuItems={[
+                      <MenuItem
+                        key={`menu-item-rename-${section.id}`}
+                        onSelect={() => {
+                          const updateStore = {
+                            name: section.name,
                             id: section.id,
-                          }}
-                          isActive={selected}
-                          backgroundColor={
+                            color: 'Malibu' as AvailableSwatchColor,
+                          };
+                          const colorName = hexBaseSwatches[section.color];
+                          if (swatchNames.includes(colorName))
+                            updateStore.color = colorName;
+                          setSectionStore(updateStore);
+                          setOpenRenameMenu(!openRenameMenu);
+                        }}
+                      >
+                        <div css={{ minWidth: '132px' }}>Edit</div>
+                      </MenuItem>,
+                      <MenuItem
+                        key={`menu-item-delete-${section.id}`}
+                        onSelect={() => onDeleteSection(section.id)}
+                      >
+                        <div css={{ minWidth: '132px' }}>Delete</div>
+                      </MenuItem>,
+                    ]}
+                  >
+                    <span>
+                      {selected ? (
+                        <Dot
+                          color={
                             hexToOpaqueColor(section.color) ||
                             colorSwatches.Catskill.base
                           }
-                          menuItems={[
-                            <MenuItem
-                              key={`menu-item-rename-${section.id}`}
-                              onSelect={() => {
-                                const updateStore = {
-                                  name: section.name,
-                                  id: section.id,
-                                  color: 'Malibu' as AvailableSwatchColor,
-                                };
-                                const colorName =
-                                  hexBaseSwatches[section.color];
-                                if (swatchNames.includes(colorName))
-                                  updateStore.color = colorName;
-                                setSectionStore(updateStore);
-                                setOpenRenameMenu(!openRenameMenu);
-                              }}
-                            >
-                              <div css={{ minWidth: '132px' }}>Edit</div>
-                            </MenuItem>,
-                            <MenuItem
-                              key={`menu-item-delete-${section.id}`}
-                              onSelect={() => onDeleteSection(section.id)}
-                            >
-                              <div css={{ minWidth: '132px' }}>Delete</div>
-                            </MenuItem>,
-                          ]}
-                        >
-                          <span>
-                            {selected ? (
-                              <Dot
-                                color={
-                                  hexToOpaqueColor(section.color) ||
-                                  colorSwatches.Catskill.base
-                                }
-                                size={12}
-                                variant
-                                square
-                                drunkMode
-                              />
-                            ) : (
-                              <Dot
-                                color={
-                                  hexToOpaqueColor(section.color) ||
-                                  colorSwatches.Catskill.base
-                                }
-                                size={12}
-                                variant
-                                square
-                              />
-                            )}
-                            {section.name}
-                          </span>
-                        </SectionItem>
-                      </NavigationItem>
-                    );
-                  })}
-                  <NavigationItem onClick={() => setOpenMenu(!openMenu)}>
-                    <Styled.ItemWrapper data-testid="new-section-button">
-                      <Styled.IconWrapper>
-                        <Plus />
-                      </Styled.IconWrapper>
-                      New Section
-                    </Styled.ItemWrapper>
-                  </NavigationItem>
-                </>
-              )}
-            </>
-          }
+                          size={12}
+                          variant
+                          square
+                          drunkMode
+                        />
+                      ) : (
+                        <Dot
+                          color={
+                            hexToOpaqueColor(section.color) ||
+                            colorSwatches.Catskill.base
+                          }
+                          size={12}
+                          variant
+                          square
+                        />
+                      )}
+                      {section.name}
+                    </span>
+                  </SectionItem>
+                </NavigationItem>
+              );
+            }),
+            <NavigationItem onClick={() => setOpenMenu(!openMenu)}>
+              <Styled.ItemWrapper data-testid="new-section-button">
+                <Styled.IconWrapper>
+                  <Plus />
+                </Styled.IconWrapper>
+                New section
+              </Styled.ItemWrapper>
+            </NavigationItem>,
+          ]}
         >
-          <Styled.ItemWrapper>
+          <Styled.ItemWrapper data-testid="my-notebooks-button">
             <Styled.IconWrapper>
-              <DeciBoxes />
+              <Home />
             </Styled.IconWrapper>
-            Notebooks
+            <Styled.TextWrapper>My notebooks</Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
 
-        <NavigationItem
-          href={activeWorkspaceRoute.shared({}).$}
-          isActive={isSharedPage}
-        >
+        <NavigationItem href={activeWorkspaceRoute.shared({}).$}>
           <Styled.ItemWrapper>
             <Styled.IconWrapper>
               <Users />
             </Styled.IconWrapper>
-            Shared with me
+            <Styled.TextWrapper>Shared with me</Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
-        <NavigationItem
-          href={activeWorkspaceRoute.archived({}).$}
-          isActive={isArchivePage}
-        >
+        <NavigationItem href={activeWorkspaceRoute.archived({}).$}>
           <Styled.ItemWrapper>
             <Styled.IconWrapper>
               <Archive />
             </Styled.IconWrapper>
-            Archived
+            <Styled.TextWrapper>Archived</Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
-
+      </NavigationList>
+      <NavigationList>
         <NavigationItem href={'http://www.decipad.com/templates'}>
           <Styled.ItemWrapper>
             <Styled.IconWrapper>
@@ -340,7 +294,7 @@ export const WorkspaceNavigation = ({
               type: 'action',
               action: 'send feedback',
             });
-            onShowFeedback?.();
+            onShowFeedback();
           }}
         >
           <Styled.ItemWrapper>
@@ -413,6 +367,6 @@ export const WorkspaceNavigation = ({
           />
         </div>
       )}
-    </nav>
+    </Styled.Container>
   );
 };

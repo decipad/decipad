@@ -1,44 +1,68 @@
+import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { cssVar, easingTiming } from 'libs/ui/src/primitives';
 import { Anchor } from 'libs/ui/src/utils';
+import { ComponentProps } from 'react';
 
 export const CollapsibleContainer = styled.div({
   width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
 });
 
-type ItemButtonProps = {
+export const activeItemStyles = css({
+  backgroundColor: cssVar('backgroundHeavy'),
+  color: cssVar('textHeavy'),
+});
+
+export const baseItemStyles = css({
+  width: '100%',
+  display: 'grid',
+  cursor: 'pointer',
+
+  borderRadius: 8,
+  color: cssVar('textSubdued'),
+  transition: `all 50ms ${easingTiming.easeIn}`,
+
+  '&:hover, &:focus': {
+    backgroundColor: cssVar('backgroundHeavy'),
+    transition: `all 150ms ${easingTiming.easeOut}`,
+  },
+
+  '&:active': {
+    backgroundColor: cssVar('backgroundHeavy'),
+    color: cssVar('textHeavy'),
+    transform: 'scale(0.98)',
+
+    transition: `all 150ms ${easingTiming.easeOut}`,
+  },
+});
+
+type ButtonProps = {
+  level: number;
   isActive?: boolean;
 };
 
-export const ItemButton = styled.button<ItemButtonProps>((props) => [
+export const ItemButton = styled.button<ButtonProps>((props) => [
   {
-    width: '100%',
-    display: 'grid',
-    cursor: 'pointer',
-    borderRadius: 8,
-    color: cssVar('textSubdued'),
-    transition: `all 50ms ${easingTiming.easeIn}`,
-
-    '&:hover, &:focus': {
-      backgroundColor: cssVar('backgroundHeavy'),
-      transition: `all 150ms ${easingTiming.easeOut}`,
-    },
-
-    '&:active': {
-      backgroundColor: cssVar('backgroundHeavy'),
-      color: cssVar('textHeavy'),
-      transform: 'scale(0.98)',
-
-      transition: `all 150ms ${easingTiming.easeOut}`,
-    },
+    ...baseItemStyles,
+  },
+  props.level && {
+    paddingLeft: props.level * 20,
   },
   props.isActive && {
-    backgroundColor: cssVar('backgroundHeavy'),
-    color: cssVar('textHeavy'),
+    ...activeItemStyles,
   },
 ]);
 
-export const ItemAnchor = styled(Anchor)({
-  width: '100%',
-  cursor: 'pointer',
-});
+export const ItemAnchor = styled(Anchor)<
+  ButtonProps & ComponentProps<typeof Anchor>
+>((props) => [
+  {
+    ...baseItemStyles,
+  },
+  props.level && {
+    paddingLeft: props.level * 20,
+  },
+]);

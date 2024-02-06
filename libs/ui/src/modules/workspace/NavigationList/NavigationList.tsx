@@ -14,7 +14,7 @@ export const NavigationList = ({
   level = 0,
 }: NavigationListProps): ReturnType<FC> => {
   return (
-    <Styled.List level={level}>
+    <Styled.List>
       {Children.map(children, (child) => {
         if (child == null) {
           return null;

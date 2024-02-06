@@ -1,12 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC, ReactNode, useState } from 'react';
+import { FC, ReactNode } from 'react';
 
 import * as Collapsible from '@radix-ui/react-collapsible';
 
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { NavigationList } from '../NavigationList/NavigationList';
 import * as Styled from './styles';
-import { noop } from '@decipad/utils';
 
 export type NavigationItemProps = {
   readonly children: ReactNode | ReactNode[];
@@ -25,9 +24,9 @@ export type NavigationItemProps = {
       readonly onClick: () => void;
     }
   | {
-      readonly items: ReactNode;
+      readonly items: ReactNode | ReactNode[];
       readonly isActive?: never;
-      readonly href?: never;
+      readonly href?: string;
       readonly onClick?: () => void;
     }
 );
@@ -42,16 +41,25 @@ export const NavigationItem = ({
 }: NavigationItemProps): ReturnType<FC> => {
   const onButtonClick = useEventNoEffect(onClick);
 
-  const [open, setOpen] = useState(false);
-
   if (items) {
     return (
-      <Collapsible.Root asChild open={open} onOpenChange={setOpen}>
+      <Collapsible.Root asChild>
         <Styled.CollapsibleContainer>
           <Collapsible.Trigger asChild>
-            <Styled.ItemButton onClick={onClick ?? noop} isActive={open}>
-              {children}
-            </Styled.ItemButton>
+            {onClick ? (
+              <Styled.ItemButton onClick={onClick} level={level}>
+                {children}
+              </Styled.ItemButton>
+            ) : (
+              <Styled.ItemAnchor
+                href={href}
+                activeStyles={Styled.activeItemStyles}
+                level={level}
+                exact={true}
+              >
+                {children}
+              </Styled.ItemAnchor>
+            )}
           </Collapsible.Trigger>
           <Collapsible.Content asChild>
             <NavigationList level={level + 1}>{items}</NavigationList>
@@ -63,11 +71,24 @@ export const NavigationItem = ({
 
   if (onClick) {
     return (
-      <Styled.ItemButton onClick={onButtonClick} isActive={isActive}>
+      <Styled.ItemButton
+        onClick={onButtonClick}
+        isActive={isActive}
+        level={level}
+      >
         {children}
       </Styled.ItemButton>
     );
   }
 
-  return <Styled.ItemAnchor href={href}>{children}</Styled.ItemAnchor>;
+  return (
+    <Styled.ItemAnchor
+      href={href}
+      exact={true}
+      activeStyles={Styled.activeItemStyles}
+      level={level}
+    >
+      {children}
+    </Styled.ItemAnchor>
+  );
 };
