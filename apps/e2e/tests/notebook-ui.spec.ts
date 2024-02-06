@@ -28,15 +28,11 @@ test('notebook actions topbar @notebook', async ({ testUser }) => {
     const formattedDate = `Created: ${day} ${month} ${year}`;
 
     // checks menu has the notebook creation date
-    await expect(async () => {
-      expect(notebook.page.getByText(formattedDate)).toBeTruthy();
-    }).toPass();
+    await expect(notebook.page.getByText(formattedDate)).toBeVisible();
 
     // checks the menu closed by pressing esc
-    await expect(async () => {
-      await notebook.page.keyboard.press('Escape');
-      await expect(notebook.page.getByText(formattedDate)).toBeHidden();
-    }).toPass();
+    await notebook.page.keyboard.press('Escape');
+    await expect(notebook.page.getByText(formattedDate)).toBeHidden();
   });
 
   await test.step('can download notebook', async () => {
