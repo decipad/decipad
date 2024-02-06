@@ -42,6 +42,9 @@ export const setPadPublic: MutationResolvers['setPadPublic'] = async (
     recordId: id,
     minimumPermissionType: 'ADMIN',
   });
+  if (user?.banned) {
+    throw new UserInputError('User is banned');
+  }
   const data = await tables();
   const pad = await data.pads.get({ id });
   if (!pad) {

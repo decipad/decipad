@@ -23,6 +23,7 @@ export type User = {
   first_login?: number;
   hideChecklist?: boolean;
   onboarded?: boolean;
+  banned?: number;
 };
 
 export interface UserInput {
