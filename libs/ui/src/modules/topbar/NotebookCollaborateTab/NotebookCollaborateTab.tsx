@@ -38,6 +38,11 @@ const invitationButtonContentStyles = css({
 
 const inputContainerStyles = css({
   position: 'relative',
+  height: '32px',
+
+  'div:first-of-type': {
+    height: '100%',
+  },
 
   input: {
     paddingRight: '112px',
@@ -59,8 +64,8 @@ const invitationFormStyles = css({
   display: 'flex',
   flexDirection: 'column',
   input: {
-    paddingTop: '7px',
-    paddingBottom: '7px',
+    paddingTop: '5px',
+    paddingBottom: '5px',
     fontSize: '13px',
     lineHeight: '100%',
     width: '100%',

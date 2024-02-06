@@ -106,6 +106,7 @@ export const triggerStyles = css(p14Bold, {
   display: 'flex',
   justifyContent: 'space-between',
   borderRadius: '6px',
+  height: '32px',
   border: `1px solid ${cssVar('borderSubdued')}`,
   padding: '8px',
   svg: { width: '16px', height: '16px' },
@@ -155,7 +156,8 @@ export const publishMode = css({
     gap: '4px',
   },
   p: {
-    ...p14Bold,
+    ...p13Regular,
+    fontWeight: 700,
     display: 'flex',
     alignItems: 'center',
     gap: '4px',
