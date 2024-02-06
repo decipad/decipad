@@ -6,7 +6,6 @@ import {
   p12Regular,
   p13Medium,
   p13Regular,
-  p14Bold,
   p14Medium,
   p14Regular,
   p8Medium,
@@ -104,7 +103,7 @@ export const padLinkTextStyles = css(p13Regular, {
   padding: '0px 6px',
 });
 
-export const triggerStyles = css(p14Bold, {
+export const triggerStyles = css(p13Medium, {
   display: 'flex',
   justifyContent: 'space-between',
   borderRadius: '6px',
@@ -122,14 +121,14 @@ export const triggerTitleIconStyles = css({
 export const publishModeWrapper = css({
   backgroundColor: cssVar('backgroundMain'),
   border: `1px solid ${cssVar('borderSubdued')}`,
-  marginTop: '8px',
+  marginTop: '4px',
   width: 'calc(320px - 32px)',
   borderRadius: '8px',
   display: 'flex',
   overflow: 'hidden',
   flexDirection: 'column',
   padding: '6px',
-  gap: '6px',
+  gap: '2px',
   zIndex: 10000,
   svg: {
     width: '24px',
@@ -140,7 +139,7 @@ export const publishModeWrapper = css({
 export const publishMode = css({
   display: 'flex',
   gap: '12px',
-  padding: '12px',
+  padding: '6px',
   cursor: 'pointer',
   borderRadius: '6px',
 
@@ -208,12 +207,12 @@ export interface NotebookPublishTabProps {
   readonly publishedVersionState: PublishedVersionState;
   readonly link: string;
   readonly currentSnapshot:
-    | {
-        createdAt?: string;
-        updatedAt?: string;
-        snapshotName?: string;
-      }
-    | undefined;
+  | {
+    createdAt?: string;
+    updatedAt?: string;
+    snapshotName?: string;
+  }
+  | undefined;
   readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
   readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
 }
