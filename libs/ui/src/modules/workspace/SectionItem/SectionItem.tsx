@@ -2,15 +2,11 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { useDrop } from 'react-dnd';
-import {
-  cssVar,
-  OpaqueColor,
-  transparency,
-  transparencyHex,
-} from '../../../primitives';
+import { cssVar, transparency, transparencyHex } from '../../../primitives';
 import { Anchor, DNDItemTypes } from '../../../utils';
 
 import * as Styled from './styles';
+import { OpaqueColor } from '@decipad/utils';
 
 type DNDType = {
   target: string;

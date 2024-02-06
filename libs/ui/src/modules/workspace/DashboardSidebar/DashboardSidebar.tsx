@@ -78,10 +78,6 @@ export const DashboardSidebar = ({
 
   const [, setSelectedWorkspace] = useLocalStorage(SELECTED_WORKSPACE_KEY, '');
 
-  // const handleCreateWorkspace = useCallback(() => {
-  //   props.onCreateWorkspace?.();
-  // }, [props.onCreateWorkspace]);
-
   const handleSelectWorkspace = useCallback(
     (id: string) => {
       setSelectedWorkspace(id);
@@ -91,7 +87,7 @@ export const DashboardSidebar = ({
   );
 
   const calculatedSnap = useMemo(
-    () => workspaces.length * 52 + 144,
+    () => workspaces.length * 52 + 240,
     [workspaces.length]
   );
 
@@ -120,11 +116,34 @@ export const DashboardSidebar = ({
             <Styled.DrawerContainer>
               <Styled.SidebarWrapper>
                 {/* <MobileWorkspaceSelector {...props} isCollapsed={snap !== 1} /> */}
+                {snap === 1 ? (
+                  <WorkspaceSelector
+                    name={activeWorkspace.name}
+                    membersCount={activeWorkspace.membersCount ?? 1}
+                    isPremium={!!activeWorkspace.isPremium}
+                    MenuComponent={
+                      <WorkspaceMenu
+                        workspaces={workspaces}
+                        onCreateWorkspace={onCreateWorkspace}
+                        onSelectWorkspace={handleSelectWorkspace}
+                      />
+                    }
+                  />
+                ) : (
+                  <WorkspaceMenu
+                    workspaces={workspaces}
+                    onCreateWorkspace={onCreateWorkspace}
+                    onSelectWorkspace={handleSelectWorkspace}
+                  />
+                )}
 
-                {/* <WorkspaceNavigation
+                <WorkspaceNavigation
                   {...props}
-                  enableSettingsAndMembers={showAdminSettings}
-                /> */}
+                  activeWorkspace={activeWorkspace}
+                  showAdminSettings={showAdminSettings}
+                />
+                <Styled.Separator />
+                <WorkspaceAccount />
               </Styled.SidebarWrapper>
             </Styled.DrawerContainer>
           </Drawer.Content>

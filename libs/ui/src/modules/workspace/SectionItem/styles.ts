@@ -1,5 +1,6 @@
+import { OpaqueColor } from '@decipad/utils';
 import styled from '@emotion/styled';
-import { OpaqueColor, cssVar, easingTiming } from 'libs/ui/src/primitives';
+import { cssVar, easingTiming } from 'libs/ui/src/primitives';
 
 type ItemWrapperProps = {
   color: string | OpaqueColor;

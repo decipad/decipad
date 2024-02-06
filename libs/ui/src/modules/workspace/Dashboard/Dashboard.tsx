@@ -65,8 +65,6 @@ export const Dashboard = ({
         {SidebarComponent}
       </nav>
       <main css={[{ gridArea: 'main' }, mainStyles]}>{children}</main>
-      {/* TODO: Uncomment once component is ready */}
-      {/* <aside>{MetaComponent}</aside> */}
     </div>
   );
 };

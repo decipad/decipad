@@ -190,41 +190,43 @@ export const WorkspaceNavigation = ({
                   }
                   key={`section-item-${section.id}`}
                   MenuComponent={
-                    <MenuList
-                      root
-                      dropdown
-                      align="start"
-                      side="bottom"
-                      trigger={
-                        <Styled.IconWrapper as="button" color={section.color}>
-                          <Ellipsis />
-                        </Styled.IconWrapper>
-                      }
-                    >
-                      <MenuItem
-                        key={`menu-item-rename-${section.id}`}
-                        onSelect={() => {
-                          const updateStore = {
-                            name: section.name,
-                            id: section.id,
-                            color: 'Malibu' as AvailableSwatchColor,
-                          };
-                          const colorName = hexBaseSwatches[section.color];
-                          if (swatchNames.includes(colorName))
-                            updateStore.color = colorName;
-                          setSectionStore(updateStore);
-                          setOpenRenameMenu(!openRenameMenu);
-                        }}
+                    selected ? (
+                      <MenuList
+                        root
+                        dropdown
+                        align="start"
+                        side="bottom"
+                        trigger={
+                          <Styled.IconWrapper as="button" color={section.color}>
+                            <Ellipsis />
+                          </Styled.IconWrapper>
+                        }
                       >
-                        <div css={{ minWidth: '132px' }}>Edit</div>
-                      </MenuItem>
-                      <MenuItem
-                        key={`menu-item-delete-${section.id}`}
-                        onSelect={() => onDeleteSection(section.id)}
-                      >
-                        <div css={{ minWidth: '132px' }}>Delete</div>
-                      </MenuItem>
-                    </MenuList>
+                        <MenuItem
+                          key={`menu-item-rename-${section.id}`}
+                          onSelect={() => {
+                            const updateStore = {
+                              name: section.name,
+                              id: section.id,
+                              color: 'Malibu' as AvailableSwatchColor,
+                            };
+                            const colorName = hexBaseSwatches[section.color];
+                            if (swatchNames.includes(colorName))
+                              updateStore.color = colorName;
+                            setSectionStore(updateStore);
+                            setOpenRenameMenu(!openRenameMenu);
+                          }}
+                        >
+                          <div css={{ minWidth: '132px' }}>Edit</div>
+                        </MenuItem>
+                        <MenuItem
+                          key={`menu-item-delete-${section.id}`}
+                          onSelect={() => onDeleteSection(section.id)}
+                        >
+                          <div css={{ minWidth: '132px' }}>Delete</div>
+                        </MenuItem>
+                      </MenuList>
+                    ) : undefined
                   }
                 >
                   <Styled.ItemWrapper>
