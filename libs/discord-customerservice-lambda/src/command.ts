@@ -179,6 +179,51 @@ export type FeatureCommandData = {
   options: FeatureApplicationCommandDataOption[];
 };
 
+// ban
+
+export type BanBanAddApplicationCommandDataOption = {
+  name: 'ban';
+  options: [
+    {
+      name: 'email';
+      value: string;
+    },
+    {
+      name: 'reason';
+      value: string;
+    }
+  ];
+};
+
+export type BanUnbanAddApplicationCommandDataOption = {
+  name: 'unban';
+  options: [
+    {
+      name: 'email';
+      value: string;
+    }
+  ];
+};
+
+export type BanIsBannedRemoveApplicationCommandDataOption = {
+  name: 'isbanned';
+  options: [
+    {
+      name: 'email';
+      value: string;
+    }
+  ];
+};
+
+export type BanApplicationCommandDataOption =
+  | BanBanAddApplicationCommandDataOption
+  | BanUnbanAddApplicationCommandDataOption
+  | BanIsBannedRemoveApplicationCommandDataOption;
+
+export type BanCommandData = {
+  name: 'ban';
+  options: BanApplicationCommandDataOption[];
+};
 // ----------
 
 export type ApplicationCommandDataOption =
@@ -195,7 +240,8 @@ export type ApplicationCommandData =
   | AllowlistCommandData
   | SuperadminsCommandData
   | TemplatesCommandData
-  | FeatureCommandData;
+  | FeatureCommandData
+  | BanCommandData;
 
 export type Command = APIBaseInteraction<
   InteractionType.ApplicationCommand,

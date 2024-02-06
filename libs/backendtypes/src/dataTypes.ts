@@ -315,6 +315,10 @@ export interface UserRecord extends TableRecordBase {
   onboarded?: boolean;
   description?: string;
   id: string;
+  banned?: number;
+  bannedReason?: string;
+  bannedBy?: string;
+  bannedWhen?: number | Date;
 }
 
 export interface UserKeyRecord extends TableRecordBase {

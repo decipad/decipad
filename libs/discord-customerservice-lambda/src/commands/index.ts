@@ -3,6 +3,7 @@ import notebook from './notebook';
 import superadmins from './superadmins';
 import templates from './templates';
 import feature from './feature';
+import ban from './ban';
 
 export default {
   allowlist,
@@ -10,4 +11,5 @@ export default {
   superadmins,
   templates,
   feature,
+  ban,
 };
