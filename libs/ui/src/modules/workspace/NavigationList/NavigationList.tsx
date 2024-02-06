@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import React, { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
-import { NavigationItem } from '../NavigationItem/NavigationItem';
+
 import * as Styled from './styles';
 
 interface NavigationListProps {
@@ -19,7 +19,7 @@ export const NavigationList = ({
         if (child == null) {
           return null;
         }
-        if (isElement(child) && child.type === NavigationItem) {
+        if (isElement(child)) {
           const itemWithLevel = React.cloneElement(child, { level });
 
           return (

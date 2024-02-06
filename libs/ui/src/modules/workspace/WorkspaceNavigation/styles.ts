@@ -1,5 +1,11 @@
 import styled from '@emotion/styled';
-import { p15Medium } from 'libs/ui/src/primitives';
+import {
+  cssVar,
+  darkenHex,
+  easingTiming,
+  p15Medium,
+  transparencyHex,
+} from 'libs/ui/src/primitives';
 
 export const Container = styled.div({
   width: '100%',
@@ -9,24 +15,64 @@ export const Container = styled.div({
   justifyContent: 'space-between',
 });
 
-export const ItemWrapper = styled.div({
-  width: '100%',
-  display: 'grid',
-  justifyItems: 'flex-start',
-  alignItems: 'center',
-  gridTemplateColumns: '24px auto',
-  padding: 6,
-  gap: 2,
-});
+type ItemWrapperProps = {
+  isButton?: boolean;
+};
 
-export const IconWrapper = styled.div({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: 24,
-  height: 24,
-  padding: 3,
-});
+export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
+  {
+    width: '100%',
+    display: 'grid',
+    justifyItems: 'flex-start',
+    alignItems: 'center',
+    gridTemplateColumns: '24px auto',
+    padding: 6,
+    gap: 2,
+    color: props.isButton ? cssVar('textSubdued') : 'inherit',
+  },
+]);
+
+type IconWrapperProps = {
+  color?: string;
+};
+
+export const IconWrapper = styled.div<IconWrapperProps>((props) => [
+  {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 24,
+    height: 24,
+    padding: 3,
+  },
+  props.color && {
+    '& > svg': {
+      '& > path': {
+        fill: transparencyHex(props.color, 0.4),
+        stroke: darkenHex(props.color, 0.4),
+      },
+    },
+    '&[type="button"]': {
+      cursor: 'pointer',
+
+      borderRadius: 6,
+      padding: 4,
+      transition: `all 50ms ${easingTiming.easeIn}`,
+
+      '&:hover': {
+        transition: `all 150ms ${easingTiming.easeOut}`,
+        backgroundColor: transparencyHex(props.color, 0.2),
+      },
+
+      '& > svg': {
+        '& > path': {
+          fill: darkenHex(props.color, 0.4),
+          stroke: darkenHex(props.color, 0.4),
+        },
+      },
+    },
+  },
+]);
 
 export const TextWrapper = styled.span(p15Medium, {
   lineHeight: 1,
@@ -37,4 +83,9 @@ export const TextWrapper = styled.span(p15Medium, {
   color: 'inherit',
   // some things about our font are just weird, you can't fix that
   paddingTop: 0.5,
+
+  '& > svg': {
+    width: 12,
+    height: 12,
+  },
 });

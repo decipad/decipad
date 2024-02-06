@@ -97,13 +97,12 @@ export const Badge = styled.span<BadgeProps>((props) => [
     borderRadius: 4,
     marginLeft: 4,
     lineHeight: 1,
-    fontWeight: 500,
     color: props.isPremium
       ? componentCssVars('ButtonPrimaryDefaultText')
       : cssVar('textDefault'),
     backgroundColor: props.isPremium
       ? componentCssVars('ButtonPrimaryDefaultBackground')
-      : cssVar('backgroundHeavy'),
+      : cssVar('borderDefault'),
   },
 ]);
 

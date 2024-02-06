@@ -22,7 +22,7 @@ export const baseItemStyles = css({
   cursor: 'pointer',
 
   borderRadius: 8,
-  color: cssVar('textSubdued'),
+  color: cssVar('textDefault'),
   transition: `all 50ms ${easingTiming.easeIn}`,
 
   '&:hover, &:focus': {
@@ -36,6 +36,10 @@ export const baseItemStyles = css({
     transform: 'scale(0.98)',
 
     transition: `all 150ms ${easingTiming.easeOut}`,
+  },
+
+  '&:focus-visible': {
+    boxShadow: `0 0 0 2px ${cssVar('focusOutline')}`,
   },
 });
 

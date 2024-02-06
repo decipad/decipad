@@ -1,19 +1,16 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode, useState } from 'react';
+import { FC, ReactNode } from 'react';
 import { useDrop } from 'react-dnd';
-import { IconButton, MenuList } from '../../../shared';
-import { Ellipsis } from '../../../icons';
 import {
   cssVar,
-  normalOpacity,
   OpaqueColor,
-  p14Regular,
   transparency,
-  weakOpacity,
+  transparencyHex,
 } from '../../../primitives';
-import { DNDItemTypes } from '../../../utils';
+import { Anchor, DNDItemTypes } from '../../../utils';
+
+import * as Styled from './styles';
 
 type DNDType = {
   target: string;
@@ -22,22 +19,21 @@ type DNDType = {
 
 export type SectionItemProps = {
   readonly children: ReactNode;
-  readonly backgroundColor: OpaqueColor | string;
-  readonly menuItems: ReactNode[];
+  readonly color: OpaqueColor | string;
+  readonly MenuComponent: ReactNode;
   readonly dndInfo: DNDType;
   readonly isActive: boolean;
+  readonly href: string;
 };
 
 export const SectionItem = ({
   children,
-
   dndInfo,
-  menuItems,
-
+  MenuComponent,
   isActive = false,
-  backgroundColor = cssVar('backgroundDefault'),
+  href,
+  color = cssVar('backgroundDefault'),
 }: SectionItemProps): ReturnType<FC> => {
-  const [open, setOpen] = useState(false);
   const [{ isOver, canDrop }, drop] = useDrop(
     () => ({
       accept: DNDItemTypes.ICON,
@@ -52,63 +48,31 @@ export const SectionItem = ({
     }),
     [dndInfo]
   );
-  const maybeRightSide =
-    isActive && menuItems ? (
-      <MenuList
-        root
-        dropdown
-        align="start"
-        side="bottom"
-        open={open}
-        onChangeOpen={setOpen}
-        trigger={
-          <div css={workspaceColorActionsStyles}>
-            <IconButton
-              onClick={noop}
-              roleDescription="open menu"
-              roundedSquare
-              transparent
-            >
-              <Ellipsis />
-            </IconButton>
-          </div>
-        }
-      >
-        {menuItems}
-      </MenuList>
-    ) : null;
-  const leftSide = (
-    <div aria-label="lefty" css={leftSideStyles}>
-      {children}
-    </div>
-  );
+
+  const weakestColor =
+    typeof color === 'string'
+      ? transparencyHex(color, 0.08)
+      : transparency(color, 0.08).rgba;
   const weakColor =
-    typeof backgroundColor === 'string'
-      ? backgroundColor
-      : transparency(backgroundColor, weakOpacity).rgba;
-  const weakColor2 =
-    typeof backgroundColor === 'string'
-      ? backgroundColor
-      : transparency(backgroundColor, 0.06).rgba;
+    typeof color === 'string'
+      ? transparencyHex(color, 0.16)
+      : transparency(color, 0.16).rgba;
   const strongColor =
-    typeof backgroundColor === 'string'
-      ? backgroundColor
-      : transparency(backgroundColor, normalOpacity).rgba;
+    typeof color === 'string'
+      ? transparencyHex(color, 0.4)
+      : transparency(color, 0.4).rgba;
   return (
-    <div
+    <Styled.ItemWrapper
       ref={drop}
       css={[
-        containerStyles,
-
         canDrop &&
           css({
-            borderRadius: 5,
             background: `repeating-linear-gradient(
               45deg,
               ${weakColor},
-              ${weakColor} 10px,
-              ${weakColor2} 10px,
-              ${weakColor2} 20px
+              ${weakColor} 8px,
+              ${weakestColor} 8px,
+              ${weakestColor} 16px
             )`,
           }),
         canDrop &&
@@ -116,65 +80,15 @@ export const SectionItem = ({
           css({
             backgroundColor: strongColor,
           }),
+        isActive &&
+          css({
+            backgroundColor: weakColor,
+          }),
       ]}
+      color={weakColor}
     >
-      <div
-        css={[
-          navigationItemButtonStyles(backgroundColor),
-          { justifyContent: 'space-between' },
-          [isActive && activeStyles(backgroundColor)],
-        ]}
-      >
-        {leftSide}
-        {maybeRightSide}
-      </div>
-    </div>
+      <Anchor href={href}>{children}</Anchor>
+      {MenuComponent}
+    </Styled.ItemWrapper>
   );
 };
-
-const containerStyles = css({
-  display: 'grid',
-  gridTemplateRows: 'minmax(32px, min-content)',
-  gridTemplateColumns: 'minmax(150px, 100%)',
-});
-
-const activeStyles = (backgroundColor: OpaqueColor | string) =>
-  css({
-    color: cssVar('textTitle'),
-    backgroundColor:
-      typeof backgroundColor === 'string'
-        ? backgroundColor
-        : transparency(backgroundColor, 0.3).rgba,
-    boxShadow: `0px 0px 0px 8px ${
-      typeof backgroundColor === 'string'
-        ? backgroundColor
-        : transparency(backgroundColor, 0.3).rgba
-    }`,
-  });
-
-const navigationItemButtonStyles = (backgroundColor: OpaqueColor | string) =>
-  css(p14Regular, {
-    cursor: 'pointer',
-
-    display: 'flex',
-    alignItems: 'center',
-    columnGap: '4px',
-
-    margin: '0 8px',
-    width: 'calc(100% - 16px)',
-    clipPath: 'inset(0 -8px 0 -8px round 8px)',
-    ':hover, :focus': activeStyles(backgroundColor),
-  });
-
-const leftSideStyles = css(p14Regular, {
-  display: 'inline-flex',
-  overflow: 'hidden',
-
-  whiteSpace: 'nowrap',
-  alignItems: 'center',
-  gap: '10px',
-});
-
-const workspaceColorActionsStyles = css({
-  position: 'relative',
-});

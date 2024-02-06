@@ -5,7 +5,7 @@ import { useStripeLinks } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
 import { FC, useContext, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Dot, ExternalHrefIcon, MenuItem } from '../../../shared';
+import { MenuItem, MenuList } from '../../../shared';
 import {
   Archive,
   Chat,
@@ -18,6 +18,9 @@ import {
   Sparkles,
   Users,
   DeciBoxes,
+  Ellipsis,
+  Folder,
+  ArrowDiagonalTopRight,
 } from '../../../icons';
 
 import {
@@ -89,7 +92,10 @@ export const WorkspaceNavigation = ({
     <Styled.Container>
       <NavigationList>
         {!activeWorkspace.isPremium && paymentLink && (
-          <NavigationItem href={activeWorkspaceRoute.members({}).$}>
+          <NavigationItem
+            href={activeWorkspaceRoute.members({}).$}
+            key="workspace-upgrade-pro"
+          >
             <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
               <Styled.IconWrapper>
                 <DeciBoxes />
@@ -100,8 +106,12 @@ export const WorkspaceNavigation = ({
         )}
         {showAdminSettings && (
           <NavigationItem
+            key="settings-and-members"
             items={[
-              <NavigationItem href={activeWorkspaceRoute.members({}).$}>
+              <NavigationItem
+                href={activeWorkspaceRoute.members({}).$}
+                key="manage-workspace-members"
+              >
                 <Styled.ItemWrapper data-testid="manage-workspace-members">
                   <Styled.IconWrapper>
                     <Users />
@@ -110,8 +120,11 @@ export const WorkspaceNavigation = ({
                 </Styled.ItemWrapper>
               </NavigationItem>,
               activeWorkspace.isPremium && customerPortalLink && (
-                <NavigationItem href={customerPortalLink}>
-                  <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
+                <NavigationItem
+                  href={customerPortalLink}
+                  key="billing-settings"
+                >
+                  <Styled.ItemWrapper data-testid="billing-settings">
                     <Styled.IconWrapper>
                       <DollarCircle />
                     </Styled.IconWrapper>
@@ -119,7 +132,10 @@ export const WorkspaceNavigation = ({
                   </Styled.ItemWrapper>
                 </NavigationItem>
               ),
-              <NavigationItem href={activeWorkspaceRoute.edit({}).$}>
+              <NavigationItem
+                href={activeWorkspaceRoute.edit({}).$}
+                key="workspace-settings"
+              >
                 <Styled.ItemWrapper>
                   <Styled.IconWrapper>
                     <Gear />
@@ -129,12 +145,13 @@ export const WorkspaceNavigation = ({
               </NavigationItem>,
               <NavigationItem
                 href={activeWorkspaceRoute.connections({}).codeSecrets({}).$}
+                key="data-connections"
               >
                 <Styled.ItemWrapper>
                   <Styled.IconWrapper>
                     <Key />
                   </Styled.IconWrapper>
-                  <Styled.TextWrapper>Data Connections</Styled.TextWrapper>
+                  <Styled.TextWrapper>Data connections</Styled.TextWrapper>
                 </Styled.ItemWrapper>
               </NavigationItem>,
             ]}
@@ -150,6 +167,7 @@ export const WorkspaceNavigation = ({
 
         <NavigationItem
           href={activeWorkspaceRoute.$}
+          key="notebooks"
           items={[
             sections.map((section) => {
               const selected =
@@ -158,28 +176,34 @@ export const WorkspaceNavigation = ({
                   sectionId: section.id,
                 }).$;
               return (
-                <NavigationItem
-                  key={`section-${section.id}`}
+                <SectionItem
                   href={
-                    selected
-                      ? activeWorkspaceRoute.$
-                      : activeWorkspaceRoute.section({
-                          sectionId: section.id,
-                        }).$
+                    activeWorkspaceRoute.section({
+                      sectionId: section.id,
+                    }).$
                   }
-                >
-                  <SectionItem
-                    key={`section-${section.id}`}
-                    dndInfo={{
-                      target: DNDItemTypes.ICON,
-                      id: section.id,
-                    }}
-                    isActive={selected}
-                    backgroundColor={
-                      hexToOpaqueColor(section.color) ||
-                      colorSwatches.Catskill.base
-                    }
-                    menuItems={[
+                  dndInfo={{
+                    target: DNDItemTypes.ICON,
+                    id: section.id,
+                  }}
+                  isActive={selected}
+                  color={
+                    hexToOpaqueColor(section.color) ||
+                    colorSwatches.Catskill.base
+                  }
+                  key={`section-item-${section.id}`}
+                  MenuComponent={
+                    <MenuList
+                      root
+                      dropdown
+                      align="start"
+                      side="bottom"
+                      trigger={
+                        <Styled.IconWrapper as="button" color={section.color}>
+                          <Ellipsis />
+                        </Styled.IconWrapper>
+                      }
+                    >
                       <MenuItem
                         key={`menu-item-rename-${section.id}`}
                         onSelect={() => {
@@ -196,50 +220,35 @@ export const WorkspaceNavigation = ({
                         }}
                       >
                         <div css={{ minWidth: '132px' }}>Edit</div>
-                      </MenuItem>,
+                      </MenuItem>
                       <MenuItem
                         key={`menu-item-delete-${section.id}`}
                         onSelect={() => onDeleteSection(section.id)}
                       >
                         <div css={{ minWidth: '132px' }}>Delete</div>
-                      </MenuItem>,
-                    ]}
-                  >
-                    <span>
-                      {selected ? (
-                        <Dot
-                          color={
-                            hexToOpaqueColor(section.color) ||
-                            colorSwatches.Catskill.base
-                          }
-                          size={12}
-                          variant
-                          square
-                          drunkMode
-                        />
-                      ) : (
-                        <Dot
-                          color={
-                            hexToOpaqueColor(section.color) ||
-                            colorSwatches.Catskill.base
-                          }
-                          size={12}
-                          variant
-                          square
-                        />
-                      )}
-                      {section.name}
-                    </span>
-                  </SectionItem>
-                </NavigationItem>
+                      </MenuItem>
+                    </MenuList>
+                  }
+                >
+                  <Styled.ItemWrapper>
+                    <Styled.IconWrapper color={section.color}>
+                      <Folder />
+                    </Styled.IconWrapper>
+                    <Styled.TextWrapper>{section.name}</Styled.TextWrapper>
+                  </Styled.ItemWrapper>
+                </SectionItem>
               );
             }),
-            <NavigationItem onClick={() => setOpenMenu(!openMenu)}>
-              <Styled.ItemWrapper data-testid="new-section-button">
+            <NavigationItem
+              onClick={() => setOpenMenu(!openMenu)}
+              isActive={openMenu}
+              key="new-folder"
+            >
+              <Styled.ItemWrapper data-testid="new-section-button" isButton>
                 <Styled.IconWrapper>
                   <Plus />
                 </Styled.IconWrapper>
-                New section
+                <Styled.TextWrapper>New folder</Styled.TextWrapper>
               </Styled.ItemWrapper>
             </NavigationItem>,
           ]}
@@ -252,7 +261,10 @@ export const WorkspaceNavigation = ({
           </Styled.ItemWrapper>
         </NavigationItem>
 
-        <NavigationItem href={activeWorkspaceRoute.shared({}).$}>
+        <NavigationItem
+          href={activeWorkspaceRoute.shared({}).$}
+          key="shared-with-me"
+        >
           <Styled.ItemWrapper>
             <Styled.IconWrapper>
               <Users />
@@ -260,7 +272,10 @@ export const WorkspaceNavigation = ({
             <Styled.TextWrapper>Shared with me</Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
-        <NavigationItem href={activeWorkspaceRoute.archived({}).$}>
+        <NavigationItem
+          href={activeWorkspaceRoute.archived({}).$}
+          key="archieved"
+        >
           <Styled.ItemWrapper>
             <Styled.IconWrapper>
               <Archive />
@@ -270,25 +285,32 @@ export const WorkspaceNavigation = ({
         </NavigationItem>
       </NavigationList>
       <NavigationList>
-        <NavigationItem href={'http://www.decipad.com/templates'}>
+        <NavigationItem
+          href={'http://www.decipad.com/templates'}
+          key="templates"
+        >
           <Styled.ItemWrapper>
             <Styled.IconWrapper>
               <Sparkles />
             </Styled.IconWrapper>
-            Templates <ExternalHrefIcon />
+            <Styled.TextWrapper>
+              Templates <ArrowDiagonalTopRight />
+            </Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
 
-        <NavigationItem href={docs({}).$}>
+        <NavigationItem href={docs({}).$} key="docs-and-examples">
           <Styled.ItemWrapper>
             <Styled.IconWrapper>
               <Docs />
             </Styled.IconWrapper>
-            Docs & Examples <ExternalHrefIcon />
+            <Styled.TextWrapper>
+              Docs & Examples <ArrowDiagonalTopRight />
+            </Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
         <NavigationItem
-          key={'navfoot-feedback-1'}
+          key={'feedback'}
           onClick={() => {
             clientEvent({
               type: 'action',
@@ -301,7 +323,7 @@ export const WorkspaceNavigation = ({
             <Styled.IconWrapper>
               <Chat />
             </Styled.IconWrapper>
-            Feedback
+            <Styled.TextWrapper>Feedback</Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
       </NavigationList>
@@ -325,11 +347,11 @@ export const WorkspaceNavigation = ({
                     );
                   }
                 } else {
-                  console.error('Failed to create section.', res);
+                  console.error('Failed to create folder.', res);
                 }
               })
               .catch((err) => {
-                console.error('Failed to create section. Error:', err);
+                console.error('Failed to create folder. Error:', err);
               });
           }}
         />
@@ -357,11 +379,11 @@ export const WorkspaceNavigation = ({
                       }).$
                     );
                   } else {
-                    console.error('Failed to rename section.', res);
+                    console.error('Failed to rename folder.', res);
                   }
                 })
                 .catch((err) => {
-                  console.error('Failed to rename section. Error:', err);
+                  console.error('Failed to rename folder. Error:', err);
                 });
             }}
           />
