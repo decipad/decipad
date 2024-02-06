@@ -11,8 +11,8 @@ export const SidebarWrapper = styled.div({
 });
 
 export const ToggleButton = styled.button(p13Bold, {
-  width: '100%',
-  height: '100%',
+  width: 32,
+  height: 32,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -21,6 +21,7 @@ export const ToggleButton = styled.button(p13Bold, {
   outline: 'none',
   cursor: 'pointer',
   borderRadius: '6px',
+  padding: 6,
 });
 
 export const DrawerContainer = styled.div({

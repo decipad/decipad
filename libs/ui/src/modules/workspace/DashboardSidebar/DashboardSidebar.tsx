@@ -19,6 +19,7 @@ import { useLocalStorage } from '@decipad/react-utils';
 import { WorkspaceNavigation } from '../WorkspaceNavigation/WorkspaceNavigation';
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
 import { useLocation } from 'react-router-dom';
+import { SidebarOpen } from 'libs/ui/src/icons';
 
 export type Section = {
   id: string;
@@ -113,7 +114,9 @@ export const DashboardSidebar = ({
         onOpenChange={setOpenDrawer}
       >
         <Drawer.Trigger asChild>
-          <Styled.ToggleButton>Open Menu</Styled.ToggleButton>
+          <Styled.ToggleButton>
+            <SidebarOpen />
+          </Styled.ToggleButton>
         </Drawer.Trigger>
         <Drawer.Portal>
           <Drawer.Content

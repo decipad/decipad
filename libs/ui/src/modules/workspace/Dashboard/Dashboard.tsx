@@ -24,10 +24,10 @@ const styles = css({
     padding: 0,
     gap: 0,
     gridTemplateColumns: 'auto',
-    gridTemplateRows: 'auto 56px',
+    gridTemplateRows: 'auto auto',
     gridTemplateAreas: `
       'main main'
-      'sidebar sidebar'
+      'main main'
     `,
   },
 });
@@ -45,7 +45,9 @@ const mainStyles = css(
 
 const sidebarStyles = css({
   [smallScreenQuery]: {
-    padding: 8,
+    position: 'fixed',
+    left: 16,
+    top: 16,
   },
 });
 

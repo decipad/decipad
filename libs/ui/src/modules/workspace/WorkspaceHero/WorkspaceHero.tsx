@@ -101,7 +101,7 @@ const addMoreCreditsButton = css({
 });
 
 const Container = styled.div({
-  padding: '14px 16px 64px 42px',
+  padding: '16px 16px 64px 44px',
 
   borderBottom: `1px solid ${cssVar('borderSubdued')}`,
 });
