@@ -75,6 +75,28 @@ const SidebarToggle: FC<TopbarActions> = ({
   </Styled.HiddenFromSmallScreens>
 );
 
+const ReadOnlyWriting: FC = () => {
+  return (
+    <Styled.AuthorsWrapper>
+      <Tooltip
+        side="bottom"
+        hoverOnly
+        trigger={
+          <Styled.ReadOnlyWritingTrigger>
+            <Show />
+            <span>You have view-only access</span>
+          </Styled.ReadOnlyWritingTrigger>
+        }
+      >
+        <Styled.ReadOnlyWritingWrapper>
+          <p>Ask to edit</p>
+          <p>Request permission to edit from workspace admin.</p>
+        </Styled.ReadOnlyWritingWrapper>
+      </Tooltip>
+    </Styled.AuthorsWrapper>
+  );
+};
+
 const WritingAuthors: FC<Authors> = ({ adminName }) => {
   const text = adminName ?? 'an admin';
 
@@ -239,6 +261,7 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({
         </Styled.LeftContainer>
 
         <Styled.RightContainer>
+          <ReadOnlyWriting />
           <NotebookAuthors {...authors} />
           <Help />
         </Styled.RightContainer>
