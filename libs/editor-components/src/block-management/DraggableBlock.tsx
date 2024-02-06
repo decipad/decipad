@@ -190,16 +190,16 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       toggleSidebar: state.toggleSidebar,
       component: state.sidebarComponent,
     }));
-    const [showNewComment, setShowNewComment] = useState<boolean>(false);
-    const handleComment = useCallback(() => {
+    const [showNewAnnotation, setShowNewAnnotation] = useState<boolean>(false);
+    const handleAnnotation = useCallback(() => {
       if (!sidebarData.isSidebarOpen()) {
         sidebarData.toggleSidebar('annotations');
       }
-      // TODO if I don't do this, then creating a new comment with the sidebar closed never brings up new comment. Come back and fix this properly.
+      // TODO if I don't do this, then creating a new annotation with the sidebar closed never brings up new annotation. Come back and fix this properly.
       setTimeout(() => {
-        setShowNewComment(true);
+        setShowNewAnnotation(true);
       }, 250);
-    }, [setShowNewComment]);
+    }, [setShowNewAnnotation]);
 
     const handleDuplicate = useCallback(() => {
       event({
@@ -302,7 +302,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         isBeingDragged={isDragging || draggingIds.has(element.id)}
         onMouseDown={onMouseDown}
         onDelete={handleDelete}
-        onComment={handleComment}
+        onAnnotation={handleAnnotation}
         dependenciesForBlock={dependenciesForBlock}
         onDuplicate={handleDuplicate}
         onShowHide={handleShowHide}
@@ -335,8 +335,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
             <BlockAnnotations
               blockId={element.id}
               blockRef={blockRef}
-              showNewComment={showNewComment}
-              setShowNewComment={setShowNewComment}
+              showNewAnnotation={showNewAnnotation}
+              setShowNewAnnotation={setShowNewAnnotation}
             />,
             document.getElementById('annotations-container')!
           )}

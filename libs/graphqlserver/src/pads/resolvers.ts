@@ -150,7 +150,7 @@ const resolvers: Resolvers = {
     unsharePadWithUser: padResource.unshareWithUser,
     sharePadWithEmail: padResource.shareWithEmail,
     sharePadWithSecret: padResource.shareWithSecret,
-    // TODO: uncomment?
+    // TODO: unannotation?
     // Not being used by frontend, maybe we deprecate secrets.
     // unshareNotebookWithSecret: padResource.unshareWithSecret,
 

@@ -88,7 +88,7 @@ interface BlockDragHandleProps {
   readonly showEyeLabel?: boolean;
   readonly showAddBlock?: boolean;
   readonly onPlus?: () => void;
-  readonly onComment?: () => void;
+  readonly onAnnotation?: () => void;
   readonly onDelete?: (() => void) | 'none';
   readonly onDuplicate?: () => void;
   readonly onShowHide?: (action: 'show' | 'hide') => void;
@@ -117,7 +117,7 @@ export const BlockDragHandle = ({
   tabs = [],
   onPlus = noop,
   onDelete = noop,
-  onComment = noop,
+  onAnnotation = noop,
   onDuplicate = noop,
   onMoveToTab,
   onCopyHref,
@@ -237,8 +237,8 @@ export const BlockDragHandle = ({
           )}
           {children}
           {!isMultipleSelection ? aiButton : null}
-          <MenuItem icon={<icons.Comments />} onSelect={onComment}>
-            Comment
+          <MenuItem icon={<icons.Annotations />} onSelect={onAnnotation}>
+            Annotation
           </MenuItem>
           <MenuItem disabled>
             <hr css={{ color: cssVar('backgroundDefault') }} />

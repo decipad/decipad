@@ -284,7 +284,7 @@ secrets
   secret String
   encrypt true
 
-comments
+annotations
   id *String
   content String
   user_id String
@@ -466,7 +466,7 @@ secrets
   workspace_id *String
   name byWorkspace
 
-comments
+annotations
   pad_id *String
   name byPadId
 

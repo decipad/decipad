@@ -59,13 +59,13 @@ type Mutation {
 type Subscription {
   subscribeToNothing: Boolean
 }
-type CommentUser {
+type AnnotationUser {
   id: ID!
   username: String!
   avatar: String
 }
 
-type Comment {
+type Annotation {
   id: ID!
   content: String!
   user_id: String!
@@ -73,17 +73,17 @@ type Comment {
   block_id: String!
   dateCreated: Float!
   dateUpdated: Float
-  user: CommentUser
+  user: AnnotationUser
 }
 
 extend type Query {
-  getCommentsByPadId(padId: String!): [Comment]
+  getAnnotationsByPadId(padId: String!): [Annotation]
 }
 
 extend type Mutation {
-  createComment(content: String!, padId: String!, blockId: String!): Comment
-  updateComment(id: String!, content: String!): Comment
-  deleteComment(id: String!): Comment
+  createAnnotation(content: String!, padId: String!, blockId: String!): Annotation
+  updateAnnotation(id: String!, content: String!): Annotation
+  deleteAnnotation(id: String!): Annotation
 }
 scalar DateTime
 enum ExternalProvider {

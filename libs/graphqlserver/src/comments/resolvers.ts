@@ -1,11 +1,11 @@
-import { CommentRecord } from '@decipad/backendtypes';
+import { AnnotationRecord } from '@decipad/backendtypes';
 import { Resolvers } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
 
 const resolvers: Resolvers = {
   Query: {
-    getCommentsByPadId: async (_, { padId }, context) => {
+    getAnnotationsByPadId: async (_, { padId }, context) => {
       if (context.user?.id) {
       }
       const data = await tables();
@@ -17,43 +17,43 @@ const resolvers: Resolvers = {
           ':padId': padId,
         },
       };
-      const res = await data.comments.query(query);
+      const res = await data.annotations.query(query);
 
       const usersIds = res.Items.map((item) => item.user_id);
       const users = await data.users.batchGet(usersIds);
 
-      const comments = res.Items.map((comment) => {
-        const user = users.find((user) => user.id === comment.user_id);
+      const annotations = res.Items.map((annotation) => {
+        const user = users.find((user) => user.id === annotation.user_id);
 
         return user
           ? {
-              ...comment,
+              ...annotation,
               user: {
                 id: user.id,
                 username: user.name,
                 avatar: user.image || undefined,
               },
             }
-          : comment;
+          : annotation;
       });
 
-      return comments;
+      return annotations;
     },
   },
   Mutation: {
-    createComment: async (
+    createAnnotation: async (
       _,
       { padId, content, blockId },
       context
     ): Promise<any> => {
-      // check whether user is allowed to create a comment
+      // check whether user is allowed to create a annotation
       const { user } = context;
       if (!user) {
         throw new Error('User not authenticated');
       }
       const { id } = user;
       const data = await tables();
-      const comment: CommentRecord = {
+      const annotation: AnnotationRecord = {
         id: nanoid(),
         pad_id: padId,
         content,
@@ -61,8 +61,8 @@ const resolvers: Resolvers = {
         user_id: id,
         dateCreated: new Date().getTime(),
       };
-      await data.comments.put(comment);
-      return comment;
+      await data.annotations.put(annotation);
+      return annotation;
     },
   },
 };
