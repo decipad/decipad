@@ -149,7 +149,10 @@ test('Dashboard operations', async ({
   randomFreeUser: { page, workspace },
 }) => {
   await test.step('creates a new pad and navigates to pad detail', async () => {
-    await Promise.all([workspace.clickNewPadButton(), page.waitForURL('/n/*')]);
+    await Promise.all([
+      workspace.clickNewPadButton(),
+      page.waitForURL('/n/**'),
+    ]);
 
     // Waits for docsync to send updates through.
     // eslint-disable-next-line playwright/no-wait-for-timeout
