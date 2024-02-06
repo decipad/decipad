@@ -599,12 +599,18 @@
     run-waterfall "~1.1.7"
     yesno "~0.4.0"
 
-"@architect/functions@7.0.0", "@architect/functions@>=5.3.4":
-  version "7.0.0"
-  resolved "https://registry.yarnpkg.com/@architect/functions/-/functions-7.0.0.tgz#82fdd436615ff27fd7b4d60ca5482a4c6aeb2cc5"
-  integrity sha512-6HumTH9885uMAZ9yIEBUi8RmgzFTQoGefd6CD6sNkVzoZM2QCyk4BRfKvo8hdgm+AxDjkZdvA/4kaj5K7680Bg==
+"@architect/functions@8.0.1", "@architect/functions@>=5.3.4":
+  version "8.0.1"
+  resolved "https://registry.yarnpkg.com/@architect/functions/-/functions-8.0.1.tgz#7b247c3943322b0a89bfff55ee1c47c050027b2a"
+  integrity sha512-9JMKSshg/JRU4b0/MmIP+Skb+DKY126hwVMnLHtZM8Y7Y5FZTq167aiGdaSG6yuIt2uFosXuZvCCxst7adDNdg==
   dependencies:
-    cookie "^0.5.0"
+    "@aws-lite/apigatewaymanagementapi" "^0.0.7"
+    "@aws-lite/client" "^0.16.1"
+    "@aws-lite/dynamodb" "^0.3.3"
+    "@aws-lite/sns" "^0.0.4"
+    "@aws-lite/sqs" "^0.2.0"
+    "@aws-lite/ssm" "^0.2.2"
+    cookie "^0.6.0"
     cookie-signature "^1.2.1"
     csrf "^3.1.0"
     node-webtokens "^1.0.4"
@@ -910,6 +916,11 @@
     "@aws-sdk/util-utf8-browser" "^3.0.0"
     tslib "^1.11.1"
 
+"@aws-lite/apigatewaymanagementapi@^0.0.7":
+  version "0.0.7"
+  resolved "https://registry.yarnpkg.com/@aws-lite/apigatewaymanagementapi/-/apigatewaymanagementapi-0.0.7.tgz#37966b73a27cfd5c8eed2f882bb349a5a156fb1a"
+  integrity sha512-XoD90nnsBDvC2XK4ATk4VJzSnbAortvPhbJyIGHx/Fs3djZuKdAE2WgsQohtNjKHihJ/lPuS6+zAhfyD9Dy3dQ==
+
 "@aws-lite/client@^0.16.1", "@aws-lite/client@~0.16.1":
   version "0.16.1"
   resolved "https://registry.yarnpkg.com/@aws-lite/client/-/client-0.16.1.tgz#46d2f0ec3cf37ab602ef1ca773b2ec67c8a42dbe"
@@ -928,10 +939,25 @@
   resolved "https://registry.yarnpkg.com/@aws-lite/cloudwatch-logs/-/cloudwatch-logs-0.0.3.tgz#c69dc17a9f07e510c82ab3d542a4749bd0fb7e3d"
   integrity sha512-mIOyVeMHEwylAjZ92IaIjU2Ep3IhM5lFl4C+PiK35flG+NJoTHrVr6bildQJ5NToZy6fdi1/0dprU63P5HVPEA==
 
+"@aws-lite/dynamodb@^0.3.3":
+  version "0.3.4"
+  resolved "https://registry.yarnpkg.com/@aws-lite/dynamodb/-/dynamodb-0.3.4.tgz#57d0ee5601ccf8d18656d56f68f559812ad5d21a"
+  integrity sha512-G+1jSGtRNE6Z5A1YFaqBeRHkF666EndAGc2/hiCYj+YvaBGwBZqeCL8azwRSsnkAPHGGvk07CthQxOwvPK/QJw==
+
 "@aws-lite/s3@^0.1.17":
   version "0.1.17"
   resolved "https://registry.yarnpkg.com/@aws-lite/s3/-/s3-0.1.17.tgz#8291d86b71afdbdf843a35111864b99b9b8ef6ec"
   integrity sha512-6f5bDNgF0pjUPwNpqN5OMi/DrHGsUTwk48o9bva2nL59m1FeGc4U+Fb1qHRHuVSl8LWqr1QtMD0VzQsljP+iJQ==
+
+"@aws-lite/sns@^0.0.4":
+  version "0.0.4"
+  resolved "https://registry.yarnpkg.com/@aws-lite/sns/-/sns-0.0.4.tgz#ac230cecffe7bea19ef58315e53aa4a1f7f15c36"
+  integrity sha512-278NtRaCxLtLZewedBRk6STClhpoth0oxeQ604ZN3EXaGhfv9dogDYXwJVlUf+DoZsQEa+ZpE3/2V5ylO+SRbQ==
+
+"@aws-lite/sqs@^0.2.0":
+  version "0.2.1"
+  resolved "https://registry.yarnpkg.com/@aws-lite/sqs/-/sqs-0.2.1.tgz#99f8d7e904d25fa38c54a9942bc118efb6db078c"
+  integrity sha512-pez5KoAUQBGR+lwojUH9R25LRClm17J8grF+oLFtEBQAk+pfgyl6UimsjJcDzMP+rujoFDEB+f1peaBtN6ixFQ==
 
 "@aws-lite/ssm@^0.2.2":
   version "0.2.2"
@@ -18048,6 +18074,11 @@ cookie@0.5.0, cookie@^0.5.0:
   version "0.5.0"
   resolved "https://registry.yarnpkg.com/cookie/-/cookie-0.5.0.tgz#d1f5d71adec6558c58f389987c366aa47e994f8b"
   integrity sha512-YZ3GUyn/o8gfKJlnlX7g7xq4gyO6OSuhGPKaaGssGB2qgDUS0gPgtTvoyZLTt9Ab6dC4hfc9dV5arkvc/OCmrw==
+
+cookie@^0.6.0:
+  version "0.6.0"
+  resolved "https://registry.yarnpkg.com/cookie/-/cookie-0.6.0.tgz#2798b04b071b0ecbff0dbb62a505a8efa4e19051"
+  integrity sha512-U71cyTamuh1CRNCfpGY6to28lxvNwPG4Guz/EVjgf3Jmzv0vlDp1atT9eS5dDjMYHucpHbWns6Lwf3BKz6svdw==
 
 cookie@~0.4.1:
   version "0.4.2"
