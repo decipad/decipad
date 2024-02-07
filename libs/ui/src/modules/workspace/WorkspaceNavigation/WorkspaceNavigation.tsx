@@ -162,7 +162,6 @@ export const WorkspaceNavigation = ({
         <NavigationItem
           href={activeWorkspaceRoute.$}
           key="notebooks"
-          data-testid="my-notebooks"
           items={[
             sections.map((section) => {
               const selected =
@@ -250,7 +249,7 @@ export const WorkspaceNavigation = ({
             </NavigationItem>,
           ]}
         >
-          <Styled.ItemWrapper data-testid="my-notebooks-button">
+          <Styled.ItemWrapper data-testid="my-notebooks">
             <Styled.IconWrapper>
               <Home />
             </Styled.IconWrapper>
