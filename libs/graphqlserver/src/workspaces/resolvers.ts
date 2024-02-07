@@ -128,7 +128,7 @@ const resolvers: Resolvers = {
 
           // small hack to handle existing workspaces
           if (!w.plan && w.isPremium) {
-            w.plan = 'personal';
+            w.plan = 'pro';
           }
           return w;
         });

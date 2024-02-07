@@ -47,7 +47,7 @@ async function getWorkspaceLimit(workspaceId: string): Promise<number> {
 
   if (promptTokens == null || promptTokens.quotaLimit == null) {
     if (isPremium) {
-      return limits().openAiTokensLimit.personal;
+      return limits().openAiTokensLimit.pro;
     }
     return limits().openAiTokensLimit.free;
   }

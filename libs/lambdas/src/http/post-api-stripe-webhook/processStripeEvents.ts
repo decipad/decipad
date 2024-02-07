@@ -53,6 +53,9 @@ const validatePlanName = z.union([
   z.literal<SubscriptionPlansNames>('personal'),
   z.literal<SubscriptionPlansNames>('team'),
   z.literal<SubscriptionPlansNames>('enterprise'),
+
+  // Legacy plans.
+  z.literal('pro'),
 ]);
 
 export const processSessionComplete = async (
@@ -69,7 +72,7 @@ export const processSessionComplete = async (
   } = event.data.object as Stripe.Checkout.Session;
 
   const data = await tables();
-  let plan: SubscriptionPlansNames = 'free';
+  let plan: z.infer<typeof validatePlanName> = 'free';
 
   const parsedKey = validatePlanName.safeParse(metadata?.key);
   if (!parsedKey.success) {
@@ -78,11 +81,10 @@ export const processSessionComplete = async (
     );
   }
 
-  // Safe to cast, because zod has parsed it.
-  const stripePlan = metadata?.key as SubscriptionPlansNames | undefined;
+  const stripePlan = parsedKey.data;
 
   if (payment_status === 'paid') {
-    plan = stripePlan ?? 'personal';
+    plan = stripePlan ?? 'pro';
   }
 
   const paymentLink =
@@ -231,7 +233,7 @@ export const processSubscriptionUpdated = async (
 
   if (VALID_SUBSCRIPTION_STATES.includes(status)) {
     isPremium = true;
-    plan = workspace.plan ?? 'personal';
+    plan = workspace.plan ?? 'pro';
   }
 
   if (cancel_at_period_end) {

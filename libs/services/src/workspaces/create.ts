@@ -21,7 +21,11 @@ function getWorkspacePlan(wsName: string): SubscriptionPlansNames {
     return 'enterprise';
   }
 
-  return 'personal';
+  if (wsName.includes('personal')) {
+    return 'personal';
+  }
+
+  return 'pro';
 }
 
 export async function create(

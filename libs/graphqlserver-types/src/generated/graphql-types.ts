@@ -955,6 +955,7 @@ export type SubscriptionPlansNames =
   | 'enterprise'
   | 'free'
   | 'personal'
+  | 'pro'
   | 'team';
 
 export type SubscriptionStatus =

@@ -3,6 +3,7 @@ import tables from '@decipad/tables';
 
 const PLANS: Record<SubscriptionPlansNames, number> = {
   free: 0,
+  pro: 1,
   personal: 1,
   team: 2,
   enterprise: 3,
@@ -26,7 +27,8 @@ export async function isWsPlan(
     throw new Error('Workspace not found');
   }
 
-  const wsPlan = workspace?.plan ?? (workspace?.isPublic ? 'personal' : 'free');
+  const wsPlan =
+    workspace?.plan ?? (workspace?.isPremium ? 'personal' : 'free');
 
   return PLANS[wsPlan] >= PLANS[plan];
 }
