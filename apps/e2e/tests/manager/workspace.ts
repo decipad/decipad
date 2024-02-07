@@ -205,6 +205,7 @@ export class Workspace {
     await this.page
       .getByTestId('navigation-list-item')
       .getByText(sectionName)
+      // eslint-disable-next-line playwright/no-force-option
       .click({ force: true });
   }
 
