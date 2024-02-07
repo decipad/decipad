@@ -231,14 +231,20 @@ export function plans() {
 export function limits() {
   const maxCredits = {
     free: Number(env('DECI_MAX_CREDITS_FREE')),
-    pro: Number(env('DECI_MAX_CREDITS_PRO')),
+    personal: Number(env('DECI_MAX_CREDITS_PRO')),
+    // TODO: update to correct ones
+    team: Number(env('DECI_MAX_CREDITS_PRO')),
+    enterprise: Number(env('DECI_MAX_CREDITS_PRO')),
   };
   const TOKENS_TO_CREDITS = Number(env('DECI_TOKENS_TO_CREDITS'));
   return {
     maxCredits,
     openAiTokensLimit: {
       free: maxCredits.free * TOKENS_TO_CREDITS,
-      pro: maxCredits.pro * TOKENS_TO_CREDITS,
+      personal: maxCredits.personal * TOKENS_TO_CREDITS,
+      // TODO: update to correct ones
+      team: maxCredits.team * TOKENS_TO_CREDITS,
+      enterprise: maxCredits.enterprise * TOKENS_TO_CREDITS,
     },
     tokensToCredits: TOKENS_TO_CREDITS,
   };

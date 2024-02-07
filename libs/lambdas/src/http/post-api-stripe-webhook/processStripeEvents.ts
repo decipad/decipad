@@ -209,6 +209,7 @@ export const processSubscriptionUpdated = async (
     .object as Stripe.Subscription;
   const data = await tables();
   let isPremium = false;
+  let plan: SubscriptionPlansNames = 'free';
 
   const wsSubscription = await data.workspacesubscriptions.get({
     id,
@@ -227,8 +228,6 @@ export const processSubscriptionUpdated = async (
       `Workspace des not exist: ${wsSubscription.workspace_id}`
     );
   }
-
-  let plan: SubscriptionPlansNames = 'free';
 
   if (VALID_SUBSCRIPTION_STATES.includes(status)) {
     isPremium = true;
