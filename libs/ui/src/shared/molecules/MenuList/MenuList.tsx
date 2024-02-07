@@ -121,7 +121,7 @@ const DropdownMenuPortalElement = ({
 }: MenuListPortalComponentProps): ReactElement<MenuListPortalComponentProps> => {
   if (useCanUseDom() && portal) {
     return (
-      <RadixDropdownMenu.Portal container={container}>
+      <RadixDropdownMenu.Portal container={container} data-selected={true}>
         {children}
       </RadixDropdownMenu.Portal>
     );
