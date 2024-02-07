@@ -8,6 +8,32 @@ type ResourceAccess {
   roles: [RoleAccess!]!
   users: [UserAccess!]!
 }
+type AnnotationUser {
+  id: ID!
+  username: String!
+  avatar: String
+}
+
+type Annotation {
+  id: ID!
+  content: String!
+  user_id: String!
+  pad_id: String!
+  block_id: String!
+  dateCreated: Float!
+  dateUpdated: Float
+  user: AnnotationUser
+}
+
+extend type Query {
+  getAnnotationsByPadId(padId: String!): [Annotation]
+}
+
+extend type Mutation {
+  createAnnotation(content: String!, padId: String!, blockId: String!): Annotation
+  updateAnnotation(id: String!, content: String!): Annotation
+  deleteAnnotation(id: String!): Annotation
+}
 type KeyValue {
   key: String!
   value: String!
@@ -58,32 +84,6 @@ type Mutation {
 
 type Subscription {
   subscribeToNothing: Boolean
-}
-type AnnotationUser {
-  id: ID!
-  username: String!
-  avatar: String
-}
-
-type Annotation {
-  id: ID!
-  content: String!
-  user_id: String!
-  pad_id: String!
-  block_id: String!
-  dateCreated: Float!
-  dateUpdated: Float
-  user: AnnotationUser
-}
-
-extend type Query {
-  getAnnotationsByPadId(padId: String!): [Annotation]
-}
-
-extend type Mutation {
-  createAnnotation(content: String!, padId: String!, blockId: String!): Annotation
-  updateAnnotation(id: String!, content: String!): Annotation
-  deleteAnnotation(id: String!): Annotation
 }
 scalar DateTime
 enum ExternalProvider {

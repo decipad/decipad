@@ -1,21 +1,30 @@
+import { AnnotationsContext } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { AnnotationArray } from 'libs/ui/src/modules/editor/BlockAnnotations/BlockAnnotations';
-import { createContext } from 'react';
+import { useContext } from 'react';
 
 const containerStyles = css({
   width: '100%',
   position: 'relative',
 });
 
-export const AnnotationsContext = createContext<{
-  annotations: AnnotationArray;
-  articleRef: React.RefObject<HTMLElement>;
-} | null>(null);
+const Annotations = () => {
+  const ctx = useContext(AnnotationsContext);
 
-export default () => {
   return (
     <div css={containerStyles} id="annotations-container">
       {/* Annotations are rendered by DraggableBlock, and they get their data from a provider in Notebook */}
+      {(!ctx || ctx.annotations.length === 0) && (
+        <div
+          css={css`
+            padding: 16px;
+            text-align: center;
+          `}
+        >
+          This document doesn't have any comments or suggestions yet.
+        </div>
+      )}
     </div>
   );
 };
+
+export default Annotations;

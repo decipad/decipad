@@ -13,6 +13,7 @@ import {
   ControllerProvider,
   EditorChangeContextProvider,
   useAiCreditsStore,
+  AnnotationsContext,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import {
@@ -21,7 +22,6 @@ import {
   TopbarPlaceholder,
   AddCreditsModal,
   useSetCssVarWidth,
-  AnnotationsContext,
 } from '@decipad/ui';
 import { FC, Suspense, createContext, useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -56,10 +56,6 @@ export const Notebook: FC = () => {
   const { isBuyCreditsModalOpen, setIsBuyCreditsModalOpen } =
     useAiCreditsStore();
 
-  if (error) {
-    return getNotebookError(error);
-  }
-
   const articleRef = useSetCssVarWidth('editorWidth');
   const props = {
     notebookId,
@@ -71,18 +67,20 @@ export const Notebook: FC = () => {
     },
   });
 
-  console.log(annotations);
   useEffect(() => {
     setInterval(() => {
-      console.log('refetching');
       refetch({
         requestPolicy: 'network-only',
         variables: {
           notebookId,
         },
       });
-    }, 60000);
-  }, []);
+    }, 5000);
+  }, [refetch, notebookId]);
+
+  if (error) {
+    return getNotebookError(error);
+  }
 
   return (
     <EditorChangeContextProvider changeSubject={changeSubject}>

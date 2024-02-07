@@ -1,14 +1,20 @@
-import { RefObject, useContext, useEffect, useRef, useState } from 'react';
+import {
+  RefObject,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   GetNotebookAnnotationsQuery,
   useCreateAnnotationMutation,
 } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
-import { AnnotationsContext } from '../../annotations';
 import { fromUnixTime, format } from 'date-fns';
 import { grey400 } from 'libs/ui/src/primitives';
 import { Edit } from 'libs/ui/src/icons';
-import { useNotebookId } from '@decipad/react-contexts';
+import { AnnotationsContext, useNotebookId } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { Avatar } from 'libs/ui/src/shared';
 
@@ -19,13 +25,13 @@ const useVerticalOffset = (
   const [offset, setOffset] = useState<number>(0);
   const observer = useRef<MutationObserver | null>(null);
 
-  const calculateOffset = (): void => {
+  const calculateOffset = useCallback((): void => {
     if (containerRef.current && childRef.current) {
       const containerRect = containerRef.current.getBoundingClientRect();
       const childRect = childRef.current.getBoundingClientRect();
       setOffset(childRect.top - containerRect.top);
     }
-  };
+  }, [containerRef, childRef, setOffset]);
 
   useEffect(() => {
     calculateOffset();
@@ -46,7 +52,7 @@ const useVerticalOffset = (
         observer.current.disconnect();
       }
     };
-  }, [containerRef, childRef]);
+  }, [containerRef, childRef, calculateOffset]);
 
   return offset;
 };
@@ -91,7 +97,7 @@ const annotationContentStyles = css(`
   margin: 8px;
 `);
 
-const Annotation = ({ user, content, dateCreated }: Annotation) => {
+const AnnotationView = ({ user, content, dateCreated }: Annotation) => {
   return (
     <div css={annotationContainerStyles}>
       <div css={annotationHeaderStyles}>
@@ -211,7 +217,7 @@ export const BlockAnnotations = ({
   const toast = useToast();
   if (!ctx) {
     toast.error('Something went wrong loading annotations');
-    return null;
+    throw new Error('AnnotationsContext is not defined');
   }
 
   const { annotations, articleRef } = ctx;
@@ -257,7 +263,7 @@ export const BlockAnnotations = ({
       }}
     >
       {blockAnnotations.map((annotation) => (
-        <Annotation key={annotation.id} {...annotation} />
+        <AnnotationView key={annotation.id} {...annotation} />
       ))}
       <NewAnnotation
         blockId={blockId}

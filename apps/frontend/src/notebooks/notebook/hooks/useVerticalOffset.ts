@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, RefObject } from 'react';
+import { useState, useEffect, useRef, RefObject, useCallback } from 'react';
 
 const useVerticalOffset = (
   containerRef: RefObject<HTMLElement>,
@@ -7,13 +7,13 @@ const useVerticalOffset = (
   const [offset, setOffset] = useState<number>(0);
   const observer = useRef<MutationObserver | null>(null);
 
-  const calculateOffset = (): void => {
+  const calculateOffset = useCallback((): void => {
     if (containerRef.current && childRef.current) {
       const containerRect = containerRef.current.getBoundingClientRect();
       const childRect = childRef.current.getBoundingClientRect();
       setOffset(childRect.top - containerRect.top);
     }
-  };
+  }, [containerRef, childRef, setOffset]);
 
   useEffect(() => {
     calculateOffset();
@@ -34,7 +34,7 @@ const useVerticalOffset = (
         observer.current.disconnect();
       }
     };
-  }, [containerRef, childRef]);
+  }, [containerRef, childRef, calculateOffset]);
 
   return offset;
 };

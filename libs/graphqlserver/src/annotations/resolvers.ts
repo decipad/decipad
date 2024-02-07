@@ -5,9 +5,7 @@ import { nanoid } from 'nanoid';
 
 const resolvers: Resolvers = {
   Query: {
-    getAnnotationsByPadId: async (_, { padId }, context) => {
-      if (context.user?.id) {
-      }
+    getAnnotationsByPadId: async (_, { padId }) => {
       const data = await tables();
 
       const query = {
@@ -23,7 +21,7 @@ const resolvers: Resolvers = {
       const users = await data.users.batchGet(usersIds);
 
       const annotations = res.Items.map((annotation) => {
-        const user = users.find((user) => user.id === annotation.user_id);
+        const user = users.find(({ id }) => id === annotation.user_id);
 
         return user
           ? {
@@ -45,7 +43,7 @@ const resolvers: Resolvers = {
       _,
       { padId, content, blockId },
       context
-    ): Promise<any> => {
+    ): Promise<AnnotationRecord> => {
       // check whether user is allowed to create a annotation
       const { user } = context;
       if (!user) {

@@ -38,9 +38,11 @@ const Sidebar: FC<SidebarPropsWithoutEditor> = (props) => {
   const SidebarComp = SidebarComponents[component];
 
   return (
-    <Suspense>
-      <SidebarComp {...props} editor={editor} />
-    </Suspense>
+    <>
+      <Suspense>
+        <SidebarComp {...props} editor={editor} />
+      </Suspense>
+    </>
   );
 };
 

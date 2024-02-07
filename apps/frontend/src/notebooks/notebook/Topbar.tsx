@@ -29,7 +29,7 @@ import {
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import styled from '@emotion/styled';
-import { Caret, Chat } from 'libs/ui/src/icons';
+import { Caret } from 'libs/ui/src/icons';
 import { useSession } from 'next-auth/react';
 import { ClientEventsContext } from '@decipad/client-events';
 
