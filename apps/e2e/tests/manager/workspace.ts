@@ -116,7 +116,7 @@ export class Workspace {
     await this.page
       .getByTestId('new-section-button')
       .click({ timeout: LONG_TIMEOUT });
-    await this.page.getByPlaceholder('My section').fill(name);
+    await this.page.getByPlaceholder('My folder').fill(name);
     if (options.colourIndex && options.colourIndex > 1) {
       await this.page
         .getByTestId('color-section-button')
@@ -124,7 +124,7 @@ export class Workspace {
         .click();
     }
     if (options.create === false) return;
-    await this.page.getByRole('button', { name: 'Create Section' }).click();
+    await this.page.getByRole('button', { name: 'Create Folder' }).click();
     await expect(this.page.getByText(name)).toBeVisible();
   }
 
@@ -259,7 +259,7 @@ export class Workspace {
    * Open archive tab in workspace
    */
   async openArchive() {
-    await this.page.click('aside nav > ul > li a span:has-text("Archived")');
+    await this.page.click('nav ul > li a span:has-text("Archived")');
   }
 
   /**
