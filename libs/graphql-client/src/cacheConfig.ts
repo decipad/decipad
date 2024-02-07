@@ -206,6 +206,12 @@ export const graphCacheConfig: GraphCacheConfig = {
           }
         );
       },
+      deleteAnnotation: (_result, args, cache) => {
+        cache.invalidate({
+          __typename: 'Annotation',
+          id: args.id,
+        });
+      },
       removeWorkspace: (_result, args, cache) => {
         cache.invalidate({
           __typename: 'Workspace',
