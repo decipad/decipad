@@ -319,7 +319,6 @@ export class Workspace {
    * @param role - role of user to add
    */
   async addWorkspaceMember(email: string, role: 'Admin' | 'Member' = 'Member') {
-    await this.page.getByTestId('settings-and-members').click();
     await this.page.getByTestId('manage-workspace-members').click();
     await this.page.locator('input[type="email"]').fill(email);
 

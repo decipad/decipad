@@ -14,11 +14,11 @@ import {
   yellow400,
   yellow500,
   componentCssVars,
-  p13Medium,
+  p13Bold,
 } from '../../../primitives';
 import { Anchor } from '../../../utils';
 
-const styles = css(p13Medium, {
+const styles = css(p13Bold, {
   flexGrow: 1,
   lineHeight: '1rem',
   display: 'flex',

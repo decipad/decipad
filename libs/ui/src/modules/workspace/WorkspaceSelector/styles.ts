@@ -54,12 +54,11 @@ export const Avatar = styled.div({
 
 export const Profile = styled.div({
   width: '100%',
-  height: '100%',
   display: 'flex',
   flexDirection: 'column',
-  justifyContent: 'space-between',
   alignItems: 'flex-start',
-  paddingTop: 2,
+  paddingTop: 1,
+  gap: 4,
   overflow: 'hidden',
 });
 
@@ -117,6 +116,11 @@ export const ToggleButton = styled.span({
   border: 'none',
   cursor: 'pointer',
   transition: `background-color 150ms ${easingTiming.easeOut}`,
+
+  '& > svg': {
+    width: 16,
+    height: 16,
+  },
 });
 
 export const MenuWrapper = styled(motion.div)({

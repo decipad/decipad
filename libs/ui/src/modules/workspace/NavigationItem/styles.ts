@@ -17,6 +17,7 @@ export const activeItemStyles = css({
 });
 
 export const baseItemStyles = css({
+  position: 'relative',
   width: '100%',
   display: 'grid',
   cursor: 'pointer',
@@ -70,3 +71,22 @@ export const ItemAnchor = styled(Anchor)<
     paddingLeft: props.level * 20,
   },
 ]);
+
+export const CollapsibleIcon = styled.div({
+  position: 'absolute',
+  right: 2,
+  top: 2,
+  bottom: 2,
+
+  width: 32,
+  height: 32,
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  padding: 8,
+
+  '& > svg': {
+    height: 16,
+    width: 16,
+  },
+});

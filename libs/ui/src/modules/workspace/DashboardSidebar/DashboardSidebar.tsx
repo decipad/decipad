@@ -87,7 +87,6 @@ export const DashboardSidebar = ({
     return (
       <Drawer.Root
         shouldScaleBackground
-        modal={false}
         direction="left"
         open={openDrawer}
         onOpenChange={setOpenDrawer}
@@ -102,10 +101,9 @@ export const DashboardSidebar = ({
             css={{
               position: 'fixed',
               left: 0,
-              right: 0,
+              right: 48,
               bottom: 0,
               top: 0,
-              padding: '0px 48px 0px 0px',
             }}
           >
             <Styled.DrawerContainer>
