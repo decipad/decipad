@@ -122,7 +122,10 @@ export class Workspace {
       create: true,
     }
   ) {
-    await this.page.getByTestId('my-notebooks').click();
+    // open folder sections if they are closed
+    if (await this.newFolderButton.isHidden()) {
+      await this.folderSection.click();
+    }
     await this.page
       .getByTestId('new-section-button')
       .click({ timeout: LONG_TIMEOUT });
