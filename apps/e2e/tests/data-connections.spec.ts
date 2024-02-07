@@ -4,12 +4,14 @@ test('Data connections', async ({ testUser }) => {
   const { page } = testUser;
   await test.step('Can see data connections button', async () => {
     await page.goto('/');
-    const dataConnections = page.locator('text="Data Connections"');
+    const settings = page.locator('text="Settings and members"');
+    await settings.click();
+    const dataConnections = page.locator('text="Data connections"');
     await expect(dataConnections).toBeVisible();
   });
 
   await test.step('Can click data connections and view modal', async () => {
-    const dataConnections = page.locator('text="Data Connections"');
+    const dataConnections = page.locator('text="Data connections"');
     await dataConnections.click();
 
     const apiSecrets = page.locator('text="API Secrets"');

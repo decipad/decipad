@@ -101,7 +101,6 @@ export const WorkspaceNavigation = ({
         {showAdminSettings && (
           <NavigationItem
             key="settings-and-members"
-            data-testid="settings-and-members"
             items={[
               <NavigationItem
                 href={activeWorkspaceRoute.members({}).$}
@@ -151,7 +150,7 @@ export const WorkspaceNavigation = ({
               </NavigationItem>,
             ]}
           >
-            <Styled.ItemWrapper>
+            <Styled.ItemWrapper data-testid="settings-and-members">
               <Styled.IconWrapper>
                 <Gear />
               </Styled.IconWrapper>
