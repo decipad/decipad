@@ -26,7 +26,6 @@ import {
   CheckboxSelected,
   DollarCircle,
   Formula,
-  Leaf,
   Number,
   Text,
   BulletList,
