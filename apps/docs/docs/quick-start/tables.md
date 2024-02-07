@@ -20,15 +20,17 @@ To create a new table, go to your notebook, click the `+` button next to an empt
    - Formulas let you add calculated columns to your table.
    - To add formulas to a table, press the equals sign (`=`) in any cell. A new formula bar will show up where you can type your formula.
    - Alternatively, add formulas to a column by clicking on the `▼` column menu and selecting `Formula`.
+   - To hide the formulas, click the `ƒ` button at the top of the table. To show them click `ƒ` again.
+   - [Learn more about Formulas →](/docs/quick-start/formulas)
 
 2. **Adding Quick Calculation Insights**:
 
    - Summary rows let you add quick calculated insights to any column.
-   - Click the `Calculate` button at the end of your table for quick calculations.
+   - To add a summary row, click the `Calculate` button at the end of your table.
    - Select the desired calculation based on the column's data type (e.g., sum, count).
-   - Drag and drop calculation results:
-     - Into your text to explain them. [Learn more about Inline Results →](/docs/quick-start/inline-results)
-     - Into your formulas to reuse them. [Learn more about Formulas →](/docs/quick-start/formulas)
+   - You can reuse these calculations across your notebook with drag and drop:
+     - [Learn more about Inline Results →](/docs/quick-start/inline-results)
+     - [Learn more about Formulas →](/docs/quick-start/formulas)
 
 3. **Adding Units to Table Values**:
 
@@ -66,11 +68,7 @@ To create a new table, go to your notebook, click the `+` button next to an empt
 
    - Create a column category by selecting `Categories` from the `▼` column menu. This adds a dropdown to your column, allowing easy reuse of values with a picker.
 
-10. **Hiding Table Formulas**:
-
-    - Click the `Hide formulas` button at the top of the table to hide them. Click `Show formulas` to display them again.
-
-11. **Customizing Table Appearance**:
+10. **Customizing Table Appearance**:
 
     - Change the color and icon of your table by clicking the grid icon next to the table name.
     - Select a new color and icon from the menu to give your table a unique appearance.
