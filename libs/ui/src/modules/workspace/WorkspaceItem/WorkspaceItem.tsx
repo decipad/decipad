@@ -34,19 +34,21 @@ export const WorkspaceItem = ({
   const isLongName = useMemo(() => name.length > 20, [name]);
 
   return (
-    <Styled.ItemButton
-      isSelected={isActive}
-      onClick={handleNavigate}
-      data-testid="workspace-picker"
-    >
+    <Styled.ItemButton isSelected={isActive} onClick={handleNavigate}>
       <Styled.Avatar>
         <Avatar roundedSquare useSecondLetter={false} name={name} />
       </Styled.Avatar>
       <Styled.Profile>
         {isLongName ? (
-          <Tooltip trigger={<Styled.Name>{name}</Styled.Name>}>{name}</Tooltip>
+          <Tooltip
+            trigger={
+              <Styled.Name data-testid="workspace-picker">{name}</Styled.Name>
+            }
+          >
+            {name}
+          </Tooltip>
         ) : (
-          <Styled.Name>{name}</Styled.Name>
+          <Styled.Name data-testid="workspace-picker">{name}</Styled.Name>
         )}
         <Styled.Description>
           {membersCount === 1
