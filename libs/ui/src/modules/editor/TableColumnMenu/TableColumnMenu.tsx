@@ -1,4 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+/* eslint-disable complexity */
 import type {
   CellValueType,
   ColumnMenuDropdown,
@@ -240,15 +241,15 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             itemTrigger={
               <TriggerMenuItem
                 icon={<Calendar />}
-                selected={type.kind === 'date'}
+                selected={
+                  type.kind === 'date' ||
+                  (type.kind === 'series' && type.seriesType === 'date')
+                }
               >
                 <div css={{ minWidth: '116px' }}>Date</div>
               </TriggerMenuItem>
             }
-            open={
-              currentOpen === 'date' ||
-              (type.kind === 'series' && type.seriesType === 'date')
-            }
+            open={currentOpen === 'date'}
             onChangeOpen={() => onColumnExpand('date')}
           >
             <MenuItem
@@ -371,12 +372,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           <MenuItem
             key="add-column-left"
             icon={<AlignArrowLeft />}
-            onSelect={() => {
-              if (onAddColLeft) {
-                console.log('onAddColLeft');
-                onAddColLeft();
-              }
-            }}
+            onSelect={onAddColLeft}
           >
             Add column left
           </MenuItem>
