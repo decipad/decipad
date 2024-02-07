@@ -1,11 +1,10 @@
 import { expect, test } from './manager/decipad-tests';
 
 test('Data connections', async ({ testUser }) => {
-  const { page } = testUser;
+  const { page, workspace } = testUser;
   await test.step('Can see data connections button', async () => {
     await page.goto('/');
-    const settings = page.locator('text="Settings and members"');
-    await settings.click();
+    await workspace.openWorkspaceSettingsSection();
     const dataConnections = page.locator('text="Data connections"');
     await expect(dataConnections).toBeVisible();
   });
