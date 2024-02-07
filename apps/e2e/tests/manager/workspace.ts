@@ -27,6 +27,8 @@ export class Workspace {
   readonly modalCloseButton: Locator;
   readonly folderSection: Locator;
   readonly newFolderButton: Locator;
+  readonly settingsSection: Locator;
+  readonly manageMembersButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -40,6 +42,10 @@ export class Workspace {
     this.modalCloseButton = page.getByTestId('closable-modal');
     this.folderSection = this.page.getByTestId('my-notebooks');
     this.newFolderButton = this.page.getByTestId('new-section-button');
+    this.manageMembersButton = this.page.getByTestId(
+      'manage-workspace-members'
+    );
+    this.settingsSection = this.page.getByTestId('settings-and-members');
   }
 
   /**
@@ -327,6 +333,10 @@ export class Workspace {
    * @param role - role of user to add
    */
   async addWorkspaceMember(email: string, role: 'Admin' | 'Member' = 'Member') {
+    // open settings section if they are closed
+    if (await this.manageMembersButton.isHidden()) {
+      await this.settingsSection.click();
+    }
     await this.page.getByTestId('manage-workspace-members').click();
     await this.page.locator('input[type="email"]').fill(email);
 
