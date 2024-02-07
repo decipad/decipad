@@ -6,7 +6,6 @@ import * as Collapsible from '@radix-ui/react-collapsible';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { NavigationList } from '../NavigationList/NavigationList';
 import * as Styled from './styles';
-import { isE2E } from '@decipad/utils';
 import { Caret } from 'libs/ui/src/icons';
 
 export type NavigationItemProps = {
@@ -43,7 +42,7 @@ export const NavigationItem = ({
 }: NavigationItemProps): ReturnType<FC> => {
   const onButtonClick = useEventNoEffect(onClick);
 
-  const [open, setOpen] = useState(!!isE2E());
+  const [open, setOpen] = useState(false);
 
   if (items) {
     return (

@@ -25,6 +25,8 @@ export class Workspace {
   baseWorkspaceID: string;
   readonly notebookLabel: Locator;
   readonly modalCloseButton: Locator;
+  readonly folderSection: Locator;
+  readonly newFolderButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -36,6 +38,8 @@ export class Workspace {
     this.baseWorkspaceID = '';
     this.notebookLabel = page.getByTestId('notebook-section-tag');
     this.modalCloseButton = page.getByTestId('closable-modal');
+    this.folderSection = this.page.getByTestId('my-notebooks');
+    this.newFolderButton = this.page.getByTestId('new-section-button');
   }
 
   /**
@@ -154,6 +158,10 @@ export class Workspace {
    * ```
    */
   async moveNotebookToSection(notebookName: string, sectionName: string) {
+    // open folder sections if they are closed
+    if (await this.newFolderButton.isHidden()) {
+      await this.folderSection.click();
+    }
     await this.page
       .getByTestId('notebook-list-item')
       .getByText(notebookName)
