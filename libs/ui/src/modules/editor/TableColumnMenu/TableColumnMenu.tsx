@@ -33,6 +33,7 @@ import {
   AlignArrowLeft,
   AlignArrowRight,
   Delete,
+  Sparkles,
 } from '../../../icons';
 import { UnitMenuItem, UnitsAction } from '../UnitMenuItem/UnitMenuItem';
 import {
@@ -345,14 +346,38 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             parseUnit={parseUnit}
           />
           <Divider />
-          <MenuItem key="add-column-left" icon={<AlignArrowLeft />}>
+          <MenuItem
+            key="add-column-left"
+            icon={<AlignArrowLeft />}
+            onSelect={() => {
+              if (onAddColLeft) {
+                console.log('onAddColLeft');
+                onAddColLeft();
+              }
+            }}
+          >
             Add column left
           </MenuItem>
-          <MenuItem key="add-column-right" icon={<AlignArrowRight />}>
+          <MenuItem
+            key="add-column-right"
+            icon={<AlignArrowRight />}
+            onSelect={onAddColRight}
+          >
             Add column right
           </MenuItem>
-          <MenuItem key="remove-column" icon={<Delete />}>
+          <MenuItem
+            key="remove-column"
+            icon={<Delete />}
+            onSelect={onRemoveColumn}
+          >
             Remove column
+          </MenuItem>
+          <MenuItem
+            key="populate-column"
+            icon={<Sparkles />}
+            onSelect={onPopulateColumn}
+          >
+            Populate with AI
           </MenuItem>
         </MenuList>
       ) : (
