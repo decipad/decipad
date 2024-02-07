@@ -6,6 +6,23 @@ import {
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { create as createResourcePermission } from '../permissions/create';
+import { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
+
+function getWorkspacePlan(wsName: string): SubscriptionPlansNames {
+  if (process.env.NODE_ENV === 'production' || !wsName.includes('@n1n')) {
+    return 'free';
+  }
+
+  if (wsName.includes('team')) {
+    return 'team';
+  }
+
+  if (wsName.includes('enterprise')) {
+    return 'enterprise';
+  }
+
+  return 'personal';
+}
 
 export async function create(
   workspace: WorkspaceInput,
@@ -15,7 +32,7 @@ export async function create(
     id: nanoid(),
     name: workspace.name,
     isPublic: workspace.isPublic || false,
-    plan: 'free',
+    plan: getWorkspacePlan(workspace.name),
   };
 
   const data = await tables();
