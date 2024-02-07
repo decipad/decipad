@@ -237,7 +237,7 @@ export const BlockDragHandle = ({
           )}
           {children}
           {!isMultipleSelection ? aiButton : null}
-          <MenuItem icon={<icons.Annotations />} onSelect={onAnnotation}>
+          <MenuItem icon={<icons.Comments />} onSelect={onAnnotation}>
             Annotation
           </MenuItem>
           <MenuItem disabled>

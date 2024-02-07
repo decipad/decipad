@@ -172,7 +172,7 @@ const NewAnnotation = ({
         disabled={status === 'loading'}
         ref={inputRef}
         value={annotation}
-        placeholder="Add a annotation..."
+        placeholder="Add an annotation..."
         onChange={(e) => setAnnotation(e.target.value)}
         onBlur={() => {
           setShowNewAnnotation(false);
