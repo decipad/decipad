@@ -52,20 +52,20 @@ export type Attachment = {
   userId?: Maybe<Scalars['String']['output']>;
 };
 
-export type Comment = {
-  __typename?: 'Comment';
+export type Annotation = {
+  __typename?: 'Annotation';
   block_id: Scalars['String']['output'];
   content: Scalars['String']['output'];
   dateCreated: Scalars['Float']['output'];
   dateUpdated?: Maybe<Scalars['Float']['output']>;
   id: Scalars['ID']['output'];
   pad_id: Scalars['String']['output'];
-  user?: Maybe<CommentUser>;
+  user?: Maybe<AnnotationUser>;
   user_id: Scalars['String']['output'];
 };
 
-export type CommentUser = {
-  __typename?: 'CommentUser';
+export type AnnotationUser = {
+  __typename?: 'AnnotationUser';
   avatar?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   username: Scalars['String']['output'];
@@ -188,7 +188,7 @@ export type Mutation = {
   addTagToPad?: Maybe<Scalars['Boolean']['output']>;
   attachFileToPad?: Maybe<Attachment>;
   claimNotebook?: Maybe<Pad>;
-  createComment?: Maybe<Comment>;
+  createAnnotation?: Maybe<Annotation>;
   createExternalDataSource?: Maybe<ExternalDataSource>;
   createLogs?: Maybe<Scalars['Boolean']['output']>;
   createOrUpdateSnapshot: Scalars['Boolean']['output'];
@@ -198,7 +198,7 @@ export type Mutation = {
   createSnapshot: Scalars['Boolean']['output'];
   createUserViaMagicLink: User;
   createWorkspace: Workspace;
-  deleteComment?: Maybe<Comment>;
+  deleteAnnotation?: Maybe<Annotation>;
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
   fulfilGoal: Scalars['Boolean']['output'];
@@ -236,7 +236,7 @@ export type Mutation = {
   unsharePadWithRole?: Maybe<Scalars['Boolean']['output']>;
   unsharePadWithUser?: Maybe<Pad>;
   unshareWorkspaceWithUser?: Maybe<Workspace>;
-  updateComment?: Maybe<Comment>;
+  updateAnnotation?: Maybe<Annotation>;
   updateExternalDataSource?: Maybe<ExternalDataSource>;
   updateExtraAiAllowance?: Maybe<NewResourceQuotaLimit>;
   updatePad: Pad;
@@ -269,7 +269,7 @@ export type MutationClaimNotebookArgs = {
   notebookId: Scalars['ID']['input'];
 };
 
-export type MutationCreateCommentArgs = {
+export type MutationCreateAnnotationArgs = {
   blockId: Scalars['String']['input'];
   content: Scalars['String']['input'];
   padId: Scalars['String']['input'];
@@ -314,7 +314,7 @@ export type MutationCreateWorkspaceArgs = {
   workspace: WorkspaceInput;
 };
 
-export type MutationDeleteCommentArgs = {
+export type MutationDeleteAnnotationArgs = {
   id: Scalars['String']['input'];
 };
 
@@ -501,7 +501,7 @@ export type MutationUnshareWorkspaceWithUserArgs = {
   userId: Scalars['ID']['input'];
 };
 
-export type MutationUpdateCommentArgs = {
+export type MutationUpdateAnnotationArgs = {
   content: Scalars['String']['input'];
   id: Scalars['String']['input'];
 };
@@ -646,7 +646,7 @@ export type PermissionType = 'ADMIN' | 'READ' | 'WRITE';
 export type Query = {
   __typename?: 'Query';
   featuredPad?: Maybe<Pad>;
-  getCommentsByPadId?: Maybe<Array<Maybe<Comment>>>;
+  getAnnotationsByPadId?: Maybe<Array<Maybe<Annotation>>>;
   getCreditsPlans?: Maybe<CreditsPlan>;
   getExternalDataSource: ExternalDataSource;
   getExternalDataSources: PagedResult;
@@ -670,7 +670,7 @@ export type Query = {
   workspaces: Array<Workspace>;
 };
 
-export type QueryGetCommentsByPadIdArgs = {
+export type QueryGetAnnotationsByPadIdArgs = {
   padId: Scalars['String']['input'];
 };
 
@@ -1164,16 +1164,16 @@ export type ClaimNotebookMutation = {
   } | null;
 };
 
-export type CreateCommentMutationVariables = Exact<{
+export type CreateAnnotationMutationVariables = Exact<{
   content: Scalars['String']['input'];
   padId: Scalars['String']['input'];
   blockId: Scalars['String']['input'];
 }>;
 
-export type CreateCommentMutation = {
+export type CreateAnnotationMutation = {
   __typename?: 'Mutation';
-  createComment?: {
-    __typename?: 'Comment';
+  createAnnotation?: {
+    __typename?: 'Annotation';
     id: string;
     content: string;
     pad_id: string;
@@ -2286,8 +2286,8 @@ export type GetNotebookAnnotationsQueryVariables = Exact<{
 
 export type GetNotebookAnnotationsQuery = {
   __typename?: 'Query';
-  getCommentsByPadId?: Array<{
-    __typename?: 'Comment';
+  getAnnotationsByPadId?: Array<{
+    __typename?: 'Annotation';
     id: string;
     content: string;
     pad_id: string;
@@ -2295,7 +2295,7 @@ export type GetNotebookAnnotationsQuery = {
     dateCreated: number;
     dateUpdated?: number | null;
     user?: {
-      __typename?: 'CommentUser';
+      __typename?: 'AnnotationUser';
       id: string;
       username: string;
       avatar?: string | null;
@@ -3512,13 +3512,13 @@ export function useClaimNotebookMutation() {
     ClaimNotebookMutationVariables
   >(ClaimNotebookDocument);
 }
-export const CreateCommentDocument = gql`
-  mutation CreateComment(
+export const CreateAnnotationDocument = gql`
+  mutation CreateAnnotation(
     $content: String!
     $padId: String!
     $blockId: String!
   ) {
-    createComment(content: $content, padId: $padId, blockId: $blockId) {
+    createAnnotation(content: $content, padId: $padId, blockId: $blockId) {
       id
       content
       pad_id
@@ -3529,11 +3529,11 @@ export const CreateCommentDocument = gql`
   }
 `;
 
-export function useCreateCommentMutation() {
+export function useCreateAnnotationMutation() {
   return Urql.useMutation<
-    CreateCommentMutation,
-    CreateCommentMutationVariables
-  >(CreateCommentDocument);
+    CreateAnnotationMutation,
+    CreateAnnotationMutationVariables
+  >(CreateAnnotationDocument);
 }
 export const CreateExternalDataSourceDocument = gql`
   mutation CreateExternalDataSource(
@@ -4299,7 +4299,7 @@ export function useGetExternalDataSourcesWorkspaceQuery(
 }
 export const GetNotebookAnnotationsDocument = gql`
   query GetNotebookAnnotations($notebookId: String!) {
-    getCommentsByPadId(padId: $notebookId) {
+    getAnnotationsByPadId(padId: $notebookId) {
       id
       content
       pad_id
@@ -4535,8 +4535,8 @@ export type WithTypename<T extends { __typename?: any }> = Partial<T> & {
 
 export type GraphCacheKeysConfig = {
   Attachment?: (data: WithTypename<Attachment>) => null | string;
-  Comment?: (data: WithTypename<Comment>) => null | string;
-  CommentUser?: (data: WithTypename<CommentUser>) => null | string;
+  Annotation?: (data: WithTypename<Annotation>) => null | string;
+  AnnotationUser?: (data: WithTypename<AnnotationUser>) => null | string;
   CreateAttachmentForm?: (
     data: WithTypename<CreateAttachmentForm>
   ) => null | string;
@@ -4614,10 +4614,10 @@ export type GraphCacheResolvers = {
       Record<string, never>,
       WithTypename<Pad> | string
     >;
-    getCommentsByPadId?: GraphCacheResolver<
+    getAnnotationsByPadId?: GraphCacheResolver<
       WithTypename<Query>,
-      QueryGetCommentsByPadIdArgs,
-      Array<WithTypename<Comment> | string>
+      QueryGetAnnotationsByPadIdArgs,
+      Array<WithTypename<Annotation> | string>
     >;
     getCreditsPlans?: GraphCacheResolver<
       WithTypename<Query>,
@@ -4777,61 +4777,61 @@ export type GraphCacheResolvers = {
       Scalars['String'] | string
     >;
   };
-  Comment?: {
+  Annotation?: {
     block_id?: GraphCacheResolver<
-      WithTypename<Comment>,
+      WithTypename<Annotation>,
       Record<string, never>,
       Scalars['String'] | string
     >;
     content?: GraphCacheResolver<
-      WithTypename<Comment>,
+      WithTypename<Annotation>,
       Record<string, never>,
       Scalars['String'] | string
     >;
     dateCreated?: GraphCacheResolver<
-      WithTypename<Comment>,
+      WithTypename<Annotation>,
       Record<string, never>,
       Scalars['Float'] | string
     >;
     dateUpdated?: GraphCacheResolver<
-      WithTypename<Comment>,
+      WithTypename<Annotation>,
       Record<string, never>,
       Scalars['Float'] | string
     >;
     id?: GraphCacheResolver<
-      WithTypename<Comment>,
+      WithTypename<Annotation>,
       Record<string, never>,
       Scalars['ID'] | string
     >;
     pad_id?: GraphCacheResolver<
-      WithTypename<Comment>,
+      WithTypename<Annotation>,
       Record<string, never>,
       Scalars['String'] | string
     >;
     user?: GraphCacheResolver<
-      WithTypename<Comment>,
+      WithTypename<Annotation>,
       Record<string, never>,
-      WithTypename<CommentUser> | string
+      WithTypename<AnnotationUser> | string
     >;
     user_id?: GraphCacheResolver<
-      WithTypename<Comment>,
+      WithTypename<Annotation>,
       Record<string, never>,
       Scalars['String'] | string
     >;
   };
-  CommentUser?: {
+  AnnotationUser?: {
     avatar?: GraphCacheResolver<
-      WithTypename<CommentUser>,
+      WithTypename<AnnotationUser>,
       Record<string, never>,
       Scalars['String'] | string
     >;
     id?: GraphCacheResolver<
-      WithTypename<CommentUser>,
+      WithTypename<AnnotationUser>,
       Record<string, never>,
       Scalars['ID'] | string
     >;
     username?: GraphCacheResolver<
-      WithTypename<CommentUser>,
+      WithTypename<AnnotationUser>,
       Record<string, never>,
       Scalars['String'] | string
     >;
@@ -6007,9 +6007,9 @@ export type GraphCacheOptimisticUpdaters = {
     MutationClaimNotebookArgs,
     Maybe<WithTypename<Pad>>
   >;
-  createComment?: GraphCacheOptimisticMutationResolver<
-    MutationCreateCommentArgs,
-    Maybe<WithTypename<Comment>>
+  createAnnotation?: GraphCacheOptimisticMutationResolver<
+    MutationCreateAnnotationArgs,
+    Maybe<WithTypename<Annotation>>
   >;
   createExternalDataSource?: GraphCacheOptimisticMutationResolver<
     MutationCreateExternalDataSourceArgs,
@@ -6047,9 +6047,9 @@ export type GraphCacheOptimisticUpdaters = {
     MutationCreateWorkspaceArgs,
     WithTypename<Workspace>
   >;
-  deleteComment?: GraphCacheOptimisticMutationResolver<
-    MutationDeleteCommentArgs,
-    Maybe<WithTypename<Comment>>
+  deleteAnnotation?: GraphCacheOptimisticMutationResolver<
+    MutationDeleteAnnotationArgs,
+    Maybe<WithTypename<Annotation>>
   >;
   doNothing?: GraphCacheOptimisticMutationResolver<
     Record<string, never>,
@@ -6199,9 +6199,9 @@ export type GraphCacheOptimisticUpdaters = {
     MutationUnshareWorkspaceWithUserArgs,
     Maybe<WithTypename<Workspace>>
   >;
-  updateComment?: GraphCacheOptimisticMutationResolver<
-    MutationUpdateCommentArgs,
-    Maybe<WithTypename<Comment>>
+  updateAnnotation?: GraphCacheOptimisticMutationResolver<
+    MutationUpdateAnnotationArgs,
+    Maybe<WithTypename<Annotation>>
   >;
   updateExternalDataSource?: GraphCacheOptimisticMutationResolver<
     MutationUpdateExternalDataSourceArgs,
@@ -6239,9 +6239,9 @@ export type GraphCacheUpdaters = {
       { featuredPad: Maybe<WithTypename<Pad>> },
       Record<string, never>
     >;
-    getCommentsByPadId?: GraphCacheUpdateResolver<
-      { getCommentsByPadId: Maybe<Array<WithTypename<Comment>>> },
-      QueryGetCommentsByPadIdArgs
+    getAnnotationsByPadId?: GraphCacheUpdateResolver<
+      { getAnnotationsByPadId: Maybe<Array<WithTypename<Annotation>>> },
+      QueryGetAnnotationsByPadIdArgs
     >;
     getCreditsPlans?: GraphCacheUpdateResolver<
       { getCreditsPlans: Maybe<WithTypename<CreditsPlan>> },
@@ -6349,9 +6349,9 @@ export type GraphCacheUpdaters = {
       { claimNotebook: Maybe<WithTypename<Pad>> },
       MutationClaimNotebookArgs
     >;
-    createComment?: GraphCacheUpdateResolver<
-      { createComment: Maybe<WithTypename<Comment>> },
-      MutationCreateCommentArgs
+    createAnnotation?: GraphCacheUpdateResolver<
+      { createAnnotation: Maybe<WithTypename<Annotation>> },
+      MutationCreateAnnotationArgs
     >;
     createExternalDataSource?: GraphCacheUpdateResolver<
       { createExternalDataSource: Maybe<WithTypename<ExternalDataSource>> },
@@ -6389,9 +6389,9 @@ export type GraphCacheUpdaters = {
       { createWorkspace: WithTypename<Workspace> },
       MutationCreateWorkspaceArgs
     >;
-    deleteComment?: GraphCacheUpdateResolver<
-      { deleteComment: Maybe<WithTypename<Comment>> },
-      MutationDeleteCommentArgs
+    deleteAnnotation?: GraphCacheUpdateResolver<
+      { deleteAnnotation: Maybe<WithTypename<Annotation>> },
+      MutationDeleteAnnotationArgs
     >;
     doNothing?: GraphCacheUpdateResolver<
       { doNothing: Maybe<Scalars['Boolean']> },
@@ -6549,9 +6549,9 @@ export type GraphCacheUpdaters = {
       { unshareWorkspaceWithUser: Maybe<WithTypename<Workspace>> },
       MutationUnshareWorkspaceWithUserArgs
     >;
-    updateComment?: GraphCacheUpdateResolver<
-      { updateComment: Maybe<WithTypename<Comment>> },
-      MutationUpdateCommentArgs
+    updateAnnotation?: GraphCacheUpdateResolver<
+      { updateAnnotation: Maybe<WithTypename<Annotation>> },
+      MutationUpdateAnnotationArgs
     >;
     updateExternalDataSource?: GraphCacheUpdateResolver<
       { updateExternalDataSource: Maybe<WithTypename<ExternalDataSource>> },
@@ -6650,51 +6650,51 @@ export type GraphCacheUpdaters = {
       Record<string, never>
     >;
   };
-  Comment?: {
+  Annotation?: {
     block_id?: GraphCacheUpdateResolver<
-      Maybe<WithTypename<Comment>>,
+      Maybe<WithTypename<Annotation>>,
       Record<string, never>
     >;
     content?: GraphCacheUpdateResolver<
-      Maybe<WithTypename<Comment>>,
+      Maybe<WithTypename<Annotation>>,
       Record<string, never>
     >;
     dateCreated?: GraphCacheUpdateResolver<
-      Maybe<WithTypename<Comment>>,
+      Maybe<WithTypename<Annotation>>,
       Record<string, never>
     >;
     dateUpdated?: GraphCacheUpdateResolver<
-      Maybe<WithTypename<Comment>>,
+      Maybe<WithTypename<Annotation>>,
       Record<string, never>
     >;
     id?: GraphCacheUpdateResolver<
-      Maybe<WithTypename<Comment>>,
+      Maybe<WithTypename<Annotation>>,
       Record<string, never>
     >;
     pad_id?: GraphCacheUpdateResolver<
-      Maybe<WithTypename<Comment>>,
+      Maybe<WithTypename<Annotation>>,
       Record<string, never>
     >;
     user?: GraphCacheUpdateResolver<
-      Maybe<WithTypename<Comment>>,
+      Maybe<WithTypename<Annotation>>,
       Record<string, never>
     >;
     user_id?: GraphCacheUpdateResolver<
-      Maybe<WithTypename<Comment>>,
+      Maybe<WithTypename<Annotation>>,
       Record<string, never>
     >;
   };
-  CommentUser?: {
+  AnnotationUser?: {
     avatar?: GraphCacheUpdateResolver<
-      Maybe<WithTypename<CommentUser>>,
+      Maybe<WithTypename<AnnotationUser>>,
       Record<string, never>
     >;
     id?: GraphCacheUpdateResolver<
-      Maybe<WithTypename<CommentUser>>,
+      Maybe<WithTypename<AnnotationUser>>,
       Record<string, never>
     >;
     username?: GraphCacheUpdateResolver<
-      Maybe<WithTypename<CommentUser>>,
+      Maybe<WithTypename<AnnotationUser>>,
       Record<string, never>
     >;
   };

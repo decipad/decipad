@@ -140,13 +140,13 @@ export const graphCacheConfig: GraphCacheConfig = {
         output: true,
       };
     },
-    createComment(args) {
+    createAnnotation(args) {
       const value: ReturnType<
         NonNullable<
-          NonNullable<GraphCacheConfig['optimistic']>['createComment']
+          NonNullable<GraphCacheConfig['optimistic']>['createAnnotation']
         >
       > = {
-        __typename: 'Comment',
+        __typename: 'Annotation',
         id: nanoid(),
         dateCreated: new Date().getTime(),
         dateUpdated: new Date().getTime(),
@@ -177,7 +177,7 @@ export const graphCacheConfig: GraphCacheConfig = {
           }
         );
       },
-      createComment: (_result, args, cache) => {
+      createAnnotation: (_result, args, cache) => {
         cache.updateQuery<
           GetNotebookAnnotationsQuery,
           GetNotebookAnnotationsQueryVariables
@@ -190,12 +190,12 @@ export const graphCacheConfig: GraphCacheConfig = {
             if (!data) {
               throw new Error('Data should not be null.');
             }
-            if (!data.getCommentsByPadId) {
-              data.getCommentsByPadId = [];
+            if (!data.getAnnotationsByPadId) {
+              data.getAnnotationsByPadId = [];
             }
 
-            data.getCommentsByPadId.push({
-              __typename: 'Comment',
+            data.getAnnotationsByPadId.push({
+              __typename: 'Annotation',
               id: nanoid(),
               dateCreated: new Date().getTime(),
               pad_id: args.padId,

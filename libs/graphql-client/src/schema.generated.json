@@ -177,7 +177,7 @@
       },
       {
         "kind": "OBJECT",
-        "name": "Comment",
+        "name": "Annotation",
         "description": null,
         "fields": [
           {
@@ -278,7 +278,7 @@
             "args": [],
             "type": {
               "kind": "OBJECT",
-              "name": "CommentUser",
+              "name": "AnnotationUser",
               "ofType": null
             },
             "isDeprecated": false,
@@ -308,7 +308,7 @@
       },
       {
         "kind": "OBJECT",
-        "name": "CommentUser",
+        "name": "AnnotationUser",
         "description": null,
         "fields": [
           {
@@ -1604,7 +1604,7 @@
             "deprecationReason": null
           },
           {
-            "name": "createComment",
+            "name": "createAnnotation",
             "description": null,
             "args": [
               {
@@ -1658,7 +1658,7 @@
             ],
             "type": {
               "kind": "OBJECT",
-              "name": "Comment",
+              "name": "Annotation",
               "ofType": null
             },
             "isDeprecated": false,
@@ -1998,7 +1998,7 @@
             "deprecationReason": null
           },
           {
-            "name": "deleteComment",
+            "name": "deleteAnnotation",
             "description": null,
             "args": [
               {
@@ -2020,7 +2020,7 @@
             ],
             "type": {
               "kind": "OBJECT",
-              "name": "Comment",
+              "name": "Annotation",
               "ofType": null
             },
             "isDeprecated": false,
@@ -3767,7 +3767,7 @@
             "deprecationReason": null
           },
           {
-            "name": "updateComment",
+            "name": "updateAnnotation",
             "description": null,
             "args": [
               {
@@ -3805,7 +3805,7 @@
             ],
             "type": {
               "kind": "OBJECT",
-              "name": "Comment",
+              "name": "Annotation",
               "ofType": null
             },
             "isDeprecated": false,
@@ -5243,7 +5243,7 @@
             "deprecationReason": null
           },
           {
-            "name": "getCommentsByPadId",
+            "name": "getAnnotationsByPadId",
             "description": null,
             "args": [
               {
@@ -5268,7 +5268,7 @@
               "name": null,
               "ofType": {
                 "kind": "OBJECT",
-                "name": "Comment",
+                "name": "Annotation",
                 "ofType": null
               }
             },

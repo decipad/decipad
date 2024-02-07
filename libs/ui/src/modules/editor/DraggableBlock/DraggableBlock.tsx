@@ -70,7 +70,7 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
 
   readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onShowHide?: (action: 'show' | 'hide') => void;
-  readonly onComment?: () => void;
+  readonly onAnnotation?: () => void;
   readonly onDelete?: (() => void) | 'none';
   readonly onDuplicate?: () => void;
   readonly onAdd?: () => void;
@@ -120,7 +120,7 @@ export const DraggableBlock = ({
 
   onMoveToTab,
   onMouseDown,
-  onComment,
+  onAnnotation,
   onDelete,
   onDuplicate,
   onAdd,
@@ -234,7 +234,7 @@ export const DraggableBlock = ({
               onMouseDown={onMouseDown}
               onChangeMenuOpen={setMenuOpen}
               onPlus={onPlus}
-              onComment={onComment}
+              onAnnotation={onAnnotation}
               onDelete={onDelete}
               onDuplicate={onDuplicate}
               onShowHide={onShowHide}

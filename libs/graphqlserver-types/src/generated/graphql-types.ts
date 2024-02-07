@@ -57,20 +57,20 @@ export type Attachment = {
   userId?: Maybe<Scalars['String']['output']>;
 };
 
-export type Comment = {
-  __typename?: 'Comment';
+export type Annotation = {
+  __typename?: 'Annotation';
   block_id: Scalars['String']['output'];
   content: Scalars['String']['output'];
   dateCreated: Scalars['Float']['output'];
   dateUpdated?: Maybe<Scalars['Float']['output']>;
   id: Scalars['ID']['output'];
   pad_id: Scalars['String']['output'];
-  user?: Maybe<CommentUser>;
+  user?: Maybe<AnnotationUser>;
   user_id: Scalars['String']['output'];
 };
 
-export type CommentUser = {
-  __typename?: 'CommentUser';
+export type AnnotationUser = {
+  __typename?: 'AnnotationUser';
   avatar?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   username: Scalars['String']['output'];
@@ -193,7 +193,7 @@ export type Mutation = {
   addTagToPad?: Maybe<Scalars['Boolean']['output']>;
   attachFileToPad?: Maybe<Attachment>;
   claimNotebook?: Maybe<Pad>;
-  createComment?: Maybe<Comment>;
+  createAnnotation?: Maybe<Annotation>;
   createExternalDataSource?: Maybe<ExternalDataSource>;
   createLogs?: Maybe<Scalars['Boolean']['output']>;
   createOrUpdateSnapshot: Scalars['Boolean']['output'];
@@ -203,7 +203,7 @@ export type Mutation = {
   createSnapshot: Scalars['Boolean']['output'];
   createUserViaMagicLink: User;
   createWorkspace: Workspace;
-  deleteComment?: Maybe<Comment>;
+  deleteAnnotation?: Maybe<Annotation>;
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
   fulfilGoal: Scalars['Boolean']['output'];
@@ -241,7 +241,7 @@ export type Mutation = {
   unsharePadWithRole?: Maybe<Scalars['Boolean']['output']>;
   unsharePadWithUser?: Maybe<Pad>;
   unshareWorkspaceWithUser?: Maybe<Workspace>;
-  updateComment?: Maybe<Comment>;
+  updateAnnotation?: Maybe<Annotation>;
   updateExternalDataSource?: Maybe<ExternalDataSource>;
   updateExtraAiAllowance?: Maybe<NewResourceQuotaLimit>;
   updatePad: Pad;
@@ -274,7 +274,7 @@ export type MutationClaimNotebookArgs = {
   notebookId: Scalars['ID']['input'];
 };
 
-export type MutationCreateCommentArgs = {
+export type MutationCreateAnnotationArgs = {
   blockId: Scalars['String']['input'];
   content: Scalars['String']['input'];
   padId: Scalars['String']['input'];
@@ -319,7 +319,7 @@ export type MutationCreateWorkspaceArgs = {
   workspace: WorkspaceInput;
 };
 
-export type MutationDeleteCommentArgs = {
+export type MutationDeleteAnnotationArgs = {
   id: Scalars['String']['input'];
 };
 
@@ -506,7 +506,7 @@ export type MutationUnshareWorkspaceWithUserArgs = {
   userId: Scalars['ID']['input'];
 };
 
-export type MutationUpdateCommentArgs = {
+export type MutationUpdateAnnotationArgs = {
   content: Scalars['String']['input'];
   id: Scalars['String']['input'];
 };
@@ -651,7 +651,7 @@ export type PermissionType = 'ADMIN' | 'READ' | 'WRITE';
 export type Query = {
   __typename?: 'Query';
   featuredPad?: Maybe<Pad>;
-  getCommentsByPadId?: Maybe<Array<Maybe<Comment>>>;
+  getAnnotationsByPadId?: Maybe<Array<Maybe<Annotation>>>;
   getCreditsPlans?: Maybe<CreditsPlan>;
   getExternalDataSource: ExternalDataSource;
   getExternalDataSources: PagedResult;
@@ -675,7 +675,7 @@ export type Query = {
   workspaces: Array<Workspace>;
 };
 
-export type QueryGetCommentsByPadIdArgs = {
+export type QueryGetAnnotationsByPadIdArgs = {
   padId: Scalars['String']['input'];
 };
 
@@ -1180,8 +1180,8 @@ export type ResolversUnionTypes<RefType extends Record<string, unknown>> = {
 export type ResolversTypes = {
   Attachment: ResolverTypeWrapper<Attachment>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
-  Comment: ResolverTypeWrapper<Comment>;
-  CommentUser: ResolverTypeWrapper<CommentUser>;
+  Annotation: ResolverTypeWrapper<Annotation>;
+  AnnotationUser: ResolverTypeWrapper<AnnotationUser>;
   CreateAttachmentForm: ResolverTypeWrapper<CreateAttachmentForm>;
   CreateOrUpdateSnapshotInput: CreateOrUpdateSnapshotInput;
   CreditPricePlan: ResolverTypeWrapper<CreditPricePlan>;
@@ -1265,8 +1265,8 @@ export type ResolversTypes = {
 export type ResolversParentTypes = {
   Attachment: Attachment;
   Boolean: Scalars['Boolean']['output'];
-  Comment: Comment;
-  CommentUser: CommentUser;
+  Annotation: Annotation;
+  AnnotationUser: AnnotationUser;
   CreateAttachmentForm: CreateAttachmentForm;
   CreateOrUpdateSnapshotInput: CreateOrUpdateSnapshotInput;
   CreditPricePlan: CreditPricePlan;
@@ -1359,9 +1359,9 @@ export type AttachmentResolvers<
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CommentResolvers<
+export type AnnotationResolvers<
   ContextType = GraphqlContext,
-  ParentType extends ResolversParentTypes['Comment'] = ResolversParentTypes['Comment']
+  ParentType extends ResolversParentTypes['Annotation'] = ResolversParentTypes['Annotation']
 > = {
   block_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   content?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -1374,7 +1374,7 @@ export type CommentResolvers<
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   pad_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   user?: Resolver<
-    Maybe<ResolversTypes['CommentUser']>,
+    Maybe<ResolversTypes['AnnotationUser']>,
     ParentType,
     ContextType
   >;
@@ -1382,9 +1382,9 @@ export type CommentResolvers<
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CommentUserResolvers<
+export type AnnotationUserResolvers<
   ContextType = GraphqlContext,
-  ParentType extends ResolversParentTypes['CommentUser'] = ResolversParentTypes['CommentUser']
+  ParentType extends ResolversParentTypes['AnnotationUser'] = ResolversParentTypes['AnnotationUser']
 > = {
   avatar?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -1554,11 +1554,11 @@ export type MutationResolvers<
     ContextType,
     RequireFields<MutationClaimNotebookArgs, 'notebookId'>
   >;
-  createComment?: Resolver<
-    Maybe<ResolversTypes['Comment']>,
+  createAnnotation?: Resolver<
+    Maybe<ResolversTypes['Annotation']>,
     ParentType,
     ContextType,
-    RequireFields<MutationCreateCommentArgs, 'blockId' | 'content' | 'padId'>
+    RequireFields<MutationCreateAnnotationArgs, 'blockId' | 'content' | 'padId'>
   >;
   createExternalDataSource?: Resolver<
     Maybe<ResolversTypes['ExternalDataSource']>,
@@ -1614,11 +1614,11 @@ export type MutationResolvers<
     ContextType,
     RequireFields<MutationCreateWorkspaceArgs, 'workspace'>
   >;
-  deleteComment?: Resolver<
-    Maybe<ResolversTypes['Comment']>,
+  deleteAnnotation?: Resolver<
+    Maybe<ResolversTypes['Annotation']>,
     ParentType,
     ContextType,
-    RequireFields<MutationDeleteCommentArgs, 'id'>
+    RequireFields<MutationDeleteAnnotationArgs, 'id'>
   >;
   doNothing?: Resolver<
     Maybe<ResolversTypes['Boolean']>,
@@ -1880,11 +1880,11 @@ export type MutationResolvers<
     ContextType,
     RequireFields<MutationUnshareWorkspaceWithUserArgs, 'id' | 'userId'>
   >;
-  updateComment?: Resolver<
-    Maybe<ResolversTypes['Comment']>,
+  updateAnnotation?: Resolver<
+    Maybe<ResolversTypes['Annotation']>,
     ParentType,
     ContextType,
-    RequireFields<MutationUpdateCommentArgs, 'content' | 'id'>
+    RequireFields<MutationUpdateAnnotationArgs, 'content' | 'id'>
   >;
   updateExternalDataSource?: Resolver<
     Maybe<ResolversTypes['ExternalDataSource']>,
@@ -2108,11 +2108,11 @@ export type QueryResolvers<
   ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']
 > = {
   featuredPad?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType>;
-  getCommentsByPadId?: Resolver<
-    Maybe<Array<Maybe<ResolversTypes['Comment']>>>,
+  getAnnotationsByPadId?: Resolver<
+    Maybe<Array<Maybe<ResolversTypes['Annotation']>>>,
     ParentType,
     ContextType,
-    RequireFields<QueryGetCommentsByPadIdArgs, 'padId'>
+    RequireFields<QueryGetAnnotationsByPadIdArgs, 'padId'>
   >;
   getCreditsPlans?: Resolver<
     Maybe<ResolversTypes['CreditsPlan']>,
@@ -2815,8 +2815,8 @@ export type WorkspacesChangesResolvers<
 
 export type Resolvers<ContextType = GraphqlContext> = {
   Attachment?: AttachmentResolvers<ContextType>;
-  Comment?: CommentResolvers<ContextType>;
-  CommentUser?: CommentUserResolvers<ContextType>;
+  Annotation?: AnnotationResolvers<ContextType>;
+  AnnotationUser?: AnnotationUserResolvers<ContextType>;
   CreateAttachmentForm?: CreateAttachmentFormResolvers<ContextType>;
   CreditPricePlan?: CreditPricePlanResolvers<ContextType>;
   CreditsPlan?: CreditsPlanResolvers<ContextType>;

@@ -1,5 +1,5 @@
 query GetNotebookAnnotations($notebookId: String!) {
-  getCommentsByPadId(padId: $notebookId) {
+  getAnnotationsByPadId(padId: $notebookId) {
     id
     content
     pad_id

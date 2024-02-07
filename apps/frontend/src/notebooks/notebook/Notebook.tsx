@@ -65,13 +65,13 @@ export const Notebook: FC = () => {
     notebookId,
     docsync,
   };
-  const [comments, refetch] = useGetNotebookAnnotationsQuery({
+  const [annotations, refetch] = useGetNotebookAnnotationsQuery({
     variables: {
       notebookId,
     },
   });
 
-  console.log(comments);
+  console.log(annotations);
   useEffect(() => {
     setInterval(() => {
       console.log('refetching');
@@ -91,9 +91,9 @@ export const Notebook: FC = () => {
           <ComputerContextProvider computer={computer}>
             <AnnotationsContext.Provider
               value={
-                comments.data?.getCommentsByPadId
+                annotations.data?.getAnnotationsByPadId
                   ? {
-                      annotations: comments.data.getCommentsByPadId,
+                      annotations: annotations.data.getAnnotationsByPadId,
                       articleRef,
                     }
                   : null

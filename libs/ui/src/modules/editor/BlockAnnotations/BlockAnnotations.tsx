@@ -1,7 +1,7 @@
 import { RefObject, useContext, useEffect, useRef, useState } from 'react';
 import {
   GetNotebookAnnotationsQuery,
-  useCreateCommentMutation,
+  useCreateAnnotationMutation,
 } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import { AnnotationsContext } from '../../annotations';
@@ -122,48 +122,48 @@ const newAnnotationStyles = css(`
 const NewAnnotation = ({
   blockId,
   notebookId,
-  showNewComment,
-  setShowNewComment,
+  showNewAnnotation,
+  setShowNewAnnotation,
 }: {
   blockId: string;
   notebookId: string;
-  showNewComment: boolean;
-  setShowNewComment: (value: boolean) => void;
+  showNewAnnotation: boolean;
+  setShowNewAnnotation: (value: boolean) => void;
 }) => {
   const toast = useToast();
-  const [comment, setComment] = useState<string>('');
-  const [, createComment] = useCreateCommentMutation();
+  const [annotation, setAnnotation] = useState<string>('');
+  const [, createAnnotation] = useCreateAnnotationMutation();
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
 
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (showNewComment) {
+    if (showNewAnnotation) {
       // Forgive me for what I am about to do.
       setTimeout(() => {
         inputRef.current?.focus();
       }, 0);
     }
-  }, [showNewComment]);
+  }, [showNewAnnotation]);
 
   return (
     <form
       css={newAnnotationStyles}
       onSubmit={async (e) => {
         e.preventDefault();
-        const res = await createComment({
-          content: comment,
+        const res = await createAnnotation({
+          content: annotation,
           blockId,
           padId: notebookId,
         });
         if (res.error) {
-          toast.error('Error creating comment');
+          toast.error('Error creating annotation');
           setStatus('error');
           return;
         }
         setStatus('idle');
-        setComment('');
-        setShowNewComment(false);
+        setAnnotation('');
+        setShowNewAnnotation(false);
       }}
     >
       <Edit />
@@ -171,11 +171,11 @@ const NewAnnotation = ({
         type="text"
         disabled={status === 'loading'}
         ref={inputRef}
-        value={comment}
-        placeholder="Add a comment..."
-        onChange={(e) => setComment(e.target.value)}
+        value={annotation}
+        placeholder="Add an annotation..."
+        onChange={(e) => setAnnotation(e.target.value)}
         onBlur={() => {
-          setShowNewComment(false);
+          setShowNewAnnotation(false);
         }}
       />
     </form>
@@ -190,7 +190,7 @@ const blockContainerStyles = css(`
 `);
 
 export type AnnotationArray = NonNullable<
-  GetNotebookAnnotationsQuery['getCommentsByPadId']
+  GetNotebookAnnotationsQuery['getAnnotationsByPadId']
 >;
 
 export type Annotation = NonNullable<AnnotationArray[number]>;
@@ -198,13 +198,13 @@ export type Annotation = NonNullable<AnnotationArray[number]>;
 export const BlockAnnotations = ({
   blockId,
   blockRef,
-  showNewComment,
-  setShowNewComment,
+  showNewAnnotation,
+  setShowNewAnnotation,
 }: {
   blockId: string;
   blockRef: React.RefObject<HTMLElement>;
-  showNewComment: boolean;
-  setShowNewComment: (value: boolean) => void;
+  showNewAnnotation: boolean;
+  setShowNewAnnotation: (value: boolean) => void;
 }) => {
   const ctx = useContext(AnnotationsContext);
   const notbeookId = useNotebookId();
@@ -221,7 +221,7 @@ export const BlockAnnotations = ({
     (annotation): annotation is Annotation => annotation?.block_id === blockId
   );
 
-  if (blockAnnotations.length === 0 && showNewComment) {
+  if (blockAnnotations.length === 0 && showNewAnnotation) {
     return (
       <div
         css={blockContainerStyles}
@@ -232,8 +232,8 @@ export const BlockAnnotations = ({
         <NewAnnotation
           blockId={blockId}
           notebookId={notbeookId}
-          showNewComment={showNewComment}
-          setShowNewComment={setShowNewComment}
+          showNewAnnotation={showNewAnnotation}
+          setShowNewAnnotation={setShowNewAnnotation}
         />
       </div>
     );
@@ -262,8 +262,8 @@ export const BlockAnnotations = ({
       <NewAnnotation
         blockId={blockId}
         notebookId={notbeookId}
-        showNewComment={showNewComment}
-        setShowNewComment={setShowNewComment}
+        showNewAnnotation={showNewAnnotation}
+        setShowNewAnnotation={setShowNewAnnotation}
       />
     </div>
   );
