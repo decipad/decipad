@@ -1077,7 +1077,6 @@ export type WorkspaceSubscription = {
   id: Scalars['String']['output'];
   paymentLink: Scalars['String']['output'];
   paymentStatus: SubscriptionPaymentStatus;
-  plan?: Maybe<SubscriptionPlansNames>;
   queries?: Maybe<Scalars['Int']['output']>;
   seats?: Maybe<Scalars['Int']['output']>;
   status?: Maybe<SubscriptionStatus>;
@@ -1808,7 +1807,6 @@ export type WorkspaceSubscriptionResolvers<ContextType = GraphqlContext, ParentT
   id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   paymentLink?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   paymentStatus?: Resolver<ResolversTypes['SubscriptionPaymentStatus'], ParentType, ContextType>;
-  plan?: Resolver<Maybe<ResolversTypes['SubscriptionPlansNames']>, ParentType, ContextType>;
   queries?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   seats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   status?: Resolver<Maybe<ResolversTypes['SubscriptionStatus']>, ParentType, ContextType>;

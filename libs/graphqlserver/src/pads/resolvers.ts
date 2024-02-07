@@ -42,6 +42,7 @@ import type {
 } from '@decipad/graphqlserver-types';
 import { claimNotebook } from './claimNotebook';
 import { PublishedVersionName } from '@decipad/interfaces';
+import { subscriptions } from '@decipad/services';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -154,24 +155,13 @@ const resolvers: Resolvers = {
     sharePadWithUser: padResource.shareWithUser,
     unsharePadWithUser: padResource.unshareWithUser,
     sharePadWithEmail: async (parent, args, context) => {
-      const data = await tables();
-      const pad = await data.pads.get({ id: args.id });
-      if (pad == null || pad.workspace_id == null) {
-        throw new Error('Pad not found');
+      if (!subscriptions.isTeamOrEnterpriseWs(args.id)) {
+        throw new Error(
+          "You cannot share notebook if you aren't on team or enterprise plan"
+        );
       }
 
-      const workspace = await data.workspaces.get({ id: pad.workspace_id });
-      if (workspace == null) {
-        throw new Error('Workspace not found');
-      }
-
-      if (workspace.plan === 'team' || workspace.plan === 'enterprise') {
-        return padResource.shareWithEmail(parent, args, context);
-      }
-
-      throw new Error(
-        "You cannot share notebook if you aren't on team or enterprise plan"
-      );
+      return padResource.shareWithEmail(parent, args, context);
     },
     sharePadWithSecret: padResource.shareWithSecret,
     // TODO: uncomment?

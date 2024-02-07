@@ -788,7 +788,6 @@ type WorkspaceSubscription {
   paymentLink: String!
   status: SubscriptionStatus
   workspace: Workspace
-  plan: SubscriptionPlansNames
   seats: Int
   credits: Int
   queries: Int
