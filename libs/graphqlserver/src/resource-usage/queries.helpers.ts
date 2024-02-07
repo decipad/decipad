@@ -57,7 +57,7 @@ export const getAiUsage = async (
   const workspace = await workspaces.get({ id: consumerId });
   const { maxCredits } = limits();
   const maxCreditsPerWs = workspace?.isPremium
-    ? maxCredits.pro
+    ? maxCredits.personal
     : maxCredits.free;
 
   return tokensUsed
@@ -116,7 +116,7 @@ export const updateExtraAiAllowance = async (
   if (workspaceSubscription?.queries) {
     quotaLimit = workspaceSubscription?.queries;
   } else {
-    quotaLimit = workspace?.isPremium ? maxCredits.pro : maxCredits.free;
+    quotaLimit = workspace?.isPremium ? maxCredits.personal : maxCredits.free;
   }
 
   const tokensUsed: Array<ResourceUsageRecord | undefined> = await getResources(
