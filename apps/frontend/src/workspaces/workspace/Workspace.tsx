@@ -245,12 +245,11 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
         createdNotebookData.createPad.id
       );
       navigate(
-        `${
-          notebooks({}).notebook({
-            notebook: initResult,
-            tab: initResult.tabId,
-          }).$
-        }?openAiPanel=true`
+        notebooks({}).notebook({
+          notebook: initResult,
+          tab: initResult.tabId,
+          openAiPanel: true,
+        }).$
       );
     } catch (e) {
       console.error(e);
