@@ -73,7 +73,7 @@ export const processSessionComplete = async (
 
   const parsedKey = validatePlanName.safeParse(metadata?.key);
   if (!parsedKey.success) {
-    throw new Error(
+    throw Boom.badRequest(
       'Stripe plan does not match enum. VERY SERIOUS. ASK MARTA OR JOHN'
     );
   }
