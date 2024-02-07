@@ -34,7 +34,11 @@ export const WorkspaceItem = ({
   const isLongName = useMemo(() => name.length > 20, [name]);
 
   return (
-    <Styled.ItemButton isSelected={isActive} onClick={handleNavigate}>
+    <Styled.ItemButton
+      isSelected={isActive}
+      onClick={handleNavigate}
+      data-testid="workspace-picker"
+    >
       <Styled.Avatar>
         <Avatar roundedSquare useSecondLetter={false} name={name} />
       </Styled.Avatar>
