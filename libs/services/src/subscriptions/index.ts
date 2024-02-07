@@ -27,8 +27,7 @@ export async function isWsPlan(
     throw new Error('Workspace not found');
   }
 
-  const wsPlan =
-    workspace?.plan ?? (workspace?.isPremium ? 'personal' : 'free');
+  const wsPlan = workspace?.plan ?? (workspace?.isPremium ? 'pro' : 'free');
 
   return PLANS[wsPlan] >= PLANS[plan];
 }
@@ -45,8 +44,10 @@ export async function isTeamOrEnterpriseWs(padId: string): Promise<boolean> {
     throw new Error('Pad not found');
   }
 
-  return (
-    isWsPlan(pad.workspace_id, 'team') ||
-    isWsPlan(pad.workspace_id, 'enterprise')
-  );
+  const [isTeam, isEnterprise] = await Promise.all([
+    isWsPlan(pad.workspace_id, 'team'),
+    isWsPlan(pad.workspace_id, 'enterprise'),
+  ]);
+
+  return isTeam || isEnterprise;
 }

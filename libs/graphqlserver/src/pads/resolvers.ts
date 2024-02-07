@@ -155,7 +155,7 @@ const resolvers: Resolvers = {
     sharePadWithUser: padResource.shareWithUser,
     unsharePadWithUser: padResource.unshareWithUser,
     sharePadWithEmail: async (parent, args, context) => {
-      if (!subscriptions.isTeamOrEnterpriseWs(args.id)) {
+      if (!(await subscriptions.isTeamOrEnterpriseWs(args.id))) {
         throw new Error(
           "You cannot share notebook if you aren't on team or enterprise plan"
         );
@@ -305,7 +305,7 @@ const resolvers: Resolvers = {
 
       const snapshotName =
         (permissionType == null || permissionType === 'READ') &&
-        !context.snapshotName
+          !context.snapshotName
           ? PublishedVersionName.Published
           : context.snapshotName;
       const initialState = await getNotebookInitialState(pad.id, snapshotName);
