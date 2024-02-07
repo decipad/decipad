@@ -142,20 +142,15 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           onChangeOpen={onChangeOpen}
           trigger={trigger}
         >
-          {type.kind === 'number' &&
-            type.unit != null &&
-            !isCurrencyUnit(type.unit) && (
-              <MenuItem key="all" icon={<All />} selected>
-                {formatUnit('en-US', type.unit, ONE)}
-              </MenuItem>
-            )}
-
           <MenuList
             key="number-list"
             itemTrigger={
               <TriggerMenuItem
                 icon={<Number />}
-                selected={type.kind === 'number'}
+                selected={
+                  type.kind === 'number' ||
+                  (type.kind === 'series' && type.seriesType === 'number')
+                }
               >
                 <div css={{ minWidth: '116px' }}>Numbers</div>
               </TriggerMenuItem>
@@ -172,7 +167,10 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             <MenuList
               key="currency"
               itemTrigger={
-                <TriggerMenuItem icon={<DollarCircle />}>
+                <TriggerMenuItem
+                  icon={<DollarCircle />}
+                  selected={type.kind === 'number' && type.unit != null}
+                >
                   <div css={{ minWidth: '132px' }}>Currency</div>
                 </TriggerMenuItem>
               }
@@ -258,7 +256,10 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                 <div css={{ minWidth: '116px' }}>Date</div>
               </TriggerMenuItem>
             }
-            open={currentOpen === 'date'}
+            open={
+              currentOpen === 'date' ||
+              (type.kind === 'series' && type.seriesType === 'date')
+            }
             onChangeOpen={() => onColumnExpand('date')}
           >
             <MenuItem
@@ -311,6 +312,11 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               </TriggerMenuItem>
             }
           >
+            {type.kind === 'number' && type.unit != null && (
+              <MenuItem key="all" icon={<All />} selected>
+                {formatUnit('en-US', type.unit, ONE)}
+              </MenuItem>
+            )}
             <UnitMenuItem
               placeholder="add custom unit"
               onSelect={(state: UnitsAction | undefined) => {
