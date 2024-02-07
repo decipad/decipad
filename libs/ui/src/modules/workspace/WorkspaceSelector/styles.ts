@@ -96,6 +96,7 @@ export const Badge = styled.span<BadgeProps>((props) => [
     borderRadius: 4,
     marginLeft: 4,
     lineHeight: 1,
+    textTransform: 'uppercase',
     color: props.isPremium
       ? componentCssVars('ButtonPrimaryDefaultText')
       : cssVar('textDefault'),

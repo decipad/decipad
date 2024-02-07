@@ -80,12 +80,12 @@ export const WorkspaceNavigation = ({
   const location = useLocation();
   const clientEvent = useContext(ClientEventsContext);
 
-  const { customerPortalLink, paymentLink } = useStripeLinks(activeWorkspace);
+  const { customerPortalLink } = useStripeLinks(activeWorkspace);
 
   return (
     <Styled.Container>
       <NavigationList>
-        {!activeWorkspace.isPremium && paymentLink && (
+        {!activeWorkspace.isPremium && (
           <NavigationItem
             href={activeWorkspaceRoute.members({}).$}
             key="workspace-upgrade-pro"

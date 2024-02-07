@@ -137,30 +137,46 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [allWorkspaces, workspaceId]
   );
 
-  const workspacesMeta = useMemo(
-    () =>
-      allWorkspaces.map((w) => ({
-        id: w.id,
-        name: w.name,
-        isPremium: !!w.isPremium,
-        membersCount: w.membersCount ?? 1,
-        isSelected: w.id === workspaceId,
-        href: w.href,
-        sections: w.sections.map((s) => ({
-          id: s.id,
-          name: s.name,
-          color: s.color,
-        })),
-      })),
-    [allWorkspaces, workspaceId]
-  );
   const [subscriptionPlans] = useGetSubscriptionsPlansQuery();
 
-  const currentSubscriptionPlan = useMemo(() => {
-    const plans = subscriptionPlans.data?.getSubscriptionsPlans ?? [];
+  const getWorkspacePlan = useCallback(
+    (workspacePlan: string | undefined | null) => {
+      const plans = subscriptionPlans.data?.getSubscriptionsPlans ?? [];
 
-    return plans.find((p) => p?.key === currentWorkspace?.plan);
-  }, [currentWorkspace?.plan, subscriptionPlans.data?.getSubscriptionsPlans]);
+      return plans.find((p) => p?.key === workspacePlan);
+    },
+    [subscriptionPlans.data?.getSubscriptionsPlans]
+  );
+
+  const currentSubscriptionPlan = useMemo(() => {
+    return getWorkspacePlan(currentWorkspace?.plan);
+  }, [currentWorkspace, getWorkspacePlan]);
+
+  const workspacesMeta = useMemo(
+    () =>
+      allWorkspaces.map((w) => {
+        const plan = getWorkspacePlan(w.plan);
+        return {
+          id: w.id,
+          name: w.name,
+          membersCount: w.membersCount ?? 1,
+          isPremium: !!w.isPremium,
+          isSelected: w.id === workspaceId,
+          plan: plan && {
+            key: plan.key,
+            title: plan.title,
+            description: plan.description,
+          },
+          href: w.href,
+          sections: w.sections.map((s) => ({
+            id: s.id,
+            name: s.name,
+            color: s.color,
+          })),
+        };
+      }),
+    [allWorkspaces, workspaceId, getWorkspacePlan]
+  );
 
   const {
     updateUsage,

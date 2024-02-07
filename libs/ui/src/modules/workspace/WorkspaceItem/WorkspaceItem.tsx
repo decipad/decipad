@@ -13,6 +13,7 @@ export interface WorkspaceItemProps {
   readonly isActive: boolean;
   readonly isPremium: boolean;
   readonly membersCount: number;
+  readonly plan?: string | null;
   readonly onSelect: (id: string) => void;
 }
 
@@ -21,6 +22,7 @@ export const WorkspaceItem = ({
   name,
   isPremium,
   isActive,
+  plan,
   membersCount,
   onSelect = noop,
 }: WorkspaceItemProps): ReturnType<FC> => {
@@ -46,9 +48,7 @@ export const WorkspaceItem = ({
           {membersCount === 1
             ? 'Private'
             : `${membersCount} ${pluralize('member', membersCount)}`}
-          <Styled.Badge isPremium={isPremium}>
-            {isPremium ? 'PRO' : 'FREE'}
-          </Styled.Badge>
+          {plan && <Styled.Badge isPremium={isPremium}>{plan}</Styled.Badge>}
         </Styled.Description>
       </Styled.Profile>
 

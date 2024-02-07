@@ -10,12 +10,14 @@ type WorkspaceSelectorProps = {
   readonly membersCount: number;
   readonly isPremium: boolean;
   readonly MenuComponent: ReactNode;
+  readonly plan?: string | null;
 };
 
 export const WorkspaceSelector: FC<WorkspaceSelectorProps> = ({
   name,
   membersCount,
   isPremium,
+  plan,
   MenuComponent,
 }): ReturnType<FC> => {
   const [open, setOpen] = useState(false);
@@ -46,9 +48,9 @@ export const WorkspaceSelector: FC<WorkspaceSelectorProps> = ({
               {membersCount === 1
                 ? 'Private'
                 : `${membersCount} ${pluralize('member', membersCount)}`}
-              <Styled.Badge isPremium={isPremium}>
-                {isPremium ? 'PRO' : 'FREE'}
-              </Styled.Badge>
+              {plan && (
+                <Styled.Badge isPremium={isPremium}>{plan}</Styled.Badge>
+              )}
             </Styled.Description>
           </Styled.Profile>
 

@@ -1,9 +1,15 @@
-import { Workspace } from '@decipad/graphql-client';
+import { Maybe, Workspace } from '@decipad/graphql-client';
 
 export type Section = {
   id: string;
   name: string;
   color: string;
+};
+
+export type Plan = {
+  key: string;
+  title?: Maybe<string>;
+  description?: Maybe<string>;
 };
 
 export type SectionRecord = {
@@ -19,4 +25,6 @@ export type WorkspaceMeta = Pick<
   readonly sections: Section[];
 } & {
   readonly isSelected: boolean;
+} & {
+  readonly plan?: Maybe<Plan>;
 };

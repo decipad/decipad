@@ -32,6 +32,7 @@ export const WorkspaceMenu = ({
             membersCount={workspace.membersCount ?? 1}
             isPremium={!!workspace.isPremium}
             isActive={workspace.isSelected}
+            plan={workspace?.plan?.title}
           />
         ))}
       </Styled.MenuNav>

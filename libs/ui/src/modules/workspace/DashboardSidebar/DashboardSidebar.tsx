@@ -136,6 +136,7 @@ export const DashboardSidebar = ({
         name={activeWorkspace.name}
         membersCount={activeWorkspace.membersCount ?? 1}
         isPremium={!!activeWorkspace.isPremium}
+        plan={activeWorkspace.plan?.title}
         MenuComponent={
           <WorkspaceMenu
             workspaces={workspaces}
