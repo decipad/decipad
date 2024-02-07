@@ -1225,6 +1225,13 @@ export type CreateWorkspaceSecretMutationVariables = Exact<{
 
 export type CreateWorkspaceSecretMutation = { __typename?: 'Mutation', createSecret: { __typename?: 'Secret', id: string, name: string } };
 
+export type DeleteAnnotationMutationVariables = Exact<{
+  annotationId: Scalars['String']['input'];
+}>;
+
+
+export type DeleteAnnotationMutation = { __typename?: 'Mutation', deleteAnnotation?: { __typename?: 'Annotation', id: string, content: string, pad_id: string, block_id: string, dateCreated: number, dateUpdated?: number | null } | null };
+
 export type DeleteNotebookMutationVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
@@ -2026,6 +2033,22 @@ export const CreateWorkspaceSecretDocument = gql`
 
 export function useCreateWorkspaceSecretMutation() {
   return Urql.useMutation<CreateWorkspaceSecretMutation, CreateWorkspaceSecretMutationVariables>(CreateWorkspaceSecretDocument);
+};
+export const DeleteAnnotationDocument = gql`
+    mutation DeleteAnnotation($annotationId: String!) {
+  deleteAnnotation(id: $annotationId) {
+    id
+    content
+    pad_id
+    block_id
+    dateCreated
+    dateUpdated
+  }
+}
+    `;
+
+export function useDeleteAnnotationMutation() {
+  return Urql.useMutation<DeleteAnnotationMutation, DeleteAnnotationMutationVariables>(DeleteAnnotationDocument);
 };
 export const DeleteNotebookDocument = gql`
     mutation DeleteNotebook($id: ID!) {

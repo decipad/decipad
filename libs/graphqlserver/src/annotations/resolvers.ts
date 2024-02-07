@@ -62,6 +62,23 @@ const resolvers: Resolvers = {
       await data.annotations.put(annotation);
       return annotation;
     },
+    deleteAnnotation: async (_, { id }, context): Promise<AnnotationRecord> => {
+      // check whether user is allowed to delete a annotation
+      const { user } = context;
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+      const data = await tables();
+      const annotation = await data.annotations.get({ id });
+      if (!annotation) {
+        throw new Error('Annotation not found');
+      }
+      if (annotation.user_id !== user.id) {
+        throw new Error('User not allowed to delete annotation');
+      }
+      await data.annotations.delete({ id });
+      return annotation;
+    },
   },
 };
 

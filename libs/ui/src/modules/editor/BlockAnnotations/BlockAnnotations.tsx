@@ -7,16 +7,21 @@ import {
   useState,
 } from 'react';
 import {
+  DeleteAnnotationMutation,
+  Exact,
   GetNotebookAnnotationsQuery,
   useCreateAnnotationMutation,
+  useDeleteAnnotationMutation,
 } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import { fromUnixTime, format } from 'date-fns';
-import { grey400 } from 'libs/ui/src/primitives';
-import { Edit } from 'libs/ui/src/icons';
+import { cssVar, grey400 } from 'libs/ui/src/primitives';
+import { Edit, Ellipsis } from 'libs/ui/src/icons';
 import { AnnotationsContext, useNotebookId } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { Avatar } from 'libs/ui/src/shared';
+import { useActiveElement } from '@decipad/react-utils';
+import { UseMutationExecute } from 'urql';
 
 const useVerticalOffset = (
   containerRef: RefObject<HTMLElement>,
@@ -59,17 +64,18 @@ const useVerticalOffset = (
 
 const annotationContainerStyles = css(`
   padding: 8px;
-  border-bottom: solid 2px #F5F7FA; // TODO: use theme
   width: 100%;
 `);
 
 const annotationHeaderStyles = css(`
   margin: 8px;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   grid-template-rows: auto 1fr;
   column-gap: 8px;
   row-gap: 3px;
+  border-bottom: solid 1px ${grey400.hex};
+  padding-bottom: 8px;
 `);
 
 const avatarContainerStyles = css(`
@@ -93,11 +99,63 @@ const dateStyles = css(`
   font-size: 12px;
 `);
 
+const menuButtonStyles = css(`
+  grid-column: 3 / 4;
+  grid-row: 1 / 3;
+  justify-self: end;
+  align-self: center;
+  position: relative;
+  & > button {
+    width: 18px;
+    height: 18px;
+  }
+`);
+
 const annotationContentStyles = css(`
   margin: 8px;
 `);
 
-const AnnotationView = ({ user, content, dateCreated }: Annotation) => {
+const menuStyles = css(`
+  position: absolute;
+  top: 18px;
+  right: 0;
+
+  display: flex;
+  padding: 6px;
+  flex-direction: column;
+  align-items: stretch;
+
+  border-radius: 8px;
+  border: 1px solid var(--Gray-200, #ECF0F6);
+  background: var(--black-white-white, #FFF);
+  box-shadow: 0px 2px 12px 0px rgba(119, 126, 137, 0.08), 0px 1px 2px 0px rgba(119, 126, 137, 0.02);
+
+  button {
+    padding: 6px;
+    border-radius: 6px;
+    display: flex;
+  }
+  button:hover {
+    background: ${cssVar('backgroundAccent')};
+  }
+`);
+
+const AnnotationView = ({
+  id,
+  user,
+  content,
+  dateCreated,
+  deleteAnnotation,
+}: Annotation & {
+  deleteAnnotation: UseMutationExecute<
+    DeleteAnnotationMutation,
+    Exact<{
+      annotationId: string;
+    }>
+  >;
+}) => {
+  const [showMenu, setShowMenu] = useState(false);
+  const ref = useActiveElement(() => setShowMenu(false));
   return (
     <div css={annotationContainerStyles}>
       <div css={annotationHeaderStyles}>
@@ -111,6 +169,28 @@ const AnnotationView = ({ user, content, dateCreated }: Annotation) => {
         <div css={usernameStyles}>{user?.username}</div>
         <div css={dateStyles}>
           {format(fromUnixTime(dateCreated / 1000), `HH:mm, MMM do, yyyy`)}
+        </div>
+        <div css={menuButtonStyles} ref={ref}>
+          <button onClick={() => setShowMenu((s) => !s)}>
+            <Ellipsis />
+          </button>
+          {showMenu && (
+            <div css={menuStyles}>
+              <button>Edit</button>
+              <button
+                onClick={() => {
+                  if (
+                    !confirm('Are you sure you want to delete this annotation?')
+                  ) {
+                    return;
+                  }
+                  deleteAnnotation({ annotationId: id });
+                }}
+              >
+                Delete
+              </button>
+            </div>
+          )}
         </div>
       </div>
       <div css={annotationContentStyles}>{content}</div>
@@ -220,6 +300,7 @@ export const BlockAnnotations = ({
     throw new Error('AnnotationsContext is not defined');
   }
 
+  const [, deleteAnnotation] = useDeleteAnnotationMutation();
   const { annotations, articleRef } = ctx;
   const offset = useVerticalOffset(articleRef, blockRef);
 
@@ -263,7 +344,11 @@ export const BlockAnnotations = ({
       }}
     >
       {blockAnnotations.map((annotation) => (
-        <AnnotationView key={annotation.id} {...annotation} />
+        <AnnotationView
+          key={annotation.id}
+          deleteAnnotation={deleteAnnotation}
+          {...annotation}
+        />
       ))}
       <NewAnnotation
         blockId={blockId}
