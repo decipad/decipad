@@ -122,10 +122,7 @@ export class Workspace {
       create: true,
     }
   ) {
-    // open folder sections if they are closed
-    if (await this.newFolderButton.isHidden()) {
-      await this.folderSection.click();
-    }
+    await this.openFolderSection();
     await this.page
       .getByTestId('new-section-button')
       .click({ timeout: LONG_TIMEOUT });
@@ -167,10 +164,7 @@ export class Workspace {
    * ```
    */
   async moveNotebookToSection(notebookName: string, sectionName: string) {
-    // open folder sections if they are closed
-    if (await this.newFolderButton.isHidden()) {
-      await this.folderSection.click();
-    }
+    await this.openFolderSection();
     await this.page
       .getByTestId('notebook-list-item')
       .getByText(notebookName)
@@ -181,14 +175,37 @@ export class Workspace {
   }
 
   /**
+   * Open Folder Section
+   * */
+  async openFolderSection() {
+    // open folder sections if they are closed
+    if (await this.newFolderButton.isHidden()) {
+      await this.folderSection.click();
+    }
+  }
+
+  /**
+   * Open Folder Section
+   * */
+  async openWorkspaceSettingsSection() {
+    if (await this.manageMembersButton.isHidden()) {
+      await this.settingsSection.click();
+    }
+  }
+
+  /**
    * Change the active section in workspace
    * @param {string} sectionName - Name of the section to be selected
    */
   async selectSection(sectionName: string) {
+    await this.openFolderSection();
+    await expect(
+      this.page.getByTestId('navigation-list-item').getByText(sectionName)
+    ).toBeVisible();
     await this.page
       .getByTestId('navigation-list-item')
       .getByText(sectionName)
-      .click();
+      .click({ force: true });
   }
 
   /**
@@ -337,9 +354,7 @@ export class Workspace {
    */
   async addWorkspaceMember(email: string, role: 'Admin' | 'Member' = 'Member') {
     // open settings section if they are closed
-    if (await this.manageMembersButton.isHidden()) {
-      await this.settingsSection.click();
-    }
+    await this.openWorkspaceSettingsSection();
     await this.page.getByTestId('manage-workspace-members').click();
     await this.page.locator('input[type="email"]').fill(email);
 

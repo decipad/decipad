@@ -297,10 +297,7 @@ test('workspace permissions', async ({
 
   await test.step('standard member checks', async () => {
     await anotherRandomFreeUser.goToWorkspace(premiumWorkspaceId);
-    // eslint-disable-next-line playwright/no-conditional-in-test
-    if (await anotherRandomFreeUser.workspace.manageMembersButton.isHidden()) {
-      await anotherRandomFreeUser.workspace.settingsSection.click();
-    }
+    await anotherRandomFreeUser.workspace.openWorkspaceSettingsSection();
     await expect(
       anotherRandomFreeUser.page.getByTestId('manage-workspace-members')
     ).toBeVisible();
