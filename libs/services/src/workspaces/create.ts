@@ -11,12 +11,11 @@ export async function create(
   workspace: WorkspaceInput,
   user: TableRecordIdentifier
 ): Promise<WorkspaceRecord> {
-  const newWorkspace = {
+  const newWorkspace: WorkspaceRecord = {
     id: nanoid(),
     name: workspace.name,
     isPublic: workspace.isPublic || false,
-    // undefined == free
-    plan: undefined,
+    plan: 'free',
   };
 
   const data = await tables();

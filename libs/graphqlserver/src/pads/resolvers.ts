@@ -35,7 +35,6 @@ import type {
   Pad,
   PagedPadResult,
   PermissionType,
-  ResolverFn,
   Resolvers,
   Section,
   User,
@@ -43,7 +42,6 @@ import type {
 } from '@decipad/graphqlserver-types';
 import { claimNotebook } from './claimNotebook';
 import { PublishedVersionName } from '@decipad/interfaces';
-import { GraphQLResolveInfo } from 'graphql';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -155,7 +153,7 @@ const resolvers: Resolvers = {
     unsharePadWithRole: padResource.unshareWithRole,
     sharePadWithUser: padResource.shareWithUser,
     unsharePadWithUser: padResource.unshareWithUser,
-    sharePadWithEmail: await MaybeRun(async (_, args) => {
+    sharePadWithEmail: async (parent, args, context) => {
       const data = await tables();
       const pad = await data.pads.get({ id: args.id });
       if (pad == null || pad.workspace_id == null) {
@@ -167,8 +165,14 @@ const resolvers: Resolvers = {
         throw new Error('Workspace not found');
       }
 
-      return workspace.plan === 'team' || workspace.plan === 'enterprise';
-    }, padResource.shareWithEmail),
+      if (workspace.plan === 'team' || workspace.plan === 'enterprise') {
+        return padResource.shareWithEmail(parent, args, context);
+      }
+
+      throw new Error(
+        "You cannot share notebook if you aren't on team or enterprise plan"
+      );
+    },
     sharePadWithSecret: padResource.shareWithSecret,
     // TODO: uncomment?
     // Not being used by frontend, maybe we deprecate secrets.
@@ -384,27 +388,5 @@ const resolvers: Resolvers = {
     },
   },
 };
-
-/**
- * Graphql helper function that slots into the resolvers.
- * It takes a condition and only runs the resolver if that condition is met.
- */
-async function MaybeRun<TResult, TParent, TContext, TArgs>(
-  condition: (
-    parent: TParent,
-    args: TArgs,
-    context: TContext,
-    info: GraphQLResolveInfo
-  ) => Promise<boolean>,
-  resolver: ResolverFn<TResult, TParent, TContext, TArgs>
-): Promise<ResolverFn<TResult, TParent, TContext, TArgs>> {
-  return async (...params) => {
-    if (!(await condition(...params))) {
-      throw new Error('MaybeRun failed');
-    }
-
-    return resolver(...params);
-  };
-}
 
 export default resolvers;
