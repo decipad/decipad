@@ -46,7 +46,6 @@ import {
 } from '../../../utils';
 import { getFormulaType } from '../../../utils/table';
 import { typeFromUnitsAction } from './typeFromUnitsAction';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 const tableColumnMenuStyles = css({
   mixBlendMode: 'luminosity',
@@ -73,13 +72,6 @@ interface TableColumnMenuProps
   readonly onPopulateColumn?: () => void;
   readonly onAddColLeft?: () => void;
 }
-
-const isCurrencyUnit = (unit?: Unit.Unit[]): boolean => {
-  return (
-    (unit && unit.length === 1 && unit[0].baseSuperQuantity === 'currency') ||
-    false
-  );
-};
 
 const sameUnits = (
   unit: Unit.Unit[] | null | undefined,
@@ -234,16 +226,14 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             >
               Text
             </MenuItem>
-            {isFlagEnabled('TABLE_CATEGORY') && (
-              <MenuItem
-                key="category"
-                icon={<BulletList />}
-                onSelect={() => onChangeColumnType({ kind: 'category' })}
-                selected={type.kind === 'category'}
-              >
-                Category
-              </MenuItem>
-            )}
+            <MenuItem
+              key="category"
+              icon={<BulletList />}
+              onSelect={() => onChangeColumnType({ kind: 'category' })}
+              selected={type.kind === 'category'}
+            >
+              Category
+            </MenuItem>
           </MenuList>
           <MenuList
             key="dates"
