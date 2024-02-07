@@ -75,7 +75,7 @@ export const Notebook: FC = () => {
           notebookId,
         },
       });
-    }, 50000);
+    }, 5000);
   }, [refetch, notebookId]);
 
   if (error) {
