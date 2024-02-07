@@ -272,7 +272,7 @@ export const WorkspaceNavigation = ({
           href={activeWorkspaceRoute.archived({}).$}
           key="archieved"
         >
-          <Styled.ItemWrapper>
+          <Styled.ItemWrapper data-testid="my-archive">
             <Styled.IconWrapper>
               <Archive />
             </Styled.IconWrapper>

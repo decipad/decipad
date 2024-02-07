@@ -267,7 +267,7 @@ export class Workspace {
    * Open archive tab in workspace
    */
   async openArchive() {
-    await this.page.click('nav ul > li a span:has-text("Archived")');
+    await this.page.getByTestId('my-archive').click();
   }
 
   /**
