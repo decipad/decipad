@@ -22,6 +22,11 @@ export const ToggleButton = styled.button(p13Bold, {
   cursor: 'pointer',
   borderRadius: '6px',
   padding: 6,
+
+  '& > svg': {
+    width: 20,
+    height: 20,
+  },
 });
 
 export const DrawerContainer = styled.div({

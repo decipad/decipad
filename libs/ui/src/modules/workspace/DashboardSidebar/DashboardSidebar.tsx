@@ -105,8 +105,7 @@ export const DashboardSidebar = ({
               right: 0,
               bottom: 0,
               top: 0,
-              padding: '0px 24px 0px 0px',
-              height: '100vh',
+              padding: '0px 48px 0px 0px',
             }}
           >
             <Styled.DrawerContainer>

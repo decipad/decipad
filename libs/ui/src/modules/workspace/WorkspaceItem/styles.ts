@@ -117,4 +117,9 @@ export const Icon = styled.span({
   border: 'none',
   cursor: 'pointer',
   transition: `background-color 150ms ${easingTiming.easeOut}`,
+
+  '& > svg': {
+    height: 14,
+    width: 14,
+  },
 });
