@@ -52,7 +52,7 @@ export const Avatar = styled.div({
 
 export const Profile = styled.div({
   width: '100%',
-  height: '100%',
+  height: 32,
   display: 'flex',
   flexDirection: 'column',
   justifyContent: 'space-between',
