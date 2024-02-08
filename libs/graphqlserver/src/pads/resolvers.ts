@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { badRequest, unauthorized } from '@hapi/boom';
+import { badRequest, unauthorized, internal, notFound } from '@hapi/boom';
 import { Doc as YDoc, applyUpdate } from 'yjs';
 import { DynamoDbQuery, PadRecord } from '@decipad/backendtypes';
 import tables, { paginate } from '@decipad/tables';
@@ -10,7 +10,6 @@ import {
 } from '@decipad/services/notebooks';
 import { resource } from '@decipad/backend-resources';
 import { toSlateDoc } from '@decipad/slate-yjs';
-import { searchTemplates } from '@decipad/backend-search';
 import { getNotebookInitialState } from '@decipad/backend-notebook-content';
 import {
   isAuthenticatedAndAuthorized,
@@ -41,6 +40,7 @@ import {
   Workspace,
 } from '@decipad/graphqlserver-types';
 import { claimNotebook } from './claimNotebook';
+import { PublishedVersionName } from '@decipad/interfaces';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -54,7 +54,11 @@ const resolvers: Resolvers = {
         context.snapshotName = params.snapshotName;
       }
 
-      return padResource.getById(_, params, context);
+      const pad = await padResource.getById(_, params, context);
+      if (pad && pad.banned) {
+        throw notFound();
+      }
+      return pad;
     },
 
     async pads(_, { page, workspaceId }, context) {
@@ -77,29 +81,6 @@ const resolvers: Resolvers = {
         user: requireUser(context) as User,
         page,
       })) as PagedPadResult;
-    },
-
-    async searchTemplates(_, { query, page }, context) {
-      requireUser(context);
-
-      const { maxItems, cursor: cursorString = '0' } = page;
-      const cursor = parseInt(cursorString as string, 10);
-      const results = await searchTemplates(query, {
-        startIndex: cursor,
-        maxResults: maxItems + 1,
-      });
-
-      const userResultSize =
-        results.length > maxItems ? maxItems : results.length;
-
-      return {
-        cursor: String(cursor + results.length),
-        hasNextPage: userResultSize < results.length,
-        count: userResultSize,
-        items: results
-          .slice(0, userResultSize)
-          .map((r) => r.notebook) as Array<Pad>,
-      };
     },
 
     async publiclyHighlightedPads(_, { page }) {
@@ -176,7 +157,19 @@ const resolvers: Resolvers = {
 
       await claimNotebook(context.user.id, notebookId);
 
-      return true;
+      // We refetch the notebook to get an updated version
+      // After our changes in `claimNotebook`.
+      const modifiedPad = await padResource.getById(
+        _,
+        { id: toClaimNotebook.id },
+        context
+      );
+
+      if (modifiedPad == null) {
+        throw internal('Could not get notebook');
+      }
+
+      return modifiedPad;
     },
   },
 
@@ -188,11 +181,12 @@ const resolvers: Resolvers = {
         params,
         context
       );
+
       const workspaceRes = getDefined(notebook.parentResourceUriFromRecord)(
         parent as PadRecord
       );
       const workspacePermission =
-        workspaceRes && (await isAuthorized(workspaceRes, context, 'WRITE'));
+        workspaceRes && (await isAuthorized(workspaceRes, context, 'READ'));
 
       const maxPermission = maximumPermissionIn(
         [notebookPermission, workspacePermission].filter(
@@ -279,7 +273,7 @@ const resolvers: Resolvers = {
       const snapshotName =
         (permissionType == null || permissionType === 'READ') &&
         !context.snapshotName
-          ? 'Published 1'
+          ? PublishedVersionName.Published
           : context.snapshotName;
       const initialState = await getNotebookInitialState(pad.id, snapshotName);
       if (initialState.length >= MAX_INITIAL_STATE_PAYLOAD_SIZE) {

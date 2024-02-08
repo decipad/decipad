@@ -48,11 +48,6 @@ const getTableCellRenderCount = (page: Page) =>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   page.evaluate(() => (window as any).tableCellRenderCount);
 
-const wait = (ms: number) =>
-  new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-
 const STOP_RENDERING_POLL_INTERVAL = 5000;
 const STOP_RENDERING_MAX_POLL_COUNT = 6;
 
@@ -60,7 +55,8 @@ const waitUntilStopRendering = async (page: Page): Promise<number> => {
   let previousRenderCount = await getTableCellRenderCount(page);
 
   for (let i = 0; i < STOP_RENDERING_MAX_POLL_COUNT; i += 1) {
-    await wait(STOP_RENDERING_POLL_INTERVAL);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(STOP_RENDERING_POLL_INTERVAL);
     const renderCount = await getTableCellRenderCount(page);
     if (renderCount === previousRenderCount) return renderCount;
     previousRenderCount = renderCount;
@@ -663,12 +659,20 @@ test('Starts editing cell on enter', async ({ testUser }) => {
   await test.step('edit cell', async () => {
     await writeInTable(testUser.page, 'before', 1);
     await clickCell(testUser.page, 1);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
     await testUser.page.keyboard.press('Enter');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
     await testUser.page.keyboard.type(' after');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
     await testUser.page.keyboard.press('Enter');
   });
 
   await test.step('check that cell is edited', async () => {
-    expect(await getFromTable(testUser.page, 1)).toBe('before after');
+    await expect(async () => {
+      expect(await getFromTable(testUser.page, 1)).toBe('before after');
+    }).toPass();
   });
 });

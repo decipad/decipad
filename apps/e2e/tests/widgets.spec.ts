@@ -149,7 +149,11 @@ test.describe('date widget read mode', () => {
     await page.getByTestId('publish-tab').click();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.chartsDelay);
-    await page.locator('[aria-roledescription="enable publishing"]').click();
+
+    await page.getByTestId('publish-dropdown').click();
+    await page.getByTestId('publish-public').click();
+    await page.getByTestId('publish-changes').click();
+
     await page.getByTestId('copy-published-link').click();
     sharedPageLocation = (
       (await page.evaluate('navigator.clipboard.readText()')) as string
@@ -259,6 +263,7 @@ test('dropdown widget', async ({ testUser }) => {
 
   await test.step('refresh notebook and see it still can edit', async () => {
     await page.reload();
+    await page.locator('[id="ai-mode"]').click();
     await page.getByText('55%').click();
     await page.getByTestId('dropdown-option').getByText('55%').hover();
     await page
@@ -311,6 +316,7 @@ test('dropdown widget', async ({ testUser }) => {
       .hover();
 
     await page
+      .getByRole('dialog')
       .getByRole('complementary')
       .locator('div')
       .filter({ hasText: 'Edit' })

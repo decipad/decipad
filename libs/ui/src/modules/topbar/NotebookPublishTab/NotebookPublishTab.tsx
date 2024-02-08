@@ -1,223 +1,181 @@
-import { css } from '@emotion/react';
-import { cssVar, p13Regular, p14Medium, p14Regular } from '../../../primitives';
-import { Link } from '../../../icons';
-import { Button, Dot, Toggle, Tooltip } from '../../../shared';
+/* eslint-disable complexity */
+/* eslint-disable decipad/css-prop-named-variable */
+/* eslint-disable camelcase */
+import { Caret, Check, Link, Lock, World } from '../../../icons';
+import { Button, Dot, Tooltip } from '../../../shared';
 import CopyToClipboard from 'react-copy-to-clipboard';
-import { useCallback, useContext, useState } from 'react';
+import { FC, ReactNode, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
-import { format } from 'date-fns';
-import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import { Publish_State } from '@decipad/graphql-client';
+import * as Popover from '@radix-ui/react-popover';
+import * as S from './styles';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
-const innerPopUpStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'space-between',
-  gap: '16px',
-});
+const PublishingTextMap: Record<Publish_State, string> = {
+  PUBLICLY_HIGHLIGHTED: 'Public on the web',
+  PUBLIC: isFlagEnabled('NEW_PAYMENTS') ? 'Private URL' : 'Published',
+  PRIVATE: 'Not Published',
+};
 
-const groupStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '8px',
-});
-
-const horizontalGroupStyles = css(groupStyles, { flexDirection: 'row' });
-
-const titleAndToggleStyles = css(horizontalGroupStyles, {
-  justifyContent: 'space-between',
-
-  alignItems: 'center',
-
-  button: {
-    height: 18,
-    width: 34,
-  },
-  'button span': {
-    height: 14,
-    width: 14,
-  },
-});
-
-const titleStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 4,
-});
+const PublishingIconMap: Record<Publish_State, ReactNode> = {
+  PUBLICLY_HIGHLIGHTED: <World />,
+  PUBLIC: <Link />,
+  PRIVATE: <Lock />,
+};
 
 /**
- * The styles for the parent div that wraps the copy button and the text box.
+ * Publishing controls UI.
+ *
+ * Only visible to admins of the notebook.
  */
-const clipboardWrapperStyles = css({
-  height: '32px',
-  border: '1px solid',
-  borderColor: cssVar('backgroundHeavy'),
-  borderRadius: '6px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  whiteSpace: 'nowrap',
-});
-
-const copyButtonStyles = css(p13Regular, {
-  height: '100%',
-  backgroundColor: cssVar('backgroundHeavy'),
-  borderRadius: '4px',
-  display: 'flex',
-  alignItems: 'center',
-  padding: '0px 8px 0px 4px',
-  button: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '4px',
-    svg: {
-      width: '16px',
-      height: '16px',
-    },
-  },
-});
-
-const copyInnerButtonStyles = css(p13Regular, {
-  fontWeight: 700,
-  color: cssVar('textHeavy'),
-  padding: '0px 2px',
-});
-
-/**
- * The link text box on the right side of the copy button styles.
- */
-const padLinkTextStyles = css(p13Regular, {
-  userSelect: 'all',
-
-  width: '100%',
-  overflow: 'hidden',
-  padding: '0px 6px',
-});
-
-/* eslint decipad/css-prop-named-variable: 0 */
-interface NotebookPublishTabProps {
-  readonly notebookId: string;
-  readonly isAdmin: boolean;
-  readonly isPublished: boolean;
-  readonly hasUnpublishedChanges: boolean;
-  readonly link: string;
-  readonly currentSnapshot:
-    | {
-        createdAt?: string;
-        updatedAt?: string;
-        snapshotName?: string;
-      }
-    | undefined;
-  readonly setShareMenuOpen: (open: boolean) => void;
-  readonly isPublishing: boolean;
-  readonly setIsPublishing: (isPublishing: boolean) => void;
-  readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
-}
-
-export const NotebookPublishTab = ({
+export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
   notebookId,
   isAdmin,
-  isPublished,
-  hasUnpublishedChanges,
+  publishingState,
+  publishedVersionState,
   currentSnapshot,
   link,
-  setShareMenuOpen,
-  isPublishing,
-  setIsPublishing,
+  isPremium,
   onUpdatePublish,
-}: NotebookPublishTabProps) => {
+  onPublish,
+}) => {
+  const isPublished = publishingState !== 'PRIVATE';
+  const disablePubliclyHighlighted =
+    !isPremium && isFlagEnabled('NEW_PAYMENTS');
+
   const clientEvent = useContext(ClientEventsContext);
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
     useState(false);
 
-  const [toggleState, setToggleState] = useState(isPublished);
+  const [open, setOpen] = useState(false);
 
-  const onPublishToggle = useCallback(
-    (newIsPublished: boolean) => {
-      setToggleState(newIsPublished);
-      setIsPublishing(true);
-      if (newIsPublished) {
-        onUpdatePublish(notebookId, 'PUBLIC').then(() =>
-          setIsPublishing(false)
-        );
-        return;
-      }
-      onUpdatePublish(notebookId, 'PRIVATE').then(() => setIsPublishing(false));
-    },
-    [notebookId, onUpdatePublish, setIsPublishing]
-  );
   return (
-    <div css={innerPopUpStyles}>
+    <div css={S.innerPopUpStyles}>
       {isAdmin && (
         <>
-          <div css={groupStyles}>
-            <div
-              css={[
-                titleAndToggleStyles,
-                toggleState && {
-                  'button span': { left: `calc(100% - 16px) !important` },
-                },
-              ]}
-            >
-              <div css={titleStyles}>
-                <p css={css(p14Medium, { color: cssVar('textHeavy') })}>
-                  Publish Online
-                </p>
-                <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
-                  {!isPublished && isPublishing
-                    ? 'Creating a link...'
-                    : 'Anyone with link can view'}
-                </p>
+          <S.PublishingWriting />
+          <Popover.Root open={open} onOpenChange={setOpen}>
+            <Popover.Trigger>
+              <div css={S.triggerStyles} data-testid="publish-dropdown">
+                <div css={S.triggerTitleIconStyles}>
+                  {PublishingIconMap[publishingState]}
+                  {PublishingTextMap[publishingState]}
+                </div>
+                {isAdmin && <Caret variant="down" />}
               </div>
+            </Popover.Trigger>
+            <Popover.Content>
+              <div css={S.publishModeWrapper}>
+                <div
+                  css={S.publishMode}
+                  aria-selected={publishingState === 'PRIVATE'}
+                  onClick={() => {
+                    setOpen(false);
+                    onUpdatePublish(notebookId, 'PRIVATE');
+                  }}
+                >
+                  <div>
+                    <p>
+                      {PublishingIconMap.PRIVATE}
+                      {PublishingTextMap.PRIVATE}
+                    </p>
+                    <span>
+                      This notebook is only accessible to collaborators and
+                      workspace members.
+                    </span>
+                  </div>
+                  {publishingState === 'PRIVATE' && <Check />}
+                </div>
 
-              <Toggle
-                ariaRoleDescription="enable publishing"
-                active={toggleState}
-                onChange={onPublishToggle}
-                disabled={isPublishing}
-              />
-            </div>
-          </div>
+                {isFlagEnabled('NEW_PAYMENTS') && (
+                  <div
+                    css={S.publishMode}
+                    aria-selected={publishingState === 'PUBLICLY_HIGHLIGHTED'}
+                    onClick={() => {
+                      setOpen(false);
+                      onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED');
+                    }}
+                    data-testid="publish-public"
+                  >
+                    <div>
+                      <p>
+                        {PublishingIconMap.PUBLICLY_HIGHLIGHTED}
+                        {PublishingTextMap.PUBLICLY_HIGHLIGHTED}
+                      </p>
+                      <span>
+                        Anyone can view this notebook. It will show up in search
+                        engines, on your profile and in the notebook gallery on
+                        our website.
+                      </span>
+                    </div>
+                    {publishingState === 'PUBLICLY_HIGHLIGHTED' && <Check />}
+                  </div>
+                )}
+
+                <div
+                  css={S.publishMode}
+                  aria-selected={publishingState === 'PUBLIC'}
+                  aria-disabled={disablePubliclyHighlighted}
+                  onClick={() => {
+                    if (disablePubliclyHighlighted) return;
+                    setOpen(false);
+                    onUpdatePublish(notebookId, 'PUBLIC');
+                  }}
+                >
+                  <div>
+                    <p>
+                      {PublishingIconMap.PUBLIC}
+                      {PublishingTextMap.PUBLIC}
+                      {disablePubliclyHighlighted && <S.RequiresUpgrade />}
+                    </p>
+                    <span>
+                      {isFlagEnabled('NEW_PAYMENTS')
+                        ? `Only people you share the link with can view this
+                      document. It will not show up in search engines or on your
+                      profile, or in the notebook gallery on our website.`
+                        : 'Make your notebook accessable by a URL'}
+                    </span>
+                  </div>
+                  {publishingState === 'PUBLIC' && <Check />}
+                </div>
+              </div>
+            </Popover.Content>
+          </Popover.Root>
         </>
       )}
-      {isAdmin && isPublished && hasUnpublishedChanges && (
-        <div css={groupStyles}>
-          {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
-            <p css={p13Regular} data-testid="version-date">
-              Current published version from{' '}
-              {format(
-                new Date(
-                  currentSnapshot.updatedAt ?? currentSnapshot.createdAt ?? ''
-                ),
-                'LLL do, HH:mm'
-              )}
-            </p>
-          )}
-          <div css={horizontalGroupStyles}>
+      <S.PublishedDate
+        currentSnapshot={currentSnapshot}
+        publishedVersionState={publishedVersionState}
+      />
+      {isAdmin && isPublished && publishedVersionState !== 'up-to-date' && (
+        <div css={S.groupStyles}>
+          <div css={S.horizontalGroupStyles}>
             <Button
               size="extraSlim"
-              type="tertiaryAlt"
-              onClick={() => onUpdatePublish(notebookId, 'PUBLIC')}
-              disabled={isPublishing}
+              type={
+                publishedVersionState === 'first-time-publish'
+                  ? 'primaryBrand'
+                  : 'tertiaryAlt'
+              }
+              onClick={() => onPublish(notebookId)}
               testId="publish-changes"
             >
-              {isPublishing ? (
-                <span>Publishing...</span>
-              ) : (
-                <span
-                  css={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}
-                >
+              <span css={S.publishNewChangesStyles}>
+                {publishedVersionState === 'unpublished-changes' && !open && (
                   <Dot noBorder size={8} position="relative" />
-                  Publish with new changes
-                </span>
-              )}
+                )}
+                {publishedVersionState === 'first-time-publish'
+                  ? 'Publish'
+                  : 'Publish with new changes'}
+              </span>
             </Button>
           </div>
         </div>
       )}
-      {isPublished && (
-        <div css={groupStyles}>
-          <div css={clipboardWrapperStyles}>
-            <div css={copyButtonStyles}>
+      {isPublished && publishedVersionState !== 'first-time-publish' && (
+        <div css={S.groupStyles}>
+          <div css={S.clipboardWrapperStyles}>
+            <div css={S.copyButtonStyles}>
               <Tooltip
                 variant="small"
                 open={copiedPublicStatusVisible}
@@ -231,7 +189,6 @@ export const NotebookPublishTab = ({
                         setCopiedPublicStatusVisible(true);
                         setTimeout(() => {
                           setCopiedPublicStatusVisible(false);
-                          setShareMenuOpen(false);
                         }, 1000);
                         // Analytics
                         clientEvent({
@@ -243,7 +200,7 @@ export const NotebookPublishTab = ({
                       <button
                         aria-roledescription="copy url to clipboard"
                         data-testid="copy-published-link"
-                        css={copyInnerButtonStyles}
+                        css={S.copyInnerButtonStyles}
                       >
                         <Link />
                         <span>Copy</span>
@@ -256,7 +213,7 @@ export const NotebookPublishTab = ({
               </Tooltip>
             </div>
 
-            <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
+            <p css={S.padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
           </div>
         </div>
       )}

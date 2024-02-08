@@ -267,6 +267,8 @@ type Pad {
   snapshots: [PadSnapshot!]!
   document: String!
   isTemplate: Boolean
+
+  banned: Boolean
 }
 
 type PagedPadResult {
@@ -294,7 +296,6 @@ input CreateOrUpdateSnapshotInput {
   notebookId: ID!
   snapshotName: String!
   remoteState: String
-  localVersionHash: String # For caching use on the frontend
   forceSearchIndexUpdate: Boolean
 }
 
@@ -311,7 +312,6 @@ extend type Query {
   pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
   padsSharedWithMe(page: PageInput!): PagedPadResult!
   featuredPad: Pad
-  searchTemplates(query: String!, page: PageInput!): PagedPadResult!
   publiclyHighlightedPads(page: PageInput!): PagedPadResult!
 }
 
@@ -323,7 +323,8 @@ extend type Mutation {
   importPad(workspaceId: ID!, source: String!): Pad!
   movePad(id: ID!, workspaceId: ID!): Pad!
 
-  setPadPublic(id: ID!, publishState: PUBLISH_STATE!): Boolean!
+  # State mostly used for caching on the frontend.
+  setPadPublic(id: ID!, publishState: PUBLISH_STATE!, state: String): Boolean!
 
   sharePadWithRole(
     id: ID!
@@ -362,7 +363,7 @@ extend type Mutation {
 
   createSnapshot(notebookId: ID!): Boolean!
 
-  claimNotebook(notebookId: ID!): Boolean!
+  claimNotebook(notebookId: ID!): Pad
 }
 
 extend type Subscription {
@@ -416,6 +417,7 @@ type SubscriptionPlan {
   id: ID!
   key: String!
   isDefault: Boolean
+  pricePerSeat: Int
 }
 
 extend type Query {
@@ -652,6 +654,31 @@ extend type Pad {
 
 extend type Subscription {
   tagsChanged(workspaceId: ID!): TagChanges!
+}
+type TemplateSearchResultNotebook {
+  id: ID!
+  name: String!
+  icon: String
+}
+
+type TemplateSearchResult {
+  notebook: TemplateSearchResultNotebook!
+  summary: String
+}
+
+type PagedTemplateSearchResult {
+  items: [TemplateSearchResult!]!
+  count: Int!
+  hasNextPage: Boolean!
+  cursor: String
+}
+
+extend type Query {
+  searchTemplates(
+    prompt: String!
+    faster: Boolean
+    page: PageInput!
+  ): PagedTemplateSearchResult!
 }
 input UserInput {
   name: String
