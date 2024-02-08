@@ -351,7 +351,8 @@ export async function updateDataType(
   col: number,
   tableName?: string,
   dataType?: string,
-  subOption: string | undefined = undefined
+  subOption: string | undefined = undefined,
+  subSubOption: string | undefined = undefined
 ) {
   await openColTypeMenu(page, col, tableName);
   await page.getByRole('menuitem', { name: dataType }).click();
@@ -360,6 +361,13 @@ export async function updateDataType(
       .locator(`div [data-side="right"] >> text='${subOption}'`)
       .last()
       .click();
+
+    if (subSubOption) {
+      await page
+        .locator(`div [data-side="right"] >> text='${subSubOption}'`)
+        .last()
+        .click();
+    }
   }
 }
 
