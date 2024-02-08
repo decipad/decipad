@@ -23,6 +23,7 @@ test.describe('Sharing pad with email', () => {
       { page, context },
       {
         createAndNavigateToNewPad: false,
+        workspaceName: '@n1n team',
       }
     );
   });
@@ -158,7 +159,12 @@ test.describe('Sharing pad with email', () => {
   });
 });
 
-test.describe('[free account] notebook invite flow', () => {
+//
+// No longer true, a free account shouldnt be able to add collaborators
+// to a notebook
+//
+// eslint-disable-next-line playwright/no-skipped-test
+test.describe.skip('[free account] notebook invite flow', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
