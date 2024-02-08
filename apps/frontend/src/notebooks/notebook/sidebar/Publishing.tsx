@@ -19,6 +19,7 @@ import {
   PublishedVersionState,
 } from '@decipad/interfaces';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useStripeCollaborationRules } from '@decipad/react-utils';
 
 function getPublishingState(
   data?: NotebookMetaDataFragment | null
@@ -134,6 +135,11 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
         .members({}).$
     : workspaces({}).$;
 
+  const { canInvite } = useStripeCollaborationRules(
+    data?.access.users,
+    data?.workspace?.access?.users ?? []
+  );
+
   if (meta.data == null || meta.data.getPadById == null) {
     return null;
   }
@@ -144,7 +150,7 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
   const isTeamOrEnterprise = isFlagEnabled('NEW_PAYMENTS')
     ? data?.workspace?.plan === 'personal' ||
       data?.workspace?.plan === 'enterprise'
-    : data?.workspace?.isPremium;
+    : data?.workspace?.isPremium && canInvite;
 
   const publishingState =
     localPublish.localPublishState ?? getPublishingState(data);
