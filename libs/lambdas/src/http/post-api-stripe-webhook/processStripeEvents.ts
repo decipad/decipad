@@ -20,9 +20,7 @@ const updateQueryExecutionTable = async (
     id: workspaceId,
   });
 
-  const limitsPerPlan = (limits().maxCredits as { [key: string]: number })[
-    plan
-  ];
+  const limitsPerPlan = limits().maxCredits[plan === 'free' ? 'free' : 'pro'];
 
   if (queryExecutionRecord) {
     await data.workspacexecutedqueries.put({
