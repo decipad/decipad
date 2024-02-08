@@ -147,10 +147,10 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
   const notebookName = data?.name ?? 'My Notebook';
   const isPremiumWorkspace = Boolean(data?.workspace?.isPremium);
 
-  const isTeamOrEnterprise = isFlagEnabled('NEW_PAYMENTS')
+  const allowInviting = isFlagEnabled('NEW_PAYMENTS')
     ? data?.workspace?.plan === 'personal' ||
       data?.workspace?.plan === 'enterprise'
-    : data?.workspace?.isPremium && canInvite;
+    : data?.workspace?.isPremium || canInvite;
 
   const publishingState =
     localPublish.localPublishState ?? getPublishingState(data);
@@ -160,7 +160,7 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
       isPremium={isPremiumWorkspace}
       notebookName={notebookName}
       workspaceId={data?.workspace?.id ?? ''}
-      hasPaywall={!isTeamOrEnterprise}
+      hasPaywall={!allowInviting}
       invitedUsers={data?.access.users}
       nrOfTeamMembers={data?.workspace?.membersCount}
       manageTeamURL={manageTeamURL}

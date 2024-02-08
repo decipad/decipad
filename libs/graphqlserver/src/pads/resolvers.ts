@@ -46,6 +46,8 @@ import { subscriptions } from '@decipad/services';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
+const NEW_PAYMENTS = false;
+
 const workspaces = resource('workspace');
 
 const resolvers: Resolvers = {
@@ -155,7 +157,10 @@ const resolvers: Resolvers = {
     sharePadWithUser: padResource.shareWithUser,
     unsharePadWithUser: padResource.unshareWithUser,
     sharePadWithEmail: async (parent, args, context) => {
-      if (!(await subscriptions.isTeamOrEnterpriseWs(args.id))) {
+      if (
+        !(await subscriptions.isTeamOrEnterpriseWs(args.id)) &&
+        NEW_PAYMENTS
+      ) {
         throw new Error(
           "You cannot share notebook if you aren't on team or enterprise plan"
         );
