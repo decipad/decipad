@@ -213,13 +213,13 @@ test('Basic Table Interactions + Collisions', async ({ testUser }) => {
   });
 
   await test.step('update 2 columns  data types from first table', async () => {
-    await updateDataType(testUser.page, 1, 'NewTableName');
-    await updateDataType(testUser.page, 2, 'NewTableName');
+    await updateDataType(testUser.page, 1, 'NewTableName', 'Text');
+    await updateDataType(testUser.page, 2, 'NewTableName', 'Text');
   });
 
   await test.step('update 2 columns  data types from second table', async () => {
-    await updateDataType(testUser.page, 1, 'NewTableName2');
-    await updateDataType(testUser.page, 2, 'NewTableName2');
+    await updateDataType(testUser.page, 1, 'NewTableName2', 'Text');
+    await updateDataType(testUser.page, 2, 'NewTableName2', 'Text');
   });
 
   await test.step('copy and paste', async () => {

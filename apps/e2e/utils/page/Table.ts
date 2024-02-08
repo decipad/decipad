@@ -330,6 +330,7 @@ export async function addColumnUnit(
   tableName?: string
 ) {
   await openColTypeMenu(page, col, tableName);
+  await page.getByText('Custom Unit').click();
   await page.getByPlaceholder('add custom unit').click();
   await page.keyboard.type(unit);
   await keyPress(page, 'Enter');
@@ -349,7 +350,7 @@ export async function updateDataType(
   page: Page,
   col: number,
   tableName?: string,
-  dataType = 'Text',
+  dataType?: string,
   subOption: string | undefined = undefined
 ) {
   await openColTypeMenu(page, col, tableName);
