@@ -279,12 +279,24 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           {...props}
           isHidden={element.isHidden}
           ref={ref}
+          onAnnotation={handleAnnotation}
           contentEditable={
             !readOnly || alwaysWritableElementTypes.includes(element.type)
           }
           suppressContentEditableWarning
         >
           <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
+
+          {document.getElementById('annotations-container') &&
+            createPortal(
+              <BlockAnnotations
+                blockId={element.id}
+                blockRef={blockRef}
+                showNewAnnotation={showNewAnnotation}
+                setShowNewAnnotation={setShowNewAnnotation}
+              />,
+              document.getElementById('annotations-container')!
+            )}
         </EditorBlock>
       );
     }

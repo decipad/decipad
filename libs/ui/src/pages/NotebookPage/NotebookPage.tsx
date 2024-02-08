@@ -26,7 +26,11 @@ function getShowSidebar(
   if (props.isEmbed) return false;
   if (props.sidebar == null) return false;
 
-  if (props.isReadOnly == null || props.isReadOnly) return false;
+  if (
+    (props.isReadOnly == null || props.isReadOnly) &&
+    sidebarComponent !== 'annotations'
+  )
+    return false;
 
   if (sidebarComponent === 'closed') return false;
 
