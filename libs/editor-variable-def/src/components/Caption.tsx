@@ -7,7 +7,7 @@ import {
   useMyEditorRef,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
-import { getNodeString, isElement } from '@udecode/plate-common';
+import { getNodeString, insertText, isElement } from '@udecode/plate-common';
 import { getAboveNodeSafe } from '@decipad/editor-utils';
 import {
   usePathMutatorCallback,
@@ -15,12 +15,13 @@ import {
   useNodePath,
 } from '@decipad/editor-hooks';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { useContext, useRef } from 'react';
+import { useCallback, useContext, useRef } from 'react';
 import { useFocused } from 'slate-react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useVariableEditorContext } from './VariableEditorContext';
 import { useGeneratedName } from '../hooks/useGeneratedName';
 import { css } from '@emotion/react';
+import { nanoid } from 'nanoid';
 
 export const Caption: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_CAPTION) {
@@ -31,12 +32,25 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
   const focused = useFocused();
   const userEvents = useContext(ClientEventsContext);
 
-  const { generatedName, generate, placeholder, isGenerating, accept } =
-    useGeneratedName(element);
-
   const path = useNodePath(element);
   const setIcon = usePathMutatorCallback(editor, path, 'icon', 'Caption');
   const setColor = usePathMutatorCallback(editor, path, 'color', 'Caption');
+  const setLabel = useCallback(
+    (newOption: string) => {
+      insertText(editor, newOption, {
+        at: path,
+      });
+    },
+    [editor, path]
+  );
+
+  const { generatedName, generate } = useGeneratedName({
+    element,
+    path,
+    setIcon,
+    setColor,
+    setLabel,
+  });
 
   // Captions are not editable in read mode.
   const isEditable = !useIsEditorReadOnly();
@@ -49,6 +63,7 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
       return isElement(node) && node.type === ELEMENT_VARIABLE_DEF;
     },
   });
+
   const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
 
   // Analytics
@@ -88,17 +103,13 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
               display: 'flex',
             }}
           >
-            {generatedName ? (
-              <button css={buttonStyles} onClick={accept}>
-                Use {generatedName}
-              </button>
-            ) : !isGenerating ? (
-              <button css={buttonStyles} onClick={generate}>
-                AI
-              </button>
-            ) : (
-              <span css={buttonStyles}>{placeholder}</span>
-            )}
+            <button css={buttonStyles} onClick={generate}>
+              AI
+            </button>
+
+            <button css={buttonStyles} onClick={() => setLabel(nanoid())}>
+              Testing stuff
+            </button>
           </div>
         }
       >
