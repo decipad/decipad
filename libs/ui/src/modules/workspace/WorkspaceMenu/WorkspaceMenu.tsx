@@ -36,7 +36,11 @@ export const WorkspaceMenu = ({
           />
         ))}
       </Styled.MenuNav>
-      <Button testId="create-workspace-button" onClick={onCreateWorkspace}>
+      <Button
+        type="tertiaryAlt"
+        testId="create-workspace-button"
+        onClick={onCreateWorkspace}
+      >
         Create workspace
       </Button>
     </Styled.MenuWrapper>
