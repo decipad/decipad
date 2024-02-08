@@ -8,7 +8,6 @@ import {
   Publish_State,
   useGetNotebookMetaQuery,
 } from '@decipad/graphql-client';
-import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { workspaces } from '@decipad/routing';
 import {
   useNotebookAccessActions,
@@ -19,6 +18,7 @@ import {
   NotebookMetaActionsReturn,
   PublishedVersionState,
 } from '@decipad/interfaces';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 function getPublishingState(
   data?: NotebookMetaDataFragment | null
@@ -134,18 +134,17 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
         .members({}).$
     : workspaces({}).$;
 
-  const { canInvite } = useStripeCollaborationRules(
-    data?.access.users,
-    data?.workspace?.access?.users ?? []
-  );
-
   if (meta.data == null || meta.data.getPadById == null) {
     return null;
   }
 
   const notebookName = data?.name ?? 'My Notebook';
   const isPremiumWorkspace = Boolean(data?.workspace?.isPremium);
-  const hasPaywall = !canInvite && !isPremiumWorkspace;
+
+  const isTeamOrEnterprise = isFlagEnabled('NEW_PAYMENTS')
+    ? data?.workspace?.plan === 'personal' ||
+      data?.workspace?.plan === 'enterprise'
+    : data?.workspace?.isPremium;
 
   const publishingState =
     localPublish.localPublishState ?? getPublishingState(data);
@@ -155,7 +154,7 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
       isPremium={isPremiumWorkspace}
       notebookName={notebookName}
       workspaceId={data?.workspace?.id ?? ''}
-      hasPaywall={hasPaywall}
+      hasPaywall={!isTeamOrEnterprise}
       invitedUsers={data?.access.users}
       nrOfTeamMembers={data?.workspace?.membersCount}
       manageTeamURL={manageTeamURL}

@@ -1,9 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { FC, useCallback, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Button, InputField } from '../../../shared';
 import { Check, Loading } from '../../../icons';
 import { CollabAccessDropdown } from '../CollabAccessDropdown/CollabAccessDropdown';
@@ -99,7 +97,6 @@ export const NotebookCollaborateTab = ({
   nrOfTeamMembers = 0,
   manageTeamURL,
   isAdmin,
-  workspaceId,
   notebookId,
   onInvite = () => Promise.resolve(),
   onRemove = () => Promise.resolve(),
@@ -110,7 +107,6 @@ export const NotebookCollaborateTab = ({
   const [loading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [permission, setPermission] = useState<PermissionType>('WRITE');
-  const navigate = useNavigate();
 
   const isInvalidEmail = !email.includes('@') || email === session?.user?.email;
 
@@ -146,7 +142,33 @@ export const NotebookCollaborateTab = ({
     [loading, notebookId, onChange]
   );
 
-  const disabled = hasPaywall || !isAdmin;
+  if (hasPaywall) {
+    return (
+      <div css={innerPopUpStyles}>
+        <div css={titleStyles}>
+          <p css={css(p14Medium, { color: cssVar('textHeavy') })}>
+            {isAdmin
+              ? 'Invite people to collaborate'
+              : 'Invitees of this notebook'}
+          </p>
+          <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
+            To invite users to the notebook you must have a team or enterprise
+            plan.
+          </p>
+        </div>
+
+        <CollabMembersRights
+          usersWithAccess={usersWithAccess}
+          teamName={teamName}
+          manageTeamURL={manageTeamURL}
+          nrOfTeamMembers={nrOfTeamMembers}
+          onRemoveCollaborator={handleRemoveCollaborator}
+          onChangePermission={handleChangePermission}
+          disabled={!isAdmin}
+        />
+      </div>
+    );
+  }
 
   return (
     <div css={innerPopUpStyles}>
@@ -172,7 +194,6 @@ export const NotebookCollaborateTab = ({
               value={email}
               onChange={setEmail}
               onEnter={handleAddCollaborator}
-              disabled={disabled}
             />
 
             <span
@@ -186,42 +207,18 @@ export const NotebookCollaborateTab = ({
               />
             </span>
           </div>
-
-          {hasPaywall ? (
-            <Button
-              size="extraSlim"
-              type={'primary'}
-              testId="upgrade-button"
-              onClick={() => {
-                if (workspaceId) {
-                  navigate(
-                    workspaces({})
-                      .workspace({
-                        workspaceId,
-                      })
-                      .members({}).$,
-                    { replace: true }
-                  );
-                }
-              }}
-            >
-              Upgrade to Pro to invite more people
-            </Button>
-          ) : (
-            <Button
-              size="extraSlim"
-              type="tertiaryAlt"
-              onClick={handleAddCollaborator}
-              disabled={disabled}
-              testId="send-invitation"
-            >
-              <div css={invitationButtonContentStyles}>
-                {success && <CheckMark />}
-                {loading && <LoadingDots />}
-                Send invite
-              </div>
-            </Button>
-          )}
+          <Button
+            size="extraSlim"
+            type="tertiaryAlt"
+            onClick={handleAddCollaborator}
+            testId="send-invitation"
+          >
+            <div css={invitationButtonContentStyles}>
+              {success && <CheckMark />}
+              {loading && <LoadingDots />}
+              Send invite
+            </div>
+          </Button>
         </div>
       )}
 

@@ -305,7 +305,7 @@ const resolvers: Resolvers = {
 
       const snapshotName =
         (permissionType == null || permissionType === 'READ') &&
-          !context.snapshotName
+        !context.snapshotName
           ? PublishedVersionName.Published
           : context.snapshotName;
       const initialState = await getNotebookInitialState(pad.id, snapshotName);
