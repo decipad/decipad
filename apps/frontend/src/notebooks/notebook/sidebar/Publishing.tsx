@@ -148,8 +148,7 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
   const isPremiumWorkspace = Boolean(data?.workspace?.isPremium);
 
   const allowInviting = isFlagEnabled('NEW_PAYMENTS')
-    ? data?.workspace?.plan === 'personal' ||
-      data?.workspace?.plan === 'enterprise'
+    ? data?.workspace?.plan === 'team' || data?.workspace?.plan === 'enterprise'
     : data?.workspace?.isPremium || canInvite;
 
   const publishingState =
