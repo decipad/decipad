@@ -10,6 +10,9 @@ import { cssVar, p14Medium, p14Regular } from '../../../primitives';
 import { PermissionType } from '../../../types';
 import { NotebookAccessActionsReturn } from '@decipad/interfaces';
 import { UserAccessMetaFragment } from '@decipad/graphql-client';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { workspaces } from '@decipad/routing';
+import { useNavigate } from 'react-router-dom';
 
 /**
  * The styles for the content rendered without the need for the toggle to be activated. This is also the parent of the toggle component.
@@ -92,6 +95,7 @@ interface NotebookCollaborateTabProps {
  */
 export const NotebookCollaborateTab = ({
   hasPaywall,
+  workspaceId,
   usersWithAccess,
   teamName,
   nrOfTeamMembers = 0,
@@ -107,6 +111,8 @@ export const NotebookCollaborateTab = ({
   const [loading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [permission, setPermission] = useState<PermissionType>('WRITE');
+
+  const navigate = useNavigate();
 
   const isInvalidEmail = !email.includes('@') || email === session?.user?.email;
 
@@ -142,7 +148,9 @@ export const NotebookCollaborateTab = ({
     [loading, notebookId, onChange]
   );
 
-  if (hasPaywall) {
+  const disabled = hasPaywall || !isAdmin;
+
+  if (hasPaywall && isFlagEnabled('NEW_PAYMENTS')) {
     return (
       <div css={innerPopUpStyles}>
         <div css={titleStyles}>
@@ -207,18 +215,41 @@ export const NotebookCollaborateTab = ({
               />
             </span>
           </div>
-          <Button
-            size="extraSlim"
-            type="tertiaryAlt"
-            onClick={handleAddCollaborator}
-            testId="send-invitation"
-          >
-            <div css={invitationButtonContentStyles}>
-              {success && <CheckMark />}
-              {loading && <LoadingDots />}
-              Send invite
-            </div>
-          </Button>
+          {hasPaywall ? (
+            <Button
+              size="extraSlim"
+              type={'primary'}
+              testId="upgrade-button"
+              onClick={() => {
+                if (workspaceId) {
+                  navigate(
+                    workspaces({})
+                      .workspace({
+                        workspaceId,
+                      })
+                      .members({}).$,
+                    { replace: true }
+                  );
+                }
+              }}
+            >
+              Upgrade to Pro to invite more people
+            </Button>
+          ) : (
+            <Button
+              size="extraSlim"
+              type="tertiaryAlt"
+              onClick={handleAddCollaborator}
+              disabled={disabled}
+              testId="send-invitation"
+            >
+              <div css={invitationButtonContentStyles}>
+                {success && <CheckMark />}
+                {loading && <LoadingDots />}
+                Send invite
+              </div>
+            </Button>
+          )}
         </div>
       )}
 
