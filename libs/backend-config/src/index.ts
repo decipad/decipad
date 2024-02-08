@@ -232,9 +232,6 @@ export function limits() {
   const maxCredits = {
     free: Number(env('DECI_MAX_CREDITS_FREE')),
     pro: Number(env('DECI_MAX_CREDITS_PRO')),
-    personal: Number(env('DECI_MAX_CREDITS_PRO')),
-    team: Number(env('DECI_MAX_CREDITS_PRO')),
-    enterprise: Number(env('DECI_MAX_CREDITS_PRO')),
   };
   const TOKENS_TO_CREDITS = Number(env('DECI_TOKENS_TO_CREDITS'));
   return {
@@ -242,9 +239,6 @@ export function limits() {
     openAiTokensLimit: {
       free: maxCredits.free * TOKENS_TO_CREDITS,
       pro: maxCredits.pro * TOKENS_TO_CREDITS,
-      personal: maxCredits.pro * TOKENS_TO_CREDITS,
-      team: maxCredits.pro * TOKENS_TO_CREDITS,
-      enterprise: maxCredits.pro * TOKENS_TO_CREDITS,
     },
     tokensToCredits: TOKENS_TO_CREDITS,
   };
