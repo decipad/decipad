@@ -1,6 +1,7 @@
 import { PadRecord, User } from '@decipad/backendtypes';
 import { Document, MyValue } from '@decipad/editor-types';
 import Boom from '@hapi/boom';
+import { TNode } from '@udecode/plate-common';
 import { Element as SlateElement } from 'slate';
 import { create as createContent } from '../pad-content';
 import { applyReplaceList } from './applyReplaceList';
@@ -15,6 +16,18 @@ export interface ImportNotebookContentProps {
   replaceList?: Record<string, string>;
 }
 
+const findInvalidCodeLineNodes = (node: TNode, invalidNodes: TNode[] = []) => {
+  if (!('text' in node) && !Array.isArray(node.children)) {
+    invalidNodes.push(node);
+  }
+
+  if (Array.isArray(node.children)) {
+    node.children.forEach((child) =>
+      findInvalidCodeLineNodes(child, invalidNodes)
+    );
+  }
+};
+
 export const importNotebookContent = async ({
   workspaceId,
   source,
@@ -28,15 +41,26 @@ export const importNotebookContent = async ({
     try {
       const root = JSON.parse(source) as Document;
       if (!root.children.every(SlateElement.isElement)) {
+        const invalidNodes: TNode[] = [];
+        root.children.forEach((child) =>
+          findInvalidCodeLineNodes(child, invalidNodes)
+        );
+
+        const problematicChildren = invalidNodes.map(
+          (node) => node.id || JSON.stringify(node)
+        );
+        // eslint-disable-next-line no-console
         throw Boom.badData(
-          'Cannot import notebook because one of its blocks is not a valid Slate Element'
+          `Invalid slate nodes with id: ${JSON.stringify(
+            problematicChildren,
+            null,
+            2
+          )}`
         );
       }
       doc = root.children as MyValue;
     } catch (err) {
-      throw Boom.notAcceptable(
-        `Error parsing import content: ${(err as Error).message}`
-      );
+      throw Boom.notAcceptable(`Import error: ${(err as Error).message}`);
     }
   } else {
     doc = source.children;
