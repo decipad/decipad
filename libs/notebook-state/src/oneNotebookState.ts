@@ -1,3 +1,4 @@
+/* eslint-disable no-labels */
 import {
   createDocSyncEditor,
   DocSyncEditor,
@@ -100,13 +101,30 @@ export const createNotebookStore = (onDestroy: () => void) =>
 
       const { onChange } = controller;
 
-      let oldTitle: string = '';
+      let oldTitle: string | undefined;
       controller.onChange = () => {
-        const title = getNodeString(controller.children[0]);
-        if (title !== oldTitle) {
-          oldTitle = title;
-          changeTitle(oldTitle);
+        const title = controller.getTitle();
+
+        // Scope block
+        //
+        // Just so that we dont end up with very nested if statements
+        // this is a bit easier to read
+        checks: {
+          if (title == null) {
+            break checks;
+          }
+
+          if (oldTitle == null) {
+            oldTitle = title;
+            break checks;
+          }
+
+          if (title !== oldTitle) {
+            oldTitle = title;
+            changeTitle(oldTitle);
+          }
         }
+
         onChange();
       };
 
