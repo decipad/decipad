@@ -219,6 +219,19 @@ export class EditorController implements RootEditorController {
     return this.titleEditor;
   }
 
+  public getTitle(): string | undefined {
+    if (this.titleEditor.children.length === 0) {
+      return undefined;
+    }
+
+    const title = this.titleEditor.children[0];
+    if (!IsTitle(title)) {
+      return undefined;
+    }
+
+    return title.children[0].text;
+  }
+
   // TEditor methods
   public get children(): NotebookValue {
     return [
@@ -285,8 +298,8 @@ export class EditorController implements RootEditorController {
   ): AnyElement | null {
     const matchingChild = isElement(base)
       ? (base.children as ENode<NotebookValue>[]).find((child) =>
-          match(child as ENode<NotebookValue>)
-        )
+        match(child as ENode<NotebookValue>)
+      )
       : null;
     if (matchingChild && isElement(matchingChild)) {
       return matchingChild as AnyElement;
@@ -604,12 +617,12 @@ export class EditorController implements RootEditorController {
         children: _skipParagraph
           ? []
           : [
-              {
-                type: ELEMENT_PARAGRAPH,
-                id: nanoid(),
-                children: [{ text: '' }],
-              },
-            ],
+            {
+              type: ELEMENT_PARAGRAPH,
+              id: nanoid(),
+              children: [{ text: '' }],
+            },
+          ],
       },
     });
     return id;
