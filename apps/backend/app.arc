@@ -286,11 +286,24 @@ secrets
 
 annotations
   id *String
-  content String
+  comment String
+  suggestion String
+  scenario_id String
   user_id String
   pad_id String
   block_id String
   dateUpdated Number
+
+anonuser
+  id *String
+  token String
+  username String
+  scenario_id String
+
+scenario
+  id *String
+  name String
+  pad_id String
 
 # Big composite key
 # /resource_type/sub_type/field_name/[users/workspaces]/id
