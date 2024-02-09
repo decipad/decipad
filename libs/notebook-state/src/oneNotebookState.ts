@@ -14,7 +14,6 @@ import { EnhancedPromise, NotebookState } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { CursorAwarenessSchedule } from './cursors';
 import debounce from 'lodash.debounce';
-import { getNodeString } from '@udecode/plate-common';
 import * as idb from 'lib0/indexeddb';
 
 const LOAD_TIMEOUT_MS = 5000;
