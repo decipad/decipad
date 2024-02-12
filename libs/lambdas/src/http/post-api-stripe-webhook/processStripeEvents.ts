@@ -258,6 +258,11 @@ export const processSubscriptionUpdated = async (
   };
 };
 
+/**
+ * Called when Stripe creates an invoice (which means the user has payed their subscription).
+ *
+ * Handle any resets here.
+ */
 export const processInvoiceCreated = async (event: Stripe.Event) => {
   const { subscription } = event.data.object as Stripe.Invoice;
   const data = await tables();

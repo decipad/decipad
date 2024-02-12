@@ -5,54 +5,36 @@ import {
   type User,
 } from '@decipad/backendtypes';
 import { ResourceTypes } from '@decipad/graphqlserver-types';
-import tables, {
-  type ResourceKeyParams,
-  getResourceUsageKey,
-  updateWorkspaceAndUserResourceUsage,
-} from '@decipad/tables';
+import { resourceusage } from '@decipad/services';
+import tables from '@decipad/tables';
 import Stripe from 'stripe';
-
-// TODO: Add to a more generic place.
-const GPT_MODEL = 'gpt-4-1106-preview';
-
-const PROMPT_TOKENS_USED = 'promptTokensUsed';
-const COMPLETION_TOKENS_USED = 'completionTokensUsed';
 
 export type FrontendResourceUsageRecord = ResourceUsageRecord & {
   quotaLimit: number;
   resourceType: ResourceTypes;
 };
 
-async function getResources(
-  keys: Array<ResourceKeyParams>
-): Promise<Array<ResourceUsageRecord | undefined>> {
-  const { resourceusages } = await tables();
-  const ids = keys.map(getResourceUsageKey);
-  return resourceusages.batchGet(ids);
-}
-
 export const getAiUsage = async (
   consumer: 'users' | 'workspaces',
   consumerId: string
 ): Promise<Array<FrontendResourceUsageRecord>> => {
-  const tokensUsed: Array<ResourceUsageRecord | undefined> = await getResources(
-    [
+  const tokensUsed: Array<ResourceUsageRecord | undefined> =
+    await resourceusage.getResources([
       {
         resource: 'openai',
-        subType: GPT_MODEL,
-        field: PROMPT_TOKENS_USED,
+        subType: resourceusage.GPT_MODEL,
+        field: resourceusage.PROMPT_TOKENS_USED,
         consumer,
         consumerId,
       },
       {
         resource: 'openai',
-        subType: GPT_MODEL,
-        field: COMPLETION_TOKENS_USED,
+        subType: resourceusage.GPT_MODEL,
+        field: resourceusage.COMPLETION_TOKENS_USED,
         consumer,
         consumerId,
       },
-    ]
-  );
+    ]);
 
   const { workspaces } = await tables();
   const workspace = await workspaces.get({ id: consumerId });
@@ -73,7 +55,7 @@ export const getAiUsage = async (
 export const getStorageUsage = async (
   workspaceId: string
 ): Promise<Array<FrontendResourceUsageRecord>> => {
-  const storage = await getResources([
+  const storage = await resourceusage.getResources([
     {
       resource: 'storage',
       subType: StorageSubtypes.FILES,
@@ -148,27 +130,26 @@ export const updateExtraAiAllowance = async (
     quotaLimit = workspace?.isPremium ? maxCredits.pro : maxCredits.free;
   }
 
-  const tokensUsed: Array<ResourceUsageRecord | undefined> = await getResources(
-    [
+  const tokensUsed: Array<ResourceUsageRecord | undefined> =
+    await resourceusage.getResources([
       {
         resource: 'openai',
-        subType: GPT_MODEL,
-        field: PROMPT_TOKENS_USED,
+        subType: resourceusage.GPT_MODEL,
+        field: resourceusage.PROMPT_TOKENS_USED,
         consumer,
         consumerId,
       },
       {
         resource: 'openai',
-        subType: GPT_MODEL,
-        field: COMPLETION_TOKENS_USED,
+        subType: resourceusage.GPT_MODEL,
+        field: resourceusage.COMPLETION_TOKENS_USED,
         consumer,
         consumerId,
       },
-    ]
-  );
+    ]);
 
   if (tokensUsed.length === 0) {
-    await updateWorkspaceAndUserResourceUsage({
+    await resourceusage.updateWorkspaceAndUserResourceUsage({
       userId: user.id,
       workspaceId: consumerId,
       aiModel: 'gpt-4-1106-preview',
@@ -194,7 +175,7 @@ export const updateExtraAiAllowance = async (
           ? usage.quotaLimit + Number(credits)
           : quotaLimit + Number(credits);
 
-        await updateWorkspaceAndUserResourceUsage({
+        await resourceusage.updateWorkspaceAndUserResourceUsage({
           userId: user.id,
           workspaceId: consumerId,
           aiModel: 'gpt-4-1106-preview',

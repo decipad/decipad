@@ -1,15 +1,37 @@
-import { ResourceUsageRecord, StorageSubtypes } from '@decipad/backendtypes';
-import tables, {
-  ResourceKeyParams,
-  getResourceUsageKey,
-  incrementResource,
-} from '.';
+import { limits } from '@decipad/backend-config';
+import {
+  ResourceUsageRecord,
+  StorageSubtypes,
+  ResourceConsumer,
+} from '@decipad/backendtypes';
+import { ResourceTypes } from '@decipad/graphqlserver-types';
+import tables, { incrementTableField } from '@decipad/tables';
 
 export const PROMPT_TOKENS_USED = 'promptTokensUsed';
 export const COMPLETION_TOKENS_USED = 'completionTokensUsed';
+export const GPT_MODEL = 'gpt-4-1106-preview';
 
 const CONSUMPTION = 'consumption';
 const QUOTA_LIMIT = 'quotaLimit';
+
+export type ResourceKeyParams = {
+  consumer: ResourceConsumer;
+  consumerId: string;
+  resource: ResourceTypes;
+  subType: string;
+  field?: string;
+};
+
+// /resource_type/sub_type/field_name/[users/workspaces]/id
+export function getResourceUsageKey({
+  resource,
+  subType,
+  field,
+  consumer,
+  consumerId,
+}: ResourceKeyParams): string {
+  return `${resource}/${subType}/${field ?? 'null'}/${consumer}/${consumerId}`;
+}
 
 type ValuesFromRecord<T> = T extends Record<string, infer R> ? R : never;
 
@@ -35,7 +57,7 @@ type UpdateBothAiProps = {
   quotaLimit?: number;
 };
 
-export async function insertOrUpdateUsage({
+export async function upsertAiUsage({
   consumerType,
   consumerId,
   aiModel,
@@ -58,7 +80,7 @@ export async function insertOrUpdateUsage({
   });
 
   if (promptTokenUsedExists) {
-    incrementResource(
+    incrementTableField(
       resourceusages,
       promptCompositeKey,
       CONSUMPTION,
@@ -93,7 +115,7 @@ export async function insertOrUpdateUsage({
   });
 
   if (completionTokensUsedExists) {
-    incrementResource(
+    incrementTableField(
       resourceusages,
       completionCompositeKey,
       CONSUMPTION,
@@ -120,7 +142,7 @@ export async function insertOrUpdateUsage({
  * Internal function that managed inserting or updating,
  * onto resourceusage table.
  */
-async function insertOrUpdateForReal(
+async function upsertResource(
   keyParams: ResourceKeyParams,
   consumption: number
 ): Promise<void> {
@@ -136,7 +158,7 @@ async function insertOrUpdateForReal(
     return;
   }
 
-  incrementResource(data.resourceusages, id, CONSUMPTION, consumption);
+  incrementTableField(data.resourceusages, id, CONSUMPTION, consumption);
 }
 
 /**
@@ -150,7 +172,7 @@ export async function upsertStorageUsage(
   workspaceId: string,
   usage: number
 ): Promise<void> {
-  return insertOrUpdateForReal(
+  return upsertResource(
     {
       consumer: 'workspaces',
       consumerId: workspaceId,
@@ -169,7 +191,7 @@ export async function updateWorkspaceAndUserResourceUsage({
   quotaLimit,
 }: UpdateBothAiProps): Promise<void> {
   await Promise.all([
-    insertOrUpdateUsage({
+    upsertAiUsage({
       consumerType: 'users',
       consumerId: userId,
       tokensUsed,
@@ -177,7 +199,7 @@ export async function updateWorkspaceAndUserResourceUsage({
       quotaLimit,
     }),
     workspaceId != null
-      ? insertOrUpdateUsage({
+      ? upsertAiUsage({
           consumerType: 'workspaces',
           consumerId: workspaceId,
           tokensUsed,
@@ -196,10 +218,69 @@ export async function getResources(
   return resourceusages.batchGet(ids);
 }
 
-export async function isPremiumWorkspace(
-  workspaceId: string
-): Promise<boolean> {
+async function isPremiumWorkspace(workspaceId: string): Promise<boolean> {
   const { workspaces } = await tables();
   const workspace = await workspaces.get({ id: workspaceId });
   return Boolean(workspace?.isPremium);
+}
+
+async function getWorkspaceTokensUsed(workspaceId: string): Promise<number> {
+  const [promptTokens, completionTokens] = await getResources([
+    {
+      resource: 'openai',
+      subType: GPT_MODEL,
+      field: PROMPT_TOKENS_USED,
+      consumer: 'workspaces',
+      consumerId: workspaceId ?? '',
+    },
+    {
+      resource: 'openai',
+      subType: GPT_MODEL,
+      field: COMPLETION_TOKENS_USED,
+      consumer: 'workspaces',
+      consumerId: workspaceId ?? '',
+    },
+  ]);
+
+  const workspaceTotalTokensUsed =
+    (promptTokens?.consumption ?? 0) + (completionTokens?.consumption ?? 0);
+
+  return workspaceTotalTokensUsed;
+}
+
+export async function getWorkspaceAiLimit(
+  workspaceId: string
+): Promise<number> {
+  // Gettings prompt tokens purely to get the `quotaLimit`
+  const [promptTokens] = await getResources([
+    {
+      resource: 'openai',
+      subType: GPT_MODEL,
+      field: PROMPT_TOKENS_USED,
+      consumer: 'workspaces',
+      consumerId: workspaceId ?? '',
+    },
+  ]);
+
+  const isPremium = await isPremiumWorkspace(workspaceId);
+
+  if (promptTokens == null || promptTokens.quotaLimit == null) {
+    if (isPremium) {
+      return limits().openAiTokensLimit.pro;
+    }
+    return limits().openAiTokensLimit.free;
+  }
+
+  return promptTokens.quotaLimit * limits().tokensToCredits;
+}
+
+export async function hasWorkspaceUsedAllCredits(
+  workspaceId: string
+): Promise<boolean> {
+  const [tokensUsed, workspaceLimit] = await Promise.all([
+    getWorkspaceTokensUsed(workspaceId),
+    getWorkspaceAiLimit(workspaceId),
+  ]);
+
+  return tokensUsed > workspaceLimit;
 }
