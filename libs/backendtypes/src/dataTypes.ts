@@ -27,6 +27,13 @@ export type User = {
   banned?: number;
 };
 
+export type AnonUser = {
+  id: ID;
+  name: string;
+  pad_id: string;
+  image?: string | null;
+};
+
 export interface UserInput {
   name: string;
   description?: string;
@@ -50,6 +57,11 @@ export interface GithubUser extends UserInput {
 export type UserWithSecret = User & {
   secret: string;
   accessToken?: string;
+};
+
+export type AnonUserWithSecret = AnonUser & {
+  secret: string;
+  accessToken?: string; // N.B. not sure this is necessary
 };
 
 export type Role = {
@@ -651,6 +663,7 @@ export interface EnhancedDataTable<T extends TableRecordBase>
 export interface EnhancedDataTables {
   docsyncupdates: EnhancedDataTable<DocSyncUpdateRecord>;
   users: EnhancedDataTable<UserRecord>;
+  anonusers: EnhancedDataTable<AnonUser>;
   userkeys: EnhancedDataTable<UserKeyRecord>;
   userbackups: DataTable<UserBackup>;
   permissions: EnhancedDataTable<PermissionRecord>;
@@ -803,6 +816,7 @@ export type WSRequest = import('aws-lambda').APIGatewayProxyEventV2 & {
 export type GraphqlContext = {
   additionalHeaders: Map<string, string>;
   user?: User;
+  anonUser?: AnonUser;
   subscriptionId?: ID;
   connectionId?: ID;
   snapshotName?: string;

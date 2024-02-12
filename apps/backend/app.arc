@@ -294,13 +294,13 @@ annotations
   block_id String
   dateUpdated Number
 
-anonuser
+anonusers
   id *String
-  token String
+  secret String
   username String
   pad_id String
 
-scenario
+scenarios
   id *String
   name String
   pad_id String
@@ -322,6 +322,10 @@ workspacexecutedqueries
   id *String
 
 users
+  secret *String
+  name bySecret
+
+anonusers
   secret *String
   name bySecret
 
