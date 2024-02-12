@@ -22,15 +22,6 @@ const COMPUTER_DEBOUNCE = 100;
 
 let interval: NodeJS.Timer | null;
 
-function getURLNotebookTitle(): string | undefined {
-  if (isServerSideRendering()) {
-    return undefined;
-  }
-
-  const { pathname } = window.location;
-  return pathname.split('/n/').at(1)?.split('%3A').at(0);
-}
-
 const initialState = (): Omit<
   NotebookState,
   'initEditor' | 'destroy' | 'setInitialFocusDone' | 'computer'
@@ -126,30 +117,13 @@ export const createNotebookStore = (onDestroy: () => void) =>
 
         if (oldTitle == null) {
           oldTitle = title;
+          changeTitleNoDebounce(title);
           return;
         }
 
         if (title !== oldTitle) {
           oldTitle = title;
           changeTitle(oldTitle);
-          return;
-        }
-
-        //
-        // Edge case.
-        // If you import a notebook, the notebook title and the editor title,
-        // might differ, so we must check for this.
-        //
-
-        const urlTitle = getURLNotebookTitle();
-        if (urlTitle == null) {
-          return;
-        }
-
-        if (urlTitle !== title) {
-          // This will only run once when you import the notebook.
-          // So doing no debounce is fine.
-          changeTitleNoDebounce(oldTitle);
         }
       };
 
