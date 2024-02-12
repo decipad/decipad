@@ -5,7 +5,7 @@ import { expectAuthenticated } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
 import { exportNotebookContent } from '@decipad/services/notebooks';
-import { RootDocument } from '@decipad/editor-types';
+import { ElementKind, RootDocument, userIconKeys } from '@decipad/editor-types';
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
 import { getRemoteComputer } from '@decipad/remote-computer';
 
@@ -16,10 +16,17 @@ const openai = new OpenAI({
 });
 
 const SYSTEM_PROMPT = `
-Your role is to come up with a suitable name for the variable, based on content of notebook and current variable name.
-Find in the document where current variable name is used, and what instead would fit.
+Your role is to come up with a suitable name, color and icon for the variable, based on some contents of notebook and current variable name.
+Find what new name works best in the context current variable is used in the document.
 Try to keep the name very short and never use white space.
-Only reply with plain string (no quotes) containing only new variable name.
+Your options for icons are ${userIconKeys.map((icon) => `${icon}`).join(', ')}.
+Only reply with a valid JSON object with the new name and icon.
+Never use icons that are not available in the editor. This will result in an error.
+Example response:
+{
+  label: 'SharePrice',
+  icon: 'BalanceSheet'
+}
 `;
 
 export const handler = handle(async (event) => {
@@ -43,7 +50,22 @@ export const handler = handle(async (event) => {
   let verbalizedDoc: string;
 
   try {
-    const { verbalized } = verbalizeDoc(doc, getRemoteComputer());
+    const filterItems: Set<ElementKind> = new Set([
+      'def',
+      'code_line_v2',
+      'structured_varname',
+      'code_line_v2_code',
+      'exp',
+      'dropdown',
+      'slider',
+      'structured_input',
+      'structured_input_child',
+      'p',
+      'h1',
+      'h2',
+      'h3',
+    ]);
+    const { verbalized } = verbalizeDoc(doc, getRemoteComputer(), filterItems);
 
     verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
   } catch (e) {
@@ -65,29 +87,6 @@ export const handler = handle(async (event) => {
 
   const { currentName } = payload;
 
-  const messages = [
-    {
-      role: 'system',
-      content: SYSTEM_PROMPT,
-    },
-    {
-      role: 'user',
-      content: `
-        This is the existing Decipad notebook:
-        ${verbalizedDoc}
-      `,
-    },
-    {
-      role: 'user',
-      content: `
-        This is the current name of the variable:
-        ${currentName}
-      `,
-    },
-  ];
-
-  console.log(messages);
-
   const callAgent = async () => {
     try {
       const completion = await openai.chat.completions.create({
@@ -95,8 +94,7 @@ export const handler = handle(async (event) => {
         messages: [
           {
             role: 'system',
-            content:
-              'Your role is to come up with a suitable name for the variable, based on content of notebook and current variable name. Find in the document where current variable name is used, and what instead would fit. Try to keep the name very short and never use white space. Only reply with plain string (no quotes) containing only new variable name.',
+            content: SYSTEM_PROMPT,
           },
           {
             role: 'user',
@@ -114,6 +112,7 @@ export const handler = handle(async (event) => {
           },
         ],
         temperature: 0.2,
+        response_format: { type: 'json_object' },
         max_tokens: 150,
       });
 

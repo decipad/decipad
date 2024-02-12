@@ -2,8 +2,11 @@ import {
   AnyElement,
   AvailableSwatchColor,
   UserIconKey,
+  userIconKeys,
 } from '@decipad/editor-types';
 import { useNotebookId } from '@decipad/react-contexts';
+import { useToast } from '@decipad/toast';
+import { colorSwatches } from '@decipad/ui';
 import { useCallback } from 'react';
 
 type UseGeneratedNameProps = {
@@ -13,6 +16,11 @@ type UseGeneratedNameProps = {
   setLabel: (label: string) => void;
 };
 
+type GeneratedName = {
+  label: string;
+  icon: UserIconKey;
+};
+
 export const useGeneratedName = ({
   element,
   setIcon,
@@ -20,6 +28,7 @@ export const useGeneratedName = ({
   setLabel,
 }: UseGeneratedNameProps) => {
   const notebookId = useNotebookId();
+  const toast = useToast();
 
   const generate = useCallback(async () => {
     const body = {
@@ -40,10 +49,25 @@ export const useGeneratedName = ({
       throw new Error(err.message);
     }
 
-    const message = await response.json();
+    const { content } = await response.json();
 
-    setLabel(message.content);
-  }, [notebookId, element.children, setLabel]);
+    try {
+      const generated: GeneratedName = JSON.parse(content);
+      const { label, icon } = generated;
+      setLabel(label);
+      if (userIconKeys.includes(icon)) setIcon(icon);
+
+      // Randomly select a color to make it nicer
+      const swatchNames = Object.keys(colorSwatches);
+      setColor(
+        swatchNames[
+          Math.floor(Math.random() * swatchNames.length)
+        ] as AvailableSwatchColor
+      );
+    } catch (e) {
+      toast.error('Failed to generate a name');
+    }
+  }, [notebookId, element.children, setIcon, setColor, setLabel, toast]);
 
   return { generate };
 };

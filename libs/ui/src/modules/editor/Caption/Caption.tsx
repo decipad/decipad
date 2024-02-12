@@ -1,11 +1,23 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { noop } from '@decipad/utils';
+import { generatedNames, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, ReactNode } from 'react';
+import {
+  ComponentProps,
+  FC,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import * as icons from '../../../icons';
 
 import {
+  cssVar,
   display,
+  easingTiming,
+  p13Bold,
   p13Regular,
   p14Regular,
   placeholderOpacity,
@@ -24,7 +36,7 @@ interface CaptionProps
   icon?: UserIconKey;
   empty?: boolean;
   children: ReactNode;
-  GenerateNameComponent: ReactNode;
+  onGenerateName: () => Promise<void>;
 }
 
 const nameWrapperStyles = css({
@@ -45,35 +57,117 @@ const iconWrapperStyles = css({
   },
 });
 
-const placeholderStyles = css(
-  p14Regular,
+const aiButtonWrapperStyles = css(p13Bold, {
+  position: 'absolute',
+  display: 'flex',
+  alignItems: 'center',
+  right: 0,
+  flexShrink: 0,
+  opacity: 0,
+  gap: 2,
+  borderRadius: '4px',
+  padding: '2px',
+  paddingRight: 4,
+  backgroundColor: cssVar('backgroundDefault'),
+  transition: `all 50ms ${easingTiming.easeOut}`,
+  boxShadow: `-4px 0px 8px 2px ${cssVar('backgroundSubdued')}`,
 
-  {
-    display: 'grid',
-    overflow: 'hidden',
-    whiteSpace: 'nowrap',
-    width: '100%',
+  '& > svg': {
+    height: '16px',
+    width: '16px',
 
-    '> span, ::before': {
-      gridArea: '1 / 1',
+    '& > path': {
+      fill: cssVar('textDefault'),
+      stroke: cssVar('textDefault'),
     },
+  },
 
-    '::before': {
-      ...display,
-      ...p14Regular,
+  '&:hover, &:focus': {
+    backgroundColor: cssVar('backgroundHeavy'),
+  },
 
-      pointerEvents: 'none',
-      content: 'attr(aria-placeholder)',
-      opacity: placeholderOpacity,
+  '&:active': {
+    transform: 'scale(0.95)',
+  },
+
+  '&:disabled': {
+    cursor: 'not-allowed',
+    backgroundColor: cssVar('backgroundSubdued'),
+    color: cssVar('textSubdued'),
+    '& > svg': {
+      height: '16px',
+      width: '16px',
+
+      '& > path': {
+        fill: cssVar('textSubdued'),
+        stroke: cssVar('textSubdued'),
+      },
+    },
+  },
+
+  [smallScreenQuery]: {
+    height: '16px',
+    width: '16px',
+  },
+});
+
+const textBoxWrapper = css({
+  display: 'flex',
+  alignItems: 'center',
+  width: '100%',
+  overflow: 'hidden',
+  flex: 1,
+  padding: '2px',
+  margin: '-2px',
+  paddingRight: 0,
+  marginRight: 0,
+  borderRadius: '4px',
+
+  '&:hover': {
+    backgroundColor: cssVar('backgroundSubdued'),
+    button: {
+      opacity: 1,
+    },
+  },
+});
+
+const placeholderStyles = (isRenaming: boolean) =>
+  css(
+    p14Regular,
+
+    {
+      display: 'grid',
+      overflow: 'hidden',
+      whiteSpace: 'nowrap',
+      width: '100%',
+
+      '> span, ::before': {
+        gridArea: '1 / 1',
+      },
+
+      '::before': {
+        ...display,
+        ...p14Regular,
+        pointerEvents: 'none',
+        content: 'attr(aria-placeholder)',
+        opacity: placeholderOpacity,
+
+        [smallScreenQuery]: p13Regular,
+      },
 
       [smallScreenQuery]: p13Regular,
     },
 
-    [smallScreenQuery]: p13Regular,
-  }
-);
+    isRenaming && {
+      '& > span': {
+        opacity: 0,
+      },
+    }
+  );
 
 const Empty: FC = () => <></>;
+
+const DEFAULT_PLACEHOLDER = 'Name your input';
 
 export const Caption: FC<CaptionProps> = ({
   empty = false,
@@ -82,9 +176,38 @@ export const Caption: FC<CaptionProps> = ({
   icon = 'Frame',
   onChangeColor = noop,
   onChangeIcon = noop,
-  GenerateNameComponent,
+  onGenerateName,
 }) => {
   const Icon = icons[icon] ?? Empty;
+
+  const [isRenaming, setIsRenaming] = useState(false);
+  const [placeholder, setPlaceholder] = useState<string>(DEFAULT_PLACEHOLDER);
+  const intervalRef = useRef<NodeJS.Timer | null>(null);
+
+  const handleGenerateName = useCallback(async () => {
+    setIsRenaming(true);
+
+    await onGenerateName();
+
+    setIsRenaming(false);
+  }, [onGenerateName]);
+
+  useEffect(() => {
+    if (isRenaming) {
+      intervalRef.current = setInterval(() => {
+        setPlaceholder(generatedNames());
+      }, 100);
+    } else {
+      setPlaceholder(DEFAULT_PLACEHOLDER);
+    }
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [isRenaming]);
+
   return (
     <div css={nameWrapperStyles}>
       {useIsEditorReadOnly() ? (
@@ -103,19 +226,31 @@ export const Caption: FC<CaptionProps> = ({
           }
         />
       )}
+      <div css={textBoxWrapper}>
+        <div
+          role="textbox"
+          contentEditable={!isRenaming}
+          css={placeholderStyles(isRenaming)}
+          aria-placeholder={empty || isRenaming ? placeholder : ''}
+          spellCheck={false}
+          data-testid="input-widget-name"
+        >
+          <span>
+            <span>{children}</span>
+          </span>
+        </div>
 
-      <div
-        role="textbox"
-        css={placeholderStyles}
-        aria-placeholder={empty ? 'Name your input' : ''}
-        spellCheck={false}
-        data-testid="input-widget-name"
-      >
-        <span>
-          <span>{children}</span>
-        </span>
+        <button
+          contentEditable={false}
+          disabled={isRenaming}
+          aria-label="Rename"
+          css={aiButtonWrapperStyles}
+          onClick={handleGenerateName}
+        >
+          <icons.Sparkles />
+          Rename
+        </button>
       </div>
-      {GenerateNameComponent}
     </div>
   );
 };

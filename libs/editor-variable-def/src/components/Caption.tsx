@@ -1,4 +1,4 @@
-import { Caption as UICaption, Tooltip, cssVar, p12Bold } from '@decipad/ui';
+import { Caption as UICaption, Tooltip } from '@decipad/ui';
 import {
   ELEMENT_CAPTION,
   ELEMENT_VARIABLE_DEF,
@@ -15,12 +15,11 @@ import {
   useNodePath,
 } from '@decipad/editor-hooks';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { useCallback, useContext, useRef, useState } from 'react';
+import { useCallback, useContext, useRef } from 'react';
 import { useFocused } from 'slate-react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useVariableEditorContext } from './VariableEditorContext';
 import { useGeneratedName } from '../hooks/useGeneratedName';
-import { css } from '@emotion/react';
 
 export const Caption: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_CAPTION) {
@@ -46,19 +45,9 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
   const { generate } = useGeneratedName({
     element,
     setIcon,
-    setColor,
     setLabel,
+    setColor,
   });
-
-  const [isGeneratingName, setIsGeneratingName] = useState(false);
-
-  const handleGenerateName = useCallback(async () => {
-    setIsGeneratingName(true);
-
-    await generate();
-
-    setIsGeneratingName(false);
-  }, [generate]);
 
   // Captions are not editable in read mode.
   const isEditable = !useIsEditorReadOnly();
@@ -104,24 +93,9 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
         onChangeColor={setColor}
         icon={element.icon as UserIconKey}
         empty={getNodeString(element).length === 0}
-        GenerateNameComponent={
-          <div
-            contentEditable="false"
-            css={{
-              display: 'flex',
-            }}
-          >
-            <button css={buttonStyles} onClick={handleGenerateName}>
-              AI
-            </button>
-          </div>
-        }
+        onGenerateName={generate}
       >
-        {!isGeneratingName ? (
-          children
-        ) : (
-          <span contentEditable="false">Generating..</span>
-        )}
+        {children}
       </UICaption>
     </div>
   );
@@ -134,22 +108,3 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
     caption
   );
 };
-
-const buttonStyles = css(p12Bold, {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-
-  border: 'none',
-  cursor: 'pointer',
-  outline: 'none',
-  whiteSpace: 'nowrap',
-  padding: '2px 4px',
-  borderRadius: '4px',
-  marginRight: 8,
-  backgroundColor: cssVar('backgroundSubdued'),
-
-  ':hover': {
-    backgroundColor: cssVar('backgroundDefault'),
-  },
-});
