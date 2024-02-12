@@ -2,6 +2,7 @@ import type { PromiseOrType } from '@decipad/utils';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
 import { OBSERVED } from './constants';
+import { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
 import { ArcTable } from '@architect/functions/types/tables';
 import type { DynamoDB } from 'aws-sdk';
 
@@ -23,6 +24,7 @@ export type User = {
   first_login?: number;
   hideChecklist?: boolean;
   onboarded?: boolean;
+  banned?: number;
 };
 
 export interface UserInput {
@@ -115,6 +117,7 @@ export type Pad = {
   icon?: string;
   tags?: string[];
   attachments?: Attachment[];
+  banned?: number;
 };
 
 export type Section = {
@@ -255,6 +258,7 @@ export interface SubscriptionPlan {
   key: string;
   isDefault?: boolean;
   storage?: number;
+  pricePerSeat?: number;
 }
 
 /* Pagination */
@@ -314,6 +318,10 @@ export interface UserRecord extends TableRecordBase {
   onboarded?: boolean;
   description?: string;
   id: string;
+  banned?: number;
+  bannedReason?: string;
+  bannedBy?: string;
+  bannedWhen?: number | Date;
 }
 
 export interface UserKeyRecord extends TableRecordBase {
@@ -381,6 +389,11 @@ export interface PadRecord extends TableRecordBase {
   isTemplate?: number;
 
   gist?: 'ai';
+
+  banned?: number;
+  bannedReason?: string;
+  bannedBy?: string;
+  bannedWhen?: number | Date;
 }
 
 export interface SectionRecord extends TableRecordBase {
@@ -394,7 +407,7 @@ export interface WorkspaceRecord extends TableRecordBase {
   name: string;
   isPublic?: boolean;
   isPremium?: boolean;
-  plan?: string;
+  plan?: SubscriptionPlansNames;
 }
 
 export interface TagRecord extends TableRecordBase {

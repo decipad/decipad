@@ -298,7 +298,7 @@ anonuser
   id *String
   token String
   username String
-  pad_id
+  pad_id String
 
 scenario
   id *String

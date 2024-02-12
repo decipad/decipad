@@ -13,12 +13,12 @@ import {
 import { useActiveTabId } from '@decipad/editor-hooks';
 import {
   NotebookMetaActionsReturn,
+  PublishedVersionName,
   PublishedVersionState,
 } from '@decipad/interfaces';
 import { NotebookCollaborateTab } from '../NotebookCollaborateTab/NotebookCollaborateTab';
 import { NotebookPublishTab } from '../NotebookPublishTab/NotebookPublishTab';
 import { NotebookEmbedTab } from '../NotebookEmbedTab/NotebookEmbedTab';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 /**
  * The parent div styles, this handles the position of the pop up relative to the button.
@@ -82,7 +82,7 @@ export type NotebookSharingPopUpProps = Pick<
 
 type TabStates = 'Collaborate' | 'Publish' | 'Embed';
 
-const SNAPSHOT_NAME = 'Published 1';
+const SNAPSHOT_NAME = PublishedVersionName.Published;
 
 /**
  * A component that handles the rendering of the notebook sharing pop up and the toggle logic.
@@ -123,16 +123,10 @@ export const NotebookPublishingPopUp = ({
   const link = isServerSideRendering()
     ? ''
     : new URL(
-        notebooks({}).notebook(
-          isFlagEnabled('TABS')
-            ? {
-                notebook: { id: notebookId, name: notebookName },
-                tab: activeTabId,
-              }
-            : {
-                notebook: { id: notebookId, name: notebookName },
-              }
-        ).$,
+        notebooks({}).notebook({
+          notebook: { id: notebookId, name: notebookName },
+          tab: activeTabId,
+        }).$,
         window.location.origin
       ).toString();
 

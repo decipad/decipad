@@ -293,6 +293,8 @@ type Pad {
   snapshots: [PadSnapshot!]!
   document: String!
   isTemplate: Boolean
+
+  banned: Boolean
 }
 
 type PagedPadResult {
@@ -336,7 +338,6 @@ extend type Query {
   pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
   padsSharedWithMe(page: PageInput!): PagedPadResult!
   featuredPad: Pad
-  searchTemplates(query: String!, page: PageInput!): PagedPadResult!
   publiclyHighlightedPads(page: PageInput!): PagedPadResult!
 }
 
@@ -442,6 +443,7 @@ type SubscriptionPlan {
   id: ID!
   key: String!
   isDefault: Boolean
+  pricePerSeat: Int
 }
 
 extend type Query {
@@ -679,6 +681,31 @@ extend type Pad {
 extend type Subscription {
   tagsChanged(workspaceId: ID!): TagChanges!
 }
+type TemplateSearchResultNotebook {
+  id: ID!
+  name: String!
+  icon: String
+}
+
+type TemplateSearchResult {
+  notebook: TemplateSearchResultNotebook!
+  summary: String
+}
+
+type PagedTemplateSearchResult {
+  items: [TemplateSearchResult!]!
+  count: Int!
+  hasNextPage: Boolean!
+  cursor: String
+}
+
+extend type Query {
+  searchTemplates(
+    prompt: String!
+    faster: Boolean
+    page: PageInput!
+  ): PagedTemplateSearchResult!
+}
 input UserInput {
   name: String
   description: String
@@ -739,6 +766,16 @@ enum SubscriptionStatus {
   paused
 }
 
+enum SubscriptionPlansNames {
+  free
+  # Pro and personal are basically the same
+  # Only that pro is legacy
+  pro
+  personal
+  team
+  enterprise
+}
+
 enum SubscriptionPaymentStatus {
   paid
   unpaid
@@ -787,7 +824,7 @@ type Workspace {
   access: WorkspaceAccess
   secrets: [Secret!]!
   membersCount: Int
-  plan: String
+  plan: SubscriptionPlansNames
 }
 
 type WorkspacesChanges {
