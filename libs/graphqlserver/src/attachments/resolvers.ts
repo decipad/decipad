@@ -13,7 +13,7 @@ import { requireUser } from '../authorization';
 import parseResourceUri from '../utils/resource/parse-uri';
 import { Attachment, Pad, Resolvers, User } from '@decipad/graphqlserver-types';
 import { FileAttachmentRecord } from '@decipad/backendtypes';
-import Boom from 'boom';
+import Boom from '@hapi/boom';
 
 const ONE_HOUR_IN_SECONDS = 60 * 60;
 
