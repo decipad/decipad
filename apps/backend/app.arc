@@ -298,12 +298,13 @@ anonuser
   id *String
   token String
   username String
-  scenario_id String
+  pad_id
 
 scenario
   id *String
   name String
   pad_id String
+  user_id String
 
 # Big composite key
 # /resource_type/sub_type/field_name/[users/workspaces]/id
