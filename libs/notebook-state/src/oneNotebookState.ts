@@ -95,36 +95,33 @@ export const createNotebookStore = (onDestroy: () => void) =>
       );
 
       const changeTitle = debounce((title: string) => {
-        onChangeTitle(title);
+        const { destroyed } = get();
+        if (!destroyed) {
+          onChangeTitle(title);
+        }
       }, 1000);
 
       const { onChange } = controller;
 
       let oldTitle: string | undefined;
       controller.onChange = () => {
+        onChange();
+
         const title = controller.getTitle();
 
-        // Scope block
-        //
-        // Just so that we dont end up with very nested if statements
-        // this is a bit easier to read
-        checks: {
-          if (title == null) {
-            break checks;
-          }
-
-          if (oldTitle == null) {
-            oldTitle = title;
-            break checks;
-          }
-
-          if (title !== oldTitle) {
-            oldTitle = title;
-            changeTitle(oldTitle);
-          }
+        if (title == null) {
+          return;
         }
 
-        onChange();
+        if (oldTitle == null) {
+          oldTitle = title;
+          return;
+        }
+
+        if (title !== oldTitle) {
+          oldTitle = title;
+          changeTitle(oldTitle);
+        }
       };
 
       const newNotebook =
