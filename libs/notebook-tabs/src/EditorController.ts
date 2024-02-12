@@ -112,7 +112,7 @@ export class EditorController implements RootEditorController {
     // eslint-disable-next-line no-console
     console.log(
       'mirror editor children:',
-      stringify(this.mirrorEditor.children),
+      stringify(this.mirrorEditor.children)
     );
     // eslint-disable-next-line no-console
     console.log('title editor children:', stringify(this.titleEditor.children));
@@ -155,7 +155,7 @@ export class EditorController implements RootEditorController {
 
     mirrorEditor.normalize = normalizeCurried(
       mirrorEditor,
-      normalizers(mirrorEditor),
+      normalizers(mirrorEditor)
     );
 
     const tryApplyingOpToMirror = (op: TOperation) => {
@@ -207,7 +207,7 @@ export class EditorController implements RootEditorController {
   public getTabEditorAt(tabIndex: number): MyEditor {
     return getDefined(
       this.tabEditors[tabIndex],
-      `no tab editor at index ${tabIndex}`,
+      `no tab editor at index ${tabIndex}`
     );
   }
 
@@ -244,7 +244,7 @@ export class EditorController implements RootEditorController {
           name: subEditor.tabName,
           ...(subEditor.icon != null && { icon: subEditor.icon }),
           ...(subEditor.isHidden != null && { isHidden: subEditor.isHidden }),
-        }),
+        })
       ),
     ];
   }
@@ -259,14 +259,14 @@ export class EditorController implements RootEditorController {
             ...subEditorSelection.anchor,
             path: translatePathUp(
               this.selectedTab,
-              subEditorSelection.anchor.path,
+              subEditorSelection.anchor.path
             ),
           },
           focus: {
             ...subEditorSelection.focus,
             path: translatePathUp(
               this.selectedTab,
-              subEditorSelection.focus.path,
+              subEditorSelection.focus.path
             ),
           },
         };
@@ -294,11 +294,11 @@ export class EditorController implements RootEditorController {
   }
   findNode(
     match: (node: ENode<NotebookValue>) => boolean,
-    base: RootEditorController | EElement<NotebookValue> = this,
+    base: RootEditorController | EElement<NotebookValue> = this
   ): AnyElement | null {
     const matchingChild = isElement(base)
       ? (base.children as ENode<NotebookValue>[]).find((child) =>
-          match(child as ENode<NotebookValue>),
+          match(child as ENode<NotebookValue>)
         )
       : null;
     if (matchingChild && isElement(matchingChild)) {
@@ -347,7 +347,7 @@ export class EditorController implements RootEditorController {
         this.titleEditor as unknown as TEditor,
         ...this.tabEditors,
       ],
-      cb,
+      cb
     );
     sub.unsubscribe();
     for (const after of afterNormalizing) {
@@ -403,7 +403,7 @@ export class EditorController implements RootEditorController {
         // moving a node from one tab to another
         const [tabIndex, translatedOp] = translateOpDown(op);
         const sourceNode = getDefined(
-          getNode(this.mirrorEditor, op.newPath),
+          getNode(this.mirrorEditor, op.newPath)
         ) as TDescendant;
         if (IsTab(sourceBlock) && translatedOp.path.length > 0) {
           this.tabEditors[tabIndex - 1].apply({
@@ -440,7 +440,7 @@ export class EditorController implements RootEditorController {
       op.node.id,
       op.node.name,
       op.node.icon,
-      op.node.isHidden,
+      op.node.isHidden
     );
 
     const [childIndex, insertSubOp] = translateOpDown(op);
@@ -490,7 +490,7 @@ export class EditorController implements RootEditorController {
     const tabEditor = this.tabEditors[rootChildIndex - 1];
     if (!tabEditor) {
       throw new Error(
-        `Could not get tab editor for child index ${rootChildIndex}`,
+        `Could not get tab editor for child index ${rootChildIndex}`
       );
     }
     return [tabEditor, false];
@@ -755,7 +755,7 @@ export class EditorController implements RootEditorController {
     _tabId?: string,
     _tabName?: string,
     tabIcon?: UserIconKey,
-    tabIsHidden?: boolean,
+    tabIsHidden?: boolean
   ): MyTabEditor {
     const tabId = _tabId ?? nanoid();
     const tabName = _tabName ?? INITIAL_TAB_NAME;
