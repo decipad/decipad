@@ -15,6 +15,13 @@ const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
 });
 
+const SYSTEM_PROMPT = `
+Your role is to come up with a suitable name for the variable, based on content of notebook and current variable name.
+Find in the document where current variable name is used, and what instead would fit.
+Try to keep the name very short and never use white space.
+Only reply with plain string (no quotes) containing only new variable name.
+`;
+
 export const handler = handle(async (event) => {
   const [{ user }] = await expectAuthenticated(event);
   if (!event.pathParameters) {
@@ -61,8 +68,7 @@ export const handler = handle(async (event) => {
   const messages = [
     {
       role: 'system',
-      content:
-        'Your role is to come up with a suitable name for the variable, based on content of notebook and current variable name. Find in the document where current variable name is used, and what instead would fit. Try to keep the name very short and never use white space. Only reply with plain string (no quotes) containing only new variable name.',
+      content: SYSTEM_PROMPT,
     },
     {
       role: 'user',

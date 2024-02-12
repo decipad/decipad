@@ -15,13 +15,12 @@ import {
   useNodePath,
 } from '@decipad/editor-hooks';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { useCallback, useContext, useRef } from 'react';
+import { useCallback, useContext, useRef, useState } from 'react';
 import { useFocused } from 'slate-react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useVariableEditorContext } from './VariableEditorContext';
 import { useGeneratedName } from '../hooks/useGeneratedName';
 import { css } from '@emotion/react';
-import { nanoid } from 'nanoid';
 
 export const Caption: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_CAPTION) {
@@ -44,13 +43,22 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
     [editor, path]
   );
 
-  const { generatedName, generate } = useGeneratedName({
+  const { generate } = useGeneratedName({
     element,
-    path,
     setIcon,
     setColor,
     setLabel,
   });
+
+  const [isGeneratingName, setIsGeneratingName] = useState(false);
+
+  const handleGenerateName = useCallback(async () => {
+    setIsGeneratingName(true);
+
+    await generate();
+
+    setIsGeneratingName(false);
+  }, [generate]);
 
   // Captions are not editable in read mode.
   const isEditable = !useIsEditorReadOnly();
@@ -103,17 +111,17 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
               display: 'flex',
             }}
           >
-            <button css={buttonStyles} onClick={generate}>
+            <button css={buttonStyles} onClick={handleGenerateName}>
               AI
-            </button>
-
-            <button css={buttonStyles} onClick={() => setLabel(nanoid())}>
-              Testing stuff
             </button>
           </div>
         }
       >
-        {children}
+        {!isGeneratingName ? (
+          children
+        ) : (
+          <span contentEditable="false">Generating..</span>
+        )}
       </UICaption>
     </div>
   );
@@ -138,6 +146,7 @@ const buttonStyles = css(p12Bold, {
   whiteSpace: 'nowrap',
   padding: '2px 4px',
   borderRadius: '4px',
+  marginRight: 8,
   backgroundColor: cssVar('backgroundSubdued'),
 
   ':hover': {

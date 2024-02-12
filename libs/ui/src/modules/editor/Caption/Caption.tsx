@@ -103,7 +103,7 @@ export const Caption: FC<CaptionProps> = ({
           }
         />
       )}
-      {GenerateNameComponent}
+
       <div
         role="textbox"
         css={placeholderStyles}
@@ -115,6 +115,7 @@ export const Caption: FC<CaptionProps> = ({
           <span>{children}</span>
         </span>
       </div>
+      {GenerateNameComponent}
     </div>
   );
 };

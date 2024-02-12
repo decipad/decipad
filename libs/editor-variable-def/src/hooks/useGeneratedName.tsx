@@ -4,7 +4,7 @@ import {
   UserIconKey,
 } from '@decipad/editor-types';
 import { useNotebookId } from '@decipad/react-contexts';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 type UseGeneratedNameProps = {
   element: AnyElement;
@@ -19,10 +19,6 @@ export const useGeneratedName = ({
   setColor,
   setLabel,
 }: UseGeneratedNameProps) => {
-  const [generatedName, setGeneratedName] = useState<string | undefined>(
-    undefined
-  );
-
   const notebookId = useNotebookId();
 
   const generate = useCallback(async () => {
@@ -47,8 +43,7 @@ export const useGeneratedName = ({
     const message = await response.json();
 
     setLabel(message.content);
-    setGeneratedName(message.content);
-  }, [notebookId, element.children, setLabel, setGeneratedName]);
+  }, [notebookId, element.children, setLabel]);
 
-  return { generatedName, generate };
+  return { generate };
 };
