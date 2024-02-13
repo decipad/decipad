@@ -38,9 +38,12 @@ const resolvers: Resolvers = {
 
       const usersIds = res.Items.map((item) => item.user_id);
       const users = await data.users.batchGet(usersIds);
+      const anonUsers = await data.anonusers.batchGet(usersIds);
 
       const annotations = res.Items.map((annotation) => {
-        const user = users.find(({ id }) => id === annotation.user_id);
+        const user =
+          users.find(({ id }) => id === annotation.user_id) ||
+          anonUsers.find(({ id }) => id === annotation.user_id);
 
         return user
           ? {
