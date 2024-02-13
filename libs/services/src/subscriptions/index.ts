@@ -1,3 +1,4 @@
+import { WorkspaceSubscriptionRecord } from '@decipad/backendtypes';
 import { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
 
@@ -59,4 +60,45 @@ export async function isTeamOrEnterpriseWs(padId: string): Promise<boolean> {
   const wsPlan = await getWsPlanFromPad(padId);
 
   return PLANS[wsPlan] >= PLANS.team;
+}
+
+/**
+ * Retusn the subscription for a specific workspace
+ *
+ * @note it can also return `undefined`, which means no subscription is found.
+ * This means its free or legacy pro.
+ */
+export async function getWsSubscription(
+  workspaceId: string
+): Promise<WorkspaceSubscriptionRecord | undefined> {
+  const data = await tables();
+
+  const workspaceSubscription = (
+    await data.workspacesubscriptions.query({
+      IndexName: 'byWorkspace',
+      KeyConditionExpression: 'workspace_id = :workspace_id',
+      ExpressionAttributeValues: {
+        ':workspace_id': workspaceId,
+      },
+    })
+  ).Items;
+
+  if (workspaceSubscription.length === 0) {
+    return undefined;
+  }
+
+  if (workspaceSubscription.length !== 1) {
+    throw new Error('Workspace should only have 1 subscription');
+  }
+
+  return workspaceSubscription[0];
+}
+
+export async function isPremiumWorkspace(
+  workspaceId: string
+): Promise<boolean> {
+  const data = await tables();
+  const ws = await data.workspaces.get({ id: workspaceId });
+
+  return Boolean(ws?.isPremium);
 }

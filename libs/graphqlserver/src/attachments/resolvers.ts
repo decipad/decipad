@@ -16,8 +16,10 @@ import { FileAttachmentRecord } from '@decipad/backendtypes';
 import Boom from '@hapi/boom';
 import { resourceusage, subscriptions } from '@decipad/services';
 import { limits } from '@decipad/backend-config';
+import { getDefined } from '@decipad/utils';
 
 const ONE_HOUR_IN_SECONDS = 60 * 60;
+const MEGABYTE = 1_000_000;
 
 const notebooks = resource('notebook');
 
@@ -100,7 +102,8 @@ const resolvers: Resolvers = {
         );
       }
 
-      const wsPlan = await subscriptions.getWsPlan(workspaceId);
+      const wsPlan = await subscriptions.getWsSubscription(workspaceId);
+      const isPremium = await subscriptions.isPremiumWorkspace(workspaceId);
 
       const [storageUsedRecord] = await resourceusage.getResources([
         {
@@ -115,7 +118,21 @@ const resolvers: Resolvers = {
       // of the user using any storage
       const storageUsed = storageUsedRecord?.consumption ?? 0;
 
-      if (storageUsed + filesize > limits().storage[wsPlan]) {
+      //
+      // Some legacy stuff. Our old `pro` plans didnt have `workspacesubscriptions`,
+      // and used a `isPremium` flag.
+      //
+      // TODO: Remove this check when `pro` gets phased out.
+      //
+      const limit =
+        wsPlan == null
+          ? limits().storage[isPremium ? 'pro' : 'free']
+          : getDefined(
+              wsPlan.storage,
+              'Subscription should always have storage set'
+            );
+
+      if (storageUsed + filesize > limit * MEGABYTE) {
         throw Boom.tooManyRequests("You've exceeded your quota limit");
       }
 

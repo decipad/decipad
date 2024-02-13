@@ -7,6 +7,7 @@ import {
 import { ResourceTypes } from '@decipad/graphqlserver-types';
 import tables, { incrementTableField, timestamp } from '@decipad/tables';
 import * as subscriptions from '../subscriptions';
+import { getDefined } from '@decipad/utils';
 
 export const PROMPT_TOKENS_USED = 'promptTokensUsed';
 export const COMPLETION_TOKENS_USED = 'completionTokensUsed';
@@ -261,10 +262,20 @@ export async function getWorkspaceAiLimit(
     },
   ]);
 
-  const wsPlan = await subscriptions.getWsPlan(workspaceId);
+  const wsPlan = await subscriptions.getWsSubscription(workspaceId);
+
+  if (wsPlan == null) {
+    const isPremium = await subscriptions.isPremiumWorkspace(workspaceId);
+    return limits().openAiTokensLimit[isPremium ? 'pro' : 'free'];
+  }
 
   if (promptTokens == null || promptTokens.quotaLimit == null) {
-    return limits().openAiTokensLimit[wsPlan];
+    return (
+      getDefined(
+        wsPlan.credits,
+        'Credits should always be defined in a subscription'
+      ) * limits().tokensToCredits
+    );
   }
 
   //

@@ -228,27 +228,15 @@ export function plans() {
   };
 }
 
-const MEGABYTES = 1_000_000;
-
 export function limits() {
   const maxCredits = {
     free: Number(env('DECI_MAX_CREDITS_FREE')),
     pro: Number(env('DECI_MAX_CREDITS_PRO')),
-
-    // New payments.
-    personal: 500,
-    team: 2000,
-    enterprise: 5000,
   };
 
   const maxStorage = {
-    free: 10 * MEGABYTES,
-    pro: 50 * MEGABYTES,
-
-    // New payments.
-    personal: 50 * MEGABYTES,
-    team: 200 * MEGABYTES,
-    enterprise: 500 * MEGABYTES,
+    free: 10,
+    pro: 50,
   };
 
   const TOKENS_TO_CREDITS = Number(env('DECI_TOKENS_TO_CREDITS'));
@@ -257,10 +245,6 @@ export function limits() {
     openAiTokensLimit: {
       free: maxCredits.free * TOKENS_TO_CREDITS,
       pro: maxCredits.pro * TOKENS_TO_CREDITS,
-
-      personal: maxCredits.personal * TOKENS_TO_CREDITS,
-      team: maxCredits.team * TOKENS_TO_CREDITS,
-      enterprise: maxCredits.enterprise * TOKENS_TO_CREDITS,
     },
     tokensToCredits: TOKENS_TO_CREDITS,
     storage: maxStorage,
