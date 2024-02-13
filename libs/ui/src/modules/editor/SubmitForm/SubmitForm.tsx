@@ -301,9 +301,6 @@ export const SubmitForm: PlateComponent<{}> = ({ ...props }) => {
     setEmail('');
   }, [setFormStatus, setEmail]);
 
-  if (!isFlagEnabled('ENABLE_SUBMIT_FORM')) {
-    return null;
-  }
   return (
     <div contentEditable={false}>
       {secrets !== undefined && !isReadOnly && (

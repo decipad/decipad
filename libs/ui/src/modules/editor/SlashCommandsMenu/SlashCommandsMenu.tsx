@@ -358,7 +358,7 @@ const groups = (paint: boolean) => [
   mostFrequentlyUsedGroup(paint),
   modelGroup(paint),
   integrationsGroups(paint),
-  ...(isFlagEnabled('ENABLE_SUBMIT_FORM') ? [submitGroup(paint)] : []),
+  submitGroup(paint),
   widgetGroup(paint),
   visualisationGroup(paint),
   writingGroup(paint),
