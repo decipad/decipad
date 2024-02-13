@@ -5,7 +5,7 @@ import {
   ResourceConsumer,
 } from '@decipad/backendtypes';
 import { ResourceTypes } from '@decipad/graphqlserver-types';
-import tables, { incrementTableField } from '@decipad/tables';
+import tables, { incrementTableField, timestamp } from '@decipad/tables';
 import * as subscriptions from '../subscriptions';
 
 export const PROMPT_TOKENS_USED = 'promptTokensUsed';
@@ -226,14 +226,14 @@ async function getWorkspaceTokensUsed(workspaceId: string): Promise<number> {
       subType: GPT_MODEL,
       field: PROMPT_TOKENS_USED,
       consumer: 'workspaces',
-      consumerId: workspaceId ?? '',
+      consumerId: workspaceId,
     },
     {
       resource: 'openai',
       subType: GPT_MODEL,
       field: COMPLETION_TOKENS_USED,
       consumer: 'workspaces',
-      consumerId: workspaceId ?? '',
+      consumerId: workspaceId,
     },
   ]);
 
@@ -293,4 +293,68 @@ export async function hasWorkspaceUsedAllCredits(
   ]);
 
   return tokensUsed > workspaceLimit;
+}
+
+// ============================================================
+// Resetting methods
+//
+// TODO: Post payments
+//
+// Currently, we just take the existing records in usage tables,
+// and reset the count down to 0, but this means we have no past
+// records from the user.
+//
+// We should have `completed` field in `resourceusage` where we
+// `archive` the record.
+// ============================================================
+
+export async function resetQueryCount(workspaceId: string): Promise<void> {
+  const data = await tables();
+
+  const queryExecutionRecord = await data.workspacexecutedqueries.get({
+    id: workspaceId,
+  });
+
+  if (queryExecutionRecord) {
+    await data.workspacexecutedqueries.put({
+      ...queryExecutionRecord,
+      query_reset_date: timestamp(),
+      queryCount: 0,
+    });
+  }
+}
+
+export async function resetAiUsage(workspaceId: string): Promise<void> {
+  const data = await tables();
+
+  const [promptTokens, completionTokens] = await getResources([
+    {
+      resource: 'openai',
+      subType: GPT_MODEL,
+      field: PROMPT_TOKENS_USED,
+      consumer: 'workspaces',
+      consumerId: workspaceId,
+    },
+    {
+      resource: 'openai',
+      subType: GPT_MODEL,
+      field: COMPLETION_TOKENS_USED,
+      consumer: 'workspaces',
+      consumerId: workspaceId,
+    },
+  ]);
+
+  if (promptTokens != null) {
+    await data.resourceusages.put({
+      ...promptTokens,
+      consumption: 0,
+    });
+  }
+
+  if (completionTokens != null) {
+    await data.resourceusages.put({
+      ...completionTokens,
+      consumption: 0,
+    });
+  }
 }
