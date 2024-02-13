@@ -1,12 +1,15 @@
 import { limits } from '@decipad/backend-config';
 import {
   ResourceUsageRecord,
+  AiResourceUsageKeyWithoutID,
+  StorageResourceUsageKeyWithoutID,
+  ResourceUsageKeys,
   StorageSubtypes,
-  ResourceConsumer,
+  AiFields,
 } from '@decipad/backendtypes';
-import { ResourceTypes } from '@decipad/graphqlserver-types';
 import tables, { incrementTableField, timestamp } from '@decipad/tables';
 import * as subscriptions from '../subscriptions';
+import { ResourceTypes } from '@decipad/graphqlserver-types';
 import { getDefined } from '@decipad/utils';
 
 export const PROMPT_TOKENS_USED = 'promptTokensUsed';
@@ -14,296 +17,202 @@ export const COMPLETION_TOKENS_USED = 'completionTokensUsed';
 export const GPT_MODEL = 'gpt-4-1106-preview';
 
 const CONSUMPTION = 'consumption';
-const QUOTA_LIMIT = 'quotaLimit';
 
-export type ResourceKeyParams = {
-  consumer: ResourceConsumer;
-  consumerId: string;
-  resource: ResourceTypes;
-  subType: string;
-  field?: string;
-};
+// ============================================================
+// Private methods.
+//
+// Use within this file.
+// ============================================================
 
-// /resource_type/sub_type/field_name/[users/workspaces]/id
-export function getResourceUsageKey({
-  resource,
-  subType,
-  field,
-  consumer,
-  consumerId,
-}: ResourceKeyParams): string {
-  return `${resource}/${subType}/${field ?? 'null'}/${consumer}/${consumerId}`;
-}
-
-type ValuesFromRecord<T> = T extends Record<string, infer R> ? R : never;
-
-type UpdateAiProps = {
-  consumerType: 'users' | 'workspaces';
-  consumerId: string;
-  aiModel: 'gpt-4-1106-preview';
-  tokensUsed: {
-    promptTokensUsed: number;
-    completionTokensUsed: number;
-  };
-  quotaLimit?: number;
-};
-
-type UpdateBothAiProps = {
-  userId: string;
-  workspaceId?: string;
-  aiModel: 'gpt-4-1106-preview';
-  tokensUsed: {
-    promptTokensUsed: number;
-    completionTokensUsed: number;
-  };
-  quotaLimit?: number;
-};
-
-export async function upsertAiUsage({
-  consumerType,
-  consumerId,
-  aiModel,
-  tokensUsed,
-  quotaLimit,
-}: UpdateAiProps): Promise<void> {
-  const { resourceusages } = await tables();
-  const { promptTokensUsed, completionTokensUsed } = tokensUsed;
-
-  const promptCompositeKey = getResourceUsageKey({
-    resource: 'openai',
-    subType: aiModel,
-    field: PROMPT_TOKENS_USED,
-    consumer: consumerType,
-    consumerId,
-  });
-
-  const promptTokenUsedExists = await resourceusages.get({
-    id: promptCompositeKey,
-  });
-
-  if (promptTokenUsedExists) {
-    incrementTableField(
-      resourceusages,
-      promptCompositeKey,
-      CONSUMPTION,
-      promptTokensUsed
-    );
-
-    if (quotaLimit) {
-      await resourceusages.put({
-        id: promptCompositeKey,
-        consumption: promptTokenUsedExists.consumption + promptTokensUsed,
-        [QUOTA_LIMIT]: quotaLimit,
-      });
-    }
-  } else {
-    await resourceusages.put({
-      id: promptCompositeKey,
-      consumption: promptTokensUsed,
-      ...(quotaLimit && { [QUOTA_LIMIT]: quotaLimit }),
-    });
-  }
-
-  const completionCompositeKey = getResourceUsageKey({
-    resource: 'openai',
-    subType: aiModel,
-    field: COMPLETION_TOKENS_USED,
-    consumer: consumerType,
-    consumerId,
-  });
-
-  const completionTokensUsedExists = await resourceusages.get({
-    id: completionCompositeKey,
-  });
-
-  if (completionTokensUsedExists) {
-    incrementTableField(
-      resourceusages,
-      completionCompositeKey,
-      CONSUMPTION,
-      promptTokensUsed
-    );
-
-    if (quotaLimit) {
-      await resourceusages.put({
-        id: completionCompositeKey,
-        consumption: completionTokensUsedExists.consumption + promptTokensUsed,
-        [QUOTA_LIMIT]: quotaLimit,
-      });
-    }
-  } else {
-    await resourceusages.put({
-      id: completionCompositeKey,
-      consumption: completionTokensUsed,
-      ...(quotaLimit && { [QUOTA_LIMIT]: quotaLimit }),
-    });
-  }
+/**
+ * Gives you amazing autocomplete, and adds the consumerID
+ * onto the end of the key to make it valid.
+ */
+function getKey<
+  T extends AiResourceUsageKeyWithoutID | StorageResourceUsageKeyWithoutID
+>(key: T, consumerId: string): ResourceUsageKeys {
+  return `${key}/${consumerId}`;
 }
 
 /**
- * Internal function that managed inserting or updating,
- * onto resourceusage table.
+ * Helper function, mostly to insert `undefined` type into
+ * return value to force checks.
  */
-async function upsertResource(
-  keyParams: ResourceKeyParams,
+async function getResourceUsageRecord(
+  ...keys: Array<ResourceUsageKeys>
+): Promise<Array<ResourceUsageRecord | undefined>> {
+  const data = await tables();
+  return data.resourceusages.batchGet(keys);
+}
+
+async function upsertResourceUsage(
+  key: ResourceUsageKeys,
   consumption: number
 ): Promise<void> {
   const data = await tables();
-  const id = getResourceUsageKey(keyParams);
-  const resource = await data.resourceusages.get({ id });
 
-  if (resource == null) {
+  const usage = await data.resourceusages.get({ id: key });
+  if (usage == null) {
     await data.resourceusages.put({
-      id,
+      id: key,
       consumption,
     });
     return;
   }
 
-  incrementTableField(data.resourceusages, id, CONSUMPTION, consumption);
+  await incrementTableField(data.resourceusages, key, CONSUMPTION, consumption);
 }
 
+// ============================================================
+// Public methods.
+//
+// To be used by other parts of the code.
+// ============================================================
+
 /**
- * Outward facing function to upsert (update/insert) storage usage.
- * Updates the storage usage for the workspace, dependant on fileType.
- *
- * Using the `resourceusage` DB table.
+ * Returns the storage used by a workspace in megabytes.
  */
-export async function upsertStorageUsage(
-  type: ValuesFromRecord<typeof StorageSubtypes>,
-  workspaceId: string,
-  usage: number
-): Promise<void> {
-  return upsertResource(
-    {
-      consumer: 'workspaces',
-      consumerId: workspaceId,
-      resource: 'storage',
-      subType: type,
-    },
-    usage
+export async function getStorageUsage(workspaceId: string): Promise<number> {
+  const filesKey = getKey('/storage/files/null/workspaces', workspaceId);
+  const imageKey = getKey('/storage/images/null/workspaces', workspaceId);
+
+  const [filesStorage, imagesStorage] = await getResourceUsageRecord(
+    filesKey,
+    imageKey
   );
-}
 
-export async function updateWorkspaceAndUserResourceUsage({
-  userId,
-  workspaceId,
-  aiModel,
-  tokensUsed,
-  quotaLimit,
-}: UpdateBothAiProps): Promise<void> {
-  await Promise.all([
-    upsertAiUsage({
-      consumerType: 'users',
-      consumerId: userId,
-      tokensUsed,
-      aiModel,
-      quotaLimit,
-    }),
-    workspaceId != null
-      ? upsertAiUsage({
-          consumerType: 'workspaces',
-          consumerId: workspaceId,
-          tokensUsed,
-          aiModel,
-          quotaLimit,
-        })
-      : null,
-  ]);
-}
+  let storageUsed = 0;
 
-export async function getResources(
-  keys: Array<ResourceKeyParams>
-): Promise<Array<ResourceUsageRecord | undefined>> {
-  const { resourceusages } = await tables();
-  const ids = keys.map(getResourceUsageKey);
-  return resourceusages.batchGet(ids);
-}
+  if (filesStorage != null) {
+    storageUsed += filesStorage.consumption;
+  }
 
-async function getWorkspaceTokensUsed(workspaceId: string): Promise<number> {
-  const [promptTokens, completionTokens] = await getResources([
-    {
-      resource: 'openai',
-      subType: GPT_MODEL,
-      field: PROMPT_TOKENS_USED,
-      consumer: 'workspaces',
-      consumerId: workspaceId,
-    },
-    {
-      resource: 'openai',
-      subType: GPT_MODEL,
-      field: COMPLETION_TOKENS_USED,
-      consumer: 'workspaces',
-      consumerId: workspaceId,
-    },
-  ]);
+  if (imagesStorage != null) {
+    storageUsed += imagesStorage.consumption;
+  }
 
-  const workspaceTotalTokensUsed =
-    (promptTokens?.consumption ?? 0) + (completionTokens?.consumption ?? 0);
-
-  return workspaceTotalTokensUsed;
+  return storageUsed;
 }
 
 /**
- * Returns the total number of Tokens, (not credits @see limits().tokensToCredits).
- * that a workspace has used up.
+ * Updates/Inserts consumption value for storage usage.
  */
-export async function getWorkspaceAiLimit(
+export async function upsertStorage(
+  workspaceId: string,
+  subtype: StorageSubtypes,
+  consumption: number
+): Promise<void> {
+  const storageKey = getKey(`/storage/${subtype}/null/workspaces`, workspaceId);
+
+  await upsertResourceUsage(storageKey, consumption);
+}
+
+/**
+ * Returns the amount of credits (NOT tokens), used by a workspace.
+ */
+export async function getAiUsage(workspaceId: string): Promise<number> {
+  const promptTokensKey = getKey(
+    '/openai/gpt-4-1106-preview/promptTokensUsed/workspaces',
+    workspaceId
+  );
+
+  const completionTokensKey = getKey(
+    '/openai/gpt-4-1106-preview/completionTokensUsed/workspaces',
+    workspaceId
+  );
+
+  const [promptTokens, completionTokens] = await getResourceUsageRecord(
+    promptTokensKey,
+    completionTokensKey
+  );
+
+  let storageUsed = 0;
+
+  if (promptTokens != null) {
+    storageUsed += promptTokens.consumption;
+  }
+
+  if (completionTokens != null) {
+    storageUsed += completionTokens.consumption;
+  }
+
+  return storageUsed / limits().tokensToCredits;
+}
+
+/**
+ * Updates/Inserts consumption value for ai usage.
+ */
+export async function upsertAi(
+  workspaceId: string,
+  field: AiFields,
+  consumption: number
+): Promise<void> {
+  const storageKey = getKey(
+    `/openai/gpt-4-1106-preview/${field}/workspaces`,
+    workspaceId
+  );
+
+  await upsertResourceUsage(storageKey, consumption);
+}
+
+/**
+ * Convenience function to return all resource usages for a workspace.
+ */
+export async function getUsage(
   workspaceId: string
-): Promise<number> {
-  // Gettings prompt tokens purely to get the `quotaLimit`
-  const [promptTokens] = await getResources([
-    {
-      resource: 'openai',
-      subType: GPT_MODEL,
-      field: PROMPT_TOKENS_USED,
-      consumer: 'workspaces',
-      consumerId: workspaceId ?? '',
-    },
+): Promise<Record<ResourceTypes, number>> {
+  const [openai, storage] = await Promise.all([
+    getAiUsage(workspaceId),
+    getStorageUsage(workspaceId),
   ]);
 
-  const wsPlan = await subscriptions.getWsSubscription(workspaceId);
-
-  if (wsPlan == null) {
-    const isPremium = await subscriptions.isPremiumWorkspace(workspaceId);
-    return limits().openAiTokensLimit[isPremium ? 'pro' : 'free'];
-  }
-
-  if (promptTokens == null || promptTokens.quotaLimit == null) {
-    return (
-      getDefined(
-        wsPlan.credits,
-        'Credits should always be defined in a subscription'
-      ) * limits().tokensToCredits
-    );
-  }
-
-  //
-  // Quota limits INCLUDES the plans existing tokens.
-  // Example:
-  //
-  // User buys 500 credits (they are a free user with 250 free credits).
-  //
-  // QuotaLimit = 250 + 500 = 750.
-  //
-  return promptTokens.quotaLimit * limits().tokensToCredits;
+  return {
+    openai,
+    storage,
+  };
 }
 
 /**
- * Looks for the WS Plan and QuotaLimits (from extra credits)
- * and determins if the WS has reached limits.
+ * Gives you all the resource usages a workspace has.
  *
- * @note WS = Workspace
+ * `openai` is our AI usage (In credits. @see limits().tokensToCredits)
+ * `storage` for file/image storage (In megabytes)
  */
-export async function hasWorkspaceUsedAllCredits(
+export async function getLimit(
+  workspaceId: string
+): Promise<Record<ResourceTypes, number>> {
+  const [subscription, isPremium] = await Promise.all([
+    subscriptions.getWsSubscription(workspaceId),
+    subscriptions.isPremiumWorkspace(workspaceId),
+  ]);
+
+  if (subscription == null) {
+    const plan = isPremium ? 'pro' : 'free';
+    return {
+      openai: limits().openAiTokensLimit[plan],
+      storage: limits().storage[plan],
+    };
+  }
+
+  return {
+    openai: getDefined(subscription.credits),
+    storage: getDefined(subscription.storage),
+  };
+}
+
+/**
+ * Given a resource, return if the workspace has exceeded its limit.
+ */
+export async function hasReachedLimit(
+  resource: ResourceTypes,
   workspaceId: string
 ): Promise<boolean> {
-  const [tokensUsed, workspaceLimit] = await Promise.all([
-    getWorkspaceTokensUsed(workspaceId),
-    getWorkspaceAiLimit(workspaceId),
+  const [workspaceUsage, workspaceLimit] = await Promise.all([
+    getUsage(workspaceId),
+    getLimit(workspaceId),
   ]);
 
-  return tokensUsed > workspaceLimit;
+  return workspaceUsage[resource] >= workspaceLimit[resource];
 }
 
 // ============================================================

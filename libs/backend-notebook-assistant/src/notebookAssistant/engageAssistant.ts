@@ -92,7 +92,8 @@ export const engageAssistant = async ({
   const isN1NEmail = user.email && getEmailDomain(user.email) === 'n1n.co';
   const internalEmail = isInternalEmail(user.email);
 
-  const hasReachedLimit = await resourceusage.hasWorkspaceUsedAllCredits(
+  const hasReachedLimit = await resourceusage.hasReachedLimit(
+    'openai',
     workspaceId
   );
 

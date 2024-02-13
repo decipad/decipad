@@ -758,15 +758,31 @@ export interface ResourceUsageRecord extends TableRecordBase {
   // /openai/gpt-4-1106/users
   id: ID;
   consumption: number;
-  quotaLimit?: number;
 }
 
-export type ResourceConsumer = 'users' | 'workspaces';
+// =================    RESOURCE USAGE    =================
 
-export const StorageSubtypes = {
-  IMAGES: 'images',
-  FILES: 'files',
-} as const;
+type ResourceConsumer = 'users' | 'workspaces';
+export type StorageSubtypes = 'images' | 'files';
+type AiSubtypes = 'gpt-4-1106-preview';
+export type AiFields = 'promptTokensUsed' | 'completionTokensUsed';
+
+export type ResourceTypes = 'openai' | 'storage';
+
+export type AiResourceUsageKeyWithoutID =
+  `/openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}`;
+
+export type AiResourceUsageKey = `${AiResourceUsageKeyWithoutID}/${string}`;
+
+export type StorageResourceUsageKeyWithoutID =
+  `/storage/${StorageSubtypes}/null/${ResourceConsumer}`;
+
+export type StorageResourceUsageKey =
+  `${StorageResourceUsageKeyWithoutID}/${string}`;
+
+export type ResourceUsageKeys = AiResourceUsageKey | StorageResourceUsageKey;
+
+// =============== END RESOURCE USAGE =====================
 
 export type AllowListRecord = TableRecordBase;
 
@@ -823,9 +839,3 @@ export interface CreateAttachmentFormResult {
   fileType: string;
   fields: Record<string, string>;
 }
-
-export type TokensUsedProps = {
-  promptTokensUsed: number;
-  completionTokensUsed: number;
-  quotaLimit?: number;
-};
