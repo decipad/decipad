@@ -96,9 +96,13 @@ export const findSubscriptionByWorkspaceId = async (
 export const updateStripeIfNeeded = async (
   event: APIGatewayProxyEventV2,
   subs: WorkspaceSubscription,
-  newQuantity: number
+  newQuantity: number,
+  workspaceId: string
 ) => {
+  const data = await tables();
   const subscription = await stripe.subscriptions.retrieve(subs.id);
+  const workspace = await data.workspaces.get({ id: workspaceId });
+  const workspacePlan = workspace?.plan || 'pro';
 
   if (subscription.items.data.length === 0) {
     throw new Error('Subscription has no items');
@@ -107,9 +111,38 @@ export const updateStripeIfNeeded = async (
   const subscriptionItemID = subscription.items.data[0].id;
   const previousQuantity = subscription.items.data[0].quantity;
 
-  await stripe.subscriptionItems.update(subscriptionItemID, {
-    quantity: newQuantity,
-  });
+  // if there are no seats, then the current plan is PRO
+  if (!subs.seats && workspace?.isPremium) {
+    await stripe.subscriptionItems.update(subscriptionItemID, {
+      quantity: newQuantity,
+    });
+  } else if (subs.seats) {
+    if (newQuantity <= subs.seats) {
+      // nothing to do
+      return;
+    }
+
+    const pricePerSeatItemResponse = await stripe.prices.search({
+      query: `metadata['key']:${workspacePlan}`,
+    });
+
+    if (pricePerSeatItemResponse.data.length !== 1) {
+      throw new Error(
+        `Price per seat for plan ${workspacePlan} does not exist or has multiple items`
+      );
+    }
+    const pricePerSeat = pricePerSeatItemResponse.data[0];
+
+    const nrOfAdditionalSeats = newQuantity - subs.seats;
+    await stripe.subscriptions.update(subs.id, {
+      items: [
+        {
+          id: pricePerSeat.id,
+          quantity: nrOfAdditionalSeats,
+        },
+      ],
+    });
+  }
 
   await track(event, {
     event: 'update Stripe subscription seats',
@@ -117,8 +150,8 @@ export const updateStripeIfNeeded = async (
       stripeSubscriptionId: subscription.id,
       previousQuantity: previousQuantity?.toString(),
       newQuantity: newQuantity.toString(),
-      // TODO
-      // billingEmail: subs.email,
+      workspaceId,
+      plan: workspacePlan,
     },
   });
 };
