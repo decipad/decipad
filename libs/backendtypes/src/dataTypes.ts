@@ -613,6 +613,11 @@ export interface AnnotationRecord extends TableRecordBase {
   dateUpdated?: number;
 }
 
+export interface ScenarioRecord extends TableRecordBase {
+  pad_id: string;
+  name?: string;
+}
+
 export interface LogRecord extends TableRecordBase {
   resource: string;
   seq: string;
@@ -682,6 +687,7 @@ export interface EnhancedDataTables {
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
   annotations: EnhancedDataTable<AnnotationRecord>;
+  scenarios: EnhancedDataTable<ScenarioRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {

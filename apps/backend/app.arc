@@ -304,7 +304,6 @@ scenarios
   id *String
   name String
   pad_id String
-  user_id String
 
 # Big composite key
 # /resource_type/sub_type/field_name/[users/workspaces]/id
@@ -485,6 +484,10 @@ secrets
   name byWorkspace
 
 annotations
+  pad_id *String
+  name byPadId
+
+scenarios
   pad_id *String
   name byPadId
 
