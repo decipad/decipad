@@ -243,6 +243,10 @@ async function getWorkspaceTokensUsed(workspaceId: string): Promise<number> {
   return workspaceTotalTokensUsed;
 }
 
+/**
+ * Returns the total number of Tokens, (not credits @see limits().tokensToCredits).
+ * that a workspace has used up.
+ */
 export async function getWorkspaceAiLimit(
   workspaceId: string
 ): Promise<number> {
@@ -274,6 +278,12 @@ export async function getWorkspaceAiLimit(
   return promptTokens.quotaLimit * limits().tokensToCredits;
 }
 
+/**
+ * Looks for the WS Plan and QuotaLimits (from extra credits)
+ * and determins if the WS has reached limits.
+ *
+ * @note WS = Workspace
+ */
 export async function hasWorkspaceUsedAllCredits(
   workspaceId: string
 ): Promise<boolean> {

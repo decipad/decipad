@@ -14,7 +14,8 @@ import parseResourceUri from '../utils/resource/parse-uri';
 import { Attachment, Pad, Resolvers, User } from '@decipad/graphqlserver-types';
 import { FileAttachmentRecord } from '@decipad/backendtypes';
 import Boom from '@hapi/boom';
-import { resourceusage } from '@decipad/services';
+import { resourceusage, subscriptions } from '@decipad/services';
+import { limits } from '@decipad/backend-config';
 
 const ONE_HOUR_IN_SECONDS = 60 * 60;
 
@@ -90,14 +91,6 @@ const resolvers: Resolvers = {
 
       const filesize = await getSize(attachment.filename);
 
-      const newFileAttachment = {
-        ...attachment,
-        filesize,
-      };
-
-      await data.fileattachments.create(newFileAttachment);
-      await data.futurefileattachments.delete({ id: handle });
-
       const pad = await data.pads.get({ id: parsedResource.id });
       const workspaceId = pad?.workspace_id;
 
@@ -106,6 +99,33 @@ const resolvers: Resolvers = {
           'Pad doesnt not have a workspace, cannot attach files'
         );
       }
+
+      const wsPlan = await subscriptions.getWsPlan(workspaceId);
+
+      const [storageUsedRecord] = await resourceusage.getResources([
+        {
+          consumerId: workspaceId,
+          consumer: 'workspaces',
+          resource: 'storage',
+          subType: 'files',
+        },
+      ]);
+
+      // If null, its safe to say 0 is used, because we have no record
+      // of the user using any storage
+      const storageUsed = storageUsedRecord?.consumption ?? 0;
+
+      if (storageUsed + filesize > limits().storage[wsPlan]) {
+        throw Boom.tooManyRequests("You've exceeded your quota limit");
+      }
+
+      const newFileAttachment = {
+        ...attachment,
+        filesize,
+      };
+
+      await data.fileattachments.create(newFileAttachment);
+      await data.futurefileattachments.delete({ id: handle });
 
       await resourceusage.upsertStorageUsage('files', workspaceId, filesize);
 
