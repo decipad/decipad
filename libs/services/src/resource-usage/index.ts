@@ -6,6 +6,7 @@ import {
 } from '@decipad/backendtypes';
 import { ResourceTypes } from '@decipad/graphqlserver-types';
 import tables, { incrementTableField } from '@decipad/tables';
+import * as subscriptions from '../subscriptions';
 
 export const PROMPT_TOKENS_USED = 'promptTokensUsed';
 export const COMPLETION_TOKENS_USED = 'completionTokensUsed';
@@ -218,12 +219,6 @@ export async function getResources(
   return resourceusages.batchGet(ids);
 }
 
-async function isPremiumWorkspace(workspaceId: string): Promise<boolean> {
-  const { workspaces } = await tables();
-  const workspace = await workspaces.get({ id: workspaceId });
-  return Boolean(workspace?.isPremium);
-}
-
 async function getWorkspaceTokensUsed(workspaceId: string): Promise<number> {
   const [promptTokens, completionTokens] = await getResources([
     {
@@ -262,15 +257,20 @@ export async function getWorkspaceAiLimit(
     },
   ]);
 
-  const isPremium = await isPremiumWorkspace(workspaceId);
+  const wsPlan = await subscriptions.getWsPlan(workspaceId);
 
   if (promptTokens == null || promptTokens.quotaLimit == null) {
-    if (isPremium) {
-      return limits().openAiTokensLimit.pro;
-    }
-    return limits().openAiTokensLimit.free;
+    return limits().openAiTokensLimit[wsPlan];
   }
 
+  //
+  // Quota limits INCLUDES the plans existing tokens.
+  // Example:
+  //
+  // User buys 500 credits (they are a free user with 250 free credits).
+  //
+  // QuotaLimit = 250 + 500 = 750.
+  //
   return promptTokens.quotaLimit * limits().tokensToCredits;
 }
 

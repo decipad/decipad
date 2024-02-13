@@ -9,6 +9,30 @@ const PLANS: Record<SubscriptionPlansNames, number> = {
   enterprise: 3,
 };
 
+export async function getWsPlan(
+  workspaceId: string
+): Promise<SubscriptionPlansNames> {
+  const data = await tables();
+  const workspace = await data.workspaces.get({ id: workspaceId });
+  if (workspace == null) {
+    throw new Error('Workspace not found');
+  }
+
+  return workspace?.plan ?? (workspace?.isPremium ? 'pro' : 'free');
+}
+
+export async function getWsPlanFromPad(
+  padId: string
+): Promise<SubscriptionPlansNames> {
+  const data = await tables();
+  const pad = await data.pads.get({ id: padId });
+  if (pad == null || pad.workspace_id == null) {
+    throw new Error('Pad not found or lacking workspace');
+  }
+
+  return getWsPlan(pad.workspace_id);
+}
+
 /**
  * Helper function to return if workspace is a certain plan
  * or above.
@@ -21,13 +45,7 @@ export async function isWsPlan(
   workspaceId: string,
   plan: SubscriptionPlansNames
 ): Promise<boolean> {
-  const data = await tables();
-  const workspace = await data.workspaces.get({ id: workspaceId });
-  if (workspace == null) {
-    throw new Error('Workspace not found');
-  }
-
-  const wsPlan = workspace?.plan ?? (workspace?.isPremium ? 'pro' : 'free');
+  const wsPlan = await getWsPlan(workspaceId);
 
   return PLANS[wsPlan] >= PLANS[plan];
 }
@@ -38,16 +56,7 @@ export async function isWsPlan(
  * @throws If pad/workspace are not found.
  */
 export async function isTeamOrEnterpriseWs(padId: string): Promise<boolean> {
-  const data = await tables();
-  const pad = await data.pads.get({ id: padId });
-  if (pad == null || pad.workspace_id == null) {
-    throw new Error('Pad not found');
-  }
+  const wsPlan = await getWsPlanFromPad(padId);
 
-  const [isTeam, isEnterprise] = await Promise.all([
-    isWsPlan(pad.workspace_id, 'team'),
-    isWsPlan(pad.workspace_id, 'enterprise'),
-  ]);
-
-  return isTeam || isEnterprise;
+  return PLANS[wsPlan] >= PLANS.team;
 }
