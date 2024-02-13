@@ -1,30 +1,18 @@
-import { ComponentProps } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { DashboardWorkspaceFragment } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import { workspaces } from '@decipad/routing';
 
-import {
-  ClosableModalHeader,
-  TabsList,
-  TabsRoot,
-  TabsTrigger,
-  ClosableModal,
-} from '../../../shared';
+import { TabsList, TabsRoot, TabsTrigger, Modal } from '../../../shared';
 
 type EditDataConnectionsModalProps = {
-  readonly closeHref: string;
+  readonly onClose: () => void;
   readonly currentWorkspace: DashboardWorkspaceFragment;
-} & Pick<ComponentProps<typeof ClosableModalHeader>, 'Heading'>;
+};
 
 export const EditDataConnectionsModal: React.FC<
   EditDataConnectionsModalProps
-> = ({
-  closeHref,
-  currentWorkspace,
-
-  ...modalProps
-}) => {
+> = ({ onClose, currentWorkspace }) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
@@ -35,11 +23,7 @@ export const EditDataConnectionsModal: React.FC<
     .connections({});
 
   return (
-    <ClosableModal
-      {...modalProps}
-      title="Data Connections"
-      closeAction={closeHref}
-    >
+    <Modal title="Data Connections" onClose={onClose}>
       <div css={modalWrapper}>
         <TabsRoot css={fullWidth}>
           <TabsList>
@@ -66,7 +50,7 @@ export const EditDataConnectionsModal: React.FC<
 
         <Outlet />
       </div>
-    </ClosableModal>
+    </Modal>
   );
 };
 

@@ -1,22 +1,23 @@
 import styled from '@emotion/styled';
-import { ClosableModal, Button } from '../../../shared';
-import { cssVar, p14Medium, p14Regular } from '../../../primitives';
 
-type EditMembersPaywallProps = {
-  closeHref: string;
+import { cssVar, p14Medium, p14Regular } from '../../../primitives';
+import { Modal } from '../../molecules';
+import { ComponentProps } from 'react';
+import { Button } from '../../atoms';
+
+type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   paymentHref: string;
 };
 
-export const EditMembersPaywall: React.FC<EditMembersPaywallProps> = ({
-  closeHref,
+export const PaywallModal: React.FC<PaywallModalProps> = ({
+  onClose,
   paymentHref,
 }) => {
   return (
-    <ClosableModal
+    <Modal
       title="Upgrade to Pro"
-      paragraph="$15 per seat per month"
-      Heading="h3"
-      closeAction={closeHref}
+      defaultOpen={true}
+      onClose={onClose}
       testId="upgrade-pro-modal"
     >
       <ModalContent>
@@ -58,12 +59,12 @@ export const EditMembersPaywall: React.FC<EditMembersPaywallProps> = ({
           >
             Upgrade to Pro
           </Button>
-          <Button type="secondary" href={closeHref}>
+          <Button type="secondary" onClick={onClose}>
             Maybe Later
           </Button>
         </ButtonContainer>
       </ModalContent>
-    </ClosableModal>
+    </Modal>
   );
 };
 

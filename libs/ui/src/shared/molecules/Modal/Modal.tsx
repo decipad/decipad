@@ -1,74 +1,125 @@
-import { css } from '@emotion/react';
-import { ComponentProps, ReactNode } from 'react';
-import { Overlay } from '../../atoms';
-import {
-  cssVar,
-  grey700,
-  offBlack,
-  smallestMobile,
-  transparency,
-} from '../../../primitives';
-import { deciOverflowYStyles } from '../../../styles/scrollbars';
+/* eslint decipad/css-prop-named-variable: 0 */
+import { ReactNode, useCallback, useState } from 'react';
 
-const pageCoverStyles = css({
-  position: 'fixed',
-  width: '100%',
-  height: '100%',
-  top: 0,
-  left: 0,
-  display: 'grid',
-  gridTemplate: '100% / 100%',
-  overflow: 'hidden',
-  backdropFilter: 'brightness(50%)',
-  zIndex: '200',
-});
-
-const overlayStyles = css({
-  gridArea: '1 / 1',
-  display: 'grid',
-});
-
-export const modalDialogStyles = css(
-  {
-    gridArea: '1 / 1',
-    justifySelf: 'center',
-    alignSelf: 'center',
-    padding: '24px',
-    backgroundColor: cssVar('backgroundMain'),
-    border: `1px solid ${cssVar('borderSubdued')}`,
-    maxHeight: '75vh',
-    minWidth: smallestMobile.portrait.width,
-    maxWidth: '100vw',
-    borderRadius: '24px',
-    boxShadow: `
-    0px 2px 20px ${transparency(grey700, 0.04).rgba},
-    0px 2px 8px ${transparency(offBlack, 0.02).rgba}
-  `,
-  },
-  deciOverflowYStyles
-);
+import * as Dialog from '@radix-ui/react-dialog';
+import * as Styled from './styles';
+import { Close } from 'libs/ui/src/icons';
 
 type ModalProps = {
   readonly children: ReactNode;
+  readonly trigger?: ReactNode;
+  readonly title?: string;
+  readonly defaultOpen?: boolean;
   readonly testId?: string;
-} & ComponentProps<typeof Overlay>;
+  readonly size?: keyof typeof Styled.sizes;
+  readonly onClose?: () => void;
+};
 
 export const Modal = ({
   children,
   testId,
-  ...props
+  trigger,
+  title,
+  defaultOpen = true,
+  size = 'md',
+  onClose,
 }: ModalProps): ReturnType<React.FC> => {
-  const animatedDialog = css(modalDialogStyles);
-  const animatedOverlay = css(overlayStyles);
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+
+  const handleOpenChange = useCallback(
+    (open: boolean) => {
+      if (onClose && !open) {
+        onClose();
+      }
+      setIsOpen(open);
+    },
+    [onClose]
+  );
 
   return (
-    <div css={pageCoverStyles} data-testid={testId}>
-      <div css={animatedOverlay}>
-        <Overlay {...props} />
-      </div>
-      <div role="dialog" css={animatedDialog}>
-        {children}
-      </div>
-    </div>
+    <Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
+      {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
+      {isOpen && (
+        <Dialog.Portal forceMount data-testid={testId}>
+          <Dialog.Overlay asChild>
+            <Styled.ModalOverlay
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            />
+          </Dialog.Overlay>
+          <Dialog.Content asChild>
+            <Styled.ModalWrapper size={size}>
+              <Styled.ModalContent
+                initial={{ y: 120, opacity: 0, scale: 0.9 }}
+                animate={{ y: 0, opacity: 1, scale: 1 }}
+                exit={{ y: -40, opacity: 0, scale: 0.9 }}
+              >
+                {title && (
+                  <Styled.ModalHeader>
+                    <Styled.ModalTitle>{title}</Styled.ModalTitle>
+                    <Dialog.Close asChild>
+                      <Styled.ModalCloseButton>
+                        <Close />
+                      </Styled.ModalCloseButton>
+                    </Dialog.Close>
+                  </Styled.ModalHeader>
+                )}
+                {children}
+              </Styled.ModalContent>
+            </Styled.ModalWrapper>
+          </Dialog.Content>
+        </Dialog.Portal>
+      )}
+    </Dialog.Root>
+  );
+};
+
+export const DialogContent: React.ForwardRefRenderFunction<
+  HTMLDivElement,
+  ModalProps
+> = (
+  {
+    children,
+    testId,
+    trigger,
+    title,
+    defaultOpen = true,
+    size = 'md',
+    onClose,
+  },
+  forwardedRef
+) => {
+  return (
+    <Dialog.Portal data-testid={testId}>
+      <Dialog.Overlay asChild>
+        <Styled.ModalOverlay
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        />
+      </Dialog.Overlay>
+      <Dialog.Content asChild ref={forwardedRef}>
+        <Styled.ModalWrapper size={size}>
+          <Styled.ModalContent
+            initial={{ y: 120, opacity: 0, scale: 0.9 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: -40, opacity: 0, scale: 0.9 }}
+          >
+            {title && (
+              <Styled.ModalHeader>
+                <Styled.ModalTitle>{title}</Styled.ModalTitle>
+                <Dialog.Close asChild>
+                  <Styled.ModalCloseButton>
+                    <Close />
+                  </Styled.ModalCloseButton>
+                </Dialog.Close>
+              </Styled.ModalHeader>
+            )}
+            {children}
+          </Styled.ModalContent>
+        </Styled.ModalWrapper>
+      </Dialog.Content>
+    </Dialog.Portal>
   );
 };

@@ -9,7 +9,7 @@ import { useCallback } from 'react';
 
 import { componentCssVars, p13Regular } from '../../../primitives';
 import { inputLabel } from '../../../primitives/text';
-import { Button, Link, ColorThemeSwitch, ClosableModal } from '../../../shared';
+import { Button, Link, ColorThemeSwitch, Modal } from '../../../shared';
 
 import {
   AccountSettingsForm,
@@ -66,11 +66,7 @@ export const EditUserModal: React.FC = () => {
   }
 
   return (
-    <ClosableModal
-      Heading="h2"
-      title="Account settings"
-      closeAction={closeModal}
-    >
+    <Modal title="Account settings" onClose={closeModal} size="sm">
       <form css={{ display: 'grid', rowGap: '24px' }} onSubmit={handleSubmit}>
         <AccountSettingsForm currentUser={currentUser} />
 
@@ -126,7 +122,7 @@ export const EditUserModal: React.FC = () => {
           </Link>
         </div>
       </form>
-    </ClosableModal>
+    </Modal>
   );
 };
 

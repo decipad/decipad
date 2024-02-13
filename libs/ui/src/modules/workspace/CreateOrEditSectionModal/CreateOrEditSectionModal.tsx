@@ -4,12 +4,7 @@ import { useSafeState } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { useState } from 'react';
 import { OpaqueColor } from '@decipad/utils';
-import {
-  Button,
-  ColorPicker,
-  InputField,
-  ClosableModal,
-} from '../../../shared';
+import { Button, ColorPicker, InputField, Modal } from '../../../shared';
 
 import { p13Regular } from '../../../primitives';
 import {
@@ -43,12 +38,7 @@ export const CreateOrEditSectionModal = ({
 
   return (
     <div css={{ zIndex: 999, position: 'absolute' }}>
-      <ClosableModal
-        {...props}
-        Heading="h1"
-        title={`${term} folder`}
-        closeAction={onClose}
-      >
+      <Modal {...props} title={`${term} folder`} onClose={onClose}>
         <form
           css={{ display: 'grid', rowGap: '12px' }}
           onSubmit={async (event) => {
@@ -105,7 +95,7 @@ export const CreateOrEditSectionModal = ({
             {term} Folder
           </Button>
         </form>
-      </ClosableModal>
+      </Modal>
     </div>
   );
 };

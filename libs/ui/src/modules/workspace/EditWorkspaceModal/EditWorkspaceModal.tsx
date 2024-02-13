@@ -2,11 +2,11 @@
 import { useSafeState } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import React, { ComponentProps, useCallback, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Button, InputField } from '../../../shared/atoms';
 import { People } from '../../../icons';
-import { ClosableModalHeader } from '../../../shared/molecules';
-import { ClosableModal } from '../../../shared/organisms';
+
+import { Modal } from '../../../shared';
 import { p13Medium, p13Regular } from '../../../primitives';
 
 type EditWorkspaceModalProps = {
@@ -14,22 +14,19 @@ type EditWorkspaceModalProps = {
 
   readonly allowDelete?: boolean;
 
-  readonly closeHref: string;
+  readonly onClose: () => void;
   readonly membersHref: string;
   readonly onRename?: (newName: string) => void | Promise<void>;
   readonly onDelete?: () => void | Promise<void>;
-} & Pick<ComponentProps<typeof ClosableModalHeader>, 'Heading'>;
+};
 
 export const EditWorkspaceModal: React.FC<EditWorkspaceModalProps> = ({
   name,
-
   allowDelete,
-
-  closeHref,
+  onClose,
   membersHref,
   onRename = noop,
   onDelete = noop,
-
   ...props
 }) => {
   const [newName, setNewName] = useState(name);
@@ -64,11 +61,7 @@ export const EditWorkspaceModal: React.FC<EditWorkspaceModalProps> = ({
   );
 
   return (
-    <ClosableModal
-      {...props}
-      title="Workspace settings"
-      closeAction={closeHref}
-    >
+    <Modal {...props} title="Workspace settings" onClose={onClose}>
       <div css={modalStyles}>
         <form css={formStyles} onSubmit={renameWorkspace}>
           <h3 css={headingStyles}>Rename Workspace</h3>
@@ -121,7 +114,7 @@ export const EditWorkspaceModal: React.FC<EditWorkspaceModalProps> = ({
           </form>
         )}
       </div>
-    </ClosableModal>
+    </Modal>
   );
 };
 

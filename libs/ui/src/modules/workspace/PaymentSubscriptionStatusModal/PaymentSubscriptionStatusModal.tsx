@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { css } from '@emotion/react';
-import { ClosableModal, Button } from '../../../shared';
+import { Modal, Button } from '../../../shared';
 
 type PaymentSubscriptionStatusModalProps = {
   readonly paymentSubscriptionStatus: string;
@@ -29,11 +29,11 @@ export const PaymentSubscriptionStatusModal: React.FC<
   }
 
   return (
-    <ClosableModal
+    <Modal
       title={modalData.title}
-      Heading="h1"
+      defaultOpen={true}
       testId="subscription_status_modal"
-      closeAction={() => {
+      onClose={() => {
         closeModal(true);
       }}
     >
@@ -49,7 +49,7 @@ export const PaymentSubscriptionStatusModal: React.FC<
           </Button>
         )}
       </div>
-    </ClosableModal>
+    </Modal>
   );
 };
 

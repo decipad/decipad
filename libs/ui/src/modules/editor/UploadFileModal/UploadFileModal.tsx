@@ -10,7 +10,6 @@ import {
   TabsList,
   TabsRoot,
   TabsTrigger,
-  modalDialogStyles,
 } from '../../../shared';
 import { Close } from '../../../icons';
 import {
@@ -325,4 +324,4 @@ const uploadingButtonPlaceholderStyles = ({ progress }: { progress: number }) =>
     },
   });
 
-const allWrapperStyles = [wrapperStyles, modalDialogStyles];
+const allWrapperStyles = [wrapperStyles];
