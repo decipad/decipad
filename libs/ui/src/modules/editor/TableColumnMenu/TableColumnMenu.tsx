@@ -19,7 +19,7 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { MenuItem, TriggerMenuItem, MenuList, Divider } from '../../../shared';
+import { MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
 import {
   AddToWorkspace,
   All,
