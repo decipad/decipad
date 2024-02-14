@@ -58,14 +58,14 @@ async function upsertResourceUsage(
   originalAmount?: number
 ): Promise<void> {
   const data = await tables();
-
   const usage = await data.resourceusages.get({ id: key });
+
   if (usage == null) {
     await data.resourceusages.put({
       id: key,
+      createdAt: timestamp(),
       consumption,
       originalAmount,
-      createdAt: timestamp(),
     });
     return;
   }
@@ -73,6 +73,9 @@ async function upsertResourceUsage(
   await incrementTableField(data.resourceusages, key, CONSUMPTION, consumption);
 }
 
+/**
+ * @note returns credits NOT TOKENs
+ */
 async function getAiUsageWithoutExtraCredits(
   workspaceId: string
 ): Promise<number> {
@@ -94,14 +97,32 @@ async function getAiUsageWithoutExtraCredits(
   let storageUsed = 0;
 
   if (promptTokens != null) {
+    // Gots to limit it to subscription max.
     storageUsed += promptTokens.consumption;
   }
 
   if (completionTokens != null) {
+    // Gots to limit it to subscription max.
     storageUsed += completionTokens.consumption;
   }
 
-  return storageUsed / limits().tokensToCredits;
+  const [subscription, isPremium] = await Promise.all([
+    subscriptions.getWsSubscription(workspaceId),
+    subscriptions.isPremiumWorkspace(workspaceId),
+  ]);
+
+  if (subscription == null) {
+    const plan = isPremium ? 'pro' : 'free';
+    return (
+      Math.min(storageUsed, limits().openAiTokensLimit[plan]) /
+      limits().tokensToCredits
+    );
+  }
+
+  return Math.min(
+    getDefined(subscription.credits),
+    storageUsed / limits().tokensToCredits
+  );
 }
 
 // ============================================================
@@ -166,13 +187,13 @@ export async function getAiUsage(workspaceId: string): Promise<number> {
     (r): r is ResourceUsageRecord => r != null
   );
 
-  let storageUsed = 0;
+  let aiExtra = 0;
 
   for (const extra of extraAiRecords) {
-    storageUsed += extra.consumption;
+    aiExtra += Math.min(extra.consumption, getDefined(extra.originalAmount));
   }
 
-  return storageUsed / limits().tokensToCredits + aiUsage;
+  return aiExtra + aiUsage;
 }
 
 /**
@@ -199,7 +220,7 @@ export async function upsertAi(
     getAiUsageWithoutExtraCredits(workspaceId),
   ]);
 
-  if (usage < wsLimits.openai) {
+  if (usage < wsLimits.openai - wsLimits.openaiExtraCredits) {
     await upsertResourceUsage(aiKey, consumption);
     return;
   }
@@ -233,7 +254,9 @@ export async function upsertAi(
   const data = await tables();
   data.resourceusages.put({
     ...availableExtraCredits,
-    consumption: availableExtraCredits.consumption + consumption,
+    consumption:
+      availableExtraCredits.consumption +
+      consumption / limits().tokensToCredits,
   });
 }
 
@@ -254,6 +277,31 @@ export async function insertExtraAi(
   );
 
   return upsertResourceUsage(extraCreditsKey, 0, credits);
+}
+
+/**
+ * Adds up all workspace's extra credits and returns a number
+ *
+ * If no extra credits were purchased, 0 is returned.
+ */
+export async function getRemainingExtraCredits(
+  workspaceId: string
+): Promise<number> {
+  const extraAiRecords = (
+    await getResourceUsageRecord(
+      getKey('/openai/extra-credits/null/workspaces', workspaceId)
+    )
+  ).filter((r): r is ResourceUsageRecord => r != null);
+
+  let remainingExtraCredits = 0;
+  for (const extra of extraAiRecords) {
+    remainingExtraCredits += Math.max(
+      0,
+      getDefined(extra.originalAmount) - extra.consumption
+    );
+  }
+
+  return remainingExtraCredits;
 }
 
 /**
@@ -281,22 +329,28 @@ export async function getUsage(
  */
 export async function getLimit(
   workspaceId: string
-): Promise<Record<ResourceTypes, number>> {
+): Promise<Record<ResourceTypes | 'openaiExtraCredits', number>> {
   const [subscription, isPremium] = await Promise.all([
     subscriptions.getWsSubscription(workspaceId),
     subscriptions.isPremiumWorkspace(workspaceId),
   ]);
 
+  const extraAiCredits = await getRemainingExtraCredits(workspaceId);
+
   if (subscription == null) {
     const plan = isPremium ? 'pro' : 'free';
     return {
-      openai: limits().openAiTokensLimit[plan] / limits().tokensToCredits,
+      openai:
+        limits().openAiTokensLimit[plan] / limits().tokensToCredits +
+        extraAiCredits,
+      openaiExtraCredits: extraAiCredits,
       storage: limits().storage[plan],
     };
   }
 
   return {
-    openai: getDefined(subscription.credits),
+    openai: getDefined(subscription.credits) + extraAiCredits,
+    openaiExtraCredits: extraAiCredits,
     storage: getDefined(subscription.storage),
   };
 }
