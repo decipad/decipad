@@ -1609,6 +1609,13 @@ export type GetNotebookMetaQueryVariables = Exact<{
 
 export type GetNotebookMetaQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, userAllowsPublicHighlighting?: boolean | null, createdAt: any, initialState?: string | null, gist?: Gist | null, archived?: boolean | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, myPermissionType?: PermissionType | null, membersCount?: number | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number, quotaLimit: number } | null> | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null, data?: string | null }>, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> } } | null, workspaces: Array<{ __typename?: 'Workspace', id: string, name: string }> };
 
+export type GetNotebookScenariosQueryVariables = Exact<{
+  notebookId: Scalars['String']['input'];
+}>;
+
+
+export type GetNotebookScenariosQuery = { __typename?: 'Query', getScenariosByPadId?: Array<{ __typename?: 'Scenario', id: string, name?: string | null, pad_id: string } | null> | null };
+
 export type GetNotionQueryVariables = Exact<{
   url: Scalars['String']['input'];
   notebookId: Scalars['ID']['input'];
@@ -2644,6 +2651,19 @@ ${NotebookWorkspacesDataFragmentDoc}`;
 
 export function useGetNotebookMetaQuery(options: Omit<Urql.UseQueryArgs<GetNotebookMetaQueryVariables>, 'query'>) {
   return Urql.useQuery<GetNotebookMetaQuery, GetNotebookMetaQueryVariables>({ query: GetNotebookMetaDocument, ...options });
+};
+export const GetNotebookScenariosDocument = gql`
+    query getNotebookScenarios($notebookId: String!) {
+  getScenariosByPadId(padId: $notebookId) {
+    id
+    name
+    pad_id
+  }
+}
+    `;
+
+export function useGetNotebookScenariosQuery(options: Omit<Urql.UseQueryArgs<GetNotebookScenariosQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetNotebookScenariosQuery, GetNotebookScenariosQueryVariables>({ query: GetNotebookScenariosDocument, ...options });
 };
 export const GetNotionDocument = gql`
     query GetNotion($url: String!, $notebookId: ID!) {
