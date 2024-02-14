@@ -2,12 +2,14 @@
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { attachmentUrl } from '@decipad/services/blobs/attachments';
 import { createImageAttachment } from '@decipad/services/images';
+import { resourceusage } from '@decipad/services';
 import { getDefined } from '@decipad/utils';
 
 import Boom from '@hapi/boom';
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
+import { getWorkspaceFromPadId } from '@decipad/services/notebooks';
 
 const notebooks = resource('notebook');
 
@@ -25,6 +27,12 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
 
   if (!event.body) {
     throw Boom.badRequest('no image uploaded');
+  }
+
+  const workspace = await getWorkspaceFromPadId(padId);
+
+  if (await resourceusage.hasReachedLimit('storage', workspace.id)) {
+    throw Boom.tooManyRequests("You've exceeded your storage quota");
   }
 
   const attachment = await createImageAttachment(user.id, padId, {
