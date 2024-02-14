@@ -107,23 +107,26 @@ export const updateStripeIfNeeded = async (
   if (subscription.items.data.length === 0) {
     throw new Error('Subscription has no items');
   }
-
-  const subscriptionItemID = subscription.items.data[0].id;
-  const previousQuantity = subscription.items.data[0].quantity;
+  const planSubsInfo = subscription.items.data.find(
+    (item) => item.metadata.type === 'plan'
+  );
+  const previousQuantity = planSubsInfo?.quantity || 0;
 
   // if there are no seats, then the current plan is PRO
   if (!subs.seats && workspace?.isPremium) {
+    const subscriptionItemID = planSubsInfo?.id || '';
+
     await stripe.subscriptionItems.update(subscriptionItemID, {
       quantity: newQuantity,
     });
   } else if (subs.seats) {
-    if (newQuantity <= subs.seats) {
+    if (newQuantity < subs.seats) {
       // nothing to do
       return;
     }
 
     const pricePerSeatItemResponse = await stripe.prices.search({
-      query: `metadata['key']:${workspacePlan}`,
+      query: `metadata["key"]:"${workspacePlan}" AND metadata["type"]:"seat"`,
     });
 
     if (pricePerSeatItemResponse.data.length !== 1) {
@@ -132,15 +135,13 @@ export const updateStripeIfNeeded = async (
       );
     }
     const pricePerSeat = pricePerSeatItemResponse.data[0];
-
     const nrOfAdditionalSeats = newQuantity - subs.seats;
-    await stripe.subscriptions.update(subs.id, {
-      items: [
-        {
-          id: pricePerSeat.id,
-          quantity: nrOfAdditionalSeats,
-        },
-      ],
+    const subscriptionItemId =
+      subscription.items.data.find((si) => si.price.id === pricePerSeat.id)
+        ?.id || '';
+
+    await stripe.subscriptionItems.update(subscriptionItemId, {
+      quantity: nrOfAdditionalSeats,
     });
   }
 
