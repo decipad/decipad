@@ -5,6 +5,7 @@ import { resourceusage } from '@decipad/services';
 
 test('AI Usage', (ctx) => {
   let workspace: Workspace;
+  let secondWorkspace: Workspace;
 
   beforeAll(async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
@@ -22,6 +23,21 @@ test('AI Usage', (ctx) => {
     ).data.createWorkspace;
 
     expect(workspace).toMatchObject({ name: 'Workspace 1' });
+
+    secondWorkspace = (
+      await client.mutate({
+        mutation: ctx.gql`
+          mutation {
+            createWorkspace(workspace: { name: "Workspace 2" }) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.createWorkspace;
+
+    expect(secondWorkspace).toMatchObject({ name: 'Workspace 2' });
   });
 
   it('returns an empty record for user with no usage', async () => {
@@ -105,6 +121,27 @@ test('AI Usage', (ctx) => {
 
     expect(await resourceusage.getUsage(workspace.id)).toMatchObject({
       openai: 50 + 20,
+    });
+
+    await resourceusage.upsertAi(
+      workspace.id,
+      'promptTokensUsed',
+      40 * limits().tokensToCredits
+    );
+
+    expect(
+      await resourceusage.hasReachedLimit('openai', workspace.id)
+    ).toBeTruthy();
+    expect(await resourceusage.getAiUsage(workspace.id)).toBe(100);
+  });
+
+  it('Edge case: Can buy multiple extra AI credits and use them all', async () => {
+    await resourceusage.insertExtraAi(secondWorkspace.id, 50);
+    await resourceusage.insertExtraAi(secondWorkspace.id, 25);
+
+    expect(await resourceusage.getLimit(secondWorkspace.id)).toMatchObject({
+      openai: 50 + 50 + 25,
+      openaiExtraCredits: 75,
     });
   });
 });

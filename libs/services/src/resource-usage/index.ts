@@ -14,11 +14,8 @@ import { ResourceTypes } from '@decipad/graphqlserver-types';
 import { getDefined } from '@decipad/utils';
 import type { CompletionUsage } from 'openai/resources';
 
-export const PROMPT_TOKENS_USED = 'promptTokensUsed';
-export const COMPLETION_TOKENS_USED = 'completionTokensUsed';
-export const GPT_MODEL = 'gpt-4-1106-preview';
-
 const CONSUMPTION = 'consumption';
+const ORIGINAL_AMOUNT = 'originalAmount';
 
 type ResourceKeyWithoutID =
   | AiResourceUsageKeyWithoutID
@@ -45,7 +42,7 @@ function getKey(
  * Helper function, mostly to insert `undefined` type into
  * return value to force checks.
  */
-async function getResourceUsageRecord(
+async function getResourceUsageRecords(
   ...keys: Array<ResourceUsageKeys>
 ): Promise<Array<ResourceUsageRecord | undefined>> {
   const data = await tables();
@@ -73,6 +70,12 @@ async function upsertResourceUsage(
   await incrementTableField(data.resourceusages, key, CONSUMPTION, consumption);
 }
 
+async function getExtraAiRecord(
+  workspaceId: string
+): Promise<ResourceUsageRecord | undefined> {
+  return getUsageRecord('/openai/extra-credits/null/workspaces', workspaceId);
+}
+
 /**
  * @note returns credits NOT TOKENs
  */
@@ -89,7 +92,7 @@ async function getAiUsageWithoutExtraCredits(
     workspaceId
   );
 
-  const [promptTokens, completionTokens] = await getResourceUsageRecord(
+  const [promptTokens, completionTokens] = await getResourceUsageRecords(
     promptTokensKey,
     completionTokensKey
   );
@@ -138,7 +141,7 @@ export async function getStorageUsage(workspaceId: string): Promise<number> {
   const filesKey = getKey('/storage/files/null/workspaces', workspaceId);
   const imageKey = getKey('/storage/images/null/workspaces', workspaceId);
 
-  const [filesStorage, imagesStorage] = await getResourceUsageRecord(
+  const [filesStorage, imagesStorage] = await getResourceUsageRecords(
     filesKey,
     imageKey
   );
@@ -179,7 +182,7 @@ export async function getAiUsage(workspaceId: string): Promise<number> {
   );
 
   const [extraAi, aiUsage] = await Promise.all([
-    getResourceUsageRecord(extraAiCreditsKey),
+    getResourceUsageRecords(extraAiCreditsKey),
     getAiUsageWithoutExtraCredits(workspaceId),
   ]);
 
@@ -236,7 +239,7 @@ export async function upsertAi(
   );
 
   const extraAiCredits = (
-    await getResourceUsageRecord(extraAiCreditsKey)
+    await getResourceUsageRecords(extraAiCreditsKey)
   ).filter((r): r is ResourceUsageRecord => r != null);
 
   const availableExtraCredits = extraAiCredits.find(
@@ -276,7 +279,20 @@ export async function insertExtraAi(
     workspaceId
   );
 
-  return upsertResourceUsage(extraCreditsKey, 0, credits);
+  const exists = await getExtraAiRecord(workspaceId);
+
+  if (!exists) {
+    return upsertResourceUsage(extraCreditsKey, 0, credits);
+  }
+
+  const data = await tables();
+
+  return incrementTableField(
+    data.resourceusages,
+    extraCreditsKey,
+    ORIGINAL_AMOUNT,
+    credits
+  );
 }
 
 /**
@@ -287,21 +303,19 @@ export async function insertExtraAi(
 export async function getRemainingExtraCredits(
   workspaceId: string
 ): Promise<number> {
-  const extraAiRecords = (
-    await getResourceUsageRecord(
-      getKey('/openai/extra-credits/null/workspaces', workspaceId)
-    )
-  ).filter((r): r is ResourceUsageRecord => r != null);
+  const extraAiRecord = await getUsageRecord(
+    '/openai/extra-credits/null/workspaces',
+    workspaceId
+  );
 
-  let remainingExtraCredits = 0;
-  for (const extra of extraAiRecords) {
-    remainingExtraCredits += Math.max(
-      0,
-      getDefined(extra.originalAmount) - extra.consumption
-    );
+  if (extraAiRecord == null) {
+    return 0;
   }
 
-  return remainingExtraCredits;
+  return Math.max(
+    0,
+    getDefined(extraAiRecord?.originalAmount) - extraAiRecord.consumption
+  );
 }
 
 /**
@@ -435,7 +449,7 @@ export async function getAiTokens(
 
   // Using `then`, so we dont have to await here, and then await where `getAiTokens` is called
   // Smol improvement, but still.
-  return getResourceUsageRecord(promptKey, completionKey).then((values) =>
+  return getResourceUsageRecords(promptKey, completionKey).then((values) =>
     values.map((v) => v?.consumption ?? 0)
   ) as Promise<[number, number]>;
 }
