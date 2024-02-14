@@ -9,7 +9,7 @@ it('renders a dialog with the children', () => {
 
 it('can be closed', async () => {
   const closeAction = jest.fn();
-  render(<Modal closeAction={closeAction}>text</Modal>);
+  render(<Modal onClose={closeAction}>text</Modal>);
 
   await userEvent.click(screen.getByLabelText(/close/i));
   expect(closeAction).toHaveBeenCalled();

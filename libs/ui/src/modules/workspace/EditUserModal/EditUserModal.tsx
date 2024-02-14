@@ -66,7 +66,12 @@ export const EditUserModal: React.FC = () => {
   }
 
   return (
-    <Modal title="Account settings" onClose={closeModal} size="sm">
+    <Modal
+      title="Account settings"
+      onClose={closeModal}
+      size="sm"
+      defaultOpen={true}
+    >
       <form css={{ display: 'grid', rowGap: '24px' }} onSubmit={handleSubmit}>
         <AccountSettingsForm currentUser={currentUser} />
 

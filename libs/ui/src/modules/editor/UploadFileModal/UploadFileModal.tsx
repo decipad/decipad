@@ -258,7 +258,6 @@ const wrapperStyles = css({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
-  padding: '32px',
   gap: '12px',
 });
 

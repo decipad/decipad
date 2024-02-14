@@ -23,7 +23,7 @@ export const EditDataConnectionsModal: React.FC<
     .connections({});
 
   return (
-    <Modal title="Data Connections" onClose={onClose}>
+    <Modal title="Data Connections" onClose={onClose} defaultOpen={true}>
       <div css={modalWrapper}>
         <TabsRoot css={fullWidth}>
           <TabsList>

@@ -61,7 +61,12 @@ export const EditWorkspaceModal: React.FC<EditWorkspaceModalProps> = ({
   );
 
   return (
-    <Modal {...props} title="Workspace settings" onClose={onClose}>
+    <Modal
+      {...props}
+      title="Workspace settings"
+      onClose={onClose}
+      defaultOpen={true}
+    >
       <div css={modalStyles}>
         <form css={formStyles} onSubmit={renameWorkspace}>
           <h3 css={headingStyles}>Rename Workspace</h3>

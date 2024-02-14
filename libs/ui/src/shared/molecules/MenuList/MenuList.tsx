@@ -196,7 +196,7 @@ export const MenuList: FC<MenuListProps> = ({
       <DropdownMenuTopElement
         open={open}
         onOpenChange={onChangeOpen}
-        modal={dropdown}
+        modal={false}
       >
         <div css={triggerStyles} ref={triggerRef}>
           {triggerNode}

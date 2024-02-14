@@ -47,7 +47,7 @@ export const EditMembersModal: React.FC<EditWorkspaceModalProps> = ({
   }
 
   return (
-    <Modal title="Workspace members" onClose={onClose}>
+    <Modal title="Workspace members" onClose={onClose} defaultOpen={true}>
       <WorkspaceMembers
         currentUserId={currentUserId}
         workspaceMembers={members}
