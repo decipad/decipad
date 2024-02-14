@@ -159,9 +159,27 @@ test('AI Usage', (ctx) => {
       60 * limits().tokensToCredits
     );
 
-    expect(await resourceusage.getAiUsage(secondWorkspace.id)).toBe(50);
-    expect(
-      await resourceusage.getRemainingExtraCredits(secondWorkspace.id)
-    ).toBe(75);
+    // note how we dont dip into extra credits,
+    // because we dont count the usage overflow (this is very small usually)
+
+    await expect(resourceusage.getAiUsage(secondWorkspace.id)).resolves.toBe(
+      50
+    );
+    await expect(
+      resourceusage.getRemainingExtraCredits(secondWorkspace.id)
+    ).resolves.toBe(75);
+
+    await resourceusage.upsertAi(
+      secondWorkspace.id,
+      'completionTokensUsed',
+      80 * limits().tokensToCredits
+    );
+
+    await expect(
+      resourceusage.hasReachedLimit('openai', secondWorkspace.id)
+    ).resolves.toBeTruthy();
+    await expect(
+      resourceusage.getRemainingExtraCredits(secondWorkspace.id)
+    ).resolves.toBe(0);
   });
 });
