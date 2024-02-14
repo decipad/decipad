@@ -35,7 +35,6 @@ import {
   Delete,
   Sparkles,
   NumberedList,
-  Edit,
 } from '../../../icons';
 import { UnitMenuItem, UnitsAction } from '../UnitMenuItem/UnitMenuItem';
 import {
@@ -47,6 +46,7 @@ import {
 } from '../../../utils';
 import { getFormulaType } from '../../../utils/table';
 import { typeFromUnitsAction } from './typeFromUnitsAction';
+import { p12Medium, cssVar } from 'libs/ui/src/primitives';
 
 const tableColumnMenuStyles = css({
   mixBlendMode: 'luminosity',
@@ -89,6 +89,12 @@ const sameUnits = (
     u.baseSuperQuantity === um.superBaseQuantity
   );
 };
+
+const dividerLabel = css({
+  ...p12Medium,
+  color: cssVar('textSubdued'),
+  padding: '6px',
+});
 
 export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   open,
@@ -134,6 +140,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           onChangeOpen={onChangeOpen}
           trigger={trigger}
         >
+          <h3 css={dividerLabel}>Type</h3>
           <MenuList
             key="number-list"
             itemTrigger={
@@ -294,28 +301,6 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               </MenuItem>
             )}
           </MenuList>
-          <MenuList
-            key="custom-list"
-            itemTrigger={
-              <TriggerMenuItem icon={<Edit />} selected={false}>
-                <div css={{ minWidth: '116px' }}>Custom Unit</div>
-              </TriggerMenuItem>
-            }
-          >
-            {type.kind === 'number' && type.unit != null && (
-              <MenuItem key="all" icon={<All />} selected>
-                {formatUnit('en-US', type.unit, ONE)}
-              </MenuItem>
-            )}
-            <UnitMenuItem
-              placeholder="add custom unit"
-              onSelect={(state: UnitsAction | undefined) => {
-                onChangeColumnType(typeFromUnitsAction(state));
-              }}
-              parseUnit={parseUnit}
-            />
-          </MenuList>
-          <Divider />
           <MenuItem
             key="boolean"
             icon={<CheckboxSelected />}
@@ -368,7 +353,27 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               Formula
             </MenuItem>
           )}
-          <Divider />
+          <h3 css={dividerLabel}>Custom unit</h3>
+          {type.kind === 'number' && type.unit != null && (
+            <MenuItem key="all" icon={<All />} selected>
+              {formatUnit('en-US', type.unit, ONE)}
+            </MenuItem>
+          )}
+          <UnitMenuItem
+            placeholder="add custom unit"
+            onSelect={(state: UnitsAction | undefined) => {
+              onChangeColumnType(typeFromUnitsAction(state));
+            }}
+            parseUnit={parseUnit}
+          />
+          <h3 css={dividerLabel}>Column Actions</h3>
+          <MenuItem
+            key="populate-column"
+            icon={<Sparkles />}
+            onSelect={onPopulateColumn}
+          >
+            Populate with AI
+          </MenuItem>
           <MenuItem
             key="add-column-left"
             icon={<AlignArrowLeft />}
@@ -383,14 +388,6 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           >
             Add column right
           </MenuItem>
-          <MenuItem
-            key="populate-column"
-            icon={<Sparkles />}
-            onSelect={onPopulateColumn}
-          >
-            Populate with AI
-          </MenuItem>
-          <Divider />
           <MenuItem
             key="remove-column"
             icon={<Delete />}
