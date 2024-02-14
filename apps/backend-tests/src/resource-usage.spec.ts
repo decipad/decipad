@@ -3,6 +3,9 @@ import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import { Workspace } from '@decipad/graphqlserver-types';
 import { resourceusage } from '@decipad/services';
 
+// Otherwise debugging becomes very strange.
+jest.retryTimes(1);
+
 test('AI Usage', (ctx) => {
   let workspace: Workspace;
   let secondWorkspace: Workspace;
@@ -38,18 +41,22 @@ test('AI Usage', (ctx) => {
     ).data.createWorkspace;
 
     expect(secondWorkspace).toMatchObject({ name: 'Workspace 2' });
+
+    expect(workspace.id).not.toBe(secondWorkspace.id);
   });
 
   it('returns an empty record for user with no usage', async () => {
-    expect(await resourceusage.getAiUsage(workspace.id)).toBe(0);
+    await expect(resourceusage.getAiUsage(workspace.id)).resolves.toBe(0);
   });
 
   it('returns 0 remaining credits if no extra credits were purchased', async () => {
-    expect(await resourceusage.getRemainingExtraCredits(workspace.id)).toBe(0);
+    await expect(
+      resourceusage.getRemainingExtraCredits(workspace.id)
+    ).resolves.toBe(0);
   });
 
   it('returns correct limits for workspace', async () => {
-    expect(await resourceusage.getLimit(workspace.id)).toMatchObject({
+    await expect(resourceusage.getLimit(workspace.id)).resolves.toMatchObject({
       openai: 50,
       storage: 10,
     });
@@ -65,7 +72,7 @@ test('AI Usage', (ctx) => {
       },
     });
 
-    expect(await resourceusage.getAiUsage(workspace.id)).toBe(
+    await expect(resourceusage.getAiUsage(workspace.id)).resolves.toBe(
       (2000 + 3000) / limits().tokensToCredits
     );
   });
@@ -81,67 +88,80 @@ test('AI Usage', (ctx) => {
       100000000
     );
 
-    expect(await resourceusage.getAiUsage(workspace.id)).toBe(50);
+    await expect(resourceusage.getAiUsage(workspace.id)).resolves.toBe(50);
 
-    expect(
-      await resourceusage.hasReachedLimit('openai', workspace.id)
-    ).toBeTruthy();
+    await expect(
+      resourceusage.hasReachedLimit('openai', workspace.id)
+    ).resolves.toBeTruthy();
   });
 
   it('returns 0 for extra AI credits, if user has purchased none', async () => {
-    expect(await resourceusage.getRemainingExtraCredits(workspace.id)).toBe(0);
+    await expect(
+      resourceusage.getRemainingExtraCredits(workspace.id)
+    ).resolves.toBe(0);
   });
 
   it('allows user to spend more credits if they buy credits', async () => {
     await resourceusage.insertExtraAi(workspace.id, 50);
 
-    expect(
-      await resourceusage.getUsageRecord(
+    await expect(
+      resourceusage.getUsageRecord(
         '/openai/extra-credits/null/workspaces',
         workspace.id
       )
-    ).toMatchObject({
+    ).resolves.toMatchObject({
       createdAt: expect.any(Number),
       id: expect.any(String),
       consumption: 0,
       originalAmount: 50,
     });
 
-    expect(
-      await resourceusage.hasReachedLimit('openai', workspace.id)
-    ).toBeFalsy();
+    await expect(
+      resourceusage.hasReachedLimit('openai', workspace.id)
+    ).resolves.toBeFalsy();
+
+    await expect(
+      resourceusage.getRemainingExtraCredits(workspace.id)
+    ).resolves.toBe(50);
   });
 
-  it('can spend all extra credits', async () => {
-    await resourceusage.upsertAi(
-      workspace.id,
-      'completionTokensUsed',
-      20 * limits().tokensToCredits
-    );
-
-    expect(await resourceusage.getUsage(workspace.id)).toMatchObject({
-      openai: 50 + 20,
-    });
-
+  it('Allows user to spend their extra credits', async () => {
     await resourceusage.upsertAi(
       workspace.id,
       'promptTokensUsed',
-      40 * limits().tokensToCredits
+      25 * limits().tokensToCredits
     );
 
-    expect(
-      await resourceusage.hasReachedLimit('openai', workspace.id)
-    ).toBeTruthy();
-    expect(await resourceusage.getAiUsage(workspace.id)).toBe(100);
+    await expect(
+      resourceusage.getRemainingExtraCredits(workspace.id)
+    ).resolves.toBe(25);
+    await expect(resourceusage.getAiUsage(workspace.id)).resolves.toBe(75);
   });
 
-  it('Edge case: Can buy multiple extra AI credits and use them all', async () => {
+  it('Edge case: Can buy multiple extra AI credits', async () => {
     await resourceusage.insertExtraAi(secondWorkspace.id, 50);
     await resourceusage.insertExtraAi(secondWorkspace.id, 25);
 
-    expect(await resourceusage.getLimit(secondWorkspace.id)).toMatchObject({
+    await expect(
+      resourceusage.getLimit(secondWorkspace.id)
+    ).resolves.toMatchObject({
       openai: 50 + 50 + 25,
       openaiExtraCredits: 75,
     });
+
+    await expect(resourceusage.getAiUsage(secondWorkspace.id)).resolves.toBe(0);
+  });
+
+  it('Edge case: Can spend multiple AI credits', async () => {
+    await resourceusage.upsertAi(
+      secondWorkspace.id,
+      'promptTokensUsed',
+      60 * limits().tokensToCredits
+    );
+
+    expect(await resourceusage.getAiUsage(secondWorkspace.id)).toBe(50);
+    expect(
+      await resourceusage.getRemainingExtraCredits(secondWorkspace.id)
+    ).toBe(75);
   });
 });

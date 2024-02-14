@@ -100,12 +100,10 @@ async function getAiUsageWithoutExtraCredits(
   let storageUsed = 0;
 
   if (promptTokens != null) {
-    // Gots to limit it to subscription max.
     storageUsed += promptTokens.consumption;
   }
 
   if (completionTokens != null) {
-    // Gots to limit it to subscription max.
     storageUsed += completionTokens.consumption;
   }
 
@@ -176,27 +174,14 @@ export async function upsertStorage(
  * Returns the amount of credits (NOT tokens), used by a workspace.
  */
 export async function getAiUsage(workspaceId: string): Promise<number> {
-  const extraAiCreditsKey = getKey(
-    '/openai/extra-credits/null/workspaces',
-    workspaceId
-  );
-
   const [extraAi, aiUsage] = await Promise.all([
-    getResourceUsageRecords(extraAiCreditsKey),
+    getExtraAiRecord(workspaceId),
     getAiUsageWithoutExtraCredits(workspaceId),
   ]);
 
-  const extraAiRecords = extraAi.filter(
-    (r): r is ResourceUsageRecord => r != null
-  );
+  const extraAiConsumption = extraAi?.consumption ?? 0;
 
-  let aiExtra = 0;
-
-  for (const extra of extraAiRecords) {
-    aiExtra += Math.min(extra.consumption, getDefined(extra.originalAmount));
-  }
-
-  return aiExtra + aiUsage;
+  return extraAiConsumption + aiUsage;
 }
 
 /**
@@ -233,20 +218,9 @@ export async function upsertAi(
   // any extra credits or reached a limit.
   //
 
-  const extraAiCreditsKey = getKey(
-    '/openai/extra-credits/null/workspaces',
-    workspaceId
-  );
+  const extraAi = await getExtraAiRecord(workspaceId);
 
-  const extraAiCredits = (
-    await getResourceUsageRecords(extraAiCreditsKey)
-  ).filter((r): r is ResourceUsageRecord => r != null);
-
-  const availableExtraCredits = extraAiCredits.find(
-    (r) => r.consumption < getDefined(r.originalAmount)
-  );
-
-  if (availableExtraCredits == null) {
+  if (extraAi == null) {
     throw new Error(
       `No extra credits present and subscription exceeded.
        Cannot upsert usage.
@@ -255,12 +229,13 @@ export async function upsertAi(
   }
 
   const data = await tables();
-  data.resourceusages.put({
-    ...availableExtraCredits,
-    consumption:
-      availableExtraCredits.consumption +
-      consumption / limits().tokensToCredits,
-  });
+
+  incrementTableField(
+    data.resourceusages,
+    getKey('/openai/extra-credits/null/workspaces', workspaceId),
+    CONSUMPTION,
+    consumption / limits().tokensToCredits
+  );
 }
 
 /**
