@@ -159,14 +159,10 @@ export const engageAssistant = async ({
       max_tokens: 100,
     });
 
-    await resourceusage.updateWorkspaceAndUserResourceUsage({
+    await resourceusage.updateWorkspaceAndUserAi({
       userId: user.id,
       workspaceId,
-      aiModel: resourceusage.GPT_MODEL,
-      tokensUsed: {
-        promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
-        completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
-      },
+      usage: modeCompletion.usage,
     });
 
     track(event, {
@@ -228,14 +224,10 @@ export const engageAssistant = async ({
       max_tokens: 1200,
     });
 
-    await resourceusage.updateWorkspaceAndUserResourceUsage({
+    await resourceusage.updateWorkspaceAndUserAi({
       userId: user.id,
       workspaceId,
-      aiModel: resourceusage.GPT_MODEL,
-      tokensUsed: {
-        promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
-        completionTokensUsed: completion.usage?.completion_tokens ?? 0,
-      },
+      usage: completion.usage,
     });
 
     track(event, {
@@ -265,14 +257,10 @@ export const engageAssistant = async ({
       stop: `\`\`\`\n`,
     });
 
-    await resourceusage.updateWorkspaceAndUserResourceUsage({
+    await resourceusage.updateWorkspaceAndUserAi({
       userId: user.id,
       workspaceId,
-      aiModel: resourceusage.GPT_MODEL,
-      tokensUsed: {
-        promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
-        completionTokensUsed: completion.usage?.completion_tokens ?? 0,
-      },
+      usage: completion.usage,
     });
 
     track(event, {
@@ -308,14 +296,10 @@ export const engageAssistant = async ({
       max_tokens: 800,
     });
 
-    await resourceusage.updateWorkspaceAndUserResourceUsage({
+    await resourceusage.updateWorkspaceAndUserAi({
       userId: user.id,
       workspaceId,
-      aiModel: resourceusage.GPT_MODEL,
-      tokensUsed: {
-        promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
-        completionTokensUsed: completion.usage?.completion_tokens ?? 0,
-      },
+      usage: completion.usage,
     });
 
     track(event, {
@@ -330,29 +314,16 @@ export const engageAssistant = async ({
     message = completion.choices[0].message;
   }
 
-  const [newPrompt, newCompletion] = await resourceusage.getResources([
-    {
-      resource: 'openai',
-      subType: resourceusage.GPT_MODEL,
-      field: resourceusage.PROMPT_TOKENS_USED,
-      consumer: 'workspaces',
-      consumerId: workspaceId ?? '',
-    },
-    {
-      resource: 'openai',
-      subType: resourceusage.GPT_MODEL,
-      field: resourceusage.COMPLETION_TOKENS_USED,
-      consumer: 'workspaces',
-      consumerId: workspaceId ?? '',
-    },
-  ]);
+  const [newPrompt, newCompletion] = await resourceusage.getAiTokens(
+    workspaceId
+  );
 
   return {
     mode,
     message,
     usage: {
-      promptTokensUsed: newPrompt?.consumption ?? 0,
-      completionTokensUsed: newCompletion?.consumption ?? 0,
+      promptTokensUsed: newPrompt,
+      completionTokensUsed: newCompletion,
     },
   };
 };

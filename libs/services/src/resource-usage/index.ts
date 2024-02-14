@@ -11,6 +11,7 @@ import tables, { incrementTableField, timestamp } from '@decipad/tables';
 import * as subscriptions from '../subscriptions';
 import { ResourceTypes } from '@decipad/graphqlserver-types';
 import { getDefined } from '@decipad/utils';
+import type { CompletionUsage } from 'openai/resources';
 
 export const PROMPT_TOKENS_USED = 'promptTokensUsed';
 export const COMPLETION_TOKENS_USED = 'completionTokensUsed';
@@ -216,6 +217,75 @@ export async function hasReachedLimit(
 }
 
 // ============================================================
+// Specialized methods
+//
+// To avoid cluttering the functions above.
+// ============================================================
+
+interface UpdateWorkspaceAndUserAiParams {
+  workspaceId: string;
+  userId?: string;
+  usage?: CompletionUsage;
+}
+
+export async function updateWorkspaceAndUserAi({
+  workspaceId,
+  userId,
+  usage,
+}: UpdateWorkspaceAndUserAiParams): Promise<void> {
+  const updates: Array<Promise<unknown>> = [];
+
+  if (usage == null) {
+    return;
+  }
+
+  updates.push(
+    upsertAi(workspaceId, 'promptTokensUsed', usage.prompt_tokens),
+    upsertAi(workspaceId, 'completionTokensUsed', usage.completion_tokens)
+  );
+
+  if (userId != null) {
+    const promptUserKey = getKey(
+      '/openai/gpt-4-1106-preview/promptTokensUsed/users',
+      userId
+    );
+    const completionUserKey = getKey(
+      '/openai/gpt-4-1106-preview/completionTokensUsed/users',
+      userId
+    );
+
+    updates.push(
+      upsertResourceUsage(promptUserKey, usage.prompt_tokens),
+      upsertResourceUsage(completionUserKey, usage.completion_tokens)
+    );
+  }
+
+  await Promise.all(updates);
+}
+
+/**
+ * @returns the AI usage as a tuple: [PromptTokensUsed, CompletionTokensUsed]
+ */
+export async function getAiTokens(
+  workspaceId: string
+): Promise<[number, number]> {
+  const promptKey = getKey(
+    '/openai/gpt-4-1106-preview/promptTokensUsed/workspaces',
+    workspaceId
+  );
+  const completionKey = getKey(
+    '/openai/gpt-4-1106-preview/completionTokensUsed/workspaces',
+    workspaceId
+  );
+
+  // Using `then`, so we dont have to await here, and then await where `getAiTokens` is called
+  // Smol improvement, but still.
+  return getResourceUsageRecord(promptKey, completionKey).then((values) =>
+    values.map((v) => v?.consumption ?? 0)
+  ) as Promise<[number, number]>;
+}
+
+// ============================================================
 // Resetting methods
 //
 // TODO: Post payments
@@ -240,41 +310,6 @@ export async function resetQueryCount(workspaceId: string): Promise<void> {
       ...queryExecutionRecord,
       query_reset_date: timestamp(),
       queryCount: 0,
-    });
-  }
-}
-
-export async function resetAiUsage(workspaceId: string): Promise<void> {
-  const data = await tables();
-
-  const [promptTokens, completionTokens] = await getResources([
-    {
-      resource: 'openai',
-      subType: GPT_MODEL,
-      field: PROMPT_TOKENS_USED,
-      consumer: 'workspaces',
-      consumerId: workspaceId,
-    },
-    {
-      resource: 'openai',
-      subType: GPT_MODEL,
-      field: COMPLETION_TOKENS_USED,
-      consumer: 'workspaces',
-      consumerId: workspaceId,
-    },
-  ]);
-
-  if (promptTokens != null) {
-    await data.resourceusages.put({
-      ...promptTokens,
-      consumption: 0,
-    });
-  }
-
-  if (completionTokens != null) {
-    await data.resourceusages.put({
-      ...completionTokens,
-      consumption: 0,
     });
   }
 }
