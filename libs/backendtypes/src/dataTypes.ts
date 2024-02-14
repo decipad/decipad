@@ -758,19 +758,26 @@ export interface ResourceUsageRecord extends TableRecordBase {
   // /openai/gpt-4-1106/users
   id: ID;
   consumption: number;
+
+  // Applicable for `extra credit` plans, where you need to know how
+  // much you can go up to.
+  originalAmount?: number;
 }
 
 // =================    RESOURCE USAGE    =================
 
-type ResourceConsumer = 'users' | 'workspaces';
+export type ResourceConsumer = 'users' | 'workspaces';
 export type StorageSubtypes = 'images' | 'files';
-type AiSubtypes = 'gpt-4-1106-preview';
+export type AiSubtypes = 'gpt-4-1106-preview';
 export type AiFields = 'promptTokensUsed' | 'completionTokensUsed';
 
 export type ResourceTypes = 'openai' | 'storage';
 
+type AiExtraCreditsKeyWithoutID = `/openai/extra-credits/null/workspaces`;
+
 export type AiResourceUsageKeyWithoutID =
-  `/openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}`;
+  | `/openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}`
+  | AiExtraCreditsKeyWithoutID;
 
 export type AiResourceUsageKey = `${AiResourceUsageKeyWithoutID}/${string}`;
 

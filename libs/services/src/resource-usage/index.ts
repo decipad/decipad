@@ -6,6 +6,7 @@ import {
   ResourceUsageKeys,
   StorageSubtypes,
   AiFields,
+  ResourceConsumer,
 } from '@decipad/backendtypes';
 import tables, { incrementTableField, timestamp } from '@decipad/tables';
 import * as subscriptions from '../subscriptions';
@@ -19,6 +20,10 @@ export const GPT_MODEL = 'gpt-4-1106-preview';
 
 const CONSUMPTION = 'consumption';
 
+type ResourceKeyWithoutID =
+  | AiResourceUsageKeyWithoutID
+  | StorageResourceUsageKeyWithoutID;
+
 // ============================================================
 // Private methods.
 //
@@ -29,9 +34,10 @@ const CONSUMPTION = 'consumption';
  * Gives you amazing autocomplete, and adds the consumerID
  * onto the end of the key to make it valid.
  */
-function getKey<
-  T extends AiResourceUsageKeyWithoutID | StorageResourceUsageKeyWithoutID
->(key: T, consumerId: string): ResourceUsageKeys {
+function getKey(
+  key: ResourceKeyWithoutID,
+  consumerId: string
+): ResourceUsageKeys {
   return `${key}/${consumerId}`;
 }
 
@@ -48,7 +54,8 @@ async function getResourceUsageRecord(
 
 async function upsertResourceUsage(
   key: ResourceUsageKeys,
-  consumption: number
+  consumption: number,
+  originalAmount?: number
 ): Promise<void> {
   const data = await tables();
 
@@ -57,6 +64,7 @@ async function upsertResourceUsage(
     await data.resourceusages.put({
       id: key,
       consumption,
+      originalAmount,
     });
     return;
   }
@@ -154,6 +162,22 @@ export async function upsertAi(
   );
 
   await upsertResourceUsage(storageKey, consumption);
+}
+
+export async function insertExtraAi(
+  workspaceId: string,
+  credits: number
+): Promise<void> {
+  if (credits <= 0) {
+    throw new Error('You cannot create extra credits with 0 or less');
+  }
+
+  const extraCreditsKey = getKey(
+    '/openai/extra-credits/null/workspaces',
+    workspaceId
+  );
+
+  return upsertResourceUsage(extraCreditsKey, 0, credits);
 }
 
 /**
@@ -267,15 +291,16 @@ export async function updateWorkspaceAndUserAi({
  * @returns the AI usage as a tuple: [PromptTokensUsed, CompletionTokensUsed]
  */
 export async function getAiTokens(
-  workspaceId: string
+  consumer: ResourceConsumer,
+  consumerId: string
 ): Promise<[number, number]> {
   const promptKey = getKey(
-    '/openai/gpt-4-1106-preview/promptTokensUsed/workspaces',
-    workspaceId
+    `/openai/gpt-4-1106-preview/promptTokensUsed/${consumer}`,
+    consumerId
   );
   const completionKey = getKey(
-    '/openai/gpt-4-1106-preview/completionTokensUsed/workspaces',
-    workspaceId
+    `/openai/gpt-4-1106-preview/completionTokensUsed/${consumer}`,
+    consumerId
   );
 
   // Using `then`, so we dont have to await here, and then await where `getAiTokens` is called
@@ -283,6 +308,20 @@ export async function getAiTokens(
   return getResourceUsageRecord(promptKey, completionKey).then((values) =>
     values.map((v) => v?.consumption ?? 0)
   ) as Promise<[number, number]>;
+}
+
+/**
+ * Get the raw database record.
+ *
+ * I'd avoid using this generally, but sometimes you can't really avoid it.
+ */
+export async function getUsageRecord(
+  key: ResourceKeyWithoutID,
+  consumerId: string
+): Promise<ResourceUsageRecord | undefined> {
+  const data = await tables();
+  const keyWithId = getKey(key, consumerId);
+  return data.resourceusages.get({ id: keyWithId });
 }
 
 // ============================================================

@@ -315,6 +315,7 @@ export const engageAssistant = async ({
   }
 
   const [newPrompt, newCompletion] = await resourceusage.getAiTokens(
+    'workspaces',
     workspaceId
   );
 

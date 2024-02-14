@@ -437,7 +437,6 @@ type ResourceUsage {
   id: ID!
   resourceType: ResourceTypes!
   consumption: Int!
-  quotaLimit: Int!
 }
 
 type NewResourceQuotaLimit {
