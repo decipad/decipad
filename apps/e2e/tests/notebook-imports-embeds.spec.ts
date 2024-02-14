@@ -165,7 +165,7 @@ test.describe('structured input and calculations @calculation-blocks', () => {
           .frameLocator('iframe[title="decipad-embed"]')
           .nth(0)
           .getByRole('link', {
-            name: 'Introduction to DesiPad 101 👋',
+            name: 'Introduction to DeciPad',
           })
           .first()
       ).toBeVisible();
