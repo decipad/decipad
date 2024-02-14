@@ -65,11 +65,43 @@ async function upsertResourceUsage(
       id: key,
       consumption,
       originalAmount,
+      createdAt: timestamp(),
     });
     return;
   }
 
   await incrementTableField(data.resourceusages, key, CONSUMPTION, consumption);
+}
+
+async function getAiUsageWithoutExtraCredits(
+  workspaceId: string
+): Promise<number> {
+  const promptTokensKey = getKey(
+    '/openai/gpt-4-1106-preview/promptTokensUsed/workspaces',
+    workspaceId
+  );
+
+  const completionTokensKey = getKey(
+    '/openai/gpt-4-1106-preview/completionTokensUsed/workspaces',
+    workspaceId
+  );
+
+  const [promptTokens, completionTokens] = await getResourceUsageRecord(
+    promptTokensKey,
+    completionTokensKey
+  );
+
+  let storageUsed = 0;
+
+  if (promptTokens != null) {
+    storageUsed += promptTokens.consumption;
+  }
+
+  if (completionTokens != null) {
+    storageUsed += completionTokens.consumption;
+  }
+
+  return storageUsed / limits().tokensToCredits;
 }
 
 // ============================================================
@@ -120,50 +152,90 @@ export async function upsertStorage(
  * Returns the amount of credits (NOT tokens), used by a workspace.
  */
 export async function getAiUsage(workspaceId: string): Promise<number> {
-  const promptTokensKey = getKey(
-    '/openai/gpt-4-1106-preview/promptTokensUsed/workspaces',
+  const extraAiCreditsKey = getKey(
+    '/openai/extra-credits/null/workspaces',
     workspaceId
   );
 
-  const completionTokensKey = getKey(
-    '/openai/gpt-4-1106-preview/completionTokensUsed/workspaces',
-    workspaceId
-  );
+  const [extraAi, aiUsage] = await Promise.all([
+    getResourceUsageRecord(extraAiCreditsKey),
+    getAiUsageWithoutExtraCredits(workspaceId),
+  ]);
 
-  const [promptTokens, completionTokens] = await getResourceUsageRecord(
-    promptTokensKey,
-    completionTokensKey
+  const extraAiRecords = extraAi.filter(
+    (r): r is ResourceUsageRecord => r != null
   );
 
   let storageUsed = 0;
 
-  if (promptTokens != null) {
-    storageUsed += promptTokens.consumption;
+  for (const extra of extraAiRecords) {
+    storageUsed += extra.consumption;
   }
 
-  if (completionTokens != null) {
-    storageUsed += completionTokens.consumption;
-  }
-
-  return storageUsed / limits().tokensToCredits;
+  return storageUsed / limits().tokensToCredits + aiUsage;
 }
 
 /**
  * Updates/Inserts consumption value for ai usage.
+ *
+ * @note consumption should be in tokens, not credits.
  */
 export async function upsertAi(
   workspaceId: string,
   field: AiFields,
   consumption: number
 ): Promise<void> {
-  const storageKey = getKey(
+  const aiKey = getKey(
     `/openai/gpt-4-1106-preview/${field}/workspaces`,
     workspaceId
   );
 
-  await upsertResourceUsage(storageKey, consumption);
+  const [wsLimits, usage] = await Promise.all([
+    getLimit(workspaceId),
+    getAiUsageWithoutExtraCredits(workspaceId),
+  ]);
+
+  if (usage < wsLimits.openai) {
+    await upsertResourceUsage(aiKey, consumption);
+    return;
+  }
+
+  //
+  // We have reached our subscription limit. Let's check if we have
+  // any extra credits or reached a limit.
+  //
+
+  const extraAiCreditsKey = getKey(
+    '/openai/extra-credits/null/workspaces',
+    workspaceId
+  );
+
+  const extraAiCredits = (
+    await getResourceUsageRecord(extraAiCreditsKey)
+  ).filter((r): r is ResourceUsageRecord => r != null);
+
+  const availableExtraCredits = extraAiCredits.find(
+    (r) => r.consumption < getDefined(r.originalAmount)
+  );
+
+  if (availableExtraCredits == null) {
+    throw new Error(
+      `No extra credits present and subscription exceeded.
+       Cannot upsert usage.
+       Did you forget to check if user had enough using 'hasReachedLimit'?`
+    );
+  }
+
+  const data = await tables();
+  data.resourceusages.put({
+    ...availableExtraCredits,
+    consumption: availableExtraCredits.consumption + consumption,
+  });
 }
 
+/**
+ * Creates a new record with `extra-credits` to be used by the user
+ */
 export async function insertExtraAi(
   workspaceId: string,
   credits: number
