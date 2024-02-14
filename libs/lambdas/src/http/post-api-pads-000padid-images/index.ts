@@ -12,6 +12,7 @@ import handle from '../handle';
 import { getWorkspaceFromPadId } from '@decipad/services/notebooks';
 
 const notebooks = resource('notebook');
+const MEGABYTE = 1_000_000;
 
 exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   const [{ user }] = await expectAuthenticated(event);
@@ -30,8 +31,12 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   }
 
   const workspace = await getWorkspaceFromPadId(padId);
+  const hasReachedLimit = await resourceusage.hasReachedLimit(
+    'storage',
+    workspace.id
+  );
 
-  if (await resourceusage.hasReachedLimit('storage', workspace.id)) {
+  if (hasReachedLimit) {
     throw Boom.tooManyRequests("You've exceeded your storage quota");
   }
 
@@ -39,6 +44,12 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
     headers: event.headers,
     body: event.body,
   });
+
+  await resourceusage.upsertStorage(
+    workspace.id,
+    'images',
+    attachment.filesize / MEGABYTE
+  );
 
   return {
     statusCode: 200,

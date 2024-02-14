@@ -159,6 +159,8 @@ export async function getStorageUsage(workspaceId: string): Promise<number> {
 
 /**
  * Updates/Inserts consumption value for storage usage.
+ *
+ * @note in megabytes
  */
 export async function upsertStorage(
   workspaceId: string,
