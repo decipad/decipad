@@ -177,6 +177,10 @@ export async function getAiUsage(workspaceId: string): Promise<number> {
 
 /**
  * Updates/Inserts consumption value for ai usage.
+ * It also takes care of updating `extra-credits` records.
+ *
+ * @throws if you call it and there is not enough credits.
+ * make sure to check if you have enough using `getLimits`
  *
  * @note consumption should be in tokens, not credits.
  */
@@ -286,7 +290,7 @@ export async function getLimit(
   if (subscription == null) {
     const plan = isPremium ? 'pro' : 'free';
     return {
-      openai: limits().openAiTokensLimit[plan],
+      openai: limits().openAiTokensLimit[plan] / limits().tokensToCredits,
       storage: limits().storage[plan],
     };
   }
