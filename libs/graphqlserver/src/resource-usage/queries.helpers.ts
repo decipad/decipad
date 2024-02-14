@@ -29,6 +29,10 @@ export const getAiUsage = async (
       `/openai/gpt-4-1106-preview/completionTokensUsed/${consumer}`,
       consumerId
     ),
+    resourceusage.getUsageRecord(
+      '/openai/extra-credits/null/workspaces',
+      consumerId
+    ),
   ]);
 
   return records
