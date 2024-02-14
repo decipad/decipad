@@ -105,18 +105,9 @@ const resolvers: Resolvers = {
       const wsPlan = await subscriptions.getWsSubscription(workspaceId);
       const isPremium = await subscriptions.isPremiumWorkspace(workspaceId);
 
-      const [storageUsedRecord] = await resourceusage.getResources([
-        {
-          consumerId: workspaceId,
-          consumer: 'workspaces',
-          resource: 'storage',
-          subType: 'files',
-        },
-      ]);
-
-      // If null, its safe to say 0 is used, because we have no record
-      // of the user using any storage
-      const storageUsed = storageUsedRecord?.consumption ?? 0;
+      const storageMegabytesUsed = await resourceusage.getStorageUsage(
+        workspaceId
+      );
 
       //
       // Some legacy stuff. Our old `pro` plans didnt have `workspacesubscriptions`,
@@ -132,7 +123,9 @@ const resolvers: Resolvers = {
               'Subscription should always have storage set'
             );
 
-      if (storageUsed + filesize > limit * MEGABYTE) {
+      const filesizeMegabytes = filesize / MEGABYTE;
+
+      if (storageMegabytesUsed + filesizeMegabytes > limit) {
         throw Boom.tooManyRequests("You've exceeded your quota limit");
       }
 
@@ -144,7 +137,11 @@ const resolvers: Resolvers = {
       await data.fileattachments.create(newFileAttachment);
       await data.futurefileattachments.delete({ id: handle });
 
-      await resourceusage.upsertStorageUsage('files', workspaceId, filesize);
+      await resourceusage.upsertStorage(
+        workspaceId,
+        'files',
+        filesizeMegabytes
+      );
 
       return {
         id: newFileAttachment.id,
