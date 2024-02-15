@@ -885,8 +885,8 @@ export type RoleInvitation = {
 export type Scenario = {
   __typename?: 'Scenario';
   id: Scalars['ID']['output'];
-  name?: Maybe<Scalars['String']['output']>;
   pad_id: Scalars['String']['output'];
+  scenario_name?: Maybe<Scalars['String']['output']>;
 };
 
 export type Secret = {
@@ -1754,8 +1754,8 @@ export type RoleInvitationResolvers<ContextType = GraphqlContext, ParentType ext
 
 export type ScenarioResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Scenario'] = ResolversParentTypes['Scenario']> = {
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   pad_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  scenario_name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 

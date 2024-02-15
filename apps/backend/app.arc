@@ -302,7 +302,7 @@ anonusers
 
 scenarios
   id *String
-  name String
+  scenario_name String
   pad_id String
 
 # Big composite key
@@ -490,6 +490,11 @@ annotations
 scenarios
   pad_id *String
   name byPadId
+
+scenarios
+  pad_id *String
+  scenario_name **String
+  name byPadIdAndName
 
 @queues
 sendemail

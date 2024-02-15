@@ -37,7 +37,7 @@ const Scenarios = () => {
                 setSelectedScenario(scenario.id);
               }}
             >
-              {scenario.id}
+              {scenario.scenario_name || 'Untitled Scenario'}
             </li>
           );
         })}

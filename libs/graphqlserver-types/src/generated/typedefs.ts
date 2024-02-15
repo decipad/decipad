@@ -540,7 +540,7 @@ extend type Mutation {
 type Scenario {
   id: ID!
   pad_id: String!
-  name: String
+  scenario_name: String
 }
 
 extend type Query {

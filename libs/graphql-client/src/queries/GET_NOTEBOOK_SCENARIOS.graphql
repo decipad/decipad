@@ -1,7 +1,7 @@
 query getNotebookScenarios($notebookId: String!) {
   getScenariosByPadId(padId: $notebookId) {
     id
-    name
+    scenario_name
     pad_id
   }
 }
