@@ -2,7 +2,7 @@ import { PadRecord, User } from '@decipad/backendtypes';
 import { Document, MyValue } from '@decipad/editor-types';
 import Boom from '@hapi/boom';
 import { TNode } from '@udecode/plate-common';
-import { Element as SlateElement } from 'slate';
+import { Node, Element as SlateElement } from 'slate';
 import { create as createContent } from '../pad-content';
 import { applyReplaceList } from './applyReplaceList';
 import { create as createPad } from './create';
@@ -16,15 +16,13 @@ export interface ImportNotebookContentProps {
   replaceList?: Record<string, string>;
 }
 
-const findInvalidCodeLineNodes = (node: TNode, invalidNodes: TNode[] = []) => {
-  if (!('text' in node) && !Array.isArray(node.children)) {
+const findInvalidNodes = (node: TNode, invalidNodes: TNode[] = []) => {
+  if (Node.isNode(node)) {
     invalidNodes.push(node);
   }
 
   if (Array.isArray(node.children)) {
-    node.children.forEach((child) =>
-      findInvalidCodeLineNodes(child, invalidNodes)
-    );
+    node.children.forEach((child) => findInvalidNodes(child, invalidNodes));
   }
 };
 
@@ -42,9 +40,7 @@ export const importNotebookContent = async ({
       const root = JSON.parse(source) as Document;
       if (!root.children.every(SlateElement.isElement)) {
         const invalidNodes: TNode[] = [];
-        root.children.forEach((child) =>
-          findInvalidCodeLineNodes(child, invalidNodes)
-        );
+        root.children.forEach((child) => findInvalidNodes(child, invalidNodes));
 
         const problematicChildren = invalidNodes.map(
           (node) => node.id || JSON.stringify(node)
