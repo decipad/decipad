@@ -163,7 +163,6 @@ export type Mutation = {
   createWorkspace: Workspace;
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
-  fulfilGoal: Scalars['Boolean']['output'];
   getCreateAttachmentForm: CreateAttachmentForm;
   importPad: Pad;
   incrementQueryCount: WorkspaceExecutedQuery;
@@ -287,11 +286,6 @@ export type MutationDuplicatePadArgs = {
   document?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
   targetWorkspace: Scalars['ID']['input'];
-};
-
-
-export type MutationFulfilGoalArgs = {
-  props: GoalFulfilmentInput;
 };
 
 
@@ -675,7 +669,6 @@ export type Query = {
   searchTemplates: PagedTemplateSearchResult;
   sections: Array<Section>;
   self?: Maybe<User>;
-  selfFulfilledGoals: Array<Scalars['String']['output']>;
   tags: Array<Scalars['String']['output']>;
   version?: Maybe<Scalars['String']['output']>;
   workspaces: Array<Workspace>;
@@ -1433,7 +1426,6 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   createWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationCreateWorkspaceArgs, 'workspace'>>;
   doNothing?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   duplicatePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationDuplicatePadArgs, 'id' | 'targetWorkspace'>>;
-  fulfilGoal?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationFulfilGoalArgs, 'props'>>;
   getCreateAttachmentForm?: Resolver<ResolversTypes['CreateAttachmentForm'], ParentType, ContextType, RequireFields<MutationGetCreateAttachmentFormArgs, 'fileName' | 'fileType' | 'padId'>>;
   importPad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationImportPadArgs, 'source' | 'workspaceId'>>;
   incrementQueryCount?: Resolver<ResolversTypes['WorkspaceExecutedQuery'], ParentType, ContextType, RequireFields<MutationIncrementQueryCountArgs, 'id'>>;
@@ -1588,7 +1580,6 @@ export type QueryResolvers<ContextType = GraphqlContext, ParentType extends Reso
   searchTemplates?: Resolver<ResolversTypes['PagedTemplateSearchResult'], ParentType, ContextType, RequireFields<QuerySearchTemplatesArgs, 'page' | 'prompt'>>;
   sections?: Resolver<Array<ResolversTypes['Section']>, ParentType, ContextType, RequireFields<QuerySectionsArgs, 'workspaceId'>>;
   self?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
-  selfFulfilledGoals?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   tags?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType, RequireFields<QueryTagsArgs, 'workspaceId'>>;
   version?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   workspaces?: Resolver<Array<ResolversTypes['Workspace']>, ParentType, ContextType>;

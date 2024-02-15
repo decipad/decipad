@@ -706,12 +706,10 @@ input UsernameInput {
 
 extend type Query {
   self: User
-  selfFulfilledGoals: [String!]!
 }
 
 extend type Mutation {
   updateSelf(props: UserInput!): User!
-  fulfilGoal(props: GoalFulfilmentInput!): Boolean! ## returns false if already fulfilled
   setUsername(props: UsernameInput!): Boolean! ## returns false if another user with that name already exists
 }
 type WorkspaceExecutedQuery {
