@@ -210,11 +210,13 @@ const NewAnnotation = ({
   notebookId,
   showNewAnnotation,
   setShowNewAnnotation,
+  scenarioId,
 }: {
   blockId: string;
   notebookId: string;
   showNewAnnotation: boolean;
   setShowNewAnnotation: (value: boolean) => void;
+  scenarioId?: string;
 }) => {
   const toast = useToast();
   const [annotation, setAnnotation] = useState<string>('');
@@ -241,6 +243,7 @@ const NewAnnotation = ({
           content: annotation,
           blockId,
           padId: notebookId,
+          scenarioId,
         });
         if (res.error) {
           toast.error('Error creating annotation');
@@ -320,6 +323,7 @@ export const BlockAnnotations = ({
           blockId={blockId}
           notebookId={notbeookId}
           showNewAnnotation={showNewAnnotation}
+          scenarioId={ctx.scenarioId}
           setShowNewAnnotation={setShowNewAnnotation}
         />
       </div>
@@ -335,6 +339,14 @@ export const BlockAnnotations = ({
       new Date(a.dateCreated).getTime() - new Date(b.dateCreated).getTime()
     );
   });
+  // return null if no block has annotations for current scenario
+  if (
+    blockAnnotations.every(
+      (annotation) => annotation.scenario_id !== ctx.scenarioId
+    )
+  ) {
+    return null;
+  }
 
   return (
     <div
@@ -343,17 +355,24 @@ export const BlockAnnotations = ({
         top: offset + 24,
       }}
     >
-      {blockAnnotations.map((annotation) => (
-        <AnnotationView
-          key={annotation.id}
-          deleteAnnotation={deleteAnnotation}
-          {...annotation}
-        />
-      ))}
+      {blockAnnotations.map((annotation) => {
+        if (annotation.scenario_id !== ctx.scenarioId) {
+          return null;
+        }
+
+        return (
+          <AnnotationView
+            key={annotation.id}
+            deleteAnnotation={deleteAnnotation}
+            {...annotation}
+          />
+        );
+      })}
       <NewAnnotation
         blockId={blockId}
         notebookId={notbeookId}
         showNewAnnotation={showNewAnnotation}
+        scenarioId={ctx.scenarioId}
         setShowNewAnnotation={setShowNewAnnotation}
       />
     </div>

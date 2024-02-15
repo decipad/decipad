@@ -28,6 +28,7 @@ export type Annotation = {
   dateUpdated?: Maybe<Scalars['Float']['output']>;
   id: Scalars['ID']['output'];
   pad_id: Scalars['String']['output'];
+  scenario_id?: Maybe<Scalars['String']['output']>;
   user?: Maybe<AnnotationUser>;
   user_id: Scalars['String']['output'];
 };
@@ -264,6 +265,7 @@ export type MutationCreateAnnotationArgs = {
   blockId: Scalars['String']['input'];
   content: Scalars['String']['input'];
   padId: Scalars['String']['input'];
+  scenarioId?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -1435,6 +1437,7 @@ export type AnnotationResolvers<ContextType = GraphqlContext, ParentType extends
   dateUpdated?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   pad_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  scenario_id?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   user?: Resolver<Maybe<ResolversTypes['AnnotationUser']>, ParentType, ContextType>;
   user_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;

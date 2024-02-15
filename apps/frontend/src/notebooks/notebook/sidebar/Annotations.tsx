@@ -1,30 +1,20 @@
 import { AnnotationsContext, useNotebookId } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { useCallback, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useContext } from 'react';
 import {
   useCreateScenarioMutation,
   useGetNotebookScenariosQuery,
 } from '@decipad/graphql-client';
-import { notebooks, useRouteParams } from '@decipad/routing';
+import { useScenarioNavigate } from '../hooks/useScenarioNavigate';
 
 const Scenarios = () => {
   const notebookId = useNotebookId();
   const [, createScenario] = useCreateScenarioMutation();
-  const [scenarios, getScenarios] = useGetNotebookScenariosQuery({
+  const [scenarios] = useGetNotebookScenariosQuery({
     variables: { notebookId },
   });
-  const routeParams = useRouteParams(notebooks({}).notebook);
-  const selectedScenario = routeParams.scenario;
 
-  const nav = useNavigate();
-  const notebookNav = notebooks({}).notebook;
-  const go = useCallback(
-    (params: Partial<Parameters<typeof notebookNav>[0]>, replace = false) => {
-      nav(`${notebookNav({ ...routeParams, ...params }).$}`, { replace });
-    },
-    [nav, notebookNav, routeParams]
-  );
+  const [selectedScenario, setSelectedScenario] = useScenarioNavigate();
 
   return (
     <div>
@@ -44,7 +34,7 @@ const Scenarios = () => {
                 background: selectedScenario === scenario.id ? 'red' : 'none',
               }}
               onClick={() => {
-                go({ scenario: scenario.id }, true);
+                setSelectedScenario(scenario.id);
               }}
             >
               {scenario.id}

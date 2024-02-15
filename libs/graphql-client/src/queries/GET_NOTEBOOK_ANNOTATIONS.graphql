@@ -4,6 +4,7 @@ query GetNotebookAnnotations($notebookId: String!) {
     content
     pad_id
     block_id
+    scenario_id
     dateCreated
     dateUpdated
     user {

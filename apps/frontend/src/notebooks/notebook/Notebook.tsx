@@ -28,6 +28,7 @@ import { Subject } from 'rxjs';
 import { ErrorPage, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
+import { useScenarioNavigate } from './hooks/useScenarioNavigate';
 
 /**
  * Entire Application Wrapper.
@@ -56,6 +57,7 @@ export const Notebook: FC = () => {
     useAiCreditsStore();
 
   const articleRef = useSetCssVarWidth('editorWidth');
+  const [scenarioId] = useScenarioNavigate();
   const props = {
     notebookId,
     docsync,
@@ -92,6 +94,7 @@ export const Notebook: FC = () => {
                   ? {
                       annotations: annotations.data.getAnnotationsByPadId,
                       articleRef,
+                      scenarioId,
                     }
                   : null
               }

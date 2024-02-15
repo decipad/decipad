@@ -609,6 +609,7 @@ export interface AnnotationRecord extends TableRecordBase {
   pad_id: string;
   user_id: string;
   block_id: string;
+  scenario_id?: string;
   dateCreated: number;
   dateUpdated?: number;
 }
