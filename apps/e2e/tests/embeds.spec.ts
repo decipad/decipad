@@ -17,12 +17,13 @@ test('Embeds', async ({ testUser, unregisteredUser }) => {
     embedUrl = await testUser.notebook.createEmbed();
   });
 
-  await test.step('check embed', async () => {
+  await test.step('check clear changes button', async () => {
     // We need this to let the backend catch up, with its latest version.
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await unregisteredUser.page.waitForTimeout(5000);
 
     await unregisteredUser.page.goto(embedUrl);
+    await unregisteredUser.notebook.waitForEditorToLoad();
     await unregisteredUser.page.getByTestId('widget-input').nth(0).click();
     for (let i = 0; i < 7; i++) {
       await unregisteredUser.page.keyboard.press('ArrowLeft');
@@ -42,5 +43,19 @@ test('Embeds', async ({ testUser, unregisteredUser }) => {
     expect(slider1Text).toBe('1200 unit');
     expect(slider2Text).toBe('45%');
     expect(slider3Text).toContain('25$');
+  });
+
+  await test.step('check undo redo buttons', async () => {
+    await unregisteredUser.page.getByTestId('widget-input').nth(0).click();
+    for (let i = 0; i < 7; i++) {
+      await unregisteredUser.page.keyboard.press('ArrowLeft');
+    }
+    await unregisteredUser.page.keyboard.press('Backspace');
+    await unregisteredUser.page.keyboard.type('1');
+    await unregisteredUser.notebook.updateSlider(1, '40%');
+    await unregisteredUser.notebook.updateSlider(2, '20$ / unit');
+    await unregisteredUser.page.pause();
+    // await unregisteredUser.page.getByText('Clear Changes').click();
+    await unregisteredUser.notebook.waitForEditorToLoad();
   });
 });
