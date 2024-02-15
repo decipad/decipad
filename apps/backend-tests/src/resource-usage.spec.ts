@@ -1,7 +1,7 @@
 import { limits } from '@decipad/backend-config';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import { Workspace } from '@decipad/graphqlserver-types';
-import { resourceusage } from '@decipad/services';
+import * as resourceusage from '../../../libs/services/src/resource-usage';
 
 // Otherwise debugging becomes very strange.
 jest.retryTimes(1);
