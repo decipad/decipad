@@ -343,7 +343,8 @@ export const BlockAnnotations = ({
   if (
     blockAnnotations.every(
       (annotation) => annotation.scenario_id !== ctx.scenarioId
-    )
+    ) &&
+    !showNewAnnotation
   ) {
     return null;
   }

@@ -6,6 +6,15 @@ import {
   useGetNotebookScenariosQuery,
 } from '@decipad/graphql-client';
 import { useScenarioNavigate } from '../hooks/useScenarioNavigate';
+import { useToast } from '@decipad/toast';
+import { Button } from '@decipad/ui';
+
+const selectContainerStyles = css({
+  display: 'grid',
+  gridTemplateColumns: '1fr auto',
+  gap: '10px',
+  marginTop: 10,
+});
 
 const Scenarios = () => {
   const notebookId = useNotebookId();
@@ -13,35 +22,37 @@ const Scenarios = () => {
   const [scenarios] = useGetNotebookScenariosQuery({
     variables: { notebookId },
   });
+  const toast = useToast();
 
   const [selectedScenario, setSelectedScenario] = useScenarioNavigate();
 
   return (
-    <div>
-      <button
-        onClick={() => {
-          createScenario({ padId: notebookId });
-        }}
+    <div css={selectContainerStyles}>
+      <select
+        value={selectedScenario}
+        onChange={(e) => setSelectedScenario(e.target.value)}
       >
-        New Scenario
-      </button>
-      <ul>
         {scenarios.data?.getScenariosByPadId?.map((scenario) => {
           if (!scenario) return null;
           return (
-            <li
-              style={{
-                background: selectedScenario === scenario.id ? 'red' : 'none',
-              }}
-              onClick={() => {
-                setSelectedScenario(scenario.id);
-              }}
-            >
+            <option value={scenario.id}>
               {scenario.scenario_name || 'Untitled Scenario'}
-            </li>
+            </option>
           );
         })}
-      </ul>
+      </select>
+      <Button
+        onClick={async () => {
+          const scenario = await createScenario({ padId: notebookId });
+          if (scenario.data?.createScenario) {
+            setSelectedScenario(scenario.data?.createScenario.id);
+          } else {
+            toast.error('Failed to create scenario');
+          }
+        }}
+      >
+        New Scenario
+      </Button>
     </div>
   );
 };
