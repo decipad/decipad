@@ -25,6 +25,9 @@
     },
     {
       "path": "../../libs/services"
+    },
+    {
+      "path": "../../libs/backend-notebook-content"
     }
   ]
 }
