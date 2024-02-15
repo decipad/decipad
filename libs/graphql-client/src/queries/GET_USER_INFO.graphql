@@ -7,5 +7,4 @@ query User {
     onboarded
     image
   }
-  selfFulfilledGoals
 }

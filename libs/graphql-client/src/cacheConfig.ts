@@ -461,12 +461,6 @@ export const graphCacheConfig: GraphCacheConfig = {
         //   }
         // );
       },
-      fulfilGoal: (_result, args, cache) => {
-        cache.updateQuery<UserQuery>({ query: UserDocument }, (data) => {
-          data?.selfFulfilledGoals.push(args.props.goalName);
-          return data;
-        });
-      },
       setUsername: (_result, args, cache) => {
         cache.updateQuery<UserQuery>({ query: UserDocument }, (data) => {
           if (args.props.username && data?.self) {
