@@ -4,12 +4,11 @@ import { attachmentUrl } from '@decipad/services/blobs/attachments';
 import { createImageAttachment } from '@decipad/services/images';
 import { resourceusage } from '@decipad/services';
 import { getDefined } from '@decipad/utils';
-
 import Boom from '@hapi/boom';
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
-import { getWorkspaceFromPadId } from '@decipad/services/notebooks';
+import tables from '@decipad/tables';
 
 const notebooks = resource('notebook');
 const MEGABYTE = 1_000_000;
@@ -30,10 +29,17 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
     throw Boom.badRequest('no image uploaded');
   }
 
-  const workspace = await getWorkspaceFromPadId(padId);
+  const data = await tables();
+  const notebook = await data.pads.get({ id: padId });
+  const workspaceId = notebook?.workspace_id;
+
+  if (workspaceId == null) {
+    throw new Error('WorkspaceID doesnt exist on this notebook, cannot attach');
+  }
+
   const hasReachedLimit = await resourceusage.hasReachedLimit(
     'storage',
-    workspace.id
+    workspaceId
   );
 
   if (hasReachedLimit) {
@@ -46,7 +52,7 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   });
 
   await resourceusage.upsertStorage(
-    workspace.id,
+    workspaceId,
     'images',
     attachment.filesize / MEGABYTE
   );
