@@ -7,6 +7,7 @@ import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
 import { anonUsers } from '@decipad/services';
 import assert from 'assert';
+import scenarioResolvers, { createScenario } from '../scenarios/resolvers';
 
 const { create: createAnonUser } = anonUsers;
 
@@ -67,28 +68,54 @@ const resolvers: Resolvers = {
       context
     ): Promise<AnnotationRecord> => {
       const data = await tables();
-      const { user, anonUser } = context;
+      let { user, anonUser } = context;
 
       let id: string;
+      let isAnonUser = true;
       if (user) {
         id = user.id;
+        isAnonUser = false;
       } else if (anonUser) {
         id = anonUser.id;
       } else {
-        const anonUser = await createAnonUser({ padId });
-        id = anonUser.id;
+        const tempAnonUser = await createAnonUser({ padId });
+        if (!tempAnonUser) {
+          throw new Error('Failed to create anon user');
+        }
+        const { secret, accessToken, ...rest } = tempAnonUser;
+        anonUser = rest as any;
+        id = tempAnonUser.id;
         // TODO set secret in context?
         // code from libs/graphqlserver/src/auth/resolvers.ts
-        assert(anonUser.secret, 'User does not have secret');
+        assert(tempAnonUser.secret, 'User does not have secret');
         // TODO check with Christian et al whether this is long enough
         const options = {
           maxAge: 1000 * 60 * 60 * 24 * 90, // 90 days
         };
-        const token = await generateToken(anonUser.secret, options);
+        const token = await generateToken(tempAnonUser.secret, options);
         context.additionalHeaders.set(
           'Set-Cookie',
           tokenizeCookies([{ name: 'next-auth.session-token', value: token }])
         );
+      }
+
+      // Anon users can't add annotations to default scenario, so we have to create a new one for them if none is selected
+      console.log('user', user);
+      console.log('anonUser', anonUser);
+      console.log('isAnonUser', isAnonUser);
+      console.log('scenarioId', scenarioId);
+      if (isAnonUser && !scenarioId) {
+        console.log('about to create a scenario');
+        const scenario = await createScenario(
+          _,
+          { padId },
+          { ...context, anonUser }
+        );
+        scenarioId = scenario.id;
+        console.log(
+          `Created scenario for anon user: ${scenario.scenario_name}`
+        );
+        console.log('scenario', scenario);
       }
 
       const annotation: AnnotationRecord = {

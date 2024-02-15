@@ -14,7 +14,11 @@ export const useScenarioNavigate = () => {
     [nav, notebookNav, routeParams]
   );
 
-  const setSelectedScenario = (scenarioId: string) => {
+  const setSelectedScenario = (scenarioId?: string) => {
+    if (!scenarioId) {
+      go({ scenario: undefined }, true);
+      return;
+    }
     go({ scenario: scenarioId }, true);
   };
 

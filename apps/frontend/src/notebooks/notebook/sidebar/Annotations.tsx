@@ -1,4 +1,4 @@
-import { AnnotationsContext, useNotebookId } from '@decipad/react-contexts';
+import { AnnotationsContext } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { useContext } from 'react';
 import {
@@ -8,6 +8,7 @@ import {
 import { useScenarioNavigate } from '../hooks/useScenarioNavigate';
 import { useToast } from '@decipad/toast';
 import { Button } from '@decipad/ui';
+import { notebooks, useRouteParams } from '@decipad/routing';
 
 const selectContainerStyles = css({
   display: 'grid',
@@ -17,10 +18,10 @@ const selectContainerStyles = css({
 });
 
 const Scenarios = () => {
-  const notebookId = useNotebookId();
+  const padId = useRouteParams(notebooks({}).notebook).notebook.id;
   const [, createScenario] = useCreateScenarioMutation();
   const [scenarios] = useGetNotebookScenariosQuery({
-    variables: { notebookId },
+    variables: { padId },
   });
   const toast = useToast();
 
@@ -30,8 +31,9 @@ const Scenarios = () => {
     <div css={selectContainerStyles}>
       <select
         value={selectedScenario}
-        onChange={(e) => setSelectedScenario(e.target.value)}
+        onChange={(e) => setSelectedScenario(e.target.value || undefined)}
       >
+        <option value="">No Scenario</option>
         {scenarios.data?.getScenariosByPadId?.map((scenario) => {
           if (!scenario) return null;
           return (
@@ -43,7 +45,7 @@ const Scenarios = () => {
       </select>
       <Button
         onClick={async () => {
-          const scenario = await createScenario({ padId: notebookId });
+          const scenario = await createScenario({ padId });
           if (scenario.data?.createScenario) {
             setSelectedScenario(scenario.data?.createScenario.id);
           } else {

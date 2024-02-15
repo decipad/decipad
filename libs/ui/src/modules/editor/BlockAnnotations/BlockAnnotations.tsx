@@ -22,6 +22,8 @@ import { useToast } from '@decipad/toast';
 import { Avatar } from 'libs/ui/src/shared';
 import { useActiveElement } from '@decipad/react-utils';
 import { UseMutationExecute } from 'urql';
+import { useRouteParams, notebook, notebooks } from '@decipad/routing';
+import { useNavigate } from 'react-router-dom';
 
 const useVerticalOffset = (
   containerRef: RefObject<HTMLElement>,
@@ -224,6 +226,15 @@ const NewAnnotation = ({
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const routeParams = useRouteParams(notebooks({}).notebook);
+  const nav = useNavigate();
+  const notebookNav = notebooks({}).notebook;
+  const go = useCallback(
+    (params: Partial<Parameters<typeof notebookNav>[0]>, replace = false) => {
+      nav(`${notebookNav({ ...routeParams, ...params }).$}`, { replace });
+    },
+    [nav, notebookNav, routeParams]
+  );
 
   useEffect(() => {
     if (showNewAnnotation) {
@@ -249,6 +260,12 @@ const NewAnnotation = ({
           toast.error('Error creating annotation');
           setStatus('error');
           return;
+        }
+        const createdAnnotation = res.data?.createAnnotation;
+        if (createdAnnotation?.scenario_id) {
+          if (routeParams.scenario !== createdAnnotation.scenario_id) {
+            go({ scenario: createdAnnotation.scenario_id }, true);
+          }
         }
         setStatus('idle');
         setAnnotation('');
