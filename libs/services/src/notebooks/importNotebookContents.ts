@@ -17,7 +17,7 @@ export interface ImportNotebookContentProps {
 }
 
 const findInvalidNodes = (node: TNode, invalidNodes: TNode[] = []) => {
-  if (Node.isNode(node)) {
+  if (!Node.isNode(node)) {
     invalidNodes.push(node);
   }
 
