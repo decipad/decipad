@@ -239,7 +239,12 @@ export const PublishingWriting: FC = () => (
           <p css={publishWritingP}>Publish Online</p>
           <p css={publishWritingP2}>
             Create a public URL and manage some settings to share your work.
-            <span css={publishWritingSpan}>Check our docs</span>
+            <a
+              css={publishWritingSpan}
+              href="https://app.decipad.com/docs/share/publish"
+            >
+              Check our docs
+            </a>
           </p>
         </div>
       </div>
