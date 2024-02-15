@@ -1,7 +1,6 @@
 input UserInput {
   name: String
   description: String
-  hideChecklist: Boolean
   onboarded: Boolean
   image: String
 }
