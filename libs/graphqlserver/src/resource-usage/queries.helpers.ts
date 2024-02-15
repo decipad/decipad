@@ -22,15 +22,15 @@ export const getAiUsage = async (
 ): Promise<Array<FrontendResourceUsageRecord>> => {
   const records = await Promise.all([
     resourceusage.getUsageRecord(
-      `/openai/gpt-4-1106-preview/promptTokensUsed/${consumer}`,
+      `openai/gpt-4-1106-preview/promptTokensUsed/${consumer}`,
       consumerId
     ),
     resourceusage.getUsageRecord(
-      `/openai/gpt-4-1106-preview/completionTokensUsed/${consumer}`,
+      `openai/gpt-4-1106-preview/completionTokensUsed/${consumer}`,
       consumerId
     ),
     resourceusage.getUsageRecord(
-      '/openai/extra-credits/null/workspaces',
+      'openai/extra-credits/null/workspaces',
       consumerId
     ),
   ]);
@@ -44,11 +44,8 @@ export const getStorageUsage = async (
   workspaceId: string
 ): Promise<Array<FrontendResourceUsageRecord>> => {
   const records = await Promise.all([
-    resourceusage.getUsageRecord('/storage/files/null/workspaces', workspaceId),
-    resourceusage.getUsageRecord(
-      '/storage/images/null/workspaces',
-      workspaceId
-    ),
+    resourceusage.getUsageRecord('storage/files/null/workspaces', workspaceId),
+    resourceusage.getUsageRecord('storage/images/null/workspaces', workspaceId),
   ]);
 
   return records

@@ -106,7 +106,7 @@ test('AI Usage', (ctx) => {
 
     await expect(
       resourceusage.getUsageRecord(
-        '/openai/extra-credits/null/workspaces',
+        'openai/extra-credits/null/workspaces',
         workspace.id
       )
     ).resolves.toMatchObject({

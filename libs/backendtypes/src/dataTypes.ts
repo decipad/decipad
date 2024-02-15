@@ -773,16 +773,16 @@ export type AiFields = 'promptTokensUsed' | 'completionTokensUsed';
 
 export type ResourceTypes = 'openai' | 'storage';
 
-type AiExtraCreditsKeyWithoutID = `/openai/extra-credits/null/workspaces`;
+type AiExtraCreditsKeyWithoutID = `openai/extra-credits/null/workspaces`;
 
 export type AiResourceUsageKeyWithoutID =
-  | `/openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}`
+  | `openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}`
   | AiExtraCreditsKeyWithoutID;
 
 export type AiResourceUsageKey = `${AiResourceUsageKeyWithoutID}/${string}`;
 
 export type StorageResourceUsageKeyWithoutID =
-  `/storage/${StorageSubtypes}/null/${ResourceConsumer}`;
+  `storage/${StorageSubtypes}/null/${ResourceConsumer}`;
 
 export type StorageResourceUsageKey =
   `${StorageResourceUsageKeyWithoutID}/${string}`;

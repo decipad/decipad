@@ -73,7 +73,7 @@ async function upsertResourceUsage(
 async function getExtraAiRecord(
   workspaceId: string
 ): Promise<ResourceUsageRecord | undefined> {
-  return getUsageRecord('/openai/extra-credits/null/workspaces', workspaceId);
+  return getUsageRecord('openai/extra-credits/null/workspaces', workspaceId);
 }
 
 /**
@@ -83,12 +83,12 @@ async function getAiUsageWithoutExtraCredits(
   workspaceId: string
 ): Promise<number> {
   const promptTokensKey = getKey(
-    '/openai/gpt-4-1106-preview/promptTokensUsed/workspaces',
+    'openai/gpt-4-1106-preview/promptTokensUsed/workspaces',
     workspaceId
   );
 
   const completionTokensKey = getKey(
-    '/openai/gpt-4-1106-preview/completionTokensUsed/workspaces',
+    'openai/gpt-4-1106-preview/completionTokensUsed/workspaces',
     workspaceId
   );
 
@@ -136,8 +136,8 @@ async function getAiUsageWithoutExtraCredits(
  * Returns the storage used by a workspace in megabytes.
  */
 export async function getStorageUsage(workspaceId: string): Promise<number> {
-  const filesKey = getKey('/storage/files/null/workspaces', workspaceId);
-  const imageKey = getKey('/storage/images/null/workspaces', workspaceId);
+  const filesKey = getKey('storage/files/null/workspaces', workspaceId);
+  const imageKey = getKey('storage/images/null/workspaces', workspaceId);
 
   const [filesStorage, imagesStorage] = await getResourceUsageRecords(
     filesKey,
@@ -167,7 +167,7 @@ export async function upsertStorage(
   subtype: StorageSubtypes,
   consumption: number
 ): Promise<void> {
-  const storageKey = getKey(`/storage/${subtype}/null/workspaces`, workspaceId);
+  const storageKey = getKey(`storage/${subtype}/null/workspaces`, workspaceId);
 
   await upsertResourceUsage(storageKey, consumption);
 }
@@ -201,7 +201,7 @@ export async function upsertAi(
   consumption: number
 ): Promise<void> {
   const aiKey = getKey(
-    `/openai/gpt-4-1106-preview/${field}/workspaces`,
+    `openai/gpt-4-1106-preview/${field}/workspaces`,
     workspaceId
   );
 
@@ -234,7 +234,7 @@ export async function upsertAi(
 
   incrementTableField(
     data.resourceusages,
-    getKey('/openai/extra-credits/null/workspaces', workspaceId),
+    getKey('openai/extra-credits/null/workspaces', workspaceId),
     CONSUMPTION,
     consumption / limits().tokensToCredits
   );
@@ -252,7 +252,7 @@ export async function insertExtraAi(
   }
 
   const extraCreditsKey = getKey(
-    '/openai/extra-credits/null/workspaces',
+    'openai/extra-credits/null/workspaces',
     workspaceId
   );
 
@@ -281,7 +281,7 @@ export async function getRemainingExtraCredits(
   workspaceId: string
 ): Promise<number> {
   const extraAiRecord = await getUsageRecord(
-    '/openai/extra-credits/null/workspaces',
+    'openai/extra-credits/null/workspaces',
     workspaceId
   );
 
@@ -391,11 +391,11 @@ export async function updateWorkspaceAndUserAi({
 
   if (userId != null) {
     const promptUserKey = getKey(
-      '/openai/gpt-4-1106-preview/promptTokensUsed/users',
+      'openai/gpt-4-1106-preview/promptTokensUsed/users',
       userId
     );
     const completionUserKey = getKey(
-      '/openai/gpt-4-1106-preview/completionTokensUsed/users',
+      'openai/gpt-4-1106-preview/completionTokensUsed/users',
       userId
     );
 
@@ -416,11 +416,11 @@ export async function getAiTokens(
   consumerId: string
 ): Promise<[number, number]> {
   const promptKey = getKey(
-    `/openai/gpt-4-1106-preview/promptTokensUsed/${consumer}`,
+    `openai/gpt-4-1106-preview/promptTokensUsed/${consumer}`,
     consumerId
   );
   const completionKey = getKey(
-    `/openai/gpt-4-1106-preview/completionTokensUsed/${consumer}`,
+    `openai/gpt-4-1106-preview/completionTokensUsed/${consumer}`,
     consumerId
   );
 
