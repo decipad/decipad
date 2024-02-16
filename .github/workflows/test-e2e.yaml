@@ -53,7 +53,7 @@ jobs:
         id: cache-check
         run: |
           if [ -d "node_modules" ]; then
-            echo "::set-output name=restored::true"
+            echo "restored=true" >> $GITHUB_OUTPUT
           fi
 
       - name: Install Dependencies
@@ -141,7 +141,7 @@ jobs:
         id: cache-check
         run: |
           if [ -d "node_modules" ]; then
-            echo "::set-output name=restored::true"
+            echo "restored=true" >> $GITHUB_OUTPUT
           fi
 
       - name: Install Dependencies
