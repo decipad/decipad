@@ -3,11 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { EditWorkspaceModal } from './EditWorkspaceModal';
 import { renderWithRouter } from '../../../test-utils/renderWithRouter';
+import { noop } from '@decipad/utils';
 
 const props: ComponentProps<typeof EditWorkspaceModal> = {
   name: 'Workspace',
-  Heading: 'h1',
-  closeHref: '',
+  onClose: noop,
   membersHref: '',
 };
 
