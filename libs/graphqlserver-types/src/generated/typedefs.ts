@@ -45,9 +45,6 @@ extend type Mutation {
 extend type Pad {
   attachments: [Attachment!]!
 }
-extend type Mutation {
-  pretendUser(userId: ID!): Boolean
-}
 type Query {
   version: String
 }
