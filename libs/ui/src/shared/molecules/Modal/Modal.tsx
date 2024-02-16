@@ -26,7 +26,7 @@ const ModalContent: FC<ModalContentProps> = ({
         exit={{ opacity: 0 }}
       />
     </Dialog.Overlay>
-    <Dialog.Content asChild>
+    <Dialog.Content asChild role="dialog">
       <Styled.ModalWrapper size={size}>
         <Styled.ModalContent
           initial={{ y: 120, opacity: 0, scale: 0.9 }}
