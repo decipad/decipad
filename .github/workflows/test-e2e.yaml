@@ -129,7 +129,7 @@ jobs:
         with:
           path: |
             ~/.cache/yarn
-            **/node_modules
+            node_modules
           key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
 
       - uses: buildjet/setup-node@v4
