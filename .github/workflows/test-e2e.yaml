@@ -36,13 +36,13 @@ jobs:
             .yarn/unplugged
             .yarn/build-state.yml
             .yarn/install-state.gz
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock', '**/.yarnrc.yml') }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock', '**/.yarnrc.yml') }}-${{ github.run_id }}
           restore-keys: |
             ${{ runner.os }}-yarn-
 
       - name: Set cache key output
         id: set-output
-        run: echo "::set-output name=cache-key::${{ steps.cache-dependencies.outputs.cache-hit == 'true' && 'cache-hit' || runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}"
+        run: echo "::set-output name=key::${{ steps.cache-dependencies.outputs.key }}"
 
       - name: Use Node.js 18.x
         uses: buildjet/setup-node@v4
