@@ -94,6 +94,10 @@ export class User {
   // todo: move this to workspace pom
   async createAndNavNewNotebook(workspaceId?: string) {
     await this.goToWorkspace(workspaceId);
+    await this.newNotebook.waitFor();
+    await this.newNotebook.click();
+    await this.aiAssistant.closePannel();
+    await this.page.waitForSelector('[data-slate-editor] h1');
   }
 
   async navigateToNotebook(notebookId: string) {
