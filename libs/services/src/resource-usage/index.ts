@@ -7,8 +7,7 @@ import {
   StorageSubtypes,
   AiFields,
   ResourceConsumer,
-  AiExpiredResourceUsageKeyWithoutID,
-  AiExpiredResourceUsageKey,
+  ResourceUsageHistoryRecord,
 } from '@decipad/backendtypes';
 import tables, { incrementTableField, timestamp } from '@decipad/tables';
 import * as subscriptions from '../subscriptions';
@@ -41,15 +40,8 @@ function getKey(
   return `${key}/${consumerId}`;
 }
 
-function getExpiredKey(
-  key: AiExpiredResourceUsageKeyWithoutID,
-  consumerId: string
-): AiExpiredResourceUsageKey {
-  return `${key}/${consumerId}/${nanoid()}`;
-}
-
-function getResourceUri(workspaceId: string): `/workspaces/${string}` {
-  return `/workspaces/${workspaceId}`;
+function getResourceUri(workspaceId: string): `/workspace/${string}` {
+  return `/workspace/${workspaceId}`;
 }
 
 /**
@@ -466,11 +458,11 @@ export async function getUsageRecord(
  */
 export async function getPreviousAiUsageRecord(
   workspaceId: string
-): Promise<Array<ResourceUsageRecord>> {
+): Promise<Array<ResourceUsageHistoryRecord>> {
   const data = await tables();
 
   return (
-    await data.resourceusages.query({
+    await data.resourceusagehistory.query({
       IndexName: 'byResource',
       KeyConditionExpression: 'resource_uri = :resource_uri',
       ExpressionAttributeValues: {
@@ -527,35 +519,42 @@ export async function resetAiUsage(workspaceId: string): Promise<void> {
   ]);
 
   if (prompt != null) {
-    //
-    // Got to do this to change the primary key of the record.
-    // Ideally this would be transaction as well. Ask Pedro.
-    //
+    await incrementTableField(
+      data.resourceusages,
+      prompt.id,
+      CONSUMPTION,
+      -prompt.consumption
+    );
+    await data.resourceusagehistory.put({
+      id: nanoid(),
+      createdAt: timestamp(),
 
-    await data.resourceusages.delete({ id: prompt.id });
-
-    await data.resourceusages.put({
-      ...prompt,
-      id: getExpiredKey(
-        'openai/gpt-4-1106-preview/promptTokensUsed/workspaces/expired',
-        workspaceId
-      ),
       resource_uri: getResourceUri(workspaceId),
-      updatedAt: timestamp(),
+      resourceusage_id: prompt.id,
+
+      consumption: prompt.consumption,
+
+      timePeriod: 'month',
     });
   }
 
   if (completion != null) {
-    await data.resourceusages.delete({ id: completion.id });
+    await incrementTableField(
+      data.resourceusages,
+      completion.id,
+      CONSUMPTION,
+      -completion.consumption
+    );
+    await data.resourceusagehistory.put({
+      id: nanoid(),
+      createdAt: timestamp(),
 
-    await data.resourceusages.put({
-      ...completion,
-      id: getExpiredKey(
-        'openai/gpt-4-1106-preview/completionTokensUsed/workspaces/expired',
-        workspaceId
-      ),
       resource_uri: getResourceUri(workspaceId),
-      updatedAt: timestamp(),
+      resourceusage_id: completion.id,
+
+      consumption: completion.consumption,
+
+      timePeriod: 'month',
     });
   }
 }

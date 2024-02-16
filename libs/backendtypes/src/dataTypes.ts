@@ -659,6 +659,7 @@ export interface EnhancedDataTables {
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
+  resourceusagehistory: EnhancedDataTable<ResourceUsageHistoryRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -762,12 +763,19 @@ export interface ResourceUsageRecord extends TableRecordBase {
   // Applicable for `extra credit` plans, where you need to know how
   // much you can go up to.
   originalAmount?: number;
+}
 
-  // Indexed field. Used for scanning table to get
-  // the expired records.
-  resource_uri?: string;
+export interface ResourceUsageHistoryRecord extends TableRecordBase {
+  // /workspace/{id}
+  resource_uri: string;
 
-  updatedAt?: number;
+  // same as `ResourceUsageRecord` key
+  resourceusage_id: string;
+
+  createdAt: number;
+  consumption: number;
+
+  timePeriod: 'month';
 }
 
 // =================    RESOURCE USAGE    =================
@@ -785,12 +793,6 @@ export type AiResourceUsageKeyWithoutID =
   | `openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}`
   | AiExtraCreditsKeyWithoutID;
 
-export type AiExpiredResourceUsageKeyWithoutID =
-  | `openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}/expired`;
-
-export type AiExpiredResourceUsageKey =
-  | `${AiExpiredResourceUsageKeyWithoutID}/${string}/${string}`;
-
 export type AiResourceUsageKey = `${AiResourceUsageKeyWithoutID}/${string}`;
 
 export type StorageResourceUsageKeyWithoutID =
@@ -799,10 +801,7 @@ export type StorageResourceUsageKeyWithoutID =
 export type StorageResourceUsageKey =
   `${StorageResourceUsageKeyWithoutID}/${string}`;
 
-export type ResourceUsageKeys =
-  | AiResourceUsageKey
-  | AiExpiredResourceUsageKey
-  | StorageResourceUsageKey;
+export type ResourceUsageKeys = AiResourceUsageKey | StorageResourceUsageKey;
 
 // =============== END RESOURCE USAGE =====================
 

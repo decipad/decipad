@@ -215,14 +215,27 @@ test('AI Usage', (ctx) => {
       resourceusage.hasReachedLimit('openai', thirdWorkspace.id)
     ).resolves.toBeFalsy();
 
+    // await expect(
+    //   resourceusage.getPreviousAiUsageRecord(thirdWorkspace.id)
+    // ).resolves.toMatchObject([
+    //   {
+    //     consumption: 60 * limits().tokensToCredits,
+    //     createdAt: expect.any(Number),
+    //     id: expect.any(String),
+    //     resource_uri: `/workspaces/${thirdWorkspace.id}`,
+    //   },
+    // ]);
+
     await expect(
       resourceusage.getPreviousAiUsageRecord(thirdWorkspace.id)
     ).resolves.toMatchObject([
       {
-        consumption: 60 * limits().tokensToCredits,
         createdAt: expect.any(Number),
         id: expect.any(String),
-        resource_uri: `/workspaces/${thirdWorkspace.id}`,
+        resourceusage_id: expect.any(String),
+        consumption: 120000,
+        resource_uri: `/workspace/${thirdWorkspace.id}`,
+        timePeriod: 'month',
       },
     ]);
   });
@@ -244,19 +257,33 @@ test('AI Usage', (ctx) => {
 
     await expect(
       resourceusage.getPreviousAiUsageRecord(thirdWorkspace.id)
-    ).resolves.toMatchObject([
-      {
-        consumption: 60 * limits().tokensToCredits,
-        createdAt: expect.any(Number),
-        id: expect.any(String),
-        resource_uri: `/workspaces/${thirdWorkspace.id}`,
-      },
-      {
-        consumption: 70 * limits().tokensToCredits,
-        createdAt: expect.any(Number),
-        id: expect.any(String),
-        resource_uri: `/workspaces/${thirdWorkspace.id}`,
-      },
-    ]);
+    ).resolves.toMatchObject(
+      expect.arrayContaining([
+        {
+          createdAt: expect.any(Number),
+          id: expect.any(String),
+          resourceusage_id: expect.any(String),
+          consumption: 140000,
+          resource_uri: `/workspace/${thirdWorkspace.id}`,
+          timePeriod: 'month',
+        },
+        {
+          createdAt: expect.any(Number),
+          id: expect.any(String),
+          resourceusage_id: expect.any(String),
+          consumption: 0,
+          resource_uri: `/workspace/${thirdWorkspace.id}`,
+          timePeriod: 'month',
+        },
+        {
+          createdAt: expect.any(Number),
+          id: expect.any(String),
+          resourceusage_id: expect.any(String),
+          consumption: 120000,
+          resource_uri: `/workspace/${thirdWorkspace.id}`,
+          timePeriod: 'month',
+        },
+      ])
+    );
   });
 });
