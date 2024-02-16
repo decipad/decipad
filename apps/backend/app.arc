@@ -458,6 +458,10 @@ secrets
   workspace_id *String
   name byWorkspace
 
+resourceusages
+  resource_uri *String
+  name byResource
+
 @queues
 sendemail
 notify-subscriptions

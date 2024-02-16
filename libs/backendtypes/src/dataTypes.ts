@@ -762,6 +762,12 @@ export interface ResourceUsageRecord extends TableRecordBase {
   // Applicable for `extra credit` plans, where you need to know how
   // much you can go up to.
   originalAmount?: number;
+
+  // Indexed field. Used for scanning table to get
+  // the expired records.
+  resource_uri?: string;
+
+  updatedAt?: number;
 }
 
 // =================    RESOURCE USAGE    =================
@@ -777,8 +783,13 @@ type AiExtraCreditsKeyWithoutID = `openai/extra-credits/null/workspaces`;
 
 export type AiResourceUsageKeyWithoutID =
   | `openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}`
-  | `openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}/expired`
   | AiExtraCreditsKeyWithoutID;
+
+export type AiExpiredResourceUsageKeyWithoutID =
+  | `openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}/expired`;
+
+export type AiExpiredResourceUsageKey =
+  | `${AiExpiredResourceUsageKeyWithoutID}/${string}/${string}`;
 
 export type AiResourceUsageKey = `${AiResourceUsageKeyWithoutID}/${string}`;
 
@@ -788,7 +799,10 @@ export type StorageResourceUsageKeyWithoutID =
 export type StorageResourceUsageKey =
   `${StorageResourceUsageKeyWithoutID}/${string}`;
 
-export type ResourceUsageKeys = AiResourceUsageKey | StorageResourceUsageKey;
+export type ResourceUsageKeys =
+  | AiResourceUsageKey
+  | AiExpiredResourceUsageKey
+  | StorageResourceUsageKey;
 
 // =============== END RESOURCE USAGE =====================
 

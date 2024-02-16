@@ -7,12 +7,15 @@ import {
   StorageSubtypes,
   AiFields,
   ResourceConsumer,
+  AiExpiredResourceUsageKeyWithoutID,
+  AiExpiredResourceUsageKey,
 } from '@decipad/backendtypes';
 import tables, { incrementTableField, timestamp } from '@decipad/tables';
 import * as subscriptions from '../subscriptions';
 import { ResourceTypes } from '@decipad/graphqlserver-types';
 import { getDefined } from '@decipad/utils';
 import type { CompletionUsage } from 'openai/resources';
+import { nanoid } from 'nanoid';
 
 const CONSUMPTION = 'consumption';
 const ORIGINAL_AMOUNT = 'originalAmount';
@@ -36,6 +39,17 @@ function getKey(
   consumerId: string
 ): ResourceUsageKeys {
   return `${key}/${consumerId}`;
+}
+
+function getExpiredKey(
+  key: AiExpiredResourceUsageKeyWithoutID,
+  consumerId: string
+): AiExpiredResourceUsageKey {
+  return `${key}/${consumerId}/${nanoid()}`;
+}
+
+function getResourceUri(workspaceId: string): `/workspaces/${string}` {
+  return `/workspaces/${workspaceId}`;
 }
 
 /**
@@ -445,6 +459,27 @@ export async function getUsageRecord(
   return data.resourceusages.get({ id: keyWithId });
 }
 
+/**
+ * Retrieves a workspace's previous usage records.
+ *
+ * @returns Map<Timestamp of last usage -> Usage Record>
+ */
+export async function getPreviousAiUsageRecord(
+  workspaceId: string
+): Promise<Array<ResourceUsageRecord>> {
+  const data = await tables();
+
+  return (
+    await data.resourceusages.query({
+      IndexName: 'byResource',
+      KeyConditionExpression: 'resource_uri = :resource_uri',
+      ExpressionAttributeValues: {
+        ':resource_uri': getResourceUri(workspaceId),
+      },
+    })
+  ).Items;
+}
+
 // ============================================================
 // Resetting methods
 //
@@ -476,15 +511,19 @@ export async function resetAiUsage(workspaceId: string): Promise<void> {
   const data = await tables();
 
   // gots to change the primary key as well
-  const [prompt, completion] = await data.resourceusages.batchGet([
-    getKey(
-      'openai/gpt-4-1106-preview/promptTokensUsed/workspaces',
-      workspaceId
-    ),
-    getKey(
-      'openai/gpt-4-1106-preview/completionTokensUsed/workspaces',
-      workspaceId
-    ),
+  const [prompt, completion] = await Promise.all([
+    data.resourceusages.get({
+      id: getKey(
+        'openai/gpt-4-1106-preview/promptTokensUsed/workspaces',
+        workspaceId
+      ),
+    }),
+    data.resourceusages.get({
+      id: getKey(
+        'openai/gpt-4-1106-preview/completionTokensUsed/workspaces',
+        workspaceId
+      ),
+    }),
   ]);
 
   if (prompt != null) {
@@ -497,10 +536,12 @@ export async function resetAiUsage(workspaceId: string): Promise<void> {
 
     await data.resourceusages.put({
       ...prompt,
-      id: getKey(
+      id: getExpiredKey(
         'openai/gpt-4-1106-preview/promptTokensUsed/workspaces/expired',
         workspaceId
       ),
+      resource_uri: getResourceUri(workspaceId),
+      updatedAt: timestamp(),
     });
   }
 
@@ -509,10 +550,12 @@ export async function resetAiUsage(workspaceId: string): Promise<void> {
 
     await data.resourceusages.put({
       ...completion,
-      id: getKey(
+      id: getExpiredKey(
         'openai/gpt-4-1106-preview/completionTokensUsed/workspaces/expired',
         workspaceId
       ),
+      resource_uri: getResourceUri(workspaceId),
+      updatedAt: timestamp(),
     });
   }
 }

@@ -197,7 +197,7 @@ test('AI Usage', (ctx) => {
     ).resolves.toBe(0);
   });
 
-  it.only('Resets usage', async () => {
+  it('Resets usage', async () => {
     await resourceusage.upsertAi(
       thirdWorkspace.id,
       'promptTokensUsed',
@@ -214,5 +214,49 @@ test('AI Usage', (ctx) => {
     await expect(
       resourceusage.hasReachedLimit('openai', thirdWorkspace.id)
     ).resolves.toBeFalsy();
+
+    await expect(
+      resourceusage.getPreviousAiUsageRecord(thirdWorkspace.id)
+    ).resolves.toMatchObject([
+      {
+        consumption: 60 * limits().tokensToCredits,
+        createdAt: expect.any(Number),
+        id: expect.any(String),
+        resource_uri: `/workspaces/${thirdWorkspace.id}`,
+      },
+    ]);
+  });
+
+  it('Can reset multiple times', async () => {
+    await resourceusage.upsertAi(
+      thirdWorkspace.id,
+      'completionTokensUsed',
+      70 * limits().tokensToCredits
+    );
+
+    await expect(
+      resourceusage.hasReachedLimit('openai', thirdWorkspace.id)
+    ).resolves.toBeTruthy();
+    await resourceusage.resetAiUsage(thirdWorkspace.id);
+    await expect(
+      resourceusage.hasReachedLimit('openai', thirdWorkspace.id)
+    ).resolves.toBeFalsy();
+
+    await expect(
+      resourceusage.getPreviousAiUsageRecord(thirdWorkspace.id)
+    ).resolves.toMatchObject([
+      {
+        consumption: 60 * limits().tokensToCredits,
+        createdAt: expect.any(Number),
+        id: expect.any(String),
+        resource_uri: `/workspaces/${thirdWorkspace.id}`,
+      },
+      {
+        consumption: 70 * limits().tokensToCredits,
+        createdAt: expect.any(Number),
+        id: expect.any(String),
+        resource_uri: `/workspaces/${thirdWorkspace.id}`,
+      },
+    ]);
   });
 });
