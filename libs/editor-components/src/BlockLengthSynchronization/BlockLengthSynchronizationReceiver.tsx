@@ -68,9 +68,7 @@ export const BlockLengthSynchronizationReceiver = ({
       }}
       style={{ minWidth }}
     >
-      <span css={{ whiteSpace: 'nowrap' }} ref={measurableRef}>
-        {children}
-      </span>
+      <span ref={measurableRef}>{children}</span>
     </span>
   );
 };
