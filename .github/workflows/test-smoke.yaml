@@ -28,19 +28,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache Yarn dependencies
+      - name: Cache Yarn dependencies and Node modules
         uses: buildjet/cache@v4
         with:
           path: |
             ~/.cache/yarn
-            **/node_modules
+            node_modules
           key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
 
       - name: Use Node.js ${{ matrix.node-version }}
         uses: buildjet/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          cache: yarn
 
       - name: Check if node_modules is cached
         id: cache-check
