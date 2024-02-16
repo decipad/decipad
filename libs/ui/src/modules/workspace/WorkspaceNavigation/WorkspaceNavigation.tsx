@@ -191,6 +191,7 @@ export const WorkspaceNavigation = ({
                       <MenuList
                         root
                         dropdown
+                        modal={false}
                         align="start"
                         side="bottom"
                         trigger={

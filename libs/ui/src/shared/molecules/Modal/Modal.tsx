@@ -53,6 +53,7 @@ const ModalContent: FC<ModalContentProps> = ({
 type UncontrolledModalProps = ModalContentProps & {
   readonly trigger?: ReactNode;
   readonly defaultOpen?: boolean;
+  readonly modal?: boolean;
   readonly onClose?: () => void;
 };
 
@@ -63,6 +64,7 @@ const UncontrolledModal = ({
   title,
   defaultOpen,
   size = 'md',
+  modal = true,
   onClose,
 }: UncontrolledModalProps): ReturnType<React.FC> => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
@@ -78,7 +80,7 @@ const UncontrolledModal = ({
   );
 
   return (
-    <Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
+    <Dialog.Root open={isOpen} onOpenChange={handleOpenChange} modal={modal}>
       {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       {isOpen && (
         <ModalContent title={title} testId={testId} size={size}>
@@ -100,6 +102,7 @@ const ControlledModal = ({
   trigger,
   title,
   size = 'md',
+  modal = true,
   open,
   onOpenChange,
   defaultOpen,
@@ -120,6 +123,7 @@ const ControlledModal = ({
       open={open}
       onOpenChange={handleOpenChange}
       defaultOpen={defaultOpen}
+      modal={modal}
     >
       {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       {open && (
