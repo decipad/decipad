@@ -1,6 +1,6 @@
 /* eslint-disable camelcase */
 import { DocSyncEditor } from '@decipad/docsync';
-import { FC, useContext, useEffect, useRef, useState } from 'react';
+import { FC, useContext, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useNotebookMetaActions } from '../../hooks';
 import {
@@ -58,14 +58,9 @@ export const MenuItemButton = styled.div<{ isReadOnly?: boolean }>(
  * Responsible for loading topbar dependencies, and all its elements.
  */
 const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const actions = useNotebookMetaActions();
-
-  const [isNotebookCreated, setIsNotebookCreated] = useState(
-    searchParams.get('openAiPanel') === 'true'
-  );
-  const isNotebookCreatedRef = useRef(false);
 
   const sidebarData = useNotebookMetaData((state) => ({
     isSidebarOpen: state.isSidebarOpen,
@@ -75,14 +70,11 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
   }));
 
   useEffect(() => {
-    if (isNotebookCreated && !isNotebookCreatedRef.current) {
-      setIsNotebookCreated(false);
-      if (sidebarData.component !== 'ai') {
-        sidebarData.toggleSidebar('ai');
-      }
-      isNotebookCreatedRef.current = true;
+    if (searchParams.has('openAiPanel') && sidebarData.component !== 'ai') {
+      sidebarData.toggleSidebar('ai');
+      setSearchParams(undefined);
     }
-  }, [isNotebookCreated, sidebarData]);
+  }, [searchParams, setSearchParams, sidebarData]);
 
   const [canUndo, canRedo] = useEditorUndoState(docsync);
 
