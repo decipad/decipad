@@ -18,7 +18,7 @@ const ModalContent: FC<ModalContentProps> = ({
   title,
   size = 'md',
 }): ReturnType<FC> => (
-  <Dialog.Portal forceMount data-testid={testId}>
+  <Dialog.Portal forceMount>
     <Dialog.Overlay asChild>
       <Styled.ModalOverlay
         initial={{ opacity: 0 }}
@@ -26,7 +26,7 @@ const ModalContent: FC<ModalContentProps> = ({
         exit={{ opacity: 0 }}
       />
     </Dialog.Overlay>
-    <Dialog.Content asChild role="dialog">
+    <Dialog.Content asChild role="dialog" data-testid={testId}>
       <Styled.ModalWrapper size={size}>
         <Styled.ModalContent
           initial={{ y: 120, opacity: 0, scale: 0.9 }}
