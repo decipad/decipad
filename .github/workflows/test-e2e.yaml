@@ -23,13 +23,13 @@ jobs:
   setup:
     runs-on: buildjet-4vcpu-ubuntu-2204
     outputs:
-      cache-key: ${{ steps.cache-dependencies.outputs.cache-key }}
+      cache-key: ${{ steps.cache-dependencies.outputs.key }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Cache Yarn dependencies
         id: cache-dependencies
-        uses: buildjet/cache@v4
+        uses: actions/cache@v2
         with:
           path: |
             .yarn/cache
@@ -47,12 +47,7 @@ jobs:
           cache: yarn
 
       - name: Install Dependencies
-        if: steps.cache-dependencies.outputs.cache-hit != 'true'
         run: yarn install --ignore-engines --ignore=apps/docs
-
-      - name: Set cache key output
-        id: set-cache-key
-        run: echo "cache-key=${{ steps.cache-dependencies.outputs.cache-key }}" >> $GITHUB_OUTPUT
 
   test:
     needs: setup
@@ -74,7 +69,7 @@ jobs:
           node-version: 18.x
 
       - name: Restore Yarn cache
-        uses: buildjet/cache@v4
+        uses: actions/cache@v2
         with:
           path: |
             .yarn/cache
@@ -100,14 +95,14 @@ jobs:
         env:
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
-          STRIPE_EXTRA_CREDITS_PRODUCT_ID: '${{secrets.DEV_STRIPE_EXTRA_CREDITS_PRODUCT_ID}}'
-          STRIPE_SUBSCRIPTIONS_PRODUCT_ID: '${{secrets.DEV_STRIPE_SUBSCRIPTIONS_PRODUCT_ID}}'
-          VITE_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
-          VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
-          VITE_STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
+          STRIPE_EXTRA_CREDITS_PRODUCT_ID: '${{ secrets.DEV_STRIPE_EXTRA_CREDITS_PRODUCT_ID }}'
+          STRIPE_SUBSCRIPTIONS_PRODUCT_ID: '${{ secrets.DEV_STRIPE_SUBSCRIPTIONS_PRODUCT_ID }}'
+          VITE_STRIPE_PAYMENT_LINK: '${{ secrets.DEV_STRIPE_PAYMENT_LINK }}'
+          VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{ secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK }}'
+          VITE_STRIPE_API_KEY: '${{ secrets.DEV_STRIPE_API_KEY }}'
           DECI_VERBOSE: true
           PERCY_PARALLEL_TOTAL: 2
-          TEST_DATABASE: '${{secrets.TEST_DATABASE}}'
+          TEST_DATABASE: '${{ secrets.TEST_DATABASE }}'
         run: ./scripts/e2e.sh ${{ matrix.shard }} ${{ strategy.job-total }}
 
       - name: Upload Blob Report to GitHub Actions Artifacts
@@ -117,6 +112,7 @@ jobs:
           name: all-blob-reports
           path: /home/runner/actions-runner/_work/decipad/decipad/blob-report
           retention-days: 1
+
       - name: Finalize Percy
         env:
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
@@ -125,19 +121,18 @@ jobs:
 
   merge-reports:
     name: 📋 Create Report
-    # merge reports after playwright-tests, even if some shards have failed
     if: failure()
     needs: [test]
-
     runs-on: ubuntu-latest
     concurrency:
       group: report-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: '18.x'
           cache: yarn
 
       - name: Install Dependencies
@@ -149,8 +144,9 @@ jobs:
           name: all-blob-reports
           path: all-blob-reports
 
-      - name: Merge Girhub Report
+      - name: Merge GitHub Report
         run: npx playwright merge-reports --reporter github ./all-blob-reports
+
       - name: Merge into HTML Report
         run: npx playwright merge-reports --reporter html ./all-blob-reports
 
@@ -164,10 +160,8 @@ jobs:
   notify:
     name: Discord Notification
     runs-on: ubuntu-latest
-    needs: # make sure the notification is sent AFTER the jobs you want included have completed
-      - test
+    needs: [test]
     if: ${{ failure() && github.ref == 'refs/heads/main' }}
-
     steps:
       - name: Notify
         uses: decipad/discord-webhook@v5
