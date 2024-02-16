@@ -372,11 +372,7 @@ test('dropdown widget', async ({ testUser }) => {
       .locator('[aria-roledescription="dropdownOption"] >> nth=1')
       .click();
 
-    const dropDownText = await page
-      .locator('[aria-roledescription="dropdown-open"]')
-      .innerText();
-
-    expect(dropDownText).toBe('One');
+    await expect(page.getByTestId('dropdown-display')).toHaveText(/One/);
   });
 
   await test.step('Get CSV for table', async () => {
