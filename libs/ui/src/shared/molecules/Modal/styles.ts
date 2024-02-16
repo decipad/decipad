@@ -13,7 +13,7 @@ export const ModalOverlay = styled(motion.div)({
   backgroundColor: transparency(offBlack, 0.4).rgba,
   position: 'fixed',
   inset: 0,
-  zIndex: 999,
+  zIndex: 99,
 });
 
 export const sizes = {
@@ -38,7 +38,7 @@ export const ModalWrapper = styled(motion.div)<ModalWrapperProps>((props) => ({
   width: '90vw',
   maxWidth: sizes[props.size],
   maxHeight: '80vh',
-  zIndex: 999,
+  zIndex: 99,
 }));
 
 export const ModalContent = styled(motion.div)(
