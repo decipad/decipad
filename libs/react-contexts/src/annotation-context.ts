@@ -8,5 +8,5 @@ export type AnnotationArray = NonNullable<
 export const AnnotationsContext = createContext<{
   annotations: AnnotationArray;
   articleRef: React.RefObject<HTMLElement>;
-  scenarioId: string | undefined;
+  scenarioId: string | null;
 } | null>(null);

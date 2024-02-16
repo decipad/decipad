@@ -94,7 +94,7 @@ export const Notebook: FC = () => {
                   ? {
                       annotations: annotations.data.getAnnotationsByPadId,
                       articleRef,
-                      scenarioId,
+                      scenarioId: scenarioId || null,
                     }
                   : null
               }

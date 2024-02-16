@@ -7,7 +7,7 @@ import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
 import { anonUsers } from '@decipad/services';
 import assert from 'assert';
-import scenarioResolvers, { createScenario } from '../scenarios/resolvers';
+import { createScenario } from '../scenarios/resolvers';
 
 const { create: createAnonUser } = anonUsers;
 
@@ -100,22 +100,13 @@ const resolvers: Resolvers = {
       }
 
       // Anon users can't add annotations to default scenario, so we have to create a new one for them if none is selected
-      console.log('user', user);
-      console.log('anonUser', anonUser);
-      console.log('isAnonUser', isAnonUser);
-      console.log('scenarioId', scenarioId);
       if (isAnonUser && !scenarioId) {
-        console.log('about to create a scenario');
         const scenario = await createScenario(
           _,
           { padId },
           { ...context, anonUser }
         );
         scenarioId = scenario.id;
-        console.log(
-          `Created scenario for anon user: ${scenario.scenario_name}`
-        );
-        console.log('scenario', scenario);
       }
 
       const annotation: AnnotationRecord = {

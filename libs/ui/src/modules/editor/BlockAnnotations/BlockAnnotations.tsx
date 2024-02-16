@@ -218,7 +218,7 @@ const NewAnnotation = ({
   notebookId: string;
   showNewAnnotation: boolean;
   setShowNewAnnotation: (value: boolean) => void;
-  scenarioId?: string;
+  scenarioId: string | null;
 }) => {
   const toast = useToast();
   const [annotation, setAnnotation] = useState<string>('');
@@ -374,7 +374,7 @@ export const BlockAnnotations = ({
       }}
     >
       {blockAnnotations.map((annotation) => {
-        if (annotation.scenario_id !== ctx.scenarioId) {
+        if (annotation.scenario_id != ctx.scenarioId) {
           return null;
         }
 
