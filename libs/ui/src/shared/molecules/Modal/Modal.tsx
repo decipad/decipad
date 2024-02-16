@@ -37,7 +37,7 @@ const ModalContent: FC<ModalContentProps> = ({
             <Styled.ModalHeader>
               <Styled.ModalTitle>{title}</Styled.ModalTitle>
               <Dialog.Close asChild>
-                <Styled.ModalCloseButton>
+                <Styled.ModalCloseButton data-testid="closable-modal">
                   <Close />
                 </Styled.ModalCloseButton>
               </Dialog.Close>
