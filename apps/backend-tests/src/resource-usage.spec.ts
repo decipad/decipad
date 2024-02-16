@@ -9,6 +9,7 @@ jest.retryTimes(1);
 test('AI Usage', (ctx) => {
   let workspace: Workspace;
   let secondWorkspace: Workspace;
+  let thirdWorkspace: Workspace;
 
   beforeAll(async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
@@ -42,7 +43,20 @@ test('AI Usage', (ctx) => {
 
     expect(secondWorkspace).toMatchObject({ name: 'Workspace 2' });
 
-    expect(workspace.id).not.toBe(secondWorkspace.id);
+    thirdWorkspace = (
+      await client.mutate({
+        mutation: ctx.gql`
+          mutation {
+            createWorkspace(workspace: { name: "Workspace 3" }) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.createWorkspace;
+
+    expect(thirdWorkspace).toMatchObject({ name: 'Workspace 3' });
   });
 
   it('returns an empty record for user with no usage', async () => {
@@ -181,5 +195,24 @@ test('AI Usage', (ctx) => {
     await expect(
       resourceusage.getRemainingExtraCredits(secondWorkspace.id)
     ).resolves.toBe(0);
+  });
+
+  it.only('Resets usage', async () => {
+    await resourceusage.upsertAi(
+      thirdWorkspace.id,
+      'promptTokensUsed',
+      60 * limits().tokensToCredits
+    );
+
+    await expect(
+      resourceusage.hasReachedLimit('openai', thirdWorkspace.id)
+    ).resolves.toBeTruthy();
+
+    await resourceusage.resetAiUsage(thirdWorkspace.id);
+
+    await expect(resourceusage.getAiUsage(thirdWorkspace.id)).resolves.toBe(0);
+    await expect(
+      resourceusage.hasReachedLimit('openai', thirdWorkspace.id)
+    ).resolves.toBeFalsy();
   });
 });

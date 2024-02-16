@@ -448,14 +448,7 @@ export async function getUsageRecord(
 // ============================================================
 // Resetting methods
 //
-// TODO: Post payments
-//
-// Currently, we just take the existing records in usage tables,
-// and reset the count down to 0, but this means we have no past
-// records from the user.
-//
-// We should have `completed` field in `resourceusage` where we
-// `archive` the record.
+// Be very careful when using these.
 // ============================================================
 
 export async function resetQueryCount(workspaceId: string): Promise<void> {
@@ -470,6 +463,56 @@ export async function resetQueryCount(workspaceId: string): Promise<void> {
       ...queryExecutionRecord,
       query_reset_date: timestamp(),
       queryCount: 0,
+    });
+  }
+}
+
+/**
+ * Resets AI usage for a workspace.
+ *
+ * It does this by changing the primary key and adding: `expired` to the end.
+ */
+export async function resetAiUsage(workspaceId: string): Promise<void> {
+  const data = await tables();
+
+  // gots to change the primary key as well
+  const [prompt, completion] = await data.resourceusages.batchGet([
+    getKey(
+      'openai/gpt-4-1106-preview/promptTokensUsed/workspaces',
+      workspaceId
+    ),
+    getKey(
+      'openai/gpt-4-1106-preview/completionTokensUsed/workspaces',
+      workspaceId
+    ),
+  ]);
+
+  if (prompt != null) {
+    //
+    // Got to do this to change the primary key of the record.
+    // Ideally this would be transaction as well. Ask Pedro.
+    //
+
+    await data.resourceusages.delete({ id: prompt.id });
+
+    await data.resourceusages.put({
+      ...prompt,
+      id: getKey(
+        'openai/gpt-4-1106-preview/promptTokensUsed/workspaces/expired',
+        workspaceId
+      ),
+    });
+  }
+
+  if (completion != null) {
+    await data.resourceusages.delete({ id: completion.id });
+
+    await data.resourceusages.put({
+      ...completion,
+      id: getKey(
+        'openai/gpt-4-1106-preview/completionTokensUsed/workspaces/expired',
+        workspaceId
+      ),
     });
   }
 }

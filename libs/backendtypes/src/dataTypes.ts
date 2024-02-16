@@ -777,6 +777,7 @@ type AiExtraCreditsKeyWithoutID = `openai/extra-credits/null/workspaces`;
 
 export type AiResourceUsageKeyWithoutID =
   | `openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}`
+  | `openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}/expired`
   | AiExtraCreditsKeyWithoutID;
 
 export type AiResourceUsageKey = `${AiResourceUsageKeyWithoutID}/${string}`;
