@@ -29,7 +29,7 @@ jobs:
 
       - name: Cache Yarn dependencies
         id: cache-dependencies
-        uses: actions/cache@v2
+        uses: buildjet/cache@v4
         with:
           path: |
             .yarn/cache
@@ -49,6 +49,10 @@ jobs:
       - name: Install Dependencies
         if: steps.cache-dependencies.outputs.cache-hit != 'true'
         run: yarn install --ignore-engines --ignore=apps/docs
+
+      - name: Set cache key output
+        id: set-cache-key
+        run: echo "cache-key=${{ steps.cache-dependencies.outputs.cache-key }}" >> $GITHUB_OUTPUT
 
   test:
     needs: setup
@@ -70,7 +74,7 @@ jobs:
           node-version: 18.x
 
       - name: Restore Yarn cache
-        uses: buildjet/cache@v2
+        uses: buildjet/cache@v4
         with:
           path: |
             .yarn/cache
