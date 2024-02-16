@@ -23,7 +23,12 @@ export const EditDataConnectionsModal: React.FC<
     .connections({});
 
   return (
-    <Modal title="Data Connections" onClose={onClose} defaultOpen={true}>
+    <Modal
+      title="Data Connections"
+      size="xl"
+      onClose={onClose}
+      defaultOpen={true}
+    >
       <div css={modalWrapper}>
         <TabsRoot css={fullWidth}>
           <TabsList>
@@ -58,7 +63,7 @@ const modalWrapper = css({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
-  width: '740px',
+  width: '100%',
   height: '580px',
   gap: '20px',
 });

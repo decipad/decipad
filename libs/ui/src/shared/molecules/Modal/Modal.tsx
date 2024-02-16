@@ -6,7 +6,7 @@ import * as Styled from './styles';
 import { Close } from 'libs/ui/src/icons';
 
 type ModalContentProps = {
-  readonly children: ReactNode;
+  readonly children?: ReactNode | ReactNode[];
   readonly title?: string;
   readonly testId?: string;
   readonly size?: keyof typeof Styled.sizes;
