@@ -40,6 +40,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-yarn-
 
+      - name: Set cache key output
+        id: set-output
+        run: echo "::set-output name=cache-key::${{ steps.cache-dependencies.outputs.cache-hit == 'true' && 'cache-hit' || runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}"
+
       - name: Use Node.js 18.x
         uses: buildjet/setup-node@v4
         with:
