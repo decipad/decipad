@@ -92,7 +92,10 @@ export const getVariableValidationErrorMessage = ({
   varName: string;
   varExists: boolean;
 }): string | undefined => {
-  if (stripOffInvalidIdentifierCharacters(varName) !== varName) {
+  if (
+    stripOffInvalidIdentifierCharacters(varName.replaceAll(' ', '')) !==
+    varName.replaceAll(' ', '')
+  ) {
     return variableValidationErrors.varInvalid;
   }
 
