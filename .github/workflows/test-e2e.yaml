@@ -2,8 +2,6 @@ name: 🔬 Run E2E Tests
 
 on:
   push:
-    # Since Percy will auto-approve main, it'll become the new baseline for
-    # future PRs.
     branches: [main]
     paths-ignore:
       - '.husky/**'
@@ -17,6 +15,7 @@ on:
       - '.vscode/**'
       - '.yarn/**'
       - 'apps/docs/**'
+
 env:
   PERCY_PARALLEL_NONCE: ${{ github.run_id }}-${{ github.run_number }}-${{ github.run_attempt }}
 
@@ -32,11 +31,20 @@ jobs:
     strategy:
       matrix:
         node-version: [18.x]
-        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
         shard: [1, 2]
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Cache Yarn dependencies
+        uses: buildjet/cache@v4
+        with:
+          path: |
+            ~/.cache/yarn
+            **/node_modules
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
 
       - name: Use Node.js ${{ matrix.node-version }}
         uses: buildjet/setup-node@v4
@@ -81,6 +89,7 @@ jobs:
           name: all-blob-reports
           path: /home/runner/actions-runner/_work/decipad/decipad/blob-report
           retention-days: 1
+
       - name: Finalize Percy
         env:
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
@@ -89,7 +98,6 @@ jobs:
 
   merge-reports:
     name: 📋 Create Report
-    # merge reports after playwright-tests, even if some shards have failed
     if: failure()
     needs: [build]
 
@@ -99,6 +107,17 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
+
+      - name: Cache Yarn dependencies
+        uses: buildjet/cache@v4
+        with:
+          path: |
+            ~/.cache/yarn
+            **/node_modules
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
+
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
@@ -113,8 +132,9 @@ jobs:
           name: all-blob-reports
           path: all-blob-reports
 
-      - name: Merge Girhub Report
+      - name: Merge GitHub Report
         run: npx playwright merge-reports --reporter github ./all-blob-reports
+
       - name: Merge into HTML Report
         run: npx playwright merge-reports --reporter html ./all-blob-reports
 
@@ -128,8 +148,7 @@ jobs:
   notify:
     name: Discord Notification
     runs-on: ubuntu-latest
-    needs: # make sure the notification is sent AFTER the jobs you want included have completed
-      - build
+    needs: [build]
     if: ${{ failure() && github.ref == 'refs/heads/main' }}
 
     steps:
