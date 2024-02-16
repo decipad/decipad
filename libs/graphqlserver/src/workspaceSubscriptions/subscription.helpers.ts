@@ -118,6 +118,17 @@ export const updateStripeIfNeeded = async (
     await stripe.subscriptionItems.update(subscriptionItemID, {
       quantity: newQuantity,
     });
+
+    await track(event, {
+      event: 'update Stripe subscription seats',
+      properties: {
+        stripeSubscriptionId: subscription.id,
+        previousQuantity: previousQuantity?.toString(),
+        newQuantity: newQuantity.toString(),
+        workspaceId,
+        plan: workspacePlan,
+      },
+    });
   } else if (subs.seats && workspace?.isPremium) {
     if (newQuantity < subs.seats) {
       // nothing to do
@@ -152,18 +163,20 @@ export const updateStripeIfNeeded = async (
         quantity: nrOfAdditionalSeats,
       });
     }
-  }
 
-  await track(event, {
-    event: 'update Stripe subscription seats',
-    properties: {
-      stripeSubscriptionId: subscription.id,
-      previousQuantity: previousQuantity?.toString(),
-      newQuantity: newQuantity.toString(),
-      workspaceId,
-      plan: workspacePlan,
-    },
-  });
+    if (nrOfAdditionalSeats > 0) {
+      await track(event, {
+        event: 'update Stripe subscription seats',
+        properties: {
+          stripeSubscriptionId: subscription.id,
+          previousQuantity: (nrOfAdditionalSeats - 1).toString(),
+          newQuantity: nrOfAdditionalSeats.toString(),
+          workspaceId,
+          plan: workspacePlan,
+        },
+      });
+    }
+  }
 };
 
 export const cancelStripeSubscription = async (subscriptionId: ID) => {
