@@ -63,7 +63,6 @@ jobs:
       - name: Get installed Playwright version
         id: playwright-version
         run: |
-          npm install @playwright/test
           PLAYWRIGHT_VERSION=$(node -p "require('@playwright/test/package.json').version")
           echo "PLAYWRIGHT_VERSION=$PLAYWRIGHT_VERSION" >> $GITHUB_ENV
 
