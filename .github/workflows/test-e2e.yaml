@@ -74,6 +74,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
 
+      - name: Print eslint-plugin-playwright version
+        run: yarn list --depth=0 | grep eslint-plugin-playwright
+
       - name: Build Back-End
         run: yarn build:backend
 
