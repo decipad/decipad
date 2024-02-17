@@ -55,9 +55,7 @@ test('workspace permissions', async ({
 
     await anotherRandomFreeUser.page.getByTestId('list-notebook-title').click();
     await anotherRandomFreeUser.notebook.waitForEditorToLoad();
-    await anotherRandomFreeUser.notebook.checkNotebookTitle(
-      'Test Notepad45345345'
-    );
+    await anotherRandomFreeUser.notebook.checkNotebookTitle('Test Notepad');
 
     await expect(
       anotherRandomFreeUser.page.getByTestId('editor-title')
