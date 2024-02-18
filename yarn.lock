@@ -22420,14 +22420,13 @@ got@^9.6.0:
     to-readable-stream "^1.0.0"
     url-parse-lax "^3.0.0"
 
-gpt-tokens@^1.2.0:
-  version "1.2.0"
-  resolved "https://registry.yarnpkg.com/gpt-tokens/-/gpt-tokens-1.2.0.tgz#ae05c205002726d862d379c7ca05f8d6c7953226"
-  integrity sha512-bi39NLFhuvDo3dZxtyz1ayznwb/bMq+mOrhZ/kK1Jta9+fpou/h3LA7ZtsiZVzlbSEd4oQXrN74yEAyv2F1xuw==
+gpt-tokens@^1.3.2:
+  version "1.3.2"
+  resolved "https://registry.yarnpkg.com/gpt-tokens/-/gpt-tokens-1.3.2.tgz#9fdf42ec5de1e2192a66a145899e2127db29d8a5"
+  integrity sha512-kef4GajN/a5tJrx5JK4ujctbIHxOXyyd+I+NNbD0mYG5ZaHkkV3EsjL8r3hi3wOGF41/3n40LtNVBDga333dYw==
   dependencies:
     decimal.js "^10.4.3"
-    js-tiktoken "^1.0.7"
-    openai "^4.6.1"
+    js-tiktoken "^1.0.10"
     openai-chat-tokens "^0.2.8"
 
 graceful-fs@4.2.10:
@@ -25390,10 +25389,10 @@ js-string-escape@^1.0.1:
   resolved "https://registry.yarnpkg.com/js-string-escape/-/js-string-escape-1.0.1.tgz#e2625badbc0d67c7533e9edc1068c587ae4137ef"
   integrity sha512-Smw4xcfIQ5LVjAOuJCvN/zIodzA/BBSsluuoSykP+lUvScIi4U6RJLfwHet5cxFnCswUjISV8oAXaqaJDY3chg==
 
-js-tiktoken@^1.0.7, js-tiktoken@^1.0.8:
-  version "1.0.8"
-  resolved "https://registry.yarnpkg.com/js-tiktoken/-/js-tiktoken-1.0.8.tgz#21ab8ae222e71226b2ef0d2f4b507fb10d66a114"
-  integrity sha512-r7XK3E9/I+SOrbAGqb39pyO/rHAS1diAOSRAvaaLfHgXjkUSK9AiSd+r84Vn2f/GvXJYRAxKj8NHrUvqlaH5qg==
+js-tiktoken@^1.0.10, js-tiktoken@^1.0.7, js-tiktoken@^1.0.8:
+  version "1.0.10"
+  resolved "https://registry.yarnpkg.com/js-tiktoken/-/js-tiktoken-1.0.10.tgz#2b343ec169399dcee8f9ef9807dbd4fafd3b30dc"
+  integrity sha512-ZoSxbGjvGyMT13x6ACo9ebhDha/0FHdKA+OsQcMOWcm1Zs7r90Rhk5lhERLzji+3rA7EKpXCgwXcM5fF3DMpdA==
   dependencies:
     base64-js "^1.5.1"
 
@@ -28897,7 +28896,7 @@ openai-chat-tokens@^0.2.8:
   dependencies:
     js-tiktoken "^1.0.7"
 
-openai@^4.24.2, openai@^4.28.0, openai@^4.6.1:
+openai@^4.24.2, openai@^4.28.0:
   version "4.28.0"
   resolved "https://registry.yarnpkg.com/openai/-/openai-4.28.0.tgz#ded00e3d98c25758b5406c9675ec27a957e00930"
   integrity sha512-JM8fhcpmpGN0vrUwGquYIzdcEQHtFuom6sRCbbCM6CfzZXNuRk33G7KfeRAIfnaCxSpzrP5iHtwJzIm6biUZ2Q==
