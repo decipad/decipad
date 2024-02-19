@@ -53,7 +53,7 @@ jobs:
         if: steps.cache-check.outputs.restored != 'true'
 
       - name: Install Playwright
-        uses: ./.github/workflows/install-playwright.yml
+        uses: ./.github/workflows/jobs/install-playwright.yml
 
       - name: Build Back-End
         run: yarn build:backend
