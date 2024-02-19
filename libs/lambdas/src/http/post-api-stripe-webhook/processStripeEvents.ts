@@ -54,8 +54,6 @@ export const processSessionComplete = async (
     metadata,
   } = event.data.object as Stripe.Checkout.Session;
 
-  console.log(JSON.stringify(event.data.object, null, 2));
-
   const data = await tables();
   let plan: z.infer<typeof validatePlanName> = 'free';
 
