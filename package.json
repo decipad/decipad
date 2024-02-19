@@ -160,7 +160,7 @@
     "@storybook/core-server": "7.6.1",
     "@storybook/react": "7.6.1",
     "@stripe/react-stripe-js": "^2.5.0",
-    "@stripe/stripe-js": "^2.4.0",
+    "@stripe/stripe-js": "^3.0.3",
     "@swc/core": "^1.4.0",
     "@swc/jest": "^0.2.29",
     "@swc/plugin-emotion": "^2.5.119",
@@ -394,7 +394,7 @@
     "workbox-webpack-plugin": "7.0.0",
     "y-protocols": "1.0.5",
     "yaml": "^2.3.3",
-    "yjs": "13.6.2",
+    "yjs": "13.6.12",
     "zod": "^3.22.4",
     "zod-openapi": "^2.13.0",
     "zustand": "4.5.0"
