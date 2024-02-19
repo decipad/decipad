@@ -92,7 +92,7 @@ export class User {
   async createNewNotebook() {
     await this.workspace.createNewNotebook();
     await this.aiAssistant.closePannel();
-    await this.page.waitForSelector('[data-slate-editor] h1');
+    await this.notebook.waitForEditorToLoad();
   }
 
   async navigateToNotebook(notebookId: string) {
