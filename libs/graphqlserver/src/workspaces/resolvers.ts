@@ -31,6 +31,7 @@ import { WorkspaceRecord } from '@decipad/backendtypes';
 import by from 'libs/graphqlresource/src/utils/by';
 import { padResource } from '../pads/padResource';
 import Boom from '@hapi/boom';
+import { app } from '@decipad/backend-config';
 
 const workspaces = resource('workspace');
 
@@ -170,6 +171,11 @@ const resolvers: Resolvers = {
     },
     async createWorkspace(_, { workspace }, context) {
       const user = requireUser(context);
+
+      if (app().environment === 'production') {
+        throw Boom.forbidden('Users cannot create new workspaces directly');
+      }
+
       return WorkspaceRecordToWorkspace(
         await createWorkspace2(workspace, user)
       );
