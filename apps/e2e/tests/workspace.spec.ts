@@ -327,7 +327,7 @@ test('reader and collaborator permissions', async ({
 
   await test.step('invite reader and collaborator to notebook', async () => {
     await premiumUser.goToWorkspace();
-    await premiumUser.workspace.newWorkspace('@n1n team');
+    await premiumUser.workspace.newWorkspaceWithPlan('team');
 
     await premiumUser.newNotebook.click();
     await premiumUser.notebook.inviteUser(randomFreeUser.email, 'reader');
@@ -358,7 +358,6 @@ test('reader and collaborator permissions', async ({
     ).toBeFalsy();
   });
 
-  /*
   // Requirements are different, random free user shouldn't be
   // able to invite to notebooks
   await test.step('collaborator checks', async () => {
@@ -387,5 +386,4 @@ test('reader and collaborator permissions', async ({
       'edited by collaborator'
     );
   });
-  */
 });

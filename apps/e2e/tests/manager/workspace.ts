@@ -68,6 +68,23 @@ export class Workspace {
   }
 
   /**
+   * Create a new workspace with the specified plan type.
+   *
+   * @param {string} type - The type of plan for the workspace ('free', 'pro', 'personal', 'team', or 'enterprise').
+   * @returns {string} The URL of the newly created workspace.
+   *
+   * @example
+   * ```js
+   * const newWorkspaceURL = workspace.newWorkspaceWithPlan('pro');
+   * ```
+   */
+  async newWorkspaceWithPlan(
+    type: 'free' | 'pro' | 'personal' | 'team' | 'enterprise' = 'free'
+  ) {
+    await this.newWorkspace(`@n1n ${type}`);
+  }
+
+  /**
    * Update default Workspace ID
    *
    * **Usage**

@@ -515,7 +515,7 @@ test('check collaborator duplicate single workspace', async ({
 
   await test.step('create team workspace, so you can invite collaborators', async () => {
     await testUserPage.goto('/');
-    await testUserWorkspace.newWorkspace('@n1n team');
+    await testUserWorkspace.newWorkspaceWithPlan('team');
     await testUserWorkspace.clickNewPadButton();
   });
 
@@ -568,7 +568,7 @@ test('check collaborator duplicate mulpliple workspaces', async ({
 
   await test.step('create team workspace, so you can invite collaborators', async () => {
     await testUserPage.goto('/');
-    await testUserWorkspace.newWorkspace('@n1n team');
+    await testUserWorkspace.newWorkspaceWithPlan('team');
     await testUserWorkspace.clickNewPadButton();
   });
 
