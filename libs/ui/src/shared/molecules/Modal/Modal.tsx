@@ -140,6 +140,30 @@ const ControlledModal = ({
 
 type ModalProps = ControlledModalProps | UncontrolledModalProps;
 
+/**
+ * Modal Component
+ *
+ * This component renders a modal dialog box. It can operate in either a controlled
+ * or uncontrolled mode. In controlled mode, the visibility of the modal is managed
+ * by the parent component through 'open' and 'onOpenChange' props. In uncontrolled
+ * mode, the modal manages its own state internally.
+ *
+ * @example
+ * // Controlled usage
+ * <Modal
+ *   open={open}
+ *   onOpenChange={handleOpenChange}
+ * >
+ *   <p>Modal Content Here</p>
+ * </Modal>
+ *
+ * @example
+ * // Uncontrolled usage
+ * <Modal>
+ *   <p>Modal Content Here</p>
+ * </Modal>
+ */
+
 export const Modal = ({
   children,
   ...props

@@ -1,13 +1,7 @@
 import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
-import {
-  cssVar,
-  offBlack,
-  p14Medium,
-  transparency,
-} from 'libs/ui/src/primitives';
-import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
-// import * as Dialog from '@radix-ui/react-dialog';
+import { cssVar, offBlack, p14Medium, transparency } from '../../../primitives';
+import { deciOverflowYStyles } from '../../../styles/scrollbars';
 
 export const ModalOverlay = styled(motion.div)({
   backgroundColor: transparency(offBlack, 0.4).rgba,
