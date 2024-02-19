@@ -216,17 +216,6 @@ test('AI Usage', (ctx) => {
       resourceusage.hasReachedLimit('openai', thirdWorkspace.id)
     ).resolves.toBeFalsy();
 
-    // await expect(
-    //   resourceusage.getPreviousAiUsageRecord(thirdWorkspace.id)
-    // ).resolves.toMatchObject([
-    //   {
-    //     consumption: 60 * limits().tokensToCredits,
-    //     createdAt: expect.any(Number),
-    //     id: expect.any(String),
-    //     resource_uri: `/workspaces/${thirdWorkspace.id}`,
-    //   },
-    // ]);
-
     await expect(
       resourceusage.getPreviousAiUsageRecord(thirdWorkspace.id)
     ).resolves.toMatchObject([
