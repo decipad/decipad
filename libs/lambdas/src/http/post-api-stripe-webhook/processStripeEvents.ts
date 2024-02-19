@@ -8,7 +8,7 @@ import { limits } from '@decipad/backend-config';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
 import { z } from 'zod';
-import { resourceusage } from '@decipad/services';
+import { resourceusage, workspaces } from '@decipad/services';
 
 const VALID_SUBSCRIPTION_STATES = ['trialing', 'active'];
 
@@ -54,6 +54,8 @@ export const processSessionComplete = async (
     metadata,
   } = event.data.object as Stripe.Checkout.Session;
 
+  console.log(JSON.stringify(event.data.object, null, 2));
+
   const data = await tables();
   let plan: z.infer<typeof validatePlanName> = 'free';
 
@@ -87,10 +89,21 @@ export const processSessionComplete = async (
     throw Boom.badRequest('Webhook Error: subscription does not exist');
   }
 
-  const workspace = await data.workspaces.get({ id: client_reference_id });
+  let workspace = await data.workspaces.get({ id: client_reference_id });
 
   if (!workspace) {
-    throw Boom.badRequest('Webhook Error: workspace does not exist');
+    // If the workspace doesnt exist with client_reference_id,
+    // then it must be the ID of a user.
+
+    const user = await data.users.get({ id: client_reference_id });
+    if (user == null) {
+      throw Boom.badRequest('User is not valid');
+    }
+
+    workspace = await workspaces.create(
+      { name: `${user.name}'s Workspace` },
+      user
+    );
   }
 
   const wsSubscription = await data.workspacesubscriptions.get({
