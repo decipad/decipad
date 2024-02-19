@@ -24,6 +24,7 @@ import {
   EditWorkspaceModal,
   LoadingLogo,
   PaymentSubscriptionStatusModal,
+  PaywallModal,
   WorkspaceHero,
 } from '@decipad/ui';
 import { useIntercom } from '@decipad/react-utils';
@@ -438,10 +439,18 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             path={currentWorkspaceRoute.members.template}
             element={
               <LazyRoute>
-                <EditMembersModal
-                  onClose={() => navigate(currentWorkspaceRoute.$)}
-                  currentWorkspace={currentWorkspace}
-                />
+                {currentWorkspace.isPremium ? (
+                  <EditMembersModal
+                    onClose={() => navigate(currentWorkspaceRoute.$)}
+                    currentWorkspace={currentWorkspace}
+                  />
+                ) : (
+                  <PaywallModal
+                    onClose={() => navigate(currentWorkspaceRoute.$)}
+                    workspaceId={currentWorkspace.id}
+                    currentPlan={currentWorkspace.plan}
+                  />
+                )}
               </LazyRoute>
             }
           />
