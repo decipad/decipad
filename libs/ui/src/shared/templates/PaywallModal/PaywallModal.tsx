@@ -21,6 +21,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
       testId="upgrade-pro-modal"
     >
       <ModalContent>
+        <Subtitle>$15 per seat per month</Subtitle>
         <Section>
           <SectionHeading>Modeling Features</SectionHeading>
           <List>
@@ -76,6 +77,11 @@ const ModalContent = styled.div({
   width: '100%',
   position: 'relative',
   overflow: 'hidden',
+});
+
+export const Subtitle = styled.h3(p14Medium, {
+  color: cssVar('textSubdued'),
+  marginBottom: '24px',
 });
 
 const Section = styled.div({

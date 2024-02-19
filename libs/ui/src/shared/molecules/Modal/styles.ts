@@ -78,6 +78,11 @@ export const ModalCloseButton = styled.button({
   alignItems: 'center',
   justifyContent: 'center',
 
+  '& > svg': {
+    width: 16,
+    height: 16,
+  },
+
   '&:hover': {
     backgroundColor: cssVar('backgroundSubdued'),
   },
