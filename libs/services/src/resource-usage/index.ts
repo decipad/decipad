@@ -238,7 +238,7 @@ export async function upsertAi(
 
   const data = await tables();
 
-  incrementTableField(
+  await incrementTableField(
     data.resourceusages,
     getKey('openai/extra-credits/null/workspaces', workspaceId),
     CONSUMPTION,
