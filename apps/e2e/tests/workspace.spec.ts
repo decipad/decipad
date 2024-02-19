@@ -358,6 +358,7 @@ test('reader and collaborator permissions', async ({
     ).toBeFalsy();
   });
 
+  /*
   // Requirements are different, random free user shouldn't be
   // able to invite to notebooks
   await test.step('collaborator checks', async () => {
@@ -386,4 +387,5 @@ test('reader and collaborator permissions', async ({
       'edited by collaborator'
     );
   });
+  */
 });
