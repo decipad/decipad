@@ -497,7 +497,8 @@ export async function resetQueryCount(workspaceId: string): Promise<void> {
 /**
  * Resets AI usage for a workspace.
  *
- * It does this by changing the primary key and adding: `expired` to the end.
+ * It does this by taking the resource usage down to 0. (Subtracting current usage).
+ * And then adding a record to `resourceusagehistory`, which is a read only table.
  */
 export async function resetAiUsage(workspaceId: string): Promise<void> {
   const data = await tables();
