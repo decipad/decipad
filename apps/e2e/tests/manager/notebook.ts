@@ -1385,8 +1385,8 @@ export class Notebook {
     return clipboardText;
   }
 
-  async updateSlider(index: number, value: string) {
-    const sliderInput = this.page.getByTestId('widget-input').nth(index);
+  async updateSlider(name: string, value: string) {
+    const sliderInput = this.getSliderLocator(name);
     await sliderInput.waitFor({ state: 'visible' });
 
     // Selection sometimes isn't selected fully by a single click.
@@ -1401,5 +1401,15 @@ export class Notebook {
   async deleteBlock(index: number) {
     await this.page.getByTestId('drag-handle').nth(index).click();
     await this.page.getByRole('menuitem', { name: 'Delete' }).click();
+  }
+
+  getSliderLocator(name: string) {
+    return this.page
+      .getByTestId('widget-editor')
+      .filter({ hasText: new RegExp(name) });
+  }
+
+  getSliderValueLocator(name: string) {
+    return this.getSliderLocator(name).getByTestId('widget-input');
   }
 }
