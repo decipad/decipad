@@ -18,7 +18,7 @@ smoketest(
 
     await smoketest.step('create team workspace', async () => {
       await userA.goToWorkspace();
-      const url = await userA.workspace.newWorkspaceWithPlan('team');
+      const url = await userA.workspace.newWorkspace('smoke test @n1n.co team');
       await userA.page.goto(url);
     });
 
