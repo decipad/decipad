@@ -81,7 +81,8 @@ export class Workspace {
   async newWorkspaceWithPlan(
     type: 'free' | 'pro' | 'personal' | 'team' | 'enterprise' = 'free'
   ) {
-    await this.newWorkspace(`@n1n ${type}`);
+    const workspaceURL = await this.newWorkspace(`@n1n ${type}`);
+    return workspaceURL;
   }
 
   /**

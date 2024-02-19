@@ -18,9 +18,7 @@ smoketest(
 
     await smoketest.step('create team workspace', async () => {
       await userA.goToWorkspace();
-      // New naming of workspace to test stuff.
-      // We need this because free/pro users cannot invite users to notebook.
-      const url = await userA.workspace.newWorkspace('smoke test @n1n.co team');
+      const url = await userA.workspace.newWorkspaceWithPlan('team');
       await userA.page.goto(url);
     });
 
