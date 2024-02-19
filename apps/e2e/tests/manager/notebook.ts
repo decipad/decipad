@@ -1403,12 +1403,32 @@ export class Notebook {
     await this.page.getByRole('menuitem', { name: 'Delete' }).click();
   }
 
+  /**
+   * Return the locator to a slider with a specific name
+   *
+   * **Usage**
+   *
+   * ```js
+      let SliderValue = notebook.getSliderLocator('SliderName').getByTestId('widget-input');
+   * ```
+   */
   getSliderLocator(name: string) {
     return this.page
       .getByTestId('widget-editor')
       .filter({ hasText: new RegExp(name) });
   }
 
+  /**
+   * Return the locator to a value of a slider with a specific name
+   *
+   * **Usage**
+   *
+   * ```js
+   * await expect(
+      notebook.getSliderValueLocator('PriceUnit')
+    ).toContainText('20$');
+   * ```
+   */
   getSliderValueLocator(name: string) {
     return this.getSliderLocator(name).getByTestId('widget-input');
   }
