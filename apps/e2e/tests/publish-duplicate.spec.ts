@@ -382,7 +382,7 @@ test('duplicate in workspace with multiple workspaces', async ({
   });
 
   await test.step('new notebook', async () => {
-    await randomFreeUser.newNotebook.click();
+    await randomFreeUser.workspace.newNotebook.click();
     await notebook.waitForEditorToLoad();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.redirectDelay);
