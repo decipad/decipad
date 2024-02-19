@@ -45,9 +45,6 @@ extend type Mutation {
 extend type Pad {
   attachments: [Attachment!]!
 }
-extend type Mutation {
-  pretendUser(userId: ID!): Boolean
-}
 type Query {
   version: String
 }
@@ -163,7 +160,6 @@ type User {
   email: String
   image: String
   createdAt: DateTime
-  hideChecklist: Boolean
   onboarded: Boolean
   emailValidatedAt: DateTime
 }
@@ -437,7 +433,7 @@ type ResourceUsage {
   id: ID!
   resourceType: ResourceTypes!
   consumption: Int!
-  quotaLimit: Int!
+  originalAmount: Int
 }
 
 type NewResourceQuotaLimit {
@@ -688,7 +684,6 @@ extend type Query {
 input UserInput {
   name: String
   description: String
-  hideChecklist: Boolean
   onboarded: Boolean
   image: String
 }
@@ -711,12 +706,10 @@ input UsernameInput {
 
 extend type Query {
   self: User
-  selfFulfilledGoals: [String!]!
 }
 
 extend type Mutation {
   updateSelf(props: UserInput!): User!
-  fulfilGoal(props: GoalFulfilmentInput!): Boolean! ## returns false if already fulfilled
   setUsername(props: UsernameInput!): Boolean! ## returns false if another user with that name already exists
 }
 type WorkspaceExecutedQuery {
@@ -733,6 +726,52 @@ extend type Mutation {
 
 extend type Workspace {
   workspaceExecutedQuery: WorkspaceExecutedQuery
+}
+enum SubscriptionStatus {
+  active
+  canceled
+  unpaid
+  trialing
+  incomplete
+  incomplete_expired
+  past_due
+  paused
+}
+
+enum SubscriptionPlansNames {
+  free
+  # Pro and personal are basically the same
+  # Only that pro is legacy
+  pro
+  personal
+  team
+  enterprise
+}
+
+enum SubscriptionPaymentStatus {
+  paid
+  unpaid
+  no_payment_required
+}
+
+type WorkspaceSubscription {
+  id: String!
+  paymentStatus: SubscriptionPaymentStatus!
+  paymentLink: String!
+  status: SubscriptionStatus
+  workspace: Workspace
+  seats: Int
+  credits: Int
+  queries: Int
+  storage: Int
+}
+
+extend type Mutation {
+  syncWorkspaceSeats(id: ID!): WorkspaceSubscription!
+}
+
+extend type Workspace {
+  workspaceSubscription: WorkspaceSubscription
 }
 input WorkspaceInput {
   name: String!
@@ -786,51 +825,5 @@ extend type Mutation {
 
 extend type Subscription {
   workspacesChanged: WorkspacesChanges!
-}
-enum SubscriptionStatus {
-  active
-  canceled
-  unpaid
-  trialing
-  incomplete
-  incomplete_expired
-  past_due
-  paused
-}
-
-enum SubscriptionPlansNames {
-  free
-  # Pro and personal are basically the same
-  # Only that pro is legacy
-  pro
-  personal
-  team
-  enterprise
-}
-
-enum SubscriptionPaymentStatus {
-  paid
-  unpaid
-  no_payment_required
-}
-
-type WorkspaceSubscription {
-  id: String!
-  paymentStatus: SubscriptionPaymentStatus!
-  paymentLink: String!
-  status: SubscriptionStatus
-  workspace: Workspace
-  seats: Int
-  credits: Int
-  queries: Int
-  storage: Int
-}
-
-extend type Mutation {
-  syncWorkspaceSeats(id: ID!): WorkspaceSubscription!
-}
-
-extend type Workspace {
-  workspaceSubscription: WorkspaceSubscription
 }
 `;
