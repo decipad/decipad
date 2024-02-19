@@ -89,12 +89,21 @@ export const processSessionComplete = async (
     throw Boom.badRequest('Webhook Error: subscription does not exist');
   }
 
+  //
+  // client_reference_id could be 2 things:
+  // - workspaceID
+  // - userID
+  //
+  // First, we check if it is a workspace ID, if so we simply create a subscription
+  // and link it to that workspace.
+  //
+  // If its a userID, we create a workspace and insert the user into the workspace as an admin.
+  // And then add the subscription to this brain new workspace.
+  //
+
   let workspace = await data.workspaces.get({ id: client_reference_id });
 
-  if (!workspace) {
-    // If the workspace doesnt exist with client_reference_id,
-    // then it must be the ID of a user.
-
+  if (workspace == null) {
     const user = await data.users.get({ id: client_reference_id });
     if (user == null) {
       throw Boom.badRequest('User is not valid');
