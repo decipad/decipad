@@ -534,14 +534,6 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   dataSourceName?: string;
 }
 
-// User goals
-export interface UserGoalRecord extends TableRecordBase {
-  id: string;
-  user_id: ID;
-  goalName: string;
-  fulfilledAt: number;
-}
-
 export interface SecretRecord extends TableRecordBase {
   name: string;
   workspace_id: ID;
@@ -654,11 +646,11 @@ export interface EnhancedDataTables {
   fileattachments: EnhancedDataTable<FileAttachmentRecord>;
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
-  usergoals: DataTable<UserGoalRecord>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
+  resourceusagehistory: EnhancedDataTable<ResourceUsageHistoryRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -762,6 +754,19 @@ export interface ResourceUsageRecord extends TableRecordBase {
   // Applicable for `extra credit` plans, where you need to know how
   // much you can go up to.
   originalAmount?: number;
+}
+
+export interface ResourceUsageHistoryRecord extends TableRecordBase {
+  // /workspace/{id}
+  resource_uri: string;
+
+  // same as `ResourceUsageRecord` key
+  resourceusage_id: string;
+
+  createdAt: number;
+  consumption: number;
+
+  timePeriod: 'month';
 }
 
 // =================    RESOURCE USAGE    =================

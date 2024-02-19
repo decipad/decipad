@@ -1,3 +1,4 @@
+/* eslint-disable jest/no-disabled-tests */
 import { limits } from '@decipad/backend-config';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import { Workspace } from '@decipad/graphqlserver-types';
@@ -9,6 +10,7 @@ jest.retryTimes(1);
 test('AI Usage', (ctx) => {
   let workspace: Workspace;
   let secondWorkspace: Workspace;
+  let thirdWorkspace: Workspace;
 
   beforeAll(async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
@@ -42,7 +44,20 @@ test('AI Usage', (ctx) => {
 
     expect(secondWorkspace).toMatchObject({ name: 'Workspace 2' });
 
-    expect(workspace.id).not.toBe(secondWorkspace.id);
+    thirdWorkspace = (
+      await client.mutate({
+        mutation: ctx.gql`
+          mutation {
+            createWorkspace(workspace: { name: "Workspace 3" }) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.createWorkspace;
+
+    expect(thirdWorkspace).toMatchObject({ name: 'Workspace 3' });
   });
 
   it('returns an empty record for user with no usage', async () => {
@@ -181,5 +196,84 @@ test('AI Usage', (ctx) => {
     await expect(
       resourceusage.getRemainingExtraCredits(secondWorkspace.id)
     ).resolves.toBe(0);
+  });
+
+  it('Resets usage', async () => {
+    await resourceusage.upsertAi(
+      thirdWorkspace.id,
+      'promptTokensUsed',
+      60 * limits().tokensToCredits
+    );
+
+    await expect(
+      resourceusage.hasReachedLimit('openai', thirdWorkspace.id)
+    ).resolves.toBeTruthy();
+
+    await resourceusage.resetAiUsage(thirdWorkspace.id);
+
+    await expect(resourceusage.getAiUsage(thirdWorkspace.id)).resolves.toBe(0);
+    await expect(
+      resourceusage.hasReachedLimit('openai', thirdWorkspace.id)
+    ).resolves.toBeFalsy();
+
+    await expect(
+      resourceusage.getPreviousAiUsageRecord(thirdWorkspace.id)
+    ).resolves.toMatchObject([
+      {
+        createdAt: expect.any(Number),
+        id: expect.any(String),
+        resourceusage_id: expect.any(String),
+        consumption: 120000,
+        resource_uri: `/workspace/${thirdWorkspace.id}`,
+        timePeriod: 'month',
+      },
+    ]);
+  });
+
+  it('Can reset multiple times', async () => {
+    await resourceusage.upsertAi(
+      thirdWorkspace.id,
+      'completionTokensUsed',
+      70 * limits().tokensToCredits
+    );
+
+    await expect(
+      resourceusage.hasReachedLimit('openai', thirdWorkspace.id)
+    ).resolves.toBeTruthy();
+    await resourceusage.resetAiUsage(thirdWorkspace.id);
+    await expect(
+      resourceusage.hasReachedLimit('openai', thirdWorkspace.id)
+    ).resolves.toBeFalsy();
+
+    await expect(
+      resourceusage.getPreviousAiUsageRecord(thirdWorkspace.id)
+    ).resolves.toMatchObject(
+      expect.arrayContaining([
+        {
+          createdAt: expect.any(Number),
+          id: expect.any(String),
+          resourceusage_id: expect.any(String),
+          consumption: 140000,
+          resource_uri: `/workspace/${thirdWorkspace.id}`,
+          timePeriod: 'month',
+        },
+        {
+          createdAt: expect.any(Number),
+          id: expect.any(String),
+          resourceusage_id: expect.any(String),
+          consumption: 0,
+          resource_uri: `/workspace/${thirdWorkspace.id}`,
+          timePeriod: 'month',
+        },
+        {
+          createdAt: expect.any(Number),
+          id: expect.any(String),
+          resourceusage_id: expect.any(String),
+          consumption: 120000,
+          resource_uri: `/workspace/${thirdWorkspace.id}`,
+          timePeriod: 'month',
+        },
+      ])
+    );
   });
 });
