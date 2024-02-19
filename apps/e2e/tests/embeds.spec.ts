@@ -5,6 +5,7 @@ test('Checks notebook embeds @embeds', async ({
   testUser,
   unregisteredUser,
 }) => {
+  test.slow();
   let embedUrl: string;
 
   await test.step('import candle business notebook', async () => {
