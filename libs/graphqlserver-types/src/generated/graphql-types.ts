@@ -226,6 +226,7 @@ export type Mutation = {
   updateExternalDataSource?: Maybe<ExternalDataSource>;
   updateExtraAiAllowance?: Maybe<NewResourceQuotaLimit>;
   updatePad: Pad;
+  updateScenario?: Maybe<Scenario>;
   updateSecret: Secret;
   updateSectionInWorkspace?: Maybe<Scalars['Boolean']['output']>;
   updateSelf: User;
@@ -576,6 +577,12 @@ export type MutationUpdatePadArgs = {
 };
 
 
+export type MutationUpdateScenarioArgs = {
+  id: Scalars['String']['input'];
+  scenario_name: Scalars['String']['input'];
+};
+
+
 export type MutationUpdateSecretArgs = {
   secret: Scalars['String']['input'];
   secretId: Scalars['ID']['input'];
@@ -887,6 +894,7 @@ export type Scenario = {
   id: Scalars['ID']['output'];
   pad_id: Scalars['String']['output'];
   scenario_name?: Maybe<Scalars['String']['output']>;
+  user_id: Scalars['String']['output'];
 };
 
 export type Secret = {
@@ -1585,6 +1593,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   updateExternalDataSource?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationUpdateExternalDataSourceArgs, 'dataSource' | 'id'>>;
   updateExtraAiAllowance?: Resolver<Maybe<ResolversTypes['NewResourceQuotaLimit']>, ParentType, ContextType, RequireFields<MutationUpdateExtraAiAllowanceArgs, 'paymentMethodId' | 'resourceId' | 'resourceType'>>;
   updatePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationUpdatePadArgs, 'id' | 'pad'>>;
+  updateScenario?: Resolver<Maybe<ResolversTypes['Scenario']>, ParentType, ContextType, RequireFields<MutationUpdateScenarioArgs, 'id' | 'scenario_name'>>;
   updateSecret?: Resolver<ResolversTypes['Secret'], ParentType, ContextType, RequireFields<MutationUpdateSecretArgs, 'secret' | 'secretId'>>;
   updateSectionInWorkspace?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUpdateSectionInWorkspaceArgs, 'section' | 'sectionId' | 'workspaceId'>>;
   updateSelf?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateSelfArgs, 'props'>>;
@@ -1756,6 +1765,7 @@ export type ScenarioResolvers<ContextType = GraphqlContext, ParentType extends R
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   pad_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   scenario_name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  user_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 

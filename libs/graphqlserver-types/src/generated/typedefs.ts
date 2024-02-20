@@ -551,6 +551,7 @@ extend type Query {
 extend type Mutation {
   createScenario(padId: String!): Scenario
   deleteScenario(id: String!): Scenario
+  updateScenario(id: String!, scenario_name: String!): Scenario
 }
 input SecretInput {
   name: String!

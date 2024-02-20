@@ -101,6 +101,26 @@ const resolvers: Resolvers = {
 
       throw new Error('User does not have permission to delete scenario.');
     },
+    updateScenario: async (_, { id, scenario_name }, context) => {
+      const data = await tables();
+      const scenarioRecord = await data.scenarios.get({ id });
+      if (!scenarioRecord) {
+        throw new Error('Scenario does not exist.');
+      }
+      const userId = context.user?.id || context.anonUser?.id;
+
+      if (
+        userId === scenarioRecord.user_id ||
+        (await isAuthorized(scenarioRecord.pad_id, context, 'WRITE')) ===
+          'WRITE'
+      ) {
+        scenarioRecord.scenario_name = scenario_name;
+        await data.scenarios.put(scenarioRecord);
+        return scenarioRecord;
+      }
+
+      throw new Error('User does not have permission to update scenario.');
+    },
   },
 };
 

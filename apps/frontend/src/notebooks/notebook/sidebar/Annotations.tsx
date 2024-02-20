@@ -5,6 +5,7 @@ import {
   useCreateScenarioMutation,
   useDeleteScenarioMutation,
   useGetNotebookScenariosQuery,
+  useUpdateScenarioMutation,
 } from '@decipad/graphql-client';
 import { useScenarioNavigate } from '../hooks/useScenarioNavigate';
 import { useToast } from '@decipad/toast';
@@ -22,6 +23,7 @@ const Scenarios = () => {
   const padId = useRouteParams(notebooks({}).notebook).notebook.id;
   const [, createScenario] = useCreateScenarioMutation();
   const [, deleteScenario] = useDeleteScenarioMutation();
+  const [, updateScenario] = useUpdateScenarioMutation();
   const [scenarios] = useGetNotebookScenariosQuery({
     variables: { padId },
   });
@@ -65,7 +67,25 @@ const Scenarios = () => {
       </Button>
       {selectedScenarioId && selectedScenario && (
         <>
-          <Button>Edit</Button>
+          <Button
+            onClick={async () => {
+              const newName = prompt('Enter new scenario name');
+              if (!newName) {
+                return;
+              }
+              const res = await updateScenario({
+                scenarioId: selectedScenarioId,
+                scenarioName: newName,
+              });
+              if (res.error) {
+                toast.error('There was an error updating the scenario.');
+              } else {
+                toast.success('Scenario name updated');
+              }
+            }}
+          >
+            Edit
+          </Button>
           <Button
             onClick={async () => {
               if (

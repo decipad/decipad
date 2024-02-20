@@ -227,6 +227,7 @@ export type Mutation = {
   updateExternalDataSource?: Maybe<ExternalDataSource>;
   updateExtraAiAllowance?: Maybe<NewResourceQuotaLimit>;
   updatePad: Pad;
+  updateScenario?: Maybe<Scenario>;
   updateSecret: Secret;
   updateSectionInWorkspace?: Maybe<Scalars['Boolean']['output']>;
   updateSelf: User;
@@ -577,6 +578,12 @@ export type MutationUpdatePadArgs = {
 };
 
 
+export type MutationUpdateScenarioArgs = {
+  id: Scalars['String']['input'];
+  scenario_name: Scalars['String']['input'];
+};
+
+
 export type MutationUpdateSecretArgs = {
   secret: Scalars['String']['input'];
   secretId: Scalars['ID']['input'];
@@ -888,6 +895,7 @@ export type Scenario = {
   id: Scalars['ID']['output'];
   pad_id: Scalars['String']['output'];
   scenario_name?: Maybe<Scalars['String']['output']>;
+  user_id: Scalars['String']['output'];
 };
 
 export type Secret = {
@@ -1527,6 +1535,14 @@ export type UpdateResourceQuotaLimitMutationVariables = Exact<{
 
 
 export type UpdateResourceQuotaLimitMutation = { __typename?: 'Mutation', updateExtraAiAllowance?: { __typename?: 'NewResourceQuotaLimit', newQuotaLimit: number } | null };
+
+export type UpdateScenarioMutationVariables = Exact<{
+  scenarioId: Scalars['String']['input'];
+  scenarioName: Scalars['String']['input'];
+}>;
+
+
+export type UpdateScenarioMutation = { __typename?: 'Mutation', updateScenario?: { __typename?: 'Scenario', id: string, pad_id: string, scenario_name?: string | null } | null };
 
 export type UpdateSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -2534,6 +2550,19 @@ export const UpdateResourceQuotaLimitDocument = gql`
 export function useUpdateResourceQuotaLimitMutation() {
   return Urql.useMutation<UpdateResourceQuotaLimitMutation, UpdateResourceQuotaLimitMutationVariables>(UpdateResourceQuotaLimitDocument);
 };
+export const UpdateScenarioDocument = gql`
+    mutation UpdateScenario($scenarioId: String!, $scenarioName: String!) {
+  updateScenario(id: $scenarioId, scenario_name: $scenarioName) {
+    id
+    pad_id
+    scenario_name
+  }
+}
+    `;
+
+export function useUpdateScenarioMutation() {
+  return Urql.useMutation<UpdateScenarioMutation, UpdateScenarioMutationVariables>(UpdateScenarioDocument);
+};
 export const UpdateSectionDocument = gql`
     mutation UpdateSection($workspaceId: ID!, $sectionId: ID!, $name: String!, $color: String!) {
   updateSectionInWorkspace(
@@ -3069,7 +3098,8 @@ export type GraphCacheResolvers = {
   Scenario?: {
     id?: GraphCacheResolver<WithTypename<Scenario>, Record<string, never>, Scalars['ID'] | string>,
     pad_id?: GraphCacheResolver<WithTypename<Scenario>, Record<string, never>, Scalars['String'] | string>,
-    scenario_name?: GraphCacheResolver<WithTypename<Scenario>, Record<string, never>, Scalars['String'] | string>
+    scenario_name?: GraphCacheResolver<WithTypename<Scenario>, Record<string, never>, Scalars['String'] | string>,
+    user_id?: GraphCacheResolver<WithTypename<Scenario>, Record<string, never>, Scalars['String'] | string>
   },
   Secret?: {
     id?: GraphCacheResolver<WithTypename<Secret>, Record<string, never>, Scalars['ID'] | string>,
@@ -3303,6 +3333,7 @@ export type GraphCacheOptimisticUpdaters = {
   updateExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationUpdateExternalDataSourceArgs, Maybe<WithTypename<ExternalDataSource>>>,
   updateExtraAiAllowance?: GraphCacheOptimisticMutationResolver<MutationUpdateExtraAiAllowanceArgs, Maybe<WithTypename<NewResourceQuotaLimit>>>,
   updatePad?: GraphCacheOptimisticMutationResolver<MutationUpdatePadArgs, WithTypename<Pad>>,
+  updateScenario?: GraphCacheOptimisticMutationResolver<MutationUpdateScenarioArgs, Maybe<WithTypename<Scenario>>>,
   updateSecret?: GraphCacheOptimisticMutationResolver<MutationUpdateSecretArgs, WithTypename<Secret>>,
   updateSectionInWorkspace?: GraphCacheOptimisticMutationResolver<MutationUpdateSectionInWorkspaceArgs, Maybe<Scalars['Boolean']>>,
   updateSelf?: GraphCacheOptimisticMutationResolver<MutationUpdateSelfArgs, WithTypename<User>>,
@@ -3396,6 +3427,7 @@ export type GraphCacheUpdaters = {
     updateExternalDataSource?: GraphCacheUpdateResolver<{ updateExternalDataSource: Maybe<WithTypename<ExternalDataSource>> }, MutationUpdateExternalDataSourceArgs>,
     updateExtraAiAllowance?: GraphCacheUpdateResolver<{ updateExtraAiAllowance: Maybe<WithTypename<NewResourceQuotaLimit>> }, MutationUpdateExtraAiAllowanceArgs>,
     updatePad?: GraphCacheUpdateResolver<{ updatePad: WithTypename<Pad> }, MutationUpdatePadArgs>,
+    updateScenario?: GraphCacheUpdateResolver<{ updateScenario: Maybe<WithTypename<Scenario>> }, MutationUpdateScenarioArgs>,
     updateSecret?: GraphCacheUpdateResolver<{ updateSecret: WithTypename<Secret> }, MutationUpdateSecretArgs>,
     updateSectionInWorkspace?: GraphCacheUpdateResolver<{ updateSectionInWorkspace: Maybe<Scalars['Boolean']> }, MutationUpdateSectionInWorkspaceArgs>,
     updateSelf?: GraphCacheUpdateResolver<{ updateSelf: WithTypename<User> }, MutationUpdateSelfArgs>,
@@ -3587,7 +3619,8 @@ export type GraphCacheUpdaters = {
   Scenario?: {
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<Scenario>>, Record<string, never>>,
     pad_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Scenario>>, Record<string, never>>,
-    scenario_name?: GraphCacheUpdateResolver<Maybe<WithTypename<Scenario>>, Record<string, never>>
+    scenario_name?: GraphCacheUpdateResolver<Maybe<WithTypename<Scenario>>, Record<string, never>>,
+    user_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Scenario>>, Record<string, never>>
   },
   Secret?: {
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<Secret>>, Record<string, never>>,
