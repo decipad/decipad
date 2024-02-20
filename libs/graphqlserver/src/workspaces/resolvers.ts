@@ -53,11 +53,14 @@ function WorkspaceRecordToWorkspace(
 
 function isLocalOrDev(): boolean {
   const url = process.env.DECI_APP_URL_BASE;
+  const stagingRegex = /^https:\/\/\d{4}\.staging\.decipad\.com/;
+
   return (
     url == null ||
     url.startsWith('http://localhost') ||
     url.startsWith('http://127.0.0.1') ||
-    url.startsWith('https://dev.decipad.com')
+    url.startsWith('https://dev.decipad.com') ||
+    stagingRegex.test(url)
   );
 }
 
