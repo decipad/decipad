@@ -306,7 +306,9 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
         email={session.user?.email}
         workspaces={workspacesMeta}
         onCreateWorkspace={() =>
-          navigate(currentWorkspaceRoute.createNew({}).$)
+          navigate(
+            currentWorkspaceRoute.upgrade({ newWorkspace: 'newWorkspace' }).$
+          )
         }
         onNavigateWorkspace={(id) => {
           navigate(workspaces({}).workspace({ workspaceId: id }).$);
@@ -478,6 +480,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                 <PaywallModal
                   onClose={() => navigate(currentWorkspaceRoute.$)}
                   workspaceId={currentWorkspace.id}
+                  userId={getDefined(session?.user?.id)}
                   currentPlan={currentWorkspace.plan}
                 />
               </LazyRoute>
