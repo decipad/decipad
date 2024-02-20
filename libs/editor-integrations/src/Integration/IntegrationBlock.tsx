@@ -12,7 +12,7 @@ import {
   MyElement,
   PlateComponent,
   SimpleTableCellType,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
@@ -28,10 +28,10 @@ import {
   IntegrationBlock as UIIntegrationBlock,
   icons,
   UpgradePlanWarningTooltip,
+  MarkType,
 } from '@decipad/ui';
 import { getPreviousNode, setNodes } from '@udecode/plate-common';
 import { Hide, Refresh, Show } from 'libs/ui/src/icons';
-import { MarkType } from 'libs/ui/src/organisms/PlotParams/PlotParams';
 import {
   ComponentProps,
   ReactNode,
@@ -101,7 +101,7 @@ export const IntegrationBlock: PlateComponent = ({
   const observable = useRef(new Subject<ContextActions>());
   const [animated, setAnimated] = useState(false);
 
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const path = useNodePath(element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
   const { workspaceInfo, setCurrentWorkspaceInfo, isQuotaLimitBeingReached } =

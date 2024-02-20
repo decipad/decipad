@@ -24,7 +24,7 @@ import {
 } from '@udecode/plate-common';
 import {
   AnyElement,
-  createTPlateEditor,
+  createMyPlateEditor,
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
   ELEMENT_TITLE,
@@ -219,6 +219,19 @@ export class EditorController implements RootEditorController {
     return this.titleEditor;
   }
 
+  public getTitle(): string | undefined {
+    if (this.titleEditor.children.length === 0) {
+      return undefined;
+    }
+
+    const title = this.titleEditor.children[0];
+    if (!IsTitle(title)) {
+      return undefined;
+    }
+
+    return title.children[0].text;
+  }
+
   // TEditor methods
   public get children(): NotebookValue {
     return [
@@ -229,8 +242,8 @@ export class EditorController implements RootEditorController {
           id: subEditor.id,
           children: subEditor.children,
           name: subEditor.tabName,
-          icon: subEditor.icon,
-          isHidden: subEditor.isHidden,
+          ...(subEditor.icon != null && { icon: subEditor.icon }),
+          ...(subEditor.isHidden != null && { isHidden: subEditor.isHidden }),
         })
       ),
     ];
@@ -747,7 +760,7 @@ export class EditorController implements RootEditorController {
     const tabId = _tabId ?? nanoid();
     const tabName = _tabName ?? INITIAL_TAB_NAME;
 
-    const editor = createTPlateEditor({
+    const editor = createMyPlateEditor({
       id: tabId,
       plugins: this.editorPlugins,
       disableCorePlugins: { history: true },

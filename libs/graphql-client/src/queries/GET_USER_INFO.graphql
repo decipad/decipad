@@ -1,0 +1,10 @@
+query User {
+  self {
+    id
+    name
+    username
+    description
+    onboarded
+    image
+  }
+}

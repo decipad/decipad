@@ -4,7 +4,8 @@ import {
   useCreateWorkspaceMutation,
   useDeleteSectionMutation,
   useDeleteWorkspaceMutation,
-  useGetWorkspacesQuery,
+  useGetSubscriptionsPlansQuery,
+  useGetWorkspacesWithNotebooksQuery,
   useImportNotebookMutation,
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
@@ -41,6 +42,7 @@ import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
 import { NotebookList } from './NotebookList';
 import { initNewDocument } from '@decipad/docsync';
+import { getDefined } from '@decipad/utils';
 
 type WorkspaceProps = {
   readonly isRedirectFromStripe?: boolean;
@@ -73,7 +75,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
   const { data: session } = useSession();
   const toast = useToast();
 
-  const [result] = useGetWorkspacesQuery();
+  const [result] = useGetWorkspacesWithNotebooksQuery();
 
   const createNotebook = useMutationResultHandler(
     useCreateNotebookMutation()[1],
@@ -136,6 +138,47 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [allWorkspaces, workspaceId]
   );
 
+  const [subscriptionPlans] = useGetSubscriptionsPlansQuery();
+
+  const getWorkspacePlan = useCallback(
+    (workspacePlan: string | undefined | null) => {
+      const plans = subscriptionPlans.data?.getSubscriptionsPlans ?? [];
+
+      return plans.find((p) => p?.key === workspacePlan);
+    },
+    [subscriptionPlans.data?.getSubscriptionsPlans]
+  );
+
+  const currentSubscriptionPlan = useMemo(() => {
+    return getWorkspacePlan(currentWorkspace?.plan);
+  }, [currentWorkspace, getWorkspacePlan]);
+
+  const workspacesMeta = useMemo(
+    () =>
+      allWorkspaces.map((w) => {
+        const plan = getWorkspacePlan(w.plan);
+        return {
+          id: w.id,
+          name: w.name,
+          membersCount: w.membersCount ?? 1,
+          isPremium: !!w.isPremium,
+          isSelected: w.id === workspaceId,
+          plan: plan && {
+            key: plan.key,
+            title: plan.title,
+            description: plan.description,
+          },
+          href: w.href,
+          sections: w.sections.map((s) => ({
+            id: s.id,
+            name: s.name,
+            color: s.color,
+          })),
+        };
+      }),
+    [allWorkspaces, workspaceId, getWorkspacePlan]
+  );
+
   const {
     updateUsage,
     promptTokensUsed,
@@ -147,11 +190,10 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
   const [prevWorkspaceId, setPrevWorkspaceId] = useState(currentWorkspace?.id);
 
   useEffect(() => {
-    let quotaLimit = currentWorkspace?.isPremium
-      ? Number(import.meta.env.VITE_MAX_CREDITS_PRO)
-      : Number(import.meta.env.VITE_MAX_CREDITS_FREE);
+    let quotaLimit = currentWorkspace?.workspaceSubscription?.credits || 0;
     let pTokens = 0;
     let cTokens = 0;
+
     (currentWorkspace?.resourceUsages || [])
       .filter((u) => u?.resourceType === 'openai')
       .forEach((u) => {
@@ -163,8 +205,11 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           cTokens = u.consumption;
         }
 
-        if (u?.quotaLimit) {
-          quotaLimit = u.quotaLimit;
+        if (u?.id.includes('extra-credits')) {
+          quotaLimit += getDefined(
+            u.originalAmount,
+            'extra credit records always have `originalAmount`'
+          );
         }
       });
 
@@ -191,6 +236,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     tokensQuotaLimit,
     currentWorkspace?.id,
     prevWorkspaceId,
+    currentWorkspace?.workspaceSubscription?.credits,
   ]);
 
   useEffect(() => {
@@ -233,13 +279,15 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     if (createdNotebookData == null) return;
 
     try {
-      await initNewDocument(createdNotebookData.createPad.id);
+      const initResult = await initNewDocument(
+        createdNotebookData.createPad.id
+      );
       navigate(
-        `${
-          notebooks({}).notebook({
-            notebook: createdNotebookData.createPad,
-          }).$
-        }?openAiPanel=true`
+        notebooks({}).notebook({
+          notebook: initResult,
+          tab: initResult.tabId,
+          openAiPanel: true,
+        }).$
       );
     } catch (e) {
       console.error(e);
@@ -253,36 +301,34 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       suspenseFallback={<DashboardSidebarPlaceholder />}
     >
       <DashboardSidebar
-        showFeedback={showFeedback}
-        Heading="h1"
-        name={session?.user?.name || 'Me'}
-        email={session.user?.email || 'me@example.com'}
-        onLogout={signoutCallback}
-        activeWorkspace={currentWorkspace}
-        allWorkspaces={allWorkspaces}
+        name={session?.user?.name}
+        email={session.user?.email}
+        workspaces={workspacesMeta}
         onCreateWorkspace={() =>
           navigate(currentWorkspaceRoute.createNew({}).$)
         }
-        onClickWorkspace={(id) => {
+        onNavigateWorkspace={(id) => {
           navigate(workspaces({}).workspace({ workspaceId: id }).$);
         }}
         onCreateSection={createSection}
         onUpdateSection={editSection}
-        onDeleteSection={(sId: string) => {
+        onDeleteSection={(id: string) => {
           deleteSection({
             workspaceId,
-            sectionId: sId,
+            sectionId: id,
           })
             .then((res) => {
               if (res) {
-                toast('Section removed', 'success');
+                toast.success('Deleted folder');
               }
             })
             .catch((err) => {
-              console.error('Failed to remove section. Error:', err);
-              toast('Failed to remove section.', 'error');
+              console.error('Failed to remove folder. Error:', err);
+              toast.error('Failed to remove folder.');
             });
         }}
+        onShowFeedback={showFeedback}
+        onLogout={signoutCallback}
       />
     </Frame>
   );
@@ -293,35 +339,33 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           path="/"
           element={
             <LazyRoute title={currentWorkspace.name}>
-              <Dashboard
-                sidebar={sidebarWrapper}
-                topbar={null}
-                notebookList={
-                  <>
-                    <WorkspaceHero
-                      name={currentWorkspace.name}
-                      isPremium={!!currentWorkspace.isPremium}
-                      membersCount={currentWorkspace.membersCount ?? 1}
-                      onCreateNotebook={handleCreateNotebook}
-                      membersHref={currentWorkspaceRoute.members({}).$}
-                      creditsHref={currentWorkspaceRoute.addcredits({}).$}
-                    />
-                    <NotebookList
-                      pageType={pageInfo}
-                      notebooks={currentWorkspace.pads.items}
-                      sharedNotebooks={workspaceData.padsSharedWithMe.items}
-                      workspaces={allWorkspaces}
-                      onImport={(source) =>
-                        importNotebook({
-                          workspaceId: currentWorkspace.id,
-                          source,
-                        })
-                      }
-                      workspaceId={currentWorkspace.id}
-                    />
-                  </>
-                }
-              />
+              <Dashboard SidebarComponent={sidebarWrapper} MetaComponent={null}>
+                <>
+                  <WorkspaceHero
+                    name={currentWorkspace.name}
+                    isPremium={!!currentWorkspace.isPremium}
+                    planName={currentSubscriptionPlan?.title ?? ''}
+                    creditsPlan={currentSubscriptionPlan?.credits ?? 0}
+                    membersCount={currentWorkspace.membersCount ?? 1}
+                    onCreateNotebook={handleCreateNotebook}
+                    membersHref={currentWorkspaceRoute.members({}).$}
+                    creditsHref={currentWorkspaceRoute.addcredits({}).$}
+                  />
+                  <NotebookList
+                    pageType={pageInfo}
+                    notebooks={currentWorkspace.pads.items}
+                    sharedNotebooks={workspaceData.padsSharedWithMe.items}
+                    workspaces={allWorkspaces}
+                    onImport={(source) =>
+                      importNotebook({
+                        workspaceId: currentWorkspace.id,
+                        source,
+                      })
+                    }
+                    workspaceId={currentWorkspace.id}
+                  />
+                </>
+              </Dashboard>
               <Outlet />
             </LazyRoute>
           }
@@ -340,8 +384,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             element={
               <LazyRoute>
                 <CreateWorkspaceModal
-                  Heading="h2"
-                  closeHref={currentWorkspaceRoute.$}
+                  onClose={() => navigate(currentWorkspaceRoute.$)}
                   onCreate={async (workspaceName) => {
                     const data = await createWorkspace({ name: workspaceName });
                     if (data) {
@@ -361,13 +404,12 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             element={
               <LazyRoute>
                 <EditWorkspaceModal
-                  Heading="h1"
                   name={currentWorkspace.name}
                   allowDelete={
                     workspaceData?.workspaces &&
                     workspaceData?.workspaces?.length > 1
                   }
-                  closeHref={currentWorkspaceRoute.$}
+                  onClose={() => navigate(currentWorkspaceRoute.$)}
                   membersHref={currentWorkspaceRoute.members({}).$}
                   onRename={async (newName) => {
                     const success = await renameWorkspace({
@@ -397,8 +439,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             element={
               <LazyRoute>
                 <EditMembersModal
-                  Heading="h1"
-                  closeHref={currentWorkspaceRoute.$}
+                  onClose={() => navigate(currentWorkspaceRoute.$)}
                   currentWorkspace={currentWorkspace}
                 />
               </LazyRoute>
@@ -409,8 +450,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             element={
               <LazyRoute>
                 <EditDataConnectionsModal
-                  Heading="h1"
-                  closeHref={currentWorkspaceRoute.$}
+                  onClose={() => navigate(currentWorkspaceRoute.$)}
                   currentWorkspace={currentWorkspace}
                 />
               </LazyRoute>

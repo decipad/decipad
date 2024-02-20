@@ -2,6 +2,7 @@ import type { PromiseOrType } from '@decipad/utils';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
 import { OBSERVED } from './constants';
+import { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
 import { ArcTable } from '@architect/functions/types/tables';
 import type { DynamoDB } from 'aws-sdk';
 
@@ -23,6 +24,7 @@ export type User = {
   first_login?: number;
   hideChecklist?: boolean;
   onboarded?: boolean;
+  banned?: number;
 };
 
 export interface UserInput {
@@ -115,6 +117,7 @@ export type Pad = {
   icon?: string;
   tags?: string[];
   attachments?: Attachment[];
+  banned?: number;
 };
 
 export type Section = {
@@ -224,6 +227,40 @@ export type ExternalDataSourceProvider =
   | 'redshift'
   | 'mariadb';
 
+export interface CreditsPricePlan {
+  id: ID;
+  name?: string;
+  description?: string;
+  price: number;
+  credits: number;
+  isDefault?: boolean;
+  promotionTag?: string;
+  currency: string;
+}
+
+export interface CreditsPlan {
+  id: ID;
+  title?: string;
+  description?: string;
+  plans: CreditsPricePlan[];
+}
+
+export interface SubscriptionPlan {
+  paymentLink?: string;
+  credits?: number;
+  queries?: number;
+  seats?: number;
+  description?: string;
+  price?: number;
+  currency?: string;
+  title: string;
+  id: string;
+  key: string;
+  isDefault?: boolean;
+  storage?: number;
+  pricePerSeat?: number;
+}
+
 /* Pagination */
 
 export type PageInput = {
@@ -281,6 +318,10 @@ export interface UserRecord extends TableRecordBase {
   onboarded?: boolean;
   description?: string;
   id: string;
+  banned?: number;
+  bannedReason?: string;
+  bannedBy?: string;
+  bannedWhen?: number | Date;
 }
 
 export interface UserKeyRecord extends TableRecordBase {
@@ -335,8 +376,12 @@ export type PadAccessRecord = {
 export interface PadRecord extends TableRecordBase {
   name: string;
   workspace_id?: ID;
+
   isPublic?: boolean;
   isPublicWritable?: boolean;
+
+  userAllowsPublicHighlighting?: boolean;
+
   icon?: string;
   createdAt: number;
   section_id?: string;
@@ -344,6 +389,11 @@ export interface PadRecord extends TableRecordBase {
   isTemplate?: number;
 
   gist?: 'ai';
+
+  banned?: number;
+  bannedReason?: string;
+  bannedBy?: string;
+  bannedWhen?: number | Date;
 }
 
 export interface SectionRecord extends TableRecordBase {
@@ -357,6 +407,7 @@ export interface WorkspaceRecord extends TableRecordBase {
   name: string;
   isPublic?: boolean;
   isPremium?: boolean;
+  plan?: SubscriptionPlansNames;
 }
 
 export interface TagRecord extends TableRecordBase {
@@ -483,14 +534,6 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   dataSourceName?: string;
 }
 
-// User goals
-export interface UserGoalRecord extends TableRecordBase {
-  id: string;
-  user_id: ID;
-  goalName: string;
-  fulfilledAt: number;
-}
-
 export interface SecretRecord extends TableRecordBase {
   name: string;
   workspace_id: ID;
@@ -502,6 +545,10 @@ export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   paymentLink: string;
   paymentStatus: string;
   email: string;
+  credits?: number;
+  queries?: number;
+  storage?: number;
+  seats?: number;
 }
 
 export interface WorkspaceExecutedQueryRecord extends TableRecordBase {
@@ -599,11 +646,11 @@ export interface EnhancedDataTables {
   fileattachments: EnhancedDataTable<FileAttachmentRecord>;
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
-  usergoals: DataTable<UserGoalRecord>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
+  resourceusagehistory: EnhancedDataTable<ResourceUsageHistoryRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -703,11 +750,51 @@ export interface ResourceUsageRecord extends TableRecordBase {
   // /openai/gpt-4-1106/users
   id: ID;
   consumption: number;
-  quotaLimit?: number;
+
+  // Applicable for `extra credit` plans, where you need to know how
+  // much you can go up to.
+  originalAmount?: number;
 }
 
+export interface ResourceUsageHistoryRecord extends TableRecordBase {
+  // /workspace/{id}
+  resource_uri: string;
+
+  // same as `ResourceUsageRecord` key
+  resourceusage_id: string;
+
+  createdAt: number;
+  consumption: number;
+
+  timePeriod: 'month';
+}
+
+// =================    RESOURCE USAGE    =================
+
 export type ResourceConsumer = 'users' | 'workspaces';
-export type ResourceUsageTypes = 'openai';
+export type StorageSubtypes = 'images' | 'files';
+export type AiSubtypes = 'gpt-4-1106-preview';
+export type AiFields = 'promptTokensUsed' | 'completionTokensUsed';
+
+export type ResourceTypes = 'openai' | 'storage';
+
+type AiExtraCreditsKeyWithoutID = `openai/extra-credits/null/workspaces`;
+
+export type AiResourceUsageKeyWithoutID =
+  | `openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}`
+  | AiExtraCreditsKeyWithoutID;
+
+export type AiResourceUsageKey = `${AiResourceUsageKeyWithoutID}/${string}`;
+
+export type StorageResourceUsageKeyWithoutID =
+  `storage/${StorageSubtypes}/null/${ResourceConsumer}`;
+
+export type StorageResourceUsageKey =
+  `${StorageResourceUsageKeyWithoutID}/${string}`;
+
+export type ResourceUsageKeys = AiResourceUsageKey | StorageResourceUsageKey;
+
+// =============== END RESOURCE USAGE =====================
 
 export type AllowListRecord = TableRecordBase;
 
@@ -764,9 +851,3 @@ export interface CreateAttachmentFormResult {
   fileType: string;
   fields: Record<string, string>;
 }
-
-export type TokensUsedProps = {
-  promptTokensUsed: number;
-  completionTokensUsed: number;
-  quotaLimit?: number;
-};

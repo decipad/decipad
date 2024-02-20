@@ -1,0 +1,7 @@
+mutation setNotebookPublishState(
+  $id: ID!
+  $publishState: PUBLISH_STATE!
+  $state: String
+) {
+  setPadPublic(id: $id, publishState: $publishState, state: $state)
+}

@@ -266,11 +266,6 @@ allowlist
 superadminusers
   id *String
 
-usergoals
-  id *String # /user/:id/goal/#tag
-  user_id String
-  fulfilledAt Number
-
 logs
   resource *String
   seq **String
@@ -290,6 +285,9 @@ secrets
 resourceusages
   id *String
   consumption Number
+
+resourceusagehistory
+  id *String
 
 @tables-indexes
 workspacesubscriptions
@@ -441,10 +439,6 @@ externaldatasourcekeys
   resource_uri *String
   name byResource
 
-usergoals
-  user_id *String
-  name byUserId
-
 docsyncsnapshots
   docsync_id *String
   name byDocsyncId
@@ -457,6 +451,10 @@ docsyncsnapshots
 secrets
   workspace_id *String
   name byWorkspace
+
+resourceusagehistory
+  resource_uri *String
+  name byResource
 
 @queues
 sendemail

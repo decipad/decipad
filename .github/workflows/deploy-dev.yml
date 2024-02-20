@@ -43,7 +43,7 @@ jobs:
 
       - name: Cache NX things
         id: node-modules-nx-cache
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: |
             node_modules/.cache
@@ -66,8 +66,7 @@ jobs:
           SENTRY_PROJECT: '${{secrets.SENTRY_PROJECT}}'
           SENTRY_AUTH_TOKEN: '${{secrets.SENTRY_AUTH_TOKEN}}'
           SENTRY_ENVIRONMENT: 'staging'
-          DECI_SES_ACCESS_KEY_ID: '${{secrets.DECI_SES_ACCESS_KEY_ID}}'
-          DECI_SES_SECRET_ACCESS_KEY: '${{secrets.DECI_SES_SECRET_ACCESS_KEY}}'
+          SENDGRID_API_KEY: '${{secrets.SENDGRID_API_KEY}}'
           DECI_INVITE_EXPIRATION_SECONDS: '${{secrets.DECI_INVITE_EXPIRATION_SECONDS}}'
           DECI_KEY_VALIDATION_EXPIRATION_SECONDS: '${{secrets.DECI_KEY_VALIDATION_EXPIRATION_SECONDS}}'
           DECI_FROM_EMAIL_ADDRESS: '${{secrets.DECI_FROM_EMAIL_ADDRESS}}'
@@ -93,14 +92,16 @@ jobs:
           STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
           STRIPE_SECRET_KEY: '${{secrets.DEV_STRIPE_SECRET_KEY}}'
           STRIPE_EXTRA_CREDITS_PRODUCT_ID: '${{secrets.DEV_STRIPE_EXTRA_CREDITS_PRODUCT_ID}}'
+          STRIPE_SUBSCRIPTIONS_PRODUCT_ID: '${{secrets.DEV_STRIPE_SUBSCRIPTIONS_PRODUCT_ID}}'
           STRIPE_WEBHOOK_SECRET: '${{secrets.DEV_STRIPE_WEBHOOK_SECRET}}'
           VITE_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
           VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
           VITE_STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
-          VITE_MAX_CREDITS_FREE: '${{secrets.DECI_MAX_CREDITS_FREE}}'
-          VITE_MAX_CREDITS_PRO: '${{secrets.DECI_MAX_CREDITS_PRO}}'
           GIT_COMMIT_HASH: '${{github.sha}}'
           NOTION_TOKEN: '${{secrets.NOTION_TOKEN}}'
+          WORKSPACE_PRO_PLAN: '${{secrets.WORKSPACE_PRO_PLAN}}'
+          WORKSPACE_FREE_PLAN: '${{secrets.WORKSPACE_FREE_PLAN}}'
+          WORKSPACE_FREE_PLAN_NAME: '${{secrets.WORKSPACE_FREE_PLAN_NAME}}'
           DISCORD_FEEDBACK_CHANNEL_TOKEN: '${{secrets.DISCORD_FEEDBACK_CHANNEL_TOKEN}}'
           DISCORD_FEEDBACK_CHANNEL_ID: '${{secrets.DISCORD_FEEDBACK_CHANNEL_ID}}'
           DEBUG: '@decipad/backend-notebook-assistant,@decipad/backend-notebook-assistant,@decipad/backend-code-assistant'
@@ -131,10 +132,12 @@ jobs:
     runs-on: ubuntu-latest
     needs: # make sure the notification is sent AFTER the jobs you want included have completed
       - deploy
-    if: ${{ failure() && github.ref == 'refs/heads/main' }}
     steps:
       - name: Notify
         uses: decipad/discord-webhook@v5
         with:
+          title: Deploy Dev ${{ needs.deploy.result == 'success' && '💚' || needs.deploy.result == 'cancelled' &&  '🗑️' || '🔴'}}
           github-token: ${{ secrets.github_token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          description: ${{github.event.head_commit.message}}
+          include-details: true

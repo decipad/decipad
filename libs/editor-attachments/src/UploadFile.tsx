@@ -1,5 +1,5 @@
 import { insertLiveConnection } from '@decipad/editor-components';
-import { MyEditor, useTEditorRef } from '@decipad/editor-types';
+import { MyEditor, useMyEditorRef } from '@decipad/editor-types';
 import { insertEmbedBelow, insertImageBelow } from '@decipad/editor-utils';
 import {
   useAttachFileToNotebookMutation,
@@ -7,7 +7,7 @@ import {
 } from '@decipad/graphql-client';
 import { useComputer, useFileUploadStore } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
-import { Dialog, UploadFileModal } from '@decipad/ui';
+import { Modal, UploadFileModal } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { getStartPoint } from '@udecode/plate-common';
 import axios, { AxiosError } from 'axios';
@@ -54,7 +54,7 @@ export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   const arcEndpoint = useCallback((id: string) => `/api/pads/${id}/images`, []);
 
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const toast = useToast();
 
   const insertByUrl = useCallback(
@@ -222,17 +222,19 @@ export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   return (
     <>
-      {dialogOpen && (
-        <Dialog open={dialogOpen} setOpen={setDialogOpen}>
-          <UploadFileModal
-            fileType={fileType}
-            onCancel={resetStore}
-            onUpload={uploadFile}
-            uploading={uploading}
-            uploadProgress={uploadProgress}
-          />
-        </Dialog>
-      )}
+      <Modal
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        onClose={resetStore}
+      >
+        <UploadFileModal
+          fileType={fileType}
+          onCancel={resetStore}
+          onUpload={uploadFile}
+          uploading={uploading}
+          uploadProgress={uploadProgress}
+        />
+      </Modal>
     </>
   );
 };

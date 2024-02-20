@@ -5,6 +5,8 @@ test('workspace permissions', async ({
   randomFreeUser,
   anotherRandomFreeUser,
 }) => {
+  test.slow();
+
   let premiumWorkspaceId: string;
   await test.step('premium user is premium', async () => {
     await premiumUser.goToWorkspace();
@@ -34,7 +36,8 @@ test('workspace permissions', async ({
     ).toBeHidden();
 
     await randomFreeUser.page.getByTestId('list-notebook-title').click();
-    await expect(randomFreeUser.page.getByText('Test Notepad')).toBeVisible();
+    await randomFreeUser.notebook.waitForEditorToLoad();
+    await randomFreeUser.notebook.checkNotebookTitle('Test Notepad');
     await expect(
       randomFreeUser.page.getByTestId('editor-title')
     ).toBeEditable();
@@ -45,14 +48,15 @@ test('workspace permissions', async ({
 
   await test.step('standard member checks', async () => {
     await anotherRandomFreeUser.goToWorkspace(premiumWorkspaceId);
+    await anotherRandomFreeUser.workspace.openWorkspaceSettingsSection();
     await expect(
       anotherRandomFreeUser.page.getByTestId('manage-workspace-members')
     ).toBeVisible();
 
     await anotherRandomFreeUser.page.getByTestId('list-notebook-title').click();
-    await expect(
-      anotherRandomFreeUser.page.getByText('Test Notepad')
-    ).toBeVisible();
+    await anotherRandomFreeUser.notebook.waitForEditorToLoad();
+    await anotherRandomFreeUser.notebook.checkNotebookTitle('Test Notepad');
+
     await expect(
       anotherRandomFreeUser.page.getByTestId('editor-title')
     ).toBeEditable();

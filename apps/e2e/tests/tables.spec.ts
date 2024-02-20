@@ -48,11 +48,6 @@ const getTableCellRenderCount = (page: Page) =>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   page.evaluate(() => (window as any).tableCellRenderCount);
 
-const wait = (ms: number) =>
-  new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-
 const STOP_RENDERING_POLL_INTERVAL = 5000;
 const STOP_RENDERING_MAX_POLL_COUNT = 6;
 
@@ -60,7 +55,8 @@ const waitUntilStopRendering = async (page: Page): Promise<number> => {
   let previousRenderCount = await getTableCellRenderCount(page);
 
   for (let i = 0; i < STOP_RENDERING_MAX_POLL_COUNT; i += 1) {
-    await wait(STOP_RENDERING_POLL_INTERVAL);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(STOP_RENDERING_POLL_INTERVAL);
     const renderCount = await getTableCellRenderCount(page);
     if (renderCount === previousRenderCount) return renderCount;
     previousRenderCount = renderCount;
@@ -217,13 +213,13 @@ test('Basic Table Interactions + Collisions', async ({ testUser }) => {
   });
 
   await test.step('update 2 columns  data types from first table', async () => {
-    await updateDataType(testUser.page, 1, 'NewTableName');
-    await updateDataType(testUser.page, 2, 'NewTableName');
+    await updateDataType(testUser.page, 1, 'NewTableName', 'Text', 'Text');
+    await updateDataType(testUser.page, 2, 'NewTableName', 'Text', 'Text');
   });
 
   await test.step('update 2 columns  data types from second table', async () => {
-    await updateDataType(testUser.page, 1, 'NewTableName2');
-    await updateDataType(testUser.page, 2, 'NewTableName2');
+    await updateDataType(testUser.page, 1, 'NewTableName2', 'Text', 'Text');
+    await updateDataType(testUser.page, 2, 'NewTableName2', 'Text', 'Text');
   });
 
   await test.step('copy and paste', async () => {
@@ -293,6 +289,14 @@ test('Basic Table', async ({ testUser }) => {
     await insertRowAbove(testUser.page, 4);
     // row 4 with 1% is now row 5
     expect(await getFromTable(testUser.page, 5, 1)).toBe('1%');
+  });
+
+  await test.step("deleting table doesn't delete block after", async () => {
+    await testUser.page.getByTestId('paragraph-content').click();
+    await testUser.page.getByTestId('paragraph-content').dblclick();
+    await testUser.page.keyboard.type('Hello, World');
+    await testUser.notebook.deleteBlock(0);
+    await expect(testUser.page.getByText('Hello, World')).toBeVisible();
   });
 });
 
@@ -389,8 +393,7 @@ test('Number Parsing Checks', async ({ testUser }) => {
   });
 
   await test.step('update data type to number', async () => {
-    await testUser.page.getByTestId('table-column-menu-button').nth(1).click();
-    await testUser.page.getByRole('menuitem', { name: 'Number' }).click();
+    await updateDataType(testUser.page, 1, undefined, 'Number', 'Number');
     await testUser.notebook.focusOnBody();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUser.page.waitForTimeout(Timeouts.syncDelay);
@@ -477,21 +480,20 @@ const checkForError = (page: Page, value: string, row: number, col: number) =>
     await expect(page.getByText('Cannot parse')).toBeHidden();
   });
 
-const changeToGBP = (page: Page, nth: number) =>
-  test.step(`Checking for error`, async () => {
-    await page.getByTestId('table-column-menu-button').nth(nth).click();
-    await page.getByTestId('trigger-menu-item').getByText('Currency').click();
-    await page.getByText('Currency').click();
-    await page.getByText('GBP').click();
-  });
-
 test('Make sure deleting decimals does not break parsing', async ({
   testUser,
 }) => {
   await test.step('Creates a table and sets a value', async () => {
     await createTable(testUser.page);
     await writeInTable(testUser.page, '13.21', 1);
-    await changeToGBP(testUser.page, 0);
+    await updateDataType(
+      testUser.page,
+      0,
+      undefined,
+      'Number',
+      'Currency',
+      'GBP'
+    );
   });
 
   await test.step('Causes error by deleting values', async () => {
@@ -519,7 +521,14 @@ test('Make sure deleting decimals does not break parsing', async ({
   });
 
   await test.step('Checks other column', async () => {
-    await changeToGBP(testUser.page, 1);
+    await updateDataType(
+      testUser.page,
+      0,
+      undefined,
+      'Number',
+      'Currency',
+      'GBP'
+    );
     await checkForError(testUser.page, '13.22', 1, 1);
   });
 
@@ -579,7 +588,7 @@ test('Paste table from Wikipedia', async ({ testUser }) => {
   await test.step('make changes in preparation for data view', async () => {
     await addColumn(testUser.page, 'Table');
     await renameColumn(testUser.page, 4, 'Checkbox', 'Table');
-    await updateDataType(testUser.page, 0, 'Table', 'Number');
+    await updateDataType(testUser.page, 0, 'Table', 'Number', 'Number');
     await updateDataType(testUser.page, 3, 'Table', 'Date', 'Year');
     await updateDataType(testUser.page, 4, 'Table', 'Checkbox');
     await testUser.page
@@ -655,12 +664,55 @@ test('Starts editing cell on enter', async ({ testUser }) => {
   await test.step('edit cell', async () => {
     await writeInTable(testUser.page, 'before', 1);
     await clickCell(testUser.page, 1);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
     await testUser.page.keyboard.press('Enter');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
     await testUser.page.keyboard.type(' after');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
+    await testUser.page.keyboard.press('Enter');
+  });
+
+  await test.step('keyboard navigation', async () => {
+    await testUser.page.keyboard.press('Enter');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
+    await testUser.page.keyboard.type('1,2');
+    await testUser.page.keyboard.press('Enter');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
+    await testUser.page.keyboard.press('ArrowRight');
+  });
+
+  await test.step('use Shift Enter to move to the box above', async () => {
+    await testUser.page.keyboard.press('Enter');
+    await testUser.page.keyboard.type('2,3');
+    await testUser.page.keyboard.press('Shift+Enter');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
+  });
+
+  await test.step('use the up arrow key during edit mode', async () => {
+    await testUser.page.keyboard.press('Enter');
+    await testUser.page.keyboard.type('2,2');
+    await testUser.page.keyboard.press('ArrowUp');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
+    await testUser.page.keyboard.type('2,1', { delay: 10 });
     await testUser.page.keyboard.press('Enter');
   });
 
   await test.step('check that cell is edited', async () => {
-    expect(await getFromTable(testUser.page, 1)).toBe('before after');
+    const res = await Promise.all([
+      getFromTable(testUser.page, 1, 0, 'Table'),
+      getFromTable(testUser.page, 2, 0, 'Table'),
+      getFromTable(testUser.page, 1, 1, 'Table'),
+      getFromTable(testUser.page, 2, 1, 'Table'),
+      getFromTable(testUser.page, 3, 1, 'Table'),
+    ]);
+
+    expect(res).toStrictEqual(['before after', '1,2', '2,1', '2,2', '2,3']);
   });
 });
