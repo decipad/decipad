@@ -57,6 +57,7 @@ test.describe('structured input and calculations @calculation-blocks', () => {
     });
 
     await test.step('Importing image via link', async () => {
+      await notebook.selectLastParagraph();
       await notebook.openImageUploader();
       await page.getByTestId('link-file-tab').click();
       await page
@@ -74,6 +75,7 @@ test.describe('structured input and calculations @calculation-blocks', () => {
   });
 
   test('import CSVs @imports @csv', async ({ testUser }) => {
+    test.slow();
     const { page, notebook } = testUser;
     await test.step('importing csv link through csv panel with link', async () => {
       await notebook.openCSVUploader();

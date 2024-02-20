@@ -3,13 +3,45 @@
 import { Stripe } from 'stripe';
 import Boom from '@hapi/boom';
 import { track } from '@decipad/backend-analytics';
-import { timestamp, tables } from '@decipad/tables';
+import { tables } from '@decipad/tables';
 import { limits } from '@decipad/backend-config';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
 import { z } from 'zod';
+import { resourceusage, workspaces } from '@decipad/services';
+import { WorkspaceRecord } from '../../types';
 
 const VALID_SUBSCRIPTION_STATES = ['trialing', 'active'];
+
+async function createWorkspace(
+  client_reference_id: string
+): Promise<WorkspaceRecord> {
+  const data = await tables();
+
+  //
+  // client_reference_id could be 2 things:
+  // - workspaceID
+  // - userID
+  //
+  // First, we check if it is a workspace ID, if so we simply create a subscription
+  // and link it to that workspace.
+  //
+  // If its a userID, we create a workspace and insert the user into the workspace as an admin.
+  // And then add the subscription to this brain new workspace.
+  //
+
+  const workspace = await data.workspaces.get({ id: client_reference_id });
+  if (workspace != null) {
+    return workspace;
+  }
+
+  const user = await data.users.get({ id: client_reference_id });
+  if (user == null) {
+    throw Boom.badRequest('User is not valid');
+  }
+
+  return workspaces.create({ name: `${user.name}'s Workspace` }, user);
+}
 
 const updateQueryExecutionTable = async (
   workspaceId: string,
@@ -26,22 +58,6 @@ const updateQueryExecutionTable = async (
     await data.workspacexecutedqueries.put({
       ...queryExecutionRecord,
       quotaLimit: limitsPerPlan ?? limits().maxCredits.free,
-    });
-  }
-};
-
-const resetQueryCount = async (workspaceId: string) => {
-  const data = await tables();
-
-  const queryExecutionRecord = await data.workspacexecutedqueries.get({
-    id: workspaceId,
-  });
-
-  if (queryExecutionRecord) {
-    await data.workspacexecutedqueries.put({
-      ...queryExecutionRecord,
-      query_reset_date: timestamp(),
-      queryCount: 0,
     });
   }
 };
@@ -102,11 +118,7 @@ export const processSessionComplete = async (
     throw Boom.badRequest('Webhook Error: subscription does not exist');
   }
 
-  const workspace = await data.workspaces.get({ id: client_reference_id });
-
-  if (!workspace) {
-    throw Boom.badRequest('Webhook Error: workspace does not exist');
-  }
+  const workspace = await createWorkspace(client_reference_id);
 
   const wsSubscription = await data.workspacesubscriptions.get({
     id: subscriptionId,
@@ -258,6 +270,11 @@ export const processSubscriptionUpdated = async (
   };
 };
 
+/**
+ * Called when Stripe creates an invoice (which means the user has payed their subscription).
+ *
+ * Handle any resets here.
+ */
 export const processInvoiceCreated = async (event: Stripe.Event) => {
   const { subscription } = event.data.object as Stripe.Invoice;
   const data = await tables();
@@ -270,10 +287,12 @@ export const processInvoiceCreated = async (event: Stripe.Event) => {
     });
 
     if (workspaceSubscription) {
-      await resetQueryCount(workspaceSubscription?.workspace_id);
+      await resourceusage.resetQueryCount(workspaceSubscription.workspace_id);
+      await resourceusage.resetAiUsage(workspaceSubscription.workspace_id);
+
       return {
         statusCode: 200,
-        body: `webhook succeeded! Workspace query count reset: ${workspaceSubscription?.workspace_id}`,
+        body: `webhook succeeded! Workspace query count reset: ${workspaceSubscription.workspace_id}`,
       };
     }
 

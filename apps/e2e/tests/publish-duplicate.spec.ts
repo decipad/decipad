@@ -126,6 +126,19 @@ test('publish notebook, check logged out reader + logged in duplication', async 
       0
     );
   });
+
+  await test.step('create new table then republish', async () => {
+    await testUser.notebook.createTab('Published Tab');
+    await testUser.page.getByTestId('publish-changes').click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUserPage.waitForTimeout(Timeouts.syncDelay);
+  });
+
+  await test.step('[unregisteredUser] see the new tab', async () => {
+    await unregisteredUserPage.goto(sharedPageLocation!);
+    await unregisteredUserNotebook.waitForEditorToLoad();
+    await expect(unregisteredUserPage.getByText('Published Tab')).toBeVisible();
+  });
 });
 
 test('duplicating only the published changes', async ({
@@ -369,7 +382,7 @@ test('duplicate in workspace with multiple workspaces', async ({
   });
 
   await test.step('new notebook', async () => {
-    await randomFreeUser.newNotebook.click();
+    await randomFreeUser.workspace.newNotebook.click();
     await notebook.waitForEditorToLoad();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.redirectDelay);
@@ -502,7 +515,7 @@ test('check collaborator duplicate single workspace', async ({
 
   await test.step('create team workspace, so you can invite collaborators', async () => {
     await testUserPage.goto('/');
-    await testUserWorkspace.newWorkspace('@n1n team');
+    await testUserWorkspace.newWorkspaceWithPlan('team');
     await testUserWorkspace.clickNewPadButton();
   });
 
@@ -555,7 +568,7 @@ test('check collaborator duplicate mulpliple workspaces', async ({
 
   await test.step('create team workspace, so you can invite collaborators', async () => {
     await testUserPage.goto('/');
-    await testUserWorkspace.newWorkspace('@n1n team');
+    await testUserWorkspace.newWorkspaceWithPlan('team');
     await testUserWorkspace.clickNewPadButton();
   });
 
