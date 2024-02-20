@@ -541,6 +541,7 @@ type Scenario {
   id: ID!
   pad_id: String!
   scenario_name: String
+  user_id: String!
 }
 
 extend type Query {

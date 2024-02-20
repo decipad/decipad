@@ -3,6 +3,7 @@ import { css } from '@emotion/react';
 import { useContext } from 'react';
 import {
   useCreateScenarioMutation,
+  useDeleteScenarioMutation,
   useGetNotebookScenariosQuery,
 } from '@decipad/graphql-client';
 import { useScenarioNavigate } from '../hooks/useScenarioNavigate';
@@ -12,7 +13,7 @@ import { notebooks, useRouteParams } from '@decipad/routing';
 
 const selectContainerStyles = css({
   display: 'grid',
-  gridTemplateColumns: '1fr auto',
+  gridTemplateColumns: 'auto auto auto',
   gap: '10px',
   marginTop: 10,
 });
@@ -20,18 +21,25 @@ const selectContainerStyles = css({
 const Scenarios = () => {
   const padId = useRouteParams(notebooks({}).notebook).notebook.id;
   const [, createScenario] = useCreateScenarioMutation();
+  const [, deleteScenario] = useDeleteScenarioMutation();
   const [scenarios] = useGetNotebookScenariosQuery({
     variables: { padId },
   });
   const toast = useToast();
 
-  const [selectedScenario, setSelectedScenario] = useScenarioNavigate();
+  const [selectedScenarioId, setSelectedScenarioId] = useScenarioNavigate();
+  const selectedScenario = scenarios.data?.getScenariosByPadId?.find(
+    (scenario) => scenario?.id === selectedScenarioId
+  );
 
   return (
     <div css={selectContainerStyles}>
       <select
-        value={selectedScenario}
-        onChange={(e) => setSelectedScenario(e.target.value || undefined)}
+        value={selectedScenarioId}
+        onChange={(e) => setSelectedScenarioId(e.target.value || undefined)}
+        css={css`
+          grid-column: 1 / span 3;
+        `}
       >
         <option value="">No Scenario</option>
         {scenarios.data?.getScenariosByPadId?.map((scenario) => {
@@ -47,14 +55,41 @@ const Scenarios = () => {
         onClick={async () => {
           const scenario = await createScenario({ padId });
           if (scenario.data?.createScenario) {
-            setSelectedScenario(scenario.data?.createScenario.id);
+            setSelectedScenarioId(scenario.data?.createScenario.id);
           } else {
             toast.error('Failed to create scenario');
           }
         }}
       >
-        New Scenario
+        New
       </Button>
+      {selectedScenarioId && selectedScenario && (
+        <>
+          <Button>Edit</Button>
+          <Button
+            onClick={async () => {
+              if (
+                !confirm(
+                  `Are you sure you want to delete the scenario ${selectedScenario.scenario_name}? This will permanently delete all related comments.`
+                )
+              ) {
+                return;
+              }
+              const res = await deleteScenario({
+                scenarioId: selectedScenarioId,
+              });
+              if (res.error) {
+                toast.error('There was an error deleting the scenario.');
+              } else {
+                toast.success('Scenario deleted');
+                setSelectedScenarioId();
+              }
+            }}
+          >
+            Delete
+          </Button>
+        </>
+      )}
     </div>
   );
 };

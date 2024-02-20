@@ -1309,6 +1309,13 @@ export type DeleteNotebookMutationVariables = Exact<{
 
 export type DeleteNotebookMutation = { __typename?: 'Mutation', removePad?: boolean | null };
 
+export type DeleteScenarioMutationVariables = Exact<{
+  scenarioId: Scalars['String']['input'];
+}>;
+
+
+export type DeleteScenarioMutation = { __typename?: 'Mutation', deleteScenario?: { __typename?: 'Scenario', id: string, pad_id: string, scenario_name?: string | null } | null };
+
 export type DeleteSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
   sectionId: Scalars['ID']['input'];
@@ -2156,6 +2163,19 @@ export const DeleteNotebookDocument = gql`
 
 export function useDeleteNotebookMutation() {
   return Urql.useMutation<DeleteNotebookMutation, DeleteNotebookMutationVariables>(DeleteNotebookDocument);
+};
+export const DeleteScenarioDocument = gql`
+    mutation DeleteScenario($scenarioId: String!) {
+  deleteScenario(id: $scenarioId) {
+    id
+    pad_id
+    scenario_name
+  }
+}
+    `;
+
+export function useDeleteScenarioMutation() {
+  return Urql.useMutation<DeleteScenarioMutation, DeleteScenarioMutationVariables>(DeleteScenarioDocument);
 };
 export const DeleteSectionDocument = gql`
     mutation DeleteSection($workspaceId: ID!, $sectionId: ID!) {

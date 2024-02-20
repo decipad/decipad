@@ -617,6 +617,7 @@ export interface AnnotationRecord extends TableRecordBase {
 export interface ScenarioRecord extends TableRecordBase {
   pad_id: string;
   scenario_name?: string;
+  user_id: string;
 }
 
 export interface LogRecord extends TableRecordBase {

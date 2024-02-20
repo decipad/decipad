@@ -2,6 +2,7 @@ import { GraphqlContext, Resolvers } from '@decipad/graphqlserver-types';
 import { ScenarioRecord } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
+import { isAuthorized } from '../authorization';
 
 export const createScenario = async (
   _: {},
@@ -31,9 +32,15 @@ export const createScenario = async (
     scenarioName = `${username}'s scenario ${count}`;
   }
 
+  // Should always exist
+  const userId = context.user?.id || context.anonUser?.id;
+  if (!userId) {
+    throw new Error('User not found');
+  }
   const scenario: ScenarioRecord = {
     id: nanoid(),
     pad_id: padId,
+    user_id: userId,
     scenario_name: scenarioName,
   };
 
@@ -44,7 +51,6 @@ export const createScenario = async (
 const resolvers: Resolvers = {
   Query: {
     getScenariosByPadId: async (_, { padId }) => {
-      console.log('padId', padId);
       const data = await tables();
 
       const query = {
@@ -56,13 +62,45 @@ const resolvers: Resolvers = {
       };
       const res = await data.scenarios.query(query);
 
-      console.log('scenarios', res.Items);
-
       return res.Items;
     },
   },
   Mutation: {
     createScenario,
+    deleteScenario: async (_, { id }, context) => {
+      // Check that user owns document and has permission to delete
+      const userId = context.user?.id || context.anonUser?.id;
+      const data = await tables();
+      const scenarioRecord = await data.scenarios.get({ id });
+      if (!scenarioRecord) {
+        throw new Error('Scenario does not exist.');
+      }
+      // User owns scenario
+      if (
+        userId === scenarioRecord.user_id ||
+        (await isAuthorized(scenarioRecord.pad_id, context, 'WRITE')) ===
+          'WRITE'
+      ) {
+        // TODO delete related anotations
+        await data.scenarios.delete({ id });
+        const query = {
+          IndexName: 'byScenarioId',
+          KeyConditionExpression: 'scenario_id = :scenarioId',
+          ExpressionAttributeValues: {
+            ':scenarioId': scenarioRecord.id,
+          },
+        };
+        const annotations = await data.annotations.query(query);
+        for (const annotation of annotations.Items) {
+          await data.annotations.delete({ id: annotation.id });
+        }
+        return scenarioRecord;
+      }
+
+      // User has write access to pad
+
+      throw new Error('User does not have permission to delete scenario.');
+    },
   },
 };
 

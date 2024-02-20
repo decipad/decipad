@@ -1,0 +1,7 @@
+mutation DeleteScenario($scenarioId: String!) {
+  deleteScenario(id: $scenarioId) {
+    id
+    pad_id
+    scenario_name
+  }
+}
