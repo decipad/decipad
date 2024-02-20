@@ -13,6 +13,7 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { ImageElement as UIImage } from '../plate-ui';
 import { DraggableBlock } from '../block-management/index';
 import { useDragAndDropGetAxis, useDragAndDropOnDrop } from '../hooks';
+import { useRemoveAttachmentMutation } from '@decipad/graphql-client';
 
 export const Image: PlateComponent = (props) => {
   const { element } = props;
@@ -25,6 +26,9 @@ export const Image: PlateComponent = (props) => {
   const isHorizontal = isDragAndDropHorizontal(false, editor, path);
   const getAxis = useDragAndDropGetAxis({ isHorizontal });
   const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
+
+  const [, removeAttachment] = useRemoveAttachmentMutation();
+
   return (
     <UIImage
       draggableBlock={DraggableBlock}
@@ -32,6 +36,15 @@ export const Image: PlateComponent = (props) => {
       getAxis={getAxis}
       onDrop={onDrop}
       readOnly={readOnly}
+      onDelete={() => {
+        const attachmentId = element.url.split('/').at(-1);
+        if (!attachmentId) {
+          console.error('Attachment does not have ID');
+          return;
+        }
+
+        removeAttachment({ attachmentId });
+      }}
       {...props}
     />
   );

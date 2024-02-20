@@ -1260,6 +1260,13 @@ export type MoveNotebookMutationVariables = Exact<{
 
 export type MoveNotebookMutation = { __typename?: 'Mutation', movePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, initialState?: string | null, sectionId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits?: number | null, queries?: number | null, storage?: number | null, seats?: number | null } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, section?: { __typename?: 'Section', id: string, name: string } | null } };
 
+export type RemoveAttachmentMutationVariables = Exact<{
+  attachmentId: Scalars['ID']['input'];
+}>;
+
+
+export type RemoveAttachmentMutation = { __typename?: 'Mutation', removeAttachmentFromPad?: boolean | null };
+
 export type RenameNotebookMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   name: Scalars['String']['input'];
@@ -2065,6 +2072,15 @@ ${WorkspaceNotebookFragmentDoc}`;
 
 export function useMoveNotebookMutation() {
   return Urql.useMutation<MoveNotebookMutation, MoveNotebookMutationVariables>(MoveNotebookDocument);
+};
+export const RemoveAttachmentDocument = gql`
+    mutation RemoveAttachment($attachmentId: ID!) {
+  removeAttachmentFromPad(attachmentId: $attachmentId)
+}
+    `;
+
+export function useRemoveAttachmentMutation() {
+  return Urql.useMutation<RemoveAttachmentMutation, RemoveAttachmentMutationVariables>(RemoveAttachmentDocument);
 };
 export const RenameNotebookDocument = gql`
     mutation RenameNotebook($id: ID!, $name: String!) {

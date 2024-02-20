@@ -1,0 +1,3 @@
+mutation RemoveAttachment($attachmentId: ID!) {
+  removeAttachmentFromPad(attachmentId: $attachmentId)
+}

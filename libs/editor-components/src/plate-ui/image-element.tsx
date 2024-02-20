@@ -63,6 +63,7 @@ type ImageComponent = PlateComponent<{
   accept?: any;
   getAxis?: any;
   onDrop?: any;
+  onDelete: ComponentProps<typeof DraggableBlock>['onDelete'];
 }>;
 
 export const ImageElement: ImageComponent = withHOC(
@@ -73,6 +74,7 @@ export const ImageElement: ImageComponent = withHOC(
     accept,
     getAxis,
     onDrop,
+    onDelete,
     className,
     ...props
   }) => {
@@ -83,7 +85,10 @@ export const ImageElement: ImageComponent = withHOC(
     const isSelected = !readOnly && focused && selected;
 
     return (
-      <MediaPopover pluginKey={ELEMENT_IMAGE}>
+      <MediaPopover
+        pluginKey={ELEMENT_IMAGE}
+        onDelete={typeof onDelete === 'function' ? onDelete : undefined}
+      >
         <PlateElement className={cn('py-2.5', className)} {...(props as any)}>
           <Draggable
             blockKind="media"
@@ -92,6 +97,7 @@ export const ImageElement: ImageComponent = withHOC(
             accept={accept}
             getAxis={getAxis}
             onDrop={onDrop}
+            onDelete={onDelete}
           >
             <figure
               className="block-figure group relative m-0"
