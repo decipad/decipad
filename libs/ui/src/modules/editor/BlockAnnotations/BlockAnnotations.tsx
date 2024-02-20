@@ -1,4 +1,5 @@
 import {
+  KeyboardEventHandler,
   RefObject,
   useCallback,
   useContext,
@@ -19,11 +20,13 @@ import { cssVar, grey400 } from 'libs/ui/src/primitives';
 import { Edit, Ellipsis } from 'libs/ui/src/icons';
 import { AnnotationsContext, useNotebookId } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
-import { Avatar } from 'libs/ui/src/shared';
+import { Avatar, Button } from 'libs/ui/src/shared';
 import { useActiveElement } from '@decipad/react-utils';
 import { UseMutationExecute } from 'urql';
-import { useRouteParams, notebook, notebooks } from '@decipad/routing';
+import { useRouteParams, notebooks } from '@decipad/routing';
 import { useNavigate } from 'react-router-dom';
+import TextareaAutosize from 'react-textarea-autosize';
+import { motion } from 'framer-motion';
 
 const useVerticalOffset = (
   containerRef: RefObject<HTMLElement>,
@@ -142,6 +145,17 @@ const menuStyles = css(`
   }
 `);
 
+const renderAnnotationString = (annotationString: string) => {
+  return annotationString.split('\n').map((str, index) => {
+    return (
+      <span key={index}>
+        {str}
+        <br />
+      </span>
+    );
+  });
+};
+
 const AnnotationView = ({
   id,
   user,
@@ -178,7 +192,7 @@ const AnnotationView = ({
           </button>
           {showMenu && (
             <div css={menuStyles}>
-              <button>Edit</button>
+              <button onClick={() => {}}>Edit</button>
               <button
                 onClick={() => {
                   if (
@@ -195,7 +209,7 @@ const AnnotationView = ({
           )}
         </div>
       </div>
-      <div css={annotationContentStyles}>{content}</div>
+      <div css={annotationContentStyles}>{renderAnnotationString(content)}</div>
     </div>
   );
 };
@@ -205,6 +219,14 @@ const newAnnotationStyles = css(`
   grid-template-columns: 16px 1fr;
   column-gap: 8px;
   margin: 12px;
+`);
+
+const newAnnotationButtonStyles = css(`
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  align-items: center;
+  grid-gap: 8px;
+  margin: 8px;
 `);
 
 const NewAnnotation = ({
@@ -225,7 +247,7 @@ const NewAnnotation = ({
   const [, createAnnotation] = useCreateAnnotationMutation();
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
 
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const routeParams = useRouteParams(notebooks({}).notebook);
   const nav = useNavigate();
   const notebookNav = notebooks({}).notebook;
@@ -245,46 +267,99 @@ const NewAnnotation = ({
     }
   }, [showNewAnnotation]);
 
+  const handleSubmit = useCallback(async () => {
+    const res = await createAnnotation({
+      content: annotation,
+      blockId,
+      padId: notebookId,
+      scenarioId,
+    });
+    if (res.error) {
+      toast.error('Error creating annotation');
+      setStatus('error');
+      return;
+    }
+    const createdAnnotation = res.data?.createAnnotation;
+    if (createdAnnotation?.scenario_id) {
+      if (routeParams.scenario !== createdAnnotation.scenario_id) {
+        go({ scenario: createdAnnotation.scenario_id }, true);
+      }
+    }
+    setStatus('idle');
+    setAnnotation('');
+    setShowNewAnnotation(false);
+  }, [
+    createAnnotation,
+    annotation,
+    blockId,
+    notebookId,
+    scenarioId,
+    go,
+    routeParams,
+    toast,
+    setShowNewAnnotation,
+  ]);
+
+  const handleTextAreaKeydown: KeyboardEventHandler<HTMLTextAreaElement> =
+    useCallback(
+      (event) => {
+        const isMacOS = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+
+        if (
+          (isMacOS && event.key === 'Enter' && event.metaKey) ||
+          (!isMacOS && event.key === 'Enter' && event.ctrlKey)
+        ) {
+          handleSubmit();
+        }
+      },
+      [handleSubmit]
+    );
+
+  const showButtons = annotation.length > 0;
+
   return (
-    <form
-      css={newAnnotationStyles}
-      onSubmit={async (e) => {
-        e.preventDefault();
-        const res = await createAnnotation({
-          content: annotation,
-          blockId,
-          padId: notebookId,
-          scenarioId,
-        });
-        if (res.error) {
-          toast.error('Error creating annotation');
-          setStatus('error');
-          return;
-        }
-        const createdAnnotation = res.data?.createAnnotation;
-        if (createdAnnotation?.scenario_id) {
-          if (routeParams.scenario !== createdAnnotation.scenario_id) {
-            go({ scenario: createdAnnotation.scenario_id }, true);
-          }
-        }
-        setStatus('idle');
-        setAnnotation('');
-        setShowNewAnnotation(false);
-      }}
-    >
-      <Edit />
-      <input
-        type="text"
-        disabled={status === 'loading'}
-        ref={inputRef}
-        value={annotation}
-        placeholder="Add an annotation..."
-        onChange={(e) => setAnnotation(e.target.value)}
-        onBlur={() => {
-          setShowNewAnnotation(false);
-        }}
-      />
-    </form>
+    <>
+      <form css={newAnnotationStyles} onSubmit={handleSubmit}>
+        <Edit />
+        <TextareaAutosize
+          disabled={status === 'loading'}
+          ref={inputRef}
+          value={annotation}
+          placeholder="Add an annotation..."
+          onChange={(e) => setAnnotation(e.target.value)}
+          onKeyDown={handleTextAreaKeydown}
+          onBlur={() => {
+            setShowNewAnnotation(false);
+          }}
+        />
+      </form>
+      <div css={newAnnotationButtonStyles}>
+        {showButtons && (
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            exit="hidden"
+            variants={{
+              hidden: { opacity: 0, y: 20 },
+              visible: { opacity: 1, y: 0 },
+            }}
+            transition={{ duration: 0.5 }}
+            css={newAnnotationButtonStyles}
+          >
+            <Button type="primaryBrand" onClick={handleSubmit}>
+              Comment
+            </Button>
+            <Button
+              onClick={() => {
+                setAnnotation('');
+              }}
+            >
+              Cancel
+            </Button>
+          </motion.div>
+        )}
+      </div>
+    </>
   );
 };
 
