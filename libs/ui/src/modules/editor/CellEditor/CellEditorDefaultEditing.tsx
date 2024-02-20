@@ -3,9 +3,6 @@ import { useEffect, useState, useMemo } from 'react';
 import type { CellTextEditingProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';
 import { tdHorizontalPadding, tdVerticalPadding } from '../../../styles/table';
-import { withHistory } from 'slate-history';
-import { Editable, Slate, withReact } from 'slate-react';
-import { createEditor } from 'slate';
 import isHotkey from 'is-hotkey';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
@@ -15,8 +12,21 @@ import {
   focusEditor,
   getEndPoint,
   getBlockAbove,
+  Plate,
+  PlateContent,
+  createPlateEditor,
+  Value,
+  PlatePlugin,
+  TText,
+  isText,
 } from '@udecode/plate-common';
-import { ELEMENT_TD } from '@decipad/editor-types';
+import { ELEMENT_PARAGRAPH, ELEMENT_SMART_REF, ELEMENT_TD, SmartRefElement } from '@decipad/editor-types';
+import { decorateCode } from '@decipad/editor-utils';
+import {getExprRef, RemoteComputer} from '@decipad/remote-computer';
+import {useComputer} from '@decipad/react-contexts';
+import { createAutoCompleteMenuPlugin } from './AutoCompleteMenu';
+import { createSmartRefPlugin } from './SmartRef';
+import {nanoid} from 'nanoid';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const { cellProps, value, onChange, onConfirm, onCancel } = props;
@@ -106,7 +116,7 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
 
   const cellInput = useRenderAboveTextEditor(
     <CellInput
-      initialValue={value}
+      initialText={value}
       textAlign={textAlign}
       onChange={(newValue) => onChange(newValue)}
       onKeyDown={handleKeyDown}
@@ -128,18 +138,11 @@ const ValueContentSize = styled.div`
 `;
 
 interface CellInputProps {
-  initialValue: string;
+  initialText: string;
   textAlign?: React.CSSProperties['textAlign'];
   onChange?: (value: string) => void;
   onKeyDown?: (event: React.KeyboardEvent) => void;
 }
-
-type CellInputValue = [
-  {
-    type: 'p';
-    children: [{ text: string }];
-  }
-];
 
 const cellInputStyles = css({
   cursor: 'text',
@@ -166,27 +169,80 @@ const cellInputStyles = css({
   paddingRight: tdHorizontalPadding,
 });
 
+export const createCellEditorInputPlugin = (
+  computer: RemoteComputer
+): PlatePlugin => ({
+  key: 'cell-editor-input',
+  decorate: decorateCode(computer, ELEMENT_PARAGRAPH),
+  withOverrides: (editor) => {
+    const { insertText, insertTextData } = editor;
+
+    // Prevent inserting text containing line breaks
+    // eslint-disable-next-line no-param-reassign
+    editor.insertText = (text) => {
+      insertText(text.replace(/\n+/g, ' '));
+    };
+
+    // Prevent pasting Slate fragments
+    // eslint-disable-next-line no-param-reassign
+    editor.insertData = insertTextData;
+
+    return editor;
+  },
+});
+
+type CellInputValue = [
+  {
+    type: typeof ELEMENT_PARAGRAPH;
+    children: CellInputInlineValue[];
+  }
+];
+
+type CellInputInlineValue = TText | SmartRefElement;
+
 const CellInput = ({
-  initialValue,
+  initialText,
   textAlign,
   onChange,
   onKeyDown,
 }: CellInputProps) => {
-  const [editor] = useState(() => withHistory(withReact(createEditor())));
+  const computer = useComputer();
 
-  const initialSlateValue: CellInputValue = useMemo(
+  const [editor] = useState(() => createPlateEditor({
+    plugins: [
+      createCellEditorInputPlugin(computer),
+      createAutoCompleteMenuPlugin(),
+      createSmartRefPlugin(),
+    ],
+  }));
+
+  // Serialize the value to a string
+  const handleChange = (value: CellInputValue) => {
+    const inlines = value[0].children;
+
+    const serializedValue = inlines.map((inline) => {
+      if (isText(inline))
+        return inline.text;
+
+      if (inline.type === ELEMENT_SMART_REF)
+        return getExprRef(inline.blockId);
+
+      throw new Error(`Unexpected inline type: ${inline.type}`);
+    }).join('');
+
+    onChange?.(serializedValue);
+  };
+
+  const initialValue: Value = useMemo(
     () => [
       {
-        type: 'p',
-        children: [{ text: initialValue }],
+        id: nanoid(),
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: initialText }],
       },
     ],
-    [initialValue]
+    [initialText]
   );
-
-  const handleChange = (value: CellInputValue) => {
-    onChange?.(value[0].children[0].text);
-  };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (isHotkey('mod+a', event)) {
@@ -200,7 +256,7 @@ const CellInput = ({
 
   // Auto-focus end of input
   useEffect(() => {
-    focusEditor(editor as any, getEndPoint(editor as any, []));
+    focusEditor(editor, getEndPoint(editor, []));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -210,13 +266,15 @@ const CellInput = ({
       onKeyDown={(event) => event.stopPropagation()}
       css={[cellInputStyles, { textAlign }]}
     >
-      <Slate
+      <Plate
         editor={editor}
-        initialValue={initialSlateValue}
+        initialValue={initialValue}
         onChange={handleChange as any}
       >
-        <Editable onKeyDown={handleKeyDown} />
-      </Slate>
+        <PlateContent
+          onKeyDown={handleKeyDown}
+        />
+      </Plate>
     </div>
   );
 };

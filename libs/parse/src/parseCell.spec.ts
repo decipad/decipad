@@ -1,20 +1,51 @@
 import { N } from '@decipad/number';
 import { TableCellType } from '@decipad/editor-types';
-import { getRemoteComputer, prettyPrintAST } from '@decipad/remote-computer';
+import {
+  getRemoteComputer,
+  prettyPrintAST,
+  RemoteComputer,
+  decilang,
+} from '@decipad/remote-computer';
 import { getDefined } from '@decipad/utils';
 import { getExpression, parseCell } from './parseCell';
 
 type NoValidateTest = [string, TableCellType];
 
-const testParseCell = async (type: TableCellType, text: string) =>
+const testParseCell = async (
+  type: TableCellType,
+  text: string,
+  computer: RemoteComputer = getRemoteComputer()
+) =>
   prettyPrintAST(
-    getExpression(getDefined(await parseCell(getRemoteComputer(), type, text)))
+    getExpression(getDefined(await parseCell(computer, type, text)))
   );
 
 it('turns cells into AST nodes', async () => {
   expect(
     await testParseCell({ kind: 'number', unit: null }, '123')
   ).toMatchInlineSnapshot(`"123"`);
+
+  const computer = getRemoteComputer();
+
+  computer.pushCompute({
+    program: [
+      {
+        type: 'identified-block',
+        id: '1',
+        block: {
+          type: 'block',
+          id: '2',
+          args: [decilang`MyVarName = 5`],
+        },
+      }
+    ],
+  });
+
+  expect(
+    await testParseCell({ kind: 'number', unit: null }, 'exprRef_1', computer)
+    // TODO: Update snapshot
+  ).toMatchInlineSnapshot(`"5"`);
+
   expect(
     await testParseCell(
       {
