@@ -31,8 +31,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
   const shouldCreateNewWorkspace = params.newWorkspace === 'newWorkspace';
 
-  console.log(shouldCreateNewWorkspace);
-
   const plans = useStripePlans(shouldCreateNewWorkspace ? userId : workspaceId);
 
   const [selectedPlan, setSelectedPlan] = useState(DEFAULT_SELECTED_PLAN);
