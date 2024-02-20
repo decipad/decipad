@@ -24,6 +24,7 @@ import {
   EditWorkspaceModal,
   LoadingLogo,
   PaymentSubscriptionStatusModal,
+  PaywallModal,
   WorkspaceHero,
 } from '@decipad/ui';
 import { useIntercom } from '@decipad/react-utils';
@@ -37,7 +38,7 @@ import {
   useNavigate,
   useParams,
 } from 'react-router-dom';
-import { ErrorPage, Frame, LazyRoute } from '../../meta';
+import { ErrorPage, Frame, LazyRoute, RequirePaidPlanRoute } from '../../meta';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
 import { NotebookList } from './NotebookList';
@@ -384,8 +385,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             element={
               <LazyRoute>
                 <CreateWorkspaceModal
-                  Heading="h2"
-                  closeHref={currentWorkspaceRoute.$}
+                  onClose={() => navigate(currentWorkspaceRoute.$)}
                   onCreate={async (workspaceName) => {
                     const data = await createWorkspace({ name: workspaceName });
                     if (data) {
@@ -405,13 +405,12 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             element={
               <LazyRoute>
                 <EditWorkspaceModal
-                  Heading="h1"
                   name={currentWorkspace.name}
                   allowDelete={
                     workspaceData?.workspaces &&
                     workspaceData?.workspaces?.length > 1
                   }
-                  closeHref={currentWorkspaceRoute.$}
+                  onClose={() => navigate(currentWorkspaceRoute.$)}
                   membersHref={currentWorkspaceRoute.members({}).$}
                   onRename={async (newName) => {
                     const success = await renameWorkspace({
@@ -439,13 +438,14 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           <Route
             path={currentWorkspaceRoute.members.template}
             element={
-              <LazyRoute>
-                <EditMembersModal
-                  Heading="h1"
-                  closeHref={currentWorkspaceRoute.$}
-                  currentWorkspace={currentWorkspace}
-                />
-              </LazyRoute>
+              <RequirePaidPlanRoute isPaidPlan={!!currentWorkspace.isPremium}>
+                <LazyRoute>
+                  <EditMembersModal
+                    onClose={() => navigate(currentWorkspaceRoute.$)}
+                    currentWorkspace={currentWorkspace}
+                  />
+                </LazyRoute>
+              </RequirePaidPlanRoute>
             }
           />
           <Route
@@ -453,13 +453,13 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             element={
               <LazyRoute>
                 <EditDataConnectionsModal
-                  Heading="h1"
-                  closeHref={currentWorkspaceRoute.$}
+                  onClose={() => navigate(currentWorkspaceRoute.$)}
                   currentWorkspace={currentWorkspace}
                 />
               </LazyRoute>
             }
           />
+
           <Route
             path={currentWorkspaceRoute.addcredits.template}
             element={
@@ -468,6 +468,18 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                   closeAction={() => navigate(currentWorkspaceRoute.$)}
                   resourceId={currentWorkspace.id}
                 ></AddCreditsModal>
+              </LazyRoute>
+            }
+          />
+          <Route
+            path={currentWorkspaceRoute.upgrade.template}
+            element={
+              <LazyRoute>
+                <PaywallModal
+                  onClose={() => navigate(currentWorkspaceRoute.$)}
+                  workspaceId={currentWorkspace.id}
+                  currentPlan={currentWorkspace.plan}
+                />
               </LazyRoute>
             }
           />
