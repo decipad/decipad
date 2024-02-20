@@ -1,6 +1,5 @@
 import { useRouteParams, workspaces } from '@decipad/routing';
-import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 
 type RequirePaidPlanRouteProps = {
   isPaidPlan: boolean;
@@ -11,17 +10,14 @@ export const RequirePaidPlanRoute: React.FC<RequirePaidPlanRouteProps> = ({
   isPaidPlan,
   children,
 }) => {
-  const navigate = useNavigate();
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
   const currentWorkspaceRoute = workspaces({}).workspace({
     workspaceId,
   });
 
-  useEffect(() => {
-    if (!isPaidPlan) {
-      navigate(currentWorkspaceRoute.upgrade({}).$);
-    }
-  }, [isPaidPlan, navigate, currentWorkspaceRoute]);
+  if (isPaidPlan) {
+    return <>{children}</>;
+  }
 
-  return <>{children}</>;
+  return <Navigate to={currentWorkspaceRoute.upgrade({}).$} />;
 };
