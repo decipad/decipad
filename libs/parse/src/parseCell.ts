@@ -122,6 +122,10 @@ export const parseCell = memoize(
       cellType = { kind: 'number', unit: null };
     }
 
+    //
+    // If you have `exprRef` in your cell, it means you are referencing a variable.
+    // Let's parse the expression normally.
+    //
     if (text.includes('exprRef')) {
       return parseExpressionOrThrow(text);
     }
