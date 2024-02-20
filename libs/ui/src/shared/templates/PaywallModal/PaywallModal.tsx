@@ -5,11 +5,16 @@ import { useStripePlans } from '@decipad/react-utils';
 import { Maybe } from '@decipad/graphql-client';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import * as Styled from './styles';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   workspaceId: string;
   currentPlan?: Maybe<string>;
 };
+
+const DEFAULT_SELECTED_PLAN = isFlagEnabled('NEW_PAYMENTS')
+  ? 'personal'
+  : 'pro';
 
 export const PaywallModal: React.FC<PaywallModalProps> = ({
   onClose,
@@ -18,7 +23,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 }) => {
   const plans = useStripePlans(workspaceId);
 
-  const [selectedPlan, setSelectedPlan] = useState(plans.at(-1)?.key);
+  const [selectedPlan, setSelectedPlan] = useState(DEFAULT_SELECTED_PLAN);
 
   const formatPrice = useCallback((price: number, currency: string = 'usd') => {
     return new Intl.NumberFormat('en-US', {
