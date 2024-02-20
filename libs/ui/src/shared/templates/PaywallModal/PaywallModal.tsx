@@ -83,15 +83,21 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
           .
         </Styled.PaywallText>
         <Styled.ButtonContainer>
-          <Button
-            type="primaryBrand"
-            disabled={!paymentLink}
-            href={paymentLink ?? '/'}
-            sameTab={false} // change this to false if you want to work on payments locally
-            testId="paywall_upgrade_pro"
-          >
-            Continue to billing
-          </Button>
+          {paymentLink ? (
+            <Button
+              type="primaryBrand"
+              disabled={!paymentLink}
+              href={paymentLink}
+              sameTab={true} // change this to false if you want to work on payments locally
+              testId="paywall_upgrade_pro"
+            >
+              Continue to billing
+            </Button>
+          ) : (
+            <Button type="primaryBrand" disabled>
+              Pick a plan
+            </Button>
+          )}
           <Button type="secondary" onClick={onClose}>
             Cancel
           </Button>
