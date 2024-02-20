@@ -46,11 +46,27 @@ export const PlanItem = styled.button({
 
   '&[data-state="on"]': {
     borderColor: componentCssVars('RequiresPremiumBorder'),
+
+    '& label': {
+      borderColor: cssVar('textHeavy'),
+
+      '&::before': {
+        backgroundColor: cssVar('textHeavy'),
+      },
+    },
   },
 
   '&[data-disabled]': {
     backgroundColor: cssVar('backgroundSubdued'),
     cursor: 'not-allowed',
+
+    '& label': {
+      borderColor: cssVar('textDisabled'),
+
+      '&::before': {
+        backgroundColor: cssVar('textDisabled'),
+      },
+    },
   },
 });
 
@@ -69,6 +85,16 @@ export const PlanRadio = styled.label({
   alignItems: 'center',
   justifyContent: 'center',
   borderRadius: 6,
+  border: `1px solid ${cssVar('textSubdued')}`,
+  marginBottom: 2,
+
+  '&::before': {
+    content: '""',
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: 'transparent',
+  },
 });
 
 export const PlanBadge = styled.span(p10Medium, {

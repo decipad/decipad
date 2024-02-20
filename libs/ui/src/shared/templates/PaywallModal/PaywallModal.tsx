@@ -87,7 +87,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
             type="primaryBrand"
             disabled={!paymentLink}
             href={paymentLink ?? '/'}
-            sameTab={true} // change this to false if you want to work on payments locally
+            sameTab={false} // change this to false if you want to work on payments locally
             testId="paywall_upgrade_pro"
           >
             Continue to billing
