@@ -63,6 +63,19 @@ async function upsertResourceUsage(
   const data = await tables();
   const usage = await data.resourceusages.get({ id: key });
 
+  const storageUsage = usage?.consumption ?? 0;
+
+  //
+  // storageUsage = 5;
+  // consumption = -6
+  // 5 + - 6 = -1
+  //
+  // Check to make sure that we don't take this record into the negatives.
+  //
+  if (storageUsage + consumption < 0) {
+    throw new Error('This operation would take storage record into negatives');
+  }
+
   if (usage == null) {
     await data.resourceusages.put({
       id: key,

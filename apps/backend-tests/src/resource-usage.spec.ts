@@ -276,4 +276,35 @@ test('AI Usage', (ctx) => {
       ])
     );
   });
+
+  it('Can remove storage usage', async () => {
+    const usage = await resourceusage.getUsage(thirdWorkspace.id);
+    expect(usage.storage).toBe(0);
+
+    await resourceusage.upsertStorage(thirdWorkspace.id, 'files', 5);
+
+    await expect(
+      resourceusage.getStorageUsage(thirdWorkspace.id)
+    ).resolves.toBe(5);
+
+    await resourceusage.upsertStorage(thirdWorkspace.id, 'files', -5);
+
+    await expect(
+      resourceusage.getStorageUsage(thirdWorkspace.id)
+    ).resolves.toBe(0);
+  });
+
+  it("Doesn't allow storage to go into the negatives", async () => {
+    await expect(
+      resourceusage.getStorageUsage(thirdWorkspace.id)
+    ).resolves.toBe(0);
+
+    await expect(() =>
+      resourceusage.upsertStorage(thirdWorkspace.id, 'files', -5)
+    ).rejects.toThrow();
+
+    await expect(
+      resourceusage.getStorageUsage(thirdWorkspace.id)
+    ).resolves.toBe(0);
+  });
 });
