@@ -83,7 +83,7 @@
   "dependencies": {
     "@apollo/client": "3.9.1",
     "@apollo/server": "4.10.0",
-    "@architect/architect": "10.16.2",
+    "@architect/architect": "11.0.5",
     "@architect/asap": "6.0.2",
     "@architect/destroy": "4.0.1",
     "@architect/functions": "7.0.0",
