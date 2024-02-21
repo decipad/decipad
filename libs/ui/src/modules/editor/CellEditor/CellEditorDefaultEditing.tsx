@@ -21,7 +21,9 @@ import { ELEMENT_PARAGRAPH, ELEMENT_TD } from '@decipad/editor-types';
 import { decorateCode } from '@decipad/editor-utils';
 import { RemoteComputer } from '@decipad/remote-computer';
 import { useComputer } from '@decipad/react-contexts';
+// eslint-disable-next-line
 import { createAutoCompleteMenuPlugin } from './AutoCompleteMenu';
+// eslint-disable-next-line
 import { createSmartRefPlugin } from './SmartRef';
 import {
   CellInputValue,
@@ -219,8 +221,8 @@ const CellInput = ({
   };
 
   const initialValue: CellInputValue = useMemo(
-    () => deserializeCellText(initialText),
-    [initialText]
+    () => deserializeCellText(computer, initialText),
+    [initialText, computer]
   );
 
   const handleKeyDown = (event: React.KeyboardEvent) => {

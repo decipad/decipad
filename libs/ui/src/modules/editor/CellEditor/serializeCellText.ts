@@ -1,5 +1,6 @@
 import { getExprRef } from '@decipad/computer';
 import { ELEMENT_SMART_REF, SmartRefElement } from '@decipad/editor-types';
+import { RemoteComputer } from '@decipad/remote-computer';
 import { isText, TText } from '@udecode/plate-common';
 import { ELEMENT_PARAGRAPH } from '@udecode/plate-paragraph';
 import { nanoid } from 'nanoid';
@@ -13,6 +14,8 @@ export type CellInputValue = [
 ];
 
 export type CellInputInlineValue = TText | SmartRefElement;
+
+export type ParsedCellValue = (TText | { blockId: string })[];
 
 export const serializeCellText = (value: CellInputValue): string => {
   const inlines = value[0].children;
@@ -28,8 +31,11 @@ export const serializeCellText = (value: CellInputValue): string => {
     .join('');
 };
 
-export const deserializeCellText = (text: string): CellInputValue => {
-  const parts = parseCellText(text);
+export const deserializeCellText = (
+  computer: RemoteComputer,
+  text: string
+): CellInputValue => {
+  const parts = parseCellText(computer, text);
 
   return [
     {
@@ -51,10 +57,11 @@ export const deserializeCellText = (text: string): CellInputValue => {
 };
 
 export const parseCellText = (
+  computer: RemoteComputer,
   text: string
-): (TText | { blockId: string })[] => {
+): ParsedCellValue => {
   let remainingText = text;
-  const parts: ({ text: string } | { blockId: string })[] = [];
+  const parts: ParsedCellValue = [];
 
   while (remainingText.length > 0) {
     const startOfRef = remainingText.indexOf('exprRef_');
@@ -73,13 +80,12 @@ export const parseCellText = (
       continue;
     }
 
-    // TODO: Some of the underscores originated as dashes, but not all
-    // https://github.com/ai/nanoid#nano-id
-    const [exprRef, blockId] = remainingText.match(
+    const [formattedExprRef] = remainingText.match(
       /^exprRef_([a-zA-Z0-9_]*)/
     ) as [string, string];
+    const blockId = computer.getVarBlockId(formattedExprRef) ?? '';
     parts.push({ blockId });
-    remainingText = remainingText.slice(exprRef.length);
+    remainingText = remainingText.slice(formattedExprRef.length);
   }
 
   if (parts.length === 0) return [{ text: '' }];
