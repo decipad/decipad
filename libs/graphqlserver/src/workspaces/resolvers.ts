@@ -2,7 +2,7 @@
 /* eslint-disable no-param-reassign */
 import { resource } from '@decipad/backend-resources';
 import { maximumPermissionType } from '@decipad/graphqlresource';
-import { pads } from '@decipad/services';
+import { pads, permissions, subscriptions } from '@decipad/services';
 import {
   queryAccessibleResources,
   removeAllPermissionsFor,
@@ -31,7 +31,6 @@ import { WorkspaceRecord } from '@decipad/backendtypes';
 import by from 'libs/graphqlresource/src/utils/by';
 import { padResource } from '../pads/padResource';
 import Boom from '@hapi/boom';
-import { app } from '@decipad/backend-config';
 
 const workspaces = resource('workspace');
 
@@ -174,8 +173,37 @@ const resolvers: Resolvers = {
     },
     async createWorkspace(_, { workspace }, context) {
       const user = requireUser(context);
-      if (app().environment === 'production') {
-        throw Boom.forbidden('Users cannot create new workspaces directly');
+
+      const resources = await permissions.queryAccessibleResources({
+        userId: user.id,
+        resourceType: 'workspaces',
+        parentResourceUri: null,
+      });
+
+      //
+      // TODO: Change into a Promise.all
+      //
+
+      //
+      // Let's check if the user has access to a workspace WITHOUT a subscription.
+      // A workspace without subscription = a free workspace.
+      //
+      // And a free workspace can only have 1 member, meaning this workspace must
+      // be the users own workspace.
+      //
+      let hasFreeWorkspace = false;
+      for (const workspace of resources) {
+        const sub = await subscriptions.getWsSubscription(workspace.id);
+        if (sub == null) {
+          hasFreeWorkspace = true;
+          break;
+        }
+      }
+
+      if (hasFreeWorkspace) {
+        throw Boom.forbidden(
+          'User already have a free workspace. Cannot create another'
+        );
       }
 
       const newWorkspace = WorkspaceRecordToWorkspace(
