@@ -28,6 +28,12 @@ import { cssVar, mediumShadow, p12Medium } from '../../../primitives';
 import { deciOverflowYStyles } from '../../../styles/scrollbars';
 import { groupIdentifiers } from './groupIdentifiers';
 import { useCancelingEvent } from '../../../utils';
+import {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+  PopoverPortal,
+} from '@radix-ui/react-popover';
 
 export type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
@@ -61,7 +67,6 @@ export interface AutoCompleteMenuProps {
     identifier: Identifier,
     ref?: SmartRefDecoration
   ) => void;
-  readonly top?: boolean;
   readonly result?: string | null;
 }
 
@@ -96,7 +101,6 @@ export const AutoCompleteMenu = ({
   search = '',
   identifiers,
   onExecuteItem,
-  top = true,
   result = '',
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const clientEvent = useContext(ClientEventsContext);
@@ -247,93 +251,102 @@ export const AutoCompleteMenu = ({
   }
 
   return (
-    <span
-      css={{ position: 'relative', zIndex: 3 }}
-      className="test-auto-complete-menu"
-      onMouseLeave={onMouseLeave}
-    >
-      <div
-        contentEditable={false}
-        role="menu"
-        aria-orientation="vertical"
-        css={[styles(top), isResult && resultStyles]}
-      >
-        <div
-          css={css({
-            display: 'flex',
-            maxHeight: '166px',
-          })}
+    <Popover open={true}>
+      <PopoverAnchor asChild>
+        <span />
+      </PopoverAnchor>
+      <PopoverPortal>
+        <PopoverContent
+          align="start"
+          css={{ zIndex: 10 }}
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          onCloseAutoFocus={(event) => event.preventDefault()}
+          onMouseLeave={onMouseLeave}
         >
           <div
-            css={[
-              mainStyles,
-              allItems.length > 5 && {
-                maxHeight: '166px',
-                overflowY: 'scroll',
-              },
-            ]}
-            data-testid="auto-complete-variable-drawer"
+            contentEditable={false}
+            role="menu"
+            aria-orientation="vertical"
+            css={[styles, isResult && resultStyles]}
           >
-            {groupsWithItemsFiltered.map(({ items, group }, i) =>
-              items.length ? (
-                <AutoCompleteMenuGroup
-                  key={i}
-                  {...group}
-                  isOnlyGroup={groupsWithItemsFiltered.length === 1}
-                >
-                  {items.map(({ ...item }) => {
-                    return (
-                      <AutoCompleteMenuItem
-                        {...item}
-                        key={
-                          item.blockId
-                            ? `${item.blockId}__${item.identifier}`
-                            : item.identifier
-                        }
-                        focused={
-                          matchItemBlocks(item, focusedItem) || item.focused
-                        }
-                        onExecute={() => onExecuteItem?.(item)}
-                        onHover={() => setHoveredItem(item)}
-                      />
-                    );
-                  })}
-                </AutoCompleteMenuGroup>
-              ) : null
-            )}
-          </div>
-          {hovoredItem?.explanation && (
-            <AutoCompleteMenuFormulaTooltip
-              explanation={hovoredItem?.explanation}
-              syntax={hovoredItem?.syntax}
-              example={hovoredItem?.example}
-              formulaGroup={hovoredItem?.formulaGroup}
-            />
-          )}
-        </div>
-        <div css={footerStyles} data-testid="autocomplete-tooltip">
-          <span>
-            <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
-            {isResult ? ' select' : ' dismiss'}
-          </span>
-          {hovoredItem?.explanation !== undefined && (
-            <>
-              <span onMouseDown={handleMouseDown}>
-                <Link
-                  href={docs({}).page({ name: 'formulas' }).$}
-                  onClick={handleClientEvent}
-                >
-                  Explore Docs
-                  <span css={exploreDocsLinkIconStyles}>
-                    <ArrowDiagonalTopRight />
-                  </span>
-                </Link>
+            <div
+              css={css({
+                display: 'flex',
+                maxHeight: '166px',
+              })}
+            >
+              <div
+                css={[
+                  mainStyles,
+                  allItems.length > 5 && {
+                    maxHeight: '166px',
+                    overflowY: 'scroll',
+                  },
+                ]}
+                data-testid="auto-complete-variable-drawer"
+              >
+                {groupsWithItemsFiltered.map(({ items, group }, i) =>
+                  items.length ? (
+                    <AutoCompleteMenuGroup
+                      key={i}
+                      {...group}
+                      isOnlyGroup={groupsWithItemsFiltered.length === 1}
+                    >
+                      {items.map(({ ...item }) => {
+                        return (
+                          <AutoCompleteMenuItem
+                            {...item}
+                            key={
+                              item.blockId
+                                ? `${item.blockId}__${item.identifier}`
+                                : item.identifier
+                            }
+                            focused={
+                              matchItemBlocks(item, focusedItem) || item.focused
+                            }
+                            onExecute={() => onExecuteItem?.(item)}
+                            onHover={() => setHoveredItem(item)}
+                          />
+                        );
+                      })}
+                    </AutoCompleteMenuGroup>
+                  ) : null
+                )}
+              </div>
+              {hovoredItem?.explanation && (
+                <AutoCompleteMenuFormulaTooltip
+                  explanation={hovoredItem?.explanation}
+                  syntax={hovoredItem?.syntax}
+                  example={hovoredItem?.example}
+                  formulaGroup={hovoredItem?.formulaGroup}
+                />
+              )}
+            </div>
+            <div css={footerStyles} data-testid="autocomplete-tooltip">
+              <span>
+                <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
+                {isResult ? ' select' : ' dismiss'}
               </span>
-            </>
-          )}
-        </div>
-      </div>
-    </span>
+              {hovoredItem?.explanation !== undefined && (
+                <>
+                  <span onMouseDown={handleMouseDown}>
+                    <Link
+                      href={docs({}).page({ name: 'formulas' }).$}
+                      onClick={handleClientEvent}
+                    >
+                      Explore Docs
+                      <span css={exploreDocsLinkIconStyles}>
+                        <ArrowDiagonalTopRight />
+                      </span>
+                    </Link>
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+        </PopoverContent>
+      </PopoverPortal>
+    </Popover>
   );
 };
 
@@ -388,24 +401,19 @@ const resultStyles = css({
   marginTop: '8px',
 });
 
-const styles = (top: boolean) =>
-  css({
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    overflowX: 'hidden',
-    top: top ? '26px' : '0px',
-    left: 0,
-    userSelect: 'none',
+const styles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  overflowX: 'hidden',
+  userSelect: 'none',
 
-    backgroundColor: cssVar('backgroundMain'),
-    border: `1px solid ${cssVar('borderSubdued')}`,
-    borderRadius: '10px',
-    boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
-    position: 'absolute',
-    boxSizing: 'border-box',
-    zIndex: 2,
-  });
+  backgroundColor: cssVar('backgroundMain'),
+  border: `1px solid ${cssVar('borderSubdued')}`,
+  borderRadius: '10px',
+  boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
+  boxSizing: 'border-box',
+});
 
 const mainStyles = css(
   {
