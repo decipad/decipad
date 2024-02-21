@@ -15,18 +15,21 @@ import {
   Plate,
   PlateContent,
   createPlateEditor,
-  Value,
   PlatePlugin,
-  TText,
-  isText,
 } from '@udecode/plate-common';
-import { ELEMENT_PARAGRAPH, ELEMENT_SMART_REF, ELEMENT_TD, SmartRefElement } from '@decipad/editor-types';
+import { ELEMENT_PARAGRAPH, ELEMENT_TD } from '@decipad/editor-types';
 import { decorateCode } from '@decipad/editor-utils';
-import {getExprRef, RemoteComputer} from '@decipad/remote-computer';
-import {useComputer} from '@decipad/react-contexts';
-import { createAutoCompleteMenuPlugin } from './AutoCompleteMenu';
-import { createSmartRefPlugin } from './SmartRef';
-import {nanoid} from 'nanoid';
+import { RemoteComputer } from '@decipad/remote-computer';
+import { useComputer } from '@decipad/react-contexts';
+// eslint-disable-next-line import/no-unresolved
+import { createAutoCompleteMenuPlugin } from 'decipad/libs/editor-plugins/src/plugins/AutoCompleteMenu/AutoCompleteMenu';
+// eslint-disable-next-line import/no-unresolved
+import { createSmartRefPlugin } from 'decipad/libs/editor-plugins/src/plugins/SmartRef/SmartRef';
+import {
+  CellInputValue,
+  deserializeCellText,
+  serializeCellText,
+} from './serializeCellText';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const { cellProps, value, onChange, onConfirm, onCancel } = props;
@@ -191,15 +194,6 @@ export const createCellEditorInputPlugin = (
   },
 });
 
-type CellInputValue = [
-  {
-    type: typeof ELEMENT_PARAGRAPH;
-    children: CellInputInlineValue[];
-  }
-];
-
-type CellInputInlineValue = TText | SmartRefElement;
-
 const CellInput = ({
   initialText,
   textAlign,
@@ -208,39 +202,23 @@ const CellInput = ({
 }: CellInputProps) => {
   const computer = useComputer();
 
-  const [editor] = useState(() => createPlateEditor({
-    plugins: [
-      createCellEditorInputPlugin(computer),
-      createAutoCompleteMenuPlugin(),
-      createSmartRefPlugin(),
-    ],
-  }));
+  const [editor] = useState(() =>
+    createPlateEditor<CellInputValue>({
+      plugins: [
+        createCellEditorInputPlugin(computer),
+        createAutoCompleteMenuPlugin(),
+        createSmartRefPlugin(),
+      ],
+    })
+  );
 
   // Serialize the value to a string
   const handleChange = (value: CellInputValue) => {
-    const inlines = value[0].children;
-
-    const serializedValue = inlines.map((inline) => {
-      if (isText(inline))
-        return inline.text;
-
-      if (inline.type === ELEMENT_SMART_REF)
-        return getExprRef(inline.blockId);
-
-      throw new Error(`Unexpected inline type: ${inline.type}`);
-    }).join('');
-
-    onChange?.(serializedValue);
+    onChange?.(serializeCellText(value));
   };
 
-  const initialValue: Value = useMemo(
-    () => [
-      {
-        id: nanoid(),
-        type: ELEMENT_PARAGRAPH,
-        children: [{ text: initialText }],
-      },
-    ],
+  const initialValue: CellInputValue = useMemo(
+    () => deserializeCellText(initialText),
     [initialText]
   );
 
@@ -269,11 +247,9 @@ const CellInput = ({
       <Plate
         editor={editor}
         initialValue={initialValue}
-        onChange={handleChange as any}
+        onChange={handleChange}
       >
-        <PlateContent
-          onKeyDown={handleKeyDown}
-        />
+        <PlateContent onKeyDown={handleKeyDown} />
       </Plate>
     </div>
   );
