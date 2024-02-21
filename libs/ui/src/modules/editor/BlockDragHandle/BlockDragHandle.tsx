@@ -22,7 +22,12 @@ import {
   Switch,
 } from '../../../icons';
 import * as icons from '../../../icons';
-import { componentCssVars, cssVar, p12Medium } from '../../../primitives';
+import {
+  componentCssVars,
+  cssVar,
+  p12Medium,
+  p8Medium,
+} from '../../../primitives';
 import { editorLayout } from '../../../styles';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { hideOnPrint } from '../../../styles/editor-layout';
@@ -101,6 +106,7 @@ interface BlockDragHandleProps {
   };
   readonly isDownloadable?: boolean;
   readonly onDownload?: () => void;
+  readonly needsUpgrade?: boolean;
 }
 
 export const BlockDragHandle = ({
@@ -123,6 +129,7 @@ export const BlockDragHandle = ({
   aiPanel,
   isDownloadable = false,
   onDownload = noop,
+  needsUpgrade = false,
 }: BlockDragHandleProps): ReturnType<FC> => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -229,8 +236,16 @@ export const BlockDragHandle = ({
             </MenuList>
           )}
           {isDownloadable && (
-            <MenuItem icon={<icons.Download />} onSelect={onDownload}>
+            <MenuItem
+              icon={<icons.Download />}
+              onSelect={onDownload}
+              disabled={needsUpgrade}
+            >
+              {' '}
               Download as CSV
+              {needsUpgrade && (
+                <p css={requiresUpgradeStyles}>Requires Upgrade</p>
+              )}
             </MenuItem>
           )}
           {children}
@@ -274,6 +289,18 @@ export const BlockDragHandle = ({
     </div>
   );
 };
+
+const requiresUpgradeStyles = css(p8Medium, {
+  display: 'inline-flex',
+  padding: '4px',
+  marginLeft: '4px',
+  justifyContent: 'center',
+  alignItems: 'center',
+  borderRadius: '4px',
+  background: componentCssVars('RequiresPremium'),
+  color: componentCssVars('RequiresPremiumText'),
+  textTransform: 'uppercase',
+});
 
 const EyeLabel = () => (
   <div css={eyeLabelStyles} contentEditable={false}>
