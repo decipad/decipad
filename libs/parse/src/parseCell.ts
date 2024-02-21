@@ -10,6 +10,7 @@ import {
   SerializedType,
   parseStatement,
   isExpression,
+  parseExpressionOrThrow,
 } from '@decipad/remote-computer';
 import { formatUnit, formatError } from '@decipad/format';
 import { PromiseOrType, containsNumber } from '@decipad/utils';
@@ -44,7 +45,8 @@ const parsing = async (
     return new Error('is not a valid expression');
   }
 
-  /** This comes from the need to get a percentage number.
+  /**
+   * This comes from the need to get a percentage number.
    * If we have `10` as a percentage,previously we had `1000%`.
    * However,we would prefer to have 10%
    * Hence the division
@@ -119,6 +121,15 @@ export const parseCell = memoize(
     if (constant) {
       cellType = { kind: 'number', unit: null };
     }
+
+    //
+    // If you have `exprRef` in your cell, it means you are referencing a variable.
+    // Let's parse the expression normally.
+    //
+    if (text.includes('exprRef')) {
+      return parseExpressionOrThrow(text);
+    }
+
     try {
       const parsedValue = await parsing(
         computer,

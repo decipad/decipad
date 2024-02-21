@@ -37,14 +37,14 @@ it('turns cells into AST nodes', async () => {
           id: '2',
           args: [decilang`MyVarName = 5`],
         },
-      }
+      },
     ],
   });
 
   expect(
     await testParseCell({ kind: 'number', unit: null }, 'exprRef_1', computer)
     // TODO: Update snapshot
-  ).toMatchInlineSnapshot(`"5"`);
+  ).toMatchInlineSnapshot(`"(ref exprRef_1)"`);
 
   expect(
     await testParseCell(
