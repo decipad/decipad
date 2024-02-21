@@ -7,7 +7,6 @@ const enhancedTables: Set<keyof DataTables> = new Set([
   'users',
   'anonusers',
   'userkeys',
-  'usergoals',
   'userbackups',
   'permissions',
   'workspaces',

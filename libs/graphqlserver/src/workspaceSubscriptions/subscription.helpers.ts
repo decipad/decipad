@@ -96,31 +96,87 @@ export const findSubscriptionByWorkspaceId = async (
 export const updateStripeIfNeeded = async (
   event: APIGatewayProxyEventV2,
   subs: WorkspaceSubscription,
-  newQuantity: number
+  newQuantity: number,
+  workspaceId: string
 ) => {
+  const data = await tables();
   const subscription = await stripe.subscriptions.retrieve(subs.id);
+
+  const workspace = await data.workspaces.get({ id: workspaceId });
+  const workspacePlan = workspace?.plan || 'pro';
+  let previousQuantity;
 
   if (subscription.items.data.length === 0) {
     throw new Error('Subscription has no items');
   }
 
-  const subscriptionItemID = subscription.items.data[0].id;
-  const previousQuantity = subscription.items.data[0].quantity;
+  if (workspacePlan === 'pro' && workspace?.isPremium) {
+    const planSubsInfo = subscription.items.data[0];
+    previousQuantity = planSubsInfo?.quantity || 0;
+    const subscriptionItemID = planSubsInfo?.id || '';
 
-  await stripe.subscriptionItems.update(subscriptionItemID, {
-    quantity: newQuantity,
-  });
+    await stripe.subscriptionItems.update(subscriptionItemID, {
+      quantity: newQuantity,
+    });
 
-  await track(event, {
-    event: 'update Stripe subscription seats',
-    properties: {
-      stripeSubscriptionId: subscription.id,
-      previousQuantity: previousQuantity?.toString(),
-      newQuantity: newQuantity.toString(),
-      // TODO
-      // billingEmail: subs.email,
-    },
-  });
+    await track(event, {
+      event: 'update Stripe subscription seats',
+      properties: {
+        stripeSubscriptionId: subscription.id,
+        previousQuantity: previousQuantity?.toString(),
+        newQuantity: newQuantity.toString(),
+        workspaceId,
+        plan: workspacePlan,
+      },
+    });
+  } else if (subs.seats && workspace?.isPremium) {
+    if (newQuantity < subs.seats) {
+      // nothing to do
+      return;
+    }
+
+    const pricePerSeatItemResponse = await stripe.prices.search({
+      query: `metadata["key"]:"${workspacePlan}" AND metadata["type"]:"seat"`,
+    });
+
+    if (pricePerSeatItemResponse.data.length !== 1) {
+      throw new Error(
+        `Price per seat for plan ${workspacePlan} does not exist or has multiple items`
+      );
+    }
+
+    const pricePerSeat = pricePerSeatItemResponse.data[0];
+
+    const nrOfAdditionalSeats = newQuantity - subs.seats;
+    const subscriptionItemId = subscription.items.data.find(
+      (si) => si.price.id === pricePerSeat.id
+    )?.id;
+
+    if (!subscriptionItemId) {
+      await stripe.subscriptionItems.create({
+        subscription: subs.id,
+        price: pricePerSeat.id,
+        quantity: nrOfAdditionalSeats,
+      });
+    } else {
+      await stripe.subscriptionItems.update(subscriptionItemId, {
+        quantity: nrOfAdditionalSeats,
+      });
+    }
+
+    if (nrOfAdditionalSeats > 0) {
+      await track(event, {
+        event: 'update Stripe subscription seats',
+        properties: {
+          stripeSubscriptionId: subscription.id,
+          previousQuantity: (nrOfAdditionalSeats - 1).toString(),
+          newQuantity: nrOfAdditionalSeats.toString(),
+          workspaceId,
+          plan: workspacePlan,
+        },
+      });
+    }
+  }
 };
 
 export const cancelStripeSubscription = async (subscriptionId: ID) => {
