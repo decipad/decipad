@@ -20,10 +20,14 @@ echo "INTERCOM_SECRET_ID=${INTERCOM_SECRET_ID:-}" >> apps/frontend/.env.producti
 echo "VITE_STRIPE_PAYMENT_LINK"=${VITE_STRIPE_PAYMENT_LINK:-} >> apps/frontend/.env.production
 echo "VITE_STRIPE_CUSTOMER_PORTAL_LINK"=${VITE_STRIPE_CUSTOMER_PORTAL_LINK:-} >> apps/frontend/.env.production
 echo "VITE_STRIPE_API_KEY"=${VITE_STRIPE_API_KEY:-} >> apps/frontend/.env.production
+echo "VITE_DECI_APP_URL_BASE"=${DECI_APP_URL_BASE:-} >> apps/frontend/.env.production
 
 echo "Building frontend..."
 yarn build:frontend
 cp -rT dist/apps/frontend/. apps/backend/public
+
+# Removes the sourcemaps/built individual JS files
+rm -r dist/apps/frontend/src 2> /dev/null || true
 
 echo "Building notebook open API manifest..."
 DECI_DOMAIN="$DECI_APP_URL_BASE" nx build backend-notebook

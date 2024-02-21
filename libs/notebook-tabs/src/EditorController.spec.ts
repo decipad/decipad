@@ -46,8 +46,6 @@ describe('migration from previous schema', () => {
             type: 'p',
           },
         ],
-        icon: undefined,
-        isHidden: undefined,
         name: 'First tab',
         type: 'tab',
       },
@@ -85,8 +83,6 @@ describe('migration from previous schema', () => {
             type: 'p',
           },
         ],
-        icon: undefined,
-        isHidden: undefined,
         name: 'First tab',
         type: 'tab',
       },
@@ -135,8 +131,6 @@ describe('migration from previous schema', () => {
             type: 'p',
           },
         ],
-        icon: undefined,
-        isHidden: undefined,
         name: 'First tab',
         type: 'tab',
       },
@@ -202,8 +196,6 @@ describe('migration from previous schema', () => {
             type: 'p',
           },
         ],
-        icon: undefined,
-        isHidden: undefined,
         name: 'First tab',
         type: 'tab',
       },
@@ -965,9 +957,7 @@ describe('Migrating old documents into tabs (hard tests)', () => {
             type: 'p',
           },
         ],
-        icon: undefined,
         id: expect.any(String),
-        isHidden: undefined,
         name: 'hello',
         type: 'tab',
       },
@@ -1151,8 +1141,6 @@ describe('Resilience of existing notebooks with broken structure', () => {
             type: 'p',
           },
         ],
-        icon: undefined,
-        isHidden: undefined,
         name: 'First tab',
         type: 'tab',
       },
@@ -1209,8 +1197,6 @@ describe('Resilience of existing notebooks with broken structure', () => {
             type: 'p',
           },
         ],
-        icon: undefined,
-        isHidden: undefined,
         name: 'tabname',
         type: 'tab',
       },
@@ -1361,11 +1347,39 @@ describe('With sub-editor plugins', () => {
             type: 'p',
           },
         ],
-        icon: undefined,
-        isHidden: undefined,
         name: 'New Tab',
         type: 'tab',
       },
     ]);
+  });
+});
+
+describe('Get title', () => {
+  it('returns undefined when no title is loaded', () => {
+    const controller = new EditorController('id', []);
+    expect(controller.getTitle()).toBeUndefined();
+  });
+
+  it('returns default title after normalization', () => {
+    const controller = new EditorController('id', []);
+
+    controller.forceNormalize();
+
+    expect(controller.getTitle()).toBe('Welcome to Decipad!');
+  });
+
+  it('returns the correct title when one is present', () => {
+    const controller = new EditorController('id', []);
+
+    controller.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: 'title',
+        children: [{ text: 'my title' }],
+      },
+    });
+
+    expect(controller.getTitle()).toBe('my title');
   });
 });

@@ -43,7 +43,6 @@ export type CreateAttachmentForm = {
 
 export type CreateOrUpdateSnapshotInput = {
   forceSearchIndexUpdate?: InputMaybe<Scalars['Boolean']['input']>;
-  localVersionHash?: InputMaybe<Scalars['String']['input']>;
   notebookId: Scalars['ID']['input'];
   remoteState?: InputMaybe<Scalars['String']['input']>;
   snapshotName: Scalars['String']['input'];
@@ -152,7 +151,7 @@ export type Mutation = {
   addSectionToWorkspace?: Maybe<Section>;
   addTagToPad?: Maybe<Scalars['Boolean']['output']>;
   attachFileToPad?: Maybe<Attachment>;
-  claimNotebook: Scalars['Boolean']['output'];
+  claimNotebook?: Maybe<Pad>;
   createExternalDataSource?: Maybe<ExternalDataSource>;
   createLogs?: Maybe<Scalars['Boolean']['output']>;
   createOrUpdateSnapshot: Scalars['Boolean']['output'];
@@ -164,13 +163,11 @@ export type Mutation = {
   createWorkspace: Workspace;
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
-  fulfilGoal: Scalars['Boolean']['output'];
   getCreateAttachmentForm: CreateAttachmentForm;
   importPad: Pad;
   incrementQueryCount: WorkspaceExecutedQuery;
   inviteUserToRole: Array<RoleInvitation>;
   movePad: Pad;
-  pretendUser?: Maybe<Scalars['Boolean']['output']>;
   removeAttachmentFromPad?: Maybe<Scalars['Boolean']['output']>;
   removeExternalDataSource?: Maybe<Scalars['Boolean']['output']>;
   removePad?: Maybe<Scalars['Boolean']['output']>;
@@ -292,11 +289,6 @@ export type MutationDuplicatePadArgs = {
 };
 
 
-export type MutationFulfilGoalArgs = {
-  props: GoalFulfilmentInput;
-};
-
-
 export type MutationGetCreateAttachmentFormArgs = {
   fileName: Scalars['String']['input'];
   fileType: Scalars['String']['input'];
@@ -325,11 +317,6 @@ export type MutationInviteUserToRoleArgs = {
 export type MutationMovePadArgs = {
   id: Scalars['ID']['input'];
   workspaceId: Scalars['ID']['input'];
-};
-
-
-export type MutationPretendUserArgs = {
-  userId: Scalars['ID']['input'];
 };
 
 
@@ -394,6 +381,7 @@ export type MutationResendRegistrationMagicLinkEmailArgs = {
 export type MutationSetPadPublicArgs = {
   id: Scalars['ID']['input'];
   publishState: Publish_State;
+  state?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -560,6 +548,7 @@ export type Pad = {
   access: ResourceAccess;
   archived?: Maybe<Scalars['Boolean']['output']>;
   attachments: Array<Attachment>;
+  banned?: Maybe<Scalars['Boolean']['output']>;
   createdAt: Scalars['DateTime']['output'];
   document: Scalars['String']['output'];
   gist?: Maybe<Gist>;
@@ -636,6 +625,14 @@ export type PagedResult = {
   items: Array<Pageable>;
 };
 
+export type PagedTemplateSearchResult = {
+  __typename?: 'PagedTemplateSearchResult';
+  count: Scalars['Int']['output'];
+  cursor?: Maybe<Scalars['String']['output']>;
+  hasNextPage: Scalars['Boolean']['output'];
+  items: Array<TemplateSearchResult>;
+};
+
 export type Permission = {
   __typename?: 'Permission';
   canComment: Scalars['Boolean']['output'];
@@ -669,10 +666,9 @@ export type Query = {
   padsByTag: PagedPadResult;
   padsSharedWithMe: PagedPadResult;
   publiclyHighlightedPads: PagedPadResult;
-  searchTemplates: PagedPadResult;
+  searchTemplates: PagedTemplateSearchResult;
   sections: Array<Section>;
   self?: Maybe<User>;
-  selfFulfilledGoals: Array<Scalars['String']['output']>;
   tags: Array<Scalars['String']['output']>;
   version?: Maybe<Scalars['String']['output']>;
   workspaces: Array<Workspace>;
@@ -742,8 +738,9 @@ export type QueryPubliclyHighlightedPadsArgs = {
 
 
 export type QuerySearchTemplatesArgs = {
+  faster?: InputMaybe<Scalars['Boolean']['input']>;
   page: PageInput;
-  query: Scalars['String']['input'];
+  prompt: Scalars['String']['input'];
 };
 
 
@@ -763,12 +760,16 @@ export type ResourceAccess = {
   users: Array<UserAccess>;
 };
 
+export type ResourceTypes =
+  | 'openai'
+  | 'storage';
+
 export type ResourceUsage = {
   __typename?: 'ResourceUsage';
   consumption: Scalars['Int']['output'];
   id: Scalars['ID']['output'];
-  quotaLimit: Scalars['Int']['output'];
-  resourceType: Scalars['String']['output'];
+  originalAmount?: Maybe<Scalars['Int']['output']>;
+  resourceType: ResourceTypes;
 };
 
 export type Role = {
@@ -943,11 +944,19 @@ export type SubscriptionPlan = {
   key: Scalars['String']['output'];
   paymentLink?: Maybe<Scalars['String']['output']>;
   price?: Maybe<Scalars['Int']['output']>;
+  pricePerSeat?: Maybe<Scalars['Int']['output']>;
   queries?: Maybe<Scalars['Int']['output']>;
   seats?: Maybe<Scalars['Int']['output']>;
   storage?: Maybe<Scalars['Int']['output']>;
   title?: Maybe<Scalars['String']['output']>;
 };
+
+export type SubscriptionPlansNames =
+  | 'enterprise'
+  | 'free'
+  | 'personal'
+  | 'pro'
+  | 'team';
 
 export type SubscriptionStatus =
   | 'active'
@@ -971,6 +980,19 @@ export type TagRecord = {
   workspaceId: Scalars['ID']['output'];
 };
 
+export type TemplateSearchResult = {
+  __typename?: 'TemplateSearchResult';
+  notebook: TemplateSearchResultNotebook;
+  summary?: Maybe<Scalars['String']['output']>;
+};
+
+export type TemplateSearchResultNotebook = {
+  __typename?: 'TemplateSearchResultNotebook';
+  icon?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+};
+
 export type UnshareWithRoleInput = {
   __typename?: 'UnshareWithRoleInput';
   id: Scalars['ID']['output'];
@@ -989,7 +1011,6 @@ export type User = {
   description?: Maybe<Scalars['String']['output']>;
   email?: Maybe<Scalars['String']['output']>;
   emailValidatedAt?: Maybe<Scalars['DateTime']['output']>;
-  hideChecklist?: Maybe<Scalars['Boolean']['output']>;
   id: Scalars['ID']['output'];
   image?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
@@ -1008,7 +1029,6 @@ export type UserAccess = {
 
 export type UserInput = {
   description?: InputMaybe<Scalars['String']['input']>;
-  hideChecklist?: InputMaybe<Scalars['Boolean']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   onboarded?: InputMaybe<Scalars['Boolean']['input']>;
@@ -1029,7 +1049,7 @@ export type Workspace = {
   myPermissionType?: Maybe<PermissionType>;
   name: Scalars['String']['output'];
   pads: PagedPadResult;
-  plan?: Maybe<Scalars['String']['output']>;
+  plan?: Maybe<SubscriptionPlansNames>;
   resourceUsages?: Maybe<Array<Maybe<ResourceUsage>>>;
   roles?: Maybe<Array<Role>>;
   secrets: Array<Secret>;
@@ -1189,10 +1209,12 @@ export type ResolversTypes = {
   Pageable: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['Pageable']>;
   PagedPadResult: ResolverTypeWrapper<PagedPadResult>;
   PagedResult: ResolverTypeWrapper<Omit<PagedResult, 'items'> & { items: Array<ResolversTypes['Pageable']> }>;
+  PagedTemplateSearchResult: ResolverTypeWrapper<PagedTemplateSearchResult>;
   Permission: ResolverTypeWrapper<Permission>;
   PermissionType: PermissionType;
   Query: ResolverTypeWrapper<{}>;
   ResourceAccess: ResolverTypeWrapper<ResourceAccess>;
+  ResourceTypes: ResourceTypes;
   ResourceUsage: ResolverTypeWrapper<ResourceUsage>;
   Role: ResolverTypeWrapper<Role>;
   RoleAccess: ResolverTypeWrapper<RoleAccess>;
@@ -1217,9 +1239,12 @@ export type ResolversTypes = {
   Subscription: ResolverTypeWrapper<{}>;
   SubscriptionPaymentStatus: SubscriptionPaymentStatus;
   SubscriptionPlan: ResolverTypeWrapper<SubscriptionPlan>;
+  SubscriptionPlansNames: SubscriptionPlansNames;
   SubscriptionStatus: SubscriptionStatus;
   TagChanges: ResolverTypeWrapper<TagChanges>;
   TagRecord: ResolverTypeWrapper<TagRecord>;
+  TemplateSearchResult: ResolverTypeWrapper<TemplateSearchResult>;
+  TemplateSearchResultNotebook: ResolverTypeWrapper<TemplateSearchResultNotebook>;
   UnshareWithRoleInput: ResolverTypeWrapper<UnshareWithRoleInput>;
   UnshareWithUserInput: ResolverTypeWrapper<UnshareWithUserInput>;
   User: ResolverTypeWrapper<User>;
@@ -1264,6 +1289,7 @@ export type ResolversParentTypes = {
   Pageable: ResolversUnionTypes<ResolversParentTypes>['Pageable'];
   PagedPadResult: PagedPadResult;
   PagedResult: Omit<PagedResult, 'items'> & { items: Array<ResolversParentTypes['Pageable']> };
+  PagedTemplateSearchResult: PagedTemplateSearchResult;
   Permission: Permission;
   Query: {};
   ResourceAccess: ResourceAccess;
@@ -1292,6 +1318,8 @@ export type ResolversParentTypes = {
   SubscriptionPlan: SubscriptionPlan;
   TagChanges: TagChanges;
   TagRecord: TagRecord;
+  TemplateSearchResult: TemplateSearchResult;
+  TemplateSearchResultNotebook: TemplateSearchResultNotebook;
   UnshareWithRoleInput: UnshareWithRoleInput;
   UnshareWithUserInput: UnshareWithUserInput;
   User: User;
@@ -1386,7 +1414,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   addSectionToWorkspace?: Resolver<Maybe<ResolversTypes['Section']>, ParentType, ContextType, RequireFields<MutationAddSectionToWorkspaceArgs, 'section' | 'workspaceId'>>;
   addTagToPad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationAddTagToPadArgs, 'padId' | 'tag'>>;
   attachFileToPad?: Resolver<Maybe<ResolversTypes['Attachment']>, ParentType, ContextType, RequireFields<MutationAttachFileToPadArgs, 'handle'>>;
-  claimNotebook?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationClaimNotebookArgs, 'notebookId'>>;
+  claimNotebook?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<MutationClaimNotebookArgs, 'notebookId'>>;
   createExternalDataSource?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationCreateExternalDataSourceArgs, 'dataSource'>>;
   createLogs?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationCreateLogsArgs, 'input'>>;
   createOrUpdateSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateOrUpdateSnapshotArgs, 'params'>>;
@@ -1398,13 +1426,11 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   createWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationCreateWorkspaceArgs, 'workspace'>>;
   doNothing?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   duplicatePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationDuplicatePadArgs, 'id' | 'targetWorkspace'>>;
-  fulfilGoal?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationFulfilGoalArgs, 'props'>>;
   getCreateAttachmentForm?: Resolver<ResolversTypes['CreateAttachmentForm'], ParentType, ContextType, RequireFields<MutationGetCreateAttachmentFormArgs, 'fileName' | 'fileType' | 'padId'>>;
   importPad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationImportPadArgs, 'source' | 'workspaceId'>>;
   incrementQueryCount?: Resolver<ResolversTypes['WorkspaceExecutedQuery'], ParentType, ContextType, RequireFields<MutationIncrementQueryCountArgs, 'id'>>;
   inviteUserToRole?: Resolver<Array<ResolversTypes['RoleInvitation']>, ParentType, ContextType, RequireFields<MutationInviteUserToRoleArgs, 'permission' | 'roleId' | 'userId'>>;
   movePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationMovePadArgs, 'id' | 'workspaceId'>>;
-  pretendUser?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationPretendUserArgs, 'userId'>>;
   removeAttachmentFromPad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveAttachmentFromPadArgs, 'attachmentId'>>;
   removeExternalDataSource?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveExternalDataSourceArgs, 'id'>>;
   removePad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemovePadArgs, 'id'>>;
@@ -1451,6 +1477,7 @@ export type PadResolvers<ContextType = GraphqlContext, ParentType extends Resolv
   access?: Resolver<ResolversTypes['ResourceAccess'], ParentType, ContextType>;
   archived?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   attachments?: Resolver<Array<ResolversTypes['Attachment']>, ParentType, ContextType>;
+  banned?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   document?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   gist?: Resolver<Maybe<ResolversTypes['Gist']>, ParentType, ContextType>;
@@ -1515,6 +1542,14 @@ export type PagedResultResolvers<ContextType = GraphqlContext, ParentType extend
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type PagedTemplateSearchResultResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PagedTemplateSearchResult'] = ResolversParentTypes['PagedTemplateSearchResult']> = {
+  count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  cursor?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  hasNextPage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  items?: Resolver<Array<ResolversTypes['TemplateSearchResult']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export type PermissionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Permission'] = ResolversParentTypes['Permission']> = {
   canComment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
@@ -1542,10 +1577,9 @@ export type QueryResolvers<ContextType = GraphqlContext, ParentType extends Reso
   padsByTag?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<QueryPadsByTagArgs, 'page' | 'tag' | 'workspaceId'>>;
   padsSharedWithMe?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<QueryPadsSharedWithMeArgs, 'page'>>;
   publiclyHighlightedPads?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<QueryPubliclyHighlightedPadsArgs, 'page'>>;
-  searchTemplates?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<QuerySearchTemplatesArgs, 'page' | 'query'>>;
+  searchTemplates?: Resolver<ResolversTypes['PagedTemplateSearchResult'], ParentType, ContextType, RequireFields<QuerySearchTemplatesArgs, 'page' | 'prompt'>>;
   sections?: Resolver<Array<ResolversTypes['Section']>, ParentType, ContextType, RequireFields<QuerySectionsArgs, 'workspaceId'>>;
   self?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
-  selfFulfilledGoals?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   tags?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType, RequireFields<QueryTagsArgs, 'workspaceId'>>;
   version?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   workspaces?: Resolver<Array<ResolversTypes['Workspace']>, ParentType, ContextType>;
@@ -1561,8 +1595,8 @@ export type ResourceAccessResolvers<ContextType = GraphqlContext, ParentType ext
 export type ResourceUsageResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ResourceUsage'] = ResolversParentTypes['ResourceUsage']> = {
   consumption?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  quotaLimit?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  resourceType?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  originalAmount?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  resourceType?: Resolver<ResolversTypes['ResourceTypes'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1701,6 +1735,7 @@ export type SubscriptionPlanResolvers<ContextType = GraphqlContext, ParentType e
   key?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   paymentLink?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   price?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  pricePerSeat?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   queries?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   seats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   storage?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
@@ -1717,6 +1752,19 @@ export type TagChangesResolvers<ContextType = GraphqlContext, ParentType extends
 export type TagRecordResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['TagRecord'] = ResolversParentTypes['TagRecord']> = {
   tag?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   workspaceId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type TemplateSearchResultResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['TemplateSearchResult'] = ResolversParentTypes['TemplateSearchResult']> = {
+  notebook?: Resolver<ResolversTypes['TemplateSearchResultNotebook'], ParentType, ContextType>;
+  summary?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type TemplateSearchResultNotebookResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['TemplateSearchResultNotebook'] = ResolversParentTypes['TemplateSearchResultNotebook']> = {
+  icon?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1737,7 +1785,6 @@ export type UserResolvers<ContextType = GraphqlContext, ParentType extends Resol
   description?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   email?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   emailValidatedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  hideChecklist?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   image?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -1765,7 +1812,7 @@ export type WorkspaceResolvers<ContextType = GraphqlContext, ParentType extends 
   myPermissionType?: Resolver<Maybe<ResolversTypes['PermissionType']>, ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   pads?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<WorkspacePadsArgs, 'page'>>;
-  plan?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  plan?: Resolver<Maybe<ResolversTypes['SubscriptionPlansNames']>, ParentType, ContextType>;
   resourceUsages?: Resolver<Maybe<Array<Maybe<ResolversTypes['ResourceUsage']>>>, ParentType, ContextType>;
   roles?: Resolver<Maybe<Array<ResolversTypes['Role']>>, ParentType, ContextType>;
   secrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType>;
@@ -1829,6 +1876,7 @@ export type Resolvers<ContextType = GraphqlContext> = {
   Pageable?: PageableResolvers<ContextType>;
   PagedPadResult?: PagedPadResultResolvers<ContextType>;
   PagedResult?: PagedResultResolvers<ContextType>;
+  PagedTemplateSearchResult?: PagedTemplateSearchResultResolvers<ContextType>;
   Permission?: PermissionResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   ResourceAccess?: ResourceAccessResolvers<ContextType>;
@@ -1853,6 +1901,8 @@ export type Resolvers<ContextType = GraphqlContext> = {
   SubscriptionPlan?: SubscriptionPlanResolvers<ContextType>;
   TagChanges?: TagChangesResolvers<ContextType>;
   TagRecord?: TagRecordResolvers<ContextType>;
+  TemplateSearchResult?: TemplateSearchResultResolvers<ContextType>;
+  TemplateSearchResultNotebook?: TemplateSearchResultNotebookResolvers<ContextType>;
   UnshareWithRoleInput?: UnshareWithRoleInputResolvers<ContextType>;
   UnshareWithUserInput?: UnshareWithUserInputResolvers<ContextType>;
   User?: UserResolvers<ContextType>;

@@ -54,6 +54,7 @@ fragment WorkspaceMembers on Workspace {
 }
 
 fragment WorkspaceSubscriptionWithData on WorkspaceSubscription {
+  id
   paymentStatus
   credits
   queries
@@ -89,7 +90,7 @@ fragment DashboardWorkspace on Workspace {
     id
     resourceType
     consumption
-    quotaLimit
+    originalAmount
   }
 }
 
@@ -113,7 +114,6 @@ fragment ShallowWorkspace on Workspace {
     id
     resourceType
     consumption
-    quotaLimit
   }
 }
 

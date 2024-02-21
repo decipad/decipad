@@ -526,6 +526,12 @@ export interface ComponentCssVariables {
   AIAssistantHighlightTextColor: string;
   AIAssistantCodeBackgroundColor: string;
   // ----------- End AI Assistant -------------
+  //
+  // ---------- Premium Indicators ------------
+  RequiresPremium: string;
+  RequiresPremiumBorder: string;
+  RequiresPremiumText: string;
+  // -------- End Premium Indicators ----------
 }
 
 /**
@@ -642,6 +648,10 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       AIAssistantHighlightColor: brand500.hex,
       AIAssistantHighlightTextColor: brand700.hex,
       AIAssistantCodeBackgroundColor: teal900.hex,
+
+      RequiresPremium: brand500.hex,
+      RequiresPremiumBorder: brand600.hex,
+      RequiresPremiumText: blackWhiteBlack.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -751,6 +761,10 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       AIAssistantHighlightColor: purple300.hex,
       AIAssistantHighlightTextColor: purple500.hex,
       AIAssistantCodeBackgroundColor: teal900.hex,
+
+      RequiresPremium: purple300.hex,
+      RequiresPremiumBorder: purple500.hex,
+      RequiresPremiumText: blackWhiteBlack.hex,
     },
   } as const;
 

@@ -1,5 +1,5 @@
 import { expect, test, Page } from './manager/decipad-tests';
-import { snapshot } from '../utils/src';
+import { Timeouts, snapshot } from '../utils/src';
 
 test('Section creation', async ({ randomFreeUser }) => {
   const { page, workspace } = randomFreeUser;
@@ -22,7 +22,7 @@ test('workspace sections', async ({ randomFreeUser }) => {
 
     // Navigating back to My Notebooks
     await expect(async () => {
-      await page.getByTestId('my-notebooks-button').click();
+      await page.getByTestId('my-notebooks').click();
       await expect(page.getByText('No documents to list')).toBeHidden();
     }).toPass();
   });
@@ -54,7 +54,7 @@ test('workspace sections', async ({ randomFreeUser }) => {
 
     // check standard view showcases notebook labels
     await expect(async () => {
-      await page.getByTestId('my-notebooks-button').click();
+      await page.getByTestId('my-notebooks').click();
       await workspace.checkLabel('Drag and Drop Test');
     }).toPass();
   });
@@ -151,9 +151,12 @@ test('Dashboard operations', async ({
   await test.step('creates a new pad and navigates to pad detail', async () => {
     await Promise.all([
       workspace.clickNewPadButton(),
-      page.waitForNavigation({ url: '/n/*' }),
+      page.waitForURL('/n/**'),
     ]);
 
+    // Waits for docsync to send updates through.
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.syncDelay);
     await page.goBack();
   });
 
@@ -245,7 +248,7 @@ test('workspace permissions', async ({
   await test.step('premium user is premium', async () => {
     await premiumUser.goToWorkspace();
     premiumWorkspaceId = (
-      await premiumUser.workspace.newWorkspace('Premium Workspace@n1n.co')
+      await premiumUser.workspace.newWorkspace('Premium Workspace@n1n.co team')
     )
       .split('/')
       .at(-1)!;
@@ -283,17 +286,11 @@ test('workspace permissions', async ({
     await randomFreeUser.notebook.checkNotebookTitle('Test Notepad');
     await randomFreeUser.notebook.updateNotebookTitle('Standard member update');
     await randomFreeUser.notebook.checkNotebookTitle('Standard member update');
-
-    await randomFreeUser.page.getByTestId('publish-button').click();
-    await expect(
-      randomFreeUser.page.getByText(
-        'Request access to have more sharing options'
-      )
-    ).toBeVisible();
   });
 
   await test.step('standard member checks', async () => {
     await anotherRandomFreeUser.goToWorkspace(premiumWorkspaceId);
+    await anotherRandomFreeUser.workspace.openWorkspaceSettingsSection();
     await expect(
       anotherRandomFreeUser.page.getByTestId('manage-workspace-members')
     ).toBeVisible();
@@ -329,7 +326,10 @@ test('reader and collaborator permissions', async ({
   let notebook: string;
 
   await test.step('invite reader and collaborator to notebook', async () => {
-    await premiumUser.createAndNavNewNotebook();
+    await premiumUser.goToWorkspace();
+    await premiumUser.workspace.newWorkspaceWithPlan('team');
+
+    await premiumUser.workspace.newNotebook.click();
     await premiumUser.notebook.inviteUser(randomFreeUser.email, 'reader');
     await premiumUser.notebook.inviteUser(
       anotherRandomFreeUser.email,
@@ -358,9 +358,13 @@ test('reader and collaborator permissions', async ({
     ).toBeFalsy();
   });
 
+  /*
+  // Requirements are different, random free user shouldn't be
+  // able to invite to notebooks
   await test.step('collaborator checks', async () => {
     await anotherRandomFreeUser.page.goto(notebook);
     await anotherRandomFreeUser.notebook.waitForEditorToLoad();
+
     await expect(
       anotherRandomFreeUser.page.getByText('You are in reading mode')
     ).toBeHidden();
@@ -383,4 +387,5 @@ test('reader and collaborator permissions', async ({
       'edited by collaborator'
     );
   });
+  */
 });

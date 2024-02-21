@@ -11,10 +11,9 @@ import {
   useComputer,
 } from '@decipad/react-contexts';
 import { useCanUseDom, useWindowListener } from '@decipad/react-utils';
-import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
+import { EditorPlaceholder, LoadingFilter, EditorLayout } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate, PlateContent } from '@udecode/plate-common';
-import { EditorLayout } from 'libs/ui/src/atoms';
 import {
   ReactNode,
   RefObject,
@@ -42,7 +41,6 @@ export interface EditorProps {
   readOnly: boolean;
   editor?: MyEditor;
   children?: ReactNode;
-  tabIndex: number;
   titleEditor: JSX.Element;
 }
 
@@ -60,19 +58,17 @@ Scrubber.setScrubber((key, value) => {
 
 const InsidePlate = ({
   containerRef,
-  tabIndex,
   children,
 }: EditorProps & {
   containerRef: RefObject<HTMLDivElement>;
-  tabIndex: number;
 }) => (
   <>
     <Tooltip />
     <ErrorBoundary fallback={<></>}>
-      <CursorOverlay containerRef={containerRef} tabIndex={tabIndex} />
+      <CursorOverlay containerRef={containerRef} />
     </ErrorBoundary>
     <ErrorBoundary fallback={<></>}>
-      <RemoteAvatarOverlay containerRef={containerRef} tabIndex={tabIndex} />
+      <RemoteAvatarOverlay containerRef={containerRef} />
     </ErrorBoundary>
     <ErrorBoundary fallback={<></>}>
       <DndPreview />

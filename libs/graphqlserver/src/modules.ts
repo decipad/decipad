@@ -1,5 +1,4 @@
 import attachments from './attachments';
-import auth from './auth';
 import base from './base';
 import date from './date';
 import externalData from './external-data';
@@ -20,6 +19,7 @@ import workspaceExecutedQueries from './workspaceExecutedQueries';
 import resourceUsage from './resource-usage';
 import notion from './notion';
 import pricing from './pricing';
+import templates from './templates';
 
 type GraphqlModule = {
   resolvers: unknown;
@@ -45,11 +45,11 @@ const modules: GraphqlModule[] = [
   resourceUsage,
   notion,
   pricing,
+  templates,
 ];
 
 if (process.env.NODE_ENV !== 'production') {
   modules.push(hello);
-  modules.push(auth); // fake auth
 }
 
 export default modules;

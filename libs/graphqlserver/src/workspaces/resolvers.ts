@@ -30,7 +30,6 @@ import {
 import { WorkspaceRecord } from '@decipad/backendtypes';
 import by from 'libs/graphqlresource/src/utils/by';
 import { padResource } from '../pads/padResource';
-import { plans } from '@decipad/backend-config';
 import Boom from '@hapi/boom';
 
 const workspaces = resource('workspace');
@@ -54,11 +53,14 @@ function WorkspaceRecordToWorkspace(
 
 function isLocalOrDev(): boolean {
   const url = process.env.DECI_APP_URL_BASE;
+  const stagingRegex = /^https:\/\/\d{4}\.staging\.decipad\.com/;
+
   return (
     url == null ||
     url.startsWith('http://localhost') ||
     url.startsWith('http://127.0.0.1') ||
-    url.startsWith('https://dev.decipad.com')
+    url.startsWith('https://dev.decipad.com') ||
+    stagingRegex.test(url)
   );
 }
 
@@ -117,12 +119,19 @@ const resolvers: Resolvers = {
         .map((w) => {
           if (isLocalOrDev() && w.name.includes('@n1n.co')) {
             w.isPremium = true;
-            w.plan = plans().pro;
+
+            if (w.name.includes('team')) {
+              w.plan = 'team';
+            } else if (w.name.includes('enterprise')) {
+              w.plan = 'enterprise';
+            } else {
+              w.plan = 'personal';
+            }
           }
 
           // small hack to handle existing workspaces
           if (!w.plan) {
-            w.plan = w.isPremium ? plans().pro : plans().free;
+            w.plan = w.isPremium ? 'pro' : 'free';
           }
           return w;
         });
@@ -136,6 +145,13 @@ const resolvers: Resolvers = {
       const sub = await getWorkspaceSubscription(args.id);
       if (sub == null) {
         throw Boom.unauthorized('Cannot share in a free workspace');
+      }
+
+      if (args.permissionType === 'READ') {
+        // Readers do not count towards workspace seats.
+        return WorkspaceRecordToWorkspace(
+          await workspaceResource.shareWithEmail(parent, args, context)
+        );
       }
 
       return WorkspaceRecordToWorkspace(
@@ -157,9 +173,23 @@ const resolvers: Resolvers = {
     },
     async createWorkspace(_, { workspace }, context) {
       const user = requireUser(context);
-      return WorkspaceRecordToWorkspace(
+      const newWorkspace = await WorkspaceRecordToWorkspace(
         await createWorkspace2(workspace, user)
       );
+
+      if (isLocalOrDev() && newWorkspace.name.includes('@n1n.co')) {
+        newWorkspace.isPremium = true;
+
+        if (newWorkspace.name.includes('team')) {
+          newWorkspace.plan = 'team';
+        } else if (newWorkspace.name.includes('enterprise')) {
+          newWorkspace.plan = 'enterprise';
+        } else {
+          newWorkspace.plan = 'personal';
+        }
+      }
+
+      return newWorkspace;
     },
 
     async updateWorkspace(_, { id, workspace }, context) {
