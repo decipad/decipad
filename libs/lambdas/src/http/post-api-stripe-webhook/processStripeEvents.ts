@@ -79,7 +79,7 @@ export const processSubscriptionDeleted = async (
       isPremium: false,
       plan: 'free',
     });
-    updateQueryExecutionTable(workspace.id, 'free');
+    subscriptions.updateQueryExecutionTable(workspace.id, 'free');
 
     await track(req, {
       event: 'Stripe subscription immediately cancelled',
@@ -146,7 +146,7 @@ export const processSubscriptionUpdated = async (
     isPremium,
     plan,
   });
-  updateQueryExecutionTable(workspace.id, plan);
+  subscriptions.updateQueryExecutionTable(workspace.id, plan);
 
   return {
     statusCode: 200,

@@ -49,7 +49,7 @@ async function createWorkspace(
   return workspaces.create({ name: `${user.name}'s Workspace` }, user);
 }
 
-const updateQueryExecutionTable = async (
+export const updateQueryExecutionTable = async (
   workspaceId: string,
   plan: SubscriptionPlansNames
 ) => {
