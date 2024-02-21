@@ -31,8 +31,11 @@ import { WorkspaceRecord } from '@decipad/backendtypes';
 import by from 'libs/graphqlresource/src/utils/by';
 import { padResource } from '../pads/padResource';
 import Boom from '@hapi/boom';
+import { app } from '@decipad/backend-config';
 
 const workspaces = resource('workspace');
+
+const isUnitTesting = !!Number(process.env.JEST_WORKER_ID);
 
 function WorkspaceRecordToWorkspace(
   workspaceRecord: WorkspaceRecord
@@ -192,16 +195,14 @@ const resolvers: Resolvers = {
         resources.map((r) => subscriptions.getWsSubscription(r.id))
       );
 
-      console.log('----');
-      console.log(resources);
-      console.log(workspaceSubscriptions);
-      console.log('----');
-
       const hasFreeWorkspace = workspaceSubscriptions.some(
         (w) => w === undefined
       );
 
-      if (hasFreeWorkspace) {
+      if (
+        hasFreeWorkspace &&
+        (app().environment === 'production' || isUnitTesting)
+      ) {
         throw Boom.forbidden(
           'User already has a free workspace. Cannot create another'
         );
