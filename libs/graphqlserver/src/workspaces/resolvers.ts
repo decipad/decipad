@@ -2,7 +2,11 @@
 /* eslint-disable no-param-reassign */
 import { resource } from '@decipad/backend-resources';
 import { maximumPermissionType } from '@decipad/graphqlresource';
-import { pads, permissions, subscriptions } from '@decipad/services';
+import {
+  pads,
+  permissions as servicePermissions,
+  subscriptions,
+} from '@decipad/services';
 import {
   queryAccessibleResources,
   removeAllPermissionsFor,
@@ -177,7 +181,7 @@ const resolvers: Resolvers = {
     async createWorkspace(_, { workspace }, context) {
       const user = requireUser(context);
 
-      const resources = await permissions.queryAccessibleResources({
+      const resources = await servicePermissions.queryAccessibleResources({
         userId: user.id,
         resourceType: 'workspaces',
         parentResourceUri: null,
