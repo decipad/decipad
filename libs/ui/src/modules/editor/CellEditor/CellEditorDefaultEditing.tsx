@@ -152,13 +152,16 @@ const cellInputStyles = css({
   top: 0,
   left: 0,
   width: '100%',
-  '&, & [data-slate-editor], & [data-slate-node=element]': {
+  height: '100%',
+  '& [data-slate-editor]': {
+    width: '100%',
     height: '100%',
+    display: 'table',
   },
-  '& [data-slate-node=element]': {
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
+  '& [data-slate-editor] > [data-slate-node="element"]': {
+    height: '100%',
+    display: 'table-cell',
+    verticalAlign: 'middle',
   },
   paddingTop: tdVerticalPadding,
   paddingBottom: tdVerticalPadding,
