@@ -2,6 +2,7 @@
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import { permissions, subscriptions } from '@decipad/services';
 import { getDefined } from '@decipad/utils';
+import { nanoid } from 'nanoid';
 
 test('Subscription edges', (ctx) => {
   let userId = '';
@@ -10,19 +11,18 @@ test('Subscription edges', (ctx) => {
   beforeAll(async () => {
     const user = await ctx.auth();
     userId = getDefined(user.user?.id);
-  });
 
-  it('can create free workspace if user doesnt have one', async () => {
-    await expect(
-      permissions.queryAccessibleResources({
-        userId,
-        resourceType: 'workspaces',
-        parentResourceUri: null,
-      })
-    ).resolves.toHaveLength(0);
+    const client = ctx.graphql.withAuth(user);
 
-    const client = ctx.graphql.withAuth(await ctx.auth());
-    const { createWorkspace } = (
+    const userWorkspaces = await permissions.queryAccessibleResources({
+      userId,
+      resourceType: 'workspaces',
+      parentResourceUri: null,
+    });
+
+    expect(userWorkspaces).toHaveLength(0);
+
+    const ws = (
       await client.mutate({
         mutation: ctx.gql`
           mutation {
@@ -32,11 +32,12 @@ test('Subscription edges', (ctx) => {
           }
         `,
       })
-    ).data;
+    ).data.createWorkspace;
 
-    expect(createWorkspace.id).toBeDefined();
+    expect(ws.id).toBeDefined();
+    expect(typeof ws.id).toBe('string');
 
-    workspaceId = createWorkspace.id;
+    workspaceId = ws.id;
   });
 
   it('cannot create another free workspace', async () => {
@@ -53,12 +54,41 @@ test('Subscription edges', (ctx) => {
         `,
       })
     ).rejects.toThrowErrorMatchingInlineSnapshot(
-      `"Users cannot create new workspaces directly"`
+      `"User already has a free workspace. Cannot create another"`
     );
   });
 
-  it.todo(
-    'can create a new free workspace if upgraded previous free one',
-    async () => { }
-  );
+  it('can create a new free workspace if upgraded previous free one', async () => {
+    await subscriptions.createWorkspaceSubscription({
+      subscription: nanoid(),
+      client_reference_id: workspaceId,
+      customer_details: { email: 'email@n1n.co' } as any,
+      payment_status: 'paid',
+      payment_link: 'payment_link',
+      metadata: subscriptions.getMetadata({
+        key: 'personal',
+        credits: 10,
+        queries: 10,
+        storage: 10,
+        seats: 10,
+      }),
+    });
+
+    const client = ctx.graphql.withAuth(await ctx.auth());
+
+    const workspace = (
+      await client.mutate({
+        mutation: ctx.gql`
+          mutation {
+            createWorkspace(workspace: { name: "Free Workspace" }) {
+              id
+            }
+          }
+        `,
+      })
+    ).data.createWorkspace;
+
+    expect(workspace.id).toBeDefined();
+    expect(typeof workspace.id).toBe('string');
+  });
 });

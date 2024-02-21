@@ -181,28 +181,29 @@ const resolvers: Resolvers = {
       });
 
       //
-      // TODO: Change into a Promise.all
-      //
-
-      //
       // Let's check if the user has access to a workspace WITHOUT a subscription.
       // A workspace without subscription = a free workspace.
       //
       // And a free workspace can only have 1 member, meaning this workspace must
       // be the users own workspace.
       //
-      let hasFreeWorkspace = false;
-      for (const workspace of resources) {
-        const sub = await subscriptions.getWsSubscription(workspace.id);
-        if (sub == null) {
-          hasFreeWorkspace = true;
-          break;
-        }
-      }
+
+      const workspaceSubscriptions = await Promise.all(
+        resources.map((r) => subscriptions.getWsSubscription(r.id))
+      );
+
+      console.log('----');
+      console.log(resources);
+      console.log(workspaceSubscriptions);
+      console.log('----');
+
+      const hasFreeWorkspace = workspaceSubscriptions.some(
+        (w) => w === undefined
+      );
 
       if (hasFreeWorkspace) {
         throw Boom.forbidden(
-          'User already have a free workspace. Cannot create another'
+          'User already has a free workspace. Cannot create another'
         );
       }
 
