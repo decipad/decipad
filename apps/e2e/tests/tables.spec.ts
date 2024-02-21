@@ -552,101 +552,95 @@ test('Make sure deleting decimals does not break parsing', async ({
   });
 });
 
-test('Paste table from Wikipedia', async ({ premiumUser }) => {
+test('Paste table from Wikipedia', async ({ testUser }) => {
   await test.step('set clipboard', async () => {
     const textTable = fs.readFileSync(
       path.join(__dirname, '../__fixtures__/clipboard/table1.txt'),
       'utf-8'
     );
 
-    await premiumUser.writeToClipboard({
+    await testUser.writeToClipboard({
       'text/html': textTable,
     });
   });
 
   await test.step('paste table', async () => {
-    await premiumUser.notebook.focusOnBody();
-    await premiumUser.page.keyboard.press('Control+v');
+    await testUser.notebook.focusOnBody();
+    await testUser.page.keyboard.press('Control+v');
   });
 
   await test.step("check that table's data is correct", async () => {
-    expect(await getFromTable(premiumUser.page, 0, 0, 'Table')).toBe('Index');
-    expect(await getFromTable(premiumUser.page, 0, 1, 'Table')).toBe('Driver');
-    expect(await getFromTable(premiumUser.page, 0, 2, 'Table')).toBe('Age');
-    expect(await getFromTable(premiumUser.page, 0, 3, 'Table')).toBe('Year');
+    expect(await getFromTable(testUser.page, 0, 0, 'Table')).toBe('Index');
+    expect(await getFromTable(testUser.page, 0, 1, 'Table')).toBe('Driver');
+    expect(await getFromTable(testUser.page, 0, 2, 'Table')).toBe('Age');
+    expect(await getFromTable(testUser.page, 0, 3, 'Table')).toBe('Year');
 
-    expect(await getFromTable(premiumUser.page, 2, 0, 'Table')).toBe('2');
-    expect(await getFromTable(premiumUser.page, 2, 1, 'Table')).toBe(
+    expect(await getFromTable(testUser.page, 2, 0, 'Table')).toBe('2');
+    expect(await getFromTable(testUser.page, 2, 1, 'Table')).toBe(
       'Lewis Hamilton'
     );
-    expect(await getFromTable(premiumUser.page, 2, 2, 'Table')).toBe(
+    expect(await getFromTable(testUser.page, 2, 2, 'Table')).toBe(
       '23 years, 300 days'
     );
-    expect(await getFromTable(premiumUser.page, 2, 3, 'Table')).toBe('2008');
+    expect(await getFromTable(testUser.page, 2, 3, 'Table')).toBe('2008');
   });
 
   await test.step('make changes in preparation for data view', async () => {
-    await addColumn(premiumUser.page, 'Table');
-    await renameColumn(premiumUser.page, 4, 'Checkbox', 'Table');
-    await updateDataType(premiumUser.page, 0, 'Table', 'Number', 'Number');
-    await updateDataType(premiumUser.page, 3, 'Table', 'Date', 'Year');
-    await updateDataType(premiumUser.page, 4, 'Table', 'Checkbox');
-    await premiumUser.page
+    await addColumn(testUser.page, 'Table');
+    await renameColumn(testUser.page, 4, 'Checkbox', 'Table');
+    await updateDataType(testUser.page, 0, 'Table', 'Number', 'Number');
+    await updateDataType(testUser.page, 3, 'Table', 'Date', 'Year');
+    await updateDataType(testUser.page, 4, 'Table', 'Checkbox');
+    await testUser.page
       .getByRole('row', { name: 'Drag Handle 2 Lewis Hamilton' })
       .getByRole('checkbox')
       .click();
   });
 
   await test.step('create data view and display data from table', async () => {
-    await premiumUser.notebook.addDataView();
-    await premiumUser.page.getByTestId('data-view-source').click();
-    await premiumUser.page.keyboard.press('ArrowDown');
-    await premiumUser.page.keyboard.press('Enter');
+    await testUser.notebook.addDataView();
+    await testUser.page.getByTestId('data-view-source').click();
+    await testUser.page.keyboard.press('ArrowDown');
+    await testUser.page.keyboard.press('Enter');
 
-    await premiumUser.page.getByTestId('add-data-view-column-button').click();
-    await premiumUser.page.getByRole('menuitem', { name: 'Index' }).click();
-    await premiumUser.page.getByTestId('add-data-view-column-button').click();
-    await premiumUser.page.getByRole('menuitem', { name: 'Driver' }).click();
-    await premiumUser.page.getByTestId('add-data-view-column-button').click();
-    await premiumUser.page.getByRole('menuitem', { name: 'Year' }).click();
-    await premiumUser.page.getByTestId('add-data-view-column-button').click();
-    await premiumUser.page.getByRole('menuitem', { name: 'Checkbox' }).click();
+    await testUser.page.getByTestId('add-data-view-column-button').click();
+    await testUser.page.getByRole('menuitem', { name: 'Index' }).click();
+    await testUser.page.getByTestId('add-data-view-column-button').click();
+    await testUser.page.getByRole('menuitem', { name: 'Driver' }).click();
+    await testUser.page.getByTestId('add-data-view-column-button').click();
+    await testUser.page.getByRole('menuitem', { name: 'Year' }).click();
+    await testUser.page.getByTestId('add-data-view-column-button').click();
+    await testUser.page.getByRole('menuitem', { name: 'Checkbox' }).click();
 
-    await premiumUser.page.getByTestId('data-view-options-menu-Driver').click();
-    await premiumUser.page.getByRole('menuitem', { name: 'Aggregate' }).click();
-    await premiumUser.page
-      .getByRole('menuitem', { name: 'Count Values' })
-      .click();
+    await testUser.page.getByTestId('data-view-options-menu-Driver').click();
+    await testUser.page.getByRole('menuitem', { name: 'Aggregate' }).click();
+    await testUser.page.getByRole('menuitem', { name: 'Count Values' }).click();
 
-    await premiumUser.page.getByTestId('data-view-options-menu-Year').click();
-    await premiumUser.page.getByRole('menuitem', { name: 'Aggregate' }).click();
-    await premiumUser.page.getByRole('menuitem', { name: 'Time span' }).click();
+    await testUser.page.getByTestId('data-view-options-menu-Year').click();
+    await testUser.page.getByRole('menuitem', { name: 'Aggregate' }).click();
+    await testUser.page.getByRole('menuitem', { name: 'Time span' }).click();
 
-    await premiumUser.page
-      .getByTestId('data-view-options-menu-Checkbox')
-      .click();
-    await premiumUser.page.getByRole('menuitem', { name: 'Aggregate' }).click();
-    await premiumUser.page
-      .getByRole('menuitem', { name: 'Count true' })
-      .click();
+    await testUser.page.getByTestId('data-view-options-menu-Checkbox').click();
+    await testUser.page.getByRole('menuitem', { name: 'Aggregate' }).click();
+    await testUser.page.getByRole('menuitem', { name: 'Count true' }).click();
   });
 
   await test.step('check data view values are correct', async () => {
     await Promise.all([
       expect(
-        premiumUser.page
+        testUser.page
           .locator('output')
           .filter({ hasText: 'Count values:' })
           .getByTestId('number-result:3')
       ).toBeVisible(),
       expect(
-        premiumUser.page
+        testUser.page
           .locator('output')
           .filter({ hasText: 'Time span:' })
           .getByTestId('number-result:5 years')
       ).toBeVisible(),
       expect(
-        premiumUser.page
+        testUser.page
           .locator('output')
           .filter({ hasText: 'Count true:' })
           .getByTestId('number-result:1')
@@ -655,7 +649,7 @@ test('Paste table from Wikipedia', async ({ premiumUser }) => {
   });
 
   await test.step("download csv and check it's correct", async () => {
-    const csvData = await downloadTableCSV(premiumUser.page, 'Table');
+    const csvData = await downloadTableCSV(testUser.page, 'Table');
     expect(csvData).toBe(
       'Index,Driver,Age,Year,Checkbox\n1,"Sebastian Vettel","23 years, 134 days",2010,false\n2,"Lewis Hamilton","23 years, 300 days",2008,true\n3,"Fernando Alonso","24 years, 59 days",2005,false'
     );
