@@ -26,7 +26,7 @@ import {
   componentCssVars,
   cssVar,
   p12Medium,
-  p8Medium,
+  p12Regular,
 } from '../../../primitives';
 import { editorLayout } from '../../../styles';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
@@ -180,6 +180,8 @@ export const BlockDragHandle = ({
     </button>
   );
 
+  const downloadMenuItem = <p>Download as CSV</p>;
+
   const aiButton = aiPanel ? (
     <MenuItem icon={<Sparkles />} onSelect={aiPanel.toggle} isNew>
       AI assistance
@@ -241,10 +243,16 @@ export const BlockDragHandle = ({
               onSelect={onDownload}
               disabled={needsUpgrade}
             >
-              {' '}
-              Download as CSV
+              {!needsUpgrade && downloadMenuItem}
               {needsUpgrade && (
-                <p css={requiresUpgradeStyles}>Requires Upgrade</p>
+                <Tooltip trigger={downloadMenuItem} side="right">
+                  <div css={{ width: '140px' }}>
+                    <p css={toolTipTitle}>Unlock CSV downloads</p>
+                    <p css={tooltipContent}>
+                      Upgrade your plan to unlock all the features
+                    </p>
+                  </div>
+                </Tooltip>
               )}
             </MenuItem>
           )}
@@ -290,16 +298,14 @@ export const BlockDragHandle = ({
   );
 };
 
-const requiresUpgradeStyles = css(p8Medium, {
-  display: 'inline-flex',
-  padding: '4px',
-  marginLeft: '4px',
-  justifyContent: 'center',
-  alignItems: 'center',
-  borderRadius: '4px',
-  background: componentCssVars('RequiresPremium'),
-  color: componentCssVars('RequiresPremiumText'),
-  textTransform: 'uppercase',
+const toolTipTitle = css(p12Medium, {
+  textAlign: 'center',
+  color: componentCssVars('TooltipText'),
+});
+const tooltipContent = css(p12Regular, {
+  marginTop: '6px',
+  color: componentCssVars('TooltipTextSecondary'),
+  textAlign: 'center',
 });
 
 const EyeLabel = () => (
