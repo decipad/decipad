@@ -27,8 +27,8 @@ import {
 
 import { Timeouts } from '../utils/src';
 
-test('toggle Widget', async ({ testUser }) => {
-  const { page } = testUser;
+test('toggle Widget', async ({ premiumUser }) => {
+  const { page } = premiumUser;
 
   await test.step('can create a toggle', async () => {
     await focusOnBody(page);
