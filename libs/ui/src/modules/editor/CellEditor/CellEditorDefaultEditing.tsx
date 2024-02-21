@@ -21,10 +21,8 @@ import { ELEMENT_PARAGRAPH, ELEMENT_TD } from '@decipad/editor-types';
 import { decorateCode } from '@decipad/editor-utils';
 import { RemoteComputer } from '@decipad/remote-computer';
 import { useComputer } from '@decipad/react-contexts';
-// eslint-disable-next-line import/no-unresolved
-import { createAutoCompleteMenuPlugin } from 'decipad/libs/editor-plugins/src/plugins/AutoCompleteMenu/AutoCompleteMenu';
-// eslint-disable-next-line import/no-unresolved
-import { createSmartRefPlugin } from 'decipad/libs/editor-plugins/src/plugins/SmartRef/SmartRef';
+import { createAutoCompleteMenuPlugin } from './AutoCompleteMenu';
+import { createSmartRefPlugin } from './SmartRef';
 import {
   CellInputValue,
   deserializeCellText,
