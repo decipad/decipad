@@ -1,9 +1,6 @@
-import {
-  decilang,
-  getExprRef,
-  getRemoteComputer,
-} from '@decipad/remote-computer';
+import { getExprRef, getRemoteComputer } from '@decipad/remote-computer';
 import { inferColumn } from './inferColumn';
+import { getIdentifiedBlocks } from '../../computer/src/testUtils';
 
 it('infer column with percentages', async () => {
   const computer = getRemoteComputer();
@@ -24,46 +21,17 @@ it('infer column with percentages', async () => {
   `);
 });
 
-it.only('infers columns with references to other variables', async () => {
+it('infers columns with references to other variables', async () => {
   const computer = getRemoteComputer();
-  const exp = decilang`x = 5`;
+  const program = getIdentifiedBlocks('x = 1');
+  const { id } = program[0];
 
-  computer.pushCompute({
-    program: [
-      {
-        type: 'identified-block',
-        id: '1',
-        block: {
-          id: '1',
-          type: 'block',
-          args: [exp],
-        },
-      },
-    ],
+  await computer.computeRequest({
+    program,
   });
 
-  await expect(inferColumn(computer, [getExprRef('1')])).resolves
-    .toMatchInlineSnapshot(`
-    Object {
-      "kind": "number",
-      "unit": Array [
-        Object {
-          "exp": DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
-          "known": false,
-          "multiplier": DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
-          "unit": "exprRef_1",
-        },
-      ],
-    }
-  `);
+  await expect(inferColumn(computer, [getExprRef(id)])).resolves.toMatchObject({
+    kind: 'number',
+    unit: null,
+  });
 });
