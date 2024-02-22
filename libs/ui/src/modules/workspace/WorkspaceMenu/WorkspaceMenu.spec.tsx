@@ -26,6 +26,7 @@ const props: ComponentProps<typeof WorkspaceMenu> = {
       sections: [],
     },
   ],
+  hasFreeWorkspaceSlot: true,
   onCreateWorkspace: noop,
   onSelectWorkspace: noop,
 };
@@ -49,6 +50,22 @@ it('renders a button to create a workspace', async () => {
   );
 
   await userEvent.click(getByText(/create/i));
+  expect(handleCreateWorkspace).toHaveBeenCalled();
+});
+
+it('renders a button to create an upgraded workspace', async () => {
+  const handleCreateWorkspace = jest.fn();
+  const { getByText } = render(
+    <WithContexts>
+      <WorkspaceMenu
+        {...props}
+        hasFreeWorkspaceSlot={false}
+        onCreateWorkspace={handleCreateWorkspace}
+      />
+    </WithContexts>
+  );
+
+  await userEvent.click(getByText(/upgraded/i));
   expect(handleCreateWorkspace).toHaveBeenCalled();
 });
 
