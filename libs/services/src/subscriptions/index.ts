@@ -8,7 +8,7 @@ import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 import { type Stripe } from 'stripe';
 import { z } from 'zod';
-import { workspaces } from '..';
+import * as workspaces from '../workspaces';
 import { limits } from '@decipad/backend-config';
 
 const PLANS: Record<SubscriptionPlansNames, number> = {

@@ -2,7 +2,7 @@
 import { limits } from '@decipad/backend-config';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import * as resourceusage from '../../../libs/services/src/resource-usage';
-import * as workspaces from '../../../libs/services/src/workspaces';
+import { create } from '../../../libs/services/src/workspaces/create';
 import { getDefined } from '@decipad/utils';
 import { WorkspaceRecord } from '@decipad/backendtypes';
 
@@ -17,21 +17,18 @@ test('AI Usage', (ctx) => {
   beforeAll(async () => {
     const user = await ctx.auth();
 
-    workspace = await workspaces.create(
-      { name: 'Workspace 1' },
-      getDefined(user.user)
-    );
+    workspace = await create({ name: 'Workspace 1' }, getDefined(user.user));
 
     expect(workspace).toMatchObject({ name: 'Workspace 1' });
 
-    secondWorkspace = await workspaces.create(
+    secondWorkspace = await create(
       { name: 'Workspace 2' },
       getDefined(user.user)
     );
 
     expect(secondWorkspace).toMatchObject({ name: 'Workspace 2' });
 
-    thirdWorkspace = await workspaces.create(
+    thirdWorkspace = await create(
       { name: 'Workspace 3' },
       getDefined(user.user)
     );
