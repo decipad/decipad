@@ -13,7 +13,7 @@ import {
   parseExpressionOrThrow,
 } from '@decipad/remote-computer';
 import { formatUnit, formatError } from '@decipad/format';
-import { PromiseOrType, containsNumber } from '@decipad/utils';
+import { PromiseOrType, containsExprRef, containsNumber } from '@decipad/utils';
 import { astNode } from './utils/astNode';
 import { dateToAST } from './utils/dateToAST';
 import { unitToAST } from './utils/unitToAST';
@@ -126,7 +126,7 @@ export const parseCell = memoize(
     // If you have `exprRef` in your cell, it means you are referencing a variable.
     // Let's parse the expression normally.
     //
-    if (text.includes('exprRef')) {
+    if (containsExprRef(text)) {
       debugger;
       const inferred = await inferType(computer, text, {
         type: cellType as SerializedType,
