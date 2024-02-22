@@ -31,7 +31,7 @@ export const CellEditorDefaultReadOnly = (props: CellProps) => {
 
   const renderedValue = useMemo(
     () =>
-      deserializedValue.map((part) => {
+      deserializedValue.map((part, index) => {
         if (isText(part)) {
           return part.text;
         }
@@ -40,6 +40,7 @@ export const CellEditorDefaultReadOnly = (props: CellProps) => {
 
         return (
           <SmartRef
+            key={index}
             symbolName={computer.getSymbolDefinedInBlock(blockId)}
             defBlockId={blockId}
           />
