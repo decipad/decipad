@@ -10,12 +10,14 @@ import { WorkspaceMeta } from 'libs/ui/src/types';
 
 interface WorkspaceMenuProps {
   readonly workspaces: WorkspaceMeta[];
+  readonly hasFreeWorkspaceSlot: boolean;
   readonly onCreateWorkspace: () => void;
   readonly onSelectWorkspace: (id: string) => void;
 }
 
 export const WorkspaceMenu = ({
   workspaces,
+  hasFreeWorkspaceSlot,
   onCreateWorkspace = noop,
   onSelectWorkspace = noop,
 }: WorkspaceMenuProps): ReturnType<FC> => {
@@ -41,7 +43,9 @@ export const WorkspaceMenu = ({
         testId="create-workspace-button"
         onClick={onCreateWorkspace}
       >
-        Create workspace
+        {hasFreeWorkspaceSlot
+          ? 'Create a new workspace'
+          : 'Create an upgraded workspace'}
       </Button>
     </Styled.MenuWrapper>
   );

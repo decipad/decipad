@@ -181,6 +181,11 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [allWorkspaces, workspaceId, getWorkspacePlan]
   );
 
+  const hasFreeWorkspaceSlot = useMemo(
+    () => workspacesMeta.filter((w) => !w.isPremium).length < 1,
+    [workspacesMeta]
+  );
+
   const {
     updateUsage,
     promptTokensUsed,
@@ -306,6 +311,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
         name={session?.user?.name}
         email={session.user?.email}
         workspaces={workspacesMeta}
+        hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
         onCreateWorkspace={() => {
           if (isFlagEnabled('ALLOW_CREATE_NEW_WORKSPACE')) {
             navigate(currentWorkspaceRoute.createNew({}).$);
@@ -486,8 +492,9 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                 <PaywallModal
                   onClose={() => navigate(currentWorkspaceRoute.$)}
                   workspaceId={currentWorkspace.id}
+                  hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
                   userId={getDefined(session?.user?.id)}
-                  currentPlan={currentWorkspace.plan}
+                  currentPlan={getDefined(currentWorkspace.plan)}
                 />
               </LazyRoute>
             }
