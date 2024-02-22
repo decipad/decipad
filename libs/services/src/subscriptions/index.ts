@@ -8,7 +8,7 @@ import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 import { type Stripe } from 'stripe';
 import { z } from 'zod';
-import * as workspaces from '../workspaces';
+import { create } from '../workspaces/create';
 import { limits } from '@decipad/backend-config';
 
 const PLANS: Record<SubscriptionPlansNames, number> = {
@@ -46,7 +46,7 @@ async function createWorkspace(
     throw Boom.badRequest('User is not valid');
   }
 
-  return workspaces.create({ name: `${user.name}'s Workspace` }, user);
+  return create({ name: `${user.name}'s Workspace` }, user);
 }
 
 export const updateQueryExecutionTable = async (
