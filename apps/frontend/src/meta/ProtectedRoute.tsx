@@ -31,11 +31,14 @@ export const RequireUpgradablePlanRoute: React.FC<
   RequireUpgradablePlanRouteProps
 > = ({ isPaidPlan, children }) => {
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
+
   const currentWorkspaceRoute = workspaces({}).workspace({
     workspaceId,
   });
 
-  if (isPaidPlan) {
+  const { newWorkspace } = useRouteParams(currentWorkspaceRoute.upgrade);
+
+  if (isPaidPlan && !newWorkspace) {
     return <Navigate to={currentWorkspaceRoute.$} />;
   }
 
