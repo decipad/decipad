@@ -469,8 +469,6 @@ test('duplicate inside notebook with multiple workspaces', async ({
     await randomFreeUserPage.getByTestId('go-to-workspace').click();
     await randomFreeUserPage.getByTestId('workspace-selector-button').click();
     await randomFreeUserPage.getByTestId('create-workspace-button').click();
-    await randomFreeUserPage.getByTestId('paywall_plan_item_free').click();
-    await randomFreeUserPage.getByTestId('paywall_create_workspace').click();
     await randomFreeUserPage.getByPlaceholder('Team workspace').click();
     await randomFreeUserPage
       .getByPlaceholder('Team workspace')
