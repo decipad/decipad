@@ -1,6 +1,10 @@
 /* eslint-env jest */
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
-import { permissions, subscriptions } from '@decipad/services';
+import {
+  getMetadata,
+  createWorkspaceSubscription,
+} from 'libs/services/src/subscriptions';
+import { queryAccessibleResources } from 'libs/services/src/permissions';
 import { getDefined } from '@decipad/utils';
 import { nanoid } from 'nanoid';
 
@@ -14,7 +18,7 @@ test('Subscription edges', (ctx) => {
 
     const client = ctx.graphql.withAuth(user);
 
-    const userWorkspaces = await permissions.queryAccessibleResources({
+    const userWorkspaces = await queryAccessibleResources({
       userId,
       resourceType: 'workspaces',
       parentResourceUri: null,
@@ -59,13 +63,13 @@ test('Subscription edges', (ctx) => {
   });
 
   it('can create a new free workspace if upgraded previous free one', async () => {
-    await subscriptions.createWorkspaceSubscription({
+    await createWorkspaceSubscription({
       subscription: nanoid(),
       client_reference_id: workspaceId,
       customer_details: { email: 'email@n1n.co' } as any,
       payment_status: 'paid',
       payment_link: 'payment_link',
-      metadata: subscriptions.getMetadata({
+      metadata: getMetadata({
         key: 'personal',
         credits: 10,
         queries: 10,
