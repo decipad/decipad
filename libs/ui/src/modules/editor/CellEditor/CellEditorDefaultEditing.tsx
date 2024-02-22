@@ -30,6 +30,7 @@ import {
   deserializeCellText,
   serializeCellText,
 } from './serializeCellText';
+import { CellEditorDefaultReadOnly } from './CellEditorDefaultReadOnly';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const { cellProps, value, onChange, onConfirm, onCancel } = props;
@@ -129,7 +130,9 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
 
   return (
     <>
-      <ValueContentSize aria-hidden>{value}</ValueContentSize>
+      <ValueContentSize aria-hidden>
+        <CellEditorDefaultReadOnly {...cellProps} value={value} />
+      </ValueContentSize>
       {cellInput}
     </>
   );
