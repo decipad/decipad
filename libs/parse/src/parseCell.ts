@@ -127,7 +127,6 @@ export const parseCell = memoize(
     // Let's parse the expression normally.
     //
     if (containsExprRef(text)) {
-      debugger;
       const inferred = await inferType(computer, text, {
         type: cellType as SerializedType,
       });
