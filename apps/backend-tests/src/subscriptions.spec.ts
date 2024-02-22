@@ -3,8 +3,8 @@ import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import {
   getMetadata,
   createWorkspaceSubscription,
-} from 'libs/services/src/subscriptions';
-import { queryAccessibleResources } from 'libs/services/src/permissions';
+} from '../../../libs/services/src/subscriptions';
+import { queryAccessibleResources } from '../../../libs/services/src/permissions';
 import { getDefined } from '@decipad/utils';
 import { nanoid } from 'nanoid';
 
