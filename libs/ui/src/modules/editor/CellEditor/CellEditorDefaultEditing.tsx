@@ -250,6 +250,7 @@ const CellInput = ({
       <Plate
         editor={editor}
         initialValue={initialValue}
+        normalizeInitialValue
         onChange={handleChange}
       >
         <PlateContent onKeyDown={handleKeyDown} />
