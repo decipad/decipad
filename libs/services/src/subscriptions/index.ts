@@ -9,7 +9,6 @@ import Boom from '@hapi/boom';
 import { type Stripe } from 'stripe';
 import { z } from 'zod';
 import { create } from '../workspaces/create';
-import { limits } from '@decipad/backend-config';
 
 const PLANS: Record<SubscriptionPlansNames, number> = {
   free: 0,
@@ -51,19 +50,17 @@ async function createWorkspace(
 
 export const updateQueryExecutionTable = async (
   workspaceId: string,
-  plan: SubscriptionPlansNames
+  quotaLimit: number
 ) => {
   const data = await tables();
   const queryExecutionRecord = await data.workspacexecutedqueries.get({
     id: workspaceId,
   });
 
-  const limitsPerPlan = limits().maxCredits[plan === 'free' ? 'free' : 'pro'];
-
   if (queryExecutionRecord) {
     await data.workspacexecutedqueries.put({
       ...queryExecutionRecord,
-      quotaLimit: limitsPerPlan ?? limits().maxCredits.free,
+      quotaLimit,
     });
   }
 };
@@ -278,7 +275,7 @@ export async function createWorkspaceSubscription({
     plan,
   });
 
-  await updateQueryExecutionTable(workspace.id, plan);
+  await updateQueryExecutionTable(workspace.id, validMetadata.queries);
 
   return { workspaceId: workspace.id, subscriptionId };
 }

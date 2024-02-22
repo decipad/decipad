@@ -7,6 +7,7 @@ import { tables } from '@decipad/tables';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
 import { resourceusage, subscriptions } from '@decipad/services';
+import { limits } from '@decipad/backend-config';
 
 const VALID_SUBSCRIPTION_STATES = ['trialing', 'active'];
 
@@ -79,7 +80,10 @@ export const processSubscriptionDeleted = async (
       isPremium: false,
       plan: 'free',
     });
-    subscriptions.updateQueryExecutionTable(workspace.id, 'free');
+    subscriptions.updateQueryExecutionTable(
+      workspace.id,
+      limits().maxCredits.free
+    );
 
     await track(req, {
       event: 'Stripe subscription immediately cancelled',
@@ -146,7 +150,10 @@ export const processSubscriptionUpdated = async (
     isPremium,
     plan,
   });
-  subscriptions.updateQueryExecutionTable(workspace.id, plan);
+  subscriptions.updateQueryExecutionTable(
+    workspace.id,
+    wsSubscription.queries ?? limits().maxCredits.pro
+  );
 
   return {
     statusCode: 200,
