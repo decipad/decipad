@@ -11,6 +11,7 @@ import { useScenarioNavigate } from '../hooks/useScenarioNavigate';
 import { useToast } from '@decipad/toast';
 import { Button } from '@decipad/ui';
 import { notebooks, useRouteParams } from '@decipad/routing';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const selectContainerStyles = css({
   display: 'grid',
@@ -124,7 +125,7 @@ const Annotations = () => {
 
   return (
     <div css={containerStyles} id="annotations-container">
-      <Scenarios></Scenarios>
+      {isFlagEnabled('ENABLE_SCENARIOS') && <Scenarios />}
       {/* Annotations are rendered by DraggableBlock, and they get their data from a provider in Notebook */}
       {(!ctx || ctx.annotations.length === 0) && (
         <div
@@ -133,7 +134,7 @@ const Annotations = () => {
             text-align: center;
           `}
         >
-          This document doesn't have any comments or suggestions yet.
+          This document doesn't have any comments yet.
         </div>
       )}
     </div>

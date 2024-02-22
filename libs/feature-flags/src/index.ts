@@ -11,6 +11,7 @@ export const availableFlags = [
   'LIVE_CONN_OPTIONS',
   'LIVE_QUERY',
   'SHEETS_ISLANDS',
+  'ENABLE_SCENARIOS',
   // show computer stats when clicking Alt-Shift-s
   'COMPUTER_STATS',
   'SILLY_NAMES',

@@ -8,6 +8,7 @@ import { nanoid } from 'nanoid';
 import { anonUsers } from '@decipad/services';
 import assert from 'assert';
 import { createScenario } from '../scenarios/resolvers';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const { create: createAnonUser } = anonUsers;
 
@@ -25,7 +26,10 @@ async function generateToken(
 
 const resolvers: Resolvers = {
   Query: {
-    getAnnotationsByPadId: async (_, { padId }) => {
+    getAnnotationsByPadId: async (_, { padId }, context) => {
+      if (!context.user && !isFlagEnabled('ENABLE_SCENARIOS')) {
+        throw new Error('User not authenticated');
+      }
       const data = await tables();
 
       const query = {
@@ -72,6 +76,10 @@ const resolvers: Resolvers = {
 
       let id: string;
       let isAnonUser = true;
+      // We don't want to allow anonymous user comments until scenarios have been enabled
+      if (!isFlagEnabled('ENABLE_SCENARIOS') && !user) {
+        throw new Error('User not authenticated');
+      }
       if (user) {
         id = user.id;
         isAnonUser = false;

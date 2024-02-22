@@ -5,6 +5,7 @@ import { forwardRef, ReactNode, useState } from 'react';
 import { p16Regular } from '../../../primitives';
 import { blockAlignment } from '../../../styles';
 import { Chat } from 'libs/ui/src/icons';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 // Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
 const defaultVerticalSpacing = `calc(${p16Regular.lineHeight})`;
@@ -85,6 +86,9 @@ const ReadOnlyCommentButton = ({
 }: {
   onAnnotation: () => void;
 }) => {
+  if (!isFlagEnabled('ENABLE_SCENARIOS')) {
+    return null;
+  }
   return (
     <button css={readOnlyCommentButtonStyles} onClick={onAnnotation}>
       <Chat />

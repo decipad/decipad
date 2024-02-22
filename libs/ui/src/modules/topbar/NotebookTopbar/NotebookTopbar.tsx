@@ -29,6 +29,7 @@ import {
 } from './types';
 import { NotebookAvatars } from '../NotebookAvatars/NotebookAvatars';
 import { NotebookPath } from '../NotebookPath/NotebookPath';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const Templates: FC<TopbarActions> = ({ onGalleryClick }) => (
   <Styled.TemplateWrapper>
@@ -85,6 +86,9 @@ const AnnotationsToggle: FC<TopbarActions> = ({
   onToggleAnnotations,
   isSidebarOpen,
 }) => {
+  if (!isFlagEnabled('ENABLE_SCENARIOS')) {
+    return null;
+  }
   return (
     <Styled.HiddenFromSmallScreens>
       <SegmentButtons

@@ -3,12 +3,16 @@ import { ScenarioRecord } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
 import { isAuthorized } from '../authorization';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const createScenario = async (
   _: {},
   { padId }: { padId: string },
   context: GraphqlContext
 ): Promise<ScenarioRecord> => {
+  if (!isFlagEnabled('ENABLE_SCENARIOS')) {
+    throw new Error('Scenarios are not enabled');
+  }
   const data = await tables();
   // TODO check that user has access to this pad, and that it exists
   const username = context.user?.name || context.anonUser?.name;
