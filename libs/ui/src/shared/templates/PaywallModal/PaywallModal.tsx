@@ -84,6 +84,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
                   value={plan?.key}
                   disabled={!isCreatingNewWorkspace && plan.key === currentPlan}
                   asChild
+                  data-testid={`paywall_plan_item_${plan?.key}`}
                 >
                   <Styled.PlanItem>
                     <Styled.PlanTitle>
@@ -136,6 +137,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
             <Button
               type="primaryBrand"
               disabled={!canProceed}
+              testId="paywall_create_workspace"
               href={workspaces({}).workspace({ workspaceId }).createNew({}).$}
             >
               Create free workspace
