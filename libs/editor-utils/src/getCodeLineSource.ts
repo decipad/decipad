@@ -10,7 +10,8 @@ import { getExprRef } from '@decipad/remote-computer';
 import { isElementOfType } from './isElementOfType';
 
 export const getCodeLineSource = (
-  node: CodeLineElement
+  node:
+    | CodeLineElement
     | TableColumnFormulaElement
     | CodeLineV2ElementCode
     | ParagraphElement
