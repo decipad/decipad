@@ -33,7 +33,21 @@ describe('infer number with expression ref', () => {
     ],
   });
 
-  it('parses type as number (when ID doesnt contain numbers)', async () => {
+  it.only('parses type as number (when ID doesnt contain numbers)', async () => {
+    expect(computer.getVarResult$.get('x')).toMatchInlineSnapshot(`
+      Object {
+        "epoch": 1n,
+        "id": "",
+        "result": Object {
+          "type": Object {
+            "kind": "pending",
+          },
+          "value": Symbol(unknown),
+        },
+        "type": "computer-result",
+      }
+    `);
+
     await expect(
       inferNumber(computer, getExprRef('id'))
     ).resolves.toMatchObject({

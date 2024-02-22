@@ -2,7 +2,7 @@ import {
   RemoteComputer,
   parseExpressionOrThrow,
 } from '@decipad/remote-computer';
-import { containsNumber } from '@decipad/utils';
+import { containsExprRef, containsNumber } from '@decipad/utils';
 import { CoercibleType } from './types';
 
 interface InferNumberOptions {
@@ -28,7 +28,7 @@ export const inferNumber = async (
   if (options.doNotTryExpressionNumbersParse) {
     return inferPlainNumber(text);
   }
-  if (containsNumber(text)) {
+  if (containsNumber(text) || containsExprRef(text)) {
     try {
       const exp = parseExpressionOrThrow(text);
       const type = await computer.expressionType(exp);
