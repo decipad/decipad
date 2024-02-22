@@ -7,6 +7,7 @@ import * as Styled from './styles';
 
 import { Button } from 'libs/ui/src/shared';
 import { WorkspaceMeta } from 'libs/ui/src/types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 interface WorkspaceMenuProps {
   readonly workspaces: WorkspaceMeta[];
@@ -43,7 +44,7 @@ export const WorkspaceMenu = ({
         testId="create-workspace-button"
         onClick={onCreateWorkspace}
       >
-        {hasFreeWorkspaceSlot
+        {hasFreeWorkspaceSlot || isFlagEnabled('ALLOW_CREATE_NEW_WORKSPACE')
           ? 'Create a new workspace'
           : 'Create an upgraded workspace'}
       </Button>

@@ -1,3 +1,4 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { useRouteParams, workspaces } from '@decipad/routing';
 import { Navigate } from 'react-router-dom';
 
@@ -58,7 +59,7 @@ export const RequireFreePlanSlotRoute: React.FC<
     workspaceId,
   });
 
-  if (!hasFreeWorkspaceSlot) {
+  if (!hasFreeWorkspaceSlot && !isFlagEnabled('ALLOW_CREATE_NEW_WORKSPACE')) {
     return <Navigate to={currentWorkspaceRoute.upgrade({}).$} />;
   }
 
