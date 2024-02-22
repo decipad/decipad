@@ -1,8 +1,7 @@
-/* eslint decipad/css-prop-named-variable: 0 */
 import { useEffect, useState, useMemo } from 'react';
 import type { CellTextEditingProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';
-import { tdHorizontalPadding, tdVerticalPadding } from '../../../styles/table';
+import { table as tableStyles } from '@decipad/ui';
 import isHotkey from 'is-hotkey';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
@@ -21,10 +20,10 @@ import { ELEMENT_PARAGRAPH, ELEMENT_TD } from '@decipad/editor-types';
 import { decorateCode } from '@decipad/editor-utils';
 import { RemoteComputer } from '@decipad/remote-computer';
 import { useComputer } from '@decipad/react-contexts';
-// eslint-disable-next-line
-import { createAutoCompleteMenuPlugin } from './AutoCompleteMenu';
-// eslint-disable-next-line
-import { createSmartRefPlugin } from './SmartRef';
+import {
+  createAutoCompleteMenuPlugin,
+  createSmartRefPlugin,
+} from '@decipad/editor-plugins';
 import {
   CellInputValue,
   deserializeCellText,
@@ -168,14 +167,14 @@ const cellInputStyles = css({
     display: 'table-cell',
     verticalAlign: 'middle',
   },
-  paddingTop: tdVerticalPadding,
-  paddingBottom: tdVerticalPadding,
+  paddingTop: tableStyles.tdVerticalPadding,
+  paddingBottom: tableStyles.tdVerticalPadding,
   /**
    * --td-placeholder-width ensures that the content of the cell input does not
    * overlap with the placeholder.
    */
-  paddingLeft: `var(--td-placeholder-width, ${tdHorizontalPadding}px)`,
-  paddingRight: tdHorizontalPadding,
+  paddingLeft: `var(--td-placeholder-width, ${tableStyles.tdHorizontalPadding}px)`,
+  paddingRight: tableStyles.tdHorizontalPadding,
 });
 
 export const createCellEditorInputPlugin = (

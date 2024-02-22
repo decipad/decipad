@@ -1,10 +1,9 @@
-/* eslint decipad/css-prop-named-variable: 0 */
 import { isText } from '@udecode/plate-common';
 import { useMemo } from 'react';
 import { parseCellText } from './serializeCellText';
 import type { CellProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';
-import { SmartRef } from '../SmartRef/SmartRef';
+import { SmartRef } from '@decipad/ui';
 import { useComputer } from '@decipad/react-contexts';
 
 export const CellEditorDefaultReadOnly = (props: CellProps) => {

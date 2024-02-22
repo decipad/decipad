@@ -18,7 +18,8 @@ import {
   useEditorTableContext,
   useTabEditorContext,
 } from '@decipad/react-contexts';
-import { TableData, CellEditor } from '@decipad/ui';
+import { TableData } from '@decipad/ui';
+import { CellEditor } from './CellEditor/CellEditor';
 import { changeColumnType } from '../../utils/changeColumnType';
 import { last } from '@decipad/utils';
 import { useFocused } from 'slate-react';
