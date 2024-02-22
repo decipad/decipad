@@ -62,6 +62,8 @@ export class Workspace {
   async newWorkspace(name: string) {
     await this.workspaceSelector.click();
     await this.createWorkspaceButton.click();
+    await this.page.getByTestId('paywall_plan_item_free').click();
+    await this.page.getByTestId('paywall_create_workspace').click();
     await this.page.getByPlaceholder('Team workspace').click();
     await this.page.getByPlaceholder('Team workspace').fill(name);
     await this.page.getByRole('button', { name: 'Create Workspace' }).click();
