@@ -131,6 +131,6 @@ export const FakePlanItem = styled.div({
   backgroundColor: cssVar('backgroundDefault'),
   border: `1px solid transparent`,
   // to compensate the 8px gap from the plan container
-  marginBottom: '-8px',
+  marginTop: '-8px',
   gap: '2px',
 });
