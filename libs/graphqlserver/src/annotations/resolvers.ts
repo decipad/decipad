@@ -115,7 +115,7 @@ const resolvers: Resolvers = {
         content,
         block_id: blockId,
         user_id: id,
-        scenario_id: scenarioId,
+        scenario_id: scenarioId || undefined,
         dateCreated: new Date().getTime(),
       };
       await data.annotations.put(annotation);
