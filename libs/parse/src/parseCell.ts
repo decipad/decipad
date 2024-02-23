@@ -122,17 +122,8 @@ export const parseCell = async (
     cellType = { kind: 'number', unit: null };
   }
 
-  debugger;
-
-  //
-  // 1 + 2
-  // exprRef_123
-  //
   if (!parseSimpleValue(text)) {
     const exp = parseExpressionOrThrow(text);
-    //
-    // if (all_refs_exists)
-    //
     let allRefsExist = true;
 
     walkAst(exp, (node) => {
