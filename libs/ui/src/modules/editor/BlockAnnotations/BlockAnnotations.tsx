@@ -163,7 +163,9 @@ const AnnotationView = ({
   content,
   dateCreated,
   deleteAnnotation,
+  handleCollapse,
 }: Annotation & {
+  handleCollapse: () => void;
   deleteAnnotation: UseMutationExecute<
     DeleteAnnotationMutation,
     Exact<{
@@ -179,8 +181,6 @@ const AnnotationView = ({
     }
     deleteAnnotation({ annotationId: id });
   }, [deleteAnnotation]);
-
-  const handleCollapse = useCallback(() => {}, []);
 
   return (
     <div css={annotationContainerStyles}>
@@ -465,6 +465,7 @@ export const BlockAnnotations = ({
               <AnnotationView
                 key={annotation.id}
                 deleteAnnotation={deleteAnnotation}
+                handleCollapse={() => setCollapsed(true)}
                 {...annotation}
               />
             );
