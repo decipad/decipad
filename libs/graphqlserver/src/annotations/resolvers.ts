@@ -122,7 +122,7 @@ const resolvers: Resolvers = {
       return annotation;
     },
     deleteAnnotation: async (_, { id }, context): Promise<AnnotationRecord> => {
-      // check whether user is allowed to delete a annotation
+      // check whether user is allowed to delete an annotation
       const { user } = context;
       if (!user) {
         throw new Error('User not authenticated');

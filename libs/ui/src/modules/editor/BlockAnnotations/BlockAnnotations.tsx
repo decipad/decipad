@@ -27,6 +27,7 @@ import { useRouteParams, notebooks } from '@decipad/routing';
 import { useNavigate } from 'react-router-dom';
 import TextareaAutosize from 'react-textarea-autosize';
 import { motion } from 'framer-motion';
+import { CollapsedView } from './CollapsedView';
 
 const useVerticalOffset = (
   containerRef: RefObject<HTMLElement>,
@@ -172,6 +173,15 @@ const AnnotationView = ({
 }) => {
   const [showMenu, setShowMenu] = useState(false);
   const ref = useActiveElement(() => setShowMenu(false));
+  const handleDelete = useCallback(() => {
+    if (!confirm('Are you sure you want to delete this annotation?')) {
+      return;
+    }
+    deleteAnnotation({ annotationId: id });
+  }, [deleteAnnotation]);
+
+  const handleCollapse = useCallback(() => {}, []);
+
   return (
     <div css={annotationContainerStyles}>
       <div css={annotationHeaderStyles}>
@@ -190,21 +200,11 @@ const AnnotationView = ({
           <button onClick={() => setShowMenu((s) => !s)}>
             <Ellipsis />
           </button>
+
           {showMenu && (
             <div css={menuStyles}>
-              <button onClick={() => {}}>Edit</button>
-              <button
-                onClick={() => {
-                  if (
-                    !confirm('Are you sure you want to delete this annotation?')
-                  ) {
-                    return;
-                  }
-                  deleteAnnotation({ annotationId: id });
-                }}
-              >
-                Delete
-              </button>
+              <button onClick={handleCollapse}>Collapse</button>
+              <button onClick={handleDelete}>Delete</button>
             </div>
           )}
         </div>
@@ -390,6 +390,7 @@ export const BlockAnnotations = ({
   const ctx = useContext(AnnotationsContext);
   const notbeookId = useNotebookId();
   const toast = useToast();
+  const [collapsed, setCollapsed] = useState(false);
   if (!ctx) {
     toast.error('Something went wrong loading annotations');
     throw new Error('AnnotationsContext is not defined');
@@ -448,26 +449,35 @@ export const BlockAnnotations = ({
         top: offset + 24,
       }}
     >
-      {blockAnnotations.map((annotation) => {
-        if (annotation.scenario_id != ctx.scenarioId) {
-          return null;
-        }
+      {collapsed ? (
+        <CollapsedView
+          handleExpand={() => setCollapsed(false)}
+          annotations={blockAnnotations}
+        />
+      ) : (
+        <>
+          {blockAnnotations.map((annotation) => {
+            if (annotation.scenario_id != ctx.scenarioId) {
+              return null;
+            }
 
-        return (
-          <AnnotationView
-            key={annotation.id}
-            deleteAnnotation={deleteAnnotation}
-            {...annotation}
+            return (
+              <AnnotationView
+                key={annotation.id}
+                deleteAnnotation={deleteAnnotation}
+                {...annotation}
+              />
+            );
+          })}
+          <NewAnnotation
+            blockId={blockId}
+            notebookId={notbeookId}
+            showNewAnnotation={showNewAnnotation}
+            scenarioId={ctx.scenarioId}
+            setShowNewAnnotation={setShowNewAnnotation}
           />
-        );
-      })}
-      <NewAnnotation
-        blockId={blockId}
-        notebookId={notbeookId}
-        showNewAnnotation={showNewAnnotation}
-        scenarioId={ctx.scenarioId}
-        setShowNewAnnotation={setShowNewAnnotation}
-      />
+        </>
+      )}
     </div>
   );
 };
