@@ -399,10 +399,6 @@ const resolvers: Resolvers = {
       return !!workspace.isPremium;
     },
 
-    async plan(workspace) {
-      return workspace.plan;
-    },
-
     async pads(workspace, { page }) {
       const pagedDbPads = await pads.getWorkspaceNotebooks({
         workspaceId: workspace.id,
