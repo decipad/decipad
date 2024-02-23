@@ -26,12 +26,18 @@ const commentCountStyles = css`
   margin-left: 8px;
   color: #333;
 `;
+const chevronContainerStyles = css`
+  grid-column: 3;
+  height: 28px;
+`;
 
 export const CollapsedView = ({
-  handleExpand,
+  collapsed,
+  toggleCollapse,
   annotations,
 }: {
-  handleExpand: () => void;
+  collapsed: boolean;
+  toggleCollapse: () => void;
   annotations: AnnotationArray;
 }) => {
   const users = annotations
@@ -48,23 +54,27 @@ export const CollapsedView = ({
 
   return (
     <div css={containerStyles}>
-      <div>
-        {users.map((user) => (
-          <div css={avatarContainerStyles}>
-            <Avatar
-              name={user?.username || ''}
-              useSecondLetter={false}
-              imageHash={user?.avatar}
-            />
+      {collapsed ? (
+        <>
+          <div>
+            {users.map((user) => (
+              <div css={avatarContainerStyles}>
+                <Avatar
+                  name={user?.username || ''}
+                  useSecondLetter={false}
+                  imageHash={user?.avatar}
+                />
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      <div css={commentCountStyles}>
-        {annotations.length} comment{annotations.length > 1 ? 's' : ''}
-      </div>
-      <div>
-        <IconButton transparent={true} onClick={handleExpand}>
-          <Chevron type="expand" />
+          <div css={commentCountStyles}>
+            {annotations.length} comment{annotations.length > 1 ? 's' : ''}
+          </div>
+        </>
+      ) : null}
+      <div css={chevronContainerStyles}>
+        <IconButton transparent={true} onClick={toggleCollapse}>
+          <Chevron type={collapsed ? 'expand' : 'collapse'} />
         </IconButton>
       </div>
     </div>

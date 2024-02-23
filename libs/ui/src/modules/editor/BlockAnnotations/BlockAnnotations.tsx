@@ -449,12 +449,12 @@ export const BlockAnnotations = ({
         top: offset + 24,
       }}
     >
-      {collapsed ? (
-        <CollapsedView
-          handleExpand={() => setCollapsed(false)}
-          annotations={blockAnnotations}
-        />
-      ) : (
+      <CollapsedView
+        collapsed={collapsed}
+        toggleCollapse={() => setCollapsed((c) => !c)}
+        annotations={blockAnnotations}
+      />
+      {collapsed ? null : (
         <>
           {blockAnnotations.map((annotation) => {
             if (annotation.scenario_id != ctx.scenarioId) {
