@@ -26,7 +26,7 @@ export const coerceInputToNumber = (input: string) => {
   }
 
   if (thousandSeparatorPatternUS.test(input)) {
-    return input.includes('.') ? input : input.replace(/\,/g, '');
+    return input.includes('.') ? input : input.replace(/,/g, '');
   }
 
   // Convert European format
