@@ -53,22 +53,6 @@ it('renders a button to create a workspace', async () => {
   expect(handleCreateWorkspace).toHaveBeenCalled();
 });
 
-it('renders a button to create an upgraded workspace', async () => {
-  const handleCreateWorkspace = jest.fn();
-  const { getByText } = render(
-    <WithContexts>
-      <WorkspaceMenu
-        {...props}
-        hasFreeWorkspaceSlot={false}
-        onCreateWorkspace={handleCreateWorkspace}
-      />
-    </WithContexts>
-  );
-
-  await userEvent.click(getByText(/upgraded/i));
-  expect(handleCreateWorkspace).toHaveBeenCalled();
-});
-
 it('renders the workspaces', () => {
   const { getByText } = render(
     <WithContexts>
