@@ -72,7 +72,7 @@
     "clean:all": "yarn clean && yarn clean:deps",
     "update_ai_indexes": "./libs/backend-code-assistant/scripts/index-language-docs/updateRealIndex.js",
     "svgr": "npx @svgr/cli ./libs/ui/src/icons/assets --template ./libs/ui/src/icons/template-svg.js --index-template ./libs/ui/src/icons/template-imports.js --ext tsx --typescript --jsx-runtime automatic --title-prop --no-dimensions --out-dir ./libs/ui/src/icons && eslint --fix ./libs/ui/src/icons/*.tsx",
-    "svgr:user": "npx @svgr/cli ./libs/ui/src/icons/notebook-icons/assets --template ./libs/ui/src/icons/template-svg.js --index-template ./libs/ui/src/icons/template-imports.js --ext tsx --typescript --jsx-runtime automatic --title-prop --no-dimensions --out-dir ./libs/ui/src/icons/notebook-icons && eslint --fix ./libs/ui/src/icons/notebook-icons/*.tsx"
+    "svgr:user-icons": "npx @svgr/cli ./libs/ui/src/icons/user-icons/assets --template ./libs/ui/src/icons/template-svg.js --index-template ./libs/ui/src/icons/template-imports.js --ext tsx --typescript --jsx-runtime automatic --title-prop --no-dimensions --out-dir ./libs/ui/src/icons/user-icons && eslint --fix ./libs/ui/src/icons/user-icons/*.tsx"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,json,yml,yaml,md}": [
