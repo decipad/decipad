@@ -229,7 +229,7 @@ export const NotebookCollaborateTab = ({
                 }
               }}
             >
-              Upgrade workspace to invite more people
+              Upgrade to invite more people
             </Button>
           ) : (
             <Button
