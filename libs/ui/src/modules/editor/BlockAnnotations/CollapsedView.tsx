@@ -53,7 +53,19 @@ export const CollapsedView = ({
     }, [] as NonNullable<User>[]);
 
   return (
-    <div css={containerStyles}>
+    // Using header as a hack to allow first-of-type selector on annotations
+    <header
+      css={containerStyles}
+      style={{
+        marginBottom: collapsed ? '16px' : '0',
+        cursor: collapsed ? 'pointer' : 'default',
+      }}
+      onClick={() => {
+        if (collapsed) {
+          toggleCollapse();
+        }
+      }}
+    >
       {collapsed ? (
         <>
           <div>
@@ -77,6 +89,6 @@ export const CollapsedView = ({
           <Chevron type={collapsed ? 'expand' : 'collapse'} />
         </IconButton>
       </div>
-    </div>
+    </header>
   );
 };

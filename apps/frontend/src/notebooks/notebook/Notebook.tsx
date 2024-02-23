@@ -83,6 +83,8 @@ export const Notebook: FC = () => {
     return getNotebookError(error);
   }
 
+  const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
+
   return (
     <EditorChangeContextProvider changeSubject={changeSubject}>
       <DocsyncEditorProvider.Provider value={docsync} key={notebookId}>
@@ -95,6 +97,8 @@ export const Notebook: FC = () => {
                       annotations: annotations.data.getAnnotationsByPadId,
                       articleRef,
                       scenarioId: scenarioId || null,
+                      expandedBlockId,
+                      setExpandedBlockId,
                     }
                   : null
               }

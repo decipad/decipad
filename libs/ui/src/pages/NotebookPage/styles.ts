@@ -135,6 +135,7 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
   height: 'calc(100% - 12px)',
   borderRadius: '16px',
   zIndex: 40,
+  overflow: 'visible',
 
   [smallScreenQuery]: {
     display: 'none',

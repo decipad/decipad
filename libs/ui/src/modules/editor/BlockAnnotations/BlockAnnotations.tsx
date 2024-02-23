@@ -71,6 +71,9 @@ const useVerticalOffset = (
 const annotationContainerStyles = css(`
   padding: 8px;
   width: 100%;
+  &:first-of-type {
+    padding-top: 0
+  }
 `);
 
 const annotationHeaderStyles = css(`
@@ -203,7 +206,6 @@ const AnnotationView = ({
 
           {showMenu && (
             <div css={menuStyles}>
-              <button onClick={handleCollapse}>Collapse</button>
               <button onClick={handleDelete}>Delete</button>
             </div>
           )}
@@ -325,7 +327,7 @@ const NewAnnotation = ({
           disabled={status === 'loading'}
           ref={inputRef}
           value={annotation}
-          placeholder="Add an annotation..."
+          placeholder="Add a comment..."
           onChange={(e) => setAnnotation(e.target.value)}
           onKeyDown={handleTextAreaKeydown}
           onBlur={() => {
@@ -368,6 +370,7 @@ const blockContainerStyles = css(`
   position: absolute;
   background: white;
   border-radius: 16px;
+  box-shadow: 0px 0px 5px 2px rgba(0, 0, 0, 0.05);
 `);
 
 export type AnnotationArray = NonNullable<
@@ -390,15 +393,22 @@ export const BlockAnnotations = ({
   const ctx = useContext(AnnotationsContext);
   const notbeookId = useNotebookId();
   const toast = useToast();
-  const [collapsed, setCollapsed] = useState(false);
   if (!ctx) {
     toast.error('Something went wrong loading annotations');
     throw new Error('AnnotationsContext is not defined');
   }
 
   const [, deleteAnnotation] = useDeleteAnnotationMutation();
-  const { annotations, articleRef } = ctx;
+  const { annotations, articleRef, expandedBlockId, setExpandedBlockId } = ctx;
   const offset = useVerticalOffset(articleRef, blockRef);
+
+  const collapsed = expandedBlockId !== blockId;
+  const setCollapsed = (value: boolean) => {
+    setExpandedBlockId(value ? blockId : null);
+  };
+  const toggleCollapse = useCallback(() => {
+    setCollapsed(!collapsed);
+  }, [collapsed, setCollapsed]);
 
   const blockAnnotations = annotations.filter(
     (annotation): annotation is Annotation => annotation?.block_id === blockId
@@ -447,13 +457,16 @@ export const BlockAnnotations = ({
       css={blockContainerStyles}
       style={{
         top: offset + 24,
+        zIndex: collapsed ? 0 : 1,
+        transform: collapsed ? '' : 'translateX(-15px)',
       }}
     >
       <CollapsedView
         collapsed={collapsed}
-        toggleCollapse={() => setCollapsed((c) => !c)}
+        toggleCollapse={toggleCollapse}
         annotations={blockAnnotations}
       />
+      <p>{collapsed ? 'c' : 'e'}</p>
       {collapsed ? null : (
         <>
           {blockAnnotations.map((annotation) => {
