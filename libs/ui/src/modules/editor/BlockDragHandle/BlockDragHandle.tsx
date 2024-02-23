@@ -21,7 +21,7 @@ import {
   Sparkles,
   Switch,
 } from '../../../icons';
-import * as icons from '../../../icons';
+import * as userIcons from '../../../icons/user-icons';
 import {
   componentCssVars,
   cssVar,
@@ -223,7 +223,7 @@ export const BlockDragHandle = ({
               }
             >
               {tabs.map((t, i) => {
-                const TabIcon = icons[t.icon || 'Receipt'];
+                const TabIcon = userIcons[t.icon || 'Fax'];
                 return (
                   <MenuItem
                     key={t.id}
