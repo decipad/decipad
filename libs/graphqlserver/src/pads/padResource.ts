@@ -42,6 +42,9 @@ export const padResource = Resource<
     createdAt: d.createdAt != null ? d.createdAt * 1000 : undefined,
     workspaceId: d.workspace_id,
     sectionId: d.section_id,
+    gist: d.gist === 'ai' ? 'AI' : undefined,
+    userAllowsPublicHighlighting: Boolean(d.userAllowsPublicHighlighting),
+    banned: Boolean(d.banned),
   }),
   isPublic: (d) => Boolean(d.isPublic),
 

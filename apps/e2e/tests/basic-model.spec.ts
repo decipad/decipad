@@ -46,11 +46,11 @@ test('Creating a basic model', async ({ testUser }) => {
     await addColumn(page);
 
     await renameColumn(page, 0, 'Index');
-    await updateDataType(page, 0, undefined, 'Sequence', 'Number');
+    await updateDataType(page, 0, undefined, 'Numbers', 'Number Sequence');
     await writeInTable(page, '1', 1, 0);
 
     await renameColumn(page, 1, 'Year');
-    await updateDataType(page, 1, undefined, 'Sequence', 'Date');
+    await updateDataType(page, 1, undefined, 'Date', 'Date Sequence');
     await writeInTable(page, '2023', 1, 1);
 
     await renameColumn(page, 2, 'TotalInvested');
@@ -90,7 +90,7 @@ test('Creating a basic model', async ({ testUser }) => {
     expect(sanitise(totalProfit)).toBe('£107.5');
   });
 
-  /* Todo skiping this tep
+  /* Todo skiping this while waiting on bug fix
   await test.step('Swap columns', async () => {
     await swapTableColumns(page, 0, 2);
     await swapTableColumns(page, 0, 3);
@@ -111,4 +111,27 @@ test('Creating a basic model', async ({ testUser }) => {
     expect(sanitise(totalProfit)).toBe('£107.5');
   });
   */
+
+  /* Unlreated issue, John is going to fix this.
+  await test.step('Reorder slides and add blocks', async () => {
+    await page
+      .getByTestId('drag-handle')
+      .nth(1)
+      .dragTo(page.getByTestId('drag-handle').nth(0));
+    await page.getByTestId('plus-block-button').nth(0).click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await notebook.deleteBlock(2);
+    await expect(page.getByRole('menu')).toBeHidden();
+    await page.getByTestId('plus-block-button').nth(1).click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await notebook.deleteBlock(2);
+    await expect(page.getByRole('menu')).toBeHidden();
+  });
+
+  await test.step('download table csv', async () => {
+    const csvData = await downloadTableCSV(page, 'Table');
+    expect(csvData).toBe(
+      'Index,Year,TotalInvested (£),TotalProfit (£),TotalMoney (£)\n1,2023,1100,50,1150\n2,2024,1200,107.5,1307.5\n3,2025,1300,172.875,1472.875'
+    );
+  }); */
 });

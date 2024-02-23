@@ -158,6 +158,119 @@ export type TemplatesCommandData = {
   options: TemplatesApplicationCommandDataOption[];
 };
 
+// feature
+
+export type FeatureAddCommandDataOption = {
+  name: 'add';
+  options: [{ name: 'url'; value: string }];
+};
+
+export type FeatureRemoveCommandDataOption = {
+  name: 'remove';
+  options: [{ name: 'url'; value: string }];
+};
+
+export type FeatureApplicationCommandDataOption =
+  | FeatureAddCommandDataOption
+  | FeatureRemoveCommandDataOption;
+
+export type FeatureCommandData = {
+  name: 'feature';
+  options: FeatureApplicationCommandDataOption[];
+};
+
+// ban
+
+export type BanBanAddApplicationCommandDataOption = {
+  name: 'ban';
+  options: [
+    {
+      name: 'email';
+      value: string;
+    },
+    {
+      name: 'reason';
+      value: string;
+    }
+  ];
+};
+
+export type BanUnbanAddApplicationCommandDataOption = {
+  name: 'unban';
+  options: [
+    {
+      name: 'email';
+      value: string;
+    }
+  ];
+};
+
+export type BanIsBannedRemoveApplicationCommandDataOption = {
+  name: 'isbanned';
+  options: [
+    {
+      name: 'email';
+      value: string;
+    }
+  ];
+};
+
+export type BanApplicationCommandDataOption =
+  | BanBanAddApplicationCommandDataOption
+  | BanUnbanAddApplicationCommandDataOption
+  | BanIsBannedRemoveApplicationCommandDataOption;
+
+export type BanCommandData = {
+  name: 'ban';
+  options: BanApplicationCommandDataOption[];
+};
+
+// notebooks
+
+export type NotebooksBanAddApplicationCommandDataOption = {
+  name: 'ban';
+  options: [
+    {
+      name: 'url';
+      value: string;
+    },
+    {
+      name: 'reason';
+      value: string;
+    }
+  ];
+};
+
+export type NotebooksUnbanAddApplicationCommandDataOption = {
+  name: 'unban';
+  options: [
+    {
+      name: 'url';
+      value: string;
+    }
+  ];
+};
+
+export type NotebooksIsBannedRemoveApplicationCommandDataOption = {
+  name: 'isbanned';
+  options: [
+    {
+      name: 'url';
+      value: string;
+    }
+  ];
+};
+
+export type NotebooksApplicationCommandDataOption =
+  | NotebooksBanAddApplicationCommandDataOption
+  | NotebooksUnbanAddApplicationCommandDataOption
+  | NotebooksIsBannedRemoveApplicationCommandDataOption;
+
+export type NotebooksCommandData = {
+  name: 'notebooks';
+  options: NotebooksApplicationCommandDataOption[];
+};
+
 // ----------
 
 export type ApplicationCommandDataOption =
@@ -173,7 +286,10 @@ export type ApplicationCommandDataOptions = ApplicationCommandDataOption[];
 export type ApplicationCommandData =
   | AllowlistCommandData
   | SuperadminsCommandData
-  | TemplatesCommandData;
+  | TemplatesCommandData
+  | FeatureCommandData
+  | BanCommandData
+  | NotebooksCommandData;
 
 export type Command = APIBaseInteraction<
   InteractionType.ApplicationCommand,

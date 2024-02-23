@@ -1,4 +1,3 @@
-import { getExprRef } from '@decipad/remote-computer';
 import {
   insertDataViewBelow,
   insertPlotBelow,
@@ -9,18 +8,18 @@ import {
   ELEMENT_TABLE_CAPTION,
   PlateComponent,
   TableElement,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, getAboveNodeSafe } from '@decipad/editor-utils';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
-import { EditableTableCaption, Tooltip } from '@decipad/ui';
+import { getExprRef } from '@decipad/remote-computer';
+import { EditableTableCaption, MarkType, Tooltip } from '@decipad/ui';
 import {
   findNodePath,
   getNodeChild,
   getNodeString,
   isElement,
 } from '@udecode/plate-common';
-import { MarkType } from 'libs/ui/src/organisms/PlotParams/PlotParams';
 import { useCallback } from 'react';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTableColumnCount } from '../../hooks';
@@ -35,7 +34,7 @@ export const TableCaption: PlateComponent = ({
 
   assertElementType(element, ELEMENT_TABLE_CAPTION);
   const columnCount = useTableColumnCount(element);
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const path = findNodePath(editor, element);
   const parent = getAboveNodeSafe<TableElement>(editor, {
     at: path,
@@ -71,7 +70,7 @@ export const TableCaption: PlateComponent = ({
         getNodeString(getNodeChild(element, 0))
       )
     );
-  }, [editor, element, parent, path]);
+  }, [computer, editor, element, parent, path]);
 
   const onAddChartViewButtonPress = useCallback(
     (markType: MarkType) => {

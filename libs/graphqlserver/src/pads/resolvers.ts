@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { unauthorized } from '@hapi/boom';
+import { badRequest, unauthorized, internal, notFound } from '@hapi/boom';
 import { Doc as YDoc, applyUpdate } from 'yjs';
-import { PadRecord } from '@decipad/backendtypes';
-import tables from '@decipad/tables';
+import { DynamoDbQuery, PadRecord } from '@decipad/backendtypes';
+import tables, { paginate } from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import {
   getNotebooksSharedWith,
@@ -10,7 +10,6 @@ import {
 } from '@decipad/services/notebooks';
 import { resource } from '@decipad/backend-resources';
 import { toSlateDoc } from '@decipad/slate-yjs';
-import { searchTemplates } from '@decipad/backend-search';
 import { getNotebookInitialState } from '@decipad/backend-notebook-content';
 import {
   isAuthenticatedAndAuthorized,
@@ -31,7 +30,7 @@ import { movePad } from './movePad';
 import { padResource } from './padResource';
 import { maximumPermissionIn } from 'libs/services/src/authorization/maximum-permission';
 import { notebook } from 'libs/backend-resources/src/resources';
-import {
+import type {
   Pad,
   PagedPadResult,
   PermissionType,
@@ -40,8 +39,13 @@ import {
   User,
   Workspace,
 } from '@decipad/graphqlserver-types';
+import { claimNotebook } from './claimNotebook';
+import { PublishedVersionName } from '@decipad/interfaces';
+import { subscriptions } from '@decipad/services';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
+
+const NEW_PAYMENTS = false;
 
 const workspaces = resource('workspace');
 
@@ -53,7 +57,11 @@ const resolvers: Resolvers = {
         context.snapshotName = params.snapshotName;
       }
 
-      return padResource.getById(_, params, context);
+      const pad = await padResource.getById(_, params, context);
+      if (pad && pad.banned) {
+        throw notFound();
+      }
+      return pad;
     },
 
     async pads(_, { page, workspaceId }, context) {
@@ -78,27 +86,21 @@ const resolvers: Resolvers = {
       })) as PagedPadResult;
     },
 
-    async searchTemplates(_, { query, page }, context) {
-      requireUser(context);
+    async publiclyHighlightedPads(_, { page }) {
+      // TODO: Move into helper function
 
-      const { maxItems, cursor: cursorString = '0' } = page;
-      const cursor = parseInt(cursorString as string, 10);
-      const results = await searchTemplates(query, {
-        startIndex: cursor,
-        maxResults: maxItems + 1,
-      });
+      const data = await tables();
+      const PUBLICLY_HIGHLIGHTED = 'highlighted';
 
-      const userResultSize =
-        results.length > maxItems ? maxItems : results.length;
-
-      return {
-        cursor: String(cursor + results.length),
-        hasNextPage: userResultSize < results.length,
-        count: userResultSize,
-        items: results
-          .slice(0, userResultSize)
-          .map((r) => r.notebook) as Array<Pad>,
+      const query: DynamoDbQuery = {
+        IndexName: 'bySnapshotName',
+        KeyConditionExpression: 'snapshotName = :snapshotName',
+        ExpressionAttributeValues: {
+          ':snapshotName': PUBLICLY_HIGHLIGHTED,
+        },
       };
+
+      return paginate(data.docsyncsnapshots, query, page);
     },
   },
 
@@ -130,7 +132,18 @@ const resolvers: Resolvers = {
     unsharePadWithRole: padResource.unshareWithRole,
     sharePadWithUser: padResource.shareWithUser,
     unsharePadWithUser: padResource.unshareWithUser,
-    sharePadWithEmail: padResource.shareWithEmail,
+    sharePadWithEmail: async (parent, args, context) => {
+      if (
+        !(await subscriptions.isTeamOrEnterpriseWs(args.id)) &&
+        NEW_PAYMENTS
+      ) {
+        throw new Error(
+          "You cannot share notebook if you aren't on team or enterprise plan"
+        );
+      }
+
+      return padResource.shareWithEmail(parent, args, context);
+    },
     sharePadWithSecret: padResource.shareWithSecret,
     // TODO: uncomment?
     // Not being used by frontend, maybe we deprecate secrets.
@@ -143,6 +156,35 @@ const resolvers: Resolvers = {
     movePad,
     importPad: async (parent, args, context) =>
       padResource.toGraphql(await importPad(parent, args, context)),
+
+    async claimNotebook(_, { notebookId }, context) {
+      if (context.user?.id == null) {
+        throw badRequest('no user');
+      }
+
+      const data = await tables();
+
+      const toClaimNotebook = await data.pads.get({ id: notebookId });
+      if (toClaimNotebook == null || toClaimNotebook.gist !== 'ai') {
+        throw badRequest('Bad notebook');
+      }
+
+      await claimNotebook(context.user.id, notebookId);
+
+      // We refetch the notebook to get an updated version
+      // After our changes in `claimNotebook`.
+      const modifiedPad = await padResource.getById(
+        _,
+        { id: toClaimNotebook.id },
+        context
+      );
+
+      if (modifiedPad == null) {
+        throw internal('Could not get notebook');
+      }
+
+      return modifiedPad;
+    },
   },
 
   Pad: {
@@ -153,11 +195,12 @@ const resolvers: Resolvers = {
         params,
         context
       );
+
       const workspaceRes = getDefined(notebook.parentResourceUriFromRecord)(
         parent as PadRecord
       );
       const workspacePermission =
-        workspaceRes && (await isAuthorized(workspaceRes, context, 'WRITE'));
+        workspaceRes && (await isAuthorized(workspaceRes, context, 'READ'));
 
       const maxPermission = maximumPermissionIn(
         [notebookPermission, workspacePermission].filter(
@@ -226,10 +269,25 @@ const resolvers: Resolvers = {
         params,
         context
       );
+
+      // TODO: Refactor
+      // Move this into own helper function.
+      // + Add `gist` field to graphql
+      if (pad.workspaceId == null) {
+        const initialState = await getNotebookInitialState(pad.id);
+        if (initialState.length >= MAX_INITIAL_STATE_PAYLOAD_SIZE) {
+          return null;
+        }
+        return Buffer.from(initialState).toString('base64');
+      }
+
+      // TODO: Refactor before merge.
+      // if you see this in code review, dont approve :)
+
       const snapshotName =
         (permissionType == null || permissionType === 'READ') &&
         !context.snapshotName
-          ? 'Published 1'
+          ? PublishedVersionName.Published
           : context.snapshotName;
       const initialState = await getNotebookInitialState(pad.id, snapshotName);
       if (initialState.length >= MAX_INITIAL_STATE_PAYLOAD_SIZE) {
@@ -280,12 +338,22 @@ const resolvers: Resolvers = {
   UserAccess: {
     async user({ userId }) {
       const data = await tables();
-      const dbUsers = await data.users.get({ id: getDefined(userId) });
+
+      if (!userId) {
+        return undefined;
+      }
+
+      const dbUsers = await data.users.get({ id: userId });
+
+      if (!dbUsers) {
+        return undefined;
+      }
+
       return {
         ...dbUsers,
-        id: getDefined(userId),
-        name: getDefined(dbUsers).name,
-        email: getDefined(getDefined(dbUsers).email),
+        id: userId,
+        name: dbUsers.name,
+        email: getDefined(dbUsers.email),
         image: dbUsers?.email ?? undefined,
       } satisfies User;
     },

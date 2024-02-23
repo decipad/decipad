@@ -1,4 +1,5 @@
-import { type Locator, type Page, Browser, expect } from '@playwright/test';
+/* eslint-disable playwright/no-wait-for-selector */
+import { type Page, Browser, expect, BrowserContext } from '@playwright/test';
 import { app, auth } from '@decipad/backend-config';
 import { Notebook } from './notebook';
 import { Workspace } from './workspace';
@@ -24,17 +25,17 @@ export function genericTestEmail(): string {
 
 export class User {
   page: Page;
+  context: BrowserContext;
   email: string;
-  newNotebook: Locator;
   public notebook: Notebook;
   public workspace: Workspace;
   public aiAssistant: AiAssistant;
 
-  constructor(page: Page) {
+  constructor(context: BrowserContext, page: Page) {
+    this.context = context;
     this.page = page;
     this.email = 'generic-test-user@decipad.com';
     this.notebook = new Notebook(this.page);
-    this.newNotebook = this.page.getByTestId('new-notebook');
     this.workspace = new Workspace(this.page);
     this.aiAssistant = new AiAssistant(this.page);
   }
@@ -46,6 +47,7 @@ export class User {
       await this.page.goto('/');
     }
     await this.page.waitForURL(/\/w\/(.+)/);
+    await this.page.getByTestId('new-notebook').waitFor();
     const workspaceID = this.page.url().match(/\/w\/(.+)/);
     if (workspaceID) {
       await this.workspace.updateDefaultWorkspaceID(workspaceID[1].toString());
@@ -84,9 +86,13 @@ export class User {
   // todo: move this to workspace pom
   async createAndNavNewNotebook(workspaceId?: string) {
     await this.goToWorkspace(workspaceId);
-    await this.newNotebook.waitFor();
-    await this.newNotebook.click();
-    await this.page.waitForSelector('[data-slate-editor] h1');
+    await this.createNewNotebook();
+  }
+
+  async createNewNotebook() {
+    await this.workspace.createNewNotebook();
+    await this.aiAssistant.closePannel();
+    await this.notebook.waitForEditorToLoad();
   }
 
   async navigateToNotebook(notebookId: string) {
@@ -136,13 +142,13 @@ export class User {
 
   async new(browser: Browser, email: string = randomEmail()) {
     const context = await browser.newContext();
-    const userPage = new User(await context.newPage());
+    const userPage = new User(context, await context.newPage());
     await userPage.setupWithEmail(email);
     return userPage;
   }
 
   /**
-   * Click Trye Decipad and create account
+   * Click Try Decipad and create account
    *
    * **Usage**
    *
@@ -226,5 +232,25 @@ export class User {
         }
       }
     }, values);
+  }
+
+  /**
+   * Signout the current user and sign in with a new user.
+   */
+  async testWithNewUser(email = randomEmail()) {
+    await this.context.clearCookies();
+    const loginUrl = `${app().urlBase}/api/auth/${
+      auth().testUserSecret
+    }?email=${encodeURIComponent(email)}`;
+    await this.page.goto(loginUrl);
+    await this.page.waitForURL(/\/w\//);
+    this.email = email;
+  }
+
+  /**
+   * Signout the current user but don't sign back in.s
+   */
+  async testWithoutUser() {
+    await this.context.clearCookies();
   }
 }

@@ -3,46 +3,13 @@
 import { Stripe } from 'stripe';
 import Boom from '@hapi/boom';
 import { track } from '@decipad/backend-analytics';
-import { timestamp, tables } from '@decipad/tables';
-import { limits } from '@decipad/backend-config';
+import { tables } from '@decipad/tables';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
+import { resourceusage, subscriptions } from '@decipad/services';
+import { limits } from '@decipad/backend-config';
 
 const VALID_SUBSCRIPTION_STATES = ['trialing', 'active'];
-
-const updateQueryExecutionTable = async (
-  workspaceId: string,
-  isPremium: boolean
-) => {
-  const data = await tables();
-  const queryExecutionRecord = await data.workspacexecutedqueries.get({
-    id: workspaceId,
-  });
-
-  if (queryExecutionRecord) {
-    await data.workspacexecutedqueries.put({
-      ...queryExecutionRecord,
-      quotaLimit: isPremium
-        ? limits().maxCredits.pro
-        : limits().maxCredits.free,
-    });
-  }
-};
-
-const resetQueryCount = async (workspaceId: string) => {
-  const data = await tables();
-
-  const queryExecutionRecord = await data.workspacexecutedqueries.get({
-    id: workspaceId,
-  });
-
-  if (queryExecutionRecord) {
-    await data.workspacexecutedqueries.put({
-      ...queryExecutionRecord,
-      query_reset_date: timestamp(),
-      queryCount: 0,
-    });
-  }
-};
 
 export const processSessionComplete = async (
   req: APIGatewayProxyEventV2,
@@ -54,56 +21,24 @@ export const processSessionComplete = async (
     payment_status,
     customer_details,
     subscription,
+    metadata,
   } = event.data.object as Stripe.Checkout.Session;
-  const data = await tables();
-  const paymentLink =
-    typeof payment_link === 'string' ? payment_link : payment_link?.id || '';
-  const subscriptionId =
-    typeof subscription === 'string' ? subscription : subscription?.id || '';
 
-  if (!client_reference_id) {
-    throw Boom.badRequest('Webhook Error: invalid client reference');
-  }
-
-  if (!subscriptionId) {
-    throw Boom.badRequest('Webhook Error: subscription does not exist');
-  }
-
-  const workspace = await data.workspaces.get({ id: client_reference_id });
-
-  if (!workspace) {
-    throw Boom.badRequest('Webhook Error: workspace does not exist');
-  }
-
-  const wsSubscription = await data.workspacesubscriptions.get({
-    id: subscriptionId,
-  });
-
-  if (wsSubscription) {
-    throw Boom.conflict('Webhook error: subscription already exists');
-  }
-
-  // update Stripe subscription
-  await data.workspacesubscriptions.put({
-    id: subscriptionId,
-    workspace_id: workspace.id,
-    clientReferenceId: client_reference_id,
-    paymentLink,
-    paymentStatus: payment_status,
-    email: customer_details?.email || '',
-  });
-
-  await data.workspaces.put({
-    ...workspace,
-    isPremium: payment_status === 'paid',
-  });
-  updateQueryExecutionTable(workspace.id, payment_status === 'paid');
+  const { subscriptionId, workspaceId } =
+    await subscriptions.createWorkspaceSubscription({
+      subscription,
+      client_reference_id,
+      payment_link,
+      payment_status,
+      customer_details,
+      metadata,
+    });
 
   await track(req, {
     event: 'Stripe subscription created',
     properties: {
       id: subscriptionId,
-      workspaceId: workspace.id,
+      workspaceId,
       billingEmail: customer_details?.email || '',
     },
   });
@@ -143,8 +78,12 @@ export const processSubscriptionDeleted = async (
     await data.workspaces.put({
       ...workspace,
       isPremium: false,
+      plan: 'free',
     });
-    updateQueryExecutionTable(workspace.id, false);
+    subscriptions.updateQueryExecutionTable(
+      workspace.id,
+      limits().maxCredits.free
+    );
 
     await track(req, {
       event: 'Stripe subscription immediately cancelled',
@@ -170,6 +109,7 @@ export const processSubscriptionUpdated = async (
     .object as Stripe.Subscription;
   const data = await tables();
   let isPremium = false;
+  let plan: SubscriptionPlansNames = 'free';
 
   const wsSubscription = await data.workspacesubscriptions.get({
     id,
@@ -191,6 +131,7 @@ export const processSubscriptionUpdated = async (
 
   if (VALID_SUBSCRIPTION_STATES.includes(status)) {
     isPremium = true;
+    plan = workspace.plan ?? 'pro';
   }
 
   if (cancel_at_period_end) {
@@ -207,8 +148,12 @@ export const processSubscriptionUpdated = async (
   await data.workspaces.put({
     ...workspace,
     isPremium,
+    plan,
   });
-  updateQueryExecutionTable(workspace.id, isPremium);
+  subscriptions.updateQueryExecutionTable(
+    workspace.id,
+    wsSubscription.queries ?? limits().maxCredits.pro
+  );
 
   return {
     statusCode: 200,
@@ -216,6 +161,11 @@ export const processSubscriptionUpdated = async (
   };
 };
 
+/**
+ * Called when Stripe creates an invoice (which means the user has payed their subscription).
+ *
+ * Handle any resets here.
+ */
 export const processInvoiceCreated = async (event: Stripe.Event) => {
   const { subscription } = event.data.object as Stripe.Invoice;
   const data = await tables();
@@ -228,10 +178,12 @@ export const processInvoiceCreated = async (event: Stripe.Event) => {
     });
 
     if (workspaceSubscription) {
-      await resetQueryCount(workspaceSubscription?.workspace_id);
+      await resourceusage.resetQueryCount(workspaceSubscription.workspace_id);
+      await resourceusage.resetAiUsage(workspaceSubscription.workspace_id);
+
       return {
         statusCode: 200,
-        body: `webhook succeeded! Workspace query count reset: ${workspaceSubscription?.workspace_id}`,
+        body: `webhook succeeded! Workspace query count reset: ${workspaceSubscription.workspace_id}`,
       };
     }
 

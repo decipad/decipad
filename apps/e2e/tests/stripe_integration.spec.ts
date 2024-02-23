@@ -1,22 +1,11 @@
-import { BrowserContext, expect, Page, test } from '@playwright/test';
+import { expect, test } from './manager/decipad-tests';
+import { snapshot } from '../utils/src';
 
 test.describe('Stripe integration', () => {
-  test.describe.configure({ mode: 'serial' });
+  test('testing Stripe Checkout integration', async ({ randomFreeUser }) => {
+    const { context, page } = randomFreeUser;
+    await randomFreeUser.goToWorkspace();
 
-  let page: Page;
-  let context: BrowserContext;
-
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    context = await page.context();
-    await page.goto('/');
-  });
-
-  test.afterAll(async () => {
-    await page.close();
-  });
-
-  test('testing Stripe Checkout integration', async () => {
     const currentRoute = page.url();
 
     await context.route('**/*', (route) => {
@@ -34,9 +23,10 @@ test.describe('Stripe integration', () => {
       }
     });
 
-    // click on Upgrade to Pro in the workspace dashboard
+    // click on Upgrade workspace in the workspace dashboard
     await page.click('[data-testid="workspace_upgrade_pro"]');
-    // click on Upgrade to pro button in the modal
+    await snapshot(page, 'Upgrade modal');
+    // click on Upgrade workspace button in the modal
     await page.click('[data-testid="paywall_upgrade_pro"]');
     // redirect the user back to Deci
     await page.click('#redirect_button');

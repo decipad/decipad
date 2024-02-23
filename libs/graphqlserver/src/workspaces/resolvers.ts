@@ -2,7 +2,11 @@
 /* eslint-disable no-param-reassign */
 import { resource } from '@decipad/backend-resources';
 import { maximumPermissionType } from '@decipad/graphqlresource';
-import { pads } from '@decipad/services';
+import {
+  pads,
+  permissions as servicePermissions,
+  subscriptions,
+} from '@decipad/services';
 import {
   queryAccessibleResources,
   removeAllPermissionsFor,
@@ -13,7 +17,10 @@ import tables from '@decipad/tables';
 import { byDesc } from '@decipad/utils';
 import { UserInputError } from 'apollo-server-lambda';
 import { isAuthorized, loadUser, requireUser } from '../authorization';
-import { cancelSubscriptionFromWorkspaceId } from '../workspaceSubscriptions/subscription.helpers';
+import {
+  cancelSubscriptionFromWorkspaceId,
+  getWorkspaceSubscription,
+} from '../workspaceSubscriptions/subscription.helpers';
 import { getWorkspaceMembersCount } from './workspace.helpers';
 import { workspaceResource } from './workspaceResource';
 import { withSubscriptionSideEffects } from './workspaceStripeEffects';
@@ -27,8 +34,12 @@ import {
 import { WorkspaceRecord } from '@decipad/backendtypes';
 import by from 'libs/graphqlresource/src/utils/by';
 import { padResource } from '../pads/padResource';
+import Boom from '@hapi/boom';
+import { app } from '@decipad/backend-config';
 
 const workspaces = resource('workspace');
+
+const isUnitTesting = !!Number(process.env.JEST_WORKER_ID);
 
 function WorkspaceRecordToWorkspace(
   workspaceRecord: WorkspaceRecord
@@ -45,6 +56,19 @@ function WorkspaceRecordToWorkspace(
     // secrets: [],
     // sections: [],
   } as unknown as Workspace;
+}
+
+function isLocalOrDev(): boolean {
+  const url = process.env.DECI_APP_URL_BASE;
+  const stagingRegex = /^https:\/\/\d{4}\.staging\.decipad\.com/;
+
+  return (
+    url == null ||
+    url.startsWith('http://localhost') ||
+    url.startsWith('http://127.0.0.1') ||
+    url.startsWith('https://dev.decipad.com') ||
+    stagingRegex.test(url)
+  );
 }
 
 const getWorkspaceById: NonNullable<
@@ -100,8 +124,21 @@ const resolvers: Resolvers = {
       )
         .filter((w): w is Workspace => w != null)
         .map((w) => {
-          if (w.name.includes('@n1n.co')) {
+          if (isLocalOrDev() && w.name.includes('@n1n.co')) {
             w.isPremium = true;
+
+            if (w.name.includes('team')) {
+              w.plan = 'team';
+            } else if (w.name.includes('enterprise')) {
+              w.plan = 'enterprise';
+            } else {
+              w.plan = 'personal';
+            }
+          }
+
+          // small hack to handle existing workspaces
+          if (!w.plan) {
+            w.plan = w.isPremium ? 'pro' : 'free';
           }
           return w;
         });
@@ -112,6 +149,18 @@ const resolvers: Resolvers = {
 
   Mutation: {
     async shareWorkspaceWithEmail(parent, args, context) {
+      const sub = await getWorkspaceSubscription(args.id);
+      if (sub == null) {
+        throw Boom.unauthorized('Cannot share in a free workspace');
+      }
+
+      if (args.permissionType === 'READ') {
+        // Readers do not count towards workspace seats.
+        return WorkspaceRecordToWorkspace(
+          await workspaceResource.shareWithEmail(parent, args, context)
+        );
+      }
+
       return WorkspaceRecordToWorkspace(
         await withSubscriptionSideEffects(workspaceResource.shareWithEmail)(
           parent,
@@ -131,9 +180,55 @@ const resolvers: Resolvers = {
     },
     async createWorkspace(_, { workspace }, context) {
       const user = requireUser(context);
-      return WorkspaceRecordToWorkspace(
+
+      const resources = await servicePermissions.queryAccessibleResources({
+        userId: user.id,
+        resourceType: 'workspaces',
+        parentResourceUri: null,
+      });
+
+      //
+      // Let's check if the user has access to a workspace WITHOUT a subscription.
+      // A workspace without subscription = a free workspace.
+      //
+      // And a free workspace can only have 1 member, meaning this workspace must
+      // be the users own workspace.
+      //
+
+      const workspaceSubscriptions = await Promise.all(
+        resources.map((r) => subscriptions.getWsSubscription(r.id))
+      );
+
+      const hasFreeWorkspace = workspaceSubscriptions.some(
+        (w) => w === undefined
+      );
+
+      if (
+        hasFreeWorkspace &&
+        (app().environment === 'production' || isUnitTesting)
+      ) {
+        throw Boom.forbidden(
+          'User already has a free workspace. Cannot create another'
+        );
+      }
+
+      const newWorkspace = WorkspaceRecordToWorkspace(
         await createWorkspace2(workspace, user)
       );
+
+      if (isLocalOrDev() && newWorkspace.name.includes('@n1n.co')) {
+        newWorkspace.isPremium = true;
+
+        if (newWorkspace.name.includes('team')) {
+          newWorkspace.plan = 'team';
+        } else if (newWorkspace.name.includes('enterprise')) {
+          newWorkspace.plan = 'enterprise';
+        } else {
+          newWorkspace.plan = 'personal';
+        }
+      }
+
+      return newWorkspace;
     },
 
     async updateWorkspace(_, { id, workspace }, context) {
@@ -333,6 +428,14 @@ const resolvers: Resolvers = {
         return (maximumPermissionType(permissions) as PermissionType) ?? null;
       }
       return undefined;
+    },
+
+    async isPremium(workspace) {
+      if (isLocalOrDev() && workspace.name.includes('@n1n.co')) {
+        return true;
+      }
+
+      return !!workspace.isPremium;
     },
 
     async pads(workspace, { page }) {

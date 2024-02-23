@@ -302,3 +302,16 @@ libs/server-side-rendering/build
 
 # Doc verbalizer build (used in fine-tuning AI)
 build
+
+# SWC
+
+apps/frontend/.swc
+libs/live-connect/**/*.bundle.js
+
+# Vite
+apps/frontend/vite.config.d.ts
+apps/frontend/vite.config.js
+
+# Nx
+
+.nx

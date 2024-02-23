@@ -15,12 +15,15 @@ fragment NotebookMetaData on Pad {
   status
   myPermissionType
   isPublic
+  userAllowsPublicHighlighting
   createdAt
   initialState
+  gist
   workspace {
     id
     name
     isPremium
+    plan
     myPermissionType
     access {
       id
@@ -33,7 +36,6 @@ fragment NotebookMetaData on Pad {
       id
       resourceType
       consumption
-      quotaLimit
     }
   }
   snapshots {
@@ -41,6 +43,7 @@ fragment NotebookMetaData on Pad {
     createdAt
     updatedAt
     version
+    data
   }
   archived
   access {

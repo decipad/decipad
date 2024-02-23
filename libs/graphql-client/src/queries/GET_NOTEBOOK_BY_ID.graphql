@@ -21,6 +21,14 @@ fragment WorkspaceExecutedQueryData on WorkspaceExecutedQuery {
   quotaLimit
 }
 
+fragment WorkspaceSubscriptionData on WorkspaceSubscription {
+  id
+  credits
+  queries
+  storage
+  seats
+}
+
 fragment EditorNotebook on Pad {
   id
   name
@@ -30,12 +38,17 @@ fragment EditorNotebook on Pad {
   isPublic
   createdAt
   archived
+  gist
   workspace {
     id
     name
     isPremium
+    plan
     workspaceExecutedQuery {
       ...WorkspaceExecutedQueryData
+    }
+    workspaceSubscription {
+      ...WorkspaceSubscriptionData
     }
   }
   padConnectionParams {

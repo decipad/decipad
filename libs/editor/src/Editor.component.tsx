@@ -10,11 +10,10 @@ import {
   EditorReadOnlyContext,
   useComputer,
 } from '@decipad/react-contexts';
-import { useWindowListener, useCanUseDom } from '@decipad/react-utils';
-import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
+import { useCanUseDom, useWindowListener } from '@decipad/react-utils';
+import { EditorPlaceholder, LoadingFilter, EditorLayout } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
-import { Plate } from '@udecode/plate-common';
-import { EditorLayout } from 'libs/ui/src/atoms';
+import { Plate, PlateContent } from '@udecode/plate-common';
 import {
   ReactNode,
   RefObject,
@@ -31,7 +30,7 @@ import { CursorOverlay, RemoteAvatarOverlay, Tooltip } from './components';
 import { DndPreview } from './components/DndPreview/DndPreview';
 import { useAutoAnimate } from './hooks';
 import { useWriteLock } from './utils/useWriteLock';
-import { Scrubber } from 'slate';
+import { BaseEditor, Scrubber, Editor as SlateEditor } from 'slate';
 import { editorOnCopy } from './utils/editorOnCopy';
 import { editorOnPaste } from './utils/editorOnPaste';
 
@@ -42,7 +41,6 @@ export interface EditorProps {
   readOnly: boolean;
   editor?: MyEditor;
   children?: ReactNode;
-  tabIndex: number;
   titleEditor: JSX.Element;
 }
 
@@ -60,19 +58,17 @@ Scrubber.setScrubber((key, value) => {
 
 const InsidePlate = ({
   containerRef,
-  tabIndex,
   children,
 }: EditorProps & {
   containerRef: RefObject<HTMLDivElement>;
-  tabIndex: number;
 }) => (
   <>
     <Tooltip />
     <ErrorBoundary fallback={<></>}>
-      <CursorOverlay containerRef={containerRef} tabIndex={tabIndex} />
+      <CursorOverlay containerRef={containerRef} />
     </ErrorBoundary>
     <ErrorBoundary fallback={<></>}>
-      <RemoteAvatarOverlay containerRef={containerRef} tabIndex={tabIndex} />
+      <RemoteAvatarOverlay containerRef={containerRef} />
     </ErrorBoundary>
     <ErrorBoundary fallback={<></>}>
       <DndPreview />
@@ -83,6 +79,18 @@ const InsidePlate = ({
 
 export const Editor = (props: EditorProps) => {
   const { editor, readOnly, workspaceId, notebookId } = props;
+
+  //
+  // It's important we don't run this in a useEffect.
+  // Because, React will render before the useEffect can run.
+  // At which point we will crash if the children make any assumptions.
+  //
+  // Like this, we can run normalizations on load.
+  // And this component will no re-render when user is simply editing.
+  //
+  if (editor != null) {
+    SlateEditor.normalize(editor as BaseEditor, { force: true });
+  }
 
   //
   // Why do we need this?
@@ -156,11 +164,11 @@ export const Editor = (props: EditorProps) => {
                     disableCorePlugins={{
                       history: true,
                     }}
-                    editableProps={{
-                      onCopy: (e) => editorOnCopy(e, editor),
-                      onPaste: (e) => editorOnPaste(e, editor, computer),
-                    }}
                   >
+                    <PlateContent
+                      onCopy={(e) => editorOnCopy(e, editor)}
+                      onPaste={(e) => editorOnPaste(e, editor, computer)}
+                    />
                     <InsidePlate {...props} containerRef={containerRef} />
                     <UploadFile notebookId={notebookId} />
                     <Integrations workspaceId={workspaceId} />

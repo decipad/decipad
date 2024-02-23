@@ -18,9 +18,10 @@ import Boom from '@hapi/boom';
 import { getNodeString } from '@udecode/plate-common';
 import { MutationResolvers } from '@decipad/graphqlserver-types';
 import { padResource } from './padResource';
+import { PublishedVersionName } from '@decipad/interfaces';
 
 const notebooks = resource('notebook');
-const PUBLISHED_SNAPSHOT_NAME = 'Published 1';
+const PUBLISHED_SNAPSHOT_NAME = PublishedVersionName.Published;
 
 /**
  * Returns the document content and title
@@ -143,6 +144,14 @@ export const duplicatePad: MutationResolvers['duplicatePad'] = async (
         // and non premium workspaces
         if (isLocalDev() && workspaceName.includes('@n1n.co')) {
           ws.isPremium = true;
+
+          if (ws.name.includes('team')) {
+            ws.plan = 'team';
+          } else if (ws.name.includes('enterprise')) {
+            ws.plan = 'enterprise';
+          } else {
+            ws.plan = 'personal';
+          }
         }
 
         workspaceRecords.push(ws);

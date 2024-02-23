@@ -60,8 +60,13 @@ test('Charts', async ({ testUser: { page } }) => {
   });
 
   await test.step('updates chart caption', async () => {
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
     await page.getByPlaceholder('Chart caption').dblclick();
-    await page.keyboard.type('I like this caption');
+    await page.getByPlaceholder('Chart caption').click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.chartsDelay);
+    await page.getByPlaceholder('Chart caption').fill('I like this caption');
     await page.isVisible("text='I like this caption'");
   });
 
@@ -161,8 +166,12 @@ test.describe('Loading and snapshot of notebook with charts', () => {
 
   test('click publish button and extract text', async () => {
     await page.getByRole('button', { name: 'Share' }).click();
+
     await page.getByTestId('publish-tab').click();
-    await page.locator('[aria-roledescription="enable publishing"]').click();
+    await page.getByTestId('publish-dropdown').click();
+    await page.getByTestId('publish-public').click();
+    await page.getByTestId('publish-changes').click();
+
     await page.getByTestId('copy-published-link').waitFor();
   });
 

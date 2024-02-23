@@ -10,6 +10,7 @@ import {
 
 type AiUsageActions = AiUsage & {
   updateUsage: (usage: Partial<AiUsage>) => void;
+  increaseQuotaLimit: (quotaLimit: number) => void;
 };
 
 const AiUsageContext = createContext<AiUsageActions>({
@@ -17,6 +18,7 @@ const AiUsageContext = createContext<AiUsageActions>({
   completionTokensUsed: 0,
   tokensQuotaLimit: 0,
   updateUsage: () => {},
+  increaseQuotaLimit: () => {},
 });
 
 export const AiUsageProvider: FC<{ children: ReactNode }> = ({ children }) => {
@@ -27,11 +29,11 @@ export const AiUsageProvider: FC<{ children: ReactNode }> = ({ children }) => {
   // TODO: maybe get rid of this completely, and rely purely on graphql.
 
   const updateUsage = useCallback<AiUsageActions['updateUsage']>((usage) => {
-    if (usage.promptTokensUsed) {
+    if (usage.promptTokensUsed != null) {
       setPromptTokensUsed(usage.promptTokensUsed);
     }
 
-    if (usage.completionTokensUsed) {
+    if (usage.completionTokensUsed != null) {
       setCompletionTokensUsed(usage.completionTokensUsed);
     }
 
@@ -40,6 +42,13 @@ export const AiUsageProvider: FC<{ children: ReactNode }> = ({ children }) => {
     }
   }, []);
 
+  const increaseQuotaLimit = useCallback<AiUsageActions['increaseQuotaLimit']>(
+    (limit) => {
+      setQuotaLimit((l) => l + limit);
+    },
+    []
+  );
+
   return (
     <AiUsageContext.Provider
       value={{
@@ -47,6 +56,7 @@ export const AiUsageProvider: FC<{ children: ReactNode }> = ({ children }) => {
         completionTokensUsed,
         tokensQuotaLimit: quotaLimit,
         updateUsage,
+        increaseQuotaLimit,
       }}
     >
       {children}

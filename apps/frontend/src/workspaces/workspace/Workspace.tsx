@@ -4,7 +4,8 @@ import {
   useCreateWorkspaceMutation,
   useDeleteSectionMutation,
   useDeleteWorkspaceMutation,
-  useGetWorkspacesQuery,
+  useGetSubscriptionsPlansQuery,
+  useGetWorkspacesWithNotebooksQuery,
   useImportNotebookMutation,
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
@@ -23,11 +24,12 @@ import {
   EditWorkspaceModal,
   LoadingLogo,
   PaymentSubscriptionStatusModal,
+  PaywallModal,
   WorkspaceHero,
 } from '@decipad/ui';
 import { useIntercom } from '@decipad/react-utils';
 import { signOut, useSession } from 'next-auth/react';
-import { FC, useCallback, useEffect, useMemo } from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Outlet,
   Route,
@@ -36,11 +38,20 @@ import {
   useNavigate,
   useParams,
 } from 'react-router-dom';
-import { ErrorPage, Frame, LazyRoute } from '../../meta';
+import {
+  ErrorPage,
+  Frame,
+  LazyRoute,
+  RequireFreePlanSlotRoute,
+  RequirePaidPlanRoute,
+  RequireUpgradablePlanRoute,
+} from '../../meta';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
 import { NotebookList } from './NotebookList';
 import { initNewDocument } from '@decipad/docsync';
+import { getDefined } from '@decipad/utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 type WorkspaceProps = {
   readonly isRedirectFromStripe?: boolean;
@@ -73,7 +84,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
   const { data: session } = useSession();
   const toast = useToast();
 
-  const [result] = useGetWorkspacesQuery();
+  const [result] = useGetWorkspacesWithNotebooksQuery();
 
   const createNotebook = useMutationResultHandler(
     useCreateNotebookMutation()[1],
@@ -136,6 +147,52 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [allWorkspaces, workspaceId]
   );
 
+  const [subscriptionPlans] = useGetSubscriptionsPlansQuery();
+
+  const getWorkspacePlan = useCallback(
+    (workspacePlan: string | undefined | null) => {
+      const plans = subscriptionPlans.data?.getSubscriptionsPlans ?? [];
+
+      return plans.find((p) => p?.key === workspacePlan);
+    },
+    [subscriptionPlans.data?.getSubscriptionsPlans]
+  );
+
+  const currentSubscriptionPlan = useMemo(() => {
+    return getWorkspacePlan(currentWorkspace?.plan);
+  }, [currentWorkspace, getWorkspacePlan]);
+
+  const workspacesMeta = useMemo(
+    () =>
+      allWorkspaces.map((w) => {
+        const plan = getWorkspacePlan(w.plan);
+        return {
+          id: w.id,
+          name: w.name,
+          membersCount: w.membersCount ?? 1,
+          isPremium: !!w.isPremium,
+          isSelected: w.id === workspaceId,
+          plan: plan && {
+            key: plan.key,
+            title: plan.title,
+            description: plan.description,
+          },
+          href: w.href,
+          sections: w.sections.map((s) => ({
+            id: s.id,
+            name: s.name,
+            color: s.color,
+          })),
+        };
+      }),
+    [allWorkspaces, workspaceId, getWorkspacePlan]
+  );
+
+  const hasFreeWorkspaceSlot = useMemo(
+    () => workspacesMeta.filter((w) => !w.isPremium).length < 1,
+    [workspacesMeta]
+  );
+
   const {
     updateUsage,
     promptTokensUsed,
@@ -143,12 +200,14 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     completionTokensUsed,
   } = useAiUsage();
 
+  // hack to check if the workspace Id has changed
+  const [prevWorkspaceId, setPrevWorkspaceId] = useState(currentWorkspace?.id);
+
   useEffect(() => {
-    let quotaLimit = currentWorkspace?.isPremium
-      ? Number(process.env.REACT_APP_MAX_CREDITS_PRO)
-      : Number(process.env.REACT_APP_MAX_CREDITS_FREE);
+    let quotaLimit = currentWorkspace?.workspaceSubscription?.credits || 0;
     let pTokens = 0;
     let cTokens = 0;
+
     (currentWorkspace?.resourceUsages || [])
       .filter((u) => u?.resourceType === 'openai')
       .forEach((u) => {
@@ -160,18 +219,27 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           cTokens = u.consumption;
         }
 
-        if (u?.quotaLimit) {
-          quotaLimit = u.quotaLimit;
+        if (u?.id.includes('extra-credits')) {
+          quotaLimit += getDefined(
+            u.originalAmount,
+            'extra credit records always have `originalAmount`'
+          );
         }
       });
 
-    // we only want to update the usage with the DB values when the user refreshes the page
-    if (!promptTokensUsed && !completionTokensUsed && !tokensQuotaLimit) {
+    /* we only want to update the usage with the DB values when the user refreshes the page OR
+     * if the workspace Id has changed
+     */
+    if (
+      (!promptTokensUsed && !completionTokensUsed && !tokensQuotaLimit) ||
+      prevWorkspaceId !== currentWorkspace?.id
+    ) {
       updateUsage({
         promptTokensUsed: pTokens,
         completionTokensUsed: cTokens,
         tokensQuotaLimit: quotaLimit,
       });
+      setPrevWorkspaceId(currentWorkspace?.id);
     }
   }, [
     updateUsage,
@@ -180,6 +248,9 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     promptTokensUsed,
     completionTokensUsed,
     tokensQuotaLimit,
+    currentWorkspace?.id,
+    prevWorkspaceId,
+    currentWorkspace?.workspaceSubscription?.credits,
   ]);
 
   useEffect(() => {
@@ -188,6 +259,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       isPremium: !!currentWorkspace?.isPremium,
       quotaLimit: currentWorkspace?.workspaceExecutedQuery?.quotaLimit,
       queryCount: currentWorkspace?.workspaceExecutedQuery?.queryCount,
+      plan: currentWorkspace?.plan || undefined,
     });
   }, [currentWorkspace, setCurrentWorkspaceInfo]);
 
@@ -222,10 +294,14 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     if (createdNotebookData == null) return;
 
     try {
-      await initNewDocument(createdNotebookData.createPad.id);
+      const initResult = await initNewDocument(
+        createdNotebookData.createPad.id
+      );
       navigate(
         notebooks({}).notebook({
-          notebook: createdNotebookData.createPad,
+          notebook: initResult,
+          tab: initResult.tabId,
+          openAiPanel: true,
         }).$
       );
     } catch (e) {
@@ -240,36 +316,42 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       suspenseFallback={<DashboardSidebarPlaceholder />}
     >
       <DashboardSidebar
-        showFeedback={showFeedback}
-        Heading="h1"
-        name={session?.user?.name || 'Me'}
-        email={session.user?.email || 'me@example.com'}
-        onLogout={signoutCallback}
-        activeWorkspace={currentWorkspace}
-        allWorkspaces={allWorkspaces}
-        onCreateWorkspace={() =>
-          navigate(currentWorkspaceRoute.createNew({}).$)
-        }
-        onClickWorkspace={(id) => {
+        name={session?.user?.name}
+        email={session.user?.email}
+        workspaces={workspacesMeta}
+        hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
+        onCreateWorkspace={() => {
+          if (isFlagEnabled('ALLOW_CREATE_NEW_WORKSPACE')) {
+            navigate(currentWorkspaceRoute.createNew({}).$);
+            return;
+          }
+
+          navigate(
+            currentWorkspaceRoute.upgrade({ newWorkspace: 'newWorkspace' }).$
+          );
+        }}
+        onNavigateWorkspace={(id) => {
           navigate(workspaces({}).workspace({ workspaceId: id }).$);
         }}
         onCreateSection={createSection}
         onUpdateSection={editSection}
-        onDeleteSection={(sId: string) => {
+        onDeleteSection={(id: string) => {
           deleteSection({
             workspaceId,
-            sectionId: sId,
+            sectionId: id,
           })
             .then((res) => {
               if (res) {
-                toast('Section removed', 'success');
+                toast.success('Deleted folder');
               }
             })
             .catch((err) => {
-              console.error('Failed to remove section. Error:', err);
-              toast('Failed to remove section.', 'error');
+              console.error('Failed to remove folder. Error:', err);
+              toast.error('Failed to remove folder.');
             });
         }}
+        onShowFeedback={showFeedback}
+        onLogout={signoutCallback}
       />
     </Frame>
   );
@@ -280,35 +362,33 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           path="/"
           element={
             <LazyRoute title={currentWorkspace.name}>
-              <Dashboard
-                sidebar={sidebarWrapper}
-                topbar={null}
-                notebookList={
-                  <>
-                    <WorkspaceHero
-                      name={currentWorkspace.name}
-                      isPremium={!!currentWorkspace.isPremium}
-                      membersCount={currentWorkspace.membersCount ?? 1}
-                      onCreateNotebook={handleCreateNotebook}
-                      membersHref={currentWorkspaceRoute.members({}).$}
-                      creditsHref={currentWorkspaceRoute.addcredits({}).$}
-                    />
-                    <NotebookList
-                      pageType={pageInfo}
-                      notebooks={currentWorkspace.pads.items}
-                      sharedNotebooks={workspaceData.padsSharedWithMe.items}
-                      workspaces={allWorkspaces}
-                      onImport={(source) =>
-                        importNotebook({
-                          workspaceId: currentWorkspace.id,
-                          source,
-                        })
-                      }
-                      workspaceId={currentWorkspace.id}
-                    />
-                  </>
-                }
-              />
+              <Dashboard SidebarComponent={sidebarWrapper} MetaComponent={null}>
+                <>
+                  <WorkspaceHero
+                    name={currentWorkspace.name}
+                    isPremium={!!currentWorkspace.isPremium}
+                    planName={currentSubscriptionPlan?.title ?? ''}
+                    creditsPlan={currentSubscriptionPlan?.credits ?? 0}
+                    membersCount={currentWorkspace.membersCount ?? 1}
+                    onCreateNotebook={handleCreateNotebook}
+                    membersHref={currentWorkspaceRoute.members({}).$}
+                    creditsHref={currentWorkspaceRoute.addcredits({}).$}
+                  />
+                  <NotebookList
+                    pageType={pageInfo}
+                    notebooks={currentWorkspace.pads.items}
+                    sharedNotebooks={workspaceData.padsSharedWithMe.items}
+                    workspaces={allWorkspaces}
+                    onImport={(source) =>
+                      importNotebook({
+                        workspaceId: currentWorkspace.id,
+                        source,
+                      })
+                    }
+                    workspaceId={currentWorkspace.id}
+                  />
+                </>
+              </Dashboard>
               <Outlet />
             </LazyRoute>
           }
@@ -325,22 +405,27 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           <Route
             path={currentWorkspaceRoute.createNew.template}
             element={
-              <LazyRoute>
-                <CreateWorkspaceModal
-                  Heading="h2"
-                  closeHref={currentWorkspaceRoute.$}
-                  onCreate={async (workspaceName) => {
-                    const data = await createWorkspace({ name: workspaceName });
-                    if (data) {
-                      navigate(
-                        workspaces({}).workspace({
-                          workspaceId: data.createWorkspace.id,
-                        }).$
-                      );
-                    }
-                  }}
-                />
-              </LazyRoute>
+              <RequireFreePlanSlotRoute
+                hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
+              >
+                <LazyRoute>
+                  <CreateWorkspaceModal
+                    onClose={() => navigate(currentWorkspaceRoute.$)}
+                    onCreate={async (workspaceName) => {
+                      const data = await createWorkspace({
+                        name: workspaceName,
+                      });
+                      if (data) {
+                        navigate(
+                          workspaces({}).workspace({
+                            workspaceId: data.createWorkspace.id,
+                          }).$
+                        );
+                      }
+                    }}
+                  />
+                </LazyRoute>
+              </RequireFreePlanSlotRoute>
             }
           />
           <Route
@@ -348,13 +433,12 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             element={
               <LazyRoute>
                 <EditWorkspaceModal
-                  Heading="h1"
                   name={currentWorkspace.name}
                   allowDelete={
                     workspaceData?.workspaces &&
                     workspaceData?.workspaces?.length > 1
                   }
-                  closeHref={currentWorkspaceRoute.$}
+                  onClose={() => navigate(currentWorkspaceRoute.$)}
                   membersHref={currentWorkspaceRoute.members({}).$}
                   onRename={async (newName) => {
                     const success = await renameWorkspace({
@@ -382,13 +466,14 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           <Route
             path={currentWorkspaceRoute.members.template}
             element={
-              <LazyRoute>
-                <EditMembersModal
-                  Heading="h1"
-                  closeHref={currentWorkspaceRoute.$}
-                  currentWorkspace={currentWorkspace}
-                />
-              </LazyRoute>
+              <RequirePaidPlanRoute isPaidPlan={!!currentWorkspace.isPremium}>
+                <LazyRoute>
+                  <EditMembersModal
+                    onClose={() => navigate(currentWorkspaceRoute.$)}
+                    currentWorkspace={currentWorkspace}
+                  />
+                </LazyRoute>
+              </RequirePaidPlanRoute>
             }
           />
           <Route
@@ -396,13 +481,13 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             element={
               <LazyRoute>
                 <EditDataConnectionsModal
-                  Heading="h1"
-                  closeHref={currentWorkspaceRoute.$}
+                  onClose={() => navigate(currentWorkspaceRoute.$)}
                   currentWorkspace={currentWorkspace}
                 />
               </LazyRoute>
             }
           />
+
           <Route
             path={currentWorkspaceRoute.addcredits.template}
             element={
@@ -412,6 +497,24 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                   resourceId={currentWorkspace.id}
                 ></AddCreditsModal>
               </LazyRoute>
+            }
+          />
+          <Route
+            path={currentWorkspaceRoute.upgrade.template}
+            element={
+              <RequireUpgradablePlanRoute
+                isPaidPlan={!!currentWorkspace.isPremium}
+              >
+                <LazyRoute>
+                  <PaywallModal
+                    onClose={() => navigate(currentWorkspaceRoute.$)}
+                    workspaceId={currentWorkspace.id}
+                    hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
+                    userId={getDefined(session?.user?.id)}
+                    currentPlan={getDefined(currentWorkspace.plan)}
+                  />
+                </LazyRoute>
+              </RequireUpgradablePlanRoute>
             }
           />
         </Route>

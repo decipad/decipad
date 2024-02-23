@@ -19,6 +19,10 @@ type PadConnectionParams {
   token: String!
 }
 
+enum Gist {
+  AI
+}
+
 type Pad {
   id: ID!
   name: String!
@@ -28,8 +32,15 @@ type Pad {
   # Helps with resolvers and frontend.
   workspaceId: ID
   workspace: Workspace
+
   createdAt: DateTime!
+
   isPublic: Boolean
+
+  # Has the user published to the internet?
+  # And allow us to feature this notebook on our website.
+  userAllowsPublicHighlighting: Boolean
+
   icon: String
   status: String
   archived: Boolean
@@ -37,11 +48,18 @@ type Pad {
   # Helps with resolvers and frontend.
   sectionId: ID
   section: Section
+
+  # Gist | Is this notebook a gist, meaning the doesnt belong to anyone.
+  # And can be claimed by any user.
+  gist: Gist
+
   padConnectionParams: PadConnectionParams!
   initialState: String
   snapshots: [PadSnapshot!]!
   document: String!
   isTemplate: Boolean
+
+  banned: Boolean
 }
 
 type PagedPadResult {
@@ -69,8 +87,15 @@ input CreateOrUpdateSnapshotInput {
   notebookId: ID!
   snapshotName: String!
   remoteState: String
-  localVersionHash: String # For caching use on the frontend
   forceSearchIndexUpdate: Boolean
+}
+
+enum PUBLISH_STATE {
+  PRIVATE
+  # Anyone with a link can access the notebook.
+  PUBLIC
+  # Anyone with a link, but also featured on our website.
+  PUBLICLY_HIGHLIGHTED
 }
 
 extend type Query {
@@ -78,7 +103,7 @@ extend type Query {
   pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
   padsSharedWithMe(page: PageInput!): PagedPadResult!
   featuredPad: Pad
-  searchTemplates(query: String!, page: PageInput!): PagedPadResult!
+  publiclyHighlightedPads(page: PageInput!): PagedPadResult!
 }
 
 extend type Mutation {
@@ -89,7 +114,8 @@ extend type Mutation {
   importPad(workspaceId: ID!, source: String!): Pad!
   movePad(id: ID!, workspaceId: ID!): Pad!
 
-  setPadPublic(id: ID!, isPublic: Boolean!): Boolean!
+  # State mostly used for caching on the frontend.
+  setPadPublic(id: ID!, publishState: PUBLISH_STATE!, state: String): Boolean!
 
   sharePadWithRole(
     id: ID!
@@ -127,6 +153,8 @@ extend type Mutation {
   createOrUpdateSnapshot(params: CreateOrUpdateSnapshotInput!): Boolean!
 
   createSnapshot(notebookId: ID!): Boolean!
+
+  claimNotebook(notebookId: ID!): Pad
 }
 
 extend type Subscription {
