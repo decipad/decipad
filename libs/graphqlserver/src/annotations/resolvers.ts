@@ -123,14 +123,14 @@ const resolvers: Resolvers = {
         content,
         block_id: blockId,
         user_id: id,
-        scenario_id: scenarioId,
+        scenario_id: scenarioId || undefined,
         dateCreated: new Date().getTime(),
       };
       await data.annotations.put(annotation);
       return annotation;
     },
     deleteAnnotation: async (_, { id }, context): Promise<AnnotationRecord> => {
-      // check whether user is allowed to delete a annotation
+      // check whether user is allowed to delete an annotation
       const { user } = context;
       if (!user) {
         throw new Error('User not authenticated');
