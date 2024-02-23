@@ -3,7 +3,7 @@ export const coerceInputToNumber = (input: string) => {
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
   const thousandSeparatorPatternEU = /^\d{1,3}(\.\d{3})+$/;
-  const thousandSeparatorPatternUS = /^\d{1,3}(\,\d{3})+$/;
+  const thousandSeparatorPatternUS = /^\d{1,3}(,\d{3})+$/;
 
   // European: e.g., "1.000,45"
   const europeanNumericPattern = /^\d{1,3}(\.\d{3})*(,\d+)?$/;
