@@ -54,6 +54,7 @@ export {
   getBuiltinsForAutocomplete,
   tokenRules,
   parseUnit,
+  walkAst,
   CurrencyUnits,
   type AutocompleteName,
   type BlockDependents,
