@@ -9,60 +9,16 @@ import { Invisible, SegmentButtons } from 'libs/ui/src/shared';
 import { Children, FC, ReactNode } from 'react';
 import * as icons from '../../../icons';
 import { Move, Transpose } from '../../../icons';
-import {
-  p13Medium,
-  p14Regular,
-  smallScreenQuery,
-  yellow400,
-  yellow800,
-} from '../../../primitives';
+import { p14Regular, smallScreenQuery } from '../../../primitives';
+import { TableToolbar } from '../../../shared/molecules';
 import { Height, editorLayout, scrollbars } from '../../../styles';
-import { slimBlockWidth } from '../../../styles/editor-layout';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
+import { tableCaptionWrapperStyles } from '../EditorTable/EditorTable';
 import { VariableNameSelector } from '../VariableNameSelector/VariableNameSelector';
 
 const dataViewWrapperStyles = css({
   display: 'flex',
   flexDirection: 'column',
-});
-
-const dataViewControlsStyles = css({
-  alignItems: 'center',
-  display: 'flex',
-  justifyContent: 'space-between',
-  gap: '9px',
-  lineBreak: 'unset',
-});
-
-const titleWrapperWrapperStyles = css({
-  maxWidth: `${slimBlockWidth}px`,
-  marginBottom: '8px',
-});
-
-const titleWrapperStyles = css({
-  alignItems: 'center',
-  display: 'flex',
-  gap: '9px',
-  lineBreak: 'unset',
-  width: 'min-content',
-  background: yellow400.hex,
-  borderRadius: '6px',
-  padding: '2px 8px',
-  marginTop: '2px',
-});
-
-const iconWrapperStyles = css({
-  padding: '4px',
-  height: '16px',
-  width: '16px',
-  marginTop: '0',
-  transform: 'translateY(-7%)',
-});
-
-const captionStyles = css(p13Medium, {
-  color: yellow800.hex,
-  minWidth: '1rem',
-  whiteSpace: 'nowrap',
 });
 
 const buttonRowStyles = css({
@@ -162,8 +118,6 @@ export const DataView: FC<DataViewProps> = ({
   const [caption, thead, addNewColumnComponent] = Children.toArray(children);
   const readOnly = useIsEditorReadOnly();
 
-  const Icon = icons[icon];
-
   return (
     <TableStyleContext.Provider
       value={{
@@ -176,57 +130,57 @@ export const DataView: FC<DataViewProps> = ({
     >
       <div
         className={'block-table'}
-        css={dataViewWrapperStyles}
+        css={[dataViewWrapperStyles, tableCaptionWrapperStyles]}
         aria-roledescription="data view"
       >
-        <div
-          css={[dataViewControlsStyles, !readOnly && { marginBottom: '8px' }]}
-        >
-          <div css={titleWrapperWrapperStyles}>
-            <div css={titleWrapperStyles}>
-              <div css={iconWrapperStyles}>
-                <Icon />
-              </div>
-              <div css={captionStyles}>{caption}</div>
-            </div>
-          </div>
-          {!readOnly && (
-            <VariableNameSelector
-              label=""
-              variableNames={availableVariableNames}
-              selectedVariableName={variableName}
-              onChangeVariableName={onChangeVariableName}
-              testId="data-view-source"
-            />
-          )}
-          {!readOnly && (
-            <div css={buttonRowStyles}>
-              {isFlagEnabled('ROTATED_DATA_VIEW') &&
-                isFlagEnabled('ALTERNATE_ROTATION_DATA_VIEW') && (
-                  <SegmentButtons
-                    border
-                    variant="default"
-                    iconSize="table"
-                    buttons={[
-                      {
-                        children: <Transpose />,
-                        tooltip: `Flip`,
-                        onClick: () => onRotated(!rotate),
-                        testId: 'formula',
-                      },
-                      {
-                        children: <Move />,
-                        tooltip: `Drilldown`,
-                        onClick: () =>
-                          onChangeAlternateRotation(!alternateRotation),
-                        testId: 'table',
-                      },
-                    ]}
-                  />
-                )}
-            </div>
-          )}
-        </div>
+        <TableToolbar
+          readOnly={readOnly}
+          actions={
+            <>
+              {!readOnly && (
+                <VariableNameSelector
+                  label=""
+                  variableNames={availableVariableNames}
+                  selectedVariableName={variableName}
+                  onChangeVariableName={onChangeVariableName}
+                  testId="data-view-source"
+                />
+              )}
+              {!readOnly && (
+                <div css={buttonRowStyles}>
+                  {isFlagEnabled('ROTATED_DATA_VIEW') &&
+                    isFlagEnabled('ALTERNATE_ROTATION_DATA_VIEW') && (
+                      <SegmentButtons
+                        border
+                        variant="default"
+                        iconSize="table"
+                        buttons={[
+                          {
+                            children: <Transpose />,
+                            tooltip: `Flip`,
+                            onClick: () => onRotated(!rotate),
+                            testId: 'formula',
+                          },
+                          {
+                            children: <Move />,
+                            tooltip: `Drilldown`,
+                            onClick: () =>
+                              onChangeAlternateRotation(!alternateRotation),
+                            testId: 'table',
+                          },
+                        ]}
+                      />
+                    )}
+                </div>
+              )}
+            </>
+          }
+          iconPopover={undefined}
+          icon={icon}
+          color={color}
+          caption={caption}
+        />
+
         <div css={dataViewTableWrapperStyles} contentEditable={false}>
           <div css={dataViewTableOverflowStyles} contentEditable={false} />
           <div css={tableScroll}>
