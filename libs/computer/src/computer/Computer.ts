@@ -121,7 +121,15 @@ export class Computer {
     }
   }
 
-  // TODO: Add docs.
+  /**
+   * Push the entire program (all blocks), to the computer.
+   *
+   * @returns a promise to notify you when we are done
+   * processing these results. Often you don't need to await this.
+   * But it's useful.
+   *
+   * @see `BlockProcessor.ts`.
+   */
   public pushCompute(req: ComputeRequest): Promise<NotebookResults> {
     return new Promise<NotebookResults>((resolve) => {
       this.computeRequests.next({
