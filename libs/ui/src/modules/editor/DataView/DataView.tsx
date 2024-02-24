@@ -11,7 +11,7 @@ import * as icons from '../../../icons';
 import { Move, Transpose } from '../../../icons';
 import { p14Regular, smallScreenQuery } from '../../../primitives';
 import { TableToolbar } from '../../../shared/molecules';
-import { Height, editorLayout, scrollbars } from '../../../styles';
+import { editorLayout, scrollbars } from '../../../styles';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { tableCaptionWrapperStyles } from '../EditorTable/EditorTable';
 import { VariableNameSelector } from '../VariableNameSelector/VariableNameSelector';
@@ -19,13 +19,6 @@ import { VariableNameSelector } from '../VariableNameSelector/VariableNameSelect
 const dataViewWrapperStyles = css({
   display: 'flex',
   flexDirection: 'column',
-});
-
-const buttonRowStyles = css({
-  height: Height.ActionButtons,
-  display: 'flex',
-  flexDirection: 'row',
-  gap: '4px',
 });
 
 const gutterWidth = '60px';
@@ -147,13 +140,14 @@ export const DataView: FC<DataViewProps> = ({
                 />
               )}
               {!readOnly && (
-                <div css={buttonRowStyles}>
+                <>
                   {isFlagEnabled('ROTATED_DATA_VIEW') &&
                     isFlagEnabled('ALTERNATE_ROTATION_DATA_VIEW') && (
                       <SegmentButtons
                         border
                         variant="default"
-                        iconSize="table"
+                        iconSize="integrations"
+                        padding="skinny"
                         buttons={[
                           {
                             children: <Transpose />,
@@ -171,7 +165,7 @@ export const DataView: FC<DataViewProps> = ({
                         ]}
                       />
                     )}
-                </div>
+                </>
               )}
             </>
           }

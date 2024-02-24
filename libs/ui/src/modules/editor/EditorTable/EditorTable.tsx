@@ -59,7 +59,6 @@ export const tableCaptionWrapperStyles = css({
     maxWidth: cssVar('editorWidth'),
     minWidth: '0',
   },
-  marginBottom: '8px',
 });
 
 const tableWrapperTransformStyles = css({

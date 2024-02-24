@@ -14,6 +14,7 @@ import {
   cssVar,
   display,
   getThemeColor,
+  p12Medium,
   p14Regular,
   placeholderOpacity,
 } from '../../../primitives';
@@ -26,12 +27,15 @@ const tableCaptionSlimStyles = css({
   maxWidth: `${slimBlockWidth}px`,
 });
 
-const buttonRowStyles = css({
-  height: Height.ActionButtons,
+const tableControlStyles = css(p12Medium, hideOnPrint, {
+  // Shifts whole div to the right.
+  marginLeft: 'auto',
   display: 'flex',
-  flexDirection: 'row',
-  gap: '6px',
   alignItems: 'center',
+  cursor: 'pointer',
+  gap: '6px',
+  color: cssVar('textDefault'),
+  height: Height.Bubble,
 });
 
 const tableCaptionInnerStyles = css({
@@ -108,7 +112,10 @@ export const TableToolbar: FC<TableToolbarProps> = ({
 
   return (
     <div
-      css={[isForWideTable ? tableCaptionWideStyles : tableCaptionSlimStyles]}
+      css={[
+        isForWideTable ? tableCaptionWideStyles : tableCaptionSlimStyles,
+        { marginBottom: '8px' },
+      ]}
     >
       <div css={tableCaptionInnerStyles}>
         <div
@@ -157,7 +164,7 @@ export const TableToolbar: FC<TableToolbarProps> = ({
             {caption}
           </div>
         </div>
-        <div css={[buttonRowStyles, hideOnPrint]} contentEditable={false}>
+        <div css={[tableControlStyles, hideOnPrint]} contentEditable={false}>
           {actions}
         </div>
       </div>

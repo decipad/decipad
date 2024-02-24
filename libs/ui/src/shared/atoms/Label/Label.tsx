@@ -14,7 +14,6 @@ const labelContainerStyles = css({
   display: 'flex',
   flexWrap: 'nowrap',
   gap: '4px',
-  height: 25,
 });
 
 const hoveredBubbleStyles = css({

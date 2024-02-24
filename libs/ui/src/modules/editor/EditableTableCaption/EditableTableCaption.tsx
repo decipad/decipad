@@ -8,12 +8,7 @@ import {
   TableToolbar,
   TextAndIconButton,
 } from '../../../shared';
-import { Height } from '../../../styles';
-import {
-  hideOnPrint,
-  slimBlockWidth,
-  wideBlockWidth,
-} from '../../../styles/editor-layout';
+import { slimBlockWidth, wideBlockWidth } from '../../../styles/editor-layout';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { FormulasDrawer } from '../FormulasDrawer/FormulasDrawer';
@@ -27,17 +22,8 @@ const tableCaptionSlimStyles = css({
   maxWidth: `${slimBlockWidth}px`,
 });
 
-const buttonRowStyles = css({
-  height: Height.ActionButtons,
-  display: 'flex',
-  flexDirection: 'row',
-  gap: '6px',
-  alignItems: 'center',
-});
-
 const wrapperStyle = css({
   display: 'flex',
-  height: '100%',
 });
 
 const toggleFormulaStyles = (
@@ -93,7 +79,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   const [caption, ...tableFormulaEditors] = childArray;
 
   const actions = (
-    <div css={[buttonRowStyles, hideOnPrint]} contentEditable={false}>
+    <>
       {hideAddDataViewButton || readOnly ? null : (
         <TextAndIconButton
           text="Pivot view"
@@ -110,7 +96,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           onAddChartViewButtonPress={onAddChartViewButtonPress}
         />
       )}
-      <div css={wrapperStyle}>
+      <>
         {showToggleCollapsedButton &&
           setCollapsed &&
           !hideAddDataViewButton &&
@@ -118,7 +104,8 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             <SegmentButtons
               border
               variant="default"
-              iconSize="table"
+              iconSize="integrations"
+              padding="skinny"
               buttons={[
                 {
                   children: <icons.Formula />,
@@ -138,8 +125,8 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               ]}
             />
           )}
-      </div>
-    </div>
+      </>
+    </>
   );
 
   return (
