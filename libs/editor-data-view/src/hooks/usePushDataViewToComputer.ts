@@ -34,29 +34,37 @@ export const usePushDataViewToComputer = ({
   const columns = useGroupsToColumns({
     computer,
     tableName,
-    groups,
+    groups: useMemo(() => {
+      // remove last group if it is a smart row
+      if (groups[groups.length - 1]?.elementType === 'smartrow') {
+        return groups.slice(0, -1);
+      }
+      return groups;
+    }, [groups]),
     aggregationTypes,
     roundings,
   });
   const computeDeps = useMemo(
-    () => [columns, groups, tableName, aggregationTypes, roundings],
-    [aggregationTypes, columns, groups, roundings, tableName]
+    () => [
+      columns,
+      groups,
+      tableName,
+      aggregationTypes,
+      roundings,
+      dataViewName,
+    ],
+    [aggregationTypes, columns, groups, roundings, tableName, dataViewName]
   );
   const lastPushed = useRef(computeDeps);
-  const lastPushedName = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     if (tableName) {
-      if (
-        dequal(computeDeps, lastPushed.current) &&
-        dataViewName === lastPushedName.current
-      ) {
+      if (dequal(computeDeps, lastPushed.current)) {
         // IMPORTANT: keeps the computer from triggering a data view change and cycle
         return;
       }
 
       lastPushed.current = computeDeps;
-      lastPushedName.current = dataViewName;
       (async () => {
         const blockId = element.id;
         // send the result to the computer
