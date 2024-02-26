@@ -8,7 +8,7 @@ import {
   wideBlockWidth,
 } from 'libs/ui/src/styles/editor-layout';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { FC } from 'react';
+import { FC, ReactNode } from 'react';
 import * as icons from '../../../icons';
 import {
   cssVar,
@@ -93,9 +93,9 @@ type TableToolbarProps = {
   readonly icon: UserIconKey;
   readonly readOnly: boolean;
   readonly empty?: boolean;
-  readonly caption: JSX.Element;
-  readonly iconPopover?: JSX.Element;
-  readonly actions: JSX.Element;
+  readonly caption: ReactNode;
+  readonly iconPopover?: ReactNode;
+  readonly actions: ReactNode;
 };
 
 export const TableToolbar: FC<TableToolbarProps> = ({

@@ -22,10 +22,6 @@ const tableCaptionSlimStyles = css({
   maxWidth: `${slimBlockWidth}px`,
 });
 
-const wrapperStyle = css({
-  display: 'flex',
-});
-
 const toggleFormulaStyles = (
   hideFormulas: boolean,
   isCollapsed: boolean,
@@ -75,8 +71,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   } = useContext(TableStyleContext);
 
   const Icon = icons[icon];
-  const childArray = Children.toArray(children);
-  const [caption, ...tableFormulaEditors] = childArray;
+  const [caption, ...tableFormulaEditors] = Children.toArray(children);
 
   const actions = (
     <>

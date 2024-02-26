@@ -2,7 +2,6 @@
 import { SimpleTableCellType } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { type Result } from '@decipad/remote-computer';
-import { Height } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode } from 'react';
 import { cssVar, p12Medium } from '../../../primitives';
@@ -11,6 +10,7 @@ import {
   hideOnPrint,
   integrationBlockStyles,
 } from '../../../styles/editor-layout';
+import { Height } from '../../../styles/spacings';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { LiveCode } from '../LiveCode/LiveCode';
