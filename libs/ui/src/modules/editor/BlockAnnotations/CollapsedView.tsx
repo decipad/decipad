@@ -10,9 +10,14 @@ export type AnnotationArray = NonNullable<
 export type Annotation = NonNullable<AnnotationArray[number]>;
 type User = Annotation['user'];
 
+const avatarStackStyles = css(`
+  display: flex;
+`);
+
 const avatarContainerStyles = css(`
   width: 28px;
   height: 28px;
+  margin-right: -8px;
 `);
 
 const containerStyles = css`
@@ -20,10 +25,11 @@ const containerStyles = css`
   grid-template-columns: auto 1fr auto;
   align-items: center;
   margin: 16px;
+  cursor: pointer;
 `;
 
 const commentCountStyles = css`
-  margin-left: 8px;
+  margin-left: 16px;
   color: #333;
 `;
 const chevronContainerStyles = css`
@@ -33,11 +39,11 @@ const chevronContainerStyles = css`
 
 export const CollapsedView = ({
   collapsed,
-  toggleCollapse,
+  setCollapsed,
   annotations,
 }: {
   collapsed: boolean;
-  toggleCollapse: () => void;
+  setCollapsed: (value: boolean) => void;
   annotations: AnnotationArray;
 }) => {
   const users = annotations
@@ -58,17 +64,18 @@ export const CollapsedView = ({
       css={containerStyles}
       style={{
         marginBottom: collapsed ? '16px' : '0',
-        cursor: collapsed ? 'pointer' : 'default',
       }}
       onClick={() => {
         if (collapsed) {
-          toggleCollapse();
+          setCollapsed(false);
+        } else {
+          setCollapsed(true);
         }
       }}
     >
       {collapsed ? (
         <>
-          <div>
+          <div css={avatarStackStyles}>
             {users.map((user) => (
               <div css={avatarContainerStyles}>
                 <Avatar
@@ -85,7 +92,7 @@ export const CollapsedView = ({
         </>
       ) : null}
       <div css={chevronContainerStyles}>
-        <IconButton transparent={true} onClick={toggleCollapse}>
+        <IconButton transparent={true} onClick={() => {}}>
           <Chevron type={collapsed ? 'expand' : 'collapse'} />
         </IconButton>
       </div>

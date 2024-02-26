@@ -166,9 +166,7 @@ const AnnotationView = ({
   content,
   dateCreated,
   deleteAnnotation,
-  handleCollapse,
 }: Annotation & {
-  handleCollapse: () => void;
   deleteAnnotation: UseMutationExecute<
     DeleteAnnotationMutation,
     Exact<{
@@ -403,12 +401,9 @@ export const BlockAnnotations = ({
   const offset = useVerticalOffset(articleRef, blockRef);
 
   const collapsed = expandedBlockId !== blockId;
-  const setCollapsed = (value: boolean) => {
-    setExpandedBlockId(value ? blockId : null);
+  const setCollapsed = (isCollapsed: boolean) => {
+    setExpandedBlockId(isCollapsed ? null : blockId);
   };
-  const toggleCollapse = useCallback(() => {
-    setCollapsed(!collapsed);
-  }, [collapsed, setCollapsed]);
 
   const blockAnnotations = annotations.filter(
     (annotation): annotation is Annotation => annotation?.block_id === blockId
@@ -463,10 +458,9 @@ export const BlockAnnotations = ({
     >
       <CollapsedView
         collapsed={collapsed}
-        toggleCollapse={toggleCollapse}
+        setCollapsed={setCollapsed}
         annotations={blockAnnotations}
       />
-      <p>{collapsed ? 'c' : 'e'}</p>
       {collapsed ? null : (
         <>
           {blockAnnotations.map((annotation) => {
@@ -478,7 +472,6 @@ export const BlockAnnotations = ({
               <AnnotationView
                 key={annotation.id}
                 deleteAnnotation={deleteAnnotation}
-                handleCollapse={() => setCollapsed(true)}
                 {...annotation}
               />
             );
