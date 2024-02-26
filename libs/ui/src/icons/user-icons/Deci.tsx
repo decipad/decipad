@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Decipad = ({
+export const Deci = ({
   title,
   titleId,
   ...props
