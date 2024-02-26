@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const TShirt = ({
+export const Plane = ({
   title,
   titleId,
   ...props
@@ -23,7 +23,7 @@ export const TShirt = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        d="M16.25 12v6.25a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1V12m8.5 0v-1.25m0 1.25 3-1.25-4.25-6s-1.592 1.5-3 1.5-3-1.5-3-1.5l-4.25 6 3 1.25m0 0v-1.25"
+        d="M10 8.407a4 4 0 0 1 1.172-2.829L12 4.75l.828.828A4 4 0 0 1 14 8.407v1.823l5.25 2.52v1.327a1 1 0 0 1-1.158.988L14 14.41v3.146l1.25.694v1h-6.5v-1l1.25-.625V14.41l-4.092.655a1 1 0 0 1-1.158-.988V12.75L10 10.23V8.407"
       />
     </svg>
   );

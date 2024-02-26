@@ -338,7 +338,7 @@ export const NotebookTabs: FC<TabsProps> = ({
                 key={id}
                 id={id}
                 name={name}
-                icon={icon ?? 'Fax'}
+                icon={icon ?? 'FileText'}
                 isReadOnly={isReadOnly}
                 isHidden={isHidden ?? false}
                 isActive={id === activeTabId}
@@ -389,7 +389,7 @@ const Tab: FC<TabProps> = ({
   isActive,
   isReadOnly,
   name,
-  icon = 'Fax',
+  icon = 'FileText',
   id,
   canHideDelete,
   canMove,

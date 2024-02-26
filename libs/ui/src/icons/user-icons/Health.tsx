@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Computer = ({
+export const Health = ({
   title,
   titleId,
   ...props
@@ -23,7 +23,7 @@ export const Computer = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        d="M4.75 6.75a2 2 0 0 1 2-2h10.5a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H6.75a2 2 0 0 1-2-2zM15.25 19.25l-3.25-2-3.25 2"
+        d="M18.006 12 12 5.994A4.247 4.247 0 0 0 5.994 12L12 18.006A4.247 4.247 0 0 0 18.006 12M9 15l6-6"
       />
     </svg>
   );

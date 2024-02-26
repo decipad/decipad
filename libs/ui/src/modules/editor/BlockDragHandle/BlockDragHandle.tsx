@@ -12,6 +12,7 @@ import {
 } from '../../../shared';
 import {
   Delete,
+  Download,
   DragHandle,
   Duplicate,
   Hide,
@@ -223,7 +224,7 @@ export const BlockDragHandle = ({
               }
             >
               {tabs.map((t, i) => {
-                const TabIcon = userIcons[t.icon || 'Fax'];
+                const TabIcon = userIcons[t.icon || 'FileText'];
                 return (
                   <MenuItem
                     key={t.id}
@@ -239,7 +240,7 @@ export const BlockDragHandle = ({
           )}
           {isDownloadable && (
             <MenuItem
-              icon={<icons.Download />}
+              icon={<Download />}
               onSelect={onDownload}
               disabled={needsUpgrade}
             >

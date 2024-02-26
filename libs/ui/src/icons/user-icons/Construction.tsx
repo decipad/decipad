@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Location = ({
+export const Construction = ({
   title,
   titleId,
   ...props
@@ -23,14 +23,7 @@ export const Location = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        d="M18.25 11c0 4-6.25 8.25-6.25 8.25S5.75 15 5.75 11c0-3.5 2.936-6.25 6.25-6.25S18.25 7.5 18.25 11"
-      />
-      <path
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={1.5}
-        d="M12 13.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5"
+        d="M19.25 5.75H4.75v4.5h3m11.5-4.5v4.5h-3m3-4.5-2.5 4.5m-.5 0v8m0-8H12.2m-4.45 0v8m0-8 2.5-4.5m-2.5 4.5h4.45m2.5-4.5-2.5 4.5"
       />
     </svg>
   );

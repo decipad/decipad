@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Cart = ({
+export const Frame = ({
   title,
   titleId,
   ...props
@@ -18,17 +18,21 @@ export const Cart = ({
       {...props}
     >
       {title ? <title id={titleId}>{title}</title> : null}
-      <path
+      <g
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        d="m7.75 7.75-.75-3H4.75m3 3h11.5l-1.637 6.958a2 2 0 0 1-1.947 1.542H11.54a2 2 0 0 1-1.934-1.488z"
-      />
-      <path
-        fill="currentColor"
-        d="M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2M17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2"
-      />
+        clipPath="url(#Frame_svg__a)"
+      >
+        <path d="M15.755 9.098a5.251 5.251 0 1 1-4.966 9.107" />
+        <path d="M4.75 14.25 10 4.75l5.25 9.5z" />
+      </g>
+      <defs>
+        <clipPath id="Frame_svg__a">
+          <path fill="#fff" d="M0 0h24v24H0z" />
+        </clipPath>
+      </defs>
     </svg>
   );
 };

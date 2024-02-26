@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Island = ({
+export const Wheat = ({
   title,
   titleId,
   ...props
@@ -23,7 +23,7 @@ export const Island = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        d="M12 14.75c-6 0-7.25 4.5-7.25 4.5h14.5S18 14.75 12 14.75M12 16.25V10M12 4.75c-2.761 0-5.25 2.489-5.25 5.25 0 0 1-1.25 2.625-1.25S12 10 12 10s1-1.25 2.625-1.25S17.25 10 17.25 10c0-2.761-2.489-5.25-5.25-5.25"
+        d="M12 19.25V4.75m.75 5.5v-1.5a3 3 0 0 1 3-3h1.5v1.5a3 3 0 0 1-3 3zm-1.5 0v-1.5a3 3 0 0 0-3-3h-1.5v1.5a3 3 0 0 0 3 3zm1.5 7v-1.5a3 3 0 0 1 3-3h1.5v1.5a3 3 0 0 1-3 3zm-1.5 0v-1.5a3 3 0 0 0-3-3h-1.5v1.5a3 3 0 0 0 3 3z"
       />
     </svg>
   );

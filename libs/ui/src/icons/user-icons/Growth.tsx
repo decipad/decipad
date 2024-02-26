@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const PencilAlt = ({
+export const Growth = ({
   title,
   titleId,
   ...props
@@ -23,14 +23,7 @@ export const PencilAlt = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        d="M7.75 19.25V12L12 4.75 16.25 12v7.25"
-      />
-      <path
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={1.5}
-        d="M10.25 8S10.5 9.25 12 9.25 13.75 8 13.75 8M16 13.75H8"
+        d="m4.75 11.25 5.5-5.5M5.75 19.25h.5a1 1 0 0 0 1-1v-2.5a1 1 0 0 0-1-1h-.5a1 1 0 0 0-1 1v2.5a1 1 0 0 0 1 1M11.75 19.25h.5a1 1 0 0 0 1-1v-5.5a1 1 0 0 0-1-1h-.5a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1M17.75 19.25h.5a1 1 0 0 0 1-1V5.75a1 1 0 0 0-1-1h-.5a1 1 0 0 0-1 1v12.5a1 1 0 0 0 1 1M11.25 8.25v-3.5h-3.5"
       />
     </svg>
   );

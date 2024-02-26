@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const TrendingUp = ({
+export const Happy = ({
   title,
   titleId,
   ...props
@@ -23,7 +23,18 @@ export const TrendingUp = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        d="m4.75 11.25 5.5-5.5M5.75 19.25h.5a1 1 0 0 0 1-1v-2.5a1 1 0 0 0-1-1h-.5a1 1 0 0 0-1 1v2.5a1 1 0 0 0 1 1M11.75 19.25h.5a1 1 0 0 0 1-1v-5.5a1 1 0 0 0-1-1h-.5a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1M17.75 19.25h.5a1 1 0 0 0 1-1V5.75a1 1 0 0 0-1-1h-.5a1 1 0 0 0-1 1v12.5a1 1 0 0 0 1 1M11.25 8.25v-3.5h-3.5"
+        d="M8.75 4.75h6.5a4 4 0 0 1 4 4v6.5a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-4-4v-6.5a4 4 0 0 1 4-4"
+      />
+      <path
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.5}
+        d="M7.75 12.75S9 15.25 12 15.25s4.25-2.5 4.25-2.5"
+      />
+      <path
+        fill="currentColor"
+        d="M14 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2M10 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2"
       />
     </svg>
   );

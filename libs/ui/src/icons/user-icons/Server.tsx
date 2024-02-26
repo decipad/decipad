@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Smiley = ({
+export const Server = ({
   title,
   titleId,
   ...props
@@ -23,18 +23,7 @@ export const Smiley = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        d="M8.75 4.75h6.5a4 4 0 0 1 4 4v6.5a4 4 0 0 1-4 4h-6.5a4 4 0 0 1-4-4v-6.5a4 4 0 0 1 4-4"
-      />
-      <path
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={1.5}
-        d="M7.75 12.75S9 15.25 12 15.25s4.25-2.5 4.25-2.5"
-      />
-      <path
-        fill="currentColor"
-        d="M14 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2M10 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2"
+        d="M4.75 6.75a2 2 0 0 1 2-2h10.5a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H6.75a2 2 0 0 1-2-2zM15.25 19.25l-3.25-2-3.25 2"
       />
     </svg>
   );

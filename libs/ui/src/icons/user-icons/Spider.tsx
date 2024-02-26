@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Bug = ({
+export const Spider = ({
   title,
   titleId,
   ...props

@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const TriangleCircle = ({
+export const Sunrise = ({
   title,
   titleId,
   ...props
@@ -18,21 +18,13 @@ export const TriangleCircle = ({
       {...props}
     >
       {title ? <title id={titleId}>{title}</title> : null}
-      <g
+      <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        clipPath="url(#TriangleCircle_svg__a)"
-      >
-        <path d="M15.755 9.098a5.251 5.251 0 1 1-4.966 9.107" />
-        <path d="M4.75 14.25 10 4.75l5.25 9.5z" />
-      </g>
-      <defs>
-        <clipPath id="TriangleCircle_svg__a">
-          <path fill="#fff" d="M0 0h24v24H0z" />
-        </clipPath>
-      </defs>
+        d="m9.25 16.25-.687-.75a4.25 4.25 0 1 1 6.875 0l-.688.75M4.74 16.25h14.51M6.74 19.25h10.51M12 4.75v.5M15.625 5.721l-.25.433M18.279 8.375l-.433.25M19.25 12h-.5M5.25 12h-.5M6.155 8.625l-.433-.25M8.625 6.154l-.25-.433"
+      />
     </svg>
   );
 };

@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Graduation = ({
+export const AnnotationWarning = ({
   title,
   titleId,
   ...props
@@ -23,20 +23,20 @@ export const Graduation = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        d="M4.75 10 12 5.75 19.25 10 12 14.25z"
+        d="M4.75 6.75a2 2 0 0 1 2-2h10.5a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-2.625l-2.625 3-2.625-3H6.75a2 2 0 0 1-2-2z"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        d="M12.5 10a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"
+        strokeWidth={2}
+        d="M12 8v2"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.5}
-        d="M6.75 11.5v4.75s1.25 2 5.25 2 5.25-2 5.25-2V11.5"
+        d="M12.5 13a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"
       />
     </svg>
   );

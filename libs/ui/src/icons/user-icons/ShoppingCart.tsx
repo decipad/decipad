@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Switches = ({
+export const ShoppingCart = ({
   title,
   titleId,
   ...props
@@ -23,7 +23,11 @@ export const Switches = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        d="M4.75 5.75a1 1 0 0 1 1-1h12.5a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1H5.75a1 1 0 0 1-1-1zM4.75 14.75a1 1 0 0 1 1-1h12.5a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1H5.75a1 1 0 0 1-1-1zM16.25 5v5M16.25 14v5"
+        d="m7.75 7.75-.75-3H4.75m3 3h11.5l-1.637 6.958a2 2 0 0 1-1.947 1.542H11.54a2 2 0 0 1-1.934-1.488z"
+      />
+      <path
+        fill="currentColor"
+        d="M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2M17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2"
       />
     </svg>
   );

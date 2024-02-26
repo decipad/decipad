@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Airplane = ({
+export const PinOnMap = ({
   title,
   titleId,
   ...props
@@ -22,8 +22,14 @@ export const Airplane = ({
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
+        d="M12.5 9a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"
+      />
+      <path
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
         strokeWidth={1.5}
-        d="M10 8.407a4 4 0 0 1 1.172-2.829L12 4.75l.828.828A4 4 0 0 1 14 8.407v1.823l5.25 2.52v1.327a1 1 0 0 1-1.158.988L14 14.41v3.146l1.25.694v1h-6.5v-1l1.25-.625V14.41l-4.092.655a1 1 0 0 1-1.158-.988V12.75L10 10.23V8.407"
+        d="m5.75 13.75-.786 4.321a1 1 0 0 0 .984 1.179h12.104a1 1 0 0 0 .984-1.179l-.786-4.321m-2-4.8c0 3.05-4.25 6.3-4.25 6.3S7.75 12 7.75 8.95c0-2.32 1.903-4.2 4.25-4.2s4.25 1.88 4.25 4.2"
       />
     </svg>
   );

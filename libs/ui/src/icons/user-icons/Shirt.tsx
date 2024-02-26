@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Fax = ({
+export const Shirt = ({
   title,
   titleId,
   ...props
@@ -23,7 +23,7 @@ export const Fax = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        d="M13.75 4.75h-8v14.5l1.599-1.243a1 1 0 0 1 1.272.036L10 19.25l1.341-1.174a1 1 0 0 1 1.318 0L14 19.25l1.379-1.207a1 1 0 0 1 1.272-.036l1.599 1.243v-9m-4.5-5.5 4.5 5.5m-4.5-5.5v3.5a2 2 0 0 0 2 2h2.5"
+        d="M16.25 12v6.25a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1V12m8.5 0v-1.25m0 1.25 3-1.25-4.25-6s-1.592 1.5-3 1.5-3-1.5-3-1.5l-4.25 6 3 1.25m0 0v-1.25"
       />
     </svg>
   );

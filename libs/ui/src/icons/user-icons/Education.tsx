@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Shop = ({
+export const Education = ({
   title,
   titleId,
   ...props
@@ -23,14 +23,20 @@ export const Shop = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        d="M6.75 19.25h10.5a2 2 0 0 0 2-2V8.183a2 2 0 0 0-.18-.827l-.537-1.184A2 2 0 0 0 16.713 5H7.287a2 2 0 0 0-1.82 1.172l-.539 1.184a2 2 0 0 0-.179.827v9.067a2 2 0 0 0 2 2"
+        d="M4.75 10 12 5.75 19.25 10 12 14.25z"
+      />
+      <path
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12.5 10a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
-        d="M9.5 7.75c0 1.243-1 2.5-2.5 2.5s-2.25-1.257-2.25-2.5M19.25 7.75c0 1.243-.75 2.5-2.25 2.5s-2.5-1.257-2.5-2.5M14.5 7.75c0 1.243-1 2.5-2.5 2.5s-2.5-1.257-2.5-2.5M9.75 15.75a2 2 0 0 1 2-2h.5a2 2 0 0 1 2 2v3.5h-4.5v-3.5"
+        d="M6.75 11.5v4.75s1.25 2 5.25 2 5.25-2 5.25-2V11.5"
       />
     </svg>
   );
