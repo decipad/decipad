@@ -24,17 +24,22 @@ const containerStyles = css`
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  margin: 16px;
+  padding: 8px 16px;
   cursor: pointer;
 `;
 
 const commentCountStyles = css`
   margin-left: 16px;
-  color: #333;
 `;
 const chevronContainerStyles = css`
   grid-column: 3;
   height: 28px;
+  display: flex;
+  align-items: center;
+  & > svg {
+    width: 16px;
+    height: 16px;
+  }
 `;
 
 export const CollapsedView = ({
@@ -62,9 +67,7 @@ export const CollapsedView = ({
     // Using header as a hack to allow first-of-type selector on annotations
     <header
       css={containerStyles}
-      style={{
-        marginBottom: collapsed ? '16px' : '0',
-      }}
+      style={collapsed ? {} : { paddingBottom: '0' }}
       onClick={() => {
         if (collapsed) {
           setCollapsed(false);
@@ -76,15 +79,17 @@ export const CollapsedView = ({
       {collapsed ? (
         <>
           <div css={avatarStackStyles}>
-            {users.map((user) => (
-              <div css={avatarContainerStyles}>
-                <Avatar
-                  name={user?.username || ''}
-                  useSecondLetter={false}
-                  imageHash={user?.avatar}
-                />
-              </div>
-            ))}
+            {users
+              .map((user) => (
+                <div css={avatarContainerStyles}>
+                  <Avatar
+                    name={user?.username || ''}
+                    useSecondLetter={false}
+                    imageHash={user?.avatar}
+                  />
+                </div>
+              ))
+              .slice(0, 5)}
           </div>
           <div css={commentCountStyles}>
             {annotations.length} comment{annotations.length > 1 ? 's' : ''}
@@ -92,9 +97,7 @@ export const CollapsedView = ({
         </>
       ) : null}
       <div css={chevronContainerStyles}>
-        <IconButton transparent={true} onClick={() => {}}>
-          <Chevron type={collapsed ? 'expand' : 'collapse'} />
-        </IconButton>
+        <Chevron type={collapsed ? 'expand' : 'collapse'} />
       </div>
     </header>
   );

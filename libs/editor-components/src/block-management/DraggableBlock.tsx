@@ -19,6 +19,7 @@ import {
 } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
+  AnnotationsContext,
   dndPreviewActions,
   useComputer,
   useIsEditorReadOnly,
@@ -61,6 +62,7 @@ import { blockSelectionSelectors } from '@udecode/plate-selection';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
 import { BlockAnnotations } from 'libs/ui/src/modules/editor/BlockAnnotations/BlockAnnotations';
+import { useToast } from '@decipad/toast';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -115,6 +117,14 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const tabs = useFilteredTabs();
 
     const event = useContext(ClientEventsContext);
+    const annotationsContext = useContext(AnnotationsContext);
+    const toast = useToast();
+    if (!annotationsContext) {
+      toast.error('Something went wrong loading annotations');
+      throw new Error('AnnotationsContext is not defined');
+    }
+
+    const { setExpandedBlockId } = annotationsContext;
 
     const dependencyArray = Array.isArray(dependencyId)
       ? dependencyId
@@ -195,6 +205,10 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       if (!sidebarData.isSidebarOpen()) {
         sidebarData.toggleSidebar('annotations');
       }
+
+      // TODO: reveal the relevant block!
+      setExpandedBlockId(element.id);
+
       // TODO if I don't do this, then creating a new annotation with the sidebar closed never brings up new annotation. Come back and fix this properly.
       setTimeout(() => {
         setShowNewAnnotation(true);

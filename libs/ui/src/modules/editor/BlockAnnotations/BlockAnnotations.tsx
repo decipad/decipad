@@ -219,6 +219,9 @@ const newAnnotationStyles = css(`
   grid-template-columns: 16px 1fr;
   column-gap: 8px;
   margin: 12px;
+  textarea {
+    background: none;
+  }
 `);
 
 const newAnnotationButtonStyles = css(`
@@ -333,8 +336,8 @@ const NewAnnotation = ({
           }}
         />
       </form>
-      <div css={newAnnotationButtonStyles}>
-        {showButtons && (
+      {showButtons && (
+        <div css={newAnnotationButtonStyles}>
           <motion.div
             initial="hidden"
             animate="visible"
@@ -357,8 +360,8 @@ const NewAnnotation = ({
               Cancel
             </Button>
           </motion.div>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 };
@@ -366,7 +369,7 @@ const NewAnnotation = ({
 const blockContainerStyles = css(`
   width: 100%;
   position: absolute;
-  background: white;
+  background: ${cssVar('backgroundMain')};
   border-radius: 16px;
   box-shadow: 0px 0px 5px 2px rgba(0, 0, 0, 0.05);
 `);
@@ -453,7 +456,7 @@ export const BlockAnnotations = ({
       style={{
         top: offset + 24,
         zIndex: collapsed ? 0 : 1,
-        transform: collapsed ? '' : 'translateX(-15px)',
+        transform: collapsed ? '' : 'translateX(15px)',
       }}
     >
       <CollapsedView
