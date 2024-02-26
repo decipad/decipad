@@ -117,7 +117,7 @@ export class Computer {
   constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
     if (initialProgram) {
-      this.pushCompute({ program: initialProgram });
+      void this.pushCompute({ program: initialProgram });
     }
   }
 
@@ -130,7 +130,7 @@ export class Computer {
    *
    * @see `BlockProcessor.ts`.
    */
-  public pushCompute(req: ComputeRequest): Promise<NotebookResults> {
+  public async pushCompute(req: ComputeRequest): Promise<NotebookResults> {
     return new Promise<NotebookResults>((resolve) => {
       this.computeRequests.next({
         ...req,
