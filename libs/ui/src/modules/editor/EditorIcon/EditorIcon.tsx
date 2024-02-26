@@ -63,6 +63,9 @@ export const EditorIcon = ({
       css={[
         iconWrapperStyles,
         {
+          color: isDefaultColor
+            ? cssVar('textDefault')
+            : cssVar('themeTextDefault'),
           backgroundColor: isDefaultColor
             ? cssVar('backgroundDefault')
             : cssVar('themeBackgroundSubdued'),

@@ -23,6 +23,7 @@ export const NotebookIcon = ({
       css={[
         notebookIconStyles,
         {
+          color: color !== 'Catskill' ? theme.Text.Default : undefined,
           backgroundColor:
             color !== 'Catskill'
               ? theme.Background.Default
