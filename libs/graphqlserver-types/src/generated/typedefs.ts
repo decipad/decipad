@@ -414,6 +414,8 @@ type SubscriptionPlan {
   key: String!
   isDefault: Boolean
   pricePerSeat: Int
+  publishingControls: Boolean
+  documentGuests: Boolean
 }
 
 extend type Query {

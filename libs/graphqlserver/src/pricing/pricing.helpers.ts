@@ -22,17 +22,29 @@ export const getPlansForCredits: QueryResolvers['getCreditsPlans'] =
       const filteredPlans = creditsPlans.data.map((p) => {
         // eslint-disable-next-line camelcase
         const { id, metadata, unit_amount, currency } = p;
+        const {
+          credits,
+          isDefault,
+          promotionTag,
+          pricePerSeat,
+          storage,
+          queries,
+          description,
+        } = metadata;
         return {
           id,
           title: metadata.title,
-          description: metadata.description,
+          description: description,
           // eslint-disable-next-line camelcase
           price: unit_amount ?? 0,
           currency,
-          credits: Number(metadata.credits),
-          isDefault: metadata.isDefault === 'true',
+          credits: Number(credits),
+          isDefault: isDefault === 'true',
           // not used yet
-          promotionTag: metadata.promotionTag,
+          promotionTag: promotionTag,
+          pricePerSeat: pricePerSeat,
+          storage: Number(storage),
+          queries: Number(queries),
         };
       });
 
@@ -66,24 +78,38 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
       const allPlans: SubscriptionPlan[] = subscriptionPlans.map((p) => {
         // eslint-disable-next-line camelcase
         const { id, metadata, unit_amount, currency } = p;
-
+        const {
+          seats,
+          credits,
+          queries,
+          description,
+          storage,
+          isDefault,
+          key,
+          publishingControls,
+          documentGuests,
+          paymentLink,
+          title,
+        } = metadata;
         return {
           id,
           currency,
-          title: metadata.title,
-          key: metadata.key,
-          paymentLink: metadata.paymentLink,
+          title,
+          key,
+          paymentLink,
           // eslint-disable-next-line camelcase
           price: unit_amount ?? 0,
-          seats: Number(metadata.seats) || 0,
-          credits: Number(metadata.credits) || 0,
-          queries: Number(metadata.queries) || 0,
-          description: metadata.description,
-          storage: Number(metadata.storage) || 0,
-          isDefault: metadata.isDefault === 'true',
+          seats: Number(seats) || 0,
+          credits: Number(credits) || 0,
+          queries: Number(queries) || 0,
+          description,
+          storage: Number(storage) || 0,
+          isDefault: isDefault === 'true',
           pricePerSeat:
-            pricesPerSeat.find((price) => price.metadata?.key === metadata.key)
+            pricesPerSeat.find((price) => price.metadata?.key === key)
               ?.unit_amount ?? 0,
+          publishingControls: Boolean(publishingControls),
+          documentGuests: Boolean(documentGuests),
         };
       });
 

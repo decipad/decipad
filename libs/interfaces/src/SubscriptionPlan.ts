@@ -11,4 +11,6 @@ export interface SubscriptionPlan {
   currency?: string | null;
   id?: string | null;
   pricePerSeat?: number | null;
+  documentGuests?: number | null;
+  publishingControls?: number | null;
 }

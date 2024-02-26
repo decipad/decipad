@@ -4,6 +4,7 @@ import {
   cssVar,
   p10Medium,
   p13Medium,
+  p13Regular,
   p14Bold,
   p14Medium,
   p16Medium,
@@ -122,6 +123,30 @@ export const PlanDescription = styled.span(p13Medium, {
 export const ButtonContainer = styled.div({
   display: 'flex',
   gap: 8,
+});
+
+export const SelectedPlanContainer = styled.div(p13Regular, {
+  backgroundColor: cssVar('backgroundDefault'),
+  padding: '16px 0 16px 16px',
+  borderRadius: '12px',
+});
+
+export const Label = styled.span(p13Medium, {
+  color: cssVar('stateOkText'),
+});
+
+export const PlanDetailsPayment = styled.div({
+  display: 'grid',
+  gridTemplateColumns: 'auto 120px',
+  gridTemplateRows: 'auto auto',
+  marginTop: '16px',
+  gap: '10px',
+  maxHeight: '106px',
+  overflow: 'auto',
+});
+
+export const PlanDescriptionPayment = styled.p({
+  paddingRight: '16px',
 });
 
 export const FakePlanItem = styled.div({

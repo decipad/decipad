@@ -7,12 +7,14 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { workspaces } from '@decipad/routing';
 import { SubscriptionPlansList } from './SubscriptionPlansList';
+import { SubscriptionPayment } from './SubscriptionPayment';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   workspaceId: string;
   userId: string;
   hasFreeWorkspaceSlot: boolean;
   currentPlan?: string;
+  onClose: () => void;
 };
 
 const DEFAULT_SELECTED_PLAN = isFlagEnabled('NEW_PAYMENTS')
@@ -58,11 +60,15 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const [currentStage, setCurrentStage] = useState('choose-plan');
 
   let modalContent: JSX.Element;
-  let handleBillingButton: () => void;
   let paywallTitle: string;
+  let billingButtonTitle: string;
+  let backButtonTitle;
+  let handleBillingButton: () => void;
+  let handleBackButton: () => void;
 
-  const getPlanTitle = (key: string) =>
-    plans.find((p) => p?.key === key)?.title ?? '';
+  const selectPlanInfo = useMemo(() => {
+    return plans.find((p) => p?.key === selectedPlan);
+  }, [selectedPlan, plans]);
 
   switch (currentStage) {
     case 'choose-plan': {
@@ -78,18 +84,27 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
       );
       handleBillingButton = () => setCurrentStage('make-payment');
       paywallTitle = 'Choose a Plan';
+      backButtonTitle = 'Cancel';
+      billingButtonTitle = 'Continue to billing';
+      handleBackButton = onClose;
       break;
     }
     case 'make-payment': {
-      modalContent = <>ewr</>;
-      paywallTitle = `Upgrade to ${getPlanTitle(selectedPlan)}`;
+      modalContent = <SubscriptionPayment selectedPlan={selectPlanInfo} />;
+      paywallTitle = `Upgrade to ${selectPlanInfo?.title}`;
+      billingButtonTitle = 'Confirm and Upgrade';
+      backButtonTitle = 'Back';
       handleBillingButton = () => {};
+      handleBackButton = () => setCurrentStage('choose-plan');
       break;
     }
     default: {
       modalContent = <></>;
       paywallTitle = '';
+      backButtonTitle = '';
       handleBillingButton = () => setCurrentStage('choose-plan');
+      billingButtonTitle = '';
+      handleBackButton = onClose;
     }
   }
 
@@ -108,7 +123,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
               testId="paywall_upgrade_pro"
               onClick={handleBillingButton}
             >
-              Continue to billing
+              {billingButtonTitle}
             </Button>
           ) : (
             // if there's no payment link, we assume it is a free plan
@@ -121,8 +136,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
               Create free workspace
             </Button>
           )}
-          <Button type="secondary" onClick={onClose}>
-            Cancel
+          <Button type="secondary" onClick={handleBackButton}>
+            {backButtonTitle}
           </Button>
         </Styled.ButtonContainer>
       </Styled.PaywallContainer>
