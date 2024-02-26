@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { getNodeString } from '@udecode/plate-common';
 import { DataViewElement } from '@decipad/editor-types';
 import {
   type ProgramBlock,
@@ -17,6 +16,7 @@ import { useGroupsToColumns } from './useGroupsToColumns';
 export interface UsePushDataViewToComputerOptions {
   element: DataViewElement;
   groups: DataGroup[] | undefined;
+  dataViewName: string;
   tableName?: string;
   aggregationTypes: (AggregationKind | undefined)[];
   roundings: Array<string | undefined>;
@@ -25,6 +25,7 @@ export interface UsePushDataViewToComputerOptions {
 export const usePushDataViewToComputer = ({
   element,
   groups = [],
+  dataViewName,
   tableName,
   aggregationTypes,
   roundings,
@@ -42,19 +43,23 @@ export const usePushDataViewToComputer = ({
     [aggregationTypes, columns, groups, roundings, tableName]
   );
   const lastPushed = useRef(computeDeps);
+  const lastPushedName = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     if (tableName) {
-      if (dequal(computeDeps, lastPushed.current)) {
+      if (
+        dequal(computeDeps, lastPushed.current) &&
+        dataViewName === lastPushedName.current
+      ) {
         // IMPORTANT: keeps the computer from triggering a data view change and cycle
         return;
       }
 
       lastPushed.current = computeDeps;
+      lastPushedName.current = dataViewName;
       (async () => {
         const blockId = element.id;
         // send the result to the computer
-        const dataViewName = getNodeString(element.children[0].children[0]);
 
         const externalDatas = [] as [string, Result.Result][];
         const programBlocks: ProgramBlock[] = [
@@ -111,5 +116,13 @@ export const usePushDataViewToComputer = ({
         computer.pushExtraProgramBlocks(blockId, programBlocks);
       })();
     }
-  }, [columns, computeDeps, computer, element.children, element.id, tableName]);
+  }, [
+    columns,
+    computeDeps,
+    computer,
+    dataViewName,
+    element.children,
+    element.id,
+    tableName,
+  ]);
 };
