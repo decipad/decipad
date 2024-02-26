@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const CPU = ({
+export const Cpu = ({
   title,
   titleId,
   ...props

@@ -9,7 +9,7 @@ export { Bolt } from './Bolt';
 export { Bookmark } from './Bookmark';
 export { Buildings } from './Buildings';
 export { Buttons } from './Buttons';
-export { CPU } from './CPU';
+export { Cpu } from './Cpu';
 export { Car } from './Car';
 export { Card } from './Card';
 export { CatPaw } from './CatPaw';
