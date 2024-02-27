@@ -9,7 +9,8 @@ import { Invisible, SegmentButtons } from 'libs/ui/src/shared';
 import { Children, FC, ReactNode } from 'react';
 import { Move, Spinner, Transpose } from '../../../icons';
 import { p14Regular, smallScreenQuery } from '../../../primitives';
-import { TableToolbar } from '../../../shared/molecules';
+import { IconPopover, TableToolbar } from '../../../shared/molecules';
+import * as icons from '../../../icons';
 import { editorLayout, scrollbars } from '../../../styles';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { tableCaptionWrapperStyles } from '../EditorTable/EditorTable';
@@ -109,6 +110,7 @@ export const DataView: FC<DataViewProps> = ({
 }): ReturnType<FC> => {
   const [caption, thead, addNewColumnComponent] = Children.toArray(children);
   const readOnly = useIsEditorReadOnly();
+  const Icon = icons[icon];
 
   return (
     <TableStyleContext.Provider
@@ -169,7 +171,20 @@ export const DataView: FC<DataViewProps> = ({
               )}
             </>
           }
-          iconPopover={undefined}
+          iconPopover={
+            readOnly ? undefined : (
+              <IconPopover
+                color={color as AvailableSwatchColor}
+                trigger={
+                  <button>
+                    <Icon />
+                  </button>
+                }
+                onChangeIcon={onChangeIcon}
+                onChangeColor={onChangeColor}
+              />
+            )
+          }
           icon={icon}
           color={color}
           caption={caption}
