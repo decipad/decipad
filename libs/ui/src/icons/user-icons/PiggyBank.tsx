@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const PiggyBank = ({
+export const Piggybank = ({
   title,
   titleId,
   ...props

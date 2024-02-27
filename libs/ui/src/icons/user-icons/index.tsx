@@ -53,7 +53,7 @@ export { Pencil } from './Pencil';
 export { People } from './People';
 export { Percentage } from './Percentage';
 export { Photo } from './Photo';
-export { PiggyBank } from './PiggyBank';
+export { Piggybank } from './Piggybank';
 export { Pin } from './Pin';
 export { PinOnMap } from './PinOnMap';
 export { Plane } from './Plane';

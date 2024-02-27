@@ -14,6 +14,7 @@ export const CommandImageDark = ({
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 40 40"
+      role="img"
       aria-labelledby={titleId}
       {...props}
     >
