@@ -124,14 +124,14 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
       <div css={wrapperStyles}>
         {useIsEditorReadOnly() ? (
           <span css={iconWrapperStyles}>
-            <Icon />
+            <Icon title={icon} />
           </span>
         ) : (
           <IconPopover
             color={color}
             trigger={
               <div css={iconWrapperStyles}>
-                <Icon />
+                <Icon title={icon} />
               </div>
             }
             onChangeIcon={saveIcon}

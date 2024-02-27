@@ -443,7 +443,7 @@ const Tab: FC<TabProps> = ({
       <TabContent>
         {isReadOnly ? (
           <TabIcon data-testid="tab-icon">
-            <Icon />
+            <Icon title={icon} />
           </TabIcon>
         ) : isHidden ? (
           <TabIcon data-testid="tab-hidden">

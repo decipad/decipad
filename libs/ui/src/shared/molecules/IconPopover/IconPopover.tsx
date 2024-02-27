@@ -129,7 +129,7 @@ export const IconPopover = ({
                     }}
                     color={themeColor.Background.Subdued}
                   >
-                    <Icon />
+                    <Icon title={choice} />
                   </NotebookIconButton>
                 </Popover.Close>
               );
