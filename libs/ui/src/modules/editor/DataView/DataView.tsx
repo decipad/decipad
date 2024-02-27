@@ -82,6 +82,7 @@ interface DataViewProps {
   readonly variableName: string;
   readonly icon: UserIconKey;
   readonly color?: AvailableSwatchColor;
+  readonly empty?: boolean;
   readonly onChangeVariableName?: (varName: string) => void;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
@@ -98,6 +99,8 @@ export const DataView: FC<DataViewProps> = ({
   variableName,
   icon,
   color,
+  empty,
+
   onChangeVariableName = noop,
   onChangeIcon = noop,
   onChangeColor = noop,
@@ -130,6 +133,8 @@ export const DataView: FC<DataViewProps> = ({
         <TableToolbar
           isForWideTable={false}
           readOnly={readOnly}
+          emptyLabel="Name your data view..."
+          empty={empty}
           actions={
             <>
               {!readOnly && (

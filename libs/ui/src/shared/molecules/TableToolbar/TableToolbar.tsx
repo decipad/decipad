@@ -12,10 +12,8 @@ import { FC, ReactNode } from 'react';
 import * as icons from '../../../icons';
 import {
   cssVar,
-  display,
   getThemeColor,
   p12Medium,
-  p14Regular,
   placeholderOpacity,
 } from '../../../primitives';
 
@@ -80,14 +78,10 @@ const tableTitleWrapperStyles = css({
 const placeholderStyles = css({
   cursor: 'text',
   display: 'flex',
-  '&::before': {
-    ...display,
-    ...p14Regular,
+  '&::after': {
     pointerEvents: 'none',
-    content: 'attr(aria-placeholder)',
     opacity: placeholderOpacity,
   },
-  lineHeight: '24px',
 });
 
 type TableToolbarProps = {
@@ -96,6 +90,7 @@ type TableToolbarProps = {
   readonly icon: UserIconKey;
   readonly readOnly: boolean;
   readonly empty?: boolean;
+  readonly emptyLabel?: string;
   readonly caption: ReactNode;
   readonly iconPopover?: ReactNode;
   readonly actions: ReactNode;
@@ -104,6 +99,7 @@ type TableToolbarProps = {
 export const TableToolbar: FC<TableToolbarProps> = ({
   readOnly,
   empty,
+  emptyLabel,
   actions,
   iconPopover,
   caption = 'test',
@@ -150,8 +146,8 @@ export const TableToolbar: FC<TableToolbarProps> = ({
             css={[
               placeholderStyles,
               empty && {
-                ':after': {
-                  content: '"Name your table"',
+                '::after': {
+                  content: `"${emptyLabel ?? 'Name your table'}"`,
                 },
               },
               {

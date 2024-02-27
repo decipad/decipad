@@ -19,6 +19,7 @@ import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useDataView } from '../../hooks';
 import { DataViewColumnHeader } from '../DataViewColumnHeader';
 import { DataViewData } from '../DataViewData';
+import { getNodeString } from '@udecode/slate';
 
 export const DataView: PlateComponent<{ variableName: string }> = ({
   attributes,
@@ -98,6 +99,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         onChangeVariableName={onVariableNameChange}
         onChangeIcon={saveIcon}
         onChangeColor={saveColor}
+        empty={getNodeString(element.children[0]).length === 0}
         icon={(element.icon ?? 'TableSmall') as UserIconKey}
         color={(element.color ?? defaultColor) as AvailableSwatchColor}
         onRotated={saveRotated}
