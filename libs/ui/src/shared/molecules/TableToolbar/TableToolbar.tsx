@@ -147,7 +147,7 @@ export const TableToolbar: FC<TableToolbarProps> = ({
               placeholderStyles,
               empty && {
                 '::after': {
-                  content: `"${emptyLabel ?? 'Name your table'}"`,
+                  content: `"${emptyLabel ?? 'Table name...'}"`,
                 },
               },
               {

@@ -133,7 +133,7 @@ export const DataView: FC<DataViewProps> = ({
         <TableToolbar
           isForWideTable={false}
           readOnly={readOnly}
-          emptyLabel="Name your data view..."
+          emptyLabel="Data view name..."
           empty={empty}
           actions={
             <>

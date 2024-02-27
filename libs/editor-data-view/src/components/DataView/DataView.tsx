@@ -19,7 +19,7 @@ import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useDataView } from '../../hooks';
 import { DataViewColumnHeader } from '../DataViewColumnHeader';
 import { DataViewData } from '../DataViewData';
-import { getNodeString } from '@udecode/slate';
+import { getNodeString } from '@udecode/plate-common';
 
 export const DataView: PlateComponent<{ variableName: string }> = ({
   attributes,

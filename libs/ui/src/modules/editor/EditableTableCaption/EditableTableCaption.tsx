@@ -134,7 +134,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
         color={color}
         caption={caption}
         empty={empty}
-        emptyLabel={'Name your table...'}
+        emptyLabel={'Table name...'}
         iconPopover={
           <IconPopover
             color={color as AvailableSwatchColor}
