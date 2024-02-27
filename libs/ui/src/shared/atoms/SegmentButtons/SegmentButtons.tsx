@@ -1,4 +1,3 @@
-import { Height } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
@@ -155,7 +154,6 @@ const FigureButton = styled.figure<{
     backgroundColor: componentCssVars('ButtonTertiaryAltDisabledBackground'),
     color: componentCssVars('ButtonTertiaryAltDisabledText'),
   },
-  height: Height.ActionButtons,
   ':not(:disabled)': {
     ':hover, :focus': {
       backgroundColor:
