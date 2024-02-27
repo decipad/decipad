@@ -1,6 +1,6 @@
 import { AnnotationsContext } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { useContext, useEffect, useRef } from 'react';
+import { useContext } from 'react';
 import {
   useCreateScenarioMutation,
   useDeleteScenarioMutation,
