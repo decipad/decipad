@@ -135,18 +135,16 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
         caption={caption}
         empty={empty}
         iconPopover={
-          readOnly ? undefined : (
-            <IconPopover
-              color={color as AvailableSwatchColor}
-              trigger={
-                <button>
-                  <Icon />
-                </button>
-              }
-              onChangeIcon={setIcon}
-              onChangeColor={setColor}
-            />
-          )
+          <IconPopover
+            color={color as AvailableSwatchColor}
+            trigger={
+              <button>
+                <Icon />
+              </button>
+            }
+            onChangeIcon={setIcon}
+            onChangeColor={setColor}
+          />
         }
       />
 

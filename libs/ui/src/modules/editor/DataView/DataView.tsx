@@ -172,18 +172,16 @@ export const DataView: FC<DataViewProps> = ({
             </>
           }
           iconPopover={
-            readOnly ? undefined : (
-              <IconPopover
-                color={color as AvailableSwatchColor}
-                trigger={
-                  <button>
-                    <Icon />
-                  </button>
-                }
-                onChangeIcon={onChangeIcon}
-                onChangeColor={onChangeColor}
-              />
-            )
+            <IconPopover
+              color={color as AvailableSwatchColor}
+              trigger={
+                <button>
+                  <Icon />
+                </button>
+              }
+              onChangeIcon={onChangeIcon}
+              onChangeColor={onChangeColor}
+            />
           }
           icon={icon}
           color={color}
