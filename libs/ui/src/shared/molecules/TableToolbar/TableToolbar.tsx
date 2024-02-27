@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { UserIconKey } from '@decipad/editor-types';
-import { Height, codeBlock } from '@decipad/ui';
+import { Height, codeBlock } from '../../../styles';
 import { css } from '@emotion/react';
 import {
   hideOnPrint,
