@@ -3,14 +3,6 @@ import { FileType, MAX_UPLOAD_FILE_SIZE } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
 import { ChangeEvent, FC, ReactNode, useRef, useState } from 'react';
-import {
-  Button,
-  Link,
-  TabsContent,
-  TabsList,
-  TabsRoot,
-  TabsTrigger,
-} from '../../../shared';
 import { Close } from '../../../icons';
 import {
   componentCssVars,
@@ -20,6 +12,15 @@ import {
   p14Medium,
   p15Medium,
 } from '../../../primitives';
+import {
+  Button,
+  ImageSearch,
+  Link,
+  TabsContent,
+  TabsList,
+  TabsRoot,
+  TabsTrigger,
+} from '../../../shared';
 import { closeButtonStyles } from '../../../styles/buttons';
 import { isValidURL } from '../../../utils';
 
@@ -31,20 +32,27 @@ interface UploadFileModalProps {
   uploadProgress?: number;
 }
 
+interface AddOns {
+  giphy: boolean;
+  unsplash: boolean;
+}
+
 interface FileCfg {
   title: string;
   description?: ReactNode;
   maxSize: number;
   accept?: string;
+  addons?: AddOns;
 }
 
 const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
   switch (fileType) {
     case 'image':
       return {
-        title: 'Insert image',
+        title: 'Add an image',
         maxSize: MAX_UPLOAD_FILE_SIZE.image,
         accept: 'image/jpeg, image/png, image/gif',
+        addons: { giphy: true, unsplash: true },
       };
     case 'media':
       return {
@@ -84,8 +92,9 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   uploading,
   uploadProgress,
 }) => {
-  const { title, maxSize, accept, description } =
+  const { title, maxSize, accept, description, addons } =
     getConfigForFileType(fileType);
+  const { giphy, unsplash } = addons;
   const MAX_LABEL = `${maxSize / 1_000_000}MB`;
 
   const uploadEnabled = fileType !== 'embed';
@@ -113,6 +122,13 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
 
   const handleButtonClick = () => {
     fileInputRef.current?.click();
+  };
+
+  const insertFromPreview = (url: string, type: 'api' | 'ai') => {
+    // todo: capture api usage and make sure user gets charged for it
+    // todo: move api keys to backend
+    // todo: csv crashes everything
+    onUpload(url, 'link');
   };
 
   return (
@@ -149,6 +165,32 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 selected: activeTab === 'link',
               }}
             />
+
+            {giphy && (
+              <TabsTrigger
+                name="giphy"
+                testId="giphy-tab"
+                trigger={{
+                  label: 'Giphy',
+                  onClick: () => setActiveTab('giphy'),
+                  disabled: false,
+                  selected: activeTab === 'giphy',
+                }}
+              />
+            )}
+
+            {unsplash && (
+              <TabsTrigger
+                name="unsplash"
+                testId="unsplash-tab"
+                trigger={{
+                  label: 'Unsplash',
+                  onClick: () => setActiveTab('unsplash'),
+                  disabled: false,
+                  selected: activeTab === 'unsplash',
+                }}
+              />
+            )}
           </TabsList>
         </div>
       )}
@@ -198,6 +240,24 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 })}
               />
             )}
+          </div>
+        </TabsContent>
+        <TabsContent name="giphy">
+          <div css={[importFileActionStyles, { flexDirection: 'column' }]}>
+            <ImageSearch
+              insertFromPreview={insertFromPreview}
+              apiSource="giphy"
+              apiKey={process.env.GIPHY_API_KEY}
+            />
+          </div>
+        </TabsContent>
+        <TabsContent name="unsplash">
+          <div css={[importFileActionStyles, { flexDirection: 'column' }]}>
+            <ImageSearch
+              insertFromPreview={insertFromPreview}
+              apiSource="unsplash"
+              apiKey={process.env.UNSPLASH_API_KEY}
+            />
           </div>
         </TabsContent>
         {description && <span css={p12Medium}>{description}</span>}
