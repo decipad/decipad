@@ -7,8 +7,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Invisible, SegmentButtons } from 'libs/ui/src/shared';
 import { Children, FC, ReactNode } from 'react';
-import * as icons from '../../../icons';
-import { Move, Transpose } from '../../../icons';
+import { Move, Spinner, Transpose } from '../../../icons';
 import { p14Regular, smallScreenQuery } from '../../../primitives';
 import { TableToolbar } from '../../../shared/molecules';
 import { editorLayout, scrollbars } from '../../../styles';
@@ -197,7 +196,7 @@ export const DataView: FC<DataViewProps> = ({
                 <tbody aria-roledescription="data view data">{data}</tbody>
               </table>
             ) : variableName ? (
-              <icons.Spinner />
+              <Spinner />
             ) : null}
             {variableName && addNewColumnComponent}
           </div>
