@@ -35,6 +35,7 @@ interface UploadFileModalProps {
 interface AddOns {
   giphy: boolean;
   unsplash: boolean;
+  replicate: boolean;
 }
 
 interface FileCfg {
@@ -52,7 +53,7 @@ const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
         title: 'Add an image',
         maxSize: MAX_UPLOAD_FILE_SIZE.image,
         accept: 'image/jpeg, image/png, image/gif',
-        addons: { giphy: true, unsplash: true },
+        addons: { giphy: true, unsplash: true, replicate: true },
       };
     case 'media':
       return {
@@ -94,7 +95,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
 }) => {
   const { title, maxSize, accept, description, addons } =
     getConfigForFileType(fileType);
-  const { giphy, unsplash } = addons;
+  const { giphy, unsplash, replicate } = addons;
   const MAX_LABEL = `${maxSize / 1_000_000}MB`;
 
   const uploadEnabled = fileType !== 'embed';
@@ -128,6 +129,9 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
     // todo: capture api usage and make sure user gets charged for it
     // todo: move api keys to backend
     // todo: csv crashes everything
+    // todo: Remember powered by replicate
+    // todo: Put ai images first
+    // todo: generate images from ai panel
     onUpload(url, 'link');
   };
 
@@ -171,7 +175,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 name="giphy"
                 testId="giphy-tab"
                 trigger={{
-                  label: 'Giphy',
+                  label: 'Gif',
                   onClick: () => setActiveTab('giphy'),
                   disabled: false,
                   selected: activeTab === 'giphy',
@@ -184,10 +188,23 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 name="unsplash"
                 testId="unsplash-tab"
                 trigger={{
-                  label: 'Unsplash',
+                  label: 'Images',
                   onClick: () => setActiveTab('unsplash'),
                   disabled: false,
                   selected: activeTab === 'unsplash',
+                }}
+              />
+            )}
+
+            {replicate && (
+              <TabsTrigger
+                name="replicate"
+                testId="replicate-tab"
+                trigger={{
+                  label: 'Generate',
+                  onClick: () => setActiveTab('replicate'),
+                  disabled: false,
+                  selected: activeTab === 'replicate',
                 }}
               />
             )}
@@ -257,6 +274,15 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               insertFromPreview={insertFromPreview}
               apiSource="unsplash"
               apiKey={process.env.UNSPLASH_API_KEY}
+            />
+          </div>
+        </TabsContent>
+        <TabsContent name="replicate">
+          <div css={[importFileActionStyles, { flexDirection: 'column' }]}>
+            <ImageSearch
+              insertFromPreview={insertFromPreview}
+              apiSource="replicate"
+              apiKey={process.env.REPLICATE_API_KEY}
             />
           </div>
         </TabsContent>
