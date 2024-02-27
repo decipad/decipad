@@ -10,7 +10,7 @@ export const userIconKeys = [
   'Bookmark',
   'Buttons',
   'Buildings',
-  'Cpu',
+  'CPU',
   'Car',
   'Card',
   'CatPaw',
