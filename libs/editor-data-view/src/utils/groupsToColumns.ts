@@ -135,6 +135,9 @@ export const groupsToColumns = async ({
       }
     }
   }
+  if (!values.length) {
+    return [];
+  }
   return [
     {
       type: type ?? { kind: 'pending' },
