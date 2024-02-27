@@ -455,7 +455,7 @@ const Tab: FC<TabProps> = ({
             color="Catskill"
             trigger={
               <TabIcon data-testid="tab-icon" ref={iconRef}>
-                <Icon />
+                <Icon title={icon} />
               </TabIcon>
             }
             onChangeIcon={onChangeIcon}

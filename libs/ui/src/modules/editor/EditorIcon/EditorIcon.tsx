@@ -74,7 +74,7 @@ export const EditorIcon = ({
       ]}
     >
       <div css={iconStyles}>
-        <Icon />
+        <Icon title={icon} />
       </div>
     </button>
   );

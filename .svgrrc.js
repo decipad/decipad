@@ -9,4 +9,5 @@ module.exports = {
   replaceAttrValues: {
     '#000': 'currentColor',
   },
+  svgProps: { role: 'img' },
 };
