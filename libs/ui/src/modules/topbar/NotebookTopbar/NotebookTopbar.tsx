@@ -86,9 +86,6 @@ const AnnotationsToggle: FC<TopbarActions> = ({
   onToggleAnnotations,
   isSidebarOpen,
 }) => {
-  if (!isFlagEnabled('ENABLE_SCENARIOS')) {
-    return null;
-  }
   return (
     <Styled.HiddenFromSmallScreens>
       <SegmentButtons

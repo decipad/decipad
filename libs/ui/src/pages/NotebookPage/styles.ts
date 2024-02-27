@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { css } from '@emotion/react';
 import {
   cssVar,
   mediumShadow,
@@ -13,6 +14,7 @@ const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
 const SIDEBAR_WIDTH = '320px';
 const ASSISTANT_WIDTH = '640px';
+const HEADER_HEIGHT = '64px';
 
 /**
  * Used to wrap everything inside the app.
@@ -22,7 +24,6 @@ export const AppWrapper = styled.div<{ isEmbed: boolean }>((props) => ({
   overflow: 'hidden',
   display: 'flex',
   flexDirection: 'column',
-  height: '100vh',
   ...(!isE2E &&
     props.isEmbed && {
       border: `1px solid ${cssVar('borderDefault')}`,
@@ -34,8 +35,8 @@ export const AppWrapper = styled.div<{ isEmbed: boolean }>((props) => ({
   }),
 
   '& > header': {
-    position: 'relative',
-    height: '64px',
+    position: 'fixed',
+    height: HEADER_HEIGHT,
     width: '100%',
     padding: '0px 32px',
     backgroundColor: cssVar('backgroundAccent'),
@@ -64,6 +65,7 @@ export const MainWrapper = styled.main<{ isEmbed: boolean; hasTabs: boolean }>(
     backgroundColor: cssVar('backgroundAccent'),
     padding: '0px 24px 4px',
     gap: '24px',
+    marginTop: HEADER_HEIGHT,
 
     [smallScreenQuery]: {
       padding: '0px 4px 12px',
@@ -125,31 +127,38 @@ interface AsideWrapperProps {
   readonly sidebarComponent: SidebarComponent;
 }
 
-export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
-  position: 'relative',
-  display: 'flex',
-  justifyContent: 'flex-end',
-  overflowY: 'auto',
-  flexShrink: 0,
-  width: ComponentWidths[props.sidebarComponent],
-  height: 'calc(100% - 12px)',
-  borderRadius: '16px',
-  zIndex: 40,
-  overflow: 'visible',
+export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
+  return {
+    position: 'relative',
+    display: 'flex',
+    justifyContent: 'flex-end',
+    overflowY: 'auto',
+    flexShrink: 0,
+    width: ComponentWidths[props.sidebarComponent],
+    height: 'calc(100% - 12px)',
+    borderRadius: '16px',
+    zIndex: 40,
+    overflow: 'visible',
+    '& > :first-child': css(deciOverflowYStyles, {
+      maxHeight: 'calc(100vh - 80px)',
+      position: props.sidebarComponent === 'annotations' ? 'static' : 'fixed',
+      width: ComponentWidths[props.sidebarComponent],
+    }),
 
-  [smallScreenQuery]: {
-    display: 'none',
-  },
-  [tabletScreenQuery]: {
-    position: 'fixed',
-    // this is an offset to account for the header and bottom margin
-    height:
-      props.sidebarComponent === 'publishing'
-        ? 'fit-content'
-        : 'calc(100vh - 80px)',
-    border: `solid 1px ${cssVar('borderDefault')}`,
-    borderRight: 'none',
-    boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
-    padding: 0,
-  },
-}));
+    [smallScreenQuery]: {
+      display: 'none',
+    },
+    [tabletScreenQuery]: {
+      position: 'fixed',
+      // this is an offset to account for the header and bottom margin
+      height:
+        props.sidebarComponent === 'publishing'
+          ? 'fit-content'
+          : 'calc(100vh - 80px)',
+      border: `solid 1px ${cssVar('borderDefault')}`,
+      borderRight: 'none',
+      boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
+      padding: 0,
+    },
+  };
+});

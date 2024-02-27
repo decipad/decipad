@@ -37,6 +37,7 @@ import { UserIconKey } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useCancelingEvent } from '../../../utils';
+import { AnnotationsContext } from '@decipad/react-contexts';
 
 type UITab = {
   id: string;
@@ -288,12 +289,30 @@ export const NotebookTabs: FC<TabsProps> = ({
     },
     [onSubmitEdit]
   );
+  // This is hacky, but it's a consequence of the least-hacky way we can get comments to float alongside their blocks.
+  const ctx = useContext(AnnotationsContext);
+  const articleRef = ctx?.articleRef;
+  const [articleWidth, setArticleWidth] = useState(0); // State to store the width
+
+  useEffect(() => {
+    if (!articleRef?.current) {
+      return;
+    }
+    const resizeObserver = new ResizeObserver((entries) => {
+      const { width } = entries[0].contentRect;
+      setArticleWidth(width);
+    });
+    resizeObserver.observe(articleRef.current);
+
+    return () => resizeObserver.disconnect();
+  }, [articleRef]);
 
   return (
     <TabsWrapper
       isEmbed={isEmbed}
       hasScroll={hasScroll}
       isFirstTab={filteredTabs[0]?.id === activeTabId}
+      width={articleWidth + 'px' ?? '100%'}
     >
       <TabsScrollWrapper ref={containerRef}>
         <TabsContainer>
@@ -557,12 +576,15 @@ const TabsWrapper = styled(TabsPrimitive.Root)<{
   hasScroll: boolean;
   isEmbed: boolean;
   isFirstTab: boolean;
+  width: string;
 }>((props) => ({
-  position: 'relative',
+  position: 'fixed',
+  bottom: 0,
+  paddingBottom: '16px',
   zIndex: 10,
   display: 'flex',
   flex: props.isEmbed ? '0 0 40px' : '0 0 52px',
-  width: '100%',
+  width: props.width,
   backgroundColor: cssVar('backgroundAccent'),
 
   ...((props.hasScroll || props.isFirstTab) && {
