@@ -1,6 +1,6 @@
 import { AnnotationsContext } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { useContext } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import {
   useCreateScenarioMutation,
   useDeleteScenarioMutation,
@@ -123,10 +123,52 @@ const containerStyles = css({
 const Annotations = () => {
   const ctx = useContext(AnnotationsContext);
 
+  const annotationsContainerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // HACK: should have a ref on this child element rather than doing this!
+    const scrollable = ctx?.articleRef.current?.firstElementChild;
+    if (!scrollable) {
+      return;
+    }
+    const annotationsContainer = annotationsContainerRef.current;
+    if (!annotationsContainer) {
+      return;
+    }
+
+    let lastKnownScrollPosition = 0;
+    let ticking = false;
+
+    const handleScroll = () => {
+      if (!scrollable) return;
+      lastKnownScrollPosition = scrollable.scrollTop;
+
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          annotationsContainer.style.transform = `translateY(${-lastKnownScrollPosition}px)`;
+          ticking = false;
+        });
+
+        ticking = true;
+      }
+    };
+
+    scrollable.addEventListener('scroll', handleScroll);
+
+    // Cleanup function to remove the event listener
+    return () => {
+      if (scrollable) {
+        scrollable.removeEventListener('scroll', handleScroll);
+      }
+    };
+  }, [ctx?.articleRef, annotationsContainerRef]);
+
   return (
-    <div css={containerStyles} id="annotations-container">
+    <div
+      css={containerStyles}
+      id="annotations-container"
+      ref={annotationsContainerRef}
+    >
       {isFlagEnabled('ENABLE_SCENARIOS') && <Scenarios />}
-      {/* Annotations are rendered by DraggableBlock, and they get their data from a provider in Notebook */}
       {(!ctx || ctx.annotations.length === 0) && (
         <div
           css={css`
