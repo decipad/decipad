@@ -471,7 +471,7 @@ docsyncsnapshots-changes
 chat-agent-message
 
 @search
-availabilityZoneCount 2
+availabilityZoneCount 1
 instanceCount 1
 instanceType t3.small.search
 volumeSize 50
