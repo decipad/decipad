@@ -22,6 +22,7 @@ import {
 } from './constants';
 import { resource } from '@decipad/backend-resources';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import { captureException } from '@decipad/backend-trace';
 
 const isDevOrStaging =
   app().urlBase.includes('staging.decipad.com') ||
@@ -115,13 +116,13 @@ export const engageAssistant = async ({
     minimumPermissionType: 'READ',
   });
 
-  // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
-  const doc = await exportNotebookContent<RootDocument>(notebookId);
+  let doc: RootDocument;
 
   let verbalizedDoc: string;
   let idMapping: string;
 
   try {
+    doc = await exportNotebookContent<RootDocument>(notebookId);
     const { verbalized } = verbalizeDoc(doc, getRemoteComputer());
 
     verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
@@ -133,7 +134,8 @@ export const engageAssistant = async ({
       )
       .join('\n');
   } catch (e) {
-    throw Boom.internal('Unable to parse document');
+    await captureException(e as Error);
+    throw Boom.badRequest('Unable to parse document');
   }
 
   const userMessage = messages.at(-1);
