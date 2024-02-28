@@ -1,9 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FileType, MAX_UPLOAD_FILE_SIZE } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
+import { icons } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { ChangeEvent, FC, ReactNode, useRef, useState } from 'react';
-import { Close } from '../../../icons';
+
 import {
   componentCssVars,
   cssVar,
@@ -33,9 +34,9 @@ interface UploadFileModalProps {
 }
 
 interface AddOns {
-  giphy: boolean;
-  unsplash: boolean;
-  replicate: boolean;
+  giphy?: boolean;
+  unsplash?: boolean;
+  replicate?: boolean;
 }
 
 interface FileCfg {
@@ -43,7 +44,7 @@ interface FileCfg {
   description?: ReactNode;
   maxSize: number;
   accept?: string;
-  addons?: AddOns;
+  addons: AddOns;
 }
 
 const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
@@ -60,11 +61,13 @@ const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
         title: 'Insert video',
         maxSize: MAX_UPLOAD_FILE_SIZE.media,
         accept: 'video/*',
+        addons: {},
       };
     case 'embed':
       return {
         title: 'Embed URL',
         maxSize: MAX_UPLOAD_FILE_SIZE.embed,
+        addons: {},
         description: (
           <>
             Embeds are experimental. Check out{' '}
@@ -80,9 +83,10 @@ const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
         title: 'Upload a data file',
         maxSize: MAX_UPLOAD_FILE_SIZE.data,
         accept: '.csv, application/vnd.apache.arrow',
+        addons: {},
       };
     default:
-      return { title: 'Upload a file', maxSize: 5_000_000 };
+      return { title: 'Upload a file', maxSize: 5_000_000, addons: {} };
   }
 };
 
@@ -100,7 +104,9 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
 
   const uploadEnabled = fileType !== 'embed';
 
-  const [activeTab, setActiveTab] = useState(uploadEnabled ? 'upload' : 'link');
+  const [activeTab, setActiveTab] = useState(
+    uploadEnabled ? 'replicate' : 'link'
+  );
   const [fileName, setFileName] = useState('');
   const toast = useToast();
 
@@ -127,14 +133,13 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
 
   const insertFromPreview = (url: string, type: 'api' | 'ai') => {
     // todo: capture api usage and make sure user gets charged for it
-    // todo: csv crashes everything
-    // todo: Remember powered by replicate
     // todo: Put ai images first
     // todo: generate images from ai panel
     // todo: select models for ai generation
     // todo: show loading images indicator
     // todo: button shows search to generate
     // todo: second time search show placeholder again
+    // todo: Generate button looks frozen yo
     onUpload(url, 'link');
   };
 
@@ -144,18 +149,32 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
         <div css={titleStyles}>{title}</div>
         <div css={iconStyles}>
           <div css={closeButtonStyles} role="button" onClick={onCancel}>
-            <Close />
+            <icons.Close />
           </div>
         </div>
       </div>
       {uploadEnabled && (
         <div css={tabWrapStyles} defaultValue={activeTab}>
           <TabsList>
+            {replicate && (
+              <TabsTrigger
+                name="replicate"
+                testId="replicate-tab"
+                trigger={{
+                  label: 'Generate',
+                  icon: <icons.Sparkles />,
+                  onClick: () => setActiveTab('replicate'),
+                  disabled: false,
+                  selected: activeTab === 'replicate',
+                }}
+              />
+            )}
             <TabsTrigger
               name="upload"
               testId="upload-file-tab"
               trigger={{
                 label: 'Upload',
+                icon: <icons.Paperclip />,
                 onClick: () => setActiveTab('upload'),
                 disabled: false,
                 selected: activeTab === 'upload',
@@ -167,6 +186,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               testId="link-file-tab"
               trigger={{
                 label: 'Link',
+                icon: <icons.Link />,
                 onClick: () => setActiveTab('link'),
                 disabled: false,
                 selected: activeTab === 'link',
@@ -178,7 +198,8 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 name="giphy"
                 testId="giphy-tab"
                 trigger={{
-                  label: 'Gif',
+                  label: 'Giphy',
+                  icon: <icons.Movie />,
                   onClick: () => setActiveTab('giphy'),
                   disabled: false,
                   selected: activeTab === 'giphy',
@@ -191,23 +212,11 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 name="unsplash"
                 testId="unsplash-tab"
                 trigger={{
-                  label: 'Images',
+                  label: 'Unsplash',
+                  icon: <icons.Polaroids />,
                   onClick: () => setActiveTab('unsplash'),
                   disabled: false,
                   selected: activeTab === 'unsplash',
-                }}
-              />
-            )}
-
-            {replicate && (
-              <TabsTrigger
-                name="replicate"
-                testId="replicate-tab"
-                trigger={{
-                  label: 'Generate',
-                  onClick: () => setActiveTab('replicate'),
-                  disabled: false,
-                  selected: activeTab === 'replicate',
                 }}
               />
             )}
@@ -215,6 +224,15 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
         </div>
       )}
       <div css={importFileWrapperStyles}>
+        <TabsContent name="replicate">
+          <div css={[importFileActionStyles, { flexDirection: 'column' }]}>
+            <ImageSearch
+              insertFromPreview={insertFromPreview}
+              apiSource="replicate"
+              apiKey={process.env.REPLICATE_API_KEY}
+            />
+          </div>
+        </TabsContent>
         <TabsContent name="link">
           <div css={importFileActionStyles}>
             <input
@@ -280,15 +298,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
             />
           </div>
         </TabsContent>
-        <TabsContent name="replicate">
-          <div css={[importFileActionStyles, { flexDirection: 'column' }]}>
-            <ImageSearch
-              insertFromPreview={insertFromPreview}
-              apiSource="replicate"
-              apiKey={process.env.REPLICATE_API_KEY}
-            />
-          </div>
-        </TabsContent>
+
         {description && <span css={p12Medium}>{description}</span>}
       </div>
     </TabsRoot>
@@ -369,6 +379,14 @@ const titleWrapperStyles = css({
 
 const tabWrapStyles = css({
   width: '100%',
+  button: {
+    padding: 0,
+    width: 75,
+    svg: {
+      height: 24,
+      width: 24,
+    },
+  },
 });
 
 const uploadingButtonPlaceholderStyles = ({ progress }: { progress: number }) =>

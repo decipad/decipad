@@ -1,3 +1,4 @@
+import { ReplicateModels } from '@decipad/shared-config';
 import { css } from '@emotion/react';
 import axios from 'axios';
 import { useState } from 'react';
@@ -15,7 +16,7 @@ type ImageSearchProps = {
 const placeholders = {
   giphy: `Search gifs...`,
   unsplash: `Search images...`,
-  replicate: 'Generate images...',
+  replicate: 'Generate with AI...',
 };
 
 export const ImageSearch = ({
@@ -31,7 +32,10 @@ export const ImageSearch = ({
     setSearchTerm(src);
   };
 
-  const handleSearchSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSearchSubmit = async (
+    e: React.FormEvent<HTMLFormElement>,
+    selectedDropdownValue = ''
+  ) => {
     e.preventDefault();
 
     const apiEndpoints = {
@@ -45,7 +49,7 @@ export const ImageSearch = ({
     try {
       const response = await axios.post(url, {
         prompt: searchTerm,
-        fn: 'selected-model',
+        fn: selectedDropdownValue, // only for replicate
       });
       setImageUrls(response.data.images);
       setErr('');
@@ -67,6 +71,10 @@ export const ImageSearch = ({
         placeholder={placeholders[apiSource]}
         onSearchChange={handleSearchChange}
         onSearchSubmit={handleSearchSubmit}
+        label={apiSource === 'replicate' ? 'Generate' : 'Search'}
+        dropdownChoices={
+          apiSource === 'replicate' ? ReplicateModels : undefined
+        }
       />
       {imageUrls.length > 0 && (
         <div css={galleryStyle}>

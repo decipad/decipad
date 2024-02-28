@@ -1,5 +1,6 @@
 import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
+import { ReplicateModels } from '@decipad/shared-config';
 import Boom from '@hapi/boom';
 import Replicate from 'replicate';
 import handle from '../handle';
@@ -14,6 +15,8 @@ type RequestBody = {
   prompt: string;
   fn: string;
 };
+
+let model = ReplicateModels[0];
 
 export const handler = handle(async (event) => {
   await expectAuthenticated(event);
@@ -44,31 +47,17 @@ export const handler = handle(async (event) => {
 
   const { prompt, fn } = requestBody;
 
-  let version;
-
-  switch (fn) {
-    default:
-      version =
-        'stability-ai/sdxl:39ed52f2a78e934b3ba6e2a89f5b1c712de7dfea535525255b1aa35c5565e08b' as const;
+  const matchingModel = ReplicateModels.find((m) => m.label === fn);
+  if (matchingModel) {
+    model = matchingModel;
   }
 
-  const output = await replicate.run(version, {
-    input: {
-      width: 768,
-      height: 768,
-      prompt,
-      refine: 'expert_ensemble_refiner',
-      scheduler: 'K_EULER',
-      lora_scale: 0.6,
-      num_outputs: 4,
-      guidance_scale: 7.5,
-      apply_watermark: false,
-      high_noise_frac: 0.8,
-      negative_prompt: '',
-      prompt_strength: 0.8,
-      num_inference_steps: 25,
-    },
-  });
+  const output = await replicate.run(
+    model.model as `${string}/${string}` | `${string}/${string}:${string}`,
+    {
+      input: model.settings(prompt),
+    }
+  );
 
   if (!Array.isArray(output) || output.length < 1) {
     throw Boom.internal(`Found no images`);
