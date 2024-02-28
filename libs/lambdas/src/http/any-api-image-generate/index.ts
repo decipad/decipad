@@ -1,19 +1,19 @@
 import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import Boom from '@hapi/boom';
-import axios from 'axios';
+import Replicate from 'replicate';
 import handle from '../handle';
 
 const { apiKey } = thirdParty().replicate;
+
+const replicate = new Replicate({
+  auth: apiKey,
+});
 
 type RequestBody = {
   prompt: string;
   fn: string;
 };
-
-interface ReplicateImage {
-  image_url: string;
-}
 
 export const handler = handle(async (event) => {
   await expectAuthenticated(event);
@@ -49,46 +49,28 @@ export const handler = handle(async (event) => {
   switch (fn) {
     default:
       version =
-        '39ed52f2a78e934b3ba6e2a89f5b1c712de7dfea535525255b1aa35c5565e08b';
+        'stability-ai/sdxl:39ed52f2a78e934b3ba6e2a89f5b1c712de7dfea535525255b1aa35c5565e08b' as const;
   }
 
-  let images;
+  const output = await replicate.run(version, {
+    input: {
+      width: 768,
+      height: 768,
+      prompt,
+      refine: 'expert_ensemble_refiner',
+      scheduler: 'K_EULER',
+      lora_scale: 0.6,
+      num_outputs: 4,
+      guidance_scale: 7.5,
+      apply_watermark: false,
+      high_noise_frac: 0.8,
+      negative_prompt: '',
+      prompt_strength: 0.8,
+      num_inference_steps: 25,
+    },
+  });
 
-  try {
-    const response = await axios.post(
-      'https://api.replicate.com/v1/predictions',
-      {
-        version,
-        input: {
-          width: 768,
-          height: 768,
-          prompt,
-          refine: 'expert_ensemble_refiner',
-          scheduler: 'K_EULER',
-          lora_scale: 0.6,
-          num_outputs: 1,
-          guidance_scale: 7.5,
-          apply_watermark: false,
-          high_noise_frac: 0.8,
-          negative_prompt: '',
-          prompt_strength: 0.8,
-          num_inference_steps: 25,
-        },
-      },
-      {
-        headers: {
-          Authorization: `Token ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-      }
-    );
-    console.log(response.data);
-    images = []; //response.data.results.map((img: ReplicateImage) => img.image_url);
-  } catch (error) {
-    throw Boom.internal('Error fetching images', error);
-  }
-
-  if (images.length < 1) {
+  if (!Array.isArray(output) || output.length < 1) {
     throw Boom.internal(`Found no images`);
   }
 
@@ -98,7 +80,7 @@ export const handler = handle(async (event) => {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      images,
+      images: output,
     }),
   };
 });
