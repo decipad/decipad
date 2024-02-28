@@ -3,6 +3,7 @@ interface ReplicateModel {
   description: string;
   model: string;
   outputs: number;
+  tokenPrice: number;
   settings: (prompt: string) => object;
 }
 
@@ -10,6 +11,7 @@ export const ReplicateModels: ReplicateModel[] = [
   {
     label: 'Image',
     outputs: 4,
+    tokenPrice: 10_000,
     description:
       'Generate an image with AI. Try to be explicit about what you want and tell the style you want, etc...',
     model:
@@ -33,6 +35,7 @@ export const ReplicateModels: ReplicateModel[] = [
   {
     label: 'Sticker',
     outputs: 2,
+    tokenPrice: 10_000,
     description:
       'Make stickers with AI. Generates graphics with transparent backgrounds.',
     model:

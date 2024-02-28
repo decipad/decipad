@@ -32,6 +32,7 @@ interface UploadFileModalProps {
   onUpload: (file: any, uploadType: string) => void;
   uploading: boolean;
   uploadProgress?: number;
+  workspaceId: string;
 }
 
 interface AddOns {
@@ -97,6 +98,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   onUpload,
   uploading,
   uploadProgress,
+  workspaceId,
 }) => {
   const { title, maxSize, accept, description, addons } =
     getConfigForFileType(fileType);
@@ -134,7 +136,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
 
   const insertFromPreview = (url: string, type: 'api' | 'ai') => {
     // todo: capture api usage and make sure user gets charged for it
-    // todo: chanbging tabs after search has an issue
+    // todo: review sql generation, review code generation JS
     onUpload(url, 'link');
   };
 
@@ -228,6 +230,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
             ]}
           >
             <ImageSearch
+              workspaceId={workspaceId}
               insertFromPreview={insertFromPreview}
               apiSource="replicate"
               apiKey={process.env.REPLICATE_API_KEY}
@@ -290,6 +293,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
             ]}
           >
             <ImageSearch
+              workspaceId={workspaceId}
               insertFromPreview={insertFromPreview}
               apiSource="giphy"
               apiKey={process.env.GIPHY_API_KEY}
@@ -305,6 +309,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
             ]}
           >
             <ImageSearch
+              workspaceId={workspaceId}
               insertFromPreview={insertFromPreview}
               apiSource="unsplash"
               apiKey={process.env.UNSPLASH_API_KEY}

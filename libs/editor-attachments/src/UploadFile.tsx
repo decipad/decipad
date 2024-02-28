@@ -15,7 +15,10 @@ import { FC, useCallback } from 'react';
 import { Path } from 'slate';
 import { attachGenericFile } from './attachGeneric';
 
-export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
+export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
+  notebookId,
+  workspaceId,
+}) => {
   const computer = useComputer();
   const {
     dialogOpen,
@@ -228,6 +231,7 @@ export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
         onClose={resetStore}
       >
         <UploadFileModal
+          workspaceId={workspaceId}
           fileType={fileType}
           onCancel={resetStore}
           onUpload={uploadFile}

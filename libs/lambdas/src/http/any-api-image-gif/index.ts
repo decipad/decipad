@@ -1,5 +1,8 @@
 import { thirdParty } from '@decipad/backend-config';
-import { expectAuthenticated } from '@decipad/services/authentication';
+import {
+  expectAuthenticated,
+  getAuthenticatedUser,
+} from '@decipad/services/authentication';
 import Boom from '@hapi/boom';
 import axios from 'axios';
 import handle from '../handle';
@@ -39,7 +42,7 @@ export const handler = handle(async (event) => {
     throw Boom.badData('Request body is not valid JSON');
   }
   if (typeof requestBody.prompt !== 'string') {
-    throw Boom.badData('Request body has wrong format');
+    throw Boom.badData('Request body has wrong format. Expected a `prompt`');
   }
 
   const { prompt } = requestBody;
@@ -59,7 +62,7 @@ export const handler = handle(async (event) => {
   }
 
   if (images.length < 1) {
-    throw Boom.internal(`Found no images`);
+    throw Boom.notFound(`Found no images`);
   }
 
   return {

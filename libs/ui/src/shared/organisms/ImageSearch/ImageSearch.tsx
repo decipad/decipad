@@ -12,6 +12,7 @@ type ImageSearchProps = {
   insertFromPreview: (url: string, type: 'api' | 'ai') => void;
   apiSource: ApiSource;
   apiKey?: string;
+  workspaceId: string;
 };
 
 const placeholders = {
@@ -31,6 +32,7 @@ export const ImageSearch = ({
   insertFromPreview,
   apiSource,
   apiKey,
+  workspaceId,
 }: ImageSearchProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedModel, setSelectedModel] = useState('');
@@ -63,6 +65,7 @@ export const ImageSearch = ({
       const response = await axios.post(url, {
         prompt: searchTerm,
         fn: selectedDropdownValue, // Only for replicate
+        workspaceId,
       });
       setImageUrls(response.data.images);
     } catch (error) {
