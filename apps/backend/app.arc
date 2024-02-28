@@ -472,7 +472,6 @@ chat-agent-message
 
 @search
 availabilityZoneCount 1
-instanceCount 1
 instanceType t3.small.search
 volumeSize 50
 
