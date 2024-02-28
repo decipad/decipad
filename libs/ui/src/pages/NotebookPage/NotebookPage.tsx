@@ -64,7 +64,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
 
   const showSidebar = getShowSidebar(props, sidebarComponent);
   const articleContentRect = useArticleContentRect();
-  console.log('articleContentRect', articleContentRect);
 
   return (
     <S.AppWrapper isEmbed={isEmbed}>

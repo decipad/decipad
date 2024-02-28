@@ -1,4 +1,4 @@
-import { Avatar, IconButton } from 'libs/ui/src/shared';
+import { Avatar } from 'libs/ui/src/shared';
 import { GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import { Chevron } from 'libs/ui/src/icons';

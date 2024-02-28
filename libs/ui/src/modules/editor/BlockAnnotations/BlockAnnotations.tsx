@@ -374,6 +374,8 @@ const blockContainerStyles = css(`
   box-shadow: 0px 0px 5px 2px rgba(0, 0, 0, 0.05);
 `);
 
+const TOP_OFFSET = 24;
+
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
 >;
@@ -417,7 +419,7 @@ export const BlockAnnotations = ({
       <div
         css={blockContainerStyles}
         style={{
-          top: offset + 24,
+          top: offset + TOP_OFFSET,
         }}
       >
         <NewAnnotation
@@ -450,14 +452,41 @@ export const BlockAnnotations = ({
     return null;
   }
 
+  const [containerRect, setContainerRect] = useState<DOMRectReadOnly | null>(
+    null
+  );
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!containerRef?.current) {
+      return;
+    }
+    setContainerRect(containerRef.current.getBoundingClientRect());
+    const resizeObserver = new ResizeObserver((entries) => {
+      const contentRect = entries[0].target.getBoundingClientRect();
+      setContainerRect(contentRect);
+    });
+    resizeObserver.observe(containerRef.current);
+
+    return () => resizeObserver.disconnect();
+  }, [containerRef]);
+
+  const overflowing = containerRect
+    ? containerRect.bottom > document.documentElement.clientHeight
+      ? true
+      : false
+    : false;
+
   return (
     <div
       css={blockContainerStyles}
       style={{
-        top: offset + 24,
+        top: overflowing ? 'unset' : offset + TOP_OFFSET,
+        bottom: overflowing ? 0 : 'unset',
         zIndex: collapsed ? 0 : 1,
         transform: collapsed ? '' : 'translateX(15px)',
       }}
+      ref={containerRef}
     >
       <CollapsedView
         collapsed={collapsed}
