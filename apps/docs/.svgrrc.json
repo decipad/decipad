@@ -1,6 +1,3 @@
 {
-  "jsxRuntime": "automatic",
-  "typescript": true,
-  "dimensions": false,
-  "ext": "tsx"
+  "runtimeConfig": false
 }
