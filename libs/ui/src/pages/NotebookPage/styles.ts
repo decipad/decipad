@@ -123,6 +123,42 @@ export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
   },
 });
 
+type Position = 'left' | 'right';
+
+export const BorderRadiusWrapper = styled.div<{
+  position: Position;
+  offset?: number;
+}>`
+  display: ${({ offset }) => (offset === null ? 'none' : 'block')};
+  background-color: ${cssVar('backgroundAccent')};
+  width: 16px;
+  height: 16px;
+  position: fixed;
+  top: ${HEADER_HEIGHT};
+  ${({ position, offset }) =>
+    position === 'left'
+      ? css`
+          left: ${offset}px;
+          &:before {
+            border-top-left-radius: 16px;
+          }
+        `
+      : css`
+          left: ${offset}px;
+          &:before {
+            border-top-right-radius: 16px;
+          }
+        `}
+  &:before {
+    display: block;
+    content: '';
+    background-color: ${cssVar('backgroundMain')};
+    width: 16px;
+    height: 16px;
+    z-index: 1;
+  }
+`;
+
 interface AsideWrapperProps {
   readonly sidebarComponent: SidebarComponent;
 }

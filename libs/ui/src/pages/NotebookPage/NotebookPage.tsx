@@ -1,5 +1,9 @@
 import { ReactNode } from 'react';
-import { useDraggingScroll, useScrollToHash } from '../../hooks';
+import {
+  useArticleContentRect,
+  useDraggingScroll,
+  useScrollToHash,
+} from '../../hooks';
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
 
@@ -59,6 +63,8 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
   } = useDraggingScroll<HTMLDivElement>();
 
   const showSidebar = getShowSidebar(props, sidebarComponent);
+  const articleContentRect = useArticleContentRect();
+  console.log('articleContentRect', articleContentRect);
 
   return (
     <S.AppWrapper isEmbed={isEmbed}>
@@ -75,6 +81,18 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
             ref={overflowingDiv}
             id="overflowing-editor"
           >
+            <S.BorderRadiusWrapper
+              position="left"
+              offset={articleContentRect?.left}
+            />
+            <S.BorderRadiusWrapper
+              position="right"
+              offset={
+                articleContentRect
+                  ? articleContentRect.width + articleContentRect.left - 16
+                  : undefined
+              }
+            />
             {notebook}
           </S.NotebookSpacingWrapper>
           {tabs}

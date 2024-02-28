@@ -37,7 +37,7 @@ import { UserIconKey } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useCancelingEvent } from '../../../utils';
-import { AnnotationsContext } from '@decipad/react-contexts';
+import { useArticleContentRect } from 'libs/ui/src/hooks';
 
 type UITab = {
   id: string;
@@ -289,30 +289,15 @@ export const NotebookTabs: FC<TabsProps> = ({
     },
     [onSubmitEdit]
   );
-  // This is hacky, but it's a consequence of the least-hacky way we can get comments to float alongside their blocks.
-  const ctx = useContext(AnnotationsContext);
-  const articleRef = ctx?.articleRef;
-  const [articleWidth, setArticleWidth] = useState(0); // State to store the width
 
-  useEffect(() => {
-    if (!articleRef?.current) {
-      return;
-    }
-    const resizeObserver = new ResizeObserver((entries) => {
-      const { width } = entries[0].contentRect;
-      setArticleWidth(width);
-    });
-    resizeObserver.observe(articleRef.current);
-
-    return () => resizeObserver.disconnect();
-  }, [articleRef]);
+  const aritcleContentRect = useArticleContentRect();
 
   return (
     <TabsWrapper
       isEmbed={isEmbed}
       hasScroll={hasScroll}
       isFirstTab={filteredTabs[0]?.id === activeTabId}
-      width={articleWidth + 'px' ?? '100%'}
+      width={aritcleContentRect?.width + 'px' ?? '100%'}
     >
       <TabsScrollWrapper ref={containerRef}>
         <TabsContainer>
