@@ -24,6 +24,7 @@ import { EditorController } from '@decipad/notebook-tabs';
 import { parseIntegration } from '@decipad/utils';
 import { objectToHumanReadableString } from './helpers';
 import { useRemoteAgent } from './useRemoteAgent';
+import { captureException } from '@sentry/react';
 
 type AgentParams = {
   notebookId: string;
@@ -331,6 +332,12 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           timestamp: Date.now(),
           replyTo: userMessage.id,
           status: 'error',
+        });
+        captureException(err, {
+          level: 'error',
+          extra: {
+            message: 'Error while sending message to AI',
+          },
         });
       }
     },
