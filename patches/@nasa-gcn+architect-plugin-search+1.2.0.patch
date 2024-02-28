@@ -1,8 +1,8 @@
 diff --git a/node_modules/@nasa-gcn/architect-plugin-search/index.js b/node_modules/@nasa-gcn/architect-plugin-search/index.js
-index f91368a..b554f1f 100644
+index f91368a..43df528 100644
 --- a/node_modules/@nasa-gcn/architect-plugin-search/index.js
 +++ b/node_modules/@nasa-gcn/architect-plugin-search/index.js
-@@ -524,10 +524,9 @@ var deploy = {
+@@ -524,12 +524,11 @@ var deploy = {
    },
    // @ts-expect-error: The Architect plugins API has no type definitions.
    services({ stage, arc }) {
@@ -14,8 +14,11 @@ index f91368a..b554f1f 100644
 +      var port = parseInt(process.env.DECI_SEARCH_PORT ?? '9200');
 +      return { node: "http://localhost:" + port };
      } else {
-       return services;
+-      return services;
++      return services2;
      }
+   },
+   // @ts-expect-error: The Architect plugins API has no type definitions.
 @@ -555,13 +554,13 @@ var sandbox = {
        }
      }
