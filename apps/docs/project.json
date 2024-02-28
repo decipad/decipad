@@ -9,7 +9,7 @@
     "serve": {
       "executor": "nx:run-commands",
       "options": {
-        "commands": ["../../node_modules/.bin/docusaurus start"],
+        "commands": ["yarn start"],
         "cwd": "apps/docs"
       }
     },
@@ -23,7 +23,7 @@
     "build": {
       "executor": "nx:run-commands",
       "options": {
-        "commands": ["../../node_modules/.bin/docusaurus build"],
+        "commands": ["yarn build"],
         "cwd": "apps/docs"
       }
     },
