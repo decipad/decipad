@@ -7,6 +7,7 @@ export const sidebarColumnStyles = css`
   flex-direction: row;
   align-items: flex-start;
   gap: 16px;
+  overflow: hidden;
 `;
 
 export const sidebarWrapperStyles = css(
@@ -30,6 +31,7 @@ export const sidebarContentStyles = css({
   alignItems: 'center',
   gap: 16,
   width: 288,
+  height: '100%',
 });
 
 export const sidebarPaddingStyles = css`

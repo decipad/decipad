@@ -139,12 +139,16 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
     borderRadius: '16px',
     zIndex: 40,
     overflow: 'visible',
-    '& > :first-child': css(deciOverflowYStyles, {
-      maxHeight: 'calc(100vh - 80px)',
-      position: props.sidebarComponent === 'annotations' ? 'static' : 'fixed',
-      width: ComponentWidths[props.sidebarComponent],
-    }),
-
+    '& > :first-child': css(
+      // deciOverflowYStyles,
+      {
+        maxHeight: 'calc(100vh - 80px)',
+        // height: '100%',
+        position: props.sidebarComponent === 'annotations' ? 'static' : 'fixed',
+        width: ComponentWidths[props.sidebarComponent],
+        height: props.sidebarComponent === 'publishing' ? 'auto' : '100%',
+      }
+    ),
     [smallScreenQuery]: {
       display: 'none',
     },
