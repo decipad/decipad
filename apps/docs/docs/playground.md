@@ -8,6 +8,20 @@ hide_table_of_contents: true
 
 Here you can freely try the Decipad:
 
-```jsx live
-const a = 31;
+```deci live
+Salary = 2000€
+Rent = 500€
+FoodAndStuff = 400€
+Savings = Salary - Rent - FoodAndStuff
+==> 1100 €
+```
+
+Maybe calculate how much you weight in bananas?
+
+```deci live
+You = 50kg
+Banana = 118g
+
+round(You in Banana)
+==> 424 Bananas
 ```
