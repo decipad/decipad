@@ -5,6 +5,7 @@ import { icons } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { ChangeEvent, FC, ReactNode, useRef, useState } from 'react';
 
+import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import {
   componentCssVars,
   cssVar,
@@ -133,9 +134,6 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
 
   const insertFromPreview = (url: string, type: 'api' | 'ai') => {
     // todo: capture api usage and make sure user gets charged for it
-    // todo: show loading images indicator
-    // todo: second time search show placeholder again
-    // todo: Generate button looks frozen yo
     // todo: chanbging tabs after search has an issue
     onUpload(url, 'link');
   };
@@ -151,7 +149,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
         </div>
       </div>
       {uploadEnabled && (
-        <div css={tabWrapStyles} defaultValue={activeTab}>
+        <div css={tabWrapStyles}>
           <TabsList>
             {replicate && (
               <TabsTrigger
@@ -222,7 +220,13 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
       )}
       <div css={importFileWrapperStyles}>
         <TabsContent name="replicate">
-          <div css={[importFileActionStyles, { flexDirection: 'column' }]}>
+          <div
+            css={[
+              importFileActionStyles,
+              { flexDirection: 'column' },
+              tabsContentScrollStyles,
+            ]}
+          >
             <ImageSearch
               insertFromPreview={insertFromPreview}
               apiSource="replicate"
@@ -278,7 +282,13 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
           </div>
         </TabsContent>
         <TabsContent name="giphy">
-          <div css={[importFileActionStyles, { flexDirection: 'column' }]}>
+          <div
+            css={[
+              importFileActionStyles,
+              { flexDirection: 'column' },
+              tabsContentScrollStyles,
+            ]}
+          >
             <ImageSearch
               insertFromPreview={insertFromPreview}
               apiSource="giphy"
@@ -287,7 +297,13 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
           </div>
         </TabsContent>
         <TabsContent name="unsplash">
-          <div css={[importFileActionStyles, { flexDirection: 'column' }]}>
+          <div
+            css={[
+              importFileActionStyles,
+              { flexDirection: 'column' },
+              tabsContentScrollStyles,
+            ]}
+          >
             <ImageSearch
               insertFromPreview={insertFromPreview}
               apiSource="unsplash"
@@ -427,5 +443,12 @@ const uploadingButtonPlaceholderStyles = ({ progress }: { progress: number }) =>
       width: '100%',
     },
   });
+
+const tabsContentScrollStyles = css(
+  {
+    maxHeight: '400px',
+  },
+  deciOverflowYStyles
+);
 
 const allWrapperStyles = [wrapperStyles];
