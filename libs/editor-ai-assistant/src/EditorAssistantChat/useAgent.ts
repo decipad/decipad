@@ -285,6 +285,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           }
         }
       } catch (err) {
+        console.error(err);
         // We show a different error message if the user has ran out of AI credits
         if (err instanceof DOMException && err.name === 'QuotaExceededError') {
           handleDeleteMessage(eventMessage.id);
