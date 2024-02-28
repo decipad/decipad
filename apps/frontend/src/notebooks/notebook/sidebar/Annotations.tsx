@@ -124,7 +124,13 @@ const Annotations = () => {
   const ctx = useContext(AnnotationsContext);
 
   return (
-    <div css={containerStyles} id="annotations-container">
+    <div
+      css={containerStyles}
+      id="annotations-container"
+      onClick={() => {
+        ctx?.setExpandedBlockId(null);
+      }}
+    >
       {isFlagEnabled('ENABLE_SCENARIOS') && <Scenarios />}
       {(!ctx || ctx.annotations.length === 0) && (
         <div
