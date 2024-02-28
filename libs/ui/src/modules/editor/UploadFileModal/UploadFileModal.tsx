@@ -134,9 +134,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
     fileInputRef.current?.click();
   };
 
-  const insertFromPreview = (url: string, type: 'api' | 'ai') => {
-    // todo: capture api usage and make sure user gets charged for it
-    // todo: review sql generation, review code generation JS
+  const insertFromPreview = (url: string) => {
     onUpload(url, 'link');
   };
 
