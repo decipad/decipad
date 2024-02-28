@@ -133,13 +133,10 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
 
   const insertFromPreview = (url: string, type: 'api' | 'ai') => {
     // todo: capture api usage and make sure user gets charged for it
-    // todo: Put ai images first
-    // todo: generate images from ai panel
-    // todo: select models for ai generation
     // todo: show loading images indicator
-    // todo: button shows search to generate
     // todo: second time search show placeholder again
     // todo: Generate button looks frozen yo
+    // todo: chanbging tabs after search has an issue
     onUpload(url, 'link');
   };
 
