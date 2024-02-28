@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import type { CellTextEditingProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';
-import { table as tableStyles } from '@decipad/ui';
+import { table as tableStyles, ACItemType } from '@decipad/ui';
 import isHotkey from 'is-hotkey';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
@@ -21,6 +21,7 @@ import { decorateCode } from '@decipad/editor-utils';
 import { RemoteComputer } from '@decipad/remote-computer';
 import { useComputer } from '@decipad/react-contexts';
 import {
+  AutoCompletePlugin,
   createAutoCompleteMenuPlugin,
   createSmartRefPlugin,
 } from '@decipad/editor-plugins';
@@ -199,6 +200,21 @@ export const createCellEditorInputPlugin = (
   },
 });
 
+const allowedAutoCompleteTypes: ACItemType[] = ['number', 'string', 'date'];
+
+const filterAutoCompleteItems: AutoCompletePlugin['filterItems'] = (
+  items,
+  search
+) => {
+  if (!search) return [];
+
+  return items.filter(
+    (item) =>
+      allowedAutoCompleteTypes.includes(item.type) &&
+      item.identifier.toLowerCase().startsWith(search.toLowerCase())
+  );
+};
+
 const CellInput = ({
   initialText,
   textAlign,
@@ -211,7 +227,11 @@ const CellInput = ({
     createPlateEditor<CellInputValue>({
       plugins: [
         createCellEditorInputPlugin(computer),
-        createAutoCompleteMenuPlugin(),
+        createAutoCompleteMenuPlugin({
+          options: {
+            filterItems: filterAutoCompleteItems,
+          },
+        }),
         createSmartRefPlugin(),
       ],
     })

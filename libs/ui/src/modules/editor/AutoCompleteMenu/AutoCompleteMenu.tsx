@@ -3,9 +3,9 @@ import { ClientEventsContext } from '@decipad/client-events';
 import type { SmartRefDecoration } from '@decipad/editor-types';
 import { useWindowListener } from '@decipad/react-utils';
 import { docs } from '@decipad/routing';
-import { type ItemBlockId, matchItemBlocks, once, noop } from '@decipad/utils';
+import { type ItemBlockId, matchItemBlocks, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import Fuse, { type IFuseOptions } from 'fuse.js';
+import Fuse from 'fuse.js';
 import {
   type ComponentProps,
   type FC,
@@ -63,6 +63,7 @@ export interface AutoCompleteMenuProps {
   readonly isInTable?: string;
   readonly identifiers: Identifier[];
   readonly search?: string;
+  readonly filterItems?: (items: Identifier[], search: string) => Identifier[];
   readonly onExecuteItem?: (
     identifier: Identifier,
     ref?: SmartRefDecoration
@@ -70,27 +71,24 @@ export interface AutoCompleteMenuProps {
   readonly result?: string | null;
 }
 
-interface SearchGroup {
-  group: AutoCompleteGroup;
-  index: Fuse<Identifier>;
-}
-
-interface SearchResultGroup {
-  group: AutoCompleteGroup;
-  items: AutoCompleteGroup['items'];
-}
-
 const groupItems = (g: AutoCompleteGroup) => g.items;
 
-const searchOptions = once(
-  (): IFuseOptions<AutoCompleteGroup['items'][0]> => ({
+const defaultFilterItems: AutoCompleteMenuProps['filterItems'] = (
+  items,
+  search
+) => {
+  if (!search) return items;
+
+  const fuse = new Fuse(items, {
     keys: ['identifier', { name: 'explanation', weight: 0.5 }],
     isCaseSensitive: false,
     shouldSort: true,
     threshold: 0.3,
     fieldNormWeight: 2,
-  })
-);
+  });
+
+  return fuse.search(search).map(({ item }) => item);
+};
 
 /**
  * Currently disabling react exaustive deps because this logic needs to be refactored,
@@ -100,6 +98,7 @@ export const AutoCompleteMenu = ({
   isInTable = '',
   search = '',
   identifiers,
+  filterItems = defaultFilterItems,
   onExecuteItem,
   result = '',
 }: AutoCompleteMenuProps): ReturnType<FC> => {
@@ -122,29 +121,13 @@ export const AutoCompleteMenu = ({
     return groupIdentifiers(identifiers, isResult, result, isInTable);
   }, [identifiers, isResult, result, isInTable]);
 
-  const searchGroups = useMemo(
-    () =>
-      !!search &&
-      groups.map((group): SearchGroup => {
-        return {
-          group,
-          index: new Fuse(group.items, searchOptions()),
-        };
-      }),
-    [groups, search]
-  );
-
   const groupsWithItemsFiltered = useMemo(
     () =>
-      (searchGroups &&
-        searchGroups?.map(
-          (searchGroup): SearchResultGroup => ({
-            group: searchGroup.group,
-            items: searchGroup.index.search(search).map(({ item }) => item),
-          })
-        )) ||
-      groups.map(({ items, ...group }) => ({ group, items })),
-    [groups, search, searchGroups]
+      groups.map((group) => ({
+        group,
+        items: filterItems(group.items, search),
+      })),
+    [groups, search, filterItems]
   );
 
   const matchingIdentifiers = useMemo(

@@ -2,7 +2,11 @@ import {
   AutocompleteName,
   getBuiltinsForAutocomplete,
 } from '@decipad/remote-computer';
-import { PlateComponent, useMyEditorRef } from '@decipad/editor-types';
+import {
+  DECORATE_AUTO_COMPLETE_MENU,
+  PlateComponent,
+  useMyEditorRef,
+} from '@decipad/editor-types';
 import type { AutocompleteDecorationProps } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
@@ -15,6 +19,8 @@ import { ComponentProps, useCallback, useState } from 'react';
 import { useFocused, useSelected } from 'slate-react';
 import { commitAutocompleteItem } from './commitAutocompleteItem';
 import { useTableCaption } from './useTableCaption';
+import { getPluginOptions } from '@udecode/plate-common';
+import { AutoCompletePlugin } from './createAutoCompleteMenuPlugin';
 
 const localNamesFirst = (names: AutocompleteName[]): AutocompleteName[] =>
   sortBy(names, (name) => (name.isLocal ? 0 : 1));
@@ -53,6 +59,11 @@ export const AutoCompleteMenu: PlateComponent<{
   const focused = useFocused();
   const editor = useMyEditorRef();
 
+  const { filterItems } = getPluginOptions<AutoCompletePlugin>(
+    editor as any,
+    DECORATE_AUTO_COMPLETE_MENU
+  );
+
   const [menuSuppressed, setMenuSuppressed] = useState(false);
   const showAutoComplete = selected && focused && word && !menuSuppressed;
 
@@ -86,6 +97,7 @@ export const AutoCompleteMenu: PlateComponent<{
       <span {...attributes}>
         <AutoCompleteWrapper
           search={word}
+          filterItems={filterItems}
           blockId={variableInfo?.blockId ?? ''}
           onExecuteItem={onExecuteItem}
         />
@@ -101,6 +113,7 @@ export const AutoCompleteMenu: PlateComponent<{
 const AutoCompleteWrapper = ({
   blockId,
   search,
+  filterItems,
   onExecuteItem,
 }: { blockId: string } & Omit<
   ComponentProps<typeof UIAutoCompleteMenu>,
@@ -111,6 +124,7 @@ const AutoCompleteWrapper = ({
     selectNames,
     blockId
   );
+
   const isInTable = useTableCaption();
 
   if (!identifiers.length) {
@@ -121,6 +135,7 @@ const AutoCompleteWrapper = ({
     <UIAutoCompleteMenu
       isInTable={isInTable}
       search={search}
+      filterItems={filterItems}
       identifiers={identifiers}
       onExecuteItem={onExecuteItem}
     />
