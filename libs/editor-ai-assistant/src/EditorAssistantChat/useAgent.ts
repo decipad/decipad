@@ -8,6 +8,7 @@ import {
   useAiUsage,
   useComputer,
 } from '@decipad/react-contexts';
+import * as Sentry from '@sentry/react';
 import { useCallback, useContext, useRef } from 'react';
 
 import { nanoid } from 'nanoid';
@@ -286,6 +287,9 @@ export const useAgent = ({ notebookId }: AgentParams) => {
         }
       } catch (err) {
         console.error(err);
+        Sentry.captureException(err, {
+          level: 'error',
+        });
         // We show a different error message if the user has ran out of AI credits
         if (err instanceof DOMException && err.name === 'QuotaExceededError') {
           handleDeleteMessage(eventMessage.id);
