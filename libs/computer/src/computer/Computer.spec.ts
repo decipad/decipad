@@ -396,7 +396,7 @@ it('can accept program bits', async () => {
   ).toMatchInlineSnapshot(`Symbol(unknown)`);
 });
 
-describe.only('It can resolve promise on `pushCompute`', () => {
+describe('It can resolve promise on `pushCompute`', () => {
   it('resolves', async () => {
     await expect(
       computer.pushCompute({
