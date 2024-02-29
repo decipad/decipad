@@ -20,7 +20,7 @@ import { useFocused, useSelected } from 'slate-react';
 import { commitAutocompleteItem } from './commitAutocompleteItem';
 import { useTableCaption } from './useTableCaption';
 import { getPluginOptions } from '@udecode/plate-common';
-import { AutoCompletePlugin } from './createAutoCompleteMenuPlugin';
+import { AutoCompletePlugin } from './types';
 
 const localNamesFirst = (names: AutocompleteName[]): AutocompleteName[] =>
   sortBy(names, (name) => (name.isLocal ? 0 : 1));
