@@ -79,8 +79,8 @@ test.describe('structured input and calculations @calculation-blocks', () => {
     const { page, notebook } = testUser;
     await test.step('importing csv link through csv panel with link', async () => {
       await notebook.openCSVUploader();
-      await page.getByRole('button', { name: 'Upload' }).first().click();
       await page.getByTestId('link-file-tab').click();
+      await page.getByRole('button', { name: 'Choose file' }).first().click();
       await page
         .getByTestId('upload-link-input')
         .fill(
