@@ -35,11 +35,9 @@ import { WorkspaceRecord } from '@decipad/backendtypes';
 import by from 'libs/graphqlresource/src/utils/by';
 import { padResource } from '../pads/padResource';
 import Boom from '@hapi/boom';
-import { app } from '@decipad/backend-config';
+import { maybeThrowForbidden } from './helpers';
 
 const workspaces = resource('workspace');
-
-const isUnitTesting = !!Number(process.env.JEST_WORKER_ID);
 
 function WorkspaceRecordToWorkspace(
   workspaceRecord: WorkspaceRecord
@@ -203,20 +201,9 @@ const resolvers: Resolvers = {
         (w) => w === undefined
       );
 
-      //
-      // Don't block workspace creation for internal emails.
-      //
       const isInternal = isInternalEmail(user.email);
 
-      if (
-        hasFreeWorkspace &&
-        (app().environment === 'production' || isUnitTesting) &&
-        !isInternal
-      ) {
-        throw Boom.forbidden(
-          'User already has a free workspace. Cannot create another'
-        );
-      }
+      maybeThrowForbidden({ isInternal, hasFreeWorkspace });
 
       const newWorkspace = WorkspaceRecordToWorkspace(
         await createWorkspace2(workspace, user)
