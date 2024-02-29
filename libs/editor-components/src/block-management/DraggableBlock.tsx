@@ -284,6 +284,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       });
     }, [element.id, element.type, event]);
 
+    const [blockHighlighted, setBlockHighlighted] = useState(false);
+
     if (deleted) {
       return null;
     }
@@ -298,6 +300,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
             !readOnly || alwaysWritableElementTypes.includes(element.type)
           }
           suppressContentEditableWarning
+          annotationsHovered={blockHighlighted}
         >
           <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
 
@@ -308,6 +311,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
                 blockRef={blockRef}
                 showNewAnnotation={showNewAnnotation}
                 setShowNewAnnotation={setShowNewAnnotation}
+                setBlockHighlighted={setBlockHighlighted}
               />,
               document.getElementById('annotations-container')!
             )}
@@ -345,6 +349,18 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           css={css({
             '> div': {
               borderRadius: 8,
+              ...(blockHighlighted
+                ? {
+                    '&:before': {
+                      content: '""',
+                      position: 'absolute',
+                      width: 5,
+                      height: '100%',
+                      background: '#FFD700',
+                      left: -5,
+                    },
+                  }
+                : {}),
             },
           })}
           data-testid="draggable-block"
@@ -363,6 +379,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
               blockRef={blockRef}
               showNewAnnotation={showNewAnnotation}
               setShowNewAnnotation={setShowNewAnnotation}
+              setBlockHighlighted={setBlockHighlighted}
             />,
             document.getElementById('annotations-container')!
           )}

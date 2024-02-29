@@ -112,32 +112,44 @@ const editorBlockOffset = 30;
 export const EditorBlock: React.FC<EditorBlockProps> = forwardRef<
   HTMLDivElement,
   EditorBlockProps
->(({ blockKind, children, isHidden, onAnnotation, ...props }, ref) => {
-  const readOnly = useIsEditorReadOnly();
-  const [showCommentButton, setShowCommentButton] = useState(false);
+>(
+  (
+    {
+      blockKind,
+      children,
+      isHidden,
+      onAnnotation,
+      annotationsHovered,
+      ...props
+    },
+    ref
+  ) => {
+    const readOnly = useIsEditorReadOnly();
+    const [showCommentButton, setShowCommentButton] = useState(false);
 
-  return (
-    <div
-      {...props}
-      onMouseEnter={() => setShowCommentButton(true)}
-      onMouseLeave={() => setShowCommentButton(false)}
-      css={[
-        readOnly && isHidden && isHiddenStyles,
-        {
-          position: 'relative',
-          marginLeft: -editorBlockOffset,
-          paddingLeft: editorBlockOffset,
-          // border: 'solid 1px red',
-        },
-        spacingStyles,
-      ]}
-      data-type={blockKind}
-      ref={ref}
-    >
-      {readOnly && showCommentButton && onAnnotation && (
-        <ReadOnlyCommentButton onAnnotation={onAnnotation} />
-      )}
-      {children}
-    </div>
-  );
-});
+    return (
+      <div
+        {...props}
+        onMouseEnter={() => setShowCommentButton(true)}
+        onMouseLeave={() => setShowCommentButton(false)}
+        css={[
+          readOnly && isHidden && isHiddenStyles,
+          {
+            position: 'relative',
+            marginLeft: -editorBlockOffset,
+            paddingLeft: editorBlockOffset,
+            border: annotationsHovered ? 'solid 1px red' : 'none',
+          },
+          spacingStyles,
+        ]}
+        data-type={blockKind}
+        ref={ref}
+      >
+        {readOnly && showCommentButton && onAnnotation && (
+          <ReadOnlyCommentButton onAnnotation={onAnnotation} />
+        )}
+        {children}
+      </div>
+    );
+  }
+);

@@ -366,11 +366,13 @@ export const BlockAnnotations = ({
   blockRef,
   showNewAnnotation,
   setShowNewAnnotation,
+  setBlockHighlighted,
 }: {
   blockId: string;
   blockRef: React.RefObject<HTMLElement>;
   showNewAnnotation: boolean;
   setShowNewAnnotation: (value: boolean) => void;
+  setBlockHighlighted: (value: boolean) => void;
 }) => {
   const ctx = useContext(AnnotationsContext);
   const notbeookId = useNotebookId();
@@ -463,6 +465,8 @@ export const BlockAnnotations = ({
         transform: collapsed ? '' : 'translateX(15px)',
       }}
       ref={containerRef}
+      onMouseOver={() => setBlockHighlighted(true)}
+      onMouseOut={() => setBlockHighlighted(false)}
     >
       <CollapsedView
         collapsed={collapsed}
