@@ -61,9 +61,9 @@ export const captureException = async (err: Error): Promise<Boom> => {
       SentryAWSLambda.captureException(error);
     }
     // eslint-disable-next-line no-await-in-loop
-    while (!(await SentryAWSLambda.flush())) {
+    if (!(await SentryAWSLambda.flush())) {
       // eslint-disable-next-line no-console
-      console.warn('Failed to flush sentry event, retrying...');
+      console.warn('Failed to flush sentry event', error);
     }
   } else if (error.isServer) {
     // eslint-disable-next-line no-console
