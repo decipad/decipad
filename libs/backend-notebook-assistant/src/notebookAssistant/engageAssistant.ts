@@ -135,7 +135,7 @@ export const engageAssistant = async ({
       .join('\n');
   } catch (e) {
     await captureException(e as Error);
-    throw Boom.badRequest('Unable to parse document');
+    throw Boom.badRequest('Unable to read user notebook');
   }
 
   const userMessage = messages.at(-1);
@@ -147,19 +147,25 @@ export const engageAssistant = async ({
   let mode;
 
   if (!forceMode) {
-    const modeCompletion = await openai.chat.completions.create({
-      model: 'gpt-3.5-turbo-1106',
-      messages: [
-        {
-          role: 'system',
-          content: MODE_DETECTION_PROMPT,
-        },
-        userMessage,
-      ],
-      response_format: { type: 'json_object' },
-      temperature: 0,
-      max_tokens: 100,
-    });
+    let modeCompletion;
+    try {
+      modeCompletion = await openai.chat.completions.create({
+        model: 'gpt-3.5-turbo-1106',
+        messages: [
+          {
+            role: 'system',
+            content: MODE_DETECTION_PROMPT,
+          },
+          userMessage,
+        ],
+        response_format: { type: 'json_object' },
+        temperature: 0,
+        max_tokens: 100,
+      });
+    } catch (e) {
+      await captureException(e as Error);
+      throw Boom.internal('Unable to get mode agent response');
+    }
 
     await resourceusage.updateWorkspaceAndUserAi({
       userId: user.id,
@@ -180,6 +186,7 @@ export const engageAssistant = async ({
     const modeObjectString = modeCompletion.choices[0].message.content;
 
     if (!modeObjectString) {
+      await captureException(new Error('Unable to parse AI agent mode'));
       throw Boom.internal('Unable to parse mode');
     }
 
@@ -209,22 +216,28 @@ export const engageAssistant = async ({
   };
 
   if (mode === 'creation') {
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4-1106-preview',
-      messages: [
-        {
-          role: 'system',
-          content: CREATION_SYSTEM_PROMPT,
-        },
-        ...messages,
-        docMessage,
-        elementIdsMessage,
-      ],
-      functions: openApiSchema,
-      response_format: { type: 'json_object' },
-      temperature: 0,
-      max_tokens: 1200,
-    });
+    let completion;
+    try {
+      completion = await openai.chat.completions.create({
+        model: 'gpt-4-1106-preview',
+        messages: [
+          {
+            role: 'system',
+            content: CREATION_SYSTEM_PROMPT,
+          },
+          ...messages,
+          docMessage,
+          elementIdsMessage,
+        ],
+        functions: openApiSchema,
+        response_format: { type: 'json_object' },
+        temperature: 0,
+        max_tokens: 1200,
+      });
+    } catch (e) {
+      await captureException(e as Error);
+      throw Boom.internal('Unable to get creation agent response');
+    }
 
     await resourceusage.updateWorkspaceAndUserAi({
       userId: user.id,
@@ -243,21 +256,27 @@ export const engageAssistant = async ({
     });
     message = completion.choices[0].message;
   } else if (mode === 'fetch_data') {
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4-1106-preview',
-      messages: [
-        {
-          role: 'system',
-          content: FETCH_DATA_SYSTEM_PROMPT,
-        },
-        ...messages,
-        docMessage,
-        elementIdsMessage,
-      ],
-      temperature: 0,
-      max_tokens: 800,
-      stop: `\`\`\`\n`,
-    });
+    let completion;
+    try {
+      completion = await openai.chat.completions.create({
+        model: 'gpt-4-1106-preview',
+        messages: [
+          {
+            role: 'system',
+            content: FETCH_DATA_SYSTEM_PROMPT,
+          },
+          ...messages,
+          docMessage,
+          elementIdsMessage,
+        ],
+        temperature: 0,
+        max_tokens: 800,
+        stop: `\`\`\`\n`,
+      });
+    } catch (e) {
+      await captureException(e as Error);
+      throw Boom.internal('Unable to get fetch data agent response');
+    }
 
     await resourceusage.updateWorkspaceAndUserAi({
       userId: user.id,
@@ -282,21 +301,27 @@ export const engageAssistant = async ({
       hasDanglingTripleBackticks ? '```' : ''
     }`;
   } else {
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4-1106-preview',
-      messages: [
-        {
-          role: 'system',
-          content: CONVERSATION_SYSTEM_PROMPT,
-        },
-        ...messages,
-        docMessage,
-        elementIdsMessage,
-      ],
-      response_format: { type: 'json_object' },
-      temperature: 0.2,
-      max_tokens: 800,
-    });
+    let completion;
+    try {
+      completion = await openai.chat.completions.create({
+        model: 'gpt-4-1106-preview',
+        messages: [
+          {
+            role: 'system',
+            content: CONVERSATION_SYSTEM_PROMPT,
+          },
+          ...messages,
+          docMessage,
+          elementIdsMessage,
+        ],
+        response_format: { type: 'json_object' },
+        temperature: 0.2,
+        max_tokens: 800,
+      });
+    } catch (e) {
+      await captureException(e as Error);
+      throw Boom.internal('Unable to get conversation agent response');
+    }
 
     await resourceusage.updateWorkspaceAndUserAi({
       userId: user.id,
