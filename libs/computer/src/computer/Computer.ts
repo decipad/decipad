@@ -178,9 +178,25 @@ export class Computer {
           })
         ),
         // Make sure the new request is actually different
-        distinctUntilChanged((prevReq, req) =>
-          dequal(omit(prevReq, 'results'), omit(req, 'results'))
-        ),
+        distinctUntilChanged((prevReq, req) => {
+          const isSameAsLast = dequal(
+            omit(prevReq, ['results']),
+            omit(req, ['results'])
+          );
+
+          //
+          // Side-Effect
+          //
+          // If the current program is the same as the last one,
+          // we must still resolve the promise.
+          // Otherwise it will never resolve.
+          //
+          if (isSameAsLast) {
+            req.results(this.results.getValue());
+          }
+
+          return isSameAsLast;
+        }),
         // Compute me some computes!
         dropWhileComputing(
           async (req) => {

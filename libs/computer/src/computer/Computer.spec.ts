@@ -396,6 +396,48 @@ it('can accept program bits', async () => {
   ).toMatchInlineSnapshot(`Symbol(unknown)`);
 });
 
+describe.only('It can resolve promise on `pushCompute`', () => {
+  it.only('resolves', async () => {
+    await expect(
+      computer.pushCompute({
+        program: [
+          {
+            type: 'identified-block',
+            id: 'id',
+            block: parseBlockOrThrow('Var1 = 5', 'id'),
+          },
+        ],
+      })
+    ).resolves.toBeDefined();
+  });
+
+  it('can resolve various `pushCompute` calls', async () => {
+    await expect(
+      computer.pushCompute({
+        program: [
+          {
+            type: 'identified-block',
+            id: 'id',
+            block: parseBlockOrThrow('Var1 = 5'),
+          },
+        ],
+      })
+    ).resolves.toBeDefined();
+
+    await expect(
+      computer.pushCompute({
+        program: [
+          {
+            type: 'identified-block',
+            id: 'id',
+            block: parseBlockOrThrow('Var2 = 10'),
+          },
+        ],
+      })
+    ).resolves.toBeDefined();
+  });
+});
+
 describe('tooling data', () => {
   it('Can get variables and functions available', async () => {
     await computeOnTestComputer({
