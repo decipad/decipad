@@ -16,7 +16,7 @@ import {
 } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import { fromUnixTime, format } from 'date-fns';
-import { cssVar, grey400 } from 'libs/ui/src/primitives';
+import { cssVar, grey200, grey400 } from 'libs/ui/src/primitives';
 import { Edit, Ellipsis } from 'libs/ui/src/icons';
 import { AnnotationsContext, useNotebookId } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
@@ -81,7 +81,7 @@ const annotationHeaderStyles = css(`
   grid-template-rows: auto 1fr;
   column-gap: 8px;
   row-gap: 3px;
-  border-bottom: solid 1px ${grey400.hex};
+  border-bottom: solid 1px ${grey200.hex};
   padding-bottom: 8px;
 `);
 
