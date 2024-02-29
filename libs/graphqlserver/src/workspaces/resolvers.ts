@@ -14,7 +14,7 @@ import {
 import { notifyAllWithAccessTo } from '@decipad/services/pubsub';
 import { create as createWorkspace2 } from '@decipad/services/workspaces';
 import tables from '@decipad/tables';
-import { byDesc } from '@decipad/utils';
+import { byDesc, isInternalEmail } from '@decipad/utils';
 import { UserInputError } from 'apollo-server-lambda';
 import { isAuthorized, loadUser, requireUser } from '../authorization';
 import {
@@ -203,9 +203,13 @@ const resolvers: Resolvers = {
         (w) => w === undefined
       );
 
+      // Don't block workspace creation for internal emails.
+      const isInternal = isInternalEmail(user.email);
+
       if (
         hasFreeWorkspace &&
-        (app().environment === 'production' || isUnitTesting)
+        (app().environment === 'production' || isUnitTesting) &&
+        !isInternal
       ) {
         throw Boom.forbidden(
           'User already has a free workspace. Cannot create another'
