@@ -53,9 +53,6 @@ test('Subscription edges', (ctx) => {
 
   it('cannot create another free workspace', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth(userId));
-    const bruh = await ctx.auth(userId);
-
-    console.log(bruh);
 
     await expect(
       client.mutate({
