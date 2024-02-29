@@ -1,5 +1,4 @@
 export * from './PromiseOrType';
-export * from './anon-username-generator';
 export * from './any-mapping-to-map';
 export * from './assert-defined';
 export * from './assertEqual';

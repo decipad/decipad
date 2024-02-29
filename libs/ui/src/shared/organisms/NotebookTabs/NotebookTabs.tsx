@@ -297,7 +297,7 @@ export const NotebookTabs: FC<TabsProps> = ({
       isEmbed={isEmbed}
       hasScroll={hasScroll}
       isFirstTab={filteredTabs[0]?.id === activeTabId}
-      width={aritcleContentRect?.width + 'px' ?? '100%'}
+      width={aritcleContentRect ? `${aritcleContentRect.width}px` : '100%'}
     >
       <TabsScrollWrapper ref={containerRef}>
         <TabsContainer>

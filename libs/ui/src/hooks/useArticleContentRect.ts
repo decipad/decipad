@@ -14,8 +14,7 @@ export const useArticleContentRect = () => {
     }
     setContentRect(articleRef.current.getBoundingClientRect());
     const resizeObserver = new ResizeObserver((entries) => {
-      const contentRect = entries[0].target.getBoundingClientRect();
-      setContentRect(contentRect);
+      setContentRect(entries[0].target.getBoundingClientRect());
     });
     resizeObserver.observe(articleRef.current);
 

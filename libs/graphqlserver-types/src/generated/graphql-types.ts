@@ -178,13 +178,11 @@ export type Mutation = {
   createOrUpdateSnapshot: Scalars['Boolean']['output'];
   createPad: Pad;
   createRole: Role;
-  createScenario?: Maybe<Scenario>;
   createSecret: Secret;
   createSnapshot: Scalars['Boolean']['output'];
   createUserViaMagicLink: User;
   createWorkspace: Workspace;
   deleteAnnotation?: Maybe<Annotation>;
-  deleteScenario?: Maybe<Scenario>;
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
   getCreateAttachmentForm: CreateAttachmentForm;
@@ -224,7 +222,6 @@ export type Mutation = {
   updateExternalDataSource?: Maybe<ExternalDataSource>;
   updateExtraAiAllowance?: Maybe<NewResourceQuotaLimit>;
   updatePad: Pad;
-  updateScenario?: Maybe<Scenario>;
   updateSecret: Secret;
   updateSectionInWorkspace?: Maybe<Scalars['Boolean']['output']>;
   updateSelf: User;
@@ -295,11 +292,6 @@ export type MutationCreateRoleArgs = {
 };
 
 
-export type MutationCreateScenarioArgs = {
-  padId: Scalars['String']['input'];
-};
-
-
 export type MutationCreateSecretArgs = {
   secret: SecretInput;
   workspaceId: Scalars['ID']['input'];
@@ -322,11 +314,6 @@ export type MutationCreateWorkspaceArgs = {
 
 
 export type MutationDeleteAnnotationArgs = {
-  id: Scalars['String']['input'];
-};
-
-
-export type MutationDeleteScenarioArgs = {
   id: Scalars['String']['input'];
 };
 
@@ -565,12 +552,6 @@ export type MutationUpdatePadArgs = {
 };
 
 
-export type MutationUpdateScenarioArgs = {
-  id: Scalars['String']['input'];
-  scenario_name: Scalars['String']['input'];
-};
-
-
 export type MutationUpdateSecretArgs = {
   secret: Scalars['String']['input'];
   secretId: Scalars['ID']['input'];
@@ -720,7 +701,6 @@ export type Query = {
   getExternalDataSourcesWorkspace: PagedResult;
   getNotion: Scalars['String']['output'];
   getPadById?: Maybe<Pad>;
-  getScenariosByPadId?: Maybe<Array<Maybe<Scenario>>>;
   getSubscriptionsPlans?: Maybe<Array<Maybe<SubscriptionPlan>>>;
   getWorkspaceById?: Maybe<Workspace>;
   getWorkspaceSecrets: Array<Secret>;
@@ -769,11 +749,6 @@ export type QueryGetNotionArgs = {
 export type QueryGetPadByIdArgs = {
   id: Scalars['ID']['input'];
   snapshotName?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type QueryGetScenariosByPadIdArgs = {
-  padId: Scalars['String']['input'];
 };
 
 
@@ -874,14 +849,6 @@ export type RoleInvitation = {
   id: Scalars['ID']['output'];
   role: Role;
   user: User;
-};
-
-export type Scenario = {
-  __typename?: 'Scenario';
-  id: Scalars['ID']['output'];
-  pad_id: Scalars['String']['output'];
-  scenario_name?: Maybe<Scalars['String']['output']>;
-  user_id: Scalars['String']['output'];
 };
 
 export type Secret = {
@@ -1304,7 +1271,6 @@ export type ResolversTypes = {
   RoleAccess: ResolverTypeWrapper<RoleAccess>;
   RoleInput: RoleInput;
   RoleInvitation: ResolverTypeWrapper<RoleInvitation>;
-  Scenario: ResolverTypeWrapper<Scenario>;
   Secret: ResolverTypeWrapper<Secret>;
   SecretAccess: ResolverTypeWrapper<SecretAccess>;
   SecretInput: SecretInput;
@@ -1386,7 +1352,6 @@ export type ResolversParentTypes = {
   RoleAccess: RoleAccess;
   RoleInput: RoleInput;
   RoleInvitation: RoleInvitation;
-  Scenario: Scenario;
   Secret: Secret;
   SecretAccess: SecretAccess;
   SecretInput: SecretInput;
@@ -1530,13 +1495,11 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   createOrUpdateSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateOrUpdateSnapshotArgs, 'params'>>;
   createPad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationCreatePadArgs, 'pad' | 'workspaceId'>>;
   createRole?: Resolver<ResolversTypes['Role'], ParentType, ContextType, RequireFields<MutationCreateRoleArgs, 'role'>>;
-  createScenario?: Resolver<Maybe<ResolversTypes['Scenario']>, ParentType, ContextType, RequireFields<MutationCreateScenarioArgs, 'padId'>>;
   createSecret?: Resolver<ResolversTypes['Secret'], ParentType, ContextType, RequireFields<MutationCreateSecretArgs, 'secret' | 'workspaceId'>>;
   createSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateSnapshotArgs, 'notebookId'>>;
   createUserViaMagicLink?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationCreateUserViaMagicLinkArgs, 'email'>>;
   createWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationCreateWorkspaceArgs, 'workspace'>>;
   deleteAnnotation?: Resolver<Maybe<ResolversTypes['Annotation']>, ParentType, ContextType, RequireFields<MutationDeleteAnnotationArgs, 'id'>>;
-  deleteScenario?: Resolver<Maybe<ResolversTypes['Scenario']>, ParentType, ContextType, RequireFields<MutationDeleteScenarioArgs, 'id'>>;
   doNothing?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   duplicatePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationDuplicatePadArgs, 'id' | 'targetWorkspace'>>;
   getCreateAttachmentForm?: Resolver<ResolversTypes['CreateAttachmentForm'], ParentType, ContextType, RequireFields<MutationGetCreateAttachmentFormArgs, 'fileName' | 'fileType' | 'padId'>>;
@@ -1576,7 +1539,6 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   updateExternalDataSource?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationUpdateExternalDataSourceArgs, 'dataSource' | 'id'>>;
   updateExtraAiAllowance?: Resolver<Maybe<ResolversTypes['NewResourceQuotaLimit']>, ParentType, ContextType, RequireFields<MutationUpdateExtraAiAllowanceArgs, 'paymentMethodId' | 'resourceId' | 'resourceType'>>;
   updatePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationUpdatePadArgs, 'id' | 'pad'>>;
-  updateScenario?: Resolver<Maybe<ResolversTypes['Scenario']>, ParentType, ContextType, RequireFields<MutationUpdateScenarioArgs, 'id' | 'scenario_name'>>;
   updateSecret?: Resolver<ResolversTypes['Secret'], ParentType, ContextType, RequireFields<MutationUpdateSecretArgs, 'secret' | 'secretId'>>;
   updateSectionInWorkspace?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUpdateSectionInWorkspaceArgs, 'section' | 'sectionId' | 'workspaceId'>>;
   updateSelf?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateSelfArgs, 'props'>>;
@@ -1685,7 +1647,6 @@ export type QueryResolvers<ContextType = GraphqlContext, ParentType extends Reso
   getExternalDataSourcesWorkspace?: Resolver<ResolversTypes['PagedResult'], ParentType, ContextType, RequireFields<QueryGetExternalDataSourcesWorkspaceArgs, 'page' | 'workspaceId'>>;
   getNotion?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<QueryGetNotionArgs, 'notebookId' | 'url'>>;
   getPadById?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<QueryGetPadByIdArgs, 'id'>>;
-  getScenariosByPadId?: Resolver<Maybe<Array<Maybe<ResolversTypes['Scenario']>>>, ParentType, ContextType, RequireFields<QueryGetScenariosByPadIdArgs, 'padId'>>;
   getSubscriptionsPlans?: Resolver<Maybe<Array<Maybe<ResolversTypes['SubscriptionPlan']>>>, ParentType, ContextType>;
   getWorkspaceById?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceByIdArgs, 'id'>>;
   getWorkspaceSecrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceSecretsArgs, 'workspaceId'>>;
@@ -1740,14 +1701,6 @@ export type RoleInvitationResolvers<ContextType = GraphqlContext, ParentType ext
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   role?: Resolver<ResolversTypes['Role'], ParentType, ContextType>;
   user?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
-  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type ScenarioResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Scenario'] = ResolversParentTypes['Scenario']> = {
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  pad_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  scenario_name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  user_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -2011,7 +1964,6 @@ export type Resolvers<ContextType = GraphqlContext> = {
   Role?: RoleResolvers<ContextType>;
   RoleAccess?: RoleAccessResolvers<ContextType>;
   RoleInvitation?: RoleInvitationResolvers<ContextType>;
-  Scenario?: ScenarioResolvers<ContextType>;
   Secret?: SecretResolvers<ContextType>;
   SecretAccess?: SecretAccessResolvers<ContextType>;
   Section?: SectionResolvers<ContextType>;

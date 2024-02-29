@@ -21,7 +21,6 @@ import resourceUsage from './resource-usage';
 import notion from './notion';
 import pricing from './pricing';
 import templates from './templates';
-import scenarios from './scenarios';
 
 type GraphqlModule = {
   resolvers: unknown;
@@ -48,7 +47,6 @@ const modules: GraphqlModule[] = [
   notion,
   pricing,
   annotations,
-  scenarios,
   templates,
 ];
 

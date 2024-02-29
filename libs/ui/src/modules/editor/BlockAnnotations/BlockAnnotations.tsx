@@ -23,8 +23,6 @@ import { useToast } from '@decipad/toast';
 import { Avatar, Button } from 'libs/ui/src/shared';
 import { useActiveElement } from '@decipad/react-utils';
 import { UseMutationExecute } from 'urql';
-import { useRouteParams, notebooks } from '@decipad/routing';
-import { useNavigate } from 'react-router-dom';
 import TextareaAutosize from 'react-textarea-autosize';
 import { motion } from 'framer-motion';
 import { CollapsedView } from './CollapsedView';
@@ -177,11 +175,12 @@ const AnnotationView = ({
   const [showMenu, setShowMenu] = useState(false);
   const ref = useActiveElement(() => setShowMenu(false));
   const handleDelete = useCallback(() => {
-    if (!confirm('Are you sure you want to delete this annotation?')) {
+    // eslint-disable-next-line no-alert
+    if (!window.confirm('Are you sure you want to delete this annotation?')) {
       return;
     }
     deleteAnnotation({ annotationId: id });
-  }, [deleteAnnotation]);
+  }, [deleteAnnotation, id]);
 
   return (
     <div css={annotationContainerStyles}>
@@ -237,7 +236,6 @@ const NewAnnotation = ({
   notebookId,
   showNewAnnotation,
   setShowNewAnnotation,
-  scenarioId,
 }: {
   blockId: string;
   notebookId: string;
@@ -251,15 +249,6 @@ const NewAnnotation = ({
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const routeParams = useRouteParams(notebooks({}).notebook);
-  const nav = useNavigate();
-  const notebookNav = notebooks({}).notebook;
-  const go = useCallback(
-    (params: Partial<Parameters<typeof notebookNav>[0]>, replace = false) => {
-      nav(`${notebookNav({ ...routeParams, ...params }).$}`, { replace });
-    },
-    [nav, notebookNav, routeParams]
-  );
 
   useEffect(() => {
     if (showNewAnnotation) {
@@ -289,9 +278,6 @@ const NewAnnotation = ({
     annotation,
     blockId,
     notebookId,
-    scenarioId,
-    go,
-    routeParams,
     toast,
     setShowNewAnnotation,
   ]);
@@ -398,6 +384,24 @@ export const BlockAnnotations = ({
   const { annotations, articleRef, expandedBlockId, setExpandedBlockId } = ctx;
   const offset = useVerticalOffset(articleRef, blockRef);
 
+  const [containerRect, setContainerRect] = useState<DOMRectReadOnly | null>(
+    null
+  );
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!containerRef?.current) {
+      return;
+    }
+    setContainerRect(containerRef.current.getBoundingClientRect());
+    const resizeObserver = new ResizeObserver((entries) => {
+      const contentRect = entries[0].target.getBoundingClientRect();
+      setContainerRect(contentRect);
+    });
+    resizeObserver.observe(containerRef.current);
+
+    return () => resizeObserver.disconnect();
+  }, [containerRef]);
+
   const collapsed = expandedBlockId !== blockId;
   const setCollapsed = (isCollapsed: boolean) => {
     setExpandedBlockId(isCollapsed ? null : blockId);
@@ -445,29 +449,8 @@ export const BlockAnnotations = ({
     return null;
   }
 
-  const [containerRect, setContainerRect] = useState<DOMRectReadOnly | null>(
-    null
-  );
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!containerRef?.current) {
-      return;
-    }
-    setContainerRect(containerRef.current.getBoundingClientRect());
-    const resizeObserver = new ResizeObserver((entries) => {
-      const contentRect = entries[0].target.getBoundingClientRect();
-      setContainerRect(contentRect);
-    });
-    resizeObserver.observe(containerRef.current);
-
-    return () => resizeObserver.disconnect();
-  }, [containerRef]);
-
   const overflowing = containerRect
     ? containerRect.bottom > document.documentElement.clientHeight
-      ? true
-      : false
     : false;
 
   return (
@@ -489,7 +472,7 @@ export const BlockAnnotations = ({
       {collapsed ? null : (
         <>
           {blockAnnotations.map((annotation) => {
-            if (annotation.scenario_id != ctx.scenarioId) {
+            if (annotation.scenario_id !== ctx.scenarioId) {
               return null;
             }
 

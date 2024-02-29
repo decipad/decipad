@@ -79,11 +79,11 @@ export const Notebook: FC = () => {
     }, 5000);
   }, [refetch, notebookId]);
 
+  const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
+
   if (error) {
     return getNotebookError(error);
   }
-
-  const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
 
   return (
     <EditorChangeContextProvider changeSubject={changeSubject}>

@@ -533,22 +533,6 @@ extend type Mutation {
 
   removeSelfFromRole(roleId: ID!): Boolean
 }
-type Scenario {
-  id: ID!
-  pad_id: String!
-  scenario_name: String
-  user_id: String!
-}
-
-extend type Query {
-  getScenariosByPadId(padId: String!): [Scenario]
-}
-
-extend type Mutation {
-  createScenario(padId: String!): Scenario
-  deleteScenario(id: String!): Scenario
-  updateScenario(id: String!, scenario_name: String!): Scenario
-}
 input SecretInput {
   name: String!
   secret: String!

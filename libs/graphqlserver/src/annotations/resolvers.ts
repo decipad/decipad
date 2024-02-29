@@ -52,7 +52,7 @@ const resolvers: Resolvers = {
       context
     ): Promise<AnnotationRecord> => {
       const data = await tables();
-      let { user } = context;
+      const { user } = context;
 
       // We don't want to allow anonymous user comments until scenarios have been enabled
       if (!user) {
