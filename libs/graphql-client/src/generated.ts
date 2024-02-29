@@ -1213,11 +1213,10 @@ export type CreateAnnotationMutationVariables = Exact<{
   content: Scalars['String']['input'];
   padId: Scalars['String']['input'];
   blockId: Scalars['String']['input'];
-  scenarioId?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-export type CreateAnnotationMutation = { __typename?: 'Mutation', createAnnotation?: { __typename?: 'Annotation', id: string, content: string, pad_id: string, block_id: string, scenario_id?: string | null, dateCreated: number, dateUpdated?: number | null } | null };
+export type CreateAnnotationMutation = { __typename?: 'Mutation', createAnnotation?: { __typename?: 'Annotation', id: string, content: string, pad_id: string, block_id: string, dateCreated: number, dateUpdated?: number | null } | null };
 
 export type CreateExternalDataSourceMutationVariables = Exact<{
   dataSource: ExternalDataSourceCreateInput;
@@ -2006,18 +2005,12 @@ export function useClaimNotebookMutation() {
   return Urql.useMutation<ClaimNotebookMutation, ClaimNotebookMutationVariables>(ClaimNotebookDocument);
 };
 export const CreateAnnotationDocument = gql`
-    mutation CreateAnnotation($content: String!, $padId: String!, $blockId: String!, $scenarioId: String) {
-  createAnnotation(
-    content: $content
-    padId: $padId
-    blockId: $blockId
-    scenarioId: $scenarioId
-  ) {
+    mutation CreateAnnotation($content: String!, $padId: String!, $blockId: String!) {
+  createAnnotation(content: $content, padId: $padId, blockId: $blockId) {
     id
     content
     pad_id
     block_id
-    scenario_id
     dateCreated
     dateUpdated
   }

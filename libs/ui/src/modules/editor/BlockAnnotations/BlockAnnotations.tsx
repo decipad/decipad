@@ -275,18 +275,11 @@ const NewAnnotation = ({
       content: annotation,
       blockId,
       padId: notebookId,
-      scenarioId,
     });
     if (res.error) {
       toast.error('Error creating annotation');
       setStatus('error');
       return;
-    }
-    const createdAnnotation = res.data?.createAnnotation;
-    if (createdAnnotation?.scenario_id) {
-      if (routeParams.scenario !== createdAnnotation.scenario_id) {
-        go({ scenario: createdAnnotation.scenario_id }, true);
-      }
     }
     setStatus('idle');
     setAnnotation('');

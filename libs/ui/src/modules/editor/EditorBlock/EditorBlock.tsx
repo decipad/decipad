@@ -104,7 +104,7 @@ interface EditorBlockProps {
   // such, we'll allow it to receive an arbitrary amount of props in order to facilitate said
   // integration.
   readonly [prop: string]: unknown;
-  readonly onAnnotation: () => void;
+  readonly onAnnotation?: () => void;
 }
 
 const editorBlockOffset = 30;
@@ -134,7 +134,7 @@ export const EditorBlock: React.FC<EditorBlockProps> = forwardRef<
       data-type={blockKind}
       ref={ref}
     >
-      {readOnly && showCommentButton && (
+      {readOnly && showCommentButton && onAnnotation && (
         <ReadOnlyCommentButton onAnnotation={onAnnotation} />
       )}
       {children}

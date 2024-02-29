@@ -1,6 +1,5 @@
 import { isServerSideRendering } from '@decipad/support';
 import {
-  Annotations,
   EditorIcon,
   EditorPlaceholder,
   GlobalThemeStyles,
@@ -49,7 +48,6 @@ const Playground: React.FC = () => {
         </div>
       }
       articleRef={articleRef}
-      annotations={<Annotations />}
       sidebar={null}
       tabs={null}
       isEmbed={false}

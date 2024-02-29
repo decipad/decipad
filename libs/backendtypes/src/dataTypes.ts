@@ -29,9 +29,11 @@ export type User = {
 
 export type AnonUser = {
   id: ID;
+  createdAt: number;
   name: string;
-  pad_id: string;
   image?: string | null;
+  last_login?: number;
+  first_login?: number;
 };
 
 export interface UserInput {
