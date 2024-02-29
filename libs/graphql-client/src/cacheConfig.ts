@@ -27,6 +27,7 @@ import {
 import * as schema from './schema.generated.json';
 import { nanoid } from 'nanoid';
 import { PublishedVersionName } from './PublishedStates';
+import { Session } from 'next-auth';
 
 const PUBLISHED_SNAPSHOT = PublishedVersionName.Published;
 
@@ -109,7 +110,7 @@ function getPadId(pad: Pad) {
   return `${pad.id}-section-${pad.sectionId}`;
 }
 
-export const graphCacheConfig: GraphCacheConfig = {
+export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
   schema: schema as GraphCacheConfig['schema'],
   keys: {
     Pad(data) {
@@ -153,6 +154,17 @@ export const graphCacheConfig: GraphCacheConfig = {
         dateUpdated: new Date().getTime(),
         content: args.content,
         pad_id: args.padId,
+        scenario_id: null,
+        ...(session?.user
+          ? {
+              user: {
+                __typename: 'AnnotationUser',
+                id: session.user.email ?? '',
+                username: session.user.name ?? '',
+                avatar: session.user.image ?? '',
+              },
+            }
+          : {}),
       };
       return value;
     },
@@ -178,7 +190,7 @@ export const graphCacheConfig: GraphCacheConfig = {
           }
         );
       },
-      createAnnotation: (_result, args, cache) => {
+      createAnnotation: (result, args, cache) => {
         cache.updateQuery<
           GetNotebookAnnotationsQuery,
           GetNotebookAnnotationsQueryVariables
@@ -194,14 +206,21 @@ export const graphCacheConfig: GraphCacheConfig = {
             if (!data.getAnnotationsByPadId) {
               data.getAnnotationsByPadId = [];
             }
+            if (!result.createAnnotation) {
+              throw new Error('Annotation should not be null.');
+            }
+            const { user } = result.createAnnotation;
+            if (!user) {
+              throw new Error('User should not be null.');
+            }
 
             data.getAnnotationsByPadId.push({
-              __typename: 'Annotation',
-              id: nanoid(),
               dateCreated: new Date().getTime(),
+              content: args.content,
               pad_id: args.padId,
               block_id: args.blockId,
-              content: args.content,
+              id: nanoid(),
+              ...result.createAnnotation, // We're relying on the spread to override keys, so don't move it from the bottom
             });
             return data;
           }
@@ -540,4 +559,4 @@ export const graphCacheConfig: GraphCacheConfig = {
       },
     },
   },
-};
+});

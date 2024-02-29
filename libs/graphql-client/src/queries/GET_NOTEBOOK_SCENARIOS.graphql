@@ -1,7 +1,0 @@
-query getNotebookScenarios($padId: String!) {
-  getScenariosByPadId(padId: $padId) {
-    id
-    scenario_name
-    pad_id
-  }
-}

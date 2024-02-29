@@ -1,7 +1,0 @@
-mutation UpdateScenario($scenarioId: String!, $scenarioName: String!) {
-  updateScenario(id: $scenarioId, scenario_name: $scenarioName) {
-    id
-    pad_id
-    scenario_name
-  }
-}

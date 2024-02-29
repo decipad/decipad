@@ -12,6 +12,8 @@ import {
   fetchExchange,
 } from 'urql';
 import { graphCacheConfig } from '../cacheConfig';
+import { Session } from 'next-auth';
+import { useSession } from 'next-auth/react';
 
 const isServerSide = typeof window === 'undefined';
 
@@ -30,7 +32,7 @@ const ssrExchange = createSsrExchange({
     : undefined,
 });
 
-const defaultClientOpts = () => {
+const defaultClientOpts = (session?: Session) => {
   return {
     url: new URL(`/graphql`, window.location.origin).toString(),
     fetchOptions: {
@@ -41,7 +43,7 @@ const defaultClientOpts = () => {
     suspense: true, // React Suspense
     exchanges: [
       devtoolsExchange,
-      cacheExchange(graphCacheConfig),
+      cacheExchange(graphCacheConfig(session)),
       ssrExchange,
       fetchExchange,
     ],
@@ -54,10 +56,12 @@ interface GraphqlProviderProps {
 
 export const GraphqlProvider: FC<GraphqlProviderProps> = ({ children }) => {
   const { search } = useLocation();
+  const session = useSession();
+
   const clientOpts = useMemo(() => {
     const params = new URLSearchParams(search);
     const secret = params.get('secret');
-    return produce(defaultClientOpts(), (opts) => {
+    return produce(defaultClientOpts(session.data ?? undefined), (opts) => {
       if (secret) {
         // eslint-disable-next-line no-param-reassign
         opts.fetchOptions.headers = {
@@ -66,7 +70,7 @@ export const GraphqlProvider: FC<GraphqlProviderProps> = ({ children }) => {
         };
       }
     });
-  }, [search]);
+  }, [search, session.data]);
 
   const client = useMemo(
     () => createClient(clientOpts as ClientOptions),

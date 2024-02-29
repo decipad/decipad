@@ -1,7 +1,0 @@
-mutation CreateScenario($padId: String!) {
-  createScenario(padId: $padId) {
-    id
-    pad_id
-    scenario_name
-  }
-}

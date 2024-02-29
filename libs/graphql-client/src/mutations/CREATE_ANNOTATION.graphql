@@ -10,5 +10,10 @@ mutation CreateAnnotation(
     block_id
     dateCreated
     dateUpdated
+    user {
+      id
+      username
+      avatar
+    }
   }
 }

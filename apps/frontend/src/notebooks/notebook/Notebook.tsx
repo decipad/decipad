@@ -67,6 +67,7 @@ export const Notebook: FC = () => {
       notebookId,
     },
   });
+  console.log('annotations', annotations);
 
   useEffect(() => {
     setInterval(() => {
