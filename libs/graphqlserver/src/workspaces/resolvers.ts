@@ -203,7 +203,9 @@ const resolvers: Resolvers = {
         (w) => w === undefined
       );
 
+      //
       // Don't block workspace creation for internal emails.
+      //
       const isInternal = isInternalEmail(user.email);
 
       if (
