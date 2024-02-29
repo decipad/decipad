@@ -15,7 +15,7 @@ import {
   AutoCompleteMenu as UIAutoCompleteMenu,
 } from '@decipad/ui';
 import sortBy from 'lodash/sortBy';
-import { ComponentProps, useCallback, useState } from 'react';
+import { ComponentProps, useCallback, useRef, useState } from 'react';
 import { useFocused, useSelected } from 'slate-react';
 import { commitAutocompleteItem } from './commitAutocompleteItem';
 import { useTableCaption } from './useTableCaption';
@@ -65,11 +65,12 @@ export const AutoCompleteMenu: PlateComponent<{
   );
 
   const [menuSuppressed, setMenuSuppressed] = useState(false);
+  const menuOpenRef = useRef(false);
   const showAutoComplete = selected && focused && word && !menuSuppressed;
 
   const onGlobalKeyDown = useCallback(
     (event: KeyboardEvent) => {
-      if (showAutoComplete && !event.shiftKey) {
+      if (showAutoComplete && menuOpenRef.current && !event.shiftKey) {
         switch (event.key) {
           case 'Escape':
             setMenuSuppressed(true);
@@ -100,6 +101,7 @@ export const AutoCompleteMenu: PlateComponent<{
           filterItems={filterItems}
           blockId={variableInfo?.blockId ?? ''}
           onExecuteItem={onExecuteItem}
+          openRef={menuOpenRef}
         />
         {children}
       </span>
@@ -112,9 +114,7 @@ export const AutoCompleteMenu: PlateComponent<{
 /** Subscribes to getNamesDefined$ only when necessary */
 const AutoCompleteWrapper = ({
   blockId,
-  search,
-  filterItems,
-  onExecuteItem,
+  ...props
 }: { blockId: string } & Omit<
   ComponentProps<typeof UIAutoCompleteMenu>,
   'identifiers'
@@ -134,10 +134,8 @@ const AutoCompleteWrapper = ({
   return (
     <UIAutoCompleteMenu
       isInTable={isInTable}
-      search={search}
-      filterItems={filterItems}
       identifiers={identifiers}
-      onExecuteItem={onExecuteItem}
+      {...props}
     />
   );
 };

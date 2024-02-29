@@ -10,6 +10,7 @@ import {
   type ComponentProps,
   type FC,
   type MouseEventHandler,
+  type MutableRefObject,
   useCallback,
   useContext,
   useEffect,
@@ -69,6 +70,7 @@ export interface AutoCompleteMenuProps {
     ref?: SmartRefDecoration
   ) => void;
   readonly result?: string | null;
+  readonly openRef?: MutableRefObject<boolean>;
 }
 
 const groupItems = (g: AutoCompleteGroup) => g.items;
@@ -101,6 +103,7 @@ export const AutoCompleteMenu = ({
   filterItems = defaultFilterItems,
   onExecuteItem,
   result = '',
+  openRef,
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const clientEvent = useContext(ClientEventsContext);
 
@@ -229,12 +232,15 @@ export const AutoCompleteMenu = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isResult, matchingIdentifiers]);
 
-  if (allItems.length === 0) {
-    return null;
+  const open = allItems.length > 0;
+
+  if (openRef) {
+    // eslint-disable-next-line no-param-reassign
+    openRef.current = open;
   }
 
   return (
-    <Popover open={true}>
+    <Popover open={open}>
       <PopoverAnchor asChild>
         <span />
       </PopoverAnchor>
