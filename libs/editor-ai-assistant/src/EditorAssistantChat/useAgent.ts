@@ -8,10 +8,12 @@ import {
   useAiUsage,
   useComputer,
 } from '@decipad/react-contexts';
+import * as Sentry from '@sentry/react';
 import { useCallback, useContext, useRef } from 'react';
 
 import { nanoid } from 'nanoid';
 
+import { useActiveEditor } from '@decipad/editor-hooks';
 import {
   Action,
   GenericSummaryResult,
@@ -21,9 +23,8 @@ import {
 } from '@decipad/notebook-open-api';
 import { EditorController } from '@decipad/notebook-tabs';
 import { parseIntegration } from '@decipad/utils';
-import { useRemoteAgent } from './useRemoteAgent';
-import { useActiveEditor } from '@decipad/editor-hooks';
 import { objectToHumanReadableString } from './helpers';
+import { useRemoteAgent } from './useRemoteAgent';
 
 type AgentParams = {
   notebookId: string;
@@ -162,7 +163,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
                 const newEvent = {
                   id: nanoid(),
                   content: `Error: ${(err as Error).message}`,
-                  uiContent: 'Unknown error occurred',
+                  uiContent: `${(err as Error).message}`,
                   function_call: functionCall,
                   result: JSON.stringify(err),
                 };
@@ -285,13 +286,15 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           }
         }
       } catch (err) {
+        console.error(err);
+
         // We show a different error message if the user has ran out of AI credits
         if (err instanceof DOMException && err.name === 'QuotaExceededError') {
           handleDeleteMessage(eventMessage.id);
           handleAddMessage({
             type: 'event',
             id: nanoid(),
-            content: "Sorry, you've ran out of AI credits.",
+            content: 'No credits left. Buy more to continue',
             timestamp: Date.now(),
             replyTo: userMessage.id,
             status: 'ui-only-error',
@@ -305,7 +308,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
             handleAddMessage({
               type: 'event',
               id: nanoid(),
-              content: `AI generation run cancelled by user.`,
+              content: `Cancelled by user.`,
               timestamp: Date.now(),
               replyTo: userMessage.id,
               status: 'error',
@@ -322,12 +325,15 @@ export const useAgent = ({ notebookId }: AgentParams) => {
         } else {
           handleDeleteMessage(eventMessage.id);
         }
+        Sentry.captureException(err, {
+          level: 'error',
+        });
         handleAddMessage({
           type: 'event',
           id: nanoid(),
           content: `Error: ${(err as Error).message}`,
           uiContent:
-            "Sorry, but there was an error. You can retry, hopefully it won't happen again.",
+            'We encountered an error on our end. Please feel free to retry, or use the chat icon to submit an error to our dev team.',
           timestamp: Date.now(),
           replyTo: userMessage.id,
           status: 'error',

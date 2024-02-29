@@ -12,6 +12,7 @@ import {
 } from '../../../shared';
 import {
   Delete,
+  Download,
   DragHandle,
   Duplicate,
   Hide,
@@ -21,8 +22,13 @@ import {
   Sparkles,
   Switch,
 } from '../../../icons';
-import * as icons from '../../../icons';
-import { componentCssVars, cssVar, p12Medium } from '../../../primitives';
+import * as userIcons from '../../../icons/user-icons';
+import {
+  componentCssVars,
+  cssVar,
+  p12Medium,
+  p12Regular,
+} from '../../../primitives';
 import { editorLayout } from '../../../styles';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { hideOnPrint } from '../../../styles/editor-layout';
@@ -101,6 +107,7 @@ interface BlockDragHandleProps {
   };
   readonly isDownloadable?: boolean;
   readonly onDownload?: () => void;
+  readonly needsUpgrade?: boolean;
 }
 
 export const BlockDragHandle = ({
@@ -123,6 +130,7 @@ export const BlockDragHandle = ({
   aiPanel,
   isDownloadable = false,
   onDownload = noop,
+  needsUpgrade = false,
 }: BlockDragHandleProps): ReturnType<FC> => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -173,6 +181,8 @@ export const BlockDragHandle = ({
     </button>
   );
 
+  const downloadMenuItem = <p>Download as CSV</p>;
+
   const aiButton = aiPanel ? (
     <MenuItem icon={<Sparkles />} onSelect={aiPanel.toggle} isNew>
       AI assistance
@@ -214,7 +224,7 @@ export const BlockDragHandle = ({
               }
             >
               {tabs.map((t, i) => {
-                const TabIcon = icons[t.icon || 'Receipt'];
+                const TabIcon = userIcons[t.icon || 'FileText'];
                 return (
                   <MenuItem
                     key={t.id}
@@ -229,8 +239,22 @@ export const BlockDragHandle = ({
             </MenuList>
           )}
           {isDownloadable && (
-            <MenuItem icon={<icons.Download />} onSelect={onDownload}>
-              Download as CSV
+            <MenuItem
+              icon={<Download />}
+              onSelect={onDownload}
+              disabled={needsUpgrade}
+            >
+              {!needsUpgrade && downloadMenuItem}
+              {needsUpgrade && (
+                <Tooltip trigger={downloadMenuItem} side="right">
+                  <div css={{ width: '140px' }}>
+                    <p css={toolTipTitle}>Unlock CSV downloads</p>
+                    <p css={tooltipContent}>
+                      Upgrade your plan to unlock all the features
+                    </p>
+                  </div>
+                </Tooltip>
+              )}
             </MenuItem>
           )}
           {children}
@@ -274,6 +298,16 @@ export const BlockDragHandle = ({
     </div>
   );
 };
+
+const toolTipTitle = css(p12Medium, {
+  textAlign: 'center',
+  color: componentCssVars('TooltipText'),
+});
+const tooltipContent = css(p12Regular, {
+  marginTop: '6px',
+  color: componentCssVars('TooltipTextSecondary'),
+  textAlign: 'center',
+});
 
 const EyeLabel = () => (
   <div css={eyeLabelStyles} contentEditable={false}>
