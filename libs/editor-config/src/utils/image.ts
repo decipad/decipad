@@ -18,27 +18,31 @@ export const getTrailingImage = (
   const root = unified()
     .use(remarkParse)
     .parse(textPotentiallyEndingWithImage) as Root;
-  visit<Image>(root as Parameters<typeof visit>[0], 'image', (image) => {
-    if (image.type !== 'image') {
-      return visit.CONTINUE;
-    }
-    const startOffset = image.position!.start.offset!;
-    const endOffset = image.position!.end.offset!;
+  visit<Image, 'image'>(
+    root as Parameters<typeof visit>[0],
+    'image',
+    (image) => {
+      if (image.type !== 'image') {
+        return CONTINUE;
+      }
+      const startOffset = image.position!.start.offset!;
+      const endOffset = image.position!.end.offset!;
 
-    if (
-      image.type !== 'image' ||
-      endOffset !== textPotentiallyEndingWithImage.length
-    ) {
-      return CONTINUE;
-    }
+      if (
+        image.type !== 'image' ||
+        endOffset !== textPotentiallyEndingWithImage.length
+      ) {
+        return CONTINUE;
+      }
 
-    result = {
-      startOffset,
-      url: image.url,
-      alt: image.alt || undefined,
-    };
-    return EXIT;
-  });
+      result = {
+        startOffset,
+        url: image.url,
+        alt: image.alt || undefined,
+      };
+      return EXIT;
+    }
+  );
 
   return result;
 };
