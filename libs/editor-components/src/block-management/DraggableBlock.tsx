@@ -242,8 +242,19 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const onCopyHref = useCallback(() => {
       const url = new URL(window.location.toString());
-      url.hash = element.id;
-      copyToClipboard(url.toString());
+
+      let { pathname } = url;
+      const hash = element.id;
+
+      const pathSegments = pathname.split('/');
+      if (pathSegments.length > 2) {
+        pathSegments.splice(-1, 1);
+        pathname = pathSegments.join('/');
+      }
+
+      const newUrl = `${url.origin}${pathname}#${hash}`;
+      copyToClipboard(newUrl);
+
       event({
         type: 'action',
         action: 'copy block href',
