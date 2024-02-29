@@ -26,11 +26,13 @@ const Annotations = () => {
         ctx?.setExpandedBlockId(null);
       }}
     >
-      {(!ctx || ctx.annotations.length === 0) && (
-        <div css={noCommentsStyles}>
-          This document doesn't have any comments yet.
-        </div>
-      )}
+      {(!ctx || ctx.annotations.length === 0) &&
+        // Hide message if user is in the process of creating the first comment.
+        ctx?.expandedBlockId === null && (
+          <div css={noCommentsStyles}>
+            This document doesn't have any comments yet.
+          </div>
+        )}
     </div>
   );
 };
