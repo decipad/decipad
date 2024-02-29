@@ -80,6 +80,7 @@ export {
   currencyUnits,
   deserializeType,
   getUnitByName,
+  parseBlockOrThrow,
   InferError,
   materializeOneResult,
   serializeType,

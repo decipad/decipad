@@ -122,7 +122,7 @@ export const parseCell = async (
     cellType = { kind: 'number', unit: null };
   }
 
-  if (!parseSimpleValue(text)) {
+  if (!parseSimpleValue(text) && cellType.kind !== 'date') {
     const exp = parseExpressionOrThrow(text);
     let allRefsExist = true;
 
