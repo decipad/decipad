@@ -16,7 +16,7 @@ interface SubscriptionPlan {
   currency?: string | null;
   description?: string | null;
   documentGuests?: boolean | null;
-  publishControls?: boolean | null;
+  publishingControls?: boolean | null;
   credits?: number | null;
   seats?: number | null;
   queries?: number | null;
@@ -65,7 +65,7 @@ export const AfterSubscriptionPayment: FC<AfterSubscriptionPaymentProps> = ({
         <Styled.Label>Document guests</Styled.Label>
         <p>{currentPlan.documentGuests ? '\u2714' : '-'}</p>
         <Styled.Label>Publish Controls</Styled.Label>
-        <p>{currentPlan.publishControls ? '\u2714' : '-'}</p>
+        <p>{currentPlan.publishingControls ? '\u2714' : '-'}</p>
       </Styled.PlanConfirmationDetails>
       <Button type="primaryBrand" onClick={handleContinueButton}>
         Continue

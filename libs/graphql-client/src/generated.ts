@@ -713,6 +713,7 @@ export type QueryGetPadByIdArgs = {
 
 export type QueryGetStripePaymentIntentInfoArgs = {
   priceId: Scalars['ID']['input'];
+  workspaceId: Scalars['ID']['input'];
 };
 
 
@@ -1509,6 +1510,7 @@ export type GetNotionQuery = { __typename?: 'Query', getNotion: string };
 
 export type GetStripePaymentIntentInfoQueryVariables = Exact<{
   priceId: Scalars['ID']['input'];
+  workspaceId: Scalars['ID']['input'];
 }>;
 
 
@@ -2474,8 +2476,8 @@ export function useGetNotionQuery(options: Omit<Urql.UseQueryArgs<GetNotionQuery
   return Urql.useQuery<GetNotionQuery, GetNotionQueryVariables>({ query: GetNotionDocument, ...options });
 };
 export const GetStripePaymentIntentInfoDocument = gql`
-    query getStripePaymentIntentInfo($priceId: ID!) {
-  getStripePaymentIntentInfo(priceId: $priceId) {
+    query getStripePaymentIntentInfo($priceId: ID!, $workspaceId: ID!) {
+  getStripePaymentIntentInfo(priceId: $priceId, workspaceId: $workspaceId) {
     clientSecret
   }
 }

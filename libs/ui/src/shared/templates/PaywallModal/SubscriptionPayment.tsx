@@ -2,11 +2,15 @@ import { FC, useCallback } from 'react';
 import * as Styled from './styles';
 import format from 'date-fns/format';
 import { Divider } from '../../atoms';
-import { Elements } from '@stripe/react-stripe-js';
+import {
+  //Elements,
+  EmbeddedCheckout,
+  EmbeddedCheckoutProvider,
+} from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { env } from '@decipad/utils';
-import { SubscriptionPaymentForm } from './SubscriptionPaymentForm';
+//import { SubscriptionPaymentForm } from './SubscriptionPaymentForm';
 import { useGetStripePaymentIntentInfoQuery } from '@decipad/graphql-client';
+import { env } from '@decipad/utils';
 
 interface SubscriptionPlan {
   id: string;
@@ -21,20 +25,23 @@ interface SubscriptionPlan {
   queries?: number | null;
   storage?: number | null;
   documentGuests?: boolean | null;
-  publishControls?: boolean | null;
+  publishingControls?: boolean | null;
 }
 
 interface SubscriptionPaymentProps {
   selectedPlan: SubscriptionPlan;
+  workspaceId: string;
   handlePaymentButton: (paymentStatus: string) => void;
   handleBackButton: () => void;
 }
 
 export const SubscriptionPayment: FC<SubscriptionPaymentProps> = ({
   selectedPlan,
+  workspaceId,
   handlePaymentButton,
   handleBackButton,
 }) => {
+  const stripePromise = loadStripe(env.VITE_STRIPE_API_KEY);
   const { price, currency } = selectedPlan;
   const formatPrice = useCallback((p: number, c?: string | null) => {
     return new Intl.NumberFormat('en-US', {
@@ -45,7 +52,7 @@ export const SubscriptionPayment: FC<SubscriptionPaymentProps> = ({
   }, []);
 
   const [stripeResult] = useGetStripePaymentIntentInfoQuery({
-    variables: { priceId: selectedPlan.id },
+    variables: { priceId: selectedPlan.id, workspaceId },
   });
 
   const clientSecret =
@@ -53,14 +60,15 @@ export const SubscriptionPayment: FC<SubscriptionPaymentProps> = ({
 
   const formatedDate = format(new Date(), 'd MMMM y');
 
-  const stripePromise = loadStripe(env.VITE_STRIPE_API_KEY);
-
   const stripeOptions = {
     clientSecret: clientSecret,
-    appearance: {
-      variables: {
-        fontSizeBase: '13px',
-      },
+    // appearance: {
+    //   variables: {
+    //     fontSizeBase: '13px',
+    //   },
+    // },
+    onComplete: () => {
+      handlePaymentButton('success');
     },
   };
 
@@ -92,28 +100,25 @@ export const SubscriptionPayment: FC<SubscriptionPaymentProps> = ({
           <Styled.Label>Document guests</Styled.Label>
           <p>{selectedPlan.documentGuests ? '\u2714' : '-'}</p>
           <Styled.Label>Publish Controls</Styled.Label>
-          <p>{selectedPlan.publishControls ? '\u2714' : '-'}</p>
+          <p>{selectedPlan.publishingControls ? '\u2714' : '-'}</p>
         </Styled.PlanDetailsPayment>
       </Styled.SelectedPlanContainer>
       <Styled.PaymentMethodTitle>Payment Method</Styled.PaymentMethodTitle>
       <Styled.PaymentFormWrapper>
-        <Elements stripe={stripePromise} options={stripeOptions}>
-          <SubscriptionPaymentForm
-            handlePaymentButton={handlePaymentButton}
-            clientSecret={stripeOptions.clientSecret || ''}
-            handleBackButton={handleBackButton}
-          />
-        </Elements>
-      </Styled.PaymentFormWrapper>
-    </div>
-  );
-};
-/*
-This works!!
-<EmbeddedCheckoutProvider
+        <EmbeddedCheckoutProvider
           stripe={stripePromise}
           options={stripeOptions}
         >
           <EmbeddedCheckout />
         </EmbeddedCheckoutProvider>
-*/
+        {/* <Elements stripe={stripePromise} options={stripeOptions}>
+          <SubscriptionPaymentForm
+            handlePaymentButton={handlePaymentButton}
+            clientSecret={stripeOptions.clientSecret || ''}
+            handleBackButton={handleBackButton}
+          />
+        </Elements> */}
+      </Styled.PaymentFormWrapper>
+    </div>
+  );
+};

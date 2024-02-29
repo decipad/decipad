@@ -138,6 +138,7 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
 
 export const getStripePaymentIntent = async (
   priceId: string,
+  workspaceId: string,
   user?: User,
   event: APIGatewayProxyEventV2
 ) => {
@@ -154,7 +155,12 @@ export const getStripePaymentIntent = async (
       `Price ${priceId} not found. Please check your config or Stripe dashboard`
     );
   }
-  const { currency, unit_amount } = priceObject;
+  const { metadata } = priceObject;
+
+  console.log(
+    '\n\n???????????????????????????????????`\n\n',
+    JSON.stringify(priceObject)
+  );
 
   const customerListPerEmail = (
     await stripe.customers.list({ email: email ?? '' })
@@ -197,8 +203,10 @@ export const getStripePaymentIntent = async (
           quantity: 1,
         },
       ],
-      customer_email: email ?? '',
       ui_mode: 'embedded',
+      metadata,
+      client_reference_id: workspaceId,
+      allow_promotion_codes: true,
     });
 
   /* track analytics event here*/

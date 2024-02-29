@@ -9,9 +9,9 @@ const resolvers: Resolvers = {
   Query: {
     getCreditsPlans: getPlansForCredits,
     getSubscriptionsPlans: getPlansForSubscriptions,
-    async getStripePaymentIntentInfo(_, { priceId }, context) {
+    async getStripePaymentIntentInfo(_, { priceId, workspaceId }, context) {
       const { user, event } = context;
-      return getStripePaymentIntent(priceId, user, event);
+      return getStripePaymentIntent(priceId, workspaceId, user, event);
     },
   },
 };

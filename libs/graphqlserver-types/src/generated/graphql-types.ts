@@ -712,6 +712,7 @@ export type QueryGetPadByIdArgs = {
 
 export type QueryGetStripePaymentIntentInfoArgs = {
   priceId: Scalars['ID']['input'];
+  workspaceId: Scalars['ID']['input'];
 };
 
 
@@ -1589,7 +1590,7 @@ export type QueryResolvers<ContextType = GraphqlContext, ParentType extends Reso
   getExternalDataSourcesWorkspace?: Resolver<ResolversTypes['PagedResult'], ParentType, ContextType, RequireFields<QueryGetExternalDataSourcesWorkspaceArgs, 'page' | 'workspaceId'>>;
   getNotion?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<QueryGetNotionArgs, 'notebookId' | 'url'>>;
   getPadById?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<QueryGetPadByIdArgs, 'id'>>;
-  getStripePaymentIntentInfo?: Resolver<Maybe<ResolversTypes['PaymentIntentInfo']>, ParentType, ContextType, RequireFields<QueryGetStripePaymentIntentInfoArgs, 'priceId'>>;
+  getStripePaymentIntentInfo?: Resolver<Maybe<ResolversTypes['PaymentIntentInfo']>, ParentType, ContextType, RequireFields<QueryGetStripePaymentIntentInfoArgs, 'priceId' | 'workspaceId'>>;
   getSubscriptionsPlans?: Resolver<Maybe<Array<Maybe<ResolversTypes['SubscriptionPlan']>>>, ParentType, ContextType>;
   getWorkspaceById?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceByIdArgs, 'id'>>;
   getWorkspaceSecrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceSecretsArgs, 'workspaceId'>>;

@@ -425,7 +425,7 @@ type PaymentIntentInfo {
 extend type Query {
   getCreditsPlans: CreditsPlan
   getSubscriptionsPlans: [SubscriptionPlan]
-  getStripePaymentIntentInfo(priceId: ID!): PaymentIntentInfo
+  getStripePaymentIntentInfo(priceId: ID!, workspaceId: ID!): PaymentIntentInfo
 }
 extend type Mutation {
   createUserViaMagicLink(email: String!): User!

@@ -17,7 +17,6 @@ export const processSessionComplete = async (
 ) => {
   const {
     client_reference_id,
-    payment_link,
     payment_status,
     customer_details,
     subscription,
@@ -28,7 +27,6 @@ export const processSessionComplete = async (
     await subscriptions.createWorkspaceSubscription({
       subscription,
       client_reference_id,
-      payment_link,
       payment_status,
       customer_details,
       metadata,
@@ -199,18 +197,13 @@ export const processInvoiceCreated = async (event: Stripe.Event) => {
   };
 };
 
-export const processPaymentIntentSucceeded = async (
-  req: APIGatewayProxyEventV2,
-  event: Stripe.Event
-) => {
-  console.log(
-    '=============================================\n Stripe event',
-    event,
-    '\n=================================================='
-  );
+// export const processPaymentIntentSucceeded = async (
+//   req: APIGatewayProxyEventV2,
+//   event: Stripe.Event
+// ) => {
 
-  return {
-    statusCode: 200,
-    body: 'webhook succeeded! Payment succeeded',
-  };
-};
+//   return {
+//     statusCode: 200,
+//     body: 'webhook succeeded! Payment succeeded',
+//   };
+// };

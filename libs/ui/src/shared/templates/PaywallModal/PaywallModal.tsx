@@ -8,6 +8,8 @@ import { workspaces } from '@decipad/routing';
 import { SubscriptionPlansList } from './SubscriptionPlansList';
 import { SubscriptionPayment } from './SubscriptionPayment';
 import { AfterSubscriptionPayment } from './AfterSubscriptionPayment';
+import { loadStripe } from '@stripe/stripe-js';
+import { env } from '@decipad/utils';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   workspaceId: string;
@@ -31,7 +33,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const params = useRouteParams(
     workspaces({}).workspace({ workspaceId }).upgrade
   );
-
   const isCreatingNewWorkspace = !!params.newWorkspace;
 
   const hideFreePlan = !hasFreeWorkspaceSlot && isCreatingNewWorkspace;
@@ -100,6 +101,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
           selectedPlan={selectPlanInfo}
           handlePaymentButton={onConfirmPayment}
           handleBackButton={() => setCurrentStage('choose-plan')}
+          workspaceId={workspaceId}
         />
       ) : (
         <></>

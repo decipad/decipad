@@ -175,22 +175,18 @@ const nonNegativeString = z.preprocess(
 
 const metadataValidator = z.object({
   key: planValidator,
-
   credits: nonNegativeString,
   seats: nonNegativeString,
   storage: nonNegativeString,
   queries: nonNegativeString,
+  paymentLink: nonNegativeString,
 });
 
 type StripeOptions = {
   metadata: unknown;
 } & Pick<
   Stripe.Checkout.Session,
-  | 'client_reference_id'
-  | 'payment_status'
-  | 'payment_link'
-  | 'customer_details'
-  | 'subscription'
+  'client_reference_id' | 'payment_status' | 'customer_details' | 'subscription'
 >;
 
 /**
@@ -205,7 +201,6 @@ export function getMetadata(
 export async function createWorkspaceSubscription({
   subscription,
   client_reference_id,
-  payment_link,
   payment_status,
   customer_details,
   metadata,
@@ -233,8 +228,7 @@ export async function createWorkspaceSubscription({
     throw Boom.badRequest('Webhook error: customer email was invalid');
   }
 
-  const paymentLink =
-    typeof payment_link === 'string' ? payment_link : payment_link?.id;
+  const paymentLink = validateMetadata.paymentLink;
   if (paymentLink == null) {
     throw Boom.badRequest('Webhook error: Payment link cannot be null');
   }
