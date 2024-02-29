@@ -25,3 +25,18 @@ it('returns falsy for other emails', () => {
   expect(isInternalEmail('some@email.co')).toBeFalsy();
   expect(isInternalEmail('a@b.c')).toBeFalsy();
 });
+
+it('returns false for dev+number.decipad.com emails', () => {
+  expect(isInternalEmail('dev@decipad.com')).toBeFalsy();
+  expect(isInternalEmail('dev+2@decipad.com')).toBeFalsy();
+  expect(isInternalEmail('dev+123@decipad.com')).toBeFalsy();
+  expect(isInternalEmail('dev+3333@decipad.com')).toBeFalsy();
+  expect(isInternalEmail('dev+812398@decipad.com')).toBeFalsy();
+});
+
+it('returns true for similar dev+number.decipad.com emails', () => {
+  expect(isInternalEmail('dev+@decipad.com')).toBeTruthy();
+  expect(isInternalEmail('dev+notanumber@decipad.com')).toBeTruthy();
+  expect(isInternalEmail('dev+!@decipad.com')).toBeTruthy();
+  expect(isInternalEmail('dev+nine@decipad.com')).toBeTruthy();
+});
