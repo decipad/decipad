@@ -11,6 +11,7 @@ import {
   MenuList,
 } from '../../../shared';
 import {
+  Comments,
   Delete,
   Download,
   DragHandle,
@@ -261,7 +262,7 @@ export const BlockDragHandle = ({
           )}
           {children}
           {!isMultipleSelection ? aiButton : null}
-          <MenuItem icon={<icons.Comments />} onSelect={onAnnotation}>
+          <MenuItem icon={<Comments />} onSelect={onAnnotation}>
             Comment
           </MenuItem>
           <MenuItem disabled>
