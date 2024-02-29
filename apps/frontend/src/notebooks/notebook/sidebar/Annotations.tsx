@@ -7,6 +7,14 @@ const containerStyles = css({
   position: 'relative',
 });
 
+const noCommentsStyles = css({
+  padding: 16,
+  textAlign: 'center',
+  height: 'calc(100vh - 81px)',
+  display: 'flex',
+  alignItems: 'center',
+});
+
 const Annotations = () => {
   const ctx = useContext(AnnotationsContext);
 
@@ -19,12 +27,7 @@ const Annotations = () => {
       }}
     >
       {(!ctx || ctx.annotations.length === 0) && (
-        <div
-          css={css`
-            padding: 16px;
-            text-align: center;
-          `}
-        >
+        <div css={noCommentsStyles}>
           This document doesn't have any comments yet.
         </div>
       )}
