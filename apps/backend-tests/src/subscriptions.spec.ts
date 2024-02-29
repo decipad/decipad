@@ -5,7 +5,7 @@ import {
   createWorkspaceSubscription,
 } from '../../../libs/services/src/subscriptions';
 import { queryAccessibleResources } from '../../../libs/services/src/permissions';
-import { justCreateUser } from '../../../libs/services/src/users/create';
+import { justCreateUser } from '../../../libs/services/src/users/justCreateUser';
 import { getDefined } from '@decipad/utils';
 import { nanoid } from 'nanoid';
 
