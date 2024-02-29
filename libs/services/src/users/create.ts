@@ -18,6 +18,7 @@ import { create as createPad } from '../notebooks';
 import { create as createContent } from '../pad-content';
 import { create as createWorkspace } from '../workspaces/create';
 import { isAllowedToLogIn } from './isAllowed';
+import { getDefined } from '@decipad/utils';
 
 export interface UserCreationResult {
   user: UserWithSecret;
@@ -84,10 +85,11 @@ async function createInitialWorkspace(
   };
 }
 
-export async function create(
-  user: UserInput,
-  event: APIGatewayProxyEventV2
-): Promise<UserCreationResult> {
+/**
+ * Small helper to just create a backend user.
+ * Without workspaces, or anything around it.
+ */
+export async function justCreateUser(user: UserInput): Promise<UserWithSecret> {
   const data = await tables();
   const email = user.email?.toLowerCase();
 
@@ -109,6 +111,18 @@ export async function create(
   };
 
   await data.users.create(newUser);
+
+  return newUser;
+}
+
+export async function create(
+  user: UserInput,
+  event: APIGatewayProxyEventV2
+): Promise<UserCreationResult> {
+  const data = await tables();
+
+  const newUser = await justCreateUser(user);
+  const email = getDefined(newUser.email);
 
   if (user.provider && user.providerId) {
     const newUserKey = {
