@@ -2,7 +2,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import { FC, useCallback } from 'react';
 import * as Styled from './styles';
-import { Link } from '../../atoms';
+import { Button, Link } from '../../atoms';
 
 interface SubscriptionPlansListProps {
   plans: (SubscriptionPlan | null)[];
@@ -11,6 +11,9 @@ interface SubscriptionPlansListProps {
   currentPlan?: string;
   selectedPlan?: string;
   setSelectedPlan: (value: string) => void;
+  canProceed?: boolean | null | '';
+  handleBillingButton: () => void;
+  handleBackButton: () => void;
 }
 
 interface SubscriptionPlan {
@@ -29,6 +32,9 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
   currentPlan,
   isCreatingNewWorkspace,
   hasFreeWorkspaceSlot,
+  canProceed,
+  handleBillingButton,
+  handleBackButton,
 }) => {
   const formatPrice = useCallback((price: number, currency: string = 'usd') => {
     return new Intl.NumberFormat('en-US', {
@@ -106,6 +112,22 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
         </Link>
         .
       </Styled.PaywallText>
+      <Styled.ButtonContainer>
+        <Button
+          type="primaryBrand"
+          disabled={!canProceed}
+          // href={paymentLink}
+          sameTab={true} // change this to false if you want to work on payments locally
+          testId="paywall_upgrade_pro"
+          onClick={handleBillingButton}
+        >
+          Continue to billing
+        </Button>
+
+        <Button type="secondary" onClick={handleBackButton}>
+          Cancel
+        </Button>
+      </Styled.ButtonContainer>
     </>
   );
 };

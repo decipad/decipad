@@ -9,6 +9,7 @@ import {
   processSubscriptionUpdated,
   processSubscriptionDeleted,
   processInvoiceCreated,
+  processPaymentIntentSucceeded,
 } from './processStripeEvents';
 
 const { apiKey, apiVersion, webhookSecret } = thirdParty().stripe;
@@ -41,6 +42,8 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
         return processSubscriptionUpdated(event, stripeEvent);
       case 'customer.subscription.deleted':
         return processSubscriptionDeleted(event, stripeEvent);
+      case 'payment_intent.succeeded':
+        return processPaymentIntentSucceeded(event, stripeEvent);
       default:
         throw Boom.teapot(`webhook ignored: ${stripeEvent.type}`);
     }

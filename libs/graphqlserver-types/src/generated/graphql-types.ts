@@ -633,6 +633,11 @@ export type PagedTemplateSearchResult = {
   items: Array<TemplateSearchResult>;
 };
 
+export type PaymentIntentInfo = {
+  __typename?: 'PaymentIntentInfo';
+  clientSecret?: Maybe<Scalars['String']['output']>;
+};
+
 export type Permission = {
   __typename?: 'Permission';
   canComment: Scalars['Boolean']['output'];
@@ -658,6 +663,7 @@ export type Query = {
   getExternalDataSourcesWorkspace: PagedResult;
   getNotion: Scalars['String']['output'];
   getPadById?: Maybe<Pad>;
+  getStripePaymentIntentInfo?: Maybe<PaymentIntentInfo>;
   getSubscriptionsPlans?: Maybe<Array<Maybe<SubscriptionPlan>>>;
   getWorkspaceById?: Maybe<Workspace>;
   getWorkspaceSecrets: Array<Secret>;
@@ -701,6 +707,11 @@ export type QueryGetNotionArgs = {
 export type QueryGetPadByIdArgs = {
   id: Scalars['ID']['input'];
   snapshotName?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryGetStripePaymentIntentInfoArgs = {
+  priceId: Scalars['ID']['input'];
 };
 
 
@@ -1212,6 +1223,7 @@ export type ResolversTypes = {
   PagedPadResult: ResolverTypeWrapper<PagedPadResult>;
   PagedResult: ResolverTypeWrapper<Omit<PagedResult, 'items'> & { items: Array<ResolversTypes['Pageable']> }>;
   PagedTemplateSearchResult: ResolverTypeWrapper<PagedTemplateSearchResult>;
+  PaymentIntentInfo: ResolverTypeWrapper<PaymentIntentInfo>;
   Permission: ResolverTypeWrapper<Permission>;
   PermissionType: PermissionType;
   Query: ResolverTypeWrapper<{}>;
@@ -1292,6 +1304,7 @@ export type ResolversParentTypes = {
   PagedPadResult: PagedPadResult;
   PagedResult: Omit<PagedResult, 'items'> & { items: Array<ResolversParentTypes['Pageable']> };
   PagedTemplateSearchResult: PagedTemplateSearchResult;
+  PaymentIntentInfo: PaymentIntentInfo;
   Permission: Permission;
   Query: {};
   ResourceAccess: ResourceAccess;
@@ -1552,6 +1565,11 @@ export type PagedTemplateSearchResultResolvers<ContextType = GraphqlContext, Par
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type PaymentIntentInfoResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PaymentIntentInfo'] = ResolversParentTypes['PaymentIntentInfo']> = {
+  clientSecret?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export type PermissionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Permission'] = ResolversParentTypes['Permission']> = {
   canComment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
@@ -1571,6 +1589,7 @@ export type QueryResolvers<ContextType = GraphqlContext, ParentType extends Reso
   getExternalDataSourcesWorkspace?: Resolver<ResolversTypes['PagedResult'], ParentType, ContextType, RequireFields<QueryGetExternalDataSourcesWorkspaceArgs, 'page' | 'workspaceId'>>;
   getNotion?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<QueryGetNotionArgs, 'notebookId' | 'url'>>;
   getPadById?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<QueryGetPadByIdArgs, 'id'>>;
+  getStripePaymentIntentInfo?: Resolver<Maybe<ResolversTypes['PaymentIntentInfo']>, ParentType, ContextType, RequireFields<QueryGetStripePaymentIntentInfoArgs, 'priceId'>>;
   getSubscriptionsPlans?: Resolver<Maybe<Array<Maybe<ResolversTypes['SubscriptionPlan']>>>, ParentType, ContextType>;
   getWorkspaceById?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceByIdArgs, 'id'>>;
   getWorkspaceSecrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceSecretsArgs, 'workspaceId'>>;
@@ -1881,6 +1900,7 @@ export type Resolvers<ContextType = GraphqlContext> = {
   PagedPadResult?: PagedPadResultResolvers<ContextType>;
   PagedResult?: PagedResultResolvers<ContextType>;
   PagedTemplateSearchResult?: PagedTemplateSearchResultResolvers<ContextType>;
+  PaymentIntentInfo?: PaymentIntentInfoResolvers<ContextType>;
   Permission?: PermissionResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   ResourceAccess?: ResourceAccessResolvers<ContextType>;

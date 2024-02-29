@@ -418,9 +418,14 @@ type SubscriptionPlan {
   documentGuests: Boolean
 }
 
+type PaymentIntentInfo {
+  clientSecret: String
+}
+
 extend type Query {
   getCreditsPlans: CreditsPlan
   getSubscriptionsPlans: [SubscriptionPlan]
+  getStripePaymentIntentInfo(priceId: ID!): PaymentIntentInfo
 }
 extend type Mutation {
   createUserViaMagicLink(email: String!): User!

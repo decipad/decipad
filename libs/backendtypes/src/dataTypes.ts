@@ -227,6 +227,7 @@ export type ExternalDataSourceProvider =
   | 'redshift'
   | 'mariadb';
 
+/* Pricing */
 export interface CreditsPricePlan {
   id: ID;
   name?: string;
@@ -259,6 +260,10 @@ export interface SubscriptionPlan {
   isDefault?: boolean;
   storage?: number;
   pricePerSeat?: number;
+}
+
+export interface PaymentIntentInfo {
+  clientSecret: string;
 }
 
 /* Pagination */

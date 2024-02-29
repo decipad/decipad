@@ -3,11 +3,14 @@ import {
   componentCssVars,
   cssVar,
   p10Medium,
+  p12Regular,
   p13Medium,
   p13Regular,
   p14Bold,
   p14Medium,
+  p14Regular,
   p16Medium,
+  p16Regular,
 } from 'libs/ui/src/primitives';
 
 export const PaywallContainer = styled.div({
@@ -121,7 +124,7 @@ export const PlanDescription = styled.span(p13Medium, {
 });
 
 export const ButtonContainer = styled.div({
-  display: 'flex',
+  display: 'inline-flex',
   gap: 8,
 });
 
@@ -139,14 +142,14 @@ export const PlanDetailsPayment = styled.div({
   display: 'grid',
   gridTemplateColumns: 'auto 120px',
   gridTemplateRows: 'auto auto',
-  marginTop: '16px',
   gap: '10px',
-  maxHeight: '106px',
+  maxHeight: '104px',
   overflow: 'auto',
 });
 
 export const PlanDescriptionPayment = styled.p({
   paddingRight: '16px',
+  paddingBottom: '16px',
 });
 
 export const FakePlanItem = styled.div({
@@ -158,4 +161,28 @@ export const FakePlanItem = styled.div({
   // to compensate the 8px gap from the plan container
   marginTop: '-8px',
   gap: '2px',
+});
+
+export const PaymentMethodTitle = styled.p(p16Medium, {
+  color: cssVar('stateOkText'),
+  paddingTop: '24px',
+  marginBottom: '16px',
+});
+
+export const PaymentFormWrapper = styled.div({
+  height: '200px',
+  overflow: 'auto',
+  paddingRight: '6px',
+});
+
+export const PlanConfirmationDetails = styled.div(p12Regular, {
+  display: 'grid',
+  gridTemplateColumns: 'auto 120px',
+  gridTemplateRows: 'auto auto',
+  gap: '12px',
+  marginBottom: '54px',
+});
+
+export const PlanConfirmationDescription = styled.p(p14Regular, {
+  color: cssVar('textSubdued'),
 });

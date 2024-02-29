@@ -1,7 +1,12 @@
 import { limits, plans, thirdParty } from '@decipad/backend-config';
-import { SubscriptionPlan } from '@decipad/backendtypes';
+import {
+  PaymentIntentInfo,
+  SubscriptionPlan,
+  User,
+} from '@decipad/backendtypes';
 import { QueryResolvers } from '@decipad/graphqlserver-types';
 import Boom from '@hapi/boom';
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import Stripe from 'stripe';
 
 const { secretKey, apiVersion, extraCreditsProdId, subscriptionsProdId } =
@@ -130,3 +135,75 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
       throw Boom.badImplementation('Error on Stripe configuration: ', err);
     }
   };
+
+export const getStripePaymentIntent = async (
+  priceId: string,
+  user?: User,
+  event: APIGatewayProxyEventV2
+) => {
+  const { email, name } = user ?? {};
+  const priceObject = await stripe.prices.retrieve(priceId);
+  let customer: Stripe.Customer;
+
+  if (!priceId) {
+    throw Boom.badRequest('priceId cannot be null or undefined');
+  }
+
+  if (!priceObject) {
+    throw Boom.notFound(
+      `Price ${priceId} not found. Please check your config or Stripe dashboard`
+    );
+  }
+  const { currency, unit_amount } = priceObject;
+
+  const customerListPerEmail = (
+    await stripe.customers.list({ email: email ?? '' })
+  ).data;
+
+  // if the customer doesn't exist, we create one
+  if (customerListPerEmail.length === 0) {
+    customer = await stripe.customers.create({
+      email: email ?? '',
+      name: name,
+    });
+  } else {
+    // if there is more than one customer with the same email,
+    // we retrieve the most recent one - check https://docs.stripe.com/api/customers/list
+    customer = customerListPerEmail[0];
+  }
+
+  // const paymentIntent: Stripe.PaymentIntent =
+  //   await stripe.paymentIntents.create({
+  //     customer: customer.id,
+  //     receipt_email: email || undefined,
+  //     amount: unit_amount ?? 100,
+  //     currency,
+  //     confirm: false,
+  //     automatic_payment_methods: {
+  //       enabled: true,
+  //       allow_redirects: 'never',
+  //     },
+  //     setup_future_usage: 'off_session',
+  //   });
+
+  const paymentIntent: Stripe.Checkout.Session =
+    await stripe.checkout.sessions.create({
+      customer: customer.id,
+      redirect_on_completion: 'never',
+      mode: 'subscription',
+      line_items: [
+        {
+          price: priceId,
+          quantity: 1,
+        },
+      ],
+      customer_email: email ?? '',
+      ui_mode: 'embedded',
+    });
+
+  /* track analytics event here*/
+
+  return {
+    clientSecret: paymentIntent.client_secret,
+  } as PaymentIntentInfo;
+};

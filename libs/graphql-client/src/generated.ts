@@ -634,6 +634,11 @@ export type PagedTemplateSearchResult = {
   items: Array<TemplateSearchResult>;
 };
 
+export type PaymentIntentInfo = {
+  __typename?: 'PaymentIntentInfo';
+  clientSecret?: Maybe<Scalars['String']['output']>;
+};
+
 export type Permission = {
   __typename?: 'Permission';
   canComment: Scalars['Boolean']['output'];
@@ -659,6 +664,7 @@ export type Query = {
   getExternalDataSourcesWorkspace: PagedResult;
   getNotion: Scalars['String']['output'];
   getPadById?: Maybe<Pad>;
+  getStripePaymentIntentInfo?: Maybe<PaymentIntentInfo>;
   getSubscriptionsPlans?: Maybe<Array<Maybe<SubscriptionPlan>>>;
   getWorkspaceById?: Maybe<Workspace>;
   getWorkspaceSecrets: Array<Secret>;
@@ -702,6 +708,11 @@ export type QueryGetNotionArgs = {
 export type QueryGetPadByIdArgs = {
   id: Scalars['ID']['input'];
   snapshotName?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryGetStripePaymentIntentInfoArgs = {
+  priceId: Scalars['ID']['input'];
 };
 
 
@@ -1495,6 +1506,13 @@ export type GetNotionQueryVariables = Exact<{
 
 
 export type GetNotionQuery = { __typename?: 'Query', getNotion: string };
+
+export type GetStripePaymentIntentInfoQueryVariables = Exact<{
+  priceId: Scalars['ID']['input'];
+}>;
+
+
+export type GetStripePaymentIntentInfoQuery = { __typename?: 'Query', getStripePaymentIntentInfo?: { __typename?: 'PaymentIntentInfo', clientSecret?: string | null } | null };
 
 export type GetSubscriptionsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2455,6 +2473,17 @@ export const GetNotionDocument = gql`
 export function useGetNotionQuery(options: Omit<Urql.UseQueryArgs<GetNotionQueryVariables>, 'query'>) {
   return Urql.useQuery<GetNotionQuery, GetNotionQueryVariables>({ query: GetNotionDocument, ...options });
 };
+export const GetStripePaymentIntentInfoDocument = gql`
+    query getStripePaymentIntentInfo($priceId: ID!) {
+  getStripePaymentIntentInfo(priceId: $priceId) {
+    clientSecret
+  }
+}
+    `;
+
+export function useGetStripePaymentIntentInfoQuery(options: Omit<Urql.UseQueryArgs<GetStripePaymentIntentInfoQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetStripePaymentIntentInfoQuery, GetStripePaymentIntentInfoQueryVariables>({ query: GetStripePaymentIntentInfoDocument, ...options });
+};
 export const GetSubscriptionsPlansDocument = gql`
     query GetSubscriptionsPlans {
   getSubscriptionsPlans {
@@ -2577,6 +2606,7 @@ export type GraphCacheKeysConfig = {
   PagedPadResult?: (data: WithTypename<PagedPadResult>) => null | string,
   PagedResult?: (data: WithTypename<PagedResult>) => null | string,
   PagedTemplateSearchResult?: (data: WithTypename<PagedTemplateSearchResult>) => null | string,
+  PaymentIntentInfo?: (data: WithTypename<PaymentIntentInfo>) => null | string,
   Permission?: (data: WithTypename<Permission>) => null | string,
   ResourceAccess?: (data: WithTypename<ResourceAccess>) => null | string,
   ResourceUsage?: (data: WithTypename<ResourceUsage>) => null | string,
@@ -2621,6 +2651,7 @@ export type GraphCacheResolvers = {
     getExternalDataSourcesWorkspace?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourcesWorkspaceArgs, WithTypename<PagedResult> | string>,
     getNotion?: GraphCacheResolver<WithTypename<Query>, QueryGetNotionArgs, Scalars['String'] | string>,
     getPadById?: GraphCacheResolver<WithTypename<Query>, QueryGetPadByIdArgs, WithTypename<Pad> | string>,
+    getStripePaymentIntentInfo?: GraphCacheResolver<WithTypename<Query>, QueryGetStripePaymentIntentInfoArgs, WithTypename<PaymentIntentInfo> | string>,
     getSubscriptionsPlans?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, Array<WithTypename<SubscriptionPlan> | string>>,
     getWorkspaceById?: GraphCacheResolver<WithTypename<Query>, QueryGetWorkspaceByIdArgs, WithTypename<Workspace> | string>,
     getWorkspaceSecrets?: GraphCacheResolver<WithTypename<Query>, QueryGetWorkspaceSecretsArgs, Array<WithTypename<Secret> | string>>,
@@ -2754,6 +2785,9 @@ export type GraphCacheResolvers = {
     cursor?: GraphCacheResolver<WithTypename<PagedTemplateSearchResult>, Record<string, never>, Scalars['String'] | string>,
     hasNextPage?: GraphCacheResolver<WithTypename<PagedTemplateSearchResult>, Record<string, never>, Scalars['Boolean'] | string>,
     items?: GraphCacheResolver<WithTypename<PagedTemplateSearchResult>, Record<string, never>, Array<WithTypename<TemplateSearchResult> | string>>
+  },
+  PaymentIntentInfo?: {
+    clientSecret?: GraphCacheResolver<WithTypename<PaymentIntentInfo>, Record<string, never>, Scalars['String'] | string>
   },
   Permission?: {
     canComment?: GraphCacheResolver<WithTypename<Permission>, Record<string, never>, Scalars['Boolean'] | string>,
@@ -3036,6 +3070,7 @@ export type GraphCacheUpdaters = {
     getExternalDataSourcesWorkspace?: GraphCacheUpdateResolver<{ getExternalDataSourcesWorkspace: WithTypename<PagedResult> }, QueryGetExternalDataSourcesWorkspaceArgs>,
     getNotion?: GraphCacheUpdateResolver<{ getNotion: Scalars['String'] }, QueryGetNotionArgs>,
     getPadById?: GraphCacheUpdateResolver<{ getPadById: Maybe<WithTypename<Pad>> }, QueryGetPadByIdArgs>,
+    getStripePaymentIntentInfo?: GraphCacheUpdateResolver<{ getStripePaymentIntentInfo: Maybe<WithTypename<PaymentIntentInfo>> }, QueryGetStripePaymentIntentInfoArgs>,
     getSubscriptionsPlans?: GraphCacheUpdateResolver<{ getSubscriptionsPlans: Maybe<Array<WithTypename<SubscriptionPlan>>> }, Record<string, never>>,
     getWorkspaceById?: GraphCacheUpdateResolver<{ getWorkspaceById: Maybe<WithTypename<Workspace>> }, QueryGetWorkspaceByIdArgs>,
     getWorkspaceSecrets?: GraphCacheUpdateResolver<{ getWorkspaceSecrets: Array<WithTypename<Secret>> }, QueryGetWorkspaceSecretsArgs>,
@@ -3235,6 +3270,9 @@ export type GraphCacheUpdaters = {
     cursor?: GraphCacheUpdateResolver<Maybe<WithTypename<PagedTemplateSearchResult>>, Record<string, never>>,
     hasNextPage?: GraphCacheUpdateResolver<Maybe<WithTypename<PagedTemplateSearchResult>>, Record<string, never>>,
     items?: GraphCacheUpdateResolver<Maybe<WithTypename<PagedTemplateSearchResult>>, Record<string, never>>
+  },
+  PaymentIntentInfo?: {
+    clientSecret?: GraphCacheUpdateResolver<Maybe<WithTypename<PaymentIntentInfo>>, Record<string, never>>
   },
   Permission?: {
     canComment?: GraphCacheUpdateResolver<Maybe<WithTypename<Permission>>, Record<string, never>>,
