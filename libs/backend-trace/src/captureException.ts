@@ -55,11 +55,16 @@ export const initTrace = (options: TraceOptions = {}): boolean => {
 };
 
 export const captureException = async (err: Error): Promise<Boom> => {
-  initTrace();
   const error = boomify(err as Error);
-  if (error.isServer) {
-    SentryAWSLambda.captureException(error);
+  if (initTrace()) {
+    if (error.isServer) {
+      SentryAWSLambda.captureException(error);
+    }
+    // eslint-disable-next-line no-await-in-loop
+    while (!(await SentryAWSLambda.flush())) {
+      // eslint-disable-next-line no-console
+      console.warn('Failed to flush sentry event, retrying...');
+    }
   }
-  await SentryAWSLambda.flush();
   return error;
 };
