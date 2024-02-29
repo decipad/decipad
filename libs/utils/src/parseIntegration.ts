@@ -162,9 +162,9 @@ export const parseIntegration = async (
   const root = unified().use(remarkParse).parse(str) as Root;
 
   const codeblocks: Code[] = [];
-  visit<Code | Root, string>(root, 'code', (code) => {
+  visit(root as Parameters<typeof visit>[0], 'code', (code) => {
     if (code.type === 'code') {
-      codeblocks.push(code);
+      codeblocks.push(code as Code);
     }
   });
 
