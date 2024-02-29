@@ -65,6 +65,9 @@ export const captureException = async (err: Error): Promise<Boom> => {
       // eslint-disable-next-line no-console
       console.warn('Failed to flush sentry event, retrying...');
     }
+  } else if (error.isServer) {
+    // eslint-disable-next-line no-console
+    console.error('Error caught without sentry initialized', error);
   }
   return error;
 };
