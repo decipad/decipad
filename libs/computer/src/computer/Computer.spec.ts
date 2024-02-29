@@ -397,7 +397,7 @@ it('can accept program bits', async () => {
 });
 
 describe.only('It can resolve promise on `pushCompute`', () => {
-  it.only('resolves', async () => {
+  it('resolves', async () => {
     await expect(
       computer.pushCompute({
         program: [
@@ -417,8 +417,8 @@ describe.only('It can resolve promise on `pushCompute`', () => {
         program: [
           {
             type: 'identified-block',
-            id: 'id',
-            block: parseBlockOrThrow('Var1 = 5'),
+            id: 'id2',
+            block: parseBlockOrThrow('Var1 = 5', 'id1'),
           },
         ],
       })
@@ -429,12 +429,46 @@ describe.only('It can resolve promise on `pushCompute`', () => {
         program: [
           {
             type: 'identified-block',
-            id: 'id',
-            block: parseBlockOrThrow('Var2 = 10'),
+            id: 'id2',
+            block: parseBlockOrThrow('Var2 = 10', 'id2'),
           },
         ],
       })
     ).resolves.toBeDefined();
+  });
+
+  it('can resolve for the same program, if not waited', async () => {
+    const all = await Promise.all([
+      computer.pushCompute({
+        program: [
+          {
+            type: 'identified-block',
+            id: 'id2',
+            block: parseBlockOrThrow('Var2 = 10', 'id2'),
+          },
+        ],
+      }),
+      computer.pushCompute({
+        program: [
+          {
+            type: 'identified-block',
+            id: 'id2',
+            block: parseBlockOrThrow('Var2 = 10', 'id2'),
+          },
+        ],
+      }),
+      computer.pushCompute({
+        program: [
+          {
+            type: 'identified-block',
+            id: 'id2',
+            block: parseBlockOrThrow('Var2 = 10', 'id2'),
+          },
+        ],
+      }),
+    ]);
+
+    expect(all).toBeDefined();
   });
 });
 
