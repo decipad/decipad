@@ -57,11 +57,11 @@ export const onQueueMessage = async (
     await tryWSSend(connectionId, response);
   } catch (err) {
     const bErr = boomify(err as Error);
+    await tryWSSend(connectionId, bErr.output.payload);
     if (bErr.isBoom) {
       // eslint-disable-next-line no-console
       console.error(bErr);
       await captureException(bErr);
     }
-    await tryWSSend(connectionId, bErr.output.payload);
   }
 };
