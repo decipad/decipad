@@ -1,3 +1,4 @@
+import { app } from '@decipad/backend-config';
 import Boom from '@hapi/boom';
 
 interface MaybeThrowProps {
@@ -14,6 +15,16 @@ export function maybeThrowForbidden({
   isInternal,
   hasFreeWorkspace,
 }: MaybeThrowProps): void {
+  //
+  // TODO: Change this!
+  //
+  // We allow users to do this for now but when we release they really
+  // shouldnt be able to.
+  //
+  if (app().environment === 'production') {
+    return;
+  }
+
   if (isInternal) {
     return;
   }
