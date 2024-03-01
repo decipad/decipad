@@ -79,14 +79,16 @@ export const useLiveConnection = (
   // timeout
   const [timedout, setTimedout] = useState(false);
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      setTimedout(true);
-    }, WAIT_TIMEOUT_MS);
-
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, []);
+    if (source === 'decipad') {
+      const timeout = setTimeout(() => {
+        setTimedout(true);
+      }, WAIT_TIMEOUT_MS);
+      return () => {
+        clearTimeout(timeout);
+      };
+    }
+    return undefined;
+  }, [source]);
 
   const {
     error,
