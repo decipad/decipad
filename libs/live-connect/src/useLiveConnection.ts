@@ -1,4 +1,4 @@
-import { useCallback, useEffect, Context } from 'react';
+import { useCallback, useEffect, Context, useState } from 'react';
 import {
   astNode,
   buildType,
@@ -52,6 +52,8 @@ export interface LiveConnectionProps {
   liveQuery?: LiveQueryElement;
 }
 
+const WAIT_TIMEOUT_MS = 7000;
+
 export const useLiveConnection = (
   computer: RemoteComputer,
   {
@@ -73,6 +75,18 @@ export const useLiveConnection = (
   }: LiveConnectionProps
 ): LiveConnectionResult => {
   const [jsonPath] = useDebounce(_jsonPath, 2000);
+
+  // timeout
+  const [timedout, setTimedout] = useState(false);
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setTimedout(true);
+    }, WAIT_TIMEOUT_MS);
+
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, []);
 
   const {
     error,
@@ -143,7 +157,7 @@ export const useLiveConnection = (
   });
 
   return {
-    error,
+    error: error ?? timedout ? new Error('No result') : undefined,
     result: {
       ...result,
       ...liveConnectionResult,
