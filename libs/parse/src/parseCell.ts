@@ -15,7 +15,7 @@ import {
   walkAst,
 } from '@decipad/remote-computer';
 import { formatUnit, formatError } from '@decipad/format';
-import { PromiseOrType, containsNumber } from '@decipad/utils';
+import { PromiseOrType, containsExprRef, containsNumber } from '@decipad/utils';
 import { astNode } from './utils/astNode';
 import { dateToAST } from './utils/dateToAST';
 import { unitToAST } from './utils/unitToAST';
@@ -122,7 +122,7 @@ export const parseCell = async (
     cellType = { kind: 'number', unit: null };
   }
 
-  if (!parseSimpleValue(text) && cellType.kind !== 'date') {
+  if (!parseSimpleValue(text) && containsExprRef(text)) {
     const exp = parseExpressionOrThrow(text);
     let allRefsExist = true;
 

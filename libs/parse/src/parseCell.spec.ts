@@ -135,6 +135,7 @@ it.each([
   ['3a', { kind: 'number', unit: null }],
   ['99999', { kind: 'date', date: 'year' }],
   ['aaaa', { kind: 'date', date: 'year' }],
+  ['$100,000', { kind: 'number', unit: null }],
 ] as NoValidateTest[])('%s is not a valid %s', async (format, type) => {
   expect(await parseCell(getRemoteComputer(), type, format)).toBeInstanceOf(
     Error
