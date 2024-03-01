@@ -244,8 +244,8 @@ test('Check sql integrations is working correctly', async ({ testUser }) => {
     await testUser.notebook.addBlock('open-integration');
     notebookURL = testUser.page.url();
     await testUser.page.getByTestId('select-integration:SQL').click();
-    await testUser.page.getByText('Integration Settings').click();
-    await testUser.page.getByText('Connection Management').click();
+    await testUser.page.getByText('Add SQL Connection').click();
+    await testUser.page.getByRole('menuitem', { name: /SQL/ }).click();
     await testUser.page
       .getByRole('button', { name: 'Add a New Connection' })
       .waitFor();
