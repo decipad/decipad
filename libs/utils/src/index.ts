@@ -44,3 +44,4 @@ export * from './zip';
 export * from './isE2E';
 export * from './env';
 export * from './containsExprRefs';
+export * from './email';
