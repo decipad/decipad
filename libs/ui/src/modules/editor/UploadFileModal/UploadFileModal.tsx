@@ -115,7 +115,11 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   const uploadEnabled = fileType !== 'embed';
 
   const [activeTab, setActiveTab] = useState(
-    fileType === 'data' ? (uploadEnabled ? 'upload' : 'link') : 'replicate'
+    fileType === 'data' || fileType === 'embed'
+      ? uploadEnabled
+        ? 'upload'
+        : 'link'
+      : 'replicate'
   );
   const [fileName, setFileName] = useState('');
   const toast = useToast();
