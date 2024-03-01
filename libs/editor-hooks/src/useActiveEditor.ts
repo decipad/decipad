@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import {
   MyEditor,
   MinimalRootEditorWithEventsAndTabs,
@@ -17,9 +17,18 @@ export function useActiveEditor(
 ): MyEditor | undefined {
   const { tab } = useRouteParams(notebooks({}).notebook);
 
-  if (!controller) return undefined;
+  const [ihatereact, setIHatereact] = useState<MyEditor | undefined>(undefined);
 
-  return controller.getTabEditor(tab);
+  useEffect(() => {
+    if (!controller) {
+      setIHatereact(undefined);
+      return;
+    }
+
+    setIHatereact(controller.getTabEditor(tab));
+  }, [controller, tab]);
+
+  return ihatereact;
 }
 
 export function useEditorController():
