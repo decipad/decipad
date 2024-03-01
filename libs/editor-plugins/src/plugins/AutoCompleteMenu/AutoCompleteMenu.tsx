@@ -52,7 +52,13 @@ export type MenuItem = Parameters<
 
 export const AutoCompleteMenu: PlateComponent<{
   leaf: AutocompleteDecorationProps;
-}> = ({ attributes, children, leaf: { variableInfo } }) => {
+}> = (props) => {
+  const {
+    attributes,
+    children,
+    leaf: { variableInfo },
+  } = props;
+
   const word = variableInfo.variableName;
 
   const selected = useSelected();
@@ -102,6 +108,7 @@ export const AutoCompleteMenu: PlateComponent<{
           blockId={variableInfo?.blockId ?? ''}
           onExecuteItem={onExecuteItem}
           openRef={menuOpenRef}
+          isInTableCell={filterItems != null}
         />
         {children}
       </span>

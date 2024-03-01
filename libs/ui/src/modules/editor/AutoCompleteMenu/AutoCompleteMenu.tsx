@@ -25,7 +25,13 @@ import {
 } from '../AutoCompleteMenuItem/AutoCompleteMenuItem';
 import { ArrowDiagonalTopRight } from '../../../icons';
 import { AutoCompleteMenuGroup } from '../AutoCompleteMenuGroup/AutoCompleteMenuGroup';
-import { cssVar, mediumShadow, p12Medium } from '../../../primitives';
+import {
+  cssVar,
+  mediumShadow,
+  p10Bold,
+  p10Medium,
+  p12Medium,
+} from '../../../primitives';
 import { deciOverflowYStyles } from '../../../styles/scrollbars';
 import { groupIdentifiers } from './groupIdentifiers';
 import { useCancelingEvent } from '../../../utils';
@@ -71,6 +77,7 @@ export interface AutoCompleteMenuProps {
   ) => void;
   readonly result?: string | null;
   readonly openRef?: MutableRefObject<boolean>;
+  readonly isInTableCell?: boolean;
 }
 
 const groupItems = (g: AutoCompleteGroup) => g.items;
@@ -103,6 +110,7 @@ export const AutoCompleteMenu = ({
   filterItems = defaultFilterItems,
   onExecuteItem,
   result = '',
+  isInTableCell = false,
   openRef,
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const clientEvent = useContext(ClientEventsContext);
@@ -312,6 +320,20 @@ export const AutoCompleteMenu = ({
               )}
             </div>
             <div css={footerStyles} data-testid="autocomplete-tooltip">
+              {isInTableCell && (
+                <div
+                  css={{
+                    width:
+                      hovoredItem?.explanation !== undefined ? '100%' : '180px',
+                    marginTop: '4px',
+                  }}
+                >
+                  <p css={p10Medium}>
+                    <span css={p10Bold}>Unsupported:</span> We currently only
+                    support Numbers and Text Variables in tables.{' '}
+                  </p>
+                </div>
+              )}
               <span>
                 <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
                 {isResult ? ' select' : ' dismiss'}
@@ -368,17 +390,19 @@ const exploreDocsLinkIconStyles = css({
 });
 
 const footerStyles = css(p12Medium, {
+  overflowWrap: 'break-word',
   padding: '2px 0px 4px 6px',
   width: '100%',
   bottom: '0px',
-  height: '26px',
+  minHeight: '26px',
   lineHeight: '24px',
   background: cssVar('backgroundDefault'),
   boxShadow: `0px -1px 0px ${cssVar('borderSubdued')}`,
   margin: '0px 0px',
   display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
+  flexDirection: 'column',
+  alignItems: 'space-between',
+  justifyContent: 'center',
   gap: '4px',
   zIndex: '4',
 });
