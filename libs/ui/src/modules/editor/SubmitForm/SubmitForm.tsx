@@ -84,7 +84,11 @@ const Config = ({
       </SelectInput>
       <Tooltip
         trigger={
-          <button css={buttonStyles} onClick={onNavigateToSecrets}>
+          <button
+            css={buttonStyles}
+            onClick={onNavigateToSecrets}
+            data-testid="add-webhook"
+          >
             <span css={iconWrapperStyles}>
               <Create />
             </span>
