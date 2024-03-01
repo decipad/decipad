@@ -144,6 +144,7 @@ export const useLiveConnection = (
   }, [blockId, computer, deleted, variableName]);
 
   const clearCacheAndRetry = useCallback(() => {
+    setTimedout(false);
     clearCache();
     retry();
   }, [clearCache, retry]);
@@ -157,7 +158,10 @@ export const useLiveConnection = (
   });
 
   return {
-    error: error ?? timedout ? new Error('No result') : undefined,
+    error:
+      error ?? (timedout && liveConnectionResult != null)
+        ? new Error('No result')
+        : undefined,
     result: {
       ...result,
       ...liveConnectionResult,
