@@ -204,6 +204,7 @@ export const graphCacheConfig: GraphCacheConfig = {
                 data: args.remoteState,
               });
             } else {
+              publishedSnapshot.updatedAt = new Date().getTime();
               publishedSnapshot.data = args.remoteState;
             }
 
