@@ -1,7 +1,7 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
-import * as icons from '../../../icons';
+import * as userIcons from '../../../icons/user-icons';
 import {
   IconPopover,
   SegmentButtons,
@@ -13,6 +13,7 @@ import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { FormulasDrawer } from '../FormulasDrawer/FormulasDrawer';
 import { markTypes } from '../PlotParams/PlotParams';
+import { Formula, Hide, Show, TableRows } from 'libs/ui/src/icons';
 
 const tableCaptionWideStyles = css({
   maxWidth: `${wideBlockWidth}px`,
@@ -70,7 +71,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
     hideAddDataViewButton,
   } = useContext(TableStyleContext);
 
-  const Icon = icons[icon];
+  const Icon = userIcons[icon];
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
 
   const actions = (
@@ -81,7 +82,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           iconPosition="left"
           onClick={() => onAddDataViewButtonPress()}
         >
-          <icons.TableRows />
+          <TableRows />
         </TextAndIconButton>
       )}
       {hideAddDataViewButton ||
@@ -103,7 +104,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               padding="skinny"
               buttons={[
                 {
-                  children: <icons.Formula />,
+                  children: <Formula />,
                   tooltip: `${hideFormulas ? 'Show' : 'Hide'} formulas`,
                   onClick: () =>
                     tableFormulaEditors.length !== 0
@@ -112,7 +113,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                   testId: 'formula',
                 },
                 {
-                  children: isCollapsed ? <icons.Show /> : <icons.Hide />,
+                  children: isCollapsed ? <Show /> : <Hide />,
                   tooltip: `${isCollapsed ? 'Show' : 'Hide'} table`,
                   onClick: () => setCollapsed(!isCollapsed),
                   testId: 'table',

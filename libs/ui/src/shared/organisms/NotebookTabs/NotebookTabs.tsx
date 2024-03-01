@@ -14,7 +14,6 @@ import {
   type MouseEvent,
   type MouseEventHandler,
 } from 'react';
-import * as icons from '../../../icons';
 import {
   AlignArrowLeftAlt,
   AlignArrowRightAlt,
@@ -30,8 +29,9 @@ import {
   Trash,
 } from '../../../icons';
 import { cssVar, p13Bold, p13Medium } from '../../../primitives';
-import { deciTabsOverflowXStyles } from '../../../styles/scrollbars';
+import * as userIcons from '../../../icons/user-icons';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
+import { deciTabsOverflowXStyles } from '../../../styles/scrollbars';
 import { IconPopover, MenuList } from '../../molecules';
 
 import { ClientEventsContext } from '@decipad/client-events';
@@ -339,7 +339,7 @@ export const NotebookTabs: FC<TabsProps> = ({
                 key={id}
                 id={id}
                 name={name}
-                icon={icon ?? 'Receipt'}
+                icon={icon ?? 'FileText'}
                 isReadOnly={isReadOnly}
                 isHidden={isHidden ?? false}
                 isActive={id === activeTabId}
@@ -390,7 +390,7 @@ const Tab: FC<TabProps> = ({
   isActive,
   isReadOnly,
   name,
-  icon,
+  icon = 'FileText',
   id,
   canHideDelete,
   canMove,
@@ -405,7 +405,7 @@ const Tab: FC<TabProps> = ({
   const [open, setOpen] = useState(false);
   const iconRef = useRef<HTMLDivElement>(null);
 
-  const Icon = icons[icon];
+  const Icon = userIcons[icon];
 
   const handleClickRename: MouseEventHandler<HTMLButtonElement> =
     useCancelingEvent<MouseEvent<HTMLButtonElement>>(
@@ -444,7 +444,7 @@ const Tab: FC<TabProps> = ({
       <TabContent>
         {isReadOnly ? (
           <TabIcon data-testid="tab-icon">
-            <Icon />
+            <Icon title={icon} />
           </TabIcon>
         ) : isHidden ? (
           <TabIcon data-testid="tab-hidden">
@@ -456,7 +456,7 @@ const Tab: FC<TabProps> = ({
             color="Catskill"
             trigger={
               <TabIcon data-testid="tab-icon" ref={iconRef}>
-                <Icon />
+                <Icon title={icon} />
               </TabIcon>
             }
             onChangeIcon={onChangeIcon}
