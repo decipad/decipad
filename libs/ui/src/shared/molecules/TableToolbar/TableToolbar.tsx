@@ -1,6 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { UserIconKey } from '@decipad/editor-types';
-import { Height, codeBlock } from '../../../styles';
 import { css } from '@emotion/react';
 import {
   hideOnPrint,
@@ -16,6 +15,7 @@ import {
   p12Medium,
   placeholderOpacity,
 } from '../../../primitives';
+import { Height, codeBlock } from '../../../styles';
 
 const tableCaptionWideStyles = css({
   maxWidth: `${wideBlockWidth}px`,
@@ -58,6 +58,7 @@ const tableVarStyles = css(codeBlock.structuredVariableStyles, {
   height: '100%',
   padding: '0px 8px',
   borderRadius: '6px',
+  minWidth: 150,
   display: 'flex',
   alignItems: 'center',
   overflowWrap: 'anywhere',

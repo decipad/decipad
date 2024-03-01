@@ -11,6 +11,9 @@ const selectFontStyles = css(p12Medium, {
 const selectStyles = css({
   backgroundColor: 'transparent',
   fontWeight: 'bold',
+  maxWidth: 200,
+  textOverflow: 'ellipsis',
+  overflow: 'hidden',
 });
 
 interface SelectInputProps {
