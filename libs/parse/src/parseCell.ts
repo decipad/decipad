@@ -122,7 +122,7 @@ export const parseCell = async (
     cellType = { kind: 'number', unit: null };
   }
 
-  if (!parseSimpleValue(text) && containsExprRef(text)) {
+  if (containsExprRef(text) && !parseSimpleValue(text)) {
     const exp = parseExpressionOrThrow(text);
     let allRefsExist = true;
 
