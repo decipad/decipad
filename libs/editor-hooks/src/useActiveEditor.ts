@@ -17,18 +17,18 @@ export function useActiveEditor(
 ): MyEditor | undefined {
   const { tab } = useRouteParams(notebooks({}).notebook);
 
-  const [ihatereact, setIHatereact] = useState<MyEditor | undefined>(undefined);
+  const [editor, setEditor] = useState<MyEditor | undefined>(undefined);
 
   useEffect(() => {
     if (!controller) {
-      setIHatereact(undefined);
+      setEditor(undefined);
       return;
     }
 
-    setIHatereact(controller.getTabEditor(tab));
+    setEditor(controller.getTabEditor(tab));
   }, [controller, tab]);
 
-  return ihatereact;
+  return editor;
 }
 
 export function useEditorController():
