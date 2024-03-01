@@ -326,18 +326,21 @@ export const AutoCompleteMenu = ({
                     width:
                       hovoredItem?.explanation !== undefined ? '100%' : '180px',
                     marginTop: '4px',
+                    marginBottom: '4px',
                   }}
                 >
                   <p css={p10Medium}>
-                    <span css={p10Bold}>Unsupported:</span> We currently only
-                    support Numbers and Text Variables in tables.{' '}
+                    We currently only support Numbers and Text Variables in
+                    tables.
                   </p>
                 </div>
               )}
-              <span>
-                <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
-                {isResult ? ' select' : ' dismiss'}
-              </span>
+              {!isInTableCell && (
+                <span>
+                  <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
+                  {isResult ? ' select' : ' dismiss'}
+                </span>
+              )}
               {hovoredItem?.explanation !== undefined && (
                 <>
                   <span onMouseDown={handleMouseDown}>
