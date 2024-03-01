@@ -2,7 +2,6 @@
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { generatedNames, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, ReactNode } from 'react';
 import * as userIcons from '../../../icons/user-icons';
 
 import {
@@ -14,7 +13,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import * as userIcons from '../../../icons/user-icons';
 
 import { UserIconKey } from '@decipad/editor-types';
 import {
