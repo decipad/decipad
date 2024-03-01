@@ -44,9 +44,8 @@ export const useGeneratedName = ({
     });
 
     if (response.status !== 200) {
-      const err = await response.json();
-
-      throw new Error(err.message);
+      toast.error('Failed to generate a name');
+      return;
     }
 
     const { content } = await response.json();

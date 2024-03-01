@@ -11,8 +11,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import * as icons from '../../../icons';
+import * as userIcons from '../../../icons/user-icons';
 
+import { UserIconKey } from '@decipad/editor-types';
 import {
   cssVar,
   display,
@@ -23,9 +24,8 @@ import {
   placeholderOpacity,
   smallScreenQuery,
 } from '../../../primitives';
-import { AvailableSwatchColor } from '../../../utils';
 import { IconPopover } from '../../../shared';
-import { UserIconKey } from '@decipad/editor-types';
+import { AvailableSwatchColor } from '../../../utils';
 
 interface CaptionProps
   extends Pick<
@@ -173,13 +173,11 @@ export const Caption: FC<CaptionProps> = ({
   empty = false,
   children,
   color = 'Catskill',
-  icon = 'Frame',
+  icon = 'Pencil',
   onChangeColor = noop,
   onChangeIcon = noop,
   onGenerateName,
 }) => {
-  const Icon = icons[icon] ?? Empty;
-
   const [isRenaming, setIsRenaming] = useState(false);
   const [placeholder, setPlaceholder] = useState<string>(DEFAULT_PLACEHOLDER);
   const intervalRef = useRef<NodeJS.Timer | null>(null);
@@ -208,11 +206,12 @@ export const Caption: FC<CaptionProps> = ({
     };
   }, [isRenaming]);
 
+  const Icon = userIcons[icon] ?? Empty;
   return (
     <div css={nameWrapperStyles}>
       {useIsEditorReadOnly() ? (
         <span contentEditable={false} css={iconWrapperStyles}>
-          <Icon />
+          <Icon title={icon} />
         </span>
       ) : (
         <IconPopover
@@ -221,7 +220,7 @@ export const Caption: FC<CaptionProps> = ({
           color={color}
           trigger={
             <button contentEditable={false} css={iconWrapperStyles}>
-              <Icon />
+              <Icon title={icon} />
             </button>
           }
         />
@@ -247,7 +246,7 @@ export const Caption: FC<CaptionProps> = ({
           css={aiButtonWrapperStyles}
           onClick={handleGenerateName}
         >
-          <icons.Sparkles />
+          <userIcons.Sparkles />
           Rename
         </button>
       </div>
