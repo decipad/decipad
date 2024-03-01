@@ -271,7 +271,7 @@ test('Check sql integrations is working correctly', async ({ testUser }) => {
     await testUser.notebook.waitForEditorToLoad();
     await testUser.notebook.addBlock('open-integration');
     await testUser.page.getByTestId('select-integration:SQL').click();
-    await testUser.page.getByText('Integration Settings').click();
+    await testUser.page.getByText('Add SQL Connection').click();
     await testUser.page.getByText('Planet Scale Intergration').first().click();
     await testUser.page.getByTestId('code-mirror').click();
 
