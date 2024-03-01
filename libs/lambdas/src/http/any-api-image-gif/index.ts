@@ -1,8 +1,5 @@
 import { thirdParty } from '@decipad/backend-config';
-import {
-  expectAuthenticated,
-  getAuthenticatedUser,
-} from '@decipad/services/authentication';
+import { expectAuthenticated } from '@decipad/services/authentication';
 import Boom from '@hapi/boom';
 import axios from 'axios';
 import handle from '../handle';

@@ -1,10 +1,17 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FileType, MAX_UPLOAD_FILE_SIZE } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
-import { icons } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { ChangeEvent, FC, ReactNode, useRef, useState } from 'react';
 
+import {
+  Close,
+  Movie,
+  Paperclip,
+  Photo,
+  Sparkles,
+  World,
+} from 'libs/ui/src/icons';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import {
   componentCssVars,
@@ -144,7 +151,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
         <div css={titleStyles}>{title}</div>
         <div css={iconStyles}>
           <div css={closeButtonStyles} role="button" onClick={onCancel}>
-            <icons.Close />
+            <Close />
           </div>
         </div>
       </div>
@@ -157,7 +164,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 testId="replicate-tab"
                 trigger={{
                   label: 'Generate',
-                  icon: <icons.Sparkles />,
+                  icon: <Sparkles />,
                   onClick: () => setActiveTab('replicate'),
                   disabled: false,
                   selected: activeTab === 'replicate',
@@ -169,7 +176,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               testId="upload-file-tab"
               trigger={{
                 label: 'Upload',
-                icon: <icons.Paperclip />,
+                icon: <Paperclip />,
                 onClick: () => setActiveTab('upload'),
                 disabled: false,
                 selected: activeTab === 'upload',
@@ -181,7 +188,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               testId="link-file-tab"
               trigger={{
                 label: 'Link',
-                icon: <icons.Link />,
+                icon: <World />,
                 onClick: () => setActiveTab('link'),
                 disabled: false,
                 selected: activeTab === 'link',
@@ -194,7 +201,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 testId="giphy-tab"
                 trigger={{
                   label: 'Giphy',
-                  icon: <icons.Movie />,
+                  icon: <Movie />,
                   onClick: () => setActiveTab('giphy'),
                   disabled: false,
                   selected: activeTab === 'giphy',
@@ -208,7 +215,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 testId="unsplash-tab"
                 trigger={{
                   label: 'Unsplash',
-                  icon: <icons.Polaroids />,
+                  icon: <Photo />,
                   onClick: () => setActiveTab('unsplash'),
                   disabled: false,
                   selected: activeTab === 'unsplash',
