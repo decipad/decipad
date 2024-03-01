@@ -28,7 +28,6 @@ import { AutoCompleteMenuGroup } from '../AutoCompleteMenuGroup/AutoCompleteMenu
 import {
   cssVar,
   mediumShadow,
-  p10Bold,
   p10Medium,
   p12Medium,
 } from '../../../primitives';
