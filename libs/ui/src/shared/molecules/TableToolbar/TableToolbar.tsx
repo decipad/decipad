@@ -9,7 +9,7 @@ import {
 } from 'libs/ui/src/styles/editor-layout';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { FC, ReactNode } from 'react';
-import * as icons from '../../../icons';
+import * as userIcons from '../../../icons/user-icons';
 import {
   cssVar,
   getThemeColor,
@@ -107,7 +107,7 @@ export const TableToolbar: FC<TableToolbarProps> = ({
   color = 'Perfume',
   isForWideTable = false,
 }) => {
-  const IconComponent = icons[icon]; // Replace 'DefaultIcon' with a default icon if needed
+  const IconComponent = userIcons[icon] ?? userIcons.TableSmall;
 
   return (
     <div
