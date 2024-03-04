@@ -69,7 +69,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
       if (analytics) {
         analytics.track('Purchase', {
           category: 'Subscription',
-          subCategory: 'AI',
+          subCategory: 'Plan',
           resource: {
             type: 'workspace',
             id: workspaceId,
@@ -80,7 +80,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
     } else if (analytics) {
       analytics.track('Purchase', {
         category: 'Subscription',
-        subCategory: 'AI',
+        subCategory: 'Plan',
         resource: {
           type: 'workspace',
           id: workspaceId,
