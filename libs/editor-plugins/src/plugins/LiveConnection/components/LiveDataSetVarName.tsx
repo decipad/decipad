@@ -9,14 +9,13 @@ import {
   PlateComponent,
   useMyEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, isDatabaseConnection } from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { SourceUrlParseResponse, parseSourceUrl } from '@decipad/import';
 import { useConnectionStore } from '@decipad/react-contexts';
 import {
   EditableLiveDataCaption,
   LiveDataSetParams,
-  TableButton,
   Tooltip,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
@@ -24,19 +23,13 @@ import { getNodeString, setNodes } from '@udecode/plate-common';
 import pluralize from 'pluralize';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { map } from 'rxjs';
-import LiveDataSetCaption from './LiveDataSetCaption';
 import { useLiveConnectionResult$ } from '../contexts/LiveConnectionResultContext';
+import LiveDataSetCaption from './LiveDataSetCaption';
 
 const captionWrapperStyles = css({
   display: 'flex',
   flexDirection: 'row',
   gap: '8px',
-});
-
-const tableButtonWrapperStyles = css({
-  marginBottom: '8px',
-  marginTop: '-5px',
-  marginLeft: 'auto',
 });
 
 export const LiveDataSetVarName: PlateComponent = ({
@@ -126,18 +119,6 @@ export const LiveDataSetVarName: PlateComponent = ({
         <LiveDataSetCaption source={sourceName} />
       </div>
 
-      {isFlagEnabled('LIVE_QUERY') &&
-        parent &&
-        isDatabaseConnection(parent[0]) && (
-          <div css={tableButtonWrapperStyles}>
-            <TableButton
-              isInState={!parent?.[0].hideLiveQueryResults}
-              isToggleButton
-              onClick={onShowDataPress}
-              captions={['Hide Data', 'Show Data']}
-            />
-          </div>
-        )}
       {isFlagEnabled('LIVE_CONN_OPTIONS') && (
         <div contentEditable={false}>
           <LiveDataSetParams onClick={onOptionsPress} />
