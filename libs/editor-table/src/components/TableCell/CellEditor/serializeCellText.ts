@@ -92,6 +92,3 @@ export const parseCellText = (
 
   return parts;
 };
-
-export const cellValueContainsVariable = (value: string): boolean =>
-  value.includes('exprRef_');
