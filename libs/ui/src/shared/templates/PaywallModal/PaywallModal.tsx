@@ -9,6 +9,7 @@ import { SubscriptionPlansList } from './SubscriptionPlansList';
 import { SubscriptionPayment } from './SubscriptionPayment';
 import { AfterSubscriptionPayment } from './AfterSubscriptionPayment';
 import { SubscriptionPaymentFallback } from './SubscriptionPaymentFallback';
+import { getAnalytics } from '@decipad/client-events';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   workspaceId: string;
@@ -38,6 +39,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
   const plans = useStripePlans(isCreatingNewWorkspace ? userId : workspaceId);
 
+  const analytics = getAnalytics();
+
   const filteredPlans = useMemo(() => {
     return hideFreePlan ? plans.filter((plan) => plan?.key !== 'free') : plans;
   }, [hideFreePlan, plans]);
@@ -63,6 +66,31 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const onConfirmPayment = (paymentStatus: string) => {
     if (paymentStatus === 'success') {
       setCurrentStage('confirm-payment');
+      if (analytics) {
+        analytics.track('Purchase', {
+          category: 'Subscription',
+          subCategory: 'AI',
+          resource: {
+            type: 'workspace',
+            id: workspaceId,
+          },
+          plan: selectPlanInfo?.title,
+        });
+      }
+    } else if (analytics) {
+      analytics.track('Purchase', {
+        category: 'Subscription',
+        subCategory: 'AI',
+        resource: {
+          type: 'workspace',
+          id: workspaceId,
+        },
+        plan: selectPlanInfo?.title,
+        error: {
+          code: 'Stripe checkout error',
+          message: `Check error message on Stripe dashboard for plan: ${selectPlanInfo?.key}`,
+        },
+      });
     }
   };
 
