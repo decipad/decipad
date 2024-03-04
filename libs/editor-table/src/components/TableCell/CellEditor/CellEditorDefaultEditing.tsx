@@ -131,7 +131,11 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   return (
     <>
       <ValueContentSize aria-hidden>
-        <CellEditorDefaultReadOnly {...cellProps} value={value} />
+        <CellEditorDefaultReadOnly
+          {...cellProps}
+          value={value}
+          renderComputedValue={false}
+        />
       </ValueContentSize>
       {cellInput}
     </>
