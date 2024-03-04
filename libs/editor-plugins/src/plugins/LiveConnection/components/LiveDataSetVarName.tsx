@@ -7,7 +7,6 @@ import {
   ELEMENT_LIVE_DATASET_VARIABLE_NAME,
   LiveDataSetElement,
   PlateComponent,
-  useMyEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -19,7 +18,7 @@ import {
   Tooltip,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { getNodeString, setNodes } from '@udecode/plate-common';
+import { getNodeString } from '@udecode/plate-common';
 import pluralize from 'pluralize';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { map } from 'rxjs';
@@ -40,7 +39,6 @@ export const LiveDataSetVarName: PlateComponent = ({
   assertElementType(element, ELEMENT_LIVE_DATASET_VARIABLE_NAME);
 
   const { changeOpen } = useConnectionStore();
-  const editor = useMyEditorRef();
   // refactor to useeditorselector
   const parent = useParentNodeEntry<LiveDataSetElement>(element);
   if (parent) {
@@ -74,17 +72,6 @@ export const LiveDataSetVarName: PlateComponent = ({
 
   // ensure var name is unique
   const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
-
-  const onShowDataPress = useCallback(() => {
-    if (parent) {
-      const [elem, path] = parent;
-      setNodes(
-        editor,
-        { hideLiveQueryResults: !elem.hideLiveQueryResults },
-        { at: path }
-      );
-    }
-  }, [parent, editor]);
 
   const onOptionsPress = useCallback(() => {
     changeOpen(true);

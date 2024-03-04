@@ -1,6 +1,5 @@
 import {
   insertDataViewBelow,
-  insertLiveQueryBelow,
   insertPlotBelow,
 } from '@decipad/editor-components';
 
@@ -16,7 +15,6 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { SourceUrlParseResponse, parseSourceUrl } from '@decipad/import';
-import { useComputer } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import { getExprRef } from '@decipad/remote-computer';
 import { useToast } from '@decipad/toast';
@@ -120,19 +118,6 @@ export const LiveConnectionVarName: PlateComponent = ({
     parentElem.url,
     toast,
   ]);
-
-  const computer = useComputer();
-
-  const onCreateQueryPress = useCallback(() => {
-    if (parent) {
-      insertLiveQueryBelow(
-        editor,
-        parentPath,
-        computer.getAvailableIdentifier.bind(computer),
-        parentElem.id
-      );
-    }
-  }, [computer, editor, parent, parentElem.id, parentPath]);
 
   const onAddDataViewButtonPress = useCallback(() => {
     if (!parent) {
