@@ -6,12 +6,12 @@ enum ResourceTypes {
 type ResourceUsage {
   id: ID!
   resourceType: ResourceTypes!
-  consumption: Int!
-  originalAmount: Int
+  consumption: Number!
+  originalAmount: Number!
 }
 
 type NewResourceQuotaLimit {
-  newQuotaLimit: Int!
+  newQuotaLimit: Number!
 }
 
 extend type Mutation {
