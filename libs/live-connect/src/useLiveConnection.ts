@@ -35,6 +35,7 @@ export interface LiveConnectionResult {
 }
 
 export interface LiveConnectionProps {
+  notebookId: string;
   blockId: string;
   variableName: string;
   url: string;
@@ -57,6 +58,7 @@ const WAIT_TIMEOUT_MS = 7000;
 export const useLiveConnection = (
   computer: RemoteComputer,
   {
+    notebookId,
     blockId,
     variableName,
     url,
@@ -153,6 +155,7 @@ export const useLiveConnection = (
 
   // Authentication
   const { authenticate } = useLiveConnectionAuth({
+    notebookId,
     provider: source,
     externalId: url,
     context: externalDataSourceContext,
