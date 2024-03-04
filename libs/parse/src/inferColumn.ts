@@ -14,6 +14,7 @@ import { memoize } from './utils/memoize';
 interface InferColumnOptions {
   userType?: CellValueType;
   doNotTryExpressionNumbersParse?: boolean;
+  doNotInferBoolean?: boolean;
 }
 
 const INFER_MAX_ROWS = 20;
@@ -93,7 +94,10 @@ export const inferColumn = memoize(
         case 'string': {
           const inferredType = await inferType(computer, value, options);
 
-          if (inferredType.type.kind === 'boolean') {
+          if (
+            inferredType.type.kind === 'boolean' &&
+            options.doNotInferBoolean
+          ) {
             coalesce({ kind: 'string' });
           } else {
             coalesce(inferredType.type);

@@ -43,9 +43,20 @@ it('infers columns with references to other variables', async () => {
 //
 it('doesnt infer booleans', async () => {
   const computer = getRemoteComputer();
-  const result = await inferColumn(computer, ['true']);
+  const result = await inferColumn(computer, ['true'], {
+    doNotInferBoolean: true,
+  });
 
   expect(result).toMatchObject({
     kind: 'string',
+  });
+});
+
+it('infers booleans by default', async () => {
+  const computer = getRemoteComputer();
+  const result = await inferColumn(computer, ['true']);
+
+  expect(result).toMatchObject({
+    kind: 'boolean',
   });
 });
