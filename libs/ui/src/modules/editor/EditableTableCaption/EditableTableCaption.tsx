@@ -26,6 +26,7 @@ import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { Formula, Hide, Show, Source, TableRows } from 'libs/ui/src/icons';
 import { SegmentButton } from 'libs/ui/src/shared/atoms/SegmentButtons/SegmentButtons';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const tableCaptionWideStyles = css({
   maxWidth: `${wideBlockWidth}px`,
@@ -150,12 +151,14 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
 
   const segmentButtons = (
     [
-      setHideCellFormulas && {
-        children: <Source />,
-        tooltip: `${hideCellFormulas ? 'Show' : 'Hide'} cell formulas`,
-        onClick: () => setHideCellFormulas(!hideCellFormulas),
-        testId: 'cell-formula',
-      },
+      setHideCellFormulas && isFlagEnabled('VARIABLES_IN_TABLES')
+        ? {
+            children: <Source />,
+            tooltip: `${hideCellFormulas ? 'Show' : 'Hide'} cell formulas`,
+            onClick: () => setHideCellFormulas(!hideCellFormulas),
+            testId: 'cell-formula',
+          }
+        : undefined,
       setHideFormulas && {
         children: <Formula />,
         tooltip: `${hideFormulas ? 'Show' : 'Hide'} column formulas`,
