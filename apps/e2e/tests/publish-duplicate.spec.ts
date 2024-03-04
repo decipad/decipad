@@ -670,7 +670,7 @@ test('reader can load notebook with link to deleted tab @tabs', async ({
   });
 });
 
-test('checks old notebooks dont have issues publishing', async ({
+test('checks big notebooks dont have issues publishing', async ({
   testUser,
 }) => {
   const { page, notebook } = testUser;
@@ -700,7 +700,7 @@ test('checks old notebooks dont have issues publishing', async ({
   ).toBeHidden();
 });
 
-test('checks old notebooks dont get stuck with publish changes notification', async ({
+test('checks big notebooks dont get stuck with publish changes notification', async ({
   testUser,
 }) => {
   const { page, notebook } = testUser;
