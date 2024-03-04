@@ -86,7 +86,6 @@ export function usePublishedVersionState({
     );
 
     const s = anyChangeDelayedSub.subscribe(() => {
-      debugger;
       if (publishedState == null) {
         setHasUnpublishedChanges('up-to-date');
         return;

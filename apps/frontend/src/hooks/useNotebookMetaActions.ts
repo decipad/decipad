@@ -250,13 +250,8 @@ export function useNotebookMetaActions(
     NotebookMetaActionsReturn['onUpdatePublishState']
   >(
     async (notebookId, publishState) => {
-      const localState = await getLocalNotebookUpdates(notebookId);
-      const base64State =
-        localState && Buffer.from(localState).toString('base64');
-
       await remoteUpdateNotebookPublishState({
         id: notebookId,
-        state: base64State,
         publishState,
       });
     },
