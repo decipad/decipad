@@ -24,7 +24,8 @@ import {
 } from '../../../styles/editor-layout';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
-import { Formula, Hide, Show, TableRows } from 'libs/ui/src/icons';
+import { Formula, Hide, Show, Source, TableRows } from 'libs/ui/src/icons';
+import { SegmentButton } from 'libs/ui/src/shared/atoms/SegmentButtons/SegmentButtons';
 
 const tableCaptionWideStyles = css({
   maxWidth: `${wideBlockWidth}px`,
@@ -114,7 +115,6 @@ type EditableTableCaptionProps = PropsWithChildren<{
   empty?: boolean;
   readOnly?: boolean;
   formulaEditor?: boolean;
-  showToggleCollapsedButton?: boolean;
 }>;
 
 export const shouldShowFormulaDrawer = (
@@ -130,23 +130,49 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   onAddDataViewButtonPress,
   onAddChartViewButtonPress,
   children,
-  showToggleCollapsedButton = false,
 }) => {
   const {
     color,
     icon,
     isCollapsed,
     hideFormulas = true,
+    hideCellFormulas = true,
     setIcon,
     setColor,
     setCollapsed,
     setHideFormulas,
-    hideAddDataViewButton,
+    setHideCellFormulas,
   } = useContext(TableStyleContext);
 
   const Icon = userIcons[icon];
   const childArray = Children.toArray(children);
   const [caption, ...tableFormulaEditors] = childArray;
+
+  const segmentButtons = (
+    [
+      setHideCellFormulas && {
+        children: <Source />,
+        tooltip: `${hideCellFormulas ? 'Show' : 'Hide'} cell formulas`,
+        onClick: () => setHideCellFormulas(!hideCellFormulas),
+        testId: 'cell-formula',
+      },
+      setHideFormulas && {
+        children: <Formula />,
+        tooltip: `${hideFormulas ? 'Show' : 'Hide'} column formulas`,
+        onClick: () =>
+          tableFormulaEditors.length !== 0
+            ? setHideFormulas(!hideFormulas)
+            : null,
+        testId: 'formula',
+      },
+      setCollapsed && {
+        children: isCollapsed ? <Show /> : <Hide />,
+        tooltip: `${isCollapsed ? 'Show' : 'Hide'} table`,
+        onClick: () => setCollapsed(!isCollapsed),
+        testId: 'table',
+      },
+    ] satisfies (SegmentButton | undefined)[]
+  ).filter(Boolean) as SegmentButton[];
 
   return (
     <div css={isForWideTable ? tableCaptionWideStyles : tableCaptionSlimStyles}>
@@ -211,7 +237,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           </div>
         </div>
         <div css={[buttonRowStyles, hideOnPrint]} contentEditable={false}>
-          {hideAddDataViewButton || readOnly ? null : (
+          {!readOnly && (
             <TextAndIconButton
               text="Pivot view"
               iconPosition="left"
@@ -220,41 +246,20 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               <TableRows />
             </TextAndIconButton>
           )}
-          {hideAddDataViewButton ||
-          readOnly ||
-          !onAddChartViewButtonPress ? null : (
+          {!readOnly && onAddChartViewButtonPress && (
             <CreateChartMenu
               onAddChartViewButtonPress={onAddChartViewButtonPress}
             />
           )}
           <div css={wrapperStyle}>
-            {showToggleCollapsedButton &&
-              setCollapsed &&
-              !hideAddDataViewButton &&
-              setHideFormulas && (
-                <SegmentButtons
-                  border
-                  variant="default"
-                  iconSize="table"
-                  buttons={[
-                    {
-                      children: <Formula />,
-                      tooltip: `${hideFormulas ? 'Show' : 'Hide'} formulas`,
-                      onClick: () =>
-                        tableFormulaEditors.length !== 0
-                          ? setHideFormulas(!hideFormulas)
-                          : null,
-                      testId: 'formula',
-                    },
-                    {
-                      children: isCollapsed ? <Show /> : <Hide />,
-                      tooltip: `${isCollapsed ? 'Show' : 'Hide'} table`,
-                      onClick: () => setCollapsed(!isCollapsed),
-                      testId: 'table',
-                    },
-                  ]}
-                />
-              )}
+            {segmentButtons.length > 0 && (
+              <SegmentButtons
+                border
+                variant="default"
+                iconSize="table"
+                buttons={segmentButtons}
+              />
+            )}
           </div>
         </div>
       </div>

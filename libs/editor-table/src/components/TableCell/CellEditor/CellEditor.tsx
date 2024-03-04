@@ -11,6 +11,7 @@ export interface CellEditorProps extends HTMLAttributes<HTMLTableCellElement> {
   focused?: boolean;
   type?: CellValueType;
   value?: string;
+  renderComputedValue?: boolean;
   eventTarget?: EventTarget;
   onValueChange?: (value: string) => void;
   onConvertToFormula?: () => void;
@@ -26,6 +27,7 @@ export const CellEditor = ({
   isTableFrozen = false,
   type,
   value = '',
+  renderComputedValue = false,
   eventTarget,
   onValueChange,
   onConvertToFormula,
@@ -71,7 +73,7 @@ export const CellEditor = ({
     cellType: type,
     plugins: activePlugins,
     value,
-    renderComputedValue: true,
+    renderComputedValue,
     eventTarget,
     onChange: onValueChange,
     onConvertToFormula,
