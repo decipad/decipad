@@ -5,11 +5,12 @@ import * as Styled from './styles';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { workspaces } from '@decipad/routing';
+import { getAnalytics } from '@decipad/client-events';
+import { useCurrentWorkspaceStore, useAiUsage } from '@decipad/react-contexts';
 import { SubscriptionPlansList } from './SubscriptionPlansList';
 import { SubscriptionPayment } from './SubscriptionPayment';
 import { AfterSubscriptionPayment } from './AfterSubscriptionPayment';
 import { SubscriptionPaymentFallback } from './SubscriptionPaymentFallback';
-import { getAnalytics } from '@decipad/client-events';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   workspaceId: string;
@@ -40,6 +41,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const plans = useStripePlans(isCreatingNewWorkspace ? userId : workspaceId);
 
   const analytics = getAnalytics();
+  const { setCurrentWorkspaceInfo, workspaceInfo } = useCurrentWorkspaceStore();
+  const { tokensQuotaLimit, increaseQuotaLimit } = useAiUsage();
 
   const filteredPlans = useMemo(() => {
     return hideFreePlan ? plans.filter((plan) => plan?.key !== 'free') : plans;
@@ -64,8 +67,20 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   }, [selectedPlan, plans]);
 
   const onConfirmPayment = (paymentStatus: string) => {
+    const aiCreditsPlan = Number(selectPlanInfo?.credits) || 0;
     if (paymentStatus === 'success') {
       setCurrentStage('confirm-payment');
+      setCurrentWorkspaceInfo({
+        ...workspaceInfo,
+        isPremium: true,
+        quotaLimit: Number(selectPlanInfo?.queries),
+        plan: selectPlanInfo?.key,
+        planName: selectPlanInfo?.title || undefined,
+      });
+
+      if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
+        increaseQuotaLimit(aiCreditsPlan);
+      }
       if (analytics) {
         analytics.track('Purchase', {
           category: 'Subscription',

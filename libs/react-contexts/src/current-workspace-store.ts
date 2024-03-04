@@ -8,6 +8,7 @@ export type WorkspaceInfo = {
   quotaLimit?: number;
   queryCount?: number;
   plan?: string;
+  planName?: string;
 };
 
 interface CurrentWorkspaceStore {
@@ -25,6 +26,7 @@ export const useCurrentWorkspaceStore = create<CurrentWorkspaceStore>(
       quotaLimit: 0,
       queryCount: 0,
       plan: 'free',
+      planName: 'Free',
     },
     isQuotaLimitBeingReached: false,
     nrQueriesLeft: 0,
