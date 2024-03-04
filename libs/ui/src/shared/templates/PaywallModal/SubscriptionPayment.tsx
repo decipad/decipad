@@ -1,7 +1,7 @@
 import { FC } from 'react';
 import * as Styled from './styles';
 import {
-  //Elements,
+  // Elements,
   EmbeddedCheckout,
   EmbeddedCheckoutProvider,
 } from '@stripe/react-stripe-js';
@@ -29,7 +29,6 @@ interface SubscriptionPaymentProps {
   selectedPlan: SubscriptionPlan;
   workspaceId: string;
   handlePaymentButton: (paymentStatus: string) => void;
-  handleBackButton: () => void;
 }
 
 export const SubscriptionPayment: FC<SubscriptionPaymentProps> = ({

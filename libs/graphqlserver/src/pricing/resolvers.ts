@@ -10,8 +10,8 @@ const resolvers: Resolvers = {
     getCreditsPlans: getPlansForCredits,
     getSubscriptionsPlans: getPlansForSubscriptions,
     async getStripeCheckoutSessionInfo(_, { priceId, workspaceId }, context) {
-      const { user, event } = context;
-      return getStripeCheckoutSession(priceId, workspaceId, user, event);
+      const { user } = context;
+      return getStripeCheckoutSession(priceId, workspaceId, user);
     },
   },
 };

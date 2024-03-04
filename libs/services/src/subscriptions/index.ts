@@ -231,7 +231,7 @@ export async function createWorkspaceSubscription({
     throw Boom.badRequest('Webhook error: customer email was invalid');
   }
 
-  const paymentLink = validMetadata.paymentLink;
+  const { paymentLink } = validMetadata;
   if (paymentLink == null) {
     throw Boom.badRequest('Webhook error: Payment link cannot be null');
   }

@@ -89,7 +89,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
         <SubscriptionPayment
           selectedPlan={selectPlanInfo}
           handlePaymentButton={onConfirmPayment}
-          handleBackButton={() => setCurrentStage('choose-plan')}
           workspaceId={workspaceId}
         />
       ) : (
@@ -103,7 +102,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
         <AfterSubscriptionPayment
           currentPlan={selectPlanInfo}
           handleContinueButton={onClose}
-          handleBackButton={() => setCurrentStage('make-payment')}
         />
       ) : (
         <></>

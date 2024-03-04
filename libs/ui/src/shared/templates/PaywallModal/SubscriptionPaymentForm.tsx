@@ -46,8 +46,6 @@ export const SubscriptionPaymentForm: FC<SubscriptionPaymentFormProps> = ({
       redirect: 'if_required',
     });
 
-    console.log('payment: ', paymentResult);
-
     if (paymentResult.error) {
       handlePaymentButton('error');
     } else {

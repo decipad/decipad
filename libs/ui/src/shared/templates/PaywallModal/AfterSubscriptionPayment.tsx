@@ -5,7 +5,6 @@ import * as Styled from './styles';
 interface AfterSubscriptionPaymentProps {
   currentPlan: SubscriptionPlan;
   handleContinueButton: () => void;
-  handleBackButton: () => void;
 }
 
 interface SubscriptionPlan {
@@ -27,7 +26,6 @@ interface SubscriptionPlan {
 export const AfterSubscriptionPayment: FC<AfterSubscriptionPaymentProps> = ({
   currentPlan,
   handleContinueButton,
-  handleBackButton,
 }) => {
   const formatPrice = useCallback((price: number, currency: string = 'usd') => {
     return new Intl.NumberFormat('en-US', {
