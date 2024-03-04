@@ -3,6 +3,8 @@ import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import { FC, useCallback, useState } from 'react';
 import * as Styled from './styles';
 import { Button, Link } from '../../atoms';
+import { useNavigate } from 'react-router-dom';
+import { workspaces } from '@decipad/routing';
 
 interface SubscriptionPlansListProps {
   plans: (SubscriptionPlan | null)[];
@@ -10,6 +12,7 @@ interface SubscriptionPlansListProps {
   hasFreeWorkspaceSlot: boolean;
   currentPlan?: string;
   selectedPlan?: string;
+  workspaceId: string;
   setSelectedPlan: (value: string) => void;
   canProceed?: boolean | null | '';
   handleBillingButton: () => void;
@@ -35,7 +38,9 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
   canProceed,
   handleBillingButton,
   handleBackButton,
+  workspaceId,
 }) => {
+  const navigate = useNavigate();
   const formatPrice = useCallback((price: number, currency: string = 'usd') => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -120,13 +125,18 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
         <Button
           type="primaryBrand"
           disabled={!canProceed || isStripeInfoLoading}
-          // href={paymentLink}
           sameTab={true} // change this to false if you want to work on payments locally
           testId="paywall_upgrade_pro"
           onClick={() => {
-            setStripeInfoLoading(true);
-            setBillingButtonTitle('Loading info...');
-            handleBillingButton();
+            if (selectedPlan === 'free') {
+              navigate(
+                workspaces({}).workspace({ workspaceId }).createNew({}).$
+              );
+            } else {
+              setStripeInfoLoading(true);
+              setBillingButtonTitle('Loading info...');
+              handleBillingButton();
+            }
           }}
         >
           {billingButtonTitle}

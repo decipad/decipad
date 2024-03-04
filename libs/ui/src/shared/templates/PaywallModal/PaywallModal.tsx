@@ -122,6 +122,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
           handleBillingButton={() => setCurrentStage('make-payment')}
           handleBackButton={onClose}
           canProceed={canProceed}
+          workspaceId={workspaceId}
         />
       );
       paywallTitle = 'Choose a Plan';
