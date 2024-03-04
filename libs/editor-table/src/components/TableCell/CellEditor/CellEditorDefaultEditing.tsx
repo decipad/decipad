@@ -32,6 +32,7 @@ import {
   serializeCellText,
 } from './serializeCellText';
 import { CellEditorDefaultReadOnly } from './CellEditorDefaultReadOnly';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const { cellProps, value, onChange, onConfirm, onCancel } = props;
@@ -228,19 +229,25 @@ const CellInput = ({
 }: CellInputProps) => {
   const computer = useComputer();
 
-  const [editor] = useState(() =>
-    createPlateEditor<CellInputValue>({
-      plugins: [
-        createCellEditorInputPlugin(computer),
+  const [editor] = useState(() => {
+    const plugins = [createCellEditorInputPlugin(computer)];
+
+    if (isFlagEnabled('VARIABLES_IN_TABLES')) {
+      plugins.push(
         createAutoCompleteMenuPlugin({
           options: {
             filterItems: filterAutoCompleteItems,
           },
-        }),
-        createSmartRefPlugin(),
-      ],
-    })
-  );
+        })
+      );
+
+      plugins.push(createSmartRefPlugin());
+    }
+
+    return createPlateEditor<CellInputValue>({
+      plugins,
+    });
+  });
 
   // Serialize the value to a string
   const handleChange = (value: CellInputValue) => {
