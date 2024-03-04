@@ -651,6 +651,7 @@ export interface EnhancedDataTables {
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
   resourceusagehistory: EnhancedDataTable<ResourceUsageHistoryRecord>;
+  oauthtokens: EnhancedDataTable<OAuthTokensRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -767,6 +768,12 @@ export interface ResourceUsageHistoryRecord extends TableRecordBase {
   consumption: number;
 
   timePeriod: 'month';
+}
+
+export interface OAuthTokensRecord extends TableRecordBase {
+  provider: 'notion';
+  access_token: string;
+  workspace_id: string;
 }
 
 // =================    RESOURCE USAGE    =================

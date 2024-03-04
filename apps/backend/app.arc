@@ -289,6 +289,16 @@ resourceusages
 resourceusagehistory
   id *String
 
+#
+# Contains all the access tokens we have on behalf of the user.
+# From various providers, currently we have:
+# - Notion
+#
+
+oauthtokens
+  id *String
+
+
 @tables-indexes
 workspacesubscriptions
   workspace_id *String
@@ -455,6 +465,10 @@ secrets
 resourceusagehistory
   resource_uri *String
   name byResource
+
+oauthtokens
+  workspace_id *String
+  name byWorkspace
 
 @queues
 sendemail
