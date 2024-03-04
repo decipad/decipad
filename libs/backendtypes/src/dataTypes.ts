@@ -262,7 +262,7 @@ export interface SubscriptionPlan {
   pricePerSeat?: number;
 }
 
-export interface PaymentIntentInfo {
+export interface CheckoutSessionInfo {
   clientSecret: string;
 }
 

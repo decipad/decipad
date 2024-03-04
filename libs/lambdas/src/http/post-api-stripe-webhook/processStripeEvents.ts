@@ -196,14 +196,3 @@ export const processInvoiceCreated = async (event: Stripe.Event) => {
     body: `webhook failed! Workspace query count not reset. Stripe Subscription ${stripeSubscriptionId} does not exist in the database`,
   };
 };
-
-// export const processPaymentIntentSucceeded = async (
-//   req: APIGatewayProxyEventV2,
-//   event: Stripe.Event
-// ) => {
-
-//   return {
-//     statusCode: 200,
-//     body: 'webhook succeeded! Payment succeeded',
-//   };
-// };

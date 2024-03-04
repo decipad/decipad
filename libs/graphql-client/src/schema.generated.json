@@ -177,6 +177,29 @@
       },
       {
         "kind": "OBJECT",
+        "name": "CheckoutSessionInfo",
+        "description": null,
+        "fields": [
+          {
+            "name": "clientSecret",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
+        "inputFields": null,
+        "interfaces": [],
+        "enumValues": null,
+        "possibleTypes": null
+      },
+      {
+        "kind": "OBJECT",
         "name": "CreateAttachmentForm",
         "description": null,
         "fields": [
@@ -4777,29 +4800,6 @@
       },
       {
         "kind": "OBJECT",
-        "name": "PaymentIntentInfo",
-        "description": null,
-        "fields": [
-          {
-            "name": "clientSecret",
-            "description": null,
-            "args": [],
-            "type": {
-              "kind": "SCALAR",
-              "name": "String",
-              "ofType": null
-            },
-            "isDeprecated": false,
-            "deprecationReason": null
-          }
-        ],
-        "inputFields": null,
-        "interfaces": [],
-        "enumValues": null,
-        "possibleTypes": null
-      },
-      {
-        "kind": "OBJECT",
         "name": "Permission",
         "description": null,
         "fields": [
@@ -5197,7 +5197,7 @@
             "deprecationReason": null
           },
           {
-            "name": "getStripePaymentIntentInfo",
+            "name": "getStripeCheckoutSessionInfo",
             "description": null,
             "args": [
               {
@@ -5235,7 +5235,7 @@
             ],
             "type": {
               "kind": "OBJECT",
-              "name": "PaymentIntentInfo",
+              "name": "CheckoutSessionInfo",
               "ofType": null
             },
             "isDeprecated": false,

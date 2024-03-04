@@ -34,6 +34,11 @@ export type Attachment = {
   userId?: Maybe<Scalars['String']['output']>;
 };
 
+export type CheckoutSessionInfo = {
+  __typename?: 'CheckoutSessionInfo';
+  clientSecret?: Maybe<Scalars['String']['output']>;
+};
+
 export type CreateAttachmentForm = {
   __typename?: 'CreateAttachmentForm';
   fields: Array<KeyValue>;
@@ -633,11 +638,6 @@ export type PagedTemplateSearchResult = {
   items: Array<TemplateSearchResult>;
 };
 
-export type PaymentIntentInfo = {
-  __typename?: 'PaymentIntentInfo';
-  clientSecret?: Maybe<Scalars['String']['output']>;
-};
-
 export type Permission = {
   __typename?: 'Permission';
   canComment: Scalars['Boolean']['output'];
@@ -663,7 +663,7 @@ export type Query = {
   getExternalDataSourcesWorkspace: PagedResult;
   getNotion: Scalars['String']['output'];
   getPadById?: Maybe<Pad>;
-  getStripePaymentIntentInfo?: Maybe<PaymentIntentInfo>;
+  getStripeCheckoutSessionInfo?: Maybe<CheckoutSessionInfo>;
   getSubscriptionsPlans?: Maybe<Array<Maybe<SubscriptionPlan>>>;
   getWorkspaceById?: Maybe<Workspace>;
   getWorkspaceSecrets: Array<Secret>;
@@ -710,7 +710,7 @@ export type QueryGetPadByIdArgs = {
 };
 
 
-export type QueryGetStripePaymentIntentInfoArgs = {
+export type QueryGetStripeCheckoutSessionInfoArgs = {
   priceId: Scalars['ID']['input'];
   workspaceId: Scalars['ID']['input'];
 };
@@ -1194,6 +1194,7 @@ export type ResolversUnionTypes<RefType extends Record<string, unknown>> = {
 export type ResolversTypes = {
   Attachment: ResolverTypeWrapper<Attachment>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
+  CheckoutSessionInfo: ResolverTypeWrapper<CheckoutSessionInfo>;
   CreateAttachmentForm: ResolverTypeWrapper<CreateAttachmentForm>;
   CreateOrUpdateSnapshotInput: CreateOrUpdateSnapshotInput;
   CreditPricePlan: ResolverTypeWrapper<CreditPricePlan>;
@@ -1224,7 +1225,6 @@ export type ResolversTypes = {
   PagedPadResult: ResolverTypeWrapper<PagedPadResult>;
   PagedResult: ResolverTypeWrapper<Omit<PagedResult, 'items'> & { items: Array<ResolversTypes['Pageable']> }>;
   PagedTemplateSearchResult: ResolverTypeWrapper<PagedTemplateSearchResult>;
-  PaymentIntentInfo: ResolverTypeWrapper<PaymentIntentInfo>;
   Permission: ResolverTypeWrapper<Permission>;
   PermissionType: PermissionType;
   Query: ResolverTypeWrapper<{}>;
@@ -1278,6 +1278,7 @@ export type ResolversTypes = {
 export type ResolversParentTypes = {
   Attachment: Attachment;
   Boolean: Scalars['Boolean']['output'];
+  CheckoutSessionInfo: CheckoutSessionInfo;
   CreateAttachmentForm: CreateAttachmentForm;
   CreateOrUpdateSnapshotInput: CreateOrUpdateSnapshotInput;
   CreditPricePlan: CreditPricePlan;
@@ -1305,7 +1306,6 @@ export type ResolversParentTypes = {
   PagedPadResult: PagedPadResult;
   PagedResult: Omit<PagedResult, 'items'> & { items: Array<ResolversParentTypes['Pageable']> };
   PagedTemplateSearchResult: PagedTemplateSearchResult;
-  PaymentIntentInfo: PaymentIntentInfo;
   Permission: Permission;
   Query: {};
   ResourceAccess: ResourceAccess;
@@ -1361,6 +1361,11 @@ export type AttachmentResolvers<ContextType = GraphqlContext, ParentType extends
   uploadedBy?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   userId?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type CheckoutSessionInfoResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['CheckoutSessionInfo'] = ResolversParentTypes['CheckoutSessionInfo']> = {
+  clientSecret?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1566,11 +1571,6 @@ export type PagedTemplateSearchResultResolvers<ContextType = GraphqlContext, Par
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PaymentIntentInfoResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PaymentIntentInfo'] = ResolversParentTypes['PaymentIntentInfo']> = {
-  clientSecret?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
 export type PermissionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Permission'] = ResolversParentTypes['Permission']> = {
   canComment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
@@ -1590,7 +1590,7 @@ export type QueryResolvers<ContextType = GraphqlContext, ParentType extends Reso
   getExternalDataSourcesWorkspace?: Resolver<ResolversTypes['PagedResult'], ParentType, ContextType, RequireFields<QueryGetExternalDataSourcesWorkspaceArgs, 'page' | 'workspaceId'>>;
   getNotion?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<QueryGetNotionArgs, 'notebookId' | 'url'>>;
   getPadById?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<QueryGetPadByIdArgs, 'id'>>;
-  getStripePaymentIntentInfo?: Resolver<Maybe<ResolversTypes['PaymentIntentInfo']>, ParentType, ContextType, RequireFields<QueryGetStripePaymentIntentInfoArgs, 'priceId' | 'workspaceId'>>;
+  getStripeCheckoutSessionInfo?: Resolver<Maybe<ResolversTypes['CheckoutSessionInfo']>, ParentType, ContextType, RequireFields<QueryGetStripeCheckoutSessionInfoArgs, 'priceId' | 'workspaceId'>>;
   getSubscriptionsPlans?: Resolver<Maybe<Array<Maybe<ResolversTypes['SubscriptionPlan']>>>, ParentType, ContextType>;
   getWorkspaceById?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceByIdArgs, 'id'>>;
   getWorkspaceSecrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceSecretsArgs, 'workspaceId'>>;
@@ -1884,6 +1884,7 @@ export type WorkspacesChangesResolvers<ContextType = GraphqlContext, ParentType 
 
 export type Resolvers<ContextType = GraphqlContext> = {
   Attachment?: AttachmentResolvers<ContextType>;
+  CheckoutSessionInfo?: CheckoutSessionInfoResolvers<ContextType>;
   CreateAttachmentForm?: CreateAttachmentFormResolvers<ContextType>;
   CreditPricePlan?: CreditPricePlanResolvers<ContextType>;
   CreditsPlan?: CreditsPlanResolvers<ContextType>;
@@ -1901,7 +1902,6 @@ export type Resolvers<ContextType = GraphqlContext> = {
   PagedPadResult?: PagedPadResultResolvers<ContextType>;
   PagedResult?: PagedResultResolvers<ContextType>;
   PagedTemplateSearchResult?: PagedTemplateSearchResultResolvers<ContextType>;
-  PaymentIntentInfo?: PaymentIntentInfoResolvers<ContextType>;
   Permission?: PermissionResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   ResourceAccess?: ResourceAccessResolvers<ContextType>;

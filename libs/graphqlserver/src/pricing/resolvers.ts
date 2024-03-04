@@ -2,16 +2,16 @@ import { Resolvers } from '@decipad/graphqlserver-types';
 import {
   getPlansForCredits,
   getPlansForSubscriptions,
-  getStripePaymentIntent,
+  getStripeCheckoutSession,
 } from './pricing.helpers';
 
 const resolvers: Resolvers = {
   Query: {
     getCreditsPlans: getPlansForCredits,
     getSubscriptionsPlans: getPlansForSubscriptions,
-    async getStripePaymentIntentInfo(_, { priceId, workspaceId }, context) {
+    async getStripeCheckoutSessionInfo(_, { priceId, workspaceId }, context) {
       const { user, event } = context;
-      return getStripePaymentIntent(priceId, workspaceId, user, event);
+      return getStripeCheckoutSession(priceId, workspaceId, user, event);
     },
   },
 };

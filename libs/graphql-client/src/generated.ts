@@ -35,6 +35,11 @@ export type Attachment = {
   userId?: Maybe<Scalars['String']['output']>;
 };
 
+export type CheckoutSessionInfo = {
+  __typename?: 'CheckoutSessionInfo';
+  clientSecret?: Maybe<Scalars['String']['output']>;
+};
+
 export type CreateAttachmentForm = {
   __typename?: 'CreateAttachmentForm';
   fields: Array<KeyValue>;
@@ -634,11 +639,6 @@ export type PagedTemplateSearchResult = {
   items: Array<TemplateSearchResult>;
 };
 
-export type PaymentIntentInfo = {
-  __typename?: 'PaymentIntentInfo';
-  clientSecret?: Maybe<Scalars['String']['output']>;
-};
-
 export type Permission = {
   __typename?: 'Permission';
   canComment: Scalars['Boolean']['output'];
@@ -664,7 +664,7 @@ export type Query = {
   getExternalDataSourcesWorkspace: PagedResult;
   getNotion: Scalars['String']['output'];
   getPadById?: Maybe<Pad>;
-  getStripePaymentIntentInfo?: Maybe<PaymentIntentInfo>;
+  getStripeCheckoutSessionInfo?: Maybe<CheckoutSessionInfo>;
   getSubscriptionsPlans?: Maybe<Array<Maybe<SubscriptionPlan>>>;
   getWorkspaceById?: Maybe<Workspace>;
   getWorkspaceSecrets: Array<Secret>;
@@ -711,7 +711,7 @@ export type QueryGetPadByIdArgs = {
 };
 
 
-export type QueryGetStripePaymentIntentInfoArgs = {
+export type QueryGetStripeCheckoutSessionInfoArgs = {
   priceId: Scalars['ID']['input'];
   workspaceId: Scalars['ID']['input'];
 };
@@ -1508,13 +1508,13 @@ export type GetNotionQueryVariables = Exact<{
 
 export type GetNotionQuery = { __typename?: 'Query', getNotion: string };
 
-export type GetStripePaymentIntentInfoQueryVariables = Exact<{
+export type GetStripeCheckoutSessionInfoQueryVariables = Exact<{
   priceId: Scalars['ID']['input'];
   workspaceId: Scalars['ID']['input'];
 }>;
 
 
-export type GetStripePaymentIntentInfoQuery = { __typename?: 'Query', getStripePaymentIntentInfo?: { __typename?: 'PaymentIntentInfo', clientSecret?: string | null } | null };
+export type GetStripeCheckoutSessionInfoQuery = { __typename?: 'Query', getStripeCheckoutSessionInfo?: { __typename?: 'CheckoutSessionInfo', clientSecret?: string | null } | null };
 
 export type GetSubscriptionsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2475,16 +2475,16 @@ export const GetNotionDocument = gql`
 export function useGetNotionQuery(options: Omit<Urql.UseQueryArgs<GetNotionQueryVariables>, 'query'>) {
   return Urql.useQuery<GetNotionQuery, GetNotionQueryVariables>({ query: GetNotionDocument, ...options });
 };
-export const GetStripePaymentIntentInfoDocument = gql`
-    query getStripePaymentIntentInfo($priceId: ID!, $workspaceId: ID!) {
-  getStripePaymentIntentInfo(priceId: $priceId, workspaceId: $workspaceId) {
+export const GetStripeCheckoutSessionInfoDocument = gql`
+    query getStripeCheckoutSessionInfo($priceId: ID!, $workspaceId: ID!) {
+  getStripeCheckoutSessionInfo(priceId: $priceId, workspaceId: $workspaceId) {
     clientSecret
   }
 }
     `;
 
-export function useGetStripePaymentIntentInfoQuery(options: Omit<Urql.UseQueryArgs<GetStripePaymentIntentInfoQueryVariables>, 'query'>) {
-  return Urql.useQuery<GetStripePaymentIntentInfoQuery, GetStripePaymentIntentInfoQueryVariables>({ query: GetStripePaymentIntentInfoDocument, ...options });
+export function useGetStripeCheckoutSessionInfoQuery(options: Omit<Urql.UseQueryArgs<GetStripeCheckoutSessionInfoQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetStripeCheckoutSessionInfoQuery, GetStripeCheckoutSessionInfoQueryVariables>({ query: GetStripeCheckoutSessionInfoDocument, ...options });
 };
 export const GetSubscriptionsPlansDocument = gql`
     query GetSubscriptionsPlans {
@@ -2594,6 +2594,7 @@ export type WithTypename<T extends { __typename?: any }> = Partial<T> & { __type
 
 export type GraphCacheKeysConfig = {
   Attachment?: (data: WithTypename<Attachment>) => null | string,
+  CheckoutSessionInfo?: (data: WithTypename<CheckoutSessionInfo>) => null | string,
   CreateAttachmentForm?: (data: WithTypename<CreateAttachmentForm>) => null | string,
   CreditPricePlan?: (data: WithTypename<CreditPricePlan>) => null | string,
   CreditsPlan?: (data: WithTypename<CreditsPlan>) => null | string,
@@ -2608,7 +2609,6 @@ export type GraphCacheKeysConfig = {
   PagedPadResult?: (data: WithTypename<PagedPadResult>) => null | string,
   PagedResult?: (data: WithTypename<PagedResult>) => null | string,
   PagedTemplateSearchResult?: (data: WithTypename<PagedTemplateSearchResult>) => null | string,
-  PaymentIntentInfo?: (data: WithTypename<PaymentIntentInfo>) => null | string,
   Permission?: (data: WithTypename<Permission>) => null | string,
   ResourceAccess?: (data: WithTypename<ResourceAccess>) => null | string,
   ResourceUsage?: (data: WithTypename<ResourceUsage>) => null | string,
@@ -2653,7 +2653,7 @@ export type GraphCacheResolvers = {
     getExternalDataSourcesWorkspace?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourcesWorkspaceArgs, WithTypename<PagedResult> | string>,
     getNotion?: GraphCacheResolver<WithTypename<Query>, QueryGetNotionArgs, Scalars['String'] | string>,
     getPadById?: GraphCacheResolver<WithTypename<Query>, QueryGetPadByIdArgs, WithTypename<Pad> | string>,
-    getStripePaymentIntentInfo?: GraphCacheResolver<WithTypename<Query>, QueryGetStripePaymentIntentInfoArgs, WithTypename<PaymentIntentInfo> | string>,
+    getStripeCheckoutSessionInfo?: GraphCacheResolver<WithTypename<Query>, QueryGetStripeCheckoutSessionInfoArgs, WithTypename<CheckoutSessionInfo> | string>,
     getSubscriptionsPlans?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, Array<WithTypename<SubscriptionPlan> | string>>,
     getWorkspaceById?: GraphCacheResolver<WithTypename<Query>, QueryGetWorkspaceByIdArgs, WithTypename<Workspace> | string>,
     getWorkspaceSecrets?: GraphCacheResolver<WithTypename<Query>, QueryGetWorkspaceSecretsArgs, Array<WithTypename<Secret> | string>>,
@@ -2680,6 +2680,9 @@ export type GraphCacheResolvers = {
     uploadedBy?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, WithTypename<User> | string>,
     url?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['String'] | string>,
     userId?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['String'] | string>
+  },
+  CheckoutSessionInfo?: {
+    clientSecret?: GraphCacheResolver<WithTypename<CheckoutSessionInfo>, Record<string, never>, Scalars['String'] | string>
   },
   CreateAttachmentForm?: {
     fields?: GraphCacheResolver<WithTypename<CreateAttachmentForm>, Record<string, never>, Array<WithTypename<KeyValue> | string>>,
@@ -2787,9 +2790,6 @@ export type GraphCacheResolvers = {
     cursor?: GraphCacheResolver<WithTypename<PagedTemplateSearchResult>, Record<string, never>, Scalars['String'] | string>,
     hasNextPage?: GraphCacheResolver<WithTypename<PagedTemplateSearchResult>, Record<string, never>, Scalars['Boolean'] | string>,
     items?: GraphCacheResolver<WithTypename<PagedTemplateSearchResult>, Record<string, never>, Array<WithTypename<TemplateSearchResult> | string>>
-  },
-  PaymentIntentInfo?: {
-    clientSecret?: GraphCacheResolver<WithTypename<PaymentIntentInfo>, Record<string, never>, Scalars['String'] | string>
   },
   Permission?: {
     canComment?: GraphCacheResolver<WithTypename<Permission>, Record<string, never>, Scalars['Boolean'] | string>,
@@ -3072,7 +3072,7 @@ export type GraphCacheUpdaters = {
     getExternalDataSourcesWorkspace?: GraphCacheUpdateResolver<{ getExternalDataSourcesWorkspace: WithTypename<PagedResult> }, QueryGetExternalDataSourcesWorkspaceArgs>,
     getNotion?: GraphCacheUpdateResolver<{ getNotion: Scalars['String'] }, QueryGetNotionArgs>,
     getPadById?: GraphCacheUpdateResolver<{ getPadById: Maybe<WithTypename<Pad>> }, QueryGetPadByIdArgs>,
-    getStripePaymentIntentInfo?: GraphCacheUpdateResolver<{ getStripePaymentIntentInfo: Maybe<WithTypename<PaymentIntentInfo>> }, QueryGetStripePaymentIntentInfoArgs>,
+    getStripeCheckoutSessionInfo?: GraphCacheUpdateResolver<{ getStripeCheckoutSessionInfo: Maybe<WithTypename<CheckoutSessionInfo>> }, QueryGetStripeCheckoutSessionInfoArgs>,
     getSubscriptionsPlans?: GraphCacheUpdateResolver<{ getSubscriptionsPlans: Maybe<Array<WithTypename<SubscriptionPlan>>> }, Record<string, never>>,
     getWorkspaceById?: GraphCacheUpdateResolver<{ getWorkspaceById: Maybe<WithTypename<Workspace>> }, QueryGetWorkspaceByIdArgs>,
     getWorkspaceSecrets?: GraphCacheUpdateResolver<{ getWorkspaceSecrets: Array<WithTypename<Secret>> }, QueryGetWorkspaceSecretsArgs>,
@@ -3165,6 +3165,9 @@ export type GraphCacheUpdaters = {
     uploadedBy?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
     url?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
     userId?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>
+  },
+  CheckoutSessionInfo?: {
+    clientSecret?: GraphCacheUpdateResolver<Maybe<WithTypename<CheckoutSessionInfo>>, Record<string, never>>
   },
   CreateAttachmentForm?: {
     fields?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateAttachmentForm>>, Record<string, never>>,
@@ -3272,9 +3275,6 @@ export type GraphCacheUpdaters = {
     cursor?: GraphCacheUpdateResolver<Maybe<WithTypename<PagedTemplateSearchResult>>, Record<string, never>>,
     hasNextPage?: GraphCacheUpdateResolver<Maybe<WithTypename<PagedTemplateSearchResult>>, Record<string, never>>,
     items?: GraphCacheUpdateResolver<Maybe<WithTypename<PagedTemplateSearchResult>>, Record<string, never>>
-  },
-  PaymentIntentInfo?: {
-    clientSecret?: GraphCacheUpdateResolver<Maybe<WithTypename<PaymentIntentInfo>>, Record<string, never>>
   },
   Permission?: {
     canComment?: GraphCacheUpdateResolver<Maybe<WithTypename<Permission>>, Record<string, never>>,

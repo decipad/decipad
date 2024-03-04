@@ -173,13 +173,15 @@ const nonNegativeString = z.preprocess(
   z.number().nonnegative()
 );
 
+const nonEmptyString = z.string();
+
 const metadataValidator = z.object({
   key: planValidator,
   credits: nonNegativeString,
   seats: nonNegativeString,
   storage: nonNegativeString,
   queries: nonNegativeString,
-  paymentLink: nonNegativeString,
+  paymentLink: nonEmptyString,
 });
 
 type StripeOptions = {
@@ -206,6 +208,7 @@ export async function createWorkspaceSubscription({
   metadata,
 }: StripeOptions): Promise<{ subscriptionId: string; workspaceId: string }> {
   const validateMetadata = metadataValidator.safeParse(metadata);
+
   if (!validateMetadata.success) {
     throw Boom.badRequest(
       'Webhook error: Metadata Object is invalid. Subscription not created.'
@@ -228,7 +231,7 @@ export async function createWorkspaceSubscription({
     throw Boom.badRequest('Webhook error: customer email was invalid');
   }
 
-  const paymentLink = validateMetadata.paymentLink;
+  const paymentLink = validMetadata.paymentLink;
   if (paymentLink == null) {
     throw Boom.badRequest('Webhook error: Payment link cannot be null');
   }

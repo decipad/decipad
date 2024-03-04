@@ -5,6 +5,7 @@ import * as Styled from './styles';
 interface AfterSubscriptionPaymentProps {
   currentPlan: SubscriptionPlan;
   handleContinueButton: () => void;
+  handleBackButton: () => void;
 }
 
 interface SubscriptionPlan {
@@ -26,6 +27,7 @@ interface SubscriptionPlan {
 export const AfterSubscriptionPayment: FC<AfterSubscriptionPaymentProps> = ({
   currentPlan,
   handleContinueButton,
+  handleBackButton,
 }) => {
   const formatPrice = useCallback((price: number, currency: string = 'usd') => {
     return new Intl.NumberFormat('en-US', {
@@ -67,9 +69,15 @@ export const AfterSubscriptionPayment: FC<AfterSubscriptionPaymentProps> = ({
         <Styled.Label>Publish Controls</Styled.Label>
         <p>{currentPlan.publishingControls ? '\u2714' : '-'}</p>
       </Styled.PlanConfirmationDetails>
-      <Button type="primaryBrand" onClick={handleContinueButton}>
-        Continue
-      </Button>
+      <Styled.ButtonContainer>
+        <Button type="primaryBrand" onClick={handleContinueButton}>
+          Continue to billing
+        </Button>
+
+        {/* <Button type="secondary" onClick={handleBackButton}>
+          Cancel
+        </Button> */}
+      </Styled.ButtonContainer>
     </div>
   );
 };

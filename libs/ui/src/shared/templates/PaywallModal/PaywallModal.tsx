@@ -1,5 +1,5 @@
 import { Modal } from '../../molecules';
-import { ComponentProps, useMemo, useState } from 'react';
+import { ComponentProps, Suspense, useMemo, useState } from 'react';
 import { useStripePlans } from '@decipad/react-utils';
 import * as Styled from './styles';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -8,8 +8,7 @@ import { workspaces } from '@decipad/routing';
 import { SubscriptionPlansList } from './SubscriptionPlansList';
 import { SubscriptionPayment } from './SubscriptionPayment';
 import { AfterSubscriptionPayment } from './AfterSubscriptionPayment';
-import { loadStripe } from '@stripe/stripe-js';
-import { env } from '@decipad/utils';
+import { SubscriptionPaymentFallback } from './SubscriptionPaymentFallback';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   workspaceId: string;
@@ -45,27 +44,17 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
   const [selectedPlan, setSelectedPlan] = useState(DEFAULT_SELECTED_PLAN);
 
-  const paymentLink = useMemo(() => {
-    return plans.find((plan) => plan?.key === selectedPlan)?.paymentLink;
-  }, [plans, selectedPlan]);
-
   const canProceed = useMemo(() => {
     if (isCreatingNewWorkspace) {
       return selectedPlan !== undefined;
     }
-    return (
-      paymentLink && selectedPlan !== currentPlan && selectedPlan !== undefined
-    );
-  }, [paymentLink, selectedPlan, currentPlan, isCreatingNewWorkspace]);
+    return selectedPlan !== currentPlan && selectedPlan !== undefined;
+  }, [selectedPlan, currentPlan, isCreatingNewWorkspace]);
 
   const [currentStage, setCurrentStage] = useState('choose-plan');
 
   let modalContent: JSX.Element;
   let paywallTitle: string;
-  let billingButtonTitle: string;
-  let backButtonTitle;
-  let handleBillingButton: () => void;
-  let handleBackButton: () => void;
 
   const selectPlanInfo = useMemo(() => {
     return plans.find((p) => p?.key === selectedPlan);
@@ -107,8 +96,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
         <></>
       );
       paywallTitle = `Upgrade to ${selectPlanInfo?.title}`;
-      billingButtonTitle = 'Confirm and Upgrade';
-      backButtonTitle = 'Back';
       break;
     }
     case 'confirm-payment': {
@@ -116,32 +103,25 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
         <AfterSubscriptionPayment
           currentPlan={selectPlanInfo}
           handleContinueButton={onClose}
+          handleBackButton={() => setCurrentStage('make-payment')}
         />
       ) : (
         <></>
       );
       paywallTitle = `Welcome to ${selectPlanInfo?.title}!`;
-      billingButtonTitle = 'Continue';
-      handleBillingButton = onClose;
-      handleBackButton = onClose;
       break;
     }
     default: {
       modalContent = <></>;
       paywallTitle = '';
-      backButtonTitle = '';
-      handleBillingButton = () => setCurrentStage('choose-plan');
-      billingButtonTitle = '';
-      handleBackButton = onClose;
     }
   }
 
   return (
-    <Modal defaultOpen={true} onClose={onClose}>
-      <Styled.PaywallContainer>
-        <Styled.PaywallTitle>{paywallTitle}</Styled.PaywallTitle>
-        {modalContent}
-      </Styled.PaywallContainer>
+    <Modal defaultOpen={true} onClose={onClose} title={paywallTitle}>
+      <Suspense fallback={<SubscriptionPaymentFallback />}>
+        <Styled.PaywallContainer>{modalContent}</Styled.PaywallContainer>
+      </Suspense>
     </Modal>
   );
 };

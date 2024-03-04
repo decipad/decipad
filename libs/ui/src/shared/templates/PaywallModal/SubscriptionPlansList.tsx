@@ -1,6 +1,6 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
-import { FC, useCallback } from 'react';
+import { FC, useCallback, useEffect, useState } from 'react';
 import * as Styled from './styles';
 import { Button, Link } from '../../atoms';
 
@@ -43,6 +43,10 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
       minimumFractionDigits: 0,
     }).format(price / 100);
   }, []);
+  const [isStripeInfoLoading, setStripeInfoLoading] = useState(false);
+  const [billingButtonTitle, setBillingButtonTitle] = useState(
+    'Continue to billing'
+  );
 
   return (
     <>
@@ -115,13 +119,17 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
       <Styled.ButtonContainer>
         <Button
           type="primaryBrand"
-          disabled={!canProceed}
+          disabled={!canProceed || isStripeInfoLoading}
           // href={paymentLink}
           sameTab={true} // change this to false if you want to work on payments locally
           testId="paywall_upgrade_pro"
-          onClick={handleBillingButton}
+          onClick={() => {
+            setStripeInfoLoading(true);
+            setBillingButtonTitle('Loading info...');
+            handleBillingButton();
+          }}
         >
-          Continue to billing
+          {billingButtonTitle}
         </Button>
 
         <Button type="secondary" onClick={handleBackButton}>

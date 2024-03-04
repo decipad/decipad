@@ -10,7 +10,6 @@ import {
   p14Medium,
   p14Regular,
   p16Medium,
-  p16Regular,
 } from 'libs/ui/src/primitives';
 
 export const PaywallContainer = styled.div({
@@ -147,11 +146,6 @@ export const PlanDetailsPayment = styled.div({
   overflow: 'auto',
 });
 
-export const PlanDescriptionPayment = styled.p({
-  paddingRight: '16px',
-  paddingBottom: '16px',
-});
-
 export const FakePlanItem = styled.div({
   width: '100%',
   padding: 16,
@@ -170,9 +164,9 @@ export const PaymentMethodTitle = styled.p(p16Medium, {
 });
 
 export const PaymentFormWrapper = styled.div({
-  height: '200px',
   overflow: 'auto',
   paddingRight: '6px',
+  width: '100%',
 });
 
 export const PlanConfirmationDetails = styled.div(p12Regular, {

@@ -1,12 +1,11 @@
 import { limits, plans, thirdParty } from '@decipad/backend-config';
 import {
-  PaymentIntentInfo,
+  CheckoutSessionInfo,
   SubscriptionPlan,
   User,
 } from '@decipad/backendtypes';
 import { QueryResolvers } from '@decipad/graphqlserver-types';
 import Boom from '@hapi/boom';
-import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import Stripe from 'stripe';
 
 const { secretKey, apiVersion, extraCreditsProdId, subscriptionsProdId } =
@@ -136,11 +135,10 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
     }
   };
 
-export const getStripePaymentIntent = async (
+export const getStripeCheckoutSession = async (
   priceId: string,
   workspaceId: string,
-  user?: User,
-  event: APIGatewayProxyEventV2
+  user?: User
 ) => {
   const { email, name } = user ?? {};
   const priceObject = await stripe.prices.retrieve(priceId);
@@ -156,11 +154,6 @@ export const getStripePaymentIntent = async (
     );
   }
   const { metadata } = priceObject;
-
-  console.log(
-    '\n\n???????????????????????????????????`\n\n',
-    JSON.stringify(priceObject)
-  );
 
   const customerListPerEmail = (
     await stripe.customers.list({ email: email ?? '' })
@@ -178,21 +171,7 @@ export const getStripePaymentIntent = async (
     customer = customerListPerEmail[0];
   }
 
-  // const paymentIntent: Stripe.PaymentIntent =
-  //   await stripe.paymentIntents.create({
-  //     customer: customer.id,
-  //     receipt_email: email || undefined,
-  //     amount: unit_amount ?? 100,
-  //     currency,
-  //     confirm: false,
-  //     automatic_payment_methods: {
-  //       enabled: true,
-  //       allow_redirects: 'never',
-  //     },
-  //     setup_future_usage: 'off_session',
-  //   });
-
-  const paymentIntent: Stripe.Checkout.Session =
+  const checkoutSession: Stripe.Checkout.Session =
     await stripe.checkout.sessions.create({
       customer: customer.id,
       redirect_on_completion: 'never',
@@ -209,9 +188,7 @@ export const getStripePaymentIntent = async (
       allow_promotion_codes: true,
     });
 
-  /* track analytics event here*/
-
   return {
-    clientSecret: paymentIntent.client_secret,
-  } as PaymentIntentInfo;
+    clientSecret: checkoutSession.client_secret,
+  } as CheckoutSessionInfo;
 };
