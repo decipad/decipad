@@ -32,7 +32,9 @@ const getInitialDataViewElement = (
             type: ELEMENT_DATA_VIEW_NAME,
             children: [
               {
-                text: computer?.getAvailableIdentifier(`${varName}Data`),
+                text: computer?.getAvailableIdentifier(
+                  varName ? `${varName}Data` : 'DataView'
+                ),
               },
             ],
           },
