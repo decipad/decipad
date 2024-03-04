@@ -58,11 +58,9 @@ const tableVarStyles = css(codeBlock.structuredVariableStyles, {
   height: '100%',
   padding: '0px 8px',
   borderRadius: '6px',
-  minWidth: 150,
   display: 'flex',
   alignItems: 'center',
   overflowWrap: 'anywhere',
-  maxWidth: '174px',
   wordBreak: 'break-word',
   whiteSpace: 'normal',
   '@media print': {
