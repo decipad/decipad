@@ -161,9 +161,10 @@ export const useLiveConnection = (
 
   return {
     error:
-      error ?? (timedout && liveConnectionResult?.loading)
+      error ??
+      (timedout && liveConnectionResult?.loading
         ? new Error('No result')
-        : undefined,
+        : undefined),
     result: {
       ...result,
       ...liveConnectionResult,
