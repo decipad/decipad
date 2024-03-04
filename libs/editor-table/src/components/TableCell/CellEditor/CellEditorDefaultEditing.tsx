@@ -8,13 +8,14 @@ import styled from '@emotion/styled';
 import {
   toDOMNode,
   useEditorRef,
-  focusEditor,
   getEndPoint,
   getBlockAbove,
   Plate,
   PlateContent,
   createPlateEditor,
   PlatePlugin,
+  getRange,
+  select,
 } from '@udecode/plate-common';
 import { ELEMENT_PARAGRAPH, ELEMENT_TD } from '@decipad/editor-types';
 import { decorateCode } from '@decipad/editor-utils';
@@ -261,11 +262,19 @@ const CellInput = ({
     onKeyDown?.(event);
   };
 
-  // Auto-focus end of input
+  /**
+   * Auto-focus end of input.
+   * The reason we set the selection and focus manually, rather than using
+   * Plate's `focusEditorEdge`, is because recent versions of slate-react use a
+   * 10ms timeout before focusing the editor in cases where operations are
+   * pending. Since setting the selection counts as a pending operation, this
+   * can result in the first 10ms of keystrokes being lost.
+   */
   useEffect(() => {
-    focusEditor(editor, getEndPoint(editor, []));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const selection = getRange(editor, getEndPoint(editor, []));
+    select(editor, selection);
+    toDOMNode(editor, editor)?.focus();
+  }, [editor]);
 
   return (
     <div
