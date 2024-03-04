@@ -68,6 +68,10 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
 
   const { color: defaultColor } = useEditorStylesContext();
 
+  const isEmpty = useMemo(() => {
+    return getNodeString(element.children[0]).length === 0;
+  }, [element.children]);
+
   const rotate = element.rotate ?? false;
   const headers = useMemo((): ReactNode[] => {
     // optimization: these headers are only used on rotated data views
@@ -99,7 +103,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         onChangeVariableName={onVariableNameChange}
         onChangeIcon={saveIcon}
         onChangeColor={saveColor}
-        empty={getNodeString(element.children[0]).length === 0}
+        empty={isEmpty}
         icon={(element.icon ?? 'TableSmall') as UserIconKey}
         color={(element.color ?? defaultColor) as AvailableSwatchColor}
         onRotated={saveRotated}
