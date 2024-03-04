@@ -46,14 +46,11 @@ export function usePublishedVersionState({
     [meta.data?.getPadById?.snapshots]
   );
 
-  console.log(publishedSnapshot);
-
   //
   // Get the snapshot data for the published version of the notebook.
   // And turn it into an array for us to check equality later on.
   //
   const publishedState: any[] | undefined = useMemo(() => {
-    debugger;
     if (!meta.data?.getPadById?.isPublic) {
       return undefined;
     }
@@ -64,12 +61,12 @@ export function usePublishedVersionState({
 
     const doc = new Doc();
     applyUpdate(doc, Buffer.from(publishedSnapshot.data, 'base64'));
-
     return doc.getArray().toJSON();
   }, [docsync, meta.data?.getPadById?.isPublic, publishedSnapshot?.data]);
 
   useEffect(() => {
     if (docsync == null) {
+      setHasUnpublishedChanges('up-to-date');
       return;
     }
 
@@ -92,6 +89,7 @@ export function usePublishedVersionState({
 
     const s = anyChangeDelayedSub.subscribe(() => {
       if (publishedState == null) {
+        setHasUnpublishedChanges('up-to-date');
         return;
       }
 
@@ -116,7 +114,8 @@ export function usePublishedVersionState({
     return () => {
       s.unsubscribe();
     };
-  }, [docsync, publishedSnapshot, publishedState]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [docsync]);
 
   return hasUnpublishedChanges;
 }
