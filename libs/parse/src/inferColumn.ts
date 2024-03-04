@@ -81,7 +81,7 @@ export const inferColumn = memoize(
     for (const value of column.slice(0, INFER_MAX_ROWS)) {
       switch (typeof value) {
         case 'boolean':
-          coalesce({ kind: 'boolean' });
+          coalesce({ kind: 'string' });
           break;
         case 'number':
           if (typeof value === 'string' && !containsNumber(value)) {
@@ -92,7 +92,13 @@ export const inferColumn = memoize(
           break;
         case 'string': {
           const inferredType = await inferType(computer, value, options);
-          coalesce(inferredType.type);
+
+          if (inferredType.type.kind === 'boolean') {
+            coalesce({ kind: 'string' });
+          } else {
+            coalesce(inferredType.type);
+          }
+
           if (inferredType.type.kind === 'string') {
             continue;
           }
