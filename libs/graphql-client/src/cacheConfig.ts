@@ -201,11 +201,11 @@ export const graphCacheConfig: GraphCacheConfig = {
                 snapshotName: PUBLISHED_SNAPSHOT,
                 createdAt: new Date().getTime(),
                 updatedAt: new Date().getTime(),
-                version: args.remoteState,
+                version: args.remoteVersion,
               });
             } else {
               publishedSnapshot.updatedAt = new Date().getTime();
-              publishedSnapshot.version = args.remoteState;
+              publishedSnapshot.version = args.remoteVersion;
             }
 
             return data;

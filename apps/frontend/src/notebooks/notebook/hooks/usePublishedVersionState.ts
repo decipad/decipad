@@ -46,11 +46,7 @@ export function usePublishedVersionState({
     [meta.data?.getPadById?.snapshots]
   );
 
-  //
-  // Get the snapshot data for the published version of the notebook.
-  // And turn it into an array for us to check equality later on.
-  //
-  const publishedState: string | undefined = useMemo(() => {
+  const publishedStateHash: string | undefined = useMemo(() => {
     if (!meta.data?.getPadById?.isPublic) {
       return undefined;
     }
@@ -82,11 +78,11 @@ export function usePublishedVersionState({
     //
     const anyChangeDelayedSub = concat(
       docsync.events.pipe(take(1)),
-      docsync.events.pipe(debounce(() => interval(1000)))
+      docsync.events.pipe(debounce(() => interval(1500)))
     );
 
     const s = anyChangeDelayedSub.subscribe(() => {
-      if (publishedState == null) {
+      if (publishedStateHash == null) {
         setHasUnpublishedChanges('up-to-date');
         return;
       }
@@ -99,7 +95,7 @@ export function usePublishedVersionState({
       }
 
       const version = md5(canonicalize(docsync.children));
-      if (version === publishedState) {
+      if (version === publishedStateHash) {
         setHasUnpublishedChanges('up-to-date');
         return;
       }
@@ -113,7 +109,7 @@ export function usePublishedVersionState({
     return () => {
       s.unsubscribe();
     };
-  }, [docsync, publishedSnapshot, publishedState]);
+  }, [docsync, publishedSnapshot, publishedStateHash]);
 
   return hasUnpublishedChanges;
 }
