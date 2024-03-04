@@ -24,11 +24,14 @@ export const serializeCellText = (value: CellInputValue): string => {
     .map((inline) => {
       if (isText(inline)) return inline.text;
 
-      if (inline.type === ELEMENT_SMART_REF) return getExprRef(inline.blockId);
+      if (inline.type === ELEMENT_SMART_REF)
+        return `${getExprRef(inline.blockId)} `;
 
       throw new Error(`Unexpected inline type: ${inline.type}`);
     })
-    .join('');
+    .join('')
+    .trim()
+    .replace(/\s+/g, ' ');
 };
 
 export const deserializeCellText = (

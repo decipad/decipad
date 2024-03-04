@@ -1,5 +1,14 @@
+import {
+  ELEMENT_PARAGRAPH,
+  ELEMENT_SMART_REF,
+  SmartRefElement,
+} from '@decipad/editor-types';
 import { RemoteComputer } from '@decipad/remote-computer';
-import { parseCellText } from './serializeCellText';
+import {
+  parseCellText,
+  serializeCellText,
+  CellInputValue,
+} from './serializeCellText';
 
 const computerStub = {
   getVarBlockId: (varName: string) =>
@@ -23,4 +32,26 @@ it('should parse a cell text containing multiple refs', () => {
 it('should return an empty text if the cell is empty', () => {
   const result = parseCellText(computerStub, '');
   expect(result).toEqual([{ text: '' }]);
+});
+
+it('should serialize a value containing a ref followed by text', () => {
+  const smartRef: SmartRefElement = {
+    id: 'smartRefId',
+    type: ELEMENT_SMART_REF,
+    blockId: 'myBlockId',
+    columnId: null,
+    children: [{ text: '' }],
+  };
+
+  const cellValue: CellInputValue = [
+    {
+      id: 'paragraphId',
+      type: ELEMENT_PARAGRAPH,
+      children: [{ text: '' }, smartRef, { text: 'hello' }],
+    },
+  ];
+
+  const cellText = serializeCellText(cellValue);
+
+  expect(cellText).toEqual('exprRef_myBlockId hello');
 });
