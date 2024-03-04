@@ -87,6 +87,7 @@ input CreateOrUpdateSnapshotInput {
   notebookId: ID!
   snapshotName: String!
   remoteState: String
+  remoteVersion: String
   forceSearchIndexUpdate: Boolean
 }
 

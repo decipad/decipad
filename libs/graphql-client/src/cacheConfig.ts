@@ -201,11 +201,11 @@ export const graphCacheConfig: GraphCacheConfig = {
                 snapshotName: PUBLISHED_SNAPSHOT,
                 createdAt: new Date().getTime(),
                 updatedAt: new Date().getTime(),
-                data: args.remoteState,
+                version: args.remoteState,
               });
             } else {
               publishedSnapshot.updatedAt = new Date().getTime();
-              publishedSnapshot.data = args.remoteState;
+              publishedSnapshot.version = args.remoteState;
             }
 
             return data;
@@ -296,10 +296,6 @@ export const graphCacheConfig: GraphCacheConfig = {
           (data) => {
             if (!data?.getPadById) {
               throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
-            }
-
-            if (args.state) {
-              data.getPadById.initialState = args.state;
             }
 
             if (args.publishState === 'PUBLICLY_HIGHLIGHTED') {

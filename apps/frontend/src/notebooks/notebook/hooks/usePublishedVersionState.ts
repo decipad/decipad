@@ -4,10 +4,10 @@ import {
   PublishedVersionName,
   PublishedVersionState,
 } from '@decipad/interfaces';
-import { dequal } from '@decipad/utils';
+import { canonicalize } from 'json-canonicalize';
+import md5 from 'md5';
 import { useEffect, useMemo, useState } from 'react';
 import { concat, debounce, interval, take } from 'rxjs';
-import { Doc, applyUpdate } from 'yjs';
 
 export interface Props {
   readonly notebookId: string;
@@ -50,19 +50,17 @@ export function usePublishedVersionState({
   // Get the snapshot data for the published version of the notebook.
   // And turn it into an array for us to check equality later on.
   //
-  const publishedState: any[] | undefined = useMemo(() => {
+  const publishedState: string | undefined = useMemo(() => {
     if (!meta.data?.getPadById?.isPublic) {
       return undefined;
     }
 
-    if (docsync == null || publishedSnapshot?.data == null) {
-      return [];
+    if (docsync == null) {
+      return undefined;
     }
 
-    const doc = new Doc();
-    applyUpdate(doc, Buffer.from(publishedSnapshot.data, 'base64'));
-    return doc.getArray().toJSON();
-  }, [docsync, meta.data?.getPadById?.isPublic, publishedSnapshot?.data]);
+    return publishedSnapshot?.version ?? undefined;
+  }, [docsync, meta.data?.getPadById?.isPublic, publishedSnapshot?.version]);
 
   useEffect(() => {
     if (docsync == null) {
@@ -88,12 +86,8 @@ export function usePublishedVersionState({
     );
 
     const s = anyChangeDelayedSub.subscribe(() => {
+      debugger;
       if (publishedState == null) {
-        setHasUnpublishedChanges('up-to-date');
-        return;
-      }
-
-      if (dequal(docsync.children, publishedState)) {
         setHasUnpublishedChanges('up-to-date');
         return;
       }
@@ -102,6 +96,12 @@ export function usePublishedVersionState({
       // This means its the first time the user is publishing.
       if (publishedSnapshot == null) {
         setHasUnpublishedChanges('first-time-publish');
+        return;
+      }
+
+      const version = md5(canonicalize(docsync.children));
+      if (version === publishedState) {
+        setHasUnpublishedChanges('up-to-date');
         return;
       }
 
@@ -114,8 +114,7 @@ export function usePublishedVersionState({
     return () => {
       s.unsubscribe();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [docsync]);
+  }, [docsync, publishedSnapshot, publishedState]);
 
   return hasUnpublishedChanges;
 }
