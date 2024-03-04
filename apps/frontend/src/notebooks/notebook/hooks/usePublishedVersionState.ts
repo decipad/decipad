@@ -38,15 +38,22 @@ export function usePublishedVersionState({
     variables: { id: notebookId },
   });
 
-  const publishedSnapshot = meta.data?.getPadById?.snapshots.find(
-    (s) => s.snapshotName === PublishedVersionName.Published
+  const publishedSnapshot = useMemo(
+    () =>
+      meta.data?.getPadById?.snapshots.find(
+        (s) => s.snapshotName === PublishedVersionName.Published
+      ),
+    [meta.data?.getPadById?.snapshots]
   );
+
+  console.log(publishedSnapshot);
 
   //
   // Get the snapshot data for the published version of the notebook.
   // And turn it into an array for us to check equality later on.
   //
   const publishedState: any[] | undefined = useMemo(() => {
+    debugger;
     if (!meta.data?.getPadById?.isPublic) {
       return undefined;
     }
