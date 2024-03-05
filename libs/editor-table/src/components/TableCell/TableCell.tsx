@@ -2,7 +2,6 @@
 import { useState, useEffect, useCallback, useRef, useContext } from 'react';
 import {
   ELEMENT_TD,
-  ELEMENT_TH,
   PlateComponent,
   useMyEditorRef,
 } from '@decipad/editor-types';
@@ -43,10 +42,7 @@ export const TableCell: PlateComponent = ({
   children,
   element,
 }) => {
-  if (
-    !isElementOfType(element, ELEMENT_TH) &&
-    !isElementOfType(element, ELEMENT_TD)
-  ) {
+  if (!isElementOfType(element, ELEMENT_TD)) {
     throw new Error(
       `TableCell is meant to render table cells, not ${element?.type}`
     );

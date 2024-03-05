@@ -8,7 +8,7 @@ import type { CellPlugin } from '../types';
 export const computedValuePlugin: CellPlugin = {
   query: (_cellType, value) => containsExprRef(value ?? ''),
   useRenderAboveReadOnly: (children, { element, renderComputedValue }) => {
-    const result = useTableColumnFormulaResultForCell(element as any);
+    const result = useTableColumnFormulaResultForCell(element);
 
     if (!renderComputedValue || !result) return <>{children}</>;
 
@@ -17,7 +17,7 @@ export const computedValuePlugin: CellPlugin = {
         <CodeResult
           parentType={{ kind: 'table' } as SerializedType}
           {...result}
-          element={element as any}
+          element={element}
         />
       </>
     );

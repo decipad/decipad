@@ -1,5 +1,5 @@
 import type { Path } from 'slate';
-import type { CellValueType, AnyElement } from '@decipad/editor-types';
+import type { CellValueType, TableCellElement } from '@decipad/editor-types';
 
 export type CellPlugin = {
   // Determine whether the plugin is active
@@ -43,7 +43,7 @@ export type PipeableCellPluginOptions =
 
 export interface CellProps {
   isTableFrozen: boolean;
-  element?: AnyElement;
+  element?: TableCellElement;
   path: Path;
   cellType?: CellValueType;
   plugins: CellPlugin[];
