@@ -197,8 +197,10 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
 
   const closeAssistant = useCallback(() => {
     toggleSidebar('default-sidebar');
-    onStop();
-  }, [toggleSidebar, onStop]);
+    if (isGenerating) {
+      onStop();
+    }
+  }, [isGenerating, toggleSidebar, onStop]);
 
   const handleStop = useCallback(() => {
     onClear();
