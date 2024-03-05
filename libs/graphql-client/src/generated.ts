@@ -1532,12 +1532,12 @@ export type GetWorkspacesIDsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetWorkspacesIDsQuery = { __typename?: 'Query', workspaces: Array<{ __typename?: 'Workspace', id: string, name: string, myPermissionType?: PermissionType | null }> };
 
-export type GetWorkspaceMembersQueryVariables = Exact<{
+export type GetWorkspaceByIdQueryVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
 }>;
 
 
-export type GetWorkspaceMembersQuery = { __typename?: 'Query', getWorkspaceById?: { __typename?: 'Workspace', id: string, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null } | null }> | null, roles?: Array<{ __typename?: 'RoleAccess', permission: PermissionType, role: { __typename?: 'Role', id: string, users: Array<{ __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null }> } }> | null } | null } | null };
+export type GetWorkspaceByIdQuery = { __typename?: 'Query', getWorkspaceById?: { __typename?: 'Workspace', id: string, plan?: SubscriptionPlansNames | null, isPremium?: boolean | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, paymentStatus: SubscriptionPaymentStatus, credits?: number | null, queries?: number | null } | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number, originalAmount?: number | null } | null> | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null } | null }> | null, roles?: Array<{ __typename?: 'RoleAccess', permission: PermissionType, role: { __typename?: 'Role', id: string, users: Array<{ __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null }> } }> | null } | null } | null };
 
 export type GetWorkspaceSecretsQueryVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -2530,17 +2530,33 @@ export const GetWorkspacesIDsDocument = gql`
 export function useGetWorkspacesIDsQuery(options?: Omit<Urql.UseQueryArgs<GetWorkspacesIDsQueryVariables>, 'query'>) {
   return Urql.useQuery<GetWorkspacesIDsQuery, GetWorkspacesIDsQueryVariables>({ query: GetWorkspacesIDsDocument, ...options });
 };
-export const GetWorkspaceMembersDocument = gql`
-    query GetWorkspaceMembers($workspaceId: ID!) {
+export const GetWorkspaceByIdDocument = gql`
+    query GetWorkspaceById($workspaceId: ID!) {
   getWorkspaceById(id: $workspaceId) {
     id
+    plan
+    isPremium
+    workspaceSubscription {
+      ...WorkspaceSubscriptionWithData
+    }
+    workspaceExecutedQuery {
+      ...WorkspaceExecutedQueryData
+    }
+    resourceUsages {
+      id
+      resourceType
+      consumption
+      originalAmount
+    }
     ...WorkspaceMembers
   }
 }
-    ${WorkspaceMembersFragmentDoc}`;
+    ${WorkspaceSubscriptionWithDataFragmentDoc}
+${WorkspaceExecutedQueryDataFragmentDoc}
+${WorkspaceMembersFragmentDoc}`;
 
-export function useGetWorkspaceMembersQuery(options: Omit<Urql.UseQueryArgs<GetWorkspaceMembersQueryVariables>, 'query'>) {
-  return Urql.useQuery<GetWorkspaceMembersQuery, GetWorkspaceMembersQueryVariables>({ query: GetWorkspaceMembersDocument, ...options });
+export function useGetWorkspaceByIdQuery(options: Omit<Urql.UseQueryArgs<GetWorkspaceByIdQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetWorkspaceByIdQuery, GetWorkspaceByIdQueryVariables>({ query: GetWorkspaceByIdDocument, ...options });
 };
 export const GetWorkspaceSecretsDocument = gql`
     query GetWorkspaceSecrets($workspaceId: ID!) {
