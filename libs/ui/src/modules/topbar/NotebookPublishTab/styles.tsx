@@ -18,6 +18,7 @@ import {
   PublishedVersionState,
 } from '@decipad/interfaces';
 import { format } from 'date-fns';
+import styled from '@emotion/styled';
 
 export const innerPopUpStyles = css({
   display: 'flex',
@@ -277,3 +278,15 @@ export const PublishedDate: FC<{
     </p>
   );
 };
+
+export const PublishingControlsWrapper = styled.div({
+  display: 'flex',
+  flexDirection: 'column',
+});
+
+export const PublishingControlsItem = styled.div({
+  display: 'flex',
+  justifyContent: 'space-between',
+  paddingTop: '6px',
+  paddingBottom: '6px',
+});
