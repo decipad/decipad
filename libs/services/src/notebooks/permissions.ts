@@ -48,3 +48,18 @@ export async function canPublicDuplicatePad(padId: string): Promise<boolean> {
   const pad = await getPad(padId);
   return internalCanDuplicatePad(pad);
 }
+
+/**
+ * Sets the flag to allow public to duplicate pad.
+ *
+ * @throws Error if padID does not match DB pad.
+ */
+export async function setCanPublicDuplicatePad(
+  padId: string,
+  canPublicDuplicate: boolean
+): Promise<void> {
+  const pad = await getPad(padId);
+
+  const data = await tables();
+  await data.pads.put({ ...pad, canPublicDuplicate });
+}
