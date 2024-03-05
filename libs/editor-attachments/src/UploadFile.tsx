@@ -95,6 +95,8 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
           return;
         }
         const url = response.data;
+        setUploading(false);
+        setUploadProgress(0);
         insertByUrl(url, file.name);
       } catch (err) {
         console.error(err);
@@ -104,9 +106,9 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
             message += ': File not accepted';
           }
         }
-        toast(message, 'warning');
-      } finally {
         setUploading(false);
+        setUploadProgress(0);
+        toast(message, 'warning');
       }
     },
     [

@@ -2,21 +2,28 @@
 import { FileType, MAX_UPLOAD_FILE_SIZE } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
-import { Close, Link, Plus } from 'libs/ui/src/icons';
+import { Close, Image, Link as LinkIcon, Plus, Trash } from 'libs/ui/src/icons';
 import SearchForm from 'libs/ui/src/shared/organisms/ImageSearch/SearchForm';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import { ChangeEvent, FC, ReactNode, useRef, useState } from 'react';
+import { DndProvider, useDrop } from 'react-dnd';
+import { HTML5Backend, NativeTypes } from 'react-dnd-html5-backend';
 import {
   componentCssVars,
   cssVar,
+  cssVarHex,
+  ellipsis,
+  p12Bold,
   p12Medium,
   p12Regular,
   p13Bold,
   p15Medium,
+  transparencyHex,
 } from '../../../primitives';
 import {
   Button,
   ImageSearch,
+  Link,
   TabsContent,
   TabsList,
   TabsRoot,
@@ -103,10 +110,52 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   uploadProgress,
   workspaceId,
 }) => {
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const { title, maxSize, accept, description, addons, acceptHuman } =
     getConfigForFileType(fileType);
   const { giphy, unsplash, replicate } = addons;
-  const MAX_LABEL = `${maxSize / 1_000_000}MB`;
+
+  const processFile = (file?: File) => {
+    if (!file) {
+      toast('Please upload one file at a time', 'warning');
+      return;
+    }
+    setSelectedFile(file);
+    if (file.size > maxSize) {
+      toast(
+        `Upload failed: File size over ${Math.round(maxSize / 1_000_000)}MB`,
+        'warning'
+      );
+      return;
+    }
+
+    const fileTypeAllowed = (accept || '').split(', ').includes(file.type);
+    if (!fileTypeAllowed) {
+      toast(`Upload failed: File type not allowed ${file.type}`, 'warning');
+      return;
+    }
+
+    onUpload(file, 'upload');
+  };
+
+  const [{ isOver, canDrop }, dropRef] = useDrop(() => ({
+    accept: [NativeTypes.FILE],
+    drop(_, monitor) {
+      const { files } = monitor.getItem() as any;
+
+      if (!Array.isArray(files) || files.length !== 1) {
+        processFile();
+        return;
+      }
+
+      const file = files && files[0];
+      processFile(file);
+    },
+    collect: (monitor) => ({
+      isOver: !!monitor.isOver(),
+      canDrop: !!monitor.canDrop(),
+    }),
+  }));
 
   const uploadEnabled = fileType !== 'embed';
 
@@ -114,21 +163,24 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   const [fileName, setFileName] = useState('');
   const toast = useToast();
 
+  const weakestColor = transparencyHex(cssVarHex('backgroundHeavier'), 0.08);
+  const weakColor = transparencyHex(cssVarHex('backgroundHeavier'), 0.16);
+  const strongColor = transparencyHex(cssVarHex('backgroundHeavier'), 0.4);
+
   const handleFileChange = (evt: ChangeEvent<HTMLInputElement>) => {
     const files = evt?.target?.files;
     const uploadFile = files && files[0];
-    if (uploadFile) {
-      const { size } = uploadFile;
-      if (size > maxSize) {
-        toast(`Upload failed: File size over ${MAX_LABEL}`, 'warning');
-        return;
-      }
+    processFile(uploadFile || undefined);
+  };
 
-      onUpload(uploadFile, 'upload');
-    } else {
-      // no file selected
+  const removeSelectedFile = () => {
+    setSelectedFile(null); // Clear the selected file state
+    // Clear the value of the file input as well
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
   };
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleButtonClick = () => {
@@ -234,7 +286,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
           <SearchForm
             data-testid="upload-link-input"
             searchTerm={fileName}
-            icon={<Link />}
+            icon={<LinkIcon />}
             label={`Insert ${fileType}`}
             placeholder={`Paste the ${fileType} link here`}
             onSearchChange={(newSearch) => setFileName(newSearch)}
@@ -252,32 +304,94 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               css={hiddenElement}
             />
             <div
-              css={uploadingButtonPlaceholderStyles({
-                progress: uploadProgress,
-              })}
+              ref={dropRef}
+              css={[
+                uploadingButtonPlaceholderStyles({
+                  uploadProgress,
+                }),
+                canDrop &&
+                  css({
+                    background: `repeating-linear-gradient(
+                  45deg,
+                  ${weakColor},
+                  ${weakColor} 8px,
+                  ${weakestColor} 8px,
+                  ${weakestColor} 16px
+                )`,
+                  }),
+                canDrop &&
+                  isOver &&
+                  css({
+                    backgroundColor: strongColor,
+                  }),
+              ]}
             >
-              {!uploadProgress && (
-                <>
-                  <div css={dndLabelHeadingStyles}>
-                    <span>
-                      <Plus />
-                    </span>
-                    <span>{`Drag and drop your ${fileType} here`}</span>
-                  </div>
-                  <div css={dndLabelTextStyles}>
-                    {`Upload a ${
-                      acceptHuman && Array.isArray(acceptHuman)
-                        ? acceptHuman.join(', ')
-                        : fileType
-                    } file`}
-                    {maxSize &&
-                      !isNaN(maxSize) &&
-                      typeof maxSize === 'number' &&
-                      ` smaller than ${Math.round(maxSize / 1_000_000)}MB`}
-                  </div>
-                </>
-              )}
+              <DndProvider backend={HTML5Backend}>
+                {!uploadProgress && (
+                  <>
+                    <div
+                      css={[
+                        dndLabelHeadingStyles,
+                        isOver && { color: cssVar('textSubdued') },
+                      ]}
+                    >
+                      <span>
+                        <Plus />
+                      </span>
+                      <span>{`Drag and drop your ${fileType} here`}</span>
+                    </div>
+                    <div
+                      css={[
+                        dndLabelTextStyles,
+                        isOver && { color: cssVar('textSubdued') },
+                      ]}
+                    >
+                      {`Upload a ${
+                        acceptHuman && Array.isArray(acceptHuman)
+                          ? acceptHuman.join(', ')
+                          : fileType
+                      } file`}
+                      {maxSize &&
+                        !isNaN(maxSize) &&
+                        typeof maxSize === 'number' &&
+                        ` smaller than ${Math.round(maxSize / 1_000_000)}MB`}
+                    </div>
+                  </>
+                )}
+              </DndProvider>
             </div>
+            {selectedFile && (
+              <div css={selectedFileStyles}>
+                <div
+                  css={css({
+                    svg: { width: 32, height: 32 },
+                    padding: 0,
+                    backgroundColor: cssVar('backgroundSubdued'),
+                    borderRadius: 6,
+                  })}
+                >
+                  <Image />
+                </div>
+                <div
+                  css={css({ marginRight: '10px', flex: 1 }, ellipsis, p12Bold)}
+                >
+                  {selectedFile.name}
+                </div>
+                <div css={css(p12Regular)}>
+                  {(selectedFile.size / 1_000_000).toFixed(2)}MB
+                </div>
+                <button
+                  css={css({
+                    height: 16,
+                    width: 16,
+                  })}
+                  onClick={removeSelectedFile}
+                  aria-label="Remove file"
+                >
+                  <Trash />
+                </button>
+              </div>
+            )}
             <Button
               key="upload-button"
               type="primary"
@@ -398,15 +512,27 @@ const tabWrapStyles = css({
 });
 
 const dndPlaceHolderStyles = css`
-  background: #fafcff;
-  border: 1px dashed #e5e9f0;
+  background: ${cssVar('backgroundSubdued')};
+  border: 1px dashed ${cssVar('backgroundHeavy')};
   border-radius: 8px;
 `;
 
+const backgroundFor = (color1: string, color2: string) => {
+  return {
+    background: `repeating-linear-gradient(
+    45deg,
+    ${color1},
+    ${color1} 8px,
+    ${color2} 8px,
+    ${color2} 16px
+  )`,
+  };
+};
+
 const uploadingButtonPlaceholderStyles = ({
-  progress,
+  uploadProgress,
 }: {
-  progress?: number;
+  uploadProgress?: number;
 }) =>
   css(
     p13Bold,
@@ -419,10 +545,12 @@ const uploadingButtonPlaceholderStyles = ({
       justifyContent: 'center',
       padding: 24,
       borderRadius: '6px',
-      backgroundColor: cssVar('backgroundHeavier'),
+      backgroundColor: cssVar('backgroundSubdued'),
       color: componentCssVars('ButtonPrimaryDefaultText'),
     },
-    progress && {
+    uploadProgress && {
+      maxHeight: 10,
+
       '&::before': {
         zIndex: 0,
         content: '""',
@@ -431,25 +559,28 @@ const uploadingButtonPlaceholderStyles = ({
         left: 0,
         borderRadius: '6px',
         backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
-        width: `${progress}%`,
+        width: `${uploadProgress}%`,
+        animation: 'loading steps(1,end) 1s infinite',
         height: '100%',
       },
 
       '@keyframes loading': {
-        '0%': { content: '"Uploading"' },
-        '25%': { content: '"Uploading."' },
-        '50%': { content: '"Uploading.."' },
-        '75%': { content: '"Uploading..."' },
-      },
-
-      '&::after': {
-        zIndex: 1,
-        overflow: 'hidden',
-        display: 'inline-block',
-        verticalAlign: 'bottom',
-        animation: 'loading steps(1,end) 1s infinite',
-        content: '"Uploading"',
-        width: '100%',
+        '0%': backgroundFor(
+          componentCssVars('ButtonPrimaryDefaultBackground'),
+          componentCssVars('ButtonPrimaryHoverBackground')
+        ),
+        '25%': backgroundFor(
+          componentCssVars('ButtonPrimaryHoverBackground'),
+          componentCssVars('ButtonPrimaryDefaultBackground')
+        ),
+        '50%': backgroundFor(
+          componentCssVars('ButtonPrimaryDefaultBackground'),
+          componentCssVars('ButtonPrimaryHoverBackground')
+        ),
+        '75%': backgroundFor(
+          componentCssVars('ButtonPrimaryHoverBackground'),
+          componentCssVars('ButtonPrimaryDefaultBackground')
+        ),
       },
     },
     dndPlaceHolderStyles
@@ -470,3 +601,15 @@ const dndLabelHeadingStyles = css(p15Medium, {
   span: { minHeight: 16, minWidth: 16 },
 });
 const dndLabelTextStyles = css(p12Regular, { color: cssVar('textSubdued') });
+
+const selectedFileStyles = css({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  padding: '10px',
+  margin: '10px 0',
+  borderRadius: '6px',
+  border: `1px solid ${cssVar('backgroundHeavy')}`,
+  color: componentCssVars('ButtonPrimaryDefaultText'),
+  gap: 8,
+});
