@@ -38,15 +38,15 @@ export const getPlansForCredits: QueryResolvers['getCreditsPlans'] =
         return {
           id,
           title: metadata.title,
-          description: description,
+          description,
           // eslint-disable-next-line camelcase
           price: unit_amount ?? 0,
           currency,
           credits: Number(credits),
           isDefault: isDefault === 'true',
           // not used yet
-          promotionTag: promotionTag,
-          pricePerSeat: pricePerSeat,
+          promotionTag,
+          pricePerSeat,
           storage: Number(storage),
           queries: Number(queries),
         };
@@ -161,7 +161,7 @@ export const getStripeCheckoutSession = async (
   if (customerListPerEmail.length === 0) {
     customer = await stripe.customers.create({
       email: email ?? '',
-      name: name,
+      name,
     });
   } else {
     // if there is more than one customer with the same email,
