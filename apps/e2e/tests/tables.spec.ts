@@ -32,6 +32,7 @@ import {
   changeColumnDay,
   doubleClickCell,
   downloadTableCSV,
+  addColumnUnit,
 } from '../utils/page/Table';
 
 import notebookSource from '../__fixtures__/006-notebook-formula-tables.json';
@@ -680,7 +681,7 @@ test('Starts editing cell on enter', async ({ testUser }) => {
     await testUser.page.keyboard.press('Enter');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUser.page.waitForTimeout(Timeouts.tableDelay);
-    await testUser.page.keyboard.type('1,2');
+    await testUser.page.keyboard.type('1,2', { delay: 100 });
     await testUser.page.keyboard.press('Enter');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUser.page.waitForTimeout(Timeouts.tableDelay);
@@ -689,7 +690,7 @@ test('Starts editing cell on enter', async ({ testUser }) => {
 
   await test.step('use Shift Enter to move to the box above', async () => {
     await testUser.page.keyboard.press('Enter');
-    await testUser.page.keyboard.type('2,3');
+    await testUser.page.keyboard.type('2,3', { delay: 100 });
     await testUser.page.keyboard.press('Shift+Enter');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUser.page.waitForTimeout(Timeouts.tableDelay);
@@ -697,11 +698,11 @@ test('Starts editing cell on enter', async ({ testUser }) => {
 
   await test.step('use the up arrow key during edit mode', async () => {
     await testUser.page.keyboard.press('Enter');
-    await testUser.page.keyboard.type('2,2');
+    await testUser.page.keyboard.type('2,2', { delay: 100 });
     await testUser.page.keyboard.press('ArrowUp');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUser.page.waitForTimeout(Timeouts.tableDelay);
-    await testUser.page.keyboard.type('2,1', { delay: 10 });
+    await testUser.page.keyboard.type('2,1', { delay: 100 });
     await testUser.page.keyboard.press('Enter');
   });
 
@@ -714,6 +715,19 @@ test('Starts editing cell on enter', async ({ testUser }) => {
       getFromTable(testUser.page, 3, 1, 'Table'),
     ]);
 
-    expect(res).toStrictEqual(['before after', '1,2', '2,1', '2,2', '2,3']);
+    expect(res).toStrictEqual(['before after', '1.2', '2.1', '2.2', '2.3']);
   });
+});
+
+test('Table Custom Units', async ({ testUser: { page } }) => {
+  await focusOnBody(page);
+  await createTable(page);
+  await addColumnUnit(page, 1, 'bananas');
+  // second column
+  await writeInTable(page, '1', 1, 1);
+  await writeInTable(page, '2', 2, 1);
+  await writeInTable(page, '3', 3, 1);
+  expect(await getFromTable(page, 1, 1)).toBe('1 bananas');
+  expect(await getFromTable(page, 2, 1)).toBe('2 bananas');
+  expect(await getFromTable(page, 3, 1)).toBe('3 bananas');
 });

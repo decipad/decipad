@@ -292,6 +292,7 @@ input CreateOrUpdateSnapshotInput {
   notebookId: ID!
   snapshotName: String!
   remoteState: String
+  remoteVersion: String
   forceSearchIndexUpdate: Boolean
 }
 
@@ -319,8 +320,7 @@ extend type Mutation {
   importPad(workspaceId: ID!, source: String!): Pad!
   movePad(id: ID!, workspaceId: ID!): Pad!
 
-  # State mostly used for caching on the frontend.
-  setPadPublic(id: ID!, publishState: PUBLISH_STATE!, state: String): Boolean!
+  setPadPublic(id: ID!, publishState: PUBLISH_STATE!): Boolean!
 
   sharePadWithRole(
     id: ID!
@@ -441,12 +441,12 @@ enum ResourceTypes {
 type ResourceUsage {
   id: ID!
   resourceType: ResourceTypes!
-  consumption: Int!
-  originalAmount: Int
+  consumption: Float!
+  originalAmount: Float
 }
 
 type NewResourceQuotaLimit {
-  newQuotaLimit: Int!
+  newQuotaLimit: Float!
 }
 
 extend type Mutation {

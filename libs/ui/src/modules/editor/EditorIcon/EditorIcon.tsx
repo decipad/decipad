@@ -1,18 +1,20 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { UserIconKey } from '@decipad/editor-types';
 import { css } from '@emotion/react';
+import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
 import { FC } from 'react';
-import * as icons from '../../../icons';
+import * as userIcons from '../../../icons/user-icons';
 import { IconPopover } from '../../../shared';
 import {
   cssVar,
   p14Regular,
   shortAnimationDuration,
 } from '../../../primitives';
+
 import { editorLayout } from '../../../styles';
 import { AvailableSwatchColor } from '../../../utils';
-import { UserIconKey } from '@decipad/editor-types';
 
-const blockStyles = css({
+const blockStyles = css(hideOnPrint, {
   display: 'grid',
   gridTemplateRows: '32px',
   gridTemplateColumns: `min(100%, ${editorLayout.slimBlockWidth}px)`,
@@ -53,7 +55,7 @@ export const EditorIcon = ({
   color,
   ...props
 }: EditorIconProps): ReturnType<FC> => {
-  const Icon = icons[icon];
+  const Icon = userIcons[icon];
 
   const isDefaultColor = color === 'Catskill';
 
@@ -63,6 +65,9 @@ export const EditorIcon = ({
       css={[
         iconWrapperStyles,
         {
+          color: isDefaultColor
+            ? cssVar('textDefault')
+            : cssVar('themeTextDefault'),
           backgroundColor: isDefaultColor
             ? cssVar('backgroundDefault')
             : cssVar('themeBackgroundSubdued'),
@@ -71,7 +76,7 @@ export const EditorIcon = ({
       ]}
     >
       <div css={iconStyles}>
-        <Icon />
+        <Icon title={icon} />
       </div>
     </button>
   );
