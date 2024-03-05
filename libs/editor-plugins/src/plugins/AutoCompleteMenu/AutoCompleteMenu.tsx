@@ -13,9 +13,11 @@ import { useWindowListener } from '@decipad/react-utils';
 import {
   ACItemType,
   AutoCompleteMenu as UIAutoCompleteMenu,
+  AutoCompleteMenuMode,
+  Identifier,
 } from '@decipad/ui';
 import sortBy from 'lodash/sortBy';
-import { ComponentProps, useCallback, useRef, useState } from 'react';
+import { ComponentProps, useCallback, useMemo, useRef, useState } from 'react';
 import { useFocused, useSelected } from 'slate-react';
 import { commitAutocompleteItem } from './commitAutocompleteItem';
 import { useTableCaption } from './useTableCaption';
@@ -27,24 +29,21 @@ const localNamesFirst = (names: AutocompleteName[]): AutocompleteName[] =>
 
 const autoCompleteDebounceMs = 500;
 
-const selectNames = (
-  names: AutocompleteName[]
-): ComponentProps<typeof UIAutoCompleteMenu>['identifiers'] => {
-  return [...localNamesFirst(names), ...getBuiltinsForAutocomplete()].flatMap(
-    (n) => ({
-      kind: n.kind,
-      identifier: n.name,
-      inTable: n.inTable,
-      type: n.type.kind as ACItemType,
-      blockId: n.blockId,
-      columnId: n.columnId,
-      explanation: n.explanation,
-      syntax: n.syntax,
-      example: n.example,
-      formulaGroup: n.formulaGroup,
-    })
-  );
-};
+const nameToIdentifier = (name: AutocompleteName): Identifier => ({
+  kind: name.kind,
+  identifier: name.name,
+  inTable: name.inTable,
+  type: name.type.kind,
+  blockId: name.blockId,
+  columnId: name.columnId,
+  explanation: name.explanation,
+  syntax: name.syntax,
+  example: name.example,
+  formulaGroup: name.formulaGroup,
+});
+
+const builtInIdentifiers: Identifier[] =
+  getBuiltinsForAutocomplete().map(nameToIdentifier);
 
 export type MenuItem = Parameters<
   NonNullable<ComponentProps<typeof UIAutoCompleteMenu>['onExecuteItem']>
@@ -65,7 +64,7 @@ export const AutoCompleteMenu: PlateComponent<{
   const focused = useFocused();
   const editor = useMyEditorRef();
 
-  const { filterItems } = getPluginOptions<AutoCompletePlugin>(
+  const { mode } = getPluginOptions<AutoCompletePlugin>(
     editor as any,
     DECORATE_AUTO_COMPLETE_MENU
   );
@@ -103,12 +102,11 @@ export const AutoCompleteMenu: PlateComponent<{
     return (
       <span {...attributes}>
         <AutoCompleteWrapper
+          mode={mode}
           search={word}
-          filterItems={filterItems}
           blockId={variableInfo?.blockId ?? ''}
           onExecuteItem={onExecuteItem}
           openRef={menuOpenRef}
-          isInTableCell={filterItems != null}
         />
         {children}
       </span>
@@ -118,9 +116,14 @@ export const AutoCompleteMenu: PlateComponent<{
   return <span {...attributes}>{children}</span>;
 };
 
+const autoCompleteTypes: Partial<Record<AutoCompleteMenuMode, ACItemType[]>> = {
+  tableCell: ['number', 'string', 'date', 'boolean'],
+};
+
 /** Subscribes to getNamesDefined$ only when necessary */
 const AutoCompleteWrapper = ({
   blockId,
+  mode,
   ...props
 }: { blockId: string } & Omit<
   ComponentProps<typeof UIAutoCompleteMenu>,
@@ -128,9 +131,23 @@ const AutoCompleteWrapper = ({
 >) => {
   const identifiers = useComputer().getNamesDefined$.useWithSelectorDebounced(
     autoCompleteDebounceMs,
-    selectNames,
+    (names) => localNamesFirst(names).map(nameToIdentifier),
     blockId
   );
+
+  const identifiersWithBuiltIns = useMemo(() => {
+    // Disable built-ins in 'tableCell' mode
+    if (mode === 'tableCell') return identifiers;
+    return [...identifiers, ...builtInIdentifiers];
+  }, [identifiers, mode]);
+
+  const filteredIdentifiers = useMemo(() => {
+    const allowedTypes = mode && autoCompleteTypes[mode];
+    if (!allowedTypes) return identifiersWithBuiltIns;
+    return identifiersWithBuiltIns.filter((id) =>
+      allowedTypes.includes(id.type)
+    );
+  }, [identifiersWithBuiltIns, mode]);
 
   const isInTable = useTableCaption();
 
@@ -140,8 +157,9 @@ const AutoCompleteWrapper = ({
 
   return (
     <UIAutoCompleteMenu
+      mode={mode}
       isInTable={isInTable}
-      identifiers={identifiers}
+      identifiers={filteredIdentifiers}
       {...props}
     />
   );

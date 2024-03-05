@@ -65,26 +65,26 @@ export type Identifier = {
   readonly decoration?: SmartRefDecoration;
 };
 
+export type AutoCompleteMenuMode = 'default' | 'tableCell';
+
 export interface AutoCompleteMenuProps {
+  readonly mode?: AutoCompleteMenuMode;
   readonly isInTable?: string;
   readonly identifiers: Identifier[];
   readonly search?: string;
-  readonly filterItems?: (items: Identifier[], search: string) => Identifier[];
   readonly onExecuteItem?: (
     identifier: Identifier,
     ref?: SmartRefDecoration
   ) => void;
   readonly result?: string | null;
   readonly openRef?: MutableRefObject<boolean>;
-  readonly isInTableCell?: boolean;
 }
 
 const groupItems = (g: AutoCompleteGroup) => g.items;
 
-const defaultFilterItems: AutoCompleteMenuProps['filterItems'] = (
-  items,
-  search
-) => {
+type FilterStrategy = (items: Identifier[], search: string) => Identifier[];
+
+const fuseFilterStrategy: FilterStrategy = (items, search) => {
   if (!search) return items;
 
   const fuse = new Fuse(items, {
@@ -98,18 +98,27 @@ const defaultFilterItems: AutoCompleteMenuProps['filterItems'] = (
   return fuse.search(search).map(({ item }) => item);
 };
 
+const prefixFilterStrategy: FilterStrategy = (items, search) =>
+  items.filter((item) =>
+    item.identifier.toLowerCase().startsWith(search.toLowerCase())
+  );
+
+const filterStrategyForMode: Record<AutoCompleteMenuMode, FilterStrategy> = {
+  default: fuseFilterStrategy,
+  tableCell: prefixFilterStrategy,
+};
+
 /**
  * Currently disabling react exaustive deps because this logic needs to be refactored,
  * into smaller hooks.
  */
 export const AutoCompleteMenu = ({
+  mode = 'default',
   isInTable = '',
   search = '',
   identifiers,
-  filterItems = defaultFilterItems,
   onExecuteItem,
   result = '',
-  isInTableCell = false,
   openRef,
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const clientEvent = useContext(ClientEventsContext);
@@ -135,9 +144,9 @@ export const AutoCompleteMenu = ({
     () =>
       groups.map((group) => ({
         group,
-        items: filterItems(group.items, search),
+        items: filterStrategyForMode[mode](group.items, search),
       })),
-    [groups, search, filterItems]
+    [groups, search, mode]
   );
 
   const matchingIdentifiers = useMemo(
@@ -319,7 +328,7 @@ export const AutoCompleteMenu = ({
               )}
             </div>
             <div css={footerStyles} data-testid="autocomplete-tooltip">
-              {isInTableCell && (
+              {mode === 'tableCell' ? (
                 <div
                   css={{
                     width:
@@ -329,12 +338,11 @@ export const AutoCompleteMenu = ({
                   }}
                 >
                   <p css={p10Medium}>
-                    We currently only support Numbers and Text Variables in
-                    tables.
+                    We currently only support number, string, date and boolean
+                    variables in tables.
                   </p>
                 </div>
-              )}
-              {!isInTableCell && (
+              ) : (
                 <span>
                   <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
                   {isResult ? ' select' : ' dismiss'}
