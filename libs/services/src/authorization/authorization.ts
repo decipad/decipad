@@ -80,7 +80,7 @@ export const isAuthorized = async ({
       ).flat(1)
     : [];
 
-  if (ignorePadPublic) {
+  if (!ignorePadPublic) {
     for (const resource of resources) {
       const { id, type } = parseResourceUri(resource);
       if (
