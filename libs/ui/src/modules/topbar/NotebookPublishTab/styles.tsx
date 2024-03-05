@@ -281,6 +281,8 @@ export const PublishedDate: FC<{
   );
 };
 
+export const Text = styled.span(p13Regular);
+
 export const PublishingControlsWrapper = styled.div({
   display: 'flex',
   flexDirection: 'column',
@@ -289,6 +291,8 @@ export const PublishingControlsWrapper = styled.div({
 export const PublishingControlsItem = styled.div({
   display: 'flex',
   justifyContent: 'space-between',
+  height: '18px',
+  alignItems: 'center',
   paddingTop: '6px',
   paddingBottom: '6px',
 });
