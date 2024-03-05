@@ -19,6 +19,8 @@ import {
   Dashboard,
   DashboardSidebar,
   DashboardSidebarPlaceholder,
+  DashboardSummary,
+  DashboardSummaryPlaceholder,
   EditMembersModal,
   EditUserModal,
   EditWorkspaceModal,
@@ -309,55 +311,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       toast('Failed to create new notebook', 'error');
     }
   };
-  const sidebarWrapper = (
-    <Frame
-      Heading="h1"
-      title={null}
-      suspenseFallback={<DashboardSidebarPlaceholder />}
-    >
-      <DashboardSidebar
-        name={session?.user?.name}
-        email={session.user?.email}
-        workspaces={workspacesMeta}
-        hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
-        onCreateWorkspace={() => {
-          if (
-            isFlagEnabled('NEW_PAYMENTS') &&
-            !isFlagEnabled('ALLOW_CREATE_NEW_WORKSPACE')
-          ) {
-            navigate(
-              currentWorkspaceRoute.upgrade({ newWorkspace: 'newWorkspace' }).$
-            );
-            return;
-          }
 
-          navigate(currentWorkspaceRoute.createNew({}).$);
-        }}
-        onNavigateWorkspace={(id) => {
-          navigate(workspaces({}).workspace({ workspaceId: id }).$);
-        }}
-        onCreateSection={createSection}
-        onUpdateSection={editSection}
-        onDeleteSection={(id: string) => {
-          deleteSection({
-            workspaceId,
-            sectionId: id,
-          })
-            .then((res) => {
-              if (res) {
-                toast.success('Deleted folder');
-              }
-            })
-            .catch((err) => {
-              console.error('Failed to remove folder. Error:', err);
-              toast.error('Failed to remove folder.');
-            });
-        }}
-        onShowFeedback={showFeedback}
-        onLogout={signoutCallback}
-      />
-    </Frame>
-  );
   return (
     <>
       <Routes>
@@ -365,7 +319,95 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           path="/"
           element={
             <LazyRoute title={currentWorkspace.name}>
-              <Dashboard SidebarComponent={sidebarWrapper} MetaComponent={null}>
+              <Dashboard
+                SidebarComponent={
+                  <Frame
+                    Heading="h1"
+                    title={null}
+                    suspenseFallback={<DashboardSidebarPlaceholder />}
+                  >
+                    <DashboardSidebar
+                      name={session?.user?.name}
+                      email={session.user?.email}
+                      workspaces={workspacesMeta}
+                      hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
+                      onCreateWorkspace={() => {
+                        if (
+                          isFlagEnabled('NEW_PAYMENTS') &&
+                          !isFlagEnabled('ALLOW_CREATE_NEW_WORKSPACE')
+                        ) {
+                          navigate(
+                            currentWorkspaceRoute.upgrade({
+                              newWorkspace: 'newWorkspace',
+                            }).$
+                          );
+                          return;
+                        }
+
+                        navigate(currentWorkspaceRoute.createNew({}).$);
+                      }}
+                      onNavigateWorkspace={(id) => {
+                        navigate(
+                          workspaces({}).workspace({ workspaceId: id }).$
+                        );
+                      }}
+                      onCreateSection={createSection}
+                      onUpdateSection={editSection}
+                      onDeleteSection={(id: string) => {
+                        deleteSection({
+                          workspaceId,
+                          sectionId: id,
+                        })
+                          .then((res) => {
+                            if (res) {
+                              toast.success('Deleted folder');
+                            }
+                          })
+                          .catch((err) => {
+                            console.error(
+                              'Failed to remove folder. Error:',
+                              err
+                            );
+                            toast.error('Failed to remove folder.');
+                          });
+                      }}
+                      onShowFeedback={showFeedback}
+                      onLogout={signoutCallback}
+                    />
+                  </Frame>
+                }
+                SummaryComponent={
+                  <Frame
+                    Heading="h1"
+                    title={null}
+                    suspenseFallback={<DashboardSummaryPlaceholder />}
+                  >
+                    <DashboardSummary
+                      name={currentWorkspace.name}
+                      isPremium={!!currentWorkspace.isPremium}
+                      plan={currentSubscriptionPlan?.title ?? undefined}
+                      seats={{
+                        available: currentSubscriptionPlan?.seats ?? 1,
+                        used: currentWorkspace.membersCount ?? 1,
+                      }}
+                      credits={{
+                        available: currentSubscriptionPlan?.credits ?? 0,
+                        used: 0,
+                      }}
+                      storage={{
+                        available: currentSubscriptionPlan?.storage ?? 0,
+                        used: 0,
+                      }}
+                      queries={{
+                        available: currentSubscriptionPlan?.queries ?? 0,
+                        used: 0,
+                      }}
+                      upgradeRoute={currentWorkspaceRoute.upgrade({}).$}
+                      settingsRoute={currentWorkspaceRoute.edit({}).$}
+                    />
+                  </Frame>
+                }
+              >
                 <>
                   <WorkspaceHero
                     name={currentWorkspace.name}

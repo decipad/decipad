@@ -12,11 +12,11 @@ const styles = css({
   display: 'grid',
   padding: 16,
   gap: 16,
-  gridTemplateColumns: '256px auto',
+  gridTemplateColumns: '256px auto 280px',
   gridTemplateRows: 'auto',
   gridTemplateAreas: `
-    'sidebar main'
-    'sidebar main'
+    'sidebar main summary'
+    'sidebar main summary'
   `,
   backgroundColor: cssVar('backgroundDefault'),
 
@@ -26,7 +26,7 @@ const styles = css({
     gridTemplateColumns: 'auto',
     gridTemplateRows: 'auto auto',
     gridTemplateAreas: `
-      'main main'
+      'summary summary'
       'main main'
     `,
   },
@@ -53,13 +53,13 @@ const sidebarStyles = css({
 
 interface DashboardProps {
   readonly SidebarComponent: ReactNode;
-  // We'll need this in future, but right now we pass null
-  readonly MetaComponent: ReactNode;
+  readonly SummaryComponent: ReactNode;
   readonly children: ReactNode | ReactNode[];
 }
 
 export const Dashboard = ({
   SidebarComponent,
+  SummaryComponent,
   children,
 }: DashboardProps): ReturnType<FC> => {
   return (
@@ -68,6 +68,9 @@ export const Dashboard = ({
         {SidebarComponent}
       </nav>
       <main css={[{ gridArea: 'main' }, mainStyles]}>{children}</main>
+      <aside css={[{ gridArea: 'summary' }, sidebarStyles]}>
+        {SummaryComponent}
+      </aside>
     </div>
   );
 };
