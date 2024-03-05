@@ -46,6 +46,7 @@ export type CreateOrUpdateSnapshotInput = {
   forceSearchIndexUpdate?: InputMaybe<Scalars['Boolean']['input']>;
   notebookId: Scalars['ID']['input'];
   remoteState?: InputMaybe<Scalars['String']['input']>;
+  remoteVersion?: InputMaybe<Scalars['String']['input']>;
   snapshotName: Scalars['String']['input'];
 };
 
@@ -382,7 +383,6 @@ export type MutationResendRegistrationMagicLinkEmailArgs = {
 export type MutationSetPadPublicArgs = {
   id: Scalars['ID']['input'];
   publishState: Publish_State;
-  state?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -536,7 +536,7 @@ export type MutationUpdateWorkspaceArgs = {
 
 export type NewResourceQuotaLimit = {
   __typename?: 'NewResourceQuotaLimit';
-  newQuotaLimit: Scalars['Int']['output'];
+  newQuotaLimit: Scalars['Float']['output'];
 };
 
 export type Publish_State =
@@ -767,9 +767,9 @@ export type ResourceTypes =
 
 export type ResourceUsage = {
   __typename?: 'ResourceUsage';
-  consumption: Scalars['Int']['output'];
+  consumption: Scalars['Float']['output'];
   id: Scalars['ID']['output'];
-  originalAmount?: Maybe<Scalars['Int']['output']>;
+  originalAmount?: Maybe<Scalars['Float']['output']>;
   resourceType: ResourceTypes;
 };
 
@@ -1279,7 +1279,6 @@ export type RenameWorkspaceMutation = { __typename?: 'Mutation', updateWorkspace
 export type SetNotebookPublishStateMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   publishState: Publish_State;
-  state?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
@@ -2091,8 +2090,8 @@ export function useRenameWorkspaceMutation() {
   return Urql.useMutation<RenameWorkspaceMutation, RenameWorkspaceMutationVariables>(RenameWorkspaceDocument);
 };
 export const SetNotebookPublishStateDocument = gql`
-    mutation setNotebookPublishState($id: ID!, $publishState: PUBLISH_STATE!, $state: String) {
-  setPadPublic(id: $id, publishState: $publishState, state: $state)
+    mutation setNotebookPublishState($id: ID!, $publishState: PUBLISH_STATE!) {
+  setPadPublic(id: $id, publishState: $publishState)
 }
     `;
 
@@ -2690,7 +2689,7 @@ export type GraphCacheResolvers = {
     value?: GraphCacheResolver<WithTypename<KeyValue>, Record<string, never>, Scalars['String'] | string>
   },
   NewResourceQuotaLimit?: {
-    newQuotaLimit?: GraphCacheResolver<WithTypename<NewResourceQuotaLimit>, Record<string, never>, Scalars['Int'] | string>
+    newQuotaLimit?: GraphCacheResolver<WithTypename<NewResourceQuotaLimit>, Record<string, never>, Scalars['Float'] | string>
   },
   Pad?: {
     access?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, WithTypename<ResourceAccess> | string>,
@@ -2766,9 +2765,9 @@ export type GraphCacheResolvers = {
     users?: GraphCacheResolver<WithTypename<ResourceAccess>, Record<string, never>, Array<WithTypename<UserAccess> | string>>
   },
   ResourceUsage?: {
-    consumption?: GraphCacheResolver<WithTypename<ResourceUsage>, Record<string, never>, Scalars['Int'] | string>,
+    consumption?: GraphCacheResolver<WithTypename<ResourceUsage>, Record<string, never>, Scalars['Float'] | string>,
     id?: GraphCacheResolver<WithTypename<ResourceUsage>, Record<string, never>, Scalars['ID'] | string>,
-    originalAmount?: GraphCacheResolver<WithTypename<ResourceUsage>, Record<string, never>, Scalars['Int'] | string>,
+    originalAmount?: GraphCacheResolver<WithTypename<ResourceUsage>, Record<string, never>, Scalars['Float'] | string>,
     resourceType?: GraphCacheResolver<WithTypename<ResourceUsage>, Record<string, never>, ResourceTypes | string>
   },
   Role?: {
