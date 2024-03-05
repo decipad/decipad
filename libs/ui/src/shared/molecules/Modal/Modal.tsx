@@ -2,13 +2,14 @@
 import { FC, ReactNode, useCallback, useState } from 'react';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import * as Styled from './styles';
 import { Close } from 'libs/ui/src/icons';
+import * as Styled from './styles';
 
 type ModalContentProps = {
   readonly children?: ReactNode | ReactNode[];
   readonly title?: string;
   readonly testId?: string;
+  readonly stickyToTop?: boolean;
   readonly size?: keyof typeof Styled.sizes;
 };
 
@@ -16,6 +17,7 @@ const ModalContent: FC<ModalContentProps> = ({
   children,
   testId,
   title,
+  stickyToTop,
   size = 'md',
 }): ReturnType<FC> => (
   <Dialog.Portal forceMount>
@@ -27,7 +29,7 @@ const ModalContent: FC<ModalContentProps> = ({
       />
     </Dialog.Overlay>
     <Dialog.Content asChild role="dialog" data-testid={testId}>
-      <Styled.ModalWrapper size={size}>
+      <Styled.ModalWrapper size={size} stickyToTop={stickyToTop}>
         <Styled.ModalContainer
           initial={{ y: 120, opacity: 0, scale: 0.9 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
@@ -96,6 +98,7 @@ const UncontrolledModal = ({
 
 type ControlledModalProps = UncontrolledModalProps & {
   readonly open: boolean;
+  readonly stickyToTop?: boolean;
   readonly onOpenChange: (open: boolean) => void;
 };
 
@@ -104,6 +107,7 @@ const ControlledModal = ({
   testId,
   trigger,
   title,
+  stickyToTop = false,
   size = 'md',
   modal = true,
   open,
@@ -130,7 +134,12 @@ const ControlledModal = ({
     >
       {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       {open && (
-        <ModalContent title={title} testId={testId} size={size}>
+        <ModalContent
+          title={title}
+          testId={testId}
+          size={size}
+          stickyToTop={stickyToTop}
+        >
           {children}
         </ModalContent>
       )}

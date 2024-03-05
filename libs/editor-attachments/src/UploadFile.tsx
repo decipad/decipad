@@ -229,6 +229,8 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         onClose={resetStore}
+        size={'md'}
+        stickyToTop={true}
       >
         <UploadFileModal
           workspaceId={workspaceId}

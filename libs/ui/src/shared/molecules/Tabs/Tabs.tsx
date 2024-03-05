@@ -1,22 +1,21 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
+import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { type FC, type ReactNode } from 'react';
 import { cssVar, p13Medium } from '../../../primitives';
-import * as TabsPrimitive from '@radix-ui/react-tabs';
-import { Tooltip } from '../../atoms';
 import { useCancelingEvent } from '../../../utils';
+import { Tooltip } from '../../atoms';
 
 const tabsListStyles = (fullWidth: boolean) =>
   css({
-    width: fullWidth ? '100%' : 'max-content',
+    width: fullWidth ? '100%' : 'auto',
     padding: '2px',
     height: 'fit-content',
     backgroundColor: cssVar('backgroundMain'),
     border: `1px solid ${cssVar('borderSubdued')}`,
     borderRadius: 8,
     gap: 2,
-    display: 'grid',
-    gridAutoColumns: 'minmax(0, 1fr)',
+    display: 'flex',
   });
 
 const tabsTriggerStyles = (isSelected: boolean) =>

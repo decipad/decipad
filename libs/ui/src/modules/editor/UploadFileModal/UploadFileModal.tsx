@@ -2,29 +2,21 @@
 import { FileType, MAX_UPLOAD_FILE_SIZE } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
-import { ChangeEvent, FC, ReactNode, useRef, useState } from 'react';
-
-import {
-  Close,
-  Movie,
-  Paperclip,
-  Photo,
-  Sparkles,
-  World,
-} from 'libs/ui/src/icons';
+import { Close, Link, Plus } from 'libs/ui/src/icons';
+import SearchForm from 'libs/ui/src/shared/organisms/ImageSearch/SearchForm';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
+import { ChangeEvent, FC, ReactNode, useRef, useState } from 'react';
 import {
   componentCssVars,
   cssVar,
   p12Medium,
+  p12Regular,
   p13Bold,
-  p14Medium,
   p15Medium,
 } from '../../../primitives';
 import {
   Button,
   ImageSearch,
-  Link,
   TabsContent,
   TabsList,
   TabsRoot,
@@ -53,6 +45,7 @@ interface FileCfg {
   description?: ReactNode;
   maxSize: number;
   accept?: string;
+  acceptHuman?: string[];
   addons: AddOns;
 }
 
@@ -63,6 +56,7 @@ const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
         title: 'Add an image',
         maxSize: MAX_UPLOAD_FILE_SIZE.image,
         accept: 'image/jpeg, image/png, image/gif',
+        acceptHuman: ['jpg', 'gif', 'png'],
         addons: { giphy: true, unsplash: true, replicate: true },
       };
     case 'media':
@@ -70,6 +64,7 @@ const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
         title: 'Insert video',
         maxSize: MAX_UPLOAD_FILE_SIZE.media,
         accept: 'video/*',
+        acceptHuman: ['mp4', 'gif'],
         addons: {},
       };
     case 'embed':
@@ -92,6 +87,7 @@ const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
         title: 'Upload a data file',
         maxSize: MAX_UPLOAD_FILE_SIZE.data,
         accept: '.csv, application/vnd.apache.arrow',
+        acceptHuman: ['csv', 'arrow'],
         addons: {},
       };
     default:
@@ -107,20 +103,14 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   uploadProgress,
   workspaceId,
 }) => {
-  const { title, maxSize, accept, description, addons } =
+  const { title, maxSize, accept, description, addons, acceptHuman } =
     getConfigForFileType(fileType);
   const { giphy, unsplash, replicate } = addons;
   const MAX_LABEL = `${maxSize / 1_000_000}MB`;
 
   const uploadEnabled = fileType !== 'embed';
 
-  const [activeTab, setActiveTab] = useState(
-    fileType === 'data' || fileType === 'embed'
-      ? uploadEnabled
-        ? 'upload'
-        : 'link'
-      : 'replicate'
-  );
+  const [activeTab, setActiveTab] = useState(uploadEnabled ? 'upload' : 'link');
   const [fileName, setFileName] = useState('');
   const toast = useToast();
 
@@ -162,25 +152,11 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
       {uploadEnabled && (
         <div css={tabWrapStyles}>
           <TabsList>
-            {replicate && (
-              <TabsTrigger
-                name="replicate"
-                testId="replicate-tab"
-                trigger={{
-                  label: 'Generate',
-                  icon: <Sparkles />,
-                  onClick: () => setActiveTab('replicate'),
-                  disabled: false,
-                  selected: activeTab === 'replicate',
-                }}
-              />
-            )}
             <TabsTrigger
               name="upload"
               testId="upload-file-tab"
               trigger={{
                 label: 'Upload',
-                icon: <Paperclip />,
                 onClick: () => setActiveTab('upload'),
                 disabled: false,
                 selected: activeTab === 'upload',
@@ -192,20 +168,29 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               testId="link-file-tab"
               trigger={{
                 label: 'Link',
-                icon: <World />,
                 onClick: () => setActiveTab('link'),
                 disabled: false,
                 selected: activeTab === 'link',
               }}
             />
-
+            {replicate && (
+              <TabsTrigger
+                name="replicate"
+                testId="replicate-tab"
+                trigger={{
+                  label: 'Generate',
+                  onClick: () => setActiveTab('replicate'),
+                  disabled: false,
+                  selected: activeTab === 'replicate',
+                }}
+              />
+            )}
             {giphy && (
               <TabsTrigger
                 name="giphy"
                 testId="giphy-tab"
                 trigger={{
                   label: 'Giphy',
-                  icon: <Movie />,
                   onClick: () => setActiveTab('giphy'),
                   disabled: false,
                   selected: activeTab === 'giphy',
@@ -219,7 +204,6 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 testId="unsplash-tab"
                 trigger={{
                   label: 'Unsplash',
-                  icon: <Photo />,
                   onClick: () => setActiveTab('unsplash'),
                   disabled: false,
                   selected: activeTab === 'unsplash',
@@ -247,23 +231,16 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
           </div>
         </TabsContent>
         <TabsContent name="link">
-          <div css={importFileActionStyles}>
-            <input
-              data-testid="upload-link-input"
-              css={inputStyles}
-              value={fileName}
-              onChange={(e) => setFileName(e.target.value)}
-            />
-            <Button
-              key="link-button"
-              testId="link-button"
-              type="primary"
-              onClick={() => onUpload(fileName, 'link')}
-              disabled={!isValidURL(fileName)}
-            >
-              Insert
-            </Button>
-          </div>
+          <SearchForm
+            data-testid="upload-link-input"
+            searchTerm={fileName}
+            icon={<Link />}
+            label={`Insert ${fileType}`}
+            placeholder={`Paste the ${fileType} link here`}
+            onSearchChange={(newSearch) => setFileName(newSearch)}
+            onSearchSubmit={() => onUpload(fileName, 'link')}
+            disabled={!isValidURL(fileName)}
+          />
         </TabsContent>
         <TabsContent name="upload">
           <div css={importFileActionStyles}>
@@ -274,23 +251,41 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               ref={fileInputRef}
               css={hiddenElement}
             />
-
-            {!(uploading && uploadProgress) ? (
-              <Button
-                key="upload-button"
-                type="primary"
-                disabled={uploading}
-                onClick={handleButtonClick}
-              >
-                Choose file
-              </Button>
-            ) : (
-              <div
-                css={uploadingButtonPlaceholderStyles({
-                  progress: uploadProgress,
-                })}
-              />
-            )}
+            <div
+              css={uploadingButtonPlaceholderStyles({
+                progress: uploadProgress,
+              })}
+            >
+              {!uploadProgress && (
+                <>
+                  <div css={dndLabelHeadingStyles}>
+                    <span>
+                      <Plus />
+                    </span>
+                    <span>{`Drag and drop your ${fileType} here`}</span>
+                  </div>
+                  <div css={dndLabelTextStyles}>
+                    {`Upload a ${
+                      acceptHuman && Array.isArray(acceptHuman)
+                        ? acceptHuman.join(', ')
+                        : fileType
+                    } file`}
+                    {maxSize &&
+                      !isNaN(maxSize) &&
+                      typeof maxSize === 'number' &&
+                      ` smaller than ${Math.round(maxSize / 1_000_000)}MB`}
+                  </div>
+                </>
+              )}
+            </div>
+            <Button
+              key="upload-button"
+              type="primary"
+              disabled={uploading}
+              onClick={handleButtonClick}
+            >
+              Choose file
+            </Button>
           </div>
         </TabsContent>
         <TabsContent name="giphy">
@@ -351,37 +346,22 @@ const iconStyles = css({
   },
 });
 
-const inputStyles = css(p14Medium, {
-  background: cssVar('backgroundMain'),
-  borderRadius: '6px',
-  padding: '6px 12px',
-  border: `1px solid ${cssVar('borderSubdued')}`,
-
-  width: '100%',
-});
-
 const importFileActionStyles = css({
   display: 'flex',
+  flexDirection: 'column',
   gap: '8px',
-
-  button: {
-    flex: '0 0 120px',
-  },
 });
 
 const importFileWrapperStyles = css({
   width: '100%',
 
-  backgroundColor: cssVar('backgroundDefault'),
   borderRadius: '6px',
 
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
-  padding: '12px',
 });
 
-const wrapperStyles = css({
+const uploadWrapperStyles = css({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -389,6 +369,7 @@ const wrapperStyles = css({
 });
 
 const titleStyles = css(p15Medium, {
+  color: cssVar('textHeavy'),
   lineHeight: '30px',
   paddingLeft: '5px',
   paddingRight: '15px',
@@ -416,47 +397,63 @@ const tabWrapStyles = css({
   },
 });
 
-const uploadingButtonPlaceholderStyles = ({ progress }: { progress: number }) =>
-  css(p13Bold, {
-    position: 'relative',
-    flex: '0 0 120px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '8px 24px',
-    borderRadius: '6px',
-    backgroundColor: cssVar('backgroundHeavier'),
-    color: componentCssVars('ButtonPrimaryDefaultText'),
+const dndPlaceHolderStyles = css`
+  background: #fafcff;
+  border: 1px dashed #e5e9f0;
+  border-radius: 8px;
+`;
 
-    '&::before': {
-      zIndex: 0,
-      content: '""',
-      position: 'absolute',
-      top: 0,
-      left: 0,
+const uploadingButtonPlaceholderStyles = ({
+  progress,
+}: {
+  progress?: number;
+}) =>
+  css(
+    p13Bold,
+    {
+      position: 'relative',
+      flex: '0 0 120px',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 24,
       borderRadius: '6px',
-      backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
-      width: `${progress}%`,
-      height: '100%',
+      backgroundColor: cssVar('backgroundHeavier'),
+      color: componentCssVars('ButtonPrimaryDefaultText'),
     },
+    progress && {
+      '&::before': {
+        zIndex: 0,
+        content: '""',
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        borderRadius: '6px',
+        backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
+        width: `${progress}%`,
+        height: '100%',
+      },
 
-    '@keyframes loading': {
-      '0%': { content: '"Uploading"' },
-      '25%': { content: '"Uploading."' },
-      '50%': { content: '"Uploading.."' },
-      '75%': { content: '"Uploading..."' },
-    },
+      '@keyframes loading': {
+        '0%': { content: '"Uploading"' },
+        '25%': { content: '"Uploading."' },
+        '50%': { content: '"Uploading.."' },
+        '75%': { content: '"Uploading..."' },
+      },
 
-    '&::after': {
-      zIndex: 1,
-      overflow: 'hidden',
-      display: 'inline-block',
-      verticalAlign: 'bottom',
-      animation: 'loading steps(1,end) 1s infinite',
-      content: '"Uploading"',
-      width: '100%',
+      '&::after': {
+        zIndex: 1,
+        overflow: 'hidden',
+        display: 'inline-block',
+        verticalAlign: 'bottom',
+        animation: 'loading steps(1,end) 1s infinite',
+        content: '"Uploading"',
+        width: '100%',
+      },
     },
-  });
+    dndPlaceHolderStyles
+  );
 
 const tabsContentScrollStyles = css(
   {
@@ -465,4 +462,11 @@ const tabsContentScrollStyles = css(
   deciOverflowYStyles
 );
 
-const allWrapperStyles = [wrapperStyles];
+const allWrapperStyles = [uploadWrapperStyles];
+
+const dndLabelHeadingStyles = css(p15Medium, {
+  color: cssVar('textHeavy'),
+  display: 'flex',
+  span: { minHeight: 16, minWidth: 16 },
+});
+const dndLabelTextStyles = css(p12Regular, { color: cssVar('textSubdued') });

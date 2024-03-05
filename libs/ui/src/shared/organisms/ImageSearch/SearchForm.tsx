@@ -5,7 +5,7 @@ import {
   sidebarSearchBoxStyles,
   sidebarSearchIconStyles,
 } from 'libs/ui/src/modules/sidebar/EditorSidebar/styles';
-import React, { useState } from 'react';
+import React, { ReactNode, useState } from 'react';
 
 type DropdownChoice = {
   label: string;
@@ -21,6 +21,8 @@ type SearchFormProps = {
     event: React.FormEvent<HTMLFormElement>,
     selectedDropdownValue: string
   ) => void;
+  icon?: ReactNode;
+  disabled?: boolean;
   dropdownChoices?: DropdownChoice[];
 };
 
@@ -30,7 +32,9 @@ const SearchForm: React.FC<SearchFormProps> = ({
   onSearchChange,
   onSearchSubmit,
   label,
+  icon,
   dropdownChoices,
+  disabled = false,
 }) => {
   const [selectedDropdownValue, setSelectedDropdownValue] = useState(
     dropdownChoices?.[0].label || ''
@@ -45,12 +49,12 @@ const SearchForm: React.FC<SearchFormProps> = ({
     onSearchSubmit(event, selectedDropdownValue);
   };
 
+  const iconSearchStyles = [sidebarSearchIconStyles, { width: 16, height: 16 }];
+
   return (
     <form onSubmit={handleSubmit} css={searchFormStyles}>
       <div css={sidebarSearchBoxStyles}>
-        <div css={sidebarSearchIconStyles}>
-          <Search />
-        </div>
+        <div css={iconSearchStyles}>{icon || <Search />}</div>
         <InputField
           value={searchTerm}
           onChange={(newValue) => onSearchChange(newValue)}
@@ -67,11 +71,17 @@ const SearchForm: React.FC<SearchFormProps> = ({
           </span>
         )}
       </div>
-      <Button type="primary">{label}</Button>
+      <Button type="primary" disabled={disabled}>
+        {label}
+      </Button>
     </form>
   );
 };
 
-const searchFormStyles = css({ display: 'flex', gap: 8 });
+const searchFormStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 24,
+});
 
 export default SearchForm;
