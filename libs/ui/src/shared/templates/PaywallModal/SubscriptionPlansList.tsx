@@ -125,7 +125,6 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
         <Button
           type="primaryBrand"
           disabled={!canProceed || isStripeInfoLoading}
-          sameTab={true} // change this to false if you want to work on payments locally
           testId="paywall_upgrade_pro"
           onClick={() => {
             if (selectedPlan === 'free') {

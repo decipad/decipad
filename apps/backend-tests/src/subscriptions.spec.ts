@@ -74,7 +74,6 @@ test('Subscription edges', (ctx) => {
         queries: 10,
         storage: 10,
         seats: 10,
-        paymentLink: 'payment_link',
       }),
     });
 

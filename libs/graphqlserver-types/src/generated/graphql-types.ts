@@ -955,7 +955,6 @@ export type SubscriptionPlan = {
   id: Scalars['ID']['output'];
   isDefault?: Maybe<Scalars['Boolean']['output']>;
   key: Scalars['String']['output'];
-  paymentLink?: Maybe<Scalars['String']['output']>;
   price?: Maybe<Scalars['Int']['output']>;
   pricePerSeat?: Maybe<Scalars['Int']['output']>;
   publishingControls?: Maybe<Scalars['Boolean']['output']>;
@@ -1101,7 +1100,6 @@ export type WorkspaceSubscription = {
   __typename?: 'WorkspaceSubscription';
   credits?: Maybe<Scalars['Int']['output']>;
   id: Scalars['String']['output'];
-  paymentLink: Scalars['String']['output'];
   paymentStatus: SubscriptionPaymentStatus;
   queries?: Maybe<Scalars['Int']['output']>;
   seats?: Maybe<Scalars['Int']['output']>;
@@ -1756,7 +1754,6 @@ export type SubscriptionPlanResolvers<ContextType = GraphqlContext, ParentType e
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   isDefault?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   key?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  paymentLink?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   price?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   pricePerSeat?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   publishingControls?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
@@ -1865,7 +1862,6 @@ export type WorkspaceExecutedQueryResolvers<ContextType = GraphqlContext, Parent
 export type WorkspaceSubscriptionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['WorkspaceSubscription'] = ResolversParentTypes['WorkspaceSubscription']> = {
   credits?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  paymentLink?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   paymentStatus?: Resolver<ResolversTypes['SubscriptionPaymentStatus'], ParentType, ContextType>;
   queries?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   seats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;

@@ -1,6 +1,5 @@
 query GetSubscriptionsPlans {
   getSubscriptionsPlans {
-    paymentLink
     credits
     queries
     seats

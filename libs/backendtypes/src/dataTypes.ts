@@ -247,7 +247,6 @@ export interface CreditsPlan {
 }
 
 export interface SubscriptionPlan {
-  paymentLink?: string;
   credits?: number;
   queries?: number;
   seats?: number;
@@ -547,7 +546,6 @@ export interface SecretRecord extends TableRecordBase {
 export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   workspace_id: ID;
   clientReferenceId: string;
-  paymentLink: string;
   paymentStatus: string;
   email: string;
   credits?: number;

@@ -401,7 +401,6 @@ type CreditsPlan {
 }
 
 type SubscriptionPlan {
-  paymentLink: String
   credits: Int
   queries: Int
   seats: Int
@@ -767,7 +766,6 @@ enum SubscriptionPaymentStatus {
 type WorkspaceSubscription {
   id: String!
   paymentStatus: SubscriptionPaymentStatus!
-  paymentLink: String!
   status: SubscriptionStatus
   workspace: Workspace
   seats: Int

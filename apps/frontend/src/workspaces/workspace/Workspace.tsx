@@ -500,7 +500,6 @@ const Workspace: FC = () => {
                     onClose={() => navigate(currentWorkspaceRoute.$)}
                     workspaceId={currentWorkspace.id}
                     hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
-                    userId={getDefined(session?.user?.id)}
                     currentPlan={getDefined(currentWorkspace.plan)}
                   />
                 </LazyRoute>

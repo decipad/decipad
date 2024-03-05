@@ -92,7 +92,6 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
           key,
           publishingControls,
           documentGuests,
-          paymentLink,
           title,
         } = metadata;
         return {
@@ -100,7 +99,6 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
           currency,
           title,
           key,
-          paymentLink,
           // eslint-disable-next-line camelcase
           price: unit_amount ?? 0,
           seats: Number(seats) || 0,
@@ -168,7 +166,8 @@ export const getStripeCheckoutSession = async (
   } else {
     // if there is more than one customer with the same email,
     // we retrieve the most recent one - check https://docs.stripe.com/api/customers/list
-    customer = customerListPerEmail[0];
+    const [firstCustomer] = customerListPerEmail;
+    customer = firstCustomer;
   }
 
   const checkoutSession: Stripe.Checkout.Session =

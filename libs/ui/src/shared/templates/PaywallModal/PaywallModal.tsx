@@ -14,7 +14,6 @@ import { SubscriptionPaymentFallback } from './SubscriptionPaymentFallback';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   workspaceId: string;
-  userId: string;
   hasFreeWorkspaceSlot: boolean;
   currentPlan?: string;
   onClose: () => void;
@@ -27,7 +26,6 @@ const DEFAULT_SELECTED_PLAN = isFlagEnabled('NEW_PAYMENTS')
 export const PaywallModal: React.FC<PaywallModalProps> = ({
   onClose,
   workspaceId,
-  userId,
   hasFreeWorkspaceSlot,
   currentPlan,
 }) => {
@@ -38,7 +36,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
   const hideFreePlan = !hasFreeWorkspaceSlot && isCreatingNewWorkspace;
 
-  const plans = useStripePlans(isCreatingNewWorkspace ? userId : workspaceId);
+  const plans = useStripePlans();
 
   const analytics = getAnalytics();
   const { setCurrentWorkspaceInfo, workspaceInfo } = useCurrentWorkspaceStore();
