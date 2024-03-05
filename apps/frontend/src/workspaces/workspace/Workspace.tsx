@@ -503,7 +503,7 @@ const Workspace: FC = () => {
                     onClose={() => navigate(currentWorkspaceRoute.$)}
                     workspaceId={currentWorkspace.id}
                     hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
-                    currentPlan={getDefined(currentWorkspace.plan)}
+                    currentPlan={currentWorkspace.plan ?? undefined}
                   />
                 </LazyRoute>
               </RequireUpgradablePlanRoute>
