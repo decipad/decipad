@@ -213,6 +213,7 @@ export interface NotebookPublishTabProps {
   readonly isPremium: boolean;
   readonly publishedVersionState: PublishedVersionState;
   readonly link: string;
+  readonly allowDuplicate: boolean;
   readonly currentSnapshot:
     | {
         createdAt?: string;
@@ -222,6 +223,7 @@ export interface NotebookPublishTabProps {
     | undefined;
   readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
   readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
+  readonly onUpdateAllowDuplicate: NotebookMetaActionsReturn['onUpdateAllowDuplicate'];
 }
 
 // ==============================================

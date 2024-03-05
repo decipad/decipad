@@ -1,14 +1,17 @@
 import { FC } from 'react';
 import * as S from './styles';
 import { Toggle } from '../../../shared';
+import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 
 interface PublishControlsProps {
+  readonly notebookId: string;
   readonly publishedStatus: S.NotebookPublishTabProps['publishingState'];
   readonly allowDuplicate: boolean;
-  readonly onChangeAllowDuplicate: (allowDuplicate: boolean) => void;
+  readonly onChangeAllowDuplicate: NotebookMetaActionsReturn['onUpdateAllowDuplicate'];
 }
 
 export const PublishControls: FC<PublishControlsProps> = ({
+  notebookId,
   publishedStatus,
   allowDuplicate,
   onChangeAllowDuplicate,
@@ -21,7 +24,12 @@ export const PublishControls: FC<PublishControlsProps> = ({
     <S.PublishingControlsWrapper>
       <S.PublishingControlsItem>
         <span>Allow duplicate</span>
-        <Toggle active={allowDuplicate} onChange={onChangeAllowDuplicate} />
+        <Toggle
+          active={allowDuplicate}
+          onChange={(newActive) =>
+            onChangeAllowDuplicate(notebookId, newActive)
+          }
+        />
       </S.PublishingControlsItem>
     </S.PublishingControlsWrapper>
   );

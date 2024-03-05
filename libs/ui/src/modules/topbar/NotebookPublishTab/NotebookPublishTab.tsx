@@ -10,6 +10,7 @@ import { Publish_State } from '@decipad/graphql-client';
 import * as Popover from '@radix-ui/react-popover';
 import * as S from './styles';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { PublishControls } from './PublishControls';
 
 const PublishingTextMap: Record<Publish_State, string> = {
   PUBLICLY_HIGHLIGHTED: 'Public on the web',
@@ -38,6 +39,8 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
   isPremium,
   onUpdatePublish,
   onPublish,
+  onUpdateAllowDuplicate,
+  allowDuplicate,
 }) => {
   const isPublished = publishingState !== 'PRIVATE';
   const disablePubliclyHighlighted =
@@ -143,6 +146,12 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
           </Popover.Root>
         </>
       )}
+      <PublishControls
+        notebookId={notebookId}
+        publishedStatus={publishingState}
+        allowDuplicate={allowDuplicate}
+        onChangeAllowDuplicate={onUpdateAllowDuplicate}
+      />
       <S.PublishedDate
         currentSnapshot={currentSnapshot}
         publishedVersionState={publishedVersionState}
