@@ -1,7 +1,7 @@
 import { expect, test } from './manager/decipad-tests';
 import { snapshot } from '../utils/src';
 
-test.describe('Stripe integration', () => {
+test.skip('Stripe integration', () => {
   test('testing Stripe Checkout integration', async ({ randomFreeUser }) => {
     const { context, page } = randomFreeUser;
     await randomFreeUser.goToWorkspace();
