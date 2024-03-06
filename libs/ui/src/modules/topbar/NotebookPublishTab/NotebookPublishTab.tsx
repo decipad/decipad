@@ -55,102 +55,106 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
   return (
     <div css={S.innerPopUpStyles}>
       {isAdmin && (
-        <S.BasicGap>
-          <S.PublishingWriting />
-          <Popover.Root open={open} onOpenChange={setOpen}>
-            <Popover.Trigger>
-              <div css={S.triggerStyles} data-testid="publish-dropdown">
-                <div css={S.triggerTitleIconStyles}>
-                  {PublishingIconMap[publishingState]}
-                  {PublishingTextMap[publishingState]}
-                </div>
-                {isAdmin && <Caret variant="down" />}
-              </div>
-            </Popover.Trigger>
-            <Popover.Content>
-              <div css={S.publishModeWrapper}>
-                <div
-                  css={S.publishMode}
-                  aria-selected={publishingState === 'PRIVATE'}
-                  onClick={() => {
-                    setOpen(false);
-                    onUpdatePublish(notebookId, 'PRIVATE');
-                  }}
-                >
-                  <div>
-                    <p>
-                      {PublishingIconMap.PRIVATE}
-                      {PublishingTextMap.PRIVATE}
-                    </p>
-                    <span>
-                      This notebook is only accessible to collaborators and
-                      workspace members.
-                    </span>
+        <>
+          <S.BasicGap>
+            <S.PublishingWriting />
+          </S.BasicGap>
+          <S.BasicGap>
+            <Popover.Root open={open} onOpenChange={setOpen}>
+              <Popover.Trigger>
+                <div css={S.triggerStyles} data-testid="publish-dropdown">
+                  <div css={S.triggerTitleIconStyles}>
+                    {PublishingIconMap[publishingState]}
+                    {PublishingTextMap[publishingState]}
                   </div>
-                  {publishingState === 'PRIVATE' && <Check />}
+                  {isAdmin && <Caret variant="down" />}
                 </div>
-
-                {isFlagEnabled('NEW_PAYMENTS') && (
+              </Popover.Trigger>
+              <Popover.Content>
+                <div css={S.publishModeWrapper}>
                   <div
                     css={S.publishMode}
-                    aria-selected={publishingState === 'PUBLICLY_HIGHLIGHTED'}
+                    aria-selected={publishingState === 'PRIVATE'}
                     onClick={() => {
                       setOpen(false);
-                      onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED');
+                      onUpdatePublish(notebookId, 'PRIVATE');
                     }}
-                    data-testid="publish-public"
                   >
                     <div>
                       <p>
-                        {PublishingIconMap.PUBLICLY_HIGHLIGHTED}
-                        {PublishingTextMap.PUBLICLY_HIGHLIGHTED}
+                        {PublishingIconMap.PRIVATE}
+                        {PublishingTextMap.PRIVATE}
                       </p>
                       <span>
-                        Anyone can view this notebook. It will show up in search
-                        engines, on your profile and in the notebook gallery on
-                        our website.
+                        This notebook is only accessible to collaborators and
+                        workspace members.
                       </span>
                     </div>
-                    {publishingState === 'PUBLICLY_HIGHLIGHTED' && <Check />}
+                    {publishingState === 'PRIVATE' && <Check />}
                   </div>
-                )}
 
-                <div
-                  css={S.publishMode}
-                  aria-selected={publishingState === 'PUBLIC'}
-                  aria-disabled={disablePubliclyHighlighted}
-                  onClick={() => {
-                    if (disablePubliclyHighlighted) return;
-                    setOpen(false);
-                    onUpdatePublish(notebookId, 'PUBLIC');
-                  }}
-                >
-                  <div>
-                    <p>
-                      {PublishingIconMap.PUBLIC}
-                      {PublishingTextMap.PUBLIC}
-                      {disablePubliclyHighlighted && <S.RequiresUpgrade />}
-                    </p>
-                    <span>
-                      {isFlagEnabled('NEW_PAYMENTS')
-                        ? `Only people you share the link with can view this
+                  {isFlagEnabled('NEW_PAYMENTS') && (
+                    <div
+                      css={S.publishMode}
+                      aria-selected={publishingState === 'PUBLICLY_HIGHLIGHTED'}
+                      onClick={() => {
+                        setOpen(false);
+                        onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED');
+                      }}
+                      data-testid="publish-public"
+                    >
+                      <div>
+                        <p>
+                          {PublishingIconMap.PUBLICLY_HIGHLIGHTED}
+                          {PublishingTextMap.PUBLICLY_HIGHLIGHTED}
+                        </p>
+                        <span>
+                          Anyone can view this notebook. It will show up in
+                          search engines, on your profile and in the notebook
+                          gallery on our website.
+                        </span>
+                      </div>
+                      {publishingState === 'PUBLICLY_HIGHLIGHTED' && <Check />}
+                    </div>
+                  )}
+
+                  <div
+                    css={S.publishMode}
+                    aria-selected={publishingState === 'PUBLIC'}
+                    aria-disabled={disablePubliclyHighlighted}
+                    onClick={() => {
+                      if (disablePubliclyHighlighted) return;
+                      setOpen(false);
+                      onUpdatePublish(notebookId, 'PUBLIC');
+                    }}
+                  >
+                    <div>
+                      <p>
+                        {PublishingIconMap.PUBLIC}
+                        {PublishingTextMap.PUBLIC}
+                        {disablePubliclyHighlighted && <S.RequiresUpgrade />}
+                      </p>
+                      <span>
+                        {isFlagEnabled('NEW_PAYMENTS')
+                          ? `Only people you share the link with can view this
                       document. It will not show up in search engines or on your
                       profile, or in the notebook gallery on our website.`
-                        : 'Make your notebook accessable by a URL'}
-                    </span>
+                          : 'Make your notebook accessable by a URL'}
+                      </span>
+                    </div>
+                    {publishingState === 'PUBLIC' && <Check />}
                   </div>
-                  {publishingState === 'PUBLIC' && <Check />}
                 </div>
-              </div>
-            </Popover.Content>
-          </Popover.Root>
-          <PublishControls
-            notebookId={notebookId}
-            publishedStatus={publishingState}
-            allowDuplicate={allowDuplicate}
-            onChangeAllowDuplicate={onUpdateAllowDuplicate}
-          />
-        </S.BasicGap>
+              </Popover.Content>
+            </Popover.Root>
+            <PublishControls
+              notebookId={notebookId}
+              publishedStatus={publishingState}
+              allowDuplicate={allowDuplicate}
+              onChangeAllowDuplicate={onUpdateAllowDuplicate}
+            />
+          </S.BasicGap>
+        </>
       )}
       <S.BasicGap>
         <S.PublishedDate
