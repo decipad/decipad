@@ -23,7 +23,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
   return (
     <S.PublishingControlsWrapper>
       <S.PublishingControlsItem>
-        <S.Text>Allow duplicate</S.Text>
+        <S.Text>Allow readers to duplicate</S.Text>
         <Toggle
           active={allowDuplicate}
           variant="small-toggle"

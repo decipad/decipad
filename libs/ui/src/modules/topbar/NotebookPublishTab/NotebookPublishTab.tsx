@@ -122,6 +122,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                     css={S.publishMode}
                     aria-selected={publishingState === 'PUBLIC'}
                     aria-disabled={disablePubliclyHighlighted}
+                    data-testid="publish-private-url"
                     onClick={() => {
                       if (disablePubliclyHighlighted) return;
                       setOpen(false);
