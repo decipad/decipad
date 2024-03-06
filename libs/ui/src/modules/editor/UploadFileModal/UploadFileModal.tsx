@@ -538,18 +538,20 @@ const uploadingButtonPlaceholderStyles = ({
     p13Bold,
     {
       position: 'relative',
-      flex: '0 0 120px',
+      flex: '0 0 100px',
       display: 'flex',
+      gap: 4,
       flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: 24,
+      padding: 14,
       borderRadius: '6px',
       backgroundColor: cssVar('backgroundSubdued'),
       color: componentCssVars('ButtonPrimaryDefaultText'),
     },
     uploadProgress && {
       maxHeight: 10,
+      padding: 2,
 
       '&::before': {
         zIndex: 0,
