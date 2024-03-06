@@ -10,7 +10,8 @@ export const computedValuePlugin: CellPlugin = {
   useRenderAboveReadOnly: (children, { element, renderComputedValue }) => {
     const result = useTableColumnFormulaResultForCell(element);
 
-    if (!renderComputedValue || !result) return <>{children}</>;
+    if (!renderComputedValue || !result || result?.type.kind === 'type-error')
+      return <>{children}</>;
 
     return (
       <>

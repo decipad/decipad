@@ -1,4 +1,4 @@
-import { AnyElement, CellValueType } from '@decipad/editor-types';
+import { CellValueType, TableCellElement } from '@decipad/editor-types';
 import { Path } from 'slate';
 import { FC, HTMLAttributes, useMemo, useRef } from 'react';
 import type { CellProps } from './types';
@@ -19,7 +19,7 @@ export interface CellEditorProps extends HTMLAttributes<HTMLTableCellElement> {
     edge?: 'before' | 'after' | 'top' | 'left' | 'bottom' | 'right'
   ) => void;
   path: Path;
-  element?: AnyElement;
+  element: TableCellElement;
   onEditingChange?: (editing: boolean) => void;
 }
 

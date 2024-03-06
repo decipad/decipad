@@ -43,7 +43,7 @@ export type PipeableCellPluginOptions =
 
 export interface CellProps {
   isTableFrozen: boolean;
-  element?: TableCellElement;
+  element: TableCellElement;
   path: Path;
   cellType?: CellValueType;
   plugins: CellPlugin[];
