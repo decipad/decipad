@@ -4,7 +4,6 @@ import { Avatar, Tooltip } from '../../../shared/atoms';
 import { Caret } from '../../../icons';
 import * as Popover from '@radix-ui/react-popover';
 import * as Styled from './styles';
-// import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
 type WorkspaceSelectorProps = {
   readonly name: string;

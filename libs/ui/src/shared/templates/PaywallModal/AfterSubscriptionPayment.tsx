@@ -71,10 +71,6 @@ export const AfterSubscriptionPayment: FC<AfterSubscriptionPaymentProps> = ({
         <Button type="primaryBrand" onClick={handleContinueButton}>
           Continue to billing
         </Button>
-
-        {/* <Button type="secondary" onClick={handleBackButton}>
-          Cancel
-        </Button> */}
       </Styled.ButtonContainer>
     </div>
   );

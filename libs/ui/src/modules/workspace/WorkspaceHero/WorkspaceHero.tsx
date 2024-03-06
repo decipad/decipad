@@ -1,4 +1,4 @@
-import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { useAiUsage } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useNavigate } from 'react-router-dom';
@@ -34,14 +34,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   creditsHref,
   onCreateNotebook,
 }) => {
-  const { workspaceInfo } = useCurrentWorkspaceStore();
-  const planTitle = workspaceInfo.planName ?? planName;
-  const plan =
-    workspaceInfo.isPremium ?? isPremium ? (
-      <span css={RainbowText}>{planTitle}</span>
-    ) : (
-      planTitle
-    );
+  const plan = isPremium ? <span css={RainbowText}>{planName}</span> : planName;
   const members = <MembersCounter number={membersCount} />;
   const navigate = useNavigate();
   const { promptTokensUsed, completionTokensUsed, tokensQuotaLimit } =
