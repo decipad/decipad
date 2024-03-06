@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 import { MyGenericEditor, MyValue } from '@decipad/editor-types';
-import { Value } from '@udecode/plate-common';
+import { TEditor, Value } from '@udecode/plate-common';
 
 const pluginStoreSymbol = Symbol('PLUGIN_STORE');
 
@@ -48,5 +48,27 @@ export const pluginStore = <
   create: Creator<T>
 ): T => {
   const globalStore = editorStore<TV, TE>(editor);
+  return getPluginStore<T>(globalStore, pluginKey, create);
+};
+
+const globalEditorStore = <TE extends TEditor>(editor: TE): StoreByPlugin => {
+  let store = (editor as StoreBearing)[pluginStoreSymbol];
+  if (!store) {
+    store = {};
+    Object.defineProperty(editor, pluginStoreSymbol, {
+      value: store,
+      writable: false,
+      enumerable: false,
+    });
+  }
+  return store;
+};
+
+export const globalPluginStore = <T, TE extends TEditor>(
+  editor: TE,
+  pluginKey: string,
+  create: Creator<T>
+): T => {
+  const globalStore = globalEditorStore<TE>(editor);
   return getPluginStore<T>(globalStore, pluginKey, create);
 };
