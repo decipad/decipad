@@ -25,7 +25,6 @@ import {
   p12Regular,
   shortAnimationDuration,
 } from '../../../primitives';
-import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 
 export interface NotebookOptionsProps {
   readonly notebookId: string;
