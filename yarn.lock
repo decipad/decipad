@@ -14534,17 +14534,17 @@
     "@viselect/vanilla" "3.2.5"
     copy-to-clipboard "^3.3.3"
 
-"@udecode/plate-serializer-docx@30.5.3":
-  version "30.5.3"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-docx/-/plate-serializer-docx-30.5.3.tgz#a16eb3cee04e7be754a0670165f7906053b14bf5"
-  integrity sha512-qCmyPHK1nk82WW5a0v8KdkxOoQnuhyRz0s77+SnhgisO7qutOSx+16PFb/USRYZOqmf4QMP8kemmJYHZA+h3WQ==
+"@udecode/plate-serializer-docx@30.9.1":
+  version "30.9.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-docx/-/plate-serializer-docx-30.9.1.tgz#57e58b20f01359c45874a8e61e4819e56f5c76c0"
+  integrity sha512-cQs1rZQmPq9Ke7LOGE11skU0+cTCrjzoBxRlmualiIPVprlQsZThfSDAnIIqWzlCQ71o+opHIOHc9cwWjJfWiQ==
   dependencies:
     "@udecode/plate-heading" "30.5.3"
     "@udecode/plate-indent" "30.5.3"
     "@udecode/plate-indent-list" "30.5.3"
     "@udecode/plate-media" "30.5.3"
     "@udecode/plate-paragraph" "30.5.3"
-    "@udecode/plate-table" "30.5.3"
+    "@udecode/plate-table" "30.9.1"
     validator "^13.9.0"
 
 "@udecode/plate-serializer-md@30.7.0":
@@ -14564,10 +14564,10 @@
     remark-parse "^9.0.0"
     unified "^9.2.2"
 
-"@udecode/plate-table@30.5.3":
-  version "30.5.3"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-table/-/plate-table-30.5.3.tgz#cbcdc186b2de60acd3ceaaa6295ec39da5515494"
-  integrity sha512-5FEfm48xG67luwAQzsCCMtZxRt15bnOQE27OPmZXI6UP+qPQZMB4+j+8cEhy/BlWYZMqDQJhTCo8QRbbyPce4w==
+"@udecode/plate-table@30.9.1":
+  version "30.9.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-table/-/plate-table-30.9.1.tgz#17bd876b751f282479b6da616331bb8f80ca072a"
+  integrity sha512-uEnF3tUCd3WlY2a0AKufbrC9Nl+PNzZK8T7xuoAVJjlADxvURZ9pIJxYC1qLqH8yGrnf3ST2bv4xSZge9dszmw==
   dependencies:
     "@udecode/plate-resizable" "30.5.3"
     lodash "^4.17.21"
@@ -16139,10 +16139,10 @@ aws-lambda@1.0.7:
     js-yaml "^3.14.1"
     watchpack "^2.0.0-beta.10"
 
-aws-sdk@2.1570.0:
-  version "2.1570.0"
-  resolved "https://registry.yarnpkg.com/aws-sdk/-/aws-sdk-2.1570.0.tgz#9de4e9ea95d794c2f5235a6beaaeab92edf07c57"
-  integrity sha512-WySdibC3YOPCFcXNSevX7cGp6Nc0Ksv7m6aaz6YoqSrmSn7mZhkWaVXqfd14nsjJuyEbEgX+gAiZaahyvkUYJw==
+aws-sdk@2.1571.0:
+  version "2.1571.0"
+  resolved "https://registry.yarnpkg.com/aws-sdk/-/aws-sdk-2.1571.0.tgz#900055174094f621d9e1a21b84a7093fa4d9992a"
+  integrity sha512-Hixs1aD+7IwsP/Bkb7StFCrOC9ejmw8zBv8xVqEtEughRX6AF8bLKFRoJRbD4V6TrM+gPGpCqoFlpa84HLHkSA==
   dependencies:
     buffer "4.9.2"
     events "1.1.1"
@@ -16171,9 +16171,9 @@ aws-sdk@2.880.0:
     xml2js "0.4.19"
 
 aws-sdk@^2.1363.0, aws-sdk@^2.1364.0, aws-sdk@^2.814.0, aws-sdk@^2.820.0:
-  version "2.1569.0"
-  resolved "https://registry.yarnpkg.com/aws-sdk/-/aws-sdk-2.1569.0.tgz#b7568698ae4172be543536cfb9399361ac9955d0"
-  integrity sha512-9puKjesHKOjAYPqFurW/9nv3qhQ+STu3bVa5PN158SCeZPE6NsxZIWnHLglJvKU7N8UXJo1aJHmKDUGrsS7rXw==
+  version "2.1570.0"
+  resolved "https://registry.yarnpkg.com/aws-sdk/-/aws-sdk-2.1570.0.tgz#9de4e9ea95d794c2f5235a6beaaeab92edf07c57"
+  integrity sha512-WySdibC3YOPCFcXNSevX7cGp6Nc0Ksv7m6aaz6YoqSrmSn7mZhkWaVXqfd14nsjJuyEbEgX+gAiZaahyvkUYJw==
   dependencies:
     buffer "4.9.2"
     events "1.1.1"
@@ -26109,10 +26109,10 @@ jsonparse@^1.3.1:
   resolved "https://registry.yarnpkg.com/jsonparse/-/jsonparse-1.3.1.tgz#3f4dae4a91fac315f71062f8521cc239f1366280"
   integrity sha512-POQXvpdL69+CluYsillJ7SUhKvytYjW9vG/GKpnf+xP8UWgYEM/RaMzHHofbALDiKbbP1W8UEYmgGl39WkPZsg==
 
-jsonpath-plus@^8.0.0:
-  version "8.0.0"
-  resolved "https://registry.yarnpkg.com/jsonpath-plus/-/jsonpath-plus-8.0.0.tgz#1100b6f7f569f4d6e3ee04a79322b2a55d96ea12"
-  integrity sha512-+AOBHcQvRr8DcWVIkfOCCCLSlYgQuNZ+gFNqwkBrNpdUfdfkcrbO4ml3F587fWUMFOmoy6D9c+5wrghgjN3mbg==
+jsonpath-plus@^8.1.0:
+  version "8.1.0"
+  resolved "https://registry.yarnpkg.com/jsonpath-plus/-/jsonpath-plus-8.1.0.tgz#68c92281215672d1d6c785b3c1bdc8acc097ba3f"
+  integrity sha512-qVTiuKztFGw0dGhYi3WNqvddx3/SHtyDT0xJaeyz4uP0d1tkpG+0y5uYQ4OcIo1TLAz3PE/qDOW9F0uDt3+CTw==
 
 jsonpath@^1.1.1:
   version "1.1.1"
@@ -37404,10 +37404,10 @@ vega-loader@^4.5.1, vega-loader@~4.5.1:
     vega-format "^1.1.1"
     vega-util "^1.17.1"
 
-vega-parser@~6.2.1:
-  version "6.2.1"
-  resolved "https://registry.yarnpkg.com/vega-parser/-/vega-parser-6.2.1.tgz#102299993ef6c9562c6e3388925cb8a2663176ac"
-  integrity sha512-F79bQXt6fMkACR+TfFl7ueehKO26yCR/3iRZxhU7/pgHerx/d8K8pf2onMguu3NAN4eitT+PPuTgkDZtcqo9Qg==
+vega-parser@~6.3.0:
+  version "6.3.0"
+  resolved "https://registry.yarnpkg.com/vega-parser/-/vega-parser-6.3.0.tgz#64233674dba48b68494e7d95dd15b4c27ef15993"
+  integrity sha512-swS5RuP2imRarMpGWaAZusoKkXc4Z5WxWx349pkqxIAf4F7H8Ya9nThEkSWsFozd75O9nWh0QLifds8Xb7KjUg==
   dependencies:
     vega-dataflow "^5.7.5"
     vega-event-selector "^3.0.1"
@@ -37576,10 +37576,10 @@ vega-wordcloud@~4.1.4:
     vega-statistics "^1.8.1"
     vega-util "^1.17.1"
 
-vega@5.27.0:
-  version "5.27.0"
-  resolved "https://registry.yarnpkg.com/vega/-/vega-5.27.0.tgz#013d567038d9551af8d841588450c06899b785fd"
-  integrity sha512-iYMQZYb2nlJBLCsUZ88pvun2sTcFcLE7GKJWisndLo+KYNMQIRePQ7X2FRuy8yvRRNxfO8XhjImh4OwxZvyYVA==
+vega@5.28.0:
+  version "5.28.0"
+  resolved "https://registry.yarnpkg.com/vega/-/vega-5.28.0.tgz#9c6509b7e3ccb9b610660a43303e165c8e258012"
+  integrity sha512-5EDVhjBUgcVdrA6LZDBLah/nuk4FRUwZqTgP/Yi32qeRCoiN0xkptQ5Sbmj6XfH7wu1SdbAbsCm1Zls+9NC/8Q==
   dependencies:
     vega-crossfilter "~4.1.1"
     vega-dataflow "~5.7.5"
@@ -37593,7 +37593,7 @@ vega@5.27.0:
     vega-hierarchy "~4.1.1"
     vega-label "~1.2.1"
     vega-loader "~4.5.1"
-    vega-parser "~6.2.1"
+    vega-parser "~6.3.0"
     vega-projection "~1.6.0"
     vega-regression "~1.2.0"
     vega-runtime "~6.1.4"
