@@ -12,13 +12,6 @@ test('snapshot test for AI panel', async ({ testUser }) => {
   });
 });
 
-test('snapshot test for AI panel', async ({ testUser }) => {
-  const { aiAssistant } = testUser;
-
-  await aiAssistant.openPannel();
-  await aiAssistant.mockAddVariable();
-});
-
 test.skip('AI adds variable block @AI', async ({ testUser }) => {
   const { aiAssistant } = testUser;
 
