@@ -185,7 +185,7 @@ export const BlockDragHandle = ({
 
   const aiButton = aiPanel ? (
     <MenuItem icon={<Sparkles />} onSelect={aiPanel.toggle} isNew>
-      AI assistance
+      AI
     </MenuItem>
   ) : null;
 

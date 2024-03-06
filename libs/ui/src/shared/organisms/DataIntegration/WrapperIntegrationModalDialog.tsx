@@ -23,7 +23,6 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { Button, TextAndIconButton, UpgradePlanWarning } from '../../atoms';
 import { Close, Play, Sparkles } from '../../../icons';
 import {
   cssVar,
@@ -34,6 +33,7 @@ import {
   smallestMobile,
 } from '../../../primitives';
 import { closeButtonStyles } from '../../../styles/buttons';
+import { Button, TextAndIconButton, UpgradePlanWarning } from '../../atoms';
 import { TabsList, TabsRoot, TabsTrigger } from '../../molecules';
 
 type Stages = 'pick-integration' | 'connect' | 'map';
@@ -209,7 +209,7 @@ export const WrapperIntegrationModalDialog: FC<
             <>
               {showAiButton && (
                 <TextAndIconButton
-                  text="AI assistance"
+                  text="AI"
                   size="normal"
                   iconPosition="left"
                   color="transparent-green"

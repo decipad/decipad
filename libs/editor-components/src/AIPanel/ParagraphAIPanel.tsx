@@ -1,8 +1,11 @@
 import { getAnalytics } from '@decipad/client-events';
+import { MyEditor, useMyEditorRef } from '@decipad/editor-types';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { UpgradePlanWarning, p13Regular } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { getNodeString } from '@udecode/plate-common';
+import { blockSelectionStore } from '@udecode/plate-selection';
 import { FC, useCallback, useEffect, useState } from 'react';
 import {
   AIPanelContainer,
@@ -16,6 +19,23 @@ import {
   PromptSuggestions,
 } from './components/PromptSuggestions';
 import { useRdFetch } from './hooks';
+
+const getTextFromSelectParagraphs = (
+  editor: MyEditor,
+  originalPara: string
+) => {
+  if (editor.selection != null) {
+    return originalPara;
+  }
+  const allBlockIds = blockSelectionStore.get.selectedIds() as Set<string>;
+  const matchingChildren = editor.children.filter((child) => {
+    return allBlockIds.has(child.id);
+  });
+  const childText = matchingChildren
+    .map((child) => getNodeString(child))
+    .join('\n\n');
+  return childText;
+};
 
 export type ParagraphAIPanelProps = {
   paragraph: string;
@@ -96,6 +116,8 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
     }
   }, [quotaLimit, queryCount, nrQueriesLeft]);
 
+  const editor = useMyEditorRef();
+
   const handleSubmit = async () => {
     const analytics = getAnalytics();
     if (analytics) {
@@ -109,7 +131,10 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
     );
 
     if (newExecutedQueryData) {
-      fetch({ prompt: prompt.prompt, paragraph });
+      fetch({
+        prompt: prompt.prompt,
+        paragraph: getTextFromSelectParagraphs(editor, paragraph),
+      });
       setCurrentWorkspaceInfo({
         ...workspaceInfo,
         queryCount: newExecutedQueryData.queryCount,
