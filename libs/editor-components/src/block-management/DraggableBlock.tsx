@@ -62,7 +62,6 @@ import { UseDndNodeOptions, dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
 import { BlockAnnotations } from 'libs/ui/src/modules/editor/BlockAnnotations/BlockAnnotations';
-import { useToast } from '@decipad/toast';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
