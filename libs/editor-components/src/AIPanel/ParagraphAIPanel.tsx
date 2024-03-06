@@ -1,34 +1,68 @@
-import { useState, FC, useCallback, useEffect } from 'react';
-import { CheckboxSelected, Edit } from 'libs/ui/src/icons';
 import { getAnalytics } from '@decipad/client-events';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
-import { p13Regular, UpgradePlanWarning } from '@decipad/ui';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { UpgradePlanWarning, p13Regular } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { FC, useCallback, useEffect, useState } from 'react';
 import {
-  AIPanelSuggestion,
-  AIPanelForm,
-  AIPanelTitle,
   AIPanelContainer,
+  AIPanelForm,
+  AIPanelSuggestion,
+  AIPanelTitle,
 } from './components';
-import { useRdFetch } from './hooks';
 import {
+  AiParaOp,
   PromptSuggestion,
   PromptSuggestions,
 } from './components/PromptSuggestions';
+import { useRdFetch } from './hooks';
 
-type ParagraphAIPanelProps = {
+export type ParagraphAIPanelProps = {
   paragraph: string;
-  updateParagraph: (s: string) => void;
+  updateParagraph: (s: string, op?: AiParaOp) => void;
   toggle: () => void;
 };
-
+const DefaultPrompt: PromptSuggestion = {
+  name: 'Improve writting',
+  prompt: 'improve the writing',
+  primary: 'below',
+};
 const promptSuggestions: PromptSuggestion[] = [
-  { icon: <Edit />, name: 'Simplify', prompt: 'to be simpler' },
+  DefaultPrompt,
   {
-    icon: <CheckboxSelected />,
-    name: 'Fix any mistakes',
-    prompt: 'with any mistakes fixed',
+    name: 'Fix mistakes',
+    prompt: 'with any spelling or grammar mistakes fixed',
+    primary: 'replace',
+  },
+  {
+    name: 'Shorter',
+    prompt: 'Make the text shorter',
+    primary: 'replace',
+  },
+  {
+    name: 'Longer',
+    prompt: 'Make the text longer',
+    primary: 'replace',
+  },
+  {
+    name: 'Simplify',
+    prompt: 'simplify the language',
+    primary: 'replace',
+  },
+  {
+    name: 'Summarize',
+    prompt: 'summarize the text',
+    primary: 'below',
+  },
+  {
+    name: 'Explain',
+    prompt: 'explain what is written',
+    primary: 'below',
+  },
+  {
+    name: 'Find action items',
+    prompt: 'find all action items and make a list of who needs to do what',
+    primary: 'below',
   },
 ];
 
@@ -37,7 +71,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
   updateParagraph,
   toggle,
 }) => {
-  const [prompt, setPrompt] = useState('');
+  const [prompt, setPrompt] = useState<PromptSuggestion>(DefaultPrompt);
   const [rd, fetch] = useRdFetch('rewrite-paragraph');
 
   const {
@@ -75,7 +109,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
     );
 
     if (newExecutedQueryData) {
-      fetch({ prompt, paragraph });
+      fetch({ prompt: prompt.prompt, paragraph });
       setCurrentWorkspaceInfo({
         ...workspaceInfo,
         queryCount: newExecutedQueryData.queryCount,
@@ -88,12 +122,12 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
 
   return (
     <AIPanelContainer toggle={toggle}>
-      <AIPanelTitle>Rewrite paragraph with AI</AIPanelTitle>
+      <AIPanelTitle>Write with AI</AIPanelTitle>
       <PromptSuggestions
         prompts={promptSuggestions}
         disabled={rd.status === 'loading' || maxQueryExecution}
-        runPrompt={(prmpt) => {
-          setPrompt(prmpt);
+        runPrompt={(props) => {
+          setPrompt(props);
           handleSubmit();
         }}
       />
@@ -106,6 +140,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
       />
       <AIPanelSuggestion
         completionRd={rd}
+        prompt={prompt}
         makeUseOfSuggestion={updateParagraph}
         regenerate={handleSubmit}
       />

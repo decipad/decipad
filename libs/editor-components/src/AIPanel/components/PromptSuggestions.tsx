@@ -2,15 +2,18 @@ import { cssVar } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 
+export type AiParaOp = 'replace' | 'below';
+
 export type PromptSuggestion = {
   icon?: ReactNode;
   name: string;
   prompt: string;
+  primary: AiParaOp;
 };
 
 type PromptSuggestionsProps = {
   prompts: PromptSuggestion[];
-  runPrompt: (prompt: string) => void;
+  runPrompt: (prompt: PromptSuggestion) => void;
   disabled: boolean;
 };
 
@@ -30,8 +33,9 @@ const buttonCss = css({
   },
 });
 
-const containerCss = css({
+const aiSuggestionsContainerCss = css({
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'start',
   gridGap: 8,
   marginBottom: 8,
@@ -44,13 +48,14 @@ export const PromptSuggestions = ({
   disabled,
 }: PromptSuggestionsProps) => {
   return (
-    <div css={containerCss} contentEditable={false}>
-      {prompts.map(({ icon, name, prompt }) => {
+    <div css={aiSuggestionsContainerCss} contentEditable={false}>
+      {prompts.map((props) => {
+        const { icon, name } = props;
         return (
           <button
             css={buttonCss}
             disabled={disabled}
-            onClick={() => runPrompt(prompt)}
+            onClick={() => runPrompt(props)}
             type="button"
           >
             {icon || null}
