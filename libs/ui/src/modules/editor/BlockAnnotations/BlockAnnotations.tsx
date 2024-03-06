@@ -218,6 +218,10 @@ const newAnnotationStyles = css(`
   grid-template-columns: 16px 1fr;
   column-gap: 8px;
   margin: 12px;
+  svg {
+    width: 16px;
+    height: 16px;
+  }
   textarea {
     background: none;
   }
