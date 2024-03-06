@@ -922,7 +922,7 @@ export class Notebook {
     await expect(async () => {
       await expect(this.page.getByText('Add an image')).toBeVisible();
     }, `Embed Image modal didn't open`).toPass();
-    await this.page.getByText('Upload').click();
+    await this.page.getByTestId('upload-file-tab').click();
   }
 
   /**
