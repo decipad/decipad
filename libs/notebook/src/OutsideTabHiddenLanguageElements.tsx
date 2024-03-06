@@ -6,6 +6,7 @@ import {
   ELEMENT_INTEGRATION,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_DATASET,
+  ELEMENT_TAB,
   ElementKind,
   MyEditor,
   PlateComponent,
@@ -77,7 +78,7 @@ export const OutsideTabHiddenLanguageElements: FC<
   return (
     <div css={outsideTabContainerStyles}>
       {otherTabs.map((tab) =>
-        tab.type === 'tab' ? (
+        tab.type === ELEMENT_TAB ? (
           <TabElements editor={editor.getTabEditor(tabId)} tab={tab} />
         ) : null
       )}
