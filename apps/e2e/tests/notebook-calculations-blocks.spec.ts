@@ -310,15 +310,13 @@ test.describe('structured input and calculations @calculation-blocks', () => {
     });
 
     await test.step('paste into formula', async () => {
+      await notebook.addFormula('CopyFromMe', '3000');
+      await page.keyboard.press('Tab');
+      await ControlPlus(testUser.page, 'C');
       await notebook.addFormula('PasteIntoMe', '');
-      await ControlPlus(testUser.page, 'A');
       await page.keyboard.press('Tab');
       await page.keyboard.press('Backspace');
-
-      await testUser.writeToClipboard({
-        'text/plain': '3000',
-      });
-      await ControlPlus(testUser.page, 'V');
+      await ControlPlus(page, 'V');
       await expect(
         page
           .getByTestId('codeline-code')
