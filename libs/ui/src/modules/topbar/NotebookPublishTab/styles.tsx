@@ -277,7 +277,7 @@ export const PublishedDate: FC<{
 
   const date = format(
     new Date(currentSnapshot.updatedAt ?? currentSnapshot.createdAt ?? ''),
-    'LLL do, HH:mm',
+    'LLL do, HH:mm'
   );
 
   return (

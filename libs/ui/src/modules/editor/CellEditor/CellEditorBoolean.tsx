@@ -20,7 +20,7 @@ export const CellEditorBoolean = (cellProps: CellProps) => {
         toggleValue();
       }
     },
-    [toggleValue],
+    [toggleValue]
   );
 
   useCellDOMEvents(eventTarget, { onKeyDown });

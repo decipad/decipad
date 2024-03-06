@@ -34,7 +34,7 @@ describe('NotebookPublishingPopUp organism', () => {
     };
 
     const { queryByTestId } = render(
-      <NotebookPublishTab {...props}></NotebookPublishTab>,
+      <NotebookPublishTab {...props}></NotebookPublishTab>
     );
 
     expect(queryByTestId('publish-changes')).toBeNull();
@@ -62,7 +62,7 @@ describe('NotebookPublishingPopUp organism', () => {
     };
 
     const { queryByTestId } = render(
-      <NotebookPublishTab {...props}></NotebookPublishTab>,
+      <NotebookPublishTab {...props}></NotebookPublishTab>
     );
 
     expect(queryByTestId('publish-changes')).not.toBeNull();
@@ -89,7 +89,7 @@ describe('NotebookPublishingPopUp organism', () => {
     };
 
     const { queryByTestId } = render(
-      <NotebookPublishTab {...props}></NotebookPublishTab>,
+      <NotebookPublishTab {...props}></NotebookPublishTab>
     );
 
     expect(queryByTestId('version-date')).not.toBeNull();
@@ -117,7 +117,7 @@ describe('NotebookPublishingPopUp organism', () => {
     };
 
     const { queryByTestId } = render(
-      <NotebookPublishTab {...props}></NotebookPublishTab>,
+      <NotebookPublishTab {...props}></NotebookPublishTab>
     );
 
     expect(queryByTestId('version-date')).not.toBeNull();
