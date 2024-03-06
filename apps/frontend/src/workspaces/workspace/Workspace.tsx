@@ -392,7 +392,10 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                       }}
                       credits={{
                         available: currentSubscriptionPlan?.credits ?? 0,
-                        used: 0,
+                        used: Math.max(
+                          0,
+                          promptTokensUsed + completionTokensUsed
+                        ),
                       }}
                       storage={{
                         available: currentSubscriptionPlan?.storage ?? 0,

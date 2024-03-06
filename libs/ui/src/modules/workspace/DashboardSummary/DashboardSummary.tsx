@@ -1,4 +1,5 @@
-import { Button } from '../../../shared';
+import { Plus } from 'libs/ui/src/icons';
+import { Button, IconButton } from '../../../shared';
 import * as Styled from './styles';
 
 type Usage = {
@@ -9,7 +10,7 @@ type Usage = {
 type DashboardSummaryProps = {
   readonly name: string;
   readonly isPremium: boolean;
-  readonly plan: string;
+  readonly plan?: string;
   readonly seats: Usage;
   readonly credits: Usage;
   readonly storage: Usage;
@@ -36,32 +37,47 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
       </Styled.Header>
       <Styled.ResourceList>
         <Styled.ResourceItem>
-          <div>Plan</div>
-          <div>{plan}</div>
+          <Styled.ItemLabel>Plan</Styled.ItemLabel>
+          <Styled.ItemValue>{plan}</Styled.ItemValue>
         </Styled.ResourceItem>
         <Styled.ResourceItem>
-          <div>Seats</div>
-          <div>
-            {seats.used} / {seats.available}
-          </div>
+          <Styled.ItemLabel>Seats</Styled.ItemLabel>
+          <Styled.ItemValue>
+            <Styled.ItemValueHighlight>{seats.used}</Styled.ItemValueHighlight>{' '}
+            of {seats.available}
+          </Styled.ItemValue>
         </Styled.ResourceItem>
         <Styled.ResourceItem>
-          <div>Credits</div>
-          <div>
-            {credits.used} / {credits.available}
-          </div>
+          <Styled.ItemLabel>AI credits</Styled.ItemLabel>
+          <Styled.ItemValue>
+            <Styled.ItemValueHighlight>
+              {credits.used}
+            </Styled.ItemValueHighlight>{' '}
+            of {credits.available}
+          </Styled.ItemValue>
+          <Styled.ItemButtonWrapper>
+            <IconButton onClick={() => {}}>
+              <Plus />
+            </IconButton>
+          </Styled.ItemButtonWrapper>
         </Styled.ResourceItem>
         <Styled.ResourceItem>
-          <div>Storage</div>
-          <div>
-            {storage.used} / {storage.available}mb
-          </div>
+          <Styled.ItemLabel>Processing credits</Styled.ItemLabel>
+          <Styled.ItemValue>
+            <Styled.ItemValueHighlight>
+              {queries.used}
+            </Styled.ItemValueHighlight>{' '}
+            of {queries.available}
+          </Styled.ItemValue>
         </Styled.ResourceItem>
         <Styled.ResourceItem>
-          <div>Queries</div>
-          <div>
-            {queries.used} / {queries.available}
-          </div>
+          <Styled.ItemLabel>Storage</Styled.ItemLabel>
+          <Styled.ItemValue>
+            <Styled.ItemValueHighlight>
+              {storage.used}mb
+            </Styled.ItemValueHighlight>{' '}
+            of {storage.available}mb
+          </Styled.ItemValue>
         </Styled.ResourceItem>
       </Styled.ResourceList>
       {!isPremium && (
