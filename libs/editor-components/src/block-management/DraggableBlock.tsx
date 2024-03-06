@@ -118,9 +118,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const event = useContext(ClientEventsContext);
     const annotationsContext = useContext(AnnotationsContext);
-    const toast = useToast();
     if (!annotationsContext) {
-      toast.error('Something went wrong loading annotations');
       throw new Error('AnnotationsContext is not defined');
     }
 
