@@ -17,7 +17,8 @@ export interface LiveConnectionResponseResult {
   result?: ImportResult;
 }
 
-export interface LiveConnectionResponseResultObservable = Observable<LiveConnectionResponseResult>;
+export type LiveConnectionResponseResultObservable =
+  Observable<LiveConnectionResponseResult>;
 
 export interface LiveConnectionProps {
   url: string;
@@ -52,24 +53,24 @@ export const createLiveConnectionWorkerResponseStream = ({
       if (!terminated) {
         subscriber.next(result);
       }
-    }
+    };
 
-    const worker = createLiveConnectionWorker();
+    const w = createLiveConnectionWorker();
     subscriber.add(() => {
       // termination
-      worker.then(async (worker) => {
+      w.then(async (worker) => {
         terminated = true;
         unsubscribe?.();
         worker.terminate();
-      })
-    })
-    worker.then(async (worker) => {
+      });
+    });
+    w.then(async (worker) => {
       worker.worker.addEventListener('error', (ev) => {
         if (!isFatalError(ev.message)) {
           return;
         }
         console.error('Error detected on worker', ev);
-        notify({error: (new Error(ev.message)});
+        notify({ error: new Error(ev.message) });
       });
 
       unsubscribe = await worker.subscribe(
@@ -89,28 +90,27 @@ export const createLiveConnectionWorkerResponseStream = ({
           if (error) {
             if (isFatalError(error.message)) {
               notify({ error });
+              return;
             }
-            return;
           }
           if (result) {
             if (result.result?.type.kind === 'type-error') {
               notify({
                 error: new Error(
                   formatError('en-US', result.result.type.errorCause)
-                )
-              }
-              );
+                ),
+              });
             } else if (result.result) {
               notify({
                 result: {
                   ...result,
                   result: deserializeResult(result.result),
-                }
+                },
               });
             }
           }
         }
       );
     });
-  })
+  });
 };
