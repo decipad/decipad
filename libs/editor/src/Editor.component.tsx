@@ -15,6 +15,8 @@ import { EditorPlaceholder, LoadingFilter, EditorLayout } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate, PlateContent } from '@udecode/plate-common';
 import {
+  FC,
+  PropsWithChildren,
   ReactNode,
   RefObject,
   useCallback,
@@ -77,8 +79,8 @@ const InsidePlate = ({
   </>
 );
 
-export const Editor = (props: EditorProps) => {
-  const { editor, readOnly, workspaceId, notebookId } = props;
+export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
+  const { editor, readOnly, workspaceId, notebookId, children } = props;
 
   //
   // It's important we don't run this in a useEffect.
@@ -172,6 +174,7 @@ export const Editor = (props: EditorProps) => {
                     <InsidePlate {...props} containerRef={containerRef} />
                     <UploadFile notebookId={notebookId} />
                     <Integrations workspaceId={workspaceId} />
+                    {children}
                   </Plate>
                 </TeleportEditor>
               </BlockLengthSynchronizationProvider>
