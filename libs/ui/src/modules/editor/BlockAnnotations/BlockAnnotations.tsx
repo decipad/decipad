@@ -23,9 +23,9 @@ import { useToast } from '@decipad/toast';
 import { Avatar, Button } from 'libs/ui/src/shared';
 import { useActiveElement } from '@decipad/react-utils';
 import { UseMutationExecute } from 'urql';
-import TextareaAutosize from 'react-textarea-autosize';
 import { motion } from 'framer-motion';
 import { CollapsedView } from './CollapsedView';
+import { useAutoResizeTextarea } from 'libs/ui/src/hooks';
 
 const useVerticalOffset = (
   containerRef: RefObject<HTMLElement>,
@@ -248,7 +248,7 @@ const NewAnnotation = ({
   const [, createAnnotation] = useCreateAnnotationMutation();
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
 
-  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const inputRef = useAutoResizeTextarea();
 
   useEffect(() => {
     if (showNewAnnotation) {
@@ -303,7 +303,7 @@ const NewAnnotation = ({
     <>
       <form css={newAnnotationStyles} onSubmit={handleSubmit}>
         <Edit />
-        <TextareaAutosize
+        <textarea
           disabled={status === 'loading'}
           ref={inputRef}
           value={annotation}
