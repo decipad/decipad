@@ -31,7 +31,7 @@ const createRPCWorker = async (): Promise<StartWorkerResult> => {
         return () => worker.removeEventListener('message', cb);
       },
     },
-    serviceId: 'live-connect',
+    serviceId: 'notebook-computer-bridge',
   });
 
   await rpc.isReady;

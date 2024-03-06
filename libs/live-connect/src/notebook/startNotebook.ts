@@ -12,7 +12,7 @@ import {
   type RemoteComputer,
 } from '@decipad/remote-computer';
 import { getURLComponents } from '@decipad/editor-utils';
-import type { Observe, Subscription } from '../types';
+import type { Observe, Subscription } from './types';
 import { liveConnections } from './liveConnections';
 import { EditorController } from '@decipad/notebook-tabs';
 

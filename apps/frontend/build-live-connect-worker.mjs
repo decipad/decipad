@@ -1,11 +1,11 @@
 import { build } from 'esbuild';
 
 await build({
-  entryPoints: ['../../libs/live-connect/src/notebook/index.ts'],
+  entryPoints: ['../../libs/notebook-computer-bridge/src/notebook/index.ts'],
   bundle: true,
-  outfile: '../../libs/live-connect/src/notebook.bundle.js',
+  outfile: '../../libs/notebook-computer-bridge/src/notebook.bundle.js',
   treeShaking: true,
-  minify: false,
+  minify: true,
   metafile: true,
   format: 'esm',
   logLevel: 'info',
@@ -17,11 +17,14 @@ await build({
 
 // Important that this one comes second.
 await build({
-  entryPoints: ['../../libs/live-connect/src/LiveConnect.worker.ts'],
+  entryPoints: [
+    '../../libs/notebook-computer-bridge/src/LiveConnect.worker.ts',
+  ],
   bundle: true,
-  outfile: '../../libs/live-connect/src/LiveConnect.worker.bundle.js',
+  outfile:
+    '../../libs/notebook-computer-bridge/src/LiveConnect.worker.bundle.js',
   treeShaking: true,
-  minify: false,
+  minify: true,
   metafile: true,
   format: 'esm',
   logLevel: 'info',
