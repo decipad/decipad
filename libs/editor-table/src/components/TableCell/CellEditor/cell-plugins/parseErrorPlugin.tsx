@@ -14,7 +14,7 @@ export const parseErrorPlugin: CellPlugin = {
 
     const parseError = computer.getBlockIdResult$.useWithSelector(
       (elm) => elm?.error,
-      element?.id
+      element.id
     );
 
     const parseErrorMessage =
