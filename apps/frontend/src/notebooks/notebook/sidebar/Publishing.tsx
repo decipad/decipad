@@ -23,7 +23,7 @@ import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 
 function getPublishingState(
-  data?: NotebookMetaDataFragment | null
+  data?: NotebookMetaDataFragment | null,
 ): Publish_State {
   if (data == null) {
     return 'PRIVATE';
@@ -64,7 +64,7 @@ interface PublishLocalActionsReturn {
 //
 function usePublishLocalActions(
   notebookId: string,
-  { onPublishNotebook, onUpdatePublishState }: PublicLocalActionsProps
+  { onPublishNotebook, onUpdatePublishState }: PublicLocalActionsProps,
 ): PublishLocalActionsReturn {
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
@@ -92,7 +92,7 @@ function usePublishLocalActions(
       setLocalPublishState(state);
       return onUpdatePublishState(id, state);
     },
-    [onUpdatePublishState, publishingState]
+    [onUpdatePublishState, publishingState],
   );
 
   const onPublish = useCallback<NotebookMetaActionsReturn['onPublishNotebook']>(
@@ -104,7 +104,7 @@ function usePublishLocalActions(
 
       return onPublishNotebook(id);
     },
-    [localPublishState, onPublishNotebook, onUpdatePublishState]
+    [localPublishState, onPublishNotebook, onUpdatePublishState],
   );
 
   return {
@@ -153,7 +153,7 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
 
   const { canInvite } = useStripeCollaborationRules(
     data?.access.users,
-    data?.workspace?.access?.users ?? []
+    data?.workspace?.access?.users ?? [],
   );
 
   if (meta.data == null || meta.data.getPadById == null) {
@@ -191,7 +191,7 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
       onChange={accessActions.onChangeAccess}
       onRemove={accessActions.onRemoveAccess}
       selectedTab={selectedTab}
-      allowDuplicate={Boolean(data?.canPublicDuplicate)}
+      allowDuplicate={data?.canPublicDuplicate ?? true}
       onChangeSelectedTab={onChangeSelectedTab}
       onUpdateAllowDuplicate={actions.onUpdateAllowDuplicate}
     />

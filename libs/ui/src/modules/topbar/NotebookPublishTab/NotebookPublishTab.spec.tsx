@@ -29,10 +29,12 @@ describe('NotebookPublishingPopUp organism', () => {
       onUpdatePublish: () => noop as any,
 
       notebookId: 'id',
+      allowDuplicate: true,
+      onUpdateAllowDuplicate: async () => {},
     };
 
     const { queryByTestId } = render(
-      <NotebookPublishTab {...props}></NotebookPublishTab>
+      <NotebookPublishTab {...props}></NotebookPublishTab>,
     );
 
     expect(queryByTestId('publish-changes')).toBeNull();
@@ -54,10 +56,13 @@ describe('NotebookPublishingPopUp organism', () => {
       onUpdatePublish: () => noop as any,
 
       notebookId: 'id',
+
+      allowDuplicate: true,
+      onUpdateAllowDuplicate: async () => {},
     };
 
     const { queryByTestId } = render(
-      <NotebookPublishTab {...props}></NotebookPublishTab>
+      <NotebookPublishTab {...props}></NotebookPublishTab>,
     );
 
     expect(queryByTestId('publish-changes')).not.toBeNull();
@@ -79,10 +84,12 @@ describe('NotebookPublishingPopUp organism', () => {
       onUpdatePublish: () => noop as any,
 
       notebookId: 'id',
+      allowDuplicate: true,
+      onUpdateAllowDuplicate: async () => {},
     };
 
     const { queryByTestId } = render(
-      <NotebookPublishTab {...props}></NotebookPublishTab>
+      <NotebookPublishTab {...props}></NotebookPublishTab>,
     );
 
     expect(queryByTestId('version-date')).not.toBeNull();
@@ -104,10 +111,13 @@ describe('NotebookPublishingPopUp organism', () => {
       onUpdatePublish: () => noop as any,
 
       notebookId: 'id',
+
+      allowDuplicate: true,
+      onUpdateAllowDuplicate: async () => {},
     };
 
     const { queryByTestId } = render(
-      <NotebookPublishTab {...props}></NotebookPublishTab>
+      <NotebookPublishTab {...props}></NotebookPublishTab>,
     );
 
     expect(queryByTestId('version-date')).not.toBeNull();

@@ -202,6 +202,12 @@ export const publishNewChangesStyles = css({
 const publishWritingP = css(p14Medium, { color: cssVar('textHeavy') });
 const publishWritingP2 = css(p14Regular, { color: cssVar('textSubdued') });
 
+export const BasicGap = styled.div({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+});
+
 // ==============================================
 // Types
 // ==============================================
@@ -271,7 +277,7 @@ export const PublishedDate: FC<{
 
   const date = format(
     new Date(currentSnapshot.updatedAt ?? currentSnapshot.createdAt ?? ''),
-    'LLL do, HH:mm'
+    'LLL do, HH:mm',
   );
 
   return (

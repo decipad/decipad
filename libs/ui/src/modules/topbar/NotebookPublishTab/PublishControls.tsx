@@ -26,6 +26,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
         <S.Text>Allow duplicate</S.Text>
         <Toggle
           active={allowDuplicate}
+          variant="small-toggle"
           onChange={(newActive) =>
             onChangeAllowDuplicate(notebookId, newActive)
           }
