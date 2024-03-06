@@ -181,11 +181,10 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
             />
           </div>
         )}
-      {isQuotaLimitBeingReached && (
-        <p css={queriesLeftStyles}>
-          {nrQueriesLeft} of {quotaLimit} credits left
-        </p>
-      )}
+
+      <p css={queriesLeftStyles}>
+        {nrQueriesLeft} of {quotaLimit} credits left
+      </p>
     </AIPanelContainer>
   );
 };

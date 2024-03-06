@@ -1,5 +1,6 @@
 import { Button, ErrorMessage, cssVar, p16Regular } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { Refresh } from 'libs/ui/src/icons';
 import type { FC } from 'react';
 import { ParagraphAIPanelProps } from '../ParagraphAIPanel';
 import { RemoteData } from '../hooks';
@@ -45,7 +46,7 @@ export const AIPanelSuggestion: FC<AIPanelSuggestionProps> = ({
               size="extraExtraSlim"
               type="primary"
             >
-              Replace
+              Replace paragraph
             </Button>
             <Button
               onClick={() => {
@@ -77,7 +78,7 @@ export const AIPanelSuggestion: FC<AIPanelSuggestionProps> = ({
               size="extraExtraSlim"
               type="secondary"
             >
-              Replace
+              Replace paragraph
             </Button>
           </>
         );
@@ -92,9 +93,13 @@ export const AIPanelSuggestion: FC<AIPanelSuggestionProps> = ({
           <div css={buttonContainerCss}>
             {getBtns(completionRd.result.completion)}
             {regenerate && (
-              <Button size="extraExtraSlim" onClick={regenerate}>
-                Regenerate
-              </Button>
+              <div
+                css={{ svg: { width: 16, height: 16 }, button: { padding: 4 } }}
+              >
+                <Button size="extraExtraSlim" onClick={regenerate}>
+                  <Refresh />
+                </Button>
+              </div>
             )}
           </div>
         </div>
