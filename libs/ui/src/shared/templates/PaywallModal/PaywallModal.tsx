@@ -6,11 +6,17 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { workspaces } from '@decipad/routing';
 import { getAnalytics } from '@decipad/client-events';
-import { useCurrentWorkspaceStore, useAiUsage } from '@decipad/react-contexts';
+import { useAiUsage } from '@decipad/react-contexts';
 import { SubscriptionPlansList } from './SubscriptionPlansList';
 import { SubscriptionPayment } from './SubscriptionPayment';
 import { AfterSubscriptionPayment } from './AfterSubscriptionPayment';
 import { SubscriptionPaymentFallback } from './SubscriptionPaymentFallback';
+import { useClient } from 'urql';
+import {
+  GetWorkspaceByIdDocument,
+  GetWorkspaceByIdQuery,
+  GetWorkspaceByIdQueryVariables,
+} from '@decipad/graphql-client';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   workspaceId: string;
@@ -39,7 +45,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const plans = useStripePlans();
 
   const analytics = getAnalytics();
-  const { setCurrentWorkspaceInfo, workspaceInfo } = useCurrentWorkspaceStore();
   const { tokensQuotaLimit, increaseQuotaLimit } = useAiUsage();
 
   const filteredPlans = useMemo(() => {
@@ -47,6 +52,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   }, [hideFreePlan, plans]);
 
   const [selectedPlan, setSelectedPlan] = useState(DEFAULT_SELECTED_PLAN);
+
+  const client = useClient();
 
   const canProceed = useMemo(() => {
     if (isCreatingNewWorkspace) {
@@ -67,18 +74,24 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const onConfirmPayment = (paymentStatus: string) => {
     const aiCreditsPlan = Number(selectPlanInfo?.credits) || 0;
     if (paymentStatus === 'success') {
-      setCurrentStage('confirm-payment');
-      setCurrentWorkspaceInfo({
-        ...workspaceInfo,
-        isPremium: true,
-        quotaLimit: Number(selectPlanInfo?.queries),
-        plan: selectPlanInfo?.key,
-        planName: selectPlanInfo?.title || undefined,
-      });
+      // TODO: this is ugly but we need to ensure this is ran after the webhook completes
+      setTimeout(() => {
+        client
+          .query<GetWorkspaceByIdQuery, GetWorkspaceByIdQueryVariables>(
+            GetWorkspaceByIdDocument,
+            { workspaceId },
+            { requestPolicy: 'network-only' }
+          )
+          .toPromise()
+          .then(() => {
+            setCurrentStage('confirm-payment');
 
-      if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
-        increaseQuotaLimit(aiCreditsPlan);
-      }
+            if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
+              increaseQuotaLimit(aiCreditsPlan);
+            }
+          });
+      }, 2000);
+
       if (analytics) {
         analytics.track('Purchase', {
           category: 'Subscription',

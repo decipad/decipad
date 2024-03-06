@@ -6,7 +6,6 @@ import { Avatar, Tooltip } from '../../../shared/atoms';
 import * as Styled from './styles';
 import pluralize from 'pluralize';
 import { Check } from '../../../icons';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
 export interface WorkspaceItemProps {
   readonly id: string;
@@ -34,10 +33,6 @@ export const WorkspaceItem = ({
   // Show tooltip on truncated name
   const isLongName = useMemo(() => name.length > 20, [name]);
 
-  const { workspaceInfo } = useCurrentWorkspaceStore();
-  const planTitle = workspaceInfo.planName ?? plan;
-  const isWsPremium = workspaceInfo.isPremium ?? isPremium;
-
   return (
     <Styled.ItemButton isSelected={isActive} onClick={handleNavigate}>
       <Styled.Avatar>
@@ -59,9 +54,7 @@ export const WorkspaceItem = ({
           {membersCount === 1
             ? 'Private'
             : `${membersCount} ${pluralize('member', membersCount)}`}
-          {planTitle && (
-            <Styled.Badge isPremium={isWsPremium}>{planTitle}</Styled.Badge>
-          )}
+          {plan && <Styled.Badge isPremium={isPremium}>{plan}</Styled.Badge>}
         </Styled.Description>
       </Styled.Profile>
 

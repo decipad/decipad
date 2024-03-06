@@ -4,7 +4,7 @@ import { Avatar, Tooltip } from '../../../shared/atoms';
 import { Caret } from '../../../icons';
 import * as Popover from '@radix-ui/react-popover';
 import * as Styled from './styles';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+// import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
 type WorkspaceSelectorProps = {
   readonly name: string;
@@ -25,10 +25,6 @@ export const WorkspaceSelector: FC<WorkspaceSelectorProps> = ({
 
   // Show tooltip on truncated name
   const isLongName = useMemo(() => name.length > 20, [name]);
-
-  const { workspaceInfo } = useCurrentWorkspaceStore();
-  const planTitle = workspaceInfo.planName ?? plan;
-  const isWsPremium = workspaceInfo.isPremium ?? isPremium;
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
@@ -53,8 +49,8 @@ export const WorkspaceSelector: FC<WorkspaceSelectorProps> = ({
               {membersCount === 1
                 ? 'Private'
                 : `${membersCount} ${pluralize('member', membersCount)}`}
-              {planTitle && (
-                <Styled.Badge isPremium={isWsPremium}>{planTitle}</Styled.Badge>
+              {plan && (
+                <Styled.Badge isPremium={isPremium}>{plan}</Styled.Badge>
               )}
             </Styled.Description>
           </Styled.Profile>
