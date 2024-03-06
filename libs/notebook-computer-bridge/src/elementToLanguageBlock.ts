@@ -8,6 +8,7 @@ import { isElement } from '@udecode/plate-common';
 
 import * as interactiveLanguageElements from './elements';
 import type { InteractiveLanguageElement } from './types';
+import { registerExternalDataStream } from './registerExternalDataStream';
 
 export const interactiveElementsByType = (() => {
   const map: Array<[string, InteractiveLanguageElement]> = [];

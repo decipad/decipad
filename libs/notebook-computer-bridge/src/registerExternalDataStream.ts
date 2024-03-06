@@ -1,4 +1,4 @@
-import { AnyElement } from '@decipad/editor-types';
+import { AnyElement, MinimalRootEditor, MyEditor } from '@decipad/editor-types';
 import { globalPluginStore } from '@decipad/editor-utils';
 import { RemoteComputer } from '@decipad/remote-computer';
 import { ExternalDataUpdatesObservable, GetExternalDataFn } from './types';
@@ -14,7 +14,7 @@ type Store = WeakMap<AnyElement, DataStream>;
 const createStore = (): Store => new WeakMap();
 
 export const registerExternalDataStream = (
-  editor: TEditor,
+  editor: MinimalRootEditor | MyEditor,
   computer: RemoteComputer,
   element: AnyElement,
   getExternalDataFn: GetExternalDataFn
@@ -39,7 +39,7 @@ export const registerExternalDataStream = (
   editor.onChange = () => {
     try {
       if (!removed) {
-        const node = findNode(editor, { match: { id: element.id } });
+        const node = findNode(editor as TEditor, { match: { id: element.id } });
         // node has been removed
         if (node == null) {
           removed = true;

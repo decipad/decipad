@@ -62,6 +62,8 @@ export const createLiveConnectionWorkerResponseStream = ({
         terminated = true;
         unsubscribe?.();
         worker.terminate();
+      }).catch((e) => {
+        console.error('Error unsubscribing', e);
       });
     });
     w.then(async (worker) => {
@@ -111,6 +113,8 @@ export const createLiveConnectionWorkerResponseStream = ({
           }
         }
       );
+    }).catch((e) => {
+      notify({ error: e });
     });
   });
 };
