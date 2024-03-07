@@ -12,7 +12,6 @@ import {
   componentCssVars,
   cssVar,
   p13Medium,
-  p14Medium,
   p14Regular,
 } from '../../../primitives';
 
@@ -67,22 +66,22 @@ const suggestionContainerStyles = css({
   alignItems: 'center',
   flexWrap: 'wrap',
   padding: '0px 6px 4px',
-  gap: 4,
+  gap: 8,
 });
 
-const suggestionStyles = css(p14Medium, {
-  border: `1px solid ${cssVar('borderDefault')}`,
-  color: componentCssVars('AIAssistantHighlightTextColor'),
-  padding: '6px 8px',
-  borderRadius: 8,
-  cursor: 'pointer',
-
+const suggestionStyles = css({
+  display: 'flex',
+  background: cssVar('backgroundDefault'),
+  padding: '6px 12px 6px 9px',
+  borderRadius: 6,
+  color: cssVar('textDefault'),
+  fontSize: 12,
   '&:hover': {
-    backgroundColor: cssVar('backgroundDefault'),
+    background: cssVar('backgroundHeavy'),
   },
-
-  '&:active': {
-    backgroundColor: cssVar('backgroundHeavy'),
+  svg: {
+    width: 13,
+    height: 13,
   },
 });
 
@@ -190,13 +189,13 @@ export const ChatAssistantMessage: React.FC<Props> = ({
         {isCurrentReply && suggestions && suggestions.length > 0 && (
           <div css={suggestionContainerStyles}>
             {suggestions.map((s) => (
-              <div
+              <button
                 key={s}
                 css={suggestionStyles}
                 onClick={() => handleUseSuggestions(s)}
               >
                 {s}
-              </div>
+              </button>
             ))}
           </div>
         )}

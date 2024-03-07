@@ -182,8 +182,10 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
           </div>
         )}
 
-      <p css={queriesLeftStyles}>
-        {nrQueriesLeft} of {quotaLimit} credits left
+      <p css={queriesLeftStyles} contentEditable={false}>
+        {nrQueriesLeft && quotaLimit
+          ? `${nrQueriesLeft} of ${quotaLimit} credits left`
+          : ''}
       </p>
     </AIPanelContainer>
   );
@@ -192,6 +194,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
 const queriesLeftStyles = css(p13Regular, {
   marginTop: '10px',
   paddingLeft: '5px',
+  cursor: 'default',
 });
 
 const upgradePlanWarningWrapper = css({
