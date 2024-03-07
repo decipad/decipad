@@ -777,4 +777,21 @@ test('Premium Feature - Allow duplicate, prevent users from duplicating', async 
     await anotherTestUser.page.goto(notebookLink!);
     await expect(anotherTestUser.notebook.duplicateNotebook).toBeHidden();
   });
+
+  await test.step('Original user can go back and allow duplication', async () => {
+    await testUser.page.locator('text="Allow readers to duplicate"').click();
+  });
+
+  await test.step('Logged in user can now duplicate', async () => {
+    await anotherTestUser.page.reload();
+    await expect(
+      anotherTestUser.notebook.topRightDuplicateNotebook
+    ).toBeVisible();
+
+    await anotherTestUser.notebook.topRightDuplicateNotebook.click();
+
+    await expect(
+      anotherTestUser.notebook.page.getByRole('button', { name: 'Share ' })
+    ).toBeVisible();
+  });
 });
