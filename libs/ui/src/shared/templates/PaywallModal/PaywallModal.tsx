@@ -84,13 +84,12 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
           )
           .toPromise()
           .then(() => {
-            setCurrentStage('confirm-payment');
-
             if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
               increaseQuotaLimit(aiCreditsPlan);
             }
           });
       }, 2000);
+      setCurrentStage('confirm-payment');
 
       if (analytics) {
         analytics.track('Purchase', {

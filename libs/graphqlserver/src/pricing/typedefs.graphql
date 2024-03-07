@@ -17,6 +17,7 @@ type CreditsPlan {
 }
 
 type SubscriptionPlan {
+  paymentLink: String
   credits: Int
   queries: Int
   seats: Int

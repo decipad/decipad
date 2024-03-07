@@ -1,32 +1,14 @@
-import { env } from '@decipad/utils';
 import { useGetSubscriptionsPlansQuery } from '@decipad/graphql-client';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useMemo } from 'react';
 
 /* istanbul ignore file */
-type WorkspaceTrait = {
-  id: string;
-  isPremium?: boolean | null;
-};
-
 type NotebookAvatarTrait = {
   user?: { id: string } | null;
   permission: string;
 };
 
 const MAX_NOTEBOOK_COLLABORATORS = 3;
-const STRIPE_CUSTOMER_PORTAL_LINK = env.VITE_STRIPE_CUSTOMER_PORTAL_LINK;
-
-/**
- * @deprecated This hook deprecated in favor of useStripePlans
- */
-export const useStripeLinks = (workspace: WorkspaceTrait) => {
-  return {
-    customerPortalLink: workspace.isPremium
-      ? STRIPE_CUSTOMER_PORTAL_LINK
-      : undefined,
-  };
-};
 
 export const useStripePlans = () => {
   const [subscriptionPlans] = useGetSubscriptionsPlansQuery();

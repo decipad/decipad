@@ -5,6 +5,7 @@ import {
   User,
 } from '@decipad/backendtypes';
 import { QueryResolvers } from '@decipad/graphqlserver-types';
+import { getDefined } from '@decipad/utils';
 import Boom from '@hapi/boom';
 import Stripe from 'stripe';
 
@@ -112,6 +113,8 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
               ?.unit_amount ?? 0,
           publishingControls: Boolean(publishingControls),
           documentGuests: Boolean(documentGuests),
+          // field to be deprecated soon
+          paymentLink: undefined,
         };
       });
 
@@ -159,8 +162,9 @@ export const getStripeCheckoutSession = async (
 
   // if the customer doesn't exist, we create one
   if (customerListPerEmail.length === 0) {
+    // If the logged in user doesn't have an email, then something is wrong
     customer = await stripe.customers.create({
-      email: email ?? '',
+      email: getDefined(email),
       name,
     });
   } else {

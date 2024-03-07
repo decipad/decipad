@@ -957,6 +957,7 @@ export type SubscriptionPlan = {
   id: Scalars['ID']['output'];
   isDefault?: Maybe<Scalars['Boolean']['output']>;
   key: Scalars['String']['output'];
+  paymentLink?: Maybe<Scalars['String']['output']>;
   price?: Maybe<Scalars['Int']['output']>;
   pricePerSeat?: Maybe<Scalars['Int']['output']>;
   publishingControls?: Maybe<Scalars['Boolean']['output']>;
@@ -1759,6 +1760,7 @@ export type SubscriptionPlanResolvers<ContextType = GraphqlContext, ParentType e
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   isDefault?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   key?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  paymentLink?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   price?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   pricePerSeat?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   publishingControls?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
