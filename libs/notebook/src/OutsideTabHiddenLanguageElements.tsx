@@ -40,16 +40,17 @@ const RenderElement: FC<{ element: MyNode; editor: MyEditor }> = ({
   if (isElement(element)) {
     const plugin = getPlugin(editor as unknown as PlateEditor, element.type);
     if (plugin?.isElement && plugin.component) {
-      return (plugin.component as PlateComponent)({
-        attributes: {
-          'data-slate-node': 'element',
-          ref,
-        },
-        element,
-        children: element.children.map((child) => (
-          <RenderElement editor={editor} element={child} />
-        )),
-      });
+      const Component = plugin.component as PlateComponent;
+      return (
+        <Component
+          attributes={{ 'data-slate-node': 'element', ref }}
+          element={element}
+        >
+          {element.children.map((child) => (
+            <RenderElement editor={editor} element={child} />
+          ))}
+        </Component>
+      );
     }
   } else {
     return <span>{element.text as string}</span>;
