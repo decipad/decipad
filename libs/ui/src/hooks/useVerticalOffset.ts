@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, RefObject, useCallback } from 'react';
 
-const useVerticalOffset = (
+export const useVerticalOffset = (
   containerRef: RefObject<HTMLElement>,
   childRef: RefObject<HTMLElement>
 ): number => {
@@ -38,5 +38,3 @@ const useVerticalOffset = (
 
   return offset;
 };
-
-export default useVerticalOffset;

@@ -8,3 +8,4 @@ export * from './useFormattedResultString';
 export * from './useMediaQuery';
 export * from './useArticleContentRect';
 export * from './useAutoResizeTextarea';
+export * from './useVerticalOffset';
