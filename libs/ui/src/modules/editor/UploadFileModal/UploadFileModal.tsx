@@ -1,6 +1,7 @@
 /* eslint-disable complexity */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FileType, MAX_UPLOAD_FILE_SIZE } from '@decipad/editor-types';
+import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
 import {
@@ -9,24 +10,29 @@ import {
   Link as LinkIcon,
   Plus,
   Trash,
-  Warning,
+  WarningRound,
 } from 'libs/ui/src/icons';
 import SearchForm from 'libs/ui/src/shared/organisms/ImageSearch/SearchForm';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import { ChangeEvent, FC, ReactNode, useRef, useState } from 'react';
 import { DndProvider, useDrop } from 'react-dnd';
 import { HTML5Backend, NativeTypes } from 'react-dnd-html5-backend';
+import { useNavigate } from 'react-router-dom';
 import {
   componentCssVars,
   cssVar,
   cssVarHex,
   ellipsis,
+  normalOpacity,
   p12Bold,
   p12Medium,
   p12Regular,
   p13Bold,
   p15Medium,
+  red500,
+  transparency,
   transparencyHex,
+  weakOpacity,
 } from '../../../primitives';
 import {
   Button,
@@ -124,6 +130,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   const { title, maxSize, accept, description, addons, acceptHuman } =
     getConfigForFileType(fileType);
   const { giphy, unsplash, replicate } = addons;
+  const navigate = useNavigate();
 
   const processFile = (file?: File) => {
     if (!file) {
@@ -131,10 +138,34 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
       return;
     }
     setSelectedFile(file);
+    setFileError(null);
     if (file.size > maxSize) {
-      setFileError(
-        `Upload failed: File size over ${Math.round(maxSize / 1_000_000)}MB`
+      const limit = Math.round(maxSize / 1_000_000);
+      toast(
+        <div>
+          <span>Your image is over {limit}MB.</span>
+          <span>&nbsp;</span>
+          <span
+            css={{ textDecoration: 'underline', cursor: 'pointer' }}
+            onClick={() => {
+              if (workspaceId) {
+                navigate(
+                  workspaces({})
+                    .workspace({
+                      workspaceId,
+                    })
+                    .members({}).$,
+                  { replace: true }
+                );
+              }
+            }}
+          >
+            Upgrade to increase limits
+          </span>
+        </div>,
+        'error'
       );
+      setFileError(`Upload failed: File size over ${limit}MB`);
       return;
     }
 
@@ -371,35 +402,60 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               </DndProvider>
             </div>
             {selectedFile && (
-              <div css={[selectedFileStyles, fileError && { color: 'red' }]}>
+              <div
+                css={[
+                  p12Bold,
+                  selectedFileStyles,
+                  fileError && {
+                    border: 0,
+                    backgroundColor: transparencyHex(
+                      cssVarHex('stateDangerIconBackground'),
+                      normalOpacity
+                    ),
+                    color: cssVar('stateDangerIconOutline'),
+                  },
+                ]}
+              >
                 <div
                   css={css({
                     svg: { width: 32, height: 32 },
                     padding: 0,
-                    backgroundColor: fileError
-                      ? cssVar('stateDangerIconBackground')
-                      : cssVar('backgroundSubdued'),
+
                     borderRadius: 6,
                   })}
                 >
                   {fileError ? (
-                    <Tooltip hoverOnly trigger={<Warning />} />
+                    <Tooltip
+                      hoverOnly
+                      trigger={
+                        <div
+                          css={css({
+                            padding: 8,
+                            borderRadius: 6,
+                            backgroundColor: transparency(red500, weakOpacity)
+                              .rgba,
+                            svg: { height: 16, width: 16 },
+                          })}
+                        >
+                          <WarningRound variant={'warning'} />
+                        </div>
+                      }
+                    >
+                      {fileError}
+                    </Tooltip>
                   ) : (
                     <Image />
                   )}
                 </div>
-                <div
-                  css={css({ marginRight: '10px', flex: 1 }, ellipsis, p12Bold)}
-                >
+                <div css={css({ marginRight: '10px', flex: 1 }, ellipsis)}>
                   {selectedFile.name}
                 </div>
-                <div css={css(p12Regular)}>
-                  {(selectedFile.size / 1_000_000).toFixed(2)}MB
-                </div>
+                <div>{(selectedFile.size / 1_000_000).toFixed(2)}MB</div>
                 <button
                   css={css({
                     height: 16,
                     width: 16,
+                    svg: { path: { stroke: cssVar('stateDangerIconOutline') } },
                   })}
                   onClick={removeSelectedFile}
                   aria-label="Remove file"
@@ -625,7 +681,7 @@ const selectedFileStyles = css({
   justifyContent: 'space-between',
   alignItems: 'center',
   padding: '10px',
-  margin: '10px 0',
+  margin: '0',
   borderRadius: '6px',
   border: `1px solid ${cssVar('backgroundHeavy')}`,
   color: componentCssVars('ButtonPrimaryDefaultText'),
