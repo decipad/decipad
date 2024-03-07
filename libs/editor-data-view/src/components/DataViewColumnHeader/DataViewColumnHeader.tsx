@@ -19,6 +19,7 @@ import { useCallback, useMemo, useRef } from 'react';
 import { Path } from 'slate';
 import { useDataViewActions, useDropColumn } from '../../hooks';
 import { availableRoundings } from './availableRoundings';
+import { useDataViewContext } from '../DataViewContext';
 
 export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
   attributes,
@@ -26,6 +27,7 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
   element,
   overridePath,
 }) => {
+  const { columns } = useDataViewContext();
   assertElementType(element, ELEMENT_DATA_VIEW_TH);
   const editor = useMyEditorRef();
   const { dragSource, dragPreview } = useDragColumn(
@@ -117,6 +119,8 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
       alignRight={isCellAlignRight(element.cellType)}
       ref={columnHeaderRef}
       rotate={dataView?.rotate ?? false}
+      columns={columns}
+      columnIndex={actualPath?.at(2)}
     >
       {children}
     </UIDataViewColumnHeader>

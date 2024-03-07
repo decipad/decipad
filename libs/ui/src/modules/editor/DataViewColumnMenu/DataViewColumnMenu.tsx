@@ -6,10 +6,19 @@ import { Aggregate, Caret, Cluster, Trash } from '../../../icons';
 import { cssVar } from '../../../primitives';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { TableCellType } from '@decipad/editor-types';
+import { Result, SerializedType } from '@decipad/language-types';
+import { CodeResult } from '../CodeResult/CodeResult';
 
 interface Rounding {
   id: string;
   name: string;
+}
+
+interface Column {
+  name: string;
+  blockId?: string;
+  type: SerializedType;
+  value: Result.Result<'materialized-column'>['value'];
 }
 
 export interface DataViewColumnMenuProps {
@@ -22,6 +31,8 @@ export interface DataViewColumnMenuProps {
   onRoundingChange: (aggregation: string | undefined) => void;
   onDeleteColumn: () => void;
   columnName?: string;
+  columns: Column[] | undefined;
+  columnIndex: number | undefined;
 }
 
 export type Ref = HTMLTableCellElement;
@@ -32,7 +43,7 @@ const triggerStyles = css({
   width: '16px',
 });
 
-type SubMenu = 'aggregate' | 'round';
+type SubMenu = 'aggregate' | 'round' | 'filter';
 
 export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
   availableAggregations,
@@ -43,6 +54,9 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
   onRoundingChange,
   onDeleteColumn,
   columnName,
+  columns,
+  columnIndex,
+  type,
 }) => {
   const [rootMenuListOpened, setRootMenuListOpened] = useState(false);
 
@@ -140,6 +154,30 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
           })}
         </MenuList>
       ) : null}
+
+      {columnIndex && columns?.[columnIndex] && (
+        <MenuList
+          key="filter"
+          open={subMenuOpened === 'filter'}
+          onChangeOpen={(open) => {
+            if (open) {
+              setSubMenuOpened('filter');
+            }
+          }}
+          itemTrigger={
+            <TriggerMenuItem icon={<Cluster />}>Filter</TriggerMenuItem>
+          }
+        >
+          <MenuItem>No Filter</MenuItem>
+          <Divider />
+          {columns[columnIndex].value.map((value, index) => (
+            <MenuItem key={index}>
+              <CodeResult value={value} type={type as any} />
+            </MenuItem>
+          ))}
+        </MenuList>
+      )}
+
       <div role="presentation" css={hrStyles}>
         <Divider />
       </div>
