@@ -62,10 +62,8 @@ export const LiveConnectionVarName: PlateComponent = ({
     path && getParentNode(editor, path);
   const parentElem = parent?.[0] as LiveConnectionElement;
   const parentPath = parent?.[1] as Path;
-  if (!parentElem || !parentPath) {
-    throw new Error('Issue with finding parent. Contact support.');
-  }
-  if (parent) {
+
+  if (parentElem) {
     assertElementType(parentElem, ELEMENT_LIVE_CONNECTION);
   }
   const setIsFirstRowHeader = usePathMutatorCallback<
@@ -84,15 +82,15 @@ export const LiveConnectionVarName: PlateComponent = ({
   const toast = useToast();
 
   const { sourceName, url, returnRange } = useMemo(() => {
-    const source = parentElem.source ?? '';
-    const parentUrl = parentElem.url;
+    const source = parentElem?.source ?? '';
+    const parentUrl = parentElem?.url;
 
     let sourceParams: SourceUrlParseResponse | undefined;
     try {
       sourceParams =
         (source &&
           parentUrl != null &&
-          !parentElem.externalDataSourceId &&
+          !parentElem?.externalDataSourceId &&
           parseSourceUrl(source, parentUrl)) ||
         (parentUrl != null && { userUrl: parentUrl }) ||
         undefined;
@@ -114,9 +112,9 @@ export const LiveConnectionVarName: PlateComponent = ({
       returnRange: subsheetName && subsheetName !== '0' ? formattedRange : '',
     };
   }, [
-    parentElem.externalDataSourceId,
-    parentElem.source,
-    parentElem.url,
+    parentElem?.externalDataSourceId,
+    parentElem?.source,
+    parentElem?.url,
     toast,
   ]);
 
