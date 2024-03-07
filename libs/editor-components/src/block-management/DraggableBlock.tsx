@@ -199,9 +199,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     }));
     const [showNewAnnotation, setShowNewAnnotation] = useState<boolean>(false);
     const handleAnnotation = useCallback(() => {
-      if (!sidebarData.isSidebarOpen()) {
-        sidebarData.toggleSidebar('annotations');
-      }
+      sidebarData.toggleSidebar('annotations');
 
       // TODO: reveal the relevant block!
       setExpandedBlockId(element.id);
