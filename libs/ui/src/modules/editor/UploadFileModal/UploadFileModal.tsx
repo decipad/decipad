@@ -1,8 +1,16 @@
+/* eslint-disable complexity */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FileType, MAX_UPLOAD_FILE_SIZE } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
-import { Close, Image, Link as LinkIcon, Plus, Trash } from 'libs/ui/src/icons';
+import {
+  Close,
+  Image,
+  Link as LinkIcon,
+  Plus,
+  Trash,
+  Warning,
+} from 'libs/ui/src/icons';
 import SearchForm from 'libs/ui/src/shared/organisms/ImageSearch/SearchForm';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import { ChangeEvent, FC, ReactNode, useRef, useState } from 'react';
@@ -28,6 +36,7 @@ import {
   TabsList,
   TabsRoot,
   TabsTrigger,
+  Tooltip,
 } from '../../../shared';
 import { closeButtonStyles } from '../../../styles/buttons';
 import { isValidURL } from '../../../utils';
@@ -111,6 +120,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   workspaceId,
 }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const { title, maxSize, accept, description, addons, acceptHuman } =
     getConfigForFileType(fileType);
   const { giphy, unsplash, replicate } = addons;
@@ -122,16 +132,15 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
     }
     setSelectedFile(file);
     if (file.size > maxSize) {
-      toast(
-        `Upload failed: File size over ${Math.round(maxSize / 1_000_000)}MB`,
-        'warning'
+      setFileError(
+        `Upload failed: File size over ${Math.round(maxSize / 1_000_000)}MB`
       );
       return;
     }
 
     const fileTypeAllowed = (accept || '').split(', ').includes(file.type);
     if (!fileTypeAllowed) {
-      toast(`Upload failed: File type not allowed ${file.type}`, 'warning');
+      setFileError(`Upload failed: File type not allowed ${file.type}`);
       return;
     }
 
@@ -175,6 +184,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
 
   const removeSelectedFile = () => {
     setSelectedFile(null); // Clear the selected file state
+    setFileError(null);
     // Clear the value of the file input as well
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -361,16 +371,22 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               </DndProvider>
             </div>
             {selectedFile && (
-              <div css={selectedFileStyles}>
+              <div css={[selectedFileStyles, fileError && { color: 'red' }]}>
                 <div
                   css={css({
                     svg: { width: 32, height: 32 },
                     padding: 0,
-                    backgroundColor: cssVar('backgroundSubdued'),
+                    backgroundColor: fileError
+                      ? cssVar('stateDangerIconBackground')
+                      : cssVar('backgroundSubdued'),
                     borderRadius: 6,
                   })}
                 >
-                  <Image />
+                  {fileError ? (
+                    <Tooltip hoverOnly trigger={<Warning />} />
+                  ) : (
+                    <Image />
+                  )}
                 </div>
                 <div
                   css={css({ marginRight: '10px', flex: 1 }, ellipsis, p12Bold)}
