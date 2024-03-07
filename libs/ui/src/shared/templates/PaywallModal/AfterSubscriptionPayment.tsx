@@ -23,18 +23,18 @@ interface SubscriptionPlan {
   storage?: number | null;
 }
 
+const formatPrice = (price: number, currency: string = 'usd') => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 0,
+  }).format(price / 100);
+};
+
 export const AfterSubscriptionPayment: FC<AfterSubscriptionPaymentProps> = ({
   currentPlan,
   handleContinueButton,
 }) => {
-  const formatPrice = useCallback((price: number, currency: string = 'usd') => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: 0,
-    }).format(price / 100);
-  }, []);
-
   return (
     <div>
       <Styled.PlanConfirmationDescription>

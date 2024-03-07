@@ -28,6 +28,14 @@ interface SubscriptionPlan {
   description?: string | null;
 }
 
+const formatPrice = (price: number, currency: string = 'usd') => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 0,
+  }).format(price / 100);
+};
+
 export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
   plans,
   selectedPlan,
@@ -41,13 +49,7 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
   workspaceId,
 }) => {
   const navigate = useNavigate();
-  const formatPrice = useCallback((price: number, currency: string = 'usd') => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: 0,
-    }).format(price / 100);
-  }, []);
+
   const [isStripeInfoLoading, setStripeInfoLoading] = useState(false);
   const [billingButtonTitle, setBillingButtonTitle] = useState(
     'Continue to billing'
