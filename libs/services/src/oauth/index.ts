@@ -1,3 +1,4 @@
+import { thirdParty } from '@decipad/backend-config';
 import { OAuthTokensRecord } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
@@ -68,6 +69,8 @@ type GetAccessTokenProps = Readonly<{
 /**
  * Gets the notion resposne to getting a users access token.
  *
+ * Notion uses Basic Authorization `user:password` and not a bearer token
+ *
  * @throws if the request is not successful.
  */
 async function getNotionAccessToken({
@@ -75,9 +78,16 @@ async function getNotionAccessToken({
 }: GetAccessTokenProps): Promise<z.infer<typeof notionResponseValidator>> {
   const res = await fetch(NOTION_TOKEN_URL, {
     method: 'POST',
+
+    headers: {
+      Authorization: `${thirdParty().oauth.notion.clientId}:${
+        thirdParty().oauth.notion.secret
+      }`,
+    },
+
     body: JSON.stringify({
       grant_type: 'authorization_code',
-      redirect_uri: 'change me to an env variable',
+      redirect_uri: thirdParty().oauth.redirectUrl,
 
       code,
     }),

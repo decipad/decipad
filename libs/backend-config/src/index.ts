@@ -133,6 +133,12 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.OPENAI_DECIPAD_GPT_BEARER_KEY);
     case 'SENDGRID_API_KEY':
       return valueOrDefault(name, process.env.SENDGRID_API_KEY);
+    case 'OAUTH_REDIRECT_URL':
+      return valueOrDefault(name, process.env.OAUTH_REDIRECT_URL);
+    case 'OAUTH_NOTION_CLIENT_ID':
+      return valueOrDefault(name, process.env.OAUTH_NOTION_CLIENT_ID);
+    case 'OAUTH_NOTION_SECRET':
+      return valueOrDefault(name, process.env.OAUTH_NOTION_SECRET);
   }
 }
 
@@ -319,6 +325,13 @@ export function thirdParty() {
     discord: {
       channelToken: env('DISCORD_FEEDBACK_CHANNEL_TOKEN'),
       channelId: env('DISCORD_FEEDBACK_CHANNEL_ID'),
+    },
+    oauth: {
+      redirectUrl: env('OAUTH_REDIRECT_URL'),
+      notion: {
+        clientId: env('OAUTH_NOTION_CLIENT_ID'),
+        secret: env('OAUTH_NOTION_SECRET'),
+      },
     },
   };
 }

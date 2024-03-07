@@ -78,6 +78,12 @@ const defaultEnvValues = {
   WORKSPACE_FREE_PLAN_NAME: 'Free',
   OPENAI_DECIPAD_GPT_BEARER_KEY: '',
   SENDGRID_API_KEY: '',
+
+  // OAuth2 Stuff
+  OAUTH_REDIRECT_URL: 'http://localhost:3000/api/redirect',
+
+  OAUTH_NOTION_CLIENT_ID: 'notion-id',
+  OAUTH_NOTION_SECRET: 'notion-secret',
 };
 
 export type SupportedEnvKey = keyof typeof defaultEnvValues;
