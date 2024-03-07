@@ -1,5 +1,7 @@
 import { OAuthTokensRecord } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
+import Boom from '@hapi/boom';
+import { z } from 'zod';
 
 export async function insertAccessToken(
   record: OAuthTokensRecord
@@ -50,4 +52,59 @@ export async function getWorkspaceTokens(
   }
 
   return mappedTokens;
+}
+
+const NOTION_TOKEN_URL = 'https://api.notion.com/v1/oauth/token';
+
+const notionResponseValidator = z.object({
+  access_token: z.string(),
+  bot_id: z.string(),
+});
+
+type GetAccessTokenProps = Readonly<{
+  code: string;
+}>;
+
+/**
+ * Gets the notion resposne to getting a users access token.
+ *
+ * @throws if the request is not successful.
+ */
+async function getNotionAccessToken({
+  code,
+}: GetAccessTokenProps): Promise<z.infer<typeof notionResponseValidator>> {
+  const res = await fetch(NOTION_TOKEN_URL, {
+    method: 'POST',
+    body: JSON.stringify({
+      grant_type: 'authorization_code',
+      redirect_uri: 'change me to an env variable',
+
+      code,
+    }),
+  });
+
+  if (!res.ok) {
+    throw Boom.badRequest();
+  }
+
+  const jsonRes = await res.json();
+
+  const parsedRes = notionResponseValidator.safeParse(jsonRes);
+  if (!parsedRes.success) {
+    throw Boom.internal(
+      'Notion returned a bad result, or we are parsing it wrong'
+    );
+  }
+
+  return parsedRes.data;
+}
+
+export async function getAccessToken(
+  provider: OAuthTokensRecord['provider'],
+  props: GetAccessTokenProps
+) {
+  switch (provider) {
+    case 'notion':
+      return getNotionAccessToken(props);
+  }
 }
