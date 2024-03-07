@@ -208,6 +208,23 @@ export const BasicGap = styled.div({
   gap: '8px',
 });
 
+/**
+ * The reason I need this, is because the `Toggle` in publish controls.
+ * Needs to have `position: relative`, to make the sliding circle on the inside work.
+ *
+ * However, this interferes with the sibliing `Popover`, which only has `z-index: auto`,
+ * So we must force Radix to be a little more interesting
+ *
+ * We use `!important` because Radix sets the styles as inline styles on the HTML element,
+ * Without `!important` we get overriden
+ *
+ */
+export const HackyButNeededZIndexStyles = css({
+  '> [data-radix-popper-content-wrapper]': {
+    zIndex: '10 !important',
+  },
+});
+
 // ==============================================
 // Types
 // ==============================================

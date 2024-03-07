@@ -59,7 +59,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
           <S.BasicGap>
             <S.PublishingWriting />
           </S.BasicGap>
-          <S.BasicGap>
+          <S.BasicGap css={S.HackyButNeededZIndexStyles}>
             <Popover.Root open={open} onOpenChange={setOpen}>
               <Popover.Trigger>
                 <div css={S.triggerStyles} data-testid="publish-dropdown">
