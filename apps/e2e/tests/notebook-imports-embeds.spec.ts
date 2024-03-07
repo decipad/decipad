@@ -210,3 +210,79 @@ test.describe('structured input and calculations @calculation-blocks', () => {
     });
   });
 });
+
+test('check calculations from CSVs imported with link work across tabs @imports @csv @tabs', async ({
+  testUser,
+}) => {
+  test.slow();
+  const { page, notebook } = testUser;
+  await test.step('importing csv link through csv panel with link', async () => {
+    await notebook.openCSVUploader();
+    await page.getByRole('button', { name: 'Choose file' }).first().click();
+    await page.getByTestId('link-file-tab').click();
+    await page
+      .getByTestId('upload-link-input')
+      .fill(
+        'https://docs.google.com/spreadsheets/d/e/2PACX-1vRlmKKmOm0b22FcmTTiLy44qz8TPtSipfvnd1hBpucDISH4p02r3QuCKn3LIOe2UFxotVpYdbG8KBSf/pub?gid=0&single=true&output=csv'
+      );
+    await page.getByTestId('link-button').click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
+    await expect(async () => {
+      await expect(
+        page.getByTestId('live-code').getByTestId('loading-animation').first()
+      ).toBeHidden();
+    }).toPass({
+      timeout: 1000,
+    });
+    await page
+      .getByTestId('integration-block')
+      .filter({ hasText: /Variable/ })
+      .getByTestId('segment-button-trigger')
+      .click();
+    await expect(
+      page.getByText('20 rows, previewing rows 1 to 10')
+    ).toBeVisible();
+  });
+
+  await test.step('add formula that uses the integration table', async () => {
+    await notebook.addFormula(
+      'CalculationIntegrationTable',
+      'count(Variable.A)'
+    );
+    await expect(page.getByTestId('number-result:20')).toBeVisible();
+  });
+
+  await test.step('seperate calculation and source table into different tabs', async () => {
+    await notebook.createTab('Another Tab');
+    await notebook.selectTab('New Tab');
+    await notebook.moveToTab(1, 'Another Tab');
+    await notebook.selectTab('nother Tab');
+    await expect(async () => {
+      await expect(
+        page.getByTestId('live-code').getByTestId('loading-animation').first()
+      ).toBeHidden();
+    }).toPass({
+      timeout: 1000,
+    });
+    await page
+      .getByTestId('integration-block')
+      .filter({ hasText: /Variable/ })
+      .getByTestId('segment-button-trigger')
+      .click();
+    await expect(
+      page.getByText('20 rows, previewing rows 1 to 10')
+    ).toBeVisible();
+    await notebook.selectTab('New Tab');
+    await expect(
+      page.getByTestId('integration-block').filter({ hasText: /Variable/ })
+    ).toBeHidden();
+    await page.reload();
+    await notebook.waitForEditorToLoad();
+    await testUser.aiAssistant.closePannel();
+    await expect(
+      page.getByTestId('number-result:20'),
+      'Formula that uses integration from another tab has a calculation error'
+    ).toBeVisible();
+  });
+});
