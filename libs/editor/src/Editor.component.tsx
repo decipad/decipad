@@ -6,6 +6,7 @@ import {
 import { Integrations } from '@decipad/editor-integrations';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import {
+  CategoriesContextProvider,
   EditorBlockParentRefProvider,
   EditorReadOnlyContext,
   useComputer,
@@ -148,38 +149,43 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
     >
       <LoadingFilter loading={isWritingLocked}>
         <EditorBlockParentRefProvider onRefChange={onRefChange}>
-          <EditorLayout>
-            {props.titleEditor}
-            <div ref={containerRef}>
-              <BlockLengthSynchronizationProvider editor={editor}>
-                <TeleportEditor editor={editor}>
-                  <Plate<MyValue>
-                    key={key}
-                    editor={editor}
-                    onChange={onChange}
-                    readOnly={
-                      // Only respect write locks here and not the readOnly prop.
-                      // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
-                      // The rest are controlled via EditorReadOnlyContext.
-                      isWritingLocked
-                    }
-                    disableCorePlugins={{
-                      history: true,
-                    }}
-                  >
-                    <PlateContent
-                      onCopy={(e) => editorOnCopy(e, editor)}
-                      onPaste={(e) => editorOnPaste(e, editor, computer)}
-                    />
-                    <InsidePlate {...props} containerRef={containerRef} />
-                    <UploadFile notebookId={notebookId} />
-                    <Integrations workspaceId={workspaceId} />
-                    {children}
-                  </Plate>
-                </TeleportEditor>
-              </BlockLengthSynchronizationProvider>
-            </div>
-          </EditorLayout>
+          <CategoriesContextProvider>
+            <EditorLayout>
+              {props.titleEditor}
+              <div ref={containerRef}>
+                <BlockLengthSynchronizationProvider editor={editor}>
+                  <TeleportEditor editor={editor}>
+                    <Plate<MyValue>
+                      key={key}
+                      editor={editor}
+                      onChange={onChange}
+                      readOnly={
+                        // Only respect write locks here and not the readOnly prop.
+                        // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
+                        // The rest are controlled via EditorReadOnlyContext.
+                        isWritingLocked
+                      }
+                      disableCorePlugins={{
+                        history: true,
+                      }}
+                    >
+                      <PlateContent
+                        onCopy={(e) => editorOnCopy(e, editor)}
+                        onPaste={(e) => editorOnPaste(e, editor, computer)}
+                      />
+                      <InsidePlate
+                        {...props}
+                        containerRef={containerRef}
+                        children={children}
+                      />
+                      <UploadFile notebookId={notebookId} />
+                      <Integrations workspaceId={workspaceId} />
+                    </Plate>
+                  </TeleportEditor>
+                </BlockLengthSynchronizationProvider>
+              </div>
+            </EditorLayout>
+          </CategoriesContextProvider>
         </EditorBlockParentRefProvider>
       </LoadingFilter>
     </EditorReadOnlyContext.Provider>

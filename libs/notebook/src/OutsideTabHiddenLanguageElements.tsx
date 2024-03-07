@@ -2,18 +2,19 @@ import { FC, useRef } from 'react';
 import { type DocSyncEditor } from '@decipad/docsync';
 import {
   ELEMENT_DATA_VIEW,
-  ELEMENT_DROPDOWN,
   ELEMENT_INTEGRATION,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_DATASET,
   ELEMENT_TAB,
+  ELEMENT_VARIABLE_DEF,
   ElementKind,
   MyEditor,
+  MyNode,
   PlateComponent,
   TabElement,
 } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { PlateController, PlateEditor, getPlugin } from '@udecode/plate-common';
+import { PlateEditor, getPlugin, isElement } from '@udecode/plate-common';
 import { ErrorBoundary } from '@sentry/react';
 
 export interface OutsideTabHiddenLanguageElementsProps {
@@ -23,20 +24,20 @@ export interface OutsideTabHiddenLanguageElementsProps {
 
 const needsRenderingLanguageElementTypes: Set<ElementKind> = new Set([
   ELEMENT_DATA_VIEW,
-  ELEMENT_DROPDOWN,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_DATASET,
   ELEMENT_INTEGRATION,
+  ELEMENT_VARIABLE_DEF,
 ]);
 
 const outsideTabContainerStyles = css({ display: 'none' });
 
-const TabElementWrapper: FC<{
-  element: TabElement['children'][number];
-  editor: MyEditor;
-}> = ({ editor, element }) => {
+const RenderElement: FC<{ element: MyNode; editor: MyEditor }> = ({
+  editor,
+  element,
+}) => {
   const ref = useRef(element);
-  if (needsRenderingLanguageElementTypes.has(element.type)) {
+  if (isElement(element)) {
     const plugin = getPlugin(editor as unknown as PlateEditor, element.type);
     if (plugin?.isElement && plugin.component) {
       return (plugin.component as PlateComponent)({
@@ -45,8 +46,23 @@ const TabElementWrapper: FC<{
           ref,
         },
         element,
+        children: element.children.map((child) => (
+          <RenderElement editor={editor} element={child} />
+        )),
       });
     }
+  } else {
+    return <span>{element.text as string}</span>;
+  }
+  return null;
+};
+
+const TabElementWrapper: FC<{
+  element: TabElement['children'][number];
+  editor: MyEditor;
+}> = ({ editor, element }) => {
+  if (needsRenderingLanguageElementTypes.has(element.type)) {
+    return <RenderElement editor={editor} element={element} />;
   }
   return null;
 };
@@ -56,13 +72,13 @@ const TabElements: FC<{ tab: TabElement; editor: MyEditor }> = ({
   editor,
 }) => {
   return (
-    <PlateController>
+    <>
       {tab.children.map((element) => (
         <ErrorBoundary>
           <TabElementWrapper editor={editor} element={element} />
         </ErrorBoundary>
       ))}
-    </PlateController>
+    </>
   );
 };
 
