@@ -452,11 +452,17 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 </div>
                 <div>{(selectedFile.size / 1_000_000).toFixed(2)}MB</div>
                 <button
-                  css={css({
-                    height: 16,
-                    width: 16,
-                    svg: { path: { stroke: cssVar('stateDangerIconOutline') } },
-                  })}
+                  css={css(
+                    {
+                      height: 16,
+                      width: 16,
+                    },
+                    fileError && {
+                      svg: {
+                        path: { stroke: cssVar('stateDangerIconOutline') },
+                      },
+                    }
+                  )}
                   onClick={removeSelectedFile}
                   aria-label="Remove file"
                 >

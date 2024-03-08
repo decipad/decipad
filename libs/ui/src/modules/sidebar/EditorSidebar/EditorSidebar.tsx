@@ -1,20 +1,18 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint decipad/css-prop-named-variable: 0 */
+import SearchFieldWithDropdown from 'libs/ui/src/shared/molecules/SearchFieldWithDropdown/SearchFieldWithDropdown';
 import { Children, FC } from 'react';
+import { FileText, Formula, Plus, Search } from '../../../icons';
 import {
-  InputField,
   SidebarIcon,
   TabsContent,
   TabsList,
   TabsRoot,
   TabsTrigger,
 } from '../../../shared';
-import { FileText, Formula, Plus, Search } from '../../../icons';
 import {
   sidebarColumnStyles,
   sidebarContentStyles,
-  sidebarSearchBoxStyles,
-  sidebarSearchIconStyles,
   sidebarWrapperStyles,
 } from './styles';
 import { EditorSidebarProps, SelectedTab } from './types';
@@ -82,23 +80,18 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
             })}
           </TabsList>
 
-          <div css={sidebarSearchBoxStyles}>
-            <div css={sidebarSearchIconStyles}>
-              <Search />
-            </div>
-            <InputField
-              value={search}
-              onChange={(newValue) => {
-                setSearch(newValue.toLocaleLowerCase());
-              }}
-              size="small"
-              placeholder={
-                sidebarTab === 'variable'
-                  ? 'Search for variables...'
-                  : 'Search for blocks...'
-              }
-            ></InputField>
-          </div>
+          <SearchFieldWithDropdown
+            searchTerm={search}
+            onSearchChange={(newValue) => {
+              setSearch(newValue.toLocaleLowerCase());
+            }}
+            placeholder={
+              sidebarTab === 'variable'
+                ? 'Search for variables...'
+                : 'Search for blocks...'
+            }
+            icon={<Search />}
+          />
 
           <div
             css={[

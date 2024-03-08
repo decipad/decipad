@@ -1,11 +1,7 @@
-import { Button, Dropdown, InputField } from '@decipad/ui';
+import { Button } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { Search } from 'libs/ui/src/icons';
-import {
-  sidebarSearchBoxStyles,
-  sidebarSearchIconStyles,
-} from 'libs/ui/src/modules/sidebar/EditorSidebar/styles';
 import React, { ReactNode, useState } from 'react';
+import SearchFieldWithDropdown from '../../molecules/SearchFieldWithDropdown/SearchFieldWithDropdown';
 
 type DropdownChoice = {
   label: string;
@@ -49,28 +45,19 @@ const SearchForm: React.FC<SearchFormProps> = ({
     onSearchSubmit(event, selectedDropdownValue);
   };
 
-  const iconSearchStyles = [sidebarSearchIconStyles, { width: 16, height: 16 }];
-
   return (
     <form onSubmit={handleSubmit} css={searchFormStyles}>
-      <div css={sidebarSearchBoxStyles}>
-        <div css={iconSearchStyles}>{icon || <Search />}</div>
-        <InputField
-          value={searchTerm}
-          onChange={(newValue) => onSearchChange(newValue)}
-          size="small"
-          placeholder={placeholder}
-        ></InputField>
-        {dropdownChoices && dropdownChoices.length > 0 && (
-          <span data-testid="select-ai-model">
-            <Dropdown
-              onChange={(newSelection) => handleDropdownChange(newSelection)}
-              selection={selectedDropdownValue}
-              possibleSelections={dropdownChoices}
-            />
-          </span>
-        )}
-      </div>
+      <SearchFieldWithDropdown
+        searchTerm={searchTerm}
+        onSearchChange={(newValue) => onSearchChange(newValue)}
+        placeholder={placeholder}
+        dropdownChoices={dropdownChoices}
+        selectedDropdownValue={selectedDropdownValue}
+        icon={icon}
+        handleDropdownChange={(newSelection) =>
+          handleDropdownChange(newSelection)
+        }
+      />
       <Button type="primary" disabled={disabled}>
         {label}
       </Button>

@@ -9,12 +9,16 @@ import {
   p12Regular,
   p13Medium,
   p14Medium,
-  red500,
 } from '../../../primitives';
+
+export interface DropdownChoice {
+  label: string;
+  description: string;
+}
 
 type DropdownProps = {
   selection: string;
-  possibleSelections: { label: string; description: string }[];
+  possibleSelections: DropdownChoice[];
   disable?: boolean;
   onRemove?: () => void;
   onChange?: (newSelection: string) => void;
@@ -81,5 +85,5 @@ const dropDownItemStyles = css(p12Regular, {
 });
 
 const dangerOptionStyles = css(p14Medium, {
-  color: red500.rgb,
+  color: cssVar('stateDangerBackground'),
 });
