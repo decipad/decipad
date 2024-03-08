@@ -1,4 +1,4 @@
-import { noop } from '@decipad/utils';
+// ImageGallery.tsx
 import { css } from '@emotion/react';
 import React from 'react';
 import { ImageDisplay } from './ImageDisplay';
@@ -11,10 +11,18 @@ export interface ImageGalleryProps {
 }
 
 const galleryStyle = css`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
+  column-count: 4; // number of columns
+  column-gap: 10px;
   padding: 10px;
+  width: 100%;
+
+  @media (max-width: 768px) {
+    column-count: 2; // fewer columns for smaller screens
+  }
+
+  @media (max-width: 480px) {
+    column-count: 1; // single column for very small screens
+  }
 `;
 
 export const ImageGallery: React.FC<ImageGalleryProps> = ({
@@ -29,7 +37,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           <ImageDisplay
             key={index}
             alt={'Loading...'}
-            insertFromPreview={noop}
+            insertFromPreview={insertFromPreview}
           />
         ))
       : imageUrls.map((url, index) => (

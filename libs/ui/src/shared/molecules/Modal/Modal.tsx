@@ -11,6 +11,7 @@ type ModalContentProps = {
   readonly testId?: string;
   readonly stickyToTop?: boolean;
   readonly size?: keyof typeof Styled.sizes;
+  readonly noScroll?: boolean;
 };
 
 const ModalContent: FC<ModalContentProps> = ({
@@ -18,6 +19,7 @@ const ModalContent: FC<ModalContentProps> = ({
   testId,
   title,
   stickyToTop,
+  noScroll = false,
   size = 'md',
 }): ReturnType<FC> => (
   <Dialog.Portal forceMount>
@@ -48,7 +50,9 @@ const ModalContent: FC<ModalContentProps> = ({
               </Dialog.Close>
             </Styled.ModalHeader>
           )}
-          <Styled.ModalContent>{children}</Styled.ModalContent>
+          <Styled.ModalContent noScroll={noScroll}>
+            {children}
+          </Styled.ModalContent>
         </Styled.ModalContainer>
       </Styled.ModalWrapper>
     </Dialog.Content>

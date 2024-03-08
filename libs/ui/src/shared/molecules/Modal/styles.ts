@@ -22,13 +22,17 @@ type ModalWrapperProps = {
   stickyToTop?: boolean;
 };
 
+type ModalNoScrollWrapperProps = {
+  noScroll?: boolean;
+};
+
 export const ModalWrapper = styled(motion.div)<ModalWrapperProps>((props) => [
   {
     display: 'flex',
     justifyContent: 'center',
-    alignItems: 'center',
+    alignItems: props.stickyToTop ? 'flex-start' : 'center',
     position: 'fixed',
-    top: '50%',
+    top: props.stickyToTop ? '150px' : '50%',
     left: '50%',
     transform: `translate(-50%, ${props.stickyToTop ? '0%' : '-50%'})`,
     width: '90vw',
@@ -54,11 +58,13 @@ export const ModalContainer = styled(motion.div)({
   '&:focus': { outline: 'none' },
 });
 
-export const ModalContent = styled(motion.div)(
-  {
-    height: '100%',
-  },
-  deciOverflowYStyles
+export const ModalContent = styled(motion.div)<ModalNoScrollWrapperProps>(
+  (props) => [
+    {
+      height: '100%',
+    },
+    !!props.noScroll && deciOverflowYStyles,
+  ]
 );
 
 export const ModalHeader = styled.div({

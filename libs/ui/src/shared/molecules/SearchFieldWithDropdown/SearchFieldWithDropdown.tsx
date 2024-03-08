@@ -60,6 +60,7 @@ export const SearchFieldWithDropdown: React.FC<
         onChange={(search) => onSearchChange(search)}
         size="small"
         placeholder={placeholder}
+        autocomplete={'off'}
       />
       {renderDropdown()}
     </div>

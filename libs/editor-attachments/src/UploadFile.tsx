@@ -233,6 +233,7 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
         onClose={resetStore}
         size={'md'}
         stickyToTop={true}
+        noScroll
       >
         <UploadFileModal
           workspaceId={workspaceId}
