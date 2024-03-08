@@ -1,7 +1,7 @@
 import { DashboardWorkspaceFragment } from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 
 import { Modal, TabsList, TabsRoot, TabsTrigger } from '../../../shared';
 
@@ -13,7 +13,6 @@ type EditDataConnectionsModalProps = {
 export const EditDataConnectionsModal: React.FC<
   EditDataConnectionsModalProps
 > = ({ onClose, currentWorkspace }) => {
-  const { pathname } = useLocation();
   const navigate = useNavigate();
 
   const connections = workspaces({})

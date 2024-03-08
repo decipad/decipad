@@ -232,7 +232,10 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
         onOpenChange={setDialogOpen}
         onClose={resetStore}
         size={'md'}
-        stickyToTop={true}
+        stickyToTopProps={{
+          top: '15%',
+          transform: 'translate(-50%, 0)',
+        }}
         noScroll
       >
         <UploadFileModal

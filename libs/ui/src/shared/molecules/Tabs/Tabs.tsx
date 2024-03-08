@@ -35,7 +35,7 @@ const tabsTriggerStyles = (isSelected: boolean) =>
       flexDirection: 'column',
       alignItems: 'center',
       minHeight: '28px',
-      padding: '2px 24px',
+      padding: '2px 12px',
       backgroundColor: cssVar('backgroundMain'),
       color: cssVar('textSubdued'),
 
