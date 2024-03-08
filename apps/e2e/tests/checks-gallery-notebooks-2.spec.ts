@@ -11,40 +11,44 @@ const jsonFiles = files
   .filter((file) => file.includes(matcher));
 
 for (const file of jsonFiles) {
-  test(`Check gallery template 2: ${file}`, async ({ testUser }) => {
-    const filePath = path.join(filesPath, file);
-    const fileContent = fs.readFileSync(filePath, 'utf-8');
-    const source = JSON.parse(fileContent);
+  test(`Check gallery template 2: ${file}`, async ({ randomFreeUser }) => {
+    const { page } = randomFreeUser;
+    await randomFreeUser.goToWorkspace();
 
     await test.step(`Load template`, async () => {
-      await testUser.importNotebook(source);
-      await testUser.notebook.waitForEditorToLoad();
-      await expect(testUser.notebook.notebookTitle).toContainText('[Template]');
+      const filePath = path.join(filesPath, file);
+      const fileContent = fs.readFileSync(filePath, 'utf-8');
+      const source = JSON.parse(fileContent);
+
+      await randomFreeUser.importNotebook(source);
+      await expect(randomFreeUser.notebook.notebookTitle).toContainText(
+        '[Template]'
+      );
     });
 
     await test.step(`Check errors`, async () => {
       await expect(async () => {
         // check for errors in calculations
         await expect(
-          testUser.page.getByTestId('code-line-warning'),
+          page.getByTestId('code-line-warning'),
           `calculation errors visible`
         ).toBeHidden();
 
         // check for error blocks
         await expect(
-          testUser.page.getByTestId('error-block'),
+          page.getByTestId('error-block'),
           `broken blocks visible`
         ).toBeHidden();
 
         // check for results that didn't load or magic errors, the code base uses loading-results & loading-animation
         await expect(
-          testUser.page.getByTestId('loading-results'),
+          page.getByTestId('loading-results'),
           `loading blocks visible`
         ).toBeHidden();
 
         // check if integrations get stuck loading, the code base uses loading-results & loading-animation
         await expect(
-          testUser.page.getByTestId('loading-animation'),
+          page.getByTestId('loading-animation'),
           `loading blocks visible`
         ).toBeHidden();
       }).toPass({
