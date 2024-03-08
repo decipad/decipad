@@ -9,7 +9,7 @@ type ModalContentProps = {
   readonly children?: ReactNode | ReactNode[];
   readonly title?: string;
   readonly testId?: string;
-  readonly stickyToTop?: boolean;
+  readonly stickyToTopProps?: React.CSSProperties;
   readonly size?: keyof typeof Styled.sizes;
   readonly noScroll?: boolean;
 };
@@ -18,7 +18,7 @@ const ModalContent: FC<ModalContentProps> = ({
   children,
   testId,
   title,
-  stickyToTop,
+  stickyToTopProps = {},
   noScroll = false,
   size = 'md',
 }): ReturnType<FC> => (
@@ -31,7 +31,7 @@ const ModalContent: FC<ModalContentProps> = ({
       />
     </Dialog.Overlay>
     <Dialog.Content asChild role="dialog" data-testid={testId}>
-      <Styled.ModalWrapper size={size} stickyToTop={stickyToTop}>
+      <Styled.ModalWrapper size={size} stickyToTopProps={stickyToTopProps}>
         <Styled.ModalContainer
           initial={{ y: 120, opacity: 0, scale: 0.9 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
@@ -73,6 +73,7 @@ const UncontrolledModal = ({
   title,
   defaultOpen,
   size = 'md',
+  stickyToTopProps = {},
   modal = true,
   onClose,
 }: UncontrolledModalProps): ReturnType<React.FC> => {
@@ -92,7 +93,12 @@ const UncontrolledModal = ({
     <Dialog.Root open={isOpen} onOpenChange={handleOpenChange} modal={modal}>
       {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       {isOpen && (
-        <ModalContent title={title} testId={testId} size={size}>
+        <ModalContent
+          title={title}
+          testId={testId}
+          size={size}
+          stickyToTopProps={stickyToTopProps}
+        >
           {children}
         </ModalContent>
       )}
@@ -102,7 +108,7 @@ const UncontrolledModal = ({
 
 type ControlledModalProps = UncontrolledModalProps & {
   readonly open: boolean;
-  readonly stickyToTop?: boolean;
+  readonly stickyToTopProps?: any;
   readonly onOpenChange: (open: boolean) => void;
 };
 
@@ -111,7 +117,7 @@ const ControlledModal = ({
   testId,
   trigger,
   title,
-  stickyToTop = false,
+  stickyToTopProps = {},
   size = 'md',
   modal = true,
   open,
@@ -142,7 +148,7 @@ const ControlledModal = ({
           title={title}
           testId={testId}
           size={size}
-          stickyToTop={stickyToTop}
+          stickyToTopProps={stickyToTopProps}
         >
           {children}
         </ModalContent>
