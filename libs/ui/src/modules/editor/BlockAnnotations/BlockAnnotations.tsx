@@ -221,7 +221,7 @@ const NewAnnotation = ({
         inputRef.current?.focus();
       }, 0);
     }
-  }, [showNewAnnotation]);
+  }, [showNewAnnotation, inputRef]);
 
   const handleSubmit = useCallback(async () => {
     const res = await createAnnotation({
