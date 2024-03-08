@@ -90,6 +90,7 @@ export const ImageSearch = ({
         dropdownChoices={
           apiSource === 'replicate' ? ReplicateModels : undefined
         }
+        disabled={loading}
       />
 
       <ImageGallery
