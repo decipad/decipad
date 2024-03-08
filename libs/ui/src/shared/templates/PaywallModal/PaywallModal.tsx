@@ -40,6 +40,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const isCreatingNewWorkspace = !!params.newWorkspace;
 
   const hideFreePlan = !hasFreeWorkspaceSlot && isCreatingNewWorkspace;
+  let modalContent: JSX.Element;
+  let paywallTitle: string;
 
   const plans = useStripePlans();
 
@@ -62,9 +64,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   }, [selectedPlan, currentPlan, isCreatingNewWorkspace]);
 
   const [currentStage, setCurrentStage] = useState('choose-plan');
-
-  let modalContent: JSX.Element;
-  let paywallTitle: string;
 
   const selectPlanInfo = useMemo(() => {
     return plans.find((p) => p?.key === selectedPlan);
@@ -134,7 +133,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
           workspaceId={workspaceId}
         />
       );
-      paywallTitle = 'Choose a Plan';
+      paywallTitle = 'Choose a plan';
       break;
     }
     case 'make-payment': {
