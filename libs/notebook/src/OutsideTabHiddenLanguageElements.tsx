@@ -103,7 +103,11 @@ export const OutsideTabHiddenLanguageElements: FC<
     <div css={outsideTabContainerStyles}>
       {otherTabs.map((tab) =>
         tab.type === ELEMENT_TAB ? (
-          <TabElements editor={editor.getTabEditor(tabId)} tab={tab} />
+          <TabElements
+            key={tabId}
+            editor={editor.getTabEditor(tabId)}
+            tab={tab}
+          />
         ) : null
       )}
     </div>
