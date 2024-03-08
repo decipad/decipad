@@ -1,4 +1,4 @@
-import tables, { paginate } from '@decipad/tables';
+import tables from '@decipad/tables';
 import { Resolvers } from '@decipad/graphqlserver-types';
 import { getDefined } from '@decipad/utils';
 import {
@@ -18,50 +18,42 @@ const resolvers: Resolvers = {
         await externalDataResource.getById(pad, input, context)
       );
     },
-    getExternalDataSources: async (_, { notebookId, page }, context) => {
+    getExternalDataSources: async (_, { notebookId }, context) => {
       await notebooks.expectAuthorizedForGraphql({
         context,
         recordId: notebookId,
         minimumPermissionType: 'READ',
       });
       const data = await tables();
-      return paginate(
-        data.externaldatasources,
-        {
-          IndexName: 'byPadId',
-          KeyConditionExpression: 'padId = :padId',
-          ExpressionAttributeValues: {
-            ':padId': notebookId,
-          },
+
+      const { Items } = await data.externaldatasources.query({
+        IndexName: 'byPadId',
+        KeyConditionExpression: 'padId = :padId',
+        ExpressionAttributeValues: {
+          ':padId': notebookId,
         },
-        page,
-        { gqlType: 'ExternalDataSource' }
-      );
+      });
+
+      return Items.map(externalDataResource.toGraphql);
     },
-    getExternalDataSourcesWorkspace: async (
-      _,
-      { workspaceId, page },
-      context
-    ) => {
+    getExternalDataSourcesWorkspace: async (_, { workspaceId }, context) => {
       await workspaces.expectAuthorizedForGraphql({
         context,
         recordId: workspaceId,
         minimumPermissionType: 'READ',
       });
+
       const data = await tables();
 
-      return paginate(
-        data.externaldatasources,
-        {
-          IndexName: 'byWorkspace',
-          KeyConditionExpression: 'workspace_id = :workspaceId',
-          ExpressionAttributeValues: {
-            ':workspaceId': workspaceId,
-          },
+      const { Items } = await data.externaldatasources.query({
+        IndexName: 'byWorkspace',
+        KeyConditionExpression: 'workspaceId = :workspaceId',
+        ExpressionAttributeValues: {
+          ':workspaceId': workspaceId,
         },
-        page,
-        { gqlType: 'ExternalDataSource' }
-      );
+      });
+
+      return Items.map(externalDataResource.toGraphql);
     },
   },
 
@@ -78,7 +70,7 @@ const resolvers: Resolvers = {
     shareExternalDataSourceWithEmail: externalDataResource.shareWithEmail,
   },
 
-  ExternalDataSource: {
+  PadExternalDataSource: {
     access: externalDataResource.access,
     keys: async (externalDataSource) => {
       const data = await tables();
@@ -88,6 +80,24 @@ const resolvers: Resolvers = {
           KeyConditionExpression: 'resource_uri = :resource_uri',
           ExpressionAttributeValues: {
             ':resource_uri': `/pads/${externalDataSource.padId}`,
+          },
+        })
+      ).Items;
+    },
+    dataUrl: (d) => dataUrlFor(d),
+    authUrl: (d) => authUrlFor(d),
+  },
+
+  WorkspaceExternalDataSource: {
+    access: externalDataResource.access,
+    keys: async (externalDataSource) => {
+      const data = await tables();
+      return (
+        await data.externaldatasourcekeys.query({
+          IndexName: 'byResource',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
+          ExpressionAttributeValues: {
+            ':resource_uri': `/workspace/${externalDataSource.workspaceId}`,
           },
         })
       ).Items;

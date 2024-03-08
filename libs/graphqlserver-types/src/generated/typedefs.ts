@@ -82,8 +82,6 @@ type ExternalKey {
 
 input ExternalDataSourceCreateInput {
   name: String!
-  workspace_id: ID
-  padId: ID
   provider: ExternalProvider!
   externalId: String!
   dataSourceName: String
@@ -95,32 +93,52 @@ input ExternalDataSourceUpdateInput {
   externalId: String
 }
 
-type ExternalDataSource {
+type PadExternalDataSource {
   id: ID!
   name: String!
   dataSourceName: String
-  workspace_id: ID
-  padId: ID
   provider: ExternalProvider!
   dataUrl: String
   authUrl: String
   externalId: String
   access: ResourceAccess!
   keys: [ExternalKey!]!
+
+  padId: String!
 }
+
+type WorkspaceExternalDataSource {
+  id: ID!
+  name: String!
+  dataSourceName: String
+  provider: ExternalProvider!
+  dataUrl: String
+  authUrl: String
+  externalId: String
+  access: ResourceAccess!
+  keys: [ExternalKey!]!
+
+  workspaceId: String!
+}
+
+union ExternalDataSource = WorkspaceExternalDataSource | PadExternalDataSource
 
 extend type Query {
   getExternalDataSource(id: ID!): ExternalDataSource!
-  getExternalDataSources(notebookId: ID!, page: PageInput!): PagedResult!
-  getExternalDataSourcesWorkspace(
-    workspaceId: ID!
-    page: PageInput!
-  ): PagedResult!
+
+  getExternalDataSources(notebookId: ID!): [ExternalDataSource!]!
+  getExternalDataSourcesWorkspace(workspaceId: ID!): [ExternalDataSource!]!
 }
 
 extend type Mutation {
   createExternalDataSource(
     dataSource: ExternalDataSourceCreateInput!
+    padId: String!
+  ): ExternalDataSource
+
+  createExternalDataSourceWorkspace(
+    dataSource: ExternalDataSourceCreateInput!
+    workspaceId: String!
   ): ExternalDataSource
 
   removeExternalDataSource(id: ID!): Boolean
@@ -384,7 +402,7 @@ type PagedResult {
   cursor: String
 }
 
-union Pageable = SharedResource | ExternalDataSource
+union Pageable = SharedResource
 type CreditPricePlan {
   id: ID!
   title: String
@@ -730,52 +748,6 @@ extend type Mutation {
 extend type Workspace {
   workspaceExecutedQuery: WorkspaceExecutedQuery
 }
-enum SubscriptionStatus {
-  active
-  canceled
-  unpaid
-  trialing
-  incomplete
-  incomplete_expired
-  past_due
-  paused
-}
-
-enum SubscriptionPlansNames {
-  free
-  # Pro and personal are basically the same
-  # Only that pro is legacy
-  pro
-  personal
-  team
-  enterprise
-}
-
-enum SubscriptionPaymentStatus {
-  paid
-  unpaid
-  no_payment_required
-}
-
-type WorkspaceSubscription {
-  id: String!
-  paymentStatus: SubscriptionPaymentStatus!
-  paymentLink: String!
-  status: SubscriptionStatus
-  workspace: Workspace
-  seats: Int
-  credits: Int
-  queries: Int
-  storage: Int
-}
-
-extend type Mutation {
-  syncWorkspaceSeats(id: ID!): WorkspaceSubscription!
-}
-
-extend type Workspace {
-  workspaceSubscription: WorkspaceSubscription
-}
 input WorkspaceInput {
   name: String!
 }
@@ -828,5 +800,51 @@ extend type Mutation {
 
 extend type Subscription {
   workspacesChanged: WorkspacesChanges!
+}
+enum SubscriptionStatus {
+  active
+  canceled
+  unpaid
+  trialing
+  incomplete
+  incomplete_expired
+  past_due
+  paused
+}
+
+enum SubscriptionPlansNames {
+  free
+  # Pro and personal are basically the same
+  # Only that pro is legacy
+  pro
+  personal
+  team
+  enterprise
+}
+
+enum SubscriptionPaymentStatus {
+  paid
+  unpaid
+  no_payment_required
+}
+
+type WorkspaceSubscription {
+  id: String!
+  paymentStatus: SubscriptionPaymentStatus!
+  paymentLink: String!
+  status: SubscriptionStatus
+  workspace: Workspace
+  seats: Int
+  credits: Int
+  queries: Int
+  storage: Int
+}
+
+extend type Mutation {
+  syncWorkspaceSeats(id: ID!): WorkspaceSubscription!
+}
+
+extend type Workspace {
+  workspaceSubscription: WorkspaceSubscription
 }
 `;

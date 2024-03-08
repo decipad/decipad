@@ -5,10 +5,11 @@ import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
 import {
   ExternalDataSource,
-  ExternalDataSourceCreateInput,
   ExternalDataSourceUpdateInput,
   ExternalProvider,
 } from '@decipad/graphqlserver-types';
+import omit from 'lodash.omit';
+import { ExternalDataSourceCreateInput } from '@decipad/graphql-client';
 
 const isDatabaseSource = new Set<ExternalProvider>([
   'postgresql',
@@ -44,13 +45,29 @@ export const externalDataResource = Resource<
   humanName: 'external data source',
   dataTable: async () => (await tables()).externaldatasources,
   toGraphql: (record) => {
-    return {
-      ...record,
-      // Sub resolvers will find these.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      access: {} as any,
-      keys: [],
-    } satisfies ExternalDataSource;
+    if (record.workspace_id) {
+      return {
+        ...omit(record, 'workspace_id'),
+        workspaceId: record.workspace_id,
+        // Sub resolvers will find these.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        access: {} as any,
+        keys: [],
+      };
+    }
+
+    if (record.padId) {
+      return {
+        ...record,
+        padId: record.padId,
+        // Sub resolvers will find these.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        access: {} as any,
+        keys: [],
+      };
+    }
+
+    throw new Error('Impossible branch');
   },
   newRecordFrom: ({
     name,
@@ -63,11 +80,11 @@ export const externalDataResource = Resource<
     const eds: ExternalDataSourceRecord = {
       id: nanoid(),
       name,
-      padId,
-      workspace_id: workspaceId,
+      padId: padId as string,
+      workspace_id: workspaceId as string,
       provider: provider as ExternalDataSourceRecord['provider'],
       externalId,
-      dataSourceName,
+      dataSourceName: dataSourceName!,
     };
     return eds;
   },
