@@ -138,13 +138,21 @@ export function deserializeType(type: Type | SerializedType): Type {
         case 'materialized-column':
           return t.column(deserializeType(type.cellType), type.indexedBy);
         case 'materialized-table':
-        case 'table':
+        case 'table': {
           const { columnTypes, columnNames, delegatesIndexTo } = type;
           return t.table({
             columnTypes: columnTypes.map((t) => deserializeType(t)),
             columnNames,
             delegatesIndexTo,
           });
+        }
+        case 'tree': {
+          const { columnTypes, columnNames } = type;
+          return t.tree({
+            columnTypes: columnTypes.map((t) => deserializeType(t)),
+            columnNames,
+          });
+        }
         case 'row':
           return t.row(
             type.rowCellTypes.map((t) => deserializeType(t)),

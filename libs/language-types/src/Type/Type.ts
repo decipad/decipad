@@ -72,6 +72,8 @@ export class Type {
   functionArgCount: number | undefined;
   functionScopeDepth: number | undefined;
 
+  tree: Type[] | undefined;
+
   // Set to true when the type is still pending inference
   pending = false;
 
@@ -290,6 +292,18 @@ export const table = ({
     t.indexName = indexName ?? null;
     t.delegatesIndexTo = delegatesIndexTo;
     t.columnTypes = columnTypes;
+    t.columnNames = columnNames;
+  });
+};
+
+interface BuildTreeArgs {
+  columnTypes: Type[];
+  columnNames: string[];
+}
+
+export const tree = ({ columnTypes, columnNames }: BuildTreeArgs) => {
+  return produce(new Type(), (t) => {
+    t.tree = columnTypes;
     t.columnNames = columnNames;
   });
 };

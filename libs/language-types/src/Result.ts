@@ -18,6 +18,13 @@ export type ResultTable = Array<ResultColumn>;
 export type ResultMaterializedTable = ResultMaterializedColumn[];
 export type ResultUnknown = symbol;
 
+// trees
+export type ResultTreeGroup = {
+  root: OneResult;
+  children: ResultTreeGroup[];
+};
+export type ResultTree = Array<ResultTreeGroup>;
+
 export type OneMaterializedResult =
   | ResultNumber
   | ResultString
@@ -39,6 +46,8 @@ export type OneResult =
   | ResultMaterializedColumn
   | ResultRow
   | ResultTable
+  | ResultTree
+  | ResultTreeGroup
   | ResultMaterializedTable
   | ResultUnknown;
 
@@ -65,6 +74,8 @@ export type Result<T extends SerializedTypeKind = SerializedTypeKind> = {
     ? ResultMaterializedTable
     : T extends 'row'
     ? ResultRow
+    : T extends 'tree'
+    ? ResultTree
     : T extends 'function'
     ? ResultUnknown | null
     : T extends 'type-error'
