@@ -9,7 +9,6 @@ import { getAnalytics } from '@decipad/client-events';
 import { useAiUsage } from '@decipad/react-contexts';
 import { SubscriptionPlansList } from './SubscriptionPlansList';
 import { SubscriptionPayment } from './SubscriptionPayment';
-import { AfterSubscriptionPayment } from './AfterSubscriptionPayment';
 import { SubscriptionPaymentFallback } from './SubscriptionPaymentFallback';
 import { useClient } from 'urql';
 import {
@@ -89,7 +88,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
             }
           });
       }, 2000);
-      setCurrentStage('confirm-payment');
 
       if (analytics) {
         analytics.track('Purchase', {
@@ -149,18 +147,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
         <></>
       );
       paywallTitle = `Upgrade to ${selectPlanInfo?.title}`;
-      break;
-    }
-    case 'confirm-payment': {
-      modalContent = selectPlanInfo ? (
-        <AfterSubscriptionPayment
-          currentPlan={selectPlanInfo}
-          handleContinueButton={onClose}
-        />
-      ) : (
-        <></>
-      );
-      paywallTitle = `Welcome to ${selectPlanInfo?.title}!`;
       break;
     }
     default: {

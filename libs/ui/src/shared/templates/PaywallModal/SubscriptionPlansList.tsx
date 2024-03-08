@@ -1,6 +1,6 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
-import { FC, useCallback, useState } from 'react';
+import { FC, useState } from 'react';
 import * as Styled from './styles';
 import { Button, Link } from '../../atoms';
 import { useNavigate } from 'react-router-dom';

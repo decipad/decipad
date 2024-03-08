@@ -9,10 +9,11 @@ const resolvers: Resolvers = {
   Query: {
     getCreditsPlans: getPlansForCredits,
     getSubscriptionsPlans: getPlansForSubscriptions,
-    async getStripeCheckoutSessionInfo(_, { priceId, workspaceId }, context) {
-      const { user } = context;
-      return getStripeCheckoutSession(priceId, workspaceId, user);
-    },
+    getStripeCheckoutSessionInfo: getStripeCheckoutSession,
+    // async getStripeCheckoutSessionInfo(_, { priceId, workspaceId }, context) {
+    //   const { user } = context;
+    //   return getStripeCheckoutSession(priceId, workspaceId, user);
+    // },
   },
 };
 

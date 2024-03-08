@@ -22,7 +22,6 @@ interface SubscriptionPlan {
   queries?: number | null;
   storage?: number | null;
   documentGuests?: boolean | null;
-  publishingControls?: boolean | null;
 }
 
 interface SubscriptionPaymentProps {

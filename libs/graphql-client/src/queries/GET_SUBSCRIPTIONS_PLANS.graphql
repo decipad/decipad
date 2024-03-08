@@ -13,7 +13,5 @@ query GetSubscriptionsPlans {
     key
     isDefault
     pricePerSeat
-    documentGuests
-    publishingControls
   }
 }
