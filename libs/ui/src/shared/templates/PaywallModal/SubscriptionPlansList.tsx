@@ -136,7 +136,7 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
               );
             } else {
               setStripeInfoLoading(true);
-              setBillingButtonTitle('Loading info...');
+              setBillingButtonTitle('Loading info');
               handleBillingButton();
             }
           }}

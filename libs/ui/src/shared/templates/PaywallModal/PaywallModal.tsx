@@ -70,14 +70,18 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
     return plans.find((p) => p?.key === selectedPlan);
   }, [selectedPlan, plans]);
 
-  const fetchBillingInfo = async (priceId: string, workspaceId: string) => {
+  const fetchBillingInfo = async (pId: string, wId: string) => {
     try {
       await client
-        .query(GetStripeCheckoutSessionInfoDocument, { priceId, workspaceId })
+        .query(GetStripeCheckoutSessionInfoDocument, {
+          priceId: pId,
+          workspaceId: wId,
+        })
         .toPromise()
         .then((result) => {
-          const { clientSecret } = result.data?.getStripeCheckoutSessionInfo;
-          setClientSecret(clientSecret);
+          setClientSecret(
+            result.data?.getStripeCheckoutSessionInfo?.clientSecret || ''
+          );
           setCurrentStage('make-payment');
         });
     } catch (error) {
