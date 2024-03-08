@@ -2,9 +2,10 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import { FC, useState } from 'react';
 import * as Styled from './styles';
-import { Button, Link, Spinner } from '../../atoms';
+import { Button, Link } from '../../atoms';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
+import { Loading } from 'libs/ui/src/icons/Loading/Loading';
 
 interface SubscriptionPlansListProps {
   plans: (SubscriptionPlan | null)[];
@@ -50,7 +51,7 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
 }) => {
   const navigate = useNavigate();
 
-  const [isStripeInfoLoading, setStripeInfoLoading] = useState(false);
+  const [isStripeInfoLoading, setStripeInfoLoading] = useState(true);
   const [billingButtonTitle, setBillingButtonTitle] = useState(
     'Continue to billing'
   );
@@ -141,7 +142,9 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
           }}
         >
           {billingButtonTitle}
-          {isStripeInfoLoading && <Spinner />}
+          {isStripeInfoLoading && (
+            <Loading width="16px" style={{ marginLeft: '6px' }} />
+          )}
         </Button>
 
         <Button type="secondary" onClick={handleBackButton}>
