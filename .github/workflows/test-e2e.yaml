@@ -102,7 +102,7 @@ jobs:
 
       - name: Upload Blob Report to GitHub Actions Artifacts
         uses: actions/upload-artifact@v4
-
+        if: failure()
         with:
           name: all-blob-reports
           path: /home/runner/actions-runner/_work/decipad/decipad/blob-report
@@ -116,7 +116,7 @@ jobs:
 
   merge-reports:
     name: 📋 Create Report
-
+    if: failure()
     needs: [build]
 
     runs-on: buildjet-4vcpu-ubuntu-2204
