@@ -111,7 +111,7 @@ jobs:
       - name: Finalize Percy
         env:
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
-        if: failure() || cancelled()
+
         run: npx percy build:finalize
 
   merge-reports:
