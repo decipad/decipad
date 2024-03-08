@@ -10,7 +10,7 @@ const loadingAnimation = keyframes`
 
 const placeholderAnimation = css`
   animation: ${loadingAnimation} 1.5s infinite;
-  height: 200px;
+  height: 100px;
 `;
 
 export type ImageDisplayProps = {

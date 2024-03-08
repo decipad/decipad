@@ -1,5 +1,7 @@
 // ImageGallery.tsx
 import { css } from '@emotion/react';
+import { smallestDesktop } from 'libs/ui/src/primitives';
+import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import React from 'react';
 import { ImageDisplay } from './ImageDisplay';
 
@@ -11,19 +13,23 @@ export interface ImageGalleryProps {
 }
 
 const galleryStyle = css`
-  column-count: 4; // number of columns
+  column-count: 2; // number of columns
   column-gap: 10px;
-  padding: 10px;
+  padding: 4px;
   width: 100%;
 
-  @media (max-width: 768px) {
-    column-count: 2; // fewer columns for smaller screens
-  }
-
-  @media (max-width: 480px) {
-    column-count: 1; // single column for very small screens
+  @media (max-width: ${smallestDesktop.portrait.width}px) {
+    column-count: 1;
   }
 `;
+
+const tabsContentScrollStyles = css(
+  {
+    maxHeight: '400px',
+    width: 'calc(100% + 8px)',
+  },
+  deciOverflowYStyles
+);
 
 export const ImageGallery: React.FC<ImageGalleryProps> = ({
   imageUrls,
@@ -31,22 +37,25 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
   count,
   insertFromPreview,
 }) => (
-  <div css={galleryStyle}>
-    {loading
-      ? Array.from({ length: count }, (_, index) => (
-          <ImageDisplay
-            key={index}
-            alt={'Loading...'}
-            insertFromPreview={insertFromPreview}
-          />
-        ))
-      : imageUrls.map((url, index) => (
-          <ImageDisplay
-            insertFromPreview={insertFromPreview}
-            key={index}
-            src={url}
-            alt={'Image from API'}
-          />
-        ))}
+  <div css={tabsContentScrollStyles}>
+    <div css={galleryStyle}>
+      {loading
+        ? Array.from({ length: count }, (_, index) => (
+            <ImageDisplay
+              key={index}
+              alt={'Loading...'}
+              insertFromPreview={insertFromPreview}
+            />
+          ))
+        : imageUrls.map((url, index) => (
+            <ImageDisplay
+              insertFromPreview={insertFromPreview}
+              key={index}
+              src={url}
+              alt={'Image from API'}
+            />
+          ))}
+    </div>
+    <div>Powered by </div>
   </div>
 );

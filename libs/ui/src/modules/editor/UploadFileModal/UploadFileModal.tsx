@@ -13,7 +13,6 @@ import {
   WarningRound,
 } from 'libs/ui/src/icons';
 import SearchForm from 'libs/ui/src/shared/organisms/ImageSearch/SearchForm';
-import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import { ChangeEvent, FC, ReactNode, useRef, useState } from 'react';
 import { DndProvider, useDrop } from 'react-dnd';
 import { HTML5Backend, NativeTypes } from 'react-dnd-html5-backend';
@@ -308,13 +307,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
       )}
       <div css={importFileWrapperStyles}>
         <TabsContent name="replicate">
-          <div
-            css={[
-              importFileActionStyles,
-              { flexDirection: 'column' },
-              tabsContentScrollStyles,
-            ]}
-          >
+          <div css={wrapperForImageGallery}>
             <ImageSearch
               workspaceId={workspaceId}
               insertFromPreview={insertFromPreview}
@@ -483,13 +476,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
           </div>
         </TabsContent>
         <TabsContent name="giphy">
-          <div
-            css={[
-              importFileActionStyles,
-              { flexDirection: 'column' },
-              tabsContentScrollStyles,
-            ]}
-          >
+          <div css={wrapperForImageGallery}>
             <ImageSearch
               workspaceId={workspaceId}
               insertFromPreview={insertFromPreview}
@@ -499,13 +486,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
           </div>
         </TabsContent>
         <TabsContent name="unsplash">
-          <div
-            css={[
-              importFileActionStyles,
-              { flexDirection: 'column' },
-              tabsContentScrollStyles,
-            ]}
-          >
+          <div css={wrapperForImageGallery}>
             <ImageSearch
               workspaceId={workspaceId}
               insertFromPreview={insertFromPreview}
@@ -670,13 +651,6 @@ const uploadingButtonPlaceholderStyles = ({
     dndPlaceHolderStyles
   );
 
-const tabsContentScrollStyles = css(
-  {
-    maxHeight: '400px',
-  },
-  deciOverflowYStyles
-);
-
 const allWrapperStyles = [uploadWrapperStyles];
 
 const dndLabelHeadingStyles = css(p15Medium, {
@@ -697,3 +671,9 @@ const selectedFileStyles = css({
   color: componentCssVars('ButtonPrimaryDefaultText'),
   gap: 8,
 });
+
+const wrapperForImageGallery = css(
+  importFileActionStyles,
+  { flexDirection: 'column' },
+  { overflowX: 'hidden' }
+);

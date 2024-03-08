@@ -1,9 +1,7 @@
 import { ReplicateModels } from '@decipad/shared-config';
-import { noop } from '@decipad/utils';
-import { css } from '@emotion/react';
 import axios from 'axios';
 import { useState } from 'react';
-import { ImageDisplay } from './ImageDisplay';
+import { ImageGallery } from './ImageGallery';
 import SearchForm from './SearchForm';
 
 type ApiSource = 'giphy' | 'unsplash' | 'replicate';
@@ -20,13 +18,6 @@ const placeholders = {
   unsplash: `Search images...`,
   replicate: 'Generate with AI...',
 };
-
-const galleryStyle = css`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-  padding: 10px;
-`;
 
 export const ImageSearch = ({
   insertFromPreview,
@@ -76,30 +67,12 @@ export const ImageSearch = ({
     setLoading(false);
   };
 
-  const renderImageDisplays = () => {
-    let count = 50;
-    if (apiSource === 'replicate') {
-      const model = ReplicateModels.find((m) => m.label === selectedModel);
-      count = model ? model.outputs : 4; // Default to 4 if model not found
-    }
-
-    return loading
-      ? Array.from({ length: count }, (_, index) => (
-          <ImageDisplay
-            key={index}
-            alt={'Loading...'}
-            insertFromPreview={noop}
-          />
-        ))
-      : imageUrls.map((url, index) => (
-          <ImageDisplay
-            insertFromPreview={insertFromPreview}
-            key={index}
-            src={url}
-            alt={'Image from API'}
-          />
-        ));
-  };
+  // Determine the count for the loading placeholders or the actual images
+  let count = 50;
+  if (apiSource === 'replicate') {
+    const model = ReplicateModels.find((m) => m.label === selectedModel);
+    count = model ? model.outputs : 4; // Default to 4 if model not found
+  }
 
   return !apiKey ? (
     <p>
@@ -118,7 +91,12 @@ export const ImageSearch = ({
         }
       />
       {(loading || imageUrls.length > 0) && (
-        <div css={galleryStyle}>{renderImageDisplays()}</div>
+        <ImageGallery
+          imageUrls={imageUrls}
+          loading={loading}
+          count={count}
+          insertFromPreview={insertFromPreview}
+        />
       )}
       {err && <p>{err}</p>}
     </>
