@@ -32,6 +32,7 @@ import {
   findNodePath,
   getNodeChild,
   getNodeString,
+  isElement,
 } from '@udecode/plate-common';
 import { Hide, Show } from 'libs/ui/src/icons';
 import { ComponentProps, useCallback, useMemo, useState } from 'react';
@@ -50,7 +51,23 @@ type IntegrationButtons = Pick<
   'actionButtons'
 >;
 
-export const LiveConnectionVarName: PlateComponent = ({
+export const LiveConnectionVarName: PlateComponent = (props) => {
+  assertElementType(props.element, ELEMENT_LIVE_CONNECTION_VARIABLE_NAME);
+  const parentEntry = useParentNodeEntry(props.element);
+  const parentElem = parentEntry?.[0];
+
+  if (
+    !parentElem ||
+    !isElement(parentElem) ||
+    parentElem.type !== ELEMENT_LIVE_CONNECTION
+  ) {
+    return <></>;
+  }
+
+  return <RealLiveConnectionVarName {...props} />;
+};
+
+export const RealLiveConnectionVarName: PlateComponent = ({
   element,
   attributes,
   children,
@@ -61,7 +78,6 @@ export const LiveConnectionVarName: PlateComponent = ({
   const parentEntry = useParentNodeEntry(element);
   const parentElem = parentEntry?.[0];
   const parentPath = parentEntry?.[1];
-
   if (parentElem) {
     assertElementType(parentElem, ELEMENT_LIVE_CONNECTION);
   }
