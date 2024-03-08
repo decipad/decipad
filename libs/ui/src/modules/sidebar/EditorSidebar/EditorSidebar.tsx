@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SearchFieldWithDropdown } from 'libs/ui/src/shared/molecules';
-import { Children, FC } from 'react';
+import { Children, FC, useState } from 'react';
 import { FileText, Formula, Plus, Search } from '../../../icons';
 import {
   SidebarIcon,
@@ -46,14 +46,23 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
   children,
   search,
   setSearch,
-  sidebarTab,
-  setSidebarTab,
 }) => {
   const [variable, block] = Children.toArray(children);
+  const [activeTab, setActiveTab] = useState<SelectedTab>('block');
 
   return (
     <div css={sidebarColumnStyles} data-testid="editor-sidebar">
-      <TabsRoot css={[sidebarWrapperStyles]} defaultValue={sidebarTab}>
+      <TabsRoot
+        styles={sidebarWrapperStyles}
+        defaultValue={activeTab}
+        onValueChange={(newValue: string) => {
+          if (AVAILABLE_TABS.includes(newValue as SelectedTab)) {
+            setActiveTab(newValue as SelectedTab);
+          } else {
+            console.warn('Invalid tab value:', newValue);
+          }
+        }}
+      >
         <div css={sidebarContentStyles}>
           <TabsList fullWidth>
             {AVAILABLE_TABS.map((tab) => {
@@ -71,9 +80,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
                     label,
                     children: tabChildren,
                     tooltip,
-                    onClick: () => setSidebarTab(tab),
                     disabled: false,
-                    selected: sidebarTab === tab,
                   }}
                 />
               );
@@ -86,7 +93,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
               setSearch(newValue.toLocaleLowerCase());
             }}
             placeholder={
-              sidebarTab === 'variable'
+              activeTab === 'variable'
                 ? 'Search for variables...'
                 : 'Search for blocks...'
             }

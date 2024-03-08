@@ -1,4 +1,3 @@
-// ImageGallery.tsx
 import { css } from '@emotion/react';
 import { smallestDesktop } from 'libs/ui/src/primitives';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
@@ -9,11 +8,12 @@ export interface ImageGalleryProps {
   imageUrls: string[];
   loading: boolean;
   count: number;
+  apiSource: string;
   insertFromPreview: (url: string, type: 'api' | 'ai') => void;
 }
 
 const galleryStyle = css`
-  column-count: 2; // number of columns
+  column-count: 2;
   column-gap: 10px;
   padding: 4px;
   width: 100%;
@@ -35,6 +35,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
   imageUrls,
   loading,
   count,
+  apiSource,
   insertFromPreview,
 }) => (
   <div css={tabsContentScrollStyles}>
@@ -56,6 +57,6 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
             />
           ))}
     </div>
-    <div>Powered by </div>
+    <div>Powered by {apiSource}</div>
   </div>
 );

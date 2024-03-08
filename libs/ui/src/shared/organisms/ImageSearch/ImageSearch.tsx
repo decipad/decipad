@@ -1,6 +1,6 @@
 import { ReplicateModels } from '@decipad/shared-config';
 import axios from 'axios';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ImageGallery } from './ImageGallery';
 import SearchForm from './SearchForm';
 
@@ -29,7 +29,10 @@ export const ImageSearch = ({
   const [selectedModel, setSelectedModel] = useState('');
   const [imageUrls, setImageUrls] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [err, setErr] = useState('');
+
+  const hasSearched = useCallback(() => {
+    return imageUrls.length === 0;
+  }, [imageUrls]);
 
   const handleSearchChange = (src: string) => {
     setSearchTerm(src);
@@ -52,7 +55,6 @@ export const ImageSearch = ({
     const url = apiEndpoints[apiSource];
 
     try {
-      setErr('');
       const response = await axios.post(url, {
         prompt: searchTerm,
         fn: selectedDropdownValue,
@@ -61,7 +63,6 @@ export const ImageSearch = ({
       setImageUrls(response.data.images);
     } catch (error) {
       setImageUrls([]);
-      setErr('Failed to fetch images. Please try again.');
       console.error('Error fetching images: ', error);
     }
     setLoading(false);
@@ -70,7 +71,9 @@ export const ImageSearch = ({
   // Determine the count for the loading placeholders or the actual images
   let count = 50;
   if (apiSource === 'replicate') {
-    const model = ReplicateModels.find((m) => m.label === selectedModel);
+    const model = ReplicateModels.find(
+      (m: { label: string }) => m.label === selectedModel
+    );
     count = model ? model.outputs : 4; // Default to 4 if model not found
   }
 
@@ -86,19 +89,19 @@ export const ImageSearch = ({
         onSearchChange={handleSearchChange}
         onSearchSubmit={handleSearchSubmit}
         label={apiSource === 'replicate' ? 'Generate' : 'Search'}
+        showButton={hasSearched()}
         dropdownChoices={
           apiSource === 'replicate' ? ReplicateModels : undefined
         }
       />
-      {(loading || imageUrls.length > 0) && (
-        <ImageGallery
-          imageUrls={imageUrls}
-          loading={loading}
-          count={count}
-          insertFromPreview={insertFromPreview}
-        />
-      )}
-      {err && <p>{err}</p>}
+
+      <ImageGallery
+        imageUrls={imageUrls}
+        loading={loading}
+        apiSource={apiSource}
+        count={count}
+        insertFromPreview={insertFromPreview}
+      />
     </>
   );
 };

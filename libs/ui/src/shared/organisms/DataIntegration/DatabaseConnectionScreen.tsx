@@ -317,24 +317,20 @@ function NewDataConnection({
           />
         </div>
 
-        <TabsRoot css={{ width: '100%' }} defaultValue="full-url">
+        <TabsRoot styles={css({ width: '100%' })} defaultValue="full-url">
           <TabsList>
             <TabsTrigger
               name="full-url"
               trigger={{
-                label: 'Use a full SQL URL',
-                onClick: () => setConnMethod('full-url'),
+                label: 'SQL URL',
                 disabled: false,
-                selected: connMethod === 'full-url',
               }}
             />
             <TabsTrigger
               name="manual"
               trigger={{
-                label: 'Manual Connection',
-                onClick: () => setConnMethod('manual'),
+                label: 'Advanced Configuration',
                 disabled: false,
-                selected: connMethod === 'manual',
               }}
             />
           </TabsList>
@@ -360,7 +356,7 @@ function NewDataConnection({
             <div css={tabsContentStyles}>
               <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
                 <label css={labelStyles} htmlFor="manual-conn-url">
-                  Manual Connection
+                  Advanced Configuration
                 </label>
                 <div css={{ display: 'flex' }}>
                   <MenuList

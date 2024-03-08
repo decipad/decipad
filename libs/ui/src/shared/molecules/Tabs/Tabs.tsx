@@ -1,9 +1,15 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { css } from '@emotion/react';
+import { SerializedStyles, css } from '@emotion/react';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
-import { type FC, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type FC,
+  type ReactNode,
+} from 'react';
 import { cssVar, p13Medium } from '../../../primitives';
-import { useCancelingEvent } from '../../../utils';
 import { Tooltip } from '../../atoms';
 
 const tabsListStyles = (fullWidth: boolean) =>
@@ -68,7 +74,40 @@ const tabsContentStyles = css({
   width: '100%',
 });
 
-export const TabsRoot = TabsPrimitive.Root;
+const ActiveTabContext = createContext({
+  activeTab: '',
+  setActiveTab: (_: string) => {},
+});
+
+export const TabsRoot: FC<{
+  children: ReactNode;
+  defaultValue?: string;
+  onValueChange?: (newValue: string) => void;
+  styles?: SerializedStyles | SerializedStyles[];
+}> = ({ children, styles, defaultValue = '', onValueChange }) => {
+  const [value, setValue] = useState(defaultValue);
+  const valueObj = { activeTab: value, setActiveTab: setValue };
+
+  const setValueForAll = useCallback(
+    (newValue: string) => {
+      onValueChange?.(newValue);
+      setValue(newValue);
+    },
+    [onValueChange]
+  );
+
+  return (
+    <ActiveTabContext.Provider value={valueObj}>
+      <TabsPrimitive.Root
+        css={styles}
+        value={value}
+        onValueChange={setValueForAll}
+      >
+        {children}
+      </TabsPrimitive.Root>
+    </ActiveTabContext.Provider>
+  );
+};
 
 type TabsListProps = {
   readonly fullWidth?: boolean;
@@ -90,8 +129,6 @@ type Trigger = {
   readonly icon?: ReactNode;
   readonly children?: ReactNode;
   readonly disabled?: boolean;
-  readonly selected?: boolean;
-  readonly onClick?: () => void;
 };
 
 type TabsTriggerProps = {
@@ -105,16 +142,16 @@ export const TabsTrigger: FC<TabsTriggerProps> = ({
   trigger,
   testId,
 }) => {
-  const { children, icon, label, disabled, selected, tooltip, onClick } =
-    trigger;
+  const { children, icon, label, disabled, tooltip } = trigger;
+  const { activeTab } = useContext(ActiveTabContext);
+  const selected = name === activeTab;
+
   return (
     <TabsPrimitive.Trigger
       data-testid={testId}
       key={name}
       value={name}
       disabled={disabled}
-      data-state={selected ? 'active' : undefined}
-      onClick={useCancelingEvent(onClick)}
       css={tabsTriggerStyles(!!selected)}
     >
       {children || (

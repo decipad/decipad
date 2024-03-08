@@ -27,6 +27,7 @@ import {
   p12Medium,
   p12Regular,
   p13Bold,
+  p14Regular,
   p15Medium,
   red500,
   transparency,
@@ -95,9 +96,9 @@ const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
         addons: {},
         description: (
           <>
-            Embeds are experimental. Check out{' '}
+            Note that embeds are experimental. Check out{' '}
             <Link href="https://app.decipad.com/docs/quick-start/embed-on-decipad">
-              the docs
+              our documentation
             </Link>{' '}
             if you run into issues.
           </>
@@ -107,7 +108,7 @@ const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
       return {
         title: 'Upload a data file',
         maxSize: MAX_UPLOAD_FILE_SIZE.data,
-        accept: '.csv, application/vnd.apache.arrow',
+        accept: '.csv, text/csv, application/vnd.apache.arrow',
         acceptHuman: ['csv', 'arrow'],
         addons: {},
       };
@@ -198,7 +199,6 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
 
   const uploadEnabled = fileType !== 'embed';
 
-  const [activeTab, setActiveTab] = useState(uploadEnabled ? 'upload' : 'link');
   const [fileName, setFileName] = useState('');
   const toast = useToast();
 
@@ -232,14 +232,20 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   };
 
   return (
-    <TabsRoot css={allWrapperStyles} defaultValue={activeTab}>
+    <TabsRoot
+      styles={allWrapperStyles}
+      defaultValue={uploadEnabled ? 'upload' : 'link'}
+    >
       <div css={titleWrapperStyles}>
-        <div css={titleStyles}>{title}</div>
+        <div css={uploadTitleStyles}>{title}</div>
         <div css={iconStyles}>
           <div css={closeButtonStyles} role="button" onClick={onCancel}>
             <Close />
           </div>
         </div>
+      </div>
+      <div css={p14Regular}>
+        {description && <span css={p12Medium}>{description}</span>}
       </div>
       {uploadEnabled && (
         <div css={tabWrapStyles}>
@@ -249,9 +255,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               testId="upload-file-tab"
               trigger={{
                 label: 'Upload',
-                onClick: () => setActiveTab('upload'),
                 disabled: false,
-                selected: activeTab === 'upload',
               }}
             />
 
@@ -260,9 +264,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               testId="link-file-tab"
               trigger={{
                 label: 'Link',
-                onClick: () => setActiveTab('link'),
                 disabled: false,
-                selected: activeTab === 'link',
               }}
             />
             {replicate && (
@@ -271,9 +273,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 testId="replicate-tab"
                 trigger={{
                   label: 'Generate',
-                  onClick: () => setActiveTab('replicate'),
                   disabled: false,
-                  selected: activeTab === 'replicate',
                 }}
               />
             )}
@@ -283,9 +283,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 testId="giphy-tab"
                 trigger={{
                   label: 'Giphy',
-                  onClick: () => setActiveTab('giphy'),
                   disabled: false,
-                  selected: activeTab === 'giphy',
                 }}
               />
             )}
@@ -296,9 +294,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 testId="unsplash-tab"
                 trigger={{
                   label: 'Unsplash',
-                  onClick: () => setActiveTab('unsplash'),
                   disabled: false,
-                  selected: activeTab === 'unsplash',
                 }}
               />
             )}
@@ -495,8 +491,6 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
             />
           </div>
         </TabsContent>
-
-        {description && <span css={p12Medium}>{description}</span>}
       </div>
     </TabsRoot>
   );
@@ -545,10 +539,9 @@ const uploadWrapperStyles = css({
   gap: '12px',
 });
 
-const titleStyles = css(p15Medium, {
+const uploadTitleStyles = css(p15Medium, {
   color: cssVar('textHeavy'),
   lineHeight: '30px',
-  paddingLeft: '5px',
   paddingRight: '15px',
   width: '100%',
 });

@@ -38,8 +38,6 @@ export interface NotebookMetaDataType {
 
   readonly isSidebarOpen: () => boolean;
 
-  readonly sidebarTab: SelectedTab;
-  readonly setSidebarTab: (tab: SelectedTab) => void;
 
   // Should the user be able to alter their notebook?
   // Used for preventing errored notebooks from being editable.
@@ -70,10 +68,6 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
           } else {
             set(() => ({ sidebarComponent }));
           }
-        },
-
-        setSidebarTab(sidebarTab) {
-          set(() => ({ sidebarTab }));
         },
 
         canEdit: true,

@@ -12,6 +12,7 @@ type SearchFormProps = {
   searchTerm: string;
   label: string;
   placeholder: string;
+  showButton?: boolean;
   onSearchChange: (newValue: string) => void;
   onSearchSubmit: (
     event: React.FormEvent<HTMLFormElement>,
@@ -30,6 +31,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
   label,
   icon,
   dropdownChoices,
+  showButton = true,
   disabled = false,
 }) => {
   const [selectedDropdownValue, setSelectedDropdownValue] = useState(
@@ -58,9 +60,11 @@ const SearchForm: React.FC<SearchFormProps> = ({
           handleDropdownChange(newSelection)
         }
       />
-      <Button type="primary" disabled={disabled}>
-        {label}
-      </Button>
+      {showButton && (
+        <Button type="primary" disabled={disabled}>
+          {label}
+        </Button>
+      )}
     </form>
   );
 };
