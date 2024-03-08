@@ -48,7 +48,8 @@ export const externalDataResource = Resource<
     if (record.workspace_id) {
       return {
         ...omit(record, 'workspace_id'),
-        workspaceId: record.workspace_id,
+        owner: 'WORKSPACE',
+        ownerId: record.workspace_id,
         // Sub resolvers will find these.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         access: {} as any,
@@ -59,7 +60,8 @@ export const externalDataResource = Resource<
     if (record.padId) {
       return {
         ...record,
-        padId: record.padId,
+        owner: 'PAD',
+        ownerId: record.padId,
         // Sub resolvers will find these.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         access: {} as any,

@@ -69,7 +69,20 @@ export type CreditsPlan = {
   title?: Maybe<Scalars['String']['output']>;
 };
 
-export type ExternalDataSource = PadExternalDataSource | WorkspaceExternalDataSource;
+export type ExternalDataSource = {
+  __typename?: 'ExternalDataSource';
+  access: ResourceAccess;
+  authUrl?: Maybe<Scalars['String']['output']>;
+  dataSourceName?: Maybe<Scalars['String']['output']>;
+  dataUrl?: Maybe<Scalars['String']['output']>;
+  externalId?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  keys: Array<ExternalKey>;
+  name: Scalars['String']['output'];
+  owner: ExternalDataSourceOwnership;
+  ownerId: Scalars['String']['output'];
+  provider: ExternalProvider;
+};
 
 export type ExternalDataSourceCreateInput = {
   dataSourceName?: InputMaybe<Scalars['String']['input']>;
@@ -79,6 +92,10 @@ export type ExternalDataSourceCreateInput = {
   provider: ExternalProvider;
   workspaceId?: InputMaybe<Scalars['String']['input']>;
 };
+
+export type ExternalDataSourceOwnership =
+  | 'PAD'
+  | 'WORKSPACE';
 
 export type ExternalDataSourceUpdateInput = {
   dataSourceName?: InputMaybe<Scalars['String']['input']>;
@@ -569,20 +586,6 @@ export type PadConnectionParams = {
   __typename?: 'PadConnectionParams';
   token: Scalars['String']['output'];
   url: Scalars['String']['output'];
-};
-
-export type PadExternalDataSource = {
-  __typename?: 'PadExternalDataSource';
-  access: ResourceAccess;
-  authUrl?: Maybe<Scalars['String']['output']>;
-  dataSourceName?: Maybe<Scalars['String']['output']>;
-  dataUrl?: Maybe<Scalars['String']['output']>;
-  externalId?: Maybe<Scalars['String']['output']>;
-  id: Scalars['ID']['output'];
-  keys: Array<ExternalKey>;
-  name: Scalars['String']['output'];
-  padId: Scalars['String']['output'];
-  provider: ExternalProvider;
 };
 
 export type PadInput = {
@@ -1080,20 +1083,6 @@ export type WorkspaceExecutedQuery = {
   workspace?: Maybe<Workspace>;
 };
 
-export type WorkspaceExternalDataSource = {
-  __typename?: 'WorkspaceExternalDataSource';
-  access: ResourceAccess;
-  authUrl?: Maybe<Scalars['String']['output']>;
-  dataSourceName?: Maybe<Scalars['String']['output']>;
-  dataUrl?: Maybe<Scalars['String']['output']>;
-  externalId?: Maybe<Scalars['String']['output']>;
-  id: Scalars['ID']['output'];
-  keys: Array<ExternalKey>;
-  name: Scalars['String']['output'];
-  provider: ExternalProvider;
-  workspaceId: Scalars['String']['output'];
-};
-
 export type WorkspaceInput = {
   name: Scalars['String']['input'];
 };
@@ -1187,7 +1176,6 @@ export type DirectiveResolverFn<TResult = {}, TParent = {}, TContext = {}, TArgs
 
 /** Mapping of union types */
 export type ResolversUnionTypes<RefType extends Record<string, unknown>> = {
-  ExternalDataSource: ( PadExternalDataSource ) | ( WorkspaceExternalDataSource );
   Pageable: ( SharedResource );
 };
 
@@ -1201,8 +1189,9 @@ export type ResolversTypes = {
   CreditPricePlan: ResolverTypeWrapper<CreditPricePlan>;
   CreditsPlan: ResolverTypeWrapper<CreditsPlan>;
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
-  ExternalDataSource: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['ExternalDataSource']>;
+  ExternalDataSource: ResolverTypeWrapper<ExternalDataSource>;
   ExternalDataSourceCreateInput: ExternalDataSourceCreateInput;
+  ExternalDataSourceOwnership: ExternalDataSourceOwnership;
   ExternalDataSourceUpdateInput: ExternalDataSourceUpdateInput;
   ExternalKey: ResolverTypeWrapper<ExternalKey>;
   ExternalProvider: ExternalProvider;
@@ -1220,7 +1209,6 @@ export type ResolversTypes = {
   Pad: ResolverTypeWrapper<Pad>;
   PadChanges: ResolverTypeWrapper<PadChanges>;
   PadConnectionParams: ResolverTypeWrapper<PadConnectionParams>;
-  PadExternalDataSource: ResolverTypeWrapper<PadExternalDataSource>;
   PadInput: PadInput;
   PadSnapshot: ResolverTypeWrapper<PadSnapshot>;
   PageInput: PageInput;
@@ -1272,7 +1260,6 @@ export type ResolversTypes = {
   Workspace: ResolverTypeWrapper<Workspace>;
   WorkspaceAccess: ResolverTypeWrapper<WorkspaceAccess>;
   WorkspaceExecutedQuery: ResolverTypeWrapper<WorkspaceExecutedQuery>;
-  WorkspaceExternalDataSource: ResolverTypeWrapper<WorkspaceExternalDataSource>;
   WorkspaceInput: WorkspaceInput;
   WorkspaceSubscription: ResolverTypeWrapper<WorkspaceSubscription>;
   WorkspacesChanges: ResolverTypeWrapper<WorkspacesChanges>;
@@ -1287,7 +1274,7 @@ export type ResolversParentTypes = {
   CreditPricePlan: CreditPricePlan;
   CreditsPlan: CreditsPlan;
   DateTime: Scalars['DateTime']['output'];
-  ExternalDataSource: ResolversUnionTypes<ResolversParentTypes>['ExternalDataSource'];
+  ExternalDataSource: ExternalDataSource;
   ExternalDataSourceCreateInput: ExternalDataSourceCreateInput;
   ExternalDataSourceUpdateInput: ExternalDataSourceUpdateInput;
   ExternalKey: ExternalKey;
@@ -1303,7 +1290,6 @@ export type ResolversParentTypes = {
   Pad: Pad;
   PadChanges: PadChanges;
   PadConnectionParams: PadConnectionParams;
-  PadExternalDataSource: PadExternalDataSource;
   PadInput: PadInput;
   PadSnapshot: PadSnapshot;
   PageInput: PageInput;
@@ -1350,7 +1336,6 @@ export type ResolversParentTypes = {
   Workspace: Workspace;
   WorkspaceAccess: WorkspaceAccess;
   WorkspaceExecutedQuery: WorkspaceExecutedQuery;
-  WorkspaceExternalDataSource: WorkspaceExternalDataSource;
   WorkspaceInput: WorkspaceInput;
   WorkspaceSubscription: WorkspaceSubscription;
   WorkspacesChanges: WorkspacesChanges;
@@ -1402,7 +1387,18 @@ export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversT
 }
 
 export type ExternalDataSourceResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ExternalDataSource'] = ResolversParentTypes['ExternalDataSource']> = {
-  __resolveType: TypeResolveFn<'PadExternalDataSource' | 'WorkspaceExternalDataSource', ParentType, ContextType>;
+  access?: Resolver<ResolversTypes['ResourceAccess'], ParentType, ContextType>;
+  authUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  dataSourceName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  dataUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  externalId?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  keys?: Resolver<Array<ResolversTypes['ExternalKey']>, ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  owner?: Resolver<ResolversTypes['ExternalDataSourceOwnership'], ParentType, ContextType>;
+  ownerId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  provider?: Resolver<ResolversTypes['ExternalProvider'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type ExternalKeyResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ExternalKey'] = ResolversParentTypes['ExternalKey']> = {
@@ -1522,20 +1518,6 @@ export type PadChangesResolvers<ContextType = GraphqlContext, ParentType extends
 export type PadConnectionParamsResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadConnectionParams'] = ResolversParentTypes['PadConnectionParams']> = {
   token?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type PadExternalDataSourceResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadExternalDataSource'] = ResolversParentTypes['PadExternalDataSource']> = {
-  access?: Resolver<ResolversTypes['ResourceAccess'], ParentType, ContextType>;
-  authUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  dataSourceName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  dataUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  externalId?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  keys?: Resolver<Array<ResolversTypes['ExternalKey']>, ParentType, ContextType>;
-  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  padId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  provider?: Resolver<ResolversTypes['ExternalProvider'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1864,20 +1846,6 @@ export type WorkspaceExecutedQueryResolvers<ContextType = GraphqlContext, Parent
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type WorkspaceExternalDataSourceResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['WorkspaceExternalDataSource'] = ResolversParentTypes['WorkspaceExternalDataSource']> = {
-  access?: Resolver<ResolversTypes['ResourceAccess'], ParentType, ContextType>;
-  authUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  dataSourceName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  dataUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  externalId?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  keys?: Resolver<Array<ResolversTypes['ExternalKey']>, ParentType, ContextType>;
-  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  provider?: Resolver<ResolversTypes['ExternalProvider'], ParentType, ContextType>;
-  workspaceId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
 export type WorkspaceSubscriptionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['WorkspaceSubscription'] = ResolversParentTypes['WorkspaceSubscription']> = {
   credits?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -1912,7 +1880,6 @@ export type Resolvers<ContextType = GraphqlContext> = {
   Pad?: PadResolvers<ContextType>;
   PadChanges?: PadChangesResolvers<ContextType>;
   PadConnectionParams?: PadConnectionParamsResolvers<ContextType>;
-  PadExternalDataSource?: PadExternalDataSourceResolvers<ContextType>;
   PadSnapshot?: PadSnapshotResolvers<ContextType>;
   Pageable?: PageableResolvers<ContextType>;
   PagedPadResult?: PagedPadResultResolvers<ContextType>;
@@ -1951,7 +1918,6 @@ export type Resolvers<ContextType = GraphqlContext> = {
   Workspace?: WorkspaceResolvers<ContextType>;
   WorkspaceAccess?: WorkspaceAccessResolvers<ContextType>;
   WorkspaceExecutedQuery?: WorkspaceExecutedQueryResolvers<ContextType>;
-  WorkspaceExternalDataSource?: WorkspaceExternalDataSourceResolvers<ContextType>;
   WorkspaceSubscription?: WorkspaceSubscriptionResolvers<ContextType>;
   WorkspacesChanges?: WorkspacesChangesResolvers<ContextType>;
 };

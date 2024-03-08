@@ -88,37 +88,33 @@ const resolvers: Resolvers = {
     shareExternalDataSourceWithEmail: externalDataResource.shareWithEmail,
   },
 
-  PadExternalDataSource: {
+  ExternalDataSource: {
     access: externalDataResource.access,
     keys: async (externalDataSource) => {
       const data = await tables();
-      return (
-        await data.externaldatasourcekeys.query({
-          IndexName: 'byResource',
-          KeyConditionExpression: 'resource_uri = :resource_uri',
-          ExpressionAttributeValues: {
-            ':resource_uri': `/pads/${externalDataSource.padId}`,
-          },
-        })
-      ).Items;
-    },
-    dataUrl: (d) => dataUrlFor(d),
-    authUrl: (d) => authUrlFor(d),
-  },
+      if (externalDataSource.owner === 'PAD') {
+        return (
+          await data.externaldatasourcekeys.query({
+            IndexName: 'byResource',
+            KeyConditionExpression: 'resource_uri = :resource_uri',
+            ExpressionAttributeValues: {
+              ':resource_uri': `/pads/${externalDataSource.ownerId}`,
+            },
+          })
+        ).Items;
+      } else if (externalDataSource.owner === 'WORKSPACE') {
+        return (
+          await data.externaldatasourcekeys.query({
+            IndexName: 'byResource',
+            KeyConditionExpression: 'resource_uri = :resource_uri',
+            ExpressionAttributeValues: {
+              ':resource_uri': `/workspaces/${externalDataSource.ownerId}`,
+            },
+          })
+        ).Items;
+      }
 
-  WorkspaceExternalDataSource: {
-    access: externalDataResource.access,
-    keys: async (externalDataSource) => {
-      const data = await tables();
-      return (
-        await data.externaldatasourcekeys.query({
-          IndexName: 'byResource',
-          KeyConditionExpression: 'resource_uri = :resource_uri',
-          ExpressionAttributeValues: {
-            ':resource_uri': `/workspace/${externalDataSource.workspaceId}`,
-          },
-        })
-      ).Items;
+      throw new Error('Unreachable');
     },
     dataUrl: (d) => dataUrlFor(d),
     authUrl: (d) => authUrlFor(d),

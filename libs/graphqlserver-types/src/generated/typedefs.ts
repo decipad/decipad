@@ -96,7 +96,12 @@ input ExternalDataSourceUpdateInput {
   externalId: String
 }
 
-type PadExternalDataSource {
+enum ExternalDataSourceOwnership {
+  PAD
+  WORKSPACE
+}
+
+type ExternalDataSource {
   id: ID!
   name: String!
   dataSourceName: String
@@ -104,27 +109,13 @@ type PadExternalDataSource {
   dataUrl: String
   authUrl: String
   externalId: String
+
   access: ResourceAccess!
   keys: [ExternalKey!]!
 
-  padId: String!
+  owner: ExternalDataSourceOwnership!
+  ownerId: String!
 }
-
-type WorkspaceExternalDataSource {
-  id: ID!
-  name: String!
-  dataSourceName: String
-  provider: ExternalProvider!
-  dataUrl: String
-  authUrl: String
-  externalId: String
-  access: ResourceAccess!
-  keys: [ExternalKey!]!
-
-  workspaceId: String!
-}
-
-union ExternalDataSource = WorkspaceExternalDataSource | PadExternalDataSource
 
 extend type Query {
   getExternalDataSource(id: ID!): ExternalDataSource!
