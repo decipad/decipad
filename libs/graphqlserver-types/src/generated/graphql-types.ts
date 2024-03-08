@@ -71,11 +71,22 @@ export type CreditsPlan = {
 
 export type ExternalDataSource = PadExternalDataSource | WorkspaceExternalDataSource;
 
-export type ExternalDataSourceCreateInput = {
+export type ExternalDataSourceCreateInput = ExternalDataSourceCreateInputPad | ExternalDataSourceCreateInputWorkspace;
+
+export type ExternalDataSourceCreateInputPad = {
+  dataSourceName?: InputMaybe<Scalars['String']['input']>;
+  externalId: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+  padId: Scalars['String']['input'];
+  provider: ExternalProvider;
+};
+
+export type ExternalDataSourceCreateInputWorkspace = {
   dataSourceName?: InputMaybe<Scalars['String']['input']>;
   externalId: Scalars['String']['input'];
   name: Scalars['String']['input'];
   provider: ExternalProvider;
+  workspaceId: Scalars['String']['input'];
 };
 
 export type ExternalDataSourceUpdateInput = {
@@ -139,7 +150,6 @@ export type Mutation = {
   attachFileToPad?: Maybe<Attachment>;
   claimNotebook?: Maybe<Pad>;
   createExternalDataSource?: Maybe<ExternalDataSource>;
-  createExternalDataSourceWorkspace?: Maybe<ExternalDataSource>;
   createLogs?: Maybe<Scalars['Boolean']['output']>;
   createOrUpdateSnapshot: Scalars['Boolean']['output'];
   createPad: Pad;
@@ -223,13 +233,6 @@ export type MutationClaimNotebookArgs = {
 
 export type MutationCreateExternalDataSourceArgs = {
   dataSource: ExternalDataSourceCreateInput;
-  padId: Scalars['String']['input'];
-};
-
-
-export type MutationCreateExternalDataSourceWorkspaceArgs = {
-  dataSource: ExternalDataSourceCreateInput;
-  workspaceId: Scalars['String']['input'];
 };
 
 
@@ -1194,6 +1197,7 @@ export type DirectiveResolverFn<TResult = {}, TParent = {}, TContext = {}, TArgs
 /** Mapping of union types */
 export type ResolversUnionTypes<RefType extends Record<string, unknown>> = {
   ExternalDataSource: ( PadExternalDataSource ) | ( WorkspaceExternalDataSource );
+  ExternalDataSourceCreateInput: ( ExternalDataSourceCreateInputPad ) | ( ExternalDataSourceCreateInputWorkspace );
   Pageable: ( SharedResource );
 };
 
@@ -1208,7 +1212,9 @@ export type ResolversTypes = {
   CreditsPlan: ResolverTypeWrapper<CreditsPlan>;
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
   ExternalDataSource: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['ExternalDataSource']>;
-  ExternalDataSourceCreateInput: ExternalDataSourceCreateInput;
+  ExternalDataSourceCreateInput: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['ExternalDataSourceCreateInput']>;
+  ExternalDataSourceCreateInputPad: ExternalDataSourceCreateInputPad;
+  ExternalDataSourceCreateInputWorkspace: ExternalDataSourceCreateInputWorkspace;
   ExternalDataSourceUpdateInput: ExternalDataSourceUpdateInput;
   ExternalKey: ResolverTypeWrapper<ExternalKey>;
   ExternalProvider: ExternalProvider;
@@ -1294,7 +1300,9 @@ export type ResolversParentTypes = {
   CreditsPlan: CreditsPlan;
   DateTime: Scalars['DateTime']['output'];
   ExternalDataSource: ResolversUnionTypes<ResolversParentTypes>['ExternalDataSource'];
-  ExternalDataSourceCreateInput: ExternalDataSourceCreateInput;
+  ExternalDataSourceCreateInput: ResolversUnionTypes<ResolversParentTypes>['ExternalDataSourceCreateInput'];
+  ExternalDataSourceCreateInputPad: ExternalDataSourceCreateInputPad;
+  ExternalDataSourceCreateInputWorkspace: ExternalDataSourceCreateInputWorkspace;
   ExternalDataSourceUpdateInput: ExternalDataSourceUpdateInput;
   ExternalKey: ExternalKey;
   Float: Scalars['Float']['output'];
@@ -1411,6 +1419,10 @@ export type ExternalDataSourceResolvers<ContextType = GraphqlContext, ParentType
   __resolveType: TypeResolveFn<'PadExternalDataSource' | 'WorkspaceExternalDataSource', ParentType, ContextType>;
 };
 
+export type ExternalDataSourceCreateInputResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ExternalDataSourceCreateInput'] = ResolversParentTypes['ExternalDataSourceCreateInput']> = {
+  __resolveType: TypeResolveFn<'ExternalDataSourceCreateInputPad' | 'ExternalDataSourceCreateInputWorkspace', ParentType, ContextType>;
+};
+
 export type ExternalKeyResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ExternalKey'] = ResolversParentTypes['ExternalKey']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   expiresAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
@@ -1432,8 +1444,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   addTagToPad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationAddTagToPadArgs, 'padId' | 'tag'>>;
   attachFileToPad?: Resolver<Maybe<ResolversTypes['Attachment']>, ParentType, ContextType, RequireFields<MutationAttachFileToPadArgs, 'handle'>>;
   claimNotebook?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<MutationClaimNotebookArgs, 'notebookId'>>;
-  createExternalDataSource?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationCreateExternalDataSourceArgs, 'dataSource' | 'padId'>>;
-  createExternalDataSourceWorkspace?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationCreateExternalDataSourceWorkspaceArgs, 'dataSource' | 'workspaceId'>>;
+  createExternalDataSource?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationCreateExternalDataSourceArgs, 'dataSource'>>;
   createLogs?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationCreateLogsArgs, 'input'>>;
   createOrUpdateSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateOrUpdateSnapshotArgs, 'params'>>;
   createPad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationCreatePadArgs, 'pad' | 'workspaceId'>>;
@@ -1912,6 +1923,7 @@ export type Resolvers<ContextType = GraphqlContext> = {
   CreditsPlan?: CreditsPlanResolvers<ContextType>;
   DateTime?: GraphQLScalarType;
   ExternalDataSource?: ExternalDataSourceResolvers<ContextType>;
+  ExternalDataSourceCreateInput?: ExternalDataSourceCreateInputResolvers<ContextType>;
   ExternalKey?: ExternalKeyResolvers<ContextType>;
   KeyValue?: KeyValueResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;

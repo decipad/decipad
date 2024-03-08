@@ -80,11 +80,22 @@ type ExternalKey {
   lastUsedAt: DateTime
 }
 
-input ExternalDataSourceCreateInput {
+input ExternalDataSourceCreateInputPad {
   name: String!
   provider: ExternalProvider!
   externalId: String!
   dataSourceName: String
+
+  padId: String!
+}
+
+input ExternalDataSourceCreateInputWorkspace {
+  name: String!
+  provider: ExternalProvider!
+  externalId: String!
+  dataSourceName: String
+
+  workspaceId: String!
 }
 
 input ExternalDataSourceUpdateInput {
@@ -121,6 +132,10 @@ type WorkspaceExternalDataSource {
   workspaceId: String!
 }
 
+union ExternalDataSourceCreateInput =
+    ExternalDataSourceCreateInputPad
+  | ExternalDataSourceCreateInputWorkspace
+
 union ExternalDataSource = WorkspaceExternalDataSource | PadExternalDataSource
 
 extend type Query {
@@ -133,12 +148,6 @@ extend type Query {
 extend type Mutation {
   createExternalDataSource(
     dataSource: ExternalDataSourceCreateInput!
-    padId: String!
-  ): ExternalDataSource
-
-  createExternalDataSourceWorkspace(
-    dataSource: ExternalDataSourceCreateInput!
-    workspaceId: String!
   ): ExternalDataSource
 
   removeExternalDataSource(id: ID!): Boolean

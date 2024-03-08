@@ -5,11 +5,11 @@ import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
 import {
   ExternalDataSource,
+  ExternalDataSourceCreateInput,
   ExternalDataSourceUpdateInput,
   ExternalProvider,
 } from '@decipad/graphqlserver-types';
 import omit from 'lodash.omit';
-import { ExternalDataSourceCreateInput } from '@decipad/graphql-client';
 
 const isDatabaseSource = new Set<ExternalProvider>([
   'postgresql',
@@ -69,23 +69,34 @@ export const externalDataResource = Resource<
 
     throw new Error('Impossible branch');
   },
-  newRecordFrom: ({
-    name,
-    padId,
-    workspace_id: workspaceId,
-    provider,
-    externalId,
-    dataSourceName,
-  }) => {
+  newRecordFrom: (record) => {
+    const { name, provider, externalId, dataSourceName } = record;
+
     const eds: ExternalDataSourceRecord = {
       id: nanoid(),
       name,
-      padId: padId as string,
-      workspace_id: workspaceId as string,
+      padId: undefined,
+      workspace_id: undefined,
       provider: provider as ExternalDataSourceRecord['provider'],
       externalId,
       dataSourceName: dataSourceName!,
     };
+
+    //
+    // GraphQL doesnt support string literal or
+    // discriminent unions, which we use in typescript for unions
+    //
+    // So we have to manually check keys.
+    // You'll notice `record.padId` gets type `string`, so we know this is working
+    // Otherwise it will have type `unknown`
+    //
+
+    if ('padId' in record) {
+      eds.padId = record.padId;
+    } else if ('workspaceId' in record) {
+      eds.workspace_id = record.workspaceId;
+    }
+
     return eds;
   },
   updateRecordFrom: (record, { dataSource }) => {
