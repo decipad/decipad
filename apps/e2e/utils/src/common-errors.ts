@@ -45,10 +45,18 @@ export const checkForErrorsStep = (
         .soft(await page.getByTestId('error-block').count(), `broken blocks`)
         .toBe(0);
 
-      // See if it has results that didn't load or magic errors
+      // See if it has results that didn't load or magic errors, the code base uses loading-results & loading-animation
       expect
         .soft(
           await page.getByTestId('loading-results').count(),
+          `loading blocks`
+        )
+        .toBe(0);
+
+      // check if inline numbers or integrations get stuck loading, the code base uses loading-results & loading-animation
+      expect
+        .soft(
+          await page.getByTestId('loading-animation').count(),
           `loading blocks`
         )
         .toBe(0);
