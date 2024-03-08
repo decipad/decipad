@@ -38,6 +38,7 @@ export type Attachment = {
 export type CheckoutSessionInfo = {
   __typename?: 'CheckoutSessionInfo';
   clientSecret?: Maybe<Scalars['String']['output']>;
+  id?: Maybe<Scalars['ID']['output']>;
 };
 
 export type CreateAttachmentForm = {
@@ -1520,7 +1521,7 @@ export type GetStripeCheckoutSessionInfoQueryVariables = Exact<{
 }>;
 
 
-export type GetStripeCheckoutSessionInfoQuery = { __typename?: 'Query', getStripeCheckoutSessionInfo?: { __typename?: 'CheckoutSessionInfo', clientSecret?: string | null } | null };
+export type GetStripeCheckoutSessionInfoQuery = { __typename?: 'Query', getStripeCheckoutSessionInfo?: { __typename?: 'CheckoutSessionInfo', id?: string | null, clientSecret?: string | null } | null };
 
 export type GetSubscriptionsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2500,6 +2501,7 @@ export function useGetNotionQuery(options: Omit<Urql.UseQueryArgs<GetNotionQuery
 export const GetStripeCheckoutSessionInfoDocument = gql`
     query getStripeCheckoutSessionInfo($priceId: ID!, $workspaceId: ID!) {
   getStripeCheckoutSessionInfo(priceId: $priceId, workspaceId: $workspaceId) {
+    id
     clientSecret
   }
 }
@@ -2718,7 +2720,8 @@ export type GraphCacheResolvers = {
     userId?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['String'] | string>
   },
   CheckoutSessionInfo?: {
-    clientSecret?: GraphCacheResolver<WithTypename<CheckoutSessionInfo>, Record<string, never>, Scalars['String'] | string>
+    clientSecret?: GraphCacheResolver<WithTypename<CheckoutSessionInfo>, Record<string, never>, Scalars['String'] | string>,
+    id?: GraphCacheResolver<WithTypename<CheckoutSessionInfo>, Record<string, never>, Scalars['ID'] | string>
   },
   CreateAttachmentForm?: {
     fields?: GraphCacheResolver<WithTypename<CreateAttachmentForm>, Record<string, never>, Array<WithTypename<KeyValue> | string>>,
@@ -3201,7 +3204,8 @@ export type GraphCacheUpdaters = {
     userId?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>
   },
   CheckoutSessionInfo?: {
-    clientSecret?: GraphCacheUpdateResolver<Maybe<WithTypename<CheckoutSessionInfo>>, Record<string, never>>
+    clientSecret?: GraphCacheUpdateResolver<Maybe<WithTypename<CheckoutSessionInfo>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<CheckoutSessionInfo>>, Record<string, never>>
   },
   CreateAttachmentForm?: {
     fields?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateAttachmentForm>>, Record<string, never>>,

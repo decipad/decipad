@@ -1,5 +1,5 @@
 import { Modal } from '../../molecules';
-import { ComponentProps, Suspense, useMemo, useState } from 'react';
+import { ComponentProps, useMemo, useState } from 'react';
 import { useStripePlans } from '@decipad/react-utils';
 import * as Styled from './styles';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -9,12 +9,12 @@ import { getAnalytics } from '@decipad/client-events';
 import { useAiUsage } from '@decipad/react-contexts';
 import { SubscriptionPlansList } from './SubscriptionPlansList';
 import { SubscriptionPayment } from './SubscriptionPayment';
-import { SubscriptionPaymentFallback } from './SubscriptionPaymentFallback';
 import { useClient } from 'urql';
 import {
   GetWorkspaceByIdDocument,
   GetWorkspaceByIdQuery,
   GetWorkspaceByIdQueryVariables,
+  GetStripeCheckoutSessionInfoDocument,
 } from '@decipad/graphql-client';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
@@ -64,10 +64,26 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   }, [selectedPlan, currentPlan, isCreatingNewWorkspace]);
 
   const [currentStage, setCurrentStage] = useState('choose-plan');
+  const [clientSecret, setClientSecret] = useState('');
 
   const selectPlanInfo = useMemo(() => {
     return plans.find((p) => p?.key === selectedPlan);
   }, [selectedPlan, plans]);
+
+  const fetchBillingInfo = async (priceId: string, workspaceId: string) => {
+    try {
+      await client
+        .query(GetStripeCheckoutSessionInfoDocument, { priceId, workspaceId })
+        .toPromise()
+        .then((result) => {
+          const { clientSecret } = result.data?.getStripeCheckoutSessionInfo;
+          setClientSecret(clientSecret);
+          setCurrentStage('make-payment');
+        });
+    } catch (error) {
+      console.error('Error fetching billing info:', error);
+    }
+  };
 
   const onConfirmPayment = (paymentStatus: string) => {
     const aiCreditsPlan = Number(selectPlanInfo?.credits) || 0;
@@ -134,7 +150,11 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
           setSelectedPlan={setSelectedPlan}
           selectedPlan={selectedPlan}
           currentPlan={currentPlan}
-          handleBillingButton={() => setCurrentStage('make-payment')}
+          handleBillingButton={() => {
+            if (selectPlanInfo?.id) {
+              fetchBillingInfo(selectPlanInfo?.id, workspaceId);
+            }
+          }}
           handleBackButton={onClose}
           canProceed={canProceed}
           workspaceId={workspaceId}
@@ -146,9 +166,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
     case 'make-payment': {
       modalContent = selectPlanInfo ? (
         <SubscriptionPayment
-          selectedPlan={selectPlanInfo}
           handlePaymentButton={onConfirmPayment}
-          workspaceId={workspaceId}
+          clientSecret={clientSecret}
         />
       ) : (
         <></>
@@ -164,9 +183,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
   return (
     <Modal defaultOpen={true} onClose={onClose} title={paywallTitle}>
-      <Suspense fallback={<SubscriptionPaymentFallback />}>
-        <Styled.PaywallContainer>{modalContent}</Styled.PaywallContainer>
-      </Suspense>
+      <Styled.PaywallContainer>{modalContent}</Styled.PaywallContainer>
     </Modal>
   );
 };

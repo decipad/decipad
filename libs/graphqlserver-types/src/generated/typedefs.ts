@@ -421,6 +421,7 @@ type SubscriptionPlan {
 
 type CheckoutSessionInfo {
   clientSecret: String
+  id: ID
 }
 
 extend type Query {

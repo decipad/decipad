@@ -37,6 +37,7 @@ export type Attachment = {
 export type CheckoutSessionInfo = {
   __typename?: 'CheckoutSessionInfo';
   clientSecret?: Maybe<Scalars['String']['output']>;
+  id?: Maybe<Scalars['ID']['output']>;
 };
 
 export type CreateAttachmentForm = {
@@ -1367,6 +1368,7 @@ export type AttachmentResolvers<ContextType = GraphqlContext, ParentType extends
 
 export type CheckoutSessionInfoResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['CheckoutSessionInfo'] = ResolversParentTypes['CheckoutSessionInfo']> = {
   clientSecret?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  id?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 

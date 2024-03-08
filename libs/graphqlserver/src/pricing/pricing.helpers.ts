@@ -181,6 +181,7 @@ export const getStripeCheckoutSession: QueryResolvers['getStripeCheckoutSessionI
       });
 
     return {
+      id: checkoutSession.id,
       clientSecret: checkoutSession.client_secret,
     } as CheckoutSessionInfo;
   };

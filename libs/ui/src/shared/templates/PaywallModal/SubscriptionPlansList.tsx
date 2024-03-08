@@ -2,7 +2,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import { FC, useState } from 'react';
 import * as Styled from './styles';
-import { Button, Link } from '../../atoms';
+import { Button, Link, Spinner } from '../../atoms';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 
@@ -141,6 +141,7 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
           }}
         >
           {billingButtonTitle}
+          {isStripeInfoLoading && <Spinner />}
         </Button>
 
         <Button type="secondary" onClick={handleBackButton}>

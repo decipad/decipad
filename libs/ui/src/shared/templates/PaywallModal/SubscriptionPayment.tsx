@@ -25,24 +25,16 @@ interface SubscriptionPlan {
 }
 
 interface SubscriptionPaymentProps {
-  selectedPlan: SubscriptionPlan;
-  workspaceId: string;
+  clientSecret: string;
   handlePaymentButton: (paymentStatus: string) => void;
 }
 
 export const SubscriptionPayment: FC<SubscriptionPaymentProps> = ({
-  selectedPlan,
-  workspaceId,
   handlePaymentButton,
+  clientSecret,
 }) => {
   const stripePromise = loadStripe(env.VITE_STRIPE_API_KEY);
 
-  const [stripeResult] = useGetStripeCheckoutSessionInfoQuery({
-    variables: { priceId: selectedPlan.id, workspaceId },
-  });
-
-  const clientSecret =
-    stripeResult.data?.getStripeCheckoutSessionInfo?.clientSecret || '';
   const stripeOptions = {
     clientSecret,
     onComplete: () => {
