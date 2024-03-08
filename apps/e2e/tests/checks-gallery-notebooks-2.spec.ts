@@ -47,7 +47,10 @@ for (const file of jsonFiles) {
           testUser.page.getByTestId('loading-animation'),
           `loading blocks visible`
         ).toBeHidden();
-      }).toPass();
+      }).toPass({
+        intervals: [4_000],
+        timeout: 20_000,
+      });
     });
   });
 }
