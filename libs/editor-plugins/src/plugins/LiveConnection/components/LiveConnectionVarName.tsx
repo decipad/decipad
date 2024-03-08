@@ -4,7 +4,7 @@ import {
 } from '@decipad/editor-components';
 
 import {
-  useGlobalParentNodeEntry,
+  useParentNodeEntry,
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
 import {
@@ -58,7 +58,7 @@ export const LiveConnectionVarName: PlateComponent = ({
   assertElementType(element, ELEMENT_LIVE_CONNECTION_VARIABLE_NAME);
   const editor: MyEditor = useMyEditorRef();
   const path = findNodePath(editor, element);
-  const parentEntry = useGlobalParentNodeEntry(element);
+  const parentEntry = useParentNodeEntry(element);
   const parentElem = parentEntry?.[0];
   const parentPath = parentEntry?.[1];
 
