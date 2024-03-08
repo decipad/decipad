@@ -51,7 +51,7 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
 }) => {
   const navigate = useNavigate();
 
-  const [isStripeInfoLoading, setStripeInfoLoading] = useState(true);
+  const [isStripeInfoLoading, setStripeInfoLoading] = useState(false);
   const [billingButtonTitle, setBillingButtonTitle] = useState(
     'Continue to billing'
   );

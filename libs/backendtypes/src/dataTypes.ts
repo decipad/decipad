@@ -263,6 +263,7 @@ export interface SubscriptionPlan {
 }
 
 export interface CheckoutSessionInfo {
+  id: string;
   clientSecret: string;
 }
 
