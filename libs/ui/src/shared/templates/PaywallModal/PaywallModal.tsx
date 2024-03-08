@@ -1,25 +1,22 @@
-import { Modal } from '../../molecules';
-import { ComponentProps, useMemo, useState } from 'react';
-import { useStripePlans } from '@decipad/react-utils';
-import * as Styled from './styles';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import { useRouteParams } from 'typesafe-routes/react-router';
-import { workspaces } from '@decipad/routing';
 import { getAnalytics } from '@decipad/client-events';
-import { useAiUsage } from '@decipad/react-contexts';
-import { SubscriptionPlansList } from './SubscriptionPlansList';
-import { SubscriptionPayment } from './SubscriptionPayment';
-import { useClient } from 'urql';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
+  GetStripeCheckoutSessionInfoDocument,
   GetWorkspaceByIdDocument,
   GetWorkspaceByIdQuery,
   GetWorkspaceByIdQueryVariables,
-  GetStripeCheckoutSessionInfoDocument,
 } from '@decipad/graphql-client';
-<<<<<<< HEAD
-=======
+import { useAiUsage } from '@decipad/react-contexts';
+import { useStripePlans } from '@decipad/react-utils';
+import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
->>>>>>> main
+import { ComponentProps, useMemo, useState } from 'react';
+import { useRouteParams } from 'typesafe-routes/react-router';
+import { useClient } from 'urql';
+import { Modal } from '../../molecules';
+import { SubscriptionPayment } from './SubscriptionPayment';
+import { SubscriptionPlansList } from './SubscriptionPlansList';
+import * as Styled from './styles';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   workspaceId: string;
@@ -93,11 +90,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
     }
   };
 
-<<<<<<< HEAD
-=======
   const toast = useToast();
 
->>>>>>> main
   const onConfirmPayment = (paymentStatus: string) => {
     const aiCreditsPlan = Number(selectPlanInfo?.credits) || 0;
     if (paymentStatus === 'success') {
@@ -121,17 +115,11 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
             if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
               increaseQuotaLimit(aiCreditsPlan);
             }
-<<<<<<< HEAD
-          });
-      }, 2000);
-      setCurrentStage('confirm-payment');
-=======
             toast.success(
               `Workspace upgraded to ${selectPlanInfo?.title} plan`
             );
           });
       }, 2000);
->>>>>>> main
 
       if (analytics) {
         analytics.track('Purchase', {
@@ -203,9 +191,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   }
 
   return (
-<<<<<<< HEAD
-    <Modal defaultOpen={true} onClose={onClose} title={paywallTitle}>
-=======
     <Modal
       defaultOpen={true}
       onClose={onClose}
@@ -215,7 +200,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
         transform: 'translate(-50%, 0)',
       }}
     >
->>>>>>> main
       <Styled.PaywallContainer>{modalContent}</Styled.PaywallContainer>
     </Modal>
   );
