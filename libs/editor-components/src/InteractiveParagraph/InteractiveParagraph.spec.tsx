@@ -55,7 +55,13 @@ beforeEach(() => {
       }}
     >
       <AnnotationsContext.Provider
-        value={{ setExpandedBlockId: () => {} } as any}
+        value={{
+          annotations: [],
+          articleRef: { current: null },
+          scenarioId: null,
+          expandedBlockId: null,
+          setExpandedBlockId: () => {},
+        }}
       >
         <ToastDisplay>
           <BrowserRouter>
