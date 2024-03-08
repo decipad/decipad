@@ -24,6 +24,7 @@ export interface DataViewHeader extends BaseElement {
     | 'sum'
     | 'stddev';
   rounding?: string;
+  filter?: DataViewFilter;
   name: string;
   label: string;
   children: [EmptyText];
@@ -49,3 +50,8 @@ export interface DataViewElement extends BaseElement {
   color?: string;
   icon?: string;
 }
+
+export type DataViewFilter = {
+  operation: 'in';
+  indexOrIndices: number[];
+};

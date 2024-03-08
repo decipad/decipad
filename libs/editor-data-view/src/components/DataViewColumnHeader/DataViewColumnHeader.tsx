@@ -27,9 +27,9 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
   element,
   overridePath,
 }) => {
-  const { columns } = useDataViewContext();
   assertElementType(element, ELEMENT_DATA_VIEW_TH);
   const editor = useMyEditorRef();
+  const { columns } = useDataViewContext();
   const { dragSource, dragPreview } = useDragColumn(
     editor,
     element,
@@ -99,6 +99,13 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
     'DataViewColumnHeader'
   );
 
+  const onFilterChange = usePathMutatorCallback(
+    editor,
+    path,
+    'filter',
+    'DataViewColumnHeader'
+  );
+
   return (
     <UIDataViewColumnHeader
       name={columnName}
@@ -121,6 +128,8 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
       rotate={dataView?.rotate ?? false}
       columns={columns}
       columnIndex={actualPath?.at(2)}
+      onFilterChange={onFilterChange}
+      selectedFilter={element.filter}
     >
       {children}
     </UIDataViewColumnHeader>

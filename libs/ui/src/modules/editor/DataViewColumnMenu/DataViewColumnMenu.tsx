@@ -5,7 +5,7 @@ import { Divider, MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
 import { Aggregate, Caret, Cluster, Trash } from '../../../icons';
 import { cssVar } from '../../../primitives';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
-import { TableCellType } from '@decipad/editor-types';
+import { DataViewFilter, TableCellType } from '@decipad/editor-types';
 import { Result, SerializedType } from '@decipad/language-types';
 import { CodeResult } from '../CodeResult/CodeResult';
 
@@ -33,6 +33,8 @@ export interface DataViewColumnMenuProps {
   columnName?: string;
   columns: Column[] | undefined;
   columnIndex: number | undefined;
+  onFilterChange: (filter: DataViewFilter | undefined) => void;
+  selectedFilter?: DataViewFilter;
 }
 
 export type Ref = HTMLTableCellElement;
@@ -56,6 +58,8 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
   columnName,
   columns,
   columnIndex,
+  onFilterChange,
+  selectedFilter,
   type,
 }) => {
   const [rootMenuListOpened, setRootMenuListOpened] = useState(false);
@@ -73,6 +77,30 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
       setSubMenuOpened(false);
     }
   }, [rootMenuListOpened, subMenuOpened]);
+
+  const setFilter = (rowIndex: number, remove: boolean) => {
+    if (
+      type.kind === 'string' &&
+      (selectedFilter?.operation === 'in' || selectedFilter == null)
+    ) {
+      if (remove) {
+        onFilterChange({
+          operation: 'in',
+          indexOrIndices:
+            selectedFilter?.indexOrIndices?.filter(
+              (index) => index !== rowIndex
+            ) || [],
+        });
+      } else {
+        onFilterChange({
+          operation: 'in',
+          indexOrIndices: selectedFilter?.indexOrIndices?.concat(rowIndex) || [
+            rowIndex,
+          ],
+        });
+      }
+    }
+  };
 
   return (
     <MenuList
@@ -155,7 +183,7 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
         </MenuList>
       ) : null}
 
-      {columnIndex && columns?.[columnIndex] && (
+      {columnIndex != null && columns?.[columnIndex] ? (
         <MenuList
           key="filter"
           open={subMenuOpened === 'filter'}
@@ -168,15 +196,33 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
             <TriggerMenuItem icon={<Cluster />}>Filter</TriggerMenuItem>
           }
         >
-          <MenuItem>No Filter</MenuItem>
+          <MenuItem
+            onSelect={() => onFilterChange(undefined)}
+            selected={selectedFilter == null}
+          >
+            No Filter
+          </MenuItem>
           <Divider />
           {columns[columnIndex].value.map((value, index) => (
-            <MenuItem key={index}>
+            <MenuItem
+              key={index}
+              onSelect={() =>
+                setFilter(
+                  index,
+                  Array.isArray(selectedFilter?.indexOrIndices) &&
+                    selectedFilter.indexOrIndices.includes(index)
+                )
+              }
+              selected={
+                Array.isArray(selectedFilter?.indexOrIndices) &&
+                selectedFilter.indexOrIndices.includes(index)
+              }
+            >
               <CodeResult value={value} type={type as any} />
             </MenuItem>
           ))}
         </MenuList>
-      )}
+      ) : null}
 
       <div role="presentation" css={hrStyles}>
         <Divider />
