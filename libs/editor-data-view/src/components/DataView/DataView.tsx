@@ -61,6 +61,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     selectedRoundings,
     onInsertColumn,
     availableColumns,
+    selectedFilters,
   } = useDataView({
     editor,
     element,
@@ -125,6 +126,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
                 rotate={rotate}
                 headers={headers}
                 alternateRotation={element.alternateRotation ?? false}
+                filters={selectedFilters}
               />
             ) : null
           }

@@ -3,31 +3,23 @@ import { useEffect, useMemo, useState } from 'react';
 import { isColumn, materializeResult } from '@decipad/remote-computer';
 import { Column } from '../../types';
 import { concatMap } from 'rxjs';
-import { ColumnQuery, buildExpression } from './buildExpression';
+import { buildExpression } from './buildExpression';
+import { DataViewFilter } from '@decipad/editor-types';
 
 interface UserReplacingColumnsProps {
   tableName: string;
   columns: Column[];
   roundings: Array<string | undefined>;
+  filters: Array<DataViewFilter | undefined>;
 }
 
 export const useReplacingColumns = ({
   tableName,
   columns,
   roundings,
+  filters,
 }: UserReplacingColumnsProps): Column[] => {
   const computer = useComputer();
-  const queryList: ColumnQuery[] = useMemo(
-    () => [
-      {
-        type: 'string',
-        columnName: 'Column1',
-        op: '==',
-        operand: 'c',
-      },
-    ],
-    []
-  );
   const replacingColumnObservables = useMemo(
     () =>
       roundings.map((rounding, columnIndex) => {
@@ -38,12 +30,13 @@ export const useReplacingColumns = ({
         const expression = buildExpression(
           tableName,
           column.name,
-          queryList,
+          filters,
+          columns,
           rounding
         );
         return computer.expressionResultFromText$(expression);
       }),
-    [columns, computer, queryList, roundings, tableName]
+    [columns, computer, filters, roundings, tableName]
   );
 
   const [replacingColumns, setReplacingColumns] = useState<Column[]>([]);

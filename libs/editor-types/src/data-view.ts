@@ -53,5 +53,5 @@ export interface DataViewElement extends BaseElement {
 
 export type DataViewFilter = {
   operation: 'in';
-  indexOrIndices: number[];
+  valueOrValues: string[];
 };

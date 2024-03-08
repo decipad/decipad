@@ -1,23 +1,40 @@
-export type ColumnQuery = {
-  type: 'string';
-  columnName: string;
-  op: '==' | '!=';
-  operand: string;
-};
+import { DataViewFilter } from '@decipad/editor-types';
+import { Column } from '../../types';
 
 export const buildExpression = (
   tableName: string,
   columnName: string,
-  queries: ColumnQuery[],
+  filters: Array<DataViewFilter | undefined>,
+  columns: Column[],
   rounding?: string
 ): string => {
-  if (!queries.length && !rounding) return `${tableName}`;
-  const query = `filter(${tableName}.${columnName}, ${queries
-    .map((q) => ` ${tableName}.${q.columnName} ${q.op} "${q.operand}"`)
-    .join(' and ')})`;
+  let expression = `${tableName}.${columnName}`;
+
+  const columnFilters: string[] = [];
+  for (let i = 0; i < filters.length; i++) {
+    const filter = filters[i];
+    const column = columns[i];
+
+    if (!filter) {
+      continue;
+    }
+
+    if (filter?.operation === 'in' && column.type.kind === 'string') {
+      columnFilters.push(
+        `(${filter.valueOrValues
+          .map((value) => `${tableName}.${column.name} == "${value}"`)
+          .join(' or ')})`
+      );
+    }
+  }
+
+  if (columnFilters.length > 0) {
+    expression = `filter(${expression}, ${columnFilters.join(' and ')})`;
+  }
 
   if (rounding) {
-    return `round(${query}, ${rounding})`;
+    return `round(${expression}, ${rounding})`;
   }
-  return query;
+
+  return expression;
 };

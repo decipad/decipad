@@ -2,6 +2,7 @@ import { AutocompleteName, SerializedType } from '@decipad/remote-computer';
 import { useEditorChange } from '@decipad/editor-hooks';
 import {
   DataViewElement,
+  DataViewFilter,
   ELEMENT_DATA_VIEW_TR,
   MyEditor,
 } from '@decipad/editor-types';
@@ -37,6 +38,7 @@ interface UseDataViewReturnType {
   sortedColumns: Column[] | undefined;
   selectedAggregationTypes: Array<AggregationKind | undefined>;
   selectedRoundings: Array<string | undefined>;
+  selectedFilters: Array<DataViewFilter | undefined>;
 }
 
 const greaterOrEqualToZero = (n: number): boolean => n >= 0;
@@ -118,6 +120,13 @@ export const useDataView = ({
     )
   );
 
+  const selectedFilters = useEditorChange(
+    useCallback(
+      () => element.children[1]?.children?.map((th) => th.filter),
+      [element.children]
+    )
+  );
+
   useEffect(() => {
     if (availableColumns) {
       setDataColumns(availableColumns);
@@ -139,5 +148,6 @@ export const useDataView = ({
     availableColumns,
     selectedAggregationTypes,
     selectedRoundings,
+    selectedFilters,
   };
 };

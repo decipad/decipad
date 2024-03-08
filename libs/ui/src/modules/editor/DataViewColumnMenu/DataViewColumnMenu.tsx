@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import capitalize from 'lodash.capitalize';
-import { FC, useCallback, useEffect, useState } from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { Divider, MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
 import { Aggregate, Caret, Cluster, Trash } from '../../../icons';
 import { cssVar } from '../../../primitives';
@@ -78,24 +78,39 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
     }
   }, [rootMenuListOpened, subMenuOpened]);
 
-  const setFilter = (rowIndex: number, remove: boolean) => {
+  const filterValues = useMemo(() => {
+    const values = new Set(selectedFilter?.valueOrValues);
+    if (type.kind === 'string') {
+      columns?.[columnIndex!].value.forEach((value) => {
+        if (value) {
+          values.add(value.toString());
+        }
+      });
+    }
+    return Array.from(values);
+  }, [columnIndex, columns, selectedFilter?.valueOrValues, type.kind]);
+
+  const setFilter = (value: string) => {
     if (
       type.kind === 'string' &&
       (selectedFilter?.operation === 'in' || selectedFilter == null)
     ) {
+      const remove = selectedFilter?.valueOrValues.some(
+        (v) => v.toString() === value
+      );
       if (remove) {
         onFilterChange({
           operation: 'in',
-          indexOrIndices:
-            selectedFilter?.indexOrIndices?.filter(
-              (index) => index !== rowIndex
+          valueOrValues:
+            selectedFilter?.valueOrValues?.filter(
+              (v) => v.toString() !== value.toString()
             ) || [],
         });
       } else {
         onFilterChange({
           operation: 'in',
-          indexOrIndices: selectedFilter?.indexOrIndices?.concat(rowIndex) || [
-            rowIndex,
+          valueOrValues: selectedFilter?.valueOrValues?.concat(value) || [
+            value,
           ],
         });
       }
@@ -203,20 +218,13 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
             No Filter
           </MenuItem>
           <Divider />
-          {columns[columnIndex].value.map((value, index) => (
+          {filterValues.map((value, index) => (
             <MenuItem
-              key={index}
-              onSelect={() =>
-                setFilter(
-                  index,
-                  Array.isArray(selectedFilter?.indexOrIndices) &&
-                    selectedFilter.indexOrIndices.includes(index)
-                )
-              }
-              selected={
-                Array.isArray(selectedFilter?.indexOrIndices) &&
-                selectedFilter.indexOrIndices.includes(index)
-              }
+              key={`filter-${index}`}
+              onSelect={() => setFilter(value?.toString()!)}
+              selected={selectedFilter?.valueOrValues.some(
+                (v) => v.toString() === value?.toString()
+              )}
             >
               <CodeResult value={value} type={type as any} />
             </MenuItem>
