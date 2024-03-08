@@ -1,5 +1,4 @@
 import { OneResult } from '../Result';
-import { UnknownValue } from './Unknown';
 import type { Value } from './Value';
 
 export class Tree implements Value {
@@ -16,8 +15,8 @@ export class Tree implements Value {
     throw new Error('Method not implemented.');
   }
 
-  static empty() {
-    return new Tree(UnknownValue, [], []);
+  static empty(root: Value) {
+    return new Tree(root, [], []);
   }
 
   static from(root: Value, columnNames: string[], children: Tree[]) {

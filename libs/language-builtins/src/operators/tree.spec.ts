@@ -1,0 +1,133 @@
+// eslint-disable-next-line no-restricted-imports
+import { Value } from '@decipad/language-types';
+import { tableOperators as operators } from './table-operators';
+import { makeContext } from '../utils/testUtils';
+import { FullBuiltinSpec } from '../interfaces';
+import { getInstanceof } from '@decipad/utils';
+import { N } from '@decipad/number';
+
+describe('tree', () => {
+  const tree = operators.tree as FullBuiltinSpec;
+
+  it('needs a table as first arg', async () => {
+    await expect(
+      tree.fnValuesNoAutomap?.([], [], makeContext())
+    ).rejects.toThrow(
+      'panic: getInstanceof expected an instance of Table and got undefined'
+    );
+  });
+
+  it('needs a table as first arg 2', async () => {
+    await expect(
+      tree.fnValuesNoAutomap?.(
+        [Value.BooleanValue.fromValue(true)],
+        [],
+        makeContext()
+      )
+    ).rejects.toThrow(
+      'panic: getInstanceof expected an instance of Table and got BooleanValue'
+    );
+  });
+
+  it('works with an empty table', async () => {
+    const treeValue = getInstanceof(
+      await tree.fnValuesNoAutomap?.(
+        [Value.Table.fromMapping({})],
+        [],
+        makeContext()
+      ),
+      Value.Tree
+    );
+    await expect(treeValue.root).toEqual(Value.UnknownValue);
+    expect(treeValue.columnNames).toHaveLength(0);
+    expect(treeValue.children).toHaveLength(0);
+  });
+
+  it('works with a one column table', async () => {
+    const treeValue = getInstanceof(
+      await tree.fnValuesNoAutomap?.(
+        [
+          Value.Table.fromMapping({
+            a: Value.Column.fromValues(
+              [1, 2, 3].map(Value.NumberValue.fromValue)
+            ),
+          }),
+        ],
+        [],
+        makeContext()
+      ),
+      Value.Tree
+    );
+    await expect(treeValue.root).toEqual(Value.UnknownValue);
+    expect(treeValue.columnNames).toEqual(['a']);
+    expect(treeValue.children).toHaveLength(3);
+    let i = 0;
+    for (const child of treeValue.children) {
+      i += 1;
+      // eslint-disable-next-line no-await-in-loop
+      expect(await child.root.getData()).toEqual(N(i));
+    }
+  });
+
+  it('aggregates unique values', async () => {
+    const treeValue = getInstanceof(
+      await tree.fnValuesNoAutomap?.(
+        [
+          Value.Table.fromMapping({
+            a: Value.Column.fromValues(
+              [1, 2, 2, 1].map(Value.NumberValue.fromValue)
+            ),
+          }),
+        ],
+        [],
+        makeContext()
+      ),
+      Value.Tree
+    );
+    await expect(treeValue.root).toEqual(Value.UnknownValue);
+    expect(treeValue.columnNames).toEqual(['a']);
+    expect(treeValue.children).toHaveLength(2);
+    let i = 0;
+    for (const child of treeValue.children) {
+      i += 1;
+      // eslint-disable-next-line no-await-in-loop
+      expect(await child.root.getData()).toEqual(N(i));
+    }
+  });
+
+  it('aggregates 2 col table', async () => {
+    const treeValue = getInstanceof(
+      await tree.fnValuesNoAutomap?.(
+        [
+          Value.Table.fromMapping({
+            a: Value.Column.fromValues(
+              [1, 3, 2, 3, 2, 3].map(Value.NumberValue.fromValue)
+            ),
+            b: Value.Column.fromValues(
+              [1, 3, 2, 3, 2, 3].map(Value.NumberValue.fromValue)
+            ),
+          }),
+        ],
+        [],
+        makeContext()
+      ),
+      Value.Tree
+    );
+    await expect(treeValue.root).toEqual(Value.UnknownValue);
+    expect(treeValue.columnNames).toEqual(['a', 'b']);
+    expect(treeValue.children).toHaveLength(3);
+    let i = 0;
+    for (const child of treeValue.children) {
+      i += 1;
+      // eslint-disable-next-line no-await-in-loop
+      expect(await child.root.getData()).toEqual(N(i));
+      expect(child.columnNames).toEqual(['b']);
+      const { children: subChildren } = child;
+      expect(subChildren).toHaveLength(1);
+      for (const subChild of subChildren) {
+        // eslint-disable-next-line no-await-in-loop
+        expect(await subChild.root.getData()).toEqual(N(i));
+      }
+    }
+  });
+});
