@@ -196,7 +196,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
       onClose={onClose}
       title={paywallTitle}
       stickyToTopProps={{
-        top: '20%',
+        top: '15%',
         transform: 'translate(-50%, 0)',
       }}
     >
