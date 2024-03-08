@@ -11,7 +11,7 @@ const jsonFiles = files
   .filter((file) => file.includes(matcher));
 
 for (const file of jsonFiles) {
-  test(`Check gallery template 2: ${file}`, async ({ randomFreeUser }) => {
+  test(`Check gallery template: ${file}`, async ({ randomFreeUser }) => {
     const { page } = randomFreeUser;
     await randomFreeUser.goToWorkspace();
 
