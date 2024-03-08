@@ -130,4 +130,48 @@ describe('tree', () => {
       }
     }
   });
+
+  it('aggregates 3 col table', async () => {
+    const treeValue = getInstanceof(
+      await tree.fnValuesNoAutomap?.(
+        [
+          Value.Table.fromMapping({
+            a: Value.Column.fromValues(
+              [1, 4, 2, 3, 2, 4, 1, 3, 1, 1, 4, 3, 5, 5].map(
+                Value.NumberValue.fromValue
+              )
+            ),
+            b: Value.Column.fromValues(
+              [4, 1, 2, 3, 2, 1, 2, 3, 2, 1, 4, 2, 5, 2].map(
+                Value.NumberValue.fromValue
+              )
+            ),
+            c: Value.Column.fromValues(
+              [3, 1, 2, 2, 1, 2, 3, 1, 5, 5, 1, 4, 3, 4].map(
+                Value.NumberValue.fromValue
+              )
+            ),
+          }),
+        ],
+        [],
+        makeContext()
+      ),
+      Value.Tree
+    );
+    await expect(treeValue.root).toEqual(Value.UnknownValue);
+    expect(treeValue.columnNames).toEqual(['a', 'b', 'c']);
+    expect(treeValue.children).toHaveLength(5);
+
+    let i = 0;
+    for (const child of treeValue.children) {
+      i += 1;
+      // eslint-disable-next-line no-await-in-loop
+      expect(await child.root.getData()).toEqual(N(i));
+      expect(child.columnNames).toEqual(['b', 'c']);
+      const { children: subChildren } = child;
+      for (const subChild of subChildren) {
+        expect(subChild.columnNames).toEqual(['c']);
+      }
+    }
+  });
 });
