@@ -121,7 +121,8 @@ jobs:
 
     runs-on: buildjet-4vcpu-ubuntu-2204
     concurrency:
-      group: report-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}s
+      group: report-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
 
