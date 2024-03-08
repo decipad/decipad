@@ -80,22 +80,14 @@ type ExternalKey {
   lastUsedAt: DateTime
 }
 
-input ExternalDataSourceCreateInputPad {
+input ExternalDataSourceCreateInput {
   name: String!
   provider: ExternalProvider!
   externalId: String!
   dataSourceName: String
 
-  padId: String!
-}
-
-input ExternalDataSourceCreateInputWorkspace {
-  name: String!
-  provider: ExternalProvider!
-  externalId: String!
-  dataSourceName: String
-
-  workspaceId: String!
+  workspaceId: String
+  padId: String
 }
 
 input ExternalDataSourceUpdateInput {
@@ -131,10 +123,6 @@ type WorkspaceExternalDataSource {
 
   workspaceId: String!
 }
-
-union ExternalDataSourceCreateInput =
-    ExternalDataSourceCreateInputPad
-  | ExternalDataSourceCreateInputWorkspace
 
 union ExternalDataSource = WorkspaceExternalDataSource | PadExternalDataSource
 

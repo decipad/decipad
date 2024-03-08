@@ -7,6 +7,7 @@ import {
   externalDataResource,
 } from './externalDataResource';
 import { resource } from '@decipad/backend-resources';
+import Boom from '@hapi/boom';
 
 const notebooks = resource('notebook');
 const workspaces = resource('workspace');
@@ -59,6 +60,23 @@ const resolvers: Resolvers = {
 
   Mutation: {
     async createExternalDataSource(_, { dataSource }, context) {
+      //
+      // Ideally, we would have a union type on the input.
+      //
+      // But Graphql doesnt support input unions :(
+      // @link https://github.com/graphql/graphql-spec/issues/488
+      //
+
+      if (dataSource.padId == null && dataSource.workspaceId == null) {
+        throw Boom.badRequest('padId OR workspaceId must be defined');
+      }
+
+      if (dataSource.padId != null && dataSource.workspaceId != null) {
+        throw Boom.badRequest(
+          'You must only provide a padId OR a workspaceID, not both'
+        );
+      }
+
       return externalDataResource.create(_, dataSource, context);
     },
     updateExternalDataSource: externalDataResource.update,
