@@ -1,6 +1,7 @@
 import { MyElement, MyNode } from '@decipad/editor-types';
 import { useEditorController } from './useActiveEditor';
-import { TNode, isElement } from '@udecode/plate-common';
+import { TNode, TNodeEntry, isElement } from '@udecode/plate-common';
+import { Path } from 'slate';
 
 const findGlobalNode = <TN extends TNode>(
   children: TNode[],
@@ -25,6 +26,48 @@ export const useGlobalParentNode = (el: MyElement): MyNode | undefined => {
   const controller = useEditorController();
   if (controller) {
     return findGlobalNode(controller.children, (node) => {
+      return (
+        isElement(node) && node.children.some((child) => child.id === el.id)
+      );
+    });
+  }
+  return undefined;
+};
+
+const findGlobalNodeEntry = <TN extends TNode>(
+  children: TNode[],
+  selector: (node: TNode) => boolean,
+  parentPath: Path = []
+): TNodeEntry<TN> | undefined => {
+  const foundIndex = children.findIndex(selector);
+  if (foundIndex >= 0) {
+    return [children[foundIndex] as TN, [...parentPath, foundIndex]];
+  }
+
+  let childIndex = -1;
+  for (const child of children) {
+    childIndex += 1;
+    const childPath = [...parentPath, childIndex];
+    if (isElement(child)) {
+      const foundInChild = findGlobalNodeEntry(
+        child.children,
+        selector,
+        childPath
+      );
+      if (foundInChild) {
+        return foundInChild as TNodeEntry<TN>;
+      }
+    }
+  }
+  return undefined;
+};
+
+export const useGlobalParentNodeEntry = (
+  el: MyElement
+): TNodeEntry<MyNode> | undefined => {
+  const controller = useEditorController();
+  if (controller) {
+    return findGlobalNodeEntry(controller.children, (node) => {
       return (
         isElement(node) && node.children.some((child) => child.id === el.id)
       );
