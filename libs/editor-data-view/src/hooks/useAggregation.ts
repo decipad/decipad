@@ -41,6 +41,7 @@ export const useAggregation = ({
   const [expression, setExpression] = useState<string | Error | undefined>();
 
   useEffect(() => {
+    let canceled = false;
     aggregate({
       computer,
       tableName,
@@ -49,11 +50,17 @@ export const useAggregation = ({
       previousColumns,
       roundings,
     }).then(({ result: newResult, expression: newExpression }) => {
-      if (newResult) {
-        setResult(newResult);
+      if (!canceled) {
+        if (newResult) {
+          setResult(newResult);
+        }
+        setExpression(newExpression);
       }
-      setExpression(newExpression);
     });
+
+    return () => {
+      canceled = true;
+    };
   }, [
     aggregationType,
     column,
