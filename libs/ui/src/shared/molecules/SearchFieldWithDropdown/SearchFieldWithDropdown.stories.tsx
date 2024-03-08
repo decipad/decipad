@@ -1,6 +1,7 @@
 // SearchFieldWithDropdown.stories.tsx
 import { Meta, StoryFn } from '@storybook/react';
-import SearchFieldWithDropdown, {
+import {
+  SearchFieldWithDropdown,
   SearchFieldWithDropdownProps,
 } from './SearchFieldWithDropdown';
 

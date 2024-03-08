@@ -3,7 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import axios from 'axios';
 import { useState } from 'react';
-import ImageDisplay from './ImageDisplay';
+import { ImageDisplay } from './ImageDisplay';
 import SearchForm from './SearchForm';
 
 type ApiSource = 'giphy' | 'unsplash' | 'replicate';
@@ -64,7 +64,7 @@ export const ImageSearch = ({
       setErr('');
       const response = await axios.post(url, {
         prompt: searchTerm,
-        fn: selectedDropdownValue, // Only for replicate
+        fn: selectedDropdownValue,
         workspaceId,
       });
       setImageUrls(response.data.images);
@@ -77,7 +77,7 @@ export const ImageSearch = ({
   };
 
   const renderImageDisplays = () => {
-    let count = 50; // Default for Giphy and Unsplash
+    let count = 50;
     if (apiSource === 'replicate') {
       const model = ReplicateModels.find((m) => m.label === selectedModel);
       count = model ? model.outputs : 4; // Default to 4 if model not found

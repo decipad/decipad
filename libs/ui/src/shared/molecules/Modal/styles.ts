@@ -19,7 +19,7 @@ export const sizes = {
 
 type ModalWrapperProps = {
   size: keyof typeof sizes;
-  stickyToTop: boolean;
+  stickyToTop?: boolean;
 };
 
 export const ModalWrapper = styled(motion.div)<ModalWrapperProps>((props) => [

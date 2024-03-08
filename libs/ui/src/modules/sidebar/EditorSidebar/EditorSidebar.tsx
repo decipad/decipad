@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint decipad/css-prop-named-variable: 0 */
-import SearchFieldWithDropdown from 'libs/ui/src/shared/molecules/SearchFieldWithDropdown/SearchFieldWithDropdown';
+import { SearchFieldWithDropdown } from 'libs/ui/src/shared/molecules';
 import { Children, FC } from 'react';
 import { FileText, Formula, Plus, Search } from '../../../icons';
 import {

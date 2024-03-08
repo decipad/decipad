@@ -1,7 +1,7 @@
 import { Button } from '@decipad/ui';
 import { css } from '@emotion/react';
 import React, { ReactNode, useState } from 'react';
-import SearchFieldWithDropdown from '../../molecules/SearchFieldWithDropdown/SearchFieldWithDropdown';
+import { SearchFieldWithDropdown } from '../../molecules';
 
 type DropdownChoice = {
   label: string;

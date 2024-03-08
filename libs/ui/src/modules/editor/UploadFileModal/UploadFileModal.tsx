@@ -470,7 +470,9 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 </button>
               </div>
             )}
+
             <Button
+              styles={css({ marginTop: 24 - gap })}
               key="upload-button"
               type="primary"
               disabled={uploading}
@@ -538,10 +540,12 @@ const iconStyles = css({
   },
 });
 
+const gap = 8;
+
 const importFileActionStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
+  gap,
 });
 
 const importFileWrapperStyles = css({

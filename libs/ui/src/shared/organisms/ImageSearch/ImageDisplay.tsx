@@ -1,11 +1,12 @@
 import { css, keyframes } from '@emotion/react';
+import { cssVar } from 'libs/ui/src/primitives';
 import React from 'react';
 
 // Define the loading animation
 const loadingAnimation = keyframes`
-  0% { background-color: #eee; }
-  50% { background-color: #ddd; }
-  100% { background-color: #eee; }
+  0% { background-color: ${cssVar('backgroundDefault')}; }
+  50% { background-color: ${cssVar('backgroundHeavier')}; }
+  100% { background-color:  ${cssVar('backgroundDefault')}; }
 `;
 
 // Apply the animation to a placeholder style
@@ -14,29 +15,26 @@ const placeholderAnimation = css`
   height: 200px;
 `;
 
-type ImageDisplayProps = {
+export type ImageDisplayProps = {
   src?: string;
   alt: string;
   insertFromPreview: (url: string, type: 'api' | 'ai') => void;
 };
 
-const ImageDisplay: React.FC<ImageDisplayProps> = ({
+export const ImageDisplay: React.FC<ImageDisplayProps> = ({
   src,
   alt,
   insertFromPreview,
 }) => {
-  const imageDisplayWrapperStyle = css(
-    {
-      display: 'block',
-      width: '100%',
-      minHeight: '200px',
-      objectFit: 'cover',
-      cursor: src ? 'pointer' : 'default',
-      backgroundColor: src ? 'transparent' : '#eee',
-      animation: src ? undefined : `${loadingAnimation} 1.5s infinite`,
-    },
-    src ? placeholderAnimation : null
-  );
+  const imageDisplayWrapperStyle = css(src ? placeholderAnimation : null, {
+    display: 'block',
+    width: '100%',
+    minHeight: '200px',
+    objectFit: 'cover',
+    cursor: src ? 'pointer' : 'default',
+    backgroundColor: src ? 'transparent' : cssVar('backgroundDefault'),
+    animation: src ? undefined : `${loadingAnimation} 1.5s infinite`,
+  });
 
   return (
     <div
@@ -57,5 +55,3 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
     </div>
   );
 };
-
-export default ImageDisplay;

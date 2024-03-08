@@ -22,7 +22,9 @@ export type SearchFieldWithDropdownProps = BaseProps &
     dropdownChoices?: DropdownChoice[];
   };
 
-const SearchFieldWithDropdown: React.FC<SearchFieldWithDropdownProps> = ({
+export const SearchFieldWithDropdown: React.FC<
+  SearchFieldWithDropdownProps
+> = ({
   searchTerm,
   onSearchChange,
   placeholder,
@@ -63,5 +65,3 @@ const SearchFieldWithDropdown: React.FC<SearchFieldWithDropdownProps> = ({
     </div>
   );
 };
-
-export default SearchFieldWithDropdown;
