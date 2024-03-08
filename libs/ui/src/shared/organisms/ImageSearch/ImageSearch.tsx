@@ -1,6 +1,6 @@
 import { ReplicateModels } from '@decipad/shared-config';
 import axios from 'axios';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { ImageGallery } from './ImageGallery';
 import SearchForm from './SearchForm';
 
@@ -27,12 +27,8 @@ export const ImageSearch = ({
 }: ImageSearchProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedModel, setSelectedModel] = useState('');
-  const [imageUrls, setImageUrls] = useState([]);
+  const [imageUrls, setImageUrls] = useState<string[] | null>(null);
   const [loading, setLoading] = useState(false);
-
-  const hasSearched = useCallback(() => {
-    return imageUrls.length === 0;
-  }, [imageUrls]);
 
   const handleSearchChange = (src: string) => {
     setSearchTerm(src);
@@ -61,11 +57,12 @@ export const ImageSearch = ({
         workspaceId,
       });
       setImageUrls(response.data.images);
+      setLoading(false);
     } catch (error) {
       setImageUrls([]);
+      setLoading(false);
       console.error('Error fetching images: ', error);
     }
-    setLoading(false);
   };
 
   // Determine the count for the loading placeholders or the actual images
@@ -89,7 +86,7 @@ export const ImageSearch = ({
         onSearchChange={handleSearchChange}
         onSearchSubmit={handleSearchSubmit}
         label={apiSource === 'replicate' ? 'Generate' : 'Search'}
-        showButton={hasSearched()}
+        showButton={apiSource === 'replicate'}
         dropdownChoices={
           apiSource === 'replicate' ? ReplicateModels : undefined
         }

@@ -1,11 +1,12 @@
 import { css } from '@emotion/react';
-import { smallestDesktop } from 'libs/ui/src/primitives';
+import { p12Regular, smallestDesktop } from 'libs/ui/src/primitives';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import React from 'react';
+import { Link } from '../../atoms';
 import { ImageDisplay } from './ImageDisplay';
 
 export interface ImageGalleryProps {
-  imageUrls: string[];
+  imageUrls: string[] | null;
   loading: boolean;
   count: number;
   apiSource: string;
@@ -40,6 +41,9 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
 }) => (
   <div css={tabsContentScrollStyles}>
     <div css={galleryStyle}>
+      {!loading && imageUrls?.length === 0 && (
+        <div css={p12Regular}>No results</div>
+      )}
       {loading
         ? Array.from({ length: count }, (_, index) => (
             <ImageDisplay
@@ -48,15 +52,21 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
               insertFromPreview={insertFromPreview}
             />
           ))
-        : imageUrls.map((url, index) => (
+        : imageUrls
+        ? imageUrls.map((url, index) => (
             <ImageDisplay
               insertFromPreview={insertFromPreview}
               key={index}
               src={url}
               alt={'Image from API'}
             />
-          ))}
+          ))
+        : null}
     </div>
-    <div>Powered by {apiSource}</div>
+    {imageUrls && imageUrls.length > 0 && (
+      <div css={p12Regular}>
+        Powered by <Link href={`https://${apiSource}.com`}>{apiSource}</Link>
+      </div>
+    )}
   </div>
 );
