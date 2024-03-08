@@ -16,6 +16,14 @@ export const handler = handle(async (event) => {
   }
 
   const code = getDefined(getDefined(event.queryStringParameters).code);
+
+  //
+  // State parameter is part of the OAuth2 specification.
+  //
+  // We set the state to be a Secret, which we internally store as a WorkspaceID.
+  // This should be done when the user
+  // wants to authenticate their notion agains't another workspace.
+  //
   const state = getDefined(getDefined(event.queryStringParameters).state);
 
   const data = await tables();

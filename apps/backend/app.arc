@@ -298,6 +298,11 @@ resourceusagehistory
 oauthtokens
   id *String
 
+oauthsecrets
+  # ID is the secret
+  id *String
+  resource_id String
+  expires TTL
 
 @tables-indexes
 workspacesubscriptions

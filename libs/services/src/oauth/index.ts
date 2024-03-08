@@ -1,18 +1,60 @@
 import { thirdParty } from '@decipad/backend-config';
-import { OAuthTokensRecord } from '@decipad/backendtypes';
-import tables from '@decipad/tables';
+import { OAuthTokensRecord, WorkspaceRecord } from '@decipad/backendtypes';
+import tables, { timestamp } from '@decipad/tables';
 import Boom from '@hapi/boom';
+import { nanoid } from 'nanoid';
 import { z } from 'zod';
+
+const FIVE_MINUTES = 60 * 5;
+
+async function workspaceOrThrow(workspaceId: string): Promise<WorkspaceRecord> {
+  const data = await tables();
+
+  const workspace = await data.workspaces.get({ id: workspaceId });
+  if (workspace == null) {
+    throw new Error(`No workspace with id: '${workspaceId}'`);
+  }
+
+  return workspace;
+}
+
+export async function createSecret(workspaceId: string): Promise<string> {
+  const data = await tables();
+  await workspaceOrThrow(workspaceId);
+
+  const secret = nanoid();
+
+  await data.oauthsecrets.put({
+    id: secret,
+    resource_id: workspaceId,
+    expires: timestamp() + FIVE_MINUTES,
+  });
+
+  return secret;
+}
+
+export async function getResourceIdFromSecret(secret: string): Promise<string> {
+  const data = await tables();
+
+  const secretRecord = await data.oauthsecrets.get({ id: secret });
+  if (secretRecord == null) {
+    throw new Error('This secret doesnt exist or has expired');
+  }
+
+  if (secretRecord.expires < timestamp()) {
+    throw new Error('This secret doesnt exist or has expired');
+  }
+
+  await workspaceOrThrow(secretRecord.resource_id);
+
+  return secretRecord.resource_id;
+}
 
 export async function insertAccessToken(
   record: OAuthTokensRecord
 ): Promise<void> {
   const data = await tables();
-
-  const workspace = await data.workspaces.get({ id: record.workspace_id });
-  if (workspace == null) {
-    throw new Error(`No workspace with id: '${record.workspace_id}'`);
-  }
+  await workspaceOrThrow(record.workspace_id);
 
   return data.oauthtokens.put(record);
 }
