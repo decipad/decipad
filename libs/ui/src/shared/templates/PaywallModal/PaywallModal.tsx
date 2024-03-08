@@ -72,7 +72,14 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const onConfirmPayment = (paymentStatus: string) => {
     const aiCreditsPlan = Number(selectPlanInfo?.credits) || 0;
     if (paymentStatus === 'success') {
-      // TODO: this is ugly but we need to ensure this is ran after the webhook completes
+      /*
+       * When a Stripe subscription is completed, 2 events are sent to Decipad: one to the FE where this function is executed
+       * and another one to our webhook (where all the logic is applied to the workspace and store all the info in our databases).
+       * Because they happens concurrently, when this function is executed, we don't know if the webhook has finished to execute
+       * all the operations (such as, marking the current workspace as premium). This way, we need this function to run after the
+       * webhook finishes its operations. The only way so far is to set a 2s delay to retrieve the updated information of the workspace
+       * // TODO: ask @pgte for a better solution
+       */
       setTimeout(() => {
         client
           .query<GetWorkspaceByIdQuery, GetWorkspaceByIdQueryVariables>(
