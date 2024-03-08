@@ -88,6 +88,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
             }
           });
       }, 2000);
+      setCurrentStage('confirm-payment');
 
       if (analytics) {
         analytics.track('Purchase', {
