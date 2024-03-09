@@ -9,7 +9,6 @@ export { CollabMember } from './CollabMember/CollabMember';
 export { ColorPicker } from './ColorPicker/ColorPicker';
 export { ColorStatus } from './ColorStatus/ColorStatus';
 export { ColorStatusCircle } from './ColorStatus/ColorStatusCircle';
-
 export { ContentEditableInput } from './ContentEditableInput/ContentEditableInput';
 export { ContentSeparator } from './ContentSeparator/ContentSeparator';
 export { Counter } from './Counter/Counter';
@@ -17,6 +16,7 @@ export { DatePickerWrapper } from './DatePickerWrapper/DatePickerWrapper';
 export { Divider } from './Divider/Divider';
 export { Dot } from './Dot/Dot';
 export { Dropdown } from './Dropdown/Dropdown';
+export {} from './Jellybeans/Jellybeans';
 
 export { ExternalHrefIcon } from './ExternalHrefIcon/ExternalHrefIcon';
 export * from './Floating';
