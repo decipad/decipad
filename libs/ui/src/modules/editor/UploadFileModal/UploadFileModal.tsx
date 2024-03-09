@@ -6,10 +6,13 @@ import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
 import {
   Close,
+  Giphy,
   Image,
   Link as LinkIcon,
   Plus,
+  Replicate,
   Trash,
+  Unsplash,
   WarningRound,
 } from 'libs/ui/src/icons';
 import SearchForm from 'libs/ui/src/shared/organisms/ImageSearch/SearchForm';
@@ -273,6 +276,11 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 testId="replicate-tab"
                 trigger={{
                   label: 'Replicate',
+                  icon: (
+                    <div css={iconContainerStyle}>
+                      <Replicate />
+                    </div>
+                  ),
                   disabled: false,
                 }}
               />
@@ -283,6 +291,11 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 testId="giphy-tab"
                 trigger={{
                   label: 'Giphy',
+                  icon: (
+                    <div css={iconContainerStyle}>
+                      <Giphy />
+                    </div>
+                  ),
                   disabled: false,
                 }}
               />
@@ -294,6 +307,11 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 testId="unsplash-tab"
                 trigger={{
                   label: 'Unsplash',
+                  icon: (
+                    <div css={iconContainerStyle}>
+                      <Unsplash />
+                    </div>
+                  ),
                   disabled: false,
                 }}
               />
@@ -500,9 +518,11 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 'Abstract',
                 'People',
                 'Travel',
-                'Health & Wellness',
-                'Technology',
-                'Fashion & Beauty',
+                'Wellness',
+                'Family',
+                'Vintage',
+                'Beauty',
+                'Space',
                 'Architecture',
                 'Art',
               ]}
@@ -579,8 +599,8 @@ const tabWrapStyles = css({
     padding: 0,
     width: 75,
     svg: {
-      height: 24,
-      width: 24,
+      height: 12,
+      width: 12,
     },
   },
 });
@@ -688,3 +708,11 @@ const wrapperForImageGallery = css(
   { flexDirection: 'column' },
   { overflowX: 'hidden' }
 );
+
+const iconContainerStyle = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '16px',
+  height: '16px',
+});

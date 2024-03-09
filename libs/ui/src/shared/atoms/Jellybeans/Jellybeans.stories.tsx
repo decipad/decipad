@@ -102,6 +102,6 @@ export const OverflowTest = Template.bind({});
 OverflowTest.args = {
   beans: Array.from({ length: 100 }, (_, index) => ({
     text: `Bean ${index + 1}`,
-    backgroundColor: `#${Math.floor(Math.random() * 16777215).toString(16)}`, 
+    backgroundColor: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
   })),
 };

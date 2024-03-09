@@ -32,7 +32,8 @@ const tabsTriggerStyles = (isSelected: boolean) =>
       display: 'flex',
       justifyContent: 'center',
       flex: 1,
-      flexDirection: 'column',
+      flexDirection: 'row',
+      gap: 4,
       alignItems: 'center',
       minHeight: '28px',
       padding: '2px 12px',
@@ -51,6 +52,11 @@ const tabsTriggerStyles = (isSelected: boolean) =>
       '&:hover': {
         backgroundColor: cssVar('backgroundHeavy'),
         color: cssVar('textDefault'),
+      },
+    },
+    !isSelected && {
+      svg: {
+        fill: cssVar('iconColorDefault'),
       },
     }
   );

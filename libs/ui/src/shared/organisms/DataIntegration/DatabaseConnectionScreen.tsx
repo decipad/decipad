@@ -172,9 +172,7 @@ function NewDataConnection({
   const [password, setPassword] = useState('');
   const [port, setPort] = useState('');
 
-  const [connMethod, setConnMethod] = useState<'full-url' | 'manual'>(
-    'full-url'
-  );
+  const [connMethod, _] = useState<'full-url' | 'manual'>('full-url');
 
   const [errorMessage, setErrorMessage] = useState<string | undefined>(
     undefined
