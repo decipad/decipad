@@ -63,7 +63,6 @@ const beanWrapperStyles = (
   css(
     {
       display: 'flex',
-      flexWrap: 'wrap',
       backgroundColor: backgroundColor || cssVar('backgroundDefault'),
       padding: '6px 12px 6px 9px',
       borderRadius: 6,
@@ -99,6 +98,7 @@ const beanWrapperStyles = (
 
 const jellyBrainsWrapperStyles = css({
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'start',
   gridGap: 8,
   marginBottom: 8,

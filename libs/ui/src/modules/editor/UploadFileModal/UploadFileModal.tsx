@@ -477,6 +477,13 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               workspaceId={workspaceId}
               insertFromPreview={insertFromPreview}
               apiSource="giphy"
+              beans={[
+                'Trending',
+                'Thumbs up',
+                'Congratulations',
+                'Thank you',
+                'Excited',
+              ]}
               apiKey={process.env.GIPHY_API_KEY}
             />
           </div>
@@ -488,6 +495,17 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               insertFromPreview={insertFromPreview}
               apiSource="unsplash"
               apiKey={process.env.UNSPLASH_API_KEY}
+              beans={[
+                'Business',
+                'Abstract',
+                'People',
+                'Travel',
+                'Health & Wellness',
+                'Technology',
+                'Fashion & Beauty',
+                'Architecture',
+                'Art',
+              ]}
             />
           </div>
         </TabsContent>

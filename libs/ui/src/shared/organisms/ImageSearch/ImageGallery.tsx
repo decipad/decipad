@@ -1,9 +1,10 @@
 import { css } from '@emotion/react';
-import { p12Regular, smallestDesktop } from 'libs/ui/src/primitives';
+import { p12Regular, p13Medium, smallestDesktop } from 'libs/ui/src/primitives';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import React from 'react';
 import { Link } from '../../atoms';
 import { ImageDisplay } from './ImageDisplay';
+import { PreloadedImageDisplay } from './PreloadedImageDisplay';
 
 export interface ImageGalleryProps {
   imageUrls: string[] | null;
@@ -54,7 +55,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           ))
         : imageUrls
         ? imageUrls.map((url, index) => (
-            <ImageDisplay
+            <PreloadedImageDisplay
               insertFromPreview={insertFromPreview}
               key={index}
               src={url}
@@ -64,9 +65,11 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         : null}
     </div>
     {imageUrls && imageUrls.length > 0 && (
-      <div css={p12Regular}>
+      <div css={poweredByStyles}>
         Powered by <Link href={`https://${apiSource}.com`}>{apiSource}</Link>
       </div>
     )}
   </div>
 );
+
+const poweredByStyles = css(p13Medium, { marginLeft: 6 });

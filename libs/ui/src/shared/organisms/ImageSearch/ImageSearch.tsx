@@ -1,6 +1,7 @@
 import { ReplicateModels } from '@decipad/shared-config';
 import axios from 'axios';
 import { useState } from 'react';
+import { JellyBeans } from '../../atoms/Jellybeans/Jellybeans';
 import { ImageGallery } from './ImageGallery';
 import SearchForm from './SearchForm';
 
@@ -10,13 +11,14 @@ type ImageSearchProps = {
   insertFromPreview: (url: string, type: 'api' | 'ai') => void;
   apiSource: ApiSource;
   apiKey?: string;
+  beans?: string[];
   workspaceId: string;
 };
 
 const placeholders = {
-  giphy: `Search gifs...`,
-  unsplash: `Search images...`,
-  replicate: 'Generate with AI...',
+  giphy: `Search Giphy [enter to search]`,
+  unsplash: `Search Unsplash [enter to search]`,
+  replicate: 'Generate AI with Replicate',
 };
 
 export const ImageSearch = ({
@@ -24,6 +26,7 @@ export const ImageSearch = ({
   apiSource,
   apiKey,
   workspaceId,
+  beans,
 }: ImageSearchProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedModel, setSelectedModel] = useState('');
@@ -35,10 +38,9 @@ export const ImageSearch = ({
   };
 
   const handleSearchSubmit = async (
-    e: React.FormEvent<HTMLFormElement>,
-    selectedDropdownValue = ''
+    selectedDropdownValue = '',
+    text = searchTerm
   ) => {
-    e.preventDefault();
     setLoading(true);
     setSelectedModel(selectedDropdownValue); // Update the state with the selected model
 
@@ -52,13 +54,14 @@ export const ImageSearch = ({
 
     try {
       const response = await axios.post(url, {
-        prompt: searchTerm,
+        prompt: text,
         fn: selectedDropdownValue,
         workspaceId,
       });
       setImageUrls(response.data.images);
       setLoading(false);
     } catch (error) {
+      console.error(error, searchTerm);
       setImageUrls([]);
       setLoading(false);
       console.error('Error fetching images: ', error);
@@ -86,13 +89,23 @@ export const ImageSearch = ({
         onSearchChange={handleSearchChange}
         onSearchSubmit={handleSearchSubmit}
         label={apiSource === 'replicate' ? 'Generate' : 'Search'}
-        showButton={apiSource === 'replicate'}
+        showButton={!beans}
         dropdownChoices={
           apiSource === 'replicate' ? ReplicateModels : undefined
         }
         disabled={loading}
       />
-
+      {beans && (
+        <JellyBeans
+          beans={beans.map((text) => ({
+            text,
+            onClick: () => {
+              handleSearchChange(text);
+              handleSearchSubmit('', text);
+            },
+          }))}
+        />
+      )}
       <ImageGallery
         imageUrls={imageUrls}
         loading={loading}

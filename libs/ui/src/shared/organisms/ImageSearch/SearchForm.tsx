@@ -14,10 +14,7 @@ type SearchFormProps = {
   placeholder: string;
   showButton?: boolean;
   onSearchChange: (newValue: string) => void;
-  onSearchSubmit: (
-    event: React.FormEvent<HTMLFormElement>,
-    selectedDropdownValue: string
-  ) => void;
+  onSearchSubmit: (selectedDropdownValue: string) => void;
   icon?: ReactNode;
   disabled?: boolean;
   dropdownChoices?: DropdownChoice[];
@@ -44,7 +41,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSearchSubmit(event, selectedDropdownValue);
+    onSearchSubmit(selectedDropdownValue);
   };
 
   return (
