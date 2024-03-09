@@ -1,4 +1,5 @@
 import {
+  AnyElement,
   AvailableSwatchColor,
   PlateComponent,
   useMyEditorRef,
@@ -31,7 +32,6 @@ import { brand200, cssVar, white } from '../../../primitives';
 import { ToastContextType, useToast } from '@decipad/toast';
 import { wrapperStyles } from '../VariableEditor/VariableEditor';
 import { swatchesThemed } from '../../../utils';
-import { TElement } from '@udecode/plate-common';
 
 const configContainerStyles = css({
   display: 'grid',
@@ -227,7 +227,7 @@ type FormStatus =
   | { status: 'error'; error: string };
 
 export const SubmitForm: PlateComponent<{}> = ({ ...props }) => {
-  const element = props.element as TElement;
+  const element = props.element as AnyElement;
   const [email, setEmail] = useState('');
   const {
     workspaceInfo: { id: workspaceId },
