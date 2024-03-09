@@ -2,7 +2,8 @@
 /* eslint-disable playwright/valid-title */
 import { expect, test } from './manager/decipad-tests';
 import { keyPress, editorLocator } from '../utils/page/Editor';
-import { Timeouts, getWorkspaces } from '../utils/src';
+import { Timeouts, getWorkspaces, timeout } from '../utils/src';
+import oldNotebookJson from '../__fixtures__/011-old-notebook-json.json';
 
 import {
   duplicatePad,
@@ -11,7 +12,6 @@ import {
   getPadList,
   navigateToWorkspacePage,
 } from '../utils/page/Workspace';
-import { timeout } from '@decipad/utils';
 
 const someText = 'Some text to show in the editor';
 const moreText = 'Should work even with some delay';
@@ -667,5 +667,131 @@ test('reader can load notebook with link to deleted tab @tabs', async ({
     ]);
     await unregisteredUserPage.reload();
     await unregisteredUserNotebook.checkNotebookTitle(notebookName);
+  });
+});
+
+test('checks big notebooks dont have issues publishing', async ({
+  testUser,
+}) => {
+  const { page, notebook } = testUser;
+  await testUser.importNotebook(oldNotebookJson);
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.chartsDelay + Timeouts.computerDelay);
+  await notebook.publishNotebook();
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.computerDelay);
+  await expect(
+    page.getByTestId('publish-changes'),
+    'Publish changes button is visible after publishing notebook for the first time and no edits'
+  ).toBeHidden();
+  await expect(
+    notebook.republishNotification,
+    'Publish changes notification is visible after publishing notebook for the first time and no edits'
+  ).toBeHidden();
+  await page.reload();
+  await notebook.waitForEditorToLoad();
+  await expect(
+    page.getByTestId('publish-changes'),
+    'Publish changes button is visible after publishing notebook for the first time and no edits'
+  ).toBeHidden();
+  await expect(
+    notebook.republishNotification,
+    'Publish changes notification is visible after publishing notebook for the first time and no edits'
+  ).toBeHidden();
+});
+
+test('checks big notebooks dont get stuck with publish changes notification', async ({
+  testUser,
+}) => {
+  const { page, notebook } = testUser;
+
+  await test.step('publish notebook with old style json', async () => {
+    await testUser.importNotebook(oldNotebookJson);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.chartsDelay + Timeouts.computerDelay);
+    await notebook.publishNotebook();
+  });
+
+  await test.step('add a new tab and publish changes', async () => {
+    await notebook.createTab();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
+
+    await expect(
+      page.getByTestId('publish-changes'),
+      'Publish changes button isnt visible after edits'
+    ).toBeVisible();
+    await expect(
+      notebook.republishNotification,
+      'Publish changes notification isnt visible after edits'
+    ).toBeVisible();
+
+    await page.getByTestId('publish-changes').click();
+
+    await expect(
+      page.getByTestId('publish-changes'),
+      'Publish changes button is visible after publishing notebook for the first time and no edits'
+    ).toBeHidden();
+    await expect(
+      notebook.republishNotification,
+      'Publish changes notification is visible after publishing notebook for the first time and no edits'
+    ).toBeHidden();
+  });
+
+  await test.step('check publish changes notification doesnt persist after refresh', async () => {
+    await page.reload();
+    await notebook.waitForEditorToLoad();
+
+    await expect(
+      page.getByTestId('publish-changes'),
+      'Publish changes button is visible after publishing notebook for the first time and no edits'
+    ).toBeHidden();
+    await expect(
+      notebook.republishNotification,
+      'Publish changes notification is visible after publishing notebook for the first time and no edits'
+    ).toBeHidden();
+  });
+});
+
+test('Premium Feature - Allow duplicate, prevent users from duplicating', async ({
+  testUser,
+  anotherTestUser,
+}) => {
+  let notebookLink: string | undefined;
+
+  await test.step('Create and publish notebook', async () => {
+    await testUser.goToWorkspace();
+    await testUser.workspace.newWorkspace('@n1n.co team');
+
+    await testUser.createNewNotebook();
+    await testUser.notebook.publishPrivateURL();
+
+    notebookLink = testUser.page.url();
+
+    await expect(
+      testUser.page.locator('text="Allow readers to duplicate"')
+    ).toBeVisible();
+  });
+
+  await test.step('Logged in user cannot duplicate', async () => {
+    await anotherTestUser.page.goto(notebookLink!);
+    await expect(anotherTestUser.notebook.duplicateNotebook).toBeHidden();
+  });
+
+  await test.step('Original user can go back and allow duplication', async () => {
+    await testUser.page.locator('text="Allow readers to duplicate"').click();
+  });
+
+  await test.step('Logged in user can now duplicate', async () => {
+    await anotherTestUser.page.reload();
+    await expect(
+      anotherTestUser.notebook.topRightDuplicateNotebook
+    ).toBeVisible();
+
+    await anotherTestUser.notebook.topRightDuplicateNotebook.click();
+
+    await expect(
+      anotherTestUser.notebook.page.getByRole('button', { name: 'Share ' })
+    ).toBeVisible();
   });
 });

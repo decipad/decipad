@@ -211,6 +211,7 @@ input PadInput {
   section_id: String
   tags: [String!]
   isTemplate: Boolean
+  canPublicDuplicate: Boolean
 }
 
 type SecretAccess {
@@ -258,6 +259,8 @@ type Pad {
   # And can be claimed by any user.
   gist: Gist
 
+  canPublicDuplicate: Boolean
+
   padConnectionParams: PadConnectionParams!
   initialState: String
   snapshots: [PadSnapshot!]!
@@ -292,6 +295,7 @@ input CreateOrUpdateSnapshotInput {
   notebookId: ID!
   snapshotName: String!
   remoteState: String
+  remoteVersion: String
   forceSearchIndexUpdate: Boolean
 }
 
@@ -319,8 +323,7 @@ extend type Mutation {
   importPad(workspaceId: ID!, source: String!): Pad!
   movePad(id: ID!, workspaceId: ID!): Pad!
 
-  # State mostly used for caching on the frontend.
-  setPadPublic(id: ID!, publishState: PUBLISH_STATE!, state: String): Boolean!
+  setPadPublic(id: ID!, publishState: PUBLISH_STATE!): Boolean!
 
   sharePadWithRole(
     id: ID!
@@ -416,9 +419,18 @@ type SubscriptionPlan {
   pricePerSeat: Int
 }
 
+type CheckoutSessionInfo {
+  clientSecret: String
+  id: ID
+}
+
 extend type Query {
   getCreditsPlans: CreditsPlan
   getSubscriptionsPlans: [SubscriptionPlan]
+  getStripeCheckoutSessionInfo(
+    priceId: ID!
+    workspaceId: ID!
+  ): CheckoutSessionInfo
 }
 extend type Mutation {
   createUserViaMagicLink(email: String!): User!
@@ -432,12 +444,12 @@ enum ResourceTypes {
 type ResourceUsage {
   id: ID!
   resourceType: ResourceTypes!
-  consumption: Int!
-  originalAmount: Int
+  consumption: Float!
+  originalAmount: Float
 }
 
 type NewResourceQuotaLimit {
-  newQuotaLimit: Int!
+  newQuotaLimit: Float!
 }
 
 extend type Mutation {
@@ -757,7 +769,6 @@ enum SubscriptionPaymentStatus {
 type WorkspaceSubscription {
   id: String!
   paymentStatus: SubscriptionPaymentStatus!
-  paymentLink: String!
   status: SubscriptionStatus
   workspace: Workspace
   seats: Int
