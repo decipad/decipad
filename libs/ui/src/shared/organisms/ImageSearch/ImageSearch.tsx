@@ -18,8 +18,8 @@ type ImageSearchProps = {
 };
 
 const placeholders = {
-  giphy: `Search Giphy [enter to search]`,
-  unsplash: `Search Unsplash [enter to search]`,
+  giphy: `Search Giphy`,
+  unsplash: `Search Unsplash`,
   replicate: 'Describe the image you want and we will generate it for you',
 };
 

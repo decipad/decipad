@@ -1,6 +1,7 @@
 import { Button } from '@decipad/ui';
 import { css } from '@emotion/react';
-import React, { ReactNode, useState } from 'react';
+import debounce from 'lodash.debounce';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import { SearchFieldWithDropdown } from '../../molecules';
 
 type DropdownChoice = {
@@ -14,7 +15,7 @@ type SearchFormProps = {
   placeholder: string;
   showButton?: boolean;
   onSearchChange: (newValue: string) => void;
-  onSearchSubmit: (selectedDropdownValue: string) => void;
+  onSearchSubmit: (selectedDropdownValue: string, query?: string) => void;
   icon?: ReactNode;
   disabled?: boolean;
   variant?: boolean;
@@ -46,11 +47,30 @@ const SearchForm: React.FC<SearchFormProps> = ({
     onSearchSubmit(selectedDropdownValue);
   };
 
+  const debouncedOnSearchSubmitRef = useRef(
+    debounce((selectedValue, query) => {
+      onSearchSubmit(selectedValue, query);
+    }, 500)
+  );
+
+  useEffect(() => {
+    const debouncedOnSearchSubmit = debouncedOnSearchSubmitRef.current;
+
+    return () => {
+      debouncedOnSearchSubmit.cancel();
+    };
+  }, [debouncedOnSearchSubmitRef]);
+
   return (
     <form onSubmit={handleSubmit} css={searchFormStyles}>
       <SearchFieldWithDropdown
         searchTerm={searchTerm}
-        onSearchChange={(newValue) => onSearchChange(newValue)}
+        onSearchChange={(newValue) => {
+          onSearchChange(newValue);
+          if (!showButton) {
+            debouncedOnSearchSubmitRef.current('', newValue);
+          }
+        }}
         placeholder={placeholder}
         dropdownChoices={dropdownChoices}
         selectedDropdownValue={selectedDropdownValue}

@@ -13,7 +13,7 @@ export type ImageUrlWithMetadata = {
 };
 
 export interface ImageGalleryProps {
-  imageUrls: string[] | ImageUrlWithMetadata[];
+  imageUrls?: string[] | ImageUrlWithMetadata[];
   loading: boolean;
   count: number;
   apiSource: string;
