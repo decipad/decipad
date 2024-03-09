@@ -1,6 +1,5 @@
 /* eslint-disable complexity */
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FileType, MAX_UPLOAD_FILE_SIZE } from '@decipad/editor-types';
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
@@ -16,22 +15,18 @@ import {
   WarningRound,
 } from 'libs/ui/src/icons';
 import SearchForm from 'libs/ui/src/shared/organisms/ImageSearch/SearchForm';
-import { ChangeEvent, FC, ReactNode, useRef, useState } from 'react';
-import { DndProvider, useDrop } from 'react-dnd';
-import { HTML5Backend, NativeTypes } from 'react-dnd-html5-backend';
+import { ChangeEvent, FC, useRef, useState } from 'react';
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
 import { useNavigate } from 'react-router-dom';
 import {
-  componentCssVars,
   cssVar,
   cssVarHex,
   ellipsis,
   normalOpacity,
   p12Bold,
   p12Medium,
-  p12Regular,
-  p13Bold,
   p14Regular,
-  p15Medium,
   red500,
   transparency,
   transparencyHex,
@@ -40,7 +35,6 @@ import {
 import {
   Button,
   ImageSearch,
-  Link,
   TabsContent,
   TabsList,
   TabsRoot,
@@ -49,76 +43,26 @@ import {
 } from '../../../shared';
 import { closeButtonStyles } from '../../../styles/buttons';
 import { isValidURL } from '../../../utils';
-
-interface UploadFileModalProps {
-  fileType?: FileType;
-  onCancel: () => void;
-  onUpload: (file: any, uploadType: string) => void;
-  uploading: boolean;
-  uploadProgress?: number;
-  workspaceId: string;
-}
-
-interface AddOns {
-  giphy?: boolean;
-  unsplash?: boolean;
-  replicate?: boolean;
-}
-
-interface FileCfg {
-  title: string;
-  description?: ReactNode;
-  maxSize: number;
-  accept?: string;
-  acceptHuman?: string[];
-  addons: AddOns;
-}
-
-const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
-  switch (fileType) {
-    case 'image':
-      return {
-        title: 'Add an image',
-        maxSize: MAX_UPLOAD_FILE_SIZE.image,
-        accept: 'image/jpeg, image/png, image/gif',
-        acceptHuman: ['jpg', 'gif', 'png'],
-        addons: { giphy: true, unsplash: true, replicate: true },
-      };
-    case 'media':
-      return {
-        title: 'Insert video',
-        maxSize: MAX_UPLOAD_FILE_SIZE.media,
-        accept: 'video/*',
-        acceptHuman: ['mp4', 'gif'],
-        addons: {},
-      };
-    case 'embed':
-      return {
-        title: 'Embed URL',
-        maxSize: MAX_UPLOAD_FILE_SIZE.embed,
-        addons: {},
-        description: (
-          <>
-            Note that embeds are experimental. Check out{' '}
-            <Link href="https://app.decipad.com/docs/quick-start/embed-on-decipad">
-              our documentation
-            </Link>{' '}
-            if you run into issues.
-          </>
-        ),
-      };
-    case 'data':
-      return {
-        title: 'Upload a data file',
-        maxSize: MAX_UPLOAD_FILE_SIZE.data,
-        accept: '.csv, text/csv, application/vnd.apache.arrow',
-        acceptHuman: ['csv', 'arrow'],
-        addons: {},
-      };
-    default:
-      return { title: 'Upload a file', maxSize: 5_000_000, addons: {} };
-  }
-};
+import { getConfigForFileType } from './fileConfigs';
+import {
+  allWrapperStyles,
+  dndLabelHeadingStyles,
+  dndLabelTextStyles,
+  gap,
+  hiddenElement,
+  iconContainerStyle,
+  iconStyles,
+  importFileActionStyles,
+  importFileWrapperStyles,
+  selectedFileStyles,
+  tabWrapStyles,
+  titleWrapperStyles,
+  uploadTitleStyles,
+  uploadingButtonPlaceholderStyles,
+  wrapperForImageGallery,
+} from './styles';
+import { UploadFileModalProps } from './types';
+import { useFileDrop } from './useFileDrop';
 
 export const UploadFileModal: FC<UploadFileModalProps> = ({
   fileType,
@@ -181,24 +125,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
     onUpload(file, 'upload');
   };
 
-  const [{ isOver, canDrop }, dropRef] = useDrop(() => ({
-    accept: [NativeTypes.FILE],
-    drop(_, monitor) {
-      const { files } = monitor.getItem() as any;
-
-      if (!Array.isArray(files) || files.length !== 1) {
-        processFile();
-        return;
-      }
-
-      const file = files && files[0];
-      processFile(file);
-    },
-    collect: (monitor) => ({
-      isOver: !!monitor.isOver(),
-      canDrop: !!monitor.canDrop(),
-    }),
-  }));
+  const [{ isOver, canDrop }, dropRef] = useFileDrop(processFile);
 
   const uploadEnabled = fileType !== 'embed';
 
@@ -216,9 +143,8 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   };
 
   const removeSelectedFile = () => {
-    setSelectedFile(null); // Clear the selected file state
+    setSelectedFile(null);
     setFileError(null);
-    // Clear the value of the file input as well
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -533,186 +459,3 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
     </TabsRoot>
   );
 };
-
-const hiddenElement = css({
-  display: 'none',
-});
-
-const iconStyles = css({
-  marginLeft: 'auto',
-
-  height: '30px',
-
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'end',
-
-  div: {
-    width: '16px',
-    height: '16px',
-  },
-});
-
-const gap = 8;
-
-const importFileActionStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap,
-});
-
-const importFileWrapperStyles = css({
-  width: '100%',
-
-  borderRadius: '6px',
-
-  display: 'flex',
-  flexDirection: 'column',
-});
-
-const uploadWrapperStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: '12px',
-});
-
-const uploadTitleStyles = css(p15Medium, {
-  color: cssVar('textHeavy'),
-  lineHeight: '30px',
-  paddingRight: '15px',
-  width: '100%',
-});
-
-const titleWrapperStyles = css({
-  color: cssVar('textHeavy'),
-  height: '30px',
-  width: '100%',
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'end',
-});
-
-const tabWrapStyles = css({
-  width: '100%',
-  button: {
-    padding: 0,
-    width: 75,
-    svg: {
-      height: 12,
-      width: 12,
-    },
-  },
-});
-
-const dndPlaceHolderStyles = css`
-  background: ${cssVar('backgroundSubdued')};
-  border: 1px dashed ${cssVar('backgroundHeavy')};
-  border-radius: 8px;
-`;
-
-const backgroundFor = (color1: string, color2: string) => {
-  return {
-    background: `repeating-linear-gradient(
-    45deg,
-    ${color1},
-    ${color1} 8px,
-    ${color2} 8px,
-    ${color2} 16px
-  )`,
-  };
-};
-
-const uploadingButtonPlaceholderStyles = ({
-  uploadProgress,
-}: {
-  uploadProgress?: number;
-}) =>
-  css(
-    p13Bold,
-    {
-      position: 'relative',
-      flex: '0 0 100px',
-      display: 'flex',
-      gap: 4,
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: 14,
-      borderRadius: '6px',
-      backgroundColor: cssVar('backgroundSubdued'),
-      color: componentCssVars('ButtonPrimaryDefaultText'),
-    },
-    uploadProgress && {
-      maxHeight: 10,
-      padding: 2,
-
-      '&::before': {
-        zIndex: 0,
-        content: '""',
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        borderRadius: '6px',
-        backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
-        width: `${uploadProgress}%`,
-        animation: 'loading steps(1,end) 1s infinite',
-        height: '100%',
-      },
-
-      '@keyframes loading': {
-        '0%': backgroundFor(
-          componentCssVars('ButtonPrimaryDefaultBackground'),
-          componentCssVars('ButtonPrimaryHoverBackground')
-        ),
-        '25%': backgroundFor(
-          componentCssVars('ButtonPrimaryHoverBackground'),
-          componentCssVars('ButtonPrimaryDefaultBackground')
-        ),
-        '50%': backgroundFor(
-          componentCssVars('ButtonPrimaryDefaultBackground'),
-          componentCssVars('ButtonPrimaryHoverBackground')
-        ),
-        '75%': backgroundFor(
-          componentCssVars('ButtonPrimaryHoverBackground'),
-          componentCssVars('ButtonPrimaryDefaultBackground')
-        ),
-      },
-    },
-    dndPlaceHolderStyles
-  );
-
-const allWrapperStyles = [uploadWrapperStyles];
-
-const dndLabelHeadingStyles = css(p15Medium, {
-  color: cssVar('textHeavy'),
-  display: 'flex',
-  span: { minHeight: 16, minWidth: 16 },
-});
-const dndLabelTextStyles = css(p12Regular, { color: cssVar('textSubdued') });
-
-const selectedFileStyles = css({
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  padding: '10px',
-  margin: '0',
-  borderRadius: '6px',
-  border: `1px solid ${cssVar('backgroundHeavy')}`,
-  color: componentCssVars('ButtonPrimaryDefaultText'),
-  gap: 8,
-});
-
-const wrapperForImageGallery = css(
-  importFileActionStyles,
-  { flexDirection: 'column' },
-  { overflowX: 'hidden' }
-);
-
-const iconContainerStyle = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '16px',
-  height: '16px',
-});
