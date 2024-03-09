@@ -16,7 +16,7 @@ export { DatePickerWrapper } from './DatePickerWrapper/DatePickerWrapper';
 export { Divider } from './Divider/Divider';
 export { Dot } from './Dot/Dot';
 export { Dropdown } from './Dropdown/Dropdown';
-export {} from './Jellybeans/Jellybeans';
+export { JellyBeans } from './Jellybeans/Jellybeans';
 
 export { ExternalHrefIcon } from './ExternalHrefIcon/ExternalHrefIcon';
 export * from './Floating';

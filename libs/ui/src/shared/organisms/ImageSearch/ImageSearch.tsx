@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import axios from 'axios';
 import { Search } from 'libs/ui/src/icons';
 import { useState } from 'react';
-import { JellyBeans } from '../../atoms/Jellybeans/Jellybeans';
+import { JellyBeans } from '../../atoms';
 import { ImageGallery, ImageUrlWithMetadata } from './ImageGallery';
 import SearchForm from './SearchForm';
 

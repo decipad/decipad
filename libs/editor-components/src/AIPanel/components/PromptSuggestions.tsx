@@ -1,4 +1,4 @@
-import { JellyBeans } from 'libs/ui/src/shared/atoms/Jellybeans/Jellybeans';
+import { JellyBeans } from 'libs/ui/src/shared/atoms';
 import { ReactNode, useCallback } from 'react';
 
 export type PromptSuggestion = {

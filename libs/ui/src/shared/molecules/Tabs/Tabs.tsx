@@ -88,16 +88,16 @@ const ActiveTabContext = createContext({
 export const TabsRoot: FC<{
   children: ReactNode;
   defaultValue?: string;
-  onValueChange?: (newValue: string) => void;
+  onValueChange?: (valOf: string) => void;
   styles?: SerializedStyles | SerializedStyles[];
 }> = ({ children, styles, defaultValue = '', onValueChange }) => {
   const [value, setValue] = useState(defaultValue);
   const valueObj = { activeTab: value, setActiveTab: setValue };
 
   const setValueForAll = useCallback(
-    (newValue: string) => {
-      onValueChange?.(newValue);
-      setValue(newValue);
+    (val: string) => {
+      onValueChange?.(val);
+      setValue(val);
     },
     [onValueChange]
   );
