@@ -12,10 +12,12 @@ export const searchFieldWithContainerStyles = css({
   border: `1px solid ${cssVar('borderSubdued')}`,
   backgroundColor: cssVar('backgroundMain'),
   color: cssVar('textSubdued'),
-  input: {
+  'input, textarea': {
     borderRadius: 0,
     border: 0,
     padding: 0,
+  },
+  input: {
     borderTop: `1px solid ${cssVar('borderSubdued')}`,
     borderBottom: `1px solid ${cssVar('borderSubdued')}`,
   },

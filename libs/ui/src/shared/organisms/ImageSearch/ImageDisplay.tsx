@@ -11,6 +11,8 @@ const loadingAnimation = keyframes`
 const placeholderAnimation = css`
   animation: ${loadingAnimation} 1.5s infinite;
   height: 100px;
+  border-radius: 8px;
+  background-color: ${cssVar('backgroundDefault')};
 `;
 
 export type ImageDisplayProps = {
@@ -32,9 +34,11 @@ export const ImageDisplay: React.FC<ImageDisplayProps> = ({
     breakInside: 'avoid-column',
     marginBottom: '10px',
     cursor: src ? 'pointer' : 'default',
-    backgroundColor: src ? 'transparent' : cssVar('backgroundDefault'),
     ':hover': {
       opacity: src ? 0.8 : 1,
+    },
+    img: {
+      borderRadius: 8,
     },
   });
 
@@ -51,11 +55,13 @@ export const ImageDisplay: React.FC<ImageDisplayProps> = ({
       onClick={() => src && insertFromPreview(src, 'api')}
     >
       {src ? (
-        <img src={src} alt={alt} css={imageStyle} />
+        <>
+          <img src={src} alt={alt} css={imageStyle} />
+          <div css={authorWrapStyle}>{author || null}</div>
+        </>
       ) : (
         <div css={placeholderAnimation} />
       )}
-      <div css={authorWrapStyle}>{author || null}</div>
     </div>
   );
 };

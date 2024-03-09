@@ -1,5 +1,5 @@
-import { Dropdown, InputField } from '@decipad/ui';
-import { Search } from 'libs/ui/src/icons';
+import { Dropdown, InputField, TextareaField } from '@decipad/ui';
+import { css } from '@emotion/react';
 import React from 'react';
 import { DropdownChoice } from '../../atoms/Dropdown/Dropdown';
 import { searchFieldWithContainerStyles, searchIconStyles } from './styles';
@@ -9,6 +9,7 @@ interface BaseProps {
   onSearchChange: (newValue: string) => void;
   placeholder: string;
   icon?: React.ReactNode;
+  variant?: 'input' | 'textarea';
 }
 
 interface DropdownProps {
@@ -32,7 +33,17 @@ export const SearchFieldWithDropdown: React.FC<
   selectedDropdownValue,
   handleDropdownChange,
   icon,
+  variant = 'input',
 }) => {
+  const searchDropdownWrapper = css(
+    searchFieldWithContainerStyles,
+    variant === 'textarea' && {
+      textarea: { resize: 'none' },
+      height: '100%',
+      alignItems: 'flex-start',
+    }
+  );
+
   const renderDropdown = () => {
     if (
       dropdownChoices &&
@@ -52,9 +63,18 @@ export const SearchFieldWithDropdown: React.FC<
     return null;
   };
 
-  return (
-    <div css={searchFieldWithContainerStyles}>
-      <div css={searchIconStyles}>{icon || <Search />}</div>
+  const renderInput = () => {
+    if (variant === 'textarea') {
+      return (
+        <TextareaField
+          value={searchTerm}
+          height={5}
+          onChange={(search) => onSearchChange(search)}
+          placeholder={placeholder}
+        />
+      );
+    }
+    return (
       <InputField
         value={searchTerm}
         onChange={(search) => onSearchChange(search)}
@@ -62,6 +82,13 @@ export const SearchFieldWithDropdown: React.FC<
         placeholder={placeholder}
         autocomplete={'off'}
       />
+    );
+  };
+
+  return (
+    <div css={searchDropdownWrapper}>
+      {icon && <div css={searchIconStyles}>{icon}</div>}
+      {renderInput()}
       {renderDropdown()}
     </div>
   );

@@ -1,6 +1,7 @@
 import { ReplicateModels } from '@decipad/shared-config';
 import { css } from '@emotion/react';
 import axios from 'axios';
+import { Search } from 'libs/ui/src/icons';
 import { useState } from 'react';
 import { JellyBeans } from '../../atoms/Jellybeans/Jellybeans';
 import { ImageGallery, ImageUrlWithMetadata } from './ImageGallery';
@@ -19,11 +20,16 @@ type ImageSearchProps = {
 const placeholders = {
   giphy: `Search Giphy [enter to search]`,
   unsplash: `Search Unsplash [enter to search]`,
-  replicate: 'Generate AI with Replicate',
+  replicate: 'Describe the image you want and we will generate it for you',
 };
 
 function isImageUrlWithMetadata(item: any): item is ImageUrlWithMetadata {
-  return 'url' in item && 'user' in item && 'userProfile' in item;
+  return (
+    typeof item === 'object' &&
+    'url' in item &&
+    'user' in item &&
+    'userProfile' in item
+  );
 }
 
 export const ImageSearch = ({
@@ -102,7 +108,9 @@ export const ImageSearch = ({
         onSearchChange={handleSearchChange}
         onSearchSubmit={handleSearchSubmit}
         label={apiSource === 'replicate' ? 'Generate' : 'Search'}
+        icon={apiSource === 'replicate' ? null : <Search />}
         showButton={!beans}
+        variant={apiSource === 'replicate'}
         dropdownChoices={
           apiSource === 'replicate' ? ReplicateModels : undefined
         }

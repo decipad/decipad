@@ -272,7 +272,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 name="replicate"
                 testId="replicate-tab"
                 trigger={{
-                  label: 'Generate',
+                  label: 'Replicate',
                   disabled: false,
                 }}
               />
@@ -496,7 +496,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               apiSource="unsplash"
               apiKey={process.env.UNSPLASH_API_KEY}
               beans={[
-                'Business',
+                'Vector',
                 'Abstract',
                 'People',
                 'Travel',

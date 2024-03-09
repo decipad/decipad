@@ -17,6 +17,7 @@ type SearchFormProps = {
   onSearchSubmit: (selectedDropdownValue: string) => void;
   icon?: ReactNode;
   disabled?: boolean;
+  variant?: boolean;
   dropdownChoices?: DropdownChoice[];
 };
 
@@ -28,6 +29,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
   label,
   icon,
   dropdownChoices,
+  variant = false,
   showButton = true,
   disabled = false,
 }) => {
@@ -53,6 +55,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
         dropdownChoices={dropdownChoices}
         selectedDropdownValue={selectedDropdownValue}
         icon={icon}
+        variant={variant ? 'textarea' : 'input'}
         handleDropdownChange={(newSelection) =>
           handleDropdownChange(newSelection)
         }
