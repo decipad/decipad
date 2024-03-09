@@ -17,15 +17,15 @@ import {
   createResultBelow,
 } from '../utils/page/Block';
 
-import { focusOnBody, keyPress, ControlPlus } from '../utils/page/Editor';
+import { ControlPlus } from '../utils/page/Editor';
 
 import { Timeouts } from '../utils/src';
 
 test('toggle Widget', async ({ testUser }) => {
-  const { page } = testUser;
+  const { page, notebook } = testUser;
 
   await test.step('can create a toggle', async () => {
-    await focusOnBody(page);
+    await notebook.focusOnBody();
     await createToggleBelow(page, 'Input2');
     await page.keyboard.press('ArrowRight');
     await expect(page.getByText('Input2')).toBeVisible();
@@ -104,10 +104,9 @@ test('date widget + date widget read mode', async ({
 
 test('slider Widget', async ({ testUser }) => {
   const { page } = testUser;
-  await keyPress(page, 'ArrowDown');
   await createSliderBelow(page, 'Input3', '$5 per hotdog');
   await page.getByRole('slider').click();
-  await keyPress(page, 'ArrowRight');
+  await page.keyboard.press('ArrowRight');
   await expect(page.getByTestId('widget-input')).toContainText('$6 per hotdog');
 });
 
@@ -324,14 +323,14 @@ test('dropdown widget', async ({ randomFreeUser }) => {
 });
 
 test('result widget', async ({ testUser }) => {
-  const { page } = testUser;
+  const { page, notebook } = testUser;
   await test.step('creates an empty result widget', async () => {
     await createResultBelow(page);
     await expect(page.getByText('Result')).toHaveCount(1);
   });
 
   await test.step('shows the available calculations', async () => {
-    await focusOnBody(page);
+    await notebook.focusOnBody();
     await createCalculationBlockBelow(page, 'Hello = 5 + 1');
     await createCalculationBlockBelow(page, 'World = 5 + 3');
 
