@@ -14,6 +14,12 @@ interface UnsplashImage {
   urls: {
     small: string;
   };
+  user: {
+    name: string;
+    links: {
+      html: string;
+    };
+  };
 }
 
 export const handler = handle(async (event) => {
@@ -49,7 +55,11 @@ export const handler = handle(async (event) => {
       `https://api.unsplash.com/search/photos?client_id=${apiKey}&query=${prompt}&per_page=50`
     );
 
-    images = response.data.results.map((img: UnsplashImage) => img.urls.small);
+    images = response.data.results.map((img: UnsplashImage) => ({
+      url: img.urls.small,
+      user: img.user.name,
+      userProfile: img.user.links.html,
+    }));
   } catch (error) {
     throw Boom.internal('Error fetching images', error);
   }

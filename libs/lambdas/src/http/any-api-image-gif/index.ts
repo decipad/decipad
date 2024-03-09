@@ -16,6 +16,11 @@ interface GiphyImage {
       url: string;
     };
   };
+  url: string;
+  user?: {
+    username: string;
+    profile_url: string;
+  };
 }
 
 export const handler = handle(async (event) => {
@@ -51,9 +56,12 @@ export const handler = handle(async (event) => {
       `https://api.giphy.com/v1/gifs/search?api_key=${apiKey}&q=${prompt}&limit=50`
     );
 
-    images = response.data.data.map(
-      (img: GiphyImage) => img.images.fixed_height.url
-    );
+    images = response.data.data.map((img: GiphyImage) => ({
+      url: img.images.fixed_height.url,
+      user: img.user && img.user.username ? img.user.username : 'Giphy',
+      userProfile:
+        img.user && img.user.profile_url ? img.user.profile_url : img.url,
+    }));
   } catch (error) {
     throw Boom.internal('Error fetching images', error);
   }

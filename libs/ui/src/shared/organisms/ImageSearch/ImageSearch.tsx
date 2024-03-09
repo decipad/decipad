@@ -1,8 +1,9 @@
 import { ReplicateModels } from '@decipad/shared-config';
+import { css } from '@emotion/react';
 import axios from 'axios';
 import { useState } from 'react';
 import { JellyBeans } from '../../atoms/Jellybeans/Jellybeans';
-import { ImageGallery } from './ImageGallery';
+import { ImageGallery, ImageUrlWithMetadata } from './ImageGallery';
 import SearchForm from './SearchForm';
 
 type ApiSource = 'giphy' | 'unsplash' | 'replicate';
@@ -21,6 +22,10 @@ const placeholders = {
   replicate: 'Generate AI with Replicate',
 };
 
+function isImageUrlWithMetadata(item: any): item is ImageUrlWithMetadata {
+  return 'url' in item && 'user' in item && 'userProfile' in item;
+}
+
 export const ImageSearch = ({
   insertFromPreview,
   apiSource,
@@ -30,7 +35,9 @@ export const ImageSearch = ({
 }: ImageSearchProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedModel, setSelectedModel] = useState('');
-  const [imageUrls, setImageUrls] = useState<string[] | null>(null);
+  const [imageUrls, setImageUrls] = useState<
+    string[] | ImageUrlWithMetadata[] | null
+  >(null);
   const [loading, setLoading] = useState(false);
 
   const handleSearchChange = (src: string) => {
@@ -58,7 +65,13 @@ export const ImageSearch = ({
         fn: selectedDropdownValue,
         workspaceId,
       });
-      setImageUrls(response.data.images);
+      const { images } = response.data;
+
+      if (images.every(isImageUrlWithMetadata)) {
+        setImageUrls(images as ImageUrlWithMetadata[]);
+      } else {
+        setImageUrls(images as string[]);
+      }
       setLoading(false);
     } catch (error) {
       console.error(error, searchTerm);
@@ -95,24 +108,32 @@ export const ImageSearch = ({
         }
         disabled={loading}
       />
+
       {beans && (
-        <JellyBeans
-          beans={beans.map((text) => ({
-            text,
-            onClick: () => {
-              handleSearchChange(text);
-              handleSearchSubmit('', text);
-            },
-          }))}
+        <div css={beansMarginsStyles}>
+          <JellyBeans
+            beans={beans.map((text) => ({
+              text,
+              onClick: () => {
+                handleSearchChange(text);
+                handleSearchSubmit('', text);
+              },
+            }))}
+          />
+        </div>
+      )}
+
+      {(imageUrls || loading) && (
+        <ImageGallery
+          imageUrls={imageUrls}
+          loading={loading}
+          apiSource={apiSource}
+          count={count}
+          insertFromPreview={insertFromPreview}
         />
       )}
-      <ImageGallery
-        imageUrls={imageUrls}
-        loading={loading}
-        apiSource={apiSource}
-        count={count}
-        insertFromPreview={insertFromPreview}
-      />
     </>
   );
 };
+
+const beansMarginsStyles = css({ marginTop: 4 });

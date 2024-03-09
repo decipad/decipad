@@ -1,6 +1,6 @@
 import { css, keyframes } from '@emotion/react';
 import { cssVar } from 'libs/ui/src/primitives';
-import React from 'react';
+import React, { ReactNode } from 'react';
 
 const loadingAnimation = keyframes`
   0% { background-color: ${cssVar('backgroundDefault')}; }
@@ -16,18 +16,20 @@ const placeholderAnimation = css`
 export type ImageDisplayProps = {
   src?: string;
   alt: string;
+  author?: ReactNode;
   insertFromPreview: (url: string, type: 'api' | 'ai') => void;
 };
 
 export const ImageDisplay: React.FC<ImageDisplayProps> = ({
   src,
   alt,
+  author,
   insertFromPreview,
 }) => {
   const imageDisplayWrapperStyle = css({
-    display: 'inline-block', // use inline-block for wrapping
+    display: 'inline-block',
     width: '100%',
-    breakInside: 'avoid-column', // prevent breaking inside an image in column layout
+    breakInside: 'avoid-column',
     marginBottom: '10px',
     cursor: src ? 'pointer' : 'default',
     backgroundColor: src ? 'transparent' : cssVar('backgroundDefault'),
@@ -53,6 +55,9 @@ export const ImageDisplay: React.FC<ImageDisplayProps> = ({
       ) : (
         <div css={placeholderAnimation} />
       )}
+      <div css={authorWrapStyle}>{author || null}</div>
     </div>
   );
 };
+
+const authorWrapStyle = css({ marginTop: 4 });

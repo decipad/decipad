@@ -6,8 +6,14 @@ import { Link } from '../../atoms';
 import { ImageDisplay } from './ImageDisplay';
 import { PreloadedImageDisplay } from './PreloadedImageDisplay';
 
+export type ImageUrlWithMetadata = {
+  url: string;
+  user: string;
+  userProfile: string;
+};
+
 export interface ImageGalleryProps {
-  imageUrls: string[] | null;
+  imageUrls: string[] | ImageUrlWithMetadata[];
   loading: boolean;
   count: number;
   apiSource: string;
@@ -54,14 +60,25 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
             />
           ))
         : imageUrls
-        ? imageUrls.map((url, index) => (
-            <PreloadedImageDisplay
-              insertFromPreview={insertFromPreview}
-              key={index}
-              src={url}
-              alt={'Image from API'}
-            />
-          ))
+        ? imageUrls.map((item, index) => {
+            const hasMetadata = typeof item !== 'string';
+            const src = hasMetadata ? item.url : item;
+            const author = hasMetadata ? item.user : undefined;
+            const authorUrl = hasMetadata ? item.userProfile : undefined;
+            const alt = hasMetadata
+              ? `Image from ${apiSource}`
+              : `Image by ${author} on ${apiSource}`;
+            return (
+              <PreloadedImageDisplay
+                insertFromPreview={insertFromPreview}
+                key={index}
+                src={src}
+                author={author}
+                authorUrl={authorUrl}
+                alt={alt}
+              />
+            );
+          })
         : null}
     </div>
     {imageUrls && imageUrls.length > 0 && (
