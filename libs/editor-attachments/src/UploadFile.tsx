@@ -240,7 +240,7 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
       >
         <UploadFileModal
           workspaceId={workspaceId}
-          fileType={fileType}
+          fileType={fileType || 'data'}
           onCancel={resetStore}
           onUpload={uploadFile}
           uploading={uploading}

@@ -5,6 +5,9 @@ import {
   p12Regular,
   p13Bold,
   p15Medium,
+  red500,
+  transparency,
+  weakOpacity,
 } from 'libs/ui/src/primitives';
 
 export const hiddenElement = css({
@@ -191,3 +194,22 @@ export const iconContainerStyle = css({
   width: '16px',
   height: '16px',
 });
+
+export const selectedFileStylez = css({
+  svg: { width: 32, height: 32 },
+  padding: 0,
+  borderRadius: 6,
+});
+
+export const fileWarningRoundStyles = css({
+  padding: 8,
+  borderRadius: 6,
+  backgroundColor: transparency(red500, weakOpacity).rgba,
+  svg: { height: 16, width: 16 },
+});
+
+export const fileNameStyles = css({ marginRight: '10px', flex: 1 });
+export const imageOverSizeStyles = {
+  textDecoration: 'underline',
+  cursor: 'pointer',
+};

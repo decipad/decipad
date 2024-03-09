@@ -1,37 +1,17 @@
-/* eslint-disable complexity */
-/* eslint decipad/css-prop-named-variable: 0 */
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
 import {
   Close,
   Giphy,
-  Image,
   Link as LinkIcon,
-  Plus,
   Replicate,
-  Trash,
   Unsplash,
-  WarningRound,
 } from 'libs/ui/src/icons';
 import SearchForm from 'libs/ui/src/shared/organisms/ImageSearch/SearchForm';
 import { ChangeEvent, FC, useRef, useState } from 'react';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 import { useNavigate } from 'react-router-dom';
-import {
-  cssVar,
-  cssVarHex,
-  ellipsis,
-  normalOpacity,
-  p12Bold,
-  p12Medium,
-  p14Regular,
-  red500,
-  transparency,
-  transparencyHex,
-  weakOpacity,
-} from '../../../primitives';
+import { p12Medium, p14Regular } from '../../../primitives';
 import {
   Button,
   ImageSearch,
@@ -39,30 +19,27 @@ import {
   TabsList,
   TabsRoot,
   TabsTrigger,
-  Tooltip,
 } from '../../../shared';
 import { closeButtonStyles } from '../../../styles/buttons';
 import { isValidURL } from '../../../utils';
-import { getConfigForFileType } from './fileConfigs';
+import DragArea from './DragArea';
+import { SelectedFile } from './SelectedFile';
+import { getConfigForFileType, giphyBeans, unsplashBeans } from './fileConfigs';
 import {
   allWrapperStyles,
-  dndLabelHeadingStyles,
-  dndLabelTextStyles,
   gap,
   hiddenElement,
   iconContainerStyle,
   iconStyles,
+  imageOverSizeStyles,
   importFileActionStyles,
   importFileWrapperStyles,
-  selectedFileStyles,
   tabWrapStyles,
   titleWrapperStyles,
   uploadTitleStyles,
-  uploadingButtonPlaceholderStyles,
   wrapperForImageGallery,
 } from './styles';
 import { UploadFileModalProps } from './types';
-import { useFileDrop } from './useFileDrop';
 
 export const UploadFileModal: FC<UploadFileModalProps> = ({
   fileType,
@@ -93,7 +70,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
           <span>Your image is over {limit}MB.</span>
           <span>&nbsp;</span>
           <span
-            css={{ textDecoration: 'underline', cursor: 'pointer' }}
+            css={imageOverSizeStyles}
             onClick={() => {
               if (workspaceId) {
                 navigate(
@@ -125,16 +102,10 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
     onUpload(file, 'upload');
   };
 
-  const [{ isOver, canDrop }, dropRef] = useFileDrop(processFile);
-
   const uploadEnabled = fileType !== 'embed';
 
   const [fileName, setFileName] = useState('');
   const toast = useToast();
-
-  const weakestColor = transparencyHex(cssVarHex('backgroundHeavier'), 0.08);
-  const weakColor = transparencyHex(cssVarHex('backgroundHeavier'), 0.16);
-  const strongColor = transparencyHex(cssVarHex('backgroundHeavier'), 0.4);
 
   const handleFileChange = (evt: ChangeEvent<HTMLInputElement>) => {
     const files = evt?.target?.files;
@@ -277,133 +248,20 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               ref={fileInputRef}
               css={hiddenElement}
             />
-            <div
-              ref={dropRef}
-              css={[
-                uploadingButtonPlaceholderStyles({
-                  uploadProgress,
-                }),
-                canDrop &&
-                  css({
-                    background: `repeating-linear-gradient(
-                  45deg,
-                  ${weakColor},
-                  ${weakColor} 8px,
-                  ${weakestColor} 8px,
-                  ${weakestColor} 16px
-                )`,
-                  }),
-                canDrop &&
-                  isOver &&
-                  css({
-                    backgroundColor: strongColor,
-                  }),
-              ]}
-            >
-              <DndProvider backend={HTML5Backend}>
-                {!uploadProgress && (
-                  <>
-                    <div
-                      css={[
-                        dndLabelHeadingStyles,
-                        isOver && { color: cssVar('textSubdued') },
-                      ]}
-                    >
-                      <span>
-                        <Plus />
-                      </span>
-                      <span>{`Drag and drop your ${fileType} here`}</span>
-                    </div>
-                    <div
-                      css={[
-                        dndLabelTextStyles,
-                        isOver && { color: cssVar('textSubdued') },
-                      ]}
-                    >
-                      {`Upload a ${
-                        acceptHuman && Array.isArray(acceptHuman)
-                          ? acceptHuman.join(', ')
-                          : fileType
-                      } file`}
-                      {maxSize &&
-                        !isNaN(maxSize) &&
-                        typeof maxSize === 'number' &&
-                        ` smaller than ${Math.round(maxSize / 1_000_000)}MB`}
-                    </div>
-                  </>
-                )}
-              </DndProvider>
-            </div>
+            <DragArea
+              processFile={processFile}
+              acceptHuman={acceptHuman}
+              fileType={fileType}
+              maxSize={maxSize}
+              uploadProgress={uploadProgress}
+            />
             {selectedFile && (
-              <div
-                css={[
-                  p12Bold,
-                  selectedFileStyles,
-                  fileError && {
-                    border: 0,
-                    backgroundColor: transparencyHex(
-                      cssVarHex('stateDangerIconBackground'),
-                      normalOpacity
-                    ),
-                    color: cssVar('stateDangerIconOutline'),
-                  },
-                ]}
-              >
-                <div
-                  css={css({
-                    svg: { width: 32, height: 32 },
-                    padding: 0,
-
-                    borderRadius: 6,
-                  })}
-                >
-                  {fileError ? (
-                    <Tooltip
-                      hoverOnly
-                      trigger={
-                        <div
-                          css={css({
-                            padding: 8,
-                            borderRadius: 6,
-                            backgroundColor: transparency(red500, weakOpacity)
-                              .rgba,
-                            svg: { height: 16, width: 16 },
-                          })}
-                        >
-                          <WarningRound variant={'warning'} />
-                        </div>
-                      }
-                    >
-                      {fileError}
-                    </Tooltip>
-                  ) : (
-                    <Image />
-                  )}
-                </div>
-                <div css={css({ marginRight: '10px', flex: 1 }, ellipsis)}>
-                  {selectedFile.name}
-                </div>
-                <div>{(selectedFile.size / 1_000_000).toFixed(2)}MB</div>
-                <button
-                  css={css(
-                    {
-                      height: 16,
-                      width: 16,
-                    },
-                    fileError && {
-                      svg: {
-                        path: { stroke: cssVar('stateDangerIconOutline') },
-                      },
-                    }
-                  )}
-                  onClick={removeSelectedFile}
-                  aria-label="Remove file"
-                >
-                  <Trash />
-                </button>
-              </div>
+              <SelectedFile
+                selectedFile={selectedFile}
+                fileError={fileError}
+                removeSelectedFile={removeSelectedFile}
+              />
             )}
-
             <Button
               styles={css({ marginTop: 24 - gap })}
               key="upload-button"
@@ -421,13 +279,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               workspaceId={workspaceId}
               insertFromPreview={insertFromPreview}
               apiSource="giphy"
-              beans={[
-                'Trending',
-                'Thumbs up',
-                'Congratulations',
-                'Thank you',
-                'Excited',
-              ]}
+              beans={giphyBeans}
               apiKey={process.env.GIPHY_API_KEY}
             />
           </div>
@@ -439,19 +291,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               insertFromPreview={insertFromPreview}
               apiSource="unsplash"
               apiKey={process.env.UNSPLASH_API_KEY}
-              beans={[
-                'Vector',
-                'Abstract',
-                'People',
-                'Travel',
-                'Wellness',
-                'Family',
-                'Vintage',
-                'Beauty',
-                'Space',
-                'Architecture',
-                'Art',
-              ]}
+              beans={unsplashBeans}
             />
           </div>
         </TabsContent>

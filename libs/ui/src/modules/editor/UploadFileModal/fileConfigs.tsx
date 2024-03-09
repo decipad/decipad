@@ -64,3 +64,25 @@ export const getConfigForFileType = (
       return { title: 'Upload a file', maxSize: 5_000_000, addons: {} };
   }
 };
+
+export const unsplashBeans = [
+  'Vector',
+  'Abstract',
+  'People',
+  'Travel',
+  'Wellness',
+  'Family',
+  'Vintage',
+  'Beauty',
+  'Space',
+  'Architecture',
+  'Art',
+];
+
+export const giphyBeans = [
+  'Trending',
+  'Thumbs up',
+  'Congratulations',
+  'Thank you',
+  'Excited',
+];
