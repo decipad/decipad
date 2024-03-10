@@ -85,12 +85,19 @@ const ActiveTabContext = createContext({
   setActiveTab: (_: string) => {},
 });
 
-export const TabsRoot: FC<{
+type TabsRootProps = {
   children: ReactNode;
   defaultValue?: string;
-  onValueChange?: (valOf: string) => void;
+  onValueChange?: (value: string) => void;
   styles?: SerializedStyles | SerializedStyles[];
-}> = ({ children, styles, defaultValue = '', onValueChange }) => {
+};
+
+export const TabsRoot = ({
+  children,
+  styles,
+  defaultValue = '',
+  onValueChange,
+}: TabsRootProps) => {
   const [value, setValue] = useState(defaultValue);
   const valueObj = { activeTab: value, setActiveTab: setValue };
 
