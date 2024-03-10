@@ -67,7 +67,9 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
       const limit = Math.round(maxSize / 1_000_000);
       toast(
         <div>
-          <span>Your image is over {limit}MB.</span>
+          <span>
+            Your {fileType} is over {limit}MB.
+          </span>
           <span>&nbsp;</span>
           <span
             css={imageOverSizeStyles}

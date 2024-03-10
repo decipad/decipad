@@ -20,10 +20,6 @@ export const sizes = {
 
 type ModalWrapperProps = {
   size: keyof typeof sizes;
-  stickyToTopProps?: React.CSSProperties;
-};
-
-type ModalNoScrollWrapperProps = {
   noScroll?: boolean;
   stickyToTopProps?: React.CSSProperties;
 };
@@ -41,6 +37,9 @@ export const ModalWrapper = styled(motion.div)<ModalWrapperProps>((props) => [
     maxWidth: sizes[props.size],
     maxHeight: '80vh',
     zIndex: 199,
+  },
+  props.noScroll && {
+    overflow: 'hidden',
   },
 ]);
 
@@ -60,14 +59,12 @@ export const ModalContainer = styled(motion.div)({
   '&:focus': { outline: 'none' },
 });
 
-export const ModalContent = styled(motion.div)<ModalNoScrollWrapperProps>(
-  (props) => [
-    {
-      height: '100%',
-    },
-    !!props.noScroll && deciOverflowYStyles,
-  ]
-);
+export const ModalContent = styled(motion.div)<ModalWrapperProps>((props) => [
+  {
+    height: '100%',
+  },
+  !props.noScroll && deciOverflowYStyles,
+]);
 
 export const ModalHeader = styled.div({
   display: 'flex',

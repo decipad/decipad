@@ -33,8 +33,9 @@ const galleryStyle = css`
 
 const tabsContentScrollStyles = css(
   {
-    maxHeight: '400px',
+    maxHeight: '75vh',
     width: 'calc(100% + 8px)',
+    paddingBottom: 200,
   },
   deciOverflowYStyles
 );

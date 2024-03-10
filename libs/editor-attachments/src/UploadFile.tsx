@@ -236,7 +236,7 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
           top: '15%',
           transform: 'translate(-50%, 0)',
         }}
-        noScroll
+        noScroll={true}
       >
         <UploadFileModal
           workspaceId={workspaceId}

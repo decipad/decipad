@@ -31,7 +31,11 @@ const ModalContent: FC<ModalContentProps> = ({
       />
     </Dialog.Overlay>
     <Dialog.Content asChild role="dialog" data-testid={testId}>
-      <Styled.ModalWrapper size={size} stickyToTopProps={stickyToTopProps}>
+      <Styled.ModalWrapper
+        noScroll={noScroll}
+        size={size}
+        stickyToTopProps={stickyToTopProps}
+      >
         <Styled.ModalContainer
           initial={{ y: 120, opacity: 0, scale: 0.9 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
@@ -73,6 +77,7 @@ const UncontrolledModal = ({
   title,
   defaultOpen,
   size = 'md',
+  noScroll = false,
   stickyToTopProps = {},
   modal = true,
   onClose,
@@ -98,6 +103,7 @@ const UncontrolledModal = ({
           testId={testId}
           size={size}
           stickyToTopProps={stickyToTopProps}
+          noScroll={noScroll}
         >
           {children}
         </ModalContent>
@@ -120,6 +126,7 @@ const ControlledModal = ({
   stickyToTopProps = {},
   size = 'md',
   modal = true,
+  noScroll = false,
   open,
   onOpenChange,
   defaultOpen,
@@ -149,6 +156,7 @@ const ControlledModal = ({
           testId={testId}
           size={size}
           stickyToTopProps={stickyToTopProps}
+          noScroll={noScroll}
         >
           {children}
         </ModalContent>
