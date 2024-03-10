@@ -54,7 +54,7 @@ const ModalContent: FC<ModalContentProps> = ({
               </Dialog.Close>
             </Styled.ModalHeader>
           )}
-          <Styled.ModalContent noScroll={noScroll}>
+          <Styled.ModalContent size={size} noScroll={noScroll}>
             {children}
           </Styled.ModalContent>
         </Styled.ModalContainer>

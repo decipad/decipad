@@ -133,7 +133,7 @@ export const ImageSearch = ({
 
       {(imageUrls || loading) && (
         <ImageGallery
-          imageUrls={imageUrls}
+          imageUrls={imageUrls || undefined}
           loading={loading}
           apiSource={apiSource}
           count={count}
