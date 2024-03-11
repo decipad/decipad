@@ -1,4 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -62,7 +63,6 @@ interface InlineMenuItemProps {
   readonly onExecute?: () => void;
   readonly 'data-testid'?: string;
   readonly restrictToPlans?: string[];
-  readonly workspacePlan?: string | null;
 }
 export const InlineMenuItem = ({
   icon,
@@ -71,7 +71,6 @@ export const InlineMenuItem = ({
   enabled,
   focused,
   restrictToPlans,
-  workspacePlan,
   onExecute = noop,
   'data-testid': testId,
 }: InlineMenuItemProps): ReturnType<FC> => {
@@ -96,6 +95,8 @@ export const InlineMenuItem = ({
       inline: 'nearest',
     });
   }
+
+  const { workspacePlan } = useNotebookMetaData();
 
   const isFeatureAvailableForCurrentPlan =
     !restrictToPlans ||

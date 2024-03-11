@@ -350,7 +350,6 @@ type SlashCommandsMenuProps = Pick<
   'onExecute' | 'search' | 'variant'
 > & {
   readonly colorize?: boolean;
-  readonly workspacePlan?: string | null;
 };
 
 export const SlashCommandsMenu: FC<SlashCommandsMenuProps> = (props) => {

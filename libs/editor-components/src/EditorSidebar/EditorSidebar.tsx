@@ -21,13 +21,9 @@ const catalogDebounceTimeMs = 1_000;
 
 interface EditorSidebarProps {
   editor: MyEditor;
-  workspacePlan?: string | null;
 }
 
-export const EditorSidebar: FC<EditorSidebarProps> = ({
-  editor,
-  workspacePlan,
-}) => {
+export const EditorSidebar: FC<EditorSidebarProps> = ({ editor }) => {
   const notebookMetaData = useNotebookMetaData();
 
   const onDragStart = useMemo(
@@ -109,7 +105,6 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
           variant="inline"
           onExecute={myOnExec}
           search={search}
-          workspacePlan={workspacePlan}
         />
       </UIEditorSidebar>
     </ErrorBoundary>
