@@ -505,4 +505,148 @@ describe('tree', () => {
       }
     `);
   });
+
+  it('evaluates 3 column table with post-aggregations', async () => {
+    const treeValue = getInstanceof(
+      await tree.fnValuesNoAutomap?.(
+        [
+          Value.Table.fromMapping({
+            a: Value.Column.fromValues(
+              [1, 1, 1, 1].map(Value.NumberValue.fromValue)
+            ),
+            b: Value.Column.fromValues(
+              [2, 2, 2, 2].map(Value.NumberValue.fromValue)
+            ),
+            c: Value.Column.fromValues(
+              [3, 3, 3, 3].map(Value.NumberValue.fromValue)
+            ),
+          }),
+        ],
+        [
+          buildType.table({
+            columnTypes: [
+              buildType.number(),
+              buildType.number(),
+              // buildType.number(),
+            ],
+
+            columnNames: ['a', 'b'],
+          }),
+          buildType.table({
+            columnTypes: [],
+            columnNames: [],
+          }),
+          buildType.table({
+            columnTypes: [
+              buildType.number(U('sum')),
+              buildType.number(U('median')),
+              buildType.number(),
+            ],
+
+            columnNames: ['a', 'b', 'c'],
+          }),
+        ],
+        makeContext({
+          callBuiltinFunctor,
+        })
+      ),
+      Value.Tree
+    );
+    expect(treeValue).toMatchInlineSnapshot(`
+      Tree {
+        "children": Array [
+          Tree {
+            "children": Array [
+              Tree {
+                "children": Array [
+                  Tree {
+                    "children": Array [],
+                    "columns": Array [],
+                    "root": NumberValue {
+                      "value": DeciNumber {
+                        "d": 1n,
+                        "infinite": false,
+                        "n": 3n,
+                        "s": 1n,
+                      },
+                    },
+                  },
+                ],
+                "columns": Array [
+                  Object {
+                    "aggregation": undefined,
+                    "name": "c",
+                  },
+                ],
+                "root": NumberValue {
+                  "value": DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 2n,
+                    "s": 1n,
+                  },
+                },
+              },
+            ],
+            "columns": Array [
+              Object {
+                "aggregation": NumberValue {
+                  "value": DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 2n,
+                    "s": 1n,
+                  },
+                },
+                "name": "b",
+              },
+              Object {
+                "aggregation": undefined,
+                "name": "c",
+              },
+            ],
+            "root": NumberValue {
+              "value": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+            },
+          },
+        ],
+        "columns": Array [
+          Object {
+            "aggregation": NumberValue {
+              "value": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 4n,
+                "s": 1n,
+              },
+            },
+            "name": "a",
+          },
+          Object {
+            "aggregation": NumberValue {
+              "value": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 2n,
+                "s": 1n,
+              },
+            },
+            "name": "b",
+          },
+          Object {
+            "aggregation": undefined,
+            "name": "c",
+          },
+        ],
+        "root": Object {
+          "getData": [Function],
+        },
+      }
+    `);
+  });
 });

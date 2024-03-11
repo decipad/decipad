@@ -12,7 +12,10 @@ type AggregationDirective = {
   params: Type[];
 };
 
-type TableAggregationDirectives = ReadonlyMap<string, AggregationDirective>;
+type TableAggregationDirectives = ReadonlyMap<
+  string,
+  AggregationDirective | undefined
+>;
 
 const tableToAggregationDirectives = (
   table?: Type
@@ -23,35 +26,35 @@ const tableToAggregationDirectives = (
   const columnNames = getDefined(table.columnNames);
   const columnTypes = getDefined(table.columnTypes);
   return new Map(
-    columnNames.map((columnName, index) => [
-      columnName,
-      {
-        operator: 'sum',
-        params: [columnTypes[index]],
-      },
-    ])
+    columnNames.map((columnName, index) => {
+      const operator = columnTypes[index].unit?.[0]?.unit;
+      return [
+        columnName,
+        operator
+          ? {
+              operator,
+              params: [columnTypes[index]],
+            }
+          : undefined,
+      ];
+    })
   );
 };
 
 const maybeAggregate = async (
   ctx: BuiltinContextUtils,
   columnValue: Value.ColumnLikeValue,
-  columnType: Type,
+  columnType?: Type,
   aggregationDirective?: AggregationDirective
 ): Promise<Value.Value | undefined> => {
-  if (!aggregationDirective) {
+  if (!aggregationDirective || !columnType) {
     return;
   }
   return ctx.callBuiltin(
     ctx,
     aggregationDirective.operator,
-    [
-      columnValue,
-      ...aggregationDirective.params.map(() =>
-        Value.NumberValue.fromValue(ONE)
-      ),
-    ],
-    [buildType.column(columnType), ...aggregationDirective.params],
+    [columnValue],
+    [buildType.column(columnType)],
     buildType.anything()
   );
 };
@@ -111,7 +114,7 @@ const makeRealTreeValue = async (
           aggregation: await maybeAggregate(
             ctx,
             sortedColumns[columnIndex],
-            getDefined(tableType.columnTypes?.[columnIndex]),
+            tableType?.columnTypes?.[columnIndex],
             postAggregations.get(columnName)
           ),
         })
