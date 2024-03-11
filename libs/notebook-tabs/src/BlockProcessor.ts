@@ -4,11 +4,12 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-param-reassign */
 
-import type {
-  MyElement,
-  NotebookValue,
-  TabElement,
-  AnyElement,
+import {
+  type MyElement,
+  type NotebookValue,
+  type AnyElement,
+  ELEMENT_TAB,
+  topLevelBlockKinds,
 } from '@decipad/editor-types';
 import type { RemoteComputer, ProgramBlock } from '@decipad/remote-computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
@@ -98,7 +99,11 @@ export class BlockProcessor {
 
   public SetAllBlocksDirty() {
     for (const _tab of this.rootEditor.children.slice(1)) {
-      const tab = _tab as TabElement;
+      const tab = _tab as AnyElement;
+      if (tab.type !== ELEMENT_TAB) {
+        continue;
+      }
+
       for (const block of tab.children) {
         this.DirtyBlocksSet.set(block.id, block);
       }
@@ -193,7 +198,13 @@ export class BlockProcessor {
       if (path.length <= 1) continue;
 
       const node = this.rootEditor.getNode(path);
-      if (isElement(node) && 'id' in node && typeof node.id === 'string') {
+      if (
+        isElement(node) &&
+        'id' in node &&
+        typeof node.id === 'string' &&
+        'type' in node &&
+        topLevelBlockKinds.includes(node.type)
+      ) {
         this.DirtyBlocksSet.set(node.id, node);
       }
     }
