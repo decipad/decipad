@@ -21,7 +21,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import copyToClipboard from 'copy-to-clipboard';
 import { useCallback, useContext, useState } from 'react';
-import { Tooltip } from '../../../shared';
+import { JellyBeans, Tooltip } from '../../../shared';
 import { AssistantFeedbackPopUp } from '../AssistantFeedbackPopUp/AssistantFeedbackPopUp';
 import { ChatMarkdownRenderer } from '../ChatMarkdownRenderer/ChatMarkdownRenderer';
 
@@ -59,30 +59,6 @@ const contentStyles = css(p14Regular, {
   display: 'grid',
   gap: 4,
   gridTemplateRows: 'auto max-content',
-});
-
-const suggestionContainerStyles = css({
-  display: 'flex',
-  alignItems: 'center',
-  flexWrap: 'wrap',
-  padding: '0px 6px 4px',
-  gap: 8,
-});
-
-const suggestionStyles = css({
-  display: 'flex',
-  background: cssVar('backgroundDefault'),
-  padding: '6px 12px 6px 9px',
-  borderRadius: 6,
-  color: cssVar('textDefault'),
-  fontSize: 12,
-  '&:hover': {
-    background: cssVar('backgroundHeavy'),
-  },
-  svg: {
-    width: 13,
-    height: 13,
-  },
 });
 
 const buttonContainerStyles = css({
@@ -187,17 +163,14 @@ export const ChatAssistantMessage: React.FC<Props> = ({
       <div css={contentStyles}>
         <ChatMarkdownRenderer content={content} />
         {isCurrentReply && suggestions && suggestions.length > 0 && (
-          <div css={suggestionContainerStyles}>
-            {suggestions.map((s) => (
-              <button
-                key={s}
-                css={suggestionStyles}
-                onClick={() => handleUseSuggestions(s)}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
+          <JellyBeans
+            beans={suggestions.map((text) => {
+              return {
+                text,
+                onClick: () => handleUseSuggestions(text),
+              };
+            })}
+          />
         )}
         {isCurrentReply && !isGenerating && (
           <div css={buttonContainerStyles}>
