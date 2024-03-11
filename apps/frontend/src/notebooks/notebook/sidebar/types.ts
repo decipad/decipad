@@ -5,4 +5,5 @@ export interface SidebarComponentProps {
   readonly notebookId: string;
   readonly docsync: DocSyncEditor | undefined;
   readonly editor: MyEditor;
+  readonly workspacePlan?: string | null;
 }

@@ -134,6 +134,7 @@ const submitFormItems = [
     description: 'Make document submittable to readers',
     icon: <CommandSubmit />,
     enabled: true,
+    restrictToPlans: ['team'],
     extraSearchTerms: [
       'submit',
       'zappier',
@@ -349,6 +350,7 @@ type SlashCommandsMenuProps = Pick<
   'onExecute' | 'search' | 'variant'
 > & {
   readonly colorize?: boolean;
+  readonly workspacePlan?: string | null;
 };
 
 export const SlashCommandsMenu: FC<SlashCommandsMenuProps> = (props) => {

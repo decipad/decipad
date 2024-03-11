@@ -4,7 +4,10 @@ import {
   getRemoteComputer,
 } from '@decipad/remote-computer';
 import { DocSyncEditor } from '@decipad/docsync';
-import { useFinishOnboarding } from '@decipad/graphql-client';
+import {
+  useFinishOnboarding,
+  useGetNotebookMetaQuery,
+} from '@decipad/graphql-client';
 import {
   ComputerContextProvider,
   ControllerProvider,
@@ -44,6 +47,10 @@ export const Notebook: FC = () => {
   const [computer, setComputer] = useState<RemoteComputer>(getRemoteComputer());
   const [error, setError] = useState<Error | undefined>(undefined);
 
+  const [notebookMetaData] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
+
   useAnimateMutations();
   useFinishOnboarding();
 
@@ -57,6 +64,7 @@ export const Notebook: FC = () => {
   const props = {
     notebookId,
     docsync,
+    workspacePlan: notebookMetaData.data?.getPadById?.workspace?.plan,
   };
 
   return (

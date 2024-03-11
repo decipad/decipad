@@ -62,12 +62,14 @@ interface InlineMenuProps {
   readonly groups: Array<MenuCommandGroup>;
   readonly search?: string;
   readonly variant?: 'block' | 'inline';
+  readonly workspacePlan?: string | null;
 }
 export const InlineMenu: FC<InlineMenuProps> = ({
   groups,
   onExecute = noop,
   search = '',
   variant = 'block',
+  workspacePlan,
 }) => {
   const groupsWithItemsFiltered = groups.map(({ items, ...group }) => {
     const matchingItems = items.filter(({ command, title, extraSearchTerms }) =>
@@ -155,6 +157,7 @@ export const InlineMenu: FC<InlineMenuProps> = ({
                   key={command}
                   focused={setFocus}
                   onExecute={() => onExecute(command)}
+                  workspacePlan={workspacePlan}
                 />
               );
               if (setFocus) {
