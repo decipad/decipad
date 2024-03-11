@@ -11,12 +11,35 @@ import {
 import { useAiUsage } from '@decipad/react-contexts';
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
+import { useNavigate } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { useClient } from 'urql';
 
 interface UseOnConfirmPaymentProps {
   workspaceId: string;
   selectedPlanInfo: SubPlansFragment;
+}
+
+function getLatestWorkspace<T extends { id: string; createdAt?: string }>(
+  objects: Array<T>
+): string {
+  let latest = '';
+  let latestData = 0;
+
+  for (const workspace of objects) {
+    if (workspace.createdAt == null || workspace.createdAt === '') {
+      continue;
+    }
+
+    const unixTime = new Date(workspace.createdAt).getTime();
+
+    if (unixTime > latestData) {
+      latestData = unixTime;
+      latest = workspace.id;
+    }
+  }
+
+  return latest;
 }
 
 export function useOnConfirmPayment({
@@ -33,6 +56,7 @@ export function useOnConfirmPayment({
   const { tokensQuotaLimit, increaseQuotaLimit } = useAiUsage();
   const toast = useToast();
   const analytics = getAnalytics();
+  const navigate = useNavigate();
 
   return function onConfirmPayment(paymentStatus: string) {
     const aiCreditsPlan = selectedPlanInfo.credits ?? 0;
@@ -57,13 +81,17 @@ export function useOnConfirmPayment({
               { requestPolicy: 'network-only' }
             )
             .toPromise()
-            .then(() => {
+            .then((res) => {
               if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
                 increaseQuotaLimit(aiCreditsPlan);
               }
               toast.success(
                 `New workspace created with ${selectedPlanInfo.title} plan`
               );
+
+              const wsId = getLatestWorkspace(res.data?.workspaces ?? []);
+
+              navigate(workspaces({}).workspace({ workspaceId: wsId }).$);
             });
 
           return;
