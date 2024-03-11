@@ -164,24 +164,29 @@ export const WrapperIntegrationModalDialog: FC<
   });
 
   const tabs = (
-    <TabsRoot>
+    <TabsRoot
+      defaultValue={tabStage}
+      onValueChange={(newValue) => {
+        if (['pick-integration', 'connect', 'map'].includes(newValue)) {
+          onTabClick(newValue as Stages);
+        } else {
+          console.warn(`invalid tab ${newValue}`);
+        }
+      }}
+    >
       <TabsList>
         <TabsTrigger
           name="connect"
           trigger={{
             label: 'Code',
-            onClick: () => onTabClick('connect'),
             disabled: false,
-            selected: tabStage === 'connect',
           }}
         />
         <TabsTrigger
           name="map"
           trigger={{
             label: 'Preview',
-            onClick: () => onTabClick('map'),
             disabled: false,
-            selected: tabStage === 'map',
           }}
         />
       </TabsList>

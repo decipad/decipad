@@ -1,6 +1,5 @@
-import { cssVar } from '@decipad/ui';
-import { css } from '@emotion/react';
-import { ReactNode } from 'react';
+import { JellyBeans } from 'libs/ui/src/shared';
+import { ReactNode, useCallback } from 'react';
 
 export type AiParaOp = 'replace' | 'below';
 
@@ -17,52 +16,29 @@ type PromptSuggestionsProps = {
   disabled: boolean;
 };
 
-const buttonCss = css({
-  display: 'flex',
-  gridGap: 5.5,
-  background: cssVar('backgroundDefault'),
-  padding: '6px 12px 6px 9px',
-  borderRadius: 6,
-  fontSize: 12,
-  '&:hover': {
-    background: cssVar('backgroundHeavy'),
-  },
-  svg: {
-    width: 13,
-    height: 13,
-  },
-});
-
-const aiSuggestionsContainerCss = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'start',
-  gridGap: 8,
-  marginBottom: 8,
-  button: {},
-});
-
 export const PromptSuggestions = ({
   prompts,
   runPrompt,
   disabled,
 }: PromptSuggestionsProps) => {
+  const beanOnClick = useCallback(
+    (prompt: PromptSuggestion) => {
+      runPrompt(prompt);
+    },
+    [runPrompt]
+  );
+
   return (
-    <div css={aiSuggestionsContainerCss} contentEditable={false}>
-      {prompts.map((props) => {
+    <JellyBeans
+      beans={prompts.map((props) => {
         const { icon, name } = props;
-        return (
-          <button
-            css={buttonCss}
-            disabled={disabled}
-            onClick={() => runPrompt(props)}
-            type="button"
-          >
-            {icon || null}
-            {name}
-          </button>
-        );
+        return {
+          icon,
+          text: name,
+          disabled,
+          onClick: () => beanOnClick(props),
+        };
       })}
-    </div>
+    />
   );
 };
