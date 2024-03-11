@@ -212,6 +212,11 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
         );
       },
       createAnnotation: (result, args, cache) => {
+        // result.createAnnotation?.user is never defined, so we're stealing the user from the session
+        const user = session?.user;
+        if (!result.createAnnotation || !user) {
+          return;
+        }
         cache.updateQuery<
           GetNotebookAnnotationsQuery,
           GetNotebookAnnotationsQueryVariables
@@ -221,18 +226,9 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             variables: { notebookId: args.padId },
           },
           (data) => {
-            if (!data) {
-              throw new Error('Data should not be null.');
-            }
-            if (!data.getAnnotationsByPadId) {
-              data.getAnnotationsByPadId = [];
-            }
-            if (!result.createAnnotation) {
-              throw new Error('Annotation should not be null.');
-            }
-            const { user } = result.createAnnotation;
-            if (!user) {
-              throw new Error('User should not be null.');
+            if (!data || !data.getAnnotationsByPadId) {
+              console.log('No data or no annotations');
+              return data;
             }
 
             data.getAnnotationsByPadId.push({
@@ -241,7 +237,15 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
               pad_id: args.padId,
               block_id: args.blockId,
               id: nanoid(),
-              ...result.createAnnotation, // We're relying on the spread to override keys, so don't move it from the bottom
+              user: user.name
+                ? {
+                    __typename: 'AnnotationUser',
+                    id: '',
+                    username: user.name,
+                    avatar: user.image,
+                  }
+                : undefined,
+              ...result.createAnnotation,
             });
             return data;
           }
