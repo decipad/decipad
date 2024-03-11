@@ -55,9 +55,7 @@ const tabsTriggerStyles = (isSelected: boolean) =>
       },
     },
     !isSelected && {
-      svg: {
-        fill: cssVar('iconColorDefault'),
-      },
+      color: cssVar('iconColorDefault'),
     }
   );
 

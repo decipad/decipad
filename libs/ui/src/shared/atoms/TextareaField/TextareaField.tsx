@@ -2,14 +2,17 @@ import { noop } from '@decipad/utils';
 import { SerializedStyles, css } from '@emotion/react';
 import { nanoid } from 'nanoid';
 import { FC, useEffect, useRef, useState } from 'react';
-import { cssVar, p14Regular } from '../../../primitives';
+import { cssVar, p13Medium } from '../../../primitives';
 import { inputLabel } from '../../../primitives/text';
 
-const inputStyles = css(p14Regular, {
+const textAreaInputStyles = css(p13Medium, {
   padding: '12px',
   backgroundColor: cssVar('backgroundMain'),
   border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '6px',
+  '::placeholder': {
+    color: cssVar('textSubdued'),
+  },
 });
 
 export type TextareaFieldProps = {
@@ -71,7 +74,7 @@ export const TextareaField = ({
 
   const inputEl = (
     <textarea
-      css={inputStyles}
+      css={textAreaInputStyles}
       ref={textareaRef}
       autoFocus={autoFocus}
       onChange={(event) => onChange(event.currentTarget.value)}

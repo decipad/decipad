@@ -72,8 +72,6 @@ export const titleWrapperStyles = css({
 export const tabWrapStyles = css({
   width: '100%',
   button: {
-    padding: 0,
-    width: 75,
     svg: {
       height: 12,
       width: 12,

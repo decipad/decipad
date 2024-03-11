@@ -1,15 +1,10 @@
 import { FC } from 'react';
-import { cssVar } from '../../primitives';
 
-export const Giphy = ({
-  disabled = false,
-}: {
-  disabled?: boolean;
-}): ReturnType<FC> => (
+export const Giphy = (): ReturnType<FC> => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 28 35"
-    fill={cssVar(disabled ? 'iconColorSubdued' : 'iconColorHeavy')}
+    fill="currentColor"
   >
     <title>Giphy</title>
     <g fillRule="evenodd" clipRule="evenodd">
