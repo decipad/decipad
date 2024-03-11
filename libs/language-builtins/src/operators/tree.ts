@@ -7,9 +7,40 @@ import { UnknownValue } from 'libs/language-types/src/Value';
 import { BuiltinContextUtils } from '../types';
 import { ONE } from '@decipad/number';
 
-const makeTreeValueAfterPreAggregations = async (
+type AggregationDirective = {
+  operator: string;
+  params: Type[];
+};
+
+type TableAggregationDirectives = ReadonlyMap<string, AggregationDirective>;
+
+const tableToAggregationDirectives = (
+  table?: Type
+): TableAggregationDirectives => {
+  if (!table) {
+    return new Map();
+  }
+  const columnNames = getDefined(table.columnNames);
+  const columnTypes = getDefined(table.columnTypes);
+  return new Map(
+    columnNames.map((columnName, index) => [
+      columnName,
+      {
+        operator: 'sum',
+        params: [columnTypes[index]],
+      },
+    ])
+  );
+};
+
+const maybeAggregate = (): Value.Value | undefined => {};
+
+const makeRealTreeValue = async (
   root: Value.Value,
-  table: Value.Table
+  table: Value.Table,
+  tableType: Type,
+  postAggregations: TableAggregationDirectives,
+  ctx: BuiltinContextUtils
 ): Promise<Value.Tree> => {
   const [firstColumn] = table.columns;
   if (!firstColumn) {
@@ -24,67 +55,137 @@ const makeTreeValueAfterPreAggregations = async (
   const [firstSortedColumn, ...restSortedColumns] = sortedColumns;
   const slicesMap = await contiguousSlices(firstSortedColumn, compare);
 
-  const children: Value.Tree[] = await Promise.all(
-    slicesMap.map(async ([start, end]) => {
-      const subRoot = (await firstSortedColumn.atIndex(start)) ?? UnknownValue;
-      const subColumns = restSortedColumns.map((column) =>
+  const childrenSlices = await Promise.all(
+    slicesMap.map(async ([start, end]) => ({
+      root: (await firstSortedColumn.atIndex(start)) ?? UnknownValue,
+      childColumns: restSortedColumns.map((column) =>
         Value.Column.fromGenerator(() => column.values(start, end + 1))
-      );
-      return makeTreeValueAfterPreAggregations(
-        subRoot,
-        Value.Table.fromNamedColumns(subColumns, table.columnNames.slice(1))
-      );
-    })
+      ),
+    }))
   );
-  return Value.Tree.from(root, table.columnNames, children);
+
+  const childrenColumnNames = table.columnNames.slice(1);
+  const children = await Promise.all(
+    childrenSlices.map(async ({ root, childColumns }) =>
+      makeRealTreeValue(
+        root,
+        Value.Table.fromNamedColumns(childColumns, childrenColumnNames),
+        tableType,
+        postAggregations,
+        ctx
+      )
+    )
+  );
+
+  return Value.Tree.from(
+    root,
+    children,
+    table.columnNames.map(
+      (name): { name: string; aggregation?: Value.Value } => ({
+        name,
+        aggregation: maybeAggregate(),
+      })
+    )
+  );
+
+  // return Value.Tree.from(
+  //   root,
+  //   await Promise.all(
+  //     restSortedColumns.map(
+  //       async (childColumn, index): Promise<TreeChildValue> => {
+  //         const aggregationDirective = postAggregations.get(
+  //           childrenColumnNames[index]
+  //         );
+  //         let aggregationValue: Value.Value | undefined;
+  //         if (aggregationDirective) {
+  //           aggregationValue = await ctx.callBuiltin(
+  //             ctx,
+  //             aggregationDirective.operator,
+  //             [
+  //               childColumn,
+  //               ...aggregationDirective.params.map(() =>
+  //                 Value.NumberValue.fromValue(ONE)
+  //               ),
+  //             ],
+  //             [
+  //               getDefined(tableType.columnTypes?.[index]),
+  //               ...aggregationDirective.params,
+  //             ],
+  //             buildType.anything()
+  //           );
+  //         }
+
+  //         return {
+  //           tree: children[index],
+  //           columnName: childrenColumnNames[index],
+  //           aggregationValue,
+  //         };
+  //       }
+  //     )
+  //   )
+  // );
 };
+
+const preAggregate = async (
+  ctx: BuiltinContextUtils,
+  table: Value.Table,
+  tableType: Type,
+  preAggregations: Type
+) =>
+  Value.Table.fromNamedColumns(
+    await Promise.all(
+      table.columns.map(async (column, index) => {
+        const preAggregationColumnIndex = getDefined(
+          preAggregations.columnNames
+        ).indexOf(table.columnNames[index]);
+        if (preAggregationColumnIndex >= 0) {
+          const preAggregationColumnAsUnits =
+            preAggregations.columnTypes?.[preAggregationColumnIndex]?.unit;
+          if (preAggregationColumnAsUnits) {
+            const [operatorAsUnit, ...paramsAsUnits] =
+              preAggregationColumnAsUnits;
+            const columnInputType = buildType.column(
+              getDefined(tableType?.columnTypes?.[index])
+            );
+            return ctx.callBuiltin(
+              ctx,
+              operatorAsUnit.unit,
+              [
+                column,
+                ...paramsAsUnits.map(() => Value.NumberValue.fromValue(ONE)),
+              ],
+              [
+                columnInputType,
+                ...paramsAsUnits.map((unit) => buildType.number([unit])),
+              ],
+              columnInputType
+            );
+          }
+        }
+        return column;
+      })
+    ),
+    table.columnNames
+  );
 
 const makeTreeValue = async (
   ctx: BuiltinContextUtils,
   root: Value.Value,
   _table: Value.Table,
   tableType: Type,
-  preAggregations?: Type
+  preAggregations?: Type,
+  postAggregations?: Type
 ): Promise<Value.Tree> => {
-  let table = _table;
-  if (preAggregations) {
-    table = Value.Table.fromNamedColumns(
-      await Promise.all(
-        table.columns.map(async (column, index) => {
-          const preAggregationColumnIndex = getDefined(
-            preAggregations.columnNames
-          ).indexOf(table.columnNames[index]);
-          if (preAggregationColumnIndex >= 0) {
-            const preAggregationColumnAsUnits =
-              preAggregations.columnTypes?.[preAggregationColumnIndex]?.unit;
-            if (preAggregationColumnAsUnits) {
-              const [operatorAsUnit, ...paramsAsUnits] =
-                preAggregationColumnAsUnits;
-              const columnInputType = buildType.column(
-                getDefined(tableType?.columnTypes?.[index])
-              );
-              return ctx.callBuiltin(
-                ctx,
-                operatorAsUnit.unit,
-                [
-                  column,
-                  ...paramsAsUnits.map(() => Value.NumberValue.fromValue(ONE)),
-                ],
-                [
-                  columnInputType,
-                  ...paramsAsUnits.map((unit) => buildType.number([unit])),
-                ],
-                columnInputType
-              );
-            }
-          }
-          return column;
-        })
-      ),
-      table.columnNames
-    );
-  }
-  return makeTreeValueAfterPreAggregations(root, table);
+  const table = preAggregations
+    ? await preAggregate(ctx, _table, tableType, preAggregations)
+    : _table;
+  return makeRealTreeValue(
+    root,
+    table,
+    tableType,
+    tableToAggregationDirectives(postAggregations),
+    ctx
+  );
 };
 
 const aggregateFunctor = async (
@@ -105,7 +206,7 @@ const aggregateFunctor = async (
 };
 
 export const tree: FullBuiltinSpec = {
-  argCount: [1, 2],
+  argCount: [1, 2, 3],
   functorNoAutomap: async ([table, _preAggregations], _, utils) =>
     (await table.isTable()).mapType(async (table) => {
       let columnTypes = getDefined(table.columnTypes);
@@ -142,13 +243,18 @@ export const tree: FullBuiltinSpec = {
         columnNames,
       });
     }),
-  fnValuesNoAutomap: async ([table], [tableType, preAggregations], ctx) =>
+  fnValuesNoAutomap: async (
+    [table],
+    [tableType, preAggregations, postAggregations],
+    ctx
+  ) =>
     makeTreeValue(
       ctx,
       UnknownValue,
       getInstanceof(table, Value.Table),
       tableType,
-      preAggregations
+      preAggregations,
+      postAggregations
     ),
   explanation: 'make a sorted and aggregated tree out of a table.',
   syntax: 'tree(Table)',

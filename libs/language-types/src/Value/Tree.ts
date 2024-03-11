@@ -1,15 +1,19 @@
 import { OneResult } from '../Result';
 import type { Value } from './Value';
 
+export interface TreeColumn {
+  name: string;
+  aggregation?: Value;
+}
 export class Tree implements Value {
   root: Value;
   children: Tree[];
-  columnNames: string[];
+  columns: TreeColumn[];
 
-  constructor(root: Value, columnNames: string[], children: Tree[]) {
+  constructor(root: Value, children: Tree[], columns: TreeColumn[]) {
     this.root = root;
-    this.columnNames = columnNames;
     this.children = children;
+    this.columns = columns;
   }
   async getData(): Promise<OneResult> {
     throw new Error('Method not implemented.');
@@ -19,7 +23,7 @@ export class Tree implements Value {
     return new Tree(root, [], []);
   }
 
-  static from(root: Value, columnNames: string[], children: Tree[]) {
-    return new Tree(root, columnNames, children);
+  static from(root: Value, children: Tree[], columns: TreeColumn[]) {
+    return new Tree(root, children, columns);
   }
 }

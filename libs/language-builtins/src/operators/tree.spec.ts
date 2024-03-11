@@ -5,6 +5,7 @@ import { U, makeContext, u } from '../utils/testUtils';
 import { FullBuiltinSpec } from '../interfaces';
 import { getInstanceof } from '@decipad/utils';
 import { N } from '@decipad/number';
+import { callBuiltinFunctor } from '../callBuiltinFunctor';
 
 describe('tree', () => {
   const tree = operators.tree as FullBuiltinSpec;
@@ -39,7 +40,7 @@ describe('tree', () => {
       Value.Tree
     );
     await expect(treeValue.root).toEqual(Value.UnknownValue);
-    expect(treeValue.columnNames).toHaveLength(0);
+    expect(treeValue.columns).toHaveLength(0);
     expect(treeValue.children).toHaveLength(0);
   });
 
@@ -59,7 +60,14 @@ describe('tree', () => {
       Value.Tree
     );
     await expect(treeValue.root).toEqual(Value.UnknownValue);
-    expect(treeValue.columnNames).toEqual(['a']);
+    expect(treeValue.columns).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "aggregation": undefined,
+          "name": "a",
+        },
+      ]
+    `);
     expect(treeValue.children).toHaveLength(3);
     let i = 0;
     for (const child of treeValue.children) {
@@ -85,7 +93,14 @@ describe('tree', () => {
       Value.Tree
     );
     await expect(treeValue.root).toEqual(Value.UnknownValue);
-    expect(treeValue.columnNames).toEqual(['a']);
+    expect(treeValue.columns).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "aggregation": undefined,
+          "name": "a",
+        },
+      ]
+    `);
     expect(treeValue.children).toHaveLength(2);
     let i = 0;
     for (const child of treeValue.children) {
@@ -114,14 +129,25 @@ describe('tree', () => {
       Value.Tree
     );
     await expect(treeValue.root).toEqual(Value.UnknownValue);
-    expect(treeValue.columnNames).toEqual(['a', 'b']);
+    expect(treeValue.columns).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "aggregation": undefined,
+          "name": "a",
+        },
+        Object {
+          "aggregation": undefined,
+          "name": "b",
+        },
+      ]
+    `);
     expect(treeValue.children).toHaveLength(3);
     let i = 0;
     for (const child of treeValue.children) {
       i += 1;
       // eslint-disable-next-line no-await-in-loop
       expect(await child.root.getData()).toEqual(N(i));
-      expect(child.columnNames).toEqual(['b']);
+      expect(child.columns).toEqual([{ name: 'b' }]);
       const { children: subChildren } = child;
       expect(subChildren).toHaveLength(1);
       for (const subChild of subChildren) {
@@ -159,7 +185,22 @@ describe('tree', () => {
       Value.Tree
     );
     await expect(treeValue.root).toEqual(Value.UnknownValue);
-    expect(treeValue.columnNames).toEqual(['a', 'b', 'c']);
+    expect(treeValue.columns).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "aggregation": undefined,
+          "name": "a",
+        },
+        Object {
+          "aggregation": undefined,
+          "name": "b",
+        },
+        Object {
+          "aggregation": undefined,
+          "name": "c",
+        },
+      ]
+    `);
     expect(treeValue.children).toHaveLength(5);
 
     let i = 0;
@@ -167,10 +208,10 @@ describe('tree', () => {
       i += 1;
       // eslint-disable-next-line no-await-in-loop
       expect(await child.root.getData()).toEqual(N(i));
-      expect(child.columnNames).toEqual(['b', 'c']);
+      expect(child.columns).toEqual([{ name: 'b' }, { name: 'c' }]);
       const { children: subChildren } = child;
       for (const subChild of subChildren) {
-        expect(subChild.columnNames).toEqual(['c']);
+        expect(subChild.columns).toEqual([{ name: 'c' }]);
       }
     }
   });
@@ -271,7 +312,9 @@ describe('tree', () => {
         ],
 
         [],
-        makeContext()
+        makeContext({
+          callBuiltinFunctor,
+        })
       )
     ).resolves.toEqual(
       buildType.tree({
@@ -311,7 +354,9 @@ describe('tree', () => {
         ],
 
         [],
-        makeContext()
+        makeContext({
+          callBuiltinFunctor,
+        })
       )
     ).resolves.toEqual(
       buildType.tree({
@@ -378,7 +423,7 @@ describe('tree', () => {
                 "children": Array [
                   Tree {
                     "children": Array [],
-                    "columnNames": Array [],
+                    "columns": Array [],
                     "root": NumberValue {
                       "value": DeciNumber {
                         "d": 1n,
@@ -390,7 +435,7 @@ describe('tree', () => {
                   },
                   Tree {
                     "children": Array [],
-                    "columnNames": Array [],
+                    "columns": Array [],
                     "root": NumberValue {
                       "value": DeciNumber {
                         "d": 1n,
@@ -402,7 +447,7 @@ describe('tree', () => {
                   },
                   Tree {
                     "children": Array [],
-                    "columnNames": Array [],
+                    "columns": Array [],
                     "root": NumberValue {
                       "value": DeciNumber {
                         "d": 1n,
@@ -413,17 +458,26 @@ describe('tree', () => {
                     },
                   },
                 ],
-                "columnNames": Array [
-                  "c",
+                "columns": Array [
+                  Object {
+                    "aggregation": undefined,
+                    "name": "c",
+                  },
                 ],
                 "root": Object {
                   "getData": [Function],
                 },
               },
             ],
-            "columnNames": Array [
-              "b",
-              "c",
+            "columns": Array [
+              Object {
+                "aggregation": undefined,
+                "name": "b",
+              },
+              Object {
+                "aggregation": undefined,
+                "name": "c",
+              },
             ],
             "root": DateValue {
               "moment": 1709251200000n,
@@ -431,10 +485,19 @@ describe('tree', () => {
             },
           },
         ],
-        "columnNames": Array [
-          "a",
-          "b",
-          "c",
+        "columns": Array [
+          Object {
+            "aggregation": undefined,
+            "name": "a",
+          },
+          Object {
+            "aggregation": undefined,
+            "name": "b",
+          },
+          Object {
+            "aggregation": undefined,
+            "name": "c",
+          },
         ],
         "root": Object {
           "getData": [Function],
