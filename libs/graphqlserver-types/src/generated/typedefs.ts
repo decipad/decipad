@@ -211,6 +211,7 @@ input PadInput {
   section_id: String
   tags: [String!]
   isTemplate: Boolean
+  canPublicDuplicate: Boolean
 }
 
 type SecretAccess {
@@ -257,6 +258,8 @@ type Pad {
   # Gist | Is this notebook a gist, meaning the doesnt belong to anyone.
   # And can be claimed by any user.
   gist: Gist
+
+  canPublicDuplicate: Boolean
 
   padConnectionParams: PadConnectionParams!
   initialState: String
@@ -416,9 +419,18 @@ type SubscriptionPlan {
   pricePerSeat: Int
 }
 
+type CheckoutSessionInfo {
+  clientSecret: String
+  id: ID
+}
+
 extend type Query {
   getCreditsPlans: CreditsPlan
   getSubscriptionsPlans: [SubscriptionPlan]
+  getStripeCheckoutSessionInfo(
+    priceId: ID!
+    workspaceId: ID!
+  ): CheckoutSessionInfo
 }
 extend type Mutation {
   createUserViaMagicLink(email: String!): User!
@@ -757,7 +769,6 @@ enum SubscriptionPaymentStatus {
 type WorkspaceSubscription {
   id: String!
   paymentStatus: SubscriptionPaymentStatus!
-  paymentLink: String!
   status: SubscriptionStatus
   workspace: Workspace
   seats: Int
