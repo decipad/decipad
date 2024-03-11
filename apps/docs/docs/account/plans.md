@@ -8,25 +8,18 @@ Invite your team to collaborate, expand data imports and schedule query executio
 
 ## Plans
 
-|                                          | **Free Plan**      | **Plus Plan**      | **Team Plan**                         |
-| ---------------------------------------- | ------------------ | ------------------ | ------------------------------------- |
-| Natural language formulas                | Yes                | Yes                | Yes                                   |
-| Tables & Pivot Tables                    | Yes                | Yes                | Yes                                   |
-| Widgets, Charts, and Data Visualizations | Yes                | Yes                | Yes                                   |
-| Unit Conversions                         | Yes                | Yes                | Yes                                   |
-| Dimensions                               | Yes                | Yes                | Yes                                   |
-| CSV Uploads                              | 500kB              | 500kB              | Custom                                |
-| Image Uploads                            | up to 5MB per file | up to 5MB per file | Unlimited                             |
-| Live Connections                         | 50 queries / month | 500 queries/month  | Custom                                |
-| Query scheduling                         | No                 | Yes                | Yes                                   |
-| Unlimited Notebooks                      | Yes                | Yes                | Yes                                   |
-| Unlimited Publishing                     | Yes                | Yes                | Yes                                   |
-| Shared Workspace                         | 1 seat             | Unlimited          | Unlimited                             |
-| Guest Collaborators                      | 3x per notebook    | 10x per notebook   | Custom                                |
-| Custom Integrations                      | No                 | No                 | Yes                                   |
-| Dedicated Customer Support               | No                 | No                 | Yes                                   |
-| Security Requirements                    | No                 | No                 | Yes                                   |
-| **Price**                                | Free               | $15 per seat/month | [Contact](mailto:support@decipad.com) |
+|                  | **Free Plan**          | **Plus Plan** | **Team Plan**  |
+| ---------------- | ---------------------- | ------------- | -------------- |
+| Editors included | 1 seat                 | 3 seats       | 5 seats        |
+| Extra Seats      | No                     | Yes           | Yes            |
+| Seat Price       | -                      | $19           | $35            |
+| Publish Controls | -                      | Yes           | Yes            |
+| Document Guests  | -                      | -             | Yes            |
+| Data Queries     | 10 per month           | 500 per month | 2000 per month |
+| Storage          | 10 mb                  | 50 mb         | 200 mb         |
+| Live Connections | per week               | per day       | per hour       |
+| AI Credits       | 250 once (0 per month) | 500 per month | 2000 per month |
+| **Price**        | Free                   | $49 per month | $450 per month |
 
 ## Upgrading Your Plan
 

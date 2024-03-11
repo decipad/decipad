@@ -210,7 +210,6 @@ hr {
   border-radius: 6px;
 }
 
-
 .menu__list-item.new > .menu__link:after {
   content: 'new';
   background-color: rgb(193, 250, 107);
@@ -547,28 +546,10 @@ tbody {
   vertical-align: initial;
 }
 
-/*
-table tr:nth-child(2n) {
-  background-color: rgba(204, 204, 204, 0.3);
-}
-*/
-
 pre {
   font-family: ABCDiatypeMono-Regular;
 }
 
-table th:nth-of-type(1) {
-  width: 40%;
-}
-
-table th:nth-of-type(2) {
-  width: 25%;
-}
-
-table th:nth-of-type(3) {
-  width: 25%;
-}
-
-table th:nth-of-type(4) {
-  width: 35%;
+table th {
+  width: 5%;
 }
