@@ -42,49 +42,6 @@ export type ParagraphAIPanelProps = {
   updateParagraph: (s: string, op?: AiParaOp) => void;
   toggle: () => void;
 };
-const DefaultPrompt: PromptSuggestion = {
-  name: 'Improve writting',
-  prompt: 'improve the writing',
-  primary: 'below',
-};
-const promptSuggestions: PromptSuggestion[] = [
-  DefaultPrompt,
-  {
-    name: 'Fix mistakes',
-    prompt: 'with any spelling or grammar mistakes fixed',
-    primary: 'replace',
-  },
-  {
-    name: 'Shorter',
-    prompt: 'Make the text shorter',
-    primary: 'replace',
-  },
-  {
-    name: 'Longer',
-    prompt: 'Make the text longer',
-    primary: 'replace',
-  },
-  {
-    name: 'Simplify',
-    prompt: 'simplify the language',
-    primary: 'replace',
-  },
-  {
-    name: 'Summarize',
-    prompt: 'summarize the text',
-    primary: 'below',
-  },
-  {
-    name: 'Explain',
-    prompt: 'explain what is written',
-    primary: 'below',
-  },
-  {
-    name: 'Find action items',
-    prompt: 'find all action items and make a list of who needs to do what',
-    primary: 'below',
-  },
-];
 
 export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
   paragraph,
@@ -200,3 +157,47 @@ const queriesLeftStyles = css(p13Regular, {
 const upgradePlanWarningWrapper = css({
   marginTop: '10px',
 });
+
+const DefaultPrompt: PromptSuggestion = {
+  name: 'Improve writting',
+  prompt: 'improve the writing',
+  primary: 'below',
+};
+const promptSuggestions: PromptSuggestion[] = [
+  DefaultPrompt,
+  {
+    name: 'Fix mistakes',
+    prompt: 'with any spelling or grammar mistakes fixed',
+    primary: 'replace',
+  },
+  {
+    name: 'Shorter',
+    prompt: 'Make the text shorter',
+    primary: 'replace',
+  },
+  {
+    name: 'Longer',
+    prompt: 'Make the text longer',
+    primary: 'replace',
+  },
+  {
+    name: 'Simplify',
+    prompt: 'simplify the language',
+    primary: 'replace',
+  },
+  {
+    name: 'Summarize',
+    prompt: 'summarize the text',
+    primary: 'below',
+  },
+  {
+    name: 'Explain',
+    prompt: 'explain what is written',
+    primary: 'below',
+  },
+  {
+    name: 'Find action items',
+    prompt: 'find all action items and make a list of who needs to do what',
+    primary: 'below',
+  },
+];
