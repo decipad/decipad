@@ -195,11 +195,12 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const sidebarData = useNotebookMetaData((state) => ({
       isSidebarOpen: state.isSidebarOpen,
       toggleSidebar: state.toggleSidebar,
+      setSidebar: state.setSidebar,
       component: state.sidebarComponent,
     }));
     const [showNewAnnotation, setShowNewAnnotation] = useState<boolean>(false);
     const handleAnnotation = useCallback(() => {
-      sidebarData.toggleSidebar('annotations');
+      sidebarData.setSidebar('annotations');
 
       // TODO: reveal the relevant block!
       setExpandedBlockId(element.id);
