@@ -7,14 +7,14 @@ import { cssVar } from '../../../primitives';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { DataViewFilter, TableCellType } from '@decipad/editor-types';
 import { Result, SerializedType } from '@decipad/language-types';
-import { CodeResult } from '../CodeResult/CodeResult';
+import { DataViewColumnMenuFilter } from './DataViewColumnMenuFilter';
 
 interface Rounding {
   id: string;
   name: string;
 }
 
-interface Column {
+export interface Column {
   name: string;
   blockId?: string;
   type: SerializedType;
@@ -45,7 +45,7 @@ const triggerStyles = css({
   width: '16px',
 });
 
-type SubMenu = 'aggregate' | 'round' | 'filter';
+export type SubMenu = 'aggregate' | 'round' | 'filter';
 
 export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
   availableAggregations,
@@ -90,8 +90,10 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
     return Array.from(values);
   }, [columnIndex, columns, selectedFilter?.valueOrValues, type.kind]);
 
-  const setFilter = (value: string) => {
-    if (
+  const setFilter = (value: string | undefined) => {
+    if (!value) {
+      onFilterChange(undefined);
+    } else if (
       type.kind === 'string' &&
       (selectedFilter?.operation === 'in' || selectedFilter == null)
     ) {
@@ -198,39 +200,15 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
         </MenuList>
       ) : null}
 
-      {columnIndex != null && columns?.[columnIndex] ? (
-        <MenuList
-          key="filter"
-          open={subMenuOpened === 'filter'}
-          onChangeOpen={(open) => {
-            if (open) {
-              setSubMenuOpened('filter');
-            }
-          }}
-          itemTrigger={
-            <TriggerMenuItem icon={<Cluster />}>Filter</TriggerMenuItem>
-          }
-        >
-          <MenuItem
-            onSelect={() => onFilterChange(undefined)}
-            selected={selectedFilter == null}
-          >
-            No Filter
-          </MenuItem>
-          <Divider />
-          {filterValues.map((value, index) => (
-            <MenuItem
-              key={`filter-${index}`}
-              onSelect={() => setFilter(value?.toString()!)}
-              selected={selectedFilter?.valueOrValues.some(
-                (v) => v.toString() === value?.toString()
-              )}
-            >
-              <CodeResult value={value} type={type as any} />
-            </MenuItem>
-          ))}
-        </MenuList>
-      ) : null}
+      <DataViewColumnMenuFilter
+        subMenuOpened={subMenuOpened}
+        setSubMenuOpened={setSubMenuOpened}
+        setFilter={setFilter}
+        selectedFilter={selectedFilter}
+        type={type}
+        columns={columns}
+        columnIndex={columnIndex}
+      />
 
       <div role="presentation" css={hrStyles}>
         <Divider />
