@@ -6,24 +6,24 @@ sidebar_position: 2
 
 Invite your team to collaborate, expand data imports and schedule query executions.
 
-## Plans
+## Workspace Plans
 
-|                             | **Free Plan**          | **Plus Plan**           | **Team Plan**           |
-| --------------------------- | ---------------------- | ----------------------- | ----------------------- |
-| **Base Plan Price**         | Free                   | $49 per month           | $450 per month          |
-| Workspace members included  | 1 seat                 | 3 seats                 | 5 seats                 |
-| Unlimited Workspace Readers | Yes                    | Yes                     | Yes                     |
-| Extra Workspace Members     | No                     | Yes                     | Yes                     |
-| Extra Workspace Admins      | No                     | Yes                     | Yes                     |
-| Extra Member or Admin Price | -                      | $19 per additional seat | $35 per additional seat |
-| Publish Controls            | -                      | Yes                     | Yes                     |
-| Document Guests             | -                      | -                       | Yes                     |
-| Data Queries                | 10 per month           | 500 per month           | 2000 per month          |
-| Storage                     | 10 mb                  | 50 mb                   | 200 mb                  |
-| Live Connections            | per week               | per day                 | per hour                |
-| AI Credits                  | 250 once (0 per month) | 500 per month           | 2000 per month          |
-| Submit Form Feature         | No                     | No                      | Yes                     |
-| Export CSV from Tables      | No                     | Yes                     | Yes                     |
+|                                       | **Free Plan**          | **Plus Plan**           | **Team Plan**           |
+| ------------------------------------- | ---------------------- | ----------------------- | ----------------------- |
+| **Base Plan Price**                   | Free                   | $49 per month           | $450 per month          |
+| Workspace members included            | 1 seat                 | 3 seats                 | 5 seats                 |
+| Unlimited Workspace Readers           | ✓                      | ✓                       | ✓                       |
+| Extra Workspace Members               | -                      | ✓                       | ✓                       |
+| Extra Workspace Admins                | -                      | ✓                       | ✓                       |
+| Extra Workspace Member or Admin Price | -                      | $19 per additional seat | $35 per additional seat |
+| Notebook Publish Controls             | -                      | ✓                       | ✓                       |
+| Export Decipad Table as CSVs          | -                      | ✓                       | ✓                       |
+| Document Guests                       | -                      | -                       | ✓                       |
+| Notebook Forms                        | -                      | -                       | ✓                       |
+| Workspace Storage                     | 10 mb                  | 50 mb                   | 200 mb                  |
+| Live Data Integration Updates         | weekly                 | daily                   | hourly                  |
+| External Data Queries                 | 10 once (0 per month)  | 500 per month           | 2000 per month          |
+| AI Credits                            | 250 once (0 per month) | 500 per month           | 2000 per month          |
 
 ## Upgrading Your Plan
 
