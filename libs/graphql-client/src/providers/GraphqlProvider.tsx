@@ -2,14 +2,7 @@
 import { produce } from '@decipad/utils';
 import { devtoolsExchange } from '@urql/devtools';
 import { cacheExchange } from '@urql/exchange-graphcache';
-import {
-  FC,
-  ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   ClientOptions,
@@ -20,7 +13,7 @@ import {
 } from 'urql';
 import { graphCacheConfig } from '../cacheConfig';
 import { Session } from 'next-auth';
-import { useSession, getSession } from 'next-auth/react';
+import { getSession } from 'next-auth/react';
 
 const isServerSide = typeof window === 'undefined';
 
