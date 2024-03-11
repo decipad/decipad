@@ -5,8 +5,8 @@ import {
   Message,
   UserMessage,
   useAIChatHistory,
-  useAiUsage,
   useComputer,
+  useResourceUsage,
 } from '@decipad/react-contexts';
 import * as Sentry from '@sentry/react';
 import { useCallback, useContext, useRef } from 'react';
@@ -49,7 +49,9 @@ export const useAgent = ({ notebookId }: AgentParams) => {
 
   const subEditor = useActiveEditor(controller);
 
-  const { updateUsage } = useAiUsage();
+  const updateAssistantUsage = useResourceUsage(
+    (state) => state.updateAssistantUsage
+  );
 
   const abortController = useRef(new AbortController());
 
@@ -81,7 +83,8 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           },
           signal
         );
-        updateUsage(usage);
+
+        updateAssistantUsage(usage);
 
         if (mode === 'creation') {
           if (message.function_call) {

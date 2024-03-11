@@ -1,25 +1,23 @@
 /* eslint-disable no-underscore-dangle */
 import { AssistantChat } from '@decipad/ui';
 import { useAssistantChat } from './useAssistantChat';
-import { useAiUsage } from '@decipad/react-contexts';
+
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import { useCallback } from 'react';
 import { EElementOrText, insertNodes } from '@udecode/plate-common';
 import { setSelection } from '@decipad/editor-utils';
-import { TOKENS_TO_CREDITS } from './limits';
+import { useResourceUsage } from '@decipad/react-contexts';
 
 type EditorAssistantChatProps = {
   notebookId: string;
   workspaceId: string;
   editor: MyEditor;
-  limitPerPlan: number;
 };
 
 export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   notebookId,
   workspaceId,
   editor,
-  limitPerPlan,
 }) => {
   const {
     messages,
@@ -32,13 +30,10 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
     currentUserMessage,
   } = useAssistantChat(notebookId);
 
-  const { promptTokensUsed, completionTokensUsed, tokensQuotaLimit } =
-    useAiUsage();
-
-  const limit = tokensQuotaLimit ?? limitPerPlan;
-  const creditsUsed = Math.floor(
-    (promptTokensUsed + completionTokensUsed) / TOKENS_TO_CREDITS
-  );
+  const [used, limit] = useResourceUsage((state) => [
+    state.openai.used,
+    state.openai.limit,
+  ]);
 
   // eslint-disable-next-line no-underscore-dangle
   const _insertNodes = useCallback(
@@ -65,8 +60,8 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
       isGenerating={isGeneratingResponse}
       currentUserMessage={currentUserMessage}
       insertNodes={_insertNodes}
-      aiCreditsUsed={creditsUsed}
-      aiQuotaLimit={limit}
+      aiCreditsUsed={used ?? 0}
+      aiQuotaLimit={limit ?? 0}
       isFirstInteraction={isFirstInteraction}
     />
   );

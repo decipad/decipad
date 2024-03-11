@@ -6,8 +6,8 @@ const TOKENS_TO_CREDITS = 2_000;
 type Resources = 'openai' | 'storage' | 'queries';
 
 type ResourceUsage = {
-  readonly available: number;
-  readonly limit: number;
+  readonly used?: number | null;
+  readonly limit?: number | null;
 };
 
 type ResourceUsageMap = {
@@ -30,23 +30,23 @@ type ResourceUsageStore = ResourceUsageMap & {
  */
 export const useResourceUsage = create<ResourceUsageStore>((set) => ({
   openai: {
-    available: 0,
-    limit: 0,
+    used: null,
+    limit: null,
   },
   storage: {
-    available: 0,
-    limit: 0,
+    used: null,
+    limit: null,
   },
   queries: {
-    available: 0,
-    limit: 0,
+    used: null,
+    limit: null,
   },
   updateAssistantUsage: (data) =>
     set((state) => ({
       ...state,
       openai: {
         ...state.openai,
-        available: Math.floor(
+        used: Math.floor(
           (data.promptTokensUsed + data.completionTokensUsed) /
             TOKENS_TO_CREDITS
         ),
@@ -65,7 +65,7 @@ export const useResourceUsage = create<ResourceUsageStore>((set) => ({
       ...state,
       openai: {
         ...state.openai,
-        limit: state.openai.limit + amount,
+        limit: state.openai.limit ?? 0 + amount,
       },
     })),
 }));

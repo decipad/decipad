@@ -1,4 +1,3 @@
-import { AiUsage } from '@decipad/interfaces';
 import { Message } from '@decipad/react-contexts';
 import { Payload } from '@hapi/boom';
 import stringify from 'json-stringify-safe';
@@ -10,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Subject } from 'rxjs';
 import { connect } from './connect';
 import { mapChatHistoryToGPTChat } from './helpers';
+import { AssistantUsage } from '@decipad/interfaces';
 
 export interface RemoteAgentParams {
   notebookId: string;
@@ -18,7 +18,7 @@ export interface RemoteAgentParams {
 export interface RemoteAgentResponse {
   mode: 'conversation' | 'creation' | 'fetch_data';
   message: ChatCompletionMessage;
-  usage: AiUsage;
+  usage: AssistantUsage;
 }
 
 type ConnectState = 'disconnected' | 'connecting' | 'connected';

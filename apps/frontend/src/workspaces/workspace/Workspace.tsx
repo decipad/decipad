@@ -10,7 +10,7 @@ import {
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
 } from '@decipad/graphql-client';
-import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
@@ -31,7 +31,7 @@ import {
 } from '@decipad/ui';
 import { useIntercom } from '@decipad/react-utils';
 import { signOut, useSession } from 'next-auth/react';
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { FC, useCallback, useEffect, useMemo } from 'react';
 import {
   Outlet,
   Route,
@@ -54,6 +54,7 @@ import { NotebookList } from './NotebookList';
 import { initNewDocument } from '@decipad/docsync';
 import { getDefined } from '@decipad/utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useSyncResourceUsage } from '../../hooks';
 
 type WorkspaceProps = {
   readonly isRedirectFromStripe?: boolean;
@@ -195,65 +196,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [workspacesMeta]
   );
 
-  const {
-    updateUsage,
-    promptTokensUsed,
-    tokensQuotaLimit,
-    completionTokensUsed,
-  } = useAiUsage();
-
-  // hack to check if the workspace Id has changed
-  const [prevWorkspaceId, setPrevWorkspaceId] = useState(currentWorkspace?.id);
-
-  useEffect(() => {
-    let quotaLimit = currentWorkspace?.workspaceSubscription?.credits || 0;
-    let pTokens = 0;
-    let cTokens = 0;
-
-    (currentWorkspace?.resourceUsages || [])
-      .filter((u) => u?.resourceType === 'openai')
-      .forEach((u) => {
-        if (u?.id.includes('prompt')) {
-          pTokens = u.consumption;
-        }
-
-        if (u?.id.includes('completion')) {
-          cTokens = u.consumption;
-        }
-
-        if (u?.id.includes('extra-credits')) {
-          quotaLimit += getDefined(
-            u.originalAmount,
-            'extra credit records always have `originalAmount`'
-          );
-        }
-      });
-
-    /* we only want to update the usage with the DB values when the user refreshes the page OR
-     * if the workspace Id has changed
-     */
-    if (
-      (!promptTokensUsed && !completionTokensUsed && !tokensQuotaLimit) ||
-      prevWorkspaceId !== currentWorkspace?.id
-    ) {
-      updateUsage({
-        promptTokensUsed: pTokens,
-        completionTokensUsed: cTokens,
-        tokensQuotaLimit: quotaLimit,
-      });
-      setPrevWorkspaceId(currentWorkspace?.id);
-    }
-  }, [
-    updateUsage,
-    currentWorkspace?.isPremium,
-    currentWorkspace?.resourceUsages,
-    promptTokensUsed,
-    completionTokensUsed,
-    tokensQuotaLimit,
-    currentWorkspace?.id,
-    prevWorkspaceId,
-    currentWorkspace?.workspaceSubscription?.credits,
-  ]);
+  useSyncResourceUsage(currentWorkspace);
 
   useEffect(() => {
     setCurrentWorkspaceInfo({

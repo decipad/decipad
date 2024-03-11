@@ -1,4 +1,4 @@
-import { useAiUsage } from '@decipad/react-contexts';
+import { useResourceUsage } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useNavigate } from 'react-router-dom';
@@ -12,6 +12,7 @@ import {
 } from '../../../primitives';
 import { RainbowText } from '../../../styles/card';
 import { WorkspaceHeroHeader } from './WorkspaceHeroHeader.private';
+import { useMemo } from 'react';
 
 type WorkspaceHeroProps = {
   name: string;
@@ -37,14 +38,16 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   const plan = isPremium ? <span css={RainbowText}>{planName}</span> : planName;
   const members = <MembersCounter number={membersCount} />;
   const navigate = useNavigate();
-  const { promptTokensUsed, completionTokensUsed, tokensQuotaLimit } =
-    useAiUsage();
 
-  const limit = tokensQuotaLimit ?? creditsPlan;
-  const creditsUsed = Math.floor(
-    (promptTokensUsed + completionTokensUsed) / 2_000
+  const [used, limit] = useResourceUsage((state) => [
+    state.openai.used,
+    state.openai.limit,
+  ]);
+
+  const creditsLeft = useMemo(
+    () => Math.max(0, limit ?? creditsPlan - (used ?? 0)),
+    [limit, used, creditsPlan]
   );
-  const creditsLeft = Math.max(0, limit - creditsUsed);
 
   const credits = (
     <>
