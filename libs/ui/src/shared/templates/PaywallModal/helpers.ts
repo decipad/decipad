@@ -86,18 +86,24 @@ export function useOnConfirmPayment({
           });
       }, 2000);
 
-      if (analytics) {
-        analytics.track('Purchase', {
-          category: 'Subscription',
-          subCategory: 'Plan',
-          resource: {
-            type: 'workspace',
-            id: workspaceId,
-          },
-          plan: selectedPlanInfo.title,
-        });
+      if (analytics == null) {
+        return;
       }
-    } else if (analytics) {
+
+      analytics.track('Purchase', {
+        category: 'Subscription',
+        subCategory: 'Plan',
+        resource: {
+          type: 'workspace',
+          id: workspaceId,
+        },
+        plan: selectedPlanInfo.title,
+      });
+    } else {
+      if (analytics == null) {
+        return;
+      }
+
       analytics.track('Purchase', {
         category: 'Subscription',
         subCategory: 'Plan',
