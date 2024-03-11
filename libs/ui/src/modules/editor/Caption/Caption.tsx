@@ -166,8 +166,6 @@ const placeholderStyles = (isRenaming: boolean) =>
     }
   );
 
-const Empty: FC = () => <></>;
-
 const DEFAULT_PLACEHOLDER = 'Name your input';
 
 export const Caption: FC<CaptionProps> = ({
