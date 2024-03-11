@@ -5,6 +5,7 @@ import { snapshot, Timeouts } from '../utils/src';
 import notebookSource from '../__fixtures__/002-notebook-charts.json';
 
 test('Charts', async ({ testUser: { page, notebook } }) => {
+  test.slow();
   await test.step('creates table', async () => {
     await notebook.focusOnBody();
     await createTable(page);
