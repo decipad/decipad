@@ -4,7 +4,10 @@ import DeciNumber, { N } from '@decipad/number';
 import { BuiltinContextUtils } from '../types';
 import { callBuiltinFunctor } from '../callBuiltinFunctor';
 
-export const makeContext = (): BuiltinContextUtils => ({
+export const makeContext = (
+  u?: Partial<BuiltinContextUtils>
+): BuiltinContextUtils => ({
+  ...u,
   retrieveIndexByName: () => null,
   retrieveVariableTypeByGlobalVariableName: () => null,
   simpleExpressionEvaluate: async () => Promise.resolve(Value.UnknownValue),

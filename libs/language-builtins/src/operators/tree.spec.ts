@@ -1,10 +1,11 @@
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
+import { Value, buildType } from '@decipad/language-types';
 import { tableOperators as operators } from './table-operators';
-import { makeContext } from '../utils/testUtils';
+import { U, makeContext, u } from '../utils/testUtils';
 import { FullBuiltinSpec } from '../interfaces';
 import { getInstanceof } from '@decipad/utils';
 import { N } from '@decipad/number';
+import { callBuiltinFunctor } from '../callBuiltinFunctor';
 
 describe('tree', () => {
   const tree = operators.tree as FullBuiltinSpec;
@@ -173,5 +174,160 @@ describe('tree', () => {
         expect(subChild.columnNames).toEqual(['c']);
       }
     }
+  });
+
+  it('type-infers 3 col table without pre-aggregations', async () => {
+    await expect(
+      tree.functorNoAutomap?.(
+        [
+          buildType.table({
+            columnTypes: [
+              buildType.number(),
+              buildType.number(),
+              buildType.number(),
+            ],
+
+            columnNames: ['a', 'b', 'c'],
+          }),
+        ],
+
+        [],
+        makeContext()
+      )
+    ).resolves.toEqual(
+      buildType.tree({
+        columnTypes: [
+          buildType.number(),
+          buildType.number(),
+          buildType.number(),
+        ],
+
+        columnNames: ['a', 'b', 'c'],
+      })
+    );
+  });
+
+  it('type-infers 3 col table with null pre-aggregations', async () => {
+    await expect(
+      tree.functorNoAutomap?.(
+        [
+          buildType.table({
+            columnTypes: [
+              buildType.number(),
+              buildType.number(),
+              buildType.number(),
+            ],
+
+            columnNames: ['a', 'b', 'c'],
+          }),
+          buildType.table({
+            columnTypes: [
+              buildType.number(),
+              buildType.number(),
+              buildType.number(),
+            ],
+
+            columnNames: ['a', 'b', 'c'],
+          }),
+        ],
+
+        [],
+        makeContext()
+      )
+    ).resolves.toEqual(
+      buildType.tree({
+        columnTypes: [
+          buildType.number(),
+          buildType.number(),
+          buildType.number(),
+        ],
+
+        columnNames: ['a', 'b', 'c'],
+      })
+    );
+  });
+
+  it('type-infers 3 col table with numeric pre-aggregations', async () => {
+    await expect(
+      tree.functorNoAutomap?.(
+        [
+          buildType.table({
+            columnTypes: [
+              buildType.number(U('banana')),
+              buildType.number(),
+              buildType.number(),
+            ],
+
+            columnNames: ['a', 'b', 'c'],
+          }),
+          buildType.table({
+            columnTypes: [
+              buildType.number(U('average')),
+              buildType.number(U('median')),
+              buildType.number(),
+            ],
+
+            columnNames: ['a', 'b', 'c'],
+          }),
+        ],
+
+        [],
+        makeContext({
+          callBuiltinFunctor,
+        })
+      )
+    ).resolves.toEqual(
+      buildType.tree({
+        columnTypes: [
+          buildType.number(U('banana')),
+          buildType.number(),
+          buildType.number(),
+        ],
+
+        columnNames: ['a', 'b', 'c'],
+      })
+    );
+  });
+
+  it('type-infers 3 col table with date pre-aggregations', async () => {
+    await expect(
+      tree.functorNoAutomap?.(
+        [
+          buildType.table({
+            columnTypes: [
+              buildType.date('day'),
+              buildType.number(),
+              buildType.number(),
+            ],
+
+            columnNames: ['a', 'b', 'c'],
+          }),
+          buildType.table({
+            columnTypes: [
+              buildType.number(U([u('round'), u('month')])),
+              buildType.number(U('median')),
+              buildType.number(),
+            ],
+
+            columnNames: ['a', 'b', 'c'],
+          }),
+        ],
+
+        [],
+        makeContext({
+          callBuiltinFunctor,
+        })
+      )
+    ).resolves.toEqual(
+      buildType.tree({
+        columnTypes: [
+          buildType.date('month'),
+          buildType.number(),
+          buildType.number(),
+        ],
+
+        columnNames: ['a', 'b', 'c'],
+      })
+    );
   });
 });

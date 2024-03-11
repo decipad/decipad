@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import { Type, Value, buildType, compare } from '@decipad/language-types';
+import { Type, Unit, Value, buildType, compare } from '@decipad/language-types';
 import { getDefined, getInstanceof } from '@decipad/utils';
 import { BuiltinSpec } from '../interfaces';
 import { sortMap, contiguousSlices } from '@decipad/column';
@@ -40,13 +40,19 @@ const makeTreeValue = async (
 
 const aggregateFunctor = async (
   type: Type,
-  preAggregation: string,
+  preAggregation: [string | undefined, ...Unit.Unit[]],
   utils: BuiltinContextUtils
 ): Promise<Type> => {
-  if (!preAggregation) {
+  const [aggFunction, ...aggArgs] = preAggregation;
+  if (!aggFunction) {
     return type;
   }
-  return utils.callBuiltinFunctor(utils, preAggregation, [type]);
+  const newType = await utils.callBuiltinFunctor(utils, aggFunction, [
+    buildType.column(type),
+    ...aggArgs.map((unit) => buildType.number([unit])),
+  ]);
+
+  return newType.cellType ?? newType;
 };
 
 export const tree: BuiltinSpec = {
@@ -75,7 +81,7 @@ export const tree: BuiltinSpec = {
             }
             return aggregateFunctor(
               type,
-              columnType.unit?.[0]?.unit ?? '',
+              [columnType.unit?.[0]?.unit, ...(columnType.unit ?? []).slice(1)],
               utils
             );
           })
