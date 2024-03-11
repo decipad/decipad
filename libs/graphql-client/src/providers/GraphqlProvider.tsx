@@ -70,7 +70,7 @@ export const GraphqlProvider: FC<GraphqlProviderProps> = ({ children }) => {
         };
       }
     });
-  }, [search]);
+  }, [search, session]);
 
   const client = useMemo(
     () => createClient(clientOpts as ClientOptions),
