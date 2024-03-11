@@ -2,7 +2,14 @@
 import { produce } from '@decipad/utils';
 import { devtoolsExchange } from '@urql/devtools';
 import { cacheExchange } from '@urql/exchange-graphcache';
-import { FC, ReactNode, useMemo } from 'react';
+import {
+  FC,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   ClientOptions,
@@ -13,7 +20,7 @@ import {
 } from 'urql';
 import { graphCacheConfig } from '../cacheConfig';
 import { Session } from 'next-auth';
-import { useSession } from 'next-auth/react';
+import { useSession, getSession } from 'next-auth/react';
 
 const isServerSide = typeof window === 'undefined';
 
@@ -54,14 +61,25 @@ interface GraphqlProviderProps {
   readonly children: ReactNode;
 }
 
+const useMySession = () => {
+  const [session, setSession] = useState<Session | null>(null);
+  useEffect(() => {
+    getSession().then((session) => {
+      setSession(session);
+    });
+  }, []);
+
+  return session;
+};
+
 export const GraphqlProvider: FC<GraphqlProviderProps> = ({ children }) => {
   const { search } = useLocation();
-  const session = useSession();
+  const session = useMySession();
 
   const clientOpts = useMemo(() => {
     const params = new URLSearchParams(search);
     const secret = params.get('secret');
-    return produce(defaultClientOpts(session.data ?? undefined), (opts) => {
+    return produce(defaultClientOpts(session ?? undefined), (opts) => {
       if (secret) {
         // eslint-disable-next-line no-param-reassign
         opts.fetchOptions.headers = {
