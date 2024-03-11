@@ -8,18 +8,22 @@ Invite your team to collaborate, expand data imports and schedule query executio
 
 ## Plans
 
-|                  | **Free Plan**          | **Plus Plan** | **Team Plan**  |
-| ---------------- | ---------------------- | ------------- | -------------- |
-| Editors included | 1 seat                 | 3 seats       | 5 seats        |
-| Extra Seats      | No                     | Yes           | Yes            |
-| Seat Price       | -                      | $19           | $35            |
-| Publish Controls | -                      | Yes           | Yes            |
-| Document Guests  | -                      | -             | Yes            |
-| Data Queries     | 10 per month           | 500 per month | 2000 per month |
-| Storage          | 10 mb                  | 50 mb         | 200 mb         |
-| Live Connections | per week               | per day       | per hour       |
-| AI Credits       | 250 once (0 per month) | 500 per month | 2000 per month |
-| **Price**        | Free                   | $49 per month | $450 per month |
+|                             | **Free Plan**          | **Plus Plan**           | **Team Plan**           |
+| --------------------------- | ---------------------- | ----------------------- | ----------------------- |
+| **Base Plan Price**         | Free                   | $49 per month           | $450 per month          |
+| Workspace members included  | 1 seat                 | 3 seats                 | 5 seats                 |
+| Unlimited Workspace Readers | Yes                    | Yes                     | Yes                     |
+| Extra Workspace Members     | No                     | Yes                     | Yes                     |
+| Extra Workspace Admins      | No                     | Yes                     | Yes                     |
+| Extra Member or Admin Price | -                      | $19 per additional seat | $35 per additional seat |
+| Publish Controls            | -                      | Yes                     | Yes                     |
+| Document Guests             | -                      | -                       | Yes                     |
+| Data Queries                | 10 per month           | 500 per month           | 2000 per month          |
+| Storage                     | 10 mb                  | 50 mb                   | 200 mb                  |
+| Live Connections            | per week               | per day                 | per hour                |
+| AI Credits                  | 250 once (0 per month) | 500 per month           | 2000 per month          |
+| Submit Form Feature         | No                     | No                      | Yes                     |
+| Export CSV from Tables      | No                     | Yes                     | Yes                     |
 
 ## Upgrading Your Plan
 
