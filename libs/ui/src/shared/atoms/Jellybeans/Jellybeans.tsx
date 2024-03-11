@@ -1,7 +1,7 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Property } from 'csstype';
-import { cssVar, offBlack, offWhite } from 'libs/ui/src/primitives';
+import { cssVar, offBlack, offWhite, p12Medium } from 'libs/ui/src/primitives';
 import { ReactNode } from 'react';
 
 function getContrastYIQ(hexColor: string) {
@@ -61,6 +61,7 @@ const beanWrapperStyles = (
   backgroundColor?: Property.Color
 ) =>
   css(
+    p12Medium,
     {
       display: 'flex',
       backgroundColor: backgroundColor || cssVar('backgroundDefault'),
@@ -70,7 +71,7 @@ const beanWrapperStyles = (
         backgroundColor && backgroundColor.startsWith('#')
           ? getContrastYIQ(backgroundColor)
           : cssVar('textDefault'),
-      fontSize: 12,
+
       gap: 4,
       svg: {
         width: 13,
