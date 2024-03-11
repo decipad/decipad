@@ -15,8 +15,12 @@ import {
   GetWorkspaceByIdQuery,
   GetWorkspaceByIdQueryVariables,
   GetStripeCheckoutSessionInfoDocument,
+  GetWorkspacesWithoutNotebooksQuery,
+  GetWorkspacesWithoutNotebooksQueryVariables,
+  GetWorkspacesWithNotebooksDocument,
 } from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
+import { useSession } from 'next-auth/react';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   workspaceId: string;
@@ -28,6 +32,24 @@ type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
 const DEFAULT_SELECTED_PLAN = isFlagEnabled('NEW_PAYMENTS')
   ? 'personal'
   : 'pro';
+
+function useUserId() {
+  const { data } = useSession();
+
+  if (data?.user == null) {
+    throw new Error('useUserId should not be used if user is not logged in');
+  }
+
+  if (!('id' in data.user)) {
+    throw new Error('id not present in field data.user');
+  }
+
+  if (typeof data.user.id !== 'string') {
+    throw new Error('id should always be a string');
+  }
+
+  return data.user.id;
+}
 
 export const PaywallModal: React.FC<PaywallModalProps> = ({
   onClose,
@@ -57,6 +79,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
   const client = useClient();
 
+  const userId = useUserId();
+
   const canProceed = useMemo(() => {
     if (isCreatingNewWorkspace) {
       return selectedPlan !== undefined;
@@ -76,7 +100,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
       await client
         .query(GetStripeCheckoutSessionInfoDocument, {
           priceId: pId,
-          workspaceId: wId,
+          workspaceId: isCreatingNewWorkspace ? userId : wId,
         })
         .toPromise()
         .then((result) => {
@@ -104,6 +128,29 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
        * // TODO: ask @pgte for a better solution
        */
       setTimeout(() => {
+        if (isCreatingNewWorkspace) {
+          client
+            .query<
+              GetWorkspacesWithoutNotebooksQuery,
+              GetWorkspacesWithoutNotebooksQueryVariables
+            >(
+              GetWorkspacesWithNotebooksDocument,
+              {},
+              { requestPolicy: 'network-only' }
+            )
+            .toPromise()
+            .then(() => {
+              if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
+                increaseQuotaLimit(aiCreditsPlan);
+              }
+              toast.success(
+                `New workspace created with ${selectPlanInfo?.title} plan`
+              );
+            });
+
+          return;
+        }
+
         client
           .query<GetWorkspaceByIdQuery, GetWorkspaceByIdQueryVariables>(
             GetWorkspaceByIdDocument,
