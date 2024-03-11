@@ -1,15 +1,16 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { ImportElementSource } from '@decipad/editor-types';
+import { useWorkspaceExternalData } from '@decipad/graphql-client';
+import { workspaces } from '@decipad/routing';
+import { useToast } from '@decipad/toast';
+import { BackendUrl } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useCallback, useState } from 'react';
-import { useWorkspaceExternalData } from '@decipad/graphql-client';
-import { useToast } from '@decipad/toast';
 import { useNavigate } from 'react-router-dom';
-import { workspaces } from '@decipad/routing';
-import { BackendUrl } from '@decipad/utils';
 import { MessageBlock } from '.';
 import { Caret, Edit, Loading, Trash, Warning } from '../../../icons';
 import { cssVar, p13Bold, p14Medium, p16Bold } from '../../../primitives';
+import { useCancelingEvent } from '../../../utils';
 import { Button, MenuItem } from '../../atoms';
 import {
   MenuList,
@@ -18,7 +19,6 @@ import {
   TabsRoot,
   TabsTrigger,
 } from '../../molecules';
-import { useCancelingEvent } from '../../../utils';
 
 interface DatabaseConnectionProps {
   workspaceId: string;
@@ -66,9 +66,10 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
     <div css={mainWrapperStyles}>
       <div>
         <p css={p14Medium}>
-          SQL Connections defined here are available to anyone in the workspace
-          for use in Code Integrations, without the actual credentials being
-          exposed.
+          Configure SQL connections to enable seamless database interactions
+          within your workspace. Once defined, these connections are accessible
+          to all workspace members to use. This setup ensures that the actual
+          database credentials remain secure and undisclosed.
         </p>
       </div>
       <div>
@@ -155,6 +156,8 @@ interface NewDataConnectionProps {
   resetInitialValues: () => void;
 }
 
+type ConnType = 'full-url' | 'manual';
+
 function NewDataConnection({
   workspaceId,
   onExit,
@@ -171,9 +174,7 @@ function NewDataConnection({
   const [password, setPassword] = useState('');
   const [port, setPort] = useState('');
 
-  const [connMethod, setConnMethod] = useState<'full-url' | 'manual'>(
-    'full-url'
-  );
+  const [connMethod, setConnMethod] = useState<ConnType>('full-url');
 
   const [errorMessage, setErrorMessage] = useState<string | undefined>(
     undefined
@@ -208,11 +209,15 @@ function NewDataConnection({
         if (res.status === 200) {
           setPingStatus('Connection Worked');
         } else {
+          res.json().then((body) => {
+            setErrorMessage(body.message);
+          });
           setPingStatus('Connection Failed');
         }
       })
       .catch((err) => {
         console.error(err);
+        setErrorMessage(err.message);
         setPingStatus('Connection Failed');
       });
   }
@@ -312,24 +317,30 @@ function NewDataConnection({
           />
         </div>
 
-        <TabsRoot css={{ width: '100%' }} defaultValue="full-url">
+        <TabsRoot
+          styles={css({ width: '100%' })}
+          defaultValue={connMethod}
+          onValueChange={(newValue: string) => {
+            if (['full-url', 'manual'].includes(newValue as ConnType)) {
+              setConnMethod(newValue as ConnType);
+            } else {
+              console.warn('Invalid tab value:', newValue);
+            }
+          }}
+        >
           <TabsList>
             <TabsTrigger
               name="full-url"
               trigger={{
-                label: 'Use a full SQL URL',
-                onClick: () => setConnMethod('full-url'),
+                label: 'SQL URL',
                 disabled: false,
-                selected: connMethod === 'full-url',
               }}
             />
             <TabsTrigger
               name="manual"
               trigger={{
-                label: 'Manual Connection',
-                onClick: () => setConnMethod('manual'),
+                label: 'Advanced Configuration',
                 disabled: false,
-                selected: connMethod === 'manual',
               }}
             />
           </TabsList>
@@ -355,7 +366,7 @@ function NewDataConnection({
             <div css={tabsContentStyles}>
               <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
                 <label css={labelStyles} htmlFor="manual-conn-url">
-                  Manual Connection
+                  Advanced Configuration
                 </label>
                 <div css={{ display: 'flex' }}>
                   <MenuList

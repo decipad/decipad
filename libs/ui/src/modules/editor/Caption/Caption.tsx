@@ -207,7 +207,7 @@ export const Caption: FC<CaptionProps> = ({
     };
   }, [isRenaming]);
 
-  const Icon = userIcons[icon] ?? Empty;
+  const Icon = userIcons[icon] ?? userIcons.Pencil;
   return (
     <div css={nameWrapperStyles}>
       {useIsEditorReadOnly() ? (

@@ -1,4 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { UserIconKey } from '@decipad/editor-types';
 import {
   useDndPreviewSelectors,
   useEditorStylesContext,
@@ -6,31 +7,30 @@ import {
 } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Children, FC, ReactNode, useCallback, useMemo, useState } from 'react';
-import { ConnectDropTarget } from 'react-dnd';
-import { Table, TableWidth } from '../Table/Table';
-import { Create } from '../../../icons';
-import { AddTableRowButton } from '../../../shared';
-import { cssVar, smallScreenQuery } from '../../../primitives';
-import { editorLayout, scrollbars } from '../../../styles';
-import { slimBlockWidth } from '../../../styles/editor-layout';
-import { tableControlWidth } from '../../../styles/table';
-import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
-import { useEventNoEffect } from '../../../utils/useEventNoEffect';
-import { UserIconKey } from '@decipad/editor-types';
 import {
+  PlateEditor,
+  TElement,
   findNodePath,
   focusEditor,
   getAboveNode,
-  PlateEditor,
   setSelection,
-  TElement,
   toSlateNode,
   useEditorRef,
   useElement,
 } from '@udecode/plate-common';
 import { ELEMENT_TABLE, ELEMENT_TD } from '@udecode/plate-table';
+import { Children, FC, ReactNode, useCallback, useMemo, useState } from 'react';
+import { ConnectDropTarget } from 'react-dnd';
 import { Point } from 'slate';
+import { Create } from '../../../icons';
+import { cssVar, smallScreenQuery } from '../../../primitives';
+import { AddTableRowButton } from '../../../shared';
+import { editorLayout, scrollbars } from '../../../styles';
+import { slimBlockWidth } from '../../../styles/editor-layout';
+import { tableControlWidth } from '../../../styles/table';
+import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
+import { useEventNoEffect } from '../../../utils/useEventNoEffect';
+import { Table, TableWidth } from '../Table/Table';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = cssVar('editorWidth');
@@ -50,7 +50,7 @@ const wrapperStyles = css({
   margin: '0',
 });
 
-const tableCaptionWrapperStyles = css({
+export const tableCaptionWrapperStyles = css({
   width: '100%',
   minWidth: editorLayout.slimBlockWidth,
   maxWidth: restWidthBlock,
@@ -59,7 +59,6 @@ const tableCaptionWrapperStyles = css({
     maxWidth: cssVar('editorWidth'),
     minWidth: '0',
   },
-  marginBottom: '8px',
 });
 
 const tableWrapperTransformStyles = css({
@@ -149,6 +148,7 @@ interface EditorTableProps {
   readonly color: AvailableSwatchColor;
   readonly isCollapsed?: boolean;
   readonly hideFormulas?: boolean;
+  readonly hideCellFormulas?: boolean;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
 
@@ -162,6 +162,7 @@ interface EditorTableProps {
   readonly showAllRows?: boolean;
   readonly onSetCollapsed?: (collapsed: boolean) => void;
   readonly onSetHideFormulas?: (isHidden: boolean) => void;
+  readonly onSetHideCellFormulas?: (isHidden: boolean) => void;
 
   readonly smartRow?: ReactNode;
 }
@@ -233,12 +234,14 @@ export const EditorTable: FC<EditorTableProps> = ({
   color,
   isCollapsed,
   hideFormulas,
+  hideCellFormulas,
   tableWidth,
   isSelectingCell,
   onChangeIcon = noop,
   onChangeColor = noop,
   onSetCollapsed = noop,
   onSetHideFormulas = noop,
+  onSetHideCellFormulas = noop,
   smartRow,
   previewMode,
 }: EditorTableProps): ReturnType<FC> => {
@@ -257,10 +260,12 @@ export const EditorTable: FC<EditorTableProps> = ({
       color: color ?? defaultColor,
       isCollapsed,
       hideFormulas,
+      hideCellFormulas,
       setIcon: onChangeIcon,
       setColor: onChangeColor,
       setCollapsed: onSetCollapsed,
       setHideFormulas: onSetHideFormulas,
+      setHideCellFormulas: onSetHideCellFormulas,
     }),
     [
       color,
@@ -268,10 +273,12 @@ export const EditorTable: FC<EditorTableProps> = ({
       icon,
       isCollapsed,
       hideFormulas,
+      hideCellFormulas,
       onChangeColor,
       onChangeIcon,
       onSetCollapsed,
       onSetHideFormulas,
+      onSetHideCellFormulas,
     ]
   );
 

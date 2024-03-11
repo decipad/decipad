@@ -58,6 +58,11 @@ any /api/ai/complete-column
 post /api/ai/feedback
 post /api/ai/names/:padid
 
+# Image endpoints
+any /api/image/generate
+any /api/image/gif
+any /api/image/stock
+
 # Server-side rendering
 # get /n/:notebookid
 
@@ -388,7 +393,6 @@ verificationrequests
 workspaceroles
   workspace_id *String
   name byWorkspaceId
-  payment_link String
 
 
 subscriptions

@@ -920,8 +920,9 @@ export class Notebook {
   async openImageUploader() {
     this.addBlock('upload-image');
     await expect(async () => {
-      await expect(this.page.getByText('Insert image')).toBeVisible();
+      await expect(this.page.getByText('Add an image')).toBeVisible();
     }, `Embed Image modal didn't open`).toPass();
+    await this.page.getByTestId('upload-file-tab').click();
   }
 
   /**
@@ -1097,6 +1098,47 @@ export class Notebook {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(Timeouts.syncDelay);
     return clipboardText;
+  }
+
+  async publishPrivateURL(): Promise<void> {
+    await this.openPublishingSidebar();
+
+    await this.page.getByTestId('publish-tab').click();
+
+    await this.page.getByTestId('publish-dropdown').click();
+    await this.page.getByTestId('publish-private-url').click();
+    await this.page.getByTestId('publish-changes').click();
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
+  }
+
+  /**
+   * Publish notebook changes
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.publishNotebookChanges();
+   * ```
+   */
+  async publishNotebookChanges() {
+    await this.openPublishingSidebar();
+    await expect(
+      this.republishNotification,
+      "Publish changes notification insn't visible"
+    ).toBeVisible();
+    await this.page.getByTestId('publish-changes').click();
+    await expect(
+      this.page.getByTestId('publish-changes'),
+      "Publish changes button didn't go away after publishing changes"
+    ).toBeHidden();
+    await expect(
+      this.republishNotification,
+      "Publish changes notification didn't go away after publishing changes"
+    ).toBeHidden();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.computerDelay);
   }
 
   /**
@@ -1401,6 +1443,32 @@ export class Notebook {
   async deleteBlock(index: number) {
     await this.page.getByTestId('drag-handle').nth(index).click();
     await this.page.getByRole('menuitem', { name: 'Delete' }).click();
+  }
+
+  async copyBlockReference(index: number) {
+    await this.page.getByTestId('drag-handle').nth(index).click();
+    await this.page
+      .getByRole('menuitem', { name: 'copy reference link' })
+      .click();
+    const clipboardText = (
+      (await this.page.evaluate('navigator.clipboard.readText()')) as string
+    ).toString();
+    return clipboardText;
+  }
+
+  /**
+   * Return the locator to a dropdown with a specific name
+   *
+   * **Usage**
+   *
+   * ```js
+      let Dropdown = notebook.getDropdownLocator('SliderName')
+   * ```
+   */
+  getDropdownLocator(name: string) {
+    return this.page
+      .getByTestId('widget-editor')
+      .filter({ hasText: new RegExp(name) });
   }
 
   /**

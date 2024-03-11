@@ -137,6 +137,27 @@ export const graphCacheConfig: GraphCacheConfig = {
         output: true,
       };
     },
+    updatePad(args) {
+      //
+      // Very ugly,
+      // The reason we do this is because args.pad can include nulls.
+      // but `updatePad` cannot accept nulls, but only undefineds.
+      //
+      // Hence the weird null chaining to undefined.
+      //
+
+      return {
+        __typename: 'Pad',
+        canPublicDuplicate: args.pad.canPublicDuplicate ?? undefined,
+        name: args.pad.name ?? undefined,
+        icon: args.pad.icon ?? undefined,
+        tags: args.pad.tags ?? undefined,
+        status: args.pad.status ?? undefined,
+        archived: args.pad.archived ?? undefined,
+        isTemplate: args.pad.isTemplate ?? undefined,
+        section_id: args.pad.section_id ?? undefined,
+      };
+    },
   },
   resolvers: {
     PadSnapshot: {
@@ -201,10 +222,11 @@ export const graphCacheConfig: GraphCacheConfig = {
                 snapshotName: PUBLISHED_SNAPSHOT,
                 createdAt: new Date().getTime(),
                 updatedAt: new Date().getTime(),
-                data: args.remoteState,
+                version: args.remoteVersion,
               });
             } else {
-              publishedSnapshot.data = args.remoteState;
+              publishedSnapshot.updatedAt = new Date().getTime();
+              publishedSnapshot.version = args.remoteVersion;
             }
 
             return data;
@@ -295,10 +317,6 @@ export const graphCacheConfig: GraphCacheConfig = {
           (data) => {
             if (!data?.getPadById) {
               throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
-            }
-
-            if (args.state) {
-              data.getPadById.initialState = args.state;
             }
 
             if (args.publishState === 'PUBLICLY_HIGHLIGHTED') {
