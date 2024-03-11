@@ -14,7 +14,8 @@ import {
   autoconvertArguments,
   autoconvertResult,
 } from '@decipad/language-types';
-import { BuiltinContextUtils } from './types';
+import { BuiltinContextUtils, CallBuiltin } from './types';
+import { callBuiltinFunctor } from './callBuiltinFunctor';
 
 async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   // console.log(
@@ -72,11 +73,11 @@ async function callBuiltinAfterAutoconvert(
         );
       }
     } else if (builtin.fnValues != null) {
-      return builtin.fnValues(
-        argsLowerDims as Value.Value[],
-        typesLowerDims,
-        context
-      );
+      return builtin.fnValues(argsLowerDims as Value.Value[], typesLowerDims, {
+        ...context,
+        callBuiltinFunctor,
+        callBuiltin,
+      });
     } else {
       /* istanbul ignore next */
       throw new Error('unreachable');
@@ -113,13 +114,13 @@ async function callBuiltinAfterAutoconvert(
 const stages = ['autoConvertArguments', 'builtin', 'autoConvertResult'];
 
 // eslint-disable-next-line complexity
-export const callBuiltin = async (
-  ctx: BuiltinContextUtils,
-  funcName: string,
-  argsBeforeConvert: Value.Value[],
-  argTypes: Type[],
-  returnType: Type
-): Promise<Value.Value> => {
+export const callBuiltin: CallBuiltin = async (
+  ctx,
+  funcName,
+  argsBeforeConvert,
+  argTypes,
+  returnType
+) => {
   const op = getDefined(
     getOperatorByName(funcName),
     `panic: builtin not found: ${funcName}`

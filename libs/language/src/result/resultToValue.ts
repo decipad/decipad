@@ -2,6 +2,7 @@ import { N } from '@decipad/number';
 import { from, map } from '@decipad/generator-utils';
 // eslint-disable-next-line no-restricted-imports
 import { Result, SerializedTypes, Value } from '@decipad/language-types';
+import { getInstanceof } from '@decipad/utils';
 
 // eslint-disable-next-line complexity
 export const resultToValue = async (
@@ -129,5 +130,8 @@ export const resultToValue = async (
         ),
         rowType.rowCellNames
       );
+
+    case 'tree':
+      return getInstanceof(value, Value.Tree);
   }
 };
