@@ -13,7 +13,7 @@ export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' |
 export type Omit<T, K extends keyof T> = Pick<T, Exclude<keyof T, K>>;
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: { input: string | number; output: string; }
+  ID: { input: string; output: string; }
   String: { input: string; output: string; }
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
@@ -1523,6 +1523,8 @@ export type GetStripeCheckoutSessionInfoQueryVariables = Exact<{
 
 export type GetStripeCheckoutSessionInfoQuery = { __typename?: 'Query', getStripeCheckoutSessionInfo?: { __typename?: 'CheckoutSessionInfo', id?: string | null, clientSecret?: string | null } | null };
 
+export type SubPlansFragment = { __typename?: 'SubscriptionPlan', paymentLink?: string | null, credits?: number | null, queries?: number | null, seats?: number | null, storage?: number | null, description?: string | null, price?: number | null, currency?: string | null, title?: string | null, id: string, key: string, isDefault?: boolean | null, pricePerSeat?: number | null };
+
 export type GetSubscriptionsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -1725,6 +1727,23 @@ export const NotebookWorkspacesDataFragmentDoc = gql`
     fragment NotebookWorkspacesData on Workspace {
   id
   name
+}
+    `;
+export const SubPlansFragmentDoc = gql`
+    fragment SubPlans on SubscriptionPlan {
+  paymentLink
+  credits
+  queries
+  seats
+  storage
+  description
+  price
+  currency
+  title
+  id
+  key
+  isDefault
+  pricePerSeat
 }
     `;
 export const WorkspaceNotebookFragmentDoc = gql`
@@ -2513,22 +2532,10 @@ export function useGetStripeCheckoutSessionInfoQuery(options: Omit<Urql.UseQuery
 export const GetSubscriptionsPlansDocument = gql`
     query GetSubscriptionsPlans {
   getSubscriptionsPlans {
-    paymentLink
-    credits
-    queries
-    seats
-    storage
-    description
-    price
-    currency
-    title
-    id
-    key
-    isDefault
-    pricePerSeat
+    ...SubPlans
   }
 }
-    `;
+    ${SubPlansFragmentDoc}`;
 
 export function useGetSubscriptionsPlansQuery(options?: Omit<Urql.UseQueryArgs<GetSubscriptionsPlansQueryVariables>, 'query'>) {
   return Urql.useQuery<GetSubscriptionsPlansQuery, GetSubscriptionsPlansQueryVariables>({ query: GetSubscriptionsPlansDocument, ...options });
