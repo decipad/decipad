@@ -54,7 +54,7 @@ export const ModalContainer = styled(motion.div)({
   '&:focus': { outline: 'none' },
 });
 
-export const ModalContent = styled(motion.div)<ModalWrapperProps>((props) => [
+export const ModalContent = styled(motion.div)<ModalWrapperProps>(() => [
   {
     height: '100%',
   },
