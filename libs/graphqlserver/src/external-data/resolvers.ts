@@ -102,7 +102,8 @@ const resolvers: Resolvers = {
             },
           })
         ).Items;
-      } else if (externalDataSource.owner === 'WORKSPACE') {
+      }
+      if (externalDataSource.owner === 'WORKSPACE') {
         return (
           await data.externaldatasourcekeys.query({
             IndexName: 'byResource',
