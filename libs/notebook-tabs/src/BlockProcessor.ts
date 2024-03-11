@@ -70,7 +70,23 @@ export class BlockProcessor {
     };
   }
 
+  /**
+   * In some situations, we will end up parsing blocks that are references,
+   * but references to blocks that aren't defined yet.
+   *
+   * By parsing the first time around twice, we define all the values first.
+   * And then we the reference errors disappear because everything is nice a
+   * and defined already.
+   */
   public async DoublePass() {
+    //
+    // Start by re-setting the DirtyBlockSets
+    //
+    // At this point some editor changes could have happened already,
+    // such as any normalizations. We don't want that to mess with our
+    // first passes.
+    //
+
     this.DirtyBlocksSet.clear();
     this.SetAllBlocksDirty();
 
