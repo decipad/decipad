@@ -166,6 +166,7 @@ interface AsideWrapperProps {
 export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
   return {
     position: 'relative',
+    background: cssVar('backgroundMain'),
     display: 'flex',
     justifyContent: 'flex-end',
     overflowY: 'auto',
