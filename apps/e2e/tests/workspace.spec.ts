@@ -264,6 +264,7 @@ test('workspace permissions', async ({
       anotherRandomFreeUser.email,
       'Admin'
     );
+    await snapshot(premiumUser.page, 'Premium workspace invite');
     await premiumUser.createAndNavNewNotebook(premiumWorkspaceId);
     await premiumUser.notebook.updateNotebookTitle('Test Notepad');
     await premiumUser.notebook.checkNotebookTitle('Test Notepad');
