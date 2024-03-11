@@ -33,7 +33,28 @@ const tableToAggregationDirectives = (
   );
 };
 
-const maybeAggregate = (): Value.Value | undefined => {};
+const maybeAggregate = async (
+  ctx: BuiltinContextUtils,
+  columnValue: Value.ColumnLikeValue,
+  columnType: Type,
+  aggregationDirective?: AggregationDirective
+): Promise<Value.Value | undefined> => {
+  if (!aggregationDirective) {
+    return;
+  }
+  return ctx.callBuiltin(
+    ctx,
+    aggregationDirective.operator,
+    [
+      columnValue,
+      ...aggregationDirective.params.map(() =>
+        Value.NumberValue.fromValue(ONE)
+      ),
+    ],
+    [buildType.column(columnType), ...aggregationDirective.params],
+    buildType.anything()
+  );
+};
 
 const makeRealTreeValue = async (
   root: Value.Value,
@@ -80,50 +101,23 @@ const makeRealTreeValue = async (
   return Value.Tree.from(
     root,
     children,
-    table.columnNames.map(
-      (name): { name: string; aggregation?: Value.Value } => ({
-        name,
-        aggregation: maybeAggregate(),
-      })
+    await Promise.all(
+      table.columnNames.map(
+        async (
+          columnName,
+          columnIndex
+        ): Promise<{ name: string; aggregation?: Value.Value }> => ({
+          name: columnName,
+          aggregation: await maybeAggregate(
+            ctx,
+            sortedColumns[columnIndex],
+            getDefined(tableType.columnTypes?.[columnIndex]),
+            postAggregations.get(columnName)
+          ),
+        })
+      )
     )
   );
-
-  // return Value.Tree.from(
-  //   root,
-  //   await Promise.all(
-  //     restSortedColumns.map(
-  //       async (childColumn, index): Promise<TreeChildValue> => {
-  //         const aggregationDirective = postAggregations.get(
-  //           childrenColumnNames[index]
-  //         );
-  //         let aggregationValue: Value.Value | undefined;
-  //         if (aggregationDirective) {
-  //           aggregationValue = await ctx.callBuiltin(
-  //             ctx,
-  //             aggregationDirective.operator,
-  //             [
-  //               childColumn,
-  //               ...aggregationDirective.params.map(() =>
-  //                 Value.NumberValue.fromValue(ONE)
-  //               ),
-  //             ],
-  //             [
-  //               getDefined(tableType.columnTypes?.[index]),
-  //               ...aggregationDirective.params,
-  //             ],
-  //             buildType.anything()
-  //           );
-  //         }
-
-  //         return {
-  //           tree: children[index],
-  //           columnName: childrenColumnNames[index],
-  //           aggregationValue,
-  //         };
-  //       }
-  //     )
-  //   )
-  // );
 };
 
 const preAggregate = async (
