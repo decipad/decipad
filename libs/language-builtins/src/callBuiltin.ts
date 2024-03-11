@@ -14,6 +14,8 @@ import {
   autoconvertArguments,
   autoconvertResult,
 } from '@decipad/language-types';
+import { BuiltinContextUtils } from './types';
+import { callBuiltinFunctor } from './callBuiltinFunctor';
 
 async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   // console.log(
@@ -36,7 +38,7 @@ async function shouldAutoconvert(types: Type[]): Promise<boolean> {
 }
 
 async function callBuiltinAfterAutoconvert(
-  context: ContextUtils,
+  context: BuiltinContextUtils,
   funcName: string,
   builtin: FullBuiltinSpec,
   args: Value.Value[],
@@ -71,11 +73,10 @@ async function callBuiltinAfterAutoconvert(
         );
       }
     } else if (builtin.fnValues != null) {
-      return builtin.fnValues(
-        argsLowerDims as Value.Value[],
-        typesLowerDims,
-        context
-      );
+      return builtin.fnValues(argsLowerDims as Value.Value[], typesLowerDims, {
+        ...context,
+        callBuiltinFunctor,
+      });
     } else {
       /* istanbul ignore next */
       throw new Error('unreachable');
@@ -113,7 +114,7 @@ const stages = ['autoConvertArguments', 'builtin', 'autoConvertResult'];
 
 // eslint-disable-next-line complexity
 export const callBuiltin = async (
-  ctx: ContextUtils,
+  ctx: BuiltinContextUtils,
   funcName: string,
   argsBeforeConvert: Value.Value[],
   argTypes: Type[],

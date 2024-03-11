@@ -1,12 +1,15 @@
 // eslint-disable-next-line no-restricted-imports
-import { ContextUtils, Value, Unit, AST } from '@decipad/language-types';
+import { Value, Unit, AST } from '@decipad/language-types';
 import DeciNumber, { N } from '@decipad/number';
+import { BuiltinContextUtils } from '../types';
+import { callBuiltinFunctor } from '../callBuiltinFunctor';
 
-export const makeContext = (): ContextUtils => ({
+export const makeContext = (): BuiltinContextUtils => ({
   retrieveIndexByName: () => null,
   retrieveVariableTypeByGlobalVariableName: () => null,
   simpleExpressionEvaluate: async () => Promise.resolve(Value.UnknownValue),
   retrieveVariableValueByGlobalVariableName: () => null,
+  callBuiltinFunctor,
 });
 
 export function u(

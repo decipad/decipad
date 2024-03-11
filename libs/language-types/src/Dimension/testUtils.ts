@@ -15,4 +15,7 @@ export const makeContext = (): ContextUtils => ({
   retrieveVariableTypeByGlobalVariableName: () => null,
   retrieveVariableValueByGlobalVariableName: () => UnknownValue,
   simpleExpressionEvaluate: async () => Promise.resolve(UnknownValue),
+  callBuiltinFunctor: async () => {
+    throw new Error('Not implemented');
+  },
 });

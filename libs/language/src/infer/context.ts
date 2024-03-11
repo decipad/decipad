@@ -24,6 +24,7 @@ import {
 } from '../stack';
 import { sortType } from './sortType';
 import { ContextStats, initialInferStats } from './inferStats';
+import { callBuiltinFunctor } from '@decipad/language-builtins';
 
 type InferContextUtils = Omit<
   ContextUtils,
@@ -105,6 +106,7 @@ export const makeContext = ({
     retrieveIndexByName: (indexName: string) => stack.get(indexName),
     retrieveVariableTypeByGlobalVariableName: (varName: string) =>
       stack.get(varName),
+    callBuiltinFunctor,
   };
 
   const scopedToDepth = async (

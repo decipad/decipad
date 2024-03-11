@@ -1,9 +1,10 @@
 // eslint-disable-next-line no-restricted-imports
-import { Value, buildType, compare } from '@decipad/language-types';
+import { Type, Value, buildType, compare } from '@decipad/language-types';
 import { getDefined, getInstanceof } from '@decipad/utils';
 import { BuiltinSpec } from '../interfaces';
 import { sortMap, contiguousSlices } from '@decipad/column';
 import { UnknownValue } from 'libs/language-types/src/Value';
+import { BuiltinContextUtils } from '../types';
 
 const makeTreeValue = async (
   root: Value.Value,
@@ -37,12 +38,49 @@ const makeTreeValue = async (
   return Value.Tree.from(root, table.columnNames, children);
 };
 
+const aggregateFunctor = async (
+  type: Type,
+  preAggregation: string,
+  utils: BuiltinContextUtils
+): Promise<Type> => {
+  if (!preAggregation) {
+    return type;
+  }
+  return utils.callBuiltinFunctor(utils, preAggregation, [type]);
+};
+
 export const tree: BuiltinSpec = {
-  argCount: 1,
-  functorNoAutomap: async ([table]) =>
+  argCount: [1, 2],
+  functorNoAutomap: async ([table, _preAggregations], _, utils) =>
     (await table.isTable()).mapType(async (table) => {
-      const columnTypes = getDefined(table.columnTypes);
+      let columnTypes = getDefined(table.columnTypes);
       const columnNames = getDefined(table.columnNames);
+
+      if (_preAggregations) {
+        const preAggregations = await _preAggregations.isTable();
+        if (preAggregations.errorCause) {
+          return preAggregations;
+        }
+        columnTypes = await Promise.all(
+          columnTypes.map(async (type, index) => {
+            const columnName = columnNames[index];
+            const columnIndex = getDefined(preAggregations.columnNames).indexOf(
+              columnName
+            );
+            const columnType = await getDefined(preAggregations.columnTypes)[
+              columnIndex
+            ].isScalar('number');
+            if (columnType.errorCause) {
+              return columnType;
+            }
+            return aggregateFunctor(
+              type,
+              columnType.unit?.[0]?.unit ?? '',
+              utils
+            );
+          })
+        );
+      }
 
       return buildType.tree({
         columnTypes,
