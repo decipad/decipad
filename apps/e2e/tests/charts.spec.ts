@@ -5,7 +5,6 @@ import { snapshot, Timeouts } from '../utils/src';
 import notebookSource from '../__fixtures__/002-notebook-charts.json';
 
 test('Charts', async ({ testUser: { page, notebook } }) => {
-  test.slow();
   await test.step('creates table', async () => {
     await notebook.focusOnBody();
     await createTable(page);
@@ -108,6 +107,7 @@ test('check notebook with charts', async ({
   anotherTestUser,
   unregisteredUser,
 }) => {
+  test.slow();
   const notebookId = await testUser.importNotebook(notebookSource);
 
   await test.step('navigates to notebook and loads it', async () => {
