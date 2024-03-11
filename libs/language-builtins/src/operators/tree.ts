@@ -1,12 +1,13 @@
 // eslint-disable-next-line no-restricted-imports
 import { Type, Unit, Value, buildType, compare } from '@decipad/language-types';
 import { getDefined, getInstanceof } from '@decipad/utils';
-import { BuiltinSpec } from '../interfaces';
+import { FullBuiltinSpec } from '../interfaces';
 import { sortMap, contiguousSlices } from '@decipad/column';
 import { UnknownValue } from 'libs/language-types/src/Value';
 import { BuiltinContextUtils } from '../types';
+import { ONE } from '@decipad/number';
 
-const makeTreeValue = async (
+const makeTreeValueAfterPreAggregations = async (
   root: Value.Value,
   table: Value.Table
 ): Promise<Value.Tree> => {
@@ -29,13 +30,61 @@ const makeTreeValue = async (
       const subColumns = restSortedColumns.map((column) =>
         Value.Column.fromGenerator(() => column.values(start, end + 1))
       );
-      return makeTreeValue(
+      return makeTreeValueAfterPreAggregations(
         subRoot,
         Value.Table.fromNamedColumns(subColumns, table.columnNames.slice(1))
       );
     })
   );
   return Value.Tree.from(root, table.columnNames, children);
+};
+
+const makeTreeValue = async (
+  ctx: BuiltinContextUtils,
+  root: Value.Value,
+  _table: Value.Table,
+  tableType: Type,
+  preAggregations?: Type
+): Promise<Value.Tree> => {
+  let table = _table;
+  if (preAggregations) {
+    table = Value.Table.fromNamedColumns(
+      await Promise.all(
+        table.columns.map(async (column, index) => {
+          const preAggregationColumnIndex = getDefined(
+            preAggregations.columnNames
+          ).indexOf(table.columnNames[index]);
+          if (preAggregationColumnIndex >= 0) {
+            const preAggregationColumnAsUnits =
+              preAggregations.columnTypes?.[preAggregationColumnIndex]?.unit;
+            if (preAggregationColumnAsUnits) {
+              const [operatorAsUnit, ...paramsAsUnits] =
+                preAggregationColumnAsUnits;
+              const columnInputType = buildType.column(
+                getDefined(tableType?.columnTypes?.[index])
+              );
+              return ctx.callBuiltin(
+                ctx,
+                operatorAsUnit.unit,
+                [
+                  column,
+                  ...paramsAsUnits.map(() => Value.NumberValue.fromValue(ONE)),
+                ],
+                [
+                  columnInputType,
+                  ...paramsAsUnits.map((unit) => buildType.number([unit])),
+                ],
+                columnInputType
+              );
+            }
+          }
+          return column;
+        })
+      ),
+      table.columnNames
+    );
+  }
+  return makeTreeValueAfterPreAggregations(root, table);
 };
 
 const aggregateFunctor = async (
@@ -55,7 +104,7 @@ const aggregateFunctor = async (
   return newType.cellType ?? newType;
 };
 
-export const tree: BuiltinSpec = {
+export const tree: FullBuiltinSpec = {
   argCount: [1, 2],
   functorNoAutomap: async ([table, _preAggregations], _, utils) =>
     (await table.isTable()).mapType(async (table) => {
@@ -93,8 +142,14 @@ export const tree: BuiltinSpec = {
         columnNames,
       });
     }),
-  fnValuesNoAutomap: async ([table]) =>
-    makeTreeValue(UnknownValue, getInstanceof(table, Value.Table)),
+  fnValuesNoAutomap: async ([table], [tableType, preAggregations], ctx) =>
+    makeTreeValue(
+      ctx,
+      UnknownValue,
+      getInstanceof(table, Value.Table),
+      tableType,
+      preAggregations
+    ),
   explanation: 'make a sorted and aggregated tree out of a table.',
   syntax: 'tree(Table)',
   formulaGroup: 'Tables',

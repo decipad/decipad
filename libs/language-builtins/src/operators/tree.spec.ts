@@ -5,7 +5,6 @@ import { U, makeContext, u } from '../utils/testUtils';
 import { FullBuiltinSpec } from '../interfaces';
 import { getInstanceof } from '@decipad/utils';
 import { N } from '@decipad/number';
-import { callBuiltinFunctor } from '../callBuiltinFunctor';
 
 describe('tree', () => {
   const tree = operators.tree as FullBuiltinSpec;
@@ -272,9 +271,7 @@ describe('tree', () => {
         ],
 
         [],
-        makeContext({
-          callBuiltinFunctor,
-        })
+        makeContext()
       )
     ).resolves.toEqual(
       buildType.tree({
@@ -314,9 +311,7 @@ describe('tree', () => {
         ],
 
         [],
-        makeContext({
-          callBuiltinFunctor,
-        })
+        makeContext()
       )
     ).resolves.toEqual(
       buildType.tree({
@@ -329,5 +324,122 @@ describe('tree', () => {
         columnNames: ['a', 'b', 'c'],
       })
     );
+  });
+
+  it('evaluates 3 column table with pre-aggregations', async () => {
+    const now = 1710167294388;
+    const treeValue = getInstanceof(
+      await tree.fnValuesNoAutomap?.(
+        [
+          Value.Table.fromMapping({
+            a: Value.Column.fromValues(
+              [1, 4, 2, 3].map((n) =>
+                Value.DateValue.fromDateAndSpecificity(now + n, 'day')
+              )
+            ),
+            b: Value.Column.fromValues(
+              [4, 1, 2, 3].map(Value.NumberValue.fromValue)
+            ),
+            c: Value.Column.fromValues(
+              [3, 1, 2, 2].map(Value.NumberValue.fromValue)
+            ),
+          }),
+        ],
+        [
+          buildType.table({
+            columnTypes: [
+              buildType.date('day'),
+              buildType.number(),
+              buildType.number(),
+            ],
+
+            columnNames: ['a', 'b', 'c'],
+          }),
+          buildType.table({
+            columnTypes: [
+              buildType.number(U([u('round'), u('month')])),
+              buildType.number(U('median')),
+              buildType.number(),
+            ],
+
+            columnNames: ['a', 'b', 'c'],
+          }),
+        ],
+        makeContext()
+      ),
+      Value.Tree
+    );
+    expect(treeValue).toMatchInlineSnapshot(`
+      Tree {
+        "children": Array [
+          Tree {
+            "children": Array [
+              Tree {
+                "children": Array [
+                  Tree {
+                    "children": Array [],
+                    "columnNames": Array [],
+                    "root": NumberValue {
+                      "value": DeciNumber {
+                        "d": 1n,
+                        "infinite": false,
+                        "n": 1n,
+                        "s": 1n,
+                      },
+                    },
+                  },
+                  Tree {
+                    "children": Array [],
+                    "columnNames": Array [],
+                    "root": NumberValue {
+                      "value": DeciNumber {
+                        "d": 1n,
+                        "infinite": false,
+                        "n": 2n,
+                        "s": 1n,
+                      },
+                    },
+                  },
+                  Tree {
+                    "children": Array [],
+                    "columnNames": Array [],
+                    "root": NumberValue {
+                      "value": DeciNumber {
+                        "d": 1n,
+                        "infinite": false,
+                        "n": 3n,
+                        "s": 1n,
+                      },
+                    },
+                  },
+                ],
+                "columnNames": Array [
+                  "c",
+                ],
+                "root": Object {
+                  "getData": [Function],
+                },
+              },
+            ],
+            "columnNames": Array [
+              "b",
+              "c",
+            ],
+            "root": DateValue {
+              "moment": 1709251200000n,
+              "specificity": "month",
+            },
+          },
+        ],
+        "columnNames": Array [
+          "a",
+          "b",
+          "c",
+        ],
+        "root": Object {
+          "getData": [Function],
+        },
+      }
+    `);
   });
 });

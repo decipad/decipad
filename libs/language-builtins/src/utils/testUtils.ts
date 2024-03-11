@@ -3,6 +3,7 @@ import { Value, Unit, AST } from '@decipad/language-types';
 import DeciNumber, { N } from '@decipad/number';
 import { BuiltinContextUtils } from '../types';
 import { callBuiltinFunctor } from '../callBuiltinFunctor';
+import { callBuiltin } from '../callBuiltin';
 
 export const makeContext = (
   u?: Partial<BuiltinContextUtils>
@@ -13,6 +14,7 @@ export const makeContext = (
   simpleExpressionEvaluate: async () => Promise.resolve(Value.UnknownValue),
   retrieveVariableValueByGlobalVariableName: () => null,
   callBuiltinFunctor,
+  callBuiltin,
 });
 
 export function u(

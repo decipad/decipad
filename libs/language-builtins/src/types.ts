@@ -1,6 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import { ContextUtils, AST } from '@decipad/language-types';
-import { Type } from '../../language-types/src/Type/Type';
+import { ContextUtils, AST, Value, Type } from '@decipad/language-types';
 
 export type BuiltinContextUtils = ContextUtils & {
   callBuiltinFunctor: (
@@ -8,4 +7,11 @@ export type BuiltinContextUtils = ContextUtils & {
       | [ContextUtils, string, Type[]]
       | [ContextUtils, string, Type[], AST.Expression[]]
   ) => Promise<Type>;
+  callBuiltin: (
+    ctx: BuiltinContextUtils,
+    funcName: string,
+    argsBeforeConvert: Value.Value[],
+    argTypes: Type[],
+    returnType: Type
+  ) => Promise<Value.Value>;
 };

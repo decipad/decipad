@@ -15,7 +15,6 @@ import {
   autoconvertResult,
 } from '@decipad/language-types';
 import { BuiltinContextUtils } from './types';
-import { callBuiltinFunctor } from './callBuiltinFunctor';
 
 async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   // console.log(
@@ -73,10 +72,11 @@ async function callBuiltinAfterAutoconvert(
         );
       }
     } else if (builtin.fnValues != null) {
-      return builtin.fnValues(argsLowerDims as Value.Value[], typesLowerDims, {
-        ...context,
-        callBuiltinFunctor,
-      });
+      return builtin.fnValues(
+        argsLowerDims as Value.Value[],
+        typesLowerDims,
+        context
+      );
     } else {
       /* istanbul ignore next */
       throw new Error('unreachable');
@@ -172,6 +172,7 @@ export const callBuiltin = async (
     ) {
       console.error(`Error at stage ${stages[stage]}`, err);
     }
+    console.error(`Error at stage ${stages[stage]}`, err);
     throw new RuntimeError((err as Error)?.message || 'Unknown error');
   }
 };
