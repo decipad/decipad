@@ -9,7 +9,6 @@ import {
   type NotebookValue,
   type AnyElement,
   ELEMENT_TAB,
-  topLevelBlockKinds,
 } from '@decipad/editor-types';
 import type { RemoteComputer, ProgramBlock } from '@decipad/remote-computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
@@ -72,6 +71,7 @@ export class BlockProcessor {
   }
 
   public async DoublePass() {
+    this.DirtyBlocksSet.clear();
     this.SetAllBlocksDirty();
 
     let wholeProgram = await editorToProgram(
@@ -198,13 +198,7 @@ export class BlockProcessor {
       if (path.length <= 1) continue;
 
       const node = this.rootEditor.getNode(path);
-      if (
-        isElement(node) &&
-        'id' in node &&
-        typeof node.id === 'string' &&
-        'type' in node &&
-        topLevelBlockKinds.includes(node.type)
-      ) {
+      if (isElement(node) && 'id' in node && typeof node.id === 'string') {
         this.DirtyBlocksSet.set(node.id, node);
       }
     }
