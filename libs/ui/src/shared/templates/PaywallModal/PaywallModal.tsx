@@ -6,7 +6,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { workspaces } from '@decipad/routing';
 import { getAnalytics } from '@decipad/client-events';
-import { useAiUsage } from '@decipad/react-contexts';
+
 import { SubscriptionPlansList } from './SubscriptionPlansList';
 import { SubscriptionPayment } from './SubscriptionPayment';
 import { useClient } from 'urql';
@@ -17,6 +17,7 @@ import {
   GetStripeCheckoutSessionInfoDocument,
 } from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
+import { useResourceUsage } from '@decipad/react-contexts';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   workspaceId: string;
@@ -47,7 +48,11 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const plans = useStripePlans();
 
   const analytics = getAnalytics();
-  const { tokensQuotaLimit, increaseQuotaLimit } = useAiUsage();
+
+  const [limit, increaseLimit] = useResourceUsage((state) => [
+    state.openai.limit,
+    state.increaseAssistantLimit,
+  ]);
 
   const filteredPlans = useMemo(() => {
     return hideFreePlan ? plans.filter((plan) => plan?.key !== 'free') : plans;
@@ -112,8 +117,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
           )
           .toPromise()
           .then(() => {
-            if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
-              increaseQuotaLimit(aiCreditsPlan);
+            if ((limit || 0) < aiCreditsPlan) {
+              increaseLimit(aiCreditsPlan);
             }
             toast.success(
               `Workspace upgraded to ${selectPlanInfo?.title} plan`

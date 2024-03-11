@@ -51,7 +51,6 @@ import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
 import { NotebookList } from './NotebookList';
 import { initNewDocument } from '@decipad/docsync';
-import { getDefined } from '@decipad/utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useSyncResourceUsage } from '../../hooks';
 
@@ -191,7 +190,11 @@ const Workspace: FC = () => {
     [workspacesMeta]
   );
 
-  useSyncResourceUsage(currentWorkspace);
+  useSyncResourceUsage({
+    workspaceId: currentWorkspace?.id ?? undefined,
+    workspaceSubscription: currentWorkspace?.workspaceSubscription ?? undefined,
+    resourceUsages: currentWorkspace?.resourceUsages ?? [],
+  });
 
   useEffect(() => {
     setCurrentWorkspaceInfo({
@@ -322,13 +325,6 @@ const Workspace: FC = () => {
                       seats={{
                         available: currentSubscriptionPlan?.seats ?? 1,
                         used: currentWorkspace.membersCount ?? 1,
-                      }}
-                      credits={{
-                        available: currentSubscriptionPlan?.credits ?? 0,
-                        used: Math.max(
-                          0,
-                          promptTokensUsed + completionTokensUsed
-                        ),
                       }}
                       storage={{
                         available: currentSubscriptionPlan?.storage ?? 0,

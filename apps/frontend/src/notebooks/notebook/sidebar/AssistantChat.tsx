@@ -19,7 +19,12 @@ const AssistantChat: FC<SidebarComponentProps> = ({
     variables: { id: notebookId },
   });
 
-  useSyncResourceUsage(meta.data?.getPadById?.workspace ?? undefined);
+  useSyncResourceUsage({
+    workspaceId: meta.data?.getPadById?.workspace?.id,
+    workspaceSubscription:
+      meta.data?.getPadById?.workspace?.workspaceSubscription ?? undefined,
+    resourceUsages: meta.data?.getPadById?.workspace?.resourceUsages ?? [],
+  });
 
   return (
     <EditorAssistantChat

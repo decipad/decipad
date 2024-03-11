@@ -1,6 +1,7 @@
 import { Plus } from 'libs/ui/src/icons';
 import { Button, IconButton } from '../../../shared';
 import * as Styled from './styles';
+import { useResourceUsage } from '@decipad/react-contexts';
 
 type Usage = {
   available: number;
@@ -12,7 +13,6 @@ type DashboardSummaryProps = {
   readonly isPremium: boolean;
   readonly plan?: string;
   readonly seats: Usage;
-  readonly credits: Usage;
   readonly storage: Usage;
   readonly queries: Usage;
   readonly upgradeRoute: string;
@@ -24,12 +24,13 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
   isPremium,
   plan,
   seats,
-  credits,
   storage,
   queries,
   upgradeRoute,
   settingsRoute,
 }) => {
+  const [openai] = useResourceUsage((state) => [state.openai]);
+
   return (
     <Styled.Wrapper>
       <Styled.Header>
@@ -50,10 +51,8 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
         <Styled.ResourceItem>
           <Styled.ItemLabel>AI credits</Styled.ItemLabel>
           <Styled.ItemValue>
-            <Styled.ItemValueHighlight>
-              {credits.used}
-            </Styled.ItemValueHighlight>{' '}
-            of {credits.available}
+            <Styled.ItemValueHighlight>{openai.used}</Styled.ItemValueHighlight>{' '}
+            of {openai.limit}
           </Styled.ItemValue>
           <Styled.ItemButtonWrapper>
             <IconButton onClick={() => {}}>

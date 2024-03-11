@@ -9,6 +9,14 @@ fragment UserAccessMeta on UserAccess {
   canComment
 }
 
+fragment WorkspaceSubscriptionData on WorkspaceSubscription {
+  id
+  credits
+  queries
+  storage
+  seats
+}
+
 fragment NotebookMetaData on Pad {
   id
   name
@@ -33,6 +41,9 @@ fragment NotebookMetaData on Pad {
       }
     }
     membersCount
+    workspaceSubscription {
+      ...WorkspaceSubscriptionData
+    }
     resourceUsages {
       id
       resourceType

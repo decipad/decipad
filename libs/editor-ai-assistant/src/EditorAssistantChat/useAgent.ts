@@ -346,7 +346,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
     [
       remoteAgent,
       signal,
-      updateUsage,
+      updateAssistantUsage,
       controller,
       computer,
       handleAddEventToMessage,
