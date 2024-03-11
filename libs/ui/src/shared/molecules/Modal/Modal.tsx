@@ -11,7 +11,6 @@ type ModalContentProps = {
   readonly testId?: string;
   readonly stickyToTopProps?: React.CSSProperties;
   readonly size?: keyof typeof Styled.sizes;
-  readonly noScroll?: boolean;
 };
 
 const ModalContent: FC<ModalContentProps> = ({
@@ -19,7 +18,6 @@ const ModalContent: FC<ModalContentProps> = ({
   testId,
   title,
   stickyToTopProps = {},
-  noScroll = false,
   size = 'md',
 }): ReturnType<FC> => (
   <Dialog.Portal forceMount>
@@ -31,11 +29,7 @@ const ModalContent: FC<ModalContentProps> = ({
       />
     </Dialog.Overlay>
     <Dialog.Content asChild role="dialog" data-testid={testId}>
-      <Styled.ModalWrapper
-        noScroll={noScroll}
-        size={size}
-        stickyToTopProps={stickyToTopProps}
-      >
+      <Styled.ModalWrapper size={size} stickyToTopProps={stickyToTopProps}>
         <Styled.ModalContainer
           initial={{ y: 120, opacity: 0, scale: 0.9 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
@@ -54,9 +48,7 @@ const ModalContent: FC<ModalContentProps> = ({
               </Dialog.Close>
             </Styled.ModalHeader>
           )}
-          <Styled.ModalContent size={size} noScroll={noScroll}>
-            {children}
-          </Styled.ModalContent>
+          <Styled.ModalContent size={size}>{children}</Styled.ModalContent>
         </Styled.ModalContainer>
       </Styled.ModalWrapper>
     </Dialog.Content>
@@ -77,7 +69,7 @@ const UncontrolledModal = ({
   title,
   defaultOpen,
   size = 'md',
-  noScroll = false,
+
   stickyToTopProps = {},
   modal = true,
   onClose,
@@ -103,7 +95,6 @@ const UncontrolledModal = ({
           testId={testId}
           size={size}
           stickyToTopProps={stickyToTopProps}
-          noScroll={noScroll}
         >
           {children}
         </ModalContent>
@@ -126,7 +117,7 @@ const ControlledModal = ({
   stickyToTopProps = {},
   size = 'md',
   modal = true,
-  noScroll = false,
+
   open,
   onOpenChange,
   defaultOpen,
@@ -156,7 +147,6 @@ const ControlledModal = ({
           testId={testId}
           size={size}
           stickyToTopProps={stickyToTopProps}
-          noScroll={noScroll}
         >
           {children}
         </ModalContent>

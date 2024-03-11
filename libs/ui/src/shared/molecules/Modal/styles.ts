@@ -1,6 +1,5 @@
 import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
-import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import React from 'react';
 import { cssVar, offBlack, p14Medium, transparency } from '../../../primitives';
 
@@ -20,7 +19,6 @@ export const sizes = {
 
 type ModalWrapperProps = {
   size: keyof typeof sizes;
-  noScroll?: boolean;
   stickyToTopProps?: React.CSSProperties;
 };
 
@@ -37,9 +35,6 @@ export const ModalWrapper = styled(motion.div)<ModalWrapperProps>((props) => [
     maxWidth: sizes[props.size],
     maxHeight: '80vh',
     zIndex: 199,
-  },
-  props.noScroll && {
-    overflow: 'hidden',
   },
 ]);
 
@@ -63,7 +58,6 @@ export const ModalContent = styled(motion.div)<ModalWrapperProps>((props) => [
   {
     height: '100%',
   },
-  !props.noScroll && deciOverflowYStyles,
 ]);
 
 export const ModalHeader = styled.div({

@@ -1,10 +1,10 @@
 import { css } from '@emotion/react';
 import { p12Regular, p13Medium, smallestDesktop } from 'libs/ui/src/primitives';
-import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import React from 'react';
 import { Link } from '../../atoms';
 import { ImageDisplay } from './ImageDisplay';
 import { PreloadedImageDisplay } from './PreloadedImageDisplay';
+import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 
 export type ImageUrlWithMetadata = {
   url: string;
@@ -33,9 +33,10 @@ const galleryStyle = css`
 
 const tabsContentScrollStyles = css(
   {
-    maxHeight: '75vh',
     width: 'calc(100% + 8px)',
-    paddingBottom: 200,
+    height: 400,
+    overflowY: 'auto',
+    overflowX: 'hidden',
   },
   deciOverflowYStyles
 );
