@@ -10,6 +10,7 @@ export type ImageUrlWithMetadata = {
   url: string;
   user: string;
   userProfile: string;
+  trackdownload: string;
 };
 
 export interface ImageGalleryProps {
@@ -17,7 +18,7 @@ export interface ImageGalleryProps {
   loading: boolean;
   count: number;
   apiSource: string;
-  insertFromPreview: (url: string, type: 'api' | 'ai') => void;
+  insertFromPreview: (url: string, type: 'api' | 'ai', track?: string) => void;
 }
 
 const galleryStyle = css`
@@ -65,6 +66,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         ? imageUrls.map((item, index) => {
             const hasMetadata = typeof item !== 'string';
             const src = hasMetadata ? item.url : item;
+            const track = hasMetadata ? item.trackdownload : item;
             const author = hasMetadata ? item.user : undefined;
             const authorUrl = hasMetadata ? item.userProfile : undefined;
             const alt = hasMetadata
@@ -75,6 +77,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
                 insertFromPreview={insertFromPreview}
                 key={index}
                 src={src}
+                track={track}
                 author={author}
                 authorUrl={authorUrl}
                 alt={alt}
