@@ -217,6 +217,7 @@ export interface ExternalDataSource extends ExternalDataSourceCreateInput {
 export type ExternalDataSourceProvider =
   | 'decipad'
   | 'gsheets'
+  | 'notion'
   | 'csv'
   | 'json'
   | 'postgresql'

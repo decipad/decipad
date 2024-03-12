@@ -51,21 +51,25 @@ export const callback = async (
   );
 
   const authorizationUrl = new URL(provider.authorizationUrl);
+
   const getThirdPartyBaseUrlFromHeaders =
     provider.id === 'testdatasource' &&
     event.headers['x-use-third-party-test-server'];
+
   const basePath = getThirdPartyBaseUrlFromHeaders
     ? getDefined(event.headers['x-use-third-party-test-server'])
     : authorizationUrl.origin;
+
   const authorizePath = authorizationUrl.pathname;
   const accessTokenPath = new URL(provider.accessTokenUrl).pathname;
+
   const oauth2Client = new OAuth2(
     provider.clientId,
     provider.clientSecret,
     basePath,
     authorizePath,
     accessTokenPath,
-    provider.headers || {}
+    provider.callbackHeaders ?? provider.headers ?? {}
   );
 
   const config = app();
