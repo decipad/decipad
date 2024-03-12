@@ -227,7 +227,6 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
           },
           (data) => {
             if (!data || !data.getAnnotationsByPadId) {
-              console.log('No data or no annotations');
               return data;
             }
 
