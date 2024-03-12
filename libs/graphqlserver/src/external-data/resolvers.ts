@@ -1,5 +1,8 @@
 import tables from '@decipad/tables';
-import { Resolvers } from '@decipad/graphqlserver-types';
+import {
+  ExternalDataSourceOwnership,
+  Resolvers,
+} from '@decipad/graphqlserver-types';
 import { getDefined } from '@decipad/utils';
 import {
   authUrlFor,
@@ -11,6 +14,21 @@ import Boom from '@hapi/boom';
 
 const notebooks = resource('notebook');
 const workspaces = resource('workspace');
+
+function getExternalResourceKey(
+  owner: ExternalDataSourceOwnership,
+  ownerId: string
+): string {
+  if (owner === 'PAD') {
+    return `/pads/${ownerId}`;
+  }
+
+  if (owner === 'WORKSPACE') {
+    return `/workspaces/${ownerId}`;
+  }
+
+  throw new Error('Unreachable');
+}
 
 const resolvers: Resolvers = {
   Query: {
@@ -92,30 +110,20 @@ const resolvers: Resolvers = {
     access: externalDataResource.access,
     keys: async (externalDataSource) => {
       const data = await tables();
-      if (externalDataSource.owner === 'PAD') {
-        return (
-          await data.externaldatasourcekeys.query({
-            IndexName: 'byResource',
-            KeyConditionExpression: 'resource_uri = :resource_uri',
-            ExpressionAttributeValues: {
-              ':resource_uri': `/pads/${externalDataSource.ownerId}`,
-            },
-          })
-        ).Items;
-      }
-      if (externalDataSource.owner === 'WORKSPACE') {
-        return (
-          await data.externaldatasourcekeys.query({
-            IndexName: 'byResource',
-            KeyConditionExpression: 'resource_uri = :resource_uri',
-            ExpressionAttributeValues: {
-              ':resource_uri': `/workspaces/${externalDataSource.ownerId}`,
-            },
-          })
-        ).Items;
-      }
+      const externalDataResourceUri = getExternalResourceKey(
+        externalDataSource.owner,
+        externalDataSource.ownerId
+      );
 
-      throw new Error('Unreachable');
+      return (
+        await data.externaldatasourcekeys.query({
+          IndexName: 'byResource',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
+          ExpressionAttributeValues: {
+            ':resource_uri': externalDataResourceUri,
+          },
+        })
+      ).Items;
     },
     dataUrl: (d) => dataUrlFor(d),
     authUrl: (d) => authUrlFor(d),
