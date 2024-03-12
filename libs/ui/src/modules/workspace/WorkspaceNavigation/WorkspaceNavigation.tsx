@@ -88,6 +88,13 @@ export const WorkspaceNavigation = ({
     [activeWorkspace?.isPremium]
   );
 
+  console.log(
+    'env.VITE_STRIPE_CUSTOMER_PORTAL_LINK: ',
+    env.VITE_STRIPE_CUSTOMER_PORTAL_LINK
+  );
+  console.log('activeWorkspace.isPremium: ', activeWorkspace.isPremium);
+  console.log('customerPortalLink: ', customerPortalLink);
+
   return (
     <Styled.Container>
       <NavigationList>
