@@ -66,9 +66,9 @@ const resolvers: Resolvers = {
 
       const { Items } = await data.externaldatasources.query({
         IndexName: 'byWorkspace',
-        KeyConditionExpression: 'workspaceId = :workspaceId',
+        KeyConditionExpression: 'workspace_id = :workspace_id',
         ExpressionAttributeValues: {
-          ':workspaceId': workspaceId,
+          ':workspace_id': workspaceId,
         },
       });
 
