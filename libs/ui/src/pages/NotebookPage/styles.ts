@@ -176,7 +176,6 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
     overflowY: 'auto',
     flexShrink: 0,
     width: ComponentWidths[props.sidebarComponent].default,
-    ...(props.sidebarComponent === 'annotations' && { left: -60 }),
     height: 'calc(100% - 12px)',
     borderRadius: '16px',
     zIndex: 40,
@@ -201,6 +200,7 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
         width: ComponentWidths[props.sidebarComponent].tablet,
       }),
       ...(props.sidebarComponent === 'annotations' && {
+        left: -60,
         position: 'relative',
         '& > :first-child': {
           position: 'absolute',

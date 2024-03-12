@@ -39,7 +39,7 @@ const Header = styled.header({
 });
 
 const TabletHeader = styled.header<{ collapsed: boolean }>(({ collapsed }) => ({
-  display: 'grid',
+  display: 'none',
   gridTemplateColumns: 'auto 1fr auto',
   alignItems: 'center',
   padding: collapsed ? '6px' : '8px 16px',
