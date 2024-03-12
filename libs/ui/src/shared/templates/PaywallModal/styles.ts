@@ -2,6 +2,7 @@ import styled from '@emotion/styled';
 import {
   componentCssVars,
   cssVar,
+  grey100,
   p10Medium,
   p12Regular,
   p13Medium,
@@ -170,7 +171,8 @@ export const PaymentFormWrapper = styled.div(
     borderRadius: 12,
     width: '100%',
     maxHeight: 640,
-    backgroundColor: cssVar('backgroundDefault'),
+    // we need hardcoded color to match stripe checkout page in dark mode
+    backgroundColor: grey100.hex,
   },
   deciOverflowYStyles
 );
