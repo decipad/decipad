@@ -1,16 +1,15 @@
 import { css } from '@emotion/react';
 import { p12Regular, p13Medium, smallestDesktop } from 'libs/ui/src/primitives';
+import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import React from 'react';
 import { Link } from '../../atoms';
 import { ImageDisplay } from './ImageDisplay';
 import { PreloadedImageDisplay } from './PreloadedImageDisplay';
-import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 
 export type ImageUrlWithMetadata = {
   url: string;
   user: string;
   userProfile: string;
-  trackdownload: string;
 };
 
 export interface ImageGalleryProps {
@@ -18,7 +17,7 @@ export interface ImageGalleryProps {
   loading: boolean;
   count: number;
   apiSource: string;
-  insertFromPreview: (url: string, type: 'api' | 'ai', track?: string) => void;
+  insertFromPreview: (url: string, type: 'api' | 'ai') => void;
 }
 
 const galleryStyle = css`
@@ -66,7 +65,6 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         ? imageUrls.map((item, index) => {
             const hasMetadata = typeof item !== 'string';
             const src = hasMetadata ? item.url : item;
-            const track = hasMetadata ? item.trackdownload : item;
             const author = hasMetadata ? item.user : undefined;
             const authorUrl = hasMetadata ? item.userProfile : undefined;
             const alt = hasMetadata
@@ -77,7 +75,6 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
                 insertFromPreview={insertFromPreview}
                 key={index}
                 src={src}
-                track={track}
                 author={author}
                 authorUrl={authorUrl}
                 alt={alt}

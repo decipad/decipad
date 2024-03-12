@@ -40,7 +40,6 @@ import {
   wrapperForImageGallery,
 } from './styles';
 import { UploadFileModalProps } from './types';
-import axios from 'axios';
 
 export const UploadFileModal: FC<UploadFileModalProps> = ({
   fileType,
@@ -129,26 +128,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   const handleButtonClick = () => {
     fileInputRef.current?.click();
   };
-  const insertFromPreview = async (
-    url: string,
-    type: 'api' | 'ai',
-    trackdownload?: string
-  ) => {
-    if (trackdownload) {
-      try {
-        const response = await axios.get(`/api/image/stock`, {
-          params: {
-            trackdownload: encodeURIComponent(trackdownload),
-          },
-        });
-        if (response.status !== 200) {
-          throw new Error(response.statusText);
-        }
-      } catch (error) {
-        console.error('Error occurred during track download:', error);
-      }
-    }
-
+  const insertFromPreview = async (url: string) => {
     onUpload(url, 'link');
   };
 

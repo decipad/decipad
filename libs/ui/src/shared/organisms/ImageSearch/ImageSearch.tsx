@@ -29,7 +29,6 @@ function isImageUrlWithMetadata(item: any): item is ImageUrlWithMetadata {
     typeof item === 'object' &&
     'url' in item &&
     'user' in item &&
-    'track' in item &&
     'userProfile' in item
   );
 }

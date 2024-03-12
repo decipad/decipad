@@ -19,7 +19,6 @@ export type ImageDisplayProps = {
   src?: string;
   alt: string;
   author?: ReactNode;
-  track?: string;
   insertFromPreview: (url: string, type: 'api' | 'ai', track?: string) => void;
 };
 
@@ -27,7 +26,6 @@ export const ImageDisplay: React.FC<ImageDisplayProps> = ({
   src,
   alt,
   author,
-  track,
   insertFromPreview,
 }) => {
   const imageDisplayWrapperStyle = css({
@@ -54,7 +52,7 @@ export const ImageDisplay: React.FC<ImageDisplayProps> = ({
   return (
     <div
       css={imageDisplayWrapperStyle}
-      onClick={() => src && insertFromPreview(src, 'api', track)}
+      onClick={() => src && insertFromPreview(src, 'api')}
     >
       {src ? (
         <>

@@ -15,7 +15,6 @@ export const PreloadedImageDisplay: FC<PreloadedImageDisplayProps> = ({
   author,
   authorUrl,
   insertFromPreview,
-  track,
 }) => {
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
 
@@ -41,7 +40,6 @@ export const PreloadedImageDisplay: FC<PreloadedImageDisplayProps> = ({
         src={loadedSrc || undefined}
         alt={alt}
         insertFromPreview={insertFromPreview}
-        track={track}
         author={
           author && authorUrl ? (
             <div css={p13Medium}>
