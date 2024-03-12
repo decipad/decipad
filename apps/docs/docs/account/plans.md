@@ -22,7 +22,7 @@ Invite your team to collaborate, expand data imports and schedule query executio
 | Notebook Forms                        | -                      | -                       | ✓                       |
 | Workspace Storage                     | 10 mb                  | 50 mb                   | 200 mb                  |
 | Live Data Integration Updates         | weekly                 | daily                   | hourly                  |
-| External Data Queries                 | 10 once (0 per month)  | 500 per month           | 2000 per month          |
+| External Data Queries                 | 50 once (0 per month)  | 500 per month           | 2000 per month          |
 | AI Credits                            | 250 once (0 per month) | 500 per month           | 2000 per month          |
 
 ## Upgrading Your Plan
