@@ -19,7 +19,7 @@ export type ImageDisplayProps = {
   src?: string;
   alt: string;
   author?: ReactNode;
-  insertFromPreview: (url: string, type: 'api' | 'ai', track?: string) => void;
+  insertFromPreview: (url: string, type: 'api' | 'ai') => void;
 };
 
 export const ImageDisplay: React.FC<ImageDisplayProps> = ({
