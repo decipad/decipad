@@ -10,7 +10,6 @@ import {
   ExternalProvider,
 } from '@decipad/graphqlserver-types';
 import omit from 'lodash.omit';
-import { getDefined } from '@decipad/utils';
 
 const isDatabaseSource = new Set<ExternalProvider>([
   'postgresql',
@@ -82,7 +81,7 @@ export const externalDataResource = Resource<
       workspace_id: undefined,
       provider: provider as ExternalDataSourceRecord['provider'],
       externalId,
-      dataSourceName: getDefined(dataSourceName),
+      dataSourceName,
     };
 
     //
