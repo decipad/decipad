@@ -11,6 +11,7 @@ import {
   p14Regular,
   p16Medium,
 } from 'libs/ui/src/primitives';
+import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 
 export const PaywallContainer = styled.div({
   width: '100%',
@@ -163,11 +164,16 @@ export const PaymentMethodTitle = styled.p(p16Medium, {
   marginBottom: '16px',
 });
 
-export const PaymentFormWrapper = styled.div({
-  overflow: 'auto',
-  paddingRight: '6px',
-  width: '100%',
-});
+export const PaymentFormWrapper = styled.div(
+  {
+    padding: 12,
+    borderRadius: 12,
+    width: '100%',
+    maxHeight: 640,
+    backgroundColor: cssVar('backgroundDefault'),
+  },
+  deciOverflowYStyles
+);
 
 export const PlanConfirmationDetails = styled.div(p12Regular, {
   display: 'grid',
