@@ -21,7 +21,10 @@ export const DataViewData: FC<DataViewDataProps> = ({
   ...props
 }) => {
   return alternateRotation ? (
-    <DataViewDataAlternatedRotationLayout {...props} />
+    <DataViewDataAlternatedRotationLayout
+      {...props}
+      blockId={props.element.id}
+    />
   ) : (
     <DataViewDataLayout {...props} />
   );

@@ -14,7 +14,6 @@ export interface DataViewLayoutProps {
   tableName: string;
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
-  roundings: Array<string | undefined>;
   expandedGroups: string[] | undefined;
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
   rotate: boolean;
@@ -35,7 +34,6 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   tableName,
   columns,
   aggregationTypes,
-  roundings,
   expandedGroups = [],
   onChangeExpandedGroups,
   rotate,
@@ -74,6 +72,8 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
           elementType: 'group',
           children: pageGroups,
           replicaCount: 1,
+          aggregationResult: undefined,
+          aggregationExpression: undefined,
         },
         {
           rotate,
@@ -118,9 +118,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
               <DataViewDataGroupElement
                 key={`${table.indexOf(row)}-${index}-${cellIndex}}`}
                 index={index}
-                tableName={tableName}
                 element={cell}
-                roundings={roundings}
                 aggregationType={aggregationTypes[cellIndex]}
                 Header={DataViewTableHeader}
                 SmartCell={SmartCell}

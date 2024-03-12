@@ -14,7 +14,6 @@ interface DataViewDataGroupElementProps {
   Header: FC<HeaderProps>;
   SmartCell: FC<SmartProps>;
   aggregationType: AggregationKind | undefined;
-  roundings: Array<string | undefined>;
   isFullWidthRow: boolean;
   expandedGroups: string[] | undefined;
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
@@ -30,7 +29,6 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
   Header,
   SmartCell,
   aggregationType,
-  roundings,
   isFullWidthRow,
   expandedGroups,
   onChangeExpandedGroups,
@@ -66,7 +64,6 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
     <SmartCell
       rowSpan={element.rowspan}
       colSpan={element.colspan}
-      roundings={roundings}
       aggregationType={aggregationType}
       alignRight={alignRight ?? isCellAlignRight(element.type)}
       global={element.global}

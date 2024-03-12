@@ -215,10 +215,10 @@ const runWithDataView = async ({
 };
 
 interface WithLayoutDataHookProps {
+  blockId: string;
   tableName: string;
   columns: Column[];
   aggregationTypes: (AggregationKind | undefined)[];
-  roundings: (string | undefined)[];
   expandedGroups: string[] | undefined;
   preventExpansion: boolean;
   onLayoutDataResultChange: (
@@ -227,19 +227,19 @@ interface WithLayoutDataHookProps {
 }
 
 const WithLayoutDataHook: FC<WithLayoutDataHookProps> = ({
+  blockId,
   tableName,
   columns,
   aggregationTypes,
-  roundings,
   expandedGroups,
   preventExpansion,
   onLayoutDataResultChange,
 }) => {
   const results = useDataViewLayoutData({
+    blockId,
     tableName,
     columns,
     aggregationTypes,
-    roundings,
     expandedGroups,
     preventExpansion,
     rotate: false,
@@ -252,6 +252,7 @@ const WithLayoutDataHook: FC<WithLayoutDataHookProps> = ({
 };
 
 const runWithLayoutData = async ({
+  blockId,
   waitForCallbackCount,
   computer,
   editor,
@@ -260,6 +261,7 @@ const runWithLayoutData = async ({
   aggregationTypes,
   expandedGroups,
 }: {
+  blockId: string;
   waitForCallbackCount: number;
   computer: RemoteComputer;
   editor: TestEditor;
@@ -273,10 +275,10 @@ const runWithLayoutData = async ({
     render(
       <WithProviders computer={computer} editor={editor}>
         <WithLayoutDataHook
+          blockId={blockId}
           tableName={tableName}
           columns={columns}
           aggregationTypes={aggregationTypes}
-          roundings={[]}
           preventExpansion={false}
           expandedGroups={expandedGroups}
           onLayoutDataResultChange={(r) => {
@@ -329,6 +331,7 @@ describe('useDataView hook performance', () => {
     expect(testResult).toMatchSnapshot();
 
     const layoutDataResult = await runWithLayoutData({
+      blockId: 'block-id',
       waitForCallbackCount: 2,
       computer,
       editor,
@@ -355,6 +358,7 @@ describe('useDataView hook performance', () => {
 
     startTime = Date.now();
     await runWithLayoutData({
+      blockId: 'block-id',
       waitForCallbackCount: 2,
       computer,
       editor,

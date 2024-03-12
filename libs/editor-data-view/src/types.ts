@@ -5,7 +5,6 @@ import { Comparable } from '@decipad/universal-compare';
 // Row layout
 
 export interface SmartProps {
-  roundings: Array<string | undefined>;
   columnIndex?: number;
   aggregationType: AggregationKind | undefined;
   aggregationExpression: string | undefined;
