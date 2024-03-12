@@ -54,12 +54,16 @@ jobs:
 
       - name: Deploy
         env:
+          DEPLOY_NAME: 'dev'
           NODE_ENV: 'production'
           NEXTAUTH_URL: 'https://dev.decipad.com/api/auth'
           GITHUB_CLIENT_ID: '${{secrets.DECI_GITHUB_CLIENT_ID}}'
           GITHUB_CLIENT_SECRET: '${{secrets.DECI_GITHUB_CLIENT_SECRET}}'
           JWT_SECRET: '${{secrets.JWT_SECRET}}'
           OPENAI_API_KEY: '${{secrets.OPENAI_API_KEY}}'
+          GIPHY_API_KEY: '${{secrets.GIPHY_API_KEY}}'
+          UNSPLASH_API_KEY: '${{secrets.UNSPLASH_API_KEY}}'
+          REPLICATE_API_KEY: '${{secrets.REPLICATE_API_KEY}}'
           OPENAI_DECIPAD_GPT_BEARER_KEY: '${{ secrets.OPENAI_DECIPAD_GPT_BEARER_KEY }}'
           SENTRY_DSN: '${{secrets.SENTRY_DSN}}'
           SENTRY_ORG: '${{secrets.SENTRY_ORG}}'
@@ -94,7 +98,6 @@ jobs:
           STRIPE_EXTRA_CREDITS_PRODUCT_ID: '${{secrets.DEV_STRIPE_EXTRA_CREDITS_PRODUCT_ID}}'
           STRIPE_SUBSCRIPTIONS_PRODUCT_ID: '${{secrets.DEV_STRIPE_SUBSCRIPTIONS_PRODUCT_ID}}'
           STRIPE_WEBHOOK_SECRET: '${{secrets.DEV_STRIPE_WEBHOOK_SECRET}}'
-          VITE_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
           VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
           VITE_STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
           GIT_COMMIT_HASH: '${{github.sha}}'

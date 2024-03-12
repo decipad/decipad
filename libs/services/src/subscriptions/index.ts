@@ -48,6 +48,22 @@ async function createWorkspace(
   return create({ name: `${user.name}'s Workspace` }, user);
 }
 
+async function getWorkspaceSubscription(
+  workspaceId: string
+): Promise<Array<WorkspaceSubscriptionRecord>> {
+  const data = await tables();
+
+  return data.workspacesubscriptions
+    .query({
+      IndexName: 'byWorkspace',
+      KeyConditionExpression: 'workspace_id = :workspace_id',
+      ExpressionAttributeValues: {
+        ':workspace_id': workspaceId,
+      },
+    })
+    .then((c) => c.Items);
+}
+
 export const updateQueryExecutionTable = async (
   workspaceId: string,
   quotaLimit: number
@@ -175,7 +191,6 @@ const nonNegativeString = z.preprocess(
 
 const metadataValidator = z.object({
   key: planValidator,
-
   credits: nonNegativeString,
   seats: nonNegativeString,
   storage: nonNegativeString,
@@ -186,11 +201,7 @@ type StripeOptions = {
   metadata: unknown;
 } & Pick<
   Stripe.Checkout.Session,
-  | 'client_reference_id'
-  | 'payment_status'
-  | 'payment_link'
-  | 'customer_details'
-  | 'subscription'
+  'client_reference_id' | 'payment_status' | 'customer_details' | 'subscription'
 >;
 
 /**
@@ -205,12 +216,12 @@ export function getMetadata(
 export async function createWorkspaceSubscription({
   subscription,
   client_reference_id,
-  payment_link,
   payment_status,
   customer_details,
   metadata,
 }: StripeOptions): Promise<{ subscriptionId: string; workspaceId: string }> {
   const validateMetadata = metadataValidator.safeParse(metadata);
+
   if (!validateMetadata.success) {
     throw Boom.badRequest(
       'Webhook error: Metadata Object is invalid. Subscription not created.'
@@ -233,12 +244,6 @@ export async function createWorkspaceSubscription({
     throw Boom.badRequest('Webhook error: customer email was invalid');
   }
 
-  const paymentLink =
-    typeof payment_link === 'string' ? payment_link : payment_link?.id;
-  if (paymentLink == null) {
-    throw Boom.badRequest('Webhook error: Payment link cannot be null');
-  }
-
   const subscriptionId =
     typeof subscription === 'string' ? subscription : subscription?.id;
   if (subscriptionId == null) {
@@ -247,14 +252,16 @@ export async function createWorkspaceSubscription({
 
   const workspace = await createWorkspace(client_reference_id);
 
-  const data = await tables();
-  const wsSubscription = await data.workspacesubscriptions.get({
-    id: subscriptionId,
-  });
-
-  if (wsSubscription) {
-    throw Boom.conflict('Webhook error: subscription already exists');
+  const workspaceSub = await getWorkspaceSubscription(workspace.id);
+  if (workspaceSub.length !== 0) {
+    throw Boom.conflict(`
+      Webhook error: Workspace already has subscription.
+        - This means the user has PAID for the subscription.
+        - And we failed!
+    `);
   }
+
+  const data = await tables();
 
   await data.workspacesubscriptions.put({
     id: subscriptionId,
@@ -265,7 +272,6 @@ export async function createWorkspaceSubscription({
     queries: validMetadata.queries,
     seats: validMetadata.seats,
     storage: validMetadata.storage,
-    paymentLink,
     email,
   });
 

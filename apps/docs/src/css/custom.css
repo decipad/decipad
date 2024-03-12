@@ -553,3 +553,7 @@ pre {
 table th {
   width: 5%;
 }
+
+img {
+  height: 100%;
+}

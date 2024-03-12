@@ -100,7 +100,7 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
       'the submit form shows error message when used without webhook selected'
     ).toBeVisible();
 
-    await testUser.page.getByRole('button', { name: '+' }).click();
+    await testUser.page.getByTestId('add-webhook').click();
 
     await testUser.page.getByTestId('input-secret-name').fill(webhookName);
     await testUser.page
@@ -152,7 +152,7 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
 
   await test.step('update slider and check form sends new value', async () => {
     await testUser.notebook.updateSlider(sliderName, newSliderValue);
-    await testUser.page.getByRole('button', { name: 'Close' }).click();
+    await testUser.page.getByTestId('close-submit-form').click();
     await testUser.page.getByPlaceholder('Email').fill(weebookEmail);
     await testUser.page.getByRole('button', { name: 'Send Submit' }).click();
 

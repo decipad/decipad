@@ -11,7 +11,7 @@ on:
 
 jobs:
   deploy:
-    timeout-minutes: 60
+    timeout-minutes: 90
     runs-on: ubuntu-latest
     concurrency:
       group: 'deploy-pr-${{ github.event.pull_request.number }}'
@@ -70,6 +70,9 @@ jobs:
           GITHUB_CLIENT_SECRET: '${{secrets.DECI_GITHUB_CLIENT_SECRET}}'
           JWT_SECRET: '${{secrets.JWT_SECRET}}'
           OPENAI_API_KEY: '${{secrets.OPENAI_API_KEY}}'
+          GIPHY_API_KEY: '${{secrets.GIPHY_API_KEY}}'
+          UNSPLASH_API_KEY: '${{secrets.UNSPLASH_API_KEY}}'
+          REPLICATE_API_KEY: '${{secrets.REPLICATE_API_KEY}}'
           SENDGRID_API_KEY: '${{secrets.SENDGRID_API_KEY}}'
           DECI_INVITE_EXPIRATION_SECONDS: '${{secrets.DECI_INVITE_EXPIRATION_SECONDS}}'
           DECI_KEY_VALIDATION_EXPIRATION_SECONDS: '${{secrets.DECI_KEY_VALIDATION_EXPIRATION_SECONDS}}'
@@ -98,7 +101,6 @@ jobs:
           STRIPE_SUBSCRIPTIONS_PRODUCT_ID: '${{secrets.DEV_STRIPE_SUBSCRIPTIONS_PRODUCT_ID}}'
           STRIPE_WEBHOOK_SECRET: '${{secrets.DEV_STRIPE_WEBHOOK_SECRET}}'
           GIT_COMMIT_HASH: '${{github.sha}}'
-          VITE_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
           VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
           VITE_STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
           NOTION_TOKEN: '${{secrets.NOTION_TOKEN}}'
@@ -121,13 +123,13 @@ jobs:
           yarn deploy:pr
           scripts/push-sam.sh
 
-      - name: Update AI indexes
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.DEV_AWS_ACCESS_KEY }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.DEV_AWS_SECRET_ACCESS_KEY }}
-          AWS_REGION: eu-west-2
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: yarn update_ai_indexes DecipadBackendStaging${{ github.event.pull_request.number }}
+      # - name: Update AI indexes
+      #   env:
+      #     AWS_ACCESS_KEY_ID: ${{ secrets.DEV_AWS_ACCESS_KEY }}
+      #     AWS_SECRET_ACCESS_KEY: ${{ secrets.DEV_AWS_SECRET_ACCESS_KEY }}
+      #     AWS_REGION: eu-west-2
+      #     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      #   run: yarn update_ai_indexes DecipadBackendStaging${{ github.event.pull_request.number }}
 
   #### Notify
 

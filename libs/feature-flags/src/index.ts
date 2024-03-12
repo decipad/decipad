@@ -9,7 +9,6 @@ export const availableFlags = [
   'ALTERNATE_ROTATION_DATA_VIEW',
   'INTEGRATIONS_AUTH',
   'LIVE_CONN_OPTIONS',
-  'LIVE_QUERY',
   'SHEETS_ISLANDS',
   // show computer stats when clicking Alt-Shift-s
   'COMPUTER_STATS',
@@ -25,6 +24,8 @@ export const availableFlags = [
   // This will not be enabled in production but must remain a feature flag
   // because we need it easily test stuff by creating workspaces.
   'ALLOW_CREATE_NEW_WORKSPACE',
+
+  'VARIABLES_IN_TABLES',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

@@ -153,10 +153,15 @@ const TryOrDuplicate: FC<TopbarActions & AccessInfo> = ({
   isAuthenticated,
   onTryDecipadClick,
   onDuplicateNotebook,
+  isDuplicateAllowed,
 }) => {
   const href = `/?redirectAfterLogin=${encodeURIComponent(
     window.location.pathname
   )}`;
+
+  if (isAuthenticated && !isDuplicateAllowed) {
+    return null;
+  }
 
   if (isAuthenticated) {
     return (
@@ -342,11 +347,10 @@ const AiGeneratedTopbar: FC<TopbarGenericProps> = ({ access, actions }) => {
             notebookName="Decipad — smart document"
             href="https://decipad.com"
           />
-
-          <GeneratedByAi />
         </Styled.LeftContainer>
 
         <Styled.RightContainer>
+          <GeneratedByAi />
           <GPTClaim {...access} {...actions} />
         </Styled.RightContainer>
       </Styled.InnerStyles>

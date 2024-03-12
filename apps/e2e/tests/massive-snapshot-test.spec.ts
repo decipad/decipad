@@ -1,6 +1,7 @@
 /* eslint-disable playwright/no-wait-for-selector */
 /* eslint-disable playwright/valid-describe-callback */
 /* eslint-disable playwright/valid-title */
+/* eslint-disable playwright/no-conditional-expect */
 import { Page, expect, test } from './manager/decipad-tests';
 import notebookSource from '../__fixtures__/001-notebook.json';
 import { Timeouts, snapshot } from '../utils/src';
@@ -23,6 +24,7 @@ test('Loading and snapshot of big notebook darkmode', async ({ testUser }) => {
       notebookSource,
       testUser.workspace.baseWorkspaceID
     );
+    testUser.notebook.waitForEditorToLoad();
   });
 
   await test.step('navigates to notebook and loads it', async () => {
@@ -69,6 +71,7 @@ test('Loading and snapshot of big notebook', async ({
       notebookSource,
       testUser.workspace.baseWorkspaceID
     );
+    testUser.notebook.waitForEditorToLoad();
   });
 
   await test.step('navigates to notebook and loads it', async () => {
