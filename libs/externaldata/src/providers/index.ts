@@ -17,11 +17,13 @@ export interface Provider {
   headers: Record<string, string>;
 
   /**
-   * Some OAuth2 providers extra stuff when you get the users access_token
+   * Some OAuth2 providers are different enough such that `oauth` library cannot handle the.
    *
-   * notion for example requires the clientId and clientSecret is `Authorization: Basic`
+   * In these cases, it is easier for us to make the request ourselves.
    */
-  callbackHeaders?: Record<string, string>;
+  getAccessToken?: (
+    code: string
+  ) => Promise<{ accessToken: string; refreshToken: string | undefined }>;
 }
 
 export const providers: Partial<
