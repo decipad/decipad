@@ -49,6 +49,7 @@ const StripeDialogue = ({
 }: StripeDialogueProps) => {
   const stripePromise = useMemo(async () => {
     const { loadStripe } = await import('@stripe/stripe-js');
+    console.log('env.VITE_STRIPE_API_KEY: ', env.VITE_STRIPE_API_KEY);
     return loadStripe(env.VITE_STRIPE_API_KEY);
   }, []);
   return (
