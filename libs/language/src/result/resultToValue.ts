@@ -72,12 +72,18 @@ export const resultToValue = async (
       if (typeof columnValue === 'function') {
         columnGen = (start?: number, end?: number) =>
           map(columnValue(start, end), async (cell: Result.OneResult) =>
-            resultToValue({ type: columnType.cellType, value: cell })
+            resultToValue({
+              type: columnType.cellType,
+              value: cell,
+            } as Result.Result)
           );
       } else if (Array.isArray(columnValue)) {
         columnGen = () =>
           map(from(columnValue.slice()), async (cell: Result.OneResult) =>
-            resultToValue({ type: columnType.cellType, value: cell })
+            resultToValue({
+              type: columnType.cellType,
+              value: cell,
+            } as Result.Result)
           );
       } else {
         throw new Error(`panic: got invalid column: ${typeof value}`);
@@ -125,7 +131,10 @@ export const resultToValue = async (
       return Value.Row.fromNamedCells(
         await Promise.all(
           rowValue.map(async (cell, index) =>
-            resultToValue({ type: rowType.rowCellTypes[index], value: cell })
+            resultToValue({
+              type: rowType.rowCellTypes[index],
+              value: cell,
+            } as Result.Result)
           )
         ),
         rowType.rowCellNames

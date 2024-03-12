@@ -112,7 +112,7 @@ const dataRows = (
       const text = valueToString({
         type: columnTypes[colIndex],
         value: col[it],
-      });
+      } as Result.Result);
       return {
         type: ELEMENT_TD,
         id: nanoid(),

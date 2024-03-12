@@ -1,30 +1,28 @@
-import { BehaviorSubject } from 'rxjs';
-import {
-  AggregationKind,
-  DataGroup,
-  PreviousColumns,
-  VirtualColumn,
-} from '../../types';
+import { Result, SerializedType, Value } from '@decipad/remote-computer';
+import { DataGroup } from '../../types';
+import { aggregationExpression } from '../../utils/aggregationExpression';
 
 export interface GenerateSmartRowProps {
-  columns: VirtualColumn[];
-  columnIndex: number;
-  aggregationTypes: (AggregationKind | undefined)[];
-  previousColumns: PreviousColumns;
-  parentHighlight$?: BehaviorSubject<boolean>;
+  tableName: string;
+  columnTypes: SerializedType[];
+  columns: Value.TreeColumn[];
+  previousColumns: Value.TreeColumn[];
+  valuePath: Array<Result.Result>;
   global?: boolean;
   rotate: boolean;
 }
 
-export const generateSmartRow = ({
+export type GenerateSmartRow = (props: GenerateSmartRowProps) => DataGroup;
+
+export const generateSmartRow: GenerateSmartRow = ({
+  tableName,
+  columnTypes,
   columns,
-  columnIndex,
-  aggregationTypes,
   previousColumns,
-  parentHighlight$,
+  valuePath,
   global = false,
   rotate,
-}: GenerateSmartRowProps): DataGroup => {
+}): DataGroup => {
   const [firstColumn, ...rest] = columns;
 
   return {
@@ -33,20 +31,23 @@ export const generateSmartRow = ({
       rest.length > 0
         ? [
             generateSmartRow({
+              tableName,
+              columnTypes: columnTypes.slice(1),
               columns: rest,
-              columnIndex: columnIndex + 1,
-              aggregationTypes,
-              previousColumns,
-              parentHighlight$,
+              previousColumns: [...previousColumns, firstColumn],
+              valuePath,
               global,
               rotate,
             }),
           ]
         : [],
-    column: firstColumn,
-    columnIndex,
-    previousColumns,
-    parentHighlight$,
     global,
+    type: columnTypes[0],
+    value: firstColumn.aggregation,
+    aggregationExpression: aggregationExpression(
+      tableName,
+      previousColumns,
+      valuePath
+    ),
   };
 };

@@ -44,10 +44,9 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   headers,
 }: DataViewLayoutProps) => {
   const groups = useDataViewLayoutData({
-    tableName,
+    blockId: element.id,
     columns,
     aggregationTypes,
-    roundings,
     expandedGroups,
     includeTotal: true,
     preventExpansion: rotate,
@@ -75,8 +74,6 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
         {
           elementType: 'group',
           children: pageGroups,
-          columnIndex: -1,
-          previousColumns: [],
           replicaCount: 1,
         },
         {
@@ -136,7 +133,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
                 tableName={tableName}
                 element={cell}
                 roundings={roundings}
-                aggregationType={aggregationTypes[cell.columnIndex]}
+                aggregationType={aggregationTypes[cellIndex]}
                 Header={DataViewTableHeader}
                 SmartCell={SmartCell}
                 isFullWidthRow={row.length === maxCols}

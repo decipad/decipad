@@ -26,7 +26,7 @@ export const deserializeResult = <T extends Result.Result>(
     return undefined;
   }
   const { type, value } = result;
-  let replaceValue: typeof value | undefined;
+  let replaceValue: Result.OneResult | undefined;
   let replaceType: typeof type | undefined;
   switch (type.kind) {
     case 'number':
@@ -66,7 +66,7 @@ export const deserializeResult = <T extends Result.Result>(
         deserializeResult({
           type: type.cellType,
           value: v,
-        })
+        } as Result.Result)
       );
       replaceValue = replacements?.map((r) => r?.value) as
         | Result.OneResult
@@ -87,7 +87,7 @@ export const deserializeResult = <T extends Result.Result>(
             cellType: colType,
           } as SerializedTypes.MaterializedColumn,
           value: (value as Result.ResultMaterializedColumn)?.[colIndex],
-        });
+        } as Result.Result);
       });
       replaceType = {
         ...type,

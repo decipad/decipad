@@ -1,5 +1,6 @@
 import DeciNumber from '@decipad/number';
 import { SerializedType, SerializedTypeKind } from './SerializedType';
+import { Value } from '.';
 
 export type ResultGenerator = (
   start?: number,
@@ -15,6 +16,7 @@ export type ResultColumn = ResultGenerator;
 export type ResultMaterializedColumn = OneResult[];
 export type ResultRow = OneResult[];
 export type ResultTable = Array<ResultColumn>;
+export type ResultTree = Value.Tree;
 export type ResultMaterializedTable = ResultMaterializedColumn[];
 export type ResultUnknown = symbol;
 
@@ -23,7 +25,6 @@ export type ResultTreeGroup = {
   root: OneResult;
   children: ResultTreeGroup[];
 };
-export type ResultTree = Array<ResultTreeGroup>;
 
 export type OneMaterializedResult =
   | ResultNumber

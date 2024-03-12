@@ -1,10 +1,11 @@
 import { editorStatsStore } from '@decipad/react-contexts';
-import { AggregationKind, DataGroup, VirtualColumn } from '../../types';
+import { type Result } from '@decipad/remote-computer';
+import { AggregationKind, DataGroup } from '../../types';
 import { generateGroups } from './generateGroups';
 import { generateSmartRow } from './generateSmartRow';
 
 interface LayoutPowerDataProps {
-  columns: VirtualColumn[];
+  tree: Result.Result<'tree'>;
   aggregationTypes: Array<AggregationKind | undefined>;
   expandedGroups: string[] | undefined;
   includeTotal?: boolean;
@@ -13,7 +14,7 @@ interface LayoutPowerDataProps {
 }
 
 export const layoutPowerData = async ({
-  columns,
+  tree,
   aggregationTypes,
   expandedGroups,
   includeTotal = true,
@@ -22,11 +23,9 @@ export const layoutPowerData = async ({
 }: LayoutPowerDataProps): Promise<DataGroup[]> => {
   const start = Date.now();
   const rootGroups = await generateGroups({
-    columns,
-    aggregationTypes,
+    tree,
     expandedGroups,
     columnIndex: 0,
-    previousColumns: [],
     preventExpansion,
     rotate,
   });
@@ -34,10 +33,8 @@ export const layoutPowerData = async ({
   const totalGroup =
     includeTotal &&
     generateSmartRow({
-      columns,
-      columnIndex: 0,
-      aggregationTypes,
-      previousColumns: [],
+      columnTypes: tree.type.columnTypes,
+      columns: tree.value.columns,
       global: true,
       rotate: false,
     });

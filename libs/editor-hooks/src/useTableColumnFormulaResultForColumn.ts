@@ -20,10 +20,10 @@ export function useTableColumnFormulaResultForCell(
   return useMemo(
     () =>
       rowIndex != null && columnResult?.type.kind === 'materialized-column'
-        ? {
+        ? ({
             type: columnResult.type.cellType,
             value: columnResult.value[rowIndex] as Result.OneResult,
-          }
+          } as Result.Result)
         : undefined,
     [columnResult, rowIndex]
   );

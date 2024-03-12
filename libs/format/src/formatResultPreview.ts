@@ -27,7 +27,7 @@ export function formatResultPreview({ type, value }: Result.Result): string {
     }
 
     case 'string': {
-      return `${value as string}`;
+      return `${value?.toString() || ''}`;
     }
 
     case 'date': {
@@ -52,8 +52,14 @@ export function formatResultPreview({ type, value }: Result.Result): string {
       return `range(${formatResultPreview({
         type: innerType,
         value: start,
-      })} through ${formatResultPreview({ type: innerType, value: end })})`;
+      } as Result.Result)} through ${formatResultPreview({
+        type: innerType,
+        value: end,
+      } as Result.Result)})`;
     }
+
+    case 'tree':
+      return 'tree';
 
     case 'type-error': {
       return Format.formatError('en-US', type.errorCause);
@@ -71,7 +77,10 @@ function limitedColumnSizePreview(
   const len = () => ret.reduce((accum, item) => accum + item.length + 2, 0);
 
   for (const cell of value) {
-    const fmt = formatResultPreview({ type: cellType, value: cell });
+    const fmt = formatResultPreview({
+      type: cellType,
+      value: cell,
+    } as Result.Result);
 
     if (len() + fmt.length > LOOSE_PREVIEW_LIMIT) {
       ret.push('...');

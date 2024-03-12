@@ -1,5 +1,9 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { ColumnDesc, materializeColumnDesc } from '@decipad/remote-computer';
+import {
+  ColumnDesc,
+  Result,
+  materializeColumnDesc,
+} from '@decipad/remote-computer';
 import {
   useNodePath,
   useGlobalParentNode,
@@ -250,7 +254,7 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
                 item: formatResultPreview({
                   value: v,
                   type: colValues.result.type.cellType,
-                }),
+                } as Result.Result),
               })),
             ],
             'item'

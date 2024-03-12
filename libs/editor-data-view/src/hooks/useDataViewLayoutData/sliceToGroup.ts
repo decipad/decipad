@@ -1,76 +1,63 @@
-import { type SerializedType } from '@decipad/remote-computer';
-import { BehaviorSubject } from 'rxjs';
-import { Comparable } from '@decipad/universal-compare';
 import {
-  DataGroup,
-  PreviousColumns,
-  SmartRowColumn,
-  VirtualColumn,
-} from '../../types';
-import type { GenerateGroups, GenerateSubSmartRow } from './generateGroups';
+  type Value,
+  type SerializedType,
+  type Result,
+} from '@decipad/remote-computer';
+import { type DataGroup } from '../../types';
+import { type GenerateGroups } from './generateGroups';
+import { type GenerateSmartRow } from './generateSmartRow';
 
 interface SliceToGroupProps {
+  tree: Result.Result<'tree'>;
   isExpanded: boolean;
-  value: Comparable | undefined;
+  value: Value.Value;
   type: SerializedType;
   hideSmartRow: boolean;
-  columns: VirtualColumn[];
   groupId: string;
   columnIndex: number;
-  parentHighlight$?: BehaviorSubject<boolean>;
-  previousColumns: PreviousColumns;
   generateGroups: GenerateGroups;
-  generateSmartRow: GenerateSubSmartRow;
+  generateSmartRow: GenerateSmartRow;
   preventExpansion: boolean;
   rotate: boolean;
   replicaCount: number;
 }
 
 export const sliceToGroup = async ({
+  tree,
   isExpanded,
   value,
   type,
-  columns,
   hideSmartRow,
   groupId,
   columnIndex,
-  parentHighlight$,
-  previousColumns,
   generateGroups,
   generateSmartRow,
   preventExpansion,
   rotate,
   replicaCount,
 }: SliceToGroupProps): Promise<DataGroup> => {
-  const selfHighlight$ = new BehaviorSubject<boolean>(false);
-
   const newGroups = await generateGroups({
-    columns,
+    tree,
     columnIndex: columnIndex + 1,
-    previousColumns,
-    parentHighlight$: selfHighlight$,
     parentGroupId: groupId,
     preventExpansion,
     rotate,
   });
 
-  const expandable = newGroups.length > 1;
+  const collapsible = newGroups.length > 1;
 
   const smartRow =
-    (!hideSmartRow &&
-      expandable &&
-      generateSmartRow({
-        columns,
-        columnIndex: columnIndex + 1,
-        previousColumns,
-        parentHighlight$,
-        rotate,
-      })) ||
-    null;
+    !hideSmartRow && collapsible
+      ? generateSmartRow({
+          columnTypes: tree.type.columnTypes,
+          columns: tree.value.columns,
+          rotate,
+        })
+      : null;
 
   let children = [
     smartRow,
-    ...(isExpanded || !expandable ? newGroups : []),
+    ...(isExpanded || !collapsible ? newGroups : []),
   ].filter(Boolean) as DataGroup[];
 
   if (isExpanded) {
@@ -91,12 +78,7 @@ export const sliceToGroup = async ({
     value,
     type,
     children,
-    collapsible: expandable,
-    selfHighlight$,
-    parentHighlight$,
-    columnIndex,
-    previousColumns,
-    column: previousColumns[previousColumns.length - 1] as SmartRowColumn,
+    collapsible,
     replicaCount,
   };
 };

@@ -61,6 +61,7 @@ const maybeAggregate = async (
 
 const makeRealTreeValue = async (
   root: Value.Value,
+  originalCardinality: number,
   table: Value.Table,
   tableType: Type,
   postAggregations: TableAggregationDirectives,
@@ -85,14 +86,16 @@ const makeRealTreeValue = async (
       childColumns: restSortedColumns.map((column) =>
         Value.Column.fromGenerator(() => column.values(start, end + 1))
       ),
+      originalCardinality: end - start + 1,
     }))
   );
 
   const childrenColumnNames = table.columnNames.slice(1);
   const children = await Promise.all(
-    childrenSlices.map(async ({ root, childColumns }) =>
+    childrenSlices.map(async ({ root, childColumns, originalCardinality }) =>
       makeRealTreeValue(
         root,
+        originalCardinality,
         Value.Table.fromNamedColumns(childColumns, childrenColumnNames),
         tableType,
         postAggregations,
@@ -109,17 +112,23 @@ const makeRealTreeValue = async (
         async (
           columnName,
           columnIndex
-        ): Promise<{ name: string; aggregation?: Value.Value }> => ({
-          name: columnName,
-          aggregation: await maybeAggregate(
-            ctx,
-            sortedColumns[columnIndex],
-            tableType?.columnTypes?.[columnIndex],
-            postAggregations.get(columnName)
-          ),
-        })
+        ): Promise<{
+          name: string;
+          aggregation: Value.Value | undefined;
+        }> => {
+          return {
+            name: columnName,
+            aggregation: await maybeAggregate(
+              ctx,
+              sortedColumns[columnIndex],
+              tableType?.columnTypes?.[columnIndex],
+              postAggregations.get(columnName)
+            ),
+          };
+        }
       )
-    )
+    ),
+    originalCardinality
   );
 };
 
@@ -178,6 +187,7 @@ const makeTreeValue = async (
     : _table;
   return makeRealTreeValue(
     root,
+    1,
     table,
     tableType,
     tableToAggregationDirectives(postAggregations),

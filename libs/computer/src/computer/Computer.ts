@@ -723,7 +723,7 @@ export class Computer {
         return {
           value: await value.getData(),
           type: serializeType(type),
-        };
+        } as Result.Result;
       } catch (err) {
         return {
           value: null,

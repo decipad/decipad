@@ -113,9 +113,7 @@ export const groupsToColumns = async ({
             {
               elementType: 'group',
               children: [],
-              previousColumns: [],
               replicaCount: 1,
-              columnIndex: 0,
             },
           ],
           aggregationTypes: missing,

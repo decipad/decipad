@@ -57,7 +57,7 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
       ],
     },
     true,
-    sourceVarName
+    dataView.id
   );
 
   // pre-aggregations params table
@@ -112,7 +112,7 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
       ],
     },
     true,
-    sourceVarName
+    dataView.id
   );
 
   // post-aggregations params table
@@ -149,44 +149,49 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
       ],
     },
     true,
-    sourceVarName
+    dataView.id
   );
 
-  const treeFormation = statementToIdentifiedBlock(dataView.id, {
-    type: 'assign',
-    args: [
-      {
-        type: 'def',
-        args: [shadowExprRef(dataView.id)],
-      },
-      {
-        type: 'function-call',
-        args: [
-          {
-            type: 'funcref',
-            args: ['tree'],
-          },
-          {
-            type: 'argument-list',
-            args: [
-              {
-                type: 'ref',
-                args: [getExprRef(assembledTableBlockId)],
-              },
-              {
-                type: 'ref',
-                args: [getExprRef(preAggregationsTableBlockId)],
-              },
-              {
-                type: 'ref',
-                args: [getExprRef(postAggregationsTableBlockId)],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  });
+  const treeFormation = statementToIdentifiedBlock(
+    `${dataView.id}_shadow`,
+    {
+      type: 'assign',
+      args: [
+        {
+          type: 'def',
+          args: [shadowExprRef(dataView.id)],
+        },
+        {
+          type: 'function-call',
+          args: [
+            {
+              type: 'funcref',
+              args: ['tree'],
+            },
+            {
+              type: 'argument-list',
+              args: [
+                {
+                  type: 'ref',
+                  args: [getExprRef(assembledTableBlockId)],
+                },
+                {
+                  type: 'ref',
+                  args: [getExprRef(preAggregationsTableBlockId)],
+                },
+                {
+                  type: 'ref',
+                  args: [getExprRef(postAggregationsTableBlockId)],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    true,
+    dataView.id
+  );
 
   return [
     assembledTableDef,
@@ -196,14 +201,16 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
   ];
 };
 
-const dataViewToOutputAssign = (outputName: string): Program => {};
+const dataViewToOutputAssign = (_outputName: string): Program => {
+  return [];
+};
 
 export const DataView: InteractiveLanguageElement = {
   type: ELEMENT_DATA_VIEW,
   getParsedBlockFromElement: (_editor, _computer, element) => {
     assertElementType(element, ELEMENT_DATA_VIEW);
-    const { varName: sourceVarName } = element;
-    const [name, headerRow] = element.children;
+    // const { varName: sourceVarName } = element;
+    const [name] = element.children;
     const outputName = getNodeString(name.children[0]);
 
     const shadowValueAssign: Program = dataViewShadowValueAssign(element);
