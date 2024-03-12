@@ -13,6 +13,7 @@ export {
   defaultComputerResults,
   getConstantByName,
   getExprRef,
+  shadowExprRef,
   getResultGenerator,
   getUsedIdentifiers,
   hasBracketError,

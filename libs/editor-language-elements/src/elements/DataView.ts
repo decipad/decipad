@@ -1,4 +1,10 @@
-import { Program, statementToIdentifiedBlock } from '@decipad/remote-computer';
+import {
+  AST,
+  Program,
+  getExprRef,
+  shadowExprRef,
+  statementToIdentifiedBlock,
+} from '@decipad/remote-computer';
 import { DataViewElement, ELEMENT_DATA_VIEW } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { getNodeString } from '@udecode/plate-common';
@@ -6,16 +12,188 @@ import { InteractiveLanguageElement } from '../types';
 
 const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
   const { varName: sourceVarName } = dataView;
-  const [name, headerRow] = dataView.children;
-  return statementToIdentifiedBlock(dataView.id, {
-    type: 'table',
+  const [, headerRow] = dataView.children;
+
+  // assembled table from the source table and data view columns
+  const assembledTableBlockId = `${dataView.id}-assembledTable`;
+  const assembledTableDef = statementToIdentifiedBlock(
+    assembledTableBlockId,
+    {
+      type: 'table',
+      args: [
+        {
+          type: 'tabledef',
+          args: [getExprRef(assembledTableBlockId)],
+        },
+        ...headerRow.children.map(
+          (header): AST.TableColumn => ({
+            type: 'table-column',
+            args: [
+              {
+                type: 'coldef',
+                args: [header.name],
+              },
+              sourceVarName
+                ? {
+                    type: 'property-access',
+                    args: [
+                      {
+                        type: 'ref',
+                        args: [sourceVarName],
+                      },
+                      {
+                        type: 'colref',
+                        args: [header.name],
+                      },
+                    ],
+                  }
+                : {
+                    type: 'noop',
+                    args: [],
+                  },
+            ],
+          })
+        ),
+      ],
+    },
+    true,
+    sourceVarName
+  );
+
+  // pre-aggregations params table
+  const preAggregationsTableBlockId = `${dataView.id}-preAggregations`;
+  const preAggregationsTableDef = statementToIdentifiedBlock(
+    preAggregationsTableBlockId,
+    {
+      type: 'table',
+      args: [
+        {
+          type: 'tabledef',
+          args: [getExprRef(preAggregationsTableBlockId)],
+        },
+        ...headerRow.children.flatMap((header): AST.TableColumn[] => {
+          if (!header.rounding || !sourceVarName) {
+            return [];
+          }
+          return [
+            {
+              type: 'table-column',
+              args: [
+                {
+                  type: 'coldef',
+                  args: [header.name],
+                },
+                {
+                  type: 'function-call',
+                  args: [
+                    {
+                      type: 'funcref',
+                      args: ['implicit*'],
+                    },
+                    {
+                      type: 'argument-list',
+                      args: [
+                        {
+                          type: 'ref',
+                          args: ['round'],
+                        },
+                        {
+                          type: 'ref',
+                          args: [header.rounding],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ];
+        }),
+      ],
+    },
+    true,
+    sourceVarName
+  );
+
+  // post-aggregations params table
+  const postAggregationsTableBlockId = `${dataView.id}-postAggregations`;
+  const postAggregationsTableDef = statementToIdentifiedBlock(
+    postAggregationsTableBlockId,
+    {
+      type: 'table',
+      args: [
+        {
+          type: 'tabledef',
+          args: [getExprRef(postAggregationsTableBlockId)],
+        },
+        ...headerRow.children.flatMap((header): AST.TableColumn[] => {
+          if (!header.aggregation || !sourceVarName) {
+            return [];
+          }
+          return [
+            {
+              type: 'table-column',
+              args: [
+                {
+                  type: 'coldef',
+                  args: [header.name],
+                },
+                {
+                  type: 'ref',
+                  args: [header.aggregation],
+                },
+              ],
+            },
+          ];
+        }),
+      ],
+    },
+    true,
+    sourceVarName
+  );
+
+  const treeFormation = statementToIdentifiedBlock(dataView.id, {
+    type: 'assign',
     args: [
       {
-        type: 'tabledef',
-        args: [shadowBlockId(dataView.id)],
+        type: 'def',
+        args: [shadowExprRef(dataView.id)],
+      },
+      {
+        type: 'function-call',
+        args: [
+          {
+            type: 'funcref',
+            args: ['tree'],
+          },
+          {
+            type: 'argument-list',
+            args: [
+              {
+                type: 'ref',
+                args: [getExprRef(assembledTableBlockId)],
+              },
+              {
+                type: 'ref',
+                args: [getExprRef(preAggregationsTableBlockId)],
+              },
+              {
+                type: 'ref',
+                args: [getExprRef(postAggregationsTableBlockId)],
+              },
+            ],
+          },
+        ],
       },
     ],
   });
+
+  return [
+    assembledTableDef,
+    preAggregationsTableDef,
+    postAggregationsTableDef,
+    treeFormation,
+  ];
 };
 
 const dataViewToOutputAssign = (outputName: string): Program => {};
