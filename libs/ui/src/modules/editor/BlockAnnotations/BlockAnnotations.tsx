@@ -15,7 +15,12 @@ import {
 } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import { fromUnixTime, format } from 'date-fns';
-import { cssVar, grey200, grey400 } from 'libs/ui/src/primitives';
+import {
+  cssVar,
+  grey200,
+  grey400,
+  tabletScreenQuery,
+} from 'libs/ui/src/primitives';
 import { Edit, Ellipsis } from 'libs/ui/src/icons';
 import { AnnotationsContext, useNotebookId } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
@@ -25,6 +30,8 @@ import { UseMutationExecute } from 'urql';
 import { motion } from 'framer-motion';
 import { CollapsedView } from './CollapsedView';
 import { useAutoResizeTextarea, useVerticalOffset } from 'libs/ui/src/hooks';
+import { SIDEBAR_WIDTH } from 'libs/ui/src/pages/NotebookPage/styles';
+import styled from '@emotion/styled';
 
 const annotationContainerStyles = css(`
   padding: 8px;
@@ -309,13 +316,28 @@ const NewAnnotation = ({
   );
 };
 
-const blockContainerStyles = css(`
-  width: 100%;
-  position: absolute;
-  background: ${cssVar('backgroundMain')};
-  border-radius: 16px;
-  box-shadow: 0px 0px 5px 2px rgba(0, 0, 0, 0.05);
-`);
+const BlockContainer = styled.div<{
+  collapsed: boolean;
+  overflowing: boolean;
+  offset: number;
+}>(({ collapsed, overflowing, offset }) => ({
+  top: overflowing ? 'unset' : offset + TOP_OFFSET,
+  bottom: overflowing ? 0 : 'unset',
+  zIndex: collapsed ? 0 : 1,
+  transform: collapsed ? '' : 'translateX(15px)',
+  position: 'absolute',
+  background: cssVar('backgroundMain'),
+  borderRadius: '16px',
+  boxShadow: '0px 0px 5px 2px rgba(0, 0, 0, 0.05)',
+  width: SIDEBAR_WIDTH,
+  right: '0',
+  [tabletScreenQuery]: {
+    transform: 'translateX(0)',
+    width: 'auto',
+    ...(collapsed && { borderBottomRightRadius: 0 }),
+    boxShadow: '0px 0px 5px 3px rgba(0, 0, 0, 0.1)',
+  },
+}));
 
 const TOP_OFFSET = 24;
 
@@ -379,8 +401,10 @@ export const BlockAnnotations = ({
 
   if (blockAnnotations.length === 0 && showNewAnnotation) {
     return (
-      <div
-        css={blockContainerStyles}
+      <BlockContainer
+        collapsed={false}
+        offset={offset}
+        overflowing={false}
         style={{
           top: offset + TOP_OFFSET,
         }}
@@ -392,7 +416,7 @@ export const BlockAnnotations = ({
           scenarioId={ctx.scenarioId}
           setShowNewAnnotation={setShowNewAnnotation}
         />
-      </div>
+      </BlockContainer>
     );
   }
 
@@ -420,14 +444,10 @@ export const BlockAnnotations = ({
     : false;
 
   return (
-    <div
-      css={blockContainerStyles}
-      style={{
-        top: overflowing ? 'unset' : offset + TOP_OFFSET,
-        bottom: overflowing ? 0 : 'unset',
-        zIndex: collapsed ? 0 : 1,
-        transform: collapsed ? '' : 'translateX(15px)',
-      }}
+    <BlockContainer
+      collapsed={collapsed}
+      offset={offset}
+      overflowing={overflowing}
       ref={containerRef}
       onMouseOver={() => setBlockHighlighted(true)}
       onMouseOut={() => setBlockHighlighted(false)}
@@ -461,6 +481,6 @@ export const BlockAnnotations = ({
           />
         </>
       )}
-    </div>
+    </BlockContainer>
   );
 };

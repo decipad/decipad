@@ -1,7 +1,10 @@
 import { Avatar } from 'libs/ui/src/shared';
 import { GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
+import styled from '@emotion/styled';
 import { Chevron } from 'libs/ui/src/icons';
+import { tabletScreenQuery } from 'libs/ui/src/primitives';
+import { SIDEBAR_WIDTH } from 'libs/ui/src/pages/NotebookPage/styles';
 
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -14,19 +17,39 @@ const avatarStackStyles = css(`
   display: flex;
 `);
 
-const avatarContainerStyles = css(`
-  width: 28px;
-  height: 28px;
-  margin-right: -8px;
-`);
+const avatarContainerStyles = css({
+  width: '28px',
+  height: '28px',
+  marginRight: '-8px',
+  [tabletScreenQuery]: {
+    marginRight: 0,
+  },
+});
 
-const containerStyles = css`
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  padding: 8px 16px;
-  cursor: pointer;
-`;
+const Header = styled.header({
+  display: 'grid',
+  gridTemplateColumns: 'auto 1fr auto',
+  alignItems: 'center',
+  padding: '8px 16px',
+  cursor: 'pointer',
+  width: SIDEBAR_WIDTH,
+  border: 'solid 1px red',
+  [tabletScreenQuery]: {
+    display: 'none',
+  },
+});
+
+const TabletHeader = styled.header<{ collapsed: boolean }>(({ collapsed }) => ({
+  display: 'grid',
+  gridTemplateColumns: 'auto 1fr auto',
+  alignItems: 'center',
+  padding: collapsed ? '6px' : '8px 16px',
+  cursor: 'pointer',
+  width: collapsed ? 'auto' : SIDEBAR_WIDTH,
+  [tabletScreenQuery]: {
+    display: 'grid',
+  },
+}));
 
 const commentCountStyles = css`
   margin-left: 16px;
@@ -65,40 +88,75 @@ export const CollapsedView = ({
 
   return (
     // Using header as a hack to allow first-of-type selector on annotations
-    <header
-      css={containerStyles}
-      style={collapsed ? {} : { paddingBottom: '0' }}
-      onClick={() => {
-        if (collapsed) {
-          setCollapsed(false);
-        } else {
-          setCollapsed(true);
-        }
-      }}
-    >
-      {collapsed ? (
-        <>
-          <div css={avatarStackStyles}>
-            {users
-              .map((user) => (
-                <div css={avatarContainerStyles}>
-                  <Avatar
-                    name={user?.username || ''}
-                    useSecondLetter={false}
-                    imageHash={user?.avatar}
-                  />
-                </div>
-              ))
-              .slice(0, 5)}
+    <>
+      <Header
+        style={collapsed ? {} : { paddingBottom: '0' }}
+        onClick={() => {
+          if (collapsed) {
+            setCollapsed(false);
+          } else {
+            setCollapsed(true);
+          }
+        }}
+      >
+        {collapsed ? (
+          <>
+            <div css={avatarStackStyles}>
+              {users
+                .map((user) => (
+                  <div css={avatarContainerStyles}>
+                    <Avatar
+                      name={user?.username || ''}
+                      useSecondLetter={false}
+                      imageHash={user?.avatar}
+                    />
+                  </div>
+                ))
+                .slice(0, 5)}
+            </div>
+            <div css={commentCountStyles}>
+              {annotations.length} comment{annotations.length > 1 ? 's' : ''}
+            </div>
+          </>
+        ) : null}
+        <div css={chevronContainerStyles}>
+          <Chevron type={collapsed ? 'expand' : 'collapse'} />
+        </div>
+      </Header>
+      <TabletHeader
+        style={collapsed ? {} : { paddingBottom: '0' }}
+        collapsed={collapsed}
+        onClick={() => {
+          if (collapsed) {
+            setCollapsed(false);
+          } else {
+            setCollapsed(true);
+          }
+        }}
+      >
+        {collapsed ? (
+          <>
+            <div css={avatarStackStyles}>
+              {users
+                .map((user) => (
+                  <div css={avatarContainerStyles}>
+                    <Avatar
+                      name={user?.username || ''}
+                      useSecondLetter={false}
+                      imageHash={user?.avatar}
+                    />
+                  </div>
+                ))
+                .slice(0, 5)}
+            </div>
+          </>
+        ) : null}
+        {!collapsed && (
+          <div css={chevronContainerStyles}>
+            <Chevron type={collapsed ? 'expand' : 'collapse'} />
           </div>
-          <div css={commentCountStyles}>
-            {annotations.length} comment{annotations.length > 1 ? 's' : ''}
-          </div>
-        </>
-      ) : null}
-      <div css={chevronContainerStyles}>
-        <Chevron type={collapsed ? 'expand' : 'collapse'} />
-      </div>
-    </header>
+        )}
+      </TabletHeader>
+    </>
   );
 };

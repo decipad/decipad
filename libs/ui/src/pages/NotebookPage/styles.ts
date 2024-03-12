@@ -12,7 +12,7 @@ import { SidebarComponent } from '@decipad/react-contexts';
 // needed for screenshot testing
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
-const SIDEBAR_WIDTH = '320px';
+export const SIDEBAR_WIDTH = '320px';
 const ASSISTANT_WIDTH = '640px';
 const HEADER_HEIGHT = '64px';
 
@@ -66,7 +66,9 @@ export const MainWrapper = styled.main<{ isEmbed: boolean; hasTabs: boolean }>(
     padding: '0px 24px 4px',
     gap: '24px',
     marginTop: HEADER_HEIGHT,
-
+    [tabletScreenQuery]: {
+      gap: 0,
+    },
     [smallScreenQuery]: {
       padding: '0px 4px 12px',
       ...(props.hasTabs && {
@@ -80,12 +82,15 @@ type ArticleWrapperProps = {
   isEmbed: boolean;
 };
 
-const ComponentWidths: Record<SidebarComponent, string> = {
-  'default-sidebar': SIDEBAR_WIDTH,
-  publishing: SIDEBAR_WIDTH,
-  ai: ASSISTANT_WIDTH,
-  closed: '0px',
-  annotations: SIDEBAR_WIDTH,
+const ComponentWidths: Record<
+  SidebarComponent,
+  { default: string; tablet?: string; mobile?: string }
+> = {
+  'default-sidebar': { default: SIDEBAR_WIDTH },
+  publishing: { default: SIDEBAR_WIDTH },
+  ai: { default: ASSISTANT_WIDTH },
+  closed: { default: '0px' },
+  annotations: { default: SIDEBAR_WIDTH, tablet: '0px' },
 };
 
 export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
@@ -170,7 +175,8 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
     justifyContent: 'flex-end',
     overflowY: 'auto',
     flexShrink: 0,
-    width: ComponentWidths[props.sidebarComponent],
+    width: ComponentWidths[props.sidebarComponent].default,
+    ...(props.sidebarComponent === 'annotations' && { left: -60 }),
     height: 'calc(100% - 12px)',
     borderRadius: '16px',
     zIndex: 40,
@@ -181,7 +187,7 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
         maxHeight: 'calc(100vh - 80px)',
         // height: '100%',
         position: props.sidebarComponent === 'annotations' ? 'static' : 'fixed',
-        width: ComponentWidths[props.sidebarComponent],
+        width: ComponentWidths[props.sidebarComponent].default,
         height: props.sidebarComponent === 'publishing' ? 'auto' : '100%',
       }
     ),
@@ -190,10 +196,22 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
     },
     [tabletScreenQuery]: {
       background: cssVar('backgroundMain'),
-      position: 'fixed',
+      position: props.sidebarComponent === 'annotations' ? 'static' : 'fixed',
+      ...(ComponentWidths[props.sidebarComponent].tablet && {
+        width: ComponentWidths[props.sidebarComponent].tablet,
+      }),
+      ...(props.sidebarComponent === 'annotations' && {
+        position: 'relative',
+        '& > :first-child': {
+          position: 'absolute',
+          right: -30,
+          width: 'fit-content',
+        },
+      }),
       // this is an offset to account for the header and bottom margin
       height:
-        props.sidebarComponent === 'publishing'
+        props.sidebarComponent === 'publishing' ||
+        props.sidebarComponent === 'annotations'
           ? 'fit-content'
           : 'calc(100vh - 80px)',
       border: `solid 1px ${cssVar('borderDefault')}`,
