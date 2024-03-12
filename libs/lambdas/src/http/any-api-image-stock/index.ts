@@ -90,7 +90,6 @@ export const handler = handle(async (event) => {
         userProfile: `${img.user.links.html}?utm_source=decipad&utm_medium=referral`,
         trackdownload: img.links.download_location,
       }));
-      console.log(images);
     } catch (error) {
       throw Boom.internal('Error fetching images', error);
     }
