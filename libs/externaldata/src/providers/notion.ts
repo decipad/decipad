@@ -27,7 +27,7 @@ export const notion = (): Provider => {
     async getAccessToken(code) {
       const a = app();
 
-      const res = await fetch(notion().accessTokenUrl, {
+      const res = await fetch(this.accessTokenUrl, {
         method: 'POST',
         headers: {
           Authorization: `Basic ${config.notion.clientId}:${config.notion.clientSecret}`,
