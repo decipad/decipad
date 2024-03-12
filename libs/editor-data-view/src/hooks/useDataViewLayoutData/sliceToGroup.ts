@@ -6,12 +6,15 @@ import {
 import { type DataGroup } from '../../types';
 import { type GenerateGroups } from './generateGroups';
 import { type GenerateSmartRow } from './generateSmartRow';
+import { aggregationExpression } from '../../utils/aggregationExpression';
 
 interface SliceToGroupProps {
+  tableName: string;
   tree: Result.Result<'tree'>;
   isExpanded: boolean;
   value: Value.Value;
   type: SerializedType;
+  valuePath: Array<Result.Result>;
   hideSmartRow: boolean;
   groupId: string;
   columnIndex: number;
@@ -23,10 +26,12 @@ interface SliceToGroupProps {
 }
 
 export const sliceToGroup = async ({
+  tableName,
   tree,
   isExpanded,
   value,
   type,
+  valuePath,
   hideSmartRow,
   groupId,
   columnIndex,
@@ -37,7 +42,9 @@ export const sliceToGroup = async ({
   replicaCount,
 }: SliceToGroupProps): Promise<DataGroup> => {
   const newGroups = await generateGroups({
+    tableName,
     tree,
+    valuePath,
     columnIndex: columnIndex + 1,
     parentGroupId: groupId,
     preventExpansion,
@@ -49,9 +56,12 @@ export const sliceToGroup = async ({
   const smartRow =
     !hideSmartRow && collapsible
       ? generateSmartRow({
+          tableName,
           columnTypes: tree.type.columnTypes,
           columns: tree.value.columns,
+          previousColumns: tree.value.columns.slice(0, columnIndex),
           rotate,
+          valuePath,
         })
       : null;
 
@@ -80,5 +90,14 @@ export const sliceToGroup = async ({
     children,
     collapsible,
     replicaCount,
+    aggregationResult: {
+      type: tree.type.columnTypes[columnIndex],
+      value: tree.value.columns[0].aggregation,
+    } as Result.Result,
+    aggregationExpression: aggregationExpression(
+      tableName,
+      tree.value.columns,
+      valuePath
+    ),
   };
 };

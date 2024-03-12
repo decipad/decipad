@@ -5,7 +5,9 @@ import { sliceToGroup } from './sliceToGroup';
 import { generateSmartRow } from './generateSmartRow';
 
 export interface GenerateGroupsProps {
+  tableName: string;
   tree: Result.Result<'tree'>;
+  valuePath: Array<Result.Result>;
   columnIndex: number;
   parentGroupId?: string;
   preventExpansion: boolean;
@@ -17,7 +19,9 @@ export type GenerateGroups = (
 ) => Promise<DataGroup[]>;
 
 export const generateGroups = async ({
+  tableName,
   tree,
+  valuePath,
   expandedGroups = [],
   columnIndex,
   parentGroupId = '',
@@ -41,11 +45,16 @@ export const generateGroups = async ({
         },
       };
       return sliceToGroup({
+        tableName,
         tree: subTree,
         groupId,
         columnIndex,
         type,
         value: child.root,
+        valuePath: valuePath.concat({
+          type: tree.type.columnTypes[0],
+          value: child.root,
+        } as Result.Result),
         isExpanded,
         hideSmartRow: !showSmartRow,
         generateGroups,

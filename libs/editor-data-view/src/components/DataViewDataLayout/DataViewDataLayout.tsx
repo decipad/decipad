@@ -1,15 +1,13 @@
 import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
-import { DataViewRow, PaginationControl, p13Medium } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { DataViewRow, PaginationControl, p13Medium } from '@decipad/ui';
+import { DataViewElement } from '@decipad/editor-types';
 import { AggregationKind, Column } from '../../types';
 import { treeToTable } from '../../utils/treeToTable';
 import { useDataViewLayoutData } from '../../hooks';
 import { DataViewDataGroupElement } from '../DataViewDataGroup';
 import { DataViewTableHeader } from '..';
 import { SmartCell } from '../SmartCell';
-import { usePushDataViewToComputer } from '../../hooks/usePushDataViewToComputer';
-import { DataViewElement } from '@decipad/editor-types';
-import { getNodeString } from '@udecode/plate-common';
 
 export interface DataViewLayoutProps {
   element: DataViewElement;
@@ -44,6 +42,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   headers,
 }: DataViewLayoutProps) => {
   const groups = useDataViewLayoutData({
+    tableName,
     blockId: element.id,
     columns,
     aggregationTypes,
@@ -100,17 +99,6 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     () => (groups ? Math.ceil(groups.length / MAX_PAGE_SIZE) : 0),
     [groups]
   );
-
-  const dataViewName = getNodeString(element.children[0].children[0]);
-
-  usePushDataViewToComputer({
-    element,
-    groups,
-    dataViewName,
-    tableName,
-    aggregationTypes,
-    roundings,
-  });
 
   return (
     <>

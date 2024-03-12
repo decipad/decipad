@@ -5,6 +5,7 @@ import { generateGroups } from './generateGroups';
 import { generateSmartRow } from './generateSmartRow';
 
 interface LayoutPowerDataProps {
+  tableName: string;
   tree: Result.Result<'tree'>;
   aggregationTypes: Array<AggregationKind | undefined>;
   expandedGroups: string[] | undefined;
@@ -14,6 +15,7 @@ interface LayoutPowerDataProps {
 }
 
 export const layoutPowerData = async ({
+  tableName,
   tree,
   aggregationTypes,
   expandedGroups,
@@ -23,20 +25,25 @@ export const layoutPowerData = async ({
 }: LayoutPowerDataProps): Promise<DataGroup[]> => {
   const start = Date.now();
   const rootGroups = await generateGroups({
+    tableName,
     tree,
     expandedGroups,
     columnIndex: 0,
     preventExpansion,
     rotate,
+    valuePath: [],
   });
 
   const totalGroup =
     includeTotal &&
     generateSmartRow({
+      tableName,
       columnTypes: tree.type.columnTypes,
       columns: tree.value.columns,
       global: true,
       rotate: false,
+      valuePath: [],
+      previousColumns: [],
     });
 
   const result = await Promise.all([

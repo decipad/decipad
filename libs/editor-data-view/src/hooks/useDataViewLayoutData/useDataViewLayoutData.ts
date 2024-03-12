@@ -7,6 +7,7 @@ import { layoutPowerData } from './layoutPowerData';
 
 interface UseDataViewLayoutDataProps {
   blockId: string;
+  tableName: string;
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
   expandedGroups: string[] | undefined;
@@ -17,6 +18,7 @@ interface UseDataViewLayoutDataProps {
 
 export const useDataViewLayoutData = ({
   blockId,
+  tableName,
   columns: _columns,
   aggregationTypes,
   expandedGroups,
@@ -36,6 +38,7 @@ export const useDataViewLayoutData = ({
         return undefined;
       }
       return layoutPowerData({
+        tableName,
         tree: tree as Result.Result<'tree'>,
         aggregationTypes,
         expandedGroups,
@@ -49,6 +52,7 @@ export const useDataViewLayoutData = ({
       includeTotal,
       preventExpansion,
       rotate,
+      tableName,
       treeIdentResult,
     ])
   );
