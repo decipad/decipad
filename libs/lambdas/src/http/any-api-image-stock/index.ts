@@ -39,12 +39,12 @@ export const handler = handle(async (event) => {
         },
       });
       return {
-        statusCode: 200,
+        statusCode: response.status,
         headers: {
-          'Content-Type': response.headers['content-type'] || '',
+          'Content-Type': 'application/json',
         },
-        body: response.data.toString('base64'),
-        isBase64Encoded: true,
+        body: JSON.stringify(response.data),
+        isBase64Encoded: false,
       };
     } catch (error) {
       throw Boom.internal('Error tracking download', error);
