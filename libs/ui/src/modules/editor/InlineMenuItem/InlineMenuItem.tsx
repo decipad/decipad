@@ -2,6 +2,7 @@
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
 import { Tooltip } from 'libs/ui/src/shared';
 import { FC, ReactNode, useCallback, useRef } from 'react';
@@ -98,11 +99,12 @@ export const InlineMenuItem = ({
 
   const { workspacePlan } = useNotebookMetaData();
 
-  const isFeatureAvailableForCurrentPlan =
-    !restrictToPlans ||
-    (workspacePlan &&
-      restrictToPlans &&
-      restrictToPlans.includes(workspacePlan));
+  const isFeatureAvailableForCurrentPlan = !isFlagEnabled('NEW_PAYMENTS')
+    ? true
+    : !restrictToPlans ||
+      (workspacePlan &&
+        restrictToPlans &&
+        restrictToPlans.includes(workspacePlan));
 
   const menuItem = (
     <button
@@ -141,8 +143,8 @@ export const InlineMenuItem = ({
       <div css={{ width: '140px' }}>
         <p css={toolTipTitle}>Unlock submit form</p>
         <p css={tooltipContent}>
-          Upgrade your current plan to {restrictToPlans.join(', ')} to use this
-          feature
+          Upgrade your current plan to {(restrictToPlans ?? []).join(', ')} to
+          use this feature
         </p>
       </div>
     </Tooltip>
