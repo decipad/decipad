@@ -33,7 +33,6 @@ const Header = styled.header({
   padding: '8px 16px',
   cursor: 'pointer',
   width: SIDEBAR_WIDTH,
-  border: 'solid 1px red',
   [tabletScreenQuery]: {
     display: 'none',
   },
