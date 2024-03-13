@@ -18,7 +18,7 @@ export interface ImageGalleryProps {
   loading: boolean;
   count: number;
   apiSource: string;
-  insertFromPreview: (url: string, trackUrl: string) => void;
+  insertFromPreview: (url: string, trackUrl: string | undefined) => void;
 }
 
 const galleryStyle = css`
