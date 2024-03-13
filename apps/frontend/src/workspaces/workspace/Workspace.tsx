@@ -195,7 +195,8 @@ const Workspace: FC = () => {
   useSyncResourceUsage({
     workspaceId: currentWorkspace?.id ?? undefined,
     workspaceSubscription: currentWorkspace?.workspaceSubscription ?? undefined,
-    resourceUsages: currentWorkspace?.resourceUsages ?? [],
+    resourceUsages: currentWorkspace?.resourceUsages ?? undefined,
+    executedQuery: currentWorkspace?.workspaceExecutedQuery ?? undefined,
   });
 
   useEffect(() => {
@@ -327,14 +328,6 @@ const Workspace: FC = () => {
                       seats={{
                         available: currentSubscriptionPlan?.seats ?? 1,
                         used: currentWorkspace.membersCount ?? 1,
-                      }}
-                      storage={{
-                        available: currentSubscriptionPlan?.storage ?? 0,
-                        used: 0,
-                      }}
-                      queries={{
-                        available: currentSubscriptionPlan?.queries ?? 0,
-                        used: 0,
                       }}
                       upgradeRoute={currentWorkspaceRoute.upgrade({}).$}
                       settingsRoute={currentWorkspaceRoute.edit({}).$}

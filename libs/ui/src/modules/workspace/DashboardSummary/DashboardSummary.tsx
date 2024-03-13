@@ -1,5 +1,4 @@
-import { Plus } from 'libs/ui/src/icons';
-import { Button, IconButton } from '../../../shared';
+import { Button } from '../../../shared';
 import * as Styled from './styles';
 import { useResourceUsage } from '@decipad/react-contexts';
 
@@ -13,8 +12,6 @@ type DashboardSummaryProps = {
   readonly isPremium: boolean;
   readonly plan?: string;
   readonly seats: Usage;
-  readonly storage: Usage;
-  readonly queries: Usage;
   readonly upgradeRoute: string;
   readonly settingsRoute: string;
 };
@@ -24,12 +21,14 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
   isPremium,
   plan,
   seats,
-  storage,
-  queries,
   upgradeRoute,
   settingsRoute,
 }) => {
-  const [openai] = useResourceUsage((state) => [state.openai]);
+  const [openai, storage, queries] = useResourceUsage((state) => [
+    state.openai,
+    state.storage,
+    state.queries,
+  ]);
 
   return (
     <Styled.Wrapper>
@@ -54,11 +53,6 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
             <Styled.ItemValueHighlight>{openai.used}</Styled.ItemValueHighlight>{' '}
             of {openai.limit}
           </Styled.ItemValue>
-          <Styled.ItemButtonWrapper>
-            <IconButton onClick={() => {}}>
-              <Plus />
-            </IconButton>
-          </Styled.ItemButtonWrapper>
         </Styled.ResourceItem>
         <Styled.ResourceItem>
           <Styled.ItemLabel>Processing credits</Styled.ItemLabel>
@@ -66,7 +60,7 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
             <Styled.ItemValueHighlight>
               {queries.used}
             </Styled.ItemValueHighlight>{' '}
-            of {queries.available}
+            of {queries.limit}
           </Styled.ItemValue>
         </Styled.ResourceItem>
         <Styled.ResourceItem>
@@ -75,7 +69,7 @@ export const DashboardSummary: React.FC<DashboardSummaryProps> = ({
             <Styled.ItemValueHighlight>
               {storage.used}mb
             </Styled.ItemValueHighlight>{' '}
-            of {storage.available}mb
+            of {storage.limit}mb
           </Styled.ItemValue>
         </Styled.ResourceItem>
       </Styled.ResourceList>

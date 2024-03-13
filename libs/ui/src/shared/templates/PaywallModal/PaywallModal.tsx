@@ -135,6 +135,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
   return (
     <Modal
+      size="md"
       defaultOpen={true}
       onClose={onClose}
       title={paywallTitle}

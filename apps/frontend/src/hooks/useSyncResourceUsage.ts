@@ -1,6 +1,7 @@
 import {
   Maybe,
   ResourceUsage,
+  WorkspaceExecutedQuery,
   WorkspaceSubscription,
 } from '@decipad/graphql-client';
 import { useResourceUsage } from '@decipad/react-contexts';
@@ -10,6 +11,7 @@ type useSyncResourceUsageProps = {
   workspaceId?: string;
   workspaceSubscription?: Maybe<Partial<WorkspaceSubscription>>;
   resourceUsages?: Maybe<ResourceUsage>[];
+  executedQuery?: Maybe<Partial<WorkspaceExecutedQuery>>;
 };
 
 const getAssistantConsumption = (usages: Maybe<ResourceUsage>[]) => {
@@ -56,48 +58,79 @@ export const useSyncResourceUsage = ({
   workspaceId,
   workspaceSubscription,
   resourceUsages,
+  executedQuery,
 }: useSyncResourceUsageProps) => {
   const prevWorkspaceId = useRef<string | undefined>(undefined);
-  const [openai, updateAssistantUsage, updateAssistantLimit] = useResourceUsage(
-    (state) => [
-      state.openai,
-      state.updateAssistantUsage,
-      state.updateAssistantLimit,
-    ]
-  );
-
-  prevWorkspaceId.current = workspaceId;
+  const [
+    openai,
+    updateAssistantUsage,
+    updateAssistantLimit,
+    updateStorageUsage,
+    updateStorageLimit,
+    updateQueryUsage,
+    updateQueryLimit,
+  ] = useResourceUsage((state) => [
+    state.openai,
+    state.updateAssistantUsage,
+    state.updateAssistantLimit,
+    state.updateStorageUsage,
+    state.updateStorageLimit,
+    state.updateQueryUsage,
+    state.updateQueryLimit,
+  ]);
 
   useEffect(() => {
-    if (resourceUsages) {
-      const aiLimit = workspaceSubscription?.credits || 0;
-      const { promptTokens, completionTokens, extraCredits } =
-        getAssistantConsumption(resourceUsages);
+    /* we only want to update the usage with the DB values when the user refreshes the page OR
+     * if the workspace Id has changed
+     */
+    if (prevWorkspaceId.current !== workspaceId) {
+      if (resourceUsages) {
+        const assistantLimit = workspaceSubscription?.credits || 0;
+        const storageLimit = workspaceSubscription?.storage || 0;
 
-      /* we only want to update the usage with the DB values when the user refreshes the page OR
-       * if the workspace Id has changed
-       */
-      if (
-        (!openai.used && !openai.limit) ||
-        prevWorkspaceId.current !== workspaceId
-      ) {
+        const { promptTokens, completionTokens, extraCredits } =
+          getAssistantConsumption(
+            resourceUsages.filter(
+              (r): r is ResourceUsage => r?.resourceType === 'openai'
+            )
+          );
+
+        const storageUsed = getStorageConsumption(
+          resourceUsages.filter(
+            (r): r is ResourceUsage => r?.resourceType === 'storage'
+          )
+        );
+
         updateAssistantUsage({
           promptTokensUsed: promptTokens,
           completionTokensUsed: completionTokens,
         });
         updateAssistantLimit({
-          tokensLimit: aiLimit,
+          tokensLimit: assistantLimit,
           extraTokens: extraCredits,
         });
-        prevWorkspaceId.current = workspaceId;
+        updateStorageUsage(storageUsed);
+        updateStorageLimit(storageLimit);
       }
+
+      const queriesLimit = workspaceSubscription?.queries || 0;
+      const quriesUsage = executedQuery?.queryCount || 0;
+      updateQueryUsage(quriesUsage);
+      updateQueryLimit(queriesLimit);
+
+      prevWorkspaceId.current = workspaceId;
     }
   }, [
     updateAssistantUsage,
     updateAssistantLimit,
+    updateStorageUsage,
+    updateStorageLimit,
+    updateQueryUsage,
+    updateQueryLimit,
     workspaceId,
     workspaceSubscription,
     resourceUsages,
+    executedQuery,
     openai.used,
     openai.limit,
   ]);

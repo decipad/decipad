@@ -22,6 +22,10 @@ type ResourceUsageStore = ResourceUsageMap & {
     data: Pick<AssistantUsage, 'tokensLimit' | 'extraTokens'>
   ) => void;
   increaseAssistantLimit: (amount: number) => void;
+  updateStorageUsage: (amount: number) => void;
+  updateStorageLimit: (amount: number) => void;
+  updateQueryUsage: (amount: number) => void;
+  updateQueryLimit: (amount: number) => void;
 };
 
 /**
@@ -66,6 +70,38 @@ export const useResourceUsage = create<ResourceUsageStore>((set) => ({
       openai: {
         ...state.openai,
         limit: state.openai.limit ?? 0 + amount,
+      },
+    })),
+  updateStorageUsage: (amount) =>
+    set((state) => ({
+      ...state,
+      storage: {
+        ...state.storage,
+        used: amount,
+      },
+    })),
+  updateStorageLimit: (amount) =>
+    set((state) => ({
+      ...state,
+      storage: {
+        ...state.storage,
+        limit: amount,
+      },
+    })),
+  updateQueryUsage: (amount) =>
+    set((state) => ({
+      ...state,
+      queries: {
+        ...state.queries,
+        used: amount,
+      },
+    })),
+  updateQueryLimit: (amount) =>
+    set((state) => ({
+      ...state,
+      queries: {
+        ...state.queries,
+        limit: amount,
       },
     })),
 }));

@@ -29,7 +29,11 @@ const ModalContent: FC<ModalContentProps> = ({
       />
     </Dialog.Overlay>
     <Dialog.Content asChild role="dialog" data-testid={testId}>
-      <Styled.ModalWrapper size={size} stickyToTopProps={stickyToTopProps}>
+      <Styled.ModalWrapper
+        size={size}
+        animate={{ width: Styled.sizes[size] }}
+        stickyToTopProps={stickyToTopProps}
+      >
         <Styled.ModalContainer
           initial={{ y: 120, opacity: 0, scale: 0.9 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}

@@ -23,7 +23,10 @@ const AssistantChat: FC<SidebarComponentProps> = ({
     workspaceId: meta.data?.getPadById?.workspace?.id,
     workspaceSubscription:
       meta.data?.getPadById?.workspace?.workspaceSubscription ?? undefined,
-    resourceUsages: meta.data?.getPadById?.workspace?.resourceUsages ?? [],
+    resourceUsages:
+      meta.data?.getPadById?.workspace?.resourceUsages ?? undefined,
+    executedQuery:
+      meta.data?.getPadById?.workspace?.workspaceExecutedQuery ?? undefined,
   });
 
   return (

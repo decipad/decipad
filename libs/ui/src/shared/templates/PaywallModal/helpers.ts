@@ -8,7 +8,7 @@ import {
   GetWorkspacesWithoutNotebooksQueryVariables,
   SubPlansFragment,
 } from '@decipad/graphql-client';
-import { useAiUsage } from '@decipad/react-contexts';
+import { useResourceUsage } from '@decipad/react-contexts';
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { useNavigate } from 'react-router-dom';
@@ -53,7 +53,10 @@ export function useOnConfirmPayment({
 
   const client = useClient();
 
-  const { tokensQuotaLimit, increaseQuotaLimit } = useAiUsage();
+  const [limit, increaseLimit] = useResourceUsage((state) => [
+    state.openai.limit,
+    state.increaseAssistantLimit,
+  ]);
   const toast = useToast();
   const analytics = getAnalytics();
   const navigate = useNavigate();
@@ -82,8 +85,8 @@ export function useOnConfirmPayment({
             )
             .toPromise()
             .then((res) => {
-              if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
-                increaseQuotaLimit(aiCreditsPlan);
+              if ((limit || 0) < aiCreditsPlan) {
+                increaseLimit(aiCreditsPlan);
               }
               toast.success(
                 `New workspace created with ${selectedPlanInfo.title} plan`
@@ -105,8 +108,8 @@ export function useOnConfirmPayment({
           )
           .toPromise()
           .then(() => {
-            if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
-              increaseQuotaLimit(aiCreditsPlan);
+            if ((limit || 0) < aiCreditsPlan) {
+              increaseLimit(aiCreditsPlan);
             }
             toast.success(
               `Workspace upgraded to ${selectedPlanInfo.title} plan`
