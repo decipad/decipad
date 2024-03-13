@@ -107,6 +107,16 @@ Let's continue with the example of a sales table. If you want to calculate the t
 
 Since you are working within the same table, you can use the compact format that only requires a reference to the column name: `SalesPrice + tax`. Decipad will automatically calculate the tax for each row, considering the values from the respective rows in the table.
 
+## Exporting Table as CSV (Plus & Team Plan Feature)
+
+This functionality is exclusively accessible to Plus and Team plans subscribers. For detailed information regarding each plan, kindly refer to our [pricing page](https://www.decipad.com/pricing).
+
+To export any table within your Notebook as a CSV file:
+
+1. Click on the table options button (`⸬`) located next to the table name.
+2. Select `Download as CSV`.
+3. Depending on your browser settings, you might be prompted to grant permissions for app.decipad.com to download files to your device.
+
 ## Code Tables (Legacy)
 
 Code tables are an alternative to low-code tables. They only work with **Advanced formula** blocks.
