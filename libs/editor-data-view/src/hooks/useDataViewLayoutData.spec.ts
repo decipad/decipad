@@ -1,13 +1,20 @@
 import { N } from '@decipad/number';
-import { VirtualColumn } from '../types';
+import { Value } from '@decipad/remote-computer';
 import { layoutPowerData } from './useDataViewLayoutData';
-import { Column } from '@decipad/column';
 
 describe('layoutPowerData', () => {
   it('lays out an empty table', async () => {
     expect(
       await layoutPowerData({
-        columns: [],
+        tableName: 'tableName',
+        tree: {
+          type: {
+            kind: 'tree',
+            columnTypes: [],
+            columnNames: [],
+          },
+          value: Value.Tree.empty(Value.UnknownValue),
+        },
         aggregationTypes: [],
         expandedGroups: [],
         preventExpansion: false,
@@ -17,18 +24,27 @@ describe('layoutPowerData', () => {
   });
 
   it('lays out empty a one-column one-cell table', async () => {
-    const columns: Array<VirtualColumn> = [
-      {
-        name: 'columnName',
-        blockId: 'A',
-        value: Column.fromValues([N(1)]),
-        type: { kind: 'number', unit: null },
-      },
-    ];
-
     expect(
       await layoutPowerData({
-        columns,
+        tableName: 'tableName',
+        tree: {
+          type: {
+            kind: 'tree',
+            columnTypes: [],
+            columnNames: [],
+          },
+          value: Value.Tree.from(
+            Value.UnknownValue,
+            [Value.Tree.from(Value.NumberValue.fromValue(N(1)), [], [], 0)],
+            [
+              {
+                name: 'columnName',
+                aggregation: undefined,
+              },
+            ],
+            1
+          ),
+        },
         aggregationTypes: [],
         expandedGroups: [],
         preventExpansion: false,
@@ -50,18 +66,29 @@ describe('layoutPowerData', () => {
   });
 
   it('lays out an un-groupable one-column multi-cell table', async () => {
-    const columns: Array<VirtualColumn> = [
-      {
-        name: 'columnName',
-        blockId: 'A',
-        value: Column.fromValues([N(1), N(2), N(3)]),
-        type: { kind: 'number', unit: null },
-      },
-    ];
-
     expect(
       await layoutPowerData({
-        columns,
+        tableName: 'tableName',
+        tree: {
+          type: {
+            kind: 'tree',
+            columnTypes: [{ kind: 'number', unit: null }],
+            columnNames: ['columnName'],
+          },
+          value: Value.Tree.from(
+            Value.UnknownValue,
+            [1, 2, 3].map((n) =>
+              Value.Tree.from(Value.NumberValue.fromValue(N(n)), [], [], 1)
+            ),
+            [
+              {
+                name: 'columnName',
+                aggregation: undefined,
+              },
+            ],
+            1
+          ),
+        },
         aggregationTypes: [],
         expandedGroups: [],
         preventExpansion: false,
@@ -105,17 +132,30 @@ describe('layoutPowerData', () => {
   });
 
   it('lays out a groupable one-column multi-cell table', async () => {
-    const columns: Array<VirtualColumn> = [
-      {
-        name: 'columnName',
-        blockId: 'A',
-        value: Column.fromValues([N(1), N(2), N(1)]),
-        type: { kind: 'number', unit: null },
-      },
-    ];
     expect(
       await layoutPowerData({
-        columns,
+        tableName: 'tableName',
+        tree: {
+          type: {
+            kind: 'tree',
+            columnTypes: [{ kind: 'number', unit: null }],
+            columnNames: ['columnName'],
+          },
+          value: Value.Tree.from(
+            Value.UnknownValue,
+            [
+              Value.Tree.from(Value.NumberValue.fromValue(N(1)), [], [], 2),
+              Value.Tree.from(Value.NumberValue.fromValue(N(2)), [], [], 1),
+            ],
+            [
+              {
+                name: 'columnName',
+                aggregation: undefined,
+              },
+            ],
+            1
+          ),
+        },
         aggregationTypes: [],
         expandedGroups: [],
         preventExpansion: false,
@@ -148,24 +188,49 @@ describe('layoutPowerData', () => {
   });
 
   it('lays out a un-groupable two-column multi-cell table', async () => {
-    const columns: Array<VirtualColumn> = [
-      {
-        name: 'Column1',
-        blockId: 'A',
-        value: Column.fromValues([N(1), N(2), N(3)]),
-        type: { kind: 'number', unit: null },
-      },
-      {
-        name: 'Column2',
-        blockId: 'A',
-        value: Column.fromValues([N(4), N(5), N(6)]),
-        type: { kind: 'number', unit: null },
-      },
-    ];
-
     expect(
       await layoutPowerData({
-        columns,
+        tableName: 'tableName',
+        tree: {
+          type: {
+            kind: 'tree',
+            columnTypes: [
+              { kind: 'number', unit: null },
+              { kind: 'number', unit: null },
+            ],
+            columnNames: ['Column1', 'Column2'],
+          },
+          value: Value.Tree.from(
+            Value.UnknownValue,
+            [
+              Value.Tree.from(
+                Value.NumberValue.fromValue(N(1)),
+                [Value.Tree.from(Value.NumberValue.fromValue(N(4)), [], [], 1)],
+                [],
+                1
+              ),
+              Value.Tree.from(
+                Value.NumberValue.fromValue(N(2)),
+                [Value.Tree.from(Value.NumberValue.fromValue(N(4)), [], [], 1)],
+                [],
+                1
+              ),
+              Value.Tree.from(
+                Value.NumberValue.fromValue(N(3)),
+                [Value.Tree.from(Value.NumberValue.fromValue(N(5)), [], [], 1)],
+                [],
+                1
+              ),
+            ],
+            [
+              {
+                name: 'columnName',
+                aggregation: undefined,
+              },
+            ],
+            1
+          ),
+        },
         aggregationTypes: [],
         expandedGroups: [],
         preventExpansion: false,
@@ -245,24 +310,46 @@ describe('layoutPowerData', () => {
   });
 
   it('lays out a groupable two-column multi-cell table', async () => {
-    const columns: Array<VirtualColumn> = [
-      {
-        name: 'Column1',
-        blockId: 'A',
-        value: Column.fromValues([N(1), N(2), N(1)]),
-        type: { kind: 'number', unit: null },
-      },
-      {
-        name: 'Column2',
-        blockId: 'A',
-        value: Column.fromValues([N(4), N(5), N(6)]),
-        type: { kind: 'number', unit: null },
-      },
-    ];
-
     expect(
       await layoutPowerData({
-        columns,
+        tableName: 'tableName',
+        tree: {
+          type: {
+            kind: 'tree',
+            columnTypes: [
+              { kind: 'number', unit: null },
+              { kind: 'number', unit: null },
+            ],
+            columnNames: ['Column1', 'Column2'],
+          },
+          value: Value.Tree.from(
+            Value.UnknownValue,
+            [
+              Value.Tree.from(
+                Value.NumberValue.fromValue(N(1)),
+                [
+                  Value.Tree.from(Value.NumberValue.fromValue(N(4)), [], [], 1),
+                  Value.Tree.from(Value.NumberValue.fromValue(N(6)), [], [], 1),
+                ],
+                [],
+                2
+              ),
+              Value.Tree.from(
+                Value.NumberValue.fromValue(N(2)),
+                [Value.Tree.from(Value.NumberValue.fromValue(N(5)), [], [], 1)],
+                [],
+                1
+              ),
+            ],
+            [
+              {
+                name: 'columnName',
+                aggregation: undefined,
+              },
+            ],
+            1
+          ),
+        },
         aggregationTypes: [],
         expandedGroups: [],
         preventExpansion: false,

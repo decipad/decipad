@@ -1,6 +1,4 @@
-import { ColumnLike } from '@decipad/column';
 import type { Result, SerializedType, Value } from '@decipad/remote-computer';
-import { Comparable } from '@decipad/universal-compare';
 
 // Row layout
 
@@ -76,13 +74,6 @@ export interface Column {
   name: string;
   blockId?: string;
   type: SerializedType;
-}
-
-export interface VirtualColumn {
-  name: string;
-  blockId?: string;
-  type: SerializedType;
-  value: ColumnLike<Comparable>;
 }
 
 // Aggregations
