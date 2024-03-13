@@ -1,4 +1,5 @@
 import { AnnotationsContext } from '@decipad/react-contexts';
+import { tabletScreenQuery } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { useContext } from 'react';
 
@@ -13,6 +14,9 @@ const noCommentsStyles = css({
   height: 'calc(100vh - 81px)',
   display: 'flex',
   alignItems: 'center',
+  [tabletScreenQuery]: {
+    display: 'none',
+  },
 });
 
 const Annotations = () => {
