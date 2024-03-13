@@ -13,13 +13,13 @@ import {
   usePathMutatorCallback,
   useEnsureValidVariableName,
   useNodePath,
+  useGeneratedName,
 } from '@decipad/editor-hooks';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { useCallback, useContext, useRef } from 'react';
 import { useFocused } from 'slate-react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useVariableEditorContext } from './VariableEditorContext';
-import { useGeneratedName } from '../hooks/useGeneratedName';
 
 export const Caption: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_CAPTION) {

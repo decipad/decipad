@@ -11,8 +11,8 @@ import { useCallback } from 'react';
 
 type UseGeneratedNameProps = {
   element: AnyElement;
-  setIcon: (icon: UserIconKey) => void;
-  setColor: (color: AvailableSwatchColor) => void;
+  setIcon?: (icon: UserIconKey) => void;
+  setColor?: (color: AvailableSwatchColor) => void;
   setLabel: (label: string) => void;
 };
 
@@ -54,15 +54,20 @@ export const useGeneratedName = ({
       const generated: GeneratedName = JSON.parse(content);
       const { label, icon } = generated;
       setLabel(label);
-      if (userIconKeys.includes(icon)) setIcon(icon);
+      if (userIconKeys.includes(icon) && typeof setIcon === 'function') {
+        setIcon(icon);
+      }
 
-      // Randomly select a color to make it nicer
-      const swatchNames = Object.keys(colorSwatches);
-      setColor(
-        swatchNames[
-          Math.floor(Math.random() * swatchNames.length)
-        ] as AvailableSwatchColor
-      );
+      if (typeof setColor === 'function') {
+        // Randomly select a color to make it nicer
+        const swatchNames = Object.keys(colorSwatches);
+
+        setColor(
+          swatchNames[
+            Math.floor(Math.random() * swatchNames.length)
+          ] as AvailableSwatchColor
+        );
+      }
     } catch (e) {
       toast.error('Failed to generate a name');
     }

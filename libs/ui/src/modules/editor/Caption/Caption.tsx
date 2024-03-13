@@ -19,7 +19,7 @@ import {
   cssVar,
   display,
   easingTiming,
-  p13Bold,
+  p13Medium,
   p13Regular,
   p14Regular,
   placeholderOpacity,
@@ -58,7 +58,7 @@ const iconWrapperStyles = css({
   },
 });
 
-const aiButtonWrapperStyles = css(p13Bold, {
+const aiButtonWrapperStyles = css(p13Medium, {
   position: 'absolute',
   display: 'flex',
   alignItems: 'center',
@@ -125,7 +125,7 @@ const textBoxWrapper = css({
   borderRadius: '4px',
 
   '&:hover': {
-    backgroundColor: cssVar('backgroundSubdued'),
+    backgroundColor: cssVar('backgroundDefault'),
     button: {
       opacity: 1,
     },
