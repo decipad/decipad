@@ -47,12 +47,12 @@ export const layoutPowerData = async ({
       previousColumnTypes: [],
     });
 
-  const result = await Promise.all([
+  const result = [
     ...rootGroups,
     ...(totalGroup && !!aggregationTypes.filter((f) => f).length
       ? [totalGroup]
       : []),
-  ]);
+  ];
   const elapsedMs = Date.now() - start;
   editorStatsStore
     .getState()

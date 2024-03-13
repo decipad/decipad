@@ -39,8 +39,8 @@ export const generateGroups = async ({
       const subTree: Result.Result<'tree'> = buildResult(
         {
           kind: 'tree',
-          columnTypes: tree.type.columnTypes.slice(columnIndex + 1),
-          columnNames: tree.type.columnNames.slice(columnIndex + 1),
+          columnTypes: tree.type.columnTypes,
+          columnNames: tree.type.columnNames,
         },
         child
       );

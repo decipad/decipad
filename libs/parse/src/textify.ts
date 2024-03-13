@@ -36,16 +36,24 @@ export const textify = (
   if (typeof value === 'symbol') {
     return '?';
   }
-  switch (type.kind) {
-    case 'boolean':
-      return textifyBoolean(value as Result.Result<'boolean'>['value']);
-    case 'date':
-      return textifyDate(value as Result.Result<'date'>['value'], type);
-    case 'number':
-      return textifyNumber(value as Result.Result<'number'>['value'], type);
-    case 'string':
-      return stringify(value);
-    default:
-      return `<${type.kind}>`;
+  try {
+    switch (type.kind) {
+      case 'boolean':
+        return textifyBoolean(value as Result.Result<'boolean'>['value']);
+      case 'date':
+        return textifyDate(value as Result.Result<'date'>['value'], type);
+      case 'number':
+        return textifyNumber(value as Result.Result<'number'>['value'], type);
+      case 'string':
+        return stringify(value);
+      default:
+        return `<${type.kind}>`;
+    }
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('Error textifying', value, type);
+    // eslint-disable-next-line no-console
+    console.error(err);
+    return '<error>';
   }
 };
