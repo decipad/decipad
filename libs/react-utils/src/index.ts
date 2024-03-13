@@ -10,6 +10,7 @@ export * from './useActiveElement';
 export * from './useCanUseDom';
 export * from './useEventListener';
 export * from './useIntercom';
+export * from './useIsHovering';
 export * from './useLocalStorage';
 export * from './useMemoPath';
 export * from './useResolved';

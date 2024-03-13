@@ -14,6 +14,7 @@ import {
 } from '@decipad/language-types';
 import { validateColumnResult } from './validateColumnResult';
 import { Validate } from './types';
+import stringify from 'json-stringify-safe';
 
 const getTrue = (cond: boolean, failureMessage: string) => {
   if (cond) return true;
@@ -60,7 +61,10 @@ const validate: Validate = <
       break;
     }
     case 'string': {
-      getTrue(typeof value === 'string', 'panic: expected string');
+      getTrue(
+        typeof value === 'string',
+        `panic: expected string and got ${typeof value} (${stringify(value)})`
+      );
       break;
     }
     case 'date': {
