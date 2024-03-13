@@ -4,11 +4,14 @@ import { createContext } from 'react';
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
 >;
-
-export const AnnotationsContext = createContext<{
+type AnnotationsContextValue = {
   annotations: AnnotationArray;
   articleRef: React.RefObject<HTMLElement>;
   scenarioId: string | null;
   expandedBlockId: string | null;
   setExpandedBlockId: (id: string | null) => void;
-} | null>(null);
+};
+
+export const AnnotationsContext = createContext<AnnotationsContextValue | null>(
+  null
+);
