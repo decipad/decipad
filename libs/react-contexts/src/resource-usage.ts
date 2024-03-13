@@ -77,7 +77,7 @@ export const useResourceUsage = create<ResourceUsageStore>((set) => ({
       ...state,
       storage: {
         ...state.storage,
-        used: amount,
+        used: +amount.toFixed(2),
       },
     })),
   updateStorageLimit: (amount) =>

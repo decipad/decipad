@@ -44,7 +44,7 @@ const getAssistantConsumption = (usages: Maybe<ResourceUsage>[]) => {
 
 const getStorageConsumption = (usages: Maybe<ResourceUsage>[]) => {
   return usages.reduce((acc, usage) => {
-    if (usage?.resourceType === 'openai') {
+    if (usage?.resourceType === 'storage') {
       return acc + usage.consumption;
     }
     return acc;
@@ -62,7 +62,6 @@ export const useSyncResourceUsage = ({
 }: useSyncResourceUsageProps) => {
   const prevWorkspaceId = useRef<string | undefined>(undefined);
   const [
-    openai,
     updateAssistantUsage,
     updateAssistantLimit,
     updateStorageUsage,
@@ -70,7 +69,6 @@ export const useSyncResourceUsage = ({
     updateQueryUsage,
     updateQueryLimit,
   ] = useResourceUsage((state) => [
-    state.openai,
     state.updateAssistantUsage,
     state.updateAssistantLimit,
     state.updateStorageUsage,
@@ -131,7 +129,5 @@ export const useSyncResourceUsage = ({
     workspaceSubscription,
     resourceUsages,
     executedQuery,
-    openai.used,
-    openai.limit,
   ]);
 };
