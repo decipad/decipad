@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import capitalize from 'lodash.capitalize';
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { FC, useCallback, useEffect, useState } from 'react';
 import { Divider, MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
 import { Aggregate, Caret, Cluster, Trash } from '../../../icons';
 import { cssVar } from '../../../primitives';
@@ -77,47 +77,6 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
       setSubMenuOpened(false);
     }
   }, [rootMenuListOpened, subMenuOpened]);
-
-  const filterValues = useMemo(() => {
-    const values = new Set(selectedFilter?.valueOrValues);
-    if (type.kind === 'string') {
-      columns?.[columnIndex!].value.forEach((value) => {
-        if (value) {
-          values.add(value.toString());
-        }
-      });
-    }
-    return Array.from(values);
-  }, [columnIndex, columns, selectedFilter?.valueOrValues, type.kind]);
-
-  const setFilter = (value: string | undefined) => {
-    if (!value) {
-      onFilterChange(undefined);
-    } else if (
-      type.kind === 'string' &&
-      (selectedFilter?.operation === 'in' || selectedFilter == null)
-    ) {
-      const remove = selectedFilter?.valueOrValues.some(
-        (v) => v.toString() === value
-      );
-      if (remove) {
-        onFilterChange({
-          operation: 'in',
-          valueOrValues:
-            selectedFilter?.valueOrValues?.filter(
-              (v) => v.toString() !== value.toString()
-            ) || [],
-        });
-      } else {
-        onFilterChange({
-          operation: 'in',
-          valueOrValues: selectedFilter?.valueOrValues?.concat(value) || [
-            value,
-          ],
-        });
-      }
-    }
-  };
 
   return (
     <MenuList
@@ -203,7 +162,7 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
       <DataViewColumnMenuFilter
         subMenuOpened={subMenuOpened}
         setSubMenuOpened={setSubMenuOpened}
-        setFilter={setFilter}
+        onFilterChange={onFilterChange}
         selectedFilter={selectedFilter}
         type={type}
         columns={columns}

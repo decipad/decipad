@@ -3,55 +3,68 @@ import {
   MenuItem,
   TriggerMenuItem,
   MenuList,
-  DropdownMenu,
   SelectItems,
 } from '../../../shared';
-import { Caret, Cluster } from '../../../icons';
+import { Cluster } from '../../../icons';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { SubMenu, Column } from './DataViewColumnMenu';
 import { FC, useMemo, useState } from 'react';
 import { DataViewFilter, TableCellType } from '@decipad/editor-types';
-import { css } from '@emotion/react';
-import { Trigger } from '@radix-ui/react-dropdown-menu';
 
 type DataViewColumnMenuFilterProps = {
   subMenuOpened: SubMenu | false;
   setSubMenuOpened: (subMenu: SubMenu | false) => void;
-  setFilter: (value: string | undefined) => void;
   selectedFilter?: DataViewFilter;
   type: TableCellType;
   columns: Column[] | undefined;
   columnIndex: number | undefined;
+  onFilterChange: (filter: DataViewFilter | undefined) => void;
 };
-
-const outterCellStyles = css({
-  display: 'flex',
-  alignItems: 'center',
-  width: '100%',
-});
-
-const caretStyles = css({ width: 16, height: 16, marginLeft: 'auto' });
 
 const StringFilter: FC<DataViewColumnMenuFilterProps> = ({
   subMenuOpened,
   setSubMenuOpened,
-  setFilter,
   selectedFilter,
   columns,
   columnIndex,
   type,
+  onFilterChange,
 }) => {
+  const setFilter = (value: string | undefined) => {
+    if (!value) {
+      onFilterChange(undefined);
+    } else if (selectedFilter?.operation === 'in' || selectedFilter == null) {
+      const remove = selectedFilter?.valueOrValues.some(
+        (v) => v.toString() === value
+      );
+      if (remove) {
+        onFilterChange({
+          operation: 'in',
+          valueOrValues:
+            selectedFilter?.valueOrValues?.filter(
+              (v) => v.toString() !== value.toString()
+            ) || [],
+        });
+      } else {
+        onFilterChange({
+          operation: 'in',
+          valueOrValues: selectedFilter?.valueOrValues?.concat(value) || [
+            value,
+          ],
+        });
+      }
+    }
+  };
+
   const filterValues = useMemo(() => {
     const values = new Set(selectedFilter?.valueOrValues);
-    if (type.kind === 'string') {
-      columns?.[columnIndex!].value.forEach((value) => {
-        if (value) {
-          values.add(value.toString());
-        }
-      });
-    }
+    columns?.[columnIndex!].value.forEach((value) => {
+      if (value) {
+        values.add(value.toString());
+      }
+    });
     return Array.from(values);
-  }, [columnIndex, columns, selectedFilter?.valueOrValues, type.kind]);
+  }, [columnIndex, columns, selectedFilter?.valueOrValues]);
 
   return (
     <MenuList
@@ -89,7 +102,6 @@ const StringFilter: FC<DataViewColumnMenuFilterProps> = ({
 const NumberFilter: FC<DataViewColumnMenuFilterProps> = ({
   subMenuOpened,
   setSubMenuOpened,
-  setFilter,
   selectedFilter,
   type,
   columns,
@@ -139,11 +151,11 @@ const NumberFilter: FC<DataViewColumnMenuFilterProps> = ({
 export const DataViewColumnMenuFilter: FC<DataViewColumnMenuFilterProps> = ({
   subMenuOpened,
   setSubMenuOpened,
-  setFilter,
   selectedFilter,
   type,
   columns,
   columnIndex,
+  onFilterChange,
 }) => {
   if (!columns || columnIndex == null || !columns[columnIndex]) {
     return null;
@@ -154,11 +166,11 @@ export const DataViewColumnMenuFilter: FC<DataViewColumnMenuFilterProps> = ({
       <StringFilter
         subMenuOpened={subMenuOpened}
         setSubMenuOpened={setSubMenuOpened}
-        setFilter={setFilter}
         selectedFilter={selectedFilter}
         type={type}
         columns={columns}
         columnIndex={columnIndex}
+        onFilterChange={onFilterChange}
       />
     );
   }
@@ -168,11 +180,11 @@ export const DataViewColumnMenuFilter: FC<DataViewColumnMenuFilterProps> = ({
       <NumberFilter
         subMenuOpened={subMenuOpened}
         setSubMenuOpened={setSubMenuOpened}
-        setFilter={setFilter}
         selectedFilter={selectedFilter}
         type={type}
         columns={columns}
         columnIndex={columnIndex}
+        onFilterChange={onFilterChange}
       />
     );
   }
