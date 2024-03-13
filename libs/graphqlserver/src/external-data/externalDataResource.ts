@@ -6,7 +6,6 @@ import { nanoid } from 'nanoid';
 import {
   ExternalDataSource,
   ExternalDataSourceCreateInput,
-  ExternalDataSourceDataLink,
   ExternalDataSourceUpdateInput,
   ExternalProvider,
 } from '@decipad/graphqlserver-types';

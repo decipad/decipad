@@ -78,6 +78,12 @@ extend type Mutation {
     dataSource: ExternalDataSourceCreateInput!
   ): ExternalDataSource
 
+  createExternalDataLink(
+    externalDataId: String!
+    name: String!
+    url: String!
+  ): ExternalDataSourceDataLink
+
   removeExternalDataSource(id: ID!): Boolean
 
   updateExternalDataSource(

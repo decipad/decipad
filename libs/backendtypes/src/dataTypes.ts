@@ -215,6 +215,7 @@ export interface ExternalDataSource extends ExternalDataSourceCreateInput {
 }
 
 export interface ExternalDataSourceDataLinks extends TableRecordIdentifier {
+  resource_uri: string;
   name: string;
   url: string;
 }
