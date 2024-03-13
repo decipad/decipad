@@ -4,6 +4,7 @@ import { CodeResult } from '../CodeResult/CodeResult';
 import { SubMenu, Column } from './DataViewColumnMenu';
 import { FC, useMemo, useState } from 'react';
 import {
+  DataViewDateOperation,
   DataViewFilter,
   DataViewNumberOperation,
   TableCellType,
@@ -112,15 +113,16 @@ const NumberFilter: FC<DataViewColumnMenuFilterProps> = ({
     gt: 'Greater than',
     lt: 'Less than',
   };
-  const [filterMode, setFilterMode] = useState<
-    DataViewNumberOperation | undefined
-  >(selectedFilter?.operation as DataViewNumberOperation);
+  const [filterMode] = useState<DataViewNumberOperation | undefined>(
+    selectedFilter?.operation as DataViewNumberOperation
+  );
 
   const setFilter = (value: number | undefined) => {
-    if (value == null || filterMode == null) {
-      return;
+    if (value == null && filterMode == null) {
+      onFilterChange(undefined);
+    } else {
+      onFilterChange({ operation: filterMode!, valueOrValues: value });
     }
-    onFilterChange({ operation: filterMode!, valueOrValues: value });
   };
 
   return (
@@ -145,21 +147,22 @@ const NumberFilter: FC<DataViewColumnMenuFilterProps> = ({
         }
       >
         <MenuItem
-          onSelect={() => setFilterMode(undefined)}
-          selected={!filterMode}
+          onSelect={() => {
+            onFilterChange(undefined);
+          }}
+          selected={filterMode == null}
         >
           No Filter
         </MenuItem>
         {Object.entries(filterModes).map(([operation, label]) => (
           <MenuItem
             key={operation}
-            onSelect={() => {
+            onSelect={() =>
               onFilterChange({
                 ...selectedFilter,
                 operation: operation as DataViewNumberOperation,
-              } as DataViewFilter);
-              setFilterMode(operation as DataViewNumberOperation);
-            }}
+              } as DataViewFilter)
+            }
             selected={filterMode === operation}
           >
             {label}
@@ -181,14 +184,94 @@ const NumberFilter: FC<DataViewColumnMenuFilterProps> = ({
   );
 };
 
-export const DataViewColumnMenuFilter: FC<DataViewColumnMenuFilterProps> = ({
+const DateFilter: FC<DataViewColumnMenuFilterProps> = ({
   subMenuOpened,
   setSubMenuOpened,
   selectedFilter,
+  onFilterChange,
+}) => {
+  const [open, setOpen] = useState(false);
+  const filterModes: Record<DataViewDateOperation, string> = {
+    eq: 'Equal',
+    ne: 'Not Equal',
+    bt: 'Between',
+  };
+  const [filterMode] = useState<DataViewDateOperation | undefined>(
+    selectedFilter?.operation as DataViewDateOperation
+  );
+
+  const setFilter = (value: string | [string, string] | undefined) => {
+    if (value == null || filterMode == null || filterMode === 'bt') {
+      return;
+    }
+
+    onFilterChange({
+      operation: filterMode!,
+      valueOrValues: value as string,
+    });
+  };
+
+  return (
+    <MenuList
+      key="filter"
+      open={subMenuOpened === 'filter'}
+      onChangeOpen={(o) => {
+        if (o) {
+          setSubMenuOpened('filter');
+        }
+      }}
+      itemTrigger={<TriggerMenuItem icon={<Cluster />}>Filter</TriggerMenuItem>}
+    >
+      <MenuList
+        key="filter-date-type"
+        open={open}
+        onChangeOpen={setOpen}
+        itemTrigger={
+          <TriggerMenuItem>
+            {(filterMode && filterModes[filterMode]) || 'No Filter'}
+          </TriggerMenuItem>
+        }
+      >
+        <MenuItem
+          onSelect={() => onFilterChange(undefined)}
+          selected={filterMode == null}
+        >
+          No Filter
+        </MenuItem>
+        {Object.entries(filterModes).map(([operation, label]) => (
+          <MenuItem
+            key={operation}
+            onSelect={() =>
+              onFilterChange({
+                ...selectedFilter,
+                operation: operation as DataViewDateOperation,
+              } as DataViewFilter)
+            }
+            selected={filterMode === operation}
+          >
+            {label}
+          </MenuItem>
+        ))}
+      </MenuList>
+      {filterMode !== 'bt' && filterMode != null ? (
+        <>
+          <Divider />
+          <FilterInput
+            value={selectedFilter?.valueOrValues as string}
+            inputType="date"
+            onChange={(value) => setFilter(value)}
+          />
+        </>
+      ) : null}
+    </MenuList>
+  );
+};
+
+export const DataViewColumnMenuFilter: FC<DataViewColumnMenuFilterProps> = ({
   type,
   columns,
   columnIndex,
-  onFilterChange,
+  ...props
 }) => {
   if (!columns || columnIndex == null || !columns[columnIndex]) {
     return null;
@@ -197,13 +280,10 @@ export const DataViewColumnMenuFilter: FC<DataViewColumnMenuFilterProps> = ({
   if (type.kind === 'string') {
     return (
       <StringFilter
-        subMenuOpened={subMenuOpened}
-        setSubMenuOpened={setSubMenuOpened}
-        selectedFilter={selectedFilter}
         type={type}
         columns={columns}
         columnIndex={columnIndex}
-        onFilterChange={onFilterChange}
+        {...props}
       />
     );
   }
@@ -211,13 +291,21 @@ export const DataViewColumnMenuFilter: FC<DataViewColumnMenuFilterProps> = ({
   if (type.kind === 'number') {
     return (
       <NumberFilter
-        subMenuOpened={subMenuOpened}
-        setSubMenuOpened={setSubMenuOpened}
-        selectedFilter={selectedFilter}
         type={type}
         columns={columns}
         columnIndex={columnIndex}
-        onFilterChange={onFilterChange}
+        {...props}
+      />
+    );
+  }
+
+  if (type.kind === 'date') {
+    return (
+      <DateFilter
+        type={type}
+        columns={columns}
+        columnIndex={columnIndex}
+        {...props}
       />
     );
   }

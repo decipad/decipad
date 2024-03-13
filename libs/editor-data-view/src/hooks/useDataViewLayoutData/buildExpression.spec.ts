@@ -175,3 +175,69 @@ it('filter number field with lt operation', async () => {
 
   expect(result2.value).toMatchObject([N(1)]);
 });
+
+it('filter date field with eq operation', async () => {
+  const columns: Column[] = [
+    {
+      blockId: 'Column2',
+      type: { kind: 'date', date: 'day' },
+      value: [1138752000000n, 1138838400000n, 1138924800000n],
+      name: 'Column2',
+    },
+  ];
+
+  const result = await runCode(`
+    Table = { Column1 = ["a","b","c"], Column2 = [date(2006-02-01),date(2006-02-02),date(2006-02-03)] }
+    ${buildExpression('Table', 'Column2', [{ operation: 'eq' }], columns)}
+    `);
+  expect(result.value).toMatchObject([
+    1138752000000n,
+    1138838400000n,
+    1138924800000n,
+  ]);
+
+  const result2 = await runCode(`
+    Table = { Column1 = ["a","b","c"], Column2 = [date(2006-02-01),date(2006-02-02),date(2006-02-03)] }
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'eq', valueOrValues: '2006-02-02' }],
+      columns
+    )}
+    `);
+
+  expect(result2.value).toMatchObject([1138838400000n]);
+});
+
+it('filter date field with ne operation', async () => {
+  const columns: Column[] = [
+    {
+      blockId: 'Column2',
+      type: { kind: 'date', date: 'day' },
+      value: [1138752000000n, 1138838400000n, 1138924800000n],
+      name: 'Column2',
+    },
+  ];
+
+  const result = await runCode(`
+    Table = { Column1 = ["a","b","c"], Column2 = [date(2006-02-01),date(2006-02-02),date(2006-02-03)] }
+    ${buildExpression('Table', 'Column2', [{ operation: 'ne' }], columns)}
+    `);
+  expect(result.value).toMatchObject([
+    1138752000000n,
+    1138838400000n,
+    1138924800000n,
+  ]);
+
+  const result2 = await runCode(`
+    Table = { Column1 = ["a","b","c"], Column2 = [date(2006-02-01),date(2006-02-02),date(2006-02-03)] }
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'ne', valueOrValues: '2006-02-02' }],
+      columns
+    )}
+    `);
+
+  expect(result2.value).toMatchObject([1138752000000n, 1138924800000n]);
+});

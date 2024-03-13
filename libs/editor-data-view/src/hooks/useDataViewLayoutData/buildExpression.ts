@@ -32,15 +32,24 @@ export const buildExpression = (
           .join(' or ')})`
       );
     } else if (
-      column.type.kind === 'number' &&
+      ['date', 'number'].includes(column.type.kind) &&
       ['eq', 'ne', 'lt', 'gt'].includes(filter?.operation) &&
-      filter.valueOrValues
+      filter.valueOrValues != null
     ) {
-      columnFilters.push(
-        `${tableName}.${column.name} ${operatorMap[filter.operation]} ${
-          filter.valueOrValues
-        }`
-      );
+      if (column.type.kind === 'number') {
+        columnFilters.push(
+          `${tableName}.${column.name} ${operatorMap[filter.operation]} ${
+            filter.valueOrValues
+          }`
+        );
+      }
+      if (column.type.kind === 'date') {
+        columnFilters.push(
+          `${tableName}.${column.name} ${operatorMap[filter.operation]} date(${
+            filter.valueOrValues
+          })`
+        );
+      }
     }
   }
 

@@ -53,6 +53,7 @@ export interface DataViewElement extends BaseElement {
 
 export type DataViewStringOperation = 'in';
 export type DataViewNumberOperation = 'eq' | 'ne' | 'lt' | 'gt';
+export type DataViewDateOperation = 'eq' | 'ne' | 'bt';
 export type DataViewFilter =
   | {
       operation: DataViewStringOperation;
@@ -61,4 +62,12 @@ export type DataViewFilter =
   | {
       operation: DataViewNumberOperation;
       valueOrValues?: number;
+    }
+  | {
+      operation: Exclude<DataViewDateOperation, 'bt'>;
+      valueOrValues?: string;
+    }
+  | {
+      operation: 'bt';
+      valueOrValues?: [string, string];
     };

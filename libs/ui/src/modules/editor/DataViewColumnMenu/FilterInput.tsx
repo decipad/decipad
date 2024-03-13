@@ -40,10 +40,10 @@ const inputStyles = css(p13Medium, {
 });
 
 interface FilterInputProps {
-  readonly value?: number | undefined;
+  readonly value?: number | string | undefined;
   readonly onSelect?: (value: number | undefined) => void;
   readonly placeholder?: string;
-  readonly inputType?: 'number' | undefined;
+  readonly inputType?: 'number' | 'date' | undefined;
   readonly onChange?: (value: string | undefined) => void;
 }
 
