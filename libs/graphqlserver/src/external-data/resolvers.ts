@@ -127,6 +127,20 @@ const resolvers: Resolvers = {
     },
     dataUrl: (d) => dataUrlFor(d),
     authUrl: (d) => authUrlFor(d),
+
+    async dataLinks(externalData) {
+      const data = await tables();
+
+      return data.externaldatasourcedatalinks
+        .query({
+          IndexName: 'byResource',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
+          ExpressionAttributeValues: {
+            ':resource_uri': externalData.id,
+          },
+        })
+        .then((r) => r.Items);
+    },
   },
 };
 

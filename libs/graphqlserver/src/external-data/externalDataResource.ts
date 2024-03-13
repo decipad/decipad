@@ -6,6 +6,7 @@ import { nanoid } from 'nanoid';
 import {
   ExternalDataSource,
   ExternalDataSourceCreateInput,
+  ExternalDataSourceDataLink,
   ExternalDataSourceUpdateInput,
   ExternalProvider,
 } from '@decipad/graphqlserver-types';
@@ -22,9 +23,8 @@ const isDatabaseSource = new Set<ExternalProvider>([
 
 function baseUrlFor(externalDataSource: ExternalDataSource): string {
   const { urlBase, apiPathBase } = app();
-  return `${urlBase}${apiPathBase}/externaldatasources/${
-    isDatabaseSource.has(externalDataSource.provider) ? 'db/' : ''
-  }${externalDataSource.id}`;
+  return `${urlBase}${apiPathBase}/externaldatasources/${isDatabaseSource.has(externalDataSource.provider) ? 'db/' : ''
+    }${externalDataSource.id}`;
 }
 
 export function dataUrlFor(externalDataSource: ExternalDataSource): string {
@@ -50,9 +50,11 @@ export const externalDataResource = Resource<
         ...omit(record, 'workspace_id'),
         owner: 'WORKSPACE',
         ownerId: record.workspace_id,
+
         // Sub resolvers will find these.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         access: {} as any,
+        dataLinks: [],
         keys: [],
       };
     }
@@ -62,9 +64,11 @@ export const externalDataResource = Resource<
         ...record,
         owner: 'PAD',
         ownerId: record.padId,
+
         // Sub resolvers will find these.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         access: {} as any,
+        dataLinks: [],
         keys: [],
       };
     }
