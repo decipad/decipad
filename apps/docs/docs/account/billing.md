@@ -7,13 +7,13 @@ pagination_next: null
 
 Decipad offers four plan types: Free, Personal, Team and Enterprise.
 
-To find what is included in each plan, visit [the pricing page](https://www.decipad.com/billing).
+To find what is included in each plan, visit [the pricing page](https://www.decipad.com/pricing).
 
 ## Adding Workspace Seats
 
 All workspaces have unlimited reader seats. On Premium plans, some seats are included up to a limit, after that limit, each adittional seat is charged.
 
-Check [the pricing page](https://www.decipad.com/billing) for more information.
+Check [the pricing page](https://www.decipad.com/pricing) for more information.
 
 ## Updating Payment & Billing Info
 
