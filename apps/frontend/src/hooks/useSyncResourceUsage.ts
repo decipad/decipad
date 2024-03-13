@@ -12,9 +12,10 @@ type useSyncResourceUsageProps = {
   workspaceSubscription?: Maybe<Partial<WorkspaceSubscription>>;
   resourceUsages?: Maybe<ResourceUsage>[];
 };
-/*
+
+/**
  * This hook is used to sync the resource usage with the database.
- * All of the ugliest logic to do this this belongs here, isolated from good code.
+ * All of the ugliest logic to do this this belongs here, isolated from other parts of code.
  */
 export const useSyncResourceUsage = ({
   workspaceId,
@@ -38,30 +39,32 @@ export const useSyncResourceUsage = ({
     let promptTokens = 0;
     let completionTokens = 0;
 
-    (resourceUsages ?? [])
-      .filter((u) => u?.resourceType === 'openai')
-      .forEach((u) => {
-        if (u?.id.includes('prompt')) {
-          promptTokens = u.consumption;
-        }
+    if (resourceUsages) {
+      resourceUsages
+        .filter((u) => u?.resourceType === 'openai')
+        .forEach((u) => {
+          if (u?.id.includes('prompt')) {
+            promptTokens = u.consumption;
+          }
 
-        if (u?.id.includes('completion')) {
-          completionTokens = u.consumption;
-        }
+          if (u?.id.includes('completion')) {
+            completionTokens = u.consumption;
+          }
 
-        if (u?.id.includes('extra-credits')) {
-          extraTokens += getDefined(
-            u.originalAmount,
-            'extra credit records always have `originalAmount`'
-          );
-        }
-      });
+          if (u?.id.includes('extra-credits')) {
+            extraTokens += getDefined(
+              u.originalAmount,
+              'extra credit records always have `originalAmount`'
+            );
+          }
+        });
+    }
 
     /* we only want to update the usage with the DB values when the user refreshes the page OR
      * if the workspace Id has changed
      */
     if (
-      (openai.used == null && openai.limit == null) ||
+      (!openai.used && !openai.limit) ||
       prevWorkspaceId.current !== workspaceId
     ) {
       updateAssistantUsage({
