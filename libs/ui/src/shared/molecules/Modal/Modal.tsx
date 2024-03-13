@@ -2,8 +2,8 @@
 import { FC, ReactNode, useCallback, useState } from 'react';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import * as Styled from './styles';
 import { Close } from 'libs/ui/src/icons';
+import * as Styled from './styles';
 
 type ModalContentProps = {
   readonly children?: ReactNode | ReactNode[];
@@ -69,6 +69,7 @@ const UncontrolledModal = ({
   title,
   defaultOpen,
   size = 'md',
+
   stickyToTopProps = {},
   modal = true,
   onClose,
@@ -116,6 +117,7 @@ const ControlledModal = ({
   stickyToTopProps = {},
   size = 'md',
   modal = true,
+
   open,
   onOpenChange,
   defaultOpen,

@@ -780,8 +780,19 @@ export class Notebook {
    * await notebook.addDatePickerWidget();
    * ```
    */
-  async addDatePickerWidget() {
-    this.addBlock('datepicker');
+  async addDatePickerWidget(name?: string) {
+    await this.addBlock('datepicker');
+
+    if (name) {
+      await this.page
+        .locator('[data-testid="widget-caption"] >> text=/Input/')
+        .last()
+        .dblclick();
+
+      await this.page.keyboard.press('Backspace');
+
+      await this.page.keyboard.type(name);
+    }
   }
 
   /**
@@ -920,8 +931,9 @@ export class Notebook {
   async openImageUploader() {
     this.addBlock('upload-image');
     await expect(async () => {
-      await expect(this.page.getByText('Insert image')).toBeVisible();
+      await expect(this.page.getByText('Add an image')).toBeVisible();
     }, `Embed Image modal didn't open`).toPass();
+    await this.page.getByTestId('upload-file-tab').click();
   }
 
   /**
