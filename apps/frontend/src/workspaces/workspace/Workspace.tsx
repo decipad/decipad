@@ -190,6 +190,8 @@ const Workspace: FC = () => {
     [workspacesMeta]
   );
 
+  console.log(currentWorkspace);
+
   useSyncResourceUsage({
     workspaceId: currentWorkspace?.id ?? undefined,
     workspaceSubscription: currentWorkspace?.workspaceSubscription ?? undefined,
