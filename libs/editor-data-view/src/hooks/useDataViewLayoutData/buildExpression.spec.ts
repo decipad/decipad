@@ -36,7 +36,7 @@ describe('buildExpression', () => {
     expect(result.value).toMatchObject([N(1.2), N(4.6), N(7.9)]);
   });
 
-  it('filter string field', async () => {
+  it('filter string field with in operation', async () => {
     const columns: Column[] = [
       {
         blockId: 'Column1',
@@ -45,28 +45,133 @@ describe('buildExpression', () => {
         name: 'Column1',
       },
     ];
+    const filters = [{ operation: 'in', valueOrValues: ['a', 'b'] }];
     const result = await runCode(`
       Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
-      ${buildExpression(
-        'Table',
-        'Column1',
-        [{ operation: 'in', valueOrValues: ['a', 'b'] }],
-        columns,
-        undefined
-      )}
+      ${buildExpression('Table', 'Column1', filters as any, columns, undefined)}
     `);
     expect(result.value).toMatchObject(['a', 'b']);
 
     const result2 = await runCode(`
       Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
-      ${buildExpression(
-        'Table',
-        'Column2',
-        [{ operation: 'in', valueOrValues: ['a', 'b'] }],
-        columns,
-        undefined
-      )}
+      ${buildExpression('Table', 'Column2', filters as any, columns, undefined)}
     `);
     expect(result2.value).toMatchObject([N(1), N(2)]);
   });
+});
+
+it('filter number field with eq operation', async () => {
+  const columns: Column[] = [
+    {
+      blockId: 'Column2',
+      type: { kind: 'number' },
+      value: [N(1), N(2), N(3)],
+      name: 'Column2',
+    },
+  ];
+
+  const result = await runCode(`
+    Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
+    ${buildExpression('Table', 'Column2', [{ operation: 'eq' }], columns)}
+    `);
+  expect(result.value).toMatchObject([N(1), N(2), N(3)]);
+
+  const result2 = await runCode(`
+    Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'eq', valueOrValues: 1 }],
+      columns
+    )}
+    `);
+
+  expect(result2.value).toMatchObject([N(1)]);
+});
+
+it('filter number field with ne operation', async () => {
+  const columns: Column[] = [
+    {
+      blockId: 'Column2',
+      type: { kind: 'number' },
+      value: [N(1), N(2), N(3)],
+      name: 'Column2',
+    },
+  ];
+
+  const result = await runCode(`
+    Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
+    ${buildExpression('Table', 'Column2', [{ operation: 'ne' }], columns)}
+    `);
+  expect(result.value).toMatchObject([N(1), N(2), N(3)]);
+
+  const result2 = await runCode(`
+    Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'ne', valueOrValues: 2 }],
+      columns
+    )}
+    `);
+
+  expect(result2.value).toMatchObject([N(1), N(3)]);
+});
+
+it('filter number field with gt operation', async () => {
+  const columns: Column[] = [
+    {
+      blockId: 'Column2',
+      type: { kind: 'number' },
+      value: [N(1), N(2), N(3)],
+      name: 'Column2',
+    },
+  ];
+
+  const result = await runCode(`
+    Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
+    ${buildExpression('Table', 'Column2', [{ operation: 'gt' }], columns)}
+    `);
+  expect(result.value).toMatchObject([N(1), N(2), N(3)]);
+
+  const result2 = await runCode(`
+    Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'gt', valueOrValues: 2 }],
+      columns
+    )}
+    `);
+
+  expect(result2.value).toMatchObject([N(3)]);
+});
+
+it('filter number field with lt operation', async () => {
+  const columns: Column[] = [
+    {
+      blockId: 'Column2',
+      type: { kind: 'number' },
+      value: [N(1), N(2), N(3)],
+      name: 'Column2',
+    },
+  ];
+
+  const result = await runCode(`
+    Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
+    ${buildExpression('Table', 'Column2', [{ operation: 'lt' }], columns)}
+    `);
+  expect(result.value).toMatchObject([N(1), N(2), N(3)]);
+
+  const result2 = await runCode(`
+    Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'lt', valueOrValues: 2 }],
+      columns
+    )}
+    `);
+
+  expect(result2.value).toMatchObject([N(1)]);
 });

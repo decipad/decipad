@@ -1,6 +1,13 @@
 import { DataViewFilter } from '@decipad/editor-types';
 import { Column } from '../../types';
 
+const operatorMap: Record<string, string> = {
+  eq: '==',
+  ne: '!=',
+  lt: '<',
+  gt: '>',
+};
+// might be able to just remove gt and lt and just use between with two text boxex, if either aren't supplied they don't take effect
 export const buildExpression = (
   tableName: string,
   columnName: string,
@@ -18,12 +25,21 @@ export const buildExpression = (
     if (!filter) {
       continue;
     }
-
-    if (filter?.operation === 'in' && column.type.kind === 'string') {
+    if (column.type.kind === 'string' && filter?.operation === 'in') {
       columnFilters.push(
         `(${filter.valueOrValues
           .map((value) => `${tableName}.${column.name} == "${value}"`)
           .join(' or ')})`
+      );
+    } else if (
+      column.type.kind === 'number' &&
+      ['eq', 'ne', 'lt', 'gt'].includes(filter?.operation) &&
+      filter.valueOrValues
+    ) {
+      columnFilters.push(
+        `${tableName}.${column.name} ${operatorMap[filter.operation]} ${
+          filter.valueOrValues
+        }`
       );
     }
   }
