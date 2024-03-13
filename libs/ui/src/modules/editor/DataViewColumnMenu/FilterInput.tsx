@@ -1,9 +1,23 @@
 import { css } from '@emotion/react';
 import { FC, useRef } from 'react';
 import { MenuItem } from '../../../shared';
-import { cssVar, p13Medium } from '../../../primitives';
+import { cssVar, p12Medium, p13Medium } from '../../../primitives';
 import { menu } from '../../../styles';
 import { noop } from '@decipad/utils';
+
+const buttonStyles = css(p12Medium, {
+  ':disabled': {
+    color: cssVar('textDisabled'),
+    cursor: 'not-allowed',
+  },
+  ':hover, :focus': {
+    background: cssVar('backgroundHeavy'),
+  },
+
+  borderRadius: '6px',
+  margin: '2px',
+  padding: '4px 8px',
+});
 
 const menuItemStyles = css({
   background: cssVar('backgroundMain'),
@@ -64,6 +78,10 @@ export const FilterInput: FC<FilterInputProps> = ({
           type={inputType}
           onChange={(e) => onChange(e.target.value)}
         />
+
+        <button css={buttonStyles} onClick={() => onChange(undefined)}>
+          Clear
+        </button>
       </div>
     </MenuItem>
   );
