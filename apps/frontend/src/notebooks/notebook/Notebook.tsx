@@ -7,6 +7,7 @@ import { DocSyncEditor } from '@decipad/docsync';
 import {
   useFinishOnboarding,
   useGetNotebookAnnotationsQuery,
+  useGetNotebookMetaQuery,
 } from '@decipad/graphql-client';
 import {
   ComputerContextProvider,
@@ -14,6 +15,7 @@ import {
   EditorChangeContextProvider,
   useAiCreditsStore,
   AnnotationsContext,
+  useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import {
@@ -23,7 +25,7 @@ import {
   AddCreditsModal,
   useSetCssVarWidth,
 } from '@decipad/ui';
-import { FC, Suspense, createContext, useEffect, useState } from 'react';
+import { FC, Suspense, createContext, useState, useEffect } from 'react';
 import { Subject } from 'rxjs';
 import { ErrorPage, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
@@ -49,6 +51,20 @@ export const Notebook: FC = () => {
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
   const [computer, setComputer] = useState<RemoteComputer>(getRemoteComputer());
   const [error, setError] = useState<Error | undefined>(undefined);
+
+  const { setWorkspacePlan } = useNotebookMetaData();
+
+  const [{ data: notebookMetadaData }] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
+
+  useEffect(() => {
+    setWorkspacePlan(notebookMetadaData?.getPadById?.workspace?.plan || 'free');
+  }, [
+    notebookId,
+    notebookMetadaData?.getPadById?.workspace?.plan,
+    setWorkspacePlan,
+  ]);
 
   useAnimateMutations();
   useFinishOnboarding();
