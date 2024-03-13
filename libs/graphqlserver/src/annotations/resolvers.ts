@@ -2,12 +2,11 @@ import { AnnotationRecord } from '@decipad/backendtypes';
 import { Resolvers } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 const resolvers: Resolvers = {
   Query: {
     getAnnotationsByPadId: async (_, { padId }, context) => {
-      if (!context.user && !isFlagEnabled('ENABLE_SCENARIOS')) {
+      if (!context.user) {
         throw new Error('User not authenticated');
       }
       const data = await tables();
