@@ -3,3 +3,19 @@ mutation CreateExternalDataSource($dataSource: ExternalDataSourceCreateInput!) {
     ...ExternalDataSourceFragment
   }
 }
+
+mutation CreateExternalDataLink(
+  $externalDataId: String!
+  $name: String!
+  $url: String!
+) {
+  createExternalDataLink(
+    externalDataId: $externalDataId
+    name: $name
+    url: $url
+  ) {
+    id
+    name
+    url
+  }
+}

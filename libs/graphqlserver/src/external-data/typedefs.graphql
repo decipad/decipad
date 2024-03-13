@@ -57,13 +57,13 @@ type ExternalDataSource {
   authUrl: String
   externalId: String
 
+  owner: ExternalDataSourceOwnership!
+  ownerId: String!
+
   access: ResourceAccess!
   keys: [ExternalKey!]!
 
   dataLinks: [ExternalDataSourceDataLink!]!
-
-  owner: ExternalDataSourceOwnership!
-  ownerId: String!
 }
 
 extend type Query {

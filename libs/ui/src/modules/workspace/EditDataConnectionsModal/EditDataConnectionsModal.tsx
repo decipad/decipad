@@ -43,6 +43,9 @@ export const EditDataConnectionsModal: React.FC<
               case 'connections':
                 navigate(connections.sqlConnections({}).$);
                 break;
+              case 'services':
+                navigate(connections.services({}).$);
+                break;
               default:
                 console.warn('This tab is not available');
                 break;
@@ -68,6 +71,13 @@ export const EditDataConnectionsModal: React.FC<
               name="connections"
               trigger={{
                 label: 'SQL',
+                disabled: false,
+              }}
+            />
+            <TabsTrigger
+              name="services"
+              trigger={{
+                label: 'Services',
                 disabled: false,
               }}
             />
