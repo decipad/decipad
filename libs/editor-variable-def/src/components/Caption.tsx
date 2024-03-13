@@ -42,15 +42,14 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
     [editor, path]
   );
 
-  const { generate } = useGeneratedName({
+  const { generate, cancel } = useGeneratedName({
     element,
     setIcon,
     setLabel,
-    setColor,
   });
 
   // Captions are not editable in read mode.
-  const isEditable = !useIsEditorReadOnly();
+  const readOnly = useIsEditorReadOnly();
   const { color } = useVariableEditorContext();
 
   // ensure variable name is unique
@@ -83,17 +82,19 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
   const caption = (
     <div
       {...attributes}
-      contentEditable={isEditable}
+      contentEditable={!readOnly}
       suppressContentEditableWarning
       data-testid="widget-caption"
     >
       <UICaption
         color={color}
+        readOnly={readOnly}
         onChangeIcon={setIcon}
         onChangeColor={setColor}
         icon={element.icon as UserIconKey}
         empty={getNodeString(element).length === 0}
         onGenerateName={generate}
+        onCancelGenerateName={cancel}
       >
         {children}
       </UICaption>

@@ -27,17 +27,20 @@ import {
 } from '../../../primitives';
 import { IconPopover } from '../../../shared';
 import { AvailableSwatchColor } from '../../../utils';
+import { Close, Magic } from '../../../icons';
 
 interface CaptionProps
   extends Pick<
     ComponentProps<typeof IconPopover>,
     'onChangeColor' | 'onChangeIcon'
   > {
+  readOnly?: boolean;
   color?: AvailableSwatchColor;
   icon?: UserIconKey;
   empty?: boolean;
   children: ReactNode;
-  onGenerateName: () => Promise<void>;
+  onGenerateName?: () => Promise<void>;
+  onCancelGenerateName?: () => void;
 }
 
 const nameWrapperStyles = css({
@@ -170,12 +173,14 @@ const DEFAULT_PLACEHOLDER = 'Name your input';
 
 export const Caption: FC<CaptionProps> = ({
   empty = false,
+  readOnly,
   children,
   color = 'Catskill',
   icon = 'Pencil',
   onChangeColor = noop,
   onChangeIcon = noop,
-  onGenerateName,
+  onGenerateName = noop,
+  onCancelGenerateName = noop,
 }) => {
   const [isRenaming, setIsRenaming] = useState(false);
   const [placeholder, setPlaceholder] = useState<string>(DEFAULT_PLACEHOLDER);
@@ -188,6 +193,11 @@ export const Caption: FC<CaptionProps> = ({
 
     setIsRenaming(false);
   }, [onGenerateName]);
+
+  const handleCancelGenerateName = useCallback(() => {
+    setIsRenaming(false);
+    onCancelGenerateName();
+  }, [onCancelGenerateName]);
 
   useEffect(() => {
     if (isRenaming) {
@@ -237,17 +247,28 @@ export const Caption: FC<CaptionProps> = ({
             <span>{children}</span>
           </span>
         </div>
-
-        <button
-          contentEditable={false}
-          disabled={isRenaming}
-          aria-label="Rename"
-          css={aiButtonWrapperStyles}
-          onClick={handleGenerateName}
-        >
-          <userIcons.Sparkles />
-          Rename
-        </button>
+        {!readOnly && (
+          <button
+            contentEditable={false}
+            aria-label="Rename"
+            css={aiButtonWrapperStyles}
+            onClick={
+              !isRenaming ? handleGenerateName : handleCancelGenerateName
+            }
+          >
+            {!isRenaming ? (
+              <>
+                <Magic />
+                <span>Rename</span>
+              </>
+            ) : (
+              <>
+                <Close />
+                <span>Cancel</span>
+              </>
+            )}
+          </button>
+        )}
       </div>
     </div>
   );

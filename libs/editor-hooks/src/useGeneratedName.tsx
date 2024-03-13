@@ -1,18 +1,11 @@
-import {
-  AnyElement,
-  AvailableSwatchColor,
-  UserIconKey,
-  userIconKeys,
-} from '@decipad/editor-types';
+import { AnyElement, UserIconKey, userIconKeys } from '@decipad/editor-types';
 import { useNotebookId } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
-import { colorSwatches } from '@decipad/ui';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 
 type UseGeneratedNameProps = {
   element: AnyElement;
   setIcon?: (icon: UserIconKey) => void;
-  setColor?: (color: AvailableSwatchColor) => void;
   setLabel: (label: string) => void;
 };
 
@@ -24,11 +17,11 @@ type GeneratedName = {
 export const useGeneratedName = ({
   element,
   setIcon,
-  setColor,
   setLabel,
 }: UseGeneratedNameProps) => {
   const notebookId = useNotebookId();
   const toast = useToast();
+  const abortController = useRef(new AbortController());
 
   const generate = useCallback(async () => {
     const body = {
@@ -41,6 +34,7 @@ export const useGeneratedName = ({
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
+      signal: abortController.current.signal,
     });
 
     if (response.status !== 200) {
@@ -57,21 +51,15 @@ export const useGeneratedName = ({
       if (userIconKeys.includes(icon) && typeof setIcon === 'function') {
         setIcon(icon);
       }
-
-      if (typeof setColor === 'function') {
-        // Randomly select a color to make it nicer
-        const swatchNames = Object.keys(colorSwatches);
-
-        setColor(
-          swatchNames[
-            Math.floor(Math.random() * swatchNames.length)
-          ] as AvailableSwatchColor
-        );
-      }
     } catch (e) {
       toast.error('Failed to generate a name');
     }
-  }, [notebookId, element.children, setIcon, setColor, setLabel, toast]);
+  }, [notebookId, element.children, setIcon, setLabel, toast]);
 
-  return { generate };
+  const cancel = useCallback(() => {
+    abortController.current.abort();
+    abortController.current = new AbortController();
+  }, []);
+
+  return { generate, cancel };
 };

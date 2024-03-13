@@ -236,7 +236,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   const varResult = useContext(VarResultContext);
   const simpleValue = useContext(SimpleValueContext);
   const isReadOnly = useIsEditorReadOnly();
-  const path = useNodePath(element);
+  const path = useNodePath(props.element);
 
   const setLabel = useCallback(
     (newOption: string) => {
@@ -247,7 +247,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
     [editor, path]
   );
 
-  const { generate } = useGeneratedName({
+  const { generate, cancel } = useGeneratedName({
     element,
     setLabel,
   });
@@ -321,10 +321,11 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
               readOnly={isReadOnly}
               onClick={handleCodeVariableDefinitionClick}
               onDragStartInlineResult={handleDragStartInlineResult}
+              onGenerateName={generate}
+              onCancelGenerateName={cancel}
             >
               <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
               {props.children}
-              <button onClick={generate}>generate</button>
             </CodeVariableDefinition>
           </BlockLengthSynchronizationReceiver>
         </span>

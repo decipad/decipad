@@ -22,6 +22,7 @@ Try to keep the name very short and never use white space.
 Your options for icons are ${userIconKeys.map((icon) => `${icon}`).join(', ')}.
 Only reply with a valid JSON object with the new name and icon.
 Never use icons that are not available in the editor. This will result in an error.
+Never use a name that is already in use. This will result in an error.
 Example response:
 {
   label: 'SharePrice',
