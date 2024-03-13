@@ -35,7 +35,7 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
               args: [
                 {
                   type: 'coldef',
-                  args: [header.name],
+                  args: [header.label],
                 },
                 sourceVarName
                   ? {
@@ -43,11 +43,11 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
                       args: [
                         {
                           type: 'ref',
-                          args: [sourceVarName],
+                          args: [getExprRef(sourceVarName)],
                         },
                         {
                           type: 'colref',
-                          args: [header.name],
+                          args: [header.label],
                         },
                       ],
                     }
@@ -64,6 +64,8 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
     true,
     dataView.id
   );
+
+  console.log('assembledTableDef', assembledTableDef.block.args[0].args[1]);
 
   // pre-aggregations params table
   const preAggregationsTableBlockId = `${dataView.id}-preAggregations`;
@@ -180,14 +182,14 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
                   type: 'ref',
                   args: [getExprRef(assembledTableBlockId)],
                 },
-                {
-                  type: 'ref',
-                  args: [getExprRef(preAggregationsTableBlockId)],
-                },
-                {
-                  type: 'ref',
-                  args: [getExprRef(postAggregationsTableBlockId)],
-                },
+                // {
+                //   type: 'ref',
+                //   args: [getExprRef(preAggregationsTableBlockId)],
+                // },
+                // {
+                //   type: 'ref',
+                //   args: [getExprRef(postAggregationsTableBlockId)],
+                // },
               ],
             },
           ],

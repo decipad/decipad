@@ -21,6 +21,19 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         cellType: serializeType(type.cellType),
       };
     }
+    if (type.tree) {
+      return {
+        kind: 'tree',
+        columnTypes: getDefined(
+          type.columnTypes,
+          'tree should have columnTypes'
+        ).map((t) => serializeType(t)),
+        columnNames: getDefined(
+          type.columnNames,
+          'tree should have columnNames'
+        ),
+      };
+    }
     if (type.columnTypes && type.columnNames) {
       return {
         kind: 'table',
@@ -99,19 +112,6 @@ export function serializeType(type: Type | SerializedType): SerializedType {
               end: type.node.end,
             }
           : undefined,
-      };
-    }
-    if (type.tree) {
-      return {
-        kind: 'tree',
-        columnTypes: getDefined(
-          type.columnTypes,
-          'tree should have columnTypes'
-        ).map((t) => serializeType(t)),
-        columnNames: getDefined(
-          type.columnNames,
-          'tree should have columnNames'
-        ),
       };
     }
 

@@ -7,7 +7,8 @@ export interface GenerateSmartRowProps {
   columnTypes: SerializedType[];
   columns: Value.TreeColumn[];
   previousColumns: Value.TreeColumn[];
-  valuePath: Array<Result.Result>;
+  previousColumnTypes: SerializedType[];
+  valuePath: Array<Result.OneResult>;
   global?: boolean;
   rotate: boolean;
 }
@@ -19,6 +20,7 @@ export const generateSmartRow: GenerateSmartRow = ({
   columnTypes,
   columns,
   previousColumns,
+  previousColumnTypes,
   valuePath,
   global = false,
   rotate,
@@ -35,6 +37,7 @@ export const generateSmartRow: GenerateSmartRow = ({
               columnTypes: columnTypes.slice(1),
               columns: rest,
               previousColumns: [...previousColumns, firstColumn],
+              previousColumnTypes: [...previousColumnTypes, columnTypes[0]],
               valuePath,
               global,
               rotate,
@@ -47,6 +50,7 @@ export const generateSmartRow: GenerateSmartRow = ({
     aggregationExpression: aggregationExpression(
       tableName,
       previousColumns,
+      previousColumnTypes,
       valuePath
     ),
   };

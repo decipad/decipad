@@ -7,7 +7,7 @@ import { generateSmartRow } from './generateSmartRow';
 export interface GenerateGroupsProps {
   tableName: string;
   tree: Result.Result<'tree'>;
-  valuePath: Array<Result.Result>;
+  valuePath: Array<Result.OneResult>;
   columnIndex: number;
   parentGroupId?: string;
   preventExpansion: boolean;
@@ -52,9 +52,7 @@ export const generateGroups = async ({
         columnIndex,
         type,
         value: child.root,
-        valuePath: valuePath.concat(
-          buildResult(tree.type.columnTypes[0], child.root)
-        ),
+        valuePath: valuePath.concat(child.root),
         isExpanded,
         hideSmartRow: !showSmartRow,
         generateGroups,

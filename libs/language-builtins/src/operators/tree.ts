@@ -226,6 +226,7 @@ export const tree: FullBuiltinSpec = {
   argCount: [1, 2, 3],
   functorNoAutomap: async ([table, _preAggregations], _, utils) =>
     (await table.isTable()).mapType(async (table) => {
+      console.log('FUNCTOR', table.columnTypes, table.columnNames);
       let columnTypes = getDefined(table.columnTypes);
       const columnNames = getDefined(table.columnNames);
 

@@ -10,7 +10,7 @@ interface SliceToGroupProps {
   isExpanded: boolean;
   value: Result.OneResult;
   type: SerializedType;
-  valuePath: Array<Result.Result>;
+  valuePath: Array<Result.OneResult>;
   hideSmartRow: boolean;
   groupId: string;
   columnIndex: number;
@@ -56,6 +56,7 @@ export const sliceToGroup = async ({
           columnTypes: tree.type.columnTypes,
           columns: tree.value.columns,
           previousColumns: tree.value.columns.slice(0, columnIndex),
+          previousColumnTypes: tree.type.columnTypes.slice(0, columnIndex),
           rotate,
           valuePath,
         })
@@ -86,13 +87,16 @@ export const sliceToGroup = async ({
     children,
     collapsible,
     replicaCount,
-    aggregationResult: {
-      type: tree.type.columnTypes[columnIndex],
-      value: tree.value.columns[0].aggregation,
-    } as Result.Result,
+    aggregationResult: tree.value.columns.length
+      ? ({
+          type: tree.type.columnTypes[columnIndex],
+          value: tree.value.columns[0].aggregation,
+        } as Result.Result)
+      : undefined,
     aggregationExpression: aggregationExpression(
       tableName,
       tree.value.columns,
+      tree.type.columnTypes,
       valuePath
     ),
   };

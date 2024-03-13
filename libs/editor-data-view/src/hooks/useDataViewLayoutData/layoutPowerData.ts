@@ -44,6 +44,7 @@ export const layoutPowerData = async ({
       rotate: false,
       valuePath: [],
       previousColumns: [],
+      previousColumnTypes: [],
     });
 
   const result = await Promise.all([
