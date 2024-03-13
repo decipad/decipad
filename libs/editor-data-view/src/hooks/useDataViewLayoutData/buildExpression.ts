@@ -32,11 +32,11 @@ export const buildExpression = (
           .join(' or ')})`
       );
     } else if (
-      ['date', 'number'].includes(column.type.kind) &&
+      ['date', 'number', 'boolean'].includes(column.type.kind) &&
       ['eq', 'ne', 'lt', 'gt'].includes(filter?.operation) &&
       filter.valueOrValues != null
     ) {
-      if (column.type.kind === 'number') {
+      if (column.type.kind === 'number' || column.type.kind === 'boolean') {
         columnFilters.push(
           `${tableName}.${column.name} ${operatorMap[filter.operation]} ${
             filter.valueOrValues

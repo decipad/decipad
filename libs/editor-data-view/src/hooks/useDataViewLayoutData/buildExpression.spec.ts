@@ -241,3 +241,36 @@ it('filter date field with ne operation', async () => {
 
   expect(result2.value).toMatchObject([1138752000000n, 1138924800000n]);
 });
+
+it('filter boolean field with eq operation', async () => {
+  const columns: Column[] = [
+    {
+      blockId: 'Column1',
+      type: { kind: 'boolean' },
+      value: [true, false, true],
+      name: 'Column2',
+    },
+  ];
+
+  const result = await runCode(`
+    Table = {Column1 = ["a","b","c"], Column2 = [true, false, true]}
+    ${buildExpression(
+      'Table',
+      'Column1',
+      [{ operation: 'eq', valueOrValues: true }],
+      columns
+    )}
+    `);
+  expect(result.value).toMatchObject(['a', 'c']);
+
+  const result2 = await runCode(`
+    Table = {Column1 = ["a","b","c"], Column2 = [true, false, true]}
+    ${buildExpression(
+      'Table',
+      'Column1',
+      [{ operation: 'eq', valueOrValues: false }],
+      columns
+    )}
+    `);
+  expect(result2.value).toMatchObject(['b']);
+});

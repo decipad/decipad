@@ -54,6 +54,7 @@ export interface DataViewElement extends BaseElement {
 export type DataViewStringOperation = 'in';
 export type DataViewNumberOperation = 'eq' | 'ne' | 'lt' | 'gt';
 export type DataViewDateOperation = 'eq' | 'ne' | 'bt';
+export type DataViewBooleanOperation = 'eq';
 export type DataViewFilter =
   | {
       operation: DataViewStringOperation;
@@ -70,4 +71,8 @@ export type DataViewFilter =
   | {
       operation: 'bt';
       valueOrValues?: [string, string];
+    }
+  | {
+      operation: DataViewBooleanOperation;
+      valueOrValues: boolean;
     };

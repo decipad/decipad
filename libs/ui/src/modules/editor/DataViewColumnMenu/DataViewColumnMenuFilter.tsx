@@ -267,6 +267,62 @@ const DateFilter: FC<DataViewColumnMenuFilterProps> = ({
   );
 };
 
+const BooleanFilter: FC<DataViewColumnMenuFilterProps> = ({
+  subMenuOpened,
+  setSubMenuOpened,
+  selectedFilter,
+  onFilterChange,
+}) => {
+  return (
+    <MenuList
+      key="filter"
+      open={subMenuOpened === 'filter'}
+      onChangeOpen={(open) => {
+        if (open) {
+          setSubMenuOpened('filter');
+        }
+      }}
+      itemTrigger={<TriggerMenuItem icon={<Cluster />}>Filter</TriggerMenuItem>}
+    >
+      <MenuItem
+        onSelect={() => onFilterChange(undefined)}
+        selected={selectedFilter == null}
+      >
+        No Filter
+      </MenuItem>
+      <MenuItem
+        onSelect={() =>
+          onFilterChange({
+            operation: 'eq',
+            valueOrValues: true,
+          })
+        }
+        selected={
+          selectedFilter?.operation === 'eq' &&
+          selectedFilter.valueOrValues === true
+        }
+      >
+        Is True
+      </MenuItem>
+
+      <MenuItem
+        onSelect={() =>
+          onFilterChange({
+            operation: 'eq',
+            valueOrValues: false,
+          })
+        }
+        selected={
+          selectedFilter?.operation === 'eq' &&
+          selectedFilter.valueOrValues === false
+        }
+      >
+        Is False
+      </MenuItem>
+    </MenuList>
+  );
+};
+
 export const DataViewColumnMenuFilter: FC<DataViewColumnMenuFilterProps> = ({
   type,
   columns,
@@ -302,6 +358,17 @@ export const DataViewColumnMenuFilter: FC<DataViewColumnMenuFilterProps> = ({
   if (type.kind === 'date') {
     return (
       <DateFilter
+        type={type}
+        columns={columns}
+        columnIndex={columnIndex}
+        {...props}
+      />
+    );
+  }
+
+  if (type.kind === 'boolean') {
+    return (
+      <BooleanFilter
         type={type}
         columns={columns}
         columnIndex={columnIndex}
