@@ -35,9 +35,12 @@ export const handler = handle(async (event) => {
   }
 
   const { url } = requestBody;
-  console.log(url);
   try {
-    await axios.get(`${url}?client_id=${apiKey}`);
+    const response = await axios.get(`${url}?client_id=${apiKey}`);
+
+    if (response.status !== 200) {
+      throw Boom.internal(`${response.status}: ${response.statusText}`);
+    }
   } catch (error) {
     throw Boom.internal('Error fetching images', error);
   }

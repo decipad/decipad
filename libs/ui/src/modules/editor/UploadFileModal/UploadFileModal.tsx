@@ -130,9 +130,11 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
     fileInputRef.current?.click();
   };
   const insertFromPreview = (url: string, trackerUrl?: string) => {
-    axios.post(`/api/image/unsplash/tracking`, {
-      url: trackerUrl,
-    });
+    if (trackerUrl) {
+      axios.post(`/api/image/unsplash/tracking`, {
+        url: trackerUrl,
+      });
+    }
     onUpload(url, 'link');
   };
 
