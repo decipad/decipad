@@ -1,5 +1,5 @@
 import { textify } from '@decipad/parse';
-import { type Value, type Result } from '@decipad/remote-computer';
+import { type Result, type Value } from '@decipad/remote-computer';
 
 // TODO: also generate pre-aggregation expressions
 // TODO: also generate post-aggregation expressions

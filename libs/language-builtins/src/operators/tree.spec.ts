@@ -73,7 +73,7 @@ describe('tree', () => {
     for (const child of treeValue.children) {
       i += 1;
       // eslint-disable-next-line no-await-in-loop
-      expect(await child.root.getData()).toEqual(N(i));
+      expect(child.root).toEqual(N(i));
     }
   });
 
@@ -106,7 +106,7 @@ describe('tree', () => {
     for (const child of treeValue.children) {
       i += 1;
       // eslint-disable-next-line no-await-in-loop
-      expect(await child.root.getData()).toEqual(N(i));
+      expect(child.root).toEqual(N(i));
     }
   });
 
@@ -146,13 +146,13 @@ describe('tree', () => {
     for (const child of treeValue.children) {
       i += 1;
       // eslint-disable-next-line no-await-in-loop
-      expect(await child.root.getData()).toEqual(N(i));
+      expect(child.root).toEqual(N(i));
       expect(child.columns).toEqual([{ name: 'b' }]);
       const { children: subChildren } = child;
       expect(subChildren).toHaveLength(1);
       for (const subChild of subChildren) {
         // eslint-disable-next-line no-await-in-loop
-        expect(await subChild.root.getData()).toEqual(N(i));
+        expect(subChild.root).toEqual(N(i));
       }
     }
   });
@@ -207,7 +207,7 @@ describe('tree', () => {
     for (const child of treeValue.children) {
       i += 1;
       // eslint-disable-next-line no-await-in-loop
-      expect(await child.root.getData()).toEqual(N(i));
+      expect(child.root).toEqual(N(i));
       expect(child.columns).toEqual([{ name: 'b' }, { name: 'c' }]);
       const { children: subChildren } = child;
       for (const subChild of subChildren) {

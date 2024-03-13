@@ -302,9 +302,16 @@ interface BuildTreeArgs {
 }
 
 export const tree = ({ columnTypes, columnNames }: BuildTreeArgs) => {
+  if (!columnTypes) {
+    throw new TypeError('columnTypes is required when building tree');
+  }
+  if (!columnNames) {
+    throw new TypeError('columnNames is required when building tree');
+  }
   return produce(new Type(), (t) => {
     t.tree = columnTypes;
     t.columnNames = columnNames;
+    t.columnTypes = columnTypes;
   });
 };
 

@@ -1,8 +1,4 @@
-import {
-  type Value,
-  type SerializedType,
-  type Result,
-} from '@decipad/remote-computer';
+import { type SerializedType, type Result } from '@decipad/remote-computer';
 import { type DataGroup } from '../../types';
 import { type GenerateGroups } from './generateGroups';
 import { type GenerateSmartRow } from './generateSmartRow';
@@ -12,7 +8,7 @@ interface SliceToGroupProps {
   tableName: string;
   tree: Result.Result<'tree'>;
   isExpanded: boolean;
-  value: Value.Value;
+  value: Result.OneResult;
   type: SerializedType;
   valuePath: Array<Result.Result>;
   hideSmartRow: boolean;

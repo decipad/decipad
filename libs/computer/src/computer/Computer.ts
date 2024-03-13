@@ -26,6 +26,8 @@ import {
   deserializeType,
   materializeOneResult,
   serializeType,
+  buildResult,
+  Unknown,
 } from '@decipad/language';
 import {
   anyMappingToMap,
@@ -131,6 +133,7 @@ export class Computer {
    * @see `BlockProcessor.ts`.
    */
   public async pushCompute(req: ComputeRequest): Promise<NotebookResults> {
+    console.log('computer.pushCompute', req);
     return new Promise<NotebookResults>((resolve) => {
       this.computeRequests.next({
         ...req,
@@ -516,16 +519,18 @@ export class Computer {
                 }
                 return b.result.type.columnNames.map(
                   (columnName, columnIndex) => {
-                    const result = {
-                      type: {
+                    const result = buildResult(
+                      {
                         kind: 'column',
                         cellType: (extData.type as SerializedTypes.Table)
                           .columnTypes[columnIndex],
+                        indexedBy: (extData.type as SerializedTypes.Table)
+                          .indexName,
                       },
-                      value: (extData.value as Result.Result<'table'>['value'])[
+                      (extData.value as Result.Result<'table'>['value'])[
                         columnIndex
-                      ],
-                    } as Result.Result<'column'>;
+                      ]
+                    );
                     const tableName = this.getSymbolDefinedInBlock(b.id);
                     return {
                       tableName: tableName ?? 'unnamed',
@@ -550,17 +555,20 @@ export class Computer {
                 const tableName = getIdentifierString(statement.args[0]);
                 return b.result.type.columnNames.map(
                   (columnName, columnIndex) => {
-                    const result = {
-                      type: {
+                    const result = buildResult(
+                      {
                         kind: 'column',
                         cellType: (
                           b.result.type as Result.Result<'table'>['type']
                         ).columnTypes[columnIndex],
+                        indexedBy: (
+                          b.result.type as Result.Result<'table'>['type']
+                        ).indexName,
                       },
-                      value: (
-                        b.result.value as Result.Result<'table'>['value']
-                      )[columnIndex],
-                    } as Result.Result<'column'>;
+                      (b.result.value as Result.Result<'table'>['value'])[
+                        columnIndex
+                      ]
+                    );
                     return {
                       tableName,
                       readableTableName,
@@ -711,7 +719,7 @@ export class Computer {
       );
 
       if (type.errorCause) {
-        return { value: null, type: serializeType(type) };
+        return buildResult(serializeType(type), Unknown);
       }
 
       try {
@@ -720,10 +728,10 @@ export class Computer {
           expression
         );
 
-        return {
-          value: await value.getData(),
-          type: serializeType(type),
-        } as Result.Result;
+        return buildResult(
+          serializeType(type),
+          (await value.getData()) as Result.OneResult
+        );
       } catch (err) {
         return {
           value: null,

@@ -3,6 +3,7 @@ import { from, map } from '@decipad/generator-utils';
 // eslint-disable-next-line no-restricted-imports
 import { Result, SerializedTypes, Value } from '@decipad/language-types';
 import { getInstanceof } from '@decipad/utils';
+import { buildResult } from '../utils/buildResult';
 
 // eslint-disable-next-line complexity
 export const resultToValue = async (
@@ -72,18 +73,12 @@ export const resultToValue = async (
       if (typeof columnValue === 'function') {
         columnGen = (start?: number, end?: number) =>
           map(columnValue(start, end), async (cell: Result.OneResult) =>
-            resultToValue({
-              type: columnType.cellType,
-              value: cell,
-            } as Result.Result)
+            resultToValue(buildResult(columnType.cellType, cell))
           );
       } else if (Array.isArray(columnValue)) {
         columnGen = () =>
           map(from(columnValue.slice()), async (cell: Result.OneResult) =>
-            resultToValue({
-              type: columnType.cellType,
-              value: cell,
-            } as Result.Result)
+            resultToValue(buildResult(columnType.cellType, cell))
           );
       } else {
         throw new Error(`panic: got invalid column: ${typeof value}`);
@@ -131,10 +126,7 @@ export const resultToValue = async (
       return Value.Row.fromNamedCells(
         await Promise.all(
           rowValue.map(async (cell, index) =>
-            resultToValue({
-              type: rowType.rowCellTypes[index],
-              value: cell,
-            } as Result.Result)
+            resultToValue(buildResult(rowType.rowCellTypes[index], cell))
           )
         ),
         rowType.rowCellNames

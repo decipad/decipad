@@ -1,4 +1,4 @@
-import { Result, SerializedType, Value } from '@decipad/remote-computer';
+import type { Result, SerializedType, Value } from '@decipad/remote-computer';
 import { DataGroup } from '../../types';
 import { aggregationExpression } from '../../utils/aggregationExpression';
 

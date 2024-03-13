@@ -25,35 +25,40 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
           type: 'tabledef',
           args: [getExprRef(assembledTableBlockId)],
         },
-        ...headerRow.children.map(
-          (header): AST.TableColumn => ({
-            type: 'table-column',
-            args: [
-              {
-                type: 'coldef',
-                args: [header.name],
-              },
-              sourceVarName
-                ? {
-                    type: 'property-access',
-                    args: [
-                      {
-                        type: 'ref',
-                        args: [sourceVarName],
-                      },
-                      {
-                        type: 'colref',
-                        args: [header.name],
-                      },
-                    ],
-                  }
-                : {
-                    type: 'noop',
-                    args: [],
-                  },
-            ],
-          })
-        ),
+        ...headerRow.children.flatMap((header): Array<AST.TableColumn> => {
+          if (!header.name) {
+            return [];
+          }
+          return [
+            {
+              type: 'table-column',
+              args: [
+                {
+                  type: 'coldef',
+                  args: [header.name],
+                },
+                sourceVarName
+                  ? {
+                      type: 'property-access',
+                      args: [
+                        {
+                          type: 'ref',
+                          args: [sourceVarName],
+                        },
+                        {
+                          type: 'colref',
+                          args: [header.name],
+                        },
+                      ],
+                    }
+                  : {
+                      type: 'noop',
+                      args: [],
+                    },
+              ],
+            },
+          ];
+        }),
       ],
     },
     true,

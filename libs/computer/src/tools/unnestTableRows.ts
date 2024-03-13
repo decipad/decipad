@@ -5,6 +5,7 @@ import {
   Dimension,
   Result,
   materializeOneResult,
+  buildResult,
 } from '@decipad/language';
 import { getDefined, last } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
@@ -51,7 +52,7 @@ export async function* unnestTableRows(
     if (dims.length === 0) {
       yield {
         labelInfo,
-        result: { type: scalarType, value: deepValue } as Result.Result,
+        result: buildResult(scalarType, deepValue as Result.OneResult),
       };
       return;
     }

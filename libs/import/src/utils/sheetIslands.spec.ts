@@ -1,4 +1,8 @@
-import type { Result, SerializedTypes } from '@decipad/remote-computer';
+import {
+  buildResult,
+  type Result,
+  type SerializedTypes,
+} from '@decipad/remote-computer';
 import { ImportResult } from '../types';
 import { matrix } from './matrix';
 import { findAllIslands } from './sheetIslands';
@@ -19,8 +23,8 @@ const sheetToResult = (
         sheets: [],
       },
     },
-    result: {
-      type: {
+    result: buildResult(
+      {
         kind: 'table',
         columnNames: Array.from({ length: columnCount }).fill(
           'col'
@@ -28,9 +32,10 @@ const sheetToResult = (
         columnTypes: Array.from({ length: columnCount }).fill({
           kind: 'string',
         }) as SerializedTypes.String[],
-      } as Result.Result['type'],
-      value: m,
-    },
+        indexName: null,
+      },
+      m
+    ) as Result.Result,
     loading: false,
   };
 };

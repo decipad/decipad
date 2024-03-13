@@ -3,16 +3,16 @@ import type { Value } from './Value';
 
 export interface TreeColumn {
   name: string;
-  aggregation: Value | undefined;
+  aggregation: OneResult | undefined;
 }
 export class Tree implements Value {
-  root: Value;
+  root: OneResult;
   originalCardinality: number;
   children: Tree[];
   columns: TreeColumn[];
 
   constructor(
-    root: Value,
+    root: OneResult,
     children: Tree[],
     columns: TreeColumn[],
     originalCardinality = 1
@@ -23,15 +23,15 @@ export class Tree implements Value {
     this.originalCardinality = originalCardinality;
   }
   async getData(): Promise<OneResult> {
-    throw new Error('Method not implemented.');
+    return this;
   }
 
-  static empty(root: Value) {
+  static empty(root: OneResult) {
     return new Tree(root, [], []);
   }
 
   static from(
-    root: Value,
+    root: OneResult,
     children: Tree[],
     columns: TreeColumn[],
     originalCardinality: number

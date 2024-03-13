@@ -7,7 +7,7 @@ import type {
   SmartProps,
 } from '../../types';
 import type { Element as GroupElement } from '../../utils/types';
-import { Result } from '@decipad/remote-computer';
+import { Result, buildResult } from '@decipad/remote-computer';
 
 interface DataViewDataGroupElementProps {
   element: GroupElement<DataGroup>;
@@ -70,7 +70,7 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
       rotate={rotate}
       aggregationResult={
         element.value != null && element.type
-          ? ({ value: element.value, type: element.type } as Result.Result)
+          ? buildResult(element.type, element.value as Result.OneResult)
           : undefined
       }
       aggregationExpression={element.aggregationExpression}

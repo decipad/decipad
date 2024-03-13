@@ -1,5 +1,13 @@
 // eslint-disable-next-line no-restricted-imports
-import { Type, Unit, Value, buildType, compare } from '@decipad/language-types';
+import {
+  Result,
+  Type,
+  Unit,
+  Unknown,
+  Value,
+  buildType,
+  compare,
+} from '@decipad/language-types';
 import { getDefined, getInstanceof } from '@decipad/utils';
 import { FullBuiltinSpec } from '../interfaces';
 import { sortMap, contiguousSlices } from '@decipad/column';
@@ -60,7 +68,7 @@ const maybeAggregate = async (
 };
 
 const makeRealTreeValue = async (
-  root: Value.Value,
+  root: Result.OneResult,
   originalCardinality: number,
   table: Value.Table,
   tableType: Type,
@@ -94,7 +102,7 @@ const makeRealTreeValue = async (
   const children = await Promise.all(
     childrenSlices.map(async ({ root, childColumns, originalCardinality }) =>
       makeRealTreeValue(
-        root,
+        await root.getData(),
         originalCardinality,
         Value.Table.fromNamedColumns(childColumns, childrenColumnNames),
         tableType,
@@ -114,16 +122,18 @@ const makeRealTreeValue = async (
           columnIndex
         ): Promise<{
           name: string;
-          aggregation: Value.Value | undefined;
+          aggregation: Result.OneResult | undefined;
         }> => {
           return {
             name: columnName,
-            aggregation: await maybeAggregate(
-              ctx,
-              sortedColumns[columnIndex],
-              tableType?.columnTypes?.[columnIndex],
-              postAggregations.get(columnName)
-            ),
+            aggregation: await (
+              await maybeAggregate(
+                ctx,
+                sortedColumns[columnIndex],
+                tableType?.columnTypes?.[columnIndex],
+                postAggregations.get(columnName)
+              )
+            )?.getData(),
           };
         }
       )
@@ -176,7 +186,7 @@ const preAggregate = async (
 
 const makeTreeValue = async (
   ctx: BuiltinContextUtils,
-  root: Value.Value,
+  root: Result.OneResult,
   _table: Value.Table,
   tableType: Type,
   preAggregations?: Type,
@@ -257,7 +267,7 @@ export const tree: FullBuiltinSpec = {
   ) =>
     makeTreeValue(
       ctx,
-      UnknownValue,
+      Unknown,
       getInstanceof(table, Value.Table),
       tableType,
       preAggregations,

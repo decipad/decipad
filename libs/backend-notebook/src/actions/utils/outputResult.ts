@@ -1,5 +1,5 @@
 import DeciNumber from '@decipad/number';
-import { type Result } from '@decipad/remote-computer';
+import { buildResult, type Result } from '@decipad/remote-computer';
 
 type OutputValue = Result.OneResult | string;
 
@@ -14,8 +14,8 @@ const outputValue = (value: Result.OneResult): OutputValue => {
 };
 
 export const outputResult = (result: Result.Result): Result.Result => {
-  return {
-    ...result,
-    value: outputValue(result.value as Result.OneResult),
-  } as Result.Result;
+  return buildResult(
+    result.type,
+    outputValue(result.value as Result.OneResult)
+  );
 };

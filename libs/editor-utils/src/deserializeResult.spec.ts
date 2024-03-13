@@ -86,7 +86,7 @@ describe('deserialize result', () => {
     expect(
       deserializeResult({
         type: {
-          kind: 'column',
+          kind: 'materialized-column',
           indexedBy: '',
           cellType: {
             kind: 'number',
@@ -179,7 +179,7 @@ describe('deserialize result', () => {
     expect(
       deserializeResult({
         type: {
-          kind: 'table',
+          kind: 'materialized-table',
           indexName: 'Column1',
           columnNames: ['Column1'],
           columnTypes: [

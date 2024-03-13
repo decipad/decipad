@@ -147,7 +147,10 @@ const reportError = (
   value: Result.OneResult | null | undefined,
   error?: Error
 ) => {
-  console.error('Failed to validate a Result:', error?.message);
+  console.error(
+    `Failed to validate a Result of type ${type.kind}"`,
+    error?.message
+  );
   console.error({ type, value });
 };
 

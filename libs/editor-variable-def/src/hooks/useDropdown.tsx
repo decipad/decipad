@@ -1,7 +1,7 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import {
   ColumnDesc,
-  Result,
+  buildResult,
   materializeColumnDesc,
 } from '@decipad/remote-computer';
 import {
@@ -251,10 +251,9 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
               ...colValues.result.value.map((v) => ({
                 group: 'Values',
                 blockId: v?.toString(),
-                item: formatResultPreview({
-                  value: v,
-                  type: colValues.result.type.cellType,
-                } as Result.Result),
+                item: formatResultPreview(
+                  buildResult(colValues.result.type.cellType, v)
+                ),
               })),
             ],
             'item'

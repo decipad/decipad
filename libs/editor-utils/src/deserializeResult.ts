@@ -4,6 +4,9 @@ import {
   Result,
   isColumn,
   Unknown,
+  buildResult,
+  SerializedType,
+  SerializedTypeKind,
 } from '@decipad/remote-computer';
 import { fromNumber } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
@@ -19,9 +22,9 @@ const fixUnit = (unit: Unit.Unit[] | undefined | null): Unit.Unit[] | null =>
       } as Unit.Unit)
   ) ?? null;
 
-export const deserializeResult = <T extends Result.Result>(
-  result: T | undefined
-): T | undefined => {
+export const deserializeResult = <TK extends SerializedTypeKind>(
+  result: Result.Result<TK> | undefined
+): Result.Result | undefined => {
   if (result == null) {
     return undefined;
   }
@@ -63,10 +66,7 @@ export const deserializeResult = <T extends Result.Result>(
         break;
       }
       const replacements = (value as Result.OneResult[])?.map((v) =>
-        deserializeResult({
-          type: type.cellType,
-          value: v,
-        } as Result.Result)
+        deserializeResult(buildResult(type.cellType, v))
       );
       replaceValue = replacements?.map((r) => r?.value) as
         | Result.OneResult
@@ -80,15 +80,17 @@ export const deserializeResult = <T extends Result.Result>(
       break;
     case 'table':
     case 'materialized-table':
-      const replacementColumns = type.columnTypes.map((colType, colIndex) => {
-        return deserializeResult({
-          type: {
+      const replacementColumns = type.columnTypes.map(
+        (colCellType, colIndex) => {
+          const colType: SerializedType = {
             kind: 'materialized-column',
-            cellType: colType,
-          } as SerializedTypes.MaterializedColumn,
-          value: (value as Result.ResultMaterializedColumn)?.[colIndex],
-        } as Result.Result);
-      });
+            cellType: colCellType,
+            indexedBy: type.indexName,
+          };
+          const colValue = (value as Result.ResultMaterializedColumn)[colIndex];
+          return deserializeResult(buildResult(colType, colValue));
+        }
+      );
       replaceType = {
         ...type,
         kind: 'materialized-table',
@@ -101,7 +103,11 @@ export const deserializeResult = <T extends Result.Result>(
       ) as Result.OneResult;
   }
   if ((replaceType ?? type) != null || (replaceValue ?? value) != null) {
-    return { type: replaceType ?? type, value: replaceValue ?? value } as T;
+    return buildResult(
+      (replaceType ?? type) as SerializedType,
+      (replaceValue ?? value) as Result.OneResult
+    ) as Result.Result;
   }
-  return result;
+  // TypeScript is confused from this point on...
+  return result as unknown as Result.Result;
 };

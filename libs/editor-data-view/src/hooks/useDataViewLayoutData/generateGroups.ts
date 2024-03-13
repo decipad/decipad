@@ -1,4 +1,4 @@
-import { Result } from '@decipad/remote-computer';
+import { Result, buildResult } from '@decipad/remote-computer';
 import { DataGroup } from '../../types';
 import { generateHash } from '@decipad/editor-utils';
 import { sliceToGroup } from './sliceToGroup';
@@ -36,14 +36,15 @@ export const generateGroups = async ({
       const isExpanded = expandedGroups.includes(groupId);
       const showSmartRow = child.columns.some((col) => col.aggregation != null);
       const type = tree.type.columnTypes[columnIndex];
-      const subTree: Result.Result<'tree'> = {
-        value: child,
-        type: {
+      const subTree: Result.Result<'tree'> = buildResult(
+        {
           kind: 'tree',
           columnTypes: tree.type.columnTypes.slice(columnIndex + 1),
           columnNames: tree.type.columnNames.slice(columnIndex + 1),
         },
-      };
+        child
+      );
+
       return sliceToGroup({
         tableName,
         tree: subTree,
@@ -51,10 +52,9 @@ export const generateGroups = async ({
         columnIndex,
         type,
         value: child.root,
-        valuePath: valuePath.concat({
-          type: tree.type.columnTypes[0],
-          value: child.root,
-        } as Result.Result),
+        valuePath: valuePath.concat(
+          buildResult(tree.type.columnTypes[0], child.root)
+        ),
         isExpanded,
         hideSmartRow: !showSmartRow,
         generateGroups,

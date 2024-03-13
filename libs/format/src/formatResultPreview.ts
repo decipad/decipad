@@ -1,4 +1,9 @@
-import { Result, SerializedType, Format } from '@decipad/remote-computer';
+import {
+  Result,
+  SerializedType,
+  Format,
+  buildResult,
+} from '@decipad/remote-computer';
 import DeciNumber from '@decipad/number';
 import { formatResult } from './formatResult';
 
@@ -49,10 +54,9 @@ export function formatResultPreview({ type, value }: Result.Result): string {
     case 'range': {
       const [start, end] = value as Result.OneResult[];
       const innerType = type.rangeOf;
-      return `range(${formatResultPreview({
-        type: innerType,
-        value: start,
-      } as Result.Result)} through ${formatResultPreview({
+      return `range(${formatResultPreview(
+        buildResult(innerType, start)
+      )} through ${formatResultPreview({
         type: innerType,
         value: end,
       } as Result.Result)})`;
@@ -77,10 +81,7 @@ function limitedColumnSizePreview(
   const len = () => ret.reduce((accum, item) => accum + item.length + 2, 0);
 
   for (const cell of value) {
-    const fmt = formatResultPreview({
-      type: cellType,
-      value: cell,
-    } as Result.Result);
+    const fmt = formatResultPreview(buildResult(cellType, cell));
 
     if (len() + fmt.length > LOOSE_PREVIEW_LIMIT) {
       ret.push('...');

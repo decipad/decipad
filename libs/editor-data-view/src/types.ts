@@ -1,4 +1,4 @@
-import type { Result, SerializedType, Value } from '@decipad/remote-computer';
+import type { Result, SerializedType } from '@decipad/remote-computer';
 
 // Row layout
 
@@ -16,7 +16,7 @@ export interface SmartProps {
 
 export interface HeaderProps {
   type?: SerializedType;
-  value?: Value.Value;
+  value?: Result.OneResult;
   rowSpan?: number;
   colSpan?: number;
   collapsible?: boolean;
@@ -45,7 +45,7 @@ export interface SmartRowElement {
   elementType: 'smartrow';
   id?: string;
   type?: SerializedType;
-  value?: Value.Value;
+  value?: Result.OneResult;
   aggregationExpression: string | undefined;
   children: DataGroup[];
   global?: boolean;
@@ -55,7 +55,7 @@ export interface DataGroupElement {
   elementType: 'group';
   id?: string;
   type?: SerializedType;
-  value?: Value.Value;
+  value?: Result.OneResult;
   children: DataGroup[];
   collapsible?: boolean;
   global?: boolean;

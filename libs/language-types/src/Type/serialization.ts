@@ -101,6 +101,19 @@ export function serializeType(type: Type | SerializedType): SerializedType {
           : undefined,
       };
     }
+    if (type.tree) {
+      return {
+        kind: 'tree',
+        columnTypes: getDefined(
+          type.columnTypes,
+          'tree should have columnTypes'
+        ).map((t) => serializeType(t)),
+        columnNames: getDefined(
+          type.columnNames,
+          'tree should have columnNames'
+        ),
+      };
+    }
 
     return null;
   })();

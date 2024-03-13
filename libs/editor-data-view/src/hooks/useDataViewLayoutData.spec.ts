@@ -1,5 +1,5 @@
 import { N } from '@decipad/number';
-import { Value } from '@decipad/remote-computer';
+import { Unknown, Value } from '@decipad/remote-computer';
 import { layoutPowerData } from './useDataViewLayoutData';
 
 describe('layoutPowerData', () => {
@@ -13,7 +13,7 @@ describe('layoutPowerData', () => {
             columnTypes: [],
             columnNames: [],
           },
-          value: Value.Tree.empty(Value.UnknownValue),
+          value: Value.Tree.empty(Unknown),
         },
         aggregationTypes: [],
         expandedGroups: [],
@@ -34,8 +34,8 @@ describe('layoutPowerData', () => {
             columnNames: [],
           },
           value: Value.Tree.from(
-            Value.UnknownValue,
-            [Value.Tree.from(Value.NumberValue.fromValue(N(1)), [], [], 0)],
+            Unknown,
+            [Value.Tree.from(N(1), [], [], 0)],
             [
               {
                 name: 'columnName',
@@ -76,10 +76,8 @@ describe('layoutPowerData', () => {
             columnNames: ['columnName'],
           },
           value: Value.Tree.from(
-            Value.UnknownValue,
-            [1, 2, 3].map((n) =>
-              Value.Tree.from(Value.NumberValue.fromValue(N(n)), [], [], 1)
-            ),
+            Unknown,
+            [1, 2, 3].map((n) => Value.Tree.from(N(n), [], [], 1)),
             [
               {
                 name: 'columnName',
@@ -142,10 +140,10 @@ describe('layoutPowerData', () => {
             columnNames: ['columnName'],
           },
           value: Value.Tree.from(
-            Value.UnknownValue,
+            Unknown,
             [
-              Value.Tree.from(Value.NumberValue.fromValue(N(1)), [], [], 2),
-              Value.Tree.from(Value.NumberValue.fromValue(N(2)), [], [], 1),
+              Value.Tree.from(N(1), [], [], 2),
+              Value.Tree.from(N(2), [], [], 1),
             ],
             [
               {
@@ -201,26 +199,11 @@ describe('layoutPowerData', () => {
             columnNames: ['Column1', 'Column2'],
           },
           value: Value.Tree.from(
-            Value.UnknownValue,
+            Unknown,
             [
-              Value.Tree.from(
-                Value.NumberValue.fromValue(N(1)),
-                [Value.Tree.from(Value.NumberValue.fromValue(N(4)), [], [], 1)],
-                [],
-                1
-              ),
-              Value.Tree.from(
-                Value.NumberValue.fromValue(N(2)),
-                [Value.Tree.from(Value.NumberValue.fromValue(N(4)), [], [], 1)],
-                [],
-                1
-              ),
-              Value.Tree.from(
-                Value.NumberValue.fromValue(N(3)),
-                [Value.Tree.from(Value.NumberValue.fromValue(N(5)), [], [], 1)],
-                [],
-                1
-              ),
+              Value.Tree.from(N(1), [Value.Tree.from(N(4), [], [], 1)], [], 1),
+              Value.Tree.from(N(2), [Value.Tree.from(N(4), [], [], 1)], [], 1),
+              Value.Tree.from(N(3), [Value.Tree.from(N(5), [], [], 1)], [], 1),
             ],
             [
               {
@@ -323,23 +306,18 @@ describe('layoutPowerData', () => {
             columnNames: ['Column1', 'Column2'],
           },
           value: Value.Tree.from(
-            Value.UnknownValue,
+            Unknown,
             [
               Value.Tree.from(
-                Value.NumberValue.fromValue(N(1)),
+                N(1),
                 [
-                  Value.Tree.from(Value.NumberValue.fromValue(N(4)), [], [], 1),
-                  Value.Tree.from(Value.NumberValue.fromValue(N(6)), [], [], 1),
+                  Value.Tree.from(N(4), [], [], 1),
+                  Value.Tree.from(N(6), [], [], 1),
                 ],
                 [],
                 2
               ),
-              Value.Tree.from(
-                Value.NumberValue.fromValue(N(2)),
-                [Value.Tree.from(Value.NumberValue.fromValue(N(5)), [], [], 1)],
-                [],
-                1
-              ),
+              Value.Tree.from(N(2), [Value.Tree.from(N(5), [], [], 1)], [], 1),
             ],
             [
               {
