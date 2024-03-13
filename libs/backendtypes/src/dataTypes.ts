@@ -214,6 +214,11 @@ export interface ExternalDataSource extends ExternalDataSourceCreateInput {
   authUrl: string;
 }
 
+export interface ExternalDataSourceDataLinks extends TableRecordIdentifier {
+  name: string;
+  url: string;
+}
+
 export type ExternalDataSourceProvider =
   | 'decipad'
   | 'gsheets'
@@ -668,6 +673,7 @@ export interface EnhancedDataTables {
   fileattachments: EnhancedDataTable<FileAttachmentRecord>;
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
+  externaldatasourcedatalinks: DataTable<ExternalDataSourceDataLinks>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;

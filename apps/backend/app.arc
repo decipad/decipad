@@ -234,6 +234,13 @@ externaldatasources
   id *String
   encrypt true
 
+externaldatasourcedatalinks
+  id *String
+  name String
+  resource_uri String
+  url String
+  encrypt true
+
 externaldatasourcekeys
   id *String
   resource_uri String
@@ -440,6 +447,10 @@ externaldatasources
   name byWorkspace
 
 externaldatasourcekeys
+  resource_uri *String
+  name byResource
+
+externaldatasourcedatalinks
   resource_uri *String
   name byResource
 

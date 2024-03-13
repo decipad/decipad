@@ -96,6 +96,12 @@ input ExternalDataSourceUpdateInput {
   externalId: String
 }
 
+type ExternalDataSourceDataLink {
+  id: ID!
+  name: String!
+  url: String!
+}
+
 enum ExternalDataSourceOwnership {
   PAD
   WORKSPACE
@@ -112,6 +118,8 @@ type ExternalDataSource {
 
   access: ResourceAccess!
   keys: [ExternalKey!]!
+
+  dataLinks: [ExternalDataSourceDataLink!]!
 
   owner: ExternalDataSourceOwnership!
   ownerId: String!
