@@ -65,8 +65,6 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
     dataView.id
   );
 
-  console.log('assembledTableDef', assembledTableDef.block.args[0].args[1]);
-
   // pre-aggregations params table
   const preAggregationsTableBlockId = `${dataView.id}-preAggregations`;
   const preAggregationsTableDef = statementToIdentifiedBlock(
