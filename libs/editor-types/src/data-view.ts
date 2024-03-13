@@ -51,7 +51,14 @@ export interface DataViewElement extends BaseElement {
   icon?: string;
 }
 
-export type DataViewFilter = {
-  operation: 'in';
-  valueOrValues: string[];
-};
+export type DataViewStringOperation = 'in';
+export type DataViewNumberOperation = 'eq' | 'ne' | 'lt' | 'gt';
+export type DataViewFilter =
+  | {
+      operation: DataViewStringOperation;
+      valueOrValues: string[];
+    }
+  | {
+      operation: DataViewNumberOperation;
+      valueOrValues?: number;
+    };

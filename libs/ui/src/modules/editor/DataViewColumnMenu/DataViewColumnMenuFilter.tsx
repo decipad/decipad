@@ -1,15 +1,14 @@
-import {
-  Divider,
-  MenuItem,
-  TriggerMenuItem,
-  MenuList,
-  SelectItems,
-} from '../../../shared';
+import { Divider, MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
 import { Cluster } from '../../../icons';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { SubMenu, Column } from './DataViewColumnMenu';
 import { FC, useMemo, useState } from 'react';
-import { DataViewFilter, TableCellType } from '@decipad/editor-types';
+import {
+  DataViewFilter,
+  DataViewNumberOperation,
+  TableCellType,
+} from '@decipad/editor-types';
+import { FilterInput } from './FilterInput';
 
 type DataViewColumnMenuFilterProps = {
   subMenuOpened: SubMenu | false;
@@ -57,14 +56,12 @@ const StringFilter: FC<DataViewColumnMenuFilterProps> = ({
   };
 
   const filterValues = useMemo(() => {
-    const values = new Set(selectedFilter?.valueOrValues);
-    columns?.[columnIndex!].value.forEach((value) => {
-      if (value) {
-        values.add(value.toString());
-      }
-    });
+    const values = new Set(columns?.[columnIndex!].value);
+    if (selectedFilter?.operation === 'in') {
+      selectedFilter.valueOrValues.forEach((v) => values.add(v));
+    }
     return Array.from(values);
-  }, [columnIndex, columns, selectedFilter?.valueOrValues]);
+  }, [columnIndex, columns, selectedFilter]);
 
   return (
     <MenuList
@@ -88,9 +85,12 @@ const StringFilter: FC<DataViewColumnMenuFilterProps> = ({
         <MenuItem
           key={`filter-${index}`}
           onSelect={() => setFilter(value?.toString()!)}
-          selected={selectedFilter?.valueOrValues.some(
-            (v) => v.toString() === value?.toString()
-          )}
+          selected={
+            (selectedFilter == null || selectedFilter.operation === 'in') &&
+            selectedFilter?.valueOrValues.some(
+              (v) => v.toString() === value?.toString()
+            )
+          }
         >
           <CodeResult value={value} type={type as any} />
         </MenuItem>
@@ -103,21 +103,25 @@ const NumberFilter: FC<DataViewColumnMenuFilterProps> = ({
   subMenuOpened,
   setSubMenuOpened,
   selectedFilter,
-  type,
-  columns,
-  columnIndex,
+  onFilterChange,
 }) => {
-  const groups = useMemo<Array<SelectItems>>(
-    () => [
-      { item: 'No Filter', blockId: 'no-filter' },
-      { item: 'Greater than', blockId: 'greater-than' },
-      { item: 'Less than', blockId: 'less-than' },
-      { item: 'Between', blockId: 'between' },
-    ],
-    []
-  );
-
   const [open, setOpen] = useState(false);
+  const filterModes: Record<DataViewNumberOperation, string> = {
+    eq: 'Equal',
+    ne: 'Not Equal',
+    gt: 'Greater than',
+    lt: 'Less than',
+  };
+  const [filterMode, setFilterMode] = useState<
+    DataViewNumberOperation | undefined
+  >(selectedFilter?.operation as DataViewNumberOperation);
+
+  const setFilter = (value: number | undefined) => {
+    if (value == null || filterMode == null) {
+      return;
+    }
+    onFilterChange({ operation: filterMode!, valueOrValues: value });
+  };
 
   return (
     <MenuList
@@ -134,16 +138,45 @@ const NumberFilter: FC<DataViewColumnMenuFilterProps> = ({
         key="filter-number-type"
         open={open}
         onChangeOpen={setOpen}
-        itemTrigger={<TriggerMenuItem>No Filter</TriggerMenuItem>}
+        itemTrigger={
+          <TriggerMenuItem>
+            {(filterMode && filterModes[filterMode]) || 'No Filter'}
+          </TriggerMenuItem>
+        }
       >
-        <MenuItem>No Filter</MenuItem>
-        <MenuItem>Equal</MenuItem>
-        <MenuItem>Not Equal</MenuItem>
-        <MenuItem>Greater than</MenuItem>
-        <MenuItem>Less than</MenuItem>
-        <MenuItem>Between</MenuItem>
+        <MenuItem
+          onSelect={() => setFilterMode(undefined)}
+          selected={!filterMode}
+        >
+          No Filter
+        </MenuItem>
+        {Object.entries(filterModes).map(([operation, label]) => (
+          <MenuItem
+            key={operation}
+            onSelect={() => {
+              onFilterChange({
+                ...selectedFilter,
+                operation: operation as DataViewNumberOperation,
+              } as DataViewFilter);
+              setFilterMode(operation as DataViewNumberOperation);
+            }}
+            selected={filterMode === operation}
+          >
+            {label}
+          </MenuItem>
+        ))}
       </MenuList>
-      <Divider />
+      {filterMode ? (
+        <>
+          <Divider />
+          <FilterInput
+            value={selectedFilter?.valueOrValues as number}
+            placeholder=""
+            inputType="number"
+            onChange={(value) => setFilter(Number(value))}
+          />
+        </>
+      ) : null}
     </MenuList>
   );
 };
