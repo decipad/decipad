@@ -1,4 +1,4 @@
-import { FC, useCallback, useContext, useEffect } from 'react';
+import { FC, useCallback, useContext, useEffect, useState } from 'react';
 import { ConnectionProps } from './types';
 import {
   ExecutionContext,
@@ -13,16 +13,32 @@ import {
   importFromUnknownJson,
 } from '@decipad/import';
 import { NotionConnection as UINotionConnection } from '@decipad/ui';
+import {
+  useCreateExternalDataLinkMutation,
+  useGetExternalDataSourcesWorkspaceQuery,
+} from '@decipad/graphql-client';
 
 export const NotionConnection: FC<ConnectionProps> = ({
   setResultPreview,
   setRawResult,
   typeMapping,
+  workspaceId,
 }) => {
   const { NotionDatabaseUrl, Set } = useNotionConnectionStore((s) => ({
     NotionDatabaseUrl: s.NotionDatabaseUrl ?? '',
     Set: s.Set,
   }));
+
+  const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
+    variables: {
+      workspaceId,
+    },
+  });
+
+  const [, createDataLink] = useCreateExternalDataLinkMutation();
+
+  const [isUsingPrivate, setIsUsingPrivate] = useState(false);
+  const [externalDataId, setExternalDataId] = useState('');
 
   const { notebook } = useRouteParams(notebooks({}).notebook);
   const { onExecute, info } = useContext(ExecutionContext);
@@ -30,6 +46,30 @@ export const NotionConnection: FC<ConnectionProps> = ({
   const execute = useNotionQuery(notebook.id, NotionDatabaseUrl);
 
   const runCode = useCallback(async () => {
+    if (isUsingPrivate) {
+      const res = await createDataLink({
+        externalDataId,
+        name: NotionDatabaseUrl,
+        url: NotionDatabaseUrl,
+      });
+
+      const dataLink = res.data?.createExternalDataLink;
+      if (dataLink == null) {
+        throw new Error('bruh');
+      }
+
+      const myFetch = await fetch(
+        `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=${dataLink.url}`
+      );
+
+      const jsonRes = await myFetch.json();
+
+      console.log(jsonRes);
+      console.log(importFromNotion({ results: res }));
+
+      return;
+    }
+
     const res = await execute();
     if (!res.data?.getNotion) {
       onExecute({
@@ -51,7 +91,18 @@ export const NotionConnection: FC<ConnectionProps> = ({
     Set({ latestResult: res.data.getNotion });
     setResultPreview(result);
     onExecute({ status: 'success', ok: true });
-  }, [Set, execute, onExecute, setRawResult, setResultPreview, typeMapping]);
+  }, [
+    NotionDatabaseUrl,
+    Set,
+    createDataLink,
+    execute,
+    externalDataId,
+    isUsingPrivate,
+    onExecute,
+    setRawResult,
+    setResultPreview,
+    typeMapping,
+  ]);
 
   useEffect(() => {
     if (info.status === 'run') {
@@ -61,16 +112,34 @@ export const NotionConnection: FC<ConnectionProps> = ({
   }, [info.status, onExecute, runCode]);
 
   return (
-    <UINotionConnection
-      notionUrl={NotionDatabaseUrl}
-      setNotionUrl={(n) => Set({ NotionDatabaseUrl: n })}
-      status={
-        info.status === 'error'
-          ? info.err.toString()
-          : info.status === 'success'
-          ? 'Successfully imported!'
-          : undefined
-      }
-    />
+    <>
+      {data?.getExternalDataSourcesWorkspace.map((source) => (
+        <div>
+          {source.name}{' '}
+          <input
+            type="checkbox"
+            value={String(isUsingPrivate)}
+            onChange={(e) => {
+              setIsUsingPrivate(Boolean(e.target.value));
+
+              if (e.target.value) {
+                setExternalDataId(source.id);
+              }
+            }}
+          />
+        </div>
+      ))}
+      <UINotionConnection
+        notionUrl={NotionDatabaseUrl}
+        setNotionUrl={(n) => Set({ NotionDatabaseUrl: n })}
+        status={
+          info.status === 'error'
+            ? info.err.toString()
+            : info.status === 'success'
+              ? 'Successfully imported!'
+              : undefined
+        }
+      />
+    </>
   );
 };
