@@ -2,13 +2,7 @@
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import {
-  FC,
-  forwardRef,
-  PropsWithChildren,
-  ReactElement,
-  ReactNode,
-} from 'react';
+import { FC, forwardRef, PropsWithChildren, ReactNode } from 'react';
 import {
   ConnectDragPreview,
   ConnectDragSource,

@@ -28,10 +28,11 @@ export const layoutPowerData = async ({
     tableName,
     tree,
     expandedGroups,
-    columnIndex: 0,
     preventExpansion,
     rotate,
     valuePath: [],
+    previousColumns: [],
+    previousColumnTypes: [],
   });
 
   const totalGroup =

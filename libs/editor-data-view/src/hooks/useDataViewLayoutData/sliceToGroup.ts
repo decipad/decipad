@@ -1,4 +1,8 @@
-import { type SerializedType, type Result } from '@decipad/remote-computer';
+import {
+  type SerializedType,
+  type Result,
+  Value,
+} from '@decipad/remote-computer';
 import { type DataGroup } from '../../types';
 import { type GenerateGroups } from './generateGroups';
 import { type GenerateSmartRow } from './generateSmartRow';
@@ -10,10 +14,11 @@ interface SliceToGroupProps {
   isExpanded: boolean;
   value: Result.OneResult;
   type: SerializedType;
+  previousColumns: Array<Value.TreeColumn>;
+  previousColumnTypes: Array<SerializedType>;
   valuePath: Array<Result.OneResult>;
   hideSmartRow: boolean;
   groupId: string;
-  columnIndex: number;
   generateGroups: GenerateGroups;
   generateSmartRow: GenerateSmartRow;
   preventExpansion: boolean;
@@ -27,10 +32,11 @@ export const sliceToGroup = async ({
   isExpanded,
   value,
   type,
+  previousColumns,
+  previousColumnTypes,
   valuePath,
   hideSmartRow,
   groupId,
-  columnIndex,
   generateGroups,
   generateSmartRow,
   preventExpansion,
@@ -40,8 +46,9 @@ export const sliceToGroup = async ({
   const newGroups = await generateGroups({
     tableName,
     tree,
+    previousColumns,
+    previousColumnTypes,
     valuePath,
-    columnIndex: columnIndex + 1,
     parentGroupId: groupId,
     preventExpansion,
     rotate,
@@ -55,8 +62,8 @@ export const sliceToGroup = async ({
           tableName,
           columnTypes: tree.type.columnTypes,
           columns: tree.value.columns,
-          previousColumns: tree.value.columns.slice(0, columnIndex),
-          previousColumnTypes: tree.type.columnTypes.slice(0, columnIndex),
+          previousColumns,
+          previousColumnTypes,
           rotate,
           valuePath,
         })
@@ -89,7 +96,7 @@ export const sliceToGroup = async ({
     replicaCount,
     aggregationResult: tree.value.columns.length
       ? ({
-          type: tree.type.columnTypes[columnIndex],
+          type: tree.type.columnTypes[0],
           value: tree.value.columns[0].aggregation,
         } as Result.Result)
       : undefined,
