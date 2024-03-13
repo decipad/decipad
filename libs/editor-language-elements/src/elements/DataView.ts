@@ -88,7 +88,7 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
               args: [
                 {
                   type: 'coldef',
-                  args: [header.name],
+                  args: [header.label],
                 },
                 {
                   type: 'function-call',
@@ -143,7 +143,7 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
               args: [
                 {
                   type: 'coldef',
-                  args: [header.name],
+                  args: [header.label],
                 },
                 {
                   type: 'ref',
@@ -182,14 +182,14 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
                   type: 'ref',
                   args: [getExprRef(assembledTableBlockId)],
                 },
-                // {
-                //   type: 'ref',
-                //   args: [getExprRef(preAggregationsTableBlockId)],
-                // },
-                // {
-                //   type: 'ref',
-                //   args: [getExprRef(postAggregationsTableBlockId)],
-                // },
+                {
+                  type: 'ref',
+                  args: [getExprRef(preAggregationsTableBlockId)],
+                },
+                {
+                  type: 'ref',
+                  args: [getExprRef(postAggregationsTableBlockId)],
+                },
               ],
             },
           ],

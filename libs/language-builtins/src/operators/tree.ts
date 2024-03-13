@@ -241,6 +241,9 @@ export const tree: FullBuiltinSpec = {
             const columnIndex = getDefined(preAggregations.columnNames).indexOf(
               columnName
             );
+            if (columnIndex < 0) {
+              return type;
+            }
             const columnType = await getDefined(preAggregations.columnTypes)[
               columnIndex
             ].isScalar('number');
