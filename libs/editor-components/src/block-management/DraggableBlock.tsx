@@ -31,7 +31,7 @@ import {
   useMergedRef,
 } from '@decipad/ui';
 import { generateVarName, noop } from '@decipad/utils';
-import { css } from '@emotion/react';
+import styled from '@emotion/styled';
 import {
   findNodePath,
   focusEditor,
@@ -62,6 +62,26 @@ import { UseDndNodeOptions, dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
 import { BlockAnnotations } from 'libs/ui/src/modules/editor/BlockAnnotations/BlockAnnotations';
+
+const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(
+  ({ blockHighlighted }) => ({
+    '> div': {
+      borderRadius: 8,
+      ...(blockHighlighted
+        ? {
+            '&:before': {
+              content: '""',
+              position: 'absolute',
+              width: 5,
+              height: '100%',
+              background: '#FFD700',
+              left: -5,
+            },
+          }
+        : {}),
+    },
+  })
+);
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -192,15 +212,12 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       onceDeleted();
     }, [parentOnDelete, event, element, onDelete, onceDeleted]);
 
-    const sidebarData = useNotebookMetaData((state) => ({
-      isSidebarOpen: state.isSidebarOpen,
-      toggleSidebar: state.toggleSidebar,
+    const { setSidebar } = useNotebookMetaData((state) => ({
       setSidebar: state.setSidebar,
-      component: state.sidebarComponent,
     }));
     const [showNewAnnotation, setShowNewAnnotation] = useState<boolean>(false);
     const handleAnnotation = useCallback(() => {
-      sidebarData.setSidebar('annotations');
+      setSidebar('annotations');
 
       // TODO: reveal the relevant block!
       setExpandedBlockId(element.id);
@@ -352,24 +369,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         isCentered={isCentered}
         hasPreviousSibling={hasPreviousSibling}
       >
-        <div
-          css={css({
-            '> div': {
-              borderRadius: 8,
-              ...(blockHighlighted
-                ? {
-                    '&:before': {
-                      content: '""',
-                      position: 'absolute',
-                      width: 5,
-                      height: '100%',
-                      background: '#FFD700',
-                      left: -5,
-                    },
-                  }
-                : {}),
-            },
-          })}
+        <DraggableBlockStyled
+          blockHighlighted={blockHighlighted}
           data-testid="draggable-block"
         >
           <BlockSelectable element={element}>
@@ -377,7 +378,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
               {children}
             </BlockErrorBoundary>
           </BlockSelectable>
-        </div>
+        </DraggableBlockStyled>
 
         {document.getElementById('annotations-container') &&
           createPortal(

@@ -5,6 +5,7 @@ import styled from '@emotion/styled';
 import { Chevron } from 'libs/ui/src/icons';
 import { tabletScreenQuery } from 'libs/ui/src/primitives';
 import { SIDEBAR_WIDTH } from 'libs/ui/src/pages/NotebookPage/styles';
+import { useMemo } from 'react';
 
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -50,19 +51,20 @@ const TabletHeader = styled.header<{ collapsed: boolean }>(({ collapsed }) => ({
   },
 }));
 
-const commentCountStyles = css`
-  margin-left: 16px;
-`;
-const chevronContainerStyles = css`
-  grid-column: 3;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  & > svg {
-    width: 12px;
-    height: 12px;
-  }
-`;
+const commentCountStyles = css({
+  marginLeft: '16px',
+});
+
+const chevronContainerStyles = css({
+  gridColumn: '3',
+  height: '28px',
+  display: 'flex',
+  alignItems: 'center',
+  '& > svg': {
+    width: '12px',
+    height: '12px',
+  },
+});
 
 export const CollapsedView = ({
   collapsed,
@@ -73,17 +75,19 @@ export const CollapsedView = ({
   setCollapsed: (value: boolean) => void;
   annotations: AnnotationArray;
 }) => {
-  const users = annotations
-    .map((annotation) => annotation?.user)
-    .filter<NonNullable<User>>(
-      (user): user is NonNullable<User> => user !== null
-    )
-    .reduce((acc, user) => {
-      if (!acc.some((u) => u.id === user.id)) {
-        return [user, ...acc];
-      }
-      return acc;
-    }, [] as NonNullable<User>[]);
+  const users = useMemo(() => {
+    return annotations
+      .map((annotation) => annotation?.user)
+      .filter<NonNullable<User>>(
+        (user): user is NonNullable<User> => user !== null
+      )
+      .reduce((acc, user) => {
+        if (!acc.some((u) => u.id === user.id)) {
+          return [user, ...acc];
+        }
+        return acc;
+      }, [] as NonNullable<User>[]);
+  }, [annotations]);
 
   return (
     // Using header as a hack to allow first-of-type selector on annotations
@@ -98,7 +102,7 @@ export const CollapsedView = ({
           }
         }}
       >
-        {collapsed ? (
+        {collapsed && (
           <>
             <div css={avatarStackStyles}>
               {users
@@ -117,7 +121,7 @@ export const CollapsedView = ({
               {annotations.length} comment{annotations.length > 1 ? 's' : ''}
             </div>
           </>
-        ) : null}
+        )}
         <div css={chevronContainerStyles}>
           <Chevron type={collapsed ? 'expand' : 'collapse'} />
         </div>
@@ -133,7 +137,7 @@ export const CollapsedView = ({
           }
         }}
       >
-        {collapsed ? (
+        {collapsed && (
           <>
             <div css={avatarStackStyles}>
               {users
@@ -149,7 +153,7 @@ export const CollapsedView = ({
                 .slice(0, 5)}
             </div>
           </>
-        ) : null}
+        )}
         {!collapsed && (
           <div css={chevronContainerStyles}>
             <Chevron type={collapsed ? 'expand' : 'collapse'} />

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, RefObject, useCallback } from 'react';
 
+// Used to align comments with their blocks
 export const useVerticalOffset = (
   containerRef: RefObject<HTMLElement>,
   childRef: RefObject<HTMLElement>

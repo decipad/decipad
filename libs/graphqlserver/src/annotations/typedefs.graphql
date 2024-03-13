@@ -17,6 +17,7 @@ type Annotation {
 }
 
 extend type Query {
+  # Needed for polling
   getAnnotationsByPadId(padId: String!): [Annotation]
 }
 
