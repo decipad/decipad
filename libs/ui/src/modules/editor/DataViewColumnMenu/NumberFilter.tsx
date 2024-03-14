@@ -22,10 +22,34 @@ export const NumberFilter: FC<DataViewColumnMenuFilterProps> = ({
   );
 
   const setFilter = (value: number | undefined) => {
-    if (value == null && filterMode == null) {
-      onFilterChange(undefined);
+    if (filterMode == null || filterMode === 'bt') {
+      return;
+    }
+    onFilterChange({ operation: filterMode!, valueOrValues: value });
+  };
+
+  const setBetweenFilter = (
+    value: number | undefined,
+    filter: 'from' | 'to'
+  ) => {
+    if (filterMode !== 'bt') {
+      return;
+    }
+
+    const [from, to] = (selectedFilter?.valueOrValues || []) as [
+      number,
+      number
+    ];
+    if (filter === 'from') {
+      onFilterChange({
+        operation: 'bt',
+        valueOrValues: [value, to],
+      });
     } else {
-      onFilterChange({ operation: filterMode!, valueOrValues: value });
+      onFilterChange({
+        operation: 'bt',
+        valueOrValues: [from, value],
+      });
     }
   };
 
@@ -73,7 +97,7 @@ export const NumberFilter: FC<DataViewColumnMenuFilterProps> = ({
           </MenuItem>
         ))}
       </MenuList>
-      {filterMode ? (
+      {filterMode && filterMode !== 'bt' ? (
         <>
           <Divider />
           <FilterInput
@@ -81,6 +105,30 @@ export const NumberFilter: FC<DataViewColumnMenuFilterProps> = ({
             placeholder=""
             inputType="number"
             onChange={(value) => setFilter(Number(value))}
+          />
+        </>
+      ) : filterMode === 'bt' ? (
+        <>
+          <Divider />
+          <FilterInput
+            value={
+              selectedFilter?.operation === 'bt'
+                ? selectedFilter?.valueOrValues?.at(0)
+                : undefined
+            }
+            placeholder="From"
+            inputType="number"
+            onChange={(value) => setBetweenFilter(Number(value), 'from')}
+          />
+          <FilterInput
+            value={
+              selectedFilter?.operation === 'bt'
+                ? selectedFilter?.valueOrValues?.at(1)
+                : undefined
+            }
+            placeholder="To"
+            inputType="number"
+            onChange={(value) => setBetweenFilter(Number(value), 'to')}
           />
         </>
       ) : null}

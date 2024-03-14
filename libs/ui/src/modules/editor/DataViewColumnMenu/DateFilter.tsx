@@ -112,9 +112,8 @@ export const DateFilter: FC<DataViewColumnMenuFilterProps> = ({
           <Divider />
           <FilterInput
             value={
-              Array.isArray(selectedFilter?.valueOrValues) &&
-              selectedFilter.operation === 'bt'
-                ? selectedFilter?.valueOrValues.at(0)
+              selectedFilter?.operation === 'bt'
+                ? selectedFilter?.valueOrValues?.at(0)
                 : undefined
             }
             inputType="date"
@@ -123,9 +122,8 @@ export const DateFilter: FC<DataViewColumnMenuFilterProps> = ({
           />
           <FilterInput
             value={
-              Array.isArray(selectedFilter?.valueOrValues) &&
-              selectedFilter.operation === 'bt'
-                ? selectedFilter?.valueOrValues.at(1)
+              selectedFilter?.operation === 'bt'
+                ? selectedFilter?.valueOrValues?.at(1)
                 : undefined
             }
             inputType="date"

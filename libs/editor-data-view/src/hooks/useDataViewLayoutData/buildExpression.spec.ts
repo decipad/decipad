@@ -372,3 +372,63 @@ it('filter date field with bt operation', async () => {
     Time.parseUTCDate('2006-02-03'),
   ]);
 });
+
+it('filter umber field with bt operation', async () => {
+  const columns: Column[] = [
+    {
+      blockId: 'Column2',
+      type: { kind: 'number' },
+      value: [N(1), N(2), N(3), N(4)],
+      name: 'Column2',
+    },
+  ];
+
+  const result = await runCode(`
+    Table = { Column1 = ["a","b","c","d"], Column2 = [1,2,3,4] }
+    ${buildExpression('Table', 'Column2', [{ operation: 'bt' }], columns)}
+    `);
+  expect(result.value).toMatchObject([N(1), N(2), N(3), N(4)]);
+  const result2 = await runCode(`
+    Table = { Column1 = ["a","b","c","d"], Column2 = [1,2,3,4] }
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'bt', valueOrValues: [undefined, undefined] }],
+      columns
+    )}
+    `);
+  expect(result2.value).toMatchObject([N(1), N(2), N(3), N(4)]);
+
+  const result3 = await runCode(`
+    Table = { Column1 = ["a","b","c","d"], Column2 = [1,2,3,4] }
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'bt', valueOrValues: [2, undefined] }],
+      columns
+    )}
+    `);
+  expect(result3.value).toMatchObject([N(2), N(3), N(4)]);
+
+  const result4 = await runCode(`
+    Table = { Column1 = ["a","b","c","d"], Column2 = [1,2,3,4] }
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'bt', valueOrValues: [undefined, 3] }],
+      columns
+    )}
+    `);
+  expect(result4.value).toMatchObject([N(1), N(2), N(3)]);
+
+  const result5 = await runCode(`
+    Table = { Column1 = ["a","b","c","d"], Column2 = [1,2,3,4] }
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'bt', valueOrValues: [2, 3] }],
+      columns
+    )}
+    `);
+  expect(result5.value).toMatchObject([N(2), N(3)]);
+});
