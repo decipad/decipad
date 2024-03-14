@@ -133,7 +133,6 @@ export class Computer {
    * @see `BlockProcessor.ts`.
    */
   public async pushCompute(req: ComputeRequest): Promise<NotebookResults> {
-    console.log('computer.pushCompute', req);
     return new Promise<NotebookResults>((resolve) => {
       this.computeRequests.next({
         ...req,
