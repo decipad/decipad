@@ -1,8 +1,13 @@
-import { Divider, MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
-import { Graph } from '../../../icons';
-import { CodeResult } from '../CodeResult/CodeResult';
+import {
+  Divider,
+  MenuItem,
+  TriggerMenuItem,
+  MenuList,
+} from '../../../../shared';
+import { Graph } from '../../../../icons';
+import { CodeResult } from '../../CodeResult/CodeResult';
 import { FC, useMemo } from 'react';
-import { Column, SubMenu } from './DataViewColumnMenu';
+import { Column, SubMenu } from '../common';
 import { DataViewFilter, TableCellType } from '@decipad/editor-types';
 
 type StringFilterProps = {

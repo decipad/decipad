@@ -1,5 +1,10 @@
-import { Divider, MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
-import { Graph } from '../../../icons';
+import {
+  Divider,
+  MenuItem,
+  TriggerMenuItem,
+  MenuList,
+} from '../../../../shared';
+import { Graph } from '../../../../icons';
 import { FC, useState } from 'react';
 import {
   DataViewDateOperation,
@@ -7,7 +12,7 @@ import {
   TableCellType,
 } from '@decipad/editor-types';
 import { FilterInput } from './FilterInput';
-import { Column, SubMenu } from './DataViewColumnMenu';
+import { Column, SubMenu } from '../common';
 
 type DateFilterProps = {
   subMenuOpened: SubMenu | false;

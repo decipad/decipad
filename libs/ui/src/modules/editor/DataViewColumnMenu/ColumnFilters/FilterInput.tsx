@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
 import { FC, useRef } from 'react';
-import { MenuItem } from '../../../shared';
-import { cssVar, p13Medium } from '../../../primitives';
-import { menu } from '../../../styles';
+import { MenuItem } from '../../../../shared';
+import { cssVar, p13Medium } from '../../../../primitives';
+import { menu } from '../../../../styles';
 import { noop } from '@decipad/utils';
 
 const menuItemStyles = css({

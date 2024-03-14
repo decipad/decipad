@@ -1,7 +1,7 @@
-import { MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
-import { Graph } from '../../../icons';
+import { MenuItem, TriggerMenuItem, MenuList } from '../../../../shared';
+import { Graph } from '../../../../icons';
 import { FC } from 'react';
-import { SubMenu, Column } from './DataViewColumnMenu';
+import { SubMenu, Column } from '../common';
 import { DataViewFilter, TableCellType } from '@decipad/editor-types';
 
 type BooleanFilterProps = {

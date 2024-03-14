@@ -6,19 +6,12 @@ import { Aggregate, Caret, Cluster, Trash } from '../../../icons';
 import { cssVar } from '../../../primitives';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { DataViewFilter, TableCellType } from '@decipad/editor-types';
-import { Result, SerializedType } from '@decipad/language-types';
-import { DataViewColumnMenuFilter } from './DataViewColumnMenuFilter';
+import { DataViewColumnMenuFilter } from './ColumnFilters/DataViewColumnMenuFilter';
+import { Column, SubMenu } from './common';
 
 interface Rounding {
   id: string;
   name: string;
-}
-
-export interface Column {
-  name: string;
-  blockId?: string;
-  type: SerializedType;
-  value: Result.Result<'materialized-column'>['value'];
 }
 
 export interface DataViewColumnMenuProps {
@@ -44,8 +37,6 @@ const triggerStyles = css({
   alignItems: 'center',
   width: '16px',
 });
-
-export type SubMenu = 'aggregate' | 'round' | 'filter';
 
 export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
   availableAggregations,

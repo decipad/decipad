@@ -1,4 +1,4 @@
-import { SubMenu, Column } from './DataViewColumnMenu';
+import { SubMenu, Column } from '../common';
 import { FC } from 'react';
 import { DataViewFilter, TableCellType } from '@decipad/editor-types';
 import { StringFilter } from './StringFilter';
