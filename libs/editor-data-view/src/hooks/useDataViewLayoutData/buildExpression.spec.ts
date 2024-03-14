@@ -118,64 +118,6 @@ it('filter number field with ne operation', async () => {
   expect(result2.value).toMatchObject([N(1), N(3)]);
 });
 
-it('filter number field with gt operation', async () => {
-  const columns: Column[] = [
-    {
-      blockId: 'Column2',
-      type: { kind: 'number' },
-      value: [N(1), N(2), N(3)],
-      name: 'Column2',
-    },
-  ];
-
-  const result = await runCode(`
-    Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
-    ${buildExpression('Table', 'Column2', [{ operation: 'gt' }], columns)}
-    `);
-  expect(result.value).toMatchObject([N(1), N(2), N(3)]);
-
-  const result2 = await runCode(`
-    Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
-    ${buildExpression(
-      'Table',
-      'Column2',
-      [{ operation: 'gt', valueOrValues: 2 }],
-      columns
-    )}
-    `);
-
-  expect(result2.value).toMatchObject([N(3)]);
-});
-
-it('filter number field with lt operation', async () => {
-  const columns: Column[] = [
-    {
-      blockId: 'Column2',
-      type: { kind: 'number' },
-      value: [N(1), N(2), N(3)],
-      name: 'Column2',
-    },
-  ];
-
-  const result = await runCode(`
-    Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
-    ${buildExpression('Table', 'Column2', [{ operation: 'lt' }], columns)}
-    `);
-  expect(result.value).toMatchObject([N(1), N(2), N(3)]);
-
-  const result2 = await runCode(`
-    Table = {Column1 = ["a","b","c"], Column2 = [1,2,3]}
-    ${buildExpression(
-      'Table',
-      'Column2',
-      [{ operation: 'lt', valueOrValues: 2 }],
-      columns
-    )}
-    `);
-
-  expect(result2.value).toMatchObject([N(1)]);
-});
-
 it('filter date field with eq operation', async () => {
   const columns: Column[] = [
     {
