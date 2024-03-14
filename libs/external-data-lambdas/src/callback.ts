@@ -2,47 +2,48 @@ import { provider as externalDataProvider } from '@decipad/externaldata';
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 import {
-  APIGatewayProxyEventQueryStringParameters,
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyResultV2 as HttpResponse,
 } from 'aws-lambda';
 import { OAuth2 } from 'oauth';
-import { parse as decodeCookie } from 'simple-cookie';
 import { getDefined } from '@decipad/utils';
 import { getOAuthResponse } from './promisify-oauth';
 import { saveExternalKey } from './save-keys';
+import { decodeState } from './state';
+import { checkNotebookOrWorkspaceAccess } from './checkAccess';
 
 export const callback = async (
   event: APIGatewayProxyEvent
 ): Promise<HttpResponse> => {
-  const cookies = event.cookies?.map((c) => decodeCookie(c));
-  // const id = cookies?.find((c) => c.name === 'externaldatasourceid')?.value;
-  const { code, state: id } =
-    event.queryStringParameters as APIGatewayProxyEventQueryStringParameters;
+  const { code, state: stringState } = getDefined(event.queryStringParameters);
 
-  if (!id || !code) {
+  if (!stringState || !code) {
     return {
       statusCode: 401,
       body: 'missing parameters',
     };
   }
 
+  const state = decodeState(stringState);
+
   const data = await tables();
-  const externalDataSource = await data.externaldatasources.get({ id });
+  const externalDataSource = await data.externaldatasources.get({
+    id: state.externalDataId,
+  });
   if (!externalDataSource) {
     throw Boom.notFound();
   }
 
-  // const user = await checkNotebookOrWorkspaceAccess({
-  //   workspaceId: externalDataSource.workspace_id,
-  //   notebookId: externalDataSource.padId,
-  //   event,
-  //   permissionType: 'READ',
-  // });
+  const user = await checkNotebookOrWorkspaceAccess({
+    workspaceId: externalDataSource.workspace_id,
+    notebookId: externalDataSource.padId,
+    event,
+    permissionType: 'READ',
+  });
 
-  // if (!user) {
-  //   throw Boom.forbidden();
-  // }
+  if (!user) {
+    throw Boom.forbidden();
+  }
 
   const provider = getDefined(
     externalDataProvider(externalDataSource.provider),
@@ -77,12 +78,10 @@ export const callback = async (
       refreshToken,
     });
 
-    const redirectUri = cookies?.find((c) => c.name === 'redirect_uri')?.value;
-
     return {
       statusCode: 302,
       headers: {
-        Location: decodeURIComponent(redirectUri || '/'),
+        Location: state.redirect_url,
       },
     };
   }
@@ -101,7 +100,7 @@ export const callback = async (
     code,
     provider,
     externalDataSource,
-    { id: 'bruh', name: 'other bruh' },
-    cookies ?? []
+    user,
+    state
   );
 };
