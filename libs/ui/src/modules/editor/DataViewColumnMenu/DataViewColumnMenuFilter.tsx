@@ -200,15 +200,40 @@ const DateFilter: FC<DataViewColumnMenuFilterProps> = ({
     selectedFilter?.operation as DataViewDateOperation
   );
 
-  const setFilter = (value: string | [string, string] | undefined) => {
+  const setSingleFilter = (value: string | undefined) => {
     if (value == null || filterMode == null || filterMode === 'bt') {
       return;
     }
 
     onFilterChange({
       operation: filterMode!,
-      valueOrValues: value as string,
+      valueOrValues: value,
     });
+  };
+
+  const setBetweenFilter = (
+    value: string | undefined,
+    filter: 'from' | 'to'
+  ) => {
+    if (value == null || filterMode !== 'bt') {
+      return;
+    }
+
+    const [from, to] = (selectedFilter?.valueOrValues || []) as [
+      string,
+      string
+    ];
+    if (filter === 'from') {
+      onFilterChange({
+        operation: 'bt',
+        valueOrValues: [value, to],
+      });
+    } else {
+      onFilterChange({
+        operation: 'bt',
+        valueOrValues: [from, value],
+      });
+    }
   };
 
   return (
@@ -243,7 +268,6 @@ const DateFilter: FC<DataViewColumnMenuFilterProps> = ({
             key={operation}
             onSelect={() =>
               onFilterChange({
-                ...selectedFilter,
                 operation: operation as DataViewDateOperation,
               } as DataViewFilter)
             }
@@ -259,7 +283,33 @@ const DateFilter: FC<DataViewColumnMenuFilterProps> = ({
           <FilterInput
             value={selectedFilter?.valueOrValues as string}
             inputType="date"
-            onChange={(value) => setFilter(value)}
+            onChange={(value) => setSingleFilter(value)}
+          />
+        </>
+      ) : filterMode === 'bt' ? (
+        <>
+          <Divider />
+          <FilterInput
+            value={
+              Array.isArray(selectedFilter?.valueOrValues) &&
+              selectedFilter.operation === 'bt'
+                ? selectedFilter?.valueOrValues.at(0)
+                : undefined
+            }
+            inputType="date"
+            onChange={(value) => setBetweenFilter(value, 'from')}
+            placeholder="From"
+          />
+          <FilterInput
+            value={
+              Array.isArray(selectedFilter?.valueOrValues) &&
+              selectedFilter.operation === 'bt'
+                ? selectedFilter?.valueOrValues.at(1)
+                : undefined
+            }
+            inputType="date"
+            onChange={(value) => setBetweenFilter(value, 'to')}
+            placeholder="To"
           />
         </>
       ) : null}
