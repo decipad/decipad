@@ -58,11 +58,17 @@ describe('lambdas', () => {
             Object {
               "args": Array [
                 "number",
-                1,
+                DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 1n,
+                  "s": 1n,
+                },
               ],
               "type": "literal",
             },
           ],
+          "id": "block-id",
           "type": "block",
         },
       }
