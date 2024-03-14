@@ -40,7 +40,7 @@ function getValue(
 ): string {
   switch (object.type) {
     case 'title':
-      return object.title[0].plain_text;
+      return 'title';
     case 'number':
       return object.number?.toString() ?? '0';
     case 'checkbox':

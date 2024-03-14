@@ -19,7 +19,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
 
   function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
     window.location.replace(
-      `${window.location.origin}/api/externaldatasources/${externalData.id}/auth?redirect_uri=${window.location.href}`
+      `${window.location.origin}/api/externaldatasources/${externalData.id}/auth?redirect_url=${window.location.origin}/api/externaldatasources/callback`
     );
   }
 

@@ -69,10 +69,7 @@ export const callback = async (
     await saveExternalKey({
       resourceType: 'workspaces',
       externalDataSource,
-      user: {
-        id: 'bruh',
-        name: 'myname',
-      },
+      user,
       tokenType: 'Bearer',
       accessToken,
       refreshToken,
@@ -81,7 +78,7 @@ export const callback = async (
     return {
       statusCode: 302,
       headers: {
-        Location: state.redirect_url,
+        Location: 'http://localhost:3000',
       },
     };
   }

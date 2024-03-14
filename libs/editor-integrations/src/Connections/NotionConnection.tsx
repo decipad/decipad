@@ -10,6 +10,7 @@ import { notebooks } from '@decipad/routing';
 import {
   columnTypeCoercionsToRec,
   importFromNotion,
+  importFromUnknown,
   importFromUnknownJson,
 } from '@decipad/import';
 import { NotionConnection as UINotionConnection } from '@decipad/ui';
@@ -47,7 +48,6 @@ export const NotionConnection: FC<ConnectionProps> = ({
 
   const runCode = useCallback(async () => {
     if (isUsingPrivate) {
-      debugger;
       const res = await createDataLink({
         externalDataId,
         name: NotionDatabaseUrl,
@@ -60,14 +60,19 @@ export const NotionConnection: FC<ConnectionProps> = ({
       }
 
       const myFetch = await fetch(
-        `https://tunnel.johncosta.tech/api/externaldatasources/${externalDataId}/data?url=${dataLink.url}`
+        `http://localhost:3000/api/externaldatasources/${externalDataId}/data?url=${dataLink.url}`
       );
 
       const jsonRes = await myFetch.json();
 
-      console.log(jsonRes);
-      console.log(importFromNotion({ results: res }));
+      const notionImported = importFromNotion({ results: [jsonRes] });
+      const result = importFromUnknownJson(notionImported, {});
 
+      setRawResult(JSON.stringify({ results: [jsonRes] }));
+
+      Set({ latestResult: JSON.stringify({ results: [jsonRes] }) });
+      setResultPreview(result);
+      onExecute({ status: 'success', ok: true });
       return;
     }
 
@@ -137,8 +142,8 @@ export const NotionConnection: FC<ConnectionProps> = ({
           info.status === 'error'
             ? info.err.toString()
             : info.status === 'success'
-              ? 'Successfully imported!'
-              : undefined
+            ? 'Successfully imported!'
+            : undefined
         }
       />
     </>
