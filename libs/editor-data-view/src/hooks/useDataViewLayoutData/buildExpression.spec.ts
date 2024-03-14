@@ -1,4 +1,4 @@
-import { runCode } from '@decipad/computer';
+import { runCode, Time } from '@decipad/computer';
 import { N } from '@decipad/number';
 import { buildExpression } from './buildExpression';
 import { Column } from '../../types';
@@ -181,7 +181,11 @@ it('filter date field with eq operation', async () => {
     {
       blockId: 'Column2',
       type: { kind: 'date', date: 'day' },
-      value: [1138752000000n, 1138838400000n, 1138924800000n],
+      value: [
+        Time.parseUTCDate('2006-02-01'),
+        Time.parseUTCDate('2006-02-02'),
+        Time.parseUTCDate('2006-02-03'),
+      ],
       name: 'Column2',
     },
   ];
@@ -191,9 +195,9 @@ it('filter date field with eq operation', async () => {
     ${buildExpression('Table', 'Column2', [{ operation: 'eq' }], columns)}
     `);
   expect(result.value).toMatchObject([
-    1138752000000n,
-    1138838400000n,
-    1138924800000n,
+    Time.parseUTCDate('2006-02-01'),
+    Time.parseUTCDate('2006-02-02'),
+    Time.parseUTCDate('2006-02-03'),
   ]);
 
   const result2 = await runCode(`
@@ -206,7 +210,7 @@ it('filter date field with eq operation', async () => {
     )}
     `);
 
-  expect(result2.value).toMatchObject([1138838400000n]);
+  expect(result2.value).toMatchObject([Time.parseUTCDate('2006-02-02')]);
 });
 
 it('filter date field with ne operation', async () => {
@@ -214,7 +218,11 @@ it('filter date field with ne operation', async () => {
     {
       blockId: 'Column2',
       type: { kind: 'date', date: 'day' },
-      value: [1138752000000n, 1138838400000n, 1138924800000n],
+      value: [
+        Time.parseUTCDate('2006-02-01'),
+        Time.parseUTCDate('2006-02-02'),
+        Time.parseUTCDate('2006-02-03'),
+      ],
       name: 'Column2',
     },
   ];
@@ -224,9 +232,9 @@ it('filter date field with ne operation', async () => {
     ${buildExpression('Table', 'Column2', [{ operation: 'ne' }], columns)}
     `);
   expect(result.value).toMatchObject([
-    1138752000000n,
-    1138838400000n,
-    1138924800000n,
+    Time.parseUTCDate('2006-02-01'),
+    Time.parseUTCDate('2006-02-02'),
+    Time.parseUTCDate('2006-02-03'),
   ]);
 
   const result2 = await runCode(`
@@ -239,7 +247,10 @@ it('filter date field with ne operation', async () => {
     )}
     `);
 
-  expect(result2.value).toMatchObject([1138752000000n, 1138924800000n]);
+  expect(result2.value).toMatchObject([
+    Time.parseUTCDate('2006-02-01'),
+    Time.parseUTCDate('2006-02-03'),
+  ]);
 });
 
 it('filter boolean field with eq operation', async () => {
