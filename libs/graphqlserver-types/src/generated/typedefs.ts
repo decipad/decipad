@@ -82,11 +82,12 @@ type ExternalKey {
 
 input ExternalDataSourceCreateInput {
   name: String!
-  workspace_id: ID
-  padId: ID
   provider: ExternalProvider!
   externalId: String!
   dataSourceName: String
+
+  workspaceId: String
+  padId: String
 }
 
 input ExternalDataSourceUpdateInput {
@@ -95,27 +96,32 @@ input ExternalDataSourceUpdateInput {
   externalId: String
 }
 
+enum ExternalDataSourceOwnership {
+  PAD
+  WORKSPACE
+}
+
 type ExternalDataSource {
   id: ID!
   name: String!
   dataSourceName: String
-  workspace_id: ID
-  padId: ID
   provider: ExternalProvider!
   dataUrl: String
   authUrl: String
   externalId: String
+
   access: ResourceAccess!
   keys: [ExternalKey!]!
+
+  owner: ExternalDataSourceOwnership!
+  ownerId: String!
 }
 
 extend type Query {
   getExternalDataSource(id: ID!): ExternalDataSource!
-  getExternalDataSources(notebookId: ID!, page: PageInput!): PagedResult!
-  getExternalDataSourcesWorkspace(
-    workspaceId: ID!
-    page: PageInput!
-  ): PagedResult!
+
+  getExternalDataSources(notebookId: ID!): [ExternalDataSource!]!
+  getExternalDataSourcesWorkspace(workspaceId: ID!): [ExternalDataSource!]!
 }
 
 extend type Mutation {
@@ -211,6 +217,7 @@ input PadInput {
   section_id: String
   tags: [String!]
   isTemplate: Boolean
+  canPublicDuplicate: Boolean
 }
 
 type SecretAccess {
@@ -257,6 +264,8 @@ type Pad {
   # Gist | Is this notebook a gist, meaning the doesnt belong to anyone.
   # And can be claimed by any user.
   gist: Gist
+
+  canPublicDuplicate: Boolean
 
   padConnectionParams: PadConnectionParams!
   initialState: String
@@ -381,7 +390,7 @@ type PagedResult {
   cursor: String
 }
 
-union Pageable = SharedResource | ExternalDataSource
+union Pageable = SharedResource
 type CreditPricePlan {
   id: ID!
   title: String
@@ -416,9 +425,18 @@ type SubscriptionPlan {
   pricePerSeat: Int
 }
 
+type CheckoutSessionInfo {
+  clientSecret: String
+  id: ID
+}
+
 extend type Query {
   getCreditsPlans: CreditsPlan
   getSubscriptionsPlans: [SubscriptionPlan]
+  getStripeCheckoutSessionInfo(
+    priceId: ID!
+    workspaceId: ID!
+  ): CheckoutSessionInfo
 }
 extend type Mutation {
   createUserViaMagicLink(email: String!): User!
@@ -810,7 +828,6 @@ enum SubscriptionPaymentStatus {
 type WorkspaceSubscription {
   id: String!
   paymentStatus: SubscriptionPaymentStatus!
-  paymentLink: String!
   status: SubscriptionStatus
   workspace: Workspace
   seats: Int

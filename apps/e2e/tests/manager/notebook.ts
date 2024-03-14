@@ -780,8 +780,19 @@ export class Notebook {
    * await notebook.addDatePickerWidget();
    * ```
    */
-  async addDatePickerWidget() {
-    this.addBlock('datepicker');
+  async addDatePickerWidget(name?: string) {
+    await this.addBlock('datepicker');
+
+    if (name) {
+      await this.page
+        .locator('[data-testid="widget-caption"] >> text=/Input/')
+        .last()
+        .dblclick();
+
+      await this.page.keyboard.press('Backspace');
+
+      await this.page.keyboard.type(name);
+    }
   }
 
   /**
@@ -920,8 +931,9 @@ export class Notebook {
   async openImageUploader() {
     this.addBlock('upload-image');
     await expect(async () => {
-      await expect(this.page.getByText('Insert image')).toBeVisible();
+      await expect(this.page.getByText('Add an image')).toBeVisible();
     }, `Embed Image modal didn't open`).toPass();
+    await this.page.getByTestId('upload-file-tab').click();
   }
 
   /**
@@ -1097,6 +1109,19 @@ export class Notebook {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(Timeouts.syncDelay);
     return clipboardText;
+  }
+
+  async publishPrivateURL(): Promise<void> {
+    await this.openPublishingSidebar();
+
+    await this.page.getByTestId('publish-tab').click();
+
+    await this.page.getByTestId('publish-dropdown').click();
+    await this.page.getByTestId('publish-private-url').click();
+    await this.page.getByTestId('publish-changes').click();
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
   }
 
   /**
@@ -1440,6 +1465,21 @@ export class Notebook {
       (await this.page.evaluate('navigator.clipboard.readText()')) as string
     ).toString();
     return clipboardText;
+  }
+
+  /**
+   * Return the locator to a dropdown with a specific name
+   *
+   * **Usage**
+   *
+   * ```js
+      let Dropdown = notebook.getDropdownLocator('SliderName')
+   * ```
+   */
+  getDropdownLocator(name: string) {
+    return this.page
+      .getByTestId('widget-editor')
+      .filter({ hasText: new RegExp(name) });
   }
 
   /**

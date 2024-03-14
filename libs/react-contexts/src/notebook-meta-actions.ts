@@ -1,6 +1,6 @@
-import { persist } from 'zustand/middleware';
-import { create } from 'zustand';
 import { isE2E } from '@decipad/utils';
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export interface NotebookMetaActionsType {
   readonly onDeleteNotebook: (notebookId: string, showToast?: true) => void;
@@ -38,9 +38,6 @@ export interface NotebookMetaDataType {
 
   readonly isSidebarOpen: () => boolean;
 
-  readonly sidebarTab: SelectedTab;
-  readonly setSidebarTab: (tab: SelectedTab) => void;
-
   // Should the user be able to alter their notebook?
   // Used for preventing errored notebooks from being editable.
   readonly canEdit: boolean;
@@ -48,6 +45,9 @@ export interface NotebookMetaDataType {
 
   readonly publishingTab: SidebarPublishingTab;
   readonly setPublishingTab: (tab: SidebarPublishingTab) => void;
+
+  readonly workspacePlan: string;
+  readonly setWorkspacePlan: (workspacePlan: string) => void;
 }
 
 export const useNotebookMetaData = create<NotebookMetaDataType>()(
@@ -72,10 +72,6 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
           }
         },
 
-        setSidebarTab(sidebarTab) {
-          set(() => ({ sidebarTab }));
-        },
-
         canEdit: true,
         setCanEdit(canEdit) {
           if (!canEdit && get().sidebarComponent === 'ai') {
@@ -87,6 +83,11 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
         publishingTab: 'collaborators',
         setPublishingTab(publishingTab) {
           set(() => ({ publishingTab }));
+        },
+
+        workspacePlan: 'free',
+        setWorkspacePlan(workspacePlan) {
+          set(() => ({ workspacePlan }));
         },
       };
     },

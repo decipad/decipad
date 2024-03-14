@@ -217,6 +217,7 @@ export interface ExternalDataSource extends ExternalDataSourceCreateInput {
 export type ExternalDataSourceProvider =
   | 'decipad'
   | 'gsheets'
+  | 'notion'
   | 'csv'
   | 'json'
   | 'postgresql'
@@ -227,6 +228,7 @@ export type ExternalDataSourceProvider =
   | 'redshift'
   | 'mariadb';
 
+/* Pricing */
 export interface CreditsPricePlan {
   id: ID;
   name?: string;
@@ -259,6 +261,11 @@ export interface SubscriptionPlan {
   isDefault?: boolean;
   storage?: number;
   pricePerSeat?: number;
+}
+
+export interface CheckoutSessionInfo {
+  id: string;
+  clientSecret: string;
 }
 
 /* Pagination */
@@ -547,7 +554,7 @@ export interface SecretRecord extends TableRecordBase {
 export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   workspace_id: ID;
   clientReferenceId: string;
-  paymentLink: string;
+  paymentLink?: string;
   paymentStatus: string;
   email: string;
   credits?: number;
@@ -578,12 +585,22 @@ export interface SetUsernameInput {
 export interface ExternalKeyRecord extends TableRecordBase {
   resource_uri: string;
   access_token: string;
-  refresh_token: string;
+
+  /**
+   * Some OAuth providers don't issue refresh_tokens
+   * Because the access_token never expires
+   */
+  refresh_token?: string;
+
+  /**
+   * Optional, because some access_tokens don't expire
+   */
+  expiresAt?: number;
+
   token_type?: string;
   scope?: string;
   lastError?: string;
   createdAt: number;
-  expiresAt: number;
   lastUsedAt?: number;
   createdBy: ID;
   provider: ExternalDataSourceProvider;

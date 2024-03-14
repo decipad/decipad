@@ -137,6 +137,27 @@ export const graphCacheConfig: GraphCacheConfig = {
         output: true,
       };
     },
+    updatePad(args) {
+      //
+      // Very ugly,
+      // The reason we do this is because args.pad can include nulls.
+      // but `updatePad` cannot accept nulls, but only undefineds.
+      //
+      // Hence the weird null chaining to undefined.
+      //
+
+      return {
+        __typename: 'Pad',
+        canPublicDuplicate: args.pad.canPublicDuplicate ?? undefined,
+        name: args.pad.name ?? undefined,
+        icon: args.pad.icon ?? undefined,
+        tags: args.pad.tags ?? undefined,
+        status: args.pad.status ?? undefined,
+        archived: args.pad.archived ?? undefined,
+        isTemplate: args.pad.isTemplate ?? undefined,
+        section_id: args.pad.section_id ?? undefined,
+      };
+    },
   },
   resolvers: {
     PadSnapshot: {
@@ -213,18 +234,18 @@ export const graphCacheConfig: GraphCacheConfig = {
         );
       },
       createExternalDataSource: (_result, args, cache) => {
-        if (typeof args.dataSource.workspace_id !== 'string') return;
+        if (typeof args.dataSource.workspaceId !== 'string') return;
         cache.updateQuery<GetExternalDataSourcesWorkspaceQuery>(
           {
             query: GetExternalDataSourcesWorkspaceDocument,
             variables: {
-              workspaceId: args.dataSource.workspace_id,
+              workspaceId: args.dataSource.workspaceId,
             },
           },
           (data) => {
             if (!data?.getExternalDataSourcesWorkspace) return data;
 
-            data.getExternalDataSourcesWorkspace.items.push(
+            data.getExternalDataSourcesWorkspace.push(
               args.dataSource as ExternalDataSource
             );
 
