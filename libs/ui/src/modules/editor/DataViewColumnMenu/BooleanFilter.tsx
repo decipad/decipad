@@ -1,9 +1,19 @@
 import { MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
-import { Cluster } from '../../../icons';
+import { Graph } from '../../../icons';
 import { FC } from 'react';
-import { DataViewColumnMenuFilterProps } from './DataViewColumnMenuFilter';
+import { SubMenu, Column } from './DataViewColumnMenu';
+import { DataViewFilter, TableCellType } from '@decipad/editor-types';
 
-export const BooleanFilter: FC<DataViewColumnMenuFilterProps> = ({
+type BooleanFilterProps = {
+  subMenuOpened: SubMenu | false;
+  setSubMenuOpened: (subMenu: SubMenu | false) => void;
+  selectedFilter?: DataViewFilter;
+  type: TableCellType;
+  columns: Column[] | undefined;
+  columnIndex: number | undefined;
+  onFilterChange: (filter: DataViewFilter | undefined) => void;
+};
+export const BooleanFilter: FC<BooleanFilterProps> = ({
   subMenuOpened,
   setSubMenuOpened,
   selectedFilter,
@@ -18,7 +28,7 @@ export const BooleanFilter: FC<DataViewColumnMenuFilterProps> = ({
           setSubMenuOpened('filter');
         }
       }}
-      itemTrigger={<TriggerMenuItem icon={<Cluster />}>Filter</TriggerMenuItem>}
+      itemTrigger={<TriggerMenuItem icon={<Graph />}>Filter</TriggerMenuItem>}
     >
       <MenuItem
         onSelect={(e) => {

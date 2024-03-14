@@ -1,10 +1,21 @@
 import { Divider, MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
-import { Cluster } from '../../../icons';
+import { Graph } from '../../../icons';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { FC, useMemo } from 'react';
-import { DataViewColumnMenuFilterProps } from './DataViewColumnMenuFilter';
+import { Column, SubMenu } from './DataViewColumnMenu';
+import { DataViewFilter, TableCellType } from '@decipad/editor-types';
 
-export const StringFilter: FC<DataViewColumnMenuFilterProps> = ({
+type StringFilterProps = {
+  subMenuOpened: SubMenu | false;
+  setSubMenuOpened: (subMenu: SubMenu | false) => void;
+  selectedFilter?: DataViewFilter;
+  type: TableCellType;
+  columns: Column[] | undefined;
+  columnIndex: number | undefined;
+  onFilterChange: (filter: DataViewFilter | undefined) => void;
+};
+
+export const StringFilter: FC<StringFilterProps> = ({
   subMenuOpened,
   setSubMenuOpened,
   selectedFilter,
@@ -56,7 +67,7 @@ export const StringFilter: FC<DataViewColumnMenuFilterProps> = ({
           setSubMenuOpened('filter');
         }
       }}
-      itemTrigger={<TriggerMenuItem icon={<Cluster />}>Filter</TriggerMenuItem>}
+      itemTrigger={<TriggerMenuItem icon={<Graph />}>Filter</TriggerMenuItem>}
     >
       <MenuItem
         onSelect={(e) => {

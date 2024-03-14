@@ -1,11 +1,25 @@
 import { Divider, MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
-import { Cluster } from '../../../icons';
+import { Graph } from '../../../icons';
 import { FC, useState } from 'react';
-import { DataViewDateOperation, DataViewFilter } from '@decipad/editor-types';
+import {
+  DataViewDateOperation,
+  DataViewFilter,
+  TableCellType,
+} from '@decipad/editor-types';
 import { FilterInput } from './FilterInput';
-import { DataViewColumnMenuFilterProps } from './DataViewColumnMenuFilter';
+import { Column, SubMenu } from './DataViewColumnMenu';
 
-export const DateFilter: FC<DataViewColumnMenuFilterProps> = ({
+type DateFilterProps = {
+  subMenuOpened: SubMenu | false;
+  setSubMenuOpened: (subMenu: SubMenu | false) => void;
+  selectedFilter?: DataViewFilter;
+  type: TableCellType;
+  columns: Column[] | undefined;
+  columnIndex: number | undefined;
+  onFilterChange: (filter: DataViewFilter | undefined) => void;
+};
+
+export const DateFilter: FC<DateFilterProps> = ({
   subMenuOpened,
   setSubMenuOpened,
   selectedFilter,
@@ -66,7 +80,7 @@ export const DateFilter: FC<DataViewColumnMenuFilterProps> = ({
           setSubMenuOpened('filter');
         }
       }}
-      itemTrigger={<TriggerMenuItem icon={<Cluster />}>Filter</TriggerMenuItem>}
+      itemTrigger={<TriggerMenuItem icon={<Graph />}>Filter</TriggerMenuItem>}
     >
       <MenuList
         key="filter-date-type"
