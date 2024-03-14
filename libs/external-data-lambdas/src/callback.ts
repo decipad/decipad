@@ -9,7 +9,6 @@ import {
 import { OAuth2 } from 'oauth';
 import { parse as decodeCookie } from 'simple-cookie';
 import { getDefined } from '@decipad/utils';
-import { checkNotebookOrWorkspaceAccess } from './checkAccess';
 import { getOAuthResponse } from './promisify-oauth';
 import { saveExternalKey } from './save-keys';
 
@@ -17,8 +16,8 @@ export const callback = async (
   event: APIGatewayProxyEvent
 ): Promise<HttpResponse> => {
   const cookies = event.cookies?.map((c) => decodeCookie(c));
-  const id = cookies?.find((c) => c.name === 'externaldatasourceid')?.value;
-  const { code } =
+  // const id = cookies?.find((c) => c.name === 'externaldatasourceid')?.value;
+  const { code, state: id } =
     event.queryStringParameters as APIGatewayProxyEventQueryStringParameters;
 
   if (!id || !code) {
@@ -34,16 +33,16 @@ export const callback = async (
     throw Boom.notFound();
   }
 
-  const user = await checkNotebookOrWorkspaceAccess({
-    workspaceId: externalDataSource.workspace_id,
-    notebookId: externalDataSource.padId,
-    event,
-    permissionType: 'READ',
-  });
+  // const user = await checkNotebookOrWorkspaceAccess({
+  //   workspaceId: externalDataSource.workspace_id,
+  //   notebookId: externalDataSource.padId,
+  //   event,
+  //   permissionType: 'READ',
+  // });
 
-  if (!user) {
-    throw Boom.forbidden();
-  }
+  // if (!user) {
+  //   throw Boom.forbidden();
+  // }
 
   const provider = getDefined(
     externalDataProvider(externalDataSource.provider),
@@ -67,9 +66,12 @@ export const callback = async (
     const { accessToken, refreshToken } = await provider.getAccessToken(code);
 
     await saveExternalKey({
-      resourceType: 'pads',
+      resourceType: 'workspaces',
       externalDataSource,
-      user,
+      user: {
+        id: 'bruh',
+        name: 'myname',
+      },
       tokenType: 'Bearer',
       accessToken,
       refreshToken,
@@ -99,7 +101,7 @@ export const callback = async (
     code,
     provider,
     externalDataSource,
-    user,
+    { id: 'bruh', name: 'other bruh' },
     cookies ?? []
   );
 };

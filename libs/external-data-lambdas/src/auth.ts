@@ -62,23 +62,23 @@ export const auth = async (
     provider.headers || {}
   );
 
+  const MY_REDIRECT_DONT_COMMIT =
+    'https://tunnel.johncosta.tech/api/externaldatasources/callback';
+
   const config = app();
   const authorizeUrl = oauth2Client.getAuthorizeUrl({
     ...provider.authorizationParams,
     scope: provider.scope,
-    redirect_uri: `${config.urlBase}${config.apiPathBase}/externaldatasources/callback`,
+    redirect_uri: MY_REDIRECT_DONT_COMMIT,
     cacheBuster: nanoid(),
+    state: id,
   });
 
-  // set client cookies
-  const cookies = [
-    encodeCookie({
-      name: 'externaldatasourceid',
-      value: id,
-      httponly: true,
-      path: '/',
-    }),
-  ];
+  // Using the state parameter (OAuth spec)
+  // So add some information
+
+  const cookies = [];
+
   const { redirect_uri: redirectUri } = event.queryStringParameters || {};
   if (redirectUri) {
     cookies.push(

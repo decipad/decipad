@@ -47,6 +47,7 @@ export const NotionConnection: FC<ConnectionProps> = ({
 
   const runCode = useCallback(async () => {
     if (isUsingPrivate) {
+      debugger;
       const res = await createDataLink({
         externalDataId,
         name: NotionDatabaseUrl,
@@ -59,7 +60,7 @@ export const NotionConnection: FC<ConnectionProps> = ({
       }
 
       const myFetch = await fetch(
-        `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=${dataLink.url}`
+        `https://tunnel.johncosta.tech/api/externaldatasources/${externalDataId}/data?url=${dataLink.url}`
       );
 
       const jsonRes = await myFetch.json();

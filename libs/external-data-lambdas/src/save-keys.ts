@@ -35,7 +35,9 @@ export async function saveExternalKey({
     id: nanoid(),
     createdAt: timestamp(),
 
-    resource_uri: `/${resourceType}/${externalDataSource.padId}`,
+    // TODO: fix this
+    resource_uri: `/${resourceType}/${externalDataSource.workspace_id}`,
+
     provider: externalDataSource.provider,
     // eslint-disable-next-line camelcase
     token_type: tokenType,
@@ -48,6 +50,8 @@ export async function saveExternalKey({
   keyRecord.expiresAt =
     timestamp() +
     (Number(expiredAt) || thirdParty().defaultTokenExpirationSeconds);
+
+  console.log(keyRecord);
 
   await data.externaldatasourcekeys.create(keyRecord);
 }

@@ -1,4 +1,7 @@
-import { useCreateExternalDataSourceMutation } from '@decipad/graphql-client';
+import {
+  ExternalDataSourceFragmentFragment,
+  useCreateExternalDataSourceMutation,
+} from '@decipad/graphql-client';
 import { FC } from 'react';
 
 interface ServicesProps {
@@ -14,10 +17,9 @@ interface ServicesProps {
 export const Services: FC<ServicesProps> = ({ workspaceId }) => {
   const [, createDataSource] = useCreateExternalDataSourceMutation();
 
-  function OnAuth(externalDataId: string) {
-    window.open(
-      `${window.location.origin}/api/externaldatasources/${externalDataId}/auth`,
-      '_blank'
+  function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
+    window.location.replace(
+      `${window.location.origin}/api/externaldatasources/${externalData.id}/auth?redirect_uri=${window.location.href}`
     );
   }
 
@@ -38,7 +40,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
       throw new Error('External data returned null');
     }
 
-    OnAuth(externalData.id);
+    OnAuth(externalData);
   }
 
   return (

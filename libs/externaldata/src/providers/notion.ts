@@ -27,19 +27,27 @@ export const notion = (): Provider => {
     async getAccessToken(code) {
       const a = app();
 
+      const base64Credentials = Buffer.from(
+        `${config.notion.clientId}:${config.notion.clientSecret}`
+      ).toString('base64');
+
       const res = await fetch(this.accessTokenUrl, {
         method: 'POST',
         headers: {
-          Authorization: `Basic ${config.notion.clientId}:${config.notion.clientSecret}`,
+          Authorization: `Basic ${base64Credentials}`,
+          'Content-Type': 'application/json',
+          'Notion-Version': '2022-06-28',
         },
         body: JSON.stringify({
           grant_type: 'authorization_code',
-          redirect_uri: `${a.urlBase}${a.apiPathBase}/externaldatasources/callback`,
+          redirect_uri: `http://localhost:3000/api/externaldatasources/callback`,
           code,
         }),
       });
 
       const jsonRes = (await res.json()) as NotionAccessTokenResponse;
+
+      console.log(jsonRes);
 
       return {
         accessToken: jsonRes.access_token,
