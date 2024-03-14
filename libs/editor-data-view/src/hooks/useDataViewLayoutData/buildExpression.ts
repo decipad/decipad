@@ -1,5 +1,6 @@
 import { DataViewFilter } from '@decipad/editor-types';
 import { Column } from '../../types';
+import { SerializedType } from '@decipad/remote-computer';
 
 const operatorMap: Record<string, string> = {
   eq: '==',
@@ -21,35 +22,30 @@ export const buildExpression = (
   for (let i = 0; i < filters.length; i++) {
     const filter = filters[i];
     const column = columns[i];
-
     if (!filter) {
       continue;
     }
-    if (column.type.kind === 'string' && filter?.operation === 'in') {
+    if (filter?.operation === 'in') {
       columnFilters.push(
         `(${filter.valueOrValues
-          .map((value) => `${tableName}.${column.name} == "${value}"`)
+          .map(
+            (value) =>
+              `${tableName}.${column.name} == ${formatValue(
+                value,
+                column.type
+              )}`
+          )
           .join(' or ')})`
       );
     } else if (
-      ['date', 'number', 'boolean'].includes(column.type.kind) &&
       ['eq', 'ne', 'lt', 'gt'].includes(filter?.operation) &&
       filter.valueOrValues != null
     ) {
-      if (column.type.kind === 'number' || column.type.kind === 'boolean') {
-        columnFilters.push(
-          `${tableName}.${column.name} ${operatorMap[filter.operation]} ${
-            filter.valueOrValues
-          }`
-        );
-      }
-      if (column.type.kind === 'date') {
-        columnFilters.push(
-          `${tableName}.${column.name} ${operatorMap[filter.operation]} date(${
-            filter.valueOrValues
-          })`
-        );
-      }
+      columnFilters.push(
+        `${tableName}.${column.name} ${
+          operatorMap[filter.operation]
+        } ${formatValue(filter.valueOrValues, column.type)}`
+      );
     }
   }
 
@@ -62,4 +58,16 @@ export const buildExpression = (
   }
 
   return expression;
+};
+
+const formatValue = (value: any, type: SerializedType) => {
+  if (type.kind === 'string') {
+    return `"${value}"`;
+  }
+
+  if (type.kind === 'date') {
+    return `date(${value})`;
+  }
+
+  return value;
 };
