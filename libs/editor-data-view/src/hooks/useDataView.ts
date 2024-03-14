@@ -60,8 +60,7 @@ export const useDataView = ({
         return;
       }
 
-      const columnHeaders = element.children[1]?.children;
-      return columnHeaders
+      return element.children[1].children
         .map((dataViewColumn) =>
           availableColumns.findIndex(
             // label is used for newer data-views
