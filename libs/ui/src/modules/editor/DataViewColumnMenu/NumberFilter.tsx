@@ -134,6 +134,7 @@ export const NumberFilter: FC<NumberFilterProps> = ({
                 : undefined
             }
             placeholder="From"
+            label="From"
             inputType="number"
             onChange={(value) => setBetweenFilter(Number(value), 'from')}
           />
@@ -144,6 +145,7 @@ export const NumberFilter: FC<NumberFilterProps> = ({
                 : undefined
             }
             placeholder="To"
+            label="To"
             inputType="number"
             onChange={(value) => setBetweenFilter(Number(value), 'to')}
           />

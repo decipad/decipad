@@ -139,6 +139,7 @@ export const DateFilter: FC<DateFilterProps> = ({
             inputType="date"
             onChange={(value) => setBetweenFilter(value, 'from')}
             placeholder="From"
+            label="From"
           />
           <FilterInput
             value={
@@ -149,6 +150,7 @@ export const DateFilter: FC<DateFilterProps> = ({
             inputType="date"
             onChange={(value) => setBetweenFilter(value, 'to')}
             placeholder="To"
+            label="To"
           />
         </>
       ) : null}
