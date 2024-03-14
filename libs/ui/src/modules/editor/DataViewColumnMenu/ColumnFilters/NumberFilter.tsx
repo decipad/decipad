@@ -12,7 +12,7 @@ import {
   TableCellType,
 } from '@decipad/editor-types';
 import { FilterInput } from './FilterInput';
-import { Column, SubMenu } from '../DataViewColumnMenu';
+import { Column, SubMenu } from '../common';
 
 type NumberFilterProps = {
   subMenuOpened: SubMenu | false;
