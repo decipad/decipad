@@ -247,28 +247,28 @@ export const Caption: FC<CaptionProps> = ({
             <span>{children}</span>
           </span>
         </div>
-        {!readOnly && (
-          <button
-            contentEditable={false}
-            aria-label="Rename"
-            css={aiButtonWrapperStyles}
-            onClick={
-              !isRenaming ? handleGenerateName : handleCancelGenerateName
-            }
-          >
-            {!isRenaming ? (
-              <>
-                <Magic />
-                <span>Rename</span>
-              </>
-            ) : (
-              <>
-                <Close />
-                <span>Cancel</span>
-              </>
-            )}
-          </button>
-        )}
+        {!readOnly &&
+          (!isRenaming ? (
+            <button
+              contentEditable={false}
+              aria-label="Rename"
+              css={aiButtonWrapperStyles}
+              onClick={handleGenerateName}
+            >
+              <Magic />
+              <span>Rename</span>
+            </button>
+          ) : (
+            <button
+              contentEditable={false}
+              aria-label="Cancel"
+              css={aiButtonWrapperStyles}
+              onClick={handleCancelGenerateName}
+            >
+              <Close />
+              <span>Cancel</span>
+            </button>
+          ))}
       </div>
     </div>
   );

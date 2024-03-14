@@ -1,5 +1,5 @@
 import { AnyElement, UserIconKey, userIconKeys } from '@decipad/editor-types';
-import { useNotebookId } from '@decipad/react-contexts';
+import { useAiUsage, useNotebookId } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useCallback, useRef } from 'react';
 
@@ -23,6 +23,8 @@ export const useGeneratedName = ({
   const toast = useToast();
   const abortController = useRef(new AbortController());
 
+  const { updateUsage } = useAiUsage();
+
   const generate = useCallback(async () => {
     const body = {
       currentName: element.children[0].text,
@@ -42,7 +44,11 @@ export const useGeneratedName = ({
       return;
     }
 
-    const { content } = await response.json();
+    const { message, usage } = await response.json();
+
+    const { content } = message;
+
+    updateUsage(usage);
 
     try {
       const generated: GeneratedName = JSON.parse(content);
@@ -54,7 +60,7 @@ export const useGeneratedName = ({
     } catch (e) {
       toast.error('Failed to generate a name');
     }
-  }, [notebookId, element.children, setIcon, setLabel, toast]);
+  }, [notebookId, element.children, setIcon, setLabel, toast, updateUsage]);
 
   const cancel = useCallback(() => {
     abortController.current.abort();
