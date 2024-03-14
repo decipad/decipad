@@ -59,7 +59,10 @@ export const StringFilter: FC<DataViewColumnMenuFilterProps> = ({
       itemTrigger={<TriggerMenuItem icon={<Cluster />}>Filter</TriggerMenuItem>}
     >
       <MenuItem
-        onSelect={() => setFilter(undefined)}
+        onSelect={(e) => {
+          e.preventDefault();
+          setFilter(undefined);
+        }}
         selected={selectedFilter == null}
       >
         No Filter
@@ -68,7 +71,10 @@ export const StringFilter: FC<DataViewColumnMenuFilterProps> = ({
       {filterValues.map((value, index) => (
         <MenuItem
           key={`filter-${index}`}
-          onSelect={() => setFilter(value?.toString()!)}
+          onSelect={(e) => {
+            e.preventDefault();
+            setFilter(value?.toString()!);
+          }}
           selected={
             (selectedFilter == null || selectedFilter.operation === 'in') &&
             selectedFilter?.valueOrValues.some(

@@ -17,9 +17,9 @@ export const DateFilter: FC<DataViewColumnMenuFilterProps> = ({
     ne: 'Not Equal',
     bt: 'Between',
   };
-  const [filterMode] = useState<DataViewDateOperation | undefined>(
-    selectedFilter?.operation as DataViewDateOperation
-  );
+  const [filterMode, setFilterMode] = useState<
+    DataViewDateOperation | undefined
+  >(selectedFilter?.operation as DataViewDateOperation);
 
   const setSingleFilter = (value: string | undefined) => {
     if (value == null || filterMode == null || filterMode === 'bt') {
@@ -79,7 +79,11 @@ export const DateFilter: FC<DataViewColumnMenuFilterProps> = ({
         }
       >
         <MenuItem
-          onSelect={() => onFilterChange(undefined)}
+          onSelect={(e) => {
+            e.preventDefault();
+            onFilterChange(undefined);
+            setFilterMode(undefined);
+          }}
           selected={filterMode == null}
         >
           No Filter
@@ -87,11 +91,13 @@ export const DateFilter: FC<DataViewColumnMenuFilterProps> = ({
         {Object.entries(filterModes).map(([operation, label]) => (
           <MenuItem
             key={operation}
-            onSelect={() =>
+            onSelect={(e) => {
+              e.preventDefault();
+              setFilterMode(operation as DataViewDateOperation);
               onFilterChange({
                 operation: operation as DataViewDateOperation,
-              } as DataViewFilter)
-            }
+              } as DataViewFilter);
+            }}
             selected={filterMode === operation}
           >
             {label}

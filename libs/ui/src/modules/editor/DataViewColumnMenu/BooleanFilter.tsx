@@ -21,18 +21,22 @@ export const BooleanFilter: FC<DataViewColumnMenuFilterProps> = ({
       itemTrigger={<TriggerMenuItem icon={<Cluster />}>Filter</TriggerMenuItem>}
     >
       <MenuItem
-        onSelect={() => onFilterChange(undefined)}
+        onSelect={(e) => {
+          e.preventDefault();
+          onFilterChange(undefined);
+        }}
         selected={selectedFilter == null}
       >
         No Filter
       </MenuItem>
       <MenuItem
-        onSelect={() =>
+        onSelect={(e) => {
+          e.preventDefault();
           onFilterChange({
             operation: 'eq',
             valueOrValues: true,
-          })
-        }
+          });
+        }}
         selected={
           selectedFilter?.operation === 'eq' &&
           selectedFilter.valueOrValues === true
@@ -42,12 +46,13 @@ export const BooleanFilter: FC<DataViewColumnMenuFilterProps> = ({
       </MenuItem>
 
       <MenuItem
-        onSelect={() =>
+        onSelect={(e) => {
+          e.preventDefault();
           onFilterChange({
             operation: 'eq',
             valueOrValues: false,
-          })
-        }
+          });
+        }}
         selected={
           selectedFilter?.operation === 'eq' &&
           selectedFilter.valueOrValues === false
