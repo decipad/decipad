@@ -104,7 +104,7 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
       attributes={attributes}
       selectedAggregation={element.aggregation}
       availableAggregations={availableAggregations}
-      onAggregationChange={onAggregationChange as (agg?: string) => void}
+      onAggregationChange={onAggregationChange}
       availableRoundings={roundings}
       onRoundingChange={onRoundingChange}
       selectedRounding={element.rounding}

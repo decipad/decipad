@@ -1,4 +1,3 @@
-import { textify } from '@decipad/parse';
 import {
   SerializedType,
   type Result,
@@ -13,10 +12,11 @@ export const aggregationExpression = (
   columnTypes: Array<SerializedType>,
   valuePath: Array<Result.OneResult>
 ): string => {
-  return columns.reduce((expr, column, columnIndex) => {
-    return `filter(\`${expr}\`, \`${tableName}\`.${column.name} == ${textify(
-      valuePath[columnIndex],
-      columnTypes[columnIndex]
-    )})`;
-  }, tableName);
+  return 'TODO: implement aggregationExpression';
+  // return columns.reduce((expr, column, columnIndex) => {
+  //   return `filter(\`${expr}\`, \`${tableName}\`.${column.name} == ${textify(
+  //     valuePath[columnIndex],
+  //     columnTypes[columnIndex]
+  //   )})`;
+  // }, tableName);
 };

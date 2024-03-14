@@ -57,7 +57,7 @@ export const sliceToGroup = async ({
   const collapsible = newGroups.length > 1;
 
   const smartRow =
-    !hideSmartRow && collapsible
+    !hideSmartRow && collapsible && tree.value.columns.length > 0
       ? generateSmartRow({
           tableName,
           columnTypes: tree.type.columnTypes,

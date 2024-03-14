@@ -37,6 +37,7 @@ export const layoutPowerData = async ({
 
   const totalGroup =
     includeTotal &&
+    tree.value.columns.length > 0 &&
     generateSmartRow({
       tableName,
       columnTypes: tree.type.columnTypes,
