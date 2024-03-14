@@ -29,7 +29,8 @@ export type OneMaterializedResult =
   | ResultMaterializedColumn
   | ResultRow
   | ResultMaterializedTable
-  | ResultUnknown;
+  | ResultUnknown
+  | ResultFunction;
 
 export type OneResult =
   | ResultNumber
