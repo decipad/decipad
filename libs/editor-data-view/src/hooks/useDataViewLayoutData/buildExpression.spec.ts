@@ -285,3 +285,90 @@ it('filter boolean field with eq operation', async () => {
     `);
   expect(result2.value).toMatchObject(['b']);
 });
+
+it('filter date field with bt operation', async () => {
+  const columns: Column[] = [
+    {
+      blockId: 'Column2',
+      type: { kind: 'date', date: 'day' },
+      value: [
+        Time.parseUTCDate('2006-02-01'),
+        Time.parseUTCDate('2006-02-02'),
+        Time.parseUTCDate('2006-02-03'),
+        Time.parseUTCDate('2006-02-04'),
+      ],
+      name: 'Column2',
+    },
+  ];
+
+  const result = await runCode(`
+    Table = { Column1 = ["a","b","c","d"], Column2 = [date(2006-02-01),date(2006-02-02),date(2006-02-03),date(2006-02-04)] }
+    ${buildExpression('Table', 'Column2', [{ operation: 'bt' }], columns)}
+    `);
+  expect(result.value).toMatchObject([
+    Time.parseUTCDate('2006-02-01'),
+    Time.parseUTCDate('2006-02-02'),
+    Time.parseUTCDate('2006-02-03'),
+    Time.parseUTCDate('2006-02-04'),
+  ]);
+
+  const result2 = await runCode(`
+    Table = { Column1 = ["a","b","c","d"], Column2 = [date(2006-02-01),date(2006-02-02),date(2006-02-03),date(2006-02-04)] }
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'bt', valueOrValues: [undefined, undefined] }],
+      columns
+    )}
+    `);
+  expect(result2.value).toMatchObject([
+    Time.parseUTCDate('2006-02-01'),
+    Time.parseUTCDate('2006-02-02'),
+    Time.parseUTCDate('2006-02-03'),
+    Time.parseUTCDate('2006-02-04'),
+  ]);
+
+  const result3 = await runCode(`
+    Table = { Column1 = ["a","b","c","d"], Column2 = [date(2006-02-01),date(2006-02-02),date(2006-02-03),date(2006-02-04)] }
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'bt', valueOrValues: ['2006-02-02', undefined] }],
+      columns
+    )}
+    `);
+  expect(result3.value).toMatchObject([
+    Time.parseUTCDate('2006-02-02'),
+    Time.parseUTCDate('2006-02-03'),
+    Time.parseUTCDate('2006-02-04'),
+  ]);
+
+  const result4 = await runCode(`
+    Table = { Column1 = ["a","b","c","d"], Column2 = [date(2006-02-01),date(2006-02-02),date(2006-02-03),date(2006-02-04)] }
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'bt', valueOrValues: [undefined, '2006-02-03'] }],
+      columns
+    )}
+    `);
+  expect(result4.value).toMatchObject([
+    Time.parseUTCDate('2006-02-01'),
+    Time.parseUTCDate('2006-02-02'),
+    Time.parseUTCDate('2006-02-03'),
+  ]);
+
+  const result5 = await runCode(`
+    Table = { Column1 = ["a","b","c","d"], Column2 = [date(2006-02-01),date(2006-02-02),date(2006-02-03),date(2006-02-04)] }
+    ${buildExpression(
+      'Table',
+      'Column2',
+      [{ operation: 'bt', valueOrValues: ['2006-02-02', '2006-02-03'] }],
+      columns
+    )}
+    `);
+  expect(result5.value).toMatchObject([
+    Time.parseUTCDate('2006-02-02'),
+    Time.parseUTCDate('2006-02-03'),
+  ]);
+});

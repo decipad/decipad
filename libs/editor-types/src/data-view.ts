@@ -70,7 +70,7 @@ export type DataViewFilter =
     }
   | {
       operation: 'bt';
-      valueOrValues?: [string, string];
+      valueOrValues?: [string | undefined, string | undefined];
     }
   | {
       operation: DataViewBooleanOperation;

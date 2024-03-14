@@ -8,7 +8,7 @@ const operatorMap: Record<string, string> = {
   lt: '<',
   gt: '>',
 };
-// might be able to just remove gt and lt and just use between with two text boxex, if either aren't supplied they don't take effect
+
 export const buildExpression = (
   tableName: string,
   columnName: string,
@@ -46,6 +46,24 @@ export const buildExpression = (
           operatorMap[filter.operation]
         } ${formatValue(filter.valueOrValues, column.type)}`
       );
+    } else if (
+      filter?.operation === 'bt' &&
+      filter.valueOrValues != null &&
+      Array.isArray(filter.valueOrValues) &&
+      filter.valueOrValues.length === 2
+    ) {
+      const [from, to] = filter.valueOrValues;
+      if (from) {
+        columnFilters.push(
+          `${tableName}.${column.name} >= ${formatValue(from, column.type)}`
+        );
+      }
+
+      if (to) {
+        columnFilters.push(
+          `${tableName}.${column.name} <= ${formatValue(to, column.type)}`
+        );
+      }
     }
   }
 
