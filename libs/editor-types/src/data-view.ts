@@ -62,6 +62,7 @@ export type DataViewBooleanOperation = 'eq';
 export type DataViewFilter =
   | {
       operation: DataViewStringOperation;
+      // valueOrValues is not optional as empty array serves as undefined
       valueOrValues: string[];
     }
   | {
@@ -74,10 +75,10 @@ export type DataViewFilter =
     }
   | {
       operation: 'bt';
-      valueOrValues?: [
-        string | number | undefined,
-        string | number | undefined
-      ];
+      // fixed length of 2 [from, to]
+      valueOrValues?:
+        | [number | undefined, number | undefined]
+        | [string | undefined, string | undefined];
     }
   | {
       operation: DataViewBooleanOperation;

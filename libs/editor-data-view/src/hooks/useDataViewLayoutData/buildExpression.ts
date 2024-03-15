@@ -9,6 +9,14 @@ const operatorMap: Record<string, string> = {
   gt: '>',
 };
 
+/**
+ * Generates expression to filter and apply roundings to a column
+ * @param tableName - name of the table
+ * @param columnName - name of the column
+ * @param filters - array of filters to apply
+ * @param columns - array of columns
+ * @param rounding - rounding to apply
+ */
 export const buildExpression = (
   tableName: string,
   columnName: string,
@@ -39,7 +47,7 @@ export const buildExpression = (
           .join(' or ')})`
       );
     } else if (
-      ['eq', 'ne', 'lt', 'gt'].includes(filter?.operation) &&
+      (filter.operation === 'eq' || filter.operation === 'ne') &&
       filter.valueOrValues != null
     ) {
       columnFilters.push(
@@ -79,7 +87,10 @@ export const buildExpression = (
   return expression;
 };
 
-const formatValue = (value: any, type: SerializedType) => {
+const formatValue = (
+  value: string | boolean | number,
+  type: SerializedType
+) => {
   if (type.kind === 'string') {
     return `"${value}"`;
   }
