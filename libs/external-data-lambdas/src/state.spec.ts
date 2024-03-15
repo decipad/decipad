@@ -3,7 +3,7 @@ import { OAuthState, decodeState, encodeState } from './state';
 describe('encodeState', () => {
   it('throws if `redirect_url` is not URL', () => {
     const state: OAuthState = {
-      redirect_url: 'not a url',
+      completionUrl: 'not a url',
       externalDataId: 'id',
     };
 
@@ -23,7 +23,7 @@ describe('encodeState', () => {
 
   it('returns correct base64 encoding', () => {
     const state: OAuthState = {
-      redirect_url: 'https://hello.world',
+      completionUrl: 'https://hello.world',
       externalDataId: 'id',
     };
 
@@ -72,7 +72,7 @@ describe('decodeState', () => {
   it('returns object containing state from correctly encoded string', () => {
     const base64 = Buffer.from(
       JSON.stringify({
-        redirect_url: 'https://hello.world',
+        completionUrl: 'https://hello.world',
         externalDataId: 'id',
       } satisfies OAuthState)
     ).toString('base64');

@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
 const oauthStateValidator = z.object({
-  redirect_url: z.string().url(),
+  // Where are we taking the user back to, once everything
+  // is finished? Not to be confused with `redirect_uri`.
+  completionUrl: z.string().url(),
+
   externalDataId: z.string(),
 });
 

@@ -8,7 +8,6 @@ import tables, { timestamp } from '@decipad/tables';
 import { nanoid } from 'nanoid';
 
 type SaveExternalKeyOptions = {
-  resourceType: 'pads' | 'workspaces';
   externalDataSource: ExternalDataSourceRecord;
   user: User;
   tokenType: 'Bearer';
@@ -19,8 +18,22 @@ type SaveExternalKeyOptions = {
   expiredAt?: string;
 };
 
+function getResourceUri(externalData: ExternalDataSourceRecord): string {
+  if (
+    (externalData.workspace_id != null && externalData.padId != null) ||
+    (externalData.workspace_id == null && externalData.padId == null)
+  ) {
+    throw new Error('ExternalData is in incorrect state!');
+  }
+
+  if (externalData.workspace_id != null) {
+    return `/workspaces/${externalData.workspace_id}`;
+  }
+
+  return `/pads/${externalData.padId}`;
+}
+
 export async function saveExternalKey({
-  resourceType,
   externalDataSource,
   user,
   tokenType,
@@ -35,23 +48,20 @@ export async function saveExternalKey({
     id: nanoid(),
     createdAt: timestamp(),
 
-    // TODO: fix this
-    resource_uri: `/${resourceType}/${externalDataSource.workspace_id}`,
+    resource_uri: getResourceUri(externalDataSource),
 
     provider: externalDataSource.provider,
-    // eslint-disable-next-line camelcase
     token_type: tokenType,
     createdBy: user.id,
-    scope,
     access_token: accessToken,
     refresh_token: refreshToken,
+
+    scope,
   };
 
   keyRecord.expiresAt =
     timestamp() +
     (Number(expiredAt) || thirdParty().defaultTokenExpirationSeconds);
-
-  console.log(keyRecord);
 
   await data.externaldatasourcekeys.create(keyRecord);
 }

@@ -50,7 +50,6 @@ export function getOAuthResponse(
           }
 
           await saveExternalKey({
-            resourceType: 'pads',
             externalDataSource,
             user,
             tokenType: token_type,
@@ -63,7 +62,7 @@ export function getOAuthResponse(
           resolve({
             statusCode: 302,
             headers: {
-              Location: decodeURIComponent(state.redirect_url),
+              Location: decodeURIComponent(state.completionUrl),
             },
           });
         }

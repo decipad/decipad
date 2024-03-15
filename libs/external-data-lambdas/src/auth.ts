@@ -11,16 +11,28 @@ import { nanoid } from 'nanoid';
 import { OAuth2 } from 'oauth';
 import { checkNotebookOrWorkspaceAccess } from './checkAccess';
 import { encodeState } from './state';
+import { ExternalDataSourceRecord } from '@decipad/backendtypes';
+import { app } from '@decipad/backend-config';
 
-export const auth = async (
+/**
+ * Helper function
+ *
+ * @returns [redirectUrl, ExternalDataSource]
+ * @throws if various conditions aren't met.
+ */
+async function getRequestData(
   event: APIGatewayProxyEvent
-): Promise<APIGatewayProxyResultV2> => {
+): Promise<[string, ExternalDataSourceRecord]> {
   const { id } = event.pathParameters || {};
   if (!id) {
     throw Boom.badRequest('missing parameters');
   }
 
   const { redirect_url } = getDefined(event.queryStringParameters);
+
+  if (!redirect_url) {
+    throw Boom.badRequest('redirect_uri not present in query parameters');
+  }
 
   const data = await tables();
   const externalDataSource = await data.externaldatasources.get({ id });
@@ -34,6 +46,13 @@ export const auth = async (
     event,
   });
 
+  return [redirect_url, externalDataSource];
+}
+
+export const auth = async (
+  event: APIGatewayProxyEvent
+): Promise<APIGatewayProxyResultV2> => {
+  const [completionUrl, externalDataSource] = await getRequestData(event);
   const provider = externalDataProvider(externalDataSource.provider);
 
   if (!provider) {
@@ -56,14 +75,16 @@ export const auth = async (
   );
 
   const state = encodeState({
-    redirect_url: redirect_url ?? '/',
-    externalDataId: id,
+    completionUrl,
+    externalDataId: externalDataSource.id,
   });
+
+  const config = app();
 
   const authorizeUrl = oauth2Client.getAuthorizeUrl({
     ...provider.authorizationParams,
     scope: provider.scope,
-    redirect_uri: redirect_url ?? '/',
+    redirect_uri: `${config.urlBase}/${config.apiPathBase}/externaldatasources/callback`,
     cacheBuster: nanoid(),
     state,
   });

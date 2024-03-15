@@ -51,15 +51,6 @@ export const callback = async (
   );
 
   const authorizationUrl = new URL(provider.authorizationUrl);
-
-  const getThirdPartyBaseUrlFromHeaders =
-    provider.id === 'testdatasource' &&
-    event.headers['x-use-third-party-test-server'];
-
-  const basePath = getThirdPartyBaseUrlFromHeaders
-    ? getDefined(event.headers['x-use-third-party-test-server'])
-    : authorizationUrl.origin;
-
   const authorizePath = authorizationUrl.pathname;
   const accessTokenPath = new URL(provider.accessTokenUrl).pathname;
 
@@ -67,7 +58,6 @@ export const callback = async (
     const { accessToken, refreshToken } = await provider.getAccessToken(code);
 
     await saveExternalKey({
-      resourceType: 'workspaces',
       externalDataSource,
       user,
       tokenType: 'Bearer',
@@ -78,7 +68,7 @@ export const callback = async (
     return {
       statusCode: 302,
       headers: {
-        Location: 'http://localhost:3000',
+        Location: state.completionUrl,
       },
     };
   }
@@ -86,7 +76,7 @@ export const callback = async (
   const oauth2Client = new OAuth2(
     provider.clientId,
     provider.clientSecret,
-    basePath,
+    authorizationUrl.origin,
     authorizePath,
     accessTokenPath,
     provider.headers ?? {}
