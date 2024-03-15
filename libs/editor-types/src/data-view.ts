@@ -51,6 +51,10 @@ export interface DataViewElement extends BaseElement {
   icon?: string;
 }
 
+// eq = equal
+// ne = not equal
+// bt = between
+
 export type DataViewStringOperation = 'in';
 export type DataViewNumberOperation = 'eq' | 'ne' | 'bt';
 export type DataViewDateOperation = 'eq' | 'ne' | 'bt';

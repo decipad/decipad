@@ -25,7 +25,8 @@ export const buildExpression = (
     if (!filter) {
       continue;
     }
-    if (filter?.operation === 'in') {
+
+    if (filter.operation === 'in') {
       columnFilters.push(
         `(${filter.valueOrValues
           .map(
