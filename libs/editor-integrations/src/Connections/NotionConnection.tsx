@@ -10,7 +10,6 @@ import { notebooks } from '@decipad/routing';
 import {
   columnTypeCoercionsToRec,
   importFromNotion,
-  importFromUnknown,
   importFromUnknownJson,
 } from '@decipad/import';
 import { NotionConnection as UINotionConnection } from '@decipad/ui';
@@ -60,7 +59,7 @@ export const NotionConnection: FC<ConnectionProps> = ({
       }
 
       const myFetch = await fetch(
-        `http://localhost:3000/api/externaldatasources/${externalDataId}/data?url=${dataLink.url}`
+        `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=${dataLink.url}`
       );
 
       const jsonRes = await myFetch.json();
@@ -116,6 +115,28 @@ export const NotionConnection: FC<ConnectionProps> = ({
       runCode();
     }
   }, [info.status, onExecute, runCode]);
+
+  useEffect(() => {
+    async function getDatabases() {
+      const myFetch = await fetch(
+        `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=search`
+      );
+
+      const jsonRes = await myFetch.json();
+      console.log(jsonRes);
+    }
+
+    //
+    // Get all the notion databases in the users
+    // notion workspace.
+    //
+
+    if (!isUsingPrivate) {
+      return;
+    }
+
+    getDatabases();
+  }, [externalDataId, isUsingPrivate]);
 
   return (
     <>

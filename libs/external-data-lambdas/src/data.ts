@@ -60,12 +60,24 @@ const proxy = async (
     `no such provider: ${dataSource.provider}`
   );
 
-  const req = {
+  const req: RequestInit = {
     headers: {
       Authorization: `${key.token_type} ${key.access_token}`,
       ...(provider.dataHeaders ?? {}),
     },
   };
+
+  if (url === 'search') {
+    url = 'https://api.notion.com/v1/search';
+    req.method = 'POST';
+    req.body = JSON.stringify({
+      page_size: 100,
+      filter: {
+        value: 'database',
+        property: 'object',
+      },
+    });
+  }
 
   const reqUrl = url ?? dataSource.externalId;
   debug(`proxying ${reqUrl}`, req);
