@@ -259,7 +259,7 @@ test('workspace permissions', async ({
   });
 
   await test.step('invite member and admin', async () => {
-    await premiumUser.workspace.checkWorkspaceOwner(premiumUser.email);
+    await premiumUser.workspace.checkWorkspaceMember(premiumUser.email);
     await premiumUser.workspace.addWorkspaceMember(randomFreeUser.email);
     await premiumUser.workspace.addWorkspaceMember(
       anotherRandomFreeUser.email,
