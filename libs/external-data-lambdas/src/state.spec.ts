@@ -8,17 +8,17 @@ describe('encodeState', () => {
     };
 
     expect(() => encodeState(state)).toThrowErrorMatchingInlineSnapshot(`
-          "state did not parse successfully: [
-            {
-              "validation": "url",
-              "code": "invalid_string",
-              "message": "Invalid url",
-              "path": [
-                "redirect_url"
-              ]
-            }
-          ]"
-      `);
+      "state did not parse successfully: [
+        {
+          "validation": "url",
+          "code": "invalid_string",
+          "message": "Invalid url",
+          "path": [
+            "completionUrl"
+          ]
+        }
+      ]"
+    `);
   });
 
   it('returns correct base64 encoding', () => {
@@ -52,7 +52,7 @@ describe('decodeState', () => {
           "expected": "string",
           "received": "undefined",
           "path": [
-            "redirect_url"
+            "completionUrl"
           ],
           "message": "Required"
         },
@@ -78,7 +78,7 @@ describe('decodeState', () => {
     ).toString('base64');
 
     expect(decodeState(base64)).toMatchObject({
-      redirect_url: 'https://hello.world',
+      completionUrl: 'https://hello.world',
       externalDataId: 'id',
     });
   });

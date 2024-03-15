@@ -28,9 +28,9 @@ async function getRequestData(
     throw Boom.badRequest('missing parameters');
   }
 
-  const { redirect_url } = getDefined(event.queryStringParameters);
+  const { referer } = getDefined(event.headers);
 
-  if (!redirect_url) {
+  if (!referer) {
     throw Boom.badRequest('redirect_uri not present in query parameters');
   }
 
@@ -46,7 +46,7 @@ async function getRequestData(
     event,
   });
 
-  return [redirect_url, externalDataSource];
+  return [referer, externalDataSource];
 }
 
 export const auth = async (
@@ -84,7 +84,7 @@ export const auth = async (
   const authorizeUrl = oauth2Client.getAuthorizeUrl({
     ...provider.authorizationParams,
     scope: provider.scope,
-    redirect_uri: `${config.urlBase}/${config.apiPathBase}/externaldatasources/callback`,
+    redirect_uri: `${config.urlBase}${config.apiPathBase}/externaldatasources/callback`,
     cacheBuster: nanoid(),
     state,
   });
