@@ -124,7 +124,10 @@ it('can stringify a type', () => {
   expect(serializeType(t.functionPlaceholder('fname', ['a', 'b'])))
     .toMatchInlineSnapshot(`
     Object {
-      "argCount": 2,
+      "argNames": Array [
+        "a",
+        "b",
+      ],
       "ast": null,
       "kind": "function",
       "name": "fname",
