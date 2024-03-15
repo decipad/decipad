@@ -362,9 +362,6 @@ test('reader and collaborator permissions', async ({
     ).toBeFalsy();
   });
 
-  /*
-  // Requirements are different, random free user shouldn't be
-  // able to invite to notebooks
   await test.step('collaborator checks', async () => {
     await anotherRandomFreeUser.page.goto(notebook);
     await anotherRandomFreeUser.notebook.waitForEditorToLoad();
@@ -376,7 +373,7 @@ test('reader and collaborator permissions', async ({
     await anotherRandomFreeUser.page.getByTestId('publish-button').click();
     await expect(
       anotherRandomFreeUser.page.getByText(
-        'Request access to have more sharing options'
+        'To invite users to the notebook you must have a team or enterprise plan'
       )
     ).toBeVisible();
     await anotherRandomFreeUser.notebook.focusOnBody();
@@ -391,5 +388,4 @@ test('reader and collaborator permissions', async ({
       'edited by collaborator'
     );
   });
-  */
 });
