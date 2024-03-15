@@ -396,4 +396,25 @@ export class Workspace {
       ).toBeVisible();
     }).toPass();
   }
+
+  /**
+   * Ivite user to the current workspace
+   * @param email - email of user to add
+   * @param role - role of user to add
+   */
+  async checkWorkspaceOwner(workspaceOwnerEmail: string) {
+    // open settings section if they are closed
+    await this.openWorkspaceSettingsSection();
+    await this.page.getByTestId('manage-workspace-members').click();
+
+    await expect(
+      this.page.getByRole('dialog').getByText(workspaceOwnerEmail)
+    ).toBeVisible();
+    await expect(async () => {
+      await this.page.getByTestId('closable-modal').click();
+      await expect(
+        this.page.getByTestId('manage-workspace-members')
+      ).toBeVisible();
+    }).toPass();
+  }
 }
