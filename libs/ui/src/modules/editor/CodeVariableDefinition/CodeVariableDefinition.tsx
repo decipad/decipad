@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import type { SerializedType } from '@decipad/remote-computer';
 import { CellValueType, MyEditor } from '@decipad/editor-types';
+import type { SerializedType } from '@decipad/remote-computer';
 import { SerializedStyles, css } from '@emotion/react';
 import {
   TElement,
@@ -11,6 +11,7 @@ import {
   getStartPoint,
   someNode,
 } from '@udecode/plate-common';
+import { Tooltip } from 'libs/ui/src/shared';
 import {
   HTMLAttributes,
   MouseEvent,
@@ -22,11 +23,10 @@ import {
 } from 'react';
 import { Location } from 'slate';
 import { Formula, Loading, Magic, Number } from '../../../icons';
+import { cssVar } from '../../../primitives';
 import { codeBlock } from '../../../styles';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { getTypeIcon } from '../../../utils';
-import { cssVar } from '../../../primitives';
-import { Tooltip } from 'libs/ui/src/shared';
 
 const varStyles = css(codeBlock.structuredVariableStyles, {
   padding: '2px 8px',
@@ -42,11 +42,12 @@ const varStyles = css(codeBlock.structuredVariableStyles, {
   },
 });
 
-const iconStyles = css({
+const codeVarIconStyles = css({
   display: 'inline-flex',
   verticalAlign: 'text-top',
   height: '16px',
   width: '16px',
+  '> svg': { height: '16px', width: '16px' }, // safari
   marginRight: '4px',
 });
 
@@ -241,7 +242,7 @@ export const CodeVariableDefinition = ({
           css={
             Icon && [
               hideOnPrint,
-              iconStyles,
+              codeVarIconStyles,
               {
                 mixBlendMode: 'luminosity',
               },
@@ -257,7 +258,7 @@ export const CodeVariableDefinition = ({
             <button
               css={[
                 hideOnPrint,
-                iconStyles,
+                codeVarIconStyles,
                 {
                   mixBlendMode: 'luminosity',
                 },
