@@ -23,6 +23,9 @@ export const notion = (): Provider => {
       response_type: 'code',
     },
     headers: {},
+    dataHeaders: {
+      'Notion-Version': '2022-06-28',
+    },
 
     async getAccessToken(code) {
       const a = app();
@@ -40,14 +43,12 @@ export const notion = (): Provider => {
         },
         body: JSON.stringify({
           grant_type: 'authorization_code',
-          redirect_uri: `http://localhost:3000/api/externaldatasources/callback`,
+          redirect_uri: `${a.urlBase}${a.apiPathBase}/externaldatasources/callback`,
           code,
         }),
       });
 
       const jsonRes = (await res.json()) as NotionAccessTokenResponse;
-
-      console.log(jsonRes);
 
       return {
         accessToken: jsonRes.access_token,

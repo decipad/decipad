@@ -24,6 +24,11 @@ export interface Provider {
   getAccessToken?: (
     code: string
   ) => Promise<{ accessToken: string; refreshToken: string | undefined }>;
+
+  /**
+   * Extra headers to send to OAuth provider during data fetching stage.
+   */
+  dataHeaders?: Record<string, string>;
 }
 
 export const providers: Partial<

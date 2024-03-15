@@ -6,6 +6,7 @@ import {
 } from '@decipad/backendtypes';
 import tables, { timestamp } from '@decipad/tables';
 import { nanoid } from 'nanoid';
+import { getResourceUri } from './helpers';
 
 type SaveExternalKeyOptions = {
   externalDataSource: ExternalDataSourceRecord;
@@ -17,21 +18,6 @@ type SaveExternalKeyOptions = {
   refreshToken?: string;
   expiredAt?: string;
 };
-
-function getResourceUri(externalData: ExternalDataSourceRecord): string {
-  if (
-    (externalData.workspace_id != null && externalData.padId != null) ||
-    (externalData.workspace_id == null && externalData.padId == null)
-  ) {
-    throw new Error('ExternalData is in incorrect state!');
-  }
-
-  if (externalData.workspace_id != null) {
-    return `/workspaces/${externalData.workspace_id}`;
-  }
-
-  return `/pads/${externalData.padId}`;
-}
 
 export async function saveExternalKey({
   externalDataSource,
