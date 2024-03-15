@@ -2,7 +2,7 @@
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CreateSectionMutation,
-  useWorkspacePermission,
+  DashboardWorkspaceFragment,
 } from '@decipad/graphql-client';
 
 import { smallScreenQuery } from '../../../primitives';
@@ -19,12 +19,14 @@ import { WorkspaceNavigation } from '../WorkspaceNavigation/WorkspaceNavigation'
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
 import { useLocation } from 'react-router-dom';
 import { SidebarOpen } from 'libs/ui/src/icons';
-import { SectionRecord, WorkspaceMeta } from 'libs/ui/src/types/workspaces';
+import { SectionRecord } from 'libs/ui/src/types/workspaces';
+import { useRouteParams } from 'typesafe-routes/react-router';
+import { workspaces as workspaceRouting } from '@decipad/routing';
 
 type DashboardSidebarProps = {
   readonly name: string | undefined;
   readonly email: string | undefined;
-  readonly workspaces: WorkspaceMeta[];
+  readonly workspaces: Array<DashboardWorkspaceFragment>;
   readonly hasFreeWorkspaceSlot: boolean;
   readonly onCreateWorkspace: () => void;
   readonly onNavigateWorkspace: (id: string) => void;
@@ -49,14 +51,16 @@ export const DashboardSidebar = ({
     onCreateWorkspace,
   } = props;
 
+  const { workspaceId } = useRouteParams(workspaceRouting({}).workspace);
+
   const activeWorkspace = useMemo(
-    () => workspaces.find((workspace) => workspace.isSelected) ?? workspaces[0],
-    [workspaces]
+    () =>
+      workspaces.find((workspace) => workspace.id === workspaceId) ??
+      workspaces[0],
+    [workspaces, workspaceId]
   );
 
-  const permission = useWorkspacePermission(activeWorkspace.id);
-
-  const showAdminSettings = permission === 'ADMIN';
+  const showAdminSettings = activeWorkspace.myPermissionType === 'ADMIN';
 
   const SELECTED_WORKSPACE_KEY = 'selectedWorkspace';
 
@@ -143,7 +147,7 @@ export const DashboardSidebar = ({
         name={activeWorkspace.name}
         membersCount={activeWorkspace.membersCount ?? 1}
         isPremium={!!activeWorkspace.isPremium}
-        plan={activeWorkspace.plan?.title}
+        plan={activeWorkspace.plan}
         MenuComponent={
           <WorkspaceMenu
             workspaces={workspaces}
