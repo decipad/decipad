@@ -29,6 +29,8 @@ export interface Provider {
    * Extra headers to send to OAuth provider during data fetching stage.
    */
   dataHeaders?: Record<string, string>;
+
+  specialRequests?: Record<string, () => [string, RequestInit]>;
 }
 
 export const providers: Partial<

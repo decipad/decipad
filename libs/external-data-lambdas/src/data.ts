@@ -67,24 +67,35 @@ const proxy = async (
     },
   };
 
-  if (url === 'search') {
-    url = 'https://api.notion.com/v1/search';
-    req.method = 'POST';
-    req.body = JSON.stringify({
-      page_size: 100,
-      filter: {
-        value: 'database',
-        property: 'object',
-      },
-    });
+  let resp: Response | undefined;
+  const specialReq = provider.specialRequests?.[url ?? '']?.();
+
+  if (specialReq != null) {
+    const [specialReqUrl, requestInit] = specialReq;
+
+    requestInit.headers = {
+      ...requestInit.headers,
+      ...req.headers,
+    };
+
+    resp = await fetch(specialReqUrl, requestInit);
+  } else {
+    const reqUrl = url ?? dataSource.externalId;
+    debug(`proxying ${reqUrl}`, req);
+
+    resp = await fetch(reqUrl, req);
   }
 
-  const reqUrl = url ?? dataSource.externalId;
-  debug(`proxying ${reqUrl}`, req);
+  if (resp == null) {
+    throw Boom.internal();
+  }
 
-  const resp = await fetch(reqUrl, req);
   const body = Buffer.from(await resp.arrayBuffer());
-  debug('response from %s: %s', reqUrl, body.toString('utf-8'));
+  debug(
+    'response from %s: %s',
+    url ?? dataSource.externalId,
+    body.toString('utf-8')
+  );
 
   if (resp.status >= 300) {
     await markKeyAsErrored(key, body.toString('utf-8'));

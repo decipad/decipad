@@ -55,5 +55,21 @@ export const notion = (): Provider => {
         refreshToken: undefined,
       };
     },
+
+    specialRequests: {
+      search: () => [
+        'https://api.notion.com/v1/search',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            page_size: 100,
+            filter: {
+              value: 'database',
+              property: 'object',
+            },
+          }),
+        },
+      ],
+    },
   };
 };
