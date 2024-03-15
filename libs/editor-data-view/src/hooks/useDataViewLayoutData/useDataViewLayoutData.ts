@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useResolved } from '@decipad/react-utils';
 import { Column as ColumnImpl, Comparable } from '@decipad/column';
+import { DataViewFilter } from '@decipad/editor-types';
 import { AggregationKind, Column, DataGroup } from '../../types';
 import { layoutPowerData } from './layoutPowerData';
 import { useReplacingColumns } from './useReplacingColumns';
@@ -14,6 +15,7 @@ interface UseDataViewLayoutDataProps {
   includeTotal?: boolean;
   preventExpansion: boolean;
   rotate: boolean;
+  filters: Array<DataViewFilter | undefined>;
 }
 
 export const useDataViewLayoutData = ({
@@ -25,11 +27,13 @@ export const useDataViewLayoutData = ({
   includeTotal = true,
   preventExpansion = false,
   rotate,
+  filters,
 }: UseDataViewLayoutDataProps): DataGroup[] | undefined => {
   const columns = useReplacingColumns({
     tableName,
     columns: _columns,
     roundings,
+    filters,
   });
 
   return useResolved(
