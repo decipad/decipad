@@ -398,9 +398,7 @@ export class Workspace {
   }
 
   /**
-   * Ivite user to the current workspace
-   * @param email - email of user to add
-   * @param role - role of user to add
+   * Check workspace owner email
    */
   async checkWorkspaceOwner(workspaceOwnerEmail: string) {
     // open settings section if they are closed
