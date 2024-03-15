@@ -17,6 +17,7 @@ import {
   useCreateExternalDataLinkMutation,
   useGetExternalDataSourcesWorkspaceQuery,
 } from '@decipad/graphql-client';
+import { Notion } from '@decipad/interfaces';
 
 export const NotionConnection: FC<ConnectionProps> = ({
   setResultPreview,
@@ -62,7 +63,8 @@ export const NotionConnection: FC<ConnectionProps> = ({
         `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=${dataLink.url}`
       );
 
-      const jsonRes = await myFetch.json();
+      const jsonRes = (await myFetch.json()) as Notion.AnyDatabaseSearch;
+      debugger;
 
       const notionImported = importFromNotion({ results: [jsonRes] });
       const result = importFromUnknownJson(notionImported, {});
