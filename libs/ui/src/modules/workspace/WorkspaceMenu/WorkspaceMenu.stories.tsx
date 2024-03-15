@@ -15,15 +15,15 @@ export const Normal: StoryFn = () => (
         id: '42',
         membersCount: 2,
         name: 'Some Workspace',
-        isSelected: true,
         sections: [],
+        pads: { items: [] },
       },
       {
         id: '1337',
         membersCount: 2,
         name: 'Some Other Workspace',
-        isSelected: false,
         sections: [],
+        pads: { items: [] },
       },
     ]}
     onCreateWorkspace={noop}
