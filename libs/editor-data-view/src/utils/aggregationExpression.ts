@@ -7,10 +7,10 @@ import {
 // TODO: also generate pre-aggregation expressions
 // TODO: also generate post-aggregation expressions
 export const aggregationExpression = (
-  tableName: string,
-  columns: Array<Value.TreeColumn>,
-  columnTypes: Array<SerializedType>,
-  valuePath: Array<Result.OneResult>
+  _tableName: string,
+  _columns: Array<Value.TreeColumn>,
+  _columnTypes: Array<SerializedType>,
+  _valuePath: Array<Result.OneResult>
 ): string => {
   return 'TODO: implement aggregationExpression';
   // return columns.reduce((expr, column, columnIndex) => {

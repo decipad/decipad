@@ -50,7 +50,6 @@ export type OneResult =
   | ResultRow
   | ResultTable
   | ResultTree
-  | ResultTreeGroup
   | ResultMaterializedTable
   | ResultUnknown
   | ResultFunction;
