@@ -5,18 +5,15 @@ import {
   shadowExprRef,
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
-import { DataViewElement, ELEMENT_DATA_VIEW } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
-import { getNodeString } from '@udecode/plate-common';
-import { InteractiveLanguageElement } from '../types';
+import { DataViewElement } from '@decipad/editor-types';
 
-const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
+// assembled table from the source table and data view columns
+const ganerateAssembledTableDef = (dataView: DataViewElement) => {
   const { varName: sourceVarName } = dataView;
   const [, headerRow] = dataView.children;
-
-  // assembled table from the source table and data view columns
   const assembledTableBlockId = `${dataView.id}-assembledTable`;
-  const assembledTableDef = statementToIdentifiedBlock(
+
+  return statementToIdentifiedBlock(
     assembledTableBlockId,
     {
       type: 'table',
@@ -64,10 +61,15 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
     true,
     dataView.id
   );
+};
 
-  // pre-aggregations params table
+// pre-aggregations functions table
+const generatePreAggregationsTableDef = (dataView: DataViewElement) => {
+  const { varName: sourceVarName } = dataView;
+  const [, headerRow] = dataView.children;
   const preAggregationsTableBlockId = `${dataView.id}-preAggregations`;
-  const preAggregationsTableDef = statementToIdentifiedBlock(
+
+  return statementToIdentifiedBlock(
     preAggregationsTableBlockId,
     {
       type: 'table',
@@ -119,10 +121,14 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
     true,
     dataView.id
   );
+};
 
+const generatePostAggregationsTableDef = (dataView: DataViewElement) => {
   // post-aggregations params table
+  const { varName: sourceVarName } = dataView;
+  const [, headerRow] = dataView.children;
   const postAggregationsTableBlockId = `${dataView.id}-postAggregations`;
-  const postAggregationsTableDef = statementToIdentifiedBlock(
+  return statementToIdentifiedBlock(
     postAggregationsTableBlockId,
     {
       type: 'table',
@@ -156,6 +162,13 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
     true,
     dataView.id
   );
+};
+export const dataViewShadowValueAssign = (
+  dataView: DataViewElement
+): Program => {
+  const assembledTableDef = ganerateAssembledTableDef(dataView);
+  const preAggregationsTableDef = generatePreAggregationsTableDef(dataView);
+  const postAggregationsTableDef = generatePostAggregationsTableDef(dataView);
 
   const treeFormation = statementToIdentifiedBlock(
     `${dataView.id}_shadow`,
@@ -178,15 +191,15 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
               args: [
                 {
                   type: 'ref',
-                  args: [getExprRef(assembledTableBlockId)],
+                  args: [getExprRef(assembledTableDef.id)],
                 },
                 {
                   type: 'ref',
-                  args: [getExprRef(preAggregationsTableBlockId)],
+                  args: [getExprRef(preAggregationsTableDef.id)],
                 },
                 {
                   type: 'ref',
-                  args: [getExprRef(postAggregationsTableBlockId)],
+                  args: [getExprRef(postAggregationsTableDef.id)],
                 },
               ],
             },
@@ -204,23 +217,4 @@ const dataViewShadowValueAssign = (dataView: DataViewElement): Program => {
     postAggregationsTableDef,
     treeFormation,
   ];
-};
-
-const dataViewToOutputAssign = (_outputName: string): Program => {
-  return [];
-};
-
-export const DataView: InteractiveLanguageElement = {
-  type: ELEMENT_DATA_VIEW,
-  getParsedBlockFromElement: (_editor, _computer, element) => {
-    assertElementType(element, ELEMENT_DATA_VIEW);
-    // const { varName: sourceVarName } = element;
-    const [name] = element.children;
-    const outputName = getNodeString(name.children[0]);
-
-    const shadowValueAssign: Program = dataViewShadowValueAssign(element);
-    const outputValueAssign: Program = dataViewToOutputAssign(outputName);
-
-    return [...shadowValueAssign, ...outputValueAssign];
-  },
 };
