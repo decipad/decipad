@@ -248,7 +248,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   );
 
   const { generate, cancel } = useGeneratedName({
-    element,
+    element: props.element,
     setLabel,
   });
 
