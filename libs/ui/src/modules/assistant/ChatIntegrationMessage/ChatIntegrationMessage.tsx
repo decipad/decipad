@@ -11,7 +11,7 @@ import { EElementOrText } from '@udecode/plate-common';
 import copyToClipboard from 'copy-to-clipboard';
 import { nanoid } from 'nanoid';
 import { Fragment, useCallback, useContext, useState } from 'react';
-import { Chevron, Code, DeciAI, Duplicate } from '../../../icons';
+import { Chevron, Code, DeciAi, Duplicate } from '../../../icons';
 import {
   componentCssVars,
   cssVar,
@@ -421,7 +421,7 @@ export const ChatIntegrationMessage: React.FC<Props> = ({
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
-        <DeciAI />
+        <DeciAi />
       </div>
       <div css={contentStyles}>
         <ChatMarkdownRenderer content={content} />

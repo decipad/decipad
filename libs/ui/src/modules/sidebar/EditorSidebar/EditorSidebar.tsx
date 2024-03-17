@@ -2,7 +2,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SearchFieldWithDropdown } from 'libs/ui/src/shared/molecules';
 import { Children, FC, useState } from 'react';
-import { FileText, Formula, Plus, Search } from '../../../icons';
+import { FileText, Formula, Search } from '../../../icons';
 import {
   SidebarIcon,
   TabsContent,
@@ -31,7 +31,7 @@ const getTriggerMetaForTab = (tab: SelectedTab) => {
       return {
         tooltip: 'Insert new blocks',
         label: 'Insert',
-        children: <SidebarIcon description={'Insert'} icon={<Plus />} />,
+        children: <SidebarIcon description={'Insert'} icon={<Add />} />,
       };
     default:
       return {

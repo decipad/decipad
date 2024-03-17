@@ -11,8 +11,8 @@ import {
   Duplicate,
   Hide,
   Link,
-  Magic,
-  Plus,
+  Sparkles,
+  Add,
   Show,
   Switch,
 } from '../../../icons';
@@ -177,14 +177,14 @@ export const BlockDragHandle = ({
       css={plusStyle}
       data-testid="plus-block-button"
     >
-      <Plus />
+      <Add />
     </button>
   );
 
   const downloadMenuItem = <p>Download as CSV</p>;
 
   const aiButton = aiPanel ? (
-    <MenuItem icon={<Magic />} onSelect={aiPanel.toggle} isNew>
+    <MenuItem icon={<Sparkles />} onSelect={aiPanel.toggle} isNew>
       AI
     </MenuItem>
   ) : null;

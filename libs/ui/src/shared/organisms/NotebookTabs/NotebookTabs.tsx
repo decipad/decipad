@@ -23,7 +23,6 @@ import {
   Caret,
   Edit,
   Hide,
-  Plus,
   Show,
   Switch,
   Trash,
@@ -360,7 +359,7 @@ export const NotebookTabs: FC<TabsProps> = ({
             onClick={handleAddTab}
             data-testid="add-tab-button"
           >
-            <Plus />
+            <Add />
             Add tab
           </NewTabButton>
         </TabsContainer>

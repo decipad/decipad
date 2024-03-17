@@ -1,6 +1,5 @@
 // DragArea.tsx
 import { css } from '@emotion/react';
-import { Plus } from 'libs/ui/src/icons';
 import { cssVar, cssVarHex, transparencyHex } from 'libs/ui/src/primitives';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -60,7 +59,7 @@ const DragArea = ({
           <>
             <div css={dndTextAreaStyles}>
               <span>
-                <Plus />
+                <Add />
               </span>
               <span>{`Drag and drop your ${fileType} here`}</span>
             </div>

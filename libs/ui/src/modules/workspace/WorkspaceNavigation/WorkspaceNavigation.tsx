@@ -17,7 +17,6 @@ import {
   Home,
   Key,
   Magic,
-  Plus,
   Users,
 } from '../../../icons';
 import { MenuItem, MenuList } from '../../../shared';
@@ -248,7 +247,7 @@ export const WorkspaceNavigation = ({
             >
               <Styled.ItemWrapper data-testid="new-section-button" isButton>
                 <Styled.IconWrapper>
-                  <Plus />
+                  <Add />
                 </Styled.IconWrapper>
                 <Styled.TextWrapper>New folder</Styled.TextWrapper>
               </Styled.ItemWrapper>
