@@ -1,5 +1,5 @@
 import type { SVGProps } from 'react';
-import { memo } from 'react';
+
 interface SVGRProps {
   title?: string;
   titleId?: string;
@@ -20,14 +20,21 @@ export const Table = ({
     >
       {title ? <title id={titleId}>{title}</title> : null}
       <path
+        stroke="currentColor"
+        strokeWidth={1.2}
+        d="M14.543 4.8v6.5a2.4 2.4 0 0 1-2.4 2.4H3.857a2.4 2.4 0 0 1-2.4-2.4V4.8a2.4 2.4 0 0 1 2.4-2.4h8.286a2.4 2.4 0 0 1 2.4 2.4Z"
+      />
+      <path
         fill="currentColor"
         fillOpacity={0.1}
-        d="M2 12V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2"
+        stroke="currentColor"
+        strokeWidth={1.2}
+        d="M3.857 2.4h8.286a2.4 2.4 0 0 1 2.4 2.4v1.162H1.457V4.8a2.4 2.4 0 0 1 2.4-2.4Z"
       />
       <path
         stroke="currentColor"
         strokeWidth={1.2}
-        d="M8 2v12M2 8h12M2 12V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"
+        d="M2.048 9.7h13.095M8 5.8v8"
       />
     </svg>
   );

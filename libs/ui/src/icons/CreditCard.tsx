@@ -1,5 +1,5 @@
 import type { SVGProps } from 'react';
-import { memo } from 'react';
+
 interface SVGRProps {
   title?: string;
   titleId?: string;

@@ -21,7 +21,7 @@ import { BackendUrl } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Close, Create, Email, Send, Spinner } from '../../../icons';
+import { Close, Add, Email, Send, Spinner } from '../../../icons';
 import { brand200, cssVar, p13Medium, white } from '../../../primitives';
 import {
   IconButton,
@@ -90,7 +90,7 @@ const Config = ({
             data-testid="add-webhook"
           >
             <span css={iconWrapperStyles}>
-              <Create />
+              <Add />
             </span>
           </button>
         }
