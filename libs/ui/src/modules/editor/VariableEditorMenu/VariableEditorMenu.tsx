@@ -18,9 +18,9 @@ import {
   TableSmall,
   Telescope,
   Text,
+  MagnifyingGlass,
 } from '../../../icons';
 import { getDateType, getNumberType, getStringType } from '../../../utils';
-import { MagnifyingGlass } from '../../../icons/MagnifyingGlass/MagnifyingGlass';
 import type {
   IdentifiedError,
   IdentifiedResult,
