@@ -8,7 +8,7 @@ import {
   Tooltip,
   HelpMenu,
 } from '../../../shared';
-import { Cards, Deci, LeftArrowShort, Show, SidebarOpen } from '../../../icons';
+import { Templates, Deci, LeftArrowShort, Show, Sidebar } from '../../../icons';
 
 import { p13Bold } from '../../../primitives';
 import { Anchor } from '../../../utils';
@@ -23,7 +23,7 @@ import {
 import { NotebookAvatars } from '../NotebookAvatars/NotebookAvatars';
 import { NotebookPath } from '../NotebookPath/NotebookPath';
 
-const Templates: FC<TopbarActions> = ({ onGalleryClick }) => (
+const TemplatesLink: FC<TopbarActions> = ({ onGalleryClick }) => (
   <Styled.TemplateWrapper>
     <em css={p13Bold}>
       <Anchor
@@ -32,7 +32,7 @@ const Templates: FC<TopbarActions> = ({ onGalleryClick }) => (
         onClick={onGalleryClick}
       >
         <Styled.TemplatesText>
-          <Cards />
+          <Templates />
           Templates
         </Styled.TemplatesText>
       </Anchor>
@@ -61,7 +61,7 @@ const SidebarToggle: FC<TopbarActions> = ({
         {
           children: (
             <Styled.SidebarToggleTrigger>
-              <SidebarOpen />
+              <Sidebar />
             </Styled.SidebarToggleTrigger>
           ),
           onClick: onToggleSidebar,
@@ -321,7 +321,7 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           {AiModeSwitch}
         </Styled.LeftContainer>
         <Styled.RightContainer>
-          <Templates {...actions} />
+          <TemplatesLink {...actions} />
           <Help />
           <SidebarToggle {...actions} />
           <NotebookAuthors {...authors} />

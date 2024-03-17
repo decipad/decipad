@@ -5,8 +5,8 @@ import { css } from '@emotion/react';
 import { FC, useCallback, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
 import {
-  Caret,
-  DollarCircle,
+  CaretDown,
+  Currency,
   Number,
   Percentage,
   Ruler,
@@ -28,7 +28,7 @@ const ExpandableColumnsArr = [
   ['Distance', Ruler],
   ['Weight', Scale],
   ['Time', Timer],
-  ['Currency', DollarCircle],
+  ['Currency', Currency],
 ] as const;
 type ExpandableColumns = typeof ExpandableColumnsArr[number][0] | null;
 
@@ -165,7 +165,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
                 }}
                 data-testid="unit-picker-button"
               >
-                <Caret variant="down" />
+                <CaretDown />
               </span>
             </span>
           }
@@ -178,7 +178,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           </MenuItem>
           <MenuList
             itemTrigger={
-              <TriggerMenuItem icon={<DollarCircle />}>
+              <TriggerMenuItem icon={<Currency />}>
                 <div css={{ minWidth: '132px' }}>Currency</div>
               </TriggerMenuItem>
             }

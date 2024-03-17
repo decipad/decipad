@@ -2,7 +2,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SearchFieldWithDropdown } from 'libs/ui/src/shared/molecules';
 import { Children, FC, useState } from 'react';
-import { FileText, Formula, Search } from '../../../icons';
+import { Add, FileText, Formula, MagnifyingGlass } from '../../../icons';
 import {
   SidebarIcon,
   TabsContent,
@@ -97,7 +97,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
                 ? 'Search for variables...'
                 : 'Search for blocks...'
             }
-            icon={<Search />}
+            icon={<MagnifyingGlass />}
           />
 
           <div

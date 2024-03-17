@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
-
+import { Add } from 'libs/ui/src/icons';
 import { DropdownOption, EditItemsOptions, SelectItems } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium } from '../../../primitives';
 import { deciOverflowYStyles } from '../../../styles/scrollbars';

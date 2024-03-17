@@ -8,7 +8,7 @@ import { css } from '@emotion/react';
 import { FC, useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MessageBlock } from '.';
-import { Caret, Edit, Loading, Trash, Warning } from '../../../icons';
+import { CaretDown, Edit, Loading, Trash, Warning } from '../../../icons';
 import { cssVar, p13Bold, p14Medium, p16Bold } from '../../../primitives';
 import { useCancelingEvent } from '../../../utils';
 import { Button, MenuItem } from '../../atoms';
@@ -101,7 +101,7 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
                 {externalData.dataSourceName}
               </span>
               <div css={{ width: '16px' }}>
-                <Caret variant="down" />
+                <CaretDown />
               </div>
             </div>
           }
@@ -388,7 +388,7 @@ function NewDataConnection({
                       >
                         {protocol ?? placeholderList.mysql}
                         <div css={{ width: '16px' }}>
-                          <Caret variant="down" />
+                          <CaretDown />
                         </div>
                       </div>
                     }

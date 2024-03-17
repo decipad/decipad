@@ -15,12 +15,14 @@ import {
   type MouseEventHandler,
 } from 'react';
 import {
+  Add,
   AlignArrowLeftAlt,
   AlignArrowRightAlt,
   ArrowLeft,
   ArrowRight,
   Brush,
-  Caret,
+  CaretDown,
+  CaretUp,
   Edit,
   Hide,
   Show,
@@ -470,7 +472,7 @@ const Tab: FC<TabProps> = ({
           dropdown
           trigger={
             <IconWrapper data-testid="tab-options-button">
-              <Caret variant={open ? 'up' : 'down'} />
+              {open ? <CaretUp /> : <CaretDown />}
             </IconWrapper>
           }
           open={open}

@@ -6,6 +6,7 @@ import { Button, SearchBar } from '../../../shared';
 
 import { cssVar, smallScreenQuery } from '../../../primitives';
 import { dashboard, notebookList } from '../../../styles';
+import { Add } from 'libs/ui/src/icons';
 
 const ROUTES_WHITELIST = ['', 'edit', 'members', 'connections'];
 
