@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { useResolved } from '@decipad/react-utils';
-import { Column as ColumnImpl } from '@decipad/column';
+import { Column as ColumnImpl, Comparable } from '@decipad/column';
+import { DataViewFilter } from '@decipad/editor-types';
 import { AggregationKind, Column, DataGroup } from '../../types';
 import { layoutPowerData } from './layoutPowerData';
 import { useReplacingColumns } from './useReplacingColumns';
-import { Result } from '@decipad/remote-computer';
 
 interface UseDataViewLayoutDataProps {
   tableName: string;
@@ -15,6 +15,7 @@ interface UseDataViewLayoutDataProps {
   includeTotal?: boolean;
   preventExpansion: boolean;
   rotate: boolean;
+  filters: Array<DataViewFilter | undefined>;
 }
 
 export const useDataViewLayoutData = ({
@@ -26,11 +27,13 @@ export const useDataViewLayoutData = ({
   includeTotal = true,
   preventExpansion = false,
   rotate,
+  filters,
 }: UseDataViewLayoutDataProps): DataGroup[] | undefined => {
   const columns = useReplacingColumns({
     tableName,
     columns: _columns,
     roundings,
+    filters,
   });
 
   return useResolved(
@@ -39,9 +42,7 @@ export const useDataViewLayoutData = ({
         layoutPowerData({
           columns: columns.map((column) => ({
             ...column,
-            value: ColumnImpl.fromValues(
-              column.value as Result.OneMaterializedResult[]
-            ),
+            value: ColumnImpl.fromValues(column.value as Comparable[]),
           })),
           aggregationTypes,
           expandedGroups,
