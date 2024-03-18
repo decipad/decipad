@@ -60,8 +60,8 @@ const maybeAggregate = async (
     ctx,
     aggregationDirective.operator,
     [columnValue],
-    [buildType.column(columnType)],
-    buildType.anything()
+    [buildType.column(columnType, columnType.indexedBy)],
+    buildType.column(columnType, columnType.indexedBy)
   );
 };
 
@@ -193,7 +193,6 @@ export const tree: FullBuiltinSpec = {
   argCount: [1, 2, 3],
   functorNoAutomap: async ([table, _preAggregations], _, utils) =>
     (await table.isTable()).mapType(async (table) => {
-      console.log('FUNCTOR', _preAggregations);
       let columnTypes = getDefined(table.columnTypes);
       const columnNames = getDefined(table.columnNames);
 
@@ -217,11 +216,12 @@ export const tree: FullBuiltinSpec = {
             if (columnCellType.errorCause) {
               return columnCellType;
             }
-            return utils.callFunctor(
+            const returnType = await utils.callFunctor(
               getDefined(columnCellType.functionBody),
               getDefined(columnCellType.functionArgNames),
-              [buildType.column(type)]
+              [buildType.column(type, type.indexedBy)]
             );
+            return returnType.cellType ?? returnType;
           })
         );
       }

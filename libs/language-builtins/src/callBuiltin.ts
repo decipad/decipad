@@ -163,6 +163,7 @@ export const callBuiltin: CallBuiltin = async (
       args,
       argTypes
     );
+
     stage += 1;
     return autoConvert
       ? autoconvertResult(ctx, resultBeforeConvertingBack, returnType)

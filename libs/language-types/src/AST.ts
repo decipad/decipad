@@ -1,7 +1,7 @@
 import DeciNumber from '@decipad/number';
+import { getDefined } from '@decipad/utils';
 import { Type } from './Type';
 import * as Time from './Time';
-import { getDefined } from '@decipad/utils';
 
 interface BasicNode {
   cacheKey?: string;
