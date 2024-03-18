@@ -61,6 +61,7 @@ const proxy = async (
   );
 
   const req: RequestInit = {
+    method: 'POST',
     headers: {
       Authorization: `${key.token_type} ${key.access_token}`,
       ...(provider.dataHeaders ?? {}),

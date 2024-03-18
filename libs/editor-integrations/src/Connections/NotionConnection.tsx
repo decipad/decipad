@@ -63,15 +63,14 @@ export const NotionConnection: FC<ConnectionProps> = ({
         `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=${dataLink.url}`
       );
 
-      const jsonRes = (await myFetch.json()) as Notion.AnyDatabaseSearch;
-      debugger;
+      const jsonRes = await myFetch.json();
 
-      const notionImported = importFromNotion({ results: [jsonRes] });
+      const notionImported = importFromNotion(jsonRes);
       const result = importFromUnknownJson(notionImported, {});
 
-      setRawResult(JSON.stringify({ results: [jsonRes] }));
+      setRawResult(JSON.stringify(jsonRes));
+      Set({ latestResult: JSON.stringify(jsonRes) });
 
-      Set({ latestResult: JSON.stringify({ results: [jsonRes] }) });
       setResultPreview(result);
       onExecute({ status: 'success', ok: true });
       return;
