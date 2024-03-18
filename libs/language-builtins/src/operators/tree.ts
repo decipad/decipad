@@ -140,19 +140,19 @@ const makeRealTreeValue = async (
   );
 };
 
-const preAggregate = async (
+const round = async (
   ctx: BuiltinContextUtils,
   table: Value.Table,
-  preAggregations: Type
+  roundings: Type
 ) =>
   Value.Table.fromNamedColumns(
     await Promise.all(
       table.columns.map(async (column, index) => {
         const preAggregationColumnIndex = getDefined(
-          preAggregations.columnNames
+          roundings.columnNames
         ).indexOf(table.columnNames[index]);
         if (preAggregationColumnIndex >= 0) {
-          const columnCellType = getDefined(preAggregations.columnTypes)[
+          const columnCellType = getDefined(roundings.columnTypes)[
             preAggregationColumnIndex
           ];
 
@@ -173,12 +173,10 @@ const makeTreeValue = async (
   root: Result.OneResult,
   _table: Value.Table,
   tableType: Type,
-  preAggregations?: Type,
+  roundings?: Type,
   postAggregations?: Type
 ): Promise<Value.Tree> => {
-  const table = preAggregations
-    ? await preAggregate(ctx, _table, preAggregations)
-    : _table;
+  const table = roundings ? await round(ctx, _table, roundings) : _table;
   return makeRealTreeValue(
     root,
     1,
@@ -191,28 +189,28 @@ const makeTreeValue = async (
 
 export const tree: FullBuiltinSpec = {
   argCount: [1, 2, 3],
-  functorNoAutomap: async ([table, _preAggregations], _, utils) =>
+  functorNoAutomap: async ([table, _roundings], _, utils) =>
     (await table.isTable()).mapType(async (table) => {
       let columnTypes = getDefined(table.columnTypes);
       const columnNames = getDefined(table.columnNames);
 
-      if (_preAggregations) {
-        const preAggregations = await _preAggregations.isTable();
-        if (preAggregations.errorCause) {
-          return preAggregations;
+      if (_roundings) {
+        const roundings = await _roundings.isTable();
+        if (roundings.errorCause) {
+          return roundings;
         }
         columnTypes = await Promise.all(
           columnTypes.map(async (type, index) => {
             const columnName = columnNames[index];
-            const columnIndex = getDefined(preAggregations.columnNames).indexOf(
+            const columnIndex = getDefined(roundings.columnNames).indexOf(
               columnName
             );
             if (columnIndex < 0) {
               return type;
             }
-            const columnCellType = await getDefined(
-              preAggregations.columnTypes
-            )[columnIndex].isFunction();
+            const columnCellType = await getDefined(roundings.columnTypes)[
+              columnIndex
+            ].isFunction();
             if (columnCellType.errorCause) {
               return columnCellType;
             }
@@ -233,7 +231,7 @@ export const tree: FullBuiltinSpec = {
     }),
   fnValuesNoAutomap: async (
     [table],
-    [tableType, preAggregations, postAggregations],
+    [tableType, roundings, postAggregations],
     ctx
   ) =>
     makeTreeValue(
@@ -241,7 +239,7 @@ export const tree: FullBuiltinSpec = {
       Unknown,
       getInstanceof(table, Value.Table),
       tableType,
-      preAggregations,
+      roundings,
       postAggregations
     ),
   explanation: 'make a sorted and aggregated tree out of a table.',

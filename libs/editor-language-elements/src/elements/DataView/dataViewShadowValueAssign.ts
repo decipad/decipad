@@ -65,19 +65,19 @@ const ganerateAssembledTableDef = (dataView: DataViewElement) => {
 };
 
 // pre-aggregations functions table
-const generatePreAggregationsTableDef = (dataView: DataViewElement) => {
+const generateRoundingsTableDef = (dataView: DataViewElement) => {
   const { varName: sourceVarName } = dataView;
   const [, headerRow] = dataView.children;
-  const preAggregationsTableBlockId = `${dataView.id}-preAggregations`;
+  const roundingsTableBlockId = `${dataView.id}-roundings`;
 
   return statementToIdentifiedBlock(
-    preAggregationsTableBlockId,
+    roundingsTableBlockId,
     {
       type: 'table',
       args: [
         {
           type: 'tabledef',
-          args: [getExprRef(preAggregationsTableBlockId)],
+          args: [getExprRef(roundingsTableBlockId)],
         },
         ...headerRow.children.flatMap((header): AST.TableColumn[] => {
           if (!header.rounding || !sourceVarName) {
@@ -121,7 +121,7 @@ const generatePreAggregationsTableDef = (dataView: DataViewElement) => {
                             },
                             {
                               type: 'block',
-                              id: `${preAggregationsTableBlockId}-${header.label}`,
+                              id: `${roundingsTableBlockId}-${header.label}`,
                               args: [
                                 {
                                   type: 'function-call',
@@ -156,19 +156,19 @@ const generatePreAggregationsTableDef = (dataView: DataViewElement) => {
   );
 };
 
-const generatePostAggregationsTableDef = (dataView: DataViewElement) => {
+const generateAggregationsTableDef = (dataView: DataViewElement) => {
   // post-aggregations params table
   const { varName: sourceVarName } = dataView;
   const [, headerRow] = dataView.children;
-  const postAggregationsTableBlockId = `${dataView.id}-postAggregations`;
+  const aggregationsTableBlockId = `${dataView.id}-aggregations`;
   return statementToIdentifiedBlock(
-    postAggregationsTableBlockId,
+    aggregationsTableBlockId,
     {
       type: 'table',
       args: [
         {
           type: 'tabledef',
-          args: [getExprRef(postAggregationsTableBlockId)],
+          args: [getExprRef(aggregationsTableBlockId)],
         },
         ...headerRow.children.flatMap((header): AST.TableColumn[] => {
           if (!header.aggregation || !sourceVarName) {
@@ -200,8 +200,8 @@ export const dataViewShadowValueAssign = (
   dataView: DataViewElement
 ): Program => {
   const assembledTableDef = ganerateAssembledTableDef(dataView);
-  const preAggregationsTableDef = generatePreAggregationsTableDef(dataView);
-  const postAggregationsTableDef = generatePostAggregationsTableDef(dataView);
+  const roundingsTableDef = generateRoundingsTableDef(dataView);
+  const aggregationsTableDef = generateAggregationsTableDef(dataView);
 
   const treeFormation = statementToIdentifiedBlock(
     `${dataView.id}_shadow`,
@@ -228,11 +228,11 @@ export const dataViewShadowValueAssign = (
                 },
                 {
                   type: 'ref',
-                  args: [getExprRef(preAggregationsTableDef.id)],
+                  args: [getExprRef(roundingsTableDef.id)],
                 },
                 {
                   type: 'ref',
-                  args: [getExprRef(postAggregationsTableDef.id)],
+                  args: [getExprRef(aggregationsTableDef.id)],
                 },
               ],
             },
@@ -246,8 +246,8 @@ export const dataViewShadowValueAssign = (
 
   return [
     assembledTableDef,
-    preAggregationsTableDef,
-    postAggregationsTableDef,
+    roundingsTableDef,
+    aggregationsTableDef,
     treeFormation,
   ];
 };
