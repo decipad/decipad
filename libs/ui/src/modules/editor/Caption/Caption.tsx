@@ -127,10 +127,12 @@ const textBoxWrapper = css({
   marginRight: 0,
   borderRadius: '4px',
 
-  '&:hover': {
-    backgroundColor: cssVar('backgroundDefault'),
-    button: {
-      opacity: 1,
+  '&:has(> button)': {
+    '&:hover': {
+      backgroundColor: cssVar('backgroundDefault'),
+      button: {
+        opacity: 1,
+      },
     },
   },
 });
