@@ -6,6 +6,7 @@ import {
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
 import { DataViewElement } from '@decipad/editor-types';
+import { N } from '@decipad/number';
 
 // assembled table from the source table and data view columns
 const ganerateAssembledTableDef = (dataView: DataViewElement) => {
@@ -82,6 +83,20 @@ const generatePreAggregationsTableDef = (dataView: DataViewElement) => {
           if (!header.rounding || !sourceVarName) {
             return [];
           }
+          let rounding: number | string = parseInt(header.rounding, 10);
+          if (isNaN(rounding)) {
+            rounding = header.rounding;
+          }
+          const roundingArg: AST.Expression =
+            typeof rounding === 'number'
+              ? {
+                  type: 'literal',
+                  args: ['number', N(rounding)],
+                }
+              : {
+                  type: 'ref',
+                  args: [rounding],
+                };
           return [
             {
               type: 'table-column',
@@ -117,10 +132,7 @@ const generatePreAggregationsTableDef = (dataView: DataViewElement) => {
                                       type: 'argument-list',
                                       args: [
                                         { type: 'ref', args: ['columnValue'] },
-                                        {
-                                          type: 'ref',
-                                          args: [header.rounding],
-                                        },
+                                        roundingArg,
                                       ],
                                     },
                                   ],

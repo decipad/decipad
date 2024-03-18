@@ -48,6 +48,8 @@ async function callBuiltinAfterAutoconvert(
     return builtin.fnValuesNoAutomap(args, argTypes, context);
   }
 
+  console.log('callBuiltinAfterAutoconvert', funcName, args, argTypes);
+
   const lowerDimFn = async (
     argsLowerDims: Value.Value[],
     typesLowerDims: Type[],
@@ -111,7 +113,7 @@ async function callBuiltinAfterAutoconvert(
   );
 }
 
-const stages = ['autoConvertArguments', 'builtin', 'autoConvertResult'];
+const stages = ['autoConvertArguments', 'callBuiltin', 'autoConvertResult'];
 
 // eslint-disable-next-line complexity
 export const callBuiltin: CallBuiltin = async (
@@ -171,9 +173,11 @@ export const callBuiltin: CallBuiltin = async (
       typeof jest === 'undefined' &&
       !(err instanceof RuntimeError)
     ) {
-      console.error(`Error at stage ${stages[stage]}`, err);
+      console.error(
+        `callBuiltin "${funcName}": Error at stage ${stage} (${stages[stage]}): `,
+        err
+      );
     }
-    console.error(`Error at stage ${stages[stage]}`, err);
     throw new RuntimeError((err as Error)?.message || 'Unknown error');
   }
 };

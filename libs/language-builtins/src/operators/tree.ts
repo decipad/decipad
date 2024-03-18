@@ -152,14 +152,13 @@ const preAggregate = async (
           preAggregations.columnNames
         ).indexOf(table.columnNames[index]);
         if (preAggregationColumnIndex >= 0) {
-          const columnType = getDefined(preAggregations.columnTypes)[
+          const columnCellType = getDefined(preAggregations.columnTypes)[
             preAggregationColumnIndex
           ];
-          const cellType = columnType.cellType ?? columnType;
 
           return ctx.callValue(
-            getDefined(cellType.functionBody),
-            getDefined(cellType.functionArgNames),
+            getDefined(columnCellType.functionBody),
+            getDefined(columnCellType.functionArgNames),
             [column]
           );
         }
@@ -212,17 +211,16 @@ export const tree: FullBuiltinSpec = {
             if (columnIndex < 0) {
               return type;
             }
-            const columnType = await getDefined(preAggregations.columnTypes)[
-              columnIndex
-            ].isFunction();
-            if (columnType.errorCause) {
-              return columnType;
+            const columnCellType = await getDefined(
+              preAggregations.columnTypes
+            )[columnIndex].isFunction();
+            if (columnCellType.errorCause) {
+              return columnCellType;
             }
-            const columnCellType = columnType.cellType ?? columnType;
             return utils.callFunctor(
               getDefined(columnCellType.functionBody),
               getDefined(columnCellType.functionArgNames),
-              [columnType]
+              [buildType.column(type)]
             );
           })
         );
