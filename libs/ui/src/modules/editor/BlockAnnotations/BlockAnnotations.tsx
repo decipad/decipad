@@ -371,6 +371,9 @@ export const BlockAnnotations = ({
 
   const [, deleteAnnotation] = useDeleteAnnotationMutation();
   const { annotations, articleRef, expandedBlockId, setExpandedBlockId } = ctx;
+  if (annotations === undefined) {
+    return null;
+  }
   const offset = useVerticalOffset(articleRef, blockRef);
 
   const [containerRect, setContainerRect] = useState<DOMRectReadOnly | null>(

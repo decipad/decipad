@@ -107,17 +107,14 @@ export const Notebook: FC = () => {
         <ControllerProvider.Provider value={docsync}>
           <ComputerContextProvider computer={computer}>
             <AnnotationsContext.Provider
-              value={
-                annotations.data?.getAnnotationsByPadId
-                  ? {
-                      annotations: annotations.data.getAnnotationsByPadId,
-                      articleRef,
-                      scenarioId: scenarioId || null,
-                      expandedBlockId,
-                      setExpandedBlockId,
-                    }
-                  : null
-              }
+              value={{
+                annotations:
+                  annotations.data?.getAnnotationsByPadId || undefined,
+                articleRef,
+                scenarioId: scenarioId || null,
+                expandedBlockId,
+                setExpandedBlockId,
+              }}
             >
               <NotebookPage
                 notebook={

@@ -21,6 +21,9 @@ const noCommentsStyles = css({
 
 const Annotations = () => {
   const ctx = useContext(AnnotationsContext);
+  if (ctx?.annotations === undefined) {
+    return null;
+  }
 
   return (
     <div

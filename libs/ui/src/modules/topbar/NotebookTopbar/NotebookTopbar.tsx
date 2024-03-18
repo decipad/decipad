@@ -266,7 +266,6 @@ const NoAccessReaderTopbar: FC<TopbarGenericProps> = ({
           />
         </Styled.LeftContainer>
         <Styled.RightContainer>
-          <AnnotationsToggle {...actions} />
           <WritingAuthors {...authors} />
           <NotebookAuthors {...authors} />
           <TryOrDuplicate {...actions} {...access} />

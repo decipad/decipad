@@ -5,7 +5,7 @@ export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
 >;
 type AnnotationsContextValue = {
-  annotations: AnnotationArray;
+  annotations: AnnotationArray | undefined;
   articleRef: React.RefObject<HTMLElement>;
   scenarioId: string | null;
   expandedBlockId: string | null;
