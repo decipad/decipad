@@ -14,7 +14,7 @@ import { WorkspaceSelector } from '../WorkspaceSelector/WorkspaceSelector';
 
 import { Drawer } from 'vaul';
 import useMediaQuery from '../../../hooks/useMediaQuery';
-import { useLocalStorage } from '@decipad/react-utils';
+import { useLocalStorage, useStripePlans } from '@decipad/react-utils';
 import { WorkspaceNavigation } from '../WorkspaceNavigation/WorkspaceNavigation';
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
 import { useLocation } from 'react-router-dom';
@@ -53,12 +53,20 @@ export const DashboardSidebar = ({
 
   const { workspaceId } = useRouteParams(workspaceRouting({}).workspace);
 
-  const activeWorkspace = useMemo(
-    () =>
+  const plans = useStripePlans();
+
+  const [activeWorkspace, planTitle] = useMemo((): [
+    DashboardWorkspaceFragment,
+    string
+  ] => {
+    const ws =
       workspaces.find((workspace) => workspace.id === workspaceId) ??
-      workspaces[0],
-    [workspaces, workspaceId]
-  );
+      workspaces[0];
+
+    const title = plans.find((p) => p?.id === ws.plan);
+
+    return [ws, title?.title ?? 'Free'];
+  }, [workspaces, plans, workspaceId]);
 
   const showAdminSettings = activeWorkspace.myPermissionType === 'ADMIN';
 
@@ -147,7 +155,7 @@ export const DashboardSidebar = ({
         name={activeWorkspace.name}
         membersCount={activeWorkspace.membersCount ?? 1}
         isPremium={!!activeWorkspace.isPremium}
-        plan={activeWorkspace.plan}
+        plan={planTitle}
         MenuComponent={
           <WorkspaceMenu
             workspaces={workspaces}
