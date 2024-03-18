@@ -1,7 +1,10 @@
-import type {
-  PageObjectResponse,
-  QueryDatabaseResponse,
+import {
+  type SearchResponse,
+  type PageObjectResponse,
+  type QueryDatabaseResponse,
+  type RichTextItemResponse,
 } from '@notionhq/client/build/src/api-endpoints';
+import { isFullPageOrDatabase } from '@notionhq/client/build/src/helpers';
 
 export function importFromNotion(
   source: QueryDatabaseResponse
@@ -21,6 +24,44 @@ export function importFromNotion(
     }
   }
   return data;
+}
+
+interface ImportDatabaseResult {
+  id: string;
+  name: string;
+}
+
+function richTextToString(richText: Array<RichTextItemResponse>): string {
+  let title = '';
+
+  for (const text of richText) {
+    if (text.type !== 'text') {
+      continue;
+    }
+
+    title += text.text.content;
+  }
+
+  return title;
+}
+
+export function importDatabases(
+  source: SearchResponse
+): Array<ImportDatabaseResult> {
+  const databases: Array<ImportDatabaseResult> = [];
+
+  for (const item of source.results) {
+    if (!isFullPageOrDatabase(item) || item.object === 'page') {
+      continue;
+    }
+
+    databases.push({
+      id: item.id,
+      name: richTextToString(item.title),
+    });
+  }
+
+  return databases;
 }
 
 export interface NotionResponse {

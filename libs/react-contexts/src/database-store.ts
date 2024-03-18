@@ -252,6 +252,7 @@ export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
 
 interface NotionConnectionStore extends ConnectionStore {
   NotionDatabaseUrl: string | undefined;
+  AvailableDatabases: Array<{ id: string; name: string }>;
 
   Reset: () => void;
   Set: (NewState: Partial<NotionConnectionStore>) => void;
@@ -272,6 +273,8 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
         timeOfLastRun: null,
       }));
     },
+
+    AvailableDatabases: [],
 
     Set(NewState) {
       set(() => NewState);

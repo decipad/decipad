@@ -9,6 +9,7 @@ import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import {
   columnTypeCoercionsToRec,
+  importDatabases,
   importFromNotion,
   importFromUnknownJson,
 } from '@decipad/import';
@@ -17,7 +18,6 @@ import {
   useCreateExternalDataLinkMutation,
   useGetExternalDataSourcesWorkspaceQuery,
 } from '@decipad/graphql-client';
-import { Notion } from '@decipad/interfaces';
 
 export const NotionConnection: FC<ConnectionProps> = ({
   setResultPreview,
@@ -25,10 +25,12 @@ export const NotionConnection: FC<ConnectionProps> = ({
   typeMapping,
   workspaceId,
 }) => {
-  const { NotionDatabaseUrl, Set } = useNotionConnectionStore((s) => ({
-    NotionDatabaseUrl: s.NotionDatabaseUrl ?? '',
-    Set: s.Set,
-  }));
+  const { NotionDatabaseUrl, AvailableDatabases, Set } =
+    useNotionConnectionStore((s) => ({
+      NotionDatabaseUrl: s.NotionDatabaseUrl ?? '',
+      Set: s.Set,
+      AvailableDatabases: s.AvailableDatabases,
+    }));
 
   const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
     variables: {
@@ -124,7 +126,7 @@ export const NotionConnection: FC<ConnectionProps> = ({
       );
 
       const jsonRes = await myFetch.json();
-      console.log(jsonRes);
+      Set({ AvailableDatabases: importDatabases(jsonRes) });
     }
 
     //
@@ -137,7 +139,7 @@ export const NotionConnection: FC<ConnectionProps> = ({
     }
 
     getDatabases();
-  }, [externalDataId, isUsingPrivate]);
+  }, [externalDataId, isUsingPrivate, Set]);
 
   return (
     <>
@@ -157,6 +159,11 @@ export const NotionConnection: FC<ConnectionProps> = ({
           />
         </div>
       ))}
+      <div css={{ display: 'flex', flexDirection: 'column' }}>
+        {AvailableDatabases.map((databases) => (
+          <div>{databases.name}</div>
+        ))}
+      </div>
       <UINotionConnection
         notionUrl={NotionDatabaseUrl}
         setNotionUrl={(n) => Set({ NotionDatabaseUrl: n })}
