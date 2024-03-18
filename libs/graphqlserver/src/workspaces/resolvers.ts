@@ -42,28 +42,6 @@ import { maybeThrowForbidden } from './helpers';
 
 const workspaces = resource('workspace');
 
-async function getUsersFromRoles(
-  roleKeys: Array<string>
-): Promise<Array<UserAccess>> {
-  const data = await tables();
-
-  const allRoleUsers = await Promise.all(
-    roleKeys.map(async (r) => {
-      const { Items: userRolePermissions } = await data.permissions.query({
-        IndexName: 'byResource',
-        KeyConditionExpression: 'resource_uri = :resource_uri',
-        ExpressionAttributeValues: {
-          ':resource_uri': r,
-        },
-      });
-
-      return getUsersFromRole(userRolePermissions);
-    })
-  );
-
-  return allRoleUsers.flat();
-}
-
 async function getUsersFromRole(
   userRolePermissions: Array<PermissionRecord>
 ): Promise<Array<UserAccess>> {
@@ -86,6 +64,28 @@ async function getUsersFromRole(
   );
 
   return users.filter((u): u is UserAccess => u != null);
+}
+
+async function getUsersFromRoles(
+  roleKeys: Array<string>
+): Promise<Array<UserAccess>> {
+  const data = await tables();
+
+  const allRoleUsers = await Promise.all(
+    roleKeys.map(async (r) => {
+      const { Items: userRolePermissions } = await data.permissions.query({
+        IndexName: 'byResource',
+        KeyConditionExpression: 'resource_uri = :resource_uri',
+        ExpressionAttributeValues: {
+          ':resource_uri': r,
+        },
+      });
+
+      return getUsersFromRole(userRolePermissions);
+    })
+  );
+
+  return allRoleUsers.flat();
 }
 
 function WorkspaceRecordToWorkspace(
