@@ -237,7 +237,7 @@ export const Caption: FC<CaptionProps> = ({
       <div css={textBoxWrapper}>
         <div
           role="textbox"
-          contentEditable={!(isRenaming && readOnly)}
+          contentEditable={!(isRenaming || readOnly)}
           css={placeholderStyles(isRenaming)}
           aria-placeholder={empty || isRenaming ? placeholder : ''}
           spellCheck={false}
