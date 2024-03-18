@@ -13,40 +13,6 @@ import { sortMap, contiguousSlices } from '@decipad/column';
 import { UnknownValue } from 'libs/language-types/src/Value';
 import { BuiltinContextUtils } from '../types';
 
-type AggregationDirective = {
-  operator: string;
-  params: Type[];
-};
-
-type TableAggregationDirectives = ReadonlyMap<
-  string,
-  AggregationDirective | undefined
->;
-
-const tableToAggregationDirectives = (
-  table?: Type
-): TableAggregationDirectives => {
-  if (!table) {
-    return new Map();
-  }
-  const columnNames = getDefined(table.columnNames);
-  const columnTypes = getDefined(table.columnTypes);
-  return new Map(
-    columnNames.map((columnName, index) => {
-      const operator = columnTypes[index].unit?.[0]?.unit;
-      return [
-        columnName,
-        operator
-          ? {
-              operator,
-              params: [columnTypes[index]],
-            }
-          : undefined,
-      ];
-    })
-  );
-};
-
 const maybeAggregate = async (
   ctx: BuiltinContextUtils,
   columnValue: Value.ColumnLikeValue,
@@ -70,7 +36,7 @@ const makeRealTreeValue = async (
   originalCardinality: number,
   table: Value.Table,
   tableType: Type,
-  postAggregations: TableAggregationDirectives,
+  aggregations: Type | undefined,
   ctx: BuiltinContextUtils
 ): Promise<Value.Tree> => {
   const [firstColumn] = table.columns;
@@ -104,7 +70,7 @@ const makeRealTreeValue = async (
         originalCardinality,
         Value.Table.fromNamedColumns(childColumns, childrenColumnNames),
         tableType,
-        postAggregations,
+        aggregations,
         ctx
       )
     )
@@ -129,7 +95,7 @@ const makeRealTreeValue = async (
                 ctx,
                 sortedColumns[columnIndex],
                 tableType?.columnTypes?.[columnIndex],
-                postAggregations.get(columnName)
+                aggregations.get(columnName)
               )
             )?.getData(),
           };
@@ -174,22 +140,15 @@ const makeTreeValue = async (
   _table: Value.Table,
   tableType: Type,
   roundings?: Type,
-  postAggregations?: Type
+  aggregations?: Type
 ): Promise<Value.Tree> => {
   const table = roundings ? await round(ctx, _table, roundings) : _table;
-  return makeRealTreeValue(
-    root,
-    1,
-    table,
-    tableType,
-    tableToAggregationDirectives(postAggregations),
-    ctx
-  );
+  return makeRealTreeValue(root, 1, table, tableType, aggregations, ctx);
 };
 
 export const tree: FullBuiltinSpec = {
   argCount: [1, 2, 3],
-  functorNoAutomap: async ([table, _roundings], _, utils) =>
+  functorNoAutomap: async ([table, _roundings, _aggregations], _, utils) =>
     (await table.isTable()).mapType(async (table) => {
       let columnTypes = getDefined(table.columnTypes);
       const columnNames = getDefined(table.columnNames);
@@ -224,6 +183,11 @@ export const tree: FullBuiltinSpec = {
         );
       }
 
+      const aggregations = await _aggregations.isTable();
+      if (aggregations.errorCause) {
+        return aggregations;
+      }
+
       return buildType.tree({
         columnTypes,
         columnNames,
@@ -231,7 +195,7 @@ export const tree: FullBuiltinSpec = {
     }),
   fnValuesNoAutomap: async (
     [table],
-    [tableType, roundings, postAggregations],
+    [tableType, roundings, aggregations],
     ctx
   ) =>
     makeTreeValue(
@@ -240,7 +204,7 @@ export const tree: FullBuiltinSpec = {
       getInstanceof(table, Value.Table),
       tableType,
       roundings,
-      postAggregations
+      aggregations
     ),
   explanation: 'make a sorted and aggregated tree out of a table.',
   syntax: 'tree(Table)',
