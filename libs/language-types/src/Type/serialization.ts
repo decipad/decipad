@@ -99,6 +99,7 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         kind: 'function',
         name: getDefined(type.functionName),
         argNames: type.functionArgNames,
+        body: type.functionBody,
         ast: type.node,
       };
     }
@@ -179,7 +180,7 @@ export function deserializeType(type: Type | SerializedType): Type {
         case 'anything':
           return t.nothing();
         case 'function':
-          return t.functionPlaceholder(type.name, type.argNames);
+          return t.functionPlaceholder(type.name, type.argNames, type.body);
         case 'type-error':
           return t.impossible(new InferError(type.errorCause));
       }

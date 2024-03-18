@@ -9,6 +9,7 @@ import {
   getRangeOf,
   isColumn,
   isDate,
+  isFunction,
   isNothing,
   isPrimitive,
   isRange,
@@ -70,6 +71,7 @@ export class Type {
   functionness = false;
   functionName: string | undefined;
   functionArgNames: string[] | undefined;
+  functionBody: AST.Block | undefined;
   functionScopeDepth: number | undefined;
 
   tree: Type[] | undefined;
@@ -170,6 +172,10 @@ export class Type {
 
   async isColumn(): Promise<Type> {
     return isColumn(this);
+  }
+
+  async isFunction(): Promise<Type> {
+    return isFunction(this);
   }
 
   async isTable(): Promise<Type> {
@@ -355,13 +361,15 @@ export const column = (
 
 export const functionPlaceholder = (
   name: string,
-  argNames: string[] | undefined,
+  argNames?: string[],
+  functionBody?: AST.Block,
   scopeDepth = 0
 ) =>
   produce(new Type(), (fType) => {
     fType.functionness = true;
     fType.functionName = name;
     fType.functionArgNames = argNames;
+    fType.functionBody = functionBody;
     fType.functionScopeDepth = scopeDepth;
   });
 

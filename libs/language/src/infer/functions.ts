@@ -12,7 +12,7 @@ import {
 import { callBuiltinFunctor } from '@decipad/language-builtins';
 import { inferExpression, inferStatement } from '.';
 import { Realm } from '..';
-import { getIdentifierString, getOfType } from '../utils';
+import { getIdentifierString } from '../utils';
 import { Context, logRetrievedFunctionName } from './context';
 import { isPrevious } from '../utils/isPrevious';
 
@@ -28,37 +28,27 @@ export function inferFunctionDefinition(
   return t.functionPlaceholder(
     fName,
     args.args.map((a) => a.args[0]),
+    AST.getOfType('block', statement.args[2]),
     ctx.stack.depth
   );
 }
 
-export const inferFunction = async (
+export const internalInferFunction = async (
   realm: Realm,
-  func: AST.FunctionDefinition,
-  givenArguments: Type[],
+  funcBody: AST.Block,
+  argNames: string[],
+  args: Type[],
   depth = 0
-): Promise<Type> => {
+) => {
   const { inferContext: ctx } = realm;
   return ctx.scopedToDepth(depth, async () =>
     ctx.stack.withPush(async () => {
-      const [fName, fArgs, fBody] = func.args;
-
-      if (givenArguments.length !== fArgs.args.length) {
-        const error = InferError.expectedArgCount(
-          getIdentifierString(fName),
-          fArgs.args.length,
-          givenArguments.length
-        );
-
-        return t.impossible(error);
-      }
-
-      for (const [argDef, arg] of zip(fArgs.args, givenArguments)) {
-        ctx.stack.set(getIdentifierString(argDef), arg);
+      for (const [argDef, arg] of zip(argNames, args)) {
+        ctx.stack.set(argDef, arg);
       }
 
       let returned;
-      for (const statement of fBody.args) {
+      for (const statement of funcBody.args) {
         // eslint-disable-next-line no-await-in-loop
         returned = await inferStatement(realm, statement);
       }
@@ -68,12 +58,37 @@ export const inferFunction = async (
   );
 };
 
+export const inferFunction = async (
+  realm: Realm,
+  func: AST.FunctionDefinition,
+  givenArguments: Type[],
+  depth = 0
+): Promise<Type> => {
+  const [fName, fArgs, fBody] = func.args;
+  if (givenArguments.length !== fArgs.args.length) {
+    const error = InferError.expectedArgCount(
+      getIdentifierString(fName),
+      fArgs.args.length,
+      givenArguments.length
+    );
+
+    return t.impossible(error);
+  }
+  return internalInferFunction(
+    realm,
+    fBody,
+    fArgs.args.map((a) => a.args[0]),
+    givenArguments,
+    depth
+  );
+};
+
 const continueInferFunctionCall = async (
   realm: Realm,
   expr: AST.FunctionCall
 ): Promise<Type> => {
   const fName = getIdentifierString(expr.args[0]);
-  const fArgs = getOfType('argument-list', expr.args[1]).args;
+  const fArgs = AST.getOfType('argument-list', expr.args[1]).args;
   const givenArguments = await pSeries(
     fArgs.map((arg) => async () => inferExpression(realm, arg))
   );

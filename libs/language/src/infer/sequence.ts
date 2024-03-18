@@ -11,7 +11,7 @@ import {
   AST,
 } from '@decipad/language-types';
 import { Realm } from '..';
-import { getIdentifierString, getOfType } from '../utils';
+import { getIdentifierString } from '../utils';
 import { getJSDateUnitAndMultiplier, sortTimeUnits } from '../date';
 
 const millisecondsInDay = 24 * 60 * 60 * 1000;
@@ -131,7 +131,7 @@ export const getDateSequenceIncrement = (
   endUnit: Time.TimeUnit
 ) => {
   if (byExpr) {
-    return Time.getTimeUnit(getIdentifierString(getOfType('ref', byExpr)));
+    return Time.getTimeUnit(getIdentifierString(AST.getOfType('ref', byExpr)));
   }
 
   return getDefined(sortTimeUnits([startUnit, endUnit]).pop());

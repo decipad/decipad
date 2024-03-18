@@ -2,7 +2,6 @@
 import {
   Result,
   Type,
-  Unit,
   Unknown,
   Value,
   buildType,
@@ -13,7 +12,6 @@ import { FullBuiltinSpec } from '../interfaces';
 import { sortMap, contiguousSlices } from '@decipad/column';
 import { UnknownValue } from 'libs/language-types/src/Value';
 import { BuiltinContextUtils } from '../types';
-import { ONE } from '@decipad/number';
 
 type AggregationDirective = {
   operator: string;
@@ -145,7 +143,6 @@ const makeRealTreeValue = async (
 const preAggregate = async (
   ctx: BuiltinContextUtils,
   table: Value.Table,
-  tableType: Type,
   preAggregations: Type
 ) =>
   Value.Table.fromNamedColumns(
@@ -155,28 +152,16 @@ const preAggregate = async (
           preAggregations.columnNames
         ).indexOf(table.columnNames[index]);
         if (preAggregationColumnIndex >= 0) {
-          const preAggregationColumnAsUnits =
-            preAggregations.columnTypes?.[preAggregationColumnIndex]?.unit;
-          if (preAggregationColumnAsUnits) {
-            const [operatorAsUnit, ...paramsAsUnits] =
-              preAggregationColumnAsUnits;
-            const columnInputType = buildType.column(
-              getDefined(tableType?.columnTypes?.[index])
-            );
-            return ctx.callBuiltin(
-              ctx,
-              operatorAsUnit.unit,
-              [
-                column,
-                ...paramsAsUnits.map(() => Value.NumberValue.fromValue(ONE)),
-              ],
-              [
-                columnInputType,
-                ...paramsAsUnits.map((unit) => buildType.number([unit])),
-              ],
-              columnInputType
-            );
-          }
+          const columnType = getDefined(preAggregations.columnTypes)[
+            preAggregationColumnIndex
+          ];
+          const cellType = columnType.cellType ?? columnType;
+
+          return ctx.callValue(
+            getDefined(cellType.functionBody),
+            getDefined(cellType.functionArgNames),
+            [column]
+          );
         }
         return column;
       })
@@ -193,7 +178,7 @@ const makeTreeValue = async (
   postAggregations?: Type
 ): Promise<Value.Tree> => {
   const table = preAggregations
-    ? await preAggregate(ctx, _table, tableType, preAggregations)
+    ? await preAggregate(ctx, _table, preAggregations)
     : _table;
   return makeRealTreeValue(
     root,
@@ -205,28 +190,11 @@ const makeTreeValue = async (
   );
 };
 
-const aggregateFunctor = async (
-  type: Type,
-  preAggregation: [string | undefined, ...Unit.Unit[]],
-  utils: BuiltinContextUtils
-): Promise<Type> => {
-  const [aggFunction, ...aggArgs] = preAggregation;
-  if (!aggFunction) {
-    return type;
-  }
-  const newType = await utils.callBuiltinFunctor(utils, aggFunction, [
-    buildType.column(type),
-    ...aggArgs.map((unit) => buildType.number([unit])),
-  ]);
-
-  return newType.cellType ?? newType;
-};
-
 export const tree: FullBuiltinSpec = {
   argCount: [1, 2, 3],
   functorNoAutomap: async ([table, _preAggregations], _, utils) =>
     (await table.isTable()).mapType(async (table) => {
-      console.log('FUNCTOR', table.columnTypes, table.columnNames);
+      console.log('FUNCTOR', _preAggregations);
       let columnTypes = getDefined(table.columnTypes);
       const columnNames = getDefined(table.columnNames);
 
@@ -246,14 +214,15 @@ export const tree: FullBuiltinSpec = {
             }
             const columnType = await getDefined(preAggregations.columnTypes)[
               columnIndex
-            ].isScalar('number');
+            ].isFunction();
             if (columnType.errorCause) {
               return columnType;
             }
-            return aggregateFunctor(
-              type,
-              [columnType.unit?.[0]?.unit, ...(columnType.unit ?? []).slice(1)],
-              utils
+            const columnCellType = columnType.cellType ?? columnType;
+            return utils.callFunctor(
+              getDefined(columnCellType.functionBody),
+              getDefined(columnCellType.functionArgNames),
+              [columnType]
             );
           })
         );

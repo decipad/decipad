@@ -31,6 +31,7 @@ import { inferTiered } from '../tiered/inferTiered';
 import { sortType } from './sortType';
 import { Realm } from '../interpreter/Realm';
 import { getDefined } from '@decipad/utils';
+import { prettyPrintAST } from '../parser/utils';
 
 export { makeContext, logRetrievedName };
 export type { Context };
@@ -40,6 +41,7 @@ export { initialInferStats } from './inferStats';
 export const linkToAST = (node: Writable<AST.Node>, type: Type) => {
   node.inferredType = type;
 
+  console.log('setting node to', prettyPrintAST(node));
   if (type.errorCause != null && type.node == null) {
     return type.inNode(node);
   } else {
@@ -49,12 +51,12 @@ export const linkToAST = (node: Writable<AST.Node>, type: Type) => {
 
 const wrap =
   <T extends AST.Node>(
-    fn: (realm: Realm, node: T, cohercingTo?: Type) => Promise<Type>
+    fn: (realm: Realm, node: T, coercingTo?: Type) => Promise<Type>
   ) =>
-  async (realm: Realm, node: T, cohercingTo?: Type): Promise<Type> => {
+  async (realm: Realm, node: T, coercingTo?: Type): Promise<Type> => {
     let type = await fn(realm, node);
-    if (cohercingTo) {
-      type = await type.sameAs(cohercingTo);
+    if (coercingTo) {
+      type = await type.sameAs(coercingTo);
     }
     return linkToAST(node, type);
   };

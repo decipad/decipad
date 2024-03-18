@@ -3,7 +3,7 @@ import { getDefined } from '@decipad/utils';
 import { Value, AST, InferError } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { callBuiltin } from '@decipad/language-builtins';
-import { getOfType, getIdentifierString } from '../utils';
+import { getIdentifierString } from '../utils';
 import type { Realm } from './Realm';
 
 // Gets a single value from a simple expression (literals and
@@ -27,7 +27,7 @@ export async function simpleExpressionEvaluate(
     }
     case 'function-call': {
       const funcName = getIdentifierString(node.args[0]);
-      const funcArgs = getOfType('argument-list', node.args[1]).args;
+      const funcArgs = AST.getOfType('argument-list', node.args[1]).args;
       const args = await Promise.all(
         funcArgs.map(async (arg) => simpleExpressionEvaluate(realm, arg))
       );

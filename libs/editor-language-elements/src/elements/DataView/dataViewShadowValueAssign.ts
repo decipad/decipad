@@ -91,22 +91,43 @@ const generatePreAggregationsTableDef = (dataView: DataViewElement) => {
                   args: [header.label],
                 },
                 {
-                  type: 'function-call',
+                  type: 'column',
                   args: [
                     {
-                      type: 'funcref',
-                      args: ['implicit*'],
-                    },
-                    {
-                      type: 'argument-list',
+                      type: 'column-items',
                       args: [
                         {
-                          type: 'ref',
-                          args: ['round'],
-                        },
-                        {
-                          type: 'ref',
-                          args: [header.rounding],
+                          type: 'function-definition',
+                          args: [
+                            { type: 'funcdef', args: [''] }, // lambda: empty function name
+                            {
+                              type: 'argument-names',
+                              args: [{ type: 'def', args: ['columnValue'] }],
+                            },
+                            {
+                              type: 'block',
+                              id: `${preAggregationsTableBlockId}-${header.label}`,
+                              args: [
+                                {
+                                  type: 'function-call',
+                                  args: [
+                                    // we always call the round(Column, precision) function, but the second argument varies according to the user's choice
+                                    { type: 'funcref', args: ['round'] },
+                                    {
+                                      type: 'argument-list',
+                                      args: [
+                                        { type: 'ref', args: ['columnValue'] },
+                                        {
+                                          type: 'ref',
+                                          args: [header.rounding],
+                                        },
+                                      ],
+                                    },
+                                  ],
+                                },
+                              ],
+                            },
+                          ],
                         },
                       ],
                     },

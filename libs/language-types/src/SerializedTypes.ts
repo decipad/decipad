@@ -77,6 +77,7 @@ export type Function = {
   readonly kind: 'function';
   readonly name: string;
   readonly argNames?: string[];
+  readonly body?: AST.Block;
   readonly ast?: AST.Node | null;
 } & Common;
 export type TypeError = {

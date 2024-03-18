@@ -1,6 +1,7 @@
 import DeciNumber from '@decipad/number';
 import { Type } from './Type';
 import * as Time from './Time';
+import { getDefined } from '@decipad/utils';
 
 interface BasicNode {
   cacheKey?: string;
@@ -335,3 +336,14 @@ export type Node =
   | TableColumn
   | MatchDef
   | TieredDef;
+
+export function getOfType<
+  K extends Node['type'],
+  N extends Extract<Node, { type: K }>
+>(desiredType: K, node: Node): N {
+  if (getDefined(node).type !== desiredType) {
+    throw new Error(`getOfType: expected ${desiredType}, found ${node.type}`);
+  } else {
+    return node as N;
+  }
+}

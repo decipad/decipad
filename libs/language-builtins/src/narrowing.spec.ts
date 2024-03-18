@@ -1106,7 +1106,11 @@ it('cant narrow tables, rows, functions', async () => {
     columnTypes: [t.boolean()],
   });
   const row = t.row([t.boolean()], ['X']);
-  const func = t.functionPlaceholder('fname', undefined);
+  const func = t.functionPlaceholder('fname', ['X'], {
+    type: 'block',
+    id: 'body-block-id',
+    args: [],
+  });
 
   await expect(async () => narrowTypes(table, table)).rejects.toThrow();
   await expect(async () => narrowTypes(row, row)).rejects.toThrow();

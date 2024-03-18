@@ -15,6 +15,12 @@ export const makeContext = (
   retrieveVariableValueByGlobalVariableName: () => null,
   callBuiltinFunctor,
   callBuiltin,
+  callFunctor: async () => {
+    throw new Error('Not implemented');
+  },
+  callValue: async () => {
+    throw new Error('Not implemented');
+  },
 });
 
 export function u(

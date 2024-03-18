@@ -14,6 +14,8 @@ import {
   Type,
   buildType as t,
 } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { callBuiltin, callBuiltinFunctor } from '@decipad/language-builtins';
 import { ExternalDataMap } from '..';
 import {
   Stack,
@@ -24,11 +26,13 @@ import {
 } from '../stack';
 import { sortType } from './sortType';
 import { ContextStats, initialInferStats } from './inferStats';
-import { callBuiltin, callBuiltinFunctor } from '@decipad/language-builtins';
 
 type InferContextUtils = Omit<
   ContextUtils,
-  'simpleExpressionEvaluate' | 'retrieveVariableValueByGlobalVariableName'
+  | 'simpleExpressionEvaluate'
+  | 'retrieveVariableValueByGlobalVariableName'
+  | 'callValue'
+  | 'callFunctor'
 >;
 
 export interface Context {

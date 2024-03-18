@@ -1,3 +1,4 @@
+import { AST } from '.';
 import { type Statement, type Expression } from './AST';
 import type { Type } from './Type/Type';
 import { Value } from './Value/Value';
@@ -17,6 +18,18 @@ export type CallBuiltin = (
   returnType: Type
 ) => Promise<Value>;
 
+export type CallFunctor = (
+  body: AST.Block,
+  argNames: string[],
+  args: Type[]
+) => Promise<Type>;
+
+export type CallValue = (
+  body: AST.Block,
+  argNames: string[],
+  args: Value[]
+) => Promise<Value>;
+
 export interface ContextUtils {
   retrieveIndexByName: (indexName: string) => Type | null;
   retrieveVariableTypeByGlobalVariableName: (varName: string) => Type | null;
@@ -24,4 +37,6 @@ export interface ContextUtils {
   simpleExpressionEvaluate: (s: Statement) => Promise<Value>;
   callBuiltinFunctor: CallBuiltinFunctor;
   callBuiltin: CallBuiltin;
+  callFunctor: CallFunctor;
+  callValue: CallValue;
 }

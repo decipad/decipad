@@ -21,4 +21,10 @@ export const makeContext = (): ContextUtils => ({
   callBuiltin: async () => {
     throw new Error('Not implemented');
   },
+  callFunctor: async () => {
+    throw new Error('Not implemented');
+  },
+  callValue: async () => {
+    throw new Error('Not implemented');
+  },
 });

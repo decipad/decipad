@@ -13,7 +13,7 @@ import {
 import { Context } from '..';
 import { inferExpression, logRetrievedName } from '../infer';
 import { evaluate, Realm } from '../interpreter';
-import { getIdentifierString, getOfType } from '../utils';
+import { getIdentifierString } from '../utils';
 import { evaluateVariable, getIndexName } from './getVariable';
 import { generatorOfPromisesToGenerator } from '../../../generator-utils/src/generatorOfPromisesToGenerator';
 
@@ -26,8 +26,8 @@ export const readSimpleMatchers = (ctx: Context, matcher: AST.Expression) => {
     return [dimensionName, null] as const;
   } else {
     // VariableName[DimensionName == "Dimension item"]
-    const [dimNameRef, needleExp] = getOfType('function-call', matcher).args[1]
-      .args;
+    const [dimNameRef, needleExp] = AST.getOfType('function-call', matcher)
+      .args[1].args;
     const dimName = getIdentifierString(dimNameRef as AST.Def | AST.Ref);
 
     return [dimName, needleExp] as const;

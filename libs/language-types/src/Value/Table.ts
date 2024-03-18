@@ -15,6 +15,11 @@ export class Table implements Value {
   columnNames: string[];
 
   constructor(columns: ColumnLikeValue[], columnNames: string[]) {
+    if (columns.length !== columnNames.length) {
+      throw new RuntimeError(
+        `Column count (${columns.length}) and column name count (${columnNames.length}) do not match`
+      );
+    }
     this.columns = columns;
     this.columnNames = columnNames;
   }

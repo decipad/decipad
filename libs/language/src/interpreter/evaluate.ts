@@ -4,7 +4,7 @@ import { callBuiltin, getConstantByName } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
 import { AST, RuntimeError, Unit, Value } from '@decipad/language-types';
 import { prettyPrintAST } from '..';
-import { getOfType, getIdentifierString } from '../utils';
+import { getIdentifierString } from '../utils';
 import { getDateFromAstForm } from '../date';
 import { expandDirectiveToValue } from '../directives';
 import { Realm } from './Realm';
@@ -92,7 +92,7 @@ async function internalEvaluate(
     }
     case 'function-call': {
       const funcName = getIdentifierString(node.args[0]);
-      const funcArgs = getOfType('argument-list', node.args[1]).args;
+      const funcArgs = AST.getOfType('argument-list', node.args[1]).args;
 
       if (isPrevious(funcName)) {
         const defaultValue = await evaluate(realm, funcArgs[0]);

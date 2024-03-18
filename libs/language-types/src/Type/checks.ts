@@ -90,6 +90,14 @@ export const isColumn = checker(async (me: Type) => {
   }
 });
 
+export const isFunction = checker(async (me: Type) => {
+  if (me.functionness != null) {
+    return me;
+  } else {
+    return me.expected('function');
+  }
+});
+
 export const isTable = checker(async (me: Type) => {
   if (me.columnNames != null && me.columnTypes != null) {
     return me;
