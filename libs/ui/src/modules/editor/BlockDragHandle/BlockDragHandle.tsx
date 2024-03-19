@@ -113,6 +113,7 @@ interface BlockDragHandleProps {
   readonly needsUpgrade?: boolean;
 }
 
+// eslint-disable-next-line complexity
 export const BlockDragHandle = ({
   children,
   menuOpen = false,

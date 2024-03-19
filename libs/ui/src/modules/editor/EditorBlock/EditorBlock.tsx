@@ -5,7 +5,6 @@ import { forwardRef, ReactNode, useState } from 'react';
 import { p16Regular } from '../../../primitives';
 import { blockAlignment } from '../../../styles';
 import { Chat } from 'libs/ui/src/icons';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 // Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
 const defaultVerticalSpacing = `calc(${p16Regular.lineHeight})`;
@@ -109,41 +108,29 @@ const editorBlockOffset = 30;
 export const EditorBlock: React.FC<EditorBlockProps> = forwardRef<
   HTMLDivElement,
   EditorBlockProps
->(
-  (
-    {
-      blockKind,
-      children,
-      isHidden,
-      onAnnotation,
-      annotationsHovered,
-      ...props
-    },
-    ref
-  ) => {
-    const readOnly = useIsEditorReadOnly();
-    const [showCommentButton, setShowCommentButton] = useState(false);
+>(({ blockKind, children, isHidden, annotationsHovered, ...props }, ref) => {
+  const readOnly = useIsEditorReadOnly();
+  const [, setShowCommentButton] = useState(false);
 
-    return (
-      <div
-        {...props}
-        onMouseEnter={() => setShowCommentButton(true)}
-        onMouseLeave={() => setShowCommentButton(false)}
-        css={[
-          readOnly && isHidden && isHiddenStyles,
-          {
-            position: 'relative',
-            marginLeft: -editorBlockOffset,
-            paddingLeft: editorBlockOffset,
-            border: annotationsHovered ? 'solid 1px red' : 'none',
-          },
-          spacingStyles,
-        ]}
-        data-type={blockKind}
-        ref={ref}
-      >
-        {children}
-      </div>
-    );
-  }
-);
+  return (
+    <div
+      {...props}
+      onMouseEnter={() => setShowCommentButton(true)}
+      onMouseLeave={() => setShowCommentButton(false)}
+      css={[
+        readOnly && isHidden && isHiddenStyles,
+        {
+          position: 'relative',
+          marginLeft: -editorBlockOffset,
+          paddingLeft: editorBlockOffset,
+          border: annotationsHovered ? 'solid 1px red' : 'none',
+        },
+        spacingStyles,
+      ]}
+      data-type={blockKind}
+      ref={ref}
+    >
+      {children}
+    </div>
+  );
+});
