@@ -293,9 +293,6 @@ const NewAnnotation = ({
           placeholder="Add a comment..."
           onChange={(e) => setAnnotation(e.target.value)}
           onKeyDown={handleTextAreaKeydown}
-          onBlur={() => {
-            setShowNewAnnotation(false);
-          }}
         />
       </form>
       {showButtons && (
