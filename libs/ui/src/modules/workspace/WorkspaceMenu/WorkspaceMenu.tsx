@@ -10,6 +10,7 @@ import { Button } from 'libs/ui/src/shared';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { DashboardWorkspaceFragment } from '@decipad/graphql-client';
 import { useRouteParams } from 'typesafe-routes/react-router';
+import { useStripePlans } from '@decipad/react-utils';
 
 interface WorkspaceMenuProps {
   readonly workspaces: DashboardWorkspaceFragment[];
@@ -26,6 +27,15 @@ export const WorkspaceMenu = ({
 }: WorkspaceMenuProps): ReturnType<FC> => {
   const { workspaceId } = useRouteParams(routingWorkspaces({}).workspace);
 
+  const plans = useStripePlans();
+
+  const getPlanTitle = (workspace: DashboardWorkspaceFragment): string => {
+    const stripePlan = plans.find((p) => p?.key === workspace.plan);
+    if (stripePlan == null) return '';
+
+    return stripePlan.title ?? '';
+  };
+
   return (
     <Styled.MenuWrapper>
       <Styled.MenuNav>
@@ -39,7 +49,7 @@ export const WorkspaceMenu = ({
             membersCount={workspace.membersCount ?? 1}
             isPremium={!!workspace.isPremium}
             isActive={workspace.id === workspaceId}
-            plan={workspace?.plan}
+            plan={getPlanTitle(workspace)}
           />
         ))}
       </Styled.MenuNav>
