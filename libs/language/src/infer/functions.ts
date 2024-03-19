@@ -15,6 +15,7 @@ import { Realm } from '..';
 import { getIdentifierString } from '../utils';
 import { Context, logRetrievedFunctionName } from './context';
 import { isPrevious } from '../utils/isPrevious';
+import { getOfType } from '../parser/getOfType';
 
 export function inferFunctionDefinition(
   ctx: Context,
@@ -28,7 +29,7 @@ export function inferFunctionDefinition(
   return t.functionPlaceholder(
     fName,
     args.args.map((a) => a.args[0]),
-    AST.getOfType('block', statement.args[2]),
+    getOfType('block', statement.args[2]),
     ctx.stack.depth
   );
 }
@@ -88,7 +89,7 @@ const continueInferFunctionCall = async (
   expr: AST.FunctionCall
 ): Promise<Type> => {
   const fName = getIdentifierString(expr.args[0]);
-  const fArgs = AST.getOfType('argument-list', expr.args[1]).args;
+  const fArgs = getOfType('argument-list', expr.args[1]).args;
   const givenArguments = await pSeries(
     fArgs.map((arg) => async () => inferExpression(realm, arg))
   );

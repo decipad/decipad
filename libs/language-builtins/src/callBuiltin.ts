@@ -48,8 +48,6 @@ async function callBuiltinAfterAutoconvert(
     return builtin.fnValuesNoAutomap(args, argTypes, context);
   }
 
-  console.log('callBuiltinAfterAutoconvert', funcName, args, argTypes);
-
   const lowerDimFn = async (
     argsLowerDims: Value.Value[],
     typesLowerDims: Type[],

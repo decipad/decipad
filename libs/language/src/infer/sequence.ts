@@ -13,6 +13,7 @@ import {
 import { Realm } from '..';
 import { getIdentifierString } from '../utils';
 import { getJSDateUnitAndMultiplier, sortTimeUnits } from '../date';
+import { getOfType } from '../parser/getOfType';
 
 const millisecondsInDay = 24 * 60 * 60 * 1000;
 
@@ -131,7 +132,7 @@ export const getDateSequenceIncrement = (
   endUnit: Time.TimeUnit
 ) => {
   if (byExpr) {
-    return Time.getTimeUnit(getIdentifierString(AST.getOfType('ref', byExpr)));
+    return Time.getTimeUnit(getIdentifierString(getOfType('ref', byExpr)));
   }
 
   return getDefined(sortTimeUnits([startUnit, endUnit]).pop());

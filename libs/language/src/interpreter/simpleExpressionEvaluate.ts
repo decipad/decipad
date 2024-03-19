@@ -5,6 +5,7 @@ import { Value, AST, InferError } from '@decipad/language-types';
 import { callBuiltin } from '@decipad/language-builtins';
 import { getIdentifierString } from '../utils';
 import type { Realm } from './Realm';
+import { getOfType } from '../parser/getOfType';
 
 // Gets a single value from a simple expression (literals and
 // zero-dimension builtin functions only) expanded AST.
@@ -27,7 +28,7 @@ export async function simpleExpressionEvaluate(
     }
     case 'function-call': {
       const funcName = getIdentifierString(node.args[0]);
-      const funcArgs = AST.getOfType('argument-list', node.args[1]).args;
+      const funcArgs = getOfType('argument-list', node.args[1]).args;
       const args = await Promise.all(
         funcArgs.map(async (arg) => simpleExpressionEvaluate(realm, arg))
       );

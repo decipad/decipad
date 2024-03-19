@@ -16,6 +16,7 @@ import { evaluate, Realm } from '../interpreter';
 import { getIdentifierString } from '../utils';
 import { evaluateVariable, getIndexName } from './getVariable';
 import { generatorOfPromisesToGenerator } from '../../../generator-utils/src/generatorOfPromisesToGenerator';
+import { getOfType } from '../parser/getOfType';
 
 /** Read inside the square brackets */
 export const readSimpleMatchers = (ctx: Context, matcher: AST.Expression) => {
@@ -26,8 +27,8 @@ export const readSimpleMatchers = (ctx: Context, matcher: AST.Expression) => {
     return [dimensionName, null] as const;
   } else {
     // VariableName[DimensionName == "Dimension item"]
-    const [dimNameRef, needleExp] = AST.getOfType('function-call', matcher)
-      .args[1].args;
+    const [dimNameRef, needleExp] = getOfType('function-call', matcher).args[1]
+      .args;
     const dimName = getIdentifierString(dimNameRef as AST.Def | AST.Ref);
 
     return [dimName, needleExp] as const;

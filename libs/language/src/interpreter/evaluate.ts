@@ -22,6 +22,7 @@ import { getDependencies } from '../dependencies/getDependencies';
 import { CURRENT_COLUMN_SYMBOL, usingPrevious } from './previous';
 import { isPrevious } from '../utils/isPrevious';
 import { getDefined } from '@decipad/utils';
+import { getOfType } from '../parser/getOfType';
 
 // Gets a single value from an expanded AST.
 
@@ -92,7 +93,7 @@ async function internalEvaluate(
     }
     case 'function-call': {
       const funcName = getIdentifierString(node.args[0]);
-      const funcArgs = AST.getOfType('argument-list', node.args[1]).args;
+      const funcArgs = getOfType('argument-list', node.args[1]).args;
 
       if (isPrevious(funcName)) {
         const defaultValue = await evaluate(realm, funcArgs[0]);
