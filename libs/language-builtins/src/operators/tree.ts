@@ -25,6 +25,18 @@ const maybeAggregateColumn = async (
     return;
   }
 
+  if (!columnType.cellType) {
+    columnType = buildType.column(columnType);
+  }
+
+  const columnIndexInFullTable = fullTable.columnNames.findIndex(
+    (name) => name === columnName
+  );
+  if (columnIndexInFullTable < 0) {
+    return;
+  }
+  const fullColumnValue = getDefined(fullTable.columns[columnIndexInFullTable]);
+
   const aggregationColumnIndex = getDefined(aggregations.columnNames).indexOf(
     columnName
   );
@@ -32,18 +44,19 @@ const maybeAggregateColumn = async (
     const columnCellType = getDefined(aggregations.columnTypes)[
       aggregationColumnIndex
     ];
-
-    return ctx.callValue(
-      getDefined(
-        columnCellType.functionBody,
-        'aggregation column should be of type function'
-      ),
-      getDefined(
-        columnCellType.functionArgNames,
-        'aggregation column should be of type function'
-      ),
-      [columnValue, fullTable]
+    const body = getDefined(
+      columnCellType.functionBody,
+      'aggregation column should be of type function'
     );
+    const argNames = ['columnValue', 'totalColumnValue'];
+    const resultType = await ctx.callFunctor(body, argNames, [
+      columnType,
+      columnType,
+    ]);
+    if (resultType.errorCause) {
+      throw resultType.errorCause;
+    }
+    return ctx.callValue(body, argNames, [columnValue, fullColumnValue]);
   }
   return undefined;
 };
