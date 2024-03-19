@@ -14,29 +14,63 @@ import {
   importFromUnknownJson,
 } from '@decipad/import';
 import { NotionConnection as UINotionConnection } from '@decipad/ui';
+import * as Popover from '@radix-ui/react-popover';
 import {
   useCreateExternalDataLinkMutation,
   useGetExternalDataSourcesWorkspaceQuery,
 } from '@decipad/graphql-client';
 
-export const NotionConnection: FC<ConnectionProps> = ({
-  setResultPreview,
-  setRawResult,
-  typeMapping,
-  workspaceId,
-}) => {
-  const { NotionDatabaseUrl, AvailableDatabases, Set } =
-    useNotionConnectionStore((s) => ({
-      NotionDatabaseUrl: s.NotionDatabaseUrl ?? '',
-      Set: s.Set,
-      AvailableDatabases: s.AvailableDatabases,
-    }));
+const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
+  const [open, setOpen] = useState(false);
 
   const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
     variables: {
       workspaceId,
     },
   });
+
+  const [externalDataName, setter] = useNotionConnectionStore((s) => [
+    s.ExternalDataName,
+    s.Set,
+  ]);
+
+  const notionConnections =
+    data?.getExternalDataSourcesWorkspace.filter(
+      (conn) => conn.provider === 'notion'
+    ) ?? [];
+
+  return (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger>
+        <div>{externalDataName ?? 'Notion connection'}</div>
+      </Popover.Trigger>
+      <Popover.Content>
+        <div css={{ display: 'flex', flexDirection: 'column' }}>
+          {notionConnections.map((conn) => (
+            <div
+              key={conn.id}
+              onClick={() =>
+                setter({ ExternalDataId: conn.id, ExternalDataName: conn.name })
+              }
+            >
+              {conn.name}
+            </div>
+          ))}
+        </div>
+      </Popover.Content>
+    </Popover.Root>
+  );
+};
+
+export const NotionConnection: FC<ConnectionProps> = (props) => {
+  const { setResultPreview, setRawResult, typeMapping } = props;
+
+  const { NotionDatabaseUrl, AvailableDatabases, Set } =
+    useNotionConnectionStore((s) => ({
+      NotionDatabaseUrl: s.NotionDatabaseUrl ?? '',
+      Set: s.Set,
+      AvailableDatabases: s.AvailableDatabases,
+    }));
 
   const [, createDataLink] = useCreateExternalDataLinkMutation();
 
@@ -142,23 +176,8 @@ export const NotionConnection: FC<ConnectionProps> = ({
   }, [externalDataId, isUsingPrivate, Set]);
 
   return (
-    <>
-      {data?.getExternalDataSourcesWorkspace.map((source) => (
-        <div>
-          {source.name}{' '}
-          <input
-            type="checkbox"
-            value={String(isUsingPrivate)}
-            onChange={(e) => {
-              setIsUsingPrivate(Boolean(e.target.value));
-
-              if (e.target.value) {
-                setExternalDataId(source.id);
-              }
-            }}
-          />
-        </div>
-      ))}
+    <div>
+      <WorkspaceNotionConnections {...props} />
       <div css={{ display: 'flex', flexDirection: 'column' }}>
         {AvailableDatabases.map((databases) => (
           <div>{databases.name}</div>
@@ -175,6 +194,6 @@ export const NotionConnection: FC<ConnectionProps> = ({
             : undefined
         }
       />
-    </>
+    </div>
   );
 };
