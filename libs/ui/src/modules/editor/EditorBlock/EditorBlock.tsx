@@ -81,14 +81,11 @@ const readOnlyCommentButtonStyles = css(`
   height: 18px;
 `);
 
-const ReadOnlyCommentButton = ({
+export const ReadOnlyCommentButton = ({
   onAnnotation,
 }: {
   onAnnotation: () => void;
 }) => {
-  if (!isFlagEnabled('ENABLE_SCENARIOS')) {
-    return null;
-  }
   return (
     <button css={readOnlyCommentButtonStyles} onClick={onAnnotation}>
       <Chat />
@@ -145,9 +142,6 @@ export const EditorBlock: React.FC<EditorBlockProps> = forwardRef<
         data-type={blockKind}
         ref={ref}
       >
-        {readOnly && showCommentButton && onAnnotation && (
-          <ReadOnlyCommentButton onAnnotation={onAnnotation} />
-        )}
         {children}
       </div>
     );
