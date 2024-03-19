@@ -3,18 +3,21 @@ import {
   SubPlansFragment,
   GetWorkspacesWithoutNotebooksQuery,
   GetWorkspaceByIdQuery,
+  GetWorkspacesWithoutNotebooksQueryVariables,
+  GetWorkspacesWithNotebooksDocument,
+  GetWorkspaceByIdQueryVariables,
+  GetWorkspaceByIdDocument,
 } from '@decipad/graphql-client';
 import { useAiUsage } from '@decipad/react-contexts';
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { useNavigate } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
+import { useClient } from 'urql';
 
 interface AfterConfirmPaymentProps {
   workspaceId: string;
   selectPlanInfo: SubPlansFragment;
-  paymentStatus: string;
-  data: GetWorkspacesWithoutNotebooksQuery | GetWorkspaceByIdQuery;
 }
 
 interface PaymentAnalyticsProps {
@@ -46,11 +49,9 @@ function getLatestWorkspace<T extends { id: string; createdAt?: string }>(
   return latest;
 }
 
-export function afterConfirmPayment({
+export function useOnConfirmPayment({
   workspaceId,
   selectPlanInfo,
-  paymentStatus,
-  data,
 }: AfterConfirmPaymentProps) {
   const params = useRouteParams(
     workspaces({}).workspace({ workspaceId }).upgrade
@@ -59,81 +60,82 @@ export function afterConfirmPayment({
 
   const { tokensQuotaLimit, increaseQuotaLimit } = useAiUsage();
   const toast = useToast();
+  const client = useClient();
 
   const navigate = useNavigate();
 
   const aiCreditsPlan = selectPlanInfo.credits ?? 0;
-  trackAnalytics({
-    workspaceId,
-    planKey: selectPlanInfo.key,
-    planName: selectPlanInfo.title || '',
-    paymentStatus,
-  });
-
-  if (paymentStatus === 'success') {
-    if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
-      increaseQuotaLimit(aiCreditsPlan);
-    }
-
-    if (isCreatingNewWorkspace) {
-      toast.success(`New workspace created with ${selectPlanInfo.title} plan`);
-
-      const wsId = getLatestWorkspace(
-        (data as GetWorkspacesWithoutNotebooksQuery)?.workspaces ?? []
-      );
-
-      navigate(workspaces({}).workspace({ workspaceId: wsId }).$);
-    } else {
-      toast.success(`Workspace upgraded to ${selectPlanInfo.title} plan`);
-    }
-  }
 
   // if (paymentStatus === 'success') {
-  //   setTimeout(() => {
-  //     if (isCreatingNewWorkspace) {
-  //       client
-  //         .query<
-  //           GetWorkspacesWithoutNotebooksQuery,
-  //           GetWorkspacesWithoutNotebooksQueryVariables
-  //         >(
-  //           GetWorkspacesWithNotebooksDocument,
-  //           {},
-  //           { requestPolicy: 'network-only' }
-  //         )
-  //         .toPromise()
-  //         .then((res) => {
-  //           if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
-  //             increaseQuotaLimit(aiCreditsPlan);
-  //           }
-  //           toast.success(
-  //             `New workspace created with ${selectPlanInfo.title} plan`
-  //           );
+  //   if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
+  //     increaseQuotaLimit(aiCreditsPlan);
+  //   }
 
-  //           const wsId = getLatestWorkspace(res.data?.workspaces ?? []);
+  //   if (isCreatingNewWorkspace) {
+  //     toast.success(`New workspace created with ${selectPlanInfo.title} plan`);
 
-  //           navigate(workspaces({}).workspace({ workspaceId: wsId }).$);
-  //         });
+  //     const wsId = getLatestWorkspace(
+  //       (data as GetWorkspacesWithoutNotebooksQuery)?.workspaces ?? []
+  //     );
 
-  //       return;
-  //     }
-
-  //     client
-  //       .query<GetWorkspaceByIdQuery, GetWorkspaceByIdQueryVariables>(
-  //         GetWorkspaceByIdDocument,
-  //         { workspaceId },
-  //         { requestPolicy: 'network-only' }
-  //       )
-  //       .toPromise()
-  //       .then(() => {
-  //         if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
-  //           increaseQuotaLimit(aiCreditsPlan);
-  //         }
-  //         toast.success(
-  //           `Workspace upgraded to ${selectPlanInfo.title} plan`
-  //         );
-  //       });
-  //   }, 2000);
+  //     navigate(workspaces({}).workspace({ workspaceId: wsId }).$);
+  //   } else {
+  //     toast.success(`Workspace upgraded to ${selectPlanInfo.title} plan`);
+  //   }
   // }
+  return function useOnConfirmPayment(paymentStatus: string) {
+    if (paymentStatus === 'success') {
+      setTimeout(() => {
+        if (isCreatingNewWorkspace) {
+          client
+            .query<
+              GetWorkspacesWithoutNotebooksQuery,
+              GetWorkspacesWithoutNotebooksQueryVariables
+            >(
+              GetWorkspacesWithNotebooksDocument,
+              {},
+              { requestPolicy: 'network-only' }
+            )
+            .toPromise()
+            .then((res) => {
+              if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
+                increaseQuotaLimit(aiCreditsPlan);
+              }
+              toast.success(
+                `New workspace created with ${selectPlanInfo.title} plan`
+              );
+
+              const wsId = getLatestWorkspace(res.data?.workspaces ?? []);
+
+              navigate(workspaces({}).workspace({ workspaceId: wsId }).$);
+            });
+
+          return;
+        }
+
+        client
+          .query<GetWorkspaceByIdQuery, GetWorkspaceByIdQueryVariables>(
+            GetWorkspaceByIdDocument,
+            { workspaceId },
+            { requestPolicy: 'network-only' }
+          )
+          .toPromise()
+          .then(() => {
+            if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
+              increaseQuotaLimit(aiCreditsPlan);
+            }
+            toast.success(`Workspace upgraded to ${selectPlanInfo.title} plan`);
+          });
+      }, 2000);
+    }
+
+    trackAnalytics({
+      workspaceId,
+      planKey: selectPlanInfo.key,
+      planName: selectPlanInfo.title || '',
+      paymentStatus,
+    });
+  };
 }
 
 const trackAnalytics = ({

@@ -11,11 +11,15 @@ import { useClient, useQuery } from 'urql';
 import {
   GetStripeCheckoutSessionInfoDocument,
   GetWorkspaceByIdDocument,
+  GetWorkspaceByIdQuery,
+  GetWorkspaceByIdQueryVariables,
   GetWorkspacesWithoutNotebooksDocument,
+  GetWorkspacesWithoutNotebooksQuery,
 } from '@decipad/graphql-client';
 import { getDefined } from '@decipad/utils';
 import { useUserId } from './useUserId';
-import { afterConfirmPayment } from './helpers';
+import { useOnConfirmPayment } from './helpers';
+import { useToast } from '@decipad/toast';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   workspaceId: string;
@@ -53,6 +57,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
   const client = useClient();
 
+  const toast = useToast();
+
   const userId = useUserId();
 
   const canProceed = useMemo(() => {
@@ -62,69 +68,53 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
     return selectedPlan !== currentPlan && selectedPlan !== undefined;
   }, [selectedPlan, currentPlan, isCreatingNewWorkspace]);
 
-  const variables = useMemo(
-    () => (isCreatingNewWorkspace ? {} : { workspaceId }),
-    [isCreatingNewWorkspace]
-  );
-
-  const query = useMemo(
-    () =>
-      isCreatingNewWorkspace
-        ? GetWorkspacesWithoutNotebooksDocument
-        : GetWorkspaceByIdDocument,
-    [isCreatingNewWorkspace]
-  );
-
   const [currentStage, setCurrentStage] = useState('choose-plan');
   const [clientSecret, setClientSecret] = useState('');
-  const [pollingWorkspaceData, setPollingWorkspaceData] = useState(false);
-  const [paymentStatus, setPaymentStatus] = useState('');
-
-  let timeoutId: NodeJS.Timeout;
-
-  const [{ data, fetching, error }, reExecuteQuery] = useQuery({
-    query,
-    variables,
-    pause: !pollingWorkspaceData,
-  });
-
-  // const [{ data, fetching, error }, reExecuteQuery] = useQuery({
-  //   query: GetWorkspacesWithoutNotebooksDocument,
-  //   variables: { workspaceId },
-  //   pause: !pollingWorkspaceData,
-  // });
-
-  const pollCheckoutCompletionStatus = () => {
-    reExecuteQuery({ requestPolicy: 'network-only' });
-
-    timeoutId = setTimeout(() => {
-      if (
-        (data && data.getWorkspaceById?.plan === currentPlan) ||
-        !data.workspaces
-      ) {
-        pollCheckoutCompletionStatus();
-      } else {
-        setPollingWorkspaceData(false);
-        afterConfirmPayment({
-          workspaceId,
-          selectPlanInfo,
-          paymentStatus,
-          data,
-        });
-      }
-    }, 2000);
-  };
+  const [isFetching, setIsFecthing] = useState(false);
+  const [isPollingData, setIsPollingData] = useState(false);
+  const [intervalId, setIntervalId] = useState<NodeJS.Timer | null>(null);
+  const [resultData, setResultData] = useState<any>(undefined);
 
   useEffect(() => {
-    if (pollingWorkspaceData) {
-      const wsPlan = data?.getWorkspaceById?.plan;
-      if (wsPlan && currentPlan) {
-        pollCheckoutCompletionStatus();
-      }
+    console.log('isPollingData: ', isPollingData);
+    if (!isPollingData) {
+      return;
     }
 
-    return () => clearTimeout(timeoutId);
-  }, [pollingWorkspaceData]);
+    if (!intervalId) {
+      setIntervalId(
+        setInterval(() => {
+          console.log('isFetching: ', isFetching);
+          if (!isFetching) {
+            onExecuteQuery();
+          }
+        }, 2000)
+      );
+    }
+  }, [isPollingData, isFetching, intervalId]);
+
+  useEffect(() => {
+    const wsPlan = resultData?.getWorkspaceById?.plan;
+    console.log('intervalId: ', intervalId);
+    console.log('wsPlan: ', wsPlan);
+    console.log('currentPlan: ', currentPlan);
+    if (
+      wsPlan &&
+      currentPlan &&
+      wsPlan !== currentPlan &&
+      intervalId !== null
+    ) {
+      setIsPollingData(false);
+      clearInterval(intervalId);
+      toast.success(`Workspace upgraded to ${selectPlanInfo.title} plan`);
+    }
+
+    return () => {
+      if (intervalId !== null) {
+        clearInterval(intervalId);
+      }
+    };
+  }, [currentPlan, resultData?.getWorkspaceById?.plan, intervalId]);
 
   const selectPlanInfo = useMemo(() => {
     return getDefined(plans.find((p) => p?.key === selectedPlan));
@@ -149,14 +139,23 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
     }
   };
 
-  // const onConfirmPayment = useOnConfirmPayment({
-  //   workspaceId,
-  //   selectedPlanInfo: selectPlanInfo,
-  // });
+  function onExecuteQuery() {
+    setIsFecthing(true);
+    client
+      .query<GetWorkspaceByIdQuery, GetWorkspaceByIdQueryVariables>(
+        GetWorkspaceByIdDocument,
+        { workspaceId },
+        { requestPolicy: 'network-only' }
+      )
+      .toPromise()
+      .then((data) => {
+        setResultData(data);
+        setIsFecthing(false);
+      });
+  }
 
   const onConfirmPayment = (paymentStatus: string) => {
-    setPollingWorkspaceData(true);
-    setPaymentStatus(paymentStatus);
+    setIsPollingData(true);
   };
 
   switch (currentStage) {
