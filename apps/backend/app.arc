@@ -56,11 +56,13 @@ any /api/ai/rewrite-paragraph
 any /api/ai/generate-fetch-js
 any /api/ai/complete-column
 post /api/ai/feedback
+post /api/ai/names/:padid
 
 # Image endpoints
 any /api/image/generate
 any /api/image/gif
 any /api/image/stock
+any /api/image/unsplash/tracking
 
 # Server-side rendering
 # get /n/:notebookid
