@@ -16193,10 +16193,10 @@ aws-lambda@1.0.7:
     js-yaml "^3.14.1"
     watchpack "^2.0.0-beta.10"
 
-aws-sdk@2.1579.0, aws-sdk@^2.1363.0, aws-sdk@^2.1364.0, aws-sdk@^2.814.0, aws-sdk@^2.820.0:
-  version "2.1579.0"
-  resolved "https://registry.yarnpkg.com/aws-sdk/-/aws-sdk-2.1579.0.tgz#7114c06b3c2a60fc4c47eff37397f96679ccd3ec"
-  integrity sha512-TYv/bK2kVT/dfrpjAPL6sEhku4uH9EB18gRa6p9gi0fPtmhe49HrYoN2xmPNSqLPj4/CtSXmZhg91Ny1DhG8/Q==
+aws-sdk@2.1580.0, aws-sdk@^2.1363.0, aws-sdk@^2.1364.0, aws-sdk@^2.814.0, aws-sdk@^2.820.0:
+  version "2.1580.0"
+  resolved "https://registry.yarnpkg.com/aws-sdk/-/aws-sdk-2.1580.0.tgz#c3390205c711a53a14054a9307ab7b42cf0ba40b"
+  integrity sha512-jR9EWyo1UY6QrYs+jhXCpqxBYXU6QYmqNejpsPgU5OzAWxUgalbXfQPAaw0A/DBxXU99qHO+j6RUYof82veiKw==
   dependencies:
     buffer "4.9.2"
     events "1.1.1"
@@ -33218,10 +33218,10 @@ repeating@^2.0.0:
   dependencies:
     is-finite "^1.0.0"
 
-replicate@^0.28.1:
-  version "0.28.1"
-  resolved "https://registry.yarnpkg.com/replicate/-/replicate-0.28.1.tgz#b08ffc90b52b437f9282bd8724dacc50b3c1a940"
-  integrity sha512-ze6UdyznwW/GGbPFvfvF3RujHliuyhSuywlzARYKG+um9TBRiBC2tfL3G1o0oNqUCU/471uEQlyJDHt9FdZCKA==
+replicate@^0.29.0:
+  version "0.29.0"
+  resolved "https://registry.yarnpkg.com/replicate/-/replicate-0.29.0.tgz#7407ec9081801a1e820ce0eccc23fbc342342b94"
+  integrity sha512-9sMRjk/aW37N8AUwVvMYnA/MGXy88rVpP+rFxDaj+66sZKtV+hY/6W7uDK06vTsVCaRI7hVtk6YBqtoI0yJVDg==
   optionalDependencies:
     readable-stream ">=4.0.0"
 
