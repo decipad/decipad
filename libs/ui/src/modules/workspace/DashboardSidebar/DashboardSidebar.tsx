@@ -63,7 +63,7 @@ export const DashboardSidebar = ({
       workspaces.find((workspace) => workspace.id === workspaceId) ??
       workspaces[0];
 
-    const title = plans.find((p) => p?.id === ws.plan);
+    const title = plans.find((p) => p?.key === ws.plan);
 
     return [ws, title?.title ?? 'Free'];
   }, [workspaces, plans, workspaceId]);
