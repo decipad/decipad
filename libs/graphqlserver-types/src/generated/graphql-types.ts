@@ -103,6 +103,7 @@ export type ExternalDataSourceCreateInput = {
 export type ExternalDataSourceDataLink = {
   __typename?: 'ExternalDataSourceDataLink';
   id: Scalars['ID']['output'];
+  method?: Maybe<HttpMethods>;
   name: Scalars['String']['output'];
   url: Scalars['String']['output'];
 };
@@ -146,6 +147,17 @@ export type Gist =
 export type GoalFulfilmentInput = {
   goalName: Scalars['String']['input'];
 };
+
+export type HttpMethods =
+  | 'CONNECT'
+  | 'DELETE'
+  | 'GET'
+  | 'HEAD'
+  | 'OPTIONS'
+  | 'PATCH'
+  | 'POST'
+  | 'PUT'
+  | 'TRACE';
 
 export type KeyValue = {
   __typename?: 'KeyValue';
@@ -256,6 +268,7 @@ export type MutationClaimNotebookArgs = {
 
 export type MutationCreateExternalDataLinkArgs = {
   externalDataId: Scalars['String']['input'];
+  method?: InputMaybe<HttpMethods>;
   name: Scalars['String']['input'];
   url: Scalars['String']['input'];
 };
@@ -1228,6 +1241,7 @@ export type ResolversTypes = {
   Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   Gist: Gist;
   GoalFulfilmentInput: GoalFulfilmentInput;
+  HTTPMethods: HttpMethods;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
   KeyValue: ResolverTypeWrapper<KeyValue>;
@@ -1442,6 +1456,7 @@ export type ExternalDataSourceResolvers<ContextType = GraphqlContext, ParentType
 
 export type ExternalDataSourceDataLinkResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ExternalDataSourceDataLink'] = ResolversParentTypes['ExternalDataSourceDataLink']> = {
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  method?: Resolver<Maybe<ResolversTypes['HTTPMethods']>, ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;

@@ -13,6 +13,18 @@ enum ExternalProvider {
   notion
 }
 
+enum HTTPMethods {
+  GET
+  PUT
+  POST
+  DELETE
+  PATCH
+  HEAD
+  OPTIONS
+  TRACE
+  CONNECT
+}
+
 type ExternalKey {
   id: ID!
   lastError: String
@@ -41,6 +53,8 @@ type ExternalDataSourceDataLink {
   id: ID!
   name: String!
   url: String!
+
+  method: HTTPMethods
 }
 
 enum ExternalDataSourceOwnership {
@@ -82,6 +96,7 @@ extend type Mutation {
     externalDataId: String!
     name: String!
     url: String!
+    method: HTTPMethods
   ): ExternalDataSourceDataLink
 
   removeExternalDataSource(id: ID!): Boolean

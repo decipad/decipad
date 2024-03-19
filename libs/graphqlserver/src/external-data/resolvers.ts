@@ -100,7 +100,7 @@ const resolvers: Resolvers = {
       return externalDataResource.create(_, dataSource, context);
     },
 
-    async createExternalDataLink(_, { externalDataId, name, url }) {
+    async createExternalDataLink(_, { externalDataId, name, url, method }) {
       const data = await tables();
 
       const externalDataSource = await data.externaldatasources.get({
@@ -115,6 +115,7 @@ const resolvers: Resolvers = {
         resource_uri: externalDataId,
         name,
         url,
+        method,
       };
 
       await data.externaldatasourcedatalinks.put(dataLink);
