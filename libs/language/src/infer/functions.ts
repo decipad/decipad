@@ -128,6 +128,7 @@ const guardFunctionCallInfer = (
   expr: AST.FunctionCall
   // eslint-disable-next-line @typescript-eslint/promise-function-async
 ): Promise<Type> => {
+  console.log('>>>>>>>> guardFunctionCallInfer', expr.args[0].args[0]);
   const fName = getIdentifierString(expr.args[0]);
   const { inferContext: ctx } = realm;
   const functionDefinition = ctx.functionDefinitions.get(fName);
@@ -141,6 +142,7 @@ const guardFunctionCallInfer = (
   ctx.onGoingFunctionCalls.add(fName);
   return continueInferFunctionCall(realm, expr).finally(() => {
     ctx.onGoingFunctionCalls.delete(fName);
+    console.log('<<<<<<< guardFunctionCallInfer', expr.args[0].args[0]);
   });
 };
 

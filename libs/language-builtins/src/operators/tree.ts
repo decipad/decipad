@@ -12,6 +12,7 @@ import { FullBuiltinSpec } from '../interfaces';
 import { sortMap, contiguousSlices } from '@decipad/column';
 import { UnknownValue } from 'libs/language-types/src/Value';
 import { BuiltinContextUtils } from '../types';
+import pSeries from 'p-series';
 
 const maybeAggregateColumn = async (
   ctx: BuiltinContextUtils,
@@ -94,17 +95,19 @@ const makeRealTreeValue = async (
   );
 
   const childrenColumnNames = table.columnNames.slice(1);
-  const children = await Promise.all(
-    childrenSlices.map(async ({ root, childColumns, originalCardinality }) =>
-      makeRealTreeValue(
-        fullTable,
-        await root.getData(),
-        originalCardinality,
-        Value.Table.fromNamedColumns(childColumns, childrenColumnNames),
-        tableType,
-        aggregations,
-        ctx
-      )
+  const children = await pSeries(
+    childrenSlices.map(
+      ({ root, childColumns, originalCardinality }) =>
+        async () =>
+          makeRealTreeValue(
+            fullTable,
+            await root.getData(),
+            originalCardinality,
+            Value.Table.fromNamedColumns(childColumns, childrenColumnNames),
+            tableType,
+            aggregations,
+            ctx
+          )
     )
   );
 

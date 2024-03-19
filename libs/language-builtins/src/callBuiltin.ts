@@ -173,9 +173,9 @@ export const callBuiltin: CallBuiltin = async (
       !(err instanceof RuntimeError)
     ) {
       console.error(
-        `callBuiltin "${funcName}": Error at stage ${stage} (${stages[stage]}): `,
-        err
+        `callBuiltin "${funcName}": Error at stage ${stage} (${stages[stage]})`
       );
+      console.error(err);
     }
     throw new RuntimeError((err as Error)?.message || 'Unknown error');
   }
