@@ -180,16 +180,12 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
     borderRadius: '16px',
     zIndex: 40,
     overflow: 'visible',
-    '& > :first-child': css(
-      // deciOverflowYStyles,
-      {
-        maxHeight: 'calc(100vh - 80px)',
-        // height: '100%',
-        position: props.sidebarComponent === 'annotations' ? 'static' : 'fixed',
-        width: ComponentWidths[props.sidebarComponent].default,
-        height: props.sidebarComponent === 'publishing' ? 'auto' : '100%',
-      }
-    ),
+    '& > :first-child': css({
+      maxHeight: 'calc(100vh - 80px)',
+      position: props.sidebarComponent === 'annotations' ? 'static' : 'fixed',
+      width: ComponentWidths[props.sidebarComponent].default,
+      height: props.sidebarComponent === 'publishing' ? 'auto' : '100%',
+    }),
     [smallScreenQuery]: {
       display: 'none',
     },
@@ -199,11 +195,14 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
       ...(ComponentWidths[props.sidebarComponent].tablet && {
         width: ComponentWidths[props.sidebarComponent].tablet,
       }),
+      '& > :first-child': {
+        position: 'static',
+      },
       ...(props.sidebarComponent === 'annotations' && {
         left: -60,
         position: 'relative',
         '& > :first-child': {
-          position: 'absolute',
+          position: 'fixed',
           right: -30,
           width: 'fit-content',
         },
