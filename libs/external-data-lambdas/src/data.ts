@@ -60,12 +60,9 @@ const proxy = async (
     `no such provider: ${dataSource.provider}`
   );
 
-  const req: RequestInit = {
-    method: 'POST',
-    headers: {
-      Authorization: `${key.token_type} ${key.access_token}`,
-      ...(provider.dataHeaders ?? {}),
-    },
+  const reqHeaders: RequestInit['headers'] = {
+    Authorization: `${key.token_type} ${key.access_token}`,
+    ...(provider.dataHeaders ?? {}),
   };
 
   let resp: Response | undefined;
@@ -75,16 +72,16 @@ const proxy = async (
     const [specialReqUrl, requestInit] = specialReq;
 
     requestInit.headers = {
+      ...reqHeaders,
       ...requestInit.headers,
-      ...req.headers,
     };
 
     resp = await fetch(specialReqUrl, requestInit);
   } else {
     const reqUrl = url ?? dataSource.externalId;
-    debug(`proxying ${reqUrl}`, req);
+    debug(`proxying ${reqUrl}`, { headers: reqHeaders });
 
-    resp = await fetch(reqUrl, req);
+    resp = await fetch(reqUrl, { headers: reqHeaders });
   }
 
   if (resp == null) {
