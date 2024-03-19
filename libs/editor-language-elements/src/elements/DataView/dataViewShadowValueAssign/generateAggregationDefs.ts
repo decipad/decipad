@@ -47,27 +47,32 @@ export const generateAggregationDefs = (
         [
           header.label,
           customFunctionName,
-          statementToIdentifiedBlock(customFunctionBlockId, {
-            type: 'function-definition',
-            args: [
-              {
-                type: 'funcdef',
-                args: [customFunctionName],
-              }, // lambda: empty function name
-              {
-                type: 'argument-names',
-                args: [
-                  { type: 'def', args: ['columnValue'] },
-                  { type: 'def', args: ['totalColumnValue'] },
-                ],
-              },
-              {
-                type: 'block',
-                id: `${customFunctionBlockId}-body`,
-                args: [parsedAggregationExpression.solution],
-              },
-            ],
-          }),
+          statementToIdentifiedBlock(
+            customFunctionBlockId,
+            {
+              type: 'function-definition',
+              args: [
+                {
+                  type: 'funcdef',
+                  args: [customFunctionName],
+                }, // lambda: empty function name
+                {
+                  type: 'argument-names',
+                  args: [
+                    { type: 'def', args: ['columnValue'] },
+                    { type: 'def', args: ['totalColumnValue'] },
+                  ],
+                },
+                {
+                  type: 'block',
+                  id: `${customFunctionBlockId}-body`,
+                  args: [parsedAggregationExpression.solution],
+                },
+              ],
+            },
+            true,
+            dataView.id
+          ),
         ],
       ];
     });
