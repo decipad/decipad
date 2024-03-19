@@ -15,7 +15,7 @@ import {
 } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { Slider as UISlider } from '@decipad/ui';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useVariableEditorContext } from './VariableEditorContext';
 import assert from 'assert';
 import { parseNumberWithUnit } from '@decipad/computer';
@@ -30,19 +30,21 @@ function useSliderParentExpression(
   element: SliderElement
 ): ExpressionElement | undefined {
   const parent = useParentNode(element);
-  if (
-    !parent ||
-    !isElementOfType(parent, ELEMENT_VARIABLE_DEF) ||
-    parent.variant !== 'slider'
-  ) {
-    return;
-  }
-  const expressionElement = parent.children[1];
-  if (!isElementOfType(expressionElement, ELEMENT_EXPRESSION)) {
-    return;
-  }
+  return useMemo(() => {
+    if (
+      !parent ||
+      !isElementOfType(parent, ELEMENT_VARIABLE_DEF) ||
+      parent.variant !== 'slider'
+    ) {
+      return;
+    }
+    const expressionElement = parent.children[1];
+    if (!isElementOfType(expressionElement, ELEMENT_EXPRESSION)) {
+      return;
+    }
 
-  return expressionElement;
+    return expressionElement;
+  }, [parent]);
 }
 
 /**
