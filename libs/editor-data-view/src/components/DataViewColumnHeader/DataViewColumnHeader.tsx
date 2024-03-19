@@ -59,9 +59,7 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
       // first column: do not present aggregation choices
       return [];
     }
-    return getAvailableAggregations(element.cellType as TableCellType).map(
-      (agg) => agg.name
-    );
+    return getAvailableAggregations(element.cellType as TableCellType);
   }, [element.cellType, actualPath]);
 
   const onAggregationChange = usePathMutatorCallback(
