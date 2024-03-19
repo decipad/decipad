@@ -144,7 +144,7 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
     }
 
     const notionQuery = await fetch(
-      `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=${dataLink.url}`
+      `${window.location.origin}/api/externaldatasources/${externalDataId}/data?externalDataLinkId=${dataLink.id}`
     );
 
     const notionQueryRes = await notionQuery.json();
