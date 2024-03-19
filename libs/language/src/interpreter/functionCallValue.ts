@@ -9,7 +9,6 @@ export const functionCallValue = async (
   argNames: string[],
   args: Value.Value[]
 ): Promise<Value.Value> => {
-  console.log('functionCallValue', argNames, args);
   return realm.scopedToDepth(0, async () => {
     return realm.withPush(async () => {
       for (let i = 0; i < args.length; i++) {

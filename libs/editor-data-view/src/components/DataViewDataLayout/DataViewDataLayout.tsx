@@ -8,6 +8,7 @@ import { useDataViewLayoutData } from '../../hooks';
 import { DataViewDataGroupElement } from '../DataViewDataGroup';
 import { DataViewTableHeader } from '..';
 import { SmartCell } from '../SmartCell';
+import { getAggregationShortName } from '../../../../language-aggregations/src/aggregations';
 
 export interface DataViewLayoutProps {
   element: DataViewElement;
@@ -119,7 +120,9 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
                 key={`${table.indexOf(row)}-${index}-${cellIndex}}`}
                 index={index}
                 element={cell}
-                aggregationType={aggregationTypes[cellIndex]}
+                aggregationType={getAggregationShortName(
+                  aggregationTypes[cellIndex]
+                )}
                 Header={DataViewTableHeader}
                 SmartCell={SmartCell}
                 isFullWidthRow={row.length === maxCols}

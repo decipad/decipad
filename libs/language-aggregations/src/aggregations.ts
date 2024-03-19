@@ -90,6 +90,7 @@ const aggregationTypes: { [type: string]: AggregationType[] } = {
     {
       id: 'number:stddev',
       name: 'Standard deviation',
+      shortName: 'Stddev',
       expression: (colRef) => `stddev(${colRef})`,
     },
     {
@@ -150,4 +151,15 @@ export const availableAggregations = (
 
 export const getAggregationById = (id: string): AggregationType | undefined => {
   return typeById()[id];
+};
+
+export const getAggregationShortName = (id?: string): string | undefined => {
+  if (id == null) {
+    return undefined;
+  }
+  const agg = getAggregationById(id);
+  if (agg) {
+    return agg.shortName ?? agg.name;
+  }
+  return undefined;
 };

@@ -3,6 +3,7 @@ import { DataGroup, AggregationKind } from '../../types';
 import { DataViewDataGroupElement } from '../DataViewDataGroup/DataViewDataGroup';
 import { DataViewTableHeader } from '../DataViewTableHeader';
 import { SmartCell } from '../SmartCell';
+import { getAggregationShortName } from '../../../../language-aggregations/src/aggregations';
 
 interface NestedGroupsProps {
   groups: DataGroup[];
@@ -23,6 +24,9 @@ export const NestedGroups: FC<NestedGroupsProps> = ({
   aggregationTypes,
   columnIndex,
 }) => {
+  const aggregationTypeName = getAggregationShortName(
+    aggregationTypes[columnIndex]
+  );
   return (
     <table>
       {rotate ? (
@@ -33,7 +37,7 @@ export const NestedGroups: FC<NestedGroupsProps> = ({
                 element={group}
                 rotate={rotate}
                 expandedGroups={expandedGroups}
-                aggregationType={aggregationTypes[columnIndex]}
+                aggregationType={aggregationTypeName}
                 isFullWidthRow={false}
                 groupLength={1}
                 onChangeExpandedGroups={onChangeExpandedGroups}
@@ -68,7 +72,7 @@ export const NestedGroups: FC<NestedGroupsProps> = ({
               element={group}
               rotate={rotate}
               expandedGroups={expandedGroups}
-              aggregationType={aggregationTypes[columnIndex]}
+              aggregationType={aggregationTypeName}
               isFullWidthRow={false}
               groupLength={1}
               onChangeExpandedGroups={onChangeExpandedGroups}
