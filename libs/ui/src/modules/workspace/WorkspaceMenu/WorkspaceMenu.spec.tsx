@@ -29,6 +29,7 @@ const props: ComponentProps<typeof WorkspaceMenu> = {
   hasFreeWorkspaceSlot: true,
   onCreateWorkspace: noop,
   onSelectWorkspace: noop,
+  getPlanTitle: () => 'bruh',
 };
 
 const WithContexts: FC<PropsWithChildren> = ({ children }) => (

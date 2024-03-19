@@ -41,6 +41,14 @@ type DashboardSidebarProps = {
   readonly onLogout: () => void;
 };
 
+const getPlanTitle =
+  (stripePlans: ReturnType<typeof useStripePlans>) =>
+  (workspace: DashboardWorkspaceFragment): string => {
+    const title = stripePlans.find((p) => p?.key === workspace.plan);
+
+    return title?.title ?? 'Free';
+  };
+
 export const DashboardSidebar = ({
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
@@ -54,6 +62,7 @@ export const DashboardSidebar = ({
   const { workspaceId } = useRouteParams(workspaceRouting({}).workspace);
 
   const plans = useStripePlans();
+  const getPlanCurried = useMemo(() => getPlanTitle(plans), [plans]);
 
   const [activeWorkspace, planTitle] = useMemo((): [
     DashboardWorkspaceFragment,
@@ -63,10 +72,8 @@ export const DashboardSidebar = ({
       workspaces.find((workspace) => workspace.id === workspaceId) ??
       workspaces[0];
 
-    const title = plans.find((p) => p?.key === ws.plan);
-
-    return [ws, title?.title ?? 'Free'];
-  }, [workspaces, plans, workspaceId]);
+    return [ws, getPlanCurried(ws)];
+  }, [workspaces, getPlanCurried, workspaceId]);
 
   const showAdminSettings = activeWorkspace.myPermissionType === 'ADMIN';
 
@@ -131,6 +138,7 @@ export const DashboardSidebar = ({
                   hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
                   onCreateWorkspace={withCloseDrawer(onCreateWorkspace)}
                   onSelectWorkspace={withCloseDrawer(handleSelectWorkspace)}
+                  getPlanTitle={getPlanCurried}
                 />
 
                 <Styled.Separator />
@@ -162,6 +170,7 @@ export const DashboardSidebar = ({
             hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
             onCreateWorkspace={onCreateWorkspace}
             onSelectWorkspace={handleSelectWorkspace}
+            getPlanTitle={getPlanCurried}
           />
         }
       />
