@@ -232,24 +232,18 @@ const NewAnnotation = ({
   }, [showNewAnnotation, inputRef]);
 
   const handleSubmit = useCallback(async () => {
-    console.log('handling submit');
     const res = await createAnnotation({
       content: annotation,
       blockId,
       padId: notebookId,
     });
-    console.log('res', res);
     if (res.error) {
-      console.log('some error', res.error);
       toast.error('Error creating annotation');
       setStatus('error');
       return;
     }
-    console.log('check 1');
     setStatus('idle');
-    console.log('check 2');
     setAnnotation('');
-    console.log('check 3');
     setShowNewAnnotation(false);
   }, [
     createAnnotation,
@@ -274,11 +268,6 @@ const NewAnnotation = ({
       },
       [handleSubmit]
     );
-
-  const handleCommentButtonClick = useCallback(() => {
-    console.log('clicked the button');
-    handleSubmit();
-  }, [handleSubmit]);
 
   const showButtons = annotation.length > 0;
 
@@ -308,7 +297,7 @@ const NewAnnotation = ({
             transition={{ duration: 0.5 }}
             css={newAnnotationButtonStyles}
           >
-            <Button type="primaryBrand" onClick={handleCommentButtonClick}>
+            <Button type="primaryBrand" onClick={handleSubmit}>
               Comment
             </Button>
             <Button
