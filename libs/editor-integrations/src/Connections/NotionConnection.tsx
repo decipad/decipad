@@ -11,10 +11,7 @@ import {
 } from '@decipad/import';
 import { LoadingIndicator } from '@decipad/ui';
 import * as Popover from '@radix-ui/react-popover';
-import {
-  useCreateExternalDataLinkMutation,
-  useGetExternalDataSourcesWorkspaceQuery,
-} from '@decipad/graphql-client';
+import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
 
 const getNotionQueryDbLink = (databaseId: string) =>
   `https://api.notion.com/v1/databases/${databaseId}/query`;
@@ -123,7 +120,6 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
       s.Set,
     ]);
 
-  const [, createDataLink] = useCreateExternalDataLinkMutation();
   const { onExecute, info } = useExecutionContext();
 
   const runCode = async () => {
@@ -132,19 +128,12 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
       return;
     }
 
-    const res = await createDataLink({
-      externalDataId,
-      name: databaseName,
-      url: getNotionQueryDbLink(databaseId),
-    });
-
-    const dataLink = res.data?.createExternalDataLink;
-    if (dataLink == null) {
-      throw new Error('bruh');
-    }
-
     const notionQuery = await fetch(
-      `${window.location.origin}/api/externaldatasources/${externalDataId}/data?externalDataLinkId=${dataLink.id}`
+      `${
+        window.location.origin
+      }/api/externaldatasources/${externalDataId}/data?url=${getNotionQueryDbLink(
+        databaseId
+      )}&method=POST`
     );
 
     const notionQueryRes = await notionQuery.json();

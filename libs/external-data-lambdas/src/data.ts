@@ -101,7 +101,8 @@ async function proxyDataLink(
 const proxy = async (
   dataSource: ExternalDataSourceRecord,
   key: ExternalKeyRecord,
-  url?: string
+  url?: string,
+  method?: string
 ): Promise<APIGatewayProxyResultV2> => {
   const provider = getDefined(
     externalDataProvider(dataSource.provider),
@@ -129,7 +130,7 @@ const proxy = async (
     const reqUrl = url ?? dataSource.externalId;
     debug(`proxying ${reqUrl}`, { headers: reqHeaders });
 
-    resp = await fetch(reqUrl, { headers: reqHeaders });
+    resp = await fetch(reqUrl, { method, headers: reqHeaders });
   }
 
   if (resp == null) {
@@ -179,6 +180,8 @@ export const data: Handler = async (event) => {
   }
 
   const url = event.queryStringParameters?.url;
+  const method = event.queryStringParameters?.method;
+
   const externalDataLinkId = event.queryStringParameters?.externalDataLinkId;
 
   if (externalDataLinkId != null) {
@@ -190,5 +193,5 @@ export const data: Handler = async (event) => {
     return proxyDataLink(externalDataSource, key, dataLink);
   }
 
-  return proxy(externalDataSource, key, url);
+  return proxy(externalDataSource, key, url, method);
 };
