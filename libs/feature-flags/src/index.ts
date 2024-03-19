@@ -27,6 +27,7 @@ export const availableFlags = [
   'ALLOW_CREATE_NEW_WORKSPACE',
 
   'VARIABLES_IN_TABLES',
+  'ENABLE_COMMENTS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

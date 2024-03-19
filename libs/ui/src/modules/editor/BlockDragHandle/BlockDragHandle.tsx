@@ -34,6 +34,7 @@ import {
 import { editorLayout } from '../../../styles';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const gridStyles = once(() =>
   css({
@@ -273,9 +274,11 @@ export const BlockDragHandle = ({
           )}
           {children}
           {!isMultipleSelection ? aiButton : null}
-          <MenuItem icon={<Comments />} onSelect={onAnnotation}>
-            Comment
-          </MenuItem>
+          {isFlagEnabled('ENABLE_COMMENTS') && (
+            <MenuItem icon={<Comments />} onSelect={onAnnotation}>
+              Comment
+            </MenuItem>
+          )}
           <MenuItem disabled>
             <hr css={{ color: cssVar('backgroundDefault') }} />
           </MenuItem>

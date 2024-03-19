@@ -29,6 +29,7 @@ import {
 } from './types';
 import { NotebookAvatars } from '../NotebookAvatars/NotebookAvatars';
 import { NotebookPath } from '../NotebookPath/NotebookPath';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const Templates: FC<TopbarActions> = ({ onGalleryClick }) => (
   <Styled.TemplateWrapper>
@@ -354,7 +355,9 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           {AiModeSwitch}
         </Styled.LeftContainer>
         <Styled.RightContainer>
-          <AnnotationsToggle {...actions} />
+          {isFlagEnabled('ENABLE_COMMENTS') && (
+            <AnnotationsToggle {...actions} />
+          )}
           <Templates {...actions} />
           <Help />
           <SidebarToggle {...actions} />
