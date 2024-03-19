@@ -17,14 +17,14 @@ const maybeAggregate = async (
   ctx: BuiltinContextUtils,
   columnValue: Value.ColumnLikeValue,
   columnType?: Type,
-  aggregationDirective?: AggregationDirective
+  aggregationDirective?: string
 ): Promise<Value.Value | undefined> => {
   if (!aggregationDirective || !columnType) {
     return;
   }
   return ctx.callBuiltin(
     ctx,
-    aggregationDirective.operator,
+    aggregationDirective,
     [columnValue],
     [buildType.column(columnType, columnType.indexedBy)],
     buildType.column(columnType, columnType.indexedBy)
@@ -95,7 +95,7 @@ const makeRealTreeValue = async (
                 ctx,
                 sortedColumns[columnIndex],
                 tableType?.columnTypes?.[columnIndex],
-                aggregations.get(columnName)
+                'FIXME'
               )
             )?.getData(),
           };

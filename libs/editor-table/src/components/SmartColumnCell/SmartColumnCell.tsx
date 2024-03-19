@@ -12,8 +12,8 @@ import {
 } from 'react';
 import { EMPTY } from 'rxjs';
 import { Path } from 'slate';
+import { type AggregationType } from '@decipad/language-aggregations';
 import { useColumnAggregationTypes } from '../../hooks';
-import { AggregationType } from '../../utils';
 import { onDragSmartCellResultStarted } from './onDragSmartCellResultStarted';
 import { useOnDragEnd } from '../../../../editor-components/src/utils/useDnd';
 import { TableColumn } from '../../types';

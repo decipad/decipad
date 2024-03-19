@@ -4,15 +4,73 @@ import {
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
 import { DataViewElement } from '@decipad/editor-types';
-import { IdentifiedBlock } from '@decipad/computer';
+import { IdentifiedBlock, parseExpression } from '@decipad/computer';
+import { getAggregationById } from '@decipad/language-aggregations';
+
+const generateCustomFunctionName = (dataViewId: string, columnName: string) =>
+  `${dataViewId}_${columnName}_function`;
 
 export const generateAggregationDefs = (
   dataView: DataViewElement
 ): IdentifiedBlock[] => {
   const [, headerRow] = dataView.children;
   const aggregationsTableBlockId = `${dataView.id}-aggregations`;
-  const customFunctionBlocksPerColumn: [string, IdentifiedBlock][] =
-    headerRow.children.map((header) => statementToIdentifiedBlock());
+  const customFunctionBlocksPerColumn: [string, string, IdentifiedBlock][] =
+    headerRow.children.flatMap((header) => {
+      if (!header.aggregation) {
+        return [];
+      }
+      const aggregation = getAggregationById(header.aggregation);
+      if (!aggregation) {
+        return [];
+      }
+      const aggregationExpression = aggregation.expression('columnValue', {
+        sum: `sum(totalColumnValue)`,
+      });
+      const parsedAggregationExpression = parseExpression(
+        aggregationExpression
+      );
+      if (parsedAggregationExpression.error) {
+        console.error(
+          'Error parsing aggregation expression',
+          aggregationExpression,
+          parsedAggregationExpression.error
+        );
+        return [];
+      }
+      const customFunctionBlockId = `${aggregationsTableBlockId}-${header.label}-function`;
+      const customFunctionName = generateCustomFunctionName(
+        dataView.id,
+        header.label
+      );
+      return [
+        [
+          header.label,
+          customFunctionName,
+          statementToIdentifiedBlock(customFunctionBlockId, {
+            type: 'function-definition',
+            args: [
+              {
+                type: 'funcdef',
+                args: [customFunctionName],
+              }, // lambda: empty function name
+              {
+                type: 'argument-names',
+                args: [
+                  { type: 'def', args: ['columnValue'] },
+                  { type: 'def', args: ['totalColumnValue'] },
+                ],
+              },
+              {
+                type: 'block',
+                id: `${customFunctionBlockId}-body`,
+                args: [parsedAggregationExpression.solution],
+              },
+            ],
+          }),
+        ],
+      ];
+    });
   const aggregationsTableBlock = statementToIdentifiedBlock(
     aggregationsTableBlockId,
     {
@@ -23,7 +81,7 @@ export const generateAggregationDefs = (
           args: [getExprRef(aggregationsTableBlockId)],
         },
         ...customFunctionBlocksPerColumn.map(
-          ([columnName, functionBlock]): AST.TableColumn => ({
+          ([columnName, functionName]): AST.TableColumn => ({
             type: 'table-column',
             args: [
               {
@@ -42,22 +100,28 @@ export const generateAggregationDefs = (
                           { type: 'funcdef', args: [''] }, // lambda: empty function name
                           {
                             type: 'argument-names',
-                            args: [{ type: 'def', args: ['columnValue'] }],
+                            args: [
+                              { type: 'def', args: ['columnValue'] },
+                              { type: 'def', args: ['totalColumnValue'] },
+                            ],
                           },
                           {
                             type: 'block',
-                            id: `${aggregationsTableBlockId}-${header.label}`,
+                            id: `${aggregationsTableBlockId}-${columnName}`,
                             args: [
                               {
                                 type: 'function-call',
                                 args: [
                                   // we always call the round(Column, precision) function, but the second argument varies according to the user's choice
-                                  { type: 'funcref', args: ['round'] },
+                                  { type: 'funcref', args: [functionName] },
                                   {
                                     type: 'argument-list',
                                     args: [
                                       { type: 'ref', args: ['columnValue'] },
-                                      roundingArg,
+                                      {
+                                        type: 'ref',
+                                        args: ['totalColumnValue'],
+                                      },
                                     ],
                                   },
                                 ],
@@ -79,5 +143,8 @@ export const generateAggregationDefs = (
     dataView.id
   );
 
-  return [aggregationsTableBlock, ...customFunctionBlocks];
+  return [
+    aggregationsTableBlock,
+    ...customFunctionBlocksPerColumn.map((cfb) => cfb[2]),
+  ];
 };
