@@ -85,6 +85,15 @@ export const Notebook: FC = () => {
   });
 
   useEffect(() => {
+    if (!docsync || docsync.isReadOnly) {
+      return;
+    }
+    refetch({
+      requestPolicy: 'network-only',
+      variables: {
+        notebookId,
+      },
+    });
     setInterval(() => {
       refetch({
         requestPolicy: 'network-only',
@@ -93,7 +102,7 @@ export const Notebook: FC = () => {
         },
       });
     }, 5000);
-  }, [refetch, notebookId]);
+  }, [refetch, notebookId, docsync]);
 
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
 
