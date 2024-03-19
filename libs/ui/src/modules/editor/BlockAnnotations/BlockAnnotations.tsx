@@ -101,7 +101,7 @@ const menuStyles = css(`
 
   border-radius: 8px;
   border: 1px solid var(--Gray-200, #ECF0F6);
-  background: var(--black-white-white, #FFF);
+  background: ${cssVar('backgroundMain')};
   box-shadow: 0px 2px 12px 0px rgba(119, 126, 137, 0.08), 0px 1px 2px 0px rgba(119, 126, 137, 0.02);
 
   button {
