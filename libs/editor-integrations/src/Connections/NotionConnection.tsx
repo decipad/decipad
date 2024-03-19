@@ -1,24 +1,23 @@
-import { FC, useCallback, useContext, useEffect, useState } from 'react';
+import { FC, Suspense, useEffect, useState } from 'react';
 import { ConnectionProps } from './types';
 import {
-  ExecutionContext,
+  useExecutionContext,
   useNotionConnectionStore,
 } from '@decipad/react-contexts';
-import { useNotionQuery } from '../hooks';
-import { useRouteParams } from 'typesafe-routes/react-router';
-import { notebooks } from '@decipad/routing';
 import {
-  columnTypeCoercionsToRec,
   importDatabases,
   importFromNotion,
   importFromUnknownJson,
 } from '@decipad/import';
-import { NotionConnection as UINotionConnection } from '@decipad/ui';
+import { LoadingIndicator } from '@decipad/ui';
 import * as Popover from '@radix-ui/react-popover';
 import {
   useCreateExternalDataLinkMutation,
   useGetExternalDataSourcesWorkspaceQuery,
 } from '@decipad/graphql-client';
+
+const getNotionQueryDbLink = (databaseId: string) =>
+  `https://api.notion.com/v1/databases/${databaseId}/query`;
 
 const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
   const [open, setOpen] = useState(false);
@@ -42,7 +41,7 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger>
-        <div>{externalDataName ?? 'Notion connection'}</div>
+        <div>{externalDataName ?? 'Select connection'}</div>
       </Popover.Trigger>
       <Popover.Content>
         <div css={{ display: 'flex', flexDirection: 'column' }}>
@@ -62,96 +61,16 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
   );
 };
 
-export const NotionConnection: FC<ConnectionProps> = (props) => {
-  const { setResultPreview, setRawResult, typeMapping } = props;
+const NotionPrivateDatabases: FC<ConnectionProps> = () => {
+  const [open, setOpen] = useState(false);
 
-  const { NotionDatabaseUrl, AvailableDatabases, Set } =
-    useNotionConnectionStore((s) => ({
-      NotionDatabaseUrl: s.NotionDatabaseUrl ?? '',
-      Set: s.Set,
-      AvailableDatabases: s.AvailableDatabases,
-    }));
-
-  const [, createDataLink] = useCreateExternalDataLinkMutation();
-
-  const [isUsingPrivate, setIsUsingPrivate] = useState(false);
-  const [externalDataId, setExternalDataId] = useState('');
-
-  const { notebook } = useRouteParams(notebooks({}).notebook);
-  const { onExecute, info } = useContext(ExecutionContext);
-
-  const execute = useNotionQuery(notebook.id, NotionDatabaseUrl);
-
-  const runCode = useCallback(async () => {
-    if (isUsingPrivate) {
-      const res = await createDataLink({
-        externalDataId,
-        name: NotionDatabaseUrl,
-        url: NotionDatabaseUrl,
-      });
-
-      const dataLink = res.data?.createExternalDataLink;
-      if (dataLink == null) {
-        throw new Error('bruh');
-      }
-
-      const myFetch = await fetch(
-        `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=${dataLink.url}`
-      );
-
-      const jsonRes = await myFetch.json();
-
-      const notionImported = importFromNotion(jsonRes);
-      const result = importFromUnknownJson(notionImported, {});
-
-      setRawResult(JSON.stringify(jsonRes));
-      Set({ latestResult: JSON.stringify(jsonRes) });
-
-      setResultPreview(result);
-      onExecute({ status: 'success', ok: true });
-      return;
-    }
-
-    const res = await execute();
-    if (!res.data?.getNotion) {
-      onExecute({
-        status: 'error',
-        err: 'Could not find query or somthing',
-      });
-      return;
-    }
-
-    setRawResult(JSON.stringify(res.data.getNotion));
-
-    const result = importFromUnknownJson(
-      importFromNotion(JSON.parse(res.data.getNotion)),
-      {
-        columnTypeCoercions: columnTypeCoercionsToRec(typeMapping),
-      }
-    );
-
-    Set({ latestResult: res.data.getNotion });
-    setResultPreview(result);
-    onExecute({ status: 'success', ok: true });
-  }, [
-    NotionDatabaseUrl,
-    Set,
-    createDataLink,
-    execute,
-    externalDataId,
-    isUsingPrivate,
-    onExecute,
-    setRawResult,
-    setResultPreview,
-    typeMapping,
-  ]);
-
-  useEffect(() => {
-    if (info.status === 'run') {
-      onExecute({ status: 'unset' });
-      runCode();
-    }
-  }, [info.status, onExecute, runCode]);
+  const [externalDataId, databaseName, availableDatabases, setter] =
+    useNotionConnectionStore((s) => [
+      s.ExternalDataId,
+      s.DatabaseName,
+      s.AvailableDatabases,
+      s.Set,
+    ]);
 
   useEffect(() => {
     async function getDatabases() {
@@ -160,40 +79,102 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
       );
 
       const jsonRes = await myFetch.json();
-      Set({ AvailableDatabases: importDatabases(jsonRes) });
+      setter({ AvailableDatabases: importDatabases(jsonRes) });
     }
 
     //
     // Get all the notion databases in the users
     // notion workspace.
     //
+    getDatabases();
+  }, [setter, externalDataId]);
 
-    if (!isUsingPrivate) {
+  return (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger>
+        <div>{databaseName ?? 'Select database'}</div>
+      </Popover.Trigger>
+      <Popover.Content>
+        <div css={{ display: 'flex', flexDirection: 'column' }}>
+          {availableDatabases.map((db) => (
+            <div
+              key={db.id}
+              onClick={() =>
+                setter({ DatabaseId: db.id, DatabaseName: db.name })
+              }
+            >
+              {db.name}
+            </div>
+          ))}
+        </div>
+      </Popover.Content>
+    </Popover.Root>
+  );
+};
+
+export const NotionConnection: FC<ConnectionProps> = (props) => {
+  const { setResultPreview, setRawResult } = props;
+
+  const [externalDataId, databaseName, databaseId, setter] =
+    useNotionConnectionStore((s) => [
+      s.ExternalDataId,
+      s.DatabaseName,
+      s.DatabaseId,
+      s.Set,
+    ]);
+
+  const [, createDataLink] = useCreateExternalDataLinkMutation();
+  const { onExecute, info } = useExecutionContext();
+
+  const runCode = async () => {
+    if (externalDataId == null || databaseName == null || databaseId == null) {
+      onExecute({ status: 'error', err: 'You must select a database' });
       return;
     }
 
-    getDatabases();
-  }, [externalDataId, isUsingPrivate, Set]);
+    const res = await createDataLink({
+      externalDataId,
+      name: databaseName,
+      url: getNotionQueryDbLink(databaseId),
+    });
+
+    const dataLink = res.data?.createExternalDataLink;
+    if (dataLink == null) {
+      throw new Error('bruh');
+    }
+
+    const notionQuery = await fetch(
+      `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=${dataLink.url}`
+    );
+
+    const notionQueryRes = await notionQuery.json();
+
+    const notionImported = importFromNotion(notionQueryRes);
+    const result = importFromUnknownJson(notionImported, {});
+
+    const stringifiedNotionRes = JSON.stringify(notionQueryRes);
+
+    setRawResult(stringifiedNotionRes);
+    setter({ latestResult: stringifiedNotionRes });
+
+    setResultPreview(result);
+    onExecute({ status: 'success', ok: true });
+  };
+
+  useEffect(() => {
+    if (info.status === 'run') {
+      onExecute({ status: 'unset' });
+      runCode();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [info.status, onExecute]);
 
   return (
     <div>
-      <WorkspaceNotionConnections {...props} />
-      <div css={{ display: 'flex', flexDirection: 'column' }}>
-        {AvailableDatabases.map((databases) => (
-          <div>{databases.name}</div>
-        ))}
-      </div>
-      <UINotionConnection
-        notionUrl={NotionDatabaseUrl}
-        setNotionUrl={(n) => Set({ NotionDatabaseUrl: n })}
-        status={
-          info.status === 'error'
-            ? info.err.toString()
-            : info.status === 'success'
-            ? 'Successfully imported!'
-            : undefined
-        }
-      />
+      <Suspense fallback={<LoadingIndicator />}>
+        <WorkspaceNotionConnections {...props} />
+      </Suspense>
+      <NotionPrivateDatabases {...props} />
     </div>
   );
 };

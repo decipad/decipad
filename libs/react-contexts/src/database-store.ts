@@ -257,6 +257,9 @@ interface NotionConnectionStore extends ConnectionStore {
   ExternalDataId: string | undefined;
   ExternalDataName: string | undefined;
 
+  DatabaseId: string | undefined;
+  DatabaseName: string | undefined;
+
   Reset: () => void;
   Set: (NewState: Partial<NotionConnectionStore>) => void;
 }
@@ -269,6 +272,9 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
 
     ExternalDataId: undefined,
     ExternalDataName: undefined,
+
+    DatabaseId: undefined,
+    DatabaseName: undefined,
 
     /* Notion Specific Fields */
     NotionDatabaseUrl: undefined,
