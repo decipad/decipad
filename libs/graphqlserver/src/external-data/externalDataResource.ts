@@ -22,8 +22,9 @@ const isDatabaseSource = new Set<ExternalProvider>([
 
 function baseUrlFor(externalDataSource: ExternalDataSource): string {
   const { urlBase, apiPathBase } = app();
-  return `${urlBase}${apiPathBase}/externaldatasources/${isDatabaseSource.has(externalDataSource.provider) ? 'db/' : ''
-    }${externalDataSource.id}`;
+  return `${urlBase}${apiPathBase}/externaldatasources/${
+    isDatabaseSource.has(externalDataSource.provider) ? 'db/' : ''
+  }${externalDataSource.id}`;
 }
 
 export function dataUrlFor(externalDataSource: ExternalDataSource): string {

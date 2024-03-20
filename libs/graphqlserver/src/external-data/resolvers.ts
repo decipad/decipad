@@ -118,8 +118,6 @@ const resolvers: Resolvers = {
         method,
       };
 
-      console.log('creating data link:', dataLink);
-
       await data.externaldatasourcedatalinks.put(dataLink);
 
       return dataLink;
