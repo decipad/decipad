@@ -180,7 +180,8 @@ async function runPrivateIntegration(props: ConnectionProps) {
   }
 
   const notionQuery = await fetch(
-    `${window.location.origin}/api/externaldatasources/${state.ExternalDataId
+    `${window.location.origin}/api/externaldatasources/${
+      state.ExternalDataId
     }/data?url=${getNotionQueryDbLink(state.DatabaseId)}&method=POST`
   );
 
