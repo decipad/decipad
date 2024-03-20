@@ -39,6 +39,10 @@ function useBeforeCreateConnection(): UseBeforeCreateConnectionReturn {
 
       const notionState = useNotionConnectionStore.getState();
 
+      if (notionState.mode !== 'private') {
+        return;
+      }
+
       if (
         notionState.ExternalDataId == null ||
         notionState.DatabaseName == null ||
