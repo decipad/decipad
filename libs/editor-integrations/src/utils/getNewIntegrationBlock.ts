@@ -12,6 +12,18 @@ import {
 import { getDefined } from '@decipad/utils';
 import { nanoid } from 'nanoid';
 
+export function getNotionDbLink(url: string): string | undefined {
+  const parsedUrl = url.match(/notion.so\/.*\?v=/);
+  if (parsedUrl == null || parsedUrl.length !== 1) {
+    return undefined;
+  }
+
+  return parsedUrl[0].slice(
+    'notion.so/'.length,
+    parsedUrl[0].length - '?v='.length
+  );
+}
+
 /**
  * Helper function to return the correct new integration,
  * with the correct state.
@@ -65,6 +77,13 @@ export function getNewIntegration(
       const notionStore = useNotionConnectionStore.getState();
       const store = useConnectionStore.getState();
 
+      const url =
+        notionStore.mode === 'public'
+          ? `${window.location.origin}/api/externaldatasources/${getDefined(
+            getNotionDbLink(notionStore.NotionDatabaseUrl!)
+          )}/notion`
+          : getDefined(notionStore.NotionDatabaseUrl);
+
       return {
         id: nanoid(),
         type: ELEMENT_INTEGRATION,
@@ -74,13 +93,7 @@ export function getNewIntegration(
           type: 'notion',
           latestResult: notionStore.latestResult,
           timeOfLastRun: null,
-          notionUrl:
-            notionStore.mode === 'private'
-              ? getDefined(notionStore.NotionDatabaseUrl)
-              : `${window.location.origin}/api/externaldatasources/${notionStore.NotionDatabaseUrl}/notion`,
-
-          // TODO: allow for non oauth integrations
-          authType: 'oauth',
+          notionUrl: url,
         },
       };
     }

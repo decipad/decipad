@@ -15,6 +15,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
 import styled from '@emotion/styled';
 import assert from 'assert';
+import { getNotionDbLink } from '../utils';
 
 const Styles = {
   Trigger: styled.div({
@@ -180,8 +181,7 @@ async function runPrivateIntegration(props: ConnectionProps) {
   }
 
   const notionQuery = await fetch(
-    `${window.location.origin}/api/externaldatasources/${
-      state.ExternalDataId
+    `${window.location.origin}/api/externaldatasources/${state.ExternalDataId
     }/data?url=${getNotionQueryDbLink(state.DatabaseId)}&method=POST`
   );
 
@@ -191,8 +191,17 @@ async function runPublicIntegration(props: ConnectionProps) {
   const state = useNotionConnectionStore.getState();
   assert(state.mode === 'public');
 
+  if (state.NotionDatabaseUrl == null) {
+    throw new Error('Database URL is invalid');
+  }
+
+  const id = getNotionDbLink(state.NotionDatabaseUrl);
+  if (id == null) {
+    throw new Error('Database URL is invalid');
+  }
+
   const publicNotionQuery = await fetch(
-    `${window.location.origin}/api/externaldatasources/${state.NotionDatabaseUrl}/notion`
+    `${window.location.origin}/api/externaldatasources/${id}/notion`
   );
 
   notionResponseToDeciResult(publicNotionQuery, props);
