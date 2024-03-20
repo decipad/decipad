@@ -57,10 +57,4 @@ export const getFilterExpression = (
   ref: string,
   args: OperationArguments,
   columnType: TableCellType
-): string => {
-  const filter = filters[op](ref, args, columnType);
-  if (!filter) {
-    return '';
-  }
-  return `filter(${ref}, ${filter})`;
-};
+): string => filters[op](ref, args, columnType) || '';

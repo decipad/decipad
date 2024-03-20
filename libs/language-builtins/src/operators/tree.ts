@@ -1,3 +1,5 @@
+import pSeries from 'p-series';
+import pReduce from 'p-reduce';
 // eslint-disable-next-line no-restricted-imports
 import {
   Result,
@@ -6,13 +8,13 @@ import {
   Value,
   buildType,
   compare,
+  materializeOneResult,
 } from '@decipad/language-types';
 import { getDefined, getInstanceof } from '@decipad/utils';
 import { FullBuiltinSpec } from '../interfaces';
 import { sortMap, contiguousSlices } from '@decipad/column';
 import { UnknownValue } from 'libs/language-types/src/Value';
 import { BuiltinContextUtils } from '../types';
-import pSeries from 'p-series';
 
 const maybeAggregateColumn = async (
   ctx: BuiltinContextUtils,
@@ -159,8 +161,6 @@ const applyTableFunctions = async (
             'roundings should be a table'
           )[functionColumnIndex];
 
-          console.log('functionArgNames', columnCellType.functionArgNames);
-
           return ctx.callValue(
             getDefined(
               columnCellType.functionBody,
@@ -179,6 +179,62 @@ const applyTableFunctions = async (
     table.columnNames
   );
 
+const applyTableFilters = async (
+  ctx: BuiltinContextUtils,
+  table: Value.Table,
+  functions: Type
+): Promise<Value.Table> =>
+  pReduce(
+    table.columns,
+    async (resultTable, column, index) => {
+      const functionColumnIndex = getDefined(
+        functions.columnNames,
+        'functions should be a table'
+      ).indexOf(table.columnNames[index]);
+      if (functionColumnIndex >= 0) {
+        const columnCellType = getDefined(
+          functions.columnTypes,
+          'roundings should be a table'
+        )[functionColumnIndex];
+
+        const filterResult = await ctx.callValue(
+          getDefined(
+            columnCellType.functionBody,
+            'function cell type should be a function'
+          ),
+          getDefined(
+            columnCellType.functionArgNames,
+            'function cell type should be a function'
+          ),
+          [column]
+        );
+
+        if (!Value.isColumnLike(filterResult)) {
+          throw new Error('Filter function should return a column');
+        }
+
+        const mapColumn = await materializeOneResult(filterResult.getData());
+        if (!Array.isArray(mapColumn)) {
+          throw new Error('Filter function should return a column');
+        }
+
+        return Value.Table.fromNamedColumns(
+          await Promise.all(
+            resultTable.columns.map(async (column) =>
+              Value.FilteredColumn.fromColumnValueAndMap(
+                column,
+                mapColumn as boolean[]
+              )
+            )
+          ),
+          resultTable.columnNames
+        );
+      }
+      return resultTable;
+    },
+    table
+  );
+
 const makeTreeValue = async (
   ctx: BuiltinContextUtils,
   root: Result.OneResult,
@@ -188,17 +244,7 @@ const makeTreeValue = async (
   roundings: Type | undefined,
   aggregations?: Type
 ): Promise<Value.Tree> => {
-  console.log(
-    'makeTreeValue',
-    _table,
-    tableType,
-    filters,
-    roundings,
-    aggregations
-  );
-  let table = filters
-    ? await applyTableFunctions(ctx, _table, filters)
-    : _table;
+  let table = filters ? await applyTableFilters(ctx, _table, filters) : _table;
   table = roundings ? await applyTableFunctions(ctx, table, roundings) : table;
   return makeRealTreeValue(table, root, 1, table, tableType, aggregations, ctx);
 };
