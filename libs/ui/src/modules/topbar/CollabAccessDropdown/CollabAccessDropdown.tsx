@@ -93,7 +93,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
         selected={currentPermission === 'WRITE'}
         testid="notebook-collaborator"
       >
-        <p css={p13Medium}>Notebook collaborator</p>
+        <p css={p13Medium}>Notebook editor</p>
         <p css={dropDownItemStyles}>Can edit only this notebook</p>
       </MenuItem>
 
