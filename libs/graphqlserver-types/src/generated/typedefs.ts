@@ -235,9 +235,6 @@ input LogInput {
 extend type Mutation {
   createLogs(input: LogInput!): Boolean
 }
-extend type Query {
-  getNotion(url: String!, notebookId: ID!): String!
-}
 input PadInput {
   name: String
   icon: String

@@ -75,6 +75,9 @@ export function getNewIntegration(
           latestResult: notionStore.latestResult,
           timeOfLastRun: null,
           notionUrl: getDefined(notionStore.NotionDatabaseUrl),
+
+          // TODO: allow for non oauth integrations
+          authType: 'oauth',
         },
       };
     }

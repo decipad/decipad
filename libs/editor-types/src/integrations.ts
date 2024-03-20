@@ -25,6 +25,9 @@ export interface SQLBlockIntegration extends BlockIntegration {
 export interface NotionBlockIntegration extends BlockIntegration {
   type: 'notion';
   notionUrl: string;
+
+  // undefined = use regular API
+  authType?: 'oauth';
 }
 
 type IntegrationTypes =

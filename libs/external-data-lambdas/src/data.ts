@@ -77,8 +77,6 @@ async function proxyDataLink(
     ...(provider.dataHeaders ?? {}),
   };
 
-  console.log(dataSourceLink);
-
   const resp = await fetch(dataSourceLink.url, {
     method: dataSourceLink.method,
     headers: reqHeaders,
@@ -120,7 +118,6 @@ const proxy = async (
   const specialReq = provider.specialRequests?.[url ?? '']?.();
 
   if (specialReq != null) {
-    console.log('special req?');
     const [specialReqUrl, requestInit] = specialReq;
 
     requestInit.headers = {
@@ -133,7 +130,6 @@ const proxy = async (
     const reqUrl = url ?? dataSource.externalId;
     debug(`proxying ${reqUrl}`, { headers: reqHeaders });
 
-    console.log('requrl: ', reqUrl);
     resp = await fetch(reqUrl, { method, headers: reqHeaders });
   }
 
@@ -190,8 +186,6 @@ export const data: Handler = async (event) => {
 
   if (externalDataLinkId != null) {
     const dataLink = await getDataLink(externalDataLinkId);
-
-    console.log('Bruh, getting datalink: ', dataLink);
 
     if (!dataLink) {
       throw Boom.forbidden('Selected datalink does not exist');
