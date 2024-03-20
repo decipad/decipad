@@ -8,6 +8,39 @@ type ResourceAccess {
   roles: [RoleAccess!]!
   users: [UserAccess!]!
 }
+type AnnotationUser {
+  id: ID!
+  username: String!
+  avatar: String
+}
+
+type Annotation {
+  id: ID!
+  content: String!
+  user_id: String!
+  pad_id: String!
+  block_id: String!
+  scenario_id: String
+  dateCreated: Float!
+  dateUpdated: Float
+  user: AnnotationUser
+}
+
+extend type Query {
+  # Needed for polling
+  getAnnotationsByPadId(padId: String!): [Annotation]
+}
+
+extend type Mutation {
+  createAnnotation(
+    content: String!
+    padId: String!
+    blockId: String!
+    scenarioId: String
+  ): Annotation
+  updateAnnotation(id: String!, content: String!): Annotation
+  deleteAnnotation(id: String!): Annotation
+}
 type KeyValue {
   key: String!
   value: String!
@@ -82,11 +115,12 @@ type ExternalKey {
 
 input ExternalDataSourceCreateInput {
   name: String!
-  workspace_id: ID
-  padId: ID
   provider: ExternalProvider!
   externalId: String!
   dataSourceName: String
+
+  workspaceId: String
+  padId: String
 }
 
 input ExternalDataSourceUpdateInput {
@@ -95,27 +129,32 @@ input ExternalDataSourceUpdateInput {
   externalId: String
 }
 
+enum ExternalDataSourceOwnership {
+  PAD
+  WORKSPACE
+}
+
 type ExternalDataSource {
   id: ID!
   name: String!
   dataSourceName: String
-  workspace_id: ID
-  padId: ID
   provider: ExternalProvider!
   dataUrl: String
   authUrl: String
   externalId: String
+
   access: ResourceAccess!
   keys: [ExternalKey!]!
+
+  owner: ExternalDataSourceOwnership!
+  ownerId: String!
 }
 
 extend type Query {
   getExternalDataSource(id: ID!): ExternalDataSource!
-  getExternalDataSources(notebookId: ID!, page: PageInput!): PagedResult!
-  getExternalDataSourcesWorkspace(
-    workspaceId: ID!
-    page: PageInput!
-  ): PagedResult!
+
+  getExternalDataSources(notebookId: ID!): [ExternalDataSource!]!
+  getExternalDataSourcesWorkspace(workspaceId: ID!): [ExternalDataSource!]!
 }
 
 extend type Mutation {
@@ -384,7 +423,7 @@ type PagedResult {
   cursor: String
 }
 
-union Pageable = SharedResource | ExternalDataSource
+union Pageable = SharedResource
 type CreditPricePlan {
   id: ID!
   title: String
