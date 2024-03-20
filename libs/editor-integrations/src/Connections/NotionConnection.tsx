@@ -67,7 +67,11 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
             <div
               key={conn.id}
               onClick={() =>
-                setter({ ExternalDataId: conn.id, ExternalDataName: conn.name })
+                setter({
+                  ExternalDataId: conn.id,
+                  ExternalDataName: conn.name,
+                  mode: 'private',
+                })
               }
             >
               {conn.name}
@@ -121,7 +125,7 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
                 setter({
                   DatabaseId: db.id,
                   DatabaseName: db.name,
-                  mode: 'public',
+                  mode: 'private',
                 })
               }
             >
