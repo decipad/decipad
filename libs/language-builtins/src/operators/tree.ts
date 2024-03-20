@@ -141,27 +141,35 @@ const makeRealTreeValue = async (
   );
 };
 
-const round = async (
+const applyTableFunctions = async (
   ctx: BuiltinContextUtils,
   table: Value.Table,
-  roundings: Type
+  functions: Type
 ) =>
   Value.Table.fromNamedColumns(
     await Promise.all(
       table.columns.map(async (column, index) => {
-        const roundingColumnIndex = getDefined(
-          roundings.columnNames,
-          'roundings should be a table'
+        const functionColumnIndex = getDefined(
+          functions.columnNames,
+          'functions should be a table'
         ).indexOf(table.columnNames[index]);
-        if (roundingColumnIndex >= 0) {
+        if (functionColumnIndex >= 0) {
           const columnCellType = getDefined(
-            roundings.columnTypes,
+            functions.columnTypes,
             'roundings should be a table'
-          )[roundingColumnIndex];
+          )[functionColumnIndex];
+
+          console.log('functionArgNames', columnCellType.functionArgNames);
 
           return ctx.callValue(
-            getDefined(columnCellType.functionBody),
-            getDefined(columnCellType.functionArgNames),
+            getDefined(
+              columnCellType.functionBody,
+              'function cell type should be a function'
+            ),
+            getDefined(
+              columnCellType.functionArgNames,
+              'function cell type should be a function'
+            ),
             [column]
           );
         }
@@ -176,19 +184,70 @@ const makeTreeValue = async (
   root: Result.OneResult,
   _table: Value.Table,
   tableType: Type,
-  roundings?: Type,
+  filters: Type | undefined,
+  roundings: Type | undefined,
   aggregations?: Type
 ): Promise<Value.Tree> => {
-  const table = roundings ? await round(ctx, _table, roundings) : _table;
+  console.log(
+    'makeTreeValue',
+    _table,
+    tableType,
+    filters,
+    roundings,
+    aggregations
+  );
+  let table = filters
+    ? await applyTableFunctions(ctx, _table, filters)
+    : _table;
+  table = roundings ? await applyTableFunctions(ctx, table, roundings) : table;
   return makeRealTreeValue(table, root, 1, table, tableType, aggregations, ctx);
 };
 
 export const tree: FullBuiltinSpec = {
-  argCount: [1, 2, 3],
-  functorNoAutomap: async ([table, _roundings, _aggregations], _, utils) =>
-    (await table.isTable()).mapType(async (table) => {
+  argCount: [1, 2, 3, 4],
+  functorNoAutomap: async (
+    [table, _filters, _roundings, _aggregations],
+    _,
+    utils
+  ) => {
+    return (await table.isTable()).mapType(async (table) => {
       let columnTypes = getDefined(table.columnTypes);
       const columnNames = getDefined(table.columnNames);
+
+      if (_filters) {
+        const filters = await _filters.isTable();
+        if (filters.errorCause) {
+          return filters;
+        }
+
+        const filteredColumnTypes = await Promise.all(
+          columnTypes.map(async (type, index) => {
+            const columnName = columnNames[index];
+            const columnIndex = getDefined(filters.columnNames).indexOf(
+              columnName
+            );
+            if (columnIndex < 0) {
+              return type;
+            }
+            const columnCellType = await getDefined(filters.columnTypes)[
+              columnIndex
+            ].isFunction();
+            if (columnCellType.errorCause) {
+              return columnCellType;
+            }
+            const returnType = await utils.callFunctor(
+              getDefined(columnCellType.functionBody),
+              getDefined(columnCellType.functionArgNames),
+              [buildType.column(type, type.indexedBy)]
+            );
+            return returnType.cellType ?? returnType;
+          })
+        );
+
+        if (filteredColumnTypes.some((t) => t?.errorCause)) {
+          return getDefined(filteredColumnTypes.find((t) => t?.errorCause));
+        }
+      }
 
       if (_roundings) {
         const roundings = await _roundings.isTable();
@@ -229,10 +288,11 @@ export const tree: FullBuiltinSpec = {
         columnTypes,
         columnNames,
       });
-    }),
+    });
+  },
   fnValuesNoAutomap: async (
     [table],
-    [tableType, roundings, aggregations],
+    [tableType, filters, roundings, aggregations],
     ctx
   ) =>
     makeTreeValue(
@@ -240,6 +300,7 @@ export const tree: FullBuiltinSpec = {
       Unknown,
       getInstanceof(table, Value.Table),
       tableType,
+      filters,
       roundings,
       aggregations
     ),

@@ -7,6 +7,7 @@ import {
 export const generateTreeFormation = (
   dataView: DataViewElement,
   assembledTableRef: string,
+  filtersTableRef: string,
   roundingsTableRef: string,
   aggregationsTableRef: string
 ) =>
@@ -32,6 +33,10 @@ export const generateTreeFormation = (
                 {
                   type: 'ref',
                   args: [assembledTableRef],
+                },
+                {
+                  type: 'ref',
+                  args: [filtersTableRef],
                 },
                 {
                   type: 'ref',

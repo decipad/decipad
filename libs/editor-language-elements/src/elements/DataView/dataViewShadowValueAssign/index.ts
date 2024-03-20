@@ -1,14 +1,16 @@
 import { Program, getExprRef } from '@decipad/remote-computer';
 import { DataViewElement } from '@decipad/editor-types';
-import { ganerateAssembledTableDef } from './generateAssembledTableDef';
+import { generateAssembledTableDef } from './generateAssembledTableDef';
 import { generateRoundingsTableDef } from './generateRoundingsTableDef';
 import { generateAggregationDefs } from './generateAggregationDefs';
 import { generateTreeFormation } from './generateTreeFormation';
+import { generateFiltersTableDef } from './generateFiltersTableDef';
 
 export const dataViewShadowValueAssign = (
   dataView: DataViewElement
 ): Program => {
-  const assembledTableDef = ganerateAssembledTableDef(dataView);
+  const assembledTableDef = generateAssembledTableDef(dataView);
+  const filtersTableDef = generateFiltersTableDef(dataView);
   const roundingsTableDef = generateRoundingsTableDef(dataView);
   const [aggregationsTableDef, ...moreAggregationDefs] =
     generateAggregationDefs(dataView);
@@ -16,12 +18,14 @@ export const dataViewShadowValueAssign = (
   const treeFormation = generateTreeFormation(
     dataView,
     getExprRef(assembledTableDef.id),
+    getExprRef(filtersTableDef.id),
     getExprRef(roundingsTableDef.id),
     getExprRef(aggregationsTableDef.id)
   );
 
   return [
     assembledTableDef,
+    filtersTableDef,
     roundingsTableDef,
     ...moreAggregationDefs,
     aggregationsTableDef,

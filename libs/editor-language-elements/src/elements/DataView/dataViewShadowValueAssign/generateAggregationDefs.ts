@@ -1,10 +1,11 @@
 import {
-  AST,
+  type AST,
+  type IdentifiedBlock,
   getExprRef,
   statementToIdentifiedBlock,
+  parseExpression,
 } from '@decipad/remote-computer';
 import { DataViewElement } from '@decipad/editor-types';
-import { IdentifiedBlock, parseExpression } from '@decipad/computer';
 import { getAggregationById } from '@decipad/language-aggregations';
 
 const generateCustomFunctionName = (dataViewId: string, columnName: string) =>

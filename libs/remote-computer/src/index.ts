@@ -65,6 +65,7 @@ export {
   type DimensionExplanation,
   type IdentifiedError,
   type IdentifiedResult,
+  type IdentifiedBlock,
   type NotebookResults,
   type Parseable,
   type ParseableDate,
