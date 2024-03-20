@@ -5,7 +5,7 @@ import {
   useDeleteSectionMutation,
   useDeleteWorkspaceMutation,
   useGetSubscriptionsPlansQuery,
-  useGetWorkspacesWithNotebooksQuery,
+  useGetWorkspacesWithSharedNotebooksQuery,
   useImportNotebookMutation,
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
@@ -79,7 +79,7 @@ const Workspace: FC = () => {
   const { data: session } = useSession();
   const toast = useToast();
 
-  const [result] = useGetWorkspacesWithNotebooksQuery();
+  const [result] = useGetWorkspacesWithSharedNotebooksQuery();
 
   const createNotebook = useMutationResultHandler(
     useCreateNotebookMutation()[1],
@@ -341,19 +341,25 @@ const Workspace: FC = () => {
                     membersHref={currentWorkspaceRoute.members({}).$}
                     creditsHref={currentWorkspaceRoute.addcredits({}).$}
                   />
-                  <NotebookList
-                    pageType={pageInfo}
-                    notebooks={currentWorkspace.pads.items}
-                    sharedNotebooks={workspaceData.padsSharedWithMe.items}
-                    workspaces={allWorkspaces}
-                    onImport={(source) =>
-                      importNotebook({
-                        workspaceId: currentWorkspace.id,
-                        source,
-                      })
-                    }
-                    workspaceId={currentWorkspace.id}
-                  />
+                  <Frame
+                    Heading="h1"
+                    title={null}
+                    suspenseFallback={<span>Loading...</span>}
+                  >
+                    <NotebookList
+                      pageType={pageInfo}
+                      sharedNotebooks={workspaceData.padsSharedWithMe.items}
+                      workspaces={allWorkspaces}
+                      sections={currentWorkspace.sections}
+                      onImport={(source) =>
+                        importNotebook({
+                          workspaceId: currentWorkspace.id,
+                          source,
+                        })
+                      }
+                      workspaceId={currentWorkspace.id}
+                    />
+                  </Frame>
                 </>
               </Dashboard>
               <Outlet />

@@ -3,7 +3,6 @@
 /* eslint-disable no-param-reassign */
 import { Cache } from '@urql/exchange-graphcache';
 import {
-  DashboardWorkspaceFragment,
   ExternalDataSource,
   GetExternalDataSourcesWorkspaceDocument,
   GetExternalDataSourcesWorkspaceQuery,
@@ -11,15 +10,16 @@ import {
   GetNotebookByIdQuery,
   GetNotebookMetaDocument,
   GetNotebookMetaQuery,
-  GetWorkspacesWithNotebooksDocument,
-  GetWorkspacesWithNotebooksQuery,
+  GetWorkspacesWithSharedNotebooksDocument,
+  GetWorkspacesWithSharedNotebooksQuery,
   GraphCacheConfig,
   Pad,
   Section,
   UserDocument,
   UserQuery,
   Workspace,
-  WorkspaceNotebookFragment,
+  GetWorkspaceNotebooksDocument,
+  GetWorkspaceNotebooksQuery,
 } from './generated';
 import * as schema from './schema.generated.json';
 import { PublishedVersionName } from './PublishedStates';
@@ -27,12 +27,10 @@ import { PublishedVersionName } from './PublishedStates';
 const PUBLISHED_SNAPSHOT = PublishedVersionName.Published;
 
 const addNotebookToItsWorkspace = (cache: Cache, notebook: Pad) => {
-  cache.updateQuery<GetWorkspacesWithNotebooksQuery>(
-    { query: GetWorkspacesWithNotebooksDocument },
+  cache.updateQuery<GetWorkspaceNotebooksQuery>(
+    { query: GetWorkspaceNotebooksDocument },
     (data) => {
-      data?.workspaces
-        .find(({ id }) => notebook.workspace?.id === id)
-        ?.pads.items.unshift(notebook as Pad);
+      data?.pads.items.unshift(notebook as Pad);
       return data;
     }
   );
@@ -43,8 +41,8 @@ const addSectionToItsWorkspace = (
   section: Section,
   workspaceId: string
 ) => {
-  cache.updateQuery<GetWorkspacesWithNotebooksQuery>(
-    { query: GetWorkspacesWithNotebooksDocument },
+  cache.updateQuery<GetWorkspacesWithSharedNotebooksQuery>(
+    { query: GetWorkspacesWithSharedNotebooksDocument },
     (data) => {
       data?.workspaces
         .find(({ id }) => workspaceId === id)
@@ -60,35 +58,35 @@ const addSectionToItsWorkspace = (
  *
  * Useful when you want to get a workspace based on a padId.
  */
-const getWorkspaceIndexAndPadIndex = (
-  workspaces: Array<Workspace>,
-  padId: string
-): [number, number] | undefined => {
-  // The updatePad doesnt know about the workspace of the pad.
-  // So we must search workspaces until we find the pad we want.
-  // O(n^2) but most users only have 1 workspace, and either way
-  // number of workspaces is usually small.
+// const getWorkspaceIndexAndPadIndex = (
+//   workspaces: Array<Workspace>,
+//   padId: string
+// ): [number, number] | undefined => {
+//   // The updatePad doesnt know about the workspace of the pad.
+//   // So we must search workspaces until we find the pad we want.
+//   // O(n^2) but most users only have 1 workspace, and either way
+//   // number of workspaces is usually small.
 
-  let workspaceIndex: number | undefined;
-  let padIndex: number | undefined;
+//   let workspaceIndex: number | undefined;
+//   let padIndex: number | undefined;
 
-  outerLoop: for (let i = 0; i < workspaces.length; i += 1) {
-    const workspace = workspaces[i];
-    for (let j = 0; j < workspace.pads.items.length; j += 1) {
-      const pad = workspace.pads.items[j];
-      if (pad.id === padId) {
-        workspaceIndex = i;
-        padIndex = j;
-        break outerLoop;
-      }
-    }
-  }
+//   outerLoop: for (let i = 0; i < workspaces.length; i += 1) {
+//     const workspace = workspaces[i];
+//     for (let j = 0; j < workspace.pads.items.length; j += 1) {
+//       const pad = workspace.pads.items[j];
+//       if (pad.id === padId) {
+//         workspaceIndex = i;
+//         padIndex = j;
+//         break outerLoop;
+//       }
+//     }
+//   }
 
-  if (workspaceIndex == null) return undefined;
-  if (padIndex == null) return undefined;
+//   if (workspaceIndex == null) return undefined;
+//   if (padIndex == null) return undefined;
 
-  return [workspaceIndex, padIndex];
-};
+//   return [workspaceIndex, padIndex];
+// };
 
 //
 // Important that we include section ID as a composite key,
@@ -172,8 +170,8 @@ export const graphCacheConfig: GraphCacheConfig = {
   updates: {
     Mutation: {
       createWorkspace: (result, _args, cache) => {
-        cache.updateQuery<GetWorkspacesWithNotebooksQuery>(
-          { query: GetWorkspacesWithNotebooksDocument },
+        cache.updateQuery<GetWorkspacesWithSharedNotebooksQuery>(
+          { query: GetWorkspacesWithSharedNotebooksDocument },
           (data) => {
             data?.workspaces.push(result.createWorkspace as Workspace);
             return data;
@@ -279,32 +277,32 @@ export const graphCacheConfig: GraphCacheConfig = {
           }
         );
 
-        cache.updateQuery<GetWorkspacesWithNotebooksQuery>(
-          {
-            query: GetWorkspacesWithNotebooksDocument,
-          },
-          (data) => {
-            if (!data) return data;
+        // cache.updateQuery<GetWorkspacesWithSharedNotebooksQuery>(
+        //   {
+        //     query: GetWorkspacesWithSharedNotebooksDocument,
+        //   },
+        //   (data) => {
+        //     if (!data) return data;
 
-            const indexes = getWorkspaceIndexAndPadIndex(
-              data.workspaces as Array<Workspace>,
-              args.id.toString()
-            );
+        //     const indexes = getWorkspaceIndexAndPadIndex(
+        //       data.workspaces as Array<Workspace>,
+        //       args.id.toString()
+        //     );
 
-            if (!indexes) return data;
-            const [workspaceIndex, padIndex] = indexes;
+        //     if (!indexes) return data;
+        //     const [workspaceIndex, padIndex] = indexes;
 
-            for (const [k, v] of Object.entries(args.pad)) {
-              if (v != null) {
-                data.workspaces[workspaceIndex].pads.items[padIndex][
-                  k as keyof typeof data.workspaces[number]['pads']['items'][number]
-                ] = v;
-              }
-            }
+        //     for (const [k, v] of Object.entries(args.pad)) {
+        //       if (v != null) {
+        //         data.workspaces[workspaceIndex].pads.items[padIndex][
+        //           k as keyof typeof data.workspaces[number]['pads']['items'][number]
+        //         ] = v;
+        //       }
+        //     }
 
-            return data;
-          }
-        );
+        //     return data;
+        //   }
+        // );
       },
       setPadPublic: (_result, args, cache) => {
         cache.updateQuery<GetNotebookMetaQuery>(
@@ -349,79 +347,74 @@ export const graphCacheConfig: GraphCacheConfig = {
         );
       },
       removePad: (_result, args, cache) => {
-        cache.updateQuery<GetWorkspacesWithNotebooksQuery>(
+        cache.updateQuery<GetWorkspaceNotebooksQuery>(
           {
-            query: GetWorkspacesWithNotebooksDocument,
+            query: GetWorkspaceNotebooksDocument,
           },
           (data) => {
             if (!data) return data;
 
-            const indexes = getWorkspaceIndexAndPadIndex(
-              data.workspaces as Array<Workspace>,
-              args.id.toString()
-            );
+            const padIndex = data.pads.items.findIndex((p) => p.id === args.id);
 
-            if (!indexes) return data;
-            const [workspaceIndex, padIndex] = indexes;
-
-            data.workspaces[workspaceIndex].pads.items.splice(padIndex, 1);
+            data.pads.items.splice(padIndex, 1);
 
             return data;
           }
         );
       },
-      movePad: (_result, args, cache) => {
-        cache.updateQuery<GetWorkspacesWithNotebooksQuery>(
-          {
-            query: GetWorkspacesWithNotebooksDocument,
-            variables: {
-              id: args.id,
-            },
-          },
-          (data) => {
-            if (!data?.workspaces) {
-              throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
-            }
+      // movePad: (_result, args, cache) => {
+      //   cache.updateQuery<GetWorkspaceNotebooksQuery>(
+      //     {
+      //       query: GetWorkspaceNotebooksDocument,
+      //       variables: {
+      //         id: args.id,
+      //         workspaceId: args.workspaceId,
+      //       },
+      //     },
+      //     (data) => {
+      //       if (!data?.pads) {
+      //         throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
+      //       }
 
-            // O(n^2) to find the workspace of the notebook.
-            // Most people have 1 workspace so O(n).
-            // But could become performance problem.
-            let currentNotebook: WorkspaceNotebookFragment | undefined;
-            let currentWorkspace: DashboardWorkspaceFragment | undefined;
+      //       // O(n^2) to find the workspace of the notebook.
+      //       // Most people have 1 workspace so O(n).
+      //       // But could become performance problem.
+      //       let currentNotebook: WorkspaceNotebookFragment | undefined;
+      //       let currentWorkspace: DashboardWorkspaceFragment | undefined;
 
-            topLoop: for (const workspace of data.workspaces) {
-              for (const n of workspace.pads.items) {
-                if (n.id === args.id) {
-                  currentNotebook = n;
-                  currentWorkspace = workspace;
-                  break topLoop;
-                }
-              }
-            }
+      //       topLoop: for (const workspace of data.workspaces) {
+      //         for (const n of workspace.pads.items) {
+      //           if (n.id === args.id) {
+      //             currentNotebook = n;
+      //             currentWorkspace = workspace;
+      //             break topLoop;
+      //           }
+      //         }
+      //       }
 
-            if (!currentNotebook) {
-              throw new Error('Could not find the notebook');
-            }
+      //       if (!currentNotebook) {
+      //         throw new Error('Could not find the notebook');
+      //       }
 
-            if (!currentWorkspace) {
-              throw new Error('Could not find notebooks workspace');
-            }
+      //       if (!currentWorkspace) {
+      //         throw new Error('Could not find notebooks workspace');
+      //       }
 
-            // Remove notebook from current workspace
-            currentWorkspace.pads.items = currentWorkspace.pads.items.filter(
-              (n) => n.id !== args.id
-            );
+      //       // Remove notebook from current workspace
+      //       currentWorkspace.pads.items = currentWorkspace.pads.items.filter(
+      //         (n) => n.id !== args.id
+      //       );
 
-            const targetWorkspace = data.workspaces.find(
-              (w) => w.id === args.workspaceId
-            );
+      //       const targetWorkspace = data.workspaces.find(
+      //         (w) => w.id === args.workspaceId
+      //       );
 
-            // Add notebook to new workspace.
-            targetWorkspace?.pads.items.push(currentNotebook);
-            return data;
-          }
-        );
-      },
+      //       // Add notebook to new workspace.
+      //       targetWorkspace?.pads.items.push(currentNotebook);
+      //       return data;
+      //     }
+      //   );
+      // },
       addSectionToWorkspace: (result, args, cache) => {
         addSectionToItsWorkspace(
           cache,
