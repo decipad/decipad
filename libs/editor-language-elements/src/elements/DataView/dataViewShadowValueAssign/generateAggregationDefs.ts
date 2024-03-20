@@ -17,7 +17,7 @@ export const generateAggregationDefs = (
   const [, headerRow] = dataView.children;
   const aggregationsTableBlockId = `${dataView.id}-aggregations`;
   const customFunctionBlocksPerColumn: [string, string, IdentifiedBlock][] =
-    headerRow.children.flatMap((header) => {
+    headerRow.children.flatMap((header, headerIndex) => {
       if (!header.aggregation) {
         return [];
       }
@@ -39,14 +39,14 @@ export const generateAggregationDefs = (
         );
         return [];
       }
-      const customFunctionBlockId = `${aggregationsTableBlockId}-${header.label}-function`;
+      const customFunctionBlockId = `${aggregationsTableBlockId}-${header.label}-${headerIndex}-function`;
       const customFunctionName = generateCustomFunctionName(
         dataView.id,
         header.label
       );
       return [
         [
-          header.label,
+          `${header.label}_${headerIndex}`,
           customFunctionName,
           statementToIdentifiedBlock(
             customFunctionBlockId,

@@ -78,16 +78,17 @@ const makeRealTreeValue = async (
     return Value.Tree.empty(root);
   }
   const firstColumnSortMap = await sortMap(firstColumn, compare);
-  const sortedColumns = await Promise.all(
-    table.columns.map((column) =>
-      Value.MappedColumn.fromColumnValueAndMap(column, firstColumnSortMap)
+  const sortedColumns = await pSeries(
+    table.columns.map(
+      (column) => () =>
+        Value.MappedColumn.fromColumnValueAndMap(column, firstColumnSortMap)
     )
   );
   const [firstSortedColumn, ...restSortedColumns] = sortedColumns;
   const slicesMap = await contiguousSlices(firstSortedColumn, compare);
 
-  const childrenSlices = await Promise.all(
-    slicesMap.map(async ([start, end]) => ({
+  const childrenSlices = await pSeries(
+    slicesMap.map(([start, end]) => async () => ({
       root: (await firstSortedColumn.atIndex(start)) ?? UnknownValue,
       childColumns: restSortedColumns.map((column) =>
         Value.Column.fromGenerator(() => column.values(start, end + 1))
@@ -116,27 +117,25 @@ const makeRealTreeValue = async (
   return Value.Tree.from(
     root,
     children,
-    await Promise.all(
+    await pSeries(
       table.columnNames.map(
-        async (
-          columnName,
-          columnIndex
-        ): Promise<{
-          name: string;
-          aggregation: Result.OneResult | undefined;
-        }> => ({
-          name: columnName,
-          aggregation: await (
-            await maybeAggregateColumn(
-              ctx,
-              fullTable,
-              columnName,
-              sortedColumns[columnIndex],
-              tableType?.columnTypes?.[columnIndex],
-              aggregations
-            )
-          )?.getData(),
-        })
+        (columnName, columnIndex) =>
+          async (): Promise<{
+            name: string;
+            aggregation: Result.OneResult | undefined;
+          }> => ({
+            name: columnName,
+            aggregation: await (
+              await maybeAggregateColumn(
+                ctx,
+                fullTable,
+                columnName,
+                sortedColumns[columnIndex],
+                tableType?.columnTypes?.[columnIndex],
+                aggregations
+              )
+            )?.getData(),
+          })
       )
     ),
     originalCardinality
@@ -149,8 +148,8 @@ const applyTableFunctions = async (
   functions: Type
 ) =>
   Value.Table.fromNamedColumns(
-    await Promise.all(
-      table.columns.map(async (column, index) => {
+    await pSeries(
+      table.columns.map((column, index) => async () => {
         const functionColumnIndex = getDefined(
           functions.columnNames,
           'functions should be a table'
@@ -256,7 +255,6 @@ export const tree: FullBuiltinSpec = {
     _,
     utils
   ) => {
-    console.log('functor table columns', table.columnNames);
     return (await table.isTable()).mapType(async (table) => {
       let columnTypes = getDefined(table.columnTypes);
       const columnNames = getDefined(table.columnNames);
@@ -267,8 +265,8 @@ export const tree: FullBuiltinSpec = {
           return filters;
         }
 
-        const filteredColumnTypes = await Promise.all(
-          columnTypes.map(async (type, index) => {
+        const filteredColumnTypes = await pSeries(
+          columnTypes.map((type, index) => async () => {
             const columnName = columnNames[index];
             const columnIndex = getDefined(filters.columnNames).indexOf(
               columnName
@@ -301,8 +299,8 @@ export const tree: FullBuiltinSpec = {
         if (roundings.errorCause) {
           return roundings;
         }
-        columnTypes = await Promise.all(
-          columnTypes.map(async (type, index) => {
+        columnTypes = await pSeries(
+          columnTypes.map((type, index) => async () => {
             const columnName = columnNames[index];
             const columnIndex = getDefined(roundings.columnNames).indexOf(
               columnName
@@ -342,10 +340,6 @@ export const tree: FullBuiltinSpec = {
     [tableType, filters, roundings, aggregations],
     ctx
   ) => {
-    console.log(
-      'values table columns',
-      getInstanceof(table, Value.Table).columnNames
-    );
     return makeTreeValue(
       ctx,
       Unknown,

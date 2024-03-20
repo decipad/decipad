@@ -11,12 +11,6 @@ export const generateAssembledTableDef = (
   const { varName: sourceVarName } = dataView;
   const [, headerRow] = dataView.children;
   const assembledTableBlockId = `${dataView.id}-assembledTable`;
-
-  console.log(
-    'AST assembled table column names',
-    headerRow.children.map((header) => header.label).join(', ')
-  );
-
   const tableName = getExprRef(assembledTableBlockId);
   const emptyTable = statementToIdentifiedBlock(
     assembledTableBlockId,
@@ -48,7 +42,7 @@ export const generateAssembledTableDef = (
           },
           {
             type: 'coldef',
-            args: [header.label],
+            args: [`${header.label}_${headerIndex}`],
           },
           sourceVarName
             ? {

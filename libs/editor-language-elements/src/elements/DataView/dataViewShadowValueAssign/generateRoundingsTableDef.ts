@@ -20,76 +20,81 @@ export const generateRoundingsTableDef = (dataView: DataViewElement) => {
           type: 'tabledef',
           args: [getExprRef(roundingsTableBlockId)],
         },
-        ...headerRow.children.flatMap((header): AST.TableColumn[] => {
-          if (!header.rounding || !sourceVarName) {
-            return [];
+        ...headerRow.children.flatMap(
+          (header, headerIndex): AST.TableColumn[] => {
+            if (!header.rounding || !sourceVarName) {
+              return [];
+            }
+            let rounding: number | string = parseInt(header.rounding, 10);
+            if (isNaN(rounding)) {
+              rounding = header.rounding;
+            }
+            const roundingArg: AST.Expression =
+              typeof rounding === 'number'
+                ? {
+                    type: 'literal',
+                    args: ['number', N(rounding)],
+                  }
+                : {
+                    type: 'ref',
+                    args: [rounding],
+                  };
+            return [
+              {
+                type: 'table-column',
+                args: [
+                  {
+                    type: 'coldef',
+                    args: [`${header.label}_${headerIndex}`],
+                  },
+                  {
+                    type: 'column',
+                    args: [
+                      {
+                        type: 'column-items',
+                        args: [
+                          {
+                            type: 'function-definition',
+                            args: [
+                              { type: 'funcdef', args: [''] }, // lambda: empty function name
+                              {
+                                type: 'argument-names',
+                                args: [{ type: 'def', args: ['columnValue'] }],
+                              },
+                              {
+                                type: 'block',
+                                id: `${roundingsTableBlockId}-${header.label}`,
+                                args: [
+                                  {
+                                    type: 'function-call',
+                                    args: [
+                                      // we always call the round(Column, precision) function, but the second argument varies according to the user's choice
+                                      { type: 'funcref', args: ['round'] },
+                                      {
+                                        type: 'argument-list',
+                                        args: [
+                                          {
+                                            type: 'ref',
+                                            args: ['columnValue'],
+                                          },
+                                          roundingArg,
+                                        ],
+                                      },
+                                    ],
+                                  },
+                                ],
+                              },
+                            ],
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ];
           }
-          let rounding: number | string = parseInt(header.rounding, 10);
-          if (isNaN(rounding)) {
-            rounding = header.rounding;
-          }
-          const roundingArg: AST.Expression =
-            typeof rounding === 'number'
-              ? {
-                  type: 'literal',
-                  args: ['number', N(rounding)],
-                }
-              : {
-                  type: 'ref',
-                  args: [rounding],
-                };
-          return [
-            {
-              type: 'table-column',
-              args: [
-                {
-                  type: 'coldef',
-                  args: [header.label],
-                },
-                {
-                  type: 'column',
-                  args: [
-                    {
-                      type: 'column-items',
-                      args: [
-                        {
-                          type: 'function-definition',
-                          args: [
-                            { type: 'funcdef', args: [''] }, // lambda: empty function name
-                            {
-                              type: 'argument-names',
-                              args: [{ type: 'def', args: ['columnValue'] }],
-                            },
-                            {
-                              type: 'block',
-                              id: `${roundingsTableBlockId}-${header.label}`,
-                              args: [
-                                {
-                                  type: 'function-call',
-                                  args: [
-                                    // we always call the round(Column, precision) function, but the second argument varies according to the user's choice
-                                    { type: 'funcref', args: ['round'] },
-                                    {
-                                      type: 'argument-list',
-                                      args: [
-                                        { type: 'ref', args: ['columnValue'] },
-                                        roundingArg,
-                                      ],
-                                    },
-                                  ],
-                                },
-                              ],
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                  ],
-                },
-              ],
-            },
-          ];
-        }),
+        ),
       ],
     },
     true,
