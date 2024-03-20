@@ -152,7 +152,10 @@ export const useCreateIntegration = () => {
                 type: 'notion',
                 latestResult: notionStore.latestResult,
                 timeOfLastRun: notionStore.timeOfLastRun,
-                notionUrl: getDefined(notionStore.NotionDatabaseUrl),
+                notionUrl:
+                  notionStore.mode === 'private'
+                    ? getDefined(notionStore.NotionDatabaseUrl)
+                    : `${window.location.origin}/api/externaldatasources/${notionStore.NotionDatabaseUrl}/notion`,
               } satisfies IntegrationTypes.IntegrationBlock['integrationType'],
             },
             { at: path }

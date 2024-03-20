@@ -74,7 +74,10 @@ export function getNewIntegration(
           type: 'notion',
           latestResult: notionStore.latestResult,
           timeOfLastRun: null,
-          notionUrl: getDefined(notionStore.NotionDatabaseUrl),
+          notionUrl:
+            notionStore.mode === 'private'
+              ? getDefined(notionStore.NotionDatabaseUrl)
+              : `${window.location.origin}/api/externaldatasources/${notionStore.NotionDatabaseUrl}/notion`,
 
           // TODO: allow for non oauth integrations
           authType: 'oauth',
