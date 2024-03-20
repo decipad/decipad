@@ -159,7 +159,7 @@ export const insertImageBelow = (
         url,
       },
     ],
-    { at: requirePathBelowBlock(editor, path) }
+    { at: path }
   );
 };
 
