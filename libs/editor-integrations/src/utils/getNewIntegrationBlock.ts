@@ -80,8 +80,8 @@ export function getNewIntegration(
       const url =
         notionStore.mode === 'public'
           ? `${window.location.origin}/api/externaldatasources/${getDefined(
-            getNotionDbLink(notionStore.NotionDatabaseUrl!)
-          )}/notion`
+              getNotionDbLink(notionStore.NotionDatabaseUrl!)
+            )}/notion`
           : getDefined(notionStore.NotionDatabaseUrl);
 
       return {
