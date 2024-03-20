@@ -45,6 +45,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
 
   const screen = useIntegrationScreenFactory(workspaceId);
   const actionMenu = useConnectionActionMenu(workspaceId, onExecute);
+
   useCreateIntegration();
 
   return (

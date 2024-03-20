@@ -1184,10 +1184,11 @@ export type CreateExternalDataLinkMutationVariables = Exact<{
   externalDataId: Scalars['String']['input'];
   name: Scalars['String']['input'];
   url: Scalars['String']['input'];
+  method?: InputMaybe<HttpMethods>;
 }>;
 
 
-export type CreateExternalDataLinkMutation = { __typename?: 'Mutation', createExternalDataLink?: { __typename?: 'ExternalDataSourceDataLink', id: string, name: string, url: string } | null };
+export type CreateExternalDataLinkMutation = { __typename?: 'Mutation', createExternalDataLink?: { __typename?: 'ExternalDataSourceDataLink', id: string, name: string, url: string, method?: HttpMethods | null } | null };
 
 export type CreateLogsMutationVariables = Exact<{
   resource: Scalars['String']['input'];
@@ -1977,11 +1978,17 @@ export function useCreateExternalDataSourceMutation() {
   return Urql.useMutation<CreateExternalDataSourceMutation, CreateExternalDataSourceMutationVariables>(CreateExternalDataSourceDocument);
 };
 export const CreateExternalDataLinkDocument = gql`
-    mutation CreateExternalDataLink($externalDataId: String!, $name: String!, $url: String!) {
-  createExternalDataLink(externalDataId: $externalDataId, name: $name, url: $url) {
+    mutation CreateExternalDataLink($externalDataId: String!, $name: String!, $url: String!, $method: HTTPMethods) {
+  createExternalDataLink(
+    externalDataId: $externalDataId
+    name: $name
+    url: $url
+    method: $method
+  ) {
     id
     name
     url
+    method
   }
 }
     `;

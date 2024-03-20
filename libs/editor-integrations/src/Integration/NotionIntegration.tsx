@@ -44,22 +44,36 @@ export const NotionIntegration = function CodeIntegration({
 
   useIntegrationOptions({
     onRefresh() {
-      client
-        .query<GetNotionQuery, GetNotionQueryVariables>(GetNotionDocument, {
-          url: blockOptions.notionUrl,
-          notebookId: notebook.id,
-        })
+      fetch(blockOptions.notionUrl)
+        .then((res) => res.json())
         .then((res) => {
-          if (!res.data?.getNotion) return;
+          debugger;
 
-          const notionResult = importFromUnknownJson(
-            importFromNotion(JSON.parse(res.data.getNotion)),
-            {
-              columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
-            }
-          );
-          pushResultToComputer(computer, id, varName, notionResult);
+          const notionImported = importFromNotion(res);
+          const result = importFromUnknownJson(notionImported, {
+            columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
+          });
+
+          pushResultToComputer(computer, id, varName, result);
         });
+
+      // todo, don't break these fuckin things.
+      // client
+      //   .query<GetNotionQuery, GetNotionQueryVariables>(GetNotionDocument, {
+      //     url: blockOptions.notionUrl,
+      //     notebookId: notebook.id,
+      //   })
+      //   .then((res) => {
+      //     if (!res.data?.getNotion) return;
+      //
+      //     const notionResult = importFromUnknownJson(
+      //       importFromNotion(JSON.parse(res.data.getNotion)),
+      //       {
+      //         columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
+      //       }
+      //     );
+      //     pushResultToComputer(computer, id, varName, notionResult);
+      //   });
     },
     onShowSource() {
       const store = useConnectionStore.getState();

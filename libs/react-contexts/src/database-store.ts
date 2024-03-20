@@ -160,6 +160,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     // Reset dependent stores.
     useCodeConnectionStore.getState().reset();
     useSQLConnectionStore.getState().reset();
+    useNotionConnectionStore.getState().Reset();
   },
 
   createIntegration: false,
@@ -283,6 +284,11 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
         NotionDatabaseUrl: undefined,
         latestResult: '',
         timeOfLastRun: null,
+        ExternalDataId: undefined,
+        ExternalDataName: undefined,
+        DatabaseId: undefined,
+        DatabaseName: undefined,
+        AvailableDatabases: [],
       }));
     },
 
