@@ -84,3 +84,9 @@ export type DataViewFilter =
       operation: DataViewBooleanOperation;
       valueOrValues: boolean;
     };
+
+export type DataViewOperation =
+  | DataViewStringOperation
+  | DataViewNumberOperation
+  | DataViewDateOperation
+  | DataViewBooleanOperation;
