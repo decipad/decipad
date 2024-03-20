@@ -17,6 +17,7 @@ import {
   isTable,
   isTableOrRow,
   isTimeQuantity,
+  isTree,
   multiplyUnit,
   reduced,
   reducedToLowest,
@@ -172,6 +173,10 @@ export class Type {
 
   async isColumn(): Promise<Type> {
     return isColumn(this);
+  }
+
+  async isTree(): Promise<Type> {
+    return isTree(this);
   }
 
   async isFunction(): Promise<Type> {

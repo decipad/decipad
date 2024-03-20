@@ -39,3 +39,6 @@ export class Tree implements Value {
     return new Tree(root, children, columns, originalCardinality);
   }
 }
+
+export const isTreeValue = (v: Value | undefined | null): v is Tree =>
+  v instanceof Tree;

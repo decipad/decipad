@@ -106,6 +106,14 @@ export const isTable = checker(async (me: Type) => {
   }
 });
 
+export const isTree = checker(async (me: Type) => {
+  if (me.tree != null) {
+    return me;
+  } else {
+    return me.expected('tree');
+  }
+});
+
 export const isTableOrRow = checker(async (me: Type) => {
   if (
     (me.columnNames != null && me.columnTypes != null) ||

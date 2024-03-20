@@ -4,6 +4,7 @@ import { Type, Value, RuntimeError } from '@decipad/language-types';
 import { singular } from '@decipad/language-utils';
 import { columnToTable } from './columnToTable';
 import { Realm } from '../interpreter';
+import { treeToTable } from './treeToTable';
 
 const normalizeTarget = (target: string) => singular(target.toLowerCase());
 
@@ -16,6 +17,9 @@ export const coerceValue = async (
   const target = normalizeTarget(_target);
   if ((await sourceType.isColumn()) && target === 'table') {
     return columnToTable.value(realm, sourceType, sourceValue);
+  }
+  if ((await sourceType.isTree()) && target === 'table') {
+    return treeToTable.value(realm, sourceType, sourceValue);
   }
   throw new RuntimeError(`Don't know how to convert to ${target}`);
 };
