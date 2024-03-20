@@ -338,17 +338,13 @@ export const tree: FullBuiltinSpec = {
     });
   },
   fnValuesNoAutomap: async (
-    [_table],
-    [_tableType, filters, roundings, aggregations],
+    [table],
+    [tableType, filters, roundings, aggregations],
     ctx
   ) => {
     console.log(
       'values table columns',
-      getInstanceof(_table, Value.Table).columnNames
-    );
-    const [tableType, table] = Value.sortValue(
-      _tableType,
-      getInstanceof(_table, Value.Table)
+      getInstanceof(table, Value.Table).columnNames
     );
     return makeTreeValue(
       ctx,
