@@ -1,3 +1,4 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { workspaces } from '@decipad/routing';
 import {
   DatabaseConnectionScreen,
@@ -44,10 +45,12 @@ const EditDataConnectionsModal: FC<EditDataConnectionsModalProps> = (props) => {
             <DatabaseConnectionScreen workspaceId={props.currentWorkspace.id} />
           }
         />
-        <Route
-          path={currentWorkspaceRoute.connections({}).services.template}
-          element={<Services workspaceId={props.currentWorkspace.id} />}
-        />
+        {isFlagEnabled('NOTION_CONNECTIONS') && (
+          <Route
+            path={currentWorkspaceRoute.connections({}).services.template}
+            element={<Services workspaceId={props.currentWorkspace.id} />}
+          />
+        )}
       </Route>
     </Routes>
   );
