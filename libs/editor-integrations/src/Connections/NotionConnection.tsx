@@ -109,6 +109,21 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
   );
 };
 
+const NotionPublicDatabase: FC<ConnectionProps> = () => {
+  const [notionDatabaseUrl, setter] = useNotionConnectionStore((s) => [
+    s.NotionDatabaseUrl,
+    s.Set,
+  ]);
+
+  return (
+    <input
+      type="text"
+      value={notionDatabaseUrl}
+      onChange={(e) => setter({ NotionDatabaseUrl: e.target.value })}
+    />
+  );
+};
+
 export const NotionConnection: FC<ConnectionProps> = (props) => {
   const { setResultPreview, setRawResult } = props;
 
@@ -123,14 +138,39 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
   const { onExecute, info } = useExecutionContext();
 
   const runCode = async () => {
+    const state = useNotionConnectionStore.getState();
+
+    //
+    // Run the public notion db code
+    //
+    if (externalDataId == null && state.NotionDatabaseUrl != null) {
+      const notionQuery = await fetch(
+        `${window.location.origin}/api/externaldatasources/${state.NotionDatabaseUrl}/notion`
+      );
+
+      const notionQueryRes = await notionQuery.json();
+
+      const notionImported = importFromNotion(notionQueryRes);
+      const result = importFromUnknownJson(notionImported, {});
+
+      const stringifiedNotionRes = JSON.stringify(notionQueryRes);
+
+      setRawResult(stringifiedNotionRes);
+      setter({ latestResult: stringifiedNotionRes });
+
+      setResultPreview(result);
+      onExecute({ status: 'success', ok: true });
+
+      return;
+    }
+
     if (externalDataId == null || databaseName == null || databaseId == null) {
       onExecute({ status: 'error', err: 'You must select a database' });
       return;
     }
 
     const notionQuery = await fetch(
-      `${
-        window.location.origin
+      `${window.location.origin
       }/api/externaldatasources/${externalDataId}/data?url=${getNotionQueryDbLink(
         databaseId
       )}&method=POST`
@@ -164,6 +204,7 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
         <WorkspaceNotionConnections {...props} />
       </Suspense>
       <NotionPrivateDatabases {...props} />
+      <NotionPublicDatabase {...props} />
     </div>
   );
 };
