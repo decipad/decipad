@@ -187,7 +187,6 @@ async function runPrivateIntegration(props: ConnectionProps) {
 
   notionResponseToDeciResult(notionQuery, props);
 }
-
 async function runPublicIntegration(props: ConnectionProps) {
   const state = useNotionConnectionStore.getState();
   assert(state.mode === 'public');
