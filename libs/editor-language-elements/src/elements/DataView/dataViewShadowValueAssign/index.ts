@@ -9,7 +9,8 @@ import { generateFiltersTableDef } from './generateFiltersTableDef';
 export const dataViewShadowValueAssign = (
   dataView: DataViewElement
 ): Program => {
-  const assembledTableDef = generateAssembledTableDef(dataView);
+  const [assembledTableDef, ...restAssembledTableDefs] =
+    generateAssembledTableDef(dataView);
   const filtersTableDef = generateFiltersTableDef(dataView);
   const roundingsTableDef = generateRoundingsTableDef(dataView);
   const [aggregationsTableDef, ...moreAggregationDefs] =
@@ -25,6 +26,7 @@ export const dataViewShadowValueAssign = (
 
   return [
     assembledTableDef,
+    ...restAssembledTableDefs,
     filtersTableDef,
     roundingsTableDef,
     ...moreAggregationDefs,

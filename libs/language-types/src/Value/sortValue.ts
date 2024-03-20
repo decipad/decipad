@@ -32,6 +32,8 @@ export const sortValue = <V extends Value>(type: Type, value: V): [Type, V] => {
     return [type, value];
   }
 
+  console.log('sortValue: original columnNames', columnNames);
+
   const tableValue = sortTableByType(value, type);
 
   const namesAndTypes: Array<

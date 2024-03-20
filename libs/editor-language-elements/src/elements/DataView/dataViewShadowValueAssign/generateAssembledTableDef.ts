@@ -1,61 +1,80 @@
 import {
-  AST,
+  IdentifiedBlock,
   getExprRef,
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
 import { DataViewElement } from '@decipad/editor-types';
 
-export const generateAssembledTableDef = (dataView: DataViewElement) => {
+export const generateAssembledTableDef = (
+  dataView: DataViewElement
+): IdentifiedBlock[] => {
   const { varName: sourceVarName } = dataView;
   const [, headerRow] = dataView.children;
   const assembledTableBlockId = `${dataView.id}-assembledTable`;
 
-  return statementToIdentifiedBlock(
+  console.log(
+    'AST assembled table column names',
+    headerRow.children.map((header) => header.label).join(', ')
+  );
+
+  const tableName = getExprRef(assembledTableBlockId);
+  const emptyTable = statementToIdentifiedBlock(
     assembledTableBlockId,
     {
       type: 'table',
       args: [
         {
           type: 'tabledef',
-          args: [getExprRef(assembledTableBlockId)],
+          args: [tableName],
         },
-        ...headerRow.children.flatMap((header): Array<AST.TableColumn> => {
-          if (!header.name) {
-            return [];
-          }
-          return [
-            {
-              type: 'table-column',
-              args: [
-                {
-                  type: 'coldef',
-                  args: [header.label],
-                },
-                sourceVarName
-                  ? {
-                      type: 'property-access',
-                      args: [
-                        {
-                          type: 'ref',
-                          args: [getExprRef(sourceVarName)],
-                        },
-                        {
-                          type: 'colref',
-                          args: [header.label],
-                        },
-                      ],
-                    }
-                  : {
-                      type: 'noop',
-                      args: [],
-                    },
-              ],
-            },
-          ];
-        }),
       ],
     },
     true,
     dataView.id
   );
+
+  const columnDefs = headerRow.children.flatMap((header, headerIndex) => {
+    if (!header.label) {
+      return [];
+    }
+    return statementToIdentifiedBlock(
+      `${assembledTableBlockId}-column-${headerIndex}`,
+      {
+        type: 'table-column-assign',
+        args: [
+          {
+            type: 'tablepartialdef',
+            args: [tableName],
+          },
+          {
+            type: 'coldef',
+            args: [header.label],
+          },
+          sourceVarName
+            ? {
+                type: 'property-access',
+                args: [
+                  {
+                    type: 'ref',
+                    args: [getExprRef(sourceVarName)],
+                  },
+                  {
+                    type: 'colref',
+                    args: [header.label],
+                  },
+                ],
+              }
+            : {
+                type: 'noop',
+                args: [],
+              },
+          headerIndex,
+        ],
+      },
+      true,
+      dataView.id
+    );
+  });
+
+  return [emptyTable, ...columnDefs];
 };

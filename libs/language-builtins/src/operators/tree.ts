@@ -256,6 +256,7 @@ export const tree: FullBuiltinSpec = {
     _,
     utils
   ) => {
+    console.log('functor table columns', table.columnNames);
     return (await table.isTable()).mapType(async (table) => {
       let columnTypes = getDefined(table.columnTypes);
       const columnNames = getDefined(table.columnNames);
@@ -337,11 +338,19 @@ export const tree: FullBuiltinSpec = {
     });
   },
   fnValuesNoAutomap: async (
-    [table],
-    [tableType, filters, roundings, aggregations],
+    [_table],
+    [_tableType, filters, roundings, aggregations],
     ctx
-  ) =>
-    makeTreeValue(
+  ) => {
+    console.log(
+      'values table columns',
+      getInstanceof(_table, Value.Table).columnNames
+    );
+    const [tableType, table] = Value.sortValue(
+      _tableType,
+      getInstanceof(_table, Value.Table)
+    );
+    return makeTreeValue(
       ctx,
       Unknown,
       getInstanceof(table, Value.Table),
@@ -349,7 +358,8 @@ export const tree: FullBuiltinSpec = {
       filters,
       roundings,
       aggregations
-    ),
+    );
+  },
   explanation: 'make a sorted and aggregated tree out of a table.',
   syntax: 'tree(Table)',
   formulaGroup: 'Tables',
