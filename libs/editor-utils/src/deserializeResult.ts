@@ -4,6 +4,7 @@ import {
   Result,
   isColumn,
   Unknown,
+  buildResult,
 } from '@decipad/remote-computer';
 import { fromNumber } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
@@ -80,15 +81,22 @@ export const deserializeResult = <T extends Result.Result>(
       break;
     case 'table':
     case 'materialized-table':
-      const replacementColumns = type.columnTypes.map((colType, colIndex) => {
-        return deserializeResult({
-          type: {
-            kind: 'materialized-column',
-            cellType: colType,
-          } as SerializedTypes.MaterializedColumn,
-          value: (value as Result.ResultMaterializedColumn)?.[colIndex],
-        });
-      });
+      const replacementColumns = type.columnTypes.map((colType, colIndex) =>
+        deserializeResult(
+          buildResult(
+            {
+              kind: 'materialized-column',
+              cellType: colType,
+              indexedBy:
+                colType.kind === 'column' ||
+                colType.kind === 'materialized-column'
+                  ? colType.indexedBy
+                  : '',
+            },
+            (value as Result.OneResult[])?.[colIndex]
+          ) as Result.Result
+        )
+      );
       replaceType = {
         ...type,
         kind: 'materialized-table',
