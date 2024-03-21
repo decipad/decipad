@@ -276,9 +276,9 @@ const CellInput = ({
         editor={editor}
         initialValue={initialValue}
         normalizeInitialValue
-        onChange={(x) => handleChange(x)}
+        onChange={handleChange}
       >
-        <PlateContent onKeyDown={(x) => handleKeyDown(x)} />
+        <PlateContent onKeyDown={handleKeyDown} />
       </Plate>
     </div>
   );
