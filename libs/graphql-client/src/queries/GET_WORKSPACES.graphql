@@ -1,15 +1,3 @@
-fragment WorkspaceNotebook on Pad {
-  id
-  name
-  icon
-  status
-  createdAt
-  archived
-  isPublic
-  sectionId
-  myPermissionType
-}
-
 fragment WorkspaceSection on Section {
   id
   name

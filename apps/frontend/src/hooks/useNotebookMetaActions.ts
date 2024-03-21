@@ -156,9 +156,9 @@ export function useNotebookMetaActions(
   const onMoveToWorkspace = useCallback<
     NotebookMetaActionsReturn['onMoveToWorkspace']
   >(
-    (notebookId, workspaceId) => {
+    (notebookId, workspaceId, fromWorkspaceId) => {
       toast('Successfully moved notebook!', 'info');
-      moveNotebook({ id: notebookId, workspaceId });
+      moveNotebook({ id: notebookId, workspaceId, fromWorkspaceId });
     },
     [moveNotebook, toast]
   );
