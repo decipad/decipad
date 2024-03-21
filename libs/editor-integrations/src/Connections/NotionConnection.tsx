@@ -10,7 +10,7 @@ import {
   importFromNotion,
   importFromUnknownJson,
 } from '@decipad/import';
-import { InputField, LoadingIndicator, cssVar } from '@decipad/ui';
+import { Divider, InputField, LoadingIndicator, cssVar } from '@decipad/ui';
 import * as Popover from '@radix-ui/react-popover';
 import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
 import styled from '@emotion/styled';
@@ -18,18 +18,41 @@ import assert from 'assert';
 import { getNotionDbLink } from '../utils';
 
 const Styles = {
+  Wrapper: styled.div({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '12px',
+  }),
+
   Trigger: styled.div({
     display: 'flex',
-    padding: '2px',
+    justifyContent: 'space-between',
     borderRadius: '6px',
-    border: `1px solid ${cssVar('borderDefault')}`,
+    height: '32px',
+    border: `1px solid ${cssVar('borderSubdued')}`,
+    padding: '8px',
+    svg: { width: '16px', height: '16px' },
   }),
 
   ContentWrapper: styled.div({
+    backgroundColor: cssVar('backgroundMain'),
+    border: `1px solid ${cssVar('borderSubdued')}`,
+    marginTop: '4px',
+    width: '100%',
+    borderRadius: '8px',
     display: 'flex',
+    overflow: 'hidden',
     flexDirection: 'column',
+    padding: '6px',
     gap: '2px',
-    padding: '4px',
+    zIndex: 10000,
+    svg: {
+      width: '24px',
+      height: '24px',
+    },
+    div: {
+      cursor: 'pointer',
+    },
   }),
 };
 
@@ -105,6 +128,10 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
       setter({ AvailableDatabases: importDatabases(jsonRes) });
     }
 
+    if (externalDataId == null) {
+      return;
+    }
+
     //
     // Get all the notion databases in the users
     // notion workspace.
@@ -149,6 +176,7 @@ const NotionPublicDatabase: FC<ConnectionProps> = () => {
     <InputField
       type="text"
       value={notionDatabaseUrl ?? ''}
+      placeholder="Database URL"
       onChange={(e) => setter({ NotionDatabaseUrl: e, mode: 'public' })}
     />
   );
@@ -240,14 +268,17 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
   }, [info.status, onExecute]);
 
   return (
-    <div css={{ display: 'flex', flexDirection: 'column' }}>
+    <Styles.Wrapper>
       <p>Private Database</p>
       <Suspense fallback={<LoadingIndicator />}>
         <WorkspaceNotionConnections {...props} />
       </Suspense>
       <NotionPrivateDatabases {...props} />
+
+      <Divider />
+
       <p>Public Database</p>
       <NotionPublicDatabase {...props} />
-    </div>
+    </Styles.Wrapper>
   );
 };
