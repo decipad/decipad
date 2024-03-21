@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react-swc';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import dotenv from 'dotenv';
+import million from 'million/compiler';
 
 dotenv.config();
 
@@ -22,6 +23,7 @@ const serverOptions: UserConfig['server'] = {
 };
 
 const plugins = [
+  million.vite({ auto: true }),
   react({
     jsxImportSource: '@emotion/react',
     plugins: [['@swc/plugin-emotion', {}]],
