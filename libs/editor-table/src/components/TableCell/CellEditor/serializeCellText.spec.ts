@@ -34,7 +34,7 @@ it('should return an empty text if the cell is empty', () => {
   expect(result).toEqual([{ text: '' }]);
 });
 
-it('should serialize a value containing a ref followed by text', () => {
+describe('serializeCellText', () => {
   const smartRef: SmartRefElement = {
     id: 'smartRefId',
     type: ELEMENT_SMART_REF,
@@ -43,15 +43,45 @@ it('should serialize a value containing a ref followed by text', () => {
     children: [{ text: '' }],
   };
 
-  const cellValue: CellInputValue = [
-    {
-      id: 'paragraphId',
-      type: ELEMENT_PARAGRAPH,
-      children: [{ text: '' }, smartRef, { text: 'hello' }],
-    },
-  ];
+  it('should serialize a value containing a ref followed by text', () => {
+    const cellValue: CellInputValue = [
+      {
+        id: 'paragraphId',
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: '1 + ' }, smartRef, { text: '+ 2' }],
+      },
+    ];
 
-  const cellText = serializeCellText(cellValue);
+    const cellText = serializeCellText(cellValue);
 
-  expect(cellText).toEqual('exprRef_myBlockId hello');
+    expect(cellText).toEqual('1 + exprRef_myBlockId + 2');
+  });
+
+  it('should serialize a value containing text followed by a ref', () => {
+    const cellValue: CellInputValue = [
+      {
+        id: 'paragraphId',
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: '1 + ' }, smartRef],
+      },
+    ];
+
+    const cellText = serializeCellText(cellValue);
+
+    expect(cellText).toEqual('1 + exprRef_myBlockId');
+  });
+
+  it('should serialize two text values in a row', () => {
+    const cellValue: CellInputValue = [
+      {
+        id: 'paragraphId',
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: 'a' }, { text: 'b' }, { text: 'c' }],
+      },
+    ];
+
+    const cellText = serializeCellText(cellValue);
+
+    expect(cellText).toEqual('a\nb\nc');
+  });
 });
