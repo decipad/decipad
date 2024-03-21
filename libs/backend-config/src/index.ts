@@ -125,6 +125,8 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.DISCORD_FEEDBACK_CHANNEL_TOKEN);
     case 'DISCORD_FEEDBACK_CHANNEL_ID':
       return valueOrDefault(name, process.env.DISCORD_FEEDBACK_CHANNEL_ID);
+    case 'DECI_MAX_QUERIES_FREE':
+      return valueOrDefault(name, process.env.DECI_MAX_QUERIES_FREE);
     case 'DECI_MAX_CREDITS_FREE':
       return valueOrDefault(name, process.env.DECI_MAX_CREDITS_FREE);
     case 'DECI_MAX_CREDITS_PRO':
@@ -265,6 +267,12 @@ export function limits() {
     pro: Number(env('DECI_MAX_CREDITS_PRO')),
   };
 
+  const maxQueries = {
+    free: Number(env('DECI_MAX_QUERIES_FREE')),
+    // it doesn't matter atm but it doesn't hurt
+    pro: Number(env('DECI_MAX_CREDITS_PRO')),
+  };
+
   const maxStorage = {
     free: 10,
     pro: 50,
@@ -273,6 +281,7 @@ export function limits() {
   const TOKENS_TO_CREDITS = Number(env('DECI_TOKENS_TO_CREDITS'));
   return {
     maxCredits,
+    maxQueries,
     openAiTokensLimit: {
       free: maxCredits.free * TOKENS_TO_CREDITS,
       pro: maxCredits.pro * TOKENS_TO_CREDITS,
