@@ -24,6 +24,10 @@ export function getNotionDbLink(url: string): string | undefined {
   );
 }
 
+export function getNotionDataLink(notionDatabaseId: string): string {
+  return `${window.location.origin}/api/externaldatasources/notion/${notionDatabaseId}/data`;
+}
+
 /**
  * Helper function to return the correct new integration,
  * with the correct state.
