@@ -202,7 +202,7 @@ async function runPublicIntegration(props: ConnectionProps) {
   }
 
   const publicNotionQuery = await fetch(
-    `${window.location.origin}/api/externaldatasources/${id}/notion`
+    `${window.location.origin}/api/externaldatasources/notion/${id}/data`
   );
 
   notionResponseToDeciResult(publicNotionQuery, props);
