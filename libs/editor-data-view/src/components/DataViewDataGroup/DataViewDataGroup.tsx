@@ -70,7 +70,7 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
       rotate={rotate}
       aggregationResult={
         element.value != null && element.type
-          ? buildResult(element.type, element.value as Result.OneResult)
+          ? ({ type: element.type, value: element.value } as Result.Result)
           : undefined
       }
       aggregationExpression={element.aggregationExpression}

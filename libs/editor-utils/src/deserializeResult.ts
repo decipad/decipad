@@ -4,7 +4,6 @@ import {
   Result,
   isColumn,
   Unknown,
-  buildResult,
   SerializedType,
   SerializedTypeKind,
 } from '@decipad/remote-computer';
@@ -66,7 +65,7 @@ export const deserializeResult = <TK extends SerializedTypeKind>(
         break;
       }
       const replacements = (value as Result.OneResult[])?.map((v) =>
-        deserializeResult(buildResult(type.cellType, v))
+        deserializeResult({ type: type.cellType, value: v } as Result.Result)
       );
       replaceValue = replacements?.map((r) => r?.value) as
         | Result.OneResult
@@ -88,7 +87,10 @@ export const deserializeResult = <TK extends SerializedTypeKind>(
             indexedBy: type.indexName,
           };
           const colValue = (value as Result.ResultMaterializedColumn)[colIndex];
-          return deserializeResult(buildResult(colType, colValue));
+          return deserializeResult({
+            type: colType,
+            value: colValue,
+          } as Result.Result);
         }
       );
       replaceType = {
@@ -103,10 +105,10 @@ export const deserializeResult = <TK extends SerializedTypeKind>(
       ) as Result.OneResult;
   }
   if ((replaceType ?? type) != null || (replaceValue ?? value) != null) {
-    return buildResult(
-      (replaceType ?? type) as SerializedType,
-      (replaceValue ?? value) as Result.OneResult
-    ) as Result.Result;
+    return {
+      type: (replaceType ?? type) as SerializedType,
+      value: (replaceValue ?? value) as Result.OneResult,
+    } as Result.Result as Result.Result;
   }
   // TypeScript is confused from this point on...
   return result as unknown as Result.Result;

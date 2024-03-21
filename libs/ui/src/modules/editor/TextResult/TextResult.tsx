@@ -3,7 +3,7 @@ import { characterLimitStyles } from '../../../styles/results';
 import { Tooltip } from '../../../shared';
 
 function TextResult({
-  value,
+  value: _value,
   variant,
   tooltip = true,
 }: {
@@ -11,6 +11,7 @@ function TextResult({
   variant: string;
   tooltip: boolean;
 }) {
+  const value = _value.toString();
   const serialisedValue = value.toString();
   const fullString = <span>{serialisedValue}</span>;
 

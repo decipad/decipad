@@ -78,7 +78,10 @@ export const resultToValue = async (
       } else if (Array.isArray(columnValue)) {
         columnGen = () =>
           map(from(columnValue.slice()), async (cell: Result.OneResult) =>
-            resultToValue(buildResult(columnType.cellType, cell))
+            resultToValue({
+              type: columnType.cellType,
+              value: cell,
+            } as Result.Result)
           );
       } else {
         throw new Error(`panic: got invalid column: ${typeof value}`);
