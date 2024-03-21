@@ -178,6 +178,9 @@ export const getStripeCheckoutSession: QueryResolvers['getStripeCheckoutSessionI
         metadata,
         client_reference_id: workspaceId,
         allow_promotion_codes: true,
+        consent_collection: {
+          terms_of_service: 'required',
+        },
       });
 
     return {
