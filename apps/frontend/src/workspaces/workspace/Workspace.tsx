@@ -23,6 +23,7 @@ import {
   EditUserModal,
   EditWorkspaceModal,
   LoadingLogo,
+  NotebookListPlaceholder,
   PaywallModal,
   WorkspaceHero,
 } from '@decipad/ui';
@@ -47,10 +48,10 @@ import {
 } from '../../meta';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
-import { NotebookList } from './NotebookList';
 import { initNewDocument } from '@decipad/docsync';
 import { getDefined } from '@decipad/utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { NotebookList } from './NotebookList';
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
@@ -344,7 +345,7 @@ const Workspace: FC = () => {
                   <Frame
                     Heading="h1"
                     title={null}
-                    suspenseFallback={<span>Loading...</span>}
+                    suspenseFallback={<NotebookListPlaceholder />}
                   >
                     <NotebookList
                       pageType={pageInfo}
