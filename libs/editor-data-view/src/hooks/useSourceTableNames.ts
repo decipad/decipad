@@ -23,12 +23,16 @@ export const useSourceTableNames = (): AutocompleteName[] => {
         names.filter(isTable).filter(namesThatLookLikeTablesOnly)
       )
       .subscribe(
-        debounce((newTableNames) => {
-          if (!dequal(newTableNames, lastTableNames.current)) {
-            lastTableNames.current = newTableNames;
-            setTableNames(newTableNames);
-          }
-        }, 2000)
+        debounce(
+          (newTableNames) => {
+            if (!dequal(newTableNames, lastTableNames.current)) {
+              lastTableNames.current = newTableNames;
+              setTableNames(newTableNames);
+            }
+          },
+          2000,
+          { leading: true }
+        )
       );
 
     return () => sub.unsubscribe();
