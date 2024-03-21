@@ -4,12 +4,7 @@ import {
   Result,
   isColumn,
   Unknown,
-<<<<<<< HEAD
-  SerializedType,
-  SerializedTypeKind,
-=======
   buildResult,
->>>>>>> main
 } from '@decipad/remote-computer';
 import { fromNumber } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
@@ -25,16 +20,10 @@ const fixUnit = (unit: Unit.Unit[] | undefined | null): Unit.Unit[] | null =>
       } as Unit.Unit)
   ) ?? null;
 
-<<<<<<< HEAD
-export const deserializeResult = <TK extends SerializedTypeKind>(
-  result: Result.Result<TK> | undefined
-): Result.Result | undefined => {
-=======
 // eslint-disable-next-line complexity
 export const deserializeResult = <T extends Result.Result>(
   result: T | undefined
 ): T | undefined => {
->>>>>>> main
   if (result == null) {
     return undefined;
   }
