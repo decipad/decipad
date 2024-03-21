@@ -112,17 +112,10 @@ export const deserializeResult = <T extends Result.Result>(
     }
   }
   if ((replaceType ?? type) != null || (replaceValue ?? value) != null) {
-<<<<<<< HEAD
-    return {
-      type: (replaceType ?? type) as SerializedType,
-      value: (replaceValue ?? value) as Result.OneResult,
-    } as Result.Result as Result.Result;
-=======
     return buildResult(
       replaceType ?? type,
       getDefined(replaceValue ?? value)
     ) as T;
->>>>>>> main
   }
   // TypeScript is confused from this point on...
   return result as unknown as Result.Result;
