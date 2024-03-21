@@ -4,8 +4,12 @@ import {
   Result,
   isColumn,
   Unknown,
+<<<<<<< HEAD
   SerializedType,
   SerializedTypeKind,
+=======
+  buildResult,
+>>>>>>> main
 } from '@decipad/remote-computer';
 import { fromNumber } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
@@ -21,9 +25,16 @@ const fixUnit = (unit: Unit.Unit[] | undefined | null): Unit.Unit[] | null =>
       } as Unit.Unit)
   ) ?? null;
 
+<<<<<<< HEAD
 export const deserializeResult = <TK extends SerializedTypeKind>(
   result: Result.Result<TK> | undefined
 ): Result.Result | undefined => {
+=======
+// eslint-disable-next-line complexity
+export const deserializeResult = <T extends Result.Result>(
+  result: T | undefined
+): T | undefined => {
+>>>>>>> main
   if (result == null) {
     return undefined;
   }
@@ -78,20 +89,20 @@ export const deserializeResult = <TK extends SerializedTypeKind>(
       }
       break;
     case 'table':
-    case 'materialized-table':
-      const replacementColumns = type.columnTypes.map(
-        (colCellType, colIndex) => {
-          const colType: SerializedType = {
+    case 'materialized-table': {
+      const replacementColumns = type.columnTypes.map((colType, colIndex) =>
+        deserializeResult({
+          type: {
             kind: 'materialized-column',
-            cellType: colCellType,
-            indexedBy: type.indexName,
-          };
-          const colValue = (value as Result.ResultMaterializedColumn)[colIndex];
-          return deserializeResult({
-            type: colType,
-            value: colValue,
-          } as Result.Result);
-        }
+            cellType: colType,
+            indexedBy:
+              colType.kind === 'column' ||
+              colType.kind === 'materialized-column'
+                ? colType.indexedBy
+                : '',
+          },
+          value: (value as Result.OneResult[])?.[colIndex],
+        } as Result.Result)
       );
       replaceType = {
         ...type,
@@ -103,12 +114,26 @@ export const deserializeResult = <TK extends SerializedTypeKind>(
       replaceValue = replacementColumns.map(
         (col) => col?.value
       ) as Result.OneResult;
+      break;
+    }
+    case 'string': {
+      if (typeof value !== 'string') {
+        replaceValue = value?.toString();
+      }
+    }
   }
   if ((replaceType ?? type) != null || (replaceValue ?? value) != null) {
+<<<<<<< HEAD
     return {
       type: (replaceType ?? type) as SerializedType,
       value: (replaceValue ?? value) as Result.OneResult,
     } as Result.Result as Result.Result;
+=======
+    return buildResult(
+      replaceType ?? type,
+      getDefined(replaceValue ?? value)
+    ) as T;
+>>>>>>> main
   }
   // TypeScript is confused from this point on...
   return result as unknown as Result.Result;

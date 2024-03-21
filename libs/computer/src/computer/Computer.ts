@@ -27,7 +27,10 @@ import {
   materializeOneResult,
   serializeType,
   buildResult,
+<<<<<<< HEAD
   Unknown,
+=======
+>>>>>>> main
 } from '@decipad/language';
 import {
   anyMappingToMap,
@@ -518,13 +521,17 @@ export class Computer {
                 }
                 return b.result.type.columnNames.map(
                   (columnName, columnIndex) => {
+                    const cellType = (extData.type as SerializedTypes.Table)
+                      .columnTypes[columnIndex];
                     const result = buildResult(
                       {
                         kind: 'column',
-                        cellType: (extData.type as SerializedTypes.Table)
-                          .columnTypes[columnIndex],
-                        indexedBy: (extData.type as SerializedTypes.Table)
-                          .indexName,
+                        cellType,
+                        indexedBy:
+                          cellType.kind === 'column' ||
+                          cellType.kind === 'materialized-column'
+                            ? cellType.indexedBy
+                            : '',
                       },
                       (extData.value as Result.Result<'table'>['value'])[
                         columnIndex
@@ -554,15 +561,17 @@ export class Computer {
                 const tableName = getIdentifierString(statement.args[0]);
                 return b.result.type.columnNames.map(
                   (columnName, columnIndex) => {
+                    const cellType = (b.result.type as SerializedTypes.Table)
+                      .columnTypes[columnIndex];
                     const result = buildResult(
                       {
                         kind: 'column',
-                        cellType: (
-                          b.result.type as Result.Result<'table'>['type']
-                        ).columnTypes[columnIndex],
-                        indexedBy: (
-                          b.result.type as Result.Result<'table'>['type']
-                        ).indexName,
+                        cellType,
+                        indexedBy:
+                          cellType.kind === 'column' ||
+                          cellType.kind === 'materialized-column'
+                            ? cellType.indexedBy
+                            : '',
                       },
                       (b.result.value as Result.Result<'table'>['value'])[
                         columnIndex

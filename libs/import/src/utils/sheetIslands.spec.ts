@@ -32,10 +32,10 @@ const sheetToResult = (
         columnTypes: Array.from({ length: columnCount }).fill({
           kind: 'string',
         }) as SerializedTypes.String[],
-        indexName: null,
+        indexName: 'col',
       },
       m
-    ) as Result.Result,
+    ),
     loading: false,
   };
 };
@@ -81,6 +81,7 @@ describe('findAllIslands', () => {
                   "kind": "string",
                 },
               ],
+              "indexName": "col",
               "kind": "table",
             },
             "value": [
@@ -133,6 +134,7 @@ describe('findAllIslands', () => {
                   "kind": "string",
                 },
               ],
+              "indexName": "col",
               "kind": "table",
             },
             "value": [
@@ -203,6 +205,7 @@ describe('findAllIslands', () => {
                   "kind": "string",
                 },
               ],
+              "indexName": "col",
               "kind": "table",
             },
             "value": [
@@ -256,6 +259,7 @@ describe('findAllIslands', () => {
                   "kind": "string",
                 },
               ],
+              "indexName": "col",
               "kind": "table",
             },
             "value": [
@@ -326,6 +330,7 @@ describe('findAllIslands', () => {
                   "kind": "string",
                 },
               ],
+              "indexName": "col",
               "kind": "table",
             },
             "value": [
@@ -395,6 +400,7 @@ describe('findAllIslands', () => {
                   "kind": "string",
                 },
               ],
+              "indexName": "col",
               "kind": "table",
             },
             "value": [
@@ -461,6 +467,7 @@ describe('findAllIslands', () => {
                   "kind": "string",
                 },
               ],
+              "indexName": "col",
               "kind": "table",
             },
             "value": [
