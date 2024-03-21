@@ -18,11 +18,7 @@ export type CellInputInlineValue = TText | SmartRefElement;
 export type ParsedCellValue = (TText | { blockId: string })[];
 
 export const serializeCellText = (value: CellInputValue): string => {
-  const inlines = value
-    .map((val) => {
-      return val.children;
-    })
-    .flat();
+  const inlines = value.map((val) => val.children).flat();
 
   return inlines
     .reduce((acc, inline) => {

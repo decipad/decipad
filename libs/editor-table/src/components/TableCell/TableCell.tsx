@@ -90,10 +90,7 @@ export const TableCell: PlateComponent = ({
   );
 
   const setValue = useCallback(
-    (newValue: string) => {
-      console.log('inserting', newValue);
-      return setCellText(editor, path, newValue);
-    },
+    (newValue: string) => setCellText(editor, path, newValue),
     [editor, path]
   );
 

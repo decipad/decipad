@@ -123,9 +123,7 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
     <CellInput
       initialText={value}
       textAlign={textAlign}
-      onChange={(newValue) => {
-        return onChange(newValue);
-      }}
+      onChange={(newValue) => onChange(newValue)}
       onKeyDown={handleKeyDown}
     />,
     props
@@ -278,15 +276,9 @@ const CellInput = ({
         editor={editor}
         initialValue={initialValue}
         normalizeInitialValue
-        onChange={(x) => {
-          return handleChange(x);
-        }}
+        onChange={(x) => handleChange(x)}
       >
-        <PlateContent
-          onKeyDown={(x) => {
-            return handleKeyDown(x);
-          }}
-        />
+        <PlateContent onKeyDown={(x) => handleKeyDown(x)} />
       </Plate>
     </div>
   );
