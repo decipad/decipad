@@ -27,10 +27,6 @@ import {
   materializeOneResult,
   serializeType,
   buildResult,
-<<<<<<< HEAD
-  Unknown,
-=======
->>>>>>> main
 } from '@decipad/language';
 import {
   anyMappingToMap,
