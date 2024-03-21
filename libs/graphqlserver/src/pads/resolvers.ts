@@ -72,8 +72,6 @@ const resolvers: Resolvers = {
           page,
         });
 
-        console.log('pads', pads);
-
         return {
           ...pads,
           items: pads.items.map(padResource.toGraphql),
