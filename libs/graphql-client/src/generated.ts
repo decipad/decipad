@@ -204,8 +204,8 @@ export type Mutation = {
   addTagToPad?: Maybe<Scalars['Boolean']['output']>;
   attachFileToPad?: Maybe<Attachment>;
   claimNotebook?: Maybe<Pad>;
-  createExternalDataLink?: Maybe<ExternalDataSourceDataLink>;
   createAnnotation?: Maybe<Annotation>;
+  createExternalDataLink?: Maybe<ExternalDataSourceDataLink>;
   createExternalDataSource?: Maybe<ExternalDataSource>;
   createLogs?: Maybe<Scalars['Boolean']['output']>;
   createOrUpdateSnapshot: Scalars['Boolean']['output'];
@@ -290,16 +290,19 @@ export type MutationClaimNotebookArgs = {
 };
 
 
-export type MutationCreateExternalDataLinkArgs = {
-  externalDataId: Scalars['String']['input'];
-  method?: InputMaybe<HttpMethods>;
-  name: Scalars['String']['input'];
-  url: Scalars['String']['input'];
 export type MutationCreateAnnotationArgs = {
   blockId: Scalars['String']['input'];
   content: Scalars['String']['input'];
   padId: Scalars['String']['input'];
   scenarioId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationCreateExternalDataLinkArgs = {
+  externalDataId: Scalars['String']['input'];
+  method?: InputMaybe<HttpMethods>;
+  name: Scalars['String']['input'];
+  url: Scalars['String']['input'];
 };
 
 
@@ -738,7 +741,6 @@ export type Query = {
   getExternalDataSource: ExternalDataSource;
   getExternalDataSources: Array<ExternalDataSource>;
   getExternalDataSourcesWorkspace: Array<ExternalDataSource>;
-  getNotion: Scalars['String']['output'];
   getPadById?: Maybe<Pad>;
   getStripeCheckoutSessionInfo?: Maybe<CheckoutSessionInfo>;
   getSubscriptionsPlans?: Maybe<Array<Maybe<SubscriptionPlan>>>;
@@ -775,12 +777,6 @@ export type QueryGetExternalDataSourcesArgs = {
 
 export type QueryGetExternalDataSourcesWorkspaceArgs = {
   workspaceId: Scalars['ID']['input'];
-};
-
-
-export type QueryGetNotionArgs = {
-  notebookId: Scalars['ID']['input'];
-  url: Scalars['String']['input'];
 };
 
 
@@ -1615,14 +1611,6 @@ export type GetNotebookMetaQueryVariables = Exact<{
 
 
 export type GetNotebookMetaQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, userAllowsPublicHighlighting?: boolean | null, createdAt: any, initialState?: string | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, archived?: boolean | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, myPermissionType?: PermissionType | null, membersCount?: number | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number } | null> | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null, data?: string | null }>, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> } } | null, workspaces: Array<{ __typename?: 'Workspace', id: string, name: string }> };
-
-export type GetNotionQueryVariables = Exact<{
-  url: Scalars['String']['input'];
-  notebookId: Scalars['ID']['input'];
-}>;
-
-
-export type GetNotionQuery = { __typename?: 'Query', getNotion: string };
 
 export type GetStripeCheckoutSessionInfoQueryVariables = Exact<{
   priceId: Scalars['ID']['input'];
@@ -2690,15 +2678,6 @@ ${NotebookWorkspacesDataFragmentDoc}`;
 export function useGetNotebookMetaQuery(options: Omit<Urql.UseQueryArgs<GetNotebookMetaQueryVariables>, 'query'>) {
   return Urql.useQuery<GetNotebookMetaQuery, GetNotebookMetaQueryVariables>({ query: GetNotebookMetaDocument, ...options });
 };
-export const GetNotionDocument = gql`
-    query GetNotion($url: String!, $notebookId: ID!) {
-  getNotion(url: $url, notebookId: $notebookId)
-}
-    `;
-
-export function useGetNotionQuery(options: Omit<Urql.UseQueryArgs<GetNotionQueryVariables>, 'query'>) {
-  return Urql.useQuery<GetNotionQuery, GetNotionQueryVariables>({ query: GetNotionDocument, ...options });
-};
 export const GetStripeCheckoutSessionInfoDocument = gql`
     query getStripeCheckoutSessionInfo($priceId: ID!, $workspaceId: ID!) {
   getStripeCheckoutSessionInfo(priceId: $priceId, workspaceId: $workspaceId) {
@@ -2882,7 +2861,6 @@ export type GraphCacheResolvers = {
     getExternalDataSource?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourceArgs, WithTypename<ExternalDataSource> | string>,
     getExternalDataSources?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourcesArgs, Array<WithTypename<ExternalDataSource> | string>>,
     getExternalDataSourcesWorkspace?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourcesWorkspaceArgs, Array<WithTypename<ExternalDataSource> | string>>,
-    getNotion?: GraphCacheResolver<WithTypename<Query>, QueryGetNotionArgs, Scalars['String'] | string>,
     getPadById?: GraphCacheResolver<WithTypename<Query>, QueryGetPadByIdArgs, WithTypename<Pad> | string>,
     getStripeCheckoutSessionInfo?: GraphCacheResolver<WithTypename<Query>, QueryGetStripeCheckoutSessionInfoArgs, WithTypename<CheckoutSessionInfo> | string>,
     getSubscriptionsPlans?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, Array<WithTypename<SubscriptionPlan> | string>>,
@@ -3263,8 +3241,8 @@ export type GraphCacheOptimisticUpdaters = {
   addTagToPad?: GraphCacheOptimisticMutationResolver<MutationAddTagToPadArgs, Maybe<Scalars['Boolean']>>,
   attachFileToPad?: GraphCacheOptimisticMutationResolver<MutationAttachFileToPadArgs, Maybe<WithTypename<Attachment>>>,
   claimNotebook?: GraphCacheOptimisticMutationResolver<MutationClaimNotebookArgs, Maybe<WithTypename<Pad>>>,
-  createExternalDataLink?: GraphCacheOptimisticMutationResolver<MutationCreateExternalDataLinkArgs, Maybe<WithTypename<ExternalDataSourceDataLink>>>,
   createAnnotation?: GraphCacheOptimisticMutationResolver<MutationCreateAnnotationArgs, Maybe<WithTypename<Annotation>>>,
+  createExternalDataLink?: GraphCacheOptimisticMutationResolver<MutationCreateExternalDataLinkArgs, Maybe<WithTypename<ExternalDataSourceDataLink>>>,
   createExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationCreateExternalDataSourceArgs, Maybe<WithTypename<ExternalDataSource>>>,
   createLogs?: GraphCacheOptimisticMutationResolver<MutationCreateLogsArgs, Maybe<Scalars['Boolean']>>,
   createOrUpdateSnapshot?: GraphCacheOptimisticMutationResolver<MutationCreateOrUpdateSnapshotArgs, Scalars['Boolean']>,
@@ -3328,7 +3306,6 @@ export type GraphCacheUpdaters = {
     getExternalDataSource?: GraphCacheUpdateResolver<{ getExternalDataSource: WithTypename<ExternalDataSource> }, QueryGetExternalDataSourceArgs>,
     getExternalDataSources?: GraphCacheUpdateResolver<{ getExternalDataSources: Array<WithTypename<ExternalDataSource>> }, QueryGetExternalDataSourcesArgs>,
     getExternalDataSourcesWorkspace?: GraphCacheUpdateResolver<{ getExternalDataSourcesWorkspace: Array<WithTypename<ExternalDataSource>> }, QueryGetExternalDataSourcesWorkspaceArgs>,
-    getNotion?: GraphCacheUpdateResolver<{ getNotion: Scalars['String'] }, QueryGetNotionArgs>,
     getPadById?: GraphCacheUpdateResolver<{ getPadById: Maybe<WithTypename<Pad>> }, QueryGetPadByIdArgs>,
     getStripeCheckoutSessionInfo?: GraphCacheUpdateResolver<{ getStripeCheckoutSessionInfo: Maybe<WithTypename<CheckoutSessionInfo>> }, QueryGetStripeCheckoutSessionInfoArgs>,
     getSubscriptionsPlans?: GraphCacheUpdateResolver<{ getSubscriptionsPlans: Maybe<Array<WithTypename<SubscriptionPlan>>> }, Record<string, never>>,
@@ -3352,8 +3329,8 @@ export type GraphCacheUpdaters = {
     addTagToPad?: GraphCacheUpdateResolver<{ addTagToPad: Maybe<Scalars['Boolean']> }, MutationAddTagToPadArgs>,
     attachFileToPad?: GraphCacheUpdateResolver<{ attachFileToPad: Maybe<WithTypename<Attachment>> }, MutationAttachFileToPadArgs>,
     claimNotebook?: GraphCacheUpdateResolver<{ claimNotebook: Maybe<WithTypename<Pad>> }, MutationClaimNotebookArgs>,
-    createExternalDataLink?: GraphCacheUpdateResolver<{ createExternalDataLink: Maybe<WithTypename<ExternalDataSourceDataLink>> }, MutationCreateExternalDataLinkArgs>,
     createAnnotation?: GraphCacheUpdateResolver<{ createAnnotation: Maybe<WithTypename<Annotation>> }, MutationCreateAnnotationArgs>,
+    createExternalDataLink?: GraphCacheUpdateResolver<{ createExternalDataLink: Maybe<WithTypename<ExternalDataSourceDataLink>> }, MutationCreateExternalDataLinkArgs>,
     createExternalDataSource?: GraphCacheUpdateResolver<{ createExternalDataSource: Maybe<WithTypename<ExternalDataSource>> }, MutationCreateExternalDataSourceArgs>,
     createLogs?: GraphCacheUpdateResolver<{ createLogs: Maybe<Scalars['Boolean']> }, MutationCreateLogsArgs>,
     createOrUpdateSnapshot?: GraphCacheUpdateResolver<{ createOrUpdateSnapshot: Scalars['Boolean'] }, MutationCreateOrUpdateSnapshotArgs>,
@@ -3778,3 +3755,4 @@ export type GraphCacheConfig = Parameters<typeof cacheExchange>[0] & {
   keys?: GraphCacheKeysConfig,
   optimistic?: GraphCacheOptimisticUpdaters,
   resolvers?: GraphCacheResolvers,
+};
