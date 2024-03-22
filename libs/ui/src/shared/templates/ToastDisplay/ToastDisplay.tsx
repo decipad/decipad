@@ -69,7 +69,6 @@ export const ToastDisplay: React.FC<ToastDisplayProps> = ({
         'open'
       >
     ) => {
-      debugger;
       const toastId = String(Date.now());
       setToasts((currentToasts) => {
         const newMap = new Map(currentToasts);
@@ -159,7 +158,7 @@ export const ToastDisplay: React.FC<ToastDisplayProps> = ({
         viewport.removeEventListener('focusout', handleBlur);
       };
     }
-    return () => { };
+    return () => {};
   }, []);
 
   const addToast = useMemo(
