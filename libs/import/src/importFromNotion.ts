@@ -46,12 +46,17 @@ function richTextToString(richText: Array<RichTextItemResponse>): string {
 }
 
 export function importDatabases(
-  source: SearchResponse
+  source: Array<{
+    object: string;
+    id: string;
+    title: any;
+    properties: Record<string, any>;
+  }>
 ): Array<ImportDatabaseResult> {
   const databases: Array<ImportDatabaseResult> = [];
 
-  for (const item of source.results) {
-    if (!isFullPageOrDatabase(item) || item.object === 'page') {
+  for (const item of source) {
+    if (item.object !== 'database') {
       continue;
     }
 

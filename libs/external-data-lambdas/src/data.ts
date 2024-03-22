@@ -115,17 +115,18 @@ const proxy = async (
   };
 
   let resp: Response | undefined;
-  const specialReq = provider.specialRequests?.[url ?? '']?.();
+  const specialReq = provider.specialRequests?.[url ?? ''];
 
   if (specialReq != null) {
-    const [specialReqUrl, requestInit] = specialReq;
+    const notionSearchResults = (await specialReq(reqHeaders)) as Array<object>;
 
-    requestInit.headers = {
-      ...reqHeaders,
-      ...requestInit.headers,
+    return {
+      statusCode: 200,
+      body: Buffer.from(JSON.stringify(notionSearchResults), 'utf-8').toString(
+        'base64'
+      ),
+      isBase64Encoded: true,
     };
-
-    resp = await fetch(specialReqUrl, requestInit);
   } else {
     const reqUrl = url ?? dataSource.externalId;
     debug(`proxying ${reqUrl}`, { headers: reqHeaders });

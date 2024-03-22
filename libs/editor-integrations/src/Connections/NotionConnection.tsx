@@ -121,7 +121,7 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
   useEffect(() => {
     async function getDatabases() {
       const myFetch = await fetch(
-        `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=search`
+        `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=getAllDatabases`
       );
 
       const jsonRes = await myFetch.json();

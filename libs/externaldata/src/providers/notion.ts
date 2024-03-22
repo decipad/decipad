@@ -10,6 +10,36 @@ type NotionAccessTokenResponse = {
   workspace_name: string;
 };
 
+type NotionSearchResponse = {
+  next_cursor: string | null;
+  has_more: boolean;
+  results: Array<object>;
+};
+
+async function bruh(authHeaders, start_cursor: string | undefined) {
+  const notionResponse = await fetch('https://api.notion.com/v1/search', {
+    method: 'POST',
+    headers: {
+      ...authHeaders,
+      'Content-Type': 'application/json',
+      'Notion-Version': '2022-06-28',
+    },
+    body: JSON.stringify({
+      page_size: 100,
+      start_cursor,
+      filter: {
+        value: 'database',
+        property: 'object',
+      },
+    }),
+  });
+
+  // not complete type.
+  const res = (await notionResponse.json()) as NotionSearchResponse;
+
+  return res;
+}
+
 export const notion = (): Provider => {
   const config = thirdParty();
   return {
@@ -58,19 +88,23 @@ export const notion = (): Provider => {
     },
 
     specialRequests: {
-      search: () => [
-        'https://api.notion.com/v1/search',
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            page_size: 100,
-            filter: {
-              value: 'database',
-              property: 'object',
-            },
-          }),
-        },
-      ],
+      getAllDatabases: async (authHeaders) => {
+        const results = [];
+
+        let hasMore = true;
+        let start_cursor: string | undefined;
+        while (hasMore) {
+          const notionRes = await bruh(authHeaders, start_cursor);
+          console.log(notionRes);
+
+          results.push(notionRes.results);
+
+          hasMore = notionRes.has_more;
+          start_cursor = notionRes.next_cursor ?? undefined;
+        }
+
+        return results.flat();
+      },
     },
   };
 };
