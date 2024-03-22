@@ -1,7 +1,9 @@
-import {
-  type PageObjectResponse,
-  type QueryDatabaseResponse,
-  type RichTextItemResponse,
+import type {
+  UserObjectResponse,
+  PageObjectResponse,
+  QueryDatabaseResponse,
+  RichTextItemResponse,
+  PartialUserObjectResponse,
 } from '@notionhq/client/build/src/api-endpoints';
 
 export function importFromNotion(
@@ -41,6 +43,32 @@ function richTextToString(richText: Array<RichTextItemResponse>): string {
   }
 
   return title;
+}
+
+function usersToString(
+  users: Array<UserObjectResponse | PartialUserObjectResponse>
+): string {
+  let text = '';
+
+  for (const user of users) {
+    text += userToString(user);
+  }
+
+  return text;
+}
+
+function userToString(
+  user: UserObjectResponse | PartialUserObjectResponse
+): string {
+  if (!('type' in user)) {
+    return '';
+  }
+
+  if (user.type === 'bot') {
+    return user.name ?? 'Robot';
+  }
+
+  return user.name ?? user.person.email ?? 'Person';
 }
 
 export function importDatabases(
@@ -114,12 +142,16 @@ function getValue(
     // TODO: What to do with types below.
     case 'formula':
     case 'files':
+      return '';
     case 'people':
+      return usersToString(object.people);
     case 'rollup':
     case 'relation':
-    case 'multi_select':
-    case 'last_edited_by':
       return '';
+    case 'multi_select':
+      return '';
+    case 'last_edited_by':
+      return userToString(object.last_edited_by);
   }
 }
 
