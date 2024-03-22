@@ -15,7 +15,8 @@ import {
   InputField,
   LoadingIndicator,
   cssVar,
-  p13Medium,
+  p13Bold,
+  p14Regular,
 } from '@decipad/ui';
 import * as Popover from '@radix-ui/react-popover';
 import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
@@ -24,10 +25,16 @@ import assert from 'assert';
 import { getNotionDbLink } from '../utils';
 
 const Styles = {
+  OuterWrapper: styled.div({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '20px',
+  }),
+
   Wrapper: styled.div({
     display: 'flex',
     flexDirection: 'column',
-    gap: '12px',
+    gap: '4px',
   }),
 
   Trigger: styled.div({
@@ -41,10 +48,11 @@ const Styles = {
   }),
 
   ContentWrapper: styled.div({
+    width: '240px',
+
     backgroundColor: cssVar('backgroundMain'),
     border: `1px solid ${cssVar('borderSubdued')}`,
     marginTop: '4px',
-    width: '100%',
     borderRadius: '8px',
     display: 'flex',
     overflow: 'hidden',
@@ -60,7 +68,8 @@ const Styles = {
     },
     div: {
       cursor: 'pointer',
-      ...p13Medium,
+      ...p14Regular,
+      textTransform: 'capitalize',
     },
   }),
 };
@@ -91,7 +100,7 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger>
         <Styles.Trigger>
-          {externalDataName ?? 'Select connection'}
+          {externalDataName ?? 'Select Notion Connection...'}
         </Styles.Trigger>
       </Popover.Trigger>
       <Popover.Content>
@@ -167,7 +176,9 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger>
         <Styles.Trigger>
-          {isFetching ? 'Loading...' : databaseName ?? 'Select database'}
+          {isFetching
+            ? 'Loading Databases...'
+            : databaseName ?? 'Choose Database'}
         </Styles.Trigger>
       </Popover.Trigger>
       <Popover.Content>
@@ -294,17 +305,23 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
   }, [info.status, onExecute]);
 
   return (
-    <Styles.Wrapper>
-      <p>Private Database</p>
-      <Suspense fallback={<LoadingIndicator />}>
-        <WorkspaceNotionConnections {...props} />
-      </Suspense>
-      <NotionPrivateDatabases {...props} />
+    <Styles.OuterWrapper>
+      <Styles.Wrapper>
+        <p css={p13Bold}>
+          Connect a Notion Database from a Workspace Connection.
+        </p>
+        <Suspense fallback={<LoadingIndicator />}>
+          <WorkspaceNotionConnections {...props} />
+        </Suspense>
+        <NotionPrivateDatabases {...props} />
+      </Styles.Wrapper>
 
       <Divider />
 
-      <p>Public Database</p>
-      <NotionPublicDatabase {...props} />
-    </Styles.Wrapper>
+      <Styles.Wrapper>
+        <p css={p13Bold}>Or connect to a Public Notion Database.</p>
+        <NotionPublicDatabase {...props} />
+      </Styles.Wrapper>
+    </Styles.OuterWrapper>
   );
 };
