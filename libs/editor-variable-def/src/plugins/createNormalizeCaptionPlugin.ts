@@ -12,8 +12,11 @@ import {
   isText,
   unwrapNodes,
 } from '@udecode/plate-common';
+import { RemoteComputer } from '@decipad/remote-computer';
+import { generateSliderName } from '@decipad/utils';
 
 const normalize =
+  (computer: RemoteComputer) =>
   (editor: MyEditor) =>
   (entry: MyNodeEntry): NormalizerReturnValue => {
     const [node, path] = entry;
@@ -38,12 +41,15 @@ const normalize =
     }
 
     const [text] = getChildren(entry);
-    return normalizeIdentifierElement(editor, text);
+    return normalizeIdentifierElement(editor, text, () =>
+      computer.getAvailableIdentifier(generateSliderName())
+    );
   };
 
-export const createNormalizeCaptionPlugin = createNormalizerPluginFactory({
-  name: 'NORMALIZE_CAPTION_PLUGIN',
-  elementType: ELEMENT_CAPTION,
-  acceptableElementProperties: ['icon', 'color'],
-  plugin: normalize,
-});
+export const createNormalizeCaptionPlugin = (computer: RemoteComputer) =>
+  createNormalizerPluginFactory({
+    name: 'NORMALIZE_CAPTION_PLUGIN',
+    elementType: ELEMENT_CAPTION,
+    acceptableElementProperties: ['icon', 'color'],
+    plugin: normalize(computer),
+  });
