@@ -114,12 +114,8 @@ const proxy = async (
     ...(provider.dataHeaders ?? {}),
   };
 
-  let resp: Response | undefined;
-  const specialReq = provider.specialRequests?.[url ?? ''];
-
-  if (specialReq != null) {
-    const notionSearchResults = (await specialReq(reqHeaders)) as Array<object>;
-
+  if (provider.type === 'notion' && url === 'getAllDatabases') {
+    const notionSearchResults = await provider.getAllDatabases(reqHeaders);
     return {
       statusCode: 200,
       body: Buffer.from(JSON.stringify(notionSearchResults), 'utf-8').toString(
@@ -127,12 +123,12 @@ const proxy = async (
       ),
       isBase64Encoded: true,
     };
-  } else {
-    const reqUrl = url ?? dataSource.externalId;
-    debug(`proxying ${reqUrl}`, { headers: reqHeaders });
-
-    resp = await fetch(reqUrl, { method, headers: reqHeaders });
   }
+
+  const reqUrl = url ?? dataSource.externalId;
+  debug(`proxying ${reqUrl}`, { headers: reqHeaders });
+
+  const resp = await fetch(reqUrl, { method, headers: reqHeaders });
 
   if (resp == null) {
     throw Boom.internal();

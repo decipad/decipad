@@ -1,6 +1,6 @@
 import { app, thirdParty } from '@decipad/backend-config';
-import { Provider } from '.';
 import fetch from 'node-fetch';
+import { NotionProvider } from './types';
 
 type NotionAccessTokenResponse = {
   access_token: string;
@@ -16,7 +16,10 @@ type NotionSearchResponse = {
   results: Array<object>;
 };
 
-async function bruh(authHeaders, start_cursor: string | undefined) {
+async function singleNotionPage(
+  authHeaders: Record<string, string>,
+  startCursor: string | undefined
+): Promise<NotionSearchResponse> {
   const notionResponse = await fetch('https://api.notion.com/v1/search', {
     method: 'POST',
     headers: {
@@ -26,7 +29,7 @@ async function bruh(authHeaders, start_cursor: string | undefined) {
     },
     body: JSON.stringify({
       page_size: 100,
-      start_cursor,
+      start_cursor: startCursor,
       filter: {
         value: 'database',
         property: 'object',
@@ -40,10 +43,11 @@ async function bruh(authHeaders, start_cursor: string | undefined) {
   return res;
 }
 
-export const notion = (): Provider => {
+export const notion = (): NotionProvider => {
   const config = thirdParty();
   return {
     id: 'notion',
+    type: 'notion',
     authorizationUrl: 'https://api.notion.com/v1/oauth/authorize',
     accessTokenUrl: 'https://api.notion.com/v1/oauth/token',
     clientId: config.notion.clientId,
@@ -87,24 +91,21 @@ export const notion = (): Provider => {
       };
     },
 
-    specialRequests: {
-      getAllDatabases: async (authHeaders) => {
-        const results = [];
+    async getAllDatabases(authHeaders) {
+      const results = [];
 
-        let hasMore = true;
-        let start_cursor: string | undefined;
-        while (hasMore) {
-          const notionRes = await bruh(authHeaders, start_cursor);
-          console.log(notionRes);
+      let hasMore = true;
+      let startCursor: string | undefined;
+      while (hasMore) {
+        // eslint-disable-next-line no-await-in-loop
+        const notionRes = await singleNotionPage(authHeaders, startCursor);
+        results.push(notionRes.results);
 
-          results.push(notionRes.results);
+        hasMore = notionRes.has_more;
+        startCursor = notionRes.next_cursor ?? undefined;
+      }
 
-          hasMore = notionRes.has_more;
-          start_cursor = notionRes.next_cursor ?? undefined;
-        }
-
-        return results.flat();
-      },
+      return results.flat();
     },
   };
 };
