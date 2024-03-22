@@ -53,6 +53,7 @@ export const notion = (): Provider => {
       return {
         accessToken: jsonRes.access_token,
         refreshToken: undefined,
+        resourceName: jsonRes.workspace_name,
       };
     },
 

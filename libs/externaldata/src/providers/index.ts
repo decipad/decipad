@@ -21,9 +21,11 @@ export interface Provider {
    *
    * In these cases, it is easier for us to make the request ourselves.
    */
-  getAccessToken?: (
-    code: string
-  ) => Promise<{ accessToken: string; refreshToken: string | undefined }>;
+  getAccessToken?: (code: string) => Promise<{
+    accessToken: string;
+    refreshToken: string | undefined;
+    resourceName?: string;
+  }>;
 
   /**
    * Extra headers to send to OAuth provider during data fetching stage.

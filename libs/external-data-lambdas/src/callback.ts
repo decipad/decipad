@@ -12,6 +12,22 @@ import { saveExternalKey } from './save-keys';
 import { decodeState } from './state';
 import { checkNotebookOrWorkspaceAccess } from './checkAccess';
 
+async function saveExternalResourceName(
+  externalDataId: string,
+  name: string
+): Promise<void> {
+  const data = await tables();
+
+  const datasource = await data.externaldatasources.get({ id: externalDataId });
+  if (datasource == null) {
+    throw new Error('External data source could not be found');
+  }
+
+  datasource.name = name;
+
+  await data.externaldatasources.put(datasource);
+}
+
 export const callback = async (
   event: APIGatewayProxyEvent
 ): Promise<HttpResponse> => {
@@ -55,7 +71,12 @@ export const callback = async (
   const accessTokenPath = new URL(provider.accessTokenUrl).pathname;
 
   if (provider.getAccessToken != null) {
-    const { accessToken, refreshToken } = await provider.getAccessToken(code);
+    const { accessToken, refreshToken, resourceName } =
+      await provider.getAccessToken(code);
+
+    if (resourceName != null) {
+      await saveExternalResourceName(state.externalDataId, resourceName);
+    }
 
     await saveExternalKey({
       externalDataSource,
