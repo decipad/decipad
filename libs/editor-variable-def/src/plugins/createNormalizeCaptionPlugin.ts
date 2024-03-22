@@ -13,7 +13,27 @@ import {
   unwrapNodes,
 } from '@udecode/plate-common';
 import { RemoteComputer } from '@decipad/remote-computer';
-import { generateSliderName } from '@decipad/utils';
+import { Path } from 'slate';
+
+/**
+ * Solves the edge case of widgets being in columns or top level.
+ *
+ * As this part of the code is only ran if the identifiers are invalid
+ * IE: Something rather odd has happened.
+ *
+ * It is ok to have weird names such as these to guarantee uniqueness.
+ */
+function getPrefixAndStart(path: Path): [string, number] {
+  const isInColumn = path.length === 3;
+  const topLevelPath = path[0];
+
+  if (isInColumn) {
+    const colPath = path[1];
+    return [`Col${topLevelPath + 1}Slider`, colPath + 1];
+  }
+
+  return ['Slider', topLevelPath + 1];
+}
 
 const normalize =
   (computer: RemoteComputer) =>
@@ -41,8 +61,11 @@ const normalize =
     }
 
     const [text] = getChildren(entry);
+
+    const [name, start] = getPrefixAndStart(path);
+
     return normalizeIdentifierElement(editor, text, () =>
-      computer.getAvailableIdentifier(generateSliderName())
+      computer.getAvailableIdentifier(name, start, false)
     );
   };
 

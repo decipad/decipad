@@ -1,4 +1,5 @@
 import {
+  ColumnsElement,
   VariableDefinitionElement,
   createMyPlateEditor,
 } from '@decipad/editor-types';
@@ -77,6 +78,51 @@ describe('Normalize Caption Plugin', () => {
     expect(editorDef.children[0].children).toHaveLength(1);
 
     // 'Slider' is the default name for sliders
-    expect(editorDef.children[0].children[0].text).toBe('Slider');
+    expect(editorDef.children[0].children[0].text).toBe('Slider1');
+  });
+
+  it('inserts unique names', () => {
+    const def1 = getDef();
+    def1.children[0].children[0].text = '';
+
+    const def2 = getDef();
+    def2.children[0].children[0].text = '';
+
+    editor.children = [def1, def2];
+    editor.normalize({ force: true });
+
+    const editorDef1 = editor.children[0] as VariableDefinitionElement;
+    const editorDef2 = editor.children[1] as VariableDefinitionElement;
+
+    // 'Slider' is the default name for sliders
+    expect(editorDef1.children[0].children[0].text).toBe('Slider1');
+    expect(editorDef2.children[0].children[0].text).toBe('Slider2');
+  });
+
+  it('inserts unique names in columns', () => {
+    const def1 = getDef();
+    def1.children[0].children[0].text = '';
+
+    const def2 = getDef();
+    def2.children[0].children[0].text = '';
+
+    const col: ColumnsElement = {
+      type: 'columns',
+      id: 'col',
+      children: [def1, def2],
+    };
+
+    editor.children = [col];
+    editor.normalize({ force: true });
+
+    const editorCol = editor.children[0] as ColumnsElement;
+
+    // 'Slider' is the default name for sliders
+    expect(editorCol.children[0].children[0].children[0].text).toBe(
+      'Col1Slider1'
+    );
+    expect(editorCol.children[1].children[0].children[0].text).toBe(
+      'Col1Slider2'
+    );
   });
 });
