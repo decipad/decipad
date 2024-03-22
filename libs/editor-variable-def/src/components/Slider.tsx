@@ -83,8 +83,18 @@ function useOnSliderChange(
       const expressionPath = [...path];
       expressionPath[expressionPath.length - 1] = 1;
 
-      const [value, rest, prefix] =
-        parseNumberWithUnit(getNodeString(expression)) ?? [];
+      const expressionValue = getNodeString(expression);
+
+      const values = parseNumberWithUnit(
+        expressionValue.length === 0 ? '0' : expressionValue
+      );
+
+      if (values == null) {
+        console.error('Slider could not parse value with unit');
+        return;
+      }
+
+      const [value, rest, prefix] = values;
 
       if (newValue === value) {
         return;
