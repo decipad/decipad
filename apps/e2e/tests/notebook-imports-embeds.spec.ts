@@ -264,6 +264,5 @@ test('check calculations from CSVs imported with link work across tabs @imports 
       page.getByTestId('number-result:20'),
       'Formula that uses integration from another tab has a calculation error or never loads'
     ).toBeVisible();
-    await page.pause();
   });
 });
