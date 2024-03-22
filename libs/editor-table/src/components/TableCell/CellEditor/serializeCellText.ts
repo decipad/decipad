@@ -23,10 +23,10 @@ export const serializeCellText = (value: CellInputValue): string => {
   return inlines
     .reduce((acc, inline) => {
       if (isText(inline)) {
-        return acc + inline.text + '\n';
+        return `${acc}${inline.text}\n`;
       }
       if (inline.type === ELEMENT_SMART_REF) {
-        return acc.replace(/\n$/, '') + `${getExprRef(inline.blockId)} `;
+        return `${acc.replace(/\n$/, '')}${getExprRef(inline.blockId)} `;
       }
       throw new Error(`Unexpected inline type: ${inline.type}`);
     }, '')
