@@ -103,6 +103,7 @@ export const Notebook: FC = () => {
         notebookId,
       },
     });
+    clearInterval(intervalRef.current ?? undefined);
     intervalRef.current = setInterval(() => {
       refetch({
         requestPolicy: 'network-only',
