@@ -94,7 +94,7 @@ export const Notebook: FC = () => {
         notebookId,
       },
     });
-    setInterval(() => {
+    const interval = setInterval(() => {
       refetch({
         requestPolicy: 'network-only',
         variables: {
@@ -102,6 +102,9 @@ export const Notebook: FC = () => {
         },
       });
     }, 5000);
+    return () => {
+      clearInterval(interval);
+    };
   }, [refetch, notebookId, docsync]);
 
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
