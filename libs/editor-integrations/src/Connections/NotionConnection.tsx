@@ -1,4 +1,4 @@
-import { FC, Suspense, useEffect, useState } from 'react';
+import { FC, Suspense, useEffect, useRef, useState } from 'react';
 import { ConnectionProps } from './types';
 import {
   useExecutionContext,
@@ -10,7 +10,13 @@ import {
   importFromNotion,
   importFromUnknownJson,
 } from '@decipad/import';
-import { Divider, InputField, LoadingIndicator, cssVar } from '@decipad/ui';
+import {
+  Divider,
+  InputField,
+  LoadingIndicator,
+  cssVar,
+  p13Medium,
+} from '@decipad/ui';
 import * as Popover from '@radix-ui/react-popover';
 import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
 import styled from '@emotion/styled';
@@ -42,9 +48,11 @@ const Styles = {
     borderRadius: '8px',
     display: 'flex',
     overflow: 'hidden',
+    maxHeight: '320px',
+    overflowY: 'auto',
     flexDirection: 'column',
     padding: '6px',
-    gap: '2px',
+    gap: '4px',
     zIndex: 10000,
     svg: {
       width: '24px',
@@ -52,6 +60,7 @@ const Styles = {
     },
     div: {
       cursor: 'pointer',
+      ...p13Medium,
     },
   }),
 };
@@ -109,40 +118,57 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
 
 const NotionPrivateDatabases: FC<ConnectionProps> = () => {
   const [open, setOpen] = useState(false);
+  const [isFetching, setIsFetching] = useState(false);
 
-  const [externalDataId, databaseName, availableDatabases, setter] =
-    useNotionConnectionStore((s) => [
-      s.ExternalDataId,
-      s.DatabaseName,
-      s.AvailableDatabases,
-      s.Set,
-    ]);
+  const [
+    externalDataId,
+    databaseName,
+    availableDatabases,
+    lastFetched,
+    setter,
+  ] = useNotionConnectionStore((s) => [
+    s.ExternalDataId,
+    s.DatabaseName,
+    s.AvailableDatabases,
+    s.lastFetchedDatabasesFor,
+    s.Set,
+  ]);
 
   useEffect(() => {
     async function getDatabases() {
+      setIsFetching(true);
+
       const myFetch = await fetch(
         `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=getAllDatabases`
       );
 
       const jsonRes = await myFetch.json();
-      setter({ AvailableDatabases: importDatabases(jsonRes) });
+      setter({
+        AvailableDatabases: importDatabases(jsonRes),
+        lastFetchedDatabasesFor: externalDataId,
+      });
+
+      setIsFetching(false);
     }
 
     if (externalDataId == null) {
       return;
     }
 
-    //
-    // Get all the notion databases in the users
-    // notion workspace.
-    //
-    getDatabases();
-  }, [setter, externalDataId]);
+    const hasFetchedForExternalData =
+      lastFetched != null && lastFetched === externalDataId;
+
+    if (!isFetching && !hasFetchedForExternalData) {
+      getDatabases();
+    }
+  }, [setter, externalDataId, lastFetched, isFetching]);
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger>
-        <Styles.Trigger>{databaseName ?? 'Select database'}</Styles.Trigger>
+        <Styles.Trigger>
+          {isFetching ? 'Loading...' : databaseName ?? 'Select database'}
+        </Styles.Trigger>
       </Popover.Trigger>
       <Popover.Content>
         <Styles.ContentWrapper>
