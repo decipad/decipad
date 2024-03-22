@@ -1,10 +1,8 @@
 import {
-  type SearchResponse,
   type PageObjectResponse,
   type QueryDatabaseResponse,
   type RichTextItemResponse,
 } from '@notionhq/client/build/src/api-endpoints';
-import { isFullPageOrDatabase } from '@notionhq/client/build/src/helpers';
 
 export function importFromNotion(
   source: QueryDatabaseResponse
@@ -49,8 +47,8 @@ export function importDatabases(
   source: Array<{
     object: string;
     id: string;
-    title: any;
-    properties: Record<string, any>;
+    title: Array<RichTextItemResponse>;
+    properties: Record<string, QueryDatabaseResponse['results']>;
   }>
 ): Array<ImportDatabaseResult> {
   const databases: Array<ImportDatabaseResult> = [];
@@ -86,13 +84,13 @@ function getValue(
 ): string {
   switch (object.type) {
     case 'title':
-      return 'title';
+      return richTextToString(object.title);
     case 'number':
       return object.number?.toString() ?? '0';
     case 'checkbox':
       return String(object.checkbox);
     case 'rich_text':
-      return object.rich_text[0].plain_text;
+      return object.rich_text.at(0)?.plain_text ?? 'rich_text';
     case 'select':
       return object.select?.name ?? '';
     case 'status':
