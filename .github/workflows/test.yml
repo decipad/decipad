@@ -32,6 +32,8 @@ jobs:
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
+      - uses: actions/checkout@v4
+
       - name: Cache Yarn dependencies and Node modules
         uses: actions/cache@v4
         with:
