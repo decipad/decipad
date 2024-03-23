@@ -8,6 +8,7 @@ on:
 
 jobs:
   build:
+    name: 📋 Link & Typecheck
     timeout-minutes: 45
     runs-on: ubuntu-latest
     concurrency:
