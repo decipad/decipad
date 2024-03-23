@@ -1,5 +1,4 @@
 /* eslint-env jest */
-
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import {
   getMetadata,
