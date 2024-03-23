@@ -42,7 +42,7 @@ test('can move noteboks to workspace folders @workspace', async ({
     }).toPass();
     await workspace.searchForNotebook('Welcome to Decipad!');
 
-    await workspace.moveNotebookToSection('Welcome to Decipad!', sectionName);
+    await workspace.moveNotebookToFolder('Welcome to Decipad!', sectionName);
 
     // page.reload();
 
@@ -75,7 +75,7 @@ test('can move noteboks to workspace folders @workspace', async ({
 });
 
 test('should display the initial notebooks @workspace', async ({
-  randomFreeUser: { page, workspace },
+  randomFreeUser: { page, workspace, notebook },
 }) => {
   const pads = await workspace.getPadList(true);
 
@@ -111,6 +111,10 @@ test('should display the initial notebooks @workspace', async ({
           .sort(byName)
       );
 
+  await page.getByRole('link', { name: /Starting a Business/ }).click();
+  await notebook.waitForEditorToLoad();
+  await notebook.checkNotebookTitle('🕯Starting a Business - Example Notebook');
+  await notebook.returnToWorkspace();
   await snapshot(page as Page, 'Dashboard: Initial Notebooks');
 });
 
