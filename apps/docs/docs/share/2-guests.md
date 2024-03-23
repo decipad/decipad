@@ -14,7 +14,7 @@ sidebar_class_name: new
 
 There are two roles you can assign to your teammate:
 
-- `Collaborator`: can make changes to your notebook.
+- `Editor`: can make changes to your notebook.
 - `Reader`: has access to read your notebook.
 
 Note: Notebook guests can't publish new changes. Only workspace admins are able to publish new changes to notebooks they didn't author. [Learn more about workspaces →](/share/workspaces)
