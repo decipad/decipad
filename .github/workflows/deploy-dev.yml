@@ -28,29 +28,32 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      - name: Use Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-          architecture: 'x64'
-          cache: yarn
-
-      - name: Install
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 'true'
-          DECI_IMAGE_LAMBDA_LAYER: 'arn:aws:lambda:eu-west-2:974894071214:layer:sharp:1'
-        run: yarn install --ignore-engines
-
-      - name: Cache NX things
-        id: node-modules-nx-cache
+      - name: Cache Yarn dependencies and Node modules
         uses: actions/cache@v4
         with:
           path: |
-            node_modules/.cache
-            dist
-          key: nx-node-modules-cache-${{ hashFiles('yarn.lock') }}
-          restore-keys: |
-            nx-node-modules-cache-
+            ~/.cache/yarn
+            node_modules
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Check if node_modules is cached
+        id: cache-check
+        run: |
+          if [ -d "node_modules" ]; then
+            echo "restored=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Install Dependencies
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 'true'
+          DECI_IMAGE_LAMBDA_LAYER: 'arn:aws:lambda:eu-west-2:974894071214:layer:sharp:1'
+        run: yarn install --ignore-engines --ignore=apps/docs
+        if: steps.cache-check.outputs.restored != 'true'
 
       - name: Deploy
         env:
