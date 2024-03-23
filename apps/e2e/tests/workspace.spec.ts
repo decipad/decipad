@@ -43,9 +43,6 @@ test('can move noteboks to workspace folders @workspace', async ({
     await workspace.searchForNotebook('Welcome to Decipad!');
 
     await workspace.moveNotebookToFolder('Welcome to Decipad!', sectionName);
-
-    // page.reload();
-
     await workspace.checkLabel(sectionName);
   });
 
@@ -87,7 +84,7 @@ test('should display the initial notebooks @workspace', async ({
           'Starting a Business - Example Notebook',
           'Weekend Trip - Example Notebook',
         ]
-          .map((notebook) => ({ name: notebook }))
+          .map((pad) => ({ name: pad }))
           .sort(byName)
       )
     : expect(pads).toMatchObject(
@@ -107,10 +104,11 @@ test('should display the initial notebooks @workspace', async ({
           'Starting a Business - Example Notebook',
           'Weekend Trip - Example Notebook',
         ]
-          .map((notebook) => ({ name: notebook }))
+          .map((pad) => ({ name: pad })) // Rename 'notebook' to 'pad'
           .sort(byName)
       );
 
+  // take snapshot after visint a notebook to check with the layout of the workspace if affected
   await page.getByRole('link', { name: /Starting a Business/ }).click();
   await notebook.waitForEditorToLoad();
   await notebook.checkNotebookTitle('🕯Starting a Business - Example Notebook');
