@@ -34,6 +34,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+        with:
+          fetch-depth: 0
       - uses: nrwl/nx-set-shas@v4
 
       - name: Cache Yarn dependencies and Node modules
