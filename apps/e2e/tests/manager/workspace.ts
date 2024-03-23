@@ -118,29 +118,30 @@ export class Workspace {
     await expect(
       await this.notebookLabel.filter({
         hasText: label,
-      })
+      }),
+      `Notebook doesn't have the folder tag "${label}" visible`
     ).toBeVisible();
   }
 
   /**
-   * Create a new section in the workspace
+   * Create a new folder in the workspace
    *
-   * @param {string} name - Name of the section
-   * @param {number} [options.colourIndex=-1] - Colour index of the section
-   * @param {boolean} [options.create=true] - Whether to create the section or not. If not created modal will still be open after execution.
+   * @param {string} name - Name of the folder
+   * @param {number} [options.colourIndex=-1] - Colour index of the folder
+   * @param {boolean} [options.create=true] - Whether to create the folfer or not. If not created modal will still be open after execution.
    *
    * **Usage**
    * ```js
-   * await workspace.newSection('Section Name');
+   * await workspace.newFolder('Section Name');
    *
    * // with colour
-   * await workspace.newSection('Section Name', { colourIndex: 2 });
+   * await workspace.newFolder('Section Name', { colourIndex: 2 });
    *
    * // without creating
-   * await workspace.newSection('Section Name', { create: false });
+   * await workspace.newFolder('Section Name', { create: false });
    * ```
    */
-  async newSection(
+  async newFolder(
     name: string,
     options: { colourIndex?: number; create?: boolean } = {
       colourIndex: -1,
