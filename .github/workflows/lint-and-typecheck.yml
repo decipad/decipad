@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    name: 📋 Link & Typecheck
+    name: 📋 Lint & Typecheck
     timeout-minutes: 45
     runs-on: ubuntu-latest
     concurrency:
