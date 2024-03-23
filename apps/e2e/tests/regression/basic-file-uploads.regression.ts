@@ -97,7 +97,7 @@ test.describe('production regression checks', () => {
     });
 
     await test.step('delete image imported via file', async () => {
-      await page.getByTestId('drag-handle').nth(1).click();
+      await page.getByTestId('drag-handle').nth(0).click();
       await page.getByRole('menuitem', { name: 'Delete Delete' }).click();
       await expect(
         page.getByTestId('notebook-image-block').locator('img')
@@ -108,14 +108,13 @@ test.describe('production regression checks', () => {
   test('checks csv uploads work', async () => {
     await test.step('importing csv link through csv panel with link', async () => {
       await notebook.openCSVUploader();
-      await page.getByRole('button', { name: 'Choose file' }).first().click();
       await page.getByTestId('link-file-tab').click();
       await page
-        .getByTestId('upload-link-input')
+        .getByPlaceholder('Paste the data link here')
         .fill(
           'https://docs.google.com/spreadsheets/d/e/2PACX-1vRlmKKmOm0b22FcmTTiLy44qz8TPtSipfvnd1hBpucDISH4p02r3QuCKn3LIOe2UFxotVpYdbG8KBSf/pub?gid=0&single=true&output=csv'
         );
-      await page.getByTestId('link-button').click();
+      await page.getByRole('button', { name: 'insert data' }).click();
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await page.waitForTimeout(Timeouts.computerDelay);
       await expect(async () => {
