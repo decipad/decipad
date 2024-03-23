@@ -1,23 +1,28 @@
 import { expect, test, Page } from './manager/decipad-tests';
 import { Timeouts, snapshot } from '../utils/src';
 
-test('import images @imports @images', async ({ testUser }) => {
+test('import image via upload @imports @images', async ({ testUser }) => {
   const { page, notebook } = testUser;
 
   await test.step('Importing image through file explorer', async () => {
     await notebook.focusOnBody();
-    await page.keyboard.type('Insert Below this');
+    await notebook.addParagraph('Insert Below this');
     await page.keyboard.press('Enter');
-    await page.keyboard.press('Enter');
-    await page.keyboard.type('Insert Above this');
+    await notebook.addParagraph('Insert Above this');
     await page.keyboard.press('ArrowUp');
-    await notebook.openImageUploader(true);
+
+    await notebook.openImageUploader();
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByText('Choose file').click();
     const fileChooser = await fileChooserPromise;
     await fileChooser.setFiles('./__fixtures__/images/download.png');
     await expect(
-      page.getByTestId('notebook-image-block').locator('img')
+      page
+        .getByTestId('draggable-block')
+        .nth(1)
+        .getByTestId('notebook-image-block')
+        .getByRole('img'),
+      "Image wasn't added on the second block position between insert below and insert above"
     ).toBeVisible();
     await snapshot(
       page as Page,
@@ -61,23 +66,25 @@ test('import images @imports @images', async ({ testUser }) => {
       page.getByTestId('notebook-image-block').locator('img')
     ).toBeHidden();
   });
+});
 
-  await test.step('Importing image via link', async () => {
-    await notebook.selectLastParagraph();
-    await notebook.openImageUploader();
-    await page.getByTestId('link-file-tab').click();
-    await page
-      .getByPlaceholder('Paste the image link here')
-      .fill(
-        'https://app.decipad.com/docs/assets/images/image_collab-1be976675d57684cb0a1223a5d6551ff.png'
-      );
-    await page.getByRole('button', { name: 'Insert image' }).click();
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.computerDelay);
-    await expect(
-      page.getByTestId('notebook-image-block').locator('img')
-    ).toBeVisible();
-  });
+test('import image via link @imports @images', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+
+  await notebook.selectLastParagraph();
+  await notebook.openImageUploader();
+  await page.getByTestId('link-file-tab').click();
+  await page
+    .getByPlaceholder('Paste the image link here')
+    .fill(
+      'https://app.decipad.com/docs/assets/images/image_collab-1be976675d57684cb0a1223a5d6551ff.png'
+    );
+  await page.getByRole('button', { name: 'Insert image' }).click();
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.computerDelay);
+  await expect(
+    page.getByTestId('notebook-image-block').locator('img')
+  ).toBeVisible();
 });
 
 test('import CSVs via link @imports @csv', async ({ testUser }) => {

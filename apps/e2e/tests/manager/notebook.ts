@@ -548,17 +548,8 @@ export class Notebook {
    * await notebook.addBlockShashCommand('table');
    * ```
    */
-  async addBlockSlashCommand(
-    command: SlashCommand,
-    insertAtCurrentBlock = false
-  ) {
-    if (!insertAtCurrentBlock) {
-      await expect(async () => {
-        await this.notebookParagraph.last().click();
-        await this.notebookParagraph.last().click();
-        await expect(this.page.getByText('for new blocks')).toBeVisible();
-      }).toPass();
-    }
+  async addBlockSlashCommand(command: SlashCommand) {
+    await expect(this.page.getByText('for new blocks')).toBeVisible();
     // check paragraph is ready
     await this.page.keyboard.type(`/`);
     // checks menu had openned
@@ -623,8 +614,7 @@ export class Notebook {
    */
   async addBlock(
     command: SlashCommand,
-    menu: 'slashmenu' | 'sidebar' | 'plusblockmenu' = 'slashmenu',
-    insertAtCurrentBlock = false
+    menu: 'slashmenu' | 'sidebar' | 'plusblockmenu' = 'slashmenu'
   ) {
     switch (menu) {
       case 'sidebar':
@@ -634,7 +624,7 @@ export class Notebook {
         await this.addBlockPlusBlockCommand(command);
         break;
       default:
-        await this.addBlockSlashCommand(command, insertAtCurrentBlock);
+        await this.addBlockSlashCommand(command);
     }
   }
 
@@ -934,8 +924,8 @@ export class Notebook {
    * await notebook.openImageUploader();
    * ```
    */
-  async openImageUploader(insertAtCurrentBlock = false) {
-    this.addBlock('upload-image', undefined, insertAtCurrentBlock);
+  async openImageUploader() {
+    this.addBlock('upload-image', undefined);
     await expect(async () => {
       await expect(this.page.getByText('Add an image')).toBeVisible();
     }, `Embed Image modal didn't open`).toPass();
