@@ -11,7 +11,7 @@ test('import image via upload @imports @images', async ({ testUser }) => {
     await notebook.addParagraph('Insert Above this');
     await page.keyboard.press('ArrowUp');
 
-    await notebook.openImageUploader();
+    await notebook.openImageUploader(false);
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByText('Choose file').click();
     const fileChooser = await fileChooserPromise;
@@ -90,6 +90,7 @@ test('import image via link @imports @images', async ({ testUser }) => {
 test('import CSVs via link @imports @csv', async ({ testUser }) => {
   test.slow();
   const { page, notebook } = testUser;
+  notebook.focusOnBody();
   await test.step('importing csv file through csv panel with file', async () => {
     await notebook.openCSVUploader();
     await page.getByTestId('upload-file-tab').click();
@@ -134,8 +135,9 @@ test('import CSVs via link @imports @csv', async ({ testUser }) => {
   });
 });
 
-test('embed on deipad @embeds', async ({ testUser }) => {
+test('embed loom on deipad @embeds', async ({ testUser }) => {
   const { page, notebook } = testUser;
+  notebook.focusOnBody();
   await test.step('embed from loom', async () => {
     await notebook.openEmbedUploader();
     await page
@@ -149,13 +151,17 @@ test('embed on deipad @embeds', async ({ testUser }) => {
     await expect(
       page
         .frameLocator('iframe[title="decipad-embed"]')
-        .nth(0)
         .getByRole('link', {
           name: 'Loom video for E2E',
         })
         .first()
     ).toBeVisible();
   });
+});
+
+test('embed google slided deipad @embeds', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+  notebook.focusOnBody();
   await test.step('embed from google slides', async () => {
     await notebook.openEmbedUploader();
     await page
@@ -169,10 +175,14 @@ test('embed on deipad @embeds', async ({ testUser }) => {
     await expect(
       page
         .frameLocator('iframe[title="decipad-embed"]')
-        .nth(1)
         .getByRole('link', { name: 'Google Slides' })
     ).toBeVisible();
   });
+});
+
+test('embed pitch on deipad @embeds', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+  notebook.focusOnBody();
 
   await test.step('embed from pitch', async () => {
     await notebook.openEmbedUploader();
@@ -186,7 +196,6 @@ test('embed on deipad @embeds', async ({ testUser }) => {
       await expect(
         page
           .frameLocator('iframe[title="decipad-embed"]')
-          .nth(2)
           .locator('[data-test-id="read-only-text"]')
           .getByText('Pitch Slides Decipad')
       ).toBeVisible();
@@ -199,6 +208,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
 }) => {
   test.slow();
   const { page, notebook } = testUser;
+  notebook.focusOnBody();
   await test.step('importing csv link through csv panel with link', async () => {
     await notebook.openCSVUploader();
     await page.getByTestId('link-file-tab').click();
