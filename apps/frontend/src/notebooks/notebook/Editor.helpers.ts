@@ -4,7 +4,7 @@ import {
 } from '@decipad/graphql-client';
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { isServerSideRendering } from '@decipad/support';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTabNavigate } from './hooks';
 
 export function useSetWorkspaceQuota(
@@ -29,9 +29,13 @@ export function useNotebookTitleChange(
   notebookId: string,
   notebookTitle?: string
 ) {
+  const [currentTitle, setCurrentTitle] = useState<string | undefined>(
+    notebookTitle
+  );
   const [, renameNotebook] = useRenameNotebookMutation();
   const { changeNotebookTitle } = useTabNavigate(false);
-  return useCallback(
+
+  const onNotebookTitleChange = useCallback(
     (newName?: string) => {
       if (newName != null && !isServerSideRendering()) {
         const nameTrimmed = newName.trim();
@@ -45,9 +49,19 @@ export function useNotebookTitleChange(
           name: nameTrimmed,
         });
 
+        console.log('new title', nameTrimmed);
         changeNotebookTitle(nameTrimmed);
+        setCurrentTitle(nameTrimmed);
       }
     },
-    [changeNotebookTitle, notebookId, notebookTitle, renameNotebook]
+    [
+      changeNotebookTitle,
+      notebookId,
+      notebookTitle,
+      renameNotebook,
+      setCurrentTitle,
+    ]
   );
+
+  return { onNotebookTitleChange, currentTitle };
 }

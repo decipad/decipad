@@ -24,6 +24,8 @@ import {
   GetWorkspaceNotebooksQueryVariables,
   WorkspaceNotebookFragment,
   EditorNotebookFragmentDoc,
+  GetNotebookByIdQuery,
+  GetNotebookByIdDocument,
 } from './generated';
 import * as schema from './schema.generated.json';
 import { nanoid } from 'nanoid';
@@ -292,6 +294,24 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
           id: args.id,
           ...args.pad,
         });
+        cache.updateQuery<GetNotebookByIdQuery>(
+          {
+            query: GetNotebookByIdDocument,
+            variables: {
+              id: args.id,
+            },
+          },
+          (data) => {
+            if (!data?.getPadById) return data;
+
+            for (const [k, v] of Object.entries(args.pad)) {
+              if (v != null) {
+                data.getPadById[k as keyof typeof data.getPadById] = v;
+              }
+            }
+            return data;
+          }
+        );
       },
       setPadPublic: (_result, args, cache) => {
         cache.updateQuery<GetNotebookMetaQuery>(
