@@ -550,15 +550,18 @@ export class Notebook {
    */
   async addBlockSlashCommand(
     command: SlashCommand,
-    insertAtCurrentBlock = false
+    insertLastParagraph = true
   ) {
-    if (!insertAtCurrentBlock) {
-      await expect(async () => {
-        await this.notebookParagraph.last().click();
-        await this.notebookParagraph.last().click();
-        await expect(this.page.getByText('for new blocks')).toBeVisible();
-      }).toPass();
-    }
+    await expect(async () => {
+      if (insertLastParagraph) {
+        this.selectLastParagraph();
+      }
+      await expect(this.page.getByText('for new blocks')).toBeVisible();
+      await this.page
+        .getByTestId('draggable-block')
+        .filter({ hasText: 'for new blocks' })
+        .click();
+    }).toPass();
     // check paragraph is ready
     await this.page.keyboard.type(`/`);
     // checks menu had openned
@@ -624,7 +627,7 @@ export class Notebook {
   async addBlock(
     command: SlashCommand,
     menu: 'slashmenu' | 'sidebar' | 'plusblockmenu' = 'slashmenu',
-    insertAtCurrentBlock = false
+    insertLastParagraph = true
   ) {
     switch (menu) {
       case 'sidebar':
@@ -634,7 +637,7 @@ export class Notebook {
         await this.addBlockPlusBlockCommand(command);
         break;
       default:
-        await this.addBlockSlashCommand(command, insertAtCurrentBlock);
+        await this.addBlockSlashCommand(command, insertLastParagraph);
     }
   }
 
@@ -931,15 +934,74 @@ export class Notebook {
    * **Usage**
    *
    * ```js
-   * await notebook.openImageUploader();
+   * await notebook.openImageUploader(insertLastParagraph = true);
    * ```
    */
-  async openImageUploader(insertAtCurrentBlock = false) {
-    this.addBlock('upload-image', undefined, insertAtCurrentBlock);
+  async openImageUploader(insertLastParagraph = true) {
+    this.addBlock('upload-image', undefined, insertLastParagraph);
     await expect(async () => {
       await expect(this.page.getByText('Add an image')).toBeVisible();
     }, `Embed Image modal didn't open`).toPass();
     await this.page.getByTestId('upload-file-tab').click();
+  }
+
+  /**
+   * Add Image to Notebook.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addImage({
+          method: 'link',
+          link: './__fixtures__/images/download.png',
+        });
+   * ```
+   */
+  async addImage(
+    option:
+      | { method: 'upload'; file: string }
+      | { method: 'link'; link: string }
+      | { method: 'replicate'; prompt: string }
+      | { method: 'unsplash'; prompt: string }
+      | { method: 'giphy'; prompt: string },
+    insertAtCurrentBlock = false
+  ) {
+    switch (option.method) {
+      case 'upload':
+        await this.openImageUploader(insertAtCurrentBlock);
+        const fileChooserPromise = this.page.waitForEvent('filechooser');
+        await this.page.getByText('Choose file').click();
+        const fileChooser = await fileChooserPromise;
+        await fileChooser.setFiles(option.file);
+        await expect(
+          this.page.getByTestId('notebook-image-block').locator('img')
+        ).toBeVisible();
+        break;
+      case 'link':
+        await test.step('Importing image through file explorer', async () => {
+          await this.openImageUploader(insertAtCurrentBlock);
+          await this.page.getByTestId('link-file-tab').click();
+          await this.page
+            .getByPlaceholder('Paste the image link here')
+            .fill(option.link);
+          await this.page.getByRole('button', { name: 'Insert image' }).click();
+          await expect(
+            this.page.getByTestId('notebook-image-block').locator('img')
+          ).toBeVisible();
+        });
+        break;
+      case 'replicate':
+        break;
+      case 'unsplash':
+        break;
+      case 'giphy':
+        break;
+      default:
+        this.addImage({
+          method: 'link',
+          link: './__fixtures__/images/download.png',
+        });
+    }
   }
 
   /**
