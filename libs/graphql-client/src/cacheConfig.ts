@@ -33,9 +33,12 @@ import { Session } from 'next-auth';
 
 const PUBLISHED_SNAPSHOT = PublishedVersionName.Published;
 
-const addNotebookToItsWorkspace = (cache: Cache, notebook: Pad) => {
+const addNotebookToItsWorkspace = (
+  cache: Cache,
+  { notebook, workspaceId }: { notebook: Pad; workspaceId: string | number }
+) => {
   cache.updateQuery<GetWorkspaceNotebooksQuery>(
-    { query: GetWorkspaceNotebooksDocument },
+    { query: GetWorkspaceNotebooksDocument, variables: { workspaceId } },
     (data) => {
       data?.pads.items.unshift(notebook as Pad);
       return data;
@@ -208,14 +211,23 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
           id: args.id,
         });
       },
-      createPad: (result, _args, cache) => {
-        addNotebookToItsWorkspace(cache, result.createPad as Pad);
+      createPad: (result, args, cache) => {
+        addNotebookToItsWorkspace(cache, {
+          notebook: result.createPad as Pad,
+          workspaceId: args.workspaceId,
+        });
       },
-      duplicatePad: (result, _args, cache) => {
-        addNotebookToItsWorkspace(cache, result.duplicatePad as Pad);
+      duplicatePad: (result, args, cache) => {
+        addNotebookToItsWorkspace(cache, {
+          notebook: result.duplicatePad as Pad,
+          workspaceId: args.targetWorkspace,
+        });
       },
-      importPad: (result, _args, cache) => {
-        addNotebookToItsWorkspace(cache, result.importPad as Pad);
+      importPad: (result, args, cache) => {
+        addNotebookToItsWorkspace(cache, {
+          notebook: result.importPad as Pad,
+          workspaceId: args.workspaceId,
+        });
       },
       createOrUpdateSnapshot(_result, { params: args }, cache) {
         if (typeof args.remoteState !== 'string') return;
