@@ -74,20 +74,20 @@ test('can move noteboks to workspace folders @workspace', async ({
 test('should display the initial notebooks @workspace', async ({
   randomFreeUser: { page, workspace, notebook },
 }) => {
-  const pads = await workspace.getPadList(true);
+  const workspaceNotebooks = await workspace.getPadList(true);
 
   // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
   process.env.CI || process.env.DECI_E2E
-    ? expect(pads).toMatchObject(
+    ? expect(workspaceNotebooks).toMatchObject(
         [
           'Welcome to Decipad!',
           'Starting a Business - Example Notebook',
           'Weekend Trip - Example Notebook',
         ]
-          .map((pad) => ({ name: pad }))
+          .map((workspaceNotebook) => ({ name: workspaceNotebook }))
           .sort(byName)
       )
-    : expect(pads).toMatchObject(
+    : expect(workspaceNotebooks).toMatchObject(
         [
           '[Template] Capitalisation table for seed founders',
           '[Template] Decipad Investor Update: Mar 2023',
@@ -104,7 +104,7 @@ test('should display the initial notebooks @workspace', async ({
           'Starting a Business - Example Notebook',
           'Weekend Trip - Example Notebook',
         ]
-          .map((pad) => ({ name: pad })) // Rename 'notebook' to 'pad'
+          .map((workspaceNotebook) => ({ name: workspaceNotebook })) // Rename 'notebook' to 'pad'
           .sort(byName)
       );
 
