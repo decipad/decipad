@@ -25,8 +25,8 @@ describe('normalizeTable', () => {
     ];
   });
 
-  it('should normalize a table', async () => {
-    await insertTableBelow(editor, [0], getAvailableIdentifier);
+  it('should normalize a table', () => {
+    insertTableBelow(editor, [0], getAvailableIdentifier);
 
     const tableEntry = getDefined(
       getNodeEntrySafe(editor, {

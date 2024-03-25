@@ -45,14 +45,14 @@ it('normalizes empty table', () => {
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toMatchInlineSnapshot(`
-    Array [
-      Object {
-        "children": Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+    [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "Table",
                   },
                 ],
@@ -63,14 +63,14 @@ it('normalizes empty table', () => {
             "id": undefined,
             "type": "table-caption",
           },
-          Object {
-            "children": Array [
-              Object {
-                "cellType": Object {
+          {
+            "children": [
+              {
+                "cellType": {
                   "kind": "string",
                 },
-                "children": Array [
-                  Object {
+                "children": [
+                  {
                     "text": "Column1",
                   },
                 ],
@@ -81,11 +81,11 @@ it('normalizes empty table', () => {
             "id": "id-3",
             "type": "tr",
           },
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
@@ -125,14 +125,14 @@ it('inserts tds and ths if needed', () => {
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toMatchInlineSnapshot(`
-    Array [
-      Object {
-        "children": Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+    [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "Table",
                   },
                 ],
@@ -142,14 +142,14 @@ it('inserts tds and ths if needed', () => {
             ],
             "type": "table-caption",
           },
-          Object {
-            "children": Array [
-              Object {
-                "cellType": Object {
+          {
+            "children": [
+              {
+                "cellType": {
                   "kind": "string",
                 },
-                "children": Array [
-                  Object {
+                "children": [
+                  {
                     "text": "Column1",
                   },
                 ],
@@ -159,11 +159,11 @@ it('inserts tds and ths if needed', () => {
             ],
             "type": "tr",
           },
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
@@ -207,14 +207,14 @@ it('removes strange types of nodes inside a table', () => {
   normalizeEditor(editor, { force: true });
 
   expect(editor.children).toMatchInlineSnapshot(`
-    Array [
-      Object {
-        "children": Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+    [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "Table",
                   },
                 ],
@@ -225,14 +225,14 @@ it('removes strange types of nodes inside a table', () => {
             "id": undefined,
             "type": "table-caption",
           },
-          Object {
-            "children": Array [
-              Object {
-                "cellType": Object {
+          {
+            "children": [
+              {
+                "cellType": {
                   "kind": "string",
                 },
-                "children": Array [
-                  Object {
+                "children": [
+                  {
                     "text": "Column1",
                   },
                 ],
@@ -243,11 +243,11 @@ it('removes strange types of nodes inside a table', () => {
             "id": "id-9",
             "type": "tr",
           },
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
@@ -330,14 +330,14 @@ it('makes all rows the same size as header row', () => {
   normalizeEditor(editor, { force: true });
 
   expect(editor.children).toMatchInlineSnapshot(`
-    Array [
-      Object {
-        "children": Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+    [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "Table",
                   },
                 ],
@@ -346,25 +346,25 @@ it('makes all rows the same size as header row', () => {
             ],
             "type": "table-caption",
           },
-          Object {
-            "children": Array [
-              Object {
-                "cellType": Object {
+          {
+            "children": [
+              {
+                "cellType": {
                   "kind": "string",
                 },
-                "children": Array [
-                  Object {
+                "children": [
+                  {
                     "text": "Column1",
                   },
                 ],
                 "type": "th",
               },
-              Object {
-                "cellType": Object {
+              {
+                "cellType": {
                   "kind": "string",
                 },
-                "children": Array [
-                  Object {
+                "children": [
+                  {
                     "text": "Column2",
                   },
                 ],
@@ -373,19 +373,19 @@ it('makes all rows the same size as header row', () => {
             ],
             "type": "tr",
           },
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
                 "type": "td",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
@@ -395,19 +395,19 @@ it('makes all rows the same size as header row', () => {
             ],
             "type": "tr",
           },
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
                 "type": "td",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
@@ -507,14 +507,14 @@ it('makes th and td elements contain only text elements', () => {
   normalizeEditor(editor, { force: true });
 
   expect(editor.children).toMatchInlineSnapshot(`
-    Array [
-      Object {
-        "children": Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+    [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "Table",
                   },
                 ],
@@ -523,25 +523,25 @@ it('makes th and td elements contain only text elements', () => {
             ],
             "type": "table-caption",
           },
-          Object {
-            "children": Array [
-              Object {
-                "cellType": Object {
+          {
+            "children": [
+              {
+                "cellType": {
                   "kind": "string",
                 },
-                "children": Array [
-                  Object {
+                "children": [
+                  {
                     "text": "colName11",
                   },
                 ],
                 "type": "th",
               },
-              Object {
-                "cellType": Object {
+              {
+                "cellType": {
                   "kind": "string",
                 },
-                "children": Array [
-                  Object {
+                "children": [
+                  {
                     "text": "colName2",
                   },
                 ],
@@ -550,19 +550,19 @@ it('makes th and td elements contain only text elements', () => {
             ],
             "type": "tr",
           },
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "value 1.1value 1.2",
                   },
                 ],
                 "type": "td",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
@@ -572,19 +572,19 @@ it('makes th and td elements contain only text elements', () => {
             ],
             "type": "tr",
           },
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "value 2.1",
                   },
                 ],
                 "type": "td",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "value 2.2",
                   },
                 ],
@@ -639,14 +639,14 @@ it('makes table have at least one row', () => {
   normalizeEditor(editor, { force: true });
 
   expect(editor.children).toMatchInlineSnapshot(`
-    Array [
-      Object {
-        "children": Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+    [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "Table",
                   },
                 ],
@@ -655,25 +655,25 @@ it('makes table have at least one row', () => {
             ],
             "type": "table-caption",
           },
-          Object {
-            "children": Array [
-              Object {
-                "cellType": Object {
+          {
+            "children": [
+              {
+                "cellType": {
                   "kind": "string",
                 },
-                "children": Array [
-                  Object {
+                "children": [
+                  {
                     "text": "colName11",
                   },
                 ],
                 "type": "th",
               },
-              Object {
-                "cellType": Object {
+              {
+                "cellType": {
                   "kind": "string",
                 },
-                "children": Array [
-                  Object {
+                "children": [
+                  {
                     "text": "colName2",
                   },
                 ],
@@ -682,20 +682,20 @@ it('makes table have at least one row', () => {
             ],
             "type": "tr",
           },
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
                 "id": "id-16",
                 "type": "td",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
@@ -758,14 +758,14 @@ it('normalizes caption, th and td elements to contain only valid characters', ()
   normalizeEditor(editor, { force: true });
 
   expect(editor.children).toMatchInlineSnapshot(`
-    Array [
-      Object {
-        "children": Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+    [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "caption",
                   },
                 ],
@@ -775,14 +775,14 @@ it('normalizes caption, th and td elements to contain only valid characters', ()
             ],
             "type": "table-caption",
           },
-          Object {
-            "children": Array [
-              Object {
-                "cellType": Object {
+          {
+            "children": [
+              {
+                "cellType": {
                   "kind": "string",
                 },
-                "children": Array [
-                  Object {
+                "children": [
+                  {
                     "text": "colName1",
                   },
                 ],
@@ -791,11 +791,11 @@ it('normalizes caption, th and td elements to contain only valid characters', ()
             ],
             "type": "tr",
           },
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
@@ -804,11 +804,11 @@ it('normalizes caption, th and td elements to contain only valid characters', ()
             ],
             "type": "tr",
           },
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
@@ -875,22 +875,22 @@ it('creates caption formulas when missing', () => {
   normalizeEditor(editor, { force: true });
 
   expect(editor.children).toMatchInlineSnapshot(`
-    Array [
-      Object {
-        "children": Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+    [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "caption",
                   },
                 ],
                 "type": "table-var-name",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
@@ -901,14 +901,14 @@ it('creates caption formulas when missing', () => {
             ],
             "type": "table-caption",
           },
-          Object {
-            "children": Array [
-              Object {
-                "cellType": Object {
+          {
+            "children": [
+              {
+                "cellType": {
                   "kind": "table-formula",
                 },
-                "children": Array [
-                  Object {
+                "children": [
+                  {
                     "text": "colName1",
                   },
                 ],
@@ -918,11 +918,11 @@ it('creates caption formulas when missing', () => {
             ],
             "type": "tr",
           },
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
@@ -931,11 +931,11 @@ it('creates caption formulas when missing', () => {
             ],
             "type": "tr",
           },
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
