@@ -31,7 +31,7 @@ async function getRequestData(
   const { referer } = getDefined(event.headers);
 
   if (!referer) {
-    throw Boom.badRequest('redirect_uri not present in query parameters');
+    throw Boom.badRequest('no referer header in request');
   }
 
   const data = await tables();
