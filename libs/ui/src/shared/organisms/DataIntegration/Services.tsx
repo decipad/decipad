@@ -5,7 +5,6 @@ import {
   useDeleteExternalDataMutation,
   useGetExternalDataSourcesWorkspaceQuery,
 } from '@decipad/graphql-client';
-import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { Close, Notion } from 'libs/ui/src/icons';
 import { cssVar, p12Regular, p14Medium } from 'libs/ui/src/primitives';
