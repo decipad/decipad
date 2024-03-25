@@ -1,7 +1,7 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { Notebook as NotebookEditor } from '@decipad/notebook';
 import { RemoteComputer } from '@decipad/remote-computer';
-import { FC, useEffect, useRef, useState } from 'react';
+import { FC, useEffect } from 'react';
 import { useNotebookStateAndActions } from './hooks';
 import { useNotebookTitleChange, useSetWorkspaceQuota } from './Editor.helpers';
 import { useRouteParams } from 'typesafe-routes/react-router';
@@ -51,29 +51,6 @@ const AppEditor: FC<EditorProps> = ({
   );
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
-
-  const [pageTitle, setPageTitle] = useState<string>(
-    actions.notebook?.name ?? 'New Notebook'
-  );
-
-  const intervalRef = useRef<NodeJS.Timeout>();
-
-  useEffect(() => {
-    // set an interval to update the title
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
-
-    intervalRef.current = setInterval(() => {
-      setPageTitle(actions.notebook?.name ?? 'New Notebook');
-    }, 1000);
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [actions.notebook?.name]);
 
   return (
     <Frame
