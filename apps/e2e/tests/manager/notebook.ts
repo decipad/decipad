@@ -1332,7 +1332,7 @@ export class Notebook {
    *
    */
   async returnToWorkspace() {
-    this.page.getByTestId('go-to-workspace').click();
+    await this.page.getByTestId('go-to-workspace').click();
     await expect(this.page.getByTestId('new-notebook')).toBeVisible();
   }
 
