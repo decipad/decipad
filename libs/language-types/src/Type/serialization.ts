@@ -25,8 +25,8 @@ export function serializeType(type: Type | SerializedType): SerializedType {
       return {
         kind: 'tree',
         columnTypes: getDefined(
-          type.columnTypes,
-          'tree should have columnTypes'
+          type.tree,
+          'tree should have tree columnTypes'
         ).map((t) => serializeType(t)),
         columnNames: getDefined(
           type.columnNames,

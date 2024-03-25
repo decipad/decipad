@@ -19,6 +19,13 @@ export const DataView: InteractiveLanguageElement = {
     );
     console.log('AAABBB outputValueAssign', outputValueAssign);
 
-    return [...shadowValueAssign, ...outputValueAssign];
+    const fullProgram = [...shadowValueAssign, ...outputValueAssign];
+
+    console.log(
+      'AAABBB fullProgram defs',
+      fullProgram.map((block) => block.definesVariable)
+    );
+
+    return fullProgram;
   },
 };

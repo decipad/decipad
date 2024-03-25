@@ -322,7 +322,6 @@ export const tree = ({ columnTypes, columnNames }: BuildTreeArgs) => {
   return produce(new Type(), (t) => {
     t.tree = columnTypes;
     t.columnNames = columnNames;
-    t.columnTypes = columnTypes;
   });
 };
 

@@ -106,7 +106,7 @@ const validate: Validate = <
       ) as T;
     }
     case 'table': {
-      const columnValues = getArray(value as Result.ResultTable);
+      const columnValues = getArray(value);
       if (columnValues.length !== type.columnTypes.length) {
         console.log('columnValues', columnValues);
         throw new Error(
@@ -126,8 +126,8 @@ const validate: Validate = <
       break;
     }
     case 'row': {
-      zip(type.rowCellTypes, getArray(value as Result.ResultRow)).forEach(
-        ([type, value]) => validate(type, value)
+      zip(type.rowCellTypes, getArray(value)).forEach(([type, value]) =>
+        validate(type, value)
       );
       break;
     }
@@ -140,7 +140,11 @@ const validate: Validate = <
       break;
     }
     case 'function': {
-      getTrue(value instanceof Value.FunctionValue, 'expected no value');
+      getTrue(value instanceof Value.FunctionValue, 'expected function value');
+      break;
+    }
+    case 'tree': {
+      getTrue(value instanceof Value.Tree, 'expected tree value');
       break;
     }
   }
