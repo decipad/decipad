@@ -1,4 +1,4 @@
-import { DashboardWorkspaceFragment } from '@decipad/graphql-client';
+import { ShallowWorkspaceFragment } from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { Outlet, useNavigate } from 'react-router-dom';
@@ -7,7 +7,7 @@ import { Modal, TabsList, TabsRoot, TabsTrigger } from '../../../shared';
 
 type EditDataConnectionsModalProps = {
   readonly onClose: () => void;
-  readonly currentWorkspace: DashboardWorkspaceFragment;
+  readonly currentWorkspace: ShallowWorkspaceFragment;
 };
 
 export const EditDataConnectionsModal: React.FC<
