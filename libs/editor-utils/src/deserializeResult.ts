@@ -117,6 +117,5 @@ export const deserializeResult = <T extends Result.Result>(
       getDefined(replaceValue ?? value)
     ) as T;
   }
-  // TypeScript is confused from this point on...
-  return result as unknown as Result.Result;
+  return result;
 };

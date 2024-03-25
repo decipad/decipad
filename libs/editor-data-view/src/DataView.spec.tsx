@@ -286,24 +286,6 @@ const runWithLayoutData = async ({
   return new Promise<ReturnType<typeof useDataViewLayoutData>>((resolve) => {
     let count = waitForCallbackCount;
     render(
-<<<<<<< HEAD
-      <WithProviders computer={computer} editor={editor}>
-        <WithLayoutDataHook
-          blockId={blockId}
-          tableName={tableName}
-          columns={columns}
-          aggregationTypes={aggregationTypes}
-          preventExpansion={false}
-          expandedGroups={expandedGroups}
-          onLayoutDataResultChange={(r) => {
-            count -= 1;
-            if (count === 0) {
-              resolve(r);
-            }
-          }}
-        ></WithLayoutDataHook>
-      </WithProviders>
-=======
       <AnnotationsContext.Provider
         value={{
           annotations: [],
@@ -315,10 +297,10 @@ const runWithLayoutData = async ({
       >
         <WithProviders computer={computer} editor={editor}>
           <WithLayoutDataHook
+            blockId={blockId}
             tableName={tableName}
             columns={columns}
             aggregationTypes={aggregationTypes}
-            roundings={[]}
             preventExpansion={false}
             expandedGroups={expandedGroups}
             onLayoutDataResultChange={(r) => {
@@ -327,11 +309,9 @@ const runWithLayoutData = async ({
                 resolve(r);
               }
             }}
-            filters={[]}
           ></WithLayoutDataHook>
         </WithProviders>
       </AnnotationsContext.Provider>
->>>>>>> main
     );
   });
 };
