@@ -11,11 +11,34 @@ import { type Realm } from '../interpreter';
 
 const treeToTableType = (_realm: Realm, source: Type): Type => {
   const columnTypes = getDefined(source.tree);
-  const columnNames = getDefined(source.columnNames);
+  const columnNames = fixColumnNames(getDefined(source.columnNames));
   return t.table({
     indexName: columnNames[0],
     columnNames,
     columnTypes,
+  });
+};
+
+const blindlyFixColumnName = (name: string): string => {
+  const match = name.match(/.*(_[0-9]+)$/);
+  if (match && match[1]) {
+    return name.slice(0, name.indexOf(match[1]));
+  }
+  return name;
+};
+
+const fixColumnNames = (columnNames: string[]): string[] => {
+  const existingColumnNames = new Set<string>();
+  return columnNames.map((name) => {
+    const firstProposal = blindlyFixColumnName(name);
+    let tryProposal = firstProposal;
+    let iteration = 0;
+    while (existingColumnNames.has(tryProposal)) {
+      iteration += 1;
+      tryProposal = `${firstProposal}_${iteration}`;
+    }
+    existingColumnNames.add(tryProposal);
+    return tryProposal;
   });
 };
 
@@ -93,7 +116,7 @@ const treeToTableValue = async (
         col.map((cell) => Value.fromJS(cell as Value.FromJSArg))
       )
     ),
-    getDefined(sourceType.columnNames)
+    fixColumnNames(getDefined(sourceType.columnNames))
   );
 };
 
