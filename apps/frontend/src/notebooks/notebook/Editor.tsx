@@ -1,7 +1,7 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { Notebook as NotebookEditor } from '@decipad/notebook';
 import { RemoteComputer } from '@decipad/remote-computer';
-import { FC, useEffect } from 'react';
+import { FC, useEffect, useRef } from 'react';
 import { useNotebookStateAndActions } from './hooks';
 import { useNotebookTitleChange, useSetWorkspaceQuota } from './Editor.helpers';
 import { useRouteParams } from 'typesafe-routes/react-router';
@@ -53,13 +53,21 @@ const AppEditor: FC<EditorProps> = ({
 
   const pageTitle = `${actions.notebook?.name ?? 'New Notebook'} | Decipad`;
 
+  const intervalRef = useRef<ReturnType<typeof setInterval> | undefined>(
+    undefined
+  );
+
   useEffect(() => {
+    clearInterval(intervalRef.current);
+
     // ugly hack to update the document title
     const intv = setInterval(() => {
       document.title = pageTitle;
     }, 1000);
 
-    return () => clearInterval(intv);
+    intervalRef.current = intv;
+
+    return () => clearInterval(intervalRef.current);
   }, [pageTitle]);
 
   return (
