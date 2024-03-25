@@ -176,9 +176,11 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger>
         <Styles.Trigger>
-          {isFetching
-            ? 'Loading Databases...'
-            : databaseName ?? 'Choose Database'}
+          {isFetching ? (
+            <LoadingIndicator />
+          ) : (
+            databaseName ?? 'Choose Database'
+          )}
         </Styles.Trigger>
       </Popover.Trigger>
       <Popover.Content>
@@ -310,7 +312,7 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
         <p css={p13Bold}>
           Connect a Notion Database from a Workspace Connection.
         </p>
-        <Suspense fallback={<LoadingIndicator />}>
+        <Suspense>
           <WorkspaceNotionConnections {...props} />
         </Suspense>
         <NotionPrivateDatabases {...props} />
