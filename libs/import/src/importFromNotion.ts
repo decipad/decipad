@@ -39,7 +39,7 @@ function richTextToString(richText: Array<RichTextItemResponse>): string {
       continue;
     }
 
-    title += text.text.content;
+    title += text.plain_text;
   }
 
   return title;
@@ -68,7 +68,7 @@ function userToString(
     return user.name ?? 'Robot';
   }
 
-  return user.name ?? user.person.email ?? 'Person';
+  return user.name ?? user.person.email ?? '';
 }
 
 export function importDatabases(
@@ -118,7 +118,7 @@ function getValue(
     case 'checkbox':
       return String(object.checkbox);
     case 'rich_text':
-      return object.rich_text.at(0)?.plain_text ?? 'rich_text';
+      return richTextToString(object.rich_text);
     case 'select':
       return object.select?.name ?? '';
     case 'status':

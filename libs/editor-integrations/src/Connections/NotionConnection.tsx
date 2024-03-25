@@ -1,4 +1,4 @@
-import { FC, Suspense, useEffect, useRef, useState } from 'react';
+import { FC, Suspense, useEffect, useState } from 'react';
 import { ConnectionProps } from './types';
 import {
   useExecutionContext,
