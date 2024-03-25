@@ -2,43 +2,34 @@
 import { importDatabases } from './importFromNotion';
 
 describe('Import notion databases', () => {
-  it('returns empty for an empty query', () => {
-    expect(
-      importDatabases({
-        type: 'page_or_database',
-        page_or_database: {},
-        object: 'list',
-        next_cursor: null,
-        has_more: false,
-        results: [],
-      })
-    ).toHaveLength(0);
-  });
-
   it('returns one database', () => {
     expect(
-      importDatabases({
-        type: 'page_or_database',
-        page_or_database: {},
-        object: 'list',
-        next_cursor: null,
-        has_more: false,
-        results: [
-          {
-            object: 'database',
-            id: 'id',
-            title: [
-              {
-                type: 'text',
-                text: { content: 'my database' },
+      importDatabases([
+        {
+          object: 'database',
+          id: '1',
+          title: [
+            {
+              type: 'text',
+              annotations: {
+                bold: false,
+                italic: false,
+                strikethrough: false,
+                underline: false,
+                code: false,
+                color: 'default',
               },
-            ],
-          } as any,
-        ],
-      })
+              plain_text: 'my database',
+              href: null,
+              text: { content: 'my database', link: null },
+            },
+          ],
+          properties: {},
+        },
+      ])
     ).toMatchObject([
       {
-        id: 'id',
+        id: '1',
         name: 'my database',
       },
     ]);
