@@ -99,7 +99,7 @@ export const isFunction = checker(async (me: Type) => {
 });
 
 export const isTable = checker(async (me: Type) => {
-  if (me.columnNames != null && me.columnTypes != null) {
+  if (me.columnNames != null && me.columnTypes != null && me.tree == null) {
     return me;
   } else {
     return me.expected('table');

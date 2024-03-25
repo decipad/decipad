@@ -329,6 +329,8 @@ export const tree: FullBuiltinSpec = {
         return aggregations;
       }
 
+      console.log('AAABBB FUNCTOR building Tree type');
+
       return buildType.tree({
         columnTypes,
         columnNames,

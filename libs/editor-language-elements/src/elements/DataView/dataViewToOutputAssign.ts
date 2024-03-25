@@ -1,13 +1,18 @@
 import { DataViewElement } from '@decipad/editor-types';
-import { Program, getExprRef } from '@decipad/remote-computer';
+import { Program, shadowExprRef } from '@decipad/remote-computer';
 import { parseElementAsVariableAssignment } from '../../utils/parseElementAsVariableAssignment';
+import { getNodeString } from '@udecode/plate-common';
 
 export const dataViewToOutputAssign = (dataView: DataViewElement): Program =>
-  parseElementAsVariableAssignment(dataView.id, getExprRef(dataView.id), {
-    type: 'directive',
-    args: [
-      'as',
-      { type: 'ref', args: [`${dataView.id}_shadow`] },
-      { type: 'ref', args: ['table'] },
-    ],
-  });
+  parseElementAsVariableAssignment(
+    dataView.id,
+    getNodeString(dataView.children[0].children[0]),
+    {
+      type: 'directive',
+      args: [
+        'as',
+        { type: 'ref', args: [shadowExprRef(dataView.id)] },
+        { type: 'ref', args: ['table'] },
+      ],
+    }
+  );

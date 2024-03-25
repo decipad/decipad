@@ -13,6 +13,12 @@ export const DataView: InteractiveLanguageElement = {
     const shadowValueAssign: Program = dataViewShadowValueAssign(element);
     const outputValueAssign: Program = dataViewToOutputAssign(element);
 
+    console.log(
+      'AAABBB outputValueAssign var name',
+      outputValueAssign[0].definesVariable
+    );
+    console.log('AAABBB outputValueAssign', outputValueAssign);
+
     return [...shadowValueAssign, ...outputValueAssign];
   },
 };
