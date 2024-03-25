@@ -23,7 +23,6 @@ import {
   NotebookStatusDropdown,
   NotebookTopbar,
   TColorStatus,
-  TopbarPlaceholder,
   UndoButtons,
   p13Medium,
 } from '@decipad/ui';
@@ -119,10 +118,6 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
     userWorkspaces: meta.data?.workspaces ?? [],
     isSharedNotebook: data?.myPermissionType == null,
   });
-
-  if (!meta.data?.getPadById) {
-    return <TopbarPlaceholder />;
-  }
 
   const isReadOnly = Boolean(docsync?.isReadOnly);
   const notebookName = data?.name ?? 'Untitled';
