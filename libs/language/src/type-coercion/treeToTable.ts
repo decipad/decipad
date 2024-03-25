@@ -58,7 +58,6 @@ const treeToColumnsValue = async (
     const nextColumnsType = produce(sourceType, (sourceType) => {
       sourceType.tree = getDefined(sourceType.tree).slice(1);
       sourceType.columnNames = getDefined(sourceType.columnNames).slice(1);
-      sourceType.columnTypes = getDefined(sourceType.columnTypes).slice(1);
     });
     // eslint-disable-next-line no-await-in-loop
     nextColumns = concatenateColumnsArray(
@@ -69,7 +68,7 @@ const treeToColumnsValue = async (
   }
   const firstNextColumn = nextColumns[0];
   if (firstNextColumn) {
-    while (firstNextColumn.length < thisColumn.length) {
+    while (firstNextColumn.length > thisColumn.length) {
       thisColumn.push(sourceValue.root);
     }
   }
@@ -88,7 +87,6 @@ const treeToTableValue = async (
 
   // we have to remove the first column because it's the root, which only has Unknown values
   const columns = (await treeToColumnsValue(sourceType, sourceValue)).slice(1);
-  console.log('columns:', columns);
   return Value.Table.fromNamedColumns(
     columns.map((col) =>
       Value.Column.fromValues(

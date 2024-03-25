@@ -1,10 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import {
-  Type,
-  Value,
-  RuntimeError,
-  serializeType,
-} from '@decipad/language-types';
+import { Type, Value, RuntimeError } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { singular } from '@decipad/language-utils';
 import { columnToTable } from './columnToTable';
@@ -21,17 +16,16 @@ export const coerceValue = async (
 ): Promise<Value.Value> => {
   const target = normalizeTarget(_target);
   if (target === 'table') {
-    const sourceSerType = serializeType(sourceType);
-    if (sourceSerType.kind === 'table') {
-      console.log('AAABBBB converting from TABLE');
-      return sourceValue;
-    }
-    if (await sourceType.isColumn()) {
+    if (!(await sourceType.isColumn()).errorCause) {
       return columnToTable.value(realm, sourceType, sourceValue);
     }
-    if (await sourceType.isTree()) {
+    if (!(await sourceType.isTree()).errorCause) {
       console.log('AAABBBB converting from TREE');
       return treeToTable.value(realm, sourceType, sourceValue);
+    }
+    if (!(await sourceType.isTable()).errorCause) {
+      console.log('AAABBBB converting from TABLE');
+      return sourceValue;
     }
     throw new RuntimeError(
       `Don't know how to convert non-column or non-tree value to ${target}`

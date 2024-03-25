@@ -160,14 +160,13 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
   realm,
   root
 ): Promise<Value.Value> => {
+  console.log('asDirective getValue');
   const [, expression, unitsExpression] = root.args;
   const expressionType = realm.getTypeAt(expression);
   const expressionValue = await evaluate(realm, expression);
-  const sourceUnits = inlineUnitAliases(
-    (await expressionType.reducedToLowest()).unit
-  );
 
   if (representsPercentage(unitsExpression)) {
+    console.log('asDirective getValue representsPercentage');
     return Dimension.automapValues(
       realm.utils,
       [expressionType],
@@ -192,6 +191,11 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
 
   // type coercions
   if (targetUnit != null && isTypeCoercion(targetUnit)) {
+    console.log(
+      'asDirective getValue going to coerceValue from',
+      expressionType,
+      expressionValue
+    );
     return coerceValue(
       realm,
       expressionType,
@@ -201,7 +205,6 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
   }
 
   const returnExpressionType = realm.getTypeAt(root);
-
   const targetUnitsEvalResult = await evaluate(realm, unitsExpression);
   const targetUnitsData = getInstanceof(
     await targetUnitsEvalResult.getData(),
@@ -221,6 +224,10 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
     inlineUnitAliases(returnExpressionType.unit)
   );
   const conversionRate = targetMultiplierConversionRate.mul(returnTypeDivider);
+
+  const sourceUnits = inlineUnitAliases(
+    (await expressionType.reducedToLowest()).unit
+  );
 
   return Dimension.automapValues(
     realm.utils,

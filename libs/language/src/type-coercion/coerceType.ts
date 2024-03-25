@@ -15,8 +15,7 @@ export const coerceType = async (
 ): Promise<Type> => {
   const target = normalizeTarget(_target);
   if (target === 'table') {
-    const sourceSerType = serializeType(source);
-    if (sourceSerType.kind === 'table') {
+    if (!(await source.isTable()).errorCause) {
       return source;
     }
     if (!(await source.isColumn()).errorCause) {
