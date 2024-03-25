@@ -1,4 +1,4 @@
-const domConfig = require('../../jest-dom.swc.config');
+const domConfig = require('../../jest-dom.config');
 
 module.exports = {
   ...domConfig,
