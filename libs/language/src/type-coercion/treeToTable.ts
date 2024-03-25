@@ -1,4 +1,4 @@
-import { getDefined } from '@decipad/utils';
+import { getDefined, produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import {
   Result,
@@ -19,10 +19,10 @@ const treeToTableType = (_realm: Realm, source: Type): Type => {
   });
 };
 
-const concatenateColumns = async (
+const concatenateColumns = (
   col1: Result.OneResult[] | undefined,
   col2: Result.OneResult[] | undefined
-): Promise<Result.OneResult[]> => {
+): Result.OneResult[] => {
   if (!col1 && !col2) {
     return [];
   }
@@ -35,25 +35,46 @@ const concatenateColumns = async (
   return col1.concat(col2);
 };
 
-const concatenateColumnsArray = async (
+const concatenateColumnsArray = (
   cols1: Result.OneResult[][],
   cols2: Result.OneResult[][]
-): Promise<Result.OneResult[][]> => {
+): Result.OneResult[][] => {
   const maxIndex = Math.max(cols1.length, cols2.length);
   const cols: Result.OneResult[][] = [];
   for (let colIndex = 0; colIndex < maxIndex; colIndex++) {
-    // eslint-disable-next-line no-await-in-loop
-    const resultingCol = await concatenateColumns(
-      cols1[colIndex],
-      cols2[colIndex]
-    );
+    const resultingCol = concatenateColumns(cols1[colIndex], cols2[colIndex]);
     cols.push(resultingCol);
   }
   return cols;
 };
 
-const internalTreeValueToColumns = (tree: Value.Tree): Result.OneResult[][] => {
-  return [[tree.root], ...tree.children.map(internalTreeValueToColumns)];
+const treeToColumnsValue = async (
+  sourceType: Type,
+  sourceValue: Value.Tree
+): Promise<Result.OneResult[][]> => {
+  const thisColumn: Result.OneResult[] = [sourceValue.root];
+  let nextColumns: Result.OneResult[][] = [];
+  for (const child of sourceValue.children) {
+    const nextColumnsType = produce(sourceType, (sourceType) => {
+      sourceType.tree = getDefined(sourceType.tree).slice(1);
+      sourceType.columnNames = getDefined(sourceType.columnNames).slice(1);
+      sourceType.columnTypes = getDefined(sourceType.columnTypes).slice(1);
+    });
+    // eslint-disable-next-line no-await-in-loop
+    nextColumns = concatenateColumnsArray(
+      nextColumns,
+      // eslint-disable-next-line no-await-in-loop
+      await treeToColumnsValue(nextColumnsType, child)
+    );
+  }
+  const firstNextColumn = nextColumns[0];
+  if (firstNextColumn) {
+    while (firstNextColumn.length < thisColumn.length) {
+      thisColumn.push(sourceValue.root);
+    }
+  }
+
+  return [thisColumn, ...nextColumns];
 };
 
 const treeToTableValue = async (
@@ -64,15 +85,10 @@ const treeToTableValue = async (
   if (!Value.isTreeValue(sourceValue)) {
     throw new RuntimeError('Expected tree');
   }
-  let columns: Result.OneResult[][] = [];
-  for (const child of sourceValue.children) {
-    // eslint-disable-next-line no-await-in-loop
-    columns = await concatenateColumnsArray(
-      columns,
-      internalTreeValueToColumns(child)
-    );
-  }
 
+  // we have to remove the first column because it's the root, which only has Unknown values
+  const columns = (await treeToColumnsValue(sourceType, sourceValue)).slice(1);
+  console.log('columns:', columns);
   return Value.Table.fromNamedColumns(
     columns.map((col) =>
       Value.Column.fromValues(

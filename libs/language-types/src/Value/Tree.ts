@@ -34,7 +34,7 @@ export class Tree implements Value {
     root: OneResult,
     children: Tree[],
     columns: TreeColumn[],
-    originalCardinality: number
+    originalCardinality: number = 1
   ) {
     return new Tree(root, children, columns, originalCardinality);
   }
