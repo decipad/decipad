@@ -1,7 +1,7 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { Notebook as NotebookEditor } from '@decipad/notebook';
 import { RemoteComputer } from '@decipad/remote-computer';
-import { FC, useEffect } from 'react';
+import { FC, useEffect, useMemo } from 'react';
 import { useNotebookStateAndActions } from './hooks';
 import { useNotebookTitleChange, useSetWorkspaceQuota } from './Editor.helpers';
 import { useRouteParams } from 'typesafe-routes/react-router';
@@ -45,18 +45,20 @@ const AppEditor: FC<EditorProps> = ({
   }, [actions.error, setError]);
   useSetWorkspaceQuota(actions.notebook?.workspace);
 
-  const { onNotebookTitleChange, currentTitle } = useNotebookTitleChange(
+  const { onNotebookTitleChange } = useNotebookTitleChange(
     notebookId,
     actions.notebook?.name
   );
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
+  const pageTitle = useMemo(() => actions.notebook?.name, [actions.notebook]);
+
   return (
     <Frame
       Heading="h1"
       suspenseFallback={null}
-      title={currentTitle ?? 'New Notebook'}
+      title={pageTitle ?? 'New Notebook'}
     >
       <ExternalDataSourcesContextProvider provider={actions.externalData}>
         <EditorStylesContext.Provider value={{ color: actions.iconColor }}>

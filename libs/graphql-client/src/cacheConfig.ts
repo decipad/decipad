@@ -78,10 +78,10 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
       return data.snapshotName ?? null;
     },
     PagedResult(data) {
-      return null;
+      return data.count?.toString() ?? null;
     },
     PagedPadResult(data) {
-      return null;
+      return data.count?.toString() ?? null;
     },
   },
   optimistic: {
@@ -117,27 +117,27 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
       };
       return value;
     },
-    updatePad(args) {
-      //
-      // Very ugly,
-      // The reason we do this is because args.pad can include nulls.
-      // but `updatePad` cannot accept nulls, but only undefineds.
-      //
-      // Hence the weird null chaining to undefined.
-      //
+    // updatePad(args) {
+    //   //
+    //   // Very ugly,
+    //   // The reason we do this is because args.pad can include nulls.
+    //   // but `updatePad` cannot accept nulls, but only undefineds.
+    //   //
+    //   // Hence the weird null chaining to undefined.
+    //   //
 
-      return {
-        __typename: 'Pad',
-        canPublicDuplicate: args.pad.canPublicDuplicate ?? undefined,
-        name: args.pad.name ?? undefined,
-        icon: args.pad.icon ?? undefined,
-        tags: args.pad.tags ?? undefined,
-        status: args.pad.status ?? undefined,
-        archived: args.pad.archived ?? undefined,
-        isTemplate: args.pad.isTemplate ?? undefined,
-        section_id: args.pad.section_id ?? undefined,
-      };
-    },
+    //   return {
+    //     __typename: 'Pad',
+    //     canPublicDuplicate: args.pad.canPublicDuplicate ?? undefined,
+    //     name: args.pad.name ?? undefined,
+    //     icon: args.pad.icon ?? undefined,
+    //     tags: args.pad.tags ?? undefined,
+    //     status: args.pad.status ?? undefined,
+    //     archived: args.pad.archived ?? undefined,
+    //     isTemplate: args.pad.isTemplate ?? undefined,
+    //     section_id: args.pad.section_id ?? undefined,
+    //   };
+    // },
   },
   resolvers: {
     PadSnapshot: {
