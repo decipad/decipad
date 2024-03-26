@@ -3,7 +3,6 @@
   "name": "decipad",
   "version": "2.9.39-beta",
   "license": "UNLICENSED",
-  "type": "module",
   "workspaces": [
     "apps/backend",
     "apps/docs",
