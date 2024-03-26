@@ -120,8 +120,6 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
     isSharedNotebook: data?.myPermissionType == null,
   });
 
-  console.log('meta', data);
-
   if (!data) {
     return <TopbarPlaceholder />;
   }
