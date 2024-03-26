@@ -36,7 +36,6 @@
         "libs/backend-code-assistant/src/index.ts"
       ],
       "@decipad/backend-config": ["libs/backend-config/src/index.ts"],
-      "@decipad/shared-config": ["libs/shared-config/src/index.ts"],
       "@decipad/backend-external-db": ["libs/backend-external-db/src/index.ts"],
       "@decipad/backend-notebook": ["libs/backend-notebook/src/index.ts"],
       "@decipad/backend-notebook-assistant": [
@@ -156,6 +155,7 @@
       "@decipad/services/users": ["libs/services/src/users"],
       "@decipad/services/utils": ["libs/services/src/utils"],
       "@decipad/services/workspaces": ["libs/services/src/workspaces"],
+      "@decipad/shared-config": ["libs/shared-config/src/index.ts"],
       "@decipad/slate-yjs": ["libs/slate-yjs/src/index.ts"],
       "@decipad/support": ["libs/support/src/index.ts"],
       "@decipad/sync-connection-lambdas": [

@@ -6,9 +6,8 @@
   "prefix": "backend-tests",
   "targets": {
     "lint": {
-      "executor": "@nx/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": ["apps/backend-tests/src/**/*.ts"],
         "maxWarnings": 0
       }
     },
@@ -17,7 +16,8 @@
       "outputs": ["{workspaceRoot}/coverage/apps/backend-tests"],
       "options": {
         "jestConfig": "apps/backend-tests/jest.config.js",
-        "codeCoverage": false
+        "codeCoverage": false,
+        "passWithNoTests": false
       }
     },
     "typecheck": {

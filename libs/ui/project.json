@@ -5,9 +5,8 @@
   "projectType": "library",
   "targets": {
     "lint": {
-      "executor": "@nx/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": ["libs/ui/**/*.{ts,tsx,js,jsx}"],
         "maxWarnings": 0
       }
     },
@@ -15,7 +14,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage"],
       "options": {
-        "jestConfig": "libs/ui/jest.config.js"
+        "jestConfig": "libs/ui/jest.config.js",
+        "passWithNoTests": false
       }
     },
     "typecheck": {

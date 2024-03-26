@@ -33,9 +33,8 @@
       }
     },
     "lint": {
-      "executor": "@nx/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": ["apps/frontend/**/*.{ts,tsx}"],
         "maxWarnings": 0
       }
     },
@@ -56,7 +55,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/apps/frontend"],
       "options": {
-        "jestConfig": "apps/frontend/jest.config.js"
+        "jestConfig": "apps/frontend/jest.config.js",
+        "passWithNoTests": false
       }
     }
   },

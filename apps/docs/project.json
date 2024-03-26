@@ -34,9 +34,8 @@
       }
     },
     "lint": {
-      "executor": "@nx/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": ["apps/docs/**/*.{js,ts}"],
         "maxWarnings": 0
       }
     },

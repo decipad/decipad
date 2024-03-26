@@ -1,20 +1,7 @@
 {
-  "affected": {
-    "defaultBase": "main"
-  },
-  "npmScope": "decipad",
   "tasksRunnerOptions": {
     "default": {
-      "runner": "nx-cloud",
       "options": {
-        "cacheableOperations": [
-          "lint",
-          "test",
-          "e2e",
-          "build-storybook",
-          "deploy",
-          "depcheck"
-        ],
         "runtimeCacheInputs": [
           "node -v",
           "echo DEPLOY_NAME=$DEPLOY_NAME",
@@ -63,21 +50,22 @@
           "echo WORKSPACE_FREE_PLAN=$WORKSPACE_FREE_PLAN",
           "echo WORKSPACE_PRO_PLAN=$WORKSPACE_PRO_PLAN",
           "echo NOTION_TOKEN=$NOTION_TOKEN"
-        ],
-        "parallel": 3
+        ]
       }
     }
   },
   "defaultProject": "frontend",
   "targetDefaults": {
     "lint": {
-      "inputs": ["default"]
+      "inputs": ["default"],
+      "cache": true
     },
     "build": {
       "inputs": ["production", "^production"]
     },
     "test": {
-      "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"]
+      "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"],
+      "cache": true
     },
     "build-storybook": {
       "inputs": [
@@ -85,7 +73,34 @@
         "^production",
         "{projectRoot}/.storybook/**/*",
         "{projectRoot}/tsconfig.json"
-      ]
+      ],
+      "cache": true
+    },
+    "e2e": {
+      "cache": true
+    },
+    "deploy": {
+      "cache": true
+    },
+    "depcheck": {
+      "cache": true
+    },
+    "@nx/jest:jest": {
+      "cache": true,
+      "inputs": ["default", "^production"],
+      "options": {
+        "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    },
+    "@nx/eslint:lint": {
+      "inputs": ["default"],
+      "cache": true
     }
   },
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
@@ -108,5 +123,8 @@
       "!{projectRoot}/.storybook/**/*"
     ],
     "projectSpecificFiles": []
-  }
+  },
+  "parallel": 3,
+  "useInferencePlugins": false,
+  "defaultBase": "main"
 }

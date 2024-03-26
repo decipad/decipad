@@ -5,9 +5,8 @@
   "projectType": "library",
   "targets": {
     "lint": {
-      "executor": "@nx/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": ["libs/backend-code-assistant/src/**/*.ts"],
         "maxWarnings": 0
       }
     },
@@ -36,7 +35,8 @@
       "outputs": ["{workspaceRoot}/coverage/libs/backend-code-assistant"],
       "options": {
         "jestConfig": "libs/backend-code-assistant/jest.config.js",
-        "bail": true
+        "bail": true,
+        "passWithNoTests": false
       }
     },
     "test:local": {
@@ -46,7 +46,8 @@
         "jestConfig": "libs/backend-code-assistant/jest.config.js",
         "bail": true,
         "testMatch": ["**/*.spec.disabled.ts"],
-        "testPathPattern": ["libs/backend-code-assistant/src/tests"]
+        "testPathPattern": ["libs/backend-code-assistant/src/tests"],
+        "passWithNoTests": false
       }
     }
   },

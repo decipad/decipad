@@ -4,3 +4,4 @@ dist
 coverage
 node_modules
 apps/backend/src
+/.nx/cache

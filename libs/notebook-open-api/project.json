@@ -5,9 +5,8 @@
   "projectType": "library",
   "targets": {
     "lint": {
-      "executor": "@nx/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": ["libs/notebook-open-api/src/**/*.ts"],
         "maxWarnings": 0
       }
     },
@@ -15,7 +14,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/notebook-open-api"],
       "options": {
-        "jestConfig": "libs/notebook-open-api/jest.config.js"
+        "jestConfig": "libs/notebook-open-api/jest.config.js",
+        "passWithNoTests": false
       }
     },
     "typecheck": {

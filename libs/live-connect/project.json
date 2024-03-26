@@ -5,9 +5,8 @@
   "projectType": "library",
   "targets": {
     "lint": {
-      "executor": "@nx/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": ["libs/live-connect/**/*.{ts,tsx,jsx}"],
         "maxWarnings": 0
       }
     },
@@ -15,7 +14,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/live-connect"],
       "options": {
-        "jestConfig": "libs/live-connect/jest.config.js"
+        "jestConfig": "libs/live-connect/jest.config.js",
+        "passWithNoTests": false
       }
     },
     "typecheck": {

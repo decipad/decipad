@@ -5,9 +5,8 @@
   "projectType": "library",
   "targets": {
     "lint": {
-      "executor": "@nx/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": ["libs/fnqueue/**/*.ts"],
         "maxWarnings": 0
       }
     },
@@ -21,7 +20,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/fnqueue"],
       "options": {
-        "jestConfig": "libs/fnqueue/jest.config.js"
+        "jestConfig": "libs/fnqueue/jest.config.js",
+        "passWithNoTests": false
       }
     },
     "depcheck": {

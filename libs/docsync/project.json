@@ -5,9 +5,8 @@
   "projectType": "library",
   "targets": {
     "lint": {
-      "executor": "@nx/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": ["libs/docsync/**/*.ts"],
         "maxWarnings": 0
       }
     },
@@ -15,7 +14,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/docsync"],
       "options": {
-        "jestConfig": "libs/docsync/jest.config.js"
+        "jestConfig": "libs/docsync/jest.config.js",
+        "passWithNoTests": false
       }
     },
     "typecheck": {

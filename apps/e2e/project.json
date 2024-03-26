@@ -11,9 +11,8 @@
       }
     },
     "lint": {
-      "executor": "@nx/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": ["apps/e2e/**/*.{js,ts}"],
         "maxWarnings": 0
       }
     },
