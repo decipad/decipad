@@ -47,8 +47,9 @@ if (process.env.SENTRY_AUTH_TOKEN) {
 if (process.env.CI) {
   plugins.push(
     VitePWA({
-      injectRegister: false,
+      injectRegister: 'script-defer',
       filename: 'service-worker.js',
+      registerType: null,
       workbox: {
         sourcemap: false,
         inlineWorkboxRuntime: true,
