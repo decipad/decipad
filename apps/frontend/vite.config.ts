@@ -50,13 +50,14 @@ if (process.env.CI) {
       injectRegister: 'script-defer',
       filename: 'service-worker.js',
       registerType: null,
+      mode: 'development',
       workbox: {
+        mode: 'development',
+        disableDevLogs: false,
         sourcemap: false,
         inlineWorkboxRuntime: true,
         clientsClaim: true,
         skipWaiting: true,
-        dontCacheBustURLsMatching:
-          /\/static\/js\/[^.]+\.[^.]+\.chunk\.(js|css)$/,
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 20_000_000,
         runtimeCaching: [
