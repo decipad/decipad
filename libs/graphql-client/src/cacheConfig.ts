@@ -78,10 +78,10 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
       return data.snapshotName ?? null;
     },
     PagedResult(data) {
-      return data.count?.toString() ?? null;
+      return null;
     },
     PagedPadResult(data) {
-      return data.count?.toString() ?? null;
+      return null;
     },
   },
   optimistic: {

@@ -1,4 +1,4 @@
-import { ComponentProps, ReactNode, Suspense, useEffect } from 'react';
+import { ComponentProps, ReactNode, Suspense } from 'react';
 import { Helmet } from 'react-helmet';
 import { useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -17,17 +17,7 @@ export const Frame: React.FC<FrameProps> = ({
   ...props
 }) => {
   const location = useLocation();
-  const pageTitle = title
-    ? `${title} | Decipad`
-    : title === null
-    ? null
-    : `Test${location.pathname}`;
-
-  useEffect(() => {
-    console.log('frame mount', pageTitle);
-    console.log('passed title', title);
-    console.log('location', location.pathname);
-  }, [pageTitle, title, location.pathname]);
+  const pageTitle = title ? `${title} | Decipad` : null;
 
   return (
     <ErrorBoundary {...props}>

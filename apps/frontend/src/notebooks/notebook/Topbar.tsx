@@ -1,6 +1,6 @@
 /* eslint-disable camelcase */
 import { DocSyncEditor } from '@decipad/docsync';
-import { FC, useContext, useEffect, useRef, useState } from 'react';
+import { FC, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useNotebookMetaActions } from '../../hooks';
 import {
@@ -23,6 +23,7 @@ import {
   NotebookStatusDropdown,
   NotebookTopbar,
   TColorStatus,
+  TopbarPlaceholder,
   UndoButtons,
   p13Medium,
 } from '@decipad/ui';
@@ -108,7 +109,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
 
   const clientEvent = useContext(ClientEventsContext);
 
-  const data = meta.data?.getPadById;
+  const data = useMemo(() => meta.data?.getPadById, [meta.data]);
   const userWorkspaces = meta.data?.workspaces ?? [];
 
   const { status: sessionStatus } = useSession();
@@ -118,6 +119,12 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
     userWorkspaces: meta.data?.workspaces ?? [],
     isSharedNotebook: data?.myPermissionType == null,
   });
+
+  console.log('meta', data);
+
+  if (!data) {
+    return <TopbarPlaceholder />;
+  }
 
   const isReadOnly = Boolean(docsync?.isReadOnly);
   const notebookName = data?.name ?? 'Untitled';
