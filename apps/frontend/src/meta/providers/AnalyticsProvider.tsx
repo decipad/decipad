@@ -22,11 +22,15 @@ const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
       session?.user &&
       (session.user.id !== userId || session.user.email !== userEmail)
     ) {
-      setUserId(session.user.id);
-      setUserEmail(session.user.email);
-      console.debug('analytics: identifying user with id', session.user.id);
-      analytics.identify(session.user.id, {
-        email: session.user.email,
+      const userId = session.user.id;
+      const userEmail = session.user.email;
+      setUserId(userId);
+      setUserEmail(userEmail);
+      console.debug('analytics: identifying user with id', userId);
+      analytics.then(({ identify }) => {
+        identify(userId, {
+          email: userEmail,
+        });
       });
     }
   }, [analytics, session, userId, userEmail]);
@@ -46,9 +50,8 @@ const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
 const ClientEventsAnalytics: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const analytics = getAnalytics();
-
   const handleClientEvent = async (clientEvent: ClientEvent) => {
+    const [analytics] = await getAnalytics();
     if (!analytics) {
       return;
     }
