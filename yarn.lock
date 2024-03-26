@@ -35401,6 +35401,11 @@ swc-loader@^0.2.3:
   resolved "https://registry.yarnpkg.com/swc-loader/-/swc-loader-0.2.3.tgz#6792f1c2e4c9ae9bf9b933b3e010210e270c186d"
   integrity sha512-D1p6XXURfSPleZZA/Lipb3A8pZ17fP4NObZvFCDjK/OKljroqDpPmsBdTraWhVBqUNpcWBQY1imWdoPScRlQ7A==
 
+swc-plugin-import-meta-env@^1.4.8:
+  version "1.4.8"
+  resolved "https://registry.yarnpkg.com/swc-plugin-import-meta-env/-/swc-plugin-import-meta-env-1.4.8.tgz#d61aa064119e12b7ae9946a68f8853c521128f63"
+  integrity sha512-E6rCH9fE4BQdL0YQIMsfawZVqqA7yrZRgnqJ0KgoNJ0gEr1PM0A9Le7SMQNLx7yCccEq9H+aT/OwznTpS7Ir4Q==
+
 swr@^2.2.0:
   version "2.2.4"
   resolved "https://registry.yarnpkg.com/swr/-/swr-2.2.4.tgz#03ec4c56019902fbdc904d78544bd7a9a6fa3f07"
