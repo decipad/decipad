@@ -20,7 +20,7 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/import"],
       "options": {
-        "jestConfig": "libs/import/jest.config.cjs",
+        "jestConfig": "libs/import/jest.config.js",
         "passWithNoTests": false
       }
     },

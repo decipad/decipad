@@ -8,7 +8,12 @@
 // But this doesnt work for now :(
 //
 
+// Hacky indirection.
+function getMeta() {
+  return import.meta.env;
+}
+
 export const env = {
   ...process.env,
-  ...import.meta.env,
+  ...(process.env.JEST_WORKER_ID !== undefined ? {} : getMeta()),
 } as ImportMetaEnv;
