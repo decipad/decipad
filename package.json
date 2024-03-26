@@ -386,6 +386,7 @@
     "vega": "5.28.0",
     "vega-lite": "5.17.0",
     "vega-themes": "^2.14.0",
+    "vite-plugin-pwa": "^0.19.7",
     "wait-for-expect": "^3.0.2",
     "web-vitals": "3.5.0",
     "workbox-routing": "^7.0.0",

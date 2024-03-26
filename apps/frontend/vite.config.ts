@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react-swc';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import dotenv from 'dotenv';
+import { VitePWA } from 'vite-plugin-pwa';
 
 dotenv.config();
 
@@ -38,6 +39,54 @@ if (process.env.SENTRY_AUTH_TOKEN) {
       release: {
         name: process.env.GIT_COMMIT_HASH,
         dist: process.env.GIT_COMMIT_HASH,
+      },
+    })
+  );
+}
+
+if (process.env.CI) {
+  plugins.push(
+    VitePWA({
+      injectRegister: false,
+      filename: 'service-worker.js',
+      workbox: {
+        sourcemap: false,
+        inlineWorkboxRuntime: true,
+        clientsClaim: true,
+        skipWaiting: true,
+        dontCacheBustURLsMatching:
+          /\/static\/js\/[^.]+\.[^.]+\.chunk\.(js|css)$/,
+        cleanupOutdatedCaches: true,
+        maximumFileSizeToCacheInBytes: 20_000_000,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) =>
+              [
+                'script',
+                'font',
+                'image',
+                'manifest',
+                'style',
+                'worker',
+              ].includes(request.destination),
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'immutable-assets-cache',
+              expiration: {
+                maxAgeSeconds: 60 * 70 * 24 * 30, // 1 month
+              },
+              matchOptions: {
+                ignoreVary: true,
+              },
+            },
+          },
+          {
+            urlPattern: ({ url }) =>
+              url.pathname.startsWith('/api') ||
+              url.pathname.startsWith('/graphql'),
+            handler: 'NetworkOnly',
+          },
+        ],
       },
     })
   );
