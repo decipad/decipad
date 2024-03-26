@@ -21,7 +21,7 @@ export const getAnalytics = async (): Promise<AnalyticsBrowser> => {
     try {
       globalAnalytics = AnalyticsBrowser.load({ writeKey });
     } catch (err) {
-      console.error('Error loading analytics', err);
+      throw new Error('Error loading analytics');
     }
   }
 
