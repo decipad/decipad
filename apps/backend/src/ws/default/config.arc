@@ -1,2 +1,2 @@
 @aws
-memory 4096
+memory 3008
