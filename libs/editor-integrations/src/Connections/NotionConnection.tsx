@@ -14,6 +14,8 @@ import {
   Divider,
   InputField,
   LoadingIndicator,
+  MenuItem,
+  MenuList,
   cssVar,
   p13Bold,
   p14Regular,
@@ -23,6 +25,8 @@ import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client
 import styled from '@emotion/styled';
 import assert from 'assert';
 import { getNotionDbLink } from '../utils';
+import { Link } from 'react-router-dom';
+import { workspaces } from '@decipad/routing';
 
 const Styles = {
   OuterWrapper: styled.div({
@@ -47,29 +51,9 @@ const Styles = {
     svg: { width: '16px', height: '16px' },
   }),
 
-  ContentWrapper: styled.div({
-    width: '240px',
-
-    backgroundColor: cssVar('backgroundMain'),
-    border: `1px solid ${cssVar('borderSubdued')}`,
-    marginTop: '4px',
-    borderRadius: '8px',
-    display: 'flex',
-    overflow: 'hidden',
-    maxHeight: '320px',
-    overflowY: 'auto',
-    flexDirection: 'column',
-    padding: '6px',
-    gap: '4px',
-    zIndex: 10000,
-    svg: {
-      width: '24px',
-      height: '24px',
-    },
-    div: {
-      cursor: 'pointer',
-      ...p14Regular,
-      textTransform: 'capitalize',
+  Link: styled.span({
+    ':hover': {
+      textDecoration: 'underline',
     },
   }),
 };
@@ -96,38 +80,63 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
       (conn) => conn.provider === 'notion'
     ) ?? [];
 
+  if (notionConnections.length === 0) {
+    return (
+      <Link
+        to={
+          workspaces({}).workspace({ workspaceId }).connections({}).services({})
+            .$
+        }
+      >
+        <Styles.Link>No Notion Connections. Click to create one.</Styles.Link>
+      </Link>
+    );
+  }
+
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger>
-        <Styles.Trigger>
-          {externalDataName ?? 'Select Notion Connection...'}
-        </Styles.Trigger>
-      </Popover.Trigger>
-      <Popover.Content>
-        <Styles.ContentWrapper>
-          {notionConnections.map((conn) => (
-            <div
-              key={conn.id}
-              onClick={() =>
-                setter({
-                  ExternalDataId: conn.id,
-                  ExternalDataName: conn.name,
-                  mode: 'private',
-                })
-              }
-            >
-              {conn.name}
-            </div>
-          ))}
-        </Styles.ContentWrapper>
-      </Popover.Content>
-    </Popover.Root>
+    <div>
+      <p css={p13Bold}>
+        Connect a Notion Database from a Workspace Connection.
+      </p>
+      <MenuList
+        root
+        dropdown
+        open={open}
+        onChangeOpen={setOpen}
+        trigger={
+          <Styles.Trigger>
+            {externalDataName ?? 'Select Notion Connection...'}
+          </Styles.Trigger>
+        }
+      >
+        {notionConnections.map((conn) => (
+          <MenuItem
+            key={conn.id}
+            onSelect={() =>
+              setter({
+                ExternalDataId: conn.id,
+                ExternalDataName: conn.name,
+                mode: 'private',
+              })
+            }
+          >
+            {conn.name}
+          </MenuItem>
+        ))}
+      </MenuList>
+    </div>
   );
 };
 
-const NotionPrivateDatabases: FC<ConnectionProps> = () => {
+const NotionPrivateDatabases: FC<ConnectionProps> = ({ workspaceId }) => {
   const [open, setOpen] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
+
+  const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
+    variables: {
+      workspaceId,
+    },
+  });
 
   const [
     externalDataId,
@@ -171,6 +180,13 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
       getDatabases();
     }
   }, [setter, externalDataId, lastFetched, isFetching]);
+
+  if (
+    data?.getExternalDataSourcesWorkspace == null ||
+    data.getExternalDataSourcesWorkspace.length === 0
+  ) {
+    return null;
+  }
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
@@ -248,8 +264,7 @@ async function runPrivateIntegration(props: ConnectionProps) {
   }
 
   const notionQuery = await fetch(
-    `${window.location.origin}/api/externaldatasources/${
-      state.ExternalDataId
+    `${window.location.origin}/api/externaldatasources/${state.ExternalDataId
     }/data?url=${getNotionQueryDbLink(state.DatabaseId)}&method=POST`
   );
 
@@ -309,13 +324,10 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
   return (
     <Styles.OuterWrapper>
       <Styles.Wrapper>
-        <p css={p13Bold}>
-          Connect a Notion Database from a Workspace Connection.
-        </p>
         <Suspense>
           <WorkspaceNotionConnections {...props} />
+          <NotionPrivateDatabases {...props} />
         </Suspense>
-        <NotionPrivateDatabases {...props} />
       </Styles.Wrapper>
 
       <Divider />

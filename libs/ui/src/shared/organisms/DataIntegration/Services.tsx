@@ -7,7 +7,12 @@ import {
 } from '@decipad/graphql-client';
 import styled from '@emotion/styled';
 import { Close, Notion } from 'libs/ui/src/icons';
-import { cssVar, p12Regular, p14Medium } from 'libs/ui/src/primitives';
+import {
+  componentCssVars,
+  cssVar,
+  p12Regular,
+  p14Medium,
+} from 'libs/ui/src/primitives';
 import { nanoid } from 'nanoid';
 import { FC, ReactNode, Suspense } from 'react';
 
@@ -57,6 +62,25 @@ const ConnectionListWrapper = styled.div({
   flexDirection: 'column',
   marginTop: '24px',
   gap: '16px',
+});
+
+const NotionButtonWrapper = styled.div({
+  display: 'flex',
+  gap: '6px',
+  borderRadius: '6px',
+  padding: '4px 8px',
+  backgroundColor: componentCssVars('ButtonSecondaryDefaultBackground'),
+  width: 'fit-content',
+  transition: 'all 0.2s ease-in-out',
+  ':hover': {
+    backgroundColor: componentCssVars('ButtonSecondaryHoverBackground'),
+  },
+  button: {
+    color: componentCssVars('ButtonSecondaryDefaultText'),
+    ':hover': {
+      color: componentCssVars('ButtonSecondaryHoverText'),
+    },
+  },
 });
 
 interface ServicesProps {
@@ -150,10 +174,10 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
       <p>
         Effortlessly connect your Decipad workspace to any of these services.
       </p>
-      <div>
+      <NotionButtonWrapper>
         <Notion />
         <button onClick={OnConnectNotion}>Notion</button>
-      </div>
+      </NotionButtonWrapper>
       <Suspense>
         <ExistingServices workspaceId={workspaceId} />
       </Suspense>
