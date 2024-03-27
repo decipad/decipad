@@ -220,7 +220,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
       duplicatePad: (result, args, cache) => {
         addNotebookToItsWorkspace(cache, {
           notebook: result.duplicatePad as Pad,
-          workspaceId: args.targetWorkspace,
+          workspaceId: result.duplicatePad.workspaceId ?? args.targetWorkspace,
         });
       },
       importPad: (result, args, cache) => {
