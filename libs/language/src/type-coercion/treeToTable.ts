@@ -73,9 +73,10 @@ const concatenateColumnsArray = (
 
 const treeToColumnsValue = async (
   sourceType: Type,
-  sourceValue: Value.Tree
+  sourceValue: Value.Tree,
+  rootAggregation?: Result.OneResult
 ): Promise<Result.OneResult[][]> => {
-  const thisColumn: Result.OneResult[] = [sourceValue.root];
+  const thisColumn: Result.OneResult[] = [];
   let nextColumns: Result.OneResult[][] = [];
   for (const child of sourceValue.children) {
     const nextColumnsType = produce(sourceType, (sourceType) => {
@@ -86,14 +87,22 @@ const treeToColumnsValue = async (
     nextColumns = concatenateColumnsArray(
       nextColumns,
       // eslint-disable-next-line no-await-in-loop
-      await treeToColumnsValue(nextColumnsType, child)
+      await treeToColumnsValue(
+        nextColumnsType,
+        child,
+        sourceValue.columns[0]?.aggregation
+      )
     );
   }
+  const rootValue = rootAggregation ?? sourceValue.root;
+  console.log('rootValue', rootValue);
   const firstNextColumn = nextColumns[0];
   if (firstNextColumn) {
     while (firstNextColumn.length > thisColumn.length) {
-      thisColumn.push(sourceValue.root);
+      thisColumn.push(rootValue);
     }
+  } else {
+    thisColumn.push(rootValue);
   }
 
   return [thisColumn, ...nextColumns];
@@ -105,11 +114,17 @@ const treeToTableValue = async (
   sourceValue: Value.Value
 ): Promise<Value.Table> => {
   if (!Value.isTreeValue(sourceValue)) {
-    throw new RuntimeError('Expected tree');
+    throw new RuntimeError('Expected tree value');
   }
 
   // we have to remove the first column because it's the root, which only has Unknown values
-  const columns = (await treeToColumnsValue(sourceType, sourceValue)).slice(1);
+  const columns = (
+    await treeToColumnsValue(
+      sourceType,
+      sourceValue,
+      sourceValue.columns[0]?.aggregation
+    )
+  ).slice(1);
   return Value.Table.fromNamedColumns(
     columns.map((col) =>
       Value.Column.fromValues(
