@@ -91,7 +91,11 @@ export const isColumn = checker(async (me: Type) => {
 });
 
 export const isFunction = checker(async (me: Type) => {
-  if (me.functionness != null) {
+  if (
+    me.functionness != null &&
+    me.functionArgNames != null &&
+    me.functionBody != null
+  ) {
     return me;
   } else {
     return me.expected('function');

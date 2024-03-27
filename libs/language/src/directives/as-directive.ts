@@ -160,13 +160,11 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
   realm,
   root
 ): Promise<Value.Value> => {
-  console.log('asDirective getValue');
   const [, expression, unitsExpression] = root.args;
   const expressionType = realm.getTypeAt(expression);
   const expressionValue = await evaluate(realm, expression);
 
   if (representsPercentage(unitsExpression)) {
-    console.log('asDirective getValue representsPercentage');
     return Dimension.automapValues(
       realm.utils,
       [expressionType],
@@ -191,11 +189,6 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
 
   // type coercions
   if (targetUnit != null && isTypeCoercion(targetUnit)) {
-    console.log(
-      'asDirective getValue going to coerceValue from',
-      expressionType,
-      expressionValue
-    );
     return coerceValue(
       realm,
       expressionType,
