@@ -46,4 +46,14 @@ echo "Clearing sourcemaps..."
 echo "Deploying \"$DEPLOY_NAME\"..."
 mkdir -p tmp/deploy
 cd apps/backend
+
+cd public/assets
+
+if [ -n "${SEARCH_RESULT:-}" ]; then
+  echo "Found AWS_SECRET in production build"
+  exit 1
+fi
+
+cd ../../
+
 ../../node_modules/.bin/arc deploy --no-hydrate --name "$DEPLOY_NAME"

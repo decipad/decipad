@@ -24,6 +24,7 @@ echo "Building frontend..."
 yarn build:frontend
 cp -rT dist/apps/frontend/. apps/backend/public
 
+
 # Removes the sourcemaps/built individual JS files
 rm -r dist/apps/frontend/src 2> /dev/null || true
 
@@ -48,5 +49,19 @@ echo "Clearing sourcemaps..."
 echo "Deploying..."
 mkdir -p tmp/deploy
 cd apps/backend
+
+# Do grep to get AWS_SECRET
+# To check if we leaked keys again.
+
+cd public/assets
+
+SEARCH_RESULT=`grep -rl "AWS_SECRET"`
+
+if [ -n "${SEARCH_RESULT:-}" ]; then
+  echo "Found AWS_SECRET in production build"
+  exit 1
+fi
+
+cd ../../
 
 ../../node_modules/.bin/arc deploy --no-hydrate
