@@ -540,6 +540,10 @@ test('check collaborator duplicate single workspace', async ({
     await randomFreeUserNotebook.checkNotebookTitle(notebookTitle);
     await randomFreeUserNotebook.duplicate();
     await randomFreeUserPage.goto(randomFreeUser.workspace.baseWorkspaceID);
+    await randomFreeUserPage
+      .getByTestId('navigation-list-item')
+      .getByText('Shared with me')
+      .click();
     await expect(
       randomFreeUserPage.getByText(`${notebookTitle}`)
     ).toBeVisible();

@@ -9,7 +9,7 @@ import {
   UINotebookList,
   useSearchBarStore,
 } from '@decipad/ui';
-import { ComponentProps, FC, useMemo } from 'react';
+import { ComponentProps, FC } from 'react';
 import { useNotebookMetaActions } from '../../hooks';
 import { parseIconColorFromIdentifier } from '../../utils';
 import { PageTypes, useFilteredNotebooks, useSearchResults } from './hooks';
@@ -42,20 +42,12 @@ export const NotebookList: FC<NotebookListProps> = ({
   const [result] = useGetWorkspaceNotebooksQuery({
     variables: { workspaceId },
   });
-  const notebooks = useMemo(() => result?.data?.pads?.items ?? [], [result]);
-
-  // TODO: better to not show shared notebooks together with workspace notebooks?
-  const allNotebooks = useMemo(
-    () => [...sharedNotebooks, ...notebooks],
-    [sharedNotebooks, notebooks]
-  );
-
+  const notebooks = result?.data?.pads?.items ?? [];
   const actions = useNotebookMetaActions(pageType === 'archived');
   const { search, status, visibility } = useSearchBarStore();
-
   const filteredNotebooks = useFilteredNotebooks(
     pageType,
-    allNotebooks,
+    notebooks,
     sharedNotebooks
   );
 
