@@ -13,6 +13,17 @@ import { Subject } from 'rxjs';
 const IntegrationSteps = ['pick-integration', 'connect', 'map'] as const;
 export type Stage = typeof IntegrationSteps[number];
 
+export function getConnectionDisplayLabel(
+  integrationType: ImportElementSource | undefined
+): string {
+  switch (integrationType) {
+    case 'notion':
+      return 'Connection';
+    default:
+      return 'Code';
+  }
+}
+
 export interface IntegrationStore {
   open: boolean;
   changeOpen: (v: boolean) => void;

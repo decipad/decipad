@@ -44,6 +44,8 @@ interface WrapperIntegrationModalDialogProps {
   readonly title: string;
   readonly workspaceId?: string;
 
+  readonly connectionTabLabel?: string;
+
   readonly showTabs: boolean;
   readonly tabStage?: Stages;
   readonly onTabClick?: (s: Stages) => void;
@@ -66,7 +68,7 @@ interface WrapperIntegrationModalDialogProps {
 
 export const WrapperIntegrationModalDialog: FC<
   WrapperIntegrationModalDialogProps
-  // eslint-disable-next-line complexity
+// eslint-disable-next-line complexity
 > = ({
   title,
   onContinue: onConnect,
@@ -80,237 +82,238 @@ export const WrapperIntegrationModalDialog: FC<
   children,
   workspaceId,
   isCode,
+  connectionTabLabel = 'Code',
 
   actionMenu,
 }) => {
-  const { onExecute } = useContext(ExecutionContext);
-  const { resultPreview, stage, connectionType } = useConnectionStore();
-  const codeStore = useCodeConnectionStore();
-  const hasDataPreview = !!resultPreview;
-  const {
-    workspaceInfo,
-    setCurrentWorkspaceInfo,
-    nrQueriesLeft,
-    isQuotaLimitBeingReached,
-  } = useCurrentWorkspaceStore();
-  const { quotaLimit, queryCount } = workspaceInfo;
-  const [maxQueryExecution, setMaxQueryExecution] = useState(false);
-  const [runButtonDisabled, setRunButtonDisabled] = useState(maxQueryExecution);
-  const [, updateQueryExecCount] = useIncrementQueryCountMutation();
+    const { onExecute } = useContext(ExecutionContext);
+    const { resultPreview, stage, connectionType } = useConnectionStore();
+    const codeStore = useCodeConnectionStore();
+    const hasDataPreview = !!resultPreview;
+    const {
+      workspaceInfo,
+      setCurrentWorkspaceInfo,
+      nrQueriesLeft,
+      isQuotaLimitBeingReached,
+    } = useCurrentWorkspaceStore();
+    const { quotaLimit, queryCount } = workspaceInfo;
+    const [maxQueryExecution, setMaxQueryExecution] = useState(false);
+    const [runButtonDisabled, setRunButtonDisabled] = useState(maxQueryExecution);
+    const [, updateQueryExecCount] = useIncrementQueryCountMutation();
 
-  useEffect(() => {
-    if (queryCount && quotaLimit) {
-      setMaxQueryExecution(quotaLimit <= queryCount);
-      setRunButtonDisabled(quotaLimit <= queryCount);
+    useEffect(() => {
+      if (queryCount && quotaLimit) {
+        setMaxQueryExecution(quotaLimit <= queryCount);
+        setRunButtonDisabled(quotaLimit <= queryCount);
+      }
+    }, [quotaLimit, queryCount]);
+
+    const updateQueryExecutionCount = useCallback(async () => {
+      return updateQueryExecCount({
+        id: workspaceId || '',
+      });
+    }, [workspaceId, updateQueryExecCount]);
+
+    const showAiButton =
+      stage === 'connect' &&
+      connectionType === 'codeconnection' &&
+      !codeStore.showAi;
+
+    const insertIntoNotebook = () => {
+      onConnect();
+      removeFocusFromAllBecauseSlate();
+    };
+
+    let { secrets } = useWorkspaceSecrets(workspaceId || '');
+
+    if (!secrets) {
+      secrets = [];
     }
-  }, [quotaLimit, queryCount]);
 
-  const updateQueryExecutionCount = useCallback(async () => {
-    return updateQueryExecCount({
-      id: workspaceId || '',
+    const execSource = async () => {
+      setRunButtonDisabled(true);
+      const result = await updateQueryExecutionCount();
+
+      const newExecutedQueryData = result.data?.incrementQueryCount;
+      const errors = result.error?.graphQLErrors;
+      const limitExceededError = errors?.find(
+        (err) => err.extensions.code === 'LIMIT_EXCEEDED'
+      );
+
+      if (newExecutedQueryData) {
+        onExecute({ status: 'run' });
+        setCurrentWorkspaceInfo({
+          ...workspaceInfo,
+          queryCount: newExecutedQueryData.queryCount,
+          quotaLimit: newExecutedQueryData.quotaLimit,
+        });
+        setRunButtonDisabled(false);
+      } else if (limitExceededError) {
+        setMaxQueryExecution(true);
+        setRunButtonDisabled(true);
+      } else {
+        setRunButtonDisabled(false);
+      }
+    };
+
+    useEnterListener(() => {
+      switch (tabStage) {
+        case 'connect':
+          execSource();
+          return;
+        case 'map':
+          insertIntoNotebook();
+      }
     });
-  }, [workspaceId, updateQueryExecCount]);
 
-  const showAiButton =
-    stage === 'connect' &&
-    connectionType === 'codeconnection' &&
-    !codeStore.showAi;
-
-  const insertIntoNotebook = () => {
-    onConnect();
-    removeFocusFromAllBecauseSlate();
-  };
-
-  let { secrets } = useWorkspaceSecrets(workspaceId || '');
-
-  if (!secrets) {
-    secrets = [];
-  }
-
-  const execSource = async () => {
-    setRunButtonDisabled(true);
-    const result = await updateQueryExecutionCount();
-
-    const newExecutedQueryData = result.data?.incrementQueryCount;
-    const errors = result.error?.graphQLErrors;
-    const limitExceededError = errors?.find(
-      (err) => err.extensions.code === 'LIMIT_EXCEEDED'
+    const tabs = (
+      <TabsRoot
+        defaultValue={tabStage}
+        onValueChange={(newValue) => {
+          if (['pick-integration', 'connect', 'map'].includes(newValue)) {
+            onTabClick(newValue as Stages);
+          } else {
+            console.warn(`invalid tab ${newValue}`);
+          }
+        }}
+      >
+        <TabsList>
+          <TabsTrigger
+            name="connect"
+            trigger={{
+              label: connectionTabLabel,
+              disabled: false,
+            }}
+          />
+          <TabsTrigger
+            name="map"
+            trigger={{
+              label: 'Preview',
+              disabled: false,
+            }}
+          />
+        </TabsList>
+      </TabsRoot>
     );
 
-    if (newExecutedQueryData) {
-      onExecute({ status: 'run' });
-      setCurrentWorkspaceInfo({
-        ...workspaceInfo,
-        queryCount: newExecutedQueryData.queryCount,
-        quotaLimit: newExecutedQueryData.quotaLimit,
-      });
-      setRunButtonDisabled(false);
-    } else if (limitExceededError) {
-      setMaxQueryExecution(true);
-      setRunButtonDisabled(true);
-    } else {
-      setRunButtonDisabled(false);
-    }
-  };
-
-  useEnterListener(() => {
-    switch (tabStage) {
-      case 'connect':
-        execSource();
-        return;
-      case 'map':
-        insertIntoNotebook();
-    }
-  });
-
-  const tabs = (
-    <TabsRoot
-      defaultValue={tabStage}
-      onValueChange={(newValue) => {
-        if (['pick-integration', 'connect', 'map'].includes(newValue)) {
-          onTabClick(newValue as Stages);
-        } else {
-          console.warn(`invalid tab ${newValue}`);
-        }
-      }}
-    >
-      <TabsList>
-        <TabsTrigger
-          name="connect"
-          trigger={{
-            label: 'Code',
-            disabled: false,
-          }}
-        />
-        <TabsTrigger
-          name="map"
-          trigger={{
-            label: 'Preview',
-            disabled: false,
-          }}
-        />
-      </TabsList>
-    </TabsRoot>
-  );
-
-  return (
-    <div css={intWrapperStyles}>
-      <div css={titleWrapperStyles}>
-        <div css={titleStyles}>{title}</div>
-        <div css={iconStyles}>
-          <div
-            role="button"
-            css={closeButtonStyles}
-            onClick={() => setOpen(false)}
-          >
-            <Close />
+    return (
+      <div css={intWrapperStyles}>
+        <div css={titleWrapperStyles}>
+          <div css={titleStyles}>{title}</div>
+          <div css={iconStyles}>
+            <div
+              role="button"
+              css={closeButtonStyles}
+              onClick={() => setOpen(false)}
+            >
+              <Close />
+            </div>
           </div>
         </div>
-      </div>
-      <div css={tabsBarStyles}>
-        <div>{showTabs && tabs}</div>
-        <div css={rightButtonsContainerStyles}>
-          {tabStage === 'connect' && (
-            <>
-              {showAiButton && (
-                <TextAndIconButton
-                  text="AI"
-                  size="normal"
-                  iconPosition="left"
-                  color="transparent-green"
-                  onClick={() => {
-                    codeStore.toggleShowAi();
-                  }}
-                >
-                  <Magic />
-                </TextAndIconButton>
-              )}
-            </>
-          )}
-          {actionMenu}
+        <div css={tabsBarStyles}>
+          <div>{showTabs && tabs}</div>
+          <div css={rightButtonsContainerStyles}>
+            {tabStage === 'connect' && (
+              <>
+                {showAiButton && (
+                  <TextAndIconButton
+                    text="AI"
+                    size="normal"
+                    iconPosition="left"
+                    color="transparent-green"
+                    onClick={() => {
+                      codeStore.toggleShowAi();
+                    }}
+                  >
+                    <Magic />
+                  </TextAndIconButton>
+                )}
+              </>
+            )}
+            {actionMenu}
+          </div>
         </div>
-      </div>
-      <div css={allChildrenStyles(tabStage)}>{children}</div>
-      {(isQuotaLimitBeingReached || maxQueryExecution) &&
-        workspaceId &&
-        quotaLimit && (
-          <UpgradePlanWarning
-            workspaceId={workspaceId}
-            showQueryQuotaLimit={isQuotaLimitBeingReached}
-            maxQueryExecution={maxQueryExecution}
-            quotaLimit={quotaLimit}
-          />
-        )}
-      {showTabs && (
-        <div css={bottomBarStyles}>
-          {isEditing ? (
-            <div css={connectStyles}>
-              <Button
-                type={'primary'}
-                disabled={!hasDataPreview}
-                onClick={insertIntoNotebook}
-              >
-                Save
-              </Button>
-            </div>
-          ) : (
-            <>
-              <div css={[connectStyles, buttonWrapperStyles]}>
+        <div css={allChildrenStyles(tabStage)}>{children}</div>
+        {(isQuotaLimitBeingReached || maxQueryExecution) &&
+          workspaceId &&
+          quotaLimit && (
+            <UpgradePlanWarning
+              workspaceId={workspaceId}
+              showQueryQuotaLimit={isQuotaLimitBeingReached}
+              maxQueryExecution={maxQueryExecution}
+              quotaLimit={quotaLimit}
+            />
+          )}
+        {showTabs && (
+          <div css={bottomBarStyles}>
+            {isEditing ? (
+              <div css={connectStyles}>
                 <Button
                   type={'primary'}
                   disabled={!hasDataPreview}
                   onClick={insertIntoNotebook}
-                  testId={'integration-modal-continue'}
                 >
-                  {tabStage === 'map' ? 'Insert' : 'Continue'}
+                  Save
                 </Button>
               </div>
-              <div css={buttonWrapperStyles}>
-                <Button
-                  type="tertiaryAlt"
-                  onClick={() => {
-                    const AIPanelOpen = !showAiButton;
-                    if (tabStage === 'map') {
-                      onAbort();
-                    } else if (tabStage === 'connect') {
-                      if (AIPanelOpen && isCode) {
-                        codeStore.toggleShowAi();
-                      } else if (isCode) {
-                        onReset();
-                      } else {
+            ) : (
+              <>
+                <div css={[connectStyles, buttonWrapperStyles]}>
+                  <Button
+                    type={'primary'}
+                    disabled={!hasDataPreview}
+                    onClick={insertIntoNotebook}
+                    testId={'integration-modal-continue'}
+                  >
+                    {tabStage === 'map' ? 'Insert' : 'Continue'}
+                  </Button>
+                </div>
+                <div css={buttonWrapperStyles}>
+                  <Button
+                    type="tertiaryAlt"
+                    onClick={() => {
+                      const AIPanelOpen = !showAiButton;
+                      if (tabStage === 'map') {
                         onAbort();
+                      } else if (tabStage === 'connect') {
+                        if (AIPanelOpen && isCode) {
+                          codeStore.toggleShowAi();
+                        } else if (isCode) {
+                          onReset();
+                        } else {
+                          onAbort();
+                        }
                       }
-                    }
-                  }}
-                >
-                  {tabStage === 'map' ||
-                  (tabStage === 'connect' && !showAiButton)
-                    ? 'Back'
-                    : 'Reset'}
-                </Button>
-              </div>
-              {isQuotaLimitBeingReached && (
-                <p css={queriesLeftStyles}>
-                  {nrQueriesLeft} of {quotaLimit} credits left
-                </p>
-              )}
-            </>
-          )}
-          <TextAndIconButton
-            text="Run"
-            size="normal"
-            iconPosition="left"
-            color="brand"
-            onClick={execSource}
-            disabled={runButtonDisabled}
-          >
-            <Play variant="black" />
-          </TextAndIconButton>
-        </div>
-      )}
-    </div>
-  );
-};
+                    }}
+                  >
+                    {tabStage === 'map' ||
+                      (tabStage === 'connect' && !showAiButton)
+                      ? 'Back'
+                      : 'Reset'}
+                  </Button>
+                </div>
+                {isQuotaLimitBeingReached && (
+                  <p css={queriesLeftStyles}>
+                    {nrQueriesLeft} of {quotaLimit} credits left
+                  </p>
+                )}
+              </>
+            )}
+            <TextAndIconButton
+              text="Run"
+              size="normal"
+              iconPosition="left"
+              color="brand"
+              onClick={execSource}
+              disabled={runButtonDisabled}
+            >
+              <Play variant="black" />
+            </TextAndIconButton>
+          </div>
+        )}
+      </div>
+    );
+  };
 
 const buttonWrapperStyles = css({
   button: {
