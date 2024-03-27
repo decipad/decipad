@@ -569,9 +569,6 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   provider: ExternalDataSourceProvider;
   externalId: string;
   dataSourceName?: string;
-
-  // `isProcessing` = is this connection still processing (IE: in between auth state)
-  isProcessing?: boolean;
 }
 
 export interface SecretRecord extends TableRecordBase {

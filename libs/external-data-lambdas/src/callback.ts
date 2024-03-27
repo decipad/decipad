@@ -92,6 +92,8 @@ export const callback = async (
       },
     });
 
+    console.log(existingExternalData.Items);
+
     if (existingExternalData.Items.length > 1) {
       throw new Error(
         'Database is in bad state - Multiple external data with same externalId'
@@ -140,6 +142,9 @@ export const callback = async (
       tokenType: 'Bearer',
       accessToken,
     });
+
+    externalDataSource.externalId = workspaceId;
+    await data.externaldatasources.put(externalDataSource);
 
     return {
       statusCode: 302,
