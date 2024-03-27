@@ -107,20 +107,22 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
           </Styles.Trigger>
         }
       >
-        {notionConnections.map((conn) => (
-          <MenuItem
-            key={conn.id}
-            onSelect={() =>
-              setter({
-                ExternalDataId: conn.id,
-                ExternalDataName: conn.name,
-                mode: 'private',
-              })
-            }
-          >
-            {conn.name}
-          </MenuItem>
-        ))}
+        {notionConnections
+          .filter((c) => c.name !== 'TEMP_CONNECTION')
+          .map((conn) => (
+            <MenuItem
+              key={conn.id}
+              onSelect={() =>
+                setter({
+                  ExternalDataId: conn.id,
+                  ExternalDataName: conn.name,
+                  mode: 'private',
+                })
+              }
+            >
+              {conn.name}
+            </MenuItem>
+          ))}
       </MenuList>
     </div>
   );
@@ -213,7 +215,7 @@ const NotionPrivateDatabases: FC<ConnectionProps> = ({ workspaceId }) => {
             })
           }
         >
-          {db.name}
+          {db.name.length > 0 ? db.name : 'Unnamed Database'}
         </MenuItem>
       ))}
     </MenuList>
@@ -263,8 +265,7 @@ async function runPrivateIntegration(props: ConnectionProps) {
   }
 
   const notionQuery = await fetch(
-    `${window.location.origin}/api/externaldatasources/${
-      state.ExternalDataId
+    `${window.location.origin}/api/externaldatasources/${state.ExternalDataId
     }/data?url=${getNotionQueryDbLink(state.DatabaseId)}&method=POST`
   );
 
