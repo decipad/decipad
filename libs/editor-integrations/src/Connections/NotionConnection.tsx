@@ -18,9 +18,7 @@ import {
   MenuList,
   cssVar,
   p13Bold,
-  p14Regular,
 } from '@decipad/ui';
-import * as Popover from '@radix-ui/react-popover';
 import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
 import styled from '@emotion/styled';
 import assert from 'assert';
@@ -189,8 +187,12 @@ const NotionPrivateDatabases: FC<ConnectionProps> = ({ workspaceId }) => {
   }
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger>
+    <MenuList
+      root
+      dropdown
+      open={open}
+      onChangeOpen={setOpen}
+      trigger={
         <Styles.Trigger>
           {isFetching ? (
             <LoadingIndicator />
@@ -198,26 +200,23 @@ const NotionPrivateDatabases: FC<ConnectionProps> = ({ workspaceId }) => {
             databaseName ?? 'Choose Database'
           )}
         </Styles.Trigger>
-      </Popover.Trigger>
-      <Popover.Content>
-        <Styles.ContentWrapper>
-          {availableDatabases.map((db) => (
-            <div
-              key={db.id}
-              onClick={() =>
-                setter({
-                  DatabaseId: db.id,
-                  DatabaseName: db.name,
-                  mode: 'private',
-                })
-              }
-            >
-              {db.name}
-            </div>
-          ))}
-        </Styles.ContentWrapper>
-      </Popover.Content>
-    </Popover.Root>
+      }
+    >
+      {availableDatabases.map((db) => (
+        <MenuItem
+          key={db.id}
+          onSelect={() =>
+            setter({
+              DatabaseId: db.id,
+              DatabaseName: db.name,
+              mode: 'private',
+            })
+          }
+        >
+          {db.name}
+        </MenuItem>
+      ))}
+    </MenuList>
   );
 };
 
@@ -264,7 +263,8 @@ async function runPrivateIntegration(props: ConnectionProps) {
   }
 
   const notionQuery = await fetch(
-    `${window.location.origin}/api/externaldatasources/${state.ExternalDataId
+    `${window.location.origin}/api/externaldatasources/${
+      state.ExternalDataId
     }/data?url=${getNotionQueryDbLink(state.DatabaseId)}&method=POST`
   );
 
