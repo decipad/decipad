@@ -9,8 +9,7 @@ import styled from '@emotion/styled';
 import { Close, Notion } from 'libs/ui/src/icons';
 import {
   componentCssVars,
-  cssVar,
-  p12Regular,
+  p13Regular,
   p14Medium,
 } from 'libs/ui/src/primitives';
 import { nanoid } from 'nanoid';
@@ -40,21 +39,20 @@ const SingleConnectionWrapper = styled.div({
   display: 'flex',
   gap: '6px',
   alignItems: 'center',
-  borderRadius: '16px',
-
-  ':hover': {
-    backgroundColor: cssVar('backgroundAccent'),
-  },
+  borderRadius: '6px',
+  padding: '4px 8px',
 
   svg: {
     width: '24px',
+    cursor: 'pointer',
   },
 
   'div:last-of-type': {
     marginLeft: 'auto',
+    cursor: 'pointer',
   },
 
-  span: p12Regular,
+  span: p13Regular,
 });
 
 const ConnectionListWrapper = styled.div({
