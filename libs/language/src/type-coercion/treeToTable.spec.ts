@@ -160,8 +160,13 @@ describe('treeToTable value', () => {
           },
           Column {
             "_values": Array [
-              StringValue {
-                "value": "A",
+              NumberValue {
+                "value": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 1n,
+                  "s": 1n,
+                },
               },
             ],
             "defaultValue": undefined,
@@ -247,14 +252,29 @@ describe('treeToTable value', () => {
           },
           Column {
             "_values": Array [
-              StringValue {
-                "value": "A",
+              NumberValue {
+                "value": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 1n,
+                  "s": 1n,
+                },
               },
-              StringValue {
-                "value": "B",
+              NumberValue {
+                "value": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 1n,
+                  "s": 1n,
+                },
               },
-              StringValue {
-                "value": "C",
+              NumberValue {
+                "value": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 1n,
+                  "s": 1n,
+                },
               },
             ],
             "defaultValue": undefined,

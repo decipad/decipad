@@ -95,7 +95,6 @@ const treeToColumnsValue = async (
     );
   }
   const rootValue = rootAggregation ?? sourceValue.root;
-  console.log('rootValue', rootValue);
   const firstNextColumn = nextColumns[0];
   if (firstNextColumn) {
     while (firstNextColumn.length > thisColumn.length) {
