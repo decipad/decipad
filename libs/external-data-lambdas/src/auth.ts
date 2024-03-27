@@ -46,9 +46,6 @@ async function getRequestData(
     event,
   });
 
-  externalDataSource.isProcessing = true;
-  await data.externaldatasources.put(externalDataSource);
-
   return [referer, externalDataSource];
 }
 

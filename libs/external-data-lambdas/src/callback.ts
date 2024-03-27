@@ -12,22 +12,6 @@ import { saveExternalKey } from './save-keys';
 import { decodeState } from './state';
 import { checkNotebookOrWorkspaceAccess } from './checkAccess';
 
-async function saveExternalResourceName(
-  externalDataId: string,
-  name: string
-): Promise<void> {
-  const data = await tables();
-
-  const datasource = await data.externaldatasources.get({ id: externalDataId });
-  if (datasource == null) {
-    throw new Error('External data source could not be found');
-  }
-
-  datasource.name = name;
-
-  await data.externaldatasources.put(datasource);
-}
-
 export const callback = async (
   event: APIGatewayProxyEvent
 ): Promise<HttpResponse> => {
@@ -61,13 +45,6 @@ export const callback = async (
     throw Boom.forbidden();
   }
 
-  if (!externalDataSource.isProcessing) {
-    return {
-      statusCode: 200,
-      body: 'updated',
-    };
-  }
-
   const provider = getDefined(
     externalDataProvider(externalDataSource.provider),
     `no such provider: ${externalDataSource.provider}`
@@ -77,22 +54,22 @@ export const callback = async (
   const authorizePath = authorizationUrl.pathname;
   const accessTokenPath = new URL(provider.accessTokenUrl).pathname;
 
-  externalDataSource.isProcessing = false;
-  await data.externaldatasources.put(externalDataSource);
-
   if (provider.type === 'notion') {
-    const { accessToken, resourceName, workspaceId } =
-      await provider.getAccessToken(code);
+    const {
+      accessToken,
+      resourceName,
+      workspaceId: notionWorkspaceId,
+    } = await provider.getAccessToken(code);
 
     const existingExternalData = await data.externaldatasources.query({
       IndexName: 'byExternalId',
-      KeyConditionExpression: 'externalId = :externalId',
+      KeyConditionExpression:
+        'externalId = :externalId AND workspace_id = :workspace_id',
       ExpressionAttributeValues: {
-        ':externalId': workspaceId,
+        ':externalId': notionWorkspaceId,
+        ':workspace_id': externalDataSource.workspace_id!,
       },
     });
-
-    console.log(existingExternalData.Items);
 
     if (existingExternalData.Items.length > 1) {
       throw new Error(
@@ -132,10 +109,6 @@ export const callback = async (
       };
     }
 
-    if (resourceName != null) {
-      await saveExternalResourceName(state.externalDataId, resourceName);
-    }
-
     await saveExternalKey({
       externalDataSource,
       user,
@@ -143,7 +116,8 @@ export const callback = async (
       accessToken,
     });
 
-    externalDataSource.externalId = workspaceId;
+    externalDataSource.name = resourceName;
+    externalDataSource.externalId = notionWorkspaceId;
     await data.externaldatasources.put(externalDataSource);
 
     return {

@@ -477,6 +477,7 @@ externaldatasources
 
 externaldatasources
   externalId *String
+  workspace_id **String
   name byExternalId
 
 externaldatasourcekeys
