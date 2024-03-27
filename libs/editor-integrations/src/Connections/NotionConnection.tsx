@@ -128,15 +128,9 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
   );
 };
 
-const NotionPrivateDatabases: FC<ConnectionProps> = ({ workspaceId }) => {
+const NotionPrivateDatabases: FC<ConnectionProps> = () => {
   const [open, setOpen] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
-
-  const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
-    variables: {
-      workspaceId,
-    },
-  });
 
   const [
     externalDataId,
@@ -181,10 +175,7 @@ const NotionPrivateDatabases: FC<ConnectionProps> = ({ workspaceId }) => {
     }
   }, [setter, externalDataId, lastFetched, isFetching]);
 
-  if (
-    data?.getExternalDataSourcesWorkspace == null ||
-    data.getExternalDataSourcesWorkspace.length === 0
-  ) {
+  if (externalDataId == null) {
     return null;
   }
 
