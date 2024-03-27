@@ -61,6 +61,13 @@ export const callback = async (
     throw Boom.forbidden();
   }
 
+  if (!externalDataSource.isProcessing) {
+    return {
+      statusCode: 200,
+      body: 'updated',
+    };
+  }
+
   const provider = getDefined(
     externalDataProvider(externalDataSource.provider),
     `no such provider: ${externalDataSource.provider}`
@@ -69,6 +76,9 @@ export const callback = async (
   const authorizationUrl = new URL(provider.authorizationUrl);
   const authorizePath = authorizationUrl.pathname;
   const accessTokenPath = new URL(provider.accessTokenUrl).pathname;
+
+  externalDataSource.isProcessing = false;
+  await data.externaldatasources.put(externalDataSource);
 
   if (provider.getAccessToken != null) {
     const { accessToken, refreshToken, resourceName } =

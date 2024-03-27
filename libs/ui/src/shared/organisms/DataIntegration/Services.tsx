@@ -102,14 +102,16 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
 
   return (
     <ConnectionListWrapper>
-      {data.getExternalDataSourcesWorkspace.map((externalDataSource) => (
-        <SingleConnection
-          dataSource={externalDataSource}
-          onClose={() =>
-            removeExternalData({ id: externalDataSource.id, workspaceId })
-          }
-        />
-      ))}
+      {data.getExternalDataSourcesWorkspace
+        .filter((e) => e.name !== 'TEMP_CONNECTION')
+        .map((externalDataSource) => (
+          <SingleConnection
+            dataSource={externalDataSource}
+            onClose={() =>
+              removeExternalData({ id: externalDataSource.id, workspaceId })
+            }
+          />
+        ))}
     </ConnectionListWrapper>
   );
 };
@@ -130,7 +132,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
         workspaceId,
         provider: 'notion',
 
-        name: 'to be changed when auth completes',
+        name: 'TEMP_CONNECTION',
       },
     });
 
