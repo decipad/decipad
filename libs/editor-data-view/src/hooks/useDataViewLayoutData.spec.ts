@@ -42,6 +42,7 @@ describe('layoutPowerData', () => {
                 aggregation: undefined,
               },
             ],
+
             1
           ),
         },
@@ -50,19 +51,26 @@ describe('layoutPowerData', () => {
         preventExpansion: false,
         rotate: false,
       })
-    ).toMatchObject([
-      {
-        children: [],
-        collapsible: false,
-        columnIndex: 0,
-        elementType: 'group',
-        type: {
-          kind: 'number',
-          unit: null,
+    ).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationResult": undefined,
+          "children": Array [],
+          "collapsible": false,
+          "elementType": "group",
+          "id": "/",
+          "replicaCount": 0,
+          "type": undefined,
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
         },
-        value: N(1),
-      },
-    ]);
+      ]
+    `);
   });
 
   it('lays out an un-groupable one-column multi-cell table', async () => {
@@ -84,6 +92,7 @@ describe('layoutPowerData', () => {
                 aggregation: undefined,
               },
             ],
+
             1
           ),
         },
@@ -92,41 +101,67 @@ describe('layoutPowerData', () => {
         preventExpansion: false,
         rotate: false,
       })
-    ).toMatchObject([
-      {
-        children: [],
-        collapsible: false,
-        columnIndex: 0,
-        elementType: 'group',
-        type: {
-          kind: 'number',
-          unit: null,
+    ).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationResult": undefined,
+          "children": Array [],
+          "collapsible": false,
+          "elementType": "group",
+          "id": "/",
+          "replicaCount": 1,
+          "type": Object {
+            "kind": "number",
+            "unit": null,
+          },
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
         },
-        value: N(1),
-      },
-      {
-        children: [],
-        collapsible: false,
-        columnIndex: 0,
-        elementType: 'group',
-        type: {
-          kind: 'number',
-          unit: null,
+        Object {
+          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationResult": undefined,
+          "children": Array [],
+          "collapsible": false,
+          "elementType": "group",
+          "id": "/",
+          "replicaCount": 1,
+          "type": Object {
+            "kind": "number",
+            "unit": null,
+          },
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
         },
-        value: N(2),
-      },
-      {
-        children: [],
-        collapsible: false,
-        columnIndex: 0,
-        elementType: 'group',
-        type: {
-          kind: 'number',
-          unit: null,
+        Object {
+          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationResult": undefined,
+          "children": Array [],
+          "collapsible": false,
+          "elementType": "group",
+          "id": "/",
+          "replicaCount": 1,
+          "type": Object {
+            "kind": "number",
+            "unit": null,
+          },
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 3n,
+            "s": 1n,
+          },
         },
-        value: N(3),
-      },
-    ]);
+      ]
+    `);
   });
 
   it('lays out a groupable one-column multi-cell table', async () => {
@@ -145,12 +180,14 @@ describe('layoutPowerData', () => {
               Value.Tree.from(N(1), [], [], 2),
               Value.Tree.from(N(2), [], [], 1),
             ],
+
             [
               {
                 name: 'columnName',
                 aggregation: undefined,
               },
             ],
+
             1
           ),
         },
@@ -159,30 +196,48 @@ describe('layoutPowerData', () => {
         preventExpansion: false,
         rotate: false,
       })
-    ).toMatchObject([
-      {
-        children: [],
-        collapsible: false,
-        columnIndex: 0,
-        elementType: 'group',
-        type: {
-          kind: 'number',
-          unit: null,
+    ).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationResult": undefined,
+          "children": Array [],
+          "collapsible": false,
+          "elementType": "group",
+          "id": "/",
+          "replicaCount": 2,
+          "type": Object {
+            "kind": "number",
+            "unit": null,
+          },
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
         },
-        value: N(1),
-      },
-      {
-        children: [],
-        collapsible: false,
-        columnIndex: 0,
-        elementType: 'group',
-        type: {
-          kind: 'number',
-          unit: null,
+        Object {
+          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationResult": undefined,
+          "children": Array [],
+          "collapsible": false,
+          "elementType": "group",
+          "id": "/",
+          "replicaCount": 1,
+          "type": Object {
+            "kind": "number",
+            "unit": null,
+          },
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
         },
-        value: N(2),
-      },
-    ]);
+      ]
+    `);
   });
 
   it('lays out a un-groupable two-column multi-cell table', async () => {
@@ -196,6 +251,7 @@ describe('layoutPowerData', () => {
               { kind: 'number', unit: null },
               { kind: 'number', unit: null },
             ],
+
             columnNames: ['Column1', 'Column2'],
           },
           value: Value.Tree.from(
@@ -205,12 +261,14 @@ describe('layoutPowerData', () => {
               Value.Tree.from(N(2), [Value.Tree.from(N(4), [], [], 1)], [], 1),
               Value.Tree.from(N(3), [Value.Tree.from(N(5), [], [], 1)], [], 1),
             ],
+
             [
               {
                 name: 'columnName',
                 aggregation: undefined,
               },
             ],
+
             1
           ),
         },
@@ -219,77 +277,127 @@ describe('layoutPowerData', () => {
         preventExpansion: false,
         rotate: false,
       })
-    ).toMatchObject([
-      {
-        children: [
-          {
-            children: [],
-            collapsible: false,
-            columnIndex: 1,
-            elementType: 'group',
-            type: {
-              kind: 'number',
-              unit: null,
+    ).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationResult": undefined,
+          "children": Array [
+            Object {
+              "aggregationExpression": "TODO: implement aggregationExpression",
+              "aggregationResult": undefined,
+              "children": Array [],
+              "collapsible": false,
+              "elementType": "group",
+              "id": "//",
+              "replicaCount": 1,
+              "type": Object {
+                "kind": "number",
+                "unit": null,
+              },
+              "value": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 4n,
+                "s": 1n,
+              },
             },
-            value: N(4),
+          ],
+          "collapsible": false,
+          "elementType": "group",
+          "id": "/",
+          "replicaCount": 1,
+          "type": Object {
+            "kind": "number",
+            "unit": null,
           },
-        ],
-        collapsible: false,
-        columnIndex: 0,
-        elementType: 'group',
-        type: {
-          kind: 'number',
-          unit: null,
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
         },
-        value: N(1),
-      },
-      {
-        children: [
-          {
-            children: [],
-            collapsible: false,
-            columnIndex: 1,
-            elementType: 'group',
-            type: {
-              kind: 'number',
-              unit: null,
+        Object {
+          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationResult": undefined,
+          "children": Array [
+            Object {
+              "aggregationExpression": "TODO: implement aggregationExpression",
+              "aggregationResult": undefined,
+              "children": Array [],
+              "collapsible": false,
+              "elementType": "group",
+              "id": "//",
+              "replicaCount": 1,
+              "type": Object {
+                "kind": "number",
+                "unit": null,
+              },
+              "value": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 4n,
+                "s": 1n,
+              },
             },
-            value: N(5),
+          ],
+          "collapsible": false,
+          "elementType": "group",
+          "id": "/",
+          "replicaCount": 1,
+          "type": Object {
+            "kind": "number",
+            "unit": null,
           },
-        ],
-        collapsible: false,
-        columnIndex: 0,
-        elementType: 'group',
-        type: {
-          kind: 'number',
-          unit: null,
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
         },
-        value: N(2),
-      },
-      {
-        children: [
-          {
-            children: [],
-            collapsible: false,
-            columnIndex: 1,
-            elementType: 'group',
-            type: {
-              kind: 'number',
-              unit: null,
+        Object {
+          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationResult": undefined,
+          "children": Array [
+            Object {
+              "aggregationExpression": "TODO: implement aggregationExpression",
+              "aggregationResult": undefined,
+              "children": Array [],
+              "collapsible": false,
+              "elementType": "group",
+              "id": "//",
+              "replicaCount": 1,
+              "type": Object {
+                "kind": "number",
+                "unit": null,
+              },
+              "value": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 5n,
+                "s": 1n,
+              },
             },
-            value: N(6),
+          ],
+          "collapsible": false,
+          "elementType": "group",
+          "id": "/",
+          "replicaCount": 1,
+          "type": Object {
+            "kind": "number",
+            "unit": null,
           },
-        ],
-        collapsible: false,
-        columnIndex: 0,
-        elementType: 'group',
-        type: {
-          kind: 'number',
-          unit: null,
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 3n,
+            "s": 1n,
+          },
         },
-        value: N(3),
-      },
-    ]);
+      ]
+    `);
   });
 
   it('lays out a groupable two-column multi-cell table', async () => {
@@ -303,6 +411,7 @@ describe('layoutPowerData', () => {
               { kind: 'number', unit: null },
               { kind: 'number', unit: null },
             ],
+
             columnNames: ['Column1', 'Column2'],
           },
           value: Value.Tree.from(
@@ -314,17 +423,20 @@ describe('layoutPowerData', () => {
                   Value.Tree.from(N(4), [], [], 1),
                   Value.Tree.from(N(6), [], [], 1),
                 ],
+
                 [],
                 2
               ),
               Value.Tree.from(N(2), [Value.Tree.from(N(5), [], [], 1)], [], 1),
             ],
+
             [
               {
                 name: 'columnName',
                 aggregation: undefined,
               },
             ],
+
             1
           ),
         },
@@ -333,45 +445,67 @@ describe('layoutPowerData', () => {
         preventExpansion: false,
         rotate: false,
       })
-    ).toMatchObject([
-      {
-        children: [],
-        collapsible: true,
-        columnIndex: 0,
-        elementType: 'group',
-        type: {
-          kind: 'number',
-          unit: null,
-        },
-        value: {
-          d: 1n,
-          n: 1n,
-          s: 1n,
-        },
-      },
-      {
-        children: [
-          {
-            children: [],
-            collapsible: false,
-            columnIndex: 1,
-            elementType: 'group',
-            type: {
-              kind: 'number',
-              unit: null,
-            },
-            value: N(5),
+    ).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationResult": undefined,
+          "children": Array [],
+          "collapsible": true,
+          "elementType": "group",
+          "id": "/",
+          "replicaCount": 2,
+          "type": Object {
+            "kind": "number",
+            "unit": null,
           },
-        ],
-        collapsible: false,
-        columnIndex: 0,
-        elementType: 'group',
-        type: {
-          kind: 'number',
-          unit: null,
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
         },
-        value: N(2),
-      },
-    ]);
+        Object {
+          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationResult": undefined,
+          "children": Array [
+            Object {
+              "aggregationExpression": "TODO: implement aggregationExpression",
+              "aggregationResult": undefined,
+              "children": Array [],
+              "collapsible": false,
+              "elementType": "group",
+              "id": "//",
+              "replicaCount": 1,
+              "type": Object {
+                "kind": "number",
+                "unit": null,
+              },
+              "value": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 5n,
+                "s": 1n,
+              },
+            },
+          ],
+          "collapsible": false,
+          "elementType": "group",
+          "id": "/",
+          "replicaCount": 1,
+          "type": Object {
+            "kind": "number",
+            "unit": null,
+          },
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
+        },
+      ]
+    `);
   });
 });
