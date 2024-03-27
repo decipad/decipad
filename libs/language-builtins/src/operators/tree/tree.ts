@@ -7,6 +7,7 @@ export const tree: FullBuiltinSpec = {
   functorNoAutomap: treeFunctor,
   fnValuesNoAutomap: treeValue,
   explanation: 'make a sorted and aggregated tree out of a table.',
+  hidden: true,
   syntax: 'tree(Table)',
   formulaGroup: 'Tables',
   example: 'tree(SalesTable)',
