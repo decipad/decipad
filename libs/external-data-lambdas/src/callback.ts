@@ -50,6 +50,13 @@ export const callback = async (
     `no such provider: ${externalDataSource.provider}`
   );
 
+  //
+  // Let's always set `isProcessing` to false here.
+  // To `unlock` it to the user
+  //
+  externalDataSource.isProcessing = false;
+  await data.externaldatasources.put(externalDataSource);
+
   const authorizationUrl = new URL(provider.authorizationUrl);
   const authorizePath = authorizationUrl.pathname;
   const accessTokenPath = new URL(provider.accessTokenUrl).pathname;
