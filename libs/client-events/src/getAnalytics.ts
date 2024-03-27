@@ -1,4 +1,5 @@
 /* eslint-disable no-console */
+import { env } from '@decipad/utils';
 import { AnalyticsBrowser } from '@segment/analytics-next';
 import { isServerSideRendering } from '@decipad/support';
 import { getSession } from 'next-auth/react';
@@ -16,7 +17,7 @@ export const getAnalytics = async (): Promise<AnalyticsBrowser> => {
   if (!loggedIn) {
     throw new Error('Cannot get analytics for logged out user');
   }
-  const writeKey = process.env.VITE_ANALYTICS_WRITE_KEY;
+  const writeKey = env.VITE_ANALYTICS_WRITE_KEY;
   if (writeKey) {
     try {
       globalAnalytics = AnalyticsBrowser.load({ writeKey });
