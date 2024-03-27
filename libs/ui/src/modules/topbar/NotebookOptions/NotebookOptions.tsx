@@ -108,7 +108,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             <MenuItem
               icon={<Copy />}
               onSelect={() => {
-                onDuplicate();
+                onDuplicate(workspaceId);
                 setIsOpen(false);
               }}
             >
