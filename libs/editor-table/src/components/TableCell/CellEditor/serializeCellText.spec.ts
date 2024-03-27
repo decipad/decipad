@@ -29,6 +29,18 @@ it('should parse a cell text containing multiple refs', () => {
   ]);
 });
 
+it('should parse a cell text containing multiple lines, refs, and numbers', () => {
+  const text = '1\n+\nexprRef_aA_0\n+\n2\n+\nexprRef_bB_1\n+\n3';
+  const result = parseCellText(computerStub, text);
+  expect(result).toEqual([
+    { text: '1\n+\n' },
+    { blockId: 'aA-0' },
+    { text: '\n+\n2\n+\n' },
+    { blockId: 'bB-1' },
+    { text: '\n+\n3' },
+  ]);
+});
+
 it('should return an empty text if the cell is empty', () => {
   const result = parseCellText(computerStub, '');
   expect(result).toEqual([{ text: '' }]);
@@ -71,17 +83,36 @@ describe('serializeCellText', () => {
     expect(cellText).toEqual('1 + exprRef_myBlockId');
   });
 
-  it('should serialize two text values in a row', () => {
+  it('should serialize a multiline value containing text followed by a ref then more text', () => {
     const cellValue: CellInputValue = [
       {
-        id: 'paragraphId',
-        type: ELEMENT_PARAGRAPH,
-        children: [{ text: 'a' }, { text: 'b' }, { text: 'c' }],
+        id: 'IfDtBuF2PxxBv2hfPEvv7',
+        type: 'p',
+        children: [
+          {
+            text: '1\n+',
+          },
+          {
+            id: 'TUBqV1zDzTymcEAfGtnMj',
+            type: 'smart-ref',
+            blockId: 'myBlockId',
+            columnId: null,
+            children: [
+              {
+                text: '',
+              },
+            ],
+            lastSeenVariableName: 'Variable',
+          },
+          {
+            text: '\n*20',
+          },
+        ],
       },
     ];
 
     const cellText = serializeCellText(cellValue);
 
-    expect(cellText).toEqual('a\nb\nc');
+    expect(cellText).toEqual('1\n+exprRef_myBlockId \n*20');
   });
 });
