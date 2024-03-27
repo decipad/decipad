@@ -81,7 +81,7 @@ const tabsContentStyles = css({
 
 const ActiveTabContext = createContext({
   activeTab: '',
-  setActiveTab: (_: string) => { },
+  setActiveTab: (_: string) => {},
 });
 
 type TabsRootProps = {
