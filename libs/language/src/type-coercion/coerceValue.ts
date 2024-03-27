@@ -20,11 +20,9 @@ export const coerceValue = async (
       return columnToTable.value(realm, sourceType, sourceValue);
     }
     if (!(await sourceType.isTree()).errorCause) {
-      console.log('AAABBBB converting from TREE');
       return treeToTable.value(realm, sourceType, sourceValue);
     }
     if (!(await sourceType.isTable()).errorCause) {
-      console.log('AAABBBB converting from TABLE');
       return sourceValue;
     }
     throw new RuntimeError(

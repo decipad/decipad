@@ -20,7 +20,6 @@ export const InlineColumnResult = ({
     0,
     maxElements + 1
   );
-  console.log('materializedValue', materializedValue);
 
   const maxPresent = Math.min(materializedValue?.length ?? 0, maxElements);
 
