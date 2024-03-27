@@ -50,7 +50,12 @@ describe('tree', () => {
             ),
           }),
         ],
-        [],
+        [
+          buildType.table({
+            columnTypes: [buildType.number()],
+            columnNames: ['a'],
+          }),
+        ],
         makeContext()
       ),
       Value.Tree
@@ -83,7 +88,12 @@ describe('tree', () => {
             ),
           }),
         ],
-        [],
+        [
+          buildType.table({
+            columnTypes: [buildType.number()],
+            columnNames: ['a'],
+          }),
+        ],
         makeContext()
       ),
       Value.Tree
@@ -119,7 +129,12 @@ describe('tree', () => {
             ),
           }),
         ],
-        [],
+        [
+          buildType.table({
+            columnTypes: [buildType.number(), buildType.number()],
+            columnNames: ['a', 'b'],
+          }),
+        ],
         makeContext()
       ),
       Value.Tree
@@ -175,7 +190,16 @@ describe('tree', () => {
             ),
           }),
         ],
-        [],
+        [
+          buildType.table({
+            columnTypes: [
+              buildType.number(),
+              buildType.number(),
+              buildType.number(),
+            ],
+            columnNames: ['a', 'b', 'c'],
+          }),
+        ],
         makeContext()
       ),
       Value.Tree

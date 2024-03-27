@@ -136,6 +136,11 @@ it('can stringify a type', () => {
         "b",
       ],
       "ast": null,
+      "body": Object {
+        "args": Array [],
+        "id": "block-id",
+        "type": "block",
+      },
       "kind": "function",
       "name": "fname",
     }
@@ -250,7 +255,7 @@ it('can parse a type', () => {
   ).toMatchObject({
     functionness: true,
     functionName: 'fname',
-    argNames: ['a', 'b'],
+    functionArgNames: ['a', 'b'],
     functionBody: {
       type: 'block',
       id: 'body-block-id',
