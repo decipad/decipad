@@ -2,8 +2,10 @@
 import { Type, Value, buildType } from '@decipad/language-types';
 import { getDefined } from '@decipad/utils';
 import { BuiltinContextUtils } from '../../types';
+import stringify from 'json-stringify-safe';
 
-export const maybeAggregateColumn = async (
+// eslint-disable-next-line no-underscore-dangle
+const _maybeAggregateColumn = async (
   ctx: BuiltinContextUtils,
   fullTable: Value.Table,
   columnName: string,
@@ -38,15 +40,50 @@ export const maybeAggregateColumn = async (
       columnCellType.functionBody,
       'aggregation column should be of type function'
     );
-    const argNames = ['columnValue', 'totalColumnValue'];
-    const resultType = await ctx.callFunctor(body, argNames, [
-      columnType,
-      columnType,
-    ]);
+    const argNames = getDefined(
+      columnCellType.functionArgNames,
+      'function arg names'
+    );
+    const argCount = getDefined(columnCellType.functionArgNames).length;
+    const resultType = await ctx.callFunctor(
+      body,
+      argNames,
+      [columnType, columnType].slice(0, argCount)
+    );
     if (resultType.errorCause) {
       throw resultType.errorCause;
     }
-    return ctx.callValue(body, argNames, [columnValue, fullColumnValue]);
+    return ctx.callValue(
+      body,
+      argNames,
+      [columnValue, fullColumnValue].slice(0, argCount)
+    );
   }
   return undefined;
+};
+
+export const maybeAggregateColumn = async (
+  ctx: BuiltinContextUtils,
+  fullTable: Value.Table,
+  columnName: string,
+  columnValue: Value.ColumnLikeValue,
+  columnType?: Type,
+  aggregations?: Type
+): Promise<Value.Value | undefined> => {
+  try {
+    return await _maybeAggregateColumn(
+      ctx,
+      fullTable,
+      columnName,
+      columnValue,
+      columnType,
+      aggregations
+    );
+  } catch (err) {
+    console.error(
+      `Error aggregating column ${columnName}`,
+      stringify(err, null, '\t')
+    );
+    throw err;
+  }
 };

@@ -1,23 +1,9 @@
 // eslint-disable-next-line no-restricted-imports
-import { AST, Unknown, Value, buildType } from '@decipad/language-types';
+import { Unknown, Value, buildType } from '@decipad/language-types';
 import { makeContext } from '../../utils/testUtils';
 import { getInstanceof } from '@decipad/utils';
 import { N } from '@decipad/number';
 import { tree } from './tree';
-
-const aggregatorFunctionBody = (aggregator: string): AST.Block => ({
-  type: 'block',
-  id: 'block',
-  args: [
-    {
-      type: 'function-call',
-      args: [
-        { type: 'funcref', args: [aggregator] },
-        { type: 'argument-list', args: [{ type: 'ref', args: ['colName'] }] },
-      ],
-    },
-  ],
-});
 
 describe('tree', () => {
   it('needs a table as first arg', async () => {

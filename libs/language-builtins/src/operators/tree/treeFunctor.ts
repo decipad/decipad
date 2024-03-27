@@ -13,7 +13,7 @@ export const treeFunctor: FullBuiltinSpec['functorNoAutomap'] = async (
     let columnTypes = getDefined(table.columnTypes);
     const columnNames = getDefined(table.columnNames);
 
-    if (_filters) {
+    if (_filters && (await _filters.isNothing()).errorCause) {
       const filters = await _filters.isTable();
       if (filters.errorCause) {
         return filters;
@@ -53,7 +53,7 @@ export const treeFunctor: FullBuiltinSpec['functorNoAutomap'] = async (
       }
     }
 
-    if (_roundings) {
+    if (_roundings && (await _roundings.isNothing()).errorCause) {
       const roundings = await _roundings.isTable();
       if (roundings.errorCause) {
         return roundings;
@@ -83,7 +83,7 @@ export const treeFunctor: FullBuiltinSpec['functorNoAutomap'] = async (
       );
     }
 
-    if (_aggregations) {
+    if (_aggregations && (await _aggregations.isNothing()).errorCause) {
       const aggregations = await _aggregations.isTable();
       if (aggregations.errorCause) {
         return aggregations;

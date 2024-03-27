@@ -1,9 +1,16 @@
 import pSeries from 'p-series';
 // eslint-disable-next-line no-restricted-imports
-import { Result, Type, Value, compare } from '@decipad/language-types';
+import {
+  Result,
+  Type,
+  Value,
+  buildType,
+  compare,
+} from '@decipad/language-types';
 import { sortMap, contiguousSlices } from '@decipad/column';
 import { BuiltinContextUtils } from '../../types';
 import { maybeAggregateColumn } from './maybeAggregateColumn';
+import { getDefined } from '@decipad/utils';
 
 export const makeRecursiveTreeValue = async (
   fullTable: Value.Table,
@@ -48,7 +55,11 @@ export const makeRecursiveTreeValue = async (
             await root.getData(),
             originalCardinality,
             Value.Table.fromNamedColumns(childColumns, childrenColumnNames),
-            tableType,
+            buildType.table({
+              indexName: tableType.indexName,
+              columnNames: childrenColumnNames,
+              columnTypes: getDefined(tableType.columnTypes).slice(1),
+            }),
             aggregations,
             ctx
           )

@@ -14,7 +14,7 @@ export const applyTableFilters = async (
     async (resultTable, column, index) => {
       const functionColumnIndex = getDefined(
         functions.columnNames,
-        'functions should be a table'
+        'filter functions should have column names'
       ).indexOf(table.columnNames[index]);
       if (functionColumnIndex >= 0) {
         const columnCellType = getDefined(
