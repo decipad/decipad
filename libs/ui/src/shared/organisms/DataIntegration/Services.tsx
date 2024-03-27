@@ -5,6 +5,8 @@ import {
   useDeleteExternalDataMutation,
   useGetExternalDataSourcesWorkspaceQuery,
 } from '@decipad/graphql-client';
+import { workspaces } from '@decipad/routing';
+import { useToast } from '@decipad/toast';
 import styled from '@emotion/styled';
 import { Close, Notion } from 'libs/ui/src/icons';
 import {
@@ -13,7 +15,9 @@ import {
   p14Medium,
 } from 'libs/ui/src/primitives';
 import { nanoid } from 'nanoid';
-import { FC, ReactNode, Suspense } from 'react';
+import { FC, ReactNode, Suspense, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useRouteParams } from 'typesafe-routes/react-router';
 
 const Wrapper = styled.div({
   display: 'flex',
@@ -146,6 +150,19 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
  */
 export const Services: FC<ServicesProps> = ({ workspaceId }) => {
   const [, createDataSource] = useCreateExternalDataSourceMutation();
+  const [, setQueryParams] = useSearchParams();
+
+  const { connected } = useRouteParams(
+    workspaces({}).workspace({ workspaceId }).connections({}).services
+  );
+
+  const toast = useToast();
+
+  useEffect(() => {
+    if (connected != null) {
+      toast(`Successfully connected ${connected}`, 'success');
+    }
+  }, [connected, setQueryParams, toast]);
 
   async function OnConnectNotion() {
     const res = await createDataSource({

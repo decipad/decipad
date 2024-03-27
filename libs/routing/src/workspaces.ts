@@ -9,7 +9,13 @@ const shared = route('/shared', {}, {});
 const codeSecrets = route('/code-secrets', {}, {});
 const webhooks = route('/webhooks', {}, {});
 const sqlConnections = route('/sql-connections', {}, {});
-const services = route('/services', {}, {});
+const services = route(
+  '/services&:connected?',
+  {
+    connected: stringParser,
+  },
+  {}
+);
 
 const addcredits = route('/add-credits', {}, {});
 const upgrade = route(
