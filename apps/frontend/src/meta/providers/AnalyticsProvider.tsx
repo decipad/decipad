@@ -20,12 +20,12 @@ const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
     if (
       analytics &&
       session?.user &&
+      session.user.id &&
+      session.user.email &&
       (session.user.id !== userId || session.user.email !== userEmail)
     ) {
-      const userId = session.user.id;
-      const userEmail = session.user.email;
-      setUserId(userId);
-      setUserEmail(userEmail);
+      setUserId(session.user.id);
+      setUserEmail(session.user.email);
       console.debug('analytics: identifying user with id', userId);
       analytics.then(({ identify }) => {
         identify(userId, {
