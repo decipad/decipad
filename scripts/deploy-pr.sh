@@ -49,6 +49,8 @@ cd apps/backend
 
 cd public/assets
 
+SEARCH_RESULT=`grep -rl "AWS_SECRET"`
+
 if [ -n "${SEARCH_RESULT:-}" ]; then
   echo "Found AWS_SECRET in production build"
   exit 1
