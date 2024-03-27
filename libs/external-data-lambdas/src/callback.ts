@@ -80,9 +80,55 @@ export const callback = async (
   externalDataSource.isProcessing = false;
   await data.externaldatasources.put(externalDataSource);
 
-  if (provider.getAccessToken != null) {
-    const { accessToken, refreshToken, resourceName } =
+  if (provider.type === 'notion') {
+    const { accessToken, resourceName, workspaceId } =
       await provider.getAccessToken(code);
+
+    const existingExternalData = await data.externaldatasources.query({
+      IndexName: 'byExternalId',
+      KeyConditionExpression: 'externalId = :externalId',
+      ExpressionAttributeValues: {
+        ':externalId': workspaceId,
+      },
+    });
+
+    if (existingExternalData.Items.length > 1) {
+      throw new Error(
+        'Database is in bad state - Multiple external data with same externalId'
+      );
+    }
+
+    //
+    // If true, then external, then we have `updated` connection.
+    // Because the notion workspaceId is the same as the existing
+    // externalData.externalId
+    //
+    // A brand new externalDataSource will have externalId as nanoid.
+    //
+    // So lets:
+    //
+    // 1) Delete the temporary external data source we created in `auth.ts`.
+    // 2) Update the key to the new access token.
+    //
+    if (existingExternalData.Items.length === 1) {
+      await data.externaldatasources.delete({ id: externalDataSource.id });
+
+      const existingData = existingExternalData.Items[0];
+
+      await saveExternalKey({
+        externalDataSource: existingData,
+        user,
+        tokenType: 'Bearer',
+        accessToken,
+      });
+
+      return {
+        statusCode: 302,
+        headers: {
+          Location: state.completionUrl,
+        },
+      };
+    }
 
     if (resourceName != null) {
       await saveExternalResourceName(state.externalDataId, resourceName);
@@ -93,7 +139,6 @@ export const callback = async (
       user,
       tokenType: 'Bearer',
       accessToken,
-      refreshToken,
     });
 
     return {
