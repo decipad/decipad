@@ -15,6 +15,14 @@ import { getNode, insertFragment } from '@udecode/plate-common';
 import { RemoteComputer } from '@decipad/remote-computer';
 import { clone } from '@decipad/editor-utils';
 
+const PASTE_PLAIN_ELEMENTS = new Set<ElementKind>([
+  ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2,
+  ELEMENT_CALLOUT,
+  ELEMENT_VARIABLE_DEF,
+  ELEMENT_BLOCKQUOTE,
+]);
+
 /**
  * Override default onPaste behaviour for editor, when components require special handling.
  */
@@ -30,14 +38,6 @@ export const editorOnPaste = (
 
   const topLevelNode = getNode<TopLevelValue>(editor, [
     editor.selection.anchor.path[0],
-  ]);
-
-  const PASTE_PLAIN_ELEMENTS = new Set<ElementKind>([
-    ELEMENT_CODE_LINE,
-    ELEMENT_CODE_LINE_V2,
-    ELEMENT_CALLOUT,
-    ELEMENT_VARIABLE_DEF,
-    ELEMENT_BLOCKQUOTE,
   ]);
 
   // special handling for pasting into custom components
