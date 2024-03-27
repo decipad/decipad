@@ -1,5 +1,5 @@
-import { Unit } from '@decipad/remote-computer';
-import { N, ONE, setupDeciNumberSnapshotSerializer } from '@decipad/number';
+import { Result, Unit } from '@decipad/remote-computer';
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { deserializeResult } from './deserializeResult';
 
 setupDeciNumberSnapshotSerializer();
@@ -12,12 +12,12 @@ describe('deserialize result', () => {
           kind: 'number',
           unit: [
             {
-              exp: ONE,
-              multiplier: ONE,
+              exp: { n: 1, d: 1, s: 1 },
+              multiplier: { n: 1, d: 1, s: 1 },
               aliasFor: [
                 {
-                  exp: ONE,
-                  multiplier: ONE,
+                  exp: { n: 1, d: 1, s: 1 },
+                  multiplier: { n: 1, d: 1, s: 1 },
                   unit: 'bananas',
                   known: false,
                 },
@@ -28,7 +28,7 @@ describe('deserialize result', () => {
             } as unknown as Unit.Unit,
           ],
         },
-        value: ONE,
+        value: { n: 1, d: 1, s: 1 } as unknown as Result.OneResult,
       })
     ).toMatchInlineSnapshot(`
       Object {
@@ -86,18 +86,18 @@ describe('deserialize result', () => {
     expect(
       deserializeResult({
         type: {
-          kind: 'materialized-column',
+          kind: 'column',
           indexedBy: '',
           cellType: {
             kind: 'number',
             unit: [
               {
-                exp: ONE,
-                multiplier: ONE,
+                exp: { n: 1, d: 1, s: 1 },
+                multiplier: { n: 1, d: 1, s: 1 },
                 aliasFor: [
                   {
-                    exp: ONE,
-                    multiplier: ONE,
+                    exp: { n: 1, d: 1, s: 1 },
+                    multiplier: { n: 1, d: 1, s: 1 },
                     unit: 'bananas',
                     known: false,
                   },
@@ -109,7 +109,10 @@ describe('deserialize result', () => {
             ],
           },
         },
-        value: [ONE, N(2)],
+        value: [
+          { n: 1, d: 1, s: 1 },
+          { n: 2, d: 1, s: 1 },
+        ] as unknown as Result.OneResult,
       })
     ).toMatchInlineSnapshot(`
       Object {
@@ -179,7 +182,7 @@ describe('deserialize result', () => {
     expect(
       deserializeResult({
         type: {
-          kind: 'materialized-table',
+          kind: 'table',
           indexName: 'Column1',
           columnNames: ['Column1'],
           columnTypes: [
@@ -187,12 +190,12 @@ describe('deserialize result', () => {
               kind: 'number',
               unit: [
                 {
-                  exp: ONE,
-                  multiplier: ONE,
+                  exp: { n: 1, d: 1, s: 1 },
+                  multiplier: { n: 1, d: 1, s: 1 },
                   aliasFor: [
                     {
-                      exp: ONE,
-                      multiplier: ONE,
+                      exp: { n: 1, d: 1, s: 1 },
+                      multiplier: { n: 1, d: 1, s: 1 },
                       unit: 'bananas',
                       known: false,
                     },
@@ -205,7 +208,12 @@ describe('deserialize result', () => {
             },
           ],
         },
-        value: [[ONE, N(2)]],
+        value: [
+          [
+            { n: 1, d: 1, s: 1 },
+            { n: 2, d: 1, s: 1 },
+          ],
+        ] as unknown as Result.OneResult,
       })
     ).toMatchInlineSnapshot(`
       Object {
