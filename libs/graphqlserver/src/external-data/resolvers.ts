@@ -55,7 +55,7 @@ const resolvers: Resolvers = {
         },
       });
 
-      return Items.filter((d) => d.isProcessing).map(
+      return Items.filter((d) => !d.isProcessing).map(
         externalDataResource.toGraphql
       );
     },
@@ -76,7 +76,7 @@ const resolvers: Resolvers = {
         },
       });
 
-      return Items.filter((d) => d.isProcessing).map(
+      return Items.filter((d) => !d.isProcessing).map(
         externalDataResource.toGraphql
       );
     },

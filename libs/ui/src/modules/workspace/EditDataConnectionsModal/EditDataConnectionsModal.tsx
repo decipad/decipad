@@ -1,7 +1,7 @@
 import { DashboardWorkspaceFragment } from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { Modal, TabsList, TabsRoot, TabsTrigger } from '../../../shared';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -22,6 +22,9 @@ export const EditDataConnectionsModal: React.FC<
     })
     .connections({});
 
+  const location = useLocation();
+  const lastUrlPath = location.pathname.split('/').at(-1);
+
   return (
     <Modal
       title="Integration Settings"
@@ -32,10 +35,10 @@ export const EditDataConnectionsModal: React.FC<
       <div css={modalWrapper}>
         <TabsRoot
           styles={fullWidth}
-          defaultValue={'secrets'}
+          defaultValue={lastUrlPath ?? 'code-secrets'}
           onValueChange={(newTab: string) => {
             switch (newTab) {
-              case 'secrets':
+              case 'code-secrets':
                 navigate(connections.codeSecrets({}).$);
                 break;
               case 'webhooks':
@@ -55,7 +58,7 @@ export const EditDataConnectionsModal: React.FC<
         >
           <TabsList>
             <TabsTrigger
-              name="secrets"
+              name="code-secrets"
               trigger={{
                 label: 'API Secrets',
                 disabled: false,
