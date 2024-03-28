@@ -234,7 +234,13 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           claimNotebook({ notebookId });
         },
         onDuplicateNotebook: () =>
-          actions.onDuplicateNotebook(notebookId, workspaceForDuplicate, true),
+          workspaceForDuplicate
+            ? actions.onDuplicateNotebook(
+                notebookId,
+                workspaceForDuplicate,
+                true
+              )
+            : noop,
         onToggleAnnotations: () => {
           sidebarData.toggleSidebar('annotations');
         },
