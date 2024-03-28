@@ -60,6 +60,11 @@ export interface IntegrationStore {
   createIntegration: boolean;
   existingIntegration: string | undefined;
   setExistingIntegration: (v: string | undefined) => void;
+
+  // Send warnings to components about various things that can go wrong
+  // 'types' = User tried to select a type that is not compatible.
+  warning: 'types' | undefined;
+  setWarning: (v: 'types' | undefined) => void;
 }
 
 export type EasyExternalDataProps = {
@@ -106,15 +111,19 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     const clonedTypeMappings = [...resultTypeMapping];
     clonedTypeMappings[index] = type;
 
-    set({ resultTypeMapping: clonedTypeMappings });
-
     if (rawResult && connectionType) {
       const processedResult = getProcessedResult(rawResult, connectionType);
       const res = importFromJSONAndCoercions(
         processedResult,
         clonedTypeMappings
       );
-      set({ resultPreview: res });
+
+      if (res == null) {
+        // This means our new type mappings cannot be used for the table.
+        set({ warning: 'types' });
+      } else {
+        set({ resultTypeMapping: clonedTypeMappings, resultPreview: res });
+      }
     }
   },
   setAllTypeMapping(types) {
@@ -176,6 +185,12 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
 
   createIntegration: false,
   existingIntegration: undefined,
+
+  warning: undefined,
+  setWarning(v) {
+    set(() => ({ warning: v }));
+  },
+
   setExistingIntegration: (v) => set(() => ({ existingIntegration: v })),
 }));
 

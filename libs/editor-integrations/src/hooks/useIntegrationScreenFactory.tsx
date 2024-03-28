@@ -1,4 +1,4 @@
-import { ReactNode, useMemo } from 'react';
+import { ReactNode, useEffect, useMemo } from 'react';
 import { ConnectionsMenu, SecretsMenu, SelectIntegration } from '@decipad/ui';
 import {
   IntegrationStore,
@@ -7,25 +7,22 @@ import {
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
 import { IntegrationList, Connection, ResultPreview } from '../Connections';
+import { useToast } from '@decipad/toast';
 
 /**
  * Factory method to return different integrations based on state.
  * Used to abstract away the selection of integration screens.
  */
 export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
-  const store = useConnectionStore((state) => ({
-    connectionType: state.connectionType,
-    resultPreview: state.resultPreview,
-    resultTypeMapping: state.resultTypeMapping,
-    rawResult: state.rawResult,
-    varName: state.varName,
-    stage: state.stage,
-    setVarName: state.setVarName,
-    setResultPreview: state.setResultPreview,
-    setResultTypeMapping: state.setResultTypeMapping,
-    setRawResult: state.setRawResult,
-    isEditing: Boolean(state.existingIntegration),
-  }));
+  const { warning, setWarning, ...store } = useConnectionStore();
+  const toast = useToast();
+
+  useEffect(() => {
+    if (warning) {
+      toast('This type cannot be used for this value', 'warning');
+      setWarning(undefined);
+    }
+  }, [warning, setWarning, toast]);
 
   const componentMap: Record<IntegrationStore['stage'], ReactNode> = useMemo(
     () => ({
@@ -37,7 +34,7 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
           typeMapping={store.resultTypeMapping}
           setResultPreview={store.setResultPreview}
           setRawResult={store.setRawResult}
-          isEditing={store.isEditing}
+          isEditing={Boolean(store.existingIntegration)}
         />
       ),
       map: (
