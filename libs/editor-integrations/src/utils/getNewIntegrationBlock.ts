@@ -81,13 +81,6 @@ export function getNewIntegration(
       const notionStore = useNotionConnectionStore.getState();
       const store = useConnectionStore.getState();
 
-      const url =
-        notionStore.mode === 'public'
-          ? `${window.location.origin}/api/externaldatasources/${getDefined(
-              getNotionDbLink(notionStore.NotionDatabaseUrl!)
-            )}/notion`
-          : getDefined(notionStore.NotionDatabaseUrl);
-
       const notionIntegration: IntegrationTypes.IntegrationBlock = {
         id: nanoid(),
         type: ELEMENT_INTEGRATION,
@@ -97,15 +90,10 @@ export function getNewIntegration(
           type: 'notion',
           latestResult: notionStore.latestResult,
           timeOfLastRun: null,
-          notionUrl: url,
-          privateNotionOptions:
-            notionStore.mode !== 'private'
-              ? undefined
-              : {
-                  externalDataId: notionStore.ExternalDataId!,
-                  externalDataName: notionStore.ExternalDataName!,
-                  databaseName: notionStore.DatabaseName!,
-                },
+          notionUrl: notionStore.NotionDatabaseUrl!,
+          externalDataId: notionStore.ExternalDataId!,
+          externalDataName: notionStore.ExternalDataName!,
+          databaseName: notionStore.DatabaseName!,
         },
       };
 

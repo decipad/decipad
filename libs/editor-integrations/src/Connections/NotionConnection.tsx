@@ -11,8 +11,6 @@ import {
   importFromUnknownJson,
 } from '@decipad/import';
 import {
-  Divider,
-  InputField,
   LoadingIndicator,
   MenuItem,
   MenuList,
@@ -21,8 +19,6 @@ import {
 } from '@decipad/ui';
 import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
 import styled from '@emotion/styled';
-import assert from 'assert';
-import { getNotionDbLink } from '../utils';
 import { Link } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 
@@ -116,7 +112,6 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
                 setter({
                   ExternalDataId: conn.id,
                   ExternalDataName: conn.name,
-                  mode: 'private',
                 })
               }
             >
@@ -210,7 +205,6 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
             setter({
               DatabaseId: db.id,
               DatabaseName: db.name,
-              mode: 'private',
             })
           }
         >
@@ -218,22 +212,6 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
         </MenuItem>
       ))}
     </MenuList>
-  );
-};
-
-const NotionPublicDatabase: FC<ConnectionProps> = () => {
-  const [notionDatabaseUrl, setter] = useNotionConnectionStore((s) => [
-    s.NotionDatabaseUrl,
-    s.Set,
-  ]);
-
-  return (
-    <InputField
-      type="text"
-      value={notionDatabaseUrl ?? ''}
-      placeholder="Database URL"
-      onChange={(e) => setter({ NotionDatabaseUrl: e, mode: 'public' })}
-    />
   );
 };
 
@@ -257,7 +235,6 @@ async function notionResponseToDeciResult(
 
 async function runPrivateIntegration(props: ConnectionProps) {
   const state = useNotionConnectionStore.getState();
-  assert(state.mode === 'private');
 
   if (state.ExternalDataId == null || state.DatabaseId == null) {
     throw new Error('You must select a data source and a database');
@@ -271,41 +248,13 @@ async function runPrivateIntegration(props: ConnectionProps) {
 
   notionResponseToDeciResult(notionQuery, props);
 }
-async function runPublicIntegration(props: ConnectionProps) {
-  const state = useNotionConnectionStore.getState();
-  assert(state.mode === 'public');
-
-  if (state.NotionDatabaseUrl == null) {
-    throw new Error('Database URL is invalid');
-  }
-
-  const id = getNotionDbLink(state.NotionDatabaseUrl);
-  if (id == null) {
-    throw new Error('Database URL is invalid');
-  }
-
-  const publicNotionQuery = await fetch(
-    `${window.location.origin}/api/externaldatasources/notion/${id}/data`
-  );
-
-  notionResponseToDeciResult(publicNotionQuery, props);
-}
 
 export const NotionConnection: FC<ConnectionProps> = (props) => {
   const { onExecute, info } = useExecutionContext();
-  const [mode] = useNotionConnectionStore((s) => [s.mode]);
 
   const runCode = async () => {
-    const state = useNotionConnectionStore.getState();
-
     try {
-      if (state.mode === 'public') {
-        await runPublicIntegration(props);
-      } else if (state.mode === 'private') {
-        await runPrivateIntegration(props);
-      } else {
-        onExecute({ status: 'error', err: 'You must fill in the fields' });
-      }
+      await runPrivateIntegration(props);
     } catch (e) {
       if (e instanceof Error) {
         onExecute({ status: 'error', err: e });
@@ -323,7 +272,7 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [info.status, onExecute]);
 
-  if (props.isEditing && mode === 'private') {
+  if (props.isEditing) {
     return (
       <Styles.OuterWrapper>
         <Styles.Wrapper>
@@ -336,16 +285,6 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
     );
   }
 
-  if (props.isEditing && mode !== 'private') {
-    return (
-      <Styles.OuterWrapper>
-        <Styles.Wrapper>
-          <NotionPublicDatabase {...props} />
-        </Styles.Wrapper>
-      </Styles.OuterWrapper>
-    );
-  }
-
   return (
     <Styles.OuterWrapper>
       <Styles.Wrapper>
@@ -353,13 +292,6 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
           <WorkspaceNotionConnections {...props} />
           <NotionPrivateDatabases {...props} />
         </Suspense>
-      </Styles.Wrapper>
-
-      <Divider />
-
-      <Styles.Wrapper>
-        <p css={p13Bold}>Or connect to a Public Notion Database.</p>
-        <NotionPublicDatabase {...props} />
       </Styles.Wrapper>
     </Styles.OuterWrapper>
   );

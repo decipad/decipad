@@ -26,14 +26,9 @@ export interface NotionBlockIntegration extends BlockIntegration {
   type: 'notion';
   notionUrl: string;
 
-  //
-  // if defined, then we have a private notion database.
-  //
-  privateNotionOptions?: {
-    externalDataId: string;
-    externalDataName: string;
-    databaseName: string;
-  };
+  externalDataId: string;
+  externalDataName: string;
+  databaseName: string;
 }
 
 type IntegrationTypes =

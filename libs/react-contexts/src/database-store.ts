@@ -289,8 +289,6 @@ interface NotionConnectionStore extends ConnectionStore {
 
   lastFetchedDatabasesFor: string | undefined;
 
-  mode: 'public' | 'private' | undefined;
-
   Reset: () => void;
   Set: (NewState: Partial<NotionConnectionStore>) => void;
 }
@@ -307,7 +305,6 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
     DatabaseId: undefined,
     DatabaseName: undefined,
 
-    mode: undefined,
     lastFetchedDatabasesFor: undefined,
 
     /* Notion Specific Fields */
