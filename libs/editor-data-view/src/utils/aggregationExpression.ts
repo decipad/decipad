@@ -7,6 +7,7 @@ import {
 import { getDefined } from '@decipad/utils';
 // import stringify from 'json-stringify-safe';
 import { zip } from 'lodash';
+import { getAggregationById } from '../../../language-aggregations/src/aggregations';
 
 const fixColumnName = (columnName?: string): string => {
   if (!columnName) {
@@ -17,6 +18,27 @@ const fixColumnName = (columnName?: string): string => {
     return columnName.slice(0, columnName.indexOf(match[1]));
   }
   return columnName;
+};
+
+const isComplexExpression = (expr: string): boolean =>
+  expr.includes('.') || expr.includes('(');
+const maybeEncloseExpression = (expr: string): string =>
+  isComplexExpression(expr) ? `(${expr})` : expr;
+
+const maybeAggregateExpression = (
+  expr: string,
+  aggregationId: string | undefined
+): string => {
+  if (!aggregationId) {
+    return expr;
+  }
+  const aggregation = getAggregationById(aggregationId);
+  if (!aggregation) {
+    return expr;
+  }
+  return aggregation.expression(expr, {
+    sum: `sum(${expr})`,
+  });
 };
 
 export const aggregationExpression = (
@@ -51,10 +73,8 @@ export const aggregationExpression = (
     },
     tableName
   );
-  const columnExpression = `(${tableExpression}).${
+  const columnExpression = `${maybeEncloseExpression(tableExpression)}.${
     fixedColumnNames[fixedColumnNames.length - 1]
   }`;
-  return aggregationName
-    ? `${aggregationName}(${columnExpression})`
-    : columnExpression;
+  return maybeAggregateExpression(columnExpression, aggregationName);
 };

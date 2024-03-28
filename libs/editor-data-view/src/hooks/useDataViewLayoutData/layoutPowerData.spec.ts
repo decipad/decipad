@@ -53,19 +53,24 @@ describe('layoutPowerData', () => {
     ).toMatchInlineSnapshot(`Array []`);
   });
 
-  it('works with one column one group tree', async () => {
+  it('works with one column one group tree and aggregation', async () => {
     const computer = getRemoteComputer();
     const results = await computer.computeRequest({
       program: toProgram([
         decilang`DataTable = {
-          Column1 = [1]
+          Column1 = ["A"]
         }`,
-        decilang`Tree = tree(DataTable)`,
+        decilang`Empty = {}`,
+        decilang`Aggregate(x) = count(unique(x))`,
+        decilang`Aggregations = {
+          Column1 = Aggregate
+        }`,
+        decilang`Tree = tree(DataTable, Empty, Empty, Aggregations)`,
       ]),
     });
     const tree = getDefined(
-      results?.blockResults['block-1']?.result,
-      'no result for block-1'
+      results?.blockResults['block-4']?.result,
+      'no result for block-4'
     ) as Result.Result<'tree'>;
     expect(tree).toMatchInlineSnapshot(`
       Object {
@@ -75,8 +80,7 @@ describe('layoutPowerData', () => {
           ],
           "columnTypes": Array [
             Object {
-              "kind": "number",
-              "unit": null,
+              "kind": "string",
             },
           ],
           "kind": "tree",
@@ -87,18 +91,17 @@ describe('layoutPowerData', () => {
               "children": Array [],
               "columns": Array [],
               "originalCardinality": 1,
-              "root": DeciNumber {
+              "root": "A",
+            },
+          ],
+          "columns": Array [
+            Object {
+              "aggregation": DeciNumber {
                 "d": 1n,
                 "infinite": false,
                 "n": 1n,
                 "s": 1n,
               },
-            },
-          ],
-          "columns": Array [
-            Object {
-              "aggregation": undefined,
-              "aggregationName": undefined,
               "name": "Column1",
             },
           ],
@@ -111,7 +114,7 @@ describe('layoutPowerData', () => {
       await layoutPowerData({
         tableName: 'TableName',
         tree,
-        aggregationTypes: [undefined],
+        aggregationTypes: ['string:count-unique'],
         expandedGroups: [],
         preventExpansion: false,
         rotate: false,
@@ -119,7 +122,7 @@ describe('layoutPowerData', () => {
     ).toMatchInlineSnapshot(`
       Array [
         Object {
-          "aggregationExpression": "(filter(TableName, TableName.Column1 == 1)).Column1",
+          "aggregationExpression": "(filter(TableName, TableName.Column1 == \\"A\\")).Column1",
           "aggregationResult": undefined,
           "children": Array [],
           "collapsible": false,
@@ -127,8 +130,17 @@ describe('layoutPowerData', () => {
           "id": "/",
           "replicaCount": 1,
           "type": Object {
-            "kind": "number",
-            "unit": null,
+            "kind": "string",
+          },
+          "value": "A",
+        },
+        Object {
+          "aggregationExpression": "count(unique(TableName.Column1))",
+          "children": Array [],
+          "elementType": "smartrow",
+          "global": true,
+          "type": Object {
+            "kind": "string",
           },
           "value": DeciNumber {
             "d": 1n,
@@ -136,17 +148,6 @@ describe('layoutPowerData', () => {
             "n": 1n,
             "s": 1n,
           },
-        },
-        Object {
-          "aggregationExpression": "(TableName).Column1",
-          "children": Array [],
-          "elementType": "smartrow",
-          "global": true,
-          "type": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "value": undefined,
         },
       ]
     `);

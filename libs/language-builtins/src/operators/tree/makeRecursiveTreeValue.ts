@@ -11,8 +11,6 @@ import { sortMap, contiguousSlices } from '@decipad/column';
 import { BuiltinContextUtils } from '../../types';
 import { maybeAggregateColumn } from './maybeAggregateColumn';
 import { getDefined } from '@decipad/utils';
-import { getAggregationDef } from './getAggregationDef';
-import { getAggregationNameFromFunctionBody } from './getAggregationNameFromFunctionBody';
 
 export const makeRecursiveTreeValue = async (
   fullTable: Value.Table,
@@ -68,17 +66,6 @@ export const makeRecursiveTreeValue = async (
     )
   );
 
-  const aggDefs = getAggregationDef(
-    fullTable,
-    table.columnNames[0],
-    aggregations
-  );
-
-  const aggregationName = getAggregationNameFromFunctionBody(
-    ctx,
-    aggDefs?.body
-  );
-
   return Value.Tree.from(
     root,
     children,
@@ -88,7 +75,6 @@ export const makeRecursiveTreeValue = async (
           async (): Promise<{
             name: string;
             aggregation: Result.OneResult | undefined;
-            aggregationName: string | undefined;
           }> => ({
             name: columnName,
             aggregation: await (
@@ -101,7 +87,6 @@ export const makeRecursiveTreeValue = async (
                 aggregations
               )
             )?.getData(),
-            aggregationName,
           })
       )
     ),
