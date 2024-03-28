@@ -31,6 +31,7 @@ export interface NotebookOptionsProps {
   readonly isArchived: boolean;
   readonly trigger: ReactNode;
   readonly workspaceId: string;
+  readonly workspaceForDuplicate?: string;
   readonly canDelete?: boolean;
   readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
   readonly actions: NotebookMetaActionsReturn;
@@ -52,6 +53,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
   isArchived,
   workspaces,
   notebookId: id,
+  workspaceForDuplicate,
   workspaceId,
   creationDate,
   notebookStatus,
@@ -108,7 +110,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             <MenuItem
               icon={<Copy />}
               onSelect={() => {
-                onDuplicate(workspaceId);
+                onDuplicate(workspaceForDuplicate ?? workspaceId);
                 setIsOpen(false);
               }}
             >
