@@ -58,7 +58,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
           tabStage={store.stage}
           connectionTabLabel={getConnectionDisplayLabel(store.connectionType)}
           showTabs={store.stage !== 'pick-integration'}
-          onTabClick={(stage) => store.setStage(stage)}
+          onTabClick={(stage) => store.Set({ stage })}
           onBack={store.back}
           onReset={codeStore.reset}
           onContinue={store.next}
