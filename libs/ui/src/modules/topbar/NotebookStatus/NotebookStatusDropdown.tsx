@@ -1,3 +1,4 @@
+import { NotebookMetaDataFragment } from '@decipad/graphql-client';
 import { FC, ReactNode, useMemo, useState } from 'react';
 import { MenuList } from '../../../shared/molecules';
 import {
@@ -21,6 +22,7 @@ export interface NotebookStatusDropdownProps {
   readonly trigger?: ReactNode;
 
   readonly onChangeStatus: (status: TColorStatus) => void;
+  readonly permissionType: NotebookMetaDataFragment['myPermissionType'];
 }
 
 /**
@@ -31,8 +33,10 @@ export const NotebookStatusDropdown: FC<NotebookStatusDropdownProps> = ({
   status,
   trigger,
   onChangeStatus,
+  permissionType,
 }) => {
   const [statusOpen, setStatusOpen] = useState(false);
+  const disableActions = permissionType == null || permissionType === 'READ';
 
   const menuListOptions = useMemo(
     () =>
@@ -60,7 +64,10 @@ export const NotebookStatusDropdown: FC<NotebookStatusDropdownProps> = ({
       side="bottom"
       sideOffset={10}
       open={statusOpen}
-      onChangeOpen={setStatusOpen}
+      onChangeOpen={(o) => {
+        if (disableActions) return;
+        setStatusOpen(o);
+      }}
     >
       {AvailableColorStatus.map((label) => (
         <MenuItem

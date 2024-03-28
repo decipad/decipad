@@ -146,6 +146,7 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
     onDuplicate,
   }) {
     const href = notebooks({}).notebook({ notebook: { id, name } }).$;
+    const disableActions = permissionType == null || permissionType === 'READ';
     const [{ isDragging }, drag, preview] = useCustomDrag(
       () => ({
         type: DNDItemTypes.ICON,
@@ -200,24 +201,28 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
               status={status}
               isPublic={Boolean(isPublic)}
               onChangeStatus={changeStatus}
+              permissionType={permissionType}
               section={section}
               isArchived={isArchived}
             />
-            <NotebookOptions
-              permissionType={permissionType}
-              onDuplicate={onDuplicate}
-              trigger={
-                <div css={mainIconWrapper}>
-                  <Ellipsis />
-                </div>
-              }
-              workspaces={workspaces}
-              notebookId={id}
-              creationDate={creationDate}
-              isArchived={isArchived}
-              actions={actions}
-              workspaceId={workspaceId}
-            />
+            {!disableActions && (
+              <NotebookOptions
+                permissionType={permissionType}
+                onDuplicate={onDuplicate}
+                trigger={
+                  <div css={mainIconWrapper}>
+                    <Ellipsis />
+                  </div>
+                }
+                workspaces={workspaces}
+                notebookId={id}
+                creationDate={creationDate}
+                isArchived={isArchived}
+                actions={actions}
+                workspaceId={workspaceId}
+                data-testid="list-notebook-options"
+              />
+            )}
           </Anchor>
         </div>
       </>
