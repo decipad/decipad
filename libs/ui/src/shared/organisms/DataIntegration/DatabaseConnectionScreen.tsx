@@ -40,6 +40,8 @@ const placeholderList: Partial<Record<ImportElementSource, string>> = {
   cockroachdb: 'postgresql://',
 };
 
+const databases = Object.keys(placeholderList);
+
 export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
   workspaceId,
 }) => {
@@ -90,61 +92,63 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
           </div>
         </div>
       )}
-      {workspaceExternalData?.map((externalData) => (
-        <MenuList
-          key={externalData.id}
-          root
-          dropdown
-          trigger={
-            <div css={existingConStyle}>
-              <span css={[p16Bold, { cursor: 'pointer' }]}>
-                {externalData.dataSourceName}
-              </span>
-              <div css={{ width: '16px' }}>
-                <Caret variant="down" />
+      {workspaceExternalData
+        ?.filter((d) => databases.includes(d.provider))
+        .map((externalData) => (
+          <MenuList
+            key={externalData.id}
+            root
+            dropdown
+            trigger={
+              <div css={existingConStyle}>
+                <span css={[p16Bold, { cursor: 'pointer' }]}>
+                  {externalData.dataSourceName}
+                </span>
+                <div css={{ width: '16px' }}>
+                  <Caret variant="down" />
+                </div>
               </div>
-            </div>
-          }
-        >
-          <MenuItem
-            onSelect={() => {
-              if (!externalData.externalId) {
-                throw new Error('External ID should be present');
-              }
-              if (!externalData.dataSourceName) {
-                throw new Error('Datasource should always have a name');
-              }
-              setEditConnectionValues({
-                id: externalData.id,
-                name: externalData.dataSourceName,
-                fullUrl: externalData.externalId,
-              });
-              setIsAddingNewConnection(true);
-            }}
+            }
           >
-            <span css={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <span css={{ width: '16px' }}>
-                <Edit />
+            <MenuItem
+              onSelect={() => {
+                if (!externalData.externalId) {
+                  throw new Error('External ID should be present');
+                }
+                if (!externalData.dataSourceName) {
+                  throw new Error('Datasource should always have a name');
+                }
+                setEditConnectionValues({
+                  id: externalData.id,
+                  name: externalData.dataSourceName,
+                  fullUrl: externalData.externalId,
+                });
+                setIsAddingNewConnection(true);
+              }}
+            >
+              <span css={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <span css={{ width: '16px' }}>
+                  <Edit />
+                </span>
+                <span>Edit Connection</span>
               </span>
-              <span>Edit Connection</span>
-            </span>
-          </MenuItem>
-          <MenuItem onSelect={() => remove(externalData.id)}>
-            <span css={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <span css={{ width: '16px' }}>
-                <Trash />
+            </MenuItem>
+            <MenuItem onSelect={() => remove(externalData.id)}>
+              <span css={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <span css={{ width: '16px' }}>
+                  <Trash />
+                </span>
+                <span
+                  css={{
+                    color: cssVar('stateDangerBackground'),
+                  }}
+                >
+                  Delete Connection
+                </span>
               </span>
-              <span
-                css={{
-                  color: cssVar('stateDangerBackground'),
-                }}
-              >
-                Delete Connection
-              </span>
-            </span>
-          </MenuItem>
-        </MenuList>
-      ))}
+            </MenuItem>
+          </MenuList>
+        ))}
     </div>
   );
 };
