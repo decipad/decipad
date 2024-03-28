@@ -13,7 +13,6 @@ import {
   createDropdownBelow,
   createToggleBelow,
   createSliderBelow,
-  createCalculationBlockBelow,
   createResultBelow,
 } from '../utils/page/Block';
 
@@ -244,7 +243,7 @@ test('dropdown widget', async ({ randomFreeUser }) => {
   });
 
   await test.step('Load Drop down with values from table column', async () => {
-    await page.locator('[data-testid="widget-editor"] button >> nth=1').click();
+    await page.getByRole('button', { name: 'Ellipsis' }).click();
     await page.getByRole('menuitem', { name: 'Change type' }).click();
     await page.getByRole('menuitem', { name: 'From existing column' }).click();
 
@@ -331,8 +330,8 @@ test('result widget', async ({ testUser }) => {
 
   await test.step('shows the available calculations', async () => {
     await notebook.focusOnBody();
-    await createCalculationBlockBelow(page, 'Hello = 5 + 1');
-    await createCalculationBlockBelow(page, 'World = 5 + 3');
+    await notebook.addAdvancedFormula('Hello = 5 + 1');
+    await notebook.addAdvancedFormula('World = 5 + 3');
 
     await page.getByTestId('result-widget').click();
 
@@ -367,8 +366,8 @@ test('result widget', async ({ testUser }) => {
   });
 
   await test.step('doesnt show tables nor formulas on widget dropdown', async () => {
-    await createCalculationBlockBelow(page, 'table = { hello = [1, 2, 3] }');
-    await createCalculationBlockBelow(page, 'f(x) = x + 10');
+    await notebook.addAdvancedFormula('table = { hello = [1, 2, 3] }');
+    await notebook.addAdvancedFormula('f(x) = x + 10');
 
     await page.getByTestId('result-widget').click();
     // only one different variable available

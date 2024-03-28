@@ -1,6 +1,5 @@
 import { expect, test, Page } from './manager/decipad-tests';
 import {
-  focusOnBody,
   ControlPlus,
   keyPress,
   navigateToNotebook,
@@ -44,7 +43,6 @@ import {
 } from '../utils/src';
 import fs from 'fs';
 import path from 'path';
-import { createCalculationBlockBelow } from '../utils/page/Block';
 
 const getTableCellRenderCount = (page: Page) =>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -311,7 +309,7 @@ test('tests table date pickers', async ({ testUser }) => {
   const day = String(today.getDate()).padStart(2, '0');
 
   await test.step('checks table year picker', async () => {
-    await focusOnBody(testUser.page);
+    await testUser.notebook.focusOnBody();
     await createTable(testUser.page);
     line = 1;
     col = 1;
@@ -720,8 +718,8 @@ test('Starts editing cell on enter', async ({ testUser }) => {
   });
 });
 
-test('Table Custom Units', async ({ testUser: { page } }) => {
-  await focusOnBody(page);
+test('Table Custom Units', async ({ testUser: { page, notebook } }) => {
+  await notebook.focusOnBody();
   await createTable(page);
   await addColumnUnit(page, 1, 'bananas');
   // second column
@@ -733,13 +731,13 @@ test('Table Custom Units', async ({ testUser: { page } }) => {
   expect(await getFromTable(page, 3, 1)).toBe('3 bananas');
 });
 
-test('Variables in Table', async ({ testUser: { page } }) => {
-  await focusOnBody(page);
+test('Variables in Table', async ({ testUser: { page, notebook } }) => {
+  await notebook.focusOnBody();
 
-  await createCalculationBlockBelow(page, 'Hello = 3 + 6');
-  await createCalculationBlockBelow(page, 'World = 2 + 1');
+  await notebook.addAdvancedFormula('Hello = 3 + 6');
+  await notebook.addAdvancedFormula('World = 2 + 1');
 
-  await createTable(page);
+  await notebook.addTable();
 
   await doubleClickCell(page, 1, 0);
   await page.keyboard.type('He');
@@ -760,4 +758,28 @@ test('Variables in Table', async ({ testUser: { page } }) => {
 
   expect(await getFromTable(page, 1, 1)).toBe('9');
   expect(await getFromTable(page, 2, 1)).toBe('3');
+});
+
+test('multiline table cells', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+  await notebook.focusOnBody();
+  await createTable(page);
+
+  // +---------+----------+
+  // | Column1 | Column2  |
+  // +---------+----------+
+  // | A       |          |
+  // | B       |          |
+  // +---------+----------+
+  // |         |          |
+  // +---------+----------+
+  // |         |          |
+  // +---------+----------+
+
+  await writeInTable(testUser.page, 'A', 1, 0, 'Table');
+  await doubleClickCell(page, 1, 0);
+  await page.keyboard.press('End');
+  await ControlPlus(testUser.page, 'Enter');
+  await page.keyboard.insertText('B');
+  expect(await getFromTable(testUser.page, 1, 0, 'Table')).toBe('A\nBA﻿B');
 });

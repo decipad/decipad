@@ -39,7 +39,6 @@ import {
   createNormalizeColumnsPlugin,
   createNormalizeEditorPlugin,
   createNormalizeElementIdPlugin,
-  createNormalizeImagePlugin,
   createNormalizeLinkPlugin,
   createNormalizeListPlugin,
   createNormalizePlainTextBlockPlugin,
@@ -133,7 +132,6 @@ export const plugins = ({
       createNormalizeCodeLinePlugin(computer),
       createNormalizeListPlugin(),
       createNormalizeLinkPlugin(),
-      createNormalizeImagePlugin(),
       createNormalizeElementIdPlugin()(),
       createDeduplicateElementIdsPlugin()(),
       createNormalizeTextPlugin(),
@@ -196,7 +194,7 @@ export const plugins = ({
       // language
       createCodeLinePlugin(computer),
       createCodeLineV2Plugin(computer),
-      createVariableDefPlugin(),
+      createVariableDefPlugin(computer),
       createPotentialFormulaHighlightPlugin(readOnly),
 
       // tables

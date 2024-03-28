@@ -2,7 +2,10 @@ import type { PromiseOrType } from '@decipad/utils';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
 import { OBSERVED } from './constants';
-import { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
+import {
+  HttpMethods,
+  SubscriptionPlansNames,
+} from '@decipad/graphqlserver-types';
 import { ArcTable } from '@architect/functions/types/tables';
 import type { DynamoDB } from 'aws-sdk';
 
@@ -25,6 +28,15 @@ export type User = {
   hideChecklist?: boolean;
   onboarded?: boolean;
   banned?: number;
+};
+
+export type AnonUser = {
+  id: ID;
+  createdAt: number;
+  name: string;
+  image?: string | null;
+  last_login?: number;
+  first_login?: number;
 };
 
 export interface UserInput {
@@ -50,6 +62,11 @@ export interface GithubUser extends UserInput {
 export type UserWithSecret = User & {
   secret: string;
   accessToken?: string;
+};
+
+export type AnonUserWithSecret = AnonUser & {
+  secret: string;
+  accessToken?: string; // N.B. not sure this is necessary
 };
 
 export type Role = {
@@ -212,6 +229,13 @@ export interface ExternalDataSourceCreateInput
 export interface ExternalDataSource extends ExternalDataSourceCreateInput {
   dataUrl: string;
   authUrl: string;
+}
+
+export interface ExternalDataSourceDataLinks extends TableRecordIdentifier {
+  resource_uri: string;
+  name: string;
+  url: string;
+  method?: HttpMethods;
 }
 
 export type ExternalDataSourceProvider =
@@ -606,6 +630,22 @@ export interface ExternalKeyRecord extends TableRecordBase {
   provider: ExternalDataSourceProvider;
 }
 
+export interface AnnotationRecord extends TableRecordBase {
+  content: string;
+  pad_id: string;
+  user_id: string;
+  block_id: string;
+  scenario_id?: string;
+  dateCreated: number;
+  dateUpdated?: number;
+}
+
+export interface ScenarioRecord extends TableRecordBase {
+  pad_id: string;
+  scenario_name?: string;
+  user_id: string;
+}
+
 export interface LogRecord extends TableRecordBase {
   resource: string;
   seq: string;
@@ -656,6 +696,7 @@ export interface EnhancedDataTable<T extends TableRecordBase>
 export interface EnhancedDataTables {
   docsyncupdates: EnhancedDataTable<DocSyncUpdateRecord>;
   users: EnhancedDataTable<UserRecord>;
+  anonusers: EnhancedDataTable<AnonUser>;
   userkeys: EnhancedDataTable<UserKeyRecord>;
   userbackups: DataTable<UserBackup>;
   permissions: EnhancedDataTable<PermissionRecord>;
@@ -668,10 +709,13 @@ export interface EnhancedDataTables {
   fileattachments: EnhancedDataTable<FileAttachmentRecord>;
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
+  externaldatasourcedatalinks: DataTable<ExternalDataSourceDataLinks>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
+  annotations: EnhancedDataTable<AnnotationRecord>;
+  scenarios: EnhancedDataTable<ScenarioRecord>;
   resourceusagehistory: EnhancedDataTable<ResourceUsageHistoryRecord>;
 }
 
@@ -847,6 +891,7 @@ export type WSRequest = import('aws-lambda').APIGatewayProxyEventV2 & {
 export type GraphqlContext = {
   additionalHeaders: Map<string, string>;
   user?: User;
+  anonUser?: AnonUser;
   subscriptionId?: ID;
   connectionId?: ID;
   snapshotName?: string;

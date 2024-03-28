@@ -2,7 +2,6 @@ import { expect, test } from './manager/decipad-tests';
 import {
   createAreaChartBelow,
   createBarChartBelow,
-  createCalculationBlockBelow,
   createCodeLineV2Below,
   createDataViewBelow,
   createDateBelow,
@@ -16,14 +15,17 @@ import {
   createSliderBelow,
   createToggleBelow,
 } from '../utils/page/Block';
-import { focusOnBody } from '../utils/page/Editor';
 
 import { createTable } from '../utils/page/Table';
 
 test('check menu blocks', async ({ testUser }) => {
-  const { page } = testUser;
+  const { page, notebook } = testUser;
   await test.step('focus on notebook', async () => {
-    await focusOnBody(page);
+    await notebook.focusOnBody();
+  });
+
+  await test.step('creates date widget', async () => {
+    await createDateBelow(page, 'DateThing');
   });
 
   await test.step('creates number input', async () => {
@@ -35,7 +37,7 @@ test('check menu blocks', async ({ testUser }) => {
   });
 
   await test.step('creates advanced formula', async () => {
-    await createCalculationBlockBelow(page, 'ThirdBlock = 68 + 1');
+    await notebook.addAdvancedFormula('ThirdBlock = 68 + 1');
   });
 
   await test.step('creates table', async () => {
@@ -86,10 +88,6 @@ test('check menu blocks', async ({ testUser }) => {
 
   await test.step('creates toggle widget', async () => {
     await createToggleBelow(page, 'TwelvethBlock');
-  });
-
-  await test.step('creates date widget', async () => {
-    await createDateBelow(page, 'DateThing');
   });
 
   await test.step('creates slider widget', async () => {

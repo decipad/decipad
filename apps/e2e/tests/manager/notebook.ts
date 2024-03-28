@@ -548,11 +548,19 @@ export class Notebook {
    * await notebook.addBlockShashCommand('table');
    * ```
    */
-  async addBlockSlashCommand(command: SlashCommand) {
+  async addBlockSlashCommand(
+    command: SlashCommand,
+    insertLastParagraph = true
+  ) {
     await expect(async () => {
-      await this.notebookParagraph.last().click();
-      await this.notebookParagraph.last().click();
+      if (insertLastParagraph) {
+        this.selectLastParagraph();
+      }
       await expect(this.page.getByText('for new blocks')).toBeVisible();
+      await this.page
+        .getByTestId('draggable-block')
+        .filter({ hasText: 'for new blocks' })
+        .click();
     }).toPass();
     // check paragraph is ready
     await this.page.keyboard.type(`/`);
@@ -618,7 +626,8 @@ export class Notebook {
    */
   async addBlock(
     command: SlashCommand,
-    menu: 'slashmenu' | 'sidebar' | 'plusblockmenu' = 'slashmenu'
+    menu: 'slashmenu' | 'sidebar' | 'plusblockmenu' = 'slashmenu',
+    insertLastParagraph = true
   ) {
     switch (menu) {
       case 'sidebar':
@@ -628,7 +637,7 @@ export class Notebook {
         await this.addBlockPlusBlockCommand(command);
         break;
       default:
-        await this.addBlockSlashCommand(command);
+        await this.addBlockSlashCommand(command, insertLastParagraph);
     }
   }
 
@@ -925,15 +934,74 @@ export class Notebook {
    * **Usage**
    *
    * ```js
-   * await notebook.openImageUploader();
+   * await notebook.openImageUploader(insertLastParagraph = true);
    * ```
    */
-  async openImageUploader() {
-    this.addBlock('upload-image');
+  async openImageUploader(insertLastParagraph = true) {
+    this.addBlock('upload-image', undefined, insertLastParagraph);
     await expect(async () => {
       await expect(this.page.getByText('Add an image')).toBeVisible();
     }, `Embed Image modal didn't open`).toPass();
     await this.page.getByTestId('upload-file-tab').click();
+  }
+
+  /**
+   * Add Image to Notebook.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addImage({
+          method: 'link',
+          link: './__fixtures__/images/download.png',
+        });
+   * ```
+   */
+  async addImage(
+    option:
+      | { method: 'upload'; file: string }
+      | { method: 'link'; link: string }
+      | { method: 'replicate'; prompt: string }
+      | { method: 'unsplash'; prompt: string }
+      | { method: 'giphy'; prompt: string },
+    insertAtCurrentBlock = false
+  ) {
+    switch (option.method) {
+      case 'upload':
+        await this.openImageUploader(insertAtCurrentBlock);
+        const fileChooserPromise = this.page.waitForEvent('filechooser');
+        await this.page.getByText('Choose file').click();
+        const fileChooser = await fileChooserPromise;
+        await fileChooser.setFiles(option.file);
+        await expect(
+          this.page.getByTestId('notebook-image-block').locator('img')
+        ).toBeVisible();
+        break;
+      case 'link':
+        await test.step('Importing image through file explorer', async () => {
+          await this.openImageUploader(insertAtCurrentBlock);
+          await this.page.getByTestId('link-file-tab').click();
+          await this.page
+            .getByPlaceholder('Paste the image link here')
+            .fill(option.link);
+          await this.page.getByRole('button', { name: 'Insert image' }).click();
+          await expect(
+            this.page.getByTestId('notebook-image-block').locator('img')
+          ).toBeVisible();
+        });
+        break;
+      case 'replicate':
+        break;
+      case 'unsplash':
+        break;
+      case 'giphy':
+        break;
+      default:
+        this.addImage({
+          method: 'link',
+          link: './__fixtures__/images/download.png',
+        });
+    }
   }
 
   /**
@@ -1322,6 +1390,15 @@ export class Notebook {
   }
 
   /**
+   * Return to workspace using the button on the notebook topbar
+   *
+   */
+  async returnToWorkspace() {
+    await this.page.getByTestId('go-to-workspace').click();
+    await expect(this.page.getByTestId('new-notebook')).toBeVisible();
+  }
+
+  /**
    * Duplicate notebook using options menu.
    *
    * **Usage**
@@ -1387,7 +1464,7 @@ export class Notebook {
     if (role === 'reader') {
       await this.page.getByTestId('notebook-reader').click();
     } else {
-      await this.page.getByTestId('notebook-collaborator').click();
+      await this.page.getByTestId('notebook-editor').click();
     }
 
     await this.page.getByTestId('send-invitation').click();
@@ -1510,5 +1587,41 @@ export class Notebook {
    */
   getSliderValueLocator(name: string) {
     return this.getSliderLocator(name).getByTestId('widget-input');
+  }
+
+  /**
+   * Check notebook has calculation errors
+   */
+  async checkCalculationErrors() {
+    await test.step(`Check errors`, async () => {
+      await expect(async () => {
+        // check for errors in calculations
+        await expect(
+          this.page.getByTestId('code-line-warning'),
+          `calculation errors visible`
+        ).toBeHidden();
+
+        // check for error blocks
+        await expect(
+          this.page.getByTestId('error-block'),
+          `broken blocks visible`
+        ).toBeHidden();
+
+        // check for results that didn't load or magic errors, the code base uses loading-results & loading-animation
+        await expect(
+          this.page.getByTestId('loading-results'),
+          `loading blocks visible`
+        ).toBeHidden();
+
+        // check if integrations get stuck loading, the code base uses loading-results & loading-animation
+        await expect(
+          this.page.getByTestId('loading-animation'),
+          `loading blocks visible`
+        ).toBeHidden();
+      }).toPass({
+        intervals: [4_000],
+        timeout: 20_000,
+      });
+    });
   }
 }
