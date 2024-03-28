@@ -49,8 +49,6 @@ cd apps/backend
 
 cd public
 
-cd scripts
-
 set +euo pipefail
 SEARCH_RESULT=`grep -rl "AWS_SECRET"`
 set -euo pipefail
@@ -64,6 +62,6 @@ fi
 
 echo Success: Did NOT find AWS_SECRET in PR build
 
-# cd ..
+cd ..
 
-# ../../node_modules/.bin/arc deploy --no-hydrate --name "$DEPLOY_NAME"
+../../node_modules/.bin/arc deploy --no-hydrate --name "$DEPLOY_NAME"
