@@ -53,7 +53,7 @@ cd apps/backend
 # Do grep to get AWS_SECRET
 # To check if we leaked keys again.
 
-cd public/assets
+cd public
 
 SEARCH_RESULT=`grep -rl "AWS_SECRET"`
 
@@ -64,6 +64,6 @@ else
   echo "Success: Did NOT find AWS_SECRET in dev build"
 fi
 
-cd ../../
+cd ..
 
 ../../node_modules/.bin/arc deploy --no-hydrate

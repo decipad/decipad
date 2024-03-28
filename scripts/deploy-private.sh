@@ -32,7 +32,7 @@ mkdir -p apps/backend/src/shared;
 echo "Deploying \"$DEPLOY_NAME\"...";
 cd apps/backend
 
-cd public/assets
+cd public
 
 SEARCH_RESULT=`grep -rl "AWS_SECRET"`
 
@@ -41,7 +41,7 @@ if [ -n "${SEARCH_RESULT:-}" ]; then
   exit 1
 fi
 
-cd ../../
+cd ..
 
 export PATH=./node_modules/.bin:$PATH;
 arc env staging DECI_APP_URL_BASE "$DECI_APP_URL_BASE"

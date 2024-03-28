@@ -47,7 +47,7 @@ echo "Deploying \"$DEPLOY_NAME\"..."
 mkdir -p tmp/deploy
 cd apps/backend
 
-cd public/assets
+cd public
 
 SEARCH_RESULT=`grep -rl "AWS_SECRET"`
 
@@ -58,6 +58,6 @@ else
   echo "Success: Did NOT find AWS_SECRET in PR build"
 fi
 
-cd ../../
+cd ..
 
 ../../node_modules/.bin/arc deploy --no-hydrate --name "$DEPLOY_NAME"

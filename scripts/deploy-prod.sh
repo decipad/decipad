@@ -49,7 +49,7 @@ echo "Deploying \"$DEPLOY_NAME\"..."
 mkdir -p tmp/deploy
 cd apps/backend
 
-cd public/assets
+cd public
 
 SEARCH_RESULT=`grep -rl "AWS_SECRET"`
 
@@ -60,7 +60,7 @@ else
   echo "Success: Did NOT find AWS_SECRET in production build"
 fi
 
-cd ../../
+cd ..
 
 arc env staging DECI_APP_URL_BASE "$DECI_APP_URL_BASE"
 arc env staging NEXTAUTH_URL "${DECI_APP_URL_BASE}/api/auth"
