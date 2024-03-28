@@ -173,7 +173,6 @@ export const useCreateIntegration = () => {
             },
             { at: path }
           );
-          console.log(editor.children);
         } else {
           throw new Error('NOT SUPPORTED YET');
         }
