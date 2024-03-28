@@ -17,6 +17,7 @@ interface SliceToGroupProps {
   previousColumns: Array<Value.TreeColumn>;
   previousColumnTypes: Array<SerializedType>;
   valuePath: Array<Result.OneResult>;
+  aggregations: Array<string | undefined>;
   hideSmartRow: boolean;
   groupId: string;
   generateGroups: GenerateGroups;
@@ -35,6 +36,7 @@ export const sliceToGroup = async ({
   previousColumns,
   previousColumnTypes,
   valuePath,
+  aggregations,
   hideSmartRow,
   groupId,
   generateGroups,
@@ -52,6 +54,7 @@ export const sliceToGroup = async ({
     parentGroupId: groupId,
     preventExpansion,
     rotate,
+    aggregations,
   });
 
   const collapsible = newGroups.length > 1;
@@ -66,6 +69,7 @@ export const sliceToGroup = async ({
           previousColumnTypes,
           rotate,
           valuePath,
+          aggregations,
         })
       : null;
 
@@ -102,9 +106,10 @@ export const sliceToGroup = async ({
       : undefined,
     aggregationExpression: aggregationExpression(
       tableName,
-      tree.value.columns,
-      tree.type.columnTypes,
-      valuePath
+      previousColumns,
+      previousColumnTypes,
+      valuePath,
+      aggregations[0]
     ),
   };
 };

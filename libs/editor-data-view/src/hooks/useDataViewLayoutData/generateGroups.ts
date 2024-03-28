@@ -15,6 +15,7 @@ export interface GenerateGroupsProps {
   previousColumns: Array<Value.TreeColumn>;
   previousColumnTypes: Array<SerializedType>;
   valuePath: Array<Result.OneResult>;
+  aggregations: Array<string | undefined>;
   parentGroupId?: string;
   preventExpansion: boolean;
   rotate: boolean;
@@ -30,6 +31,7 @@ export const generateGroups = async ({
   previousColumns,
   previousColumnTypes,
   valuePath,
+  aggregations,
   expandedGroups = [],
   parentGroupId = '',
   preventExpansion,
@@ -46,7 +48,9 @@ export const generateGroups = async ({
     tree.value.children.map(async (child): Promise<DataGroup> => {
       const groupId = `${parentGroupId}/${await generateHash(child)}`;
       const isExpanded = expandedGroups.includes(groupId);
-      const showSmartRow = child.columns.some((col) => col.aggregation != null);
+      const hideSmartRow = child.columns.every(
+        (col) => col.aggregation == null
+      );
       const type = tree.type.columnTypes[0];
       const subTree: Result.Result<'tree'> = buildResult(
         {
@@ -67,12 +71,13 @@ export const generateGroups = async ({
         value: child.root,
         valuePath: valuePath.concat(child.root),
         isExpanded,
-        hideSmartRow: !showSmartRow,
+        hideSmartRow,
         generateGroups,
         preventExpansion,
         rotate,
         generateSmartRow,
         replicaCount: child.originalCardinality,
+        aggregations: aggregations.slice(1),
       });
     })
   );

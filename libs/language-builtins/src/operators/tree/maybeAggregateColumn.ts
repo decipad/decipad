@@ -3,6 +3,7 @@ import { Type, Value, buildType } from '@decipad/language-types';
 import { getDefined } from '@decipad/utils';
 import { BuiltinContextUtils } from '../../types';
 import stringify from 'json-stringify-safe';
+import { getAggregationDef } from './getAggregationDef';
 
 // eslint-disable-next-line no-underscore-dangle
 const _maybeAggregateColumn = async (
@@ -13,53 +14,34 @@ const _maybeAggregateColumn = async (
   columnType?: Type,
   aggregations?: Type
 ): Promise<Value.Value | undefined> => {
-  if (!aggregations || !columnType) {
+  if (!columnType || !aggregations) {
     return;
   }
-
   if (!columnType.cellType) {
     columnType = buildType.column(columnType);
   }
-
-  const columnIndexInFullTable = fullTable.columnNames.findIndex(
-    (name) => name === columnName
-  );
-  if (columnIndexInFullTable < 0) {
-    return;
+  const aggregationDef = getAggregationDef(fullTable, columnName, aggregations);
+  if (!aggregationDef) {
+    return undefined;
   }
+  const { body, columnIndexInFullTable, argNames } = aggregationDef;
+
   const fullColumnValue = getDefined(fullTable.columns[columnIndexInFullTable]);
 
-  const aggregationColumnIndex = getDefined(aggregations.columnNames).indexOf(
-    columnName
+  const argCount = argNames.length;
+  const resultType = await ctx.callFunctor(
+    body,
+    argNames,
+    [getDefined(columnType), getDefined(columnType)].slice(0, argCount)
   );
-  if (aggregationColumnIndex >= 0) {
-    const columnCellType = getDefined(aggregations.columnTypes)[
-      aggregationColumnIndex
-    ];
-    const body = getDefined(
-      columnCellType.functionBody,
-      'aggregation column should be of type function'
-    );
-    const argNames = getDefined(
-      columnCellType.functionArgNames,
-      'function arg names'
-    );
-    const argCount = getDefined(columnCellType.functionArgNames).length;
-    const resultType = await ctx.callFunctor(
-      body,
-      argNames,
-      [columnType, columnType].slice(0, argCount)
-    );
-    if (resultType.errorCause) {
-      throw resultType.errorCause;
-    }
-    return ctx.callValue(
-      body,
-      argNames,
-      [columnValue, fullColumnValue].slice(0, argCount)
-    );
+  if (resultType.errorCause) {
+    throw resultType.errorCause;
   }
-  return undefined;
+  return ctx.callValue(
+    body,
+    argNames,
+    [columnValue, fullColumnValue].slice(0, argCount)
+  );
 };
 
 export const maybeAggregateColumn = async (

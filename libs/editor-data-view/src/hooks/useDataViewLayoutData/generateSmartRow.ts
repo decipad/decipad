@@ -9,6 +9,7 @@ export interface GenerateSmartRowProps {
   previousColumns: Value.TreeColumn[];
   previousColumnTypes: SerializedType[];
   valuePath: Array<Result.OneResult>;
+  aggregations: Array<string | undefined>;
   global?: boolean;
   rotate: boolean;
 }
@@ -22,10 +23,14 @@ export const generateSmartRow: GenerateSmartRow = ({
   previousColumns,
   previousColumnTypes,
   valuePath,
+  aggregations,
   global = false,
   rotate,
 }): DataGroup => {
   const [firstColumn, ...rest] = columns;
+
+  const newPreviousColumns = [...previousColumns, firstColumn];
+  const newPreviousColumnTypes = [...previousColumnTypes, columnTypes[0]];
 
   return {
     elementType: 'smartrow',
@@ -36,9 +41,10 @@ export const generateSmartRow: GenerateSmartRow = ({
               tableName,
               columnTypes: columnTypes.slice(1),
               columns: rest,
-              previousColumns: [...previousColumns, firstColumn],
-              previousColumnTypes: [...previousColumnTypes, columnTypes[0]],
+              previousColumns: newPreviousColumns,
+              previousColumnTypes: newPreviousColumnTypes,
               valuePath,
+              aggregations: aggregations.slice(1),
               global,
               rotate,
             }),
@@ -49,9 +55,24 @@ export const generateSmartRow: GenerateSmartRow = ({
     value: firstColumn.aggregation,
     aggregationExpression: aggregationExpression(
       tableName,
-      previousColumns,
-      previousColumnTypes,
-      valuePath
+      newPreviousColumns,
+      newPreviousColumnTypes,
+      valuePath,
+      aggregations[0]
     ),
   };
+};
+
+export const A = {
+  tableName: 'Table',
+  columns: [
+    {
+      name: 'Column1_0',
+      aggregation: { n: '2', d: '1', s: '1', infinite: false },
+      aggregationName: 'count',
+    },
+  ],
+  columnTypes: [{ kind: 'string' }],
+  valuePath: [],
+  aggregationName: 'count',
 };

@@ -3,7 +3,7 @@ import type { Value } from './Value';
 
 export interface TreeColumn {
   name: string;
-  aggregation: OneResult | undefined;
+  aggregation?: OneResult | undefined;
 }
 export class Tree implements Value {
   root: OneResult;

@@ -3,6 +3,7 @@ import { type Result } from '@decipad/remote-computer';
 import { AggregationKind, DataGroup } from '../../types';
 import { generateGroups } from './generateGroups';
 import { generateSmartRow } from './generateSmartRow';
+import { identity } from '@decipad/utils';
 
 interface LayoutPowerDataProps {
   tableName: string;
@@ -33,6 +34,7 @@ export const layoutPowerData = async ({
     valuePath: [],
     previousColumns: [],
     previousColumnTypes: [],
+    aggregations: aggregationTypes,
   });
 
   const totalGroup =
@@ -47,11 +49,12 @@ export const layoutPowerData = async ({
       valuePath: [],
       previousColumns: [],
       previousColumnTypes: [],
+      aggregations: aggregationTypes,
     });
 
   const result = [
     ...rootGroups,
-    ...(totalGroup && !!aggregationTypes.filter((f) => f).length
+    ...(totalGroup && !!aggregationTypes.filter(identity).length
       ? [totalGroup]
       : []),
   ];
