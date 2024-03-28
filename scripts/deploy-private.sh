@@ -34,7 +34,9 @@ cd apps/backend
 
 cd public
 
+set +euo pipefail
 SEARCH_RESULT=`grep -rl "AWS_SECRET"`
+set -euo pipefail
 
 if [ -n "${SEARCH_RESULT:-}" ]; then
   echo "Found AWS_SECRET in production build"

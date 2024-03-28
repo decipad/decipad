@@ -49,15 +49,21 @@ cd apps/backend
 
 cd public
 
-SEARCH_RESULT=`grep -rl "AWS_SECRET"`
+cd scripts
 
-if [ -n "${SEARCH_RESULT:-}" ]; then
-  echo "Found AWS_SECRET in PR build"
+set +euo pipefail
+SEARCH_RESULT=`grep -rl "AWS_SECRET"`
+set -euo pipefail
+
+if [ -n "${SEARCH_RESULT:-}" ]
+then
+  echo Found AWS_SECRET in PR build in files:
+  echo "${SEARCH_RESULT}"
   exit 1
-else
-  echo "Success: Did NOT find AWS_SECRET in PR build"
 fi
 
-cd ..
+echo Success: Did NOT find AWS_SECRET in PR build
 
-../../node_modules/.bin/arc deploy --no-hydrate --name "$DEPLOY_NAME"
+# cd ..
+
+# ../../node_modules/.bin/arc deploy --no-hydrate --name "$DEPLOY_NAME"
