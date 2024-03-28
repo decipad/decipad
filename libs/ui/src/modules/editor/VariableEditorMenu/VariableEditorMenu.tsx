@@ -11,7 +11,6 @@ import {
 } from '../../../shared';
 import {
   Calendar,
-  DollarCircle,
   Move,
   Number as NumberIcon,
   Shapes,
@@ -19,6 +18,7 @@ import {
   Telescope,
   Text,
   MagnifyingGlass,
+  Currency,
 } from '../../../icons';
 import { getDateType, getNumberType, getStringType } from '../../../utils';
 import type {
@@ -278,7 +278,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
             </div>
           </MenuItem>
           <MenuItem
-            icon={<DollarCircle />}
+            icon={<Currency />}
             onSelect={() =>
               typeof onChangeFormatting === 'function' &&
               onChangeFormatting('financial')

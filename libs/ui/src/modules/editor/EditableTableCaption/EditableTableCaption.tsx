@@ -13,7 +13,7 @@ import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { FormulasDrawer } from '../FormulasDrawer/FormulasDrawer';
 import { markTypes } from '../PlotParams/PlotParams';
-import { Formula, Hide, Show, Source, TableRows } from 'libs/ui/src/icons';
+import { Formula, Hide, Show, Source, Table } from 'libs/ui/src/icons';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
 const tableCaptionWideStyles = css({
@@ -82,7 +82,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           iconPosition="left"
           onClick={() => onAddDataViewButtonPress()}
         >
-          <TableRows />
+          <Table />
         </TextAndIconButton>
       )}
       {!readOnly && onAddChartViewButtonPress && (

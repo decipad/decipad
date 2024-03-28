@@ -11,7 +11,7 @@ import { EElementOrText } from '@udecode/plate-common';
 import copyToClipboard from 'copy-to-clipboard';
 import { nanoid } from 'nanoid';
 import { Fragment, useCallback, useContext, useState } from 'react';
-import { Chevron, Code, DeciAi, Duplicate } from '../../../icons';
+import { CaretDown, CaretUp, Code, DeciAi, Duplicate } from '../../../icons';
 import {
   componentCssVars,
   cssVar,
@@ -307,7 +307,7 @@ const Integration = ({
             css={showCodeButtonStyles}
           >
             {showCode ? 'Hide' : 'Show'}
-            <Chevron type={showCode ? 'collapse' : 'expand'} />
+            {showCode ? <CaretUp /> : <CaretDown />}
           </button>
         </div>
         {showCode && (

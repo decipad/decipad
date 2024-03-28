@@ -10,6 +10,7 @@ import {
 } from './styles';
 import { DragAreaProps } from './types';
 import { useFileDrop } from './useFileDrop';
+import { Add } from 'libs/ui/src/icons';
 
 const weakestColor = transparencyHex(cssVarHex('backgroundHeavier'), 0.08);
 const weakColor = transparencyHex(cssVarHex('backgroundHeavier'), 0.16);

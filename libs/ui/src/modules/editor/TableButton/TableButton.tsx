@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
 import { TextAndIconButton } from '../../../shared';
-import { Chevron, Show } from '../../../icons';
+import { CaretDown, CaretUp, Show } from '../../../icons';
 import { shortAnimationDuration } from '../../../primitives';
 import { hideOnPrint } from '../../../styles/editor-layout';
 
@@ -59,9 +59,7 @@ export const TableButton: FC<TableButtonProps> = ({
       >
         {isExpandButton ? (
           <div css={chevronStyles}>
-            <Chevron
-              type={isInState && isExpandButton ? 'expand' : 'collapse'}
-            />
+            {isInState && isExpandButton ? <CaretUp /> : <CaretDown />}
           </div>
         ) : (
           <Show />

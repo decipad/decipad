@@ -22,7 +22,7 @@ import {
   useState,
 } from 'react';
 import { Location } from 'slate';
-import { Formula, Loading, Magic, Number } from '../../../icons';
+import { Formula, Loading, Sparkles, Number } from '../../../icons';
 import { cssVar } from '../../../primitives';
 import { codeBlock } from '../../../styles';
 import { hideOnPrint } from '../../../styles/editor-layout';
@@ -271,7 +271,7 @@ export const CodeVariableDefinition = ({
                   : handleGenerateName();
               }}
             >
-              {isGenerating ? <Loading /> : <Magic />}
+              {isGenerating ? <Loading /> : <Sparkles />}
             </button>
           }
         >

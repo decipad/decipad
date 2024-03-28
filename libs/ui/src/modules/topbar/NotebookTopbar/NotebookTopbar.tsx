@@ -8,7 +8,14 @@ import {
   Tooltip,
   HelpMenu,
 } from '../../../shared';
-import { Templates, Deci, LeftArrowShort, Show, Sidebar } from '../../../icons';
+import {
+  Templates,
+  Deci,
+  LeftArrowShort,
+  Show,
+  Sidebar,
+  Chat,
+} from '../../../icons';
 
 import { p13Bold } from '../../../primitives';
 import { Anchor } from '../../../utils';

@@ -117,8 +117,14 @@ export const ActionButtons = styled.div({
     padding: '8px',
     borderRadius: '6px',
     backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
+    color: componentCssVars('ButtonTertiaryAltDefaultText'),
     ':not(:disabled):hover': {
       backgroundColor: componentCssVars('ButtonTertiaryAltHoverBackground'),
+      color: componentCssVars('ButtonTertiaryAltHoverText'),
+    },
+    '&:disabled': {
+      backgroundColor: componentCssVars('ButtonTertiaryAltDisabledBackground'),
+      color: componentCssVars('ButtonTertiaryAltDisabledText'),
     },
   },
   'button:last-of-type': {
