@@ -1,5 +1,5 @@
 import { editorStatsStore } from '@decipad/react-contexts';
-import { type Result } from '@decipad/remote-computer';
+import { Value, type Result } from '@decipad/remote-computer';
 import { AggregationKind, DataGroup } from '../../types';
 import { generateGroups } from './generateGroups';
 import { generateSmartRow } from './generateSmartRow';
@@ -24,6 +24,10 @@ export const layoutPowerData = async ({
   preventExpansion = false,
   rotate,
 }: LayoutPowerDataProps): Promise<DataGroup[]> => {
+  if (!(tree.value instanceof Value.Tree)) {
+    console.error('Expected tree value', tree);
+    throw new Error('Expected tree value');
+  }
   const start = Date.now();
   const rootGroups = await generateGroups({
     tableName,

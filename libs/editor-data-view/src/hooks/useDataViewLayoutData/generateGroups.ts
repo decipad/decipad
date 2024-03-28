@@ -39,6 +39,9 @@ export const generateGroups = async ({
 }: GenerateGroupsProps & {
   expandedGroups?: string[];
 }): Promise<DataGroup[]> => {
+  if (!(tree.value instanceof Value.Tree)) {
+    return [];
+  }
   const nextPreviousColumns = [...previousColumns, tree.value.columns[0]];
   const nextPreviousColumnTypes = [
     ...previousColumnTypes,

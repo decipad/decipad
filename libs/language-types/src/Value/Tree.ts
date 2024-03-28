@@ -18,7 +18,13 @@ export class Tree implements Value {
     originalCardinality = 1
   ) {
     this.root = root;
+    if (!children) {
+      throw new Error('children are required');
+    }
     this.children = children;
+    if (!columns) {
+      throw new Error('columns are required');
+    }
     this.columns = columns;
     this.originalCardinality = originalCardinality;
   }
