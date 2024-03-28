@@ -58,8 +58,10 @@ cd public/assets
 SEARCH_RESULT=`grep -rl "AWS_SECRET"`
 
 if [ -n "${SEARCH_RESULT:-}" ]; then
-  echo "Found AWS_SECRET in production build"
+  echo "Found AWS_SECRET in dev build"
   exit 1
+else
+  echo "Success: Did NOT find AWS_SECRET in dev build"
 fi
 
 cd ../../

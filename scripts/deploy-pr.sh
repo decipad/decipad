@@ -54,6 +54,8 @@ SEARCH_RESULT=`grep -rl "AWS_SECRET"`
 if [ -n "${SEARCH_RESULT:-}" ]; then
   echo "Found AWS_SECRET in PR build"
   exit 1
+else
+  echo "Success: Did NOT find AWS_SECRET in PR build"
 fi
 
 cd ../../
