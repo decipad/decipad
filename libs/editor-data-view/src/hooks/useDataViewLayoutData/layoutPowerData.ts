@@ -39,6 +39,7 @@ export const layoutPowerData = async ({
     previousColumns: [],
     previousColumnTypes: [],
     aggregations: aggregationTypes,
+    isRoot: true,
   });
 
   const totalGroup =
@@ -54,6 +55,7 @@ export const layoutPowerData = async ({
       previousColumns: [],
       previousColumnTypes: [],
       aggregations: aggregationTypes,
+      indent: -Infinity,
     });
 
   const result = [

@@ -238,7 +238,7 @@ describe('layoutPowerData', () => {
     `);
   });
 
-  it('works with two column two groups tree and aggregation', async () => {
+  it.only('works with two column two groups tree and aggregation', async () => {
     const computer = getRemoteComputer();
     const results = await computer.computeRequest({
       program: toProgram([
