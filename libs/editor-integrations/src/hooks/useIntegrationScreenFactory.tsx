@@ -24,6 +24,7 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
     setResultPreview: state.setResultPreview,
     setResultTypeMapping: state.setResultTypeMapping,
     setRawResult: state.setRawResult,
+    isEditing: Boolean(state.existingIntegration),
   }));
 
   const componentMap: Record<IntegrationStore['stage'], ReactNode> = useMemo(
@@ -36,6 +37,7 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
           typeMapping={store.resultTypeMapping}
           setResultPreview={store.setResultPreview}
           setRawResult={store.setRawResult}
+          isEditing={store.isEditing}
         />
       ),
       map: (

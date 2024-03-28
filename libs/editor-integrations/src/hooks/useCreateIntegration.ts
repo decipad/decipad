@@ -18,7 +18,7 @@ import {
 } from '@udecode/plate-common';
 import { useCallback, useEffect } from 'react';
 import { assertDefined, getDefined } from '@decipad/utils';
-import { getNewIntegration } from '../utils';
+import { getNewIntegration, getNotionDbLink } from '../utils';
 import { useCreateExternalDataLinkMutation } from '@decipad/graphql-client';
 
 const getNotionQueryDbLink = (databaseId: string) =>
@@ -143,6 +143,14 @@ export const useCreateIntegration = () => {
           );
         } else if (node.integrationType.type === 'notion') {
           const notionStore = useNotionConnectionStore.getState();
+
+          const url =
+            notionStore.mode === 'public'
+              ? `${window.location.origin}/api/externaldatasources/${getDefined(
+                  getNotionDbLink(notionStore.NotionDatabaseUrl!)
+                )}/notion`
+              : getDefined(notionStore.NotionDatabaseUrl);
+
           setNodes(
             editor,
             {
@@ -152,11 +160,20 @@ export const useCreateIntegration = () => {
                 type: 'notion',
                 latestResult: notionStore.latestResult,
                 timeOfLastRun: notionStore.timeOfLastRun,
-                notionUrl: getDefined(notionStore.NotionDatabaseUrl),
+                notionUrl: url,
+                privateNotionOptions:
+                  notionStore.mode !== 'private'
+                    ? undefined
+                    : {
+                        externalDataId: notionStore.ExternalDataId!,
+                        externalDataName: notionStore.ExternalDataName!,
+                        databaseName: notionStore.DatabaseName!,
+                      },
               } satisfies IntegrationTypes.IntegrationBlock['integrationType'],
             },
             { at: path }
           );
+          console.log(editor.children);
         } else {
           throw new Error('NOT SUPPORTED YET');
         }

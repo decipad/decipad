@@ -180,7 +180,11 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
       return <LoadingIndicator />;
     }
 
-    if (databaseName == null || databaseName.length === 0) {
+    if (databaseName == null) {
+      return 'Select Database';
+    }
+
+    if (databaseName != null && databaseName.length === 0) {
       return 'Unnamed Database';
     }
 
@@ -289,6 +293,7 @@ async function runPublicIntegration(props: ConnectionProps) {
 
 export const NotionConnection: FC<ConnectionProps> = (props) => {
   const { onExecute, info } = useExecutionContext();
+  const [mode] = useNotionConnectionStore((s) => [s.mode]);
 
   const runCode = async () => {
     const state = useNotionConnectionStore.getState();
@@ -317,6 +322,29 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [info.status, onExecute]);
+
+  if (props.isEditing && mode === 'private') {
+    return (
+      <Styles.OuterWrapper>
+        <Styles.Wrapper>
+          <Suspense>
+            <WorkspaceNotionConnections {...props} />
+            <NotionPrivateDatabases {...props} />
+          </Suspense>
+        </Styles.Wrapper>
+      </Styles.OuterWrapper>
+    );
+  }
+
+  if (props.isEditing && mode !== 'private') {
+    return (
+      <Styles.OuterWrapper>
+        <Styles.Wrapper>
+          <NotionPublicDatabase {...props} />
+        </Styles.Wrapper>
+      </Styles.OuterWrapper>
+    );
+  }
 
   return (
     <Styles.OuterWrapper>

@@ -88,7 +88,7 @@ export function getNewIntegration(
             )}/notion`
           : getDefined(notionStore.NotionDatabaseUrl);
 
-      return {
+      const notionIntegration: IntegrationTypes.IntegrationBlock = {
         id: nanoid(),
         type: ELEMENT_INTEGRATION,
         children: [{ text: varName }],
@@ -98,8 +98,18 @@ export function getNewIntegration(
           latestResult: notionStore.latestResult,
           timeOfLastRun: null,
           notionUrl: url,
+          privateNotionOptions:
+            notionStore.mode !== 'private'
+              ? undefined
+              : {
+                  externalDataId: notionStore.ExternalDataId!,
+                  externalDataName: notionStore.ExternalDataName!,
+                  databaseName: notionStore.DatabaseName!,
+                },
         },
       };
+
+      return notionIntegration;
     }
 
     default: {

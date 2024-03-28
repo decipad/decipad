@@ -69,11 +69,25 @@ export const NotionIntegration = function CodeIntegration({
       store.setVarName(varName);
       store.changeOpen(true);
 
-      notionStore.Set({
-        latestResult: blockOptions.latestResult,
-        timeOfLastRun: blockOptions.timeOfLastRun,
-        NotionDatabaseUrl: blockOptions.notionUrl,
-      });
+      if (blockOptions.privateNotionOptions != null) {
+        notionStore.Set({
+          mode: 'private',
+          latestResult: blockOptions.latestResult,
+          timeOfLastRun: blockOptions.timeOfLastRun,
+          NotionDatabaseUrl: blockOptions.notionUrl,
+
+          ExternalDataId: blockOptions.privateNotionOptions.externalDataId,
+          ExternalDataName: blockOptions.privateNotionOptions.externalDataName,
+          DatabaseName: blockOptions.privateNotionOptions.databaseName,
+        });
+      } else {
+        notionStore.Set({
+          mode: 'public',
+          latestResult: blockOptions.latestResult,
+          timeOfLastRun: blockOptions.timeOfLastRun,
+          NotionDatabaseUrl: blockOptions.notionUrl,
+        });
+      }
     },
     onDelete() {
       pushResultToComputer(computer, id, varName, undefined);
