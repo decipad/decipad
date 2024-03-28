@@ -14,15 +14,15 @@ import { useToast } from '@decipad/toast';
  * Used to abstract away the selection of integration screens.
  */
 export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
-  const { warning, Set, ...store } = useConnectionStore();
+  const { warning, setWarning, ...store } = useConnectionStore();
   const toast = useToast();
 
   useEffect(() => {
     if (warning) {
       toast('This type cannot be used for this value', 'warning');
-      Set({ warning: undefined });
+      setWarning(undefined);
     }
-  }, [Set, warning, toast]);
+  }, [warning, setWarning, toast]);
 
   const componentMap: Record<IntegrationStore['stage'], ReactNode> = useMemo(
     () => ({
@@ -32,8 +32,8 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
           workspaceId={workspaceId}
           type={store.connectionType}
           typeMapping={store.resultTypeMapping}
-          setResultPreview={(r) => Set({ resultPreview: r })}
-          setRawResult={(r) => Set({ rawResult: r })}
+          setResultPreview={store.setResultPreview}
+          setRawResult={store.setRawResult}
           isEditing={Boolean(store.existingIntegration)}
         />
       ),
@@ -41,22 +41,12 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
         <ResultPreview
           result={store.rawResult != null ? store.resultPreview : undefined}
           name={store.varName || ''}
-          setName={(name) => Set({ varName: name })}
+          setName={store.setVarName}
           setTypeMapping={store.setResultTypeMapping}
         />
       ),
     }),
-    [
-      Set,
-      store.connectionType,
-      store.existingIntegration,
-      store.rawResult,
-      store.resultPreview,
-      store.resultTypeMapping,
-      store.setResultTypeMapping,
-      store.varName,
-      workspaceId,
-    ]
+    [store, workspaceId]
   );
 
   return useMemo(() => componentMap[store.stage], [componentMap, store.stage]);
