@@ -129,7 +129,7 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
   return (
     <ConnectionListWrapper>
       {data.getExternalDataSourcesWorkspace
-        .filter((e) => e.name !== 'TEMP_CONNECTION')
+        .filter((e) => e.name !== 'TEMP_CONNECTION' && e.provider === 'notion')
         .map((externalDataSource) => (
           <SingleConnection
             dataSource={externalDataSource}
