@@ -55,7 +55,7 @@ set -euo pipefail
 
 if [ -n "${SEARCH_RESULT:-}" ]
 then
-  echo Found AWS_SECRET in PR build in files:
+  echo "Found AWS_SECRET in PR build in files:"
   echo "${SEARCH_RESULT}"
   exit 1
 fi
