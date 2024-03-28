@@ -24,21 +24,14 @@ export const Refresh = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M7.483 3 5.759 4.552l1.724 1.551"
+        d="M11.418 11.417A4.833 4.833 0 1 1 12.4 6"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M6.448 4.552h2.414A4.138 4.138 0 0 1 13 8.69v.172M9.552 11.448H7.138A4.138 4.138 0 0 1 3 7.31v-.172"
-      />
-      <path
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={1.3}
-        d="m8.517 13 1.724-1.552-1.724-1.552"
+        d="M12.834 3.167V5.5a.667.667 0 0 1-.667.667H9.834"
       />
     </svg>
   );
