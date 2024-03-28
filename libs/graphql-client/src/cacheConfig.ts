@@ -336,20 +336,10 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
         );
       },
       removePad: (_result, args, cache) => {
-        cache.updateQuery<GetWorkspaceNotebooksQuery>(
-          {
-            query: GetWorkspaceNotebooksDocument,
-          },
-          (data) => {
-            if (!data) return data;
-
-            const padIndex = data.pads.items.findIndex((p) => p.id === args.id);
-
-            data.pads.items.splice(padIndex, 1);
-
-            return data;
-          }
-        );
+        cache.invalidate({
+          __typename: 'Pad',
+          id: args.id,
+        });
       },
       movePad: (_result, args, cache) => {
         let pad: WorkspaceNotebookFragment | undefined;
