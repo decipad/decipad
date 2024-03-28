@@ -19,8 +19,8 @@ export interface NotebookMetaActionsReturn {
 
   onDuplicateNotebook: (
     notebookId: string,
-    navigateToNotebook?: boolean,
-    workspaceId?: string
+    workspaceId?: string,
+    navigateToNotebook?: boolean
   ) => Promise<boolean>;
 
   onUpdatePublishState: (

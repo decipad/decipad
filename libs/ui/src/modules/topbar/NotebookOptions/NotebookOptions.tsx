@@ -36,7 +36,7 @@ export interface NotebookOptionsProps {
   readonly actions: NotebookMetaActionsReturn;
 
   // Custom onDuplicate for redirecting purposes.
-  readonly onDuplicate: (workspaceId?: string) => void;
+  readonly onDuplicate: (workspaceId: string) => void;
   readonly permissionType: NotebookMetaDataFragment['myPermissionType'];
 
   /* Optionals */

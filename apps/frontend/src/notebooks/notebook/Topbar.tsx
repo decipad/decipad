@@ -112,6 +112,12 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
   const data = useMemo(() => meta.data?.getPadById, [meta.data]);
   const userWorkspaces = meta.data?.workspaces ?? [];
 
+  // prepping functionality to choose a workspace to duplicate to
+  const workspaceForDuplicate = useMemo(
+    () => meta.data?.workspaces[0]?.id,
+    [meta.data?.workspaces]
+  );
+
   const { status: sessionStatus } = useSession();
 
   const onBack = useBackActions({
@@ -120,7 +126,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
     isSharedNotebook: data?.myPermissionType == null,
   });
 
-  if (!data) {
+  if (!meta.data?.getPadById) {
     return <TopbarPlaceholder />;
   }
 
@@ -157,7 +163,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           creationDate={new Date(data?.createdAt)}
           workspaceId={data?.workspace?.id ?? ''}
           onDuplicate={(workspaceId) =>
-            actions.onDuplicateNotebook(notebookId, true, workspaceId)
+            actions.onDuplicateNotebook(notebookId, workspaceId, true)
           }
         />
       }
@@ -228,7 +234,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           claimNotebook({ notebookId });
         },
         onDuplicateNotebook: () =>
-          actions.onDuplicateNotebook(notebookId, true),
+          actions.onDuplicateNotebook(notebookId, workspaceForDuplicate, true),
         onToggleAnnotations: () => {
           sidebarData.toggleSidebar('annotations');
         },

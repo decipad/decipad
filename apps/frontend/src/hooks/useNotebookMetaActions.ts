@@ -191,10 +191,10 @@ export function useNotebookMetaActions(
   const onDuplicateNotebook = useCallback<
     NotebookMetaActionsReturn['onDuplicateNotebook']
   >(
-    async (notebookId, navigateToNotebook, workspaceId) => {
+    async (notebookId, workspaceId, navigateToNotebook) => {
       const res = await duplicateNotebook({
         id: notebookId,
-        targetWorkspace: workspaceId ?? '',
+        targetWorkspace: workspaceId,
       });
 
       if (res.error || !res.data?.duplicatePad) {
