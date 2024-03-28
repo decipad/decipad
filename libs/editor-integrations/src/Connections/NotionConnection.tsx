@@ -175,6 +175,18 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
     }
   }, [setter, externalDataId, lastFetched, isFetching]);
 
+  function getTriggerChildren() {
+    if (isFetching) {
+      return <LoadingIndicator />;
+    }
+
+    if (databaseName == null || databaseName.length === 0) {
+      return 'Unnamed Database';
+    }
+
+    return databaseName;
+  }
+
   if (externalDataId == null) {
     return null;
   }
@@ -185,15 +197,7 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
       dropdown
       open={open}
       onChangeOpen={setOpen}
-      trigger={
-        <Styles.Trigger>
-          {isFetching ? (
-            <LoadingIndicator />
-          ) : (
-            databaseName ?? 'Choose Database'
-          )}
-        </Styles.Trigger>
-      }
+      trigger={<Styles.Trigger>{getTriggerChildren()}</Styles.Trigger>}
     >
       {availableDatabases.map((db) => (
         <MenuItem
