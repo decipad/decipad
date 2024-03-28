@@ -190,6 +190,10 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
     return null;
   }
 
+  if (availableDatabases.length === 0 && !isFetching) {
+    return <p>No databases found.</p>;
+  }
+
   return (
     <MenuList
       root
