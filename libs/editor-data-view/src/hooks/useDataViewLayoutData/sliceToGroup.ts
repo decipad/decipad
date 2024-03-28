@@ -6,7 +6,7 @@ import {
 import { type DataGroup } from '../../types';
 import { type GenerateGroups } from './generateGroups';
 import { type GenerateSmartRow } from './generateSmartRow';
-import { aggregationExpression } from '../../utils/aggregationExpression';
+import { aggregationExpression as createAggregationExpression } from '../../utils/aggregationExpression';
 
 interface SliceToGroupProps {
   tableName: string;
@@ -25,6 +25,7 @@ interface SliceToGroupProps {
   preventExpansion: boolean;
   rotate: boolean;
   replicaCount: number;
+  indent?: number;
 }
 
 export const sliceToGroup = async ({
@@ -44,7 +45,15 @@ export const sliceToGroup = async ({
   preventExpansion,
   rotate,
   replicaCount,
+  indent = 0,
 }: SliceToGroupProps): Promise<DataGroup> => {
+  console.log(`>>>>>>>>>>>>>> sliceToGroup (${indent})`, {
+    tableName,
+    valuePath,
+    previousColumnTypes,
+    previousColumns,
+    aggregations,
+  });
   const newGroups = await generateGroups({
     tableName,
     tree,
@@ -55,6 +64,7 @@ export const sliceToGroup = async ({
     preventExpansion,
     rotate,
     aggregations,
+    indent: indent + 1,
   });
 
   const collapsible = newGroups.length > 1;
@@ -65,11 +75,14 @@ export const sliceToGroup = async ({
           tableName,
           columnTypes: tree.type.columnTypes,
           columns: tree.value.columns,
-          previousColumns,
-          previousColumnTypes,
+          previousColumns: previousColumns.concat(tree.value.columns[0]),
+          previousColumnTypes: previousColumnTypes.concat(
+            tree.type.columnTypes[0]
+          ),
           rotate,
           valuePath,
           aggregations,
+          indent: indent + 1,
         })
       : null;
 
@@ -90,6 +103,16 @@ export const sliceToGroup = async ({
     });
   }
 
+  const aggregationExpression = createAggregationExpression(
+    tableName,
+    previousColumns,
+    previousColumnTypes,
+    valuePath,
+    aggregations[0]
+  );
+
+  console.log(`<<<<<<<<<<<<<< sliceToGroup (${indent})`);
+
   return {
     elementType: 'group',
     id: groupId,
@@ -104,12 +127,6 @@ export const sliceToGroup = async ({
           value: tree.value.columns[0].aggregation,
         } as Result.Result)
       : undefined,
-    aggregationExpression: aggregationExpression(
-      tableName,
-      previousColumns,
-      previousColumnTypes,
-      valuePath,
-      aggregations[0]
-    ),
+    aggregationExpression,
   };
 };

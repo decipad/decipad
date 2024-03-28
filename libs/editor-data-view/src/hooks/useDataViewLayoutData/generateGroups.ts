@@ -8,6 +8,7 @@ import { DataGroup } from '../../types';
 import { generateHash } from '@decipad/editor-utils';
 import { sliceToGroup } from './sliceToGroup';
 import { generateSmartRow } from './generateSmartRow';
+import pSeries from 'p-series';
 
 export interface GenerateGroupsProps {
   tableName: string;
@@ -19,6 +20,7 @@ export interface GenerateGroupsProps {
   parentGroupId?: string;
   preventExpansion: boolean;
   rotate: boolean;
+  indent?: number;
 }
 
 export type GenerateGroups = (
@@ -36,19 +38,27 @@ export const generateGroups = async ({
   parentGroupId = '',
   preventExpansion,
   rotate,
+  indent = 0,
 }: GenerateGroupsProps & {
   expandedGroups?: string[];
 }): Promise<DataGroup[]> => {
-  if (!(tree.value instanceof Value.Tree)) {
+  if (!(tree.value instanceof Value.Tree) || tree.value.children.length === 0) {
     return [];
   }
+  console.log(`>>>>>>>>>>>>>> generateGroups (${indent})`, {
+    tableName,
+    valuePath,
+    previousColumnTypes,
+    previousColumns,
+    aggregations,
+  });
   const nextPreviousColumns = [...previousColumns, tree.value.columns[0]];
   const nextPreviousColumnTypes = [
     ...previousColumnTypes,
     tree.type.columnTypes[0],
   ];
-  return Promise.all(
-    tree.value.children.map(async (child): Promise<DataGroup> => {
+  const dataGroups = await pSeries(
+    tree.value.children.map((child) => async (): Promise<DataGroup> => {
       const groupId = `${parentGroupId}/${await generateHash(child)}`;
       const isExpanded = expandedGroups.includes(groupId);
       const hideSmartRow = child.columns.every(
@@ -80,8 +90,13 @@ export const generateGroups = async ({
         rotate,
         generateSmartRow,
         replicaCount: child.originalCardinality,
-        aggregations: aggregations.slice(1),
+        aggregations,
+        indent,
       });
     })
   );
+
+  console.log(`<<<<<<<<<<<<<< generateGroups (${indent})`);
+
+  return dataGroups;
 };

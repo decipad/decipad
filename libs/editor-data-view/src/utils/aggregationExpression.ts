@@ -47,7 +47,17 @@ export const aggregationExpression = (
   columnTypes: Array<SerializedType>,
   valuePath: Array<Result.OneResult>,
   aggregationName: string | undefined
-): string => {
+): string | undefined => {
+  console.log('aggregationExpression', {
+    tableName,
+    columns,
+    columnTypes,
+    valuePath,
+    aggregationName,
+  });
+  if (!aggregationName) {
+    return undefined;
+  }
   // return stringify({
   //   tableName,
   //   columns,

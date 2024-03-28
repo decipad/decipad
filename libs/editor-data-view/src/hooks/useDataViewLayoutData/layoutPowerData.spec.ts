@@ -53,6 +53,91 @@ describe('layoutPowerData', () => {
     ).toMatchInlineSnapshot(`Array []`);
   });
 
+  it('works with one column one group tree', async () => {
+    const computer = getRemoteComputer();
+    const results = await computer.computeRequest({
+      program: toProgram([
+        decilang`DataTable = {
+          Column1 = ["A"]
+        }`,
+        decilang`Tree = tree(DataTable)`,
+      ]),
+    });
+    const tree = getDefined(
+      results?.blockResults['block-1']?.result,
+      'no result for block-1'
+    ) as Result.Result<'tree'>;
+    expect(tree).toMatchInlineSnapshot(`
+      Object {
+        "type": Object {
+          "columnNames": Array [
+            "Column1",
+          ],
+          "columnTypes": Array [
+            Object {
+              "kind": "string",
+            },
+          ],
+          "kind": "tree",
+        },
+        "value": Tree {
+          "children": Array [
+            Tree {
+              "children": Array [],
+              "columns": Array [],
+              "originalCardinality": 1,
+              "root": "A",
+            },
+          ],
+          "columns": Array [
+            Object {
+              "aggregation": undefined,
+              "name": "Column1",
+            },
+          ],
+          "originalCardinality": 1,
+          "root": Symbol(unknown),
+        },
+      }
+    `);
+    expect(
+      await layoutPowerData({
+        tableName: 'TableName',
+        tree,
+        aggregationTypes: ['string:count-unique'],
+        expandedGroups: [],
+        preventExpansion: false,
+        rotate: false,
+      })
+    ).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "aggregationExpression": "count(unique((filter(TableName, TableName.Column1 == \\"A\\")).Column1))",
+          "aggregationResult": undefined,
+          "children": Array [],
+          "collapsible": false,
+          "elementType": "group",
+          "id": "/",
+          "replicaCount": 1,
+          "type": Object {
+            "kind": "string",
+          },
+          "value": "A",
+        },
+        Object {
+          "aggregationExpression": "count(unique(TableName.Column1))",
+          "children": Array [],
+          "elementType": "smartrow",
+          "global": true,
+          "type": Object {
+            "kind": "string",
+          },
+          "value": undefined,
+        },
+      ]
+    `);
+  });
+
   it('works with one column one group tree and aggregation', async () => {
     const computer = getRemoteComputer();
     const results = await computer.computeRequest({
@@ -122,7 +207,7 @@ describe('layoutPowerData', () => {
     ).toMatchInlineSnapshot(`
       Array [
         Object {
-          "aggregationExpression": "(filter(TableName, TableName.Column1 == \\"A\\")).Column1",
+          "aggregationExpression": "count(unique((filter(TableName, TableName.Column1 == \\"A\\")).Column1))",
           "aggregationResult": undefined,
           "children": Array [],
           "collapsible": false,
@@ -188,7 +273,7 @@ describe('layoutPowerData', () => {
     ).toMatchInlineSnapshot(`
       Array [
         Object {
-          "aggregationExpression": "sum((filter(TableName, TableName.Column1 == \\"A\\")).Column1)",
+          "aggregationExpression": "count(unique((filter(TableName, TableName.Column1 == \\"A\\")).Column1))",
           "aggregationResult": Object {
             "type": Object {
               "kind": "number",
@@ -203,7 +288,7 @@ describe('layoutPowerData', () => {
           },
           "children": Array [
             Object {
-              "aggregationExpression": "sum((filter(TableName, TableName.Column1 == \\"A\\")).Column2)",
+              "aggregationExpression": "count(unique((filter(TableName, TableName.Column1 == \\"A\\")).Column2))",
               "children": Array [],
               "elementType": "smartrow",
               "global": false,
@@ -229,7 +314,7 @@ describe('layoutPowerData', () => {
           "value": "A",
         },
         Object {
-          "aggregationExpression": "sum((filter(TableName, TableName.Column1 == \\"B\\")).Column1)",
+          "aggregationExpression": "count(unique((filter(TableName, TableName.Column1 == \\"B\\")).Column1))",
           "aggregationResult": Object {
             "type": Object {
               "kind": "number",
@@ -244,7 +329,7 @@ describe('layoutPowerData', () => {
           },
           "children": Array [
             Object {
-              "aggregationExpression": "(filter(filter(TableName, TableName.Column1 == \\"B\\"), (filter(TableName, TableName.Column1 == \\"B\\")).Column2 == 2)).Column2",
+              "aggregationExpression": "count(unique((filter(filter(TableName, TableName.Column1 == \\"B\\"), (filter(TableName, TableName.Column1 == \\"B\\")).Column2 == 2)).Column2))",
               "aggregationResult": undefined,
               "children": Array [],
               "collapsible": false,
