@@ -27,7 +27,7 @@ export const NotebookStatus: FC<NotebookStatusProps> = ({
   permissionType,
 }) => {
   return (
-    <div css={notebookListTagsStyles}>
+    <div css={notebookListTagsStyles} data-testid="notebook-state">
       <span css={notebookListInlineTags}>
         <NotebookStatusDropdown
           trigger={

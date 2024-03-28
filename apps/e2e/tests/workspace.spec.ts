@@ -396,3 +396,31 @@ test('reader and collaborator permissions', async ({
     );
   });
 });
+
+test('workspace reader checks @workspace @roles', async ({
+  testUser,
+  randomFreeUser,
+}) => {
+  await testUser.goToWorkspace();
+  await testUser.workspace.newWorkspaceWithPlan('team');
+  const teamWorkspaceURL = testUser.page.url();
+
+  await testUser.workspace.checkWorkspaceMember(testUser.email);
+  await testUser.workspace.addWorkspaceMember(randomFreeUser.email, 'Reader');
+
+  await test.step('standard member checks', async () => {
+    await randomFreeUser.page.goto(teamWorkspaceURL);
+    await expect(
+      randomFreeUser.page.getByTestId('manage-workspace-members'),
+      'workspace readers shoudnt be able to access workspace seats manager'
+    ).toBeHidden();
+    await expect(
+      randomFreeUser.page.getByTestId('my-archive'),
+      'workspace readers shoudnt be able to  access workspace archive'
+    ).toBeHidden();
+    await expect(
+      randomFreeUser.page.getByTestId('list-notebook-options'),
+      'workspace readers shoudnt be able to notebook options menu'
+    ).toBeHidden();
+  });
+});

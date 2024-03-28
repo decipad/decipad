@@ -379,7 +379,10 @@ export class Workspace {
    * @param email - email of user to add
    * @param role - role of user to add
    */
-  async addWorkspaceMember(email: string, role: 'Admin' | 'Member' = 'Member') {
+  async addWorkspaceMember(
+    email: string,
+    role: 'Admin' | 'Member' | 'Reader' = 'Member'
+  ) {
     await this.openWorkspaceSettingsSection();
     await this.page.getByTestId('manage-workspace-members').click();
     await this.page.locator('input[type="email"]').fill(email);
@@ -387,6 +390,10 @@ export class Workspace {
     if (role === 'Admin') {
       await this.page.getByTestId('text-icon-button:member').first().click();
       await this.page.getByTestId('collab-member-admin').click();
+    }
+    if (role === 'Reader') {
+      await this.page.getByTestId('text-icon-button:member').first().click();
+      await this.page.getByTestId('collab-member-reader').click();
     }
     await this.page.getByText('Send invitation').click();
     await expect(async () => {

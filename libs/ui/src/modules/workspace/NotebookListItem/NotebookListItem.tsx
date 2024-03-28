@@ -210,7 +210,10 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
                 permissionType={permissionType}
                 onDuplicate={onDuplicate}
                 trigger={
-                  <div css={mainIconWrapper}>
+                  <div
+                    css={mainIconWrapper}
+                    data-testid="list-notebook-options"
+                  >
                     <Ellipsis />
                   </div>
                 }
@@ -220,7 +223,6 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
                 isArchived={isArchived}
                 actions={actions}
                 workspaceId={workspaceId}
-                data-testid="list-notebook-options"
               />
             )}
           </Anchor>
