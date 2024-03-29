@@ -15,6 +15,7 @@ import { getDefined } from '@decipad/utils';
 export const makeRecursiveTreeValue = async (
   fullTable: Value.Table,
   root: Result.OneResult,
+  rootAggregation: Result.OneResult | undefined,
   originalCardinality: number,
   table: Value.Table,
   tableType: Type,
@@ -34,25 +35,41 @@ export const makeRecursiveTreeValue = async (
   );
   const [firstSortedColumn, ...restSortedColumns] = sortedColumns;
   const slicesMap = await contiguousSlices(firstSortedColumn, compare);
+  const firstColumnType = getDefined(tableType.columnTypes)[0];
+  const firstColumnName = getDefined(tableType.columnNames)[0];
 
   const childrenSlices = await pSeries(
-    slicesMap.map(([start, end]) => async () => ({
-      root: (await firstSortedColumn.atIndex(start)) ?? Value.UnknownValue,
-      childColumns: restSortedColumns.map((column) =>
-        Value.Column.fromGenerator(() => column.values(start, end + 1))
-      ),
-      originalCardinality: end - start + 1,
-    }))
+    slicesMap.map(([start, end]) => async () => {
+      const slicedFirstColumn = Value.Column.fromGenerator(() =>
+        firstColumn.values(start, end + 1)
+      );
+      return {
+        root: (await firstSortedColumn.atIndex(start)) ?? Value.UnknownValue,
+        rootAggregation: await maybeAggregateColumn(
+          ctx,
+          fullTable,
+          firstColumnName,
+          slicedFirstColumn,
+          firstColumnType,
+          aggregations
+        ),
+        childColumns: restSortedColumns.map((column) =>
+          Value.Column.fromGenerator(() => column.values(start, end + 1))
+        ),
+        originalCardinality: end - start + 1,
+      };
+    })
   );
 
   const childrenColumnNames = table.columnNames.slice(1);
   const children = await pSeries(
     childrenSlices.map(
-      ({ root, childColumns, originalCardinality }) =>
+      ({ root, childColumns, originalCardinality, rootAggregation }) =>
         async () =>
           makeRecursiveTreeValue(
             fullTable,
             await root.getData(),
+            await rootAggregation?.getData(),
             originalCardinality,
             Value.Table.fromNamedColumns(childColumns, childrenColumnNames),
             buildType.table({
@@ -68,6 +85,7 @@ export const makeRecursiveTreeValue = async (
 
   return Value.Tree.from(
     root,
+    rootAggregation,
     children,
     await pSeries(
       table.columnNames.map(

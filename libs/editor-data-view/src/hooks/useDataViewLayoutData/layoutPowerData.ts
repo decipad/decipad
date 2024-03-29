@@ -28,6 +28,7 @@ export const layoutPowerData = async ({
     console.error('Expected tree value', tree);
     throw new Error('Expected tree value');
   }
+  console.log('---------------------------');
   const start = Date.now();
   const rootGroups = await generateGroups({
     tableName,

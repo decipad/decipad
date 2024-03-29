@@ -10,6 +10,7 @@ import { makeRecursiveTreeValue } from './makeRecursiveTreeValue';
 const makeTreeValue = async (
   ctx: BuiltinContextUtils,
   root: Result.OneResult,
+  rootAggregation: Result.OneResult | undefined,
   _table: Value.Table,
   tableType: Type,
   filters: Type | undefined,
@@ -21,6 +22,7 @@ const makeTreeValue = async (
   return makeRecursiveTreeValue(
     table,
     root,
+    rootAggregation,
     1,
     table,
     tableType,
@@ -37,6 +39,7 @@ export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
   return makeTreeValue(
     ctx,
     Unknown,
+    undefined,
     getInstanceof(table, Value.Table),
     tableType,
     filters,

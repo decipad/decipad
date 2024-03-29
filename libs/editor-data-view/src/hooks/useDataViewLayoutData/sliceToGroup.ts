@@ -2,12 +2,13 @@ import {
   type SerializedType,
   type Result,
   Value,
+  Unknown,
 } from '@decipad/remote-computer';
 import { type DataGroup } from '../../types';
 import { type GenerateGroups } from './generateGroups';
 import { type GenerateSmartRow } from './generateSmartRow';
 import { aggregationExpression as createAggregationExpression } from '../../utils/aggregationExpression';
-import { getFirstAggregationResult } from './getFirstAggregationResult';
+import { tryBuildingResult } from './tryBuildingResult';
 
 interface SliceToGroupProps {
   tableName: string;
@@ -29,6 +30,13 @@ interface SliceToGroupProps {
   indent?: number;
 }
 
+const unknownResult: Result.Result<'pending'> = {
+  type: {
+    kind: 'pending',
+  },
+  value: Unknown,
+};
+
 export const sliceToGroup = async ({
   tableName,
   tree,
@@ -48,14 +56,14 @@ export const sliceToGroup = async ({
   replicaCount,
   indent = 0,
 }: SliceToGroupProps): Promise<DataGroup> => {
-  console.log(`>>>>>>>>>>>>>> sliceToGroup (${indent})`, {
-    tableName,
-    valuePath,
-    previousColumnTypes,
-    previousColumns,
-    aggregations,
-    tree,
-  });
+  // console.log(`>>>>>>>>>>>>>> sliceToGroup (${indent})`, {
+  //   tableName,
+  //   valuePath,
+  //   previousColumnTypes,
+  //   previousColumns,
+  //   aggregations,
+  //   tree,
+  // });
   const newGroups = await generateGroups({
     isRoot: false,
     tableName,
@@ -75,6 +83,7 @@ export const sliceToGroup = async ({
   const smartRow =
     !hideSmartRow && collapsible && tree.value.columns.length > 0
       ? generateSmartRow({
+          aggregation: tryBuildingResult(tree.value.rootAggregation, type),
           tableName,
           columnTypes: tree.type.columnTypes,
           columns: tree.value.columns,
@@ -87,22 +96,22 @@ export const sliceToGroup = async ({
         })
       : null;
 
-  let children = [
+  const children = [
     smartRow,
     ...(isExpanded || !collapsible ? newGroups : []),
   ].filter(Boolean) as DataGroup[];
 
-  if (isExpanded) {
-    children = children.map((child, index) => {
-      if (index > 0 && child.elementType === 'group') {
-        return {
-          ...child,
-          column: undefined,
-        };
-      }
-      return child;
-    });
-  }
+  // if (isExpanded) {
+  //   children = children.map((child, index) => {
+  //     if (index > 0 && child.elementType === 'group') {
+  //       return {
+  //         ...child,
+  //         column: undefined,
+  //       };
+  //     }
+  //     return child;
+  //   });
+  // }
 
   const aggregationExpression = createAggregationExpression(
     tableName,
@@ -112,9 +121,10 @@ export const sliceToGroup = async ({
     aggregations[0]
   );
 
-  const aggregationResult = getFirstAggregationResult(tree);
+  const aggregationResult =
+    tryBuildingResult(tree.value.rootAggregation, type) ?? unknownResult;
 
-  console.log(`<<<<<<<<<<<<<< sliceToGroup (${indent})`, { aggregationResult });
+  // console.log(`<<<<<<<<<<<<<< sliceToGroup (${indent})`, { aggregationResult });
 
   return {
     elementType: 'group',

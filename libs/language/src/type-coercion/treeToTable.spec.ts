@@ -12,7 +12,7 @@ describe('treeToTable value', () => {
         columnNames: [],
         columnTypes: [],
       }),
-      Value.Tree.from(Unknown, [], [])
+      Value.Tree.from(Unknown, undefined, [], [])
     );
     expect(tableValue).toMatchInlineSnapshot(`
       Table {
@@ -31,7 +31,8 @@ describe('treeToTable value', () => {
       }),
       Value.Tree.from(
         Unknown,
-        [Value.Tree.from(N(1), [], [])],
+        undefined,
+        [Value.Tree.from(N(1), undefined, [], [])],
         [{ name: 'Col1', aggregation: N(1) }]
       )
     );
@@ -68,10 +69,26 @@ describe('treeToTable value', () => {
       }),
       Value.Tree.from(
         Unknown,
+        undefined,
         [
-          Value.Tree.from(N(1), [], [{ name: 'Col1', aggregation: N(1) }]),
-          Value.Tree.from(N(2), [], [{ name: 'Col1', aggregation: N(1) }]),
-          Value.Tree.from(N(3), [], [{ name: 'Col1', aggregation: N(1) }]),
+          Value.Tree.from(
+            N(1),
+            undefined,
+            [],
+            [{ name: 'Col1', aggregation: N(1) }]
+          ),
+          Value.Tree.from(
+            N(2),
+            undefined,
+            [],
+            [{ name: 'Col1', aggregation: N(1) }]
+          ),
+          Value.Tree.from(
+            N(3),
+            undefined,
+            [],
+            [{ name: 'Col1', aggregation: N(1) }]
+          ),
         ],
         []
       )
@@ -125,10 +142,19 @@ describe('treeToTable value', () => {
       }),
       Value.Tree.from(
         Unknown,
+        undefined,
         [
           Value.Tree.from(
             N(1),
-            [Value.Tree.from('A', [], [{ name: 'Col2', aggregation: N(1) }])],
+            undefined,
+            [
+              Value.Tree.from(
+                'A',
+                undefined,
+                [],
+                [{ name: 'Col2', aggregation: N(1) }]
+              ),
+            ],
             [
               { name: 'Col1', aggregation: N(1) },
               { name: 'Col2', aggregation: N(1) },
@@ -185,10 +211,19 @@ describe('treeToTable value', () => {
       }),
       Value.Tree.from(
         Unknown,
+        undefined,
         [
           Value.Tree.from(
             N(1),
-            [Value.Tree.from('A', [], [{ name: 'Col2', aggregation: N(1) }])],
+            undefined,
+            [
+              Value.Tree.from(
+                'A',
+                undefined,
+                [],
+                [{ name: 'Col2', aggregation: N(1) }]
+              ),
+            ],
             [
               { name: 'Col1', aggregation: N(1) },
               { name: 'Col2', aggregation: N(1) },
@@ -196,7 +231,15 @@ describe('treeToTable value', () => {
           ),
           Value.Tree.from(
             N(2),
-            [Value.Tree.from('B', [], [{ name: 'Col2', aggregation: N(1) }])],
+            undefined,
+            [
+              Value.Tree.from(
+                'B',
+                undefined,
+                [],
+                [{ name: 'Col2', aggregation: N(1) }]
+              ),
+            ],
             [
               { name: 'Col1', aggregation: N(1) },
               { name: 'Col2', aggregation: N(1) },
@@ -204,7 +247,15 @@ describe('treeToTable value', () => {
           ),
           Value.Tree.from(
             N(3),
-            [Value.Tree.from('C', [], [{ name: 'Col2', aggregation: N(1) }])],
+            undefined,
+            [
+              Value.Tree.from(
+                'C',
+                undefined,
+                [],
+                [{ name: 'Col2', aggregation: N(1) }]
+              ),
+            ],
             [
               { name: 'Col1', aggregation: N(1) },
               { name: 'Col2', aggregation: N(1) },

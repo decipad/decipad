@@ -48,6 +48,7 @@ export const generateGroups = async ({
     return [];
   }
   console.log(`>>>>>>>>>>>>>> generateGroups (${indent})`, {
+    isRoot,
     tableName,
     valuePath,
     previousColumnTypes,
@@ -103,7 +104,7 @@ export const generateGroups = async ({
     })
   );
 
-  console.log(`<<<<<<<<<<<<<< generateGroups (${indent})`);
+  // console.log(`<<<<<<<<<<<<<< generateGroups (${indent})`);
 
   return dataGroups;
 };

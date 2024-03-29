@@ -48,13 +48,13 @@ export const aggregationExpression = (
   valuePath: Array<Result.OneResult>,
   aggregationName: string | undefined
 ): string | undefined => {
-  console.log('aggregationExpression', {
-    tableName,
-    columns,
-    columnTypes,
-    valuePath,
-    aggregationName,
-  });
+  // console.log('aggregationExpression', {
+  //   tableName,
+  //   columns,
+  //   columnTypes,
+  //   valuePath,
+  //   aggregationName,
+  // });
   if (!aggregationName) {
     return undefined;
   }

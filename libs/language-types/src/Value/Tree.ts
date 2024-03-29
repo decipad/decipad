@@ -7,17 +7,20 @@ export interface TreeColumn {
 }
 export class Tree implements Value {
   root: OneResult;
+  rootAggregation: OneResult | undefined;
   originalCardinality: number;
   children: Tree[];
   columns: TreeColumn[];
 
   constructor(
     root: OneResult,
+    rootAggregation: OneResult | undefined,
     children: Tree[],
     columns: TreeColumn[],
     originalCardinality = 1
   ) {
     this.root = root;
+    this.rootAggregation = rootAggregation;
     if (!children) {
       throw new Error('children are required');
     }
@@ -33,16 +36,23 @@ export class Tree implements Value {
   }
 
   static empty(root: OneResult) {
-    return new Tree(root, [], []);
+    return new Tree(root, undefined, [], []);
   }
 
   static from(
     root: OneResult,
+    rootAggregation: OneResult | undefined,
     children: Tree[],
     columns: TreeColumn[],
     originalCardinality: number = 1
   ) {
-    return new Tree(root, children, columns, originalCardinality);
+    return new Tree(
+      root,
+      rootAggregation,
+      children,
+      columns,
+      originalCardinality
+    );
   }
 }
 

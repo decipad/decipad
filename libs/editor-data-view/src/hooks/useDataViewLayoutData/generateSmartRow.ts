@@ -1,8 +1,15 @@
-import type { Result, SerializedType, Value } from '@decipad/remote-computer';
+import {
+  Unknown,
+  type Result,
+  type SerializedType,
+  type Value,
+} from '@decipad/remote-computer';
 import { DataGroup } from '../../types';
 import { aggregationExpression as createAggregationExpression } from '../../utils/aggregationExpression';
+import { tryBuildingResult } from './tryBuildingResult';
 
 export interface GenerateSmartRowProps {
+  aggregation: Result.Result | undefined;
   tableName: string;
   columnTypes: SerializedType[];
   columns: Value.TreeColumn[];
@@ -18,6 +25,7 @@ export interface GenerateSmartRowProps {
 export type GenerateSmartRow = (props: GenerateSmartRowProps) => DataGroup;
 
 export const generateSmartRow: GenerateSmartRow = ({
+  aggregation,
   tableName,
   columnTypes,
   columns,
@@ -45,6 +53,10 @@ export const generateSmartRow: GenerateSmartRow = ({
     rest.length > 0
       ? [
           generateSmartRow({
+            aggregation: tryBuildingResult(
+              firstColumn.aggregation,
+              columnTypes[0]
+            ),
             tableName,
             columnTypes: columnTypes.slice(1),
             columns: rest,
@@ -74,7 +86,7 @@ export const generateSmartRow: GenerateSmartRow = ({
     children,
     global,
     type: columnTypes[0],
-    value: firstColumn.aggregation,
+    value: aggregation?.value ?? Unknown,
     aggregationExpression,
   };
 };
