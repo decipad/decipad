@@ -2,6 +2,7 @@ import { UserConfig, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
+import MillionLint from '@million/lint';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -22,6 +23,7 @@ const serverOptions: UserConfig['server'] = {
 };
 
 const plugins = [
+  MillionLint.vite(),
   react({
     jsxImportSource: '@emotion/react',
     plugins: [['@swc/plugin-emotion', {}]],
