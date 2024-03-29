@@ -437,5 +437,26 @@ test('workspace reader checks @workspace @roles', async ({
       ),
       'workspace readers shoudnt be able to access notebook options menu'
     ).toBeVisible();
+    await randomFreeUser.page.keyboard.press('Escape');
+
+    await randomFreeUser.page.getByText('Welcome to Decipad').click();
+
+    // For some reason, right now, users invited to be readers on a
+    // notebook can open the notebook options menu, adding some checks to prevent escalation of privileges
+    await randomFreeUser.notebook.notebookActions.click();
+    await expect(
+      randomFreeUser.page.getByText(
+        'As a Reader, you can not download or copy this notebook.'
+      ),
+      'workspace readers shoudnt be able to access notebook options menu'
+    ).toBeVisible();
+    await expect(
+      randomFreeUser.notebook.changeStatusMenu,
+      "user invited to be notebook reader can't acces change notebook status menu"
+    ).toBeHidden();
+    await expect(
+      randomFreeUser.notebook.archiveNotebook,
+      "user invited to be notebook reader can't access notebook archive menu"
+    ).toBeHidden();
   });
 });
