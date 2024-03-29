@@ -11,6 +11,8 @@ import {
   MenuItem,
   TriggerMenuItem,
 } from '../../../shared/atoms';
+import { p12Regular } from '../../../primitives';
+import styled from '@emotion/styled';
 import {
   DropdownRootMenuListProps,
   MenuItemMenuListProps,
@@ -36,7 +38,6 @@ export const NotebookStatusDropdown: FC<NotebookStatusDropdownProps> = ({
   permissionType,
 }) => {
   const [statusOpen, setStatusOpen] = useState(false);
-  const disableActions = permissionType == null || permissionType === 'READ';
 
   const menuListOptions = useMemo(
     () =>
@@ -64,24 +65,33 @@ export const NotebookStatusDropdown: FC<NotebookStatusDropdownProps> = ({
       side="bottom"
       sideOffset={10}
       open={statusOpen}
-      onChangeOpen={(o) => {
-        if (disableActions) return;
-        setStatusOpen(o);
-      }}
+      onChangeOpen={setStatusOpen}
     >
-      {AvailableColorStatus.map((label) => (
-        <MenuItem
-          key={label}
-          icon={<ColorStatusCircle name={label} />}
-          onSelect={() => {
-            onChangeStatus(label as TColorStatus);
-            setStatusOpen(!statusOpen);
-          }}
-          selected={status === label}
-        >
-          <span>{ColorStatusNames[label]}</span>
-        </MenuItem>
-      ))}
+      {permissionType === 'READ' && (
+        <ReaderInfo>
+          As a Reader, you can not change Notebook status.
+        </ReaderInfo>
+      )}
+      {permissionType !== 'READ' &&
+        AvailableColorStatus.map((label) => (
+          <MenuItem
+            key={label}
+            icon={<ColorStatusCircle name={label} />}
+            onSelect={() => {
+              onChangeStatus(label as TColorStatus);
+              setStatusOpen(!statusOpen);
+            }}
+            selected={status === label}
+          >
+            <span>{ColorStatusNames[label]}</span>
+          </MenuItem>
+        ))}
     </MenuList>
   );
 };
+
+const ReaderInfo = styled.li(p12Regular, {
+  padding: '4px 8px',
+  width: '152px',
+  listStyle: 'none',
+});

@@ -205,26 +205,21 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
               section={section}
               isArchived={isArchived}
             />
-            {!disableActions && (
-              <NotebookOptions
-                permissionType={permissionType}
-                onDuplicate={onDuplicate}
-                trigger={
-                  <div
-                    css={mainIconWrapper}
-                    data-testid="list-notebook-options"
-                  >
-                    <Ellipsis />
-                  </div>
-                }
-                workspaces={workspaces}
-                notebookId={id}
-                creationDate={creationDate}
-                isArchived={isArchived}
-                actions={actions}
-                workspaceId={workspaceId}
-              />
-            )}
+            <NotebookOptions
+              permissionType={permissionType}
+              onDuplicate={onDuplicate}
+              trigger={
+                <div css={mainIconWrapper} data-testid="list-notebook-options">
+                  <Ellipsis />
+                </div>
+              }
+              workspaces={workspaces}
+              notebookId={id}
+              creationDate={creationDate}
+              isArchived={isArchived}
+              actions={actions}
+              workspaceId={workspaceId}
+            />
           </Anchor>
         </div>
       </>

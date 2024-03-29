@@ -69,6 +69,10 @@ export class Workspace {
     return this.page.url();
   }
 
+  async waitWorkspaceLoad() {
+    await expect(this.workspaceHeroName).toBeVisible();
+  }
+
   async createNewNotebook() {
     await this.newNotebook.waitFor();
     await this.newNotebook.click();

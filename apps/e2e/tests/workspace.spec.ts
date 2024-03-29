@@ -407,20 +407,35 @@ test('workspace reader checks @workspace @roles', async ({
 
   await testUser.workspace.checkWorkspaceMember(testUser.email);
   await testUser.workspace.addWorkspaceMember(randomFreeUser.email, 'Reader');
+  await testUser.workspace.createNewNotebook();
+  await testUser.aiAssistant.closePannel();
+  await testUser.notebook.waitForEditorToLoad();
 
   await test.step('standard member checks', async () => {
     await randomFreeUser.page.goto(teamWorkspaceURL);
+    await randomFreeUser.workspace.waitWorkspaceLoad();
     await expect(
-      randomFreeUser.page.getByTestId('manage-workspace-members'),
-      'workspace readers shoudnt be able to access workspace seats manager'
+      randomFreeUser.workspace.settingsSection,
+      'workspace readers shoudnt be able to access workspace settings'
     ).toBeHidden();
     await expect(
       randomFreeUser.page.getByTestId('my-archive'),
       'workspace readers shoudnt be able to  access workspace archive'
     ).toBeHidden();
+    await randomFreeUser.page.getByTestId('list-notebook-options').click();
     await expect(
-      randomFreeUser.page.getByTestId('list-notebook-options'),
+      randomFreeUser.page.getByText(
+        'As a Reader, you can not download or copy this notebook.'
+      ),
       'workspace readers shoudnt be able to notebook options menu'
-    ).toBeHidden();
+    ).toBeVisible();
+    await randomFreeUser.page.keyboard.press('Escape');
+    await randomFreeUser.page.getByTestId('notebook-state').click();
+    await expect(
+      randomFreeUser.page.getByText(
+        'As a Reader, you can not change Notebook status.'
+      ),
+      'workspace readers shoudnt be able to access notebook options menu'
+    ).toBeVisible();
   });
 });
