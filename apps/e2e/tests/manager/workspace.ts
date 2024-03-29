@@ -391,14 +391,17 @@ export class Workspace {
     await this.page.getByTestId('manage-workspace-members').click();
     await this.page.locator('input[type="email"]').fill(email);
 
-    if (role === 'Admin') {
-      await this.page.getByTestId('text-icon-button:member').first().click();
-      await this.page.getByTestId('collab-member-admin').click();
+    switch (role) {
+      case 'Admin':
+        await this.page.getByTestId('text-icon-button:member').first().click();
+        await this.page.getByTestId('collab-member-admin').click();
+        break;
+      case 'Reader':
+        await this.page.getByTestId('text-icon-button:member').first().click();
+        await this.page.getByTestId('collab-member-reader').click();
+        break;
     }
-    if (role === 'Reader') {
-      await this.page.getByTestId('text-icon-button:member').first().click();
-      await this.page.getByTestId('collab-member-reader').click();
-    }
+
     await this.page.getByText('Send invitation').click();
     await expect(async () => {
       await this.page.getByTestId('closable-modal').click();

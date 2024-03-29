@@ -146,7 +146,6 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
     onDuplicate,
   }) {
     const href = notebooks({}).notebook({ notebook: { id, name } }).$;
-    const disableActions = permissionType == null || permissionType === 'READ';
     const [{ isDragging }, drag, preview] = useCustomDrag(
       () => ({
         type: DNDItemTypes.ICON,
