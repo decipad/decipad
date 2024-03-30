@@ -1,15 +1,16 @@
+import pSeries from 'p-series';
 import {
   Result,
   SerializedType,
   Value,
   buildResult,
 } from '@decipad/remote-computer';
-import { DataGroup } from '../../types';
 import { generateHash } from '@decipad/editor-utils';
+import type { DataViewFilter } from '@decipad/editor-types';
+import { DataGroup } from '../../types';
 import { sliceToGroup } from './sliceToGroup';
 import { generateSmartRow } from './generateSmartRow';
-import pSeries from 'p-series';
-import { DataViewFilter } from '@decipad/editor-types';
+import { aggregationExpression as createAggregationExpression } from '../../utils/aggregationExpression';
 
 export interface GenerateGroupsProps {
   tableName: string;
@@ -82,6 +83,18 @@ export const generateGroups = async ({
         },
         child
       );
+      const nextValuePath = valuePath.concat(child.root);
+
+      const aggregationExpression = createAggregationExpression(
+        tableName,
+        nextPreviousColumns,
+        nextPreviousColumnTypes,
+        nextValuePath,
+        nextPreviousFilters,
+        aggregations[0],
+        roundings[0],
+        filters[0]
+      );
 
       return sliceToGroup({
         tableName,
@@ -92,19 +105,20 @@ export const generateGroups = async ({
         previousColumnTypes: nextPreviousColumnTypes,
         previousFilters: nextPreviousFilters,
         value: child.root,
-        valuePath: valuePath.concat(child.root),
+        valuePath: nextValuePath,
         isExpanded,
         hideSmartRow,
-        generateGroups,
         preventExpansion,
         rotate,
-        generateSmartRow,
         replicaCount: child.originalCardinality,
         aggregations: aggregations.slice(1),
         roundings: roundings.slice(1),
         filters: filters.slice(1),
         indent,
         expandedGroups,
+        aggregationExpression,
+        generateGroups,
+        generateSmartRow,
       });
     })
   );

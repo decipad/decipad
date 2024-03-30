@@ -2,12 +2,10 @@ import {
   type SerializedType,
   type Result,
   Value,
-  Unknown,
 } from '@decipad/remote-computer';
 import { type DataGroup } from '../../types';
 import { type GenerateGroups } from './generateGroups';
 import { type GenerateSmartRow } from './generateSmartRow';
-import { aggregationExpression as createAggregationExpression } from '../../utils/aggregationExpression';
 import { tryBuildingResult } from './tryBuildingResult';
 import { DataViewFilter } from '@decipad/editor-types';
 
@@ -26,21 +24,15 @@ interface SliceToGroupProps {
   filters: Array<DataViewFilter | undefined>;
   hideSmartRow: boolean;
   groupId: string;
-  generateGroups: GenerateGroups;
-  generateSmartRow: GenerateSmartRow;
   preventExpansion: boolean;
   rotate: boolean;
   replicaCount: number;
   indent?: number;
   expandedGroups?: string[];
+  aggregationExpression?: string;
+  generateGroups: GenerateGroups;
+  generateSmartRow: GenerateSmartRow;
 }
-
-const unknownResult: Result.Result<'pending'> = {
-  type: {
-    kind: 'pending',
-  },
-  value: Unknown,
-};
 
 export const sliceToGroup = async ({
   tableName,
@@ -57,13 +49,14 @@ export const sliceToGroup = async ({
   filters,
   hideSmartRow,
   groupId,
-  generateGroups,
-  generateSmartRow,
   preventExpansion,
   rotate,
   replicaCount,
   indent = 0,
   expandedGroups,
+  aggregationExpression,
+  generateGroups,
+  generateSmartRow,
 }: SliceToGroupProps): Promise<DataGroup> => {
   // console.log(`>>>>>>>>>>>>>> sliceToGroup (${indent})`, {
   //   isExpanded,
@@ -120,21 +113,10 @@ export const sliceToGroup = async ({
     ...(isExpanded || !collapsible ? newGroups : []),
   ].filter(Boolean) as DataGroup[];
 
-  const aggregationExpression = createAggregationExpression(
-    tableName,
-    previousColumns,
-    previousColumnTypes,
-    valuePath,
-    previousFilters,
-    aggregations[0],
-    roundings[0],
-    filters[0]
-  );
-
   const aggregationResult =
-    tryBuildingResult(tree.value.rootAggregation, type) ?? unknownResult;
-
-  // console.log(`<<<<<<<<<<<<<< sliceToGroup (${indent})`, { aggregationResult });
+    indent > 0
+      ? tryBuildingResult(tree.value.rootAggregation, type) ?? undefined
+      : undefined;
 
   return {
     elementType: 'group',

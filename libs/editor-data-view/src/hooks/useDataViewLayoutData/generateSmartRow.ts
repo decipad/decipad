@@ -44,14 +44,14 @@ export const generateSmartRow: GenerateSmartRow = ({
   rotate,
   indent = 0,
 }): DataGroup => {
-  console.log(`>>>>>>>>>>>> generateSmartRow (${indent})`, {
-    tableName,
-    columns,
-    columnTypes,
-    valuePath,
-    aggregations,
-    filters,
-  });
+  // console.log(`>>>>>>>>>>>> generateSmartRow (${indent})`, {
+  //   tableName,
+  //   columns,
+  //   columnTypes,
+  //   valuePath,
+  //   aggregations,
+  //   filters,
+  // });
   const [firstColumn, ...rest] = columns;
 
   const newPreviousColumns = [...previousColumns, firstColumn];
