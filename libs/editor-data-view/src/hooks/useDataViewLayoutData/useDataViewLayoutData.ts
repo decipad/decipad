@@ -4,6 +4,7 @@ import { useResult } from '@decipad/react-contexts';
 import { Result, Value } from '@decipad/remote-computer';
 import { AggregationKind, Column, DataGroup } from '../../types';
 import { layoutPowerData } from './layoutPowerData';
+import { DataViewFilter } from '@decipad/editor-types';
 
 interface UseDataViewLayoutDataProps {
   blockId: string;
@@ -11,6 +12,7 @@ interface UseDataViewLayoutDataProps {
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
   roundings: Array<string | undefined>;
+  filters: Array<DataViewFilter | undefined>;
   expandedGroups: string[] | undefined;
   includeTotal?: boolean;
   preventExpansion: boolean;
@@ -23,6 +25,7 @@ export const useDataViewLayoutData = ({
   columns: _columns,
   aggregationTypes,
   roundings,
+  filters,
   expandedGroups,
   includeTotal = true,
   preventExpansion = false,
@@ -44,6 +47,7 @@ export const useDataViewLayoutData = ({
         tree: tree as Result.Result<'tree'>,
         aggregationTypes,
         roundings,
+        filters,
         expandedGroups,
         includeTotal,
         preventExpansion,
@@ -56,6 +60,7 @@ export const useDataViewLayoutData = ({
       preventExpansion,
       rotate,
       roundings,
+      filters,
       tableName,
       treeIdentResult,
     ])

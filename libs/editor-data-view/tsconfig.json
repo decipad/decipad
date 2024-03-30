@@ -45,6 +45,9 @@
     },
     {
       "path": "../language-aggregations"
+    },
+    {
+      "path": "../language-filters"
     }
   ]
 }

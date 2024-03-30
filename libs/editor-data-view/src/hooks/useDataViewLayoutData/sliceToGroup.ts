@@ -9,6 +9,7 @@ import { type GenerateGroups } from './generateGroups';
 import { type GenerateSmartRow } from './generateSmartRow';
 import { aggregationExpression as createAggregationExpression } from '../../utils/aggregationExpression';
 import { tryBuildingResult } from './tryBuildingResult';
+import { DataViewFilter } from '@decipad/editor-types';
 
 interface SliceToGroupProps {
   tableName: string;
@@ -18,9 +19,11 @@ interface SliceToGroupProps {
   type: SerializedType;
   previousColumns: Array<Value.TreeColumn>;
   previousColumnTypes: Array<SerializedType>;
+  previousFilters: Array<DataViewFilter | undefined>;
   valuePath: Array<Result.OneResult>;
   aggregations: Array<string | undefined>;
   roundings: Array<string | undefined>;
+  filters: Array<DataViewFilter | undefined>;
   hideSmartRow: boolean;
   groupId: string;
   generateGroups: GenerateGroups;
@@ -47,9 +50,11 @@ export const sliceToGroup = async ({
   type,
   previousColumns,
   previousColumnTypes,
+  previousFilters,
   valuePath,
   aggregations,
   roundings,
+  filters,
   hideSmartRow,
   groupId,
   generateGroups,
@@ -74,12 +79,14 @@ export const sliceToGroup = async ({
     tree,
     previousColumns,
     previousColumnTypes,
+    previousFilters,
     valuePath,
     parentGroupId: groupId,
     preventExpansion,
     rotate,
     aggregations,
     roundings,
+    filters,
     indent: indent + 1,
     expandedGroups,
   });
@@ -98,10 +105,12 @@ export const sliceToGroup = async ({
           columns: tree.value.columns,
           previousColumns,
           previousColumnTypes,
+          previousFilters,
           rotate,
           valuePath,
           aggregations,
           roundings,
+          filters,
           indent,
         })
       : null;
@@ -116,8 +125,10 @@ export const sliceToGroup = async ({
     previousColumns,
     previousColumnTypes,
     valuePath,
+    previousFilters,
     aggregations[0],
-    roundings[0]
+    roundings[0],
+    filters[0]
   );
 
   const aggregationResult =

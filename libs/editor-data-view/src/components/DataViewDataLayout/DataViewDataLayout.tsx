@@ -1,7 +1,7 @@
 import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
 import { css } from '@emotion/react';
 import { DataViewRow, PaginationControl, p13Medium } from '@decipad/ui';
-import { DataViewElement } from '@decipad/editor-types';
+import { DataViewElement, DataViewFilter } from '@decipad/editor-types';
 import { AggregationKind, Column } from '../../types';
 import { treeToTable } from '../../utils/treeToTable';
 import { useDataViewLayoutData } from '../../hooks';
@@ -16,6 +16,7 @@ export interface DataViewLayoutProps {
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
   roundings: Array<string | undefined>;
+  filters: Array<DataViewFilter | undefined>;
   expandedGroups: string[] | undefined;
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
   rotate: boolean;
@@ -37,6 +38,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   columns,
   aggregationTypes,
   roundings,
+  filters,
   expandedGroups = [],
   onChangeExpandedGroups,
   rotate,
@@ -48,6 +50,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     columns,
     aggregationTypes,
     roundings,
+    filters,
     expandedGroups,
     includeTotal: true,
     preventExpansion: rotate,

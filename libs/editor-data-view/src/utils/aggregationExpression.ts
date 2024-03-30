@@ -7,7 +7,9 @@ import {
 import { getDefined } from '@decipad/utils';
 // import stringify from 'json-stringify-safe';
 import { zip } from 'lodash';
-import { getAggregationById } from '../../../language-aggregations/src/aggregations';
+import { getAggregationById } from '@decipad/language-aggregations';
+import { DataViewFilter, TableCellType } from '@decipad/editor-types';
+import { getFilterExpression } from '@decipad/language-filters';
 
 const fixColumnName = (columnName?: string): string => {
   if (!columnName) {
@@ -41,13 +43,39 @@ const maybeAggregateExpression = (
   });
 };
 
+const maybeFilterExpression = (
+  tableName: string,
+  columnName: string | undefined,
+  filter: DataViewFilter | undefined,
+  columnType: TableCellType
+): string => {
+  if (!filter || !columnName) {
+    return tableName;
+  }
+
+  const filterExpression = getFilterExpression(
+    filter.operation,
+    `${tableName}.${columnName}`,
+    filter.valueOrValues,
+    columnType
+  );
+
+  if (!filterExpression) {
+    return tableName;
+  }
+
+  return `filter(${tableName}, ${filterExpression})`;
+};
+
 export const aggregationExpression = (
   tableName: string,
   columns: Array<Value.TreeColumn>,
   columnTypes: Array<SerializedType>,
   valuePath: Array<Result.OneResult>,
+  filters: Array<DataViewFilter | undefined>,
   aggregationName: string | undefined,
-  rounding: string | undefined
+  rounding: string | undefined,
+  filter: DataViewFilter | undefined
 ): string | undefined => {
   // console.log('aggregationExpression', {
   //   tableName,
@@ -59,10 +87,21 @@ export const aggregationExpression = (
   if (!aggregationName) {
     return undefined;
   }
-  if (rounding) {
-    console.log('ROUNDING!', rounding);
-  }
   const fixedColumnNames = columns.map((col) => fixColumnName(col.name));
+
+  const filteredTableExpression = zip(fixedColumnNames, [
+    ...filters,
+    filter,
+  ]).reduce((expr, [columnName, columnFilter], iter) => {
+    return maybeFilterExpression(
+      expr,
+      columnName,
+      columnFilter,
+      columnTypes[iter] as TableCellType
+    );
+  }, tableName);
+
+  // filter
   const zipped = zip(fixedColumnNames, columnTypes, valuePath);
   const tableExpression = zipped.reduce(
     (expr, [columnName, columnType, value], iter) => {
@@ -79,13 +118,16 @@ export const aggregationExpression = (
       }
       return expr;
     },
-    tableName
+    filteredTableExpression
   );
-  const columnExpression = `${maybeEncloseExpression(tableExpression)}.${
-    fixedColumnNames[fixedColumnNames.length - 1]
-  }`;
+
+  const columnName = fixedColumnNames[fixedColumnNames.length - 1];
+  const columnExpression = `${maybeEncloseExpression(
+    tableExpression
+  )}.${columnName}`;
   const roundedColumnExpression = rounding
     ? `round(${columnExpression}, ${rounding})`
     : columnExpression;
+
   return maybeAggregateExpression(roundedColumnExpression, aggregationName);
 };

@@ -3,6 +3,7 @@ import { Spinner } from '@decipad/ui';
 import { AggregationKind, Column } from '../../types';
 import { useDataViewLayoutData } from '../../hooks';
 import { NestedGroups } from './NestedGroups';
+import { DataViewFilter } from '@decipad/editor-types';
 
 export interface DataViewDataAlternatedRotationLayoutProps {
   blockId: string;
@@ -10,6 +11,7 @@ export interface DataViewDataAlternatedRotationLayoutProps {
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
   roundings: Array<string | undefined>;
+  filters: Array<DataViewFilter | undefined>;
   expandedGroups: string[] | undefined;
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
   rotate: boolean;
@@ -24,6 +26,7 @@ export const DataViewDataAlternatedRotationLayout: FC<
   columns,
   aggregationTypes,
   roundings,
+  filters,
   expandedGroups = [],
   onChangeExpandedGroups,
   rotate,
@@ -34,6 +37,7 @@ export const DataViewDataAlternatedRotationLayout: FC<
     columns,
     aggregationTypes,
     roundings,
+    filters,
     expandedGroups,
     includeTotal: true,
     preventExpansion: rotate,

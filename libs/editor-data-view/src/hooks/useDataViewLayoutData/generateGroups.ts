@@ -9,15 +9,18 @@ import { generateHash } from '@decipad/editor-utils';
 import { sliceToGroup } from './sliceToGroup';
 import { generateSmartRow } from './generateSmartRow';
 import pSeries from 'p-series';
+import { DataViewFilter } from '@decipad/editor-types';
 
 export interface GenerateGroupsProps {
   tableName: string;
   tree: Result.Result<'tree'>;
   previousColumns: Array<Value.TreeColumn>;
   previousColumnTypes: Array<SerializedType>;
+  previousFilters: Array<DataViewFilter | undefined>;
   valuePath: Array<Result.OneResult>;
   aggregations: Array<string | undefined>;
   roundings: Array<string | undefined>;
+  filters: Array<DataViewFilter | undefined>;
   parentGroupId?: string;
   preventExpansion: boolean;
   rotate: boolean;
@@ -34,9 +37,11 @@ export const generateGroups = async ({
   tree,
   previousColumns,
   previousColumnTypes,
+  previousFilters,
   valuePath,
   aggregations,
   roundings,
+  filters,
   expandedGroups = [],
   parentGroupId = '',
   preventExpansion,
@@ -60,6 +65,7 @@ export const generateGroups = async ({
     ...previousColumnTypes,
     tree.type.columnTypes[0],
   ];
+  const nextPreviousFilters = [...previousFilters, filters[0]];
   const dataGroups = await pSeries(
     tree.value.children.map((child) => async (): Promise<DataGroup> => {
       const groupId = `${parentGroupId}/${await generateHash(child)}`;
@@ -84,6 +90,7 @@ export const generateGroups = async ({
         type,
         previousColumns: nextPreviousColumns,
         previousColumnTypes: nextPreviousColumnTypes,
+        previousFilters: nextPreviousFilters,
         value: child.root,
         valuePath: valuePath.concat(child.root),
         isExpanded,
@@ -95,6 +102,7 @@ export const generateGroups = async ({
         replicaCount: child.originalCardinality,
         aggregations: aggregations.slice(1),
         roundings: roundings.slice(1),
+        filters: filters.slice(1),
         indent,
         expandedGroups,
       });

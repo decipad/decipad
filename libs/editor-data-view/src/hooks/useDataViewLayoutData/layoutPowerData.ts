@@ -5,12 +5,14 @@ import { generateGroups } from './generateGroups';
 import { generateSmartRow } from './generateSmartRow';
 import { identity } from '@decipad/utils';
 import { tryBuildingResult } from './tryBuildingResult';
+import { DataViewFilter } from '@decipad/editor-types';
 
 interface LayoutPowerDataProps {
   tableName: string;
   tree: Result.Result<'tree'>;
   aggregationTypes: Array<AggregationKind | undefined>;
   roundings: Array<string | undefined>;
+  filters: Array<DataViewFilter | undefined>;
   expandedGroups: string[] | undefined;
   includeTotal?: boolean;
   preventExpansion: boolean;
@@ -22,6 +24,7 @@ export const layoutPowerData = async ({
   tree,
   aggregationTypes,
   roundings,
+  filters,
   expandedGroups,
   includeTotal = true,
   preventExpansion = false,
@@ -42,8 +45,10 @@ export const layoutPowerData = async ({
     valuePath: [],
     previousColumns: [],
     previousColumnTypes: [],
+    previousFilters: [],
     aggregations: aggregationTypes,
     roundings,
+    filters,
   });
 
   const totalGroup =
@@ -62,8 +67,10 @@ export const layoutPowerData = async ({
       valuePath: [],
       previousColumns: [],
       previousColumnTypes: [],
+      previousFilters: [],
       aggregations: aggregationTypes,
       roundings,
+      filters,
       indent: -Infinity,
     });
 
