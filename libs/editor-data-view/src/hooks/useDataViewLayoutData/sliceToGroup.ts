@@ -65,7 +65,6 @@ export const sliceToGroup = async ({
   //   tree,
   // });
   const newGroups = await generateGroups({
-    isRoot: false,
     tableName,
     tree,
     previousColumns,
@@ -83,7 +82,10 @@ export const sliceToGroup = async ({
   const smartRow =
     !hideSmartRow && collapsible && tree.value.columns.length > 0
       ? generateSmartRow({
-          aggregation: tryBuildingResult(tree.value.rootAggregation, type),
+          aggregation: tryBuildingResult(
+            tree.value.columns[0].aggregation,
+            type
+          ),
           tableName,
           columnTypes: tree.type.columnTypes,
           columns: tree.value.columns,
@@ -91,7 +93,7 @@ export const sliceToGroup = async ({
           previousColumnTypes,
           rotate,
           valuePath,
-          aggregations,
+          aggregations: aggregations.slice(1),
           indent,
         })
       : null;

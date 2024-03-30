@@ -4,6 +4,7 @@ import { AggregationKind, DataGroup } from '../../types';
 import { generateGroups } from './generateGroups';
 import { generateSmartRow } from './generateSmartRow';
 import { identity } from '@decipad/utils';
+import { tryBuildingResult } from './tryBuildingResult';
 
 interface LayoutPowerDataProps {
   tableName: string;
@@ -40,13 +41,16 @@ export const layoutPowerData = async ({
     previousColumns: [],
     previousColumnTypes: [],
     aggregations: aggregationTypes,
-    isRoot: true,
   });
 
   const totalGroup =
     includeTotal &&
     tree.value.columns.length > 0 &&
     generateSmartRow({
+      aggregation: tryBuildingResult(
+        tree.value.columns[0].aggregation,
+        tree.type.columnTypes[0]
+      ),
       tableName,
       columnTypes: tree.type.columnTypes,
       columns: tree.value.columns,
@@ -65,6 +69,7 @@ export const layoutPowerData = async ({
       ? [totalGroup]
       : []),
   ];
+  console.log('layoutPowerData result', result);
   const elapsedMs = Date.now() - start;
   editorStatsStore
     .getState()

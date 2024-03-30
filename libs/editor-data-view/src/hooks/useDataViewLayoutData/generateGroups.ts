@@ -11,7 +11,6 @@ import { generateSmartRow } from './generateSmartRow';
 import pSeries from 'p-series';
 
 export interface GenerateGroupsProps {
-  isRoot: boolean;
   tableName: string;
   tree: Result.Result<'tree'>;
   previousColumns: Array<Value.TreeColumn>;
@@ -29,7 +28,6 @@ export type GenerateGroups = (
 ) => Promise<DataGroup[]>;
 
 export const generateGroups = async ({
-  isRoot,
   tableName,
   tree,
   previousColumns,
@@ -48,19 +46,17 @@ export const generateGroups = async ({
     return [];
   }
   console.log(`>>>>>>>>>>>>>> generateGroups (${indent})`, {
-    isRoot,
     tableName,
     valuePath,
     previousColumnTypes,
     previousColumns,
     aggregations,
   });
-  const nextPreviousColumns = isRoot
-    ? previousColumns
-    : [...previousColumns, tree.value.columns[0]];
-  const nextPreviousColumnTypes = isRoot
-    ? previousColumnTypes
-    : [...previousColumnTypes, tree.type.columnTypes[0]];
+  const nextPreviousColumns = [...previousColumns, tree.value.columns[0]];
+  const nextPreviousColumnTypes = [
+    ...previousColumnTypes,
+    tree.type.columnTypes[0],
+  ];
   const dataGroups = await pSeries(
     tree.value.children.map((child) => async (): Promise<DataGroup> => {
       const groupId = `${parentGroupId}/${await generateHash(child)}`;
@@ -72,12 +68,8 @@ export const generateGroups = async ({
       const subTree: Result.Result<'tree'> = buildResult(
         {
           kind: 'tree',
-          columnTypes: isRoot
-            ? tree.type.columnTypes
-            : tree.type.columnTypes.slice(1),
-          columnNames: isRoot
-            ? tree.type.columnNames
-            : tree.type.columnNames.slice(1),
+          columnTypes: tree.type.columnTypes.slice(1),
+          columnNames: tree.type.columnNames.slice(1),
         },
         child
       );
@@ -90,7 +82,7 @@ export const generateGroups = async ({
         previousColumns: nextPreviousColumns,
         previousColumnTypes: nextPreviousColumnTypes,
         value: child.root,
-        valuePath: isRoot ? valuePath : valuePath.concat(child.root),
+        valuePath: valuePath.concat(child.root),
         isExpanded,
         hideSmartRow,
         generateGroups,
@@ -98,7 +90,7 @@ export const generateGroups = async ({
         rotate,
         generateSmartRow,
         replicaCount: child.originalCardinality,
-        aggregations,
+        aggregations: aggregations.slice(1),
         indent,
       });
     })

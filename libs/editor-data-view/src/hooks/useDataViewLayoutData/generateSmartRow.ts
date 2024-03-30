@@ -53,10 +53,7 @@ export const generateSmartRow: GenerateSmartRow = ({
     rest.length > 0
       ? [
           generateSmartRow({
-            aggregation: tryBuildingResult(
-              firstColumn.aggregation,
-              columnTypes[0]
-            ),
+            aggregation: tryBuildingResult(rest[0].aggregation, columnTypes[1]),
             tableName,
             columnTypes: columnTypes.slice(1),
             columns: rest,
