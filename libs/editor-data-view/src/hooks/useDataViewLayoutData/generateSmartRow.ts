@@ -17,6 +17,7 @@ export interface GenerateSmartRowProps {
   previousColumnTypes: SerializedType[];
   valuePath: Array<Result.OneResult>;
   aggregations: Array<string | undefined>;
+  roundings: Array<string | undefined>;
   global?: boolean;
   rotate: boolean;
   indent?: number;
@@ -33,6 +34,7 @@ export const generateSmartRow: GenerateSmartRow = ({
   previousColumnTypes,
   valuePath,
   aggregations,
+  roundings,
   global = false,
   rotate,
   indent = 0,
@@ -61,6 +63,7 @@ export const generateSmartRow: GenerateSmartRow = ({
             previousColumnTypes: newPreviousColumnTypes,
             valuePath,
             aggregations: aggregations.slice(1),
+            roundings: roundings.slice(1),
             global,
             rotate,
             indent: indent + 1,
@@ -73,7 +76,8 @@ export const generateSmartRow: GenerateSmartRow = ({
     newPreviousColumns,
     newPreviousColumnTypes,
     valuePath,
-    aggregations[0]
+    aggregations[0],
+    roundings[0]
   );
 
   // console.log(`<<<<<<<<<<<< generateSmartRow (${indent})`);

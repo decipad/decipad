@@ -46,6 +46,7 @@ describe('layoutPowerData', () => {
           Value.Tree.from(Unknown, undefined, [], [])
         ),
         aggregationTypes: [],
+        roundings: [],
         expandedGroups: [],
         preventExpansion: false,
         rotate: false,
@@ -106,6 +107,7 @@ describe('layoutPowerData', () => {
         tree,
         aggregationTypes: ['string:count-unique'],
         expandedGroups: [],
+        roundings: [],
         preventExpansion: false,
         rotate: false,
       })
@@ -200,6 +202,7 @@ describe('layoutPowerData', () => {
         tableName: 'TableName',
         tree,
         aggregationTypes: ['string:count-unique'],
+        roundings: [],
         expandedGroups: [],
         preventExpansion: false,
         rotate: false,
@@ -266,6 +269,7 @@ describe('layoutPowerData', () => {
         tableName: 'TableName',
         tree,
         aggregationTypes: ['string:count-unique', 'number:sum'],
+        roundings: [],
         expandedGroups: [],
         preventExpansion: false,
         rotate: false,

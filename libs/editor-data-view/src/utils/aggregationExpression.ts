@@ -46,7 +46,8 @@ export const aggregationExpression = (
   columns: Array<Value.TreeColumn>,
   columnTypes: Array<SerializedType>,
   valuePath: Array<Result.OneResult>,
-  aggregationName: string | undefined
+  aggregationName: string | undefined,
+  rounding: string | undefined
 ): string | undefined => {
   // console.log('aggregationExpression', {
   //   tableName,
@@ -58,13 +59,9 @@ export const aggregationExpression = (
   if (!aggregationName) {
     return undefined;
   }
-  // return stringify({
-  //   tableName,
-  //   columns,
-  //   columnTypes,
-  //   valuePath,
-  //   aggregationName,
-  // });
+  if (rounding) {
+    console.log('ROUNDING!', rounding);
+  }
   const fixedColumnNames = columns.map((col) => fixColumnName(col.name));
   const zipped = zip(fixedColumnNames, columnTypes, valuePath);
   const tableExpression = zipped.reduce(
@@ -74,6 +71,7 @@ export const aggregationExpression = (
         const columnExpression = `${
           iter === 0 ? expr : `(${expr})`
         }.${fixedColumnName}`;
+
         return `filter(${expr}, ${columnExpression} == ${textify(
           value,
           getDefined(columnType)
@@ -86,5 +84,8 @@ export const aggregationExpression = (
   const columnExpression = `${maybeEncloseExpression(tableExpression)}.${
     fixedColumnNames[fixedColumnNames.length - 1]
   }`;
-  return maybeAggregateExpression(columnExpression, aggregationName);
+  const roundedColumnExpression = rounding
+    ? `round(${columnExpression}, ${rounding})`
+    : columnExpression;
+  return maybeAggregateExpression(roundedColumnExpression, aggregationName);
 };

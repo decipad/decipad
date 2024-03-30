@@ -10,6 +10,7 @@ interface UseDataViewLayoutDataProps {
   tableName: string;
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
+  roundings: Array<string | undefined>;
   expandedGroups: string[] | undefined;
   includeTotal?: boolean;
   preventExpansion: boolean;
@@ -21,6 +22,7 @@ export const useDataViewLayoutData = ({
   tableName,
   columns: _columns,
   aggregationTypes,
+  roundings,
   expandedGroups,
   includeTotal = true,
   preventExpansion = false,
@@ -41,6 +43,7 @@ export const useDataViewLayoutData = ({
         tableName,
         tree: tree as Result.Result<'tree'>,
         aggregationTypes,
+        roundings,
         expandedGroups,
         includeTotal,
         preventExpansion,
@@ -52,6 +55,7 @@ export const useDataViewLayoutData = ({
       includeTotal,
       preventExpansion,
       rotate,
+      roundings,
       tableName,
       treeIdentResult,
     ])

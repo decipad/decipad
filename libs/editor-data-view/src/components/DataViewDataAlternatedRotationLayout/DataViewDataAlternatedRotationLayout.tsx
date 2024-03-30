@@ -9,6 +9,7 @@ export interface DataViewDataAlternatedRotationLayoutProps {
   tableName: string;
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
+  roundings: Array<string | undefined>;
   expandedGroups: string[] | undefined;
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
   rotate: boolean;
@@ -22,6 +23,7 @@ export const DataViewDataAlternatedRotationLayout: FC<
   tableName,
   columns,
   aggregationTypes,
+  roundings,
   expandedGroups = [],
   onChangeExpandedGroups,
   rotate,
@@ -31,6 +33,7 @@ export const DataViewDataAlternatedRotationLayout: FC<
     tableName,
     columns,
     aggregationTypes,
+    roundings,
     expandedGroups,
     includeTotal: true,
     preventExpansion: rotate,

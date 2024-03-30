@@ -10,6 +10,7 @@ interface LayoutPowerDataProps {
   tableName: string;
   tree: Result.Result<'tree'>;
   aggregationTypes: Array<AggregationKind | undefined>;
+  roundings: Array<string | undefined>;
   expandedGroups: string[] | undefined;
   includeTotal?: boolean;
   preventExpansion: boolean;
@@ -20,6 +21,7 @@ export const layoutPowerData = async ({
   tableName,
   tree,
   aggregationTypes,
+  roundings,
   expandedGroups,
   includeTotal = true,
   preventExpansion = false,
@@ -41,6 +43,7 @@ export const layoutPowerData = async ({
     previousColumns: [],
     previousColumnTypes: [],
     aggregations: aggregationTypes,
+    roundings,
   });
 
   const totalGroup =
@@ -60,6 +63,7 @@ export const layoutPowerData = async ({
       previousColumns: [],
       previousColumnTypes: [],
       aggregations: aggregationTypes,
+      roundings,
       indent: -Infinity,
     });
 

@@ -15,6 +15,7 @@ export interface DataViewLayoutProps {
   tableName: string;
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
+  roundings: Array<string | undefined>;
   expandedGroups: string[] | undefined;
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
   rotate: boolean;
@@ -35,6 +36,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   tableName,
   columns,
   aggregationTypes,
+  roundings,
   expandedGroups = [],
   onChangeExpandedGroups,
   rotate,
@@ -45,6 +47,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     blockId: element.id,
     columns,
     aggregationTypes,
+    roundings,
     expandedGroups,
     includeTotal: true,
     preventExpansion: rotate,

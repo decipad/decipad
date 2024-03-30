@@ -17,6 +17,7 @@ export interface GenerateGroupsProps {
   previousColumnTypes: Array<SerializedType>;
   valuePath: Array<Result.OneResult>;
   aggregations: Array<string | undefined>;
+  roundings: Array<string | undefined>;
   parentGroupId?: string;
   preventExpansion: boolean;
   rotate: boolean;
@@ -35,6 +36,7 @@ export const generateGroups = async ({
   previousColumnTypes,
   valuePath,
   aggregations,
+  roundings,
   expandedGroups = [],
   parentGroupId = '',
   preventExpansion,
@@ -92,6 +94,7 @@ export const generateGroups = async ({
         generateSmartRow,
         replicaCount: child.originalCardinality,
         aggregations: aggregations.slice(1),
+        roundings: roundings.slice(1),
         indent,
         expandedGroups,
       });

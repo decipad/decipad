@@ -20,6 +20,7 @@ interface SliceToGroupProps {
   previousColumnTypes: Array<SerializedType>;
   valuePath: Array<Result.OneResult>;
   aggregations: Array<string | undefined>;
+  roundings: Array<string | undefined>;
   hideSmartRow: boolean;
   groupId: string;
   generateGroups: GenerateGroups;
@@ -48,6 +49,7 @@ export const sliceToGroup = async ({
   previousColumnTypes,
   valuePath,
   aggregations,
+  roundings,
   hideSmartRow,
   groupId,
   generateGroups,
@@ -77,6 +79,7 @@ export const sliceToGroup = async ({
     preventExpansion,
     rotate,
     aggregations,
+    roundings,
     indent: indent + 1,
     expandedGroups,
   });
@@ -97,7 +100,8 @@ export const sliceToGroup = async ({
           previousColumnTypes,
           rotate,
           valuePath,
-          aggregations: aggregations.slice(1),
+          aggregations,
+          roundings,
           indent,
         })
       : null;
@@ -112,7 +116,8 @@ export const sliceToGroup = async ({
     previousColumns,
     previousColumnTypes,
     valuePath,
-    aggregations[0]
+    aggregations[0],
+    roundings[0]
   );
 
   const aggregationResult =

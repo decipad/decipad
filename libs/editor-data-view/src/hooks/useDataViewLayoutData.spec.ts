@@ -16,6 +16,7 @@ describe('layoutPowerData', () => {
           value: Value.Tree.empty(Unknown),
         },
         aggregationTypes: [],
+        roundings: [],
         expandedGroups: [],
         preventExpansion: false,
         rotate: false,
@@ -35,7 +36,8 @@ describe('layoutPowerData', () => {
           },
           value: Value.Tree.from(
             Unknown,
-            [Value.Tree.from(N(1), [], [], 0)],
+            undefined,
+            [Value.Tree.from(N(1), undefined, [], [], 0)],
             [
               {
                 name: 'columnName',
@@ -47,6 +49,7 @@ describe('layoutPowerData', () => {
           ),
         },
         aggregationTypes: [],
+        roundings: [],
         expandedGroups: [],
         preventExpansion: false,
         rotate: false,
@@ -85,7 +88,8 @@ describe('layoutPowerData', () => {
           },
           value: Value.Tree.from(
             Unknown,
-            [1, 2, 3].map((n) => Value.Tree.from(N(n), [], [], 1)),
+            undefined,
+            [1, 2, 3].map((n) => Value.Tree.from(N(n), undefined, [], [], 1)),
             [
               {
                 name: 'columnName',
@@ -97,6 +101,7 @@ describe('layoutPowerData', () => {
           ),
         },
         aggregationTypes: [],
+        roundings: [],
         expandedGroups: [],
         preventExpansion: false,
         rotate: false,
@@ -176,9 +181,10 @@ describe('layoutPowerData', () => {
           },
           value: Value.Tree.from(
             Unknown,
+            undefined,
             [
-              Value.Tree.from(N(1), [], [], 2),
-              Value.Tree.from(N(2), [], [], 1),
+              Value.Tree.from(N(1), undefined, [], [], 2),
+              Value.Tree.from(N(2), undefined, [], [], 1),
             ],
 
             [
@@ -192,6 +198,7 @@ describe('layoutPowerData', () => {
           ),
         },
         aggregationTypes: [],
+        roundings: [],
         expandedGroups: [],
         preventExpansion: false,
         rotate: false,
@@ -256,10 +263,29 @@ describe('layoutPowerData', () => {
           },
           value: Value.Tree.from(
             Unknown,
+            undefined,
             [
-              Value.Tree.from(N(1), [Value.Tree.from(N(4), [], [], 1)], [], 1),
-              Value.Tree.from(N(2), [Value.Tree.from(N(4), [], [], 1)], [], 1),
-              Value.Tree.from(N(3), [Value.Tree.from(N(5), [], [], 1)], [], 1),
+              Value.Tree.from(
+                N(1),
+                undefined,
+                [Value.Tree.from(N(4), undefined, [], [], 1)],
+                [],
+                1
+              ),
+              Value.Tree.from(
+                N(2),
+                undefined,
+                [Value.Tree.from(N(4), undefined, [], [], 1)],
+                [],
+                1
+              ),
+              Value.Tree.from(
+                N(3),
+                undefined,
+                [Value.Tree.from(N(5), undefined, [], [], 1)],
+                [],
+                1
+              ),
             ],
 
             [
@@ -273,6 +299,7 @@ describe('layoutPowerData', () => {
           ),
         },
         aggregationTypes: [],
+        roundings: [],
         expandedGroups: [],
         preventExpansion: false,
         rotate: false,
@@ -416,18 +443,26 @@ describe('layoutPowerData', () => {
           },
           value: Value.Tree.from(
             Unknown,
+            undefined,
             [
               Value.Tree.from(
                 N(1),
+                undefined,
                 [
-                  Value.Tree.from(N(4), [], [], 1),
-                  Value.Tree.from(N(6), [], [], 1),
+                  Value.Tree.from(N(4), undefined, [], [], 1),
+                  Value.Tree.from(N(6), undefined, [], [], 1),
                 ],
 
                 [],
                 2
               ),
-              Value.Tree.from(N(2), [Value.Tree.from(N(5), [], [], 1)], [], 1),
+              Value.Tree.from(
+                N(2),
+                undefined,
+                [Value.Tree.from(N(5), undefined, [], [], 1)],
+                [],
+                1
+              ),
             ],
 
             [
@@ -441,6 +476,7 @@ describe('layoutPowerData', () => {
           ),
         },
         aggregationTypes: [],
+        roundings: [],
         expandedGroups: [],
         preventExpansion: false,
         rotate: false,
