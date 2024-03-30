@@ -21,6 +21,7 @@ export interface GenerateGroupsProps {
   preventExpansion: boolean;
   rotate: boolean;
   indent?: number;
+  expandedGroups?: string[];
 }
 
 export type GenerateGroups = (
@@ -39,19 +40,19 @@ export const generateGroups = async ({
   preventExpansion,
   rotate,
   indent = 0,
-}: GenerateGroupsProps & {
-  expandedGroups?: string[];
-}): Promise<DataGroup[]> => {
+}: GenerateGroupsProps): Promise<DataGroup[]> => {
   if (!(tree.value instanceof Value.Tree) || tree.value.children.length === 0) {
     return [];
   }
-  console.log(`>>>>>>>>>>>>>> generateGroups (${indent})`, {
-    tableName,
-    valuePath,
-    previousColumnTypes,
-    previousColumns,
-    aggregations,
-  });
+  // console.log(`>>>>>>>>>>>>>> generateGroups (${indent})`, {
+  //   expandedGroups,
+  //   tableName,
+  //   valuePath,
+  //   previousColumnTypes,
+  //   previousColumns,
+  //   aggregations,
+  //   parentGroupId,
+  // });
   const nextPreviousColumns = [...previousColumns, tree.value.columns[0]];
   const nextPreviousColumnTypes = [
     ...previousColumnTypes,
@@ -92,6 +93,7 @@ export const generateGroups = async ({
         replicaCount: child.originalCardinality,
         aggregations: aggregations.slice(1),
         indent,
+        expandedGroups,
       });
     })
   );

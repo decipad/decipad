@@ -43,7 +43,7 @@ describe('layoutPowerData', () => {
             columnTypes: [],
             columnNames: [],
           },
-          Value.Tree.from(Unknown, [], [])
+          Value.Tree.from(Unknown, undefined, [], [])
         ),
         aggregationTypes: [],
         expandedGroups: [],
@@ -238,7 +238,7 @@ describe('layoutPowerData', () => {
     `);
   });
 
-  it.only('works with two column two groups tree and aggregation', async () => {
+  it('works with two column two groups tree and aggregation', async () => {
     const computer = getRemoteComputer();
     const results = await computer.computeRequest({
       program: toProgram([

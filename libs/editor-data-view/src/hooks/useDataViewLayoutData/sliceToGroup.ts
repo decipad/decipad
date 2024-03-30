@@ -28,6 +28,7 @@ interface SliceToGroupProps {
   rotate: boolean;
   replicaCount: number;
   indent?: number;
+  expandedGroups?: string[];
 }
 
 const unknownResult: Result.Result<'pending'> = {
@@ -55,8 +56,10 @@ export const sliceToGroup = async ({
   rotate,
   replicaCount,
   indent = 0,
+  expandedGroups,
 }: SliceToGroupProps): Promise<DataGroup> => {
   // console.log(`>>>>>>>>>>>>>> sliceToGroup (${indent})`, {
+  //   isExpanded,
   //   tableName,
   //   valuePath,
   //   previousColumnTypes,
@@ -75,6 +78,7 @@ export const sliceToGroup = async ({
     rotate,
     aggregations,
     indent: indent + 1,
+    expandedGroups,
   });
 
   const collapsible = newGroups.length > 1;
@@ -102,18 +106,6 @@ export const sliceToGroup = async ({
     smartRow,
     ...(isExpanded || !collapsible ? newGroups : []),
   ].filter(Boolean) as DataGroup[];
-
-  // if (isExpanded) {
-  //   children = children.map((child, index) => {
-  //     if (index > 0 && child.elementType === 'group') {
-  //       return {
-  //         ...child,
-  //         column: undefined,
-  //       };
-  //     }
-  //     return child;
-  //   });
-  // }
 
   const aggregationExpression = createAggregationExpression(
     tableName,

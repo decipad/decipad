@@ -37,13 +37,13 @@ export const generateSmartRow: GenerateSmartRow = ({
   rotate,
   indent = 0,
 }): DataGroup => {
-  console.log(`>>>>>>>>>>>> generateSmartRow (${indent})`, {
-    tableName,
-    columns,
-    columnTypes,
-    valuePath,
-    aggregations,
-  });
+  // console.log(`>>>>>>>>>>>> generateSmartRow (${indent})`, {
+  //   tableName,
+  //   columns,
+  //   columnTypes,
+  //   valuePath,
+  //   aggregations,
+  // });
   const [firstColumn, ...rest] = columns;
 
   const newPreviousColumns = [...previousColumns, firstColumn];
@@ -76,7 +76,7 @@ export const generateSmartRow: GenerateSmartRow = ({
     aggregations[0]
   );
 
-  console.log(`<<<<<<<<<<<< generateSmartRow (${indent})`);
+  // console.log(`<<<<<<<<<<<< generateSmartRow (${indent})`);
 
   return {
     elementType: 'smartrow',
