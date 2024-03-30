@@ -149,6 +149,9 @@ export const availableAggregations = (
   return aggregationTypes[kind] ?? [];
 };
 
+export const hasAggregationId = (id: string): boolean =>
+  Object.hasOwn(typeById(), id);
+
 export const getAggregationById = (id: string): AggregationType | undefined => {
   return typeById()[id];
 };
