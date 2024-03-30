@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { useResolved } from '@decipad/react-utils';
 import { useResult } from '@decipad/react-contexts';
-import { Result, Value } from '@decipad/remote-computer';
+import { type Result, Value } from '@decipad/remote-computer';
+import { type DataViewFilter } from '@decipad/editor-types';
 import { AggregationKind, Column, DataGroup } from '../../types';
 import { layoutPowerData } from './layoutPowerData';
-import { DataViewFilter } from '@decipad/editor-types';
 
 interface UseDataViewLayoutDataProps {
   blockId: string;

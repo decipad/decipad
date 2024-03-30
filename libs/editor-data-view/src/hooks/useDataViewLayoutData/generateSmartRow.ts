@@ -4,10 +4,10 @@ import {
   type SerializedType,
   type Value,
 } from '@decipad/remote-computer';
-import { DataGroup } from '../../types';
+import { type DataViewFilter } from '@decipad/editor-types';
+import { type DataGroup } from '../../types';
 import { aggregationExpression as createAggregationExpression } from '../../utils/aggregationExpression';
 import { tryBuildingResult } from './tryBuildingResult';
-import { DataViewFilter } from '@decipad/editor-types';
 
 export interface GenerateSmartRowProps {
   aggregation: Result.Result | undefined;

@@ -1,11 +1,11 @@
 import { editorStatsStore } from '@decipad/react-contexts';
 import { Value, type Result } from '@decipad/remote-computer';
-import { AggregationKind, DataGroup } from '../../types';
+import { type DataViewFilter } from '@decipad/editor-types';
+import type { AggregationKind, DataGroup } from '../../types';
 import { generateGroups } from './generateGroups';
 import { generateSmartRow } from './generateSmartRow';
 import { identity } from '@decipad/utils';
 import { tryBuildingResult } from './tryBuildingResult';
-import { DataViewFilter } from '@decipad/editor-types';
 
 interface LayoutPowerDataProps {
   tableName: string;

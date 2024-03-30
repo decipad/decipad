@@ -1,14 +1,13 @@
+import { zip } from 'lodash';
 import { textify } from '@decipad/parse';
+import { getDefined } from '@decipad/utils';
 import {
-  SerializedType,
+  type SerializedType,
   type Result,
   type Value,
 } from '@decipad/remote-computer';
-import { getDefined } from '@decipad/utils';
-// import stringify from 'json-stringify-safe';
-import { zip } from 'lodash';
 import { getAggregationById } from '@decipad/language-aggregations';
-import { DataViewFilter, TableCellType } from '@decipad/editor-types';
+import { type DataViewFilter, type TableCellType } from '@decipad/editor-types';
 import { getFilterExpression } from '@decipad/language-filters';
 
 const fixColumnName = (columnName?: string): string => {

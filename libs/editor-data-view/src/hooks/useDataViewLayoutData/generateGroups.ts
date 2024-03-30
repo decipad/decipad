@@ -1,13 +1,13 @@
 import pSeries from 'p-series';
 import {
-  Result,
-  SerializedType,
+  type Result,
+  type SerializedType,
   Value,
   buildResult,
 } from '@decipad/remote-computer';
 import { generateHash } from '@decipad/editor-utils';
-import type { DataViewFilter } from '@decipad/editor-types';
-import { DataGroup } from '../../types';
+import { type DataViewFilter } from '@decipad/editor-types';
+import { type DataGroup } from '../../types';
 import { sliceToGroup } from './sliceToGroup';
 import { generateSmartRow } from './generateSmartRow';
 import { aggregationExpression as createAggregationExpression } from '../../utils/aggregationExpression';
