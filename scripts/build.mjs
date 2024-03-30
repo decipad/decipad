@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-import stringify from 'json-stringify-safe';
-import globby from 'globby';
-import esbuild from 'esbuild';
-import { join, dirname } from 'path';
 import { exec, spawn } from 'child_process';
-import { promisify } from 'util';
+import esbuild from 'esbuild';
+import { globby } from 'globby';
+import stringify from 'json-stringify-safe';
+import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+import { promisify } from 'util';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -14,16 +14,15 @@ const pExec = promisify(exec);
 
 const envVarNames = [
   'NEXTAUTH_URL',
-  'REACT_APP_ANALYTICS_WRITE_KEY',
-  'REACT_APP_HOTJAR_SITE_ID',
+  'VITE_ANALYTICS_WRITE_KEY',
+  'VITE_HOTJAR_SITE_ID',
   'GIT_COMMIT_HASH',
   'GITHUB_CLIENT_ID',
   'GITHUB_CLIENT_SECRET',
   'JWT_SECRET',
   'SENTRY_DSN',
   'SENTRY_ENVIRONMENT',
-  'DECI_SES_ACCESS_KEY_ID',
-  'DECI_SES_SECRET_ACCESS_KEY',
+  'SENDGRID_API_KEY',
   'DECI_INVITE_EXPIRATION_SECONDS',
   'DECI_KEY_VALIDATION_EXPIRATION_SECONDS',
   'DECI_FROM_EMAIL_ADDRESS',
@@ -43,15 +42,27 @@ const envVarNames = [
   'ARC_STATIC_SPA',
   'INTERCOM_SECRET_ID',
   'OPENAI_API_KEY',
+  'GIPHY_API_KEY',
+  'UNSPLASH_API_KEY',
+  'REPLICATE_API_KEY',
+  'OPENAI_DECIPAD_GPT_BEARER_KEY',
   'STRIPE_API_KEY',
   'STRIPE_WEBHOOK_SECRET',
   'STRIPE_SECRET_KEY',
-  'REACT_APP_STRIPE_PAYMENT_LINK',
-  'REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK',
+  'STRIPE_EXTRA_CREDITS_PRODUCT_ID',
+  'STRIPE_SUBSCRIPTIONS_PRODUCT_ID',
+  'VITE_STRIPE_CUSTOMER_PORTAL_LINK',
+  'VITE_STRIPE_API_KEY',
   'NOTION_TOKEN',
   'DISCORD_FEEDBACK_CHANNEL_TOKEN',
   'DISCORD_FEEDBACK_CHANNEL_ID',
   'DEBUG',
+  'DECI_MAX_CREDITS_FREE',
+  'DECI_MAX_CREDITS_PRO',
+  'DECI_TOKENS_TO_CREDITS',
+  'WORKSPACE_PRO_PLAN',
+  'WORKSPACE_FREE_PLAN',
+  'WORKSPACE_FREE_PLAN_NAME',
 ];
 
 function getEnvVar(name) {
@@ -152,6 +163,10 @@ const installLambdaDependencies = async () => {
   await pExec(join(__dirname, '..', 'apps', 'backend', 'scripts', 'build.mjs'));
 };
 
+const hackyGraphqlBuild = async () => {
+  await pExec(join(__dirname, 'hacky-build-graphql.sh'));
+};
+
 const buildTraditionalLambdas = async () => {
   const { watch, ...buildOptions } = await esBuildOptions(env);
 
@@ -179,9 +194,10 @@ const buildSSRLambdas = async (watch) => {
 };
 
 (async () => {
+  await hackyGraphqlBuild();
   await installLambdaDependencies();
   await buildTraditionalLambdas();
   if (process.env.DECI_SSR) {
-    await buildSSRLambdas();
+    // await buildSSRLambdas();
   }
 })();

@@ -1,3 +1,4 @@
+/* eslint-disable playwright/no-wait-for-selector */
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import { cleanText, Timeouts } from '../../utils/src';
 import { ControlPlus } from '../../utils/page/Editor';
@@ -34,6 +35,7 @@ export class Notebook {
   readonly resultWidget: Locator;
   readonly topRightDuplicateNotebook: Locator;
   readonly republishNotification: Locator;
+  readonly publishingSidebar: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -52,15 +54,18 @@ export class Notebook {
     this.notebookHelpButton = page.getByTestId(
       'segment-button-trigger-top-bar-help'
     );
-    this.archiveNotebook = page.getByRole('menuitem', { name: 'Archive' });
+    this.archiveNotebook = page.getByRole('menuitem', {
+      name: 'Archive Archive',
+    });
     this.downloadNotebook = page.getByRole('menuitem', { name: 'Download' });
     this.duplicateNotebook = page.getByRole('menuitem', { name: 'Duplicate' });
     this.topRightDuplicateNotebook = page.getByTestId('duplicate-button');
     this.restoreArchiveNotebook = page.getByRole('menuitem', {
-      name: 'Put Back',
+      name: 'Folder Open Unarchive',
     });
     this.resultWidget = page.getByTestId('result-widget');
     this.republishNotification = page.getByTestId('publish-notification');
+    this.publishingSidebar = page.getByTestId('publishing-sidebar');
   }
 
   /**
@@ -76,8 +81,11 @@ export class Notebook {
   async createTab(name: string | null = null) {
     await this.newTab.click();
 
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
+
     if (name) {
-      await this.page.keyboard.type(name);
+      await this.page.keyboard.type(name, { delay: 200 });
     }
     await this.page.keyboard.press('Enter');
   }
@@ -96,7 +104,7 @@ export class Notebook {
       await expect(
         this.notebookIconButton.locator('title'),
         "Initial Notebook Icon isn't the Decipad Logo"
-      ).toHaveText('Decipad Logo');
+      ).toHaveText('Deci');
       const initialColor = await this.notebookIconButton.evaluate((el) => {
         return getComputedStyle(el).backgroundColor;
       });
@@ -231,7 +239,10 @@ export class Notebook {
     } else {
       await this.getTab(oldTab).dblclick();
     }
-    await this.page.keyboard.type(newName);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
+
+    await this.page.keyboard.type(newName, { delay: 200 });
     await this.page.keyboard.press('Enter');
   }
 
@@ -516,15 +527,17 @@ export class Notebook {
    * ```
    */
   async updateNotebookTitle(title: string) {
-    await this.notebookTitle.click();
+    await expect(this.notebookTitle).toBeVisible();
+    // make sure notebook is editable in 3s
+    await this.notebookTitle.click({ timeout: 3000 });
     await ControlPlus(this.page, 'A');
     await this.page.keyboard.press('Delete');
     await this.notebookTitle.fill(title);
     await expect(this.notebookTitle).toHaveText(title);
     await expect(async () => {
-      await expect(
-        await this.page.getByText(title.substring(0, 20)).count()
-      ).toEqual(2);
+      expect(await this.page.getByText(title.substring(0, 20)).count()).toEqual(
+        2
+      );
     }).toPass();
   }
 
@@ -537,15 +550,27 @@ export class Notebook {
    * await notebook.addBlockShashCommand('table');
    * ```
    */
-  async addBlockSlashCommand(command: SlashCommand) {
+  async addBlockSlashCommand(
+    command: SlashCommand,
+    insertLastParagraph = true
+  ) {
     await expect(async () => {
-      await this.notebookParagraph.last().click();
+      if (insertLastParagraph) {
+        this.selectLastParagraph();
+      }
       await expect(this.page.getByText('for new blocks')).toBeVisible();
+      await this.page
+        .getByTestId('draggable-block')
+        .filter({ hasText: 'for new blocks' })
+        .click();
     }).toPass();
     // check paragraph is ready
     await this.page.keyboard.type(`/`);
     // checks menu had openned
-    await this.page.getByRole('menu').isVisible();
+    await expect(
+      this.page.getByRole('menu'),
+      'Block menu is visible'
+    ).toBeVisible();
     await this.page.getByTestId(`menu-item-${command}`).first().click();
   }
 
@@ -603,7 +628,8 @@ export class Notebook {
    */
   async addBlock(
     command: SlashCommand,
-    menu: 'slashmenu' | 'sidebar' | 'plusblockmenu' = 'slashmenu'
+    menu: 'slashmenu' | 'sidebar' | 'plusblockmenu' = 'slashmenu',
+    insertLastParagraph = true
   ) {
     switch (menu) {
       case 'sidebar':
@@ -613,7 +639,7 @@ export class Notebook {
         await this.addBlockPlusBlockCommand(command);
         break;
       default:
-        await this.addBlockSlashCommand(command);
+        await this.addBlockSlashCommand(command, insertLastParagraph);
     }
   }
 
@@ -765,8 +791,19 @@ export class Notebook {
    * await notebook.addDatePickerWidget();
    * ```
    */
-  async addDatePickerWidget() {
-    this.addBlock('datepicker');
+  async addDatePickerWidget(name?: string) {
+    await this.addBlock('datepicker');
+
+    if (name) {
+      await this.page
+        .locator('[data-testid="widget-caption"] >> text=/Input/')
+        .last()
+        .dblclick();
+
+      await this.page.keyboard.press('Backspace');
+
+      await this.page.keyboard.type(name);
+    }
   }
 
   /**
@@ -950,6 +987,9 @@ export class Notebook {
     await this.page.keyboard.press('Backspace');
     await this.page.keyboard.type(identifier);
 
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.tableDelay);
+
     await this.page.click('div [data-testid="input-widget-name"] >> nth=-1');
     await this.page.keyboard.press('ArrowDown');
     // erase 100$, then focus goes to title, we come back down
@@ -968,11 +1008,152 @@ export class Notebook {
    * **Usage**
    *
    * ```js
-   * await notebook.openImageUploader();
+   * await notebook.openImageUploader(insertLastParagraph = true);
    * ```
    */
-  async openImageUploader() {
-    this.addBlock('upload-image');
+  async openImageUploader(insertLastParagraph = true) {
+    this.addBlock('upload-image', undefined, insertLastParagraph);
+    await expect(async () => {
+      await expect(this.page.getByText('Add an image')).toBeVisible();
+    }, `Embed Image modal didn't open`).toPass();
+    await this.page.getByTestId('upload-file-tab').click();
+  }
+
+  /**
+   * Add Image to Notebook.
+   * 
+   * replicate util to be implemented
+   * unsplash util to be implemented
+   * giphy util to be implemented
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addImage({
+          method: 'link',
+          link: './__fixtures__/images/download.png',
+        });
+   * ```
+   */
+  async addImage(
+    option:
+      | { method: 'upload'; file: string }
+      | { method: 'link'; link: string }
+      | { method: 'replicate'; prompt: string }
+      | { method: 'unsplash'; prompt: string }
+      | { method: 'giphy'; prompt: string },
+    insertAtCurrentBlock = false
+  ) {
+    switch (option.method) {
+      case 'upload':
+        await test.step('Importing image through file explorer', async () => {
+          await this.openImageUploader(insertAtCurrentBlock);
+          const fileChooserPromise = this.page.waitForEvent('filechooser');
+          await this.page.getByText('Choose file').click();
+          const fileChooser = await fileChooserPromise;
+          await fileChooser.setFiles(option.file);
+          await expect(
+            this.page.getByTestId('notebook-image-block').locator('img')
+          ).toBeVisible();
+        });
+        break;
+      case 'link':
+        await test.step('Importing image via link', async () => {
+          await this.openImageUploader(insertAtCurrentBlock);
+          await this.page.getByTestId('link-file-tab').click();
+          await this.page
+            .getByPlaceholder('Paste the image link here')
+            .fill(option.link);
+          await this.page.getByRole('button', { name: 'Insert image' }).click();
+          await expect(
+            this.page.getByTestId('notebook-image-block').locator('img')
+          ).toBeVisible();
+        });
+        break;
+      case 'replicate':
+        // replicate util to be implemented
+        test.fail();
+        break;
+      case 'unsplash':
+        // unsplsh util to be implemented
+        test.fail();
+        break;
+      case 'giphy':
+        // giphy util to be implemented
+        test.fail();
+        break;
+      default:
+        this.addImage({
+          method: 'link',
+          link: './__fixtures__/images/download.png',
+        });
+    }
+  }
+
+  /**
+   * Add Embed to Notebook.
+   * 
+   *
+   * **Usage**
+   *
+   * ```js
+ await notebook.addEmbed(
+    'https://www.loom.com/embed/fdd9cc32f4b2494ca4e4e4420795d2e0?sid=e1964b86-c0a2-424c-8b12-df108627ecd2'
+  );
+   * ```
+   */
+  async addEmbed(link: string) {
+    await this.openEmbedUploader();
+    await this.page.getByPlaceholder('Paste the embed link here').fill(link);
+    await this.page.getByRole('button', { name: 'insert embed' }).click();
+  }
+
+  /**
+   * Add CSV to Notebook.
+   * 
+   *
+   * **Usage**
+   *
+   * ```js
+ await notebook.addCSV({
+      method: 'upload',
+      file: './__fixtures__/csv/accounts.csv',
+    });
+   * ```
+   */
+  async addCSV(
+    option:
+      | { method: 'upload'; file: string }
+      | { method: 'link'; link: string }
+  ) {
+    switch (option.method) {
+      case 'upload':
+        await test.step('Importing csv through file explorer', async () => {
+          await this.openCSVUploader();
+          await this.page.getByTestId('upload-file-tab').click();
+          await this.page.getByRole('button', { name: 'Choose file' }).click();
+          const fileChooserPromise = this.page.waitForEvent('filechooser');
+          await this.page.getByText('Choose file').click();
+          const fileChooser = await fileChooserPromise;
+          await fileChooser.setFiles(option.file);
+        });
+        break;
+      case 'link':
+        await test.step('Importing csv via link', async () => {
+          await this.openCSVUploader();
+          await this.page.getByTestId('link-file-tab').click();
+          await this.page
+            .getByPlaceholder('Paste the data link here')
+            .fill(option.link);
+          await this.page.getByRole('button', { name: 'insert data' }).click();
+        });
+        break;
+      default:
+        this.addCSV({
+          method: 'link',
+          link: './__fixtures__/images/download.png',
+        });
+    }
   }
 
   /**
@@ -1074,15 +1255,15 @@ export class Notebook {
   }
 
   /**
-   * FIX: Add parapraph.
+   * FIX: Add paragraph.
    *
    * **Usage**
    *
    * ```js
-   * await notebook.addParapraph();
+   * await notebook.addParagraph();
    * ```
    */
-  async addParapraph(text: string) {
+  async addParagraph(text: string) {
     await this.focusOnBody(-1);
     const paragraphNumber = await this.notebookParagraph.count();
     await this.page.keyboard.type(text);
@@ -1130,16 +1311,14 @@ export class Notebook {
    * ```
    */
   async publishNotebook(notebookTitle?: string) {
-    await this.page.getByRole('button', { name: 'Share' }).click();
+    await this.openPublishingSidebar();
+
     await this.page.getByTestId('publish-tab').click();
-    await this.page
-      .locator('[aria-roledescription="enable publishing"]')
-      .click();
-    // eslint-disable-next-line playwright/no-networkidle
-    await this.page.waitForLoadState('networkidle');
-    await expect(
-      this.page.getByText('Anyone with link can view')
-    ).toBeVisible();
+
+    await this.page.getByTestId('publish-dropdown').click();
+    await this.page.getByTestId('publish-public').click();
+    await this.page.getByTestId('publish-changes').click();
+
     await this.page.getByTestId('copy-published-link').click();
     const clipboardText = (
       (await this.page.evaluate('navigator.clipboard.readText()')) as string
@@ -1150,6 +1329,47 @@ export class Notebook {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(Timeouts.syncDelay);
     return clipboardText;
+  }
+
+  async publishPrivateURL(): Promise<void> {
+    await this.openPublishingSidebar();
+
+    await this.page.getByTestId('publish-tab').click();
+
+    await this.page.getByTestId('publish-dropdown').click();
+    await this.page.getByTestId('publish-private-url').click();
+    await this.page.getByTestId('publish-changes').click();
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
+  }
+
+  /**
+   * Publish notebook changes
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.publishNotebookChanges();
+   * ```
+   */
+  async publishNotebookChanges() {
+    await this.openPublishingSidebar();
+    await expect(
+      this.republishNotification,
+      "Publish changes notification insn't visible"
+    ).toBeVisible();
+    await this.page.getByTestId('publish-changes').click();
+    await expect(
+      this.page.getByTestId('publish-changes'),
+      "Publish changes button didn't go away after publishing changes"
+    ).toBeHidden();
+    await expect(
+      this.republishNotification,
+      "Publish changes notification didn't go away after publishing changes"
+    ).toBeHidden();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.computerDelay);
   }
 
   /**
@@ -1322,6 +1542,15 @@ export class Notebook {
   }
 
   /**
+   * Return to workspace using the button on the notebook topbar
+   *
+   */
+  async returnToWorkspace() {
+    await this.page.getByTestId('go-to-workspace').click();
+    await expect(this.page.getByTestId('new-notebook')).toBeVisible();
+  }
+
+  /**
    * Duplicate notebook using options menu.
    *
    * **Usage**
@@ -1374,11 +1603,41 @@ export class Notebook {
    * await inviteNotebookCollaborator('test-email@gmal.com')
    * ```
    */
-  async inviteNotebookCollaborator(email: string) {
-    await this.page.getByRole('button', { name: 'Share' }).click();
+  async inviteUser(email: string, role: 'reader' | 'collaborator') {
+    if (!(await this.publishingSidebar.isVisible())) {
+      await this.page.getByRole('button', { name: 'Share' }).click();
+    }
+
     await this.page.getByPlaceholder('Enter email address').fill(email);
+
     await this.page.keyboard.press('Tab');
+    await this.page.keyboard.press('Enter');
+
+    if (role === 'reader') {
+      await this.page.getByTestId('notebook-reader').click();
+    } else {
+      await this.page.getByTestId('notebook-editor').click();
+    }
+
     await this.page.getByTestId('send-invitation').click();
+    await this.focusOnBody();
+  }
+
+  /**
+   * Opens the publishing sidebar
+   *
+   * Or it doesn't do anything if the publishing sidebar is already opened.
+   *
+   */
+  public async openPublishingSidebar(): Promise<void> {
+    if (await this.isPublishingSidebarOpen()) {
+      return;
+    }
+    await this.page.getByRole('button', { name: 'Share ' }).click();
+  }
+
+  public async isPublishingSidebarOpen(): Promise<boolean> {
+    return this.publishingSidebar.isVisible();
   }
 
   /**
@@ -1392,7 +1651,9 @@ export class Notebook {
    */
   async createEmbed(notebookTitle?: string) {
     await this.publishNotebook(notebookTitle);
-    await this.page.getByRole('button', { name: 'Share' }).click();
+
+    await this.openPublishingSidebar();
+
     await this.page.getByTestId('embed-tab').click();
     await this.page.getByTestId('copy-published-link').click();
     const clipboardText = (
@@ -1404,5 +1665,115 @@ export class Notebook {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(Timeouts.syncDelay);
     return clipboardText;
+  }
+
+  async updateSlider(name: string, value: string) {
+    const sliderInput = this.getSliderLocator(name);
+    await sliderInput.waitFor({ state: 'visible' });
+
+    // Selection sometimes isn't selected fully by a single click.
+    await sliderInput.click();
+    await sliderInput.click();
+
+    await this.page.keyboard.press('Control+a');
+    await this.page.keyboard.press('Backspace');
+    await this.page.keyboard.type(value);
+  }
+
+  async deleteBlock(index: number) {
+    await this.page.getByTestId('drag-handle').nth(index).click();
+    await this.page.getByRole('menuitem', { name: 'Delete' }).click();
+  }
+
+  async copyBlockReference(index: number) {
+    await this.page.getByTestId('drag-handle').nth(index).click();
+    await this.page
+      .getByRole('menuitem', { name: 'copy reference link' })
+      .click();
+    const clipboardText = (
+      (await this.page.evaluate('navigator.clipboard.readText()')) as string
+    ).toString();
+    return clipboardText;
+  }
+
+  /**
+   * Return the locator to a dropdown with a specific name
+   *
+   * **Usage**
+   *
+   * ```js
+      let Dropdown = notebook.getDropdownLocator('SliderName')
+   * ```
+   */
+  getDropdownLocator(name: string) {
+    return this.page
+      .getByTestId('widget-editor')
+      .filter({ hasText: new RegExp(name) });
+  }
+
+  /**
+   * Return the locator to a slider with a specific name
+   *
+   * **Usage**
+   *
+   * ```js
+      let SliderValue = notebook.getSliderLocator('SliderName').getByTestId('widget-input');
+   * ```
+   */
+  getSliderLocator(name: string) {
+    return this.page
+      .getByTestId('widget-editor')
+      .filter({ hasText: new RegExp(name) });
+  }
+
+  /**
+   * Return the locator to a value of a slider with a specific name
+   *
+   * **Usage**
+   *
+   * ```js
+   * await expect(
+      notebook.getSliderValueLocator('PriceUnit')
+    ).toContainText('20$');
+   * ```
+   */
+  getSliderValueLocator(name: string) {
+    return this.getSliderLocator(name).getByTestId('widget-input');
+  }
+
+  /**
+   * Check notebook has calculation errors
+   */
+  async checkCalculationErrors() {
+    await test.step(`Check errors`, async () => {
+      await expect(async () => {
+        // check for errors in calculations
+        await expect(
+          this.page.getByTestId('code-line-warning'),
+          `calculation errors visible`
+        ).toBeHidden();
+
+        // check for error blocks
+        await expect(
+          this.page.getByTestId('error-block'),
+          `broken blocks visible`
+        ).toBeHidden();
+
+        // check for results that didn't load or magic errors, the code base uses loading-results & loading-animation
+        await expect(
+          this.page.getByTestId('loading-results'),
+          `loading blocks visible`
+        ).toBeHidden();
+
+        // check if integrations get stuck loading, the code base uses loading-results & loading-animation
+        await expect(
+          this.page.getByTestId('loading-animation'),
+          `loading blocks visible`
+        ).toBeHidden();
+      }).toPass({
+        intervals: [4_000],
+        timeout: 20_000,
+      });
+    });
   }
 }

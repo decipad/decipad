@@ -1,52 +1,22 @@
 import { identify, track } from '@decipad/backend-analytics';
-import {
-  GoalFulfilmentInput,
-  GraphqlContext,
-  SetUsernameInput,
-  User,
-  UserInput,
-} from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { timestamp } from '@decipad/backend-utils';
 import { AuthenticationError, UserInputError } from 'apollo-server-lambda';
-import { loadUser, requireUser } from '../authorization';
+import { requireUser } from '../authorization';
 import { forbiddenUsernamePrefixes } from './forbiddenUsernamePrefixes';
+import { Resolvers, User } from '@decipad/graphqlserver-types';
 
 const minimumUsernameCharCount = 1;
 
-export default {
+const resolvers: Resolvers = {
   Query: {
-    self(_: unknown, _args: unknown, context: GraphqlContext) {
-      return context.user;
-    },
-    async selfFulfilledGoals(
-      _: unknown,
-      _args: unknown,
-      context: GraphqlContext
-    ): Promise<string[]> {
-      const user = loadUser(context);
-      if (!user) {
-        return [];
-      }
-      const data = await tables();
-      const result = await data.usergoals.query({
-        IndexName: 'byUserId',
-        KeyConditionExpression: 'user_id = :user_id',
-        ExpressionAttributeValues: {
-          ':user_id': user.id,
-        },
-      });
-
-      return result.Items.map((goal) => goal.goalName);
+    self(_, _args, context) {
+      return context.user as User;
     },
   },
 
   Mutation: {
-    async updateSelf(
-      _: unknown,
-      { props }: { props: Partial<UserInput> },
-      context: GraphqlContext
-    ): Promise<User> {
+    async updateSelf(_, { props }, context) {
       const user = requireUser(context);
 
       const data = await tables();
@@ -57,7 +27,7 @@ export default {
       }
 
       if (!user.onboarded && props.onboarded) {
-        await track({
+        await track(context.event, {
           event: 'user onboarded',
           userId: user.id,
           properties: { email: user.email },
@@ -68,39 +38,14 @@ export default {
 
       await data.users.put(self);
 
-      await identify(user.id, { fullName: self.name, email: self.email });
-      return self;
+      await identify(context.event, user.id, {
+        fullName: self.name,
+        email: self.email,
+      });
+      return self as User;
     },
 
-    async fulfilGoal(
-      _: unknown,
-      { props }: { props: GoalFulfilmentInput },
-      context: GraphqlContext
-    ): Promise<boolean> {
-      const user = requireUser(context);
-
-      const data = await tables();
-
-      const goalId = `/users/${user.id}/goals/${props.goalName}`;
-
-      const fulfilled = await data.usergoals.get({ id: goalId });
-      if (!fulfilled) {
-        await data.usergoals.create({
-          id: goalId,
-          user_id: user.id,
-          goalName: props.goalName,
-          fulfilledAt: timestamp(),
-        });
-        return false;
-      }
-      return true;
-    },
-
-    async setUsername(
-      _: unknown,
-      { props }: { props: SetUsernameInput },
-      context: GraphqlContext
-    ): Promise<boolean> {
+    async setUsername(_, { props }, context) {
       const user = requireUser(context);
 
       let { username } = props;
@@ -150,3 +95,5 @@ export default {
     },
   },
 };
+
+export default resolvers;

@@ -1,88 +1,63 @@
 import { createOnKeyDownPluginFactory } from '@decipad/editor-plugins';
-import {
-  BlockElement,
-  ELEMENT_TD,
-  ELEMENT_TH,
-  MyEditor,
-  MyValue,
-} from '@decipad/editor-types';
+import { ELEMENT_TD } from '@decipad/editor-types';
 import { setSelection } from '@decipad/editor-utils';
-import { getBlockAbove, getEndPoint, hasNode } from '@udecode/plate-common';
-import { Path } from 'slate';
-import { moveSelectionFromCell } from '@udecode/plate-table';
+import { getBlockAbove, getNode, TElement } from '@udecode/plate-common';
+import { nextCellPath } from '../utils/nextCellPath';
 
-const nextUpOrDown = (
-  editor: MyEditor,
-  path: Path,
-  direction: 1 | -1
-): Path | undefined => {
-  const keepPath = path.slice(0, path.length - 2);
-  const nextPath = [
-    ...keepPath,
-    path[path.length - 2] + direction,
-    path[path.length - 1],
-  ];
-  if (!hasNode(editor, nextPath)) {
-    if (nextPath.length > 2) {
-      return nextUpOrDown(editor, keepPath, direction);
-    }
-    return undefined;
-  }
-  return nextPath;
-};
-
-const move = (editor: MyEditor, path: Path, direction: 1 | -1): boolean => {
-  const nextPath = nextUpOrDown(editor, path, direction);
-  if (nextPath) {
-    const focusPoint = getEndPoint(editor, nextPath);
-    // if (hasNode(editor, nextPath)) {
-    setSelection(editor, {
-      anchor: focusPoint,
-      focus: focusPoint,
-    });
-    return true;
-  }
-  return false;
-};
-
-export const createArrowCellNavigationPlugin = createOnKeyDownPluginFactory<
-  MyValue,
-  MyEditor
->({
+export const createArrowCellNavigationPlugin = createOnKeyDownPluginFactory({
   name: 'ARROW_CELL_NAVIGATION_PLUGIN',
-  plugin: (editor: MyEditor) => (event) => {
-    if (event.shiftKey) {
-      const edges: Record<string, 'top' | 'left' | 'bottom' | 'right'> = {
-        ArrowLeft: 'left',
-        ArrowRight: 'right',
-        ArrowUp: 'top',
-        ArrowDown: 'bottom',
-      };
+  plugin: (editor) => (event) => {
+    const edges: Record<string, 'top' | 'left' | 'bottom' | 'right'> = {
+      ArrowLeft: 'left',
+      ArrowRight: 'right',
+      ArrowUp: 'top',
+      ArrowDown: 'bottom',
+    };
 
-      const edge = edges[event.key];
-      if (edge) {
-        if (moveSelectionFromCell(editor, { edge })) {
-          event.preventDefault();
-          event.stopPropagation();
-        }
-      }
-    }
+    const edge = edges[event.key];
+    if (!edge) return false;
 
-    const entry = getBlockAbove<BlockElement>(editor);
-    if (!entry) return false;
-    const [node, path] = entry;
-    const dir =
-      event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : null;
-    if (dir == null) {
-      return false;
-    }
-    if (node.type === ELEMENT_TD || node.type === ELEMENT_TH) {
-      if (move(editor, path, dir)) {
+    /**
+     * Shift: Move the focus relative to the focus and preserve the anchor
+     * No shift: Move the focus and anchor relative to the anchor
+     */
+    const previousSelectionPoint = event.shiftKey
+      ? editor.selection?.focus
+      : editor.selection?.anchor;
+
+    // Make sure the previous selection is in a cell
+    const cellEntry = getBlockAbove(editor, {
+      at: previousSelectionPoint,
+      match: { type: ELEMENT_TD },
+    });
+    if (!cellEntry) return false;
+
+    // Make sure the new selection will be in a cell
+    const selectionPath = nextCellPath(cellEntry[1], edge);
+    const selectionNode = getNode<TElement>(editor, selectionPath);
+
+    if (selectionNode?.type !== ELEMENT_TD) {
+      // Shift: Do nothing
+      if (event.shiftKey) {
         event.preventDefault();
         event.stopPropagation();
         return true;
       }
+
+      // No shift: Use the default arrow key behaviour
+      return false;
     }
-    return false;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    const selectionPoint = { path: selectionPath.concat([0]), offset: 0 };
+
+    setSelection(editor, {
+      focus: selectionPoint,
+      anchor: event.shiftKey ? undefined : selectionPoint,
+    });
+
+    return true;
   },
 });

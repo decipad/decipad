@@ -1,6 +1,8 @@
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { track } from '@decipad/backend-analytics';
 import templates from '@decipad/emails';
 import { sendEmail } from '@decipad/services/email';
+import { captureException } from '@decipad/backend-trace';
 import handle from '../handle';
 import { debug } from '../../debug';
 
@@ -13,10 +15,10 @@ type SendEmailArgs = {
 
 const inTesting = !!process.env.JEST_WORKER_ID;
 
-async function handleSendEmail({
-  template: templateName,
-  ...params
-}: SendEmailArgs) {
+async function handleSendEmail(
+  { template: templateName, ...params }: SendEmailArgs,
+  event: APIGatewayProxyEventV2
+) {
   if (inTesting) {
     return;
   }
@@ -35,8 +37,9 @@ async function handleSendEmail({
       subject,
     });
     debug('email sent', params);
-    await track({ event: 'email sent', properties: params });
+    await track(event, { event: 'email sent', properties: params });
   } catch (err) {
+    await captureException(err as Error);
     console.error('Error sending email', err);
   }
 }

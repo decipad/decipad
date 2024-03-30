@@ -14,6 +14,9 @@
       "path": "../computer"
     },
     {
+      "path": "../shared-config"
+    },
+    {
       "path": "../graphql-client"
     },
     {
@@ -38,13 +41,13 @@
       "path": "../client-events"
     },
     {
+      "path": "../editor-hooks"
+    },
+    {
       "path": "../editor-types"
     },
     {
       "path": "../editor-utils"
-    },
-    {
-      "path": "../editor-hooks"
     },
     {
       "path": "../toast"
@@ -63,6 +66,9 @@
     },
     {
       "path": "../support"
+    },
+    {
+      "path": "../import"
     }
   ]
 }

@@ -11,11 +11,12 @@ import {
   useLocation,
   useNavigationType,
 } from 'react-router-dom';
+import { env } from '@decipad/utils';
 
-const sentryDsn = process.env.REACT_APP_SENTRY_DSN;
+const sentryDsn = env.VITE_SENTRY_DSN;
 
 const analytics = (): AnalyticsBrowser | undefined => {
-  const writeKey = process.env.REACT_APP_ANALYTICS_WRITE_KEY;
+  const writeKey = env.VITE_ANALYTICS_WRITE_KEY;
   if (writeKey) {
     try {
       return AnalyticsBrowser.load({ writeKey });

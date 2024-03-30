@@ -62,8 +62,10 @@ module.exports = {
     'no-cond-assign': ['error', 'except-parens'],
     'no-continue': 'off',
     'no-case-declarations': 'off',
+    'no-void': 'off',
 
     '@typescript-eslint/no-unused-vars': 'off', // or "@typescript-eslint/no-unused-vars": "off",
+    '@typescript-eslint/no-useless-constructor': 'off',
     'unused-imports/no-unused-imports': 'error',
     'unused-imports/no-unused-vars': [
       'warn',
@@ -88,6 +90,26 @@ module.exports = {
             name: '@decipad/computer',
             message:
               'Use @decipad/remote-computer instead of @decipad/computer',
+          },
+          {
+            name: '@decipad/language',
+            message:
+              'Use @decipad/remote-computer instead of @decipad/language',
+          },
+          {
+            name: '@decipad/language-types',
+            message:
+              'Use @decipad/remote-computer instead of @decipad/language-types',
+          },
+          {
+            name: '@decipad/language-builtins',
+            message:
+              'Use @decipad/remote-computer instead of @decipad/language-builtins',
+          },
+          {
+            name: '@decipad/language-utils',
+            message:
+              'Use @decipad/remote-computer instead of @decipad/language-utils',
           },
           {
             name: 'fraction.js',

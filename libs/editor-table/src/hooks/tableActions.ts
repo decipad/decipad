@@ -15,6 +15,7 @@ import {
   TableRowElement,
 } from '@decipad/editor-types';
 import {
+  forceDownload,
   getNodeEntrySafe,
   insertNodes,
   isElementOfType,
@@ -31,10 +32,11 @@ import {
   TEditor,
   Value,
   getNodeChildren,
+  getNodeString,
   hasNode,
-  insertText,
   moveNodes,
   removeNodes,
+  replaceNodeChildren,
   setNodes,
   withoutNormalizing,
 } from '@udecode/plate-common';
@@ -42,14 +44,15 @@ import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
-import { Path } from 'slate';
-import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
-import { getColumnName } from '../utils';
-import { changeColumnType } from '../utils/changeColumnType';
+import { type Path } from 'slate';
 import * as Sentry from '@sentry/react';
+import { exportCsv } from '@decipad/export';
+import { Result, materializeResult } from '@decipad/computer';
+import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
+import { getColumnName, setCellText } from '../utils';
+import { changeColumnType } from '../utils/changeColumnType';
 
 export interface TableActions {
-  onDelete: () => void;
   onChangeColumnName: (columnIndex: number, newColumnName: string) => void;
   onChangeColumnType: (
     columnIndex: number,
@@ -57,6 +60,7 @@ export interface TableActions {
   ) => void;
   onSetCollapsed: (collapsed: boolean) => void;
   onSetHideFormulas: (isHidden: boolean) => void;
+  onSetHideCellFormulas: (isHidden: boolean) => void;
   onChangeColumnAggregation: (
     columnIndex: number,
     newColumnAggregation: string | undefined
@@ -71,6 +75,7 @@ export interface TableActions {
   onMoveColumn: (fromColumnIndex: number, toColumnIndex: number) => void;
   onSaveIcon: (icon?: string) => void;
   onSaveColor: (color?: string) => void;
+  onDownload: () => void;
 }
 
 export const addColumn = <
@@ -189,22 +194,17 @@ export const useTableActions = (
   editor: MyEditor,
   element: TableElement | null | undefined
 ): TableActions => {
-  const onDelete = useCallback(() => {
-    withPath(editor, element, (path) => {
-      withoutNormalizing(editor, () => {
-        setSelection(editor, null);
-        removeNodes(editor, { at: path });
-      });
-    });
-  }, [editor, element]);
-
   const onChangeColumnName = useCallback(
     (columnIndex: number, newColumnName: string) => {
       withPath(editor, element, (path) => {
         const columnHeaderPath = [...path, 1, columnIndex];
         if (hasNode(editor, columnHeaderPath)) {
-          insertText(editor, newColumnName, {
+          replaceNodeChildren(editor, {
             at: path,
+            nodes: {
+              text: newColumnName,
+            },
+            removeOptions: { voids: true },
           });
         }
       });
@@ -213,8 +213,8 @@ export const useTableActions = (
   );
 
   const computer = useComputer();
-
   const path = useNodePath(element ?? undefined);
+
   const onSetHideFormulasMutator = usePathMutatorCallback(
     editor,
     path,
@@ -225,17 +225,26 @@ export const useTableActions = (
   const onSetHideFormulas = useCallback(
     (newHideFormulas: boolean) => {
       withoutNormalizing(editor, () => {
-        setSelection(editor, null);
+        if (newHideFormulas) {
+          // Remove selection from invisible formula input
+          setSelection(editor, null);
+        }
         onSetHideFormulasMutator(newHideFormulas);
       });
     },
     [editor, onSetHideFormulasMutator]
   );
 
+  const onSetHideCellFormulas = usePathMutatorCallback(
+    editor,
+    path,
+    'hideCellFormulas',
+    'tableActions'
+  );
+
   const onChangeColumnType = useCallback(
     (columnIndex: number, cellType?: TableCellType) => {
       withoutNormalizing(editor, () => {
-        setSelection(editor, null);
         onSetHideFormulas(false);
         if (path) {
           changeColumnType(editor, path, cellType, columnIndex, computer);
@@ -253,7 +262,6 @@ export const useTableActions = (
       const columnHeaderPath = [...path, 1, columnIndex];
       if (hasNode(editor, columnHeaderPath)) {
         withoutNormalizing(editor, () => {
-          setSelection(editor, null);
           setNodes<TableHeaderElement>(
             editor,
             { aggregation },
@@ -272,7 +280,6 @@ export const useTableActions = (
       return;
     }
     withoutNormalizing(editor, () => {
-      setSelection(editor, null);
       addColumn(editor, {
         tablePath: path,
       });
@@ -301,7 +308,6 @@ export const useTableActions = (
     [editor, path]
   );
 
-  // here is the crash i think
   const mutateIsCollapsed = usePathMutatorCallback(
     editor,
     path,
@@ -346,7 +352,6 @@ export const useTableActions = (
 
       if (columnIndex >= 0) {
         withoutNormalizing(editor, () => {
-          setSelection(editor, null);
           const children = Array.from(getNodeChildren(editor, path));
           children.forEach(([, childPath], childIndex) => {
             if (childIndex === 0) {
@@ -375,7 +380,6 @@ export const useTableActions = (
         return;
       }
       withoutNormalizing(editor, () => {
-        setSelection(editor, null);
         addRow(editor, path, {
           at: [...path, below ? rowNumber + 1 : rowNumber],
         });
@@ -389,7 +393,6 @@ export const useTableActions = (
       return;
     }
     withoutNormalizing(editor, () => {
-      setSelection(editor, null);
       addRow(editor, path);
     });
   }, [editor, path]);
@@ -408,7 +411,6 @@ export const useTableActions = (
       const rowIndex = rows.findIndex((row) => row.id === id);
       const rowPath = [...path, rowIndex];
       if (hasNode(editor, rowPath)) {
-        setSelection(editor, null);
         withoutNormalizing(editor, () => {
           removeNodes(editor, { at: rowPath });
         });
@@ -466,9 +468,7 @@ export const useTableActions = (
 
             const columnCellPath = [...path, i + 2, suggestion.columnIndex];
             if (hasNode(editor, columnCellPath)) {
-              insertText(editor, suggestion.suggestion, {
-                at: columnCellPath,
-              });
+              setCellText(editor, columnCellPath, suggestion.suggestion);
             }
           });
           return;
@@ -581,8 +581,35 @@ export const useTableActions = (
     [editor, path]
   );
 
+  const onDownload = useCallback(async () => {
+    if (element) {
+      const tableName = getNodeString(element.children[0].children[0]);
+      const result = computer.getBlockIdResult(element.id);
+      if (
+        !result ||
+        result.error ||
+        !result.result ||
+        (result.result.type.kind !== 'materialized-table' &&
+          result.result.type.kind !== 'table')
+      ) {
+        toast.error(
+          `Cannot download table data${
+            result?.error ? `: ${result.error}` : ''
+          }`
+        );
+        return;
+      }
+      const rResult = await materializeResult(result.result);
+      if (!rResult) {
+        toast.error('Cannot download table data: no result');
+        return;
+      }
+      const csv = exportCsv(rResult as Result.Result<'materialized-table'>);
+      forceDownload(`${tableName}.csv`, new Blob([csv]));
+    }
+  }, [computer, element, toast]);
+
   return {
-    onDelete,
     onChangeColumnName,
     onChangeColumnType,
     onChangeColumnAggregation,
@@ -596,7 +623,9 @@ export const useTableActions = (
     onMoveColumn,
     onSetCollapsed,
     onSetHideFormulas,
+    onSetHideCellFormulas,
     onSaveIcon,
     onSaveColor,
+    onDownload,
   };
 };

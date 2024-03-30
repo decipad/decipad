@@ -4,6 +4,8 @@ import {
   withoutNormalizing,
 } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
+import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import {
   ELEMENT_TH,
   ELEMENT_TD,
@@ -11,48 +13,34 @@ import {
   type TableCellElement,
 } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
-import { Action, ActionParams } from './types';
+import { Action } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { getNodeString } from '../utils/getNodeString';
+
+extendZodWithOpenApi(z);
 
 export const insertFilledTableColumn: Action<'insertFilledTableColumn'> = {
   summary: 'inserts a column in an existing table and fills it',
   response: {
-    schemaName: 'CreateResult',
-  },
-  parameters: {
-    tableId: {
-      description: 'the id of the table element',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    columnName: {
-      description:
-        'the name of the column. Must contain no spaces or weird characters',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    cells: {
-      description: 'the data for the column',
-      required: true,
-      schema: {
-        type: 'array',
-        items: {
-          type: 'string',
-        },
-      },
+    schema: {
+      ref: '#/components/schemas/CreateResult',
     },
   },
-  validateParams: (params): params is ActionParams<'insertFilledTableColumn'> =>
-    typeof params.tableId === 'string' &&
-    typeof params.columnName === 'string' &&
-    Array.isArray(params.cells) &&
-    params.cells.every((cell) => typeof cell === 'string'),
+  parameterSchema: () =>
+    z.object({
+      tableId: z
+        .string()
+        .openapi({ description: 'the id of the table element' }),
+      columnName: z.string().openapi({
+        description:
+          'the name of the column. Must contain no spaces or weird characters',
+      }),
+      cells: z
+        .array(z.string())
+        .openapi({ description: 'the data for the column' }),
+    }),
   requiresNotebook: true,
+  requiresRootEditor: false,
   returnsActionResultWithNotebookError: true,
   handler: (editor, { tableId, columnName, cells }) => {
     const [table, tablePath] = getTableById(editor, tableId);
@@ -88,6 +76,7 @@ export const insertFilledTableColumn: Action<'insertFilledTableColumn'> = {
       getNode<TableHeaderElement>(editor, insertHeaderPath)
     );
     return {
+      summary: 'Inserted a filled column in an existing table',
       createdElementId: actualElement.id,
       createdElementType: actualElement.type,
       createdElementName: getNodeString(actualElement),

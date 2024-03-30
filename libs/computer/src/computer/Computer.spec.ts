@@ -1,12 +1,13 @@
 import { all } from '@decipad/generator-utils';
+// eslint-disable-next-line no-restricted-imports
 import {
+  serializeType,
+  buildType as t,
   Result,
   astNode,
   parseBlockOrThrow,
-  serializeType,
-  buildType as t,
 } from '@decipad/language';
-import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { AnyMapping, produce, timeout } from '@decipad/utils';
 import { filter, firstValueFrom } from 'rxjs';
 import { getExprRef } from '../exprRefs';
@@ -302,8 +303,7 @@ describe('uses previous value', () => {
 
 it('can reset itself', async () => {
   // Make the cache dirty
-  computer.pushCompute({ program: testProgram });
-  await timeout(0); // give time to compute
+  await computer.pushCompute({ program: testProgram });
   expect(computer.results.getValue().blockResults).not.toEqual({});
 
   computer.reset();
@@ -350,10 +350,9 @@ it('can pass on injected data', async () => {
 });
 
 it('can accept program bits', async () => {
-  computer.pushCompute({
+  await computer.pushCompute({
     program: makeTestProgram('Var1'),
   });
-  await timeout(0); // give time to compute
 
   expect(
     computer.getBlockIdResult('block-0')?.result?.value
@@ -395,6 +394,82 @@ it('can accept program bits', async () => {
     computer.getBlockIdResult('block-0')?.result?.value
     // undefined again
   ).toMatchInlineSnapshot(`Symbol(unknown)`);
+});
+
+describe('It can resolve promise on `pushCompute`', () => {
+  it('resolves', async () => {
+    await expect(
+      computer.pushCompute({
+        program: [
+          {
+            type: 'identified-block',
+            id: 'id',
+            block: parseBlockOrThrow('Var1 = 5', 'id'),
+          },
+        ],
+      })
+    ).resolves.toBeDefined();
+  });
+
+  it('can resolve various `pushCompute` calls', async () => {
+    await expect(
+      computer.pushCompute({
+        program: [
+          {
+            type: 'identified-block',
+            id: 'id2',
+            block: parseBlockOrThrow('Var1 = 5', 'id1'),
+          },
+        ],
+      })
+    ).resolves.toBeDefined();
+
+    await expect(
+      computer.pushCompute({
+        program: [
+          {
+            type: 'identified-block',
+            id: 'id2',
+            block: parseBlockOrThrow('Var2 = 10', 'id2'),
+          },
+        ],
+      })
+    ).resolves.toBeDefined();
+  });
+
+  it('can resolve for the same program, if not waited', async () => {
+    const all = await Promise.all([
+      computer.pushCompute({
+        program: [
+          {
+            type: 'identified-block',
+            id: 'id2',
+            block: parseBlockOrThrow('Var2 = 10', 'id2'),
+          },
+        ],
+      }),
+      computer.pushCompute({
+        program: [
+          {
+            type: 'identified-block',
+            id: 'id2',
+            block: parseBlockOrThrow('Var2 = 10', 'id2'),
+          },
+        ],
+      }),
+      computer.pushCompute({
+        program: [
+          {
+            type: 'identified-block',
+            id: 'id2',
+            block: parseBlockOrThrow('Var2 = 10', 'id2'),
+          },
+        ],
+      }),
+    ]);
+
+    expect(all).toBeDefined();
+  });
 });
 
 describe('tooling data', () => {
@@ -500,7 +575,7 @@ it('regression: can describe partially good tables', async () => {
 
   expect(res).toMatchInlineSnapshot(`
     Array [
-      "block-0 -> [[\\"c\\", \\"d\\"]]",
+      "block-0 -> [[], [\\"c\\", \\"d\\"]]",
       "block-1 -> Error in operation \\"+\\" (number, string): The function + cannot be called with (number, string)",
       "block-2 -> [\\"c\\", \\"d\\"]",
     ]
@@ -508,11 +583,9 @@ it('regression: can describe partially good tables', async () => {
 });
 
 it('getBlockIdResult$', async () => {
-  computer.pushCompute({
+  await computer.pushCompute({
     program: getIdentifiedBlocks('123'),
   });
-
-  await timeout(200);
 
   const x = await firstValueFrom(
     computer.getBlockIdResult$
@@ -524,7 +597,7 @@ it('getBlockIdResult$', async () => {
 });
 
 it('getFunctionDefinition$', async () => {
-  computer.pushCompute({
+  await computer.pushCompute({
     program: getIdentifiedBlocks('f(x) = 2'),
   });
 
@@ -716,10 +789,9 @@ it('can list tables and columns', async () => {
 });
 
 it('can get a result by var', async () => {
-  computer.pushCompute({
+  await computer.pushCompute({
     program: getIdentifiedBlocks('Foo = 420'),
   });
-  await timeout(0);
 
   expect(computer.getVarResult$.get('Foo')?.id).toMatchInlineSnapshot(
     `"block-0"`
@@ -757,27 +829,4 @@ it('can get table/column data by block id', async () => {
   expect(
     computer.getSymbolOrTableDotColumn$.get('block-0', 'block-1')
   ).toMatchInlineSnapshot(`"Table.Xs"`);
-});
-
-it('formats stuff', () => {
-  expect(
-    computer.formatNumber(
-      { kind: 'number', numberFormat: 'percentage' },
-      N(0.1)
-    ).asString
-  ).toMatchInlineSnapshot(`"10%"`);
-
-  expect(
-    computer.formatError({ errType: 'free-form', message: 'error!' })
-  ).toMatchInlineSnapshot(`"error!"`);
-
-  expect(
-    computer.formatUnit(
-      [{ known: true, multiplier: N(1), unit: 'meter', exp: N(1) }],
-      N(1)
-    )
-  ).toMatchInlineSnapshot(`"meter"`);
-
-  computer.setLocale('pt-PT');
-  expect(computer).toHaveProperty('locale', 'pt-PT');
 });

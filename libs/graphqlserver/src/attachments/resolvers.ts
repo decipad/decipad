@@ -1,10 +1,3 @@
-import {
-  GraphqlContext,
-  Pad,
-  User,
-  Attachment,
-  FileAttachmentRecord,
-} from '@decipad/backendtypes';
 import { nanoid } from 'nanoid';
 import { strictEqual as expectEqual } from 'assert';
 import {
@@ -18,8 +11,15 @@ import { resource } from '@decipad/backend-resources';
 import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
 import { requireUser } from '../authorization';
 import parseResourceUri from '../utils/resource/parse-uri';
+import { Attachment, Pad, Resolvers, User } from '@decipad/graphqlserver-types';
+import { FileAttachmentRecord } from '@decipad/backendtypes';
+import Boom from '@hapi/boom';
+import { resourceusage, subscriptions } from '@decipad/services';
+import { limits } from '@decipad/backend-config';
+import { getDefined } from '@decipad/utils';
 
 const ONE_HOUR_IN_SECONDS = 60 * 60;
+const MEGABYTE = 1_000_000;
 
 const notebooks = resource('notebook');
 
@@ -29,12 +29,12 @@ export interface ICreateAttachmentFormParams {
   fileType: string;
 }
 
-export default {
+const resolvers: Resolvers = {
   Mutation: {
     async getCreateAttachmentForm(
-      _: unknown,
-      { padId, fileName: userFileName, fileType }: ICreateAttachmentFormParams,
-      context: GraphqlContext
+      _,
+      { padId, fileName: userFileName, fileType },
+      context
     ) {
       const { user, resources } = await notebooks.expectAuthorizedForGraphql({
         context,
@@ -68,14 +68,11 @@ export default {
         })),
       };
     },
-    async attachFileToPad(
-      _: unknown,
-      { handle }: { handle: string },
-      context: GraphqlContext
-    ): Promise<Attachment> {
+    async attachFileToPad(_, { handle }, context) {
       const user = requireUser(context);
 
       const data = await tables();
+
       const attachment = await data.futurefileattachments.get({ id: handle });
       if (!attachment) {
         throw new UserInputError('No such attachment was found');
@@ -94,29 +91,71 @@ export default {
       const parsedResource = parseResourceUri(attachment.resource_uri);
       expectEqual(parsedResource.type, 'pads');
 
+      const filesize = await getSize(attachment.filename);
+
+      const pad = await data.pads.get({ id: parsedResource.id });
+      const workspaceId = pad?.workspace_id;
+
+      if (workspaceId == null) {
+        throw Boom.forbidden(
+          'Pad doesnt not have a workspace, cannot attach files'
+        );
+      }
+
+      const wsPlan = await subscriptions.getWsSubscription(workspaceId);
+      const isPremium = await subscriptions.isPremiumWorkspace(workspaceId);
+
+      const storageMegabytesUsed = await resourceusage.getStorageUsage(
+        workspaceId
+      );
+
+      //
+      // Some legacy stuff. Our old `pro` plans didnt have `workspacesubscriptions`,
+      // and used a `isPremium` flag.
+      //
+      // TODO: Remove this check when `pro` gets phased out.
+      //
+      const limit =
+        wsPlan == null
+          ? limits().storage[isPremium ? 'pro' : 'free']
+          : getDefined(
+              wsPlan.storage,
+              'Subscription should always have storage set'
+            );
+
+      const filesizeMegabytes = filesize / MEGABYTE;
+
+      if (storageMegabytesUsed + filesizeMegabytes > limit) {
+        throw Boom.tooManyRequests("You've exceeded your quota limit");
+      }
+
       const newFileAttachment = {
         ...attachment,
-        filesize: await getSize(attachment.filename),
+        filesize,
       };
+
       await data.fileattachments.create(newFileAttachment);
       await data.futurefileattachments.delete({ id: handle });
+
+      await resourceusage.upsertStorage(
+        workspaceId,
+        'files',
+        filesizeMegabytes
+      );
 
       return {
         id: newFileAttachment.id,
         fileName: newFileAttachment.user_filename,
         fileType: newFileAttachment.filetype,
-        uploadedByUserId: newFileAttachment.user_id,
+        userId: newFileAttachment.user_id,
         padId: parsedResource.id,
         createdAt: newFileAttachment.createdAt,
         fileSize: newFileAttachment.filesize,
+        url: newFileAttachment.resource_uri,
       };
     },
 
-    async removeAttachmentFromPad(
-      _: unknown,
-      { attachmentId }: { attachmentId: string },
-      context: GraphqlContext
-    ) {
+    async removeAttachmentFromPad(_, { attachmentId }, context) {
       const data = await tables();
       const attachment = await data.fileattachments.get({ id: attachmentId });
       if (!attachment) {
@@ -130,11 +169,13 @@ export default {
       });
 
       await data.fileattachments.delete({ id: attachmentId });
+
+      return true;
     },
   },
 
   Pad: {
-    async attachments(pad: Pad): Promise<Attachment[]> {
+    async attachments(pad) {
       const query = {
         IndexName: 'byResource',
         KeyConditionExpression: 'resource_uri = :resource_uri',
@@ -154,9 +195,10 @@ export default {
           fileName: fileAttachment.user_filename,
           fileType: fileAttachment.filetype,
           fileSize: fileAttachment.filesize,
-          uploadedByUserId: fileAttachment.user_id,
+          userId: fileAttachment.user_id,
           createdAt: fileAttachment.createdAt,
-          padId: parseResourceUri(fileAttachment.resource_uri).id,
+          url: fileAttachment.resource_uri,
+          padId: pad.id,
         })
       )) {
         if (attachment) {
@@ -169,18 +211,28 @@ export default {
   },
 
   Attachment: {
-    async uploadedBy(attachment: Attachment): Promise<User | undefined> {
+    async uploadedBy(attachment) {
       const data = await tables();
-      return data.users.get({ id: attachment.uploadedByUserId });
+      if (!attachment.userId) {
+        return null;
+      }
+
+      return (await data.users.get({
+        id: attachment.userId,
+      })) as User;
     },
 
-    url(attachment: Attachment): string {
+    url(attachment) {
       return attachmentUrl(attachment.padId, attachment.id);
     },
 
-    async pad(attachment: Attachment): Promise<Pad | undefined> {
+    async pad(attachment) {
       const data = await tables();
-      return data.pads.get({ id: attachment.padId });
+      return (await data.pads.get({
+        id: attachment.padId,
+      })) as Pad;
     },
   },
 };
+
+export default resolvers;

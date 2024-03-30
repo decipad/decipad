@@ -1,11 +1,21 @@
-import { ComponentProps, FC, useMemo, useEffect } from 'react';
+import {
+  ComponentProps,
+  FC,
+  useMemo,
+  useEffect,
+  PropsWithChildren,
+} from 'react';
 import { Editor } from './Editor.component';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
-import { EditorIdContext, useNotebookMetaData } from '@decipad/react-contexts';
+import {
+  EditorIdContext,
+  TabEditorContext,
+  TabEditorContextValue,
+  useNotebookMetaData,
+} from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
 import { useUndo } from './hooks/useUndo';
-import { Navigate } from 'react-router-dom';
 import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
 import { useTabs } from '@decipad/editor-hooks';
 import { useRecoverNotebook } from './hooks';
@@ -20,7 +30,7 @@ import {
 } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { useIntercom } from 'react-use-intercom';
-import { captureException } from '@decipad/computer';
+import { captureException } from '@decipad/remote-computer';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
@@ -34,36 +44,31 @@ type TabEditorComponentProps = Omit<
  * and then render them instead of doing this here.
  */
 
-export const TabEditorComponent: FC<TabEditorComponentProps> = ({
-  controller,
-  readOnly,
-  notebookId,
-  workspaceId,
-  loaded,
-}) => {
-  const {
-    notebook,
-    tab: tabId,
-    embed,
-  } = useRouteParams(notebooks({}).notebook);
-  const tabs = useTabs();
+export const TabEditorComponent: FC<
+  PropsWithChildren<TabEditorComponentProps>
+> = ({ children, controller, readOnly, notebookId, workspaceId, loaded }) => {
+  const { tab: tabId } = useRouteParams(notebooks({}).notebook);
+  const tabs = useTabs(readOnly);
 
   useUndo(controller);
   const [showRecovery, unsetTimer] = useRecoverNotebook();
 
-  const tab = useMemo(
-    () =>
-      tabs.filter((t) => !readOnly || !t.isHidden).find((t) => t.id === tabId),
-    [readOnly, tabId, tabs]
-  );
+  const tab = useMemo(() => {
+    const selectedTab = tabs.find((t) => t.id === tabId);
 
-  if (!tab && tabs.length > 0) {
-    return (
-      <Navigate
-        to={notebooks({}).notebook({ notebook, tab: tabs[0].id, embed }).$}
-      />
-    );
-  }
+    if (selectedTab) {
+      return selectedTab;
+    }
+
+    return tabs.at(0);
+  }, [tabId, tabs]);
+
+  const tabEditorContextValue: TabEditorContextValue = useMemo(
+    () => ({
+      tabIndex: tab ? tabs.findIndex((t) => t.id === tab.id) : -1,
+    }),
+    [tab, tabs]
+  );
 
   if (!tab) {
     if (showRecovery) {
@@ -81,25 +86,27 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   return (
     <EditorIdContext.Provider value={notebookId}>
-      <Editor
-        key={tab.id}
-        notebookId={notebookId}
-        workspaceId={workspaceId}
-        readOnly={readOnly}
-        loaded={loaded}
-        editor={subEditor}
-        tabIndex={tabs.findIndex((t) => t.id === tab.id)}
-        titleEditor={
-          <TitleEditor
-            tab={tab.id}
-            editor={titleEditor}
-            initialValue={titleEditor.children}
-            readOnly={readOnly}
-            onUndo={controller.undo}
-            onRedo={controller.redo}
-          />
-        }
-      />
+      <TabEditorContext.Provider value={tabEditorContextValue}>
+        <Editor
+          key={tab.id}
+          notebookId={notebookId}
+          workspaceId={workspaceId}
+          readOnly={readOnly}
+          loaded={loaded}
+          editor={subEditor}
+          titleEditor={
+            <TitleEditor
+              tab={tab.id}
+              editor={titleEditor}
+              initialValue={titleEditor.children}
+              readOnly={readOnly}
+              onUndo={controller.undo}
+              onRedo={controller.redo}
+            />
+          }
+          children={children}
+        />
+      </TabEditorContext.Provider>
     </EditorIdContext.Provider>
   );
 };

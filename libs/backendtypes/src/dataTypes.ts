@@ -1,6 +1,13 @@
 import type { PromiseOrType } from '@decipad/utils';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
+import { OBSERVED } from './constants';
+import {
+  HttpMethods,
+  SubscriptionPlansNames,
+} from '@decipad/graphqlserver-types';
+import { ArcTable } from '@architect/functions/types/tables';
+import type { DynamoDB } from 'aws-sdk';
 
 /* Basic */
 
@@ -20,6 +27,16 @@ export type User = {
   first_login?: number;
   hideChecklist?: boolean;
   onboarded?: boolean;
+  banned?: number;
+};
+
+export type AnonUser = {
+  id: ID;
+  createdAt: number;
+  name: string;
+  image?: string | null;
+  last_login?: number;
+  first_login?: number;
 };
 
 export interface UserInput {
@@ -45,6 +62,11 @@ export interface GithubUser extends UserInput {
 export type UserWithSecret = User & {
   secret: string;
   accessToken?: string;
+};
+
+export type AnonUserWithSecret = AnonUser & {
+  secret: string;
+  accessToken?: string; // N.B. not sure this is necessary
 };
 
 export type Role = {
@@ -112,6 +134,7 @@ export type Pad = {
   icon?: string;
   tags?: string[];
   attachments?: Attachment[];
+  banned?: number;
 };
 
 export type Section = {
@@ -139,6 +162,7 @@ export type PadInput = {
   isTemplate?: number;
   isPublic?: boolean;
   isPublicWritable?: boolean;
+  gist?: PadRecord['gist'];
 };
 
 export type SectionInput = {
@@ -207,9 +231,17 @@ export interface ExternalDataSource extends ExternalDataSourceCreateInput {
   authUrl: string;
 }
 
+export interface ExternalDataSourceDataLinks extends TableRecordIdentifier {
+  resource_uri: string;
+  name: string;
+  url: string;
+  method?: HttpMethods;
+}
+
 export type ExternalDataSourceProvider =
   | 'decipad'
   | 'gsheets'
+  | 'notion'
   | 'csv'
   | 'json'
   | 'postgresql'
@@ -220,10 +252,50 @@ export type ExternalDataSourceProvider =
   | 'redshift'
   | 'mariadb';
 
+/* Pricing */
+export interface CreditsPricePlan {
+  id: ID;
+  name?: string;
+  description?: string;
+  price: number;
+  credits: number;
+  isDefault?: boolean;
+  promotionTag?: string;
+  currency: string;
+}
+
+export interface CreditsPlan {
+  id: ID;
+  title?: string;
+  description?: string;
+  plans: CreditsPricePlan[];
+}
+
+export interface SubscriptionPlan {
+  paymentLink?: string;
+  credits?: number;
+  queries?: number;
+  seats?: number;
+  description?: string;
+  price?: number;
+  currency?: string;
+  title: string;
+  id: string;
+  key: string;
+  isDefault?: boolean;
+  storage?: number;
+  pricePerSeat?: number;
+}
+
+export interface CheckoutSessionInfo {
+  id: string;
+  clientSecret: string;
+}
+
 /* Pagination */
 
 export type PageInput = {
-  cursor?: string;
+  cursor?: string | null;
   maxItems: number;
 };
 
@@ -277,6 +349,10 @@ export interface UserRecord extends TableRecordBase {
   onboarded?: boolean;
   description?: string;
   id: string;
+  banned?: number;
+  bannedReason?: string;
+  bannedBy?: string;
+  bannedWhen?: number | Date;
 }
 
 export interface UserKeyRecord extends TableRecordBase {
@@ -331,13 +407,29 @@ export type PadAccessRecord = {
 export interface PadRecord extends TableRecordBase {
   name: string;
   workspace_id?: ID;
+
   isPublic?: boolean;
   isPublicWritable?: boolean;
+
+  userAllowsPublicHighlighting?: boolean;
+
   icon?: string;
   createdAt: number;
   section_id?: string;
   archived?: boolean;
   isTemplate?: number;
+
+  gist?: 'ai';
+
+  // Pad specific permissions
+
+  // Can a user with no read/write duplicate the notebook.
+  canPublicDuplicate?: boolean;
+
+  banned?: number;
+  bannedReason?: string;
+  bannedBy?: string;
+  bannedWhen?: number | Date;
 }
 
 export interface SectionRecord extends TableRecordBase {
@@ -351,6 +443,7 @@ export interface WorkspaceRecord extends TableRecordBase {
   name: string;
   isPublic?: boolean;
   isPremium?: boolean;
+  plan?: SubscriptionPlansNames;
 }
 
 export interface TagRecord extends TableRecordBase {
@@ -477,14 +570,6 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   dataSourceName?: string;
 }
 
-// User goals
-export interface UserGoalRecord extends TableRecordBase {
-  id: string;
-  user_id: ID;
-  goalName: string;
-  fulfilledAt: number;
-}
-
 export interface SecretRecord extends TableRecordBase {
   name: string;
   workspace_id: ID;
@@ -492,11 +577,14 @@ export interface SecretRecord extends TableRecordBase {
 }
 export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   workspace_id: ID;
-  customer_id?: string;
   clientReferenceId: string;
-  paymentLink: string;
+  paymentLink?: string;
   paymentStatus: string;
   email: string;
+  credits?: number;
+  queries?: number;
+  storage?: number;
+  seats?: number;
 }
 
 export interface WorkspaceExecutedQueryRecord extends TableRecordBase {
@@ -521,15 +609,41 @@ export interface SetUsernameInput {
 export interface ExternalKeyRecord extends TableRecordBase {
   resource_uri: string;
   access_token: string;
-  refresh_token: string;
+
+  /**
+   * Some OAuth providers don't issue refresh_tokens
+   * Because the access_token never expires
+   */
+  refresh_token?: string;
+
+  /**
+   * Optional, because some access_tokens don't expire
+   */
+  expiresAt?: number;
+
   token_type?: string;
   scope?: string;
   lastError?: string;
   createdAt: number;
-  expiresAt: number;
   lastUsedAt?: number;
   createdBy: ID;
   provider: ExternalDataSourceProvider;
+}
+
+export interface AnnotationRecord extends TableRecordBase {
+  content: string;
+  pad_id: string;
+  user_id: string;
+  block_id: string;
+  scenario_id?: string;
+  dateCreated: number;
+  dateUpdated?: number;
+}
+
+export interface ScenarioRecord extends TableRecordBase {
+  pad_id: string;
+  scenario_name?: string;
+  user_id: string;
 }
 
 export interface LogRecord extends TableRecordBase {
@@ -540,6 +654,9 @@ export interface LogRecord extends TableRecordBase {
   content: string;
   expiresAt: number;
 }
+
+type UpdateParams<T> = Parameters<ArcTable<T>['update']>[0];
+type UpdateOutput = DynamoDB.DocumentClient.UpdateItemOutput;
 
 export interface DataTable<T extends TableRecordBase> {
   delete(
@@ -565,7 +682,8 @@ export interface DataTable<T extends TableRecordBase> {
     Count: number;
     LastEvaluatedKey?: string;
   }>;
-  __deci_observed__?: boolean;
+  update(params: UpdateParams<T>): Promise<UpdateOutput>;
+  [OBSERVED]?: boolean;
 }
 
 export interface EnhancedDataTable<T extends TableRecordBase>
@@ -578,6 +696,7 @@ export interface EnhancedDataTable<T extends TableRecordBase>
 export interface EnhancedDataTables {
   docsyncupdates: EnhancedDataTable<DocSyncUpdateRecord>;
   users: EnhancedDataTable<UserRecord>;
+  anonusers: EnhancedDataTable<AnonUser>;
   userkeys: EnhancedDataTable<UserKeyRecord>;
   userbackups: DataTable<UserBackup>;
   permissions: EnhancedDataTable<PermissionRecord>;
@@ -590,10 +709,14 @@ export interface EnhancedDataTables {
   fileattachments: EnhancedDataTable<FileAttachmentRecord>;
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
-  usergoals: DataTable<UserGoalRecord>;
+  externaldatasourcedatalinks: DataTable<ExternalDataSourceDataLinks>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
+  resourceusages: EnhancedDataTable<ResourceUsageRecord>;
+  annotations: EnhancedDataTable<AnnotationRecord>;
+  scenarios: EnhancedDataTable<ScenarioRecord>;
+  resourceusagehistory: EnhancedDataTable<ResourceUsageHistoryRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -636,13 +759,14 @@ export type ConcreteRecord =
   | LogRecord
   | SecretRecord
   | WorkspaceSubscriptionRecord
-  | WorkspaceExecutedQueryRecord;
+  | WorkspaceExecutedQueryRecord
+  | ResourceUsageRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
 export type ConcreteDataTable = DataTable<ConcreteRecord>;
 
-export type TableName = keyof ConcreteDataTable;
+export type TableName = keyof Omit<ConcreteDataTable, typeof OBSERVED>;
 
 /* DynamoDB */
 
@@ -653,6 +777,7 @@ export interface DynamoDbQuery {
   ExpressionAttributeNames?: Record<string, string>;
   ExclusiveStartKey?: string;
   FilterExpression?: string;
+  UpdateExpression?: string;
   Limit?: number;
   ConsistentRead?: boolean;
   Select?: 'COUNT' | 'SPECIFIC_ATTRIBUTES';
@@ -685,6 +810,58 @@ export interface DocSyncSnapshotRecord extends TableRecordBase {
   isBackup?: boolean;
 }
 
+export interface ResourceUsageRecord extends TableRecordBase {
+  // Big composite key
+  // /resource_type/sub_type/field_name/[users/workspaces]
+  // /openai/gpt-4-1106/users
+  id: ID;
+  consumption: number;
+
+  // Applicable for `extra credit` plans, where you need to know how
+  // much you can go up to.
+  originalAmount?: number;
+}
+
+export interface ResourceUsageHistoryRecord extends TableRecordBase {
+  // /workspace/{id}
+  resource_uri: string;
+
+  // same as `ResourceUsageRecord` key
+  resourceusage_id: string;
+
+  createdAt: number;
+  consumption: number;
+
+  timePeriod: 'month';
+}
+
+// =================    RESOURCE USAGE    =================
+
+export type ResourceConsumer = 'users' | 'workspaces';
+export type StorageSubtypes = 'images' | 'files';
+export type AiSubtypes = 'gpt-4-1106-preview';
+export type AiFields = 'promptTokensUsed' | 'completionTokensUsed';
+
+export type ResourceTypes = 'openai' | 'storage';
+
+type AiExtraCreditsKeyWithoutID = `openai/extra-credits/null/workspaces`;
+
+export type AiResourceUsageKeyWithoutID =
+  | `openai/${AiSubtypes}/${AiFields}/${ResourceConsumer}`
+  | AiExtraCreditsKeyWithoutID;
+
+export type AiResourceUsageKey = `${AiResourceUsageKeyWithoutID}/${string}`;
+
+export type StorageResourceUsageKeyWithoutID =
+  `storage/${StorageSubtypes}/null/${ResourceConsumer}`;
+
+export type StorageResourceUsageKey =
+  `${StorageResourceUsageKeyWithoutID}/${string}`;
+
+export type ResourceUsageKeys = AiResourceUsageKey | StorageResourceUsageKey;
+
+// =============== END RESOURCE USAGE =====================
+
 export type AllowListRecord = TableRecordBase;
 
 export type SuperAdminUserRecord = TableRecordBase;
@@ -714,6 +891,7 @@ export type WSRequest = import('aws-lambda').APIGatewayProxyEventV2 & {
 export type GraphqlContext = {
   additionalHeaders: Map<string, string>;
   user?: User;
+  anonUser?: AnonUser;
   subscriptionId?: ID;
   connectionId?: ID;
   snapshotName?: string;

@@ -4,7 +4,7 @@ import {
   ELEMENT_DATA_VIEW,
   PlateComponent,
   UserIconKey,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useEditorStylesContext } from '@decipad/react-contexts';
@@ -14,11 +14,13 @@ import {
   DataViewMenu,
   VoidBlock,
 } from '@decipad/ui';
-import { ReactNode, useCallback, useMemo, useState } from 'react';
+import { ReactNode, useMemo } from 'react';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useDataView } from '../../hooks';
 import { DataViewColumnHeader } from '../DataViewColumnHeader';
 import { DataViewData } from '../DataViewData';
+import { getNodeString } from '@udecode/plate-common';
+import { DataViewContextProvider } from '../DataViewContext';
 
 export const DataView: PlateComponent<{ variableName: string }> = ({
   attributes,
@@ -26,8 +28,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
   element,
 }) => {
   assertElementType(element, ELEMENT_DATA_VIEW);
-  const [deleted, setDeleted] = useState(false);
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
 
   const path = useNodePath(element);
   const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'DataView');
@@ -54,13 +55,13 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
   const {
     variableNames,
     tableName,
-    onDelete,
     onVariableNameChange,
     sortedColumns,
     selectedAggregationTypes,
     selectedRoundings,
     onInsertColumn,
     availableColumns,
+    selectedFilters,
   } = useDataView({
     editor,
     element,
@@ -69,10 +70,9 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
 
   const { color: defaultColor } = useEditorStylesContext();
 
-  const onBlockDelete = useCallback(() => {
-    setDeleted(true);
-    onDelete();
-  }, [onDelete]);
+  const isEmpty = useMemo(() => {
+    return getNodeString(element.children[0]).length === 0;
+  }, [element.children]);
 
   const rotate = element.rotate ?? false;
   const headers = useMemo((): ReactNode[] => {
@@ -93,49 +93,67 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     ));
   }, [element.children, rotate, path]);
 
-  return !deleted ? (
+  const data = useMemo(
+    () =>
+      sortedColumns && tableName ? (
+        <DataViewData
+          element={element}
+          tableName={tableName}
+          columns={sortedColumns}
+          aggregationTypes={selectedAggregationTypes}
+          roundings={selectedRoundings}
+          expandedGroups={element.expandedGroups}
+          onChangeExpandedGroups={saveExpandedGroups}
+          rotate={rotate}
+          headers={headers}
+          alternateRotation={element.alternateRotation ?? false}
+          filters={selectedFilters}
+        />
+      ) : null,
+    [
+      element,
+      headers,
+      rotate,
+      saveExpandedGroups,
+      selectedAggregationTypes,
+      selectedFilters,
+      selectedRoundings,
+      sortedColumns,
+      tableName,
+    ]
+  );
+
+  return (
     <DraggableBlock
       element={element}
       blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
-      onDelete={onBlockDelete}
       {...attributes}
     >
-      <UIDataView
-        availableVariableNames={variableNames}
-        variableName={element.varName || ''}
-        onChangeVariableName={onVariableNameChange}
-        onChangeIcon={saveIcon}
-        onChangeColor={saveColor}
-        icon={(element.icon ?? 'TableSmall') as UserIconKey}
-        color={(element.color ?? defaultColor) as AvailableSwatchColor}
-        onRotated={saveRotated}
-        rotate={rotate}
-        alternateRotation={element.alternateRotation ?? false}
-        onChangeAlternateRotation={saveAlternateRotation}
-        data={
-          sortedColumns && tableName ? (
-            <DataViewData
-              tableName={tableName}
-              columns={sortedColumns}
-              aggregationTypes={selectedAggregationTypes}
-              roundings={selectedRoundings}
-              expandedGroups={element.expandedGroups}
-              onChangeExpandedGroups={saveExpandedGroups}
-              rotate={rotate}
-              headers={headers}
-              alternateRotation={element.alternateRotation ?? false}
+      <DataViewContextProvider columns={availableColumns}>
+        <UIDataView
+          availableVariableNames={variableNames}
+          variableName={element.varName || ''}
+          onChangeVariableName={onVariableNameChange}
+          onChangeIcon={saveIcon}
+          onChangeColor={saveColor}
+          empty={isEmpty}
+          icon={(element.icon ?? 'TableSmall') as UserIconKey}
+          color={(element.color ?? defaultColor) as AvailableSwatchColor}
+          onRotated={saveRotated}
+          rotate={rotate}
+          alternateRotation={element.alternateRotation ?? false}
+          onChangeAlternateRotation={saveAlternateRotation}
+          data={data}
+        >
+          {children}
+          <VoidBlock>
+            <DataViewMenu
+              availableColumns={availableColumns}
+              onInsertColumn={onInsertColumn}
             />
-          ) : null
-        }
-      >
-        {children}
-        <VoidBlock>
-          <DataViewMenu
-            availableColumns={availableColumns}
-            onInsertColumn={onInsertColumn}
-          />
-        </VoidBlock>
-      </UIDataView>
+          </VoidBlock>
+        </UIDataView>
+      </DataViewContextProvider>
     </DraggableBlock>
-  ) : null;
+  );
 };

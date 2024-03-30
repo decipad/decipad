@@ -11,7 +11,7 @@ import {
   ELEMENT_DISPLAY,
   PlateComponent,
   UserIconKey,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
@@ -19,6 +19,7 @@ import {
 } from '@decipad/editor-utils';
 import {
   useComputer,
+  useEditorStylesContext,
   useIsEditorReadOnly,
   useResult,
 } from '@decipad/react-contexts';
@@ -47,7 +48,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const userEvents = useContext(ClientEventsContext);
   const readOnly = useIsEditorReadOnly();
 
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const path = useNodePath(element);
 
   const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'Display');
@@ -172,6 +173,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     }
   }, [changeResult, element.blockId, allResults.length, loaded]);
 
+  const { color: defaultColor } = useEditorStylesContext();
+  const { color = defaultColor } = element;
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock
@@ -185,8 +188,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           onChangeFormatting={changeFormatting}
           variant="display"
           readOnly={readOnly}
-          color={element.color as AvailableSwatchColor}
-          element={element}
+          color={color as AvailableSwatchColor}
           lineResult={res}
           formatting={element.formatting as ResultFormatting}
         >
@@ -199,7 +201,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
             lineResult={res}
             result={element.varName}
             readOnly={readOnly}
-            color={element.color as AvailableSwatchColor}
+            color={color as AvailableSwatchColor}
             icon={element.icon as UserIconKey}
             saveIcon={saveIcon}
             saveColor={saveColor}

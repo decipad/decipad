@@ -7,8 +7,12 @@ import { useDataViewLayoutData } from '../../hooks';
 import { DataViewDataGroupElement } from '../DataViewDataGroup';
 import { DataViewTableHeader } from '..';
 import { SmartCell } from '../SmartCell';
+import { usePushDataViewToComputer } from '../../hooks/usePushDataViewToComputer';
+import { DataViewElement, DataViewFilter } from '@decipad/editor-types';
+import { getNodeString } from '@udecode/plate-common';
 
 export interface DataViewLayoutProps {
+  element: DataViewElement;
   tableName: string;
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
@@ -17,6 +21,7 @@ export interface DataViewLayoutProps {
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
   rotate: boolean;
   headers: ReactNode[];
+  filters: Array<DataViewFilter | undefined>;
 }
 
 const MAX_PAGE_SIZE = 60;
@@ -29,6 +34,7 @@ const paginationWrapperStyles = css({
 });
 
 export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
+  element,
   tableName,
   columns,
   aggregationTypes,
@@ -37,6 +43,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   onChangeExpandedGroups,
   rotate,
   headers,
+  filters,
 }: DataViewLayoutProps) => {
   const groups = useDataViewLayoutData({
     tableName,
@@ -47,6 +54,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     includeTotal: true,
     preventExpansion: rotate,
     rotate,
+    filters,
   });
 
   const [page, setPage] = useState(1);
@@ -99,6 +107,17 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     [groups]
   );
 
+  const dataViewName = getNodeString(element.children[0].children[0]);
+
+  usePushDataViewToComputer({
+    element,
+    groups,
+    dataViewName,
+    tableName,
+    aggregationTypes,
+    roundings,
+  });
+
   return (
     <>
       {table.map((row, index) => {
@@ -113,14 +132,14 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
             rotate={rotate}
           >
             {rotate && headers[index]}
-            {row.map((element, elementIndex) => (
+            {row.map((cell, cellIndex) => (
               <DataViewDataGroupElement
-                key={`${table.indexOf(row)}-${index}-${elementIndex}}`}
+                key={`${table.indexOf(row)}-${index}-${cellIndex}}`}
                 index={index}
                 tableName={tableName}
-                element={element}
+                element={cell}
                 roundings={roundings}
-                aggregationType={aggregationTypes[element.columnIndex]}
+                aggregationType={aggregationTypes[cell.columnIndex]}
                 Header={DataViewTableHeader}
                 SmartCell={SmartCell}
                 isFullWidthRow={row.length === maxCols}

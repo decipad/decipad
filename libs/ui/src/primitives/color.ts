@@ -1,14 +1,6 @@
 /* eslint-disable no-bitwise */
-interface Color {
-  readonly red: number;
-  readonly green: number;
-  readonly blue: number;
-}
+import { OpaqueColor, TransparentColor } from '@decipad/utils';
 
-export interface OpaqueColor extends Color {
-  readonly rgb: string;
-  readonly hex: string;
-}
 export function color(red: number, green: number, blue: number): OpaqueColor {
   return {
     red,
@@ -49,9 +41,6 @@ export function opaqueColorToHex(
   )}${componentToHex(clr.blue)}`;
 }
 
-export interface TransparentColor extends Color {
-  readonly rgba: string;
-}
 // Only list the few opacities we use here so that
 // we do not end up with all kinds of similar but not identical transparent colors.
 export type Opacity =
@@ -104,6 +93,30 @@ export function transparencyHex(hexColor: string, opacity: Opacity): string {
   const b = parsedHex & 255;
 
   return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+}
+
+export function darkenHex(hex: string, amount: number): string {
+  if (hex.length !== 7) {
+    throw new Error(
+      `Hex color doesn't contain 7 chracters (1 for #, 6 for digits), got: ${hex}`
+    );
+  }
+
+  const clamped = Math.max(0, Math.min(1, amount));
+
+  let r = parseInt(hex.slice(1, 3), 16);
+  let g = parseInt(hex.slice(3, 5), 16);
+  let b = parseInt(hex.slice(5, 7), 16);
+
+  r = Math.round(r * (1 - clamped));
+  g = Math.round(g * (1 - clamped));
+  b = Math.round(b * (1 - clamped));
+
+  const rHex = r.toString(16).padStart(2, '0');
+  const gHex = g.toString(16).padStart(2, '0');
+  const bHex = b.toString(16).padStart(2, '0');
+
+  return `#${rHex}${gHex}${bHex}`;
 }
 
 //

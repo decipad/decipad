@@ -1,5 +1,7 @@
+// eslint-disable-next-line no-restricted-imports
+import { type AST } from '@decipad/language';
 import { dequal } from '@decipad/utils';
-import { AST, ProgramBlock } from '..';
+import { ProgramBlock } from '..';
 
 type Arg = AST.Node['args'][number];
 const areArgsEqual = (a: Arg, b: Arg) => {
@@ -7,6 +9,7 @@ const areArgsEqual = (a: Arg, b: Arg) => {
     return b == null;
   }
   const typeOfA = typeof a;
+  // eslint-disable-next-line valid-typeof
   if (typeOfA !== typeof b) {
     return false;
   }

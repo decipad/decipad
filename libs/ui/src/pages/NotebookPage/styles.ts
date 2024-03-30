@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { css } from '@emotion/react';
 import {
   cssVar,
   mediumShadow,
@@ -6,26 +7,23 @@ import {
   tabletScreenQuery,
 } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
+import { SidebarComponent } from '@decipad/react-contexts';
 
 // needed for screenshot testing
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
-interface IsEmbed {
-  isEmbed: boolean;
-}
-
-const SIDEBAR_WIDTH = '320px';
+export const SIDEBAR_WIDTH = '320px';
 const ASSISTANT_WIDTH = '640px';
+const HEADER_HEIGHT = '64px';
 
 /**
  * Used to wrap everything inside the app.
  */
-export const AppWrapper = styled.div<IsEmbed>((props) => ({
+export const AppWrapper = styled.div<{ isEmbed: boolean }>((props) => ({
   width: '100%',
   overflow: 'hidden',
   display: 'flex',
   flexDirection: 'column',
-  height: '100vh',
   ...(!isE2E &&
     props.isEmbed && {
       border: `1px solid ${cssVar('borderDefault')}`,
@@ -37,50 +35,72 @@ export const AppWrapper = styled.div<IsEmbed>((props) => ({
   }),
 
   '& > header': {
-    height: '64px',
+    position: 'fixed',
+    height: HEADER_HEIGHT,
     width: '100%',
-    padding: '0 32px',
+    padding: '0px 32px',
     backgroundColor: cssVar('backgroundAccent'),
     display: 'flex',
     alignItems: 'center',
+    zIndex: 50,
+
+    [smallScreenQuery]: {
+      padding: '4px 8px 0px',
+    },
   },
 }));
 
 /**
  * Used to wrap the editor + sidebar
  */
-export const MainWrapper = styled.main<IsEmbed>((props) => ({
-  // min-height: 0 is very important
-  // See: https://stackoverflow.com/questions/30861247/flexbox-children-does-not-respect-height-of-parent-with-flex-direction-column
-  minHeight: '0px',
-  height: '100%',
-  width: '100%',
-  display: 'flex',
-  justifyContent: 'flex-end',
-  backgroundColor: cssVar('backgroundAccent'),
-  padding: '0px 24px 4px',
-  gap: '24px',
+export const MainWrapper = styled.main<{ isEmbed: boolean; hasTabs: boolean }>(
+  (props) => ({
+    // min-height: 0 is very important
+    // See: https://stackoverflow.com/questions/30861247/flexbox-children-does-not-respect-height-of-parent-with-flex-direction-column
+    minHeight: '0px',
+    height: '100%',
+    width: '100%',
+    display: 'flex',
+    justifyContent: 'flex-end',
+    backgroundColor: cssVar('backgroundAccent'),
+    padding: '0px 24px 4px',
+    gap: '24px',
+    marginTop: HEADER_HEIGHT,
+    [tabletScreenQuery]: {
+      gap: 0,
+    },
+    [smallScreenQuery]: {
+      padding: '0px 4px 12px',
+      ...(props.hasTabs && {
+        paddingBottom: '0px',
+      }),
+    },
+  })
+);
 
-  /* Embed conditional styles */
-  ...(props.isEmbed && {
-    padding: '0px',
-  }),
-}));
+type ArticleWrapperProps = {
+  isEmbed: boolean;
+};
 
-type ArticleWrapperProps = IsEmbed & {
-  isSidebarOpen: boolean;
-  isAssistantOpen: boolean;
+const ComponentWidths: Record<
+  SidebarComponent,
+  { default: string; tablet?: string; mobile?: string }
+> = {
+  'default-sidebar': { default: SIDEBAR_WIDTH },
+  publishing: { default: SIDEBAR_WIDTH },
+  ai: { default: ASSISTANT_WIDTH },
+  closed: { default: '0px' },
+  annotations: { default: SIDEBAR_WIDTH, tablet: '0px' },
 };
 
 export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   position: 'relative',
+  minWidth: '0px',
+  // min-width: 0 is very important
+  // See: https://stackoverflow.com/questions/30861247/flexbox-children-does-not-respect-height-of-parent-with-flex-direction-column
   backgroundColor: cssVar('backgroundHeavy'),
   height: '100%',
-  width: props.isSidebarOpen
-    ? `calc(100% - ${SIDEBAR_WIDTH})`
-    : props.isAssistantOpen
-    ? `calc(100% - ${ASSISTANT_WIDTH})`
-    : '100%',
+  width: '100%',
   borderRadius: '16px',
   display: 'flex',
   flexDirection: 'column',
@@ -104,42 +124,99 @@ export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
   height: '100%',
   overflowX: 'hidden',
   [smallScreenQuery]: {
-    padding: '12px 24px',
+    padding: '16px',
   },
 });
 
+type Position = 'left' | 'right';
+
+export const BorderRadiusWrapper = styled.div<{
+  position: Position;
+  offset?: number;
+}>`
+  display: ${({ offset }) => (offset === null ? 'none' : 'block')};
+  background-color: ${cssVar('backgroundAccent')};
+  width: 16px;
+  height: 16px;
+  position: fixed;
+  top: ${HEADER_HEIGHT};
+  ${({ position, offset }) =>
+    position === 'left'
+      ? css`
+          left: ${offset}px;
+          &:before {
+            border-top-left-radius: 16px;
+          }
+        `
+      : css`
+          left: ${offset}px;
+          &:before {
+            border-top-right-radius: 16px;
+          }
+        `}
+  &:before {
+    display: block;
+    content: '';
+    background-color: ${cssVar('backgroundMain')};
+    width: 16px;
+    height: 16px;
+    z-index: 1;
+  }
+`;
+
 interface AsideWrapperProps {
-  readonly isSidebarOpen: boolean;
-  readonly isAssistantOpen: boolean;
+  readonly sidebarComponent: SidebarComponent;
 }
 
-export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
-  position: 'relative',
-  marginRight: '-24px',
-  display: 'flex',
-  justifyContent: 'flex-end',
-  overflowY: 'auto',
-  flexShrink: 0,
-  flexBasis: props.isSidebarOpen
-    ? SIDEBAR_WIDTH
-    : props.isAssistantOpen
-    ? ASSISTANT_WIDTH
-    : '0px',
-  height: '100%',
-  paddingBottom: 12,
-  borderRadius: '16px 0px 0px 16px',
-  zIndex: 40,
-
-  [smallScreenQuery]: {
-    display: 'none',
-  },
-  [tabletScreenQuery]: {
-    position: 'fixed',
-    // this is an offset to account for the header and bottom margin
-    height: 'calc(100vh - 80px)',
-    border: `solid 1px ${cssVar('borderDefault')}`,
-    borderRight: 'none',
-    boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
-    padding: 0,
-  },
-}));
+export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
+  return {
+    position: 'relative',
+    display: 'flex',
+    justifyContent: 'flex-end',
+    overflowY: 'auto',
+    flexShrink: 0,
+    width: ComponentWidths[props.sidebarComponent].default,
+    height: 'calc(100% - 12px)',
+    borderRadius: '16px',
+    zIndex: 40,
+    overflow: 'visible',
+    '& > :first-child': css({
+      maxHeight: 'calc(100vh - 80px)',
+      position: props.sidebarComponent === 'annotations' ? 'static' : 'fixed',
+      width: ComponentWidths[props.sidebarComponent].default,
+      height: props.sidebarComponent === 'publishing' ? 'auto' : '100%',
+    }),
+    [smallScreenQuery]: {
+      display: 'none',
+    },
+    [tabletScreenQuery]: {
+      background: cssVar('backgroundMain'),
+      position: props.sidebarComponent === 'annotations' ? 'static' : 'fixed',
+      ...(ComponentWidths[props.sidebarComponent].tablet && {
+        width: ComponentWidths[props.sidebarComponent].tablet,
+      }),
+      '& > :first-child': {
+        position: 'static',
+      },
+      ...(props.sidebarComponent === 'annotations' && {
+        left: -60,
+        position: 'relative',
+        '& > :first-child': {
+          position: 'fixed',
+          right: -30,
+          width: 'fit-content',
+        },
+      }),
+      // this is an offset to account for the header and bottom margin
+      height:
+        props.sidebarComponent === 'publishing' ||
+        props.sidebarComponent === 'annotations'
+          ? 'fit-content'
+          : 'calc(100vh - 80px)',
+      border: `solid 1px ${cssVar('borderDefault')}`,
+      borderRight: 'none',
+      boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
+      padding: 0,
+    },
+  };
+});

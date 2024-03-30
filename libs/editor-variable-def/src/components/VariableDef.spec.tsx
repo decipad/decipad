@@ -10,6 +10,7 @@ import {
   createPlateEditor,
   createPlugins,
   Plate,
+  PlateContent,
   PlateEditor,
   PlatePlugin,
   PlateProps,
@@ -18,9 +19,10 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { VariableDef } from './VariableDef';
 import { BrowserRouter } from 'react-router-dom';
+import { AnnotationsContext } from '@decipad/react-contexts';
 
 describe('Variable def expression element', () => {
-  let plateProps: PlateProps;
+  let plateProps: Omit<PlateProps, 'children'>;
   let editor: PlateEditor;
   let wrapper: React.FC<
     React.PropsWithChildren<React.PropsWithChildren<unknown>>
@@ -34,7 +36,6 @@ describe('Variable def expression element', () => {
     const plugins = createPlugins([inputPlugin]);
     plateProps = {
       plugins,
-      editableProps: { scrollSelectionIntoView: noop },
       initialValue: [
         {
           type: 'foo',
@@ -61,16 +62,31 @@ describe('Variable def expression element', () => {
     });
 
     wrapper = ({ children }) => (
-      <DndProvider backend={HTML5Backend}>
-        <BrowserRouter>{children}</BrowserRouter>
-      </DndProvider>
+      <AnnotationsContext.Provider
+        value={{
+          annotations: [],
+          articleRef: { current: null },
+          scenarioId: null,
+          expandedBlockId: null,
+          setExpandedBlockId: () => {},
+        }}
+      >
+        <DndProvider backend={HTML5Backend}>
+          <BrowserRouter>{children}</BrowserRouter>
+        </DndProvider>
+      </AnnotationsContext.Provider>
     );
   });
 
   it('renders the element properties', () => {
-    const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
-      wrapper,
-    });
+    const { getByText } = render(
+      <Plate {...plateProps} editor={editor}>
+        <PlateContent scrollSelectionIntoView={noop} />
+      </Plate>,
+      {
+        wrapper,
+      }
+    );
 
     expect(getByText('var')).toBeVisible();
     expect(getByText('10')).toBeVisible();
@@ -78,7 +94,7 @@ describe('Variable def expression element', () => {
 });
 
 describe('Variable def slider element', () => {
-  let plateProps: PlateProps;
+  let plateProps: Omit<PlateProps, 'children'>;
   let editor: PlateEditor;
   let wrapper: React.FC<
     React.PropsWithChildren<React.PropsWithChildren<unknown>>
@@ -92,7 +108,6 @@ describe('Variable def slider element', () => {
     const plugins = createPlugins([inputPlugin]);
     plateProps = {
       plugins,
-      editableProps: { scrollSelectionIntoView: noop },
       initialValue: [
         {
           type: ELEMENT_VARIABLE_DEF,
@@ -123,16 +138,31 @@ describe('Variable def slider element', () => {
     });
 
     wrapper = ({ children }) => (
-      <DndProvider backend={HTML5Backend}>
-        <BrowserRouter>{children}</BrowserRouter>
-      </DndProvider>
+      <AnnotationsContext.Provider
+        value={{
+          annotations: [],
+          articleRef: { current: null },
+          scenarioId: null,
+          expandedBlockId: null,
+          setExpandedBlockId: () => {},
+        }}
+      >
+        <DndProvider backend={HTML5Backend}>
+          <BrowserRouter>{children}</BrowserRouter>
+        </DndProvider>
+      </AnnotationsContext.Provider>
     );
   });
 
   it('renders the element properties', () => {
-    const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
-      wrapper,
-    });
+    const { getByText } = render(
+      <Plate {...plateProps} editor={editor}>
+        <PlateContent scrollSelectionIntoView={noop} />
+      </Plate>,
+      {
+        wrapper,
+      }
+    );
 
     expect(getByText('var')).toBeVisible();
   });

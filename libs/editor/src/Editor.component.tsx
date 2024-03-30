@@ -6,24 +6,36 @@ import {
 import { Integrations } from '@decipad/editor-integrations';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import {
+  CategoriesContextProvider,
   EditorBlockParentRefProvider,
   EditorReadOnlyContext,
+  useComputer,
 } from '@decipad/react-contexts';
-import { useWindowListener, useCanUseDom } from '@decipad/react-utils';
-import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
+import { useCanUseDom, useWindowListener } from '@decipad/react-utils';
+import { EditorLayout, EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
-import { Plate } from '@udecode/plate-common';
-import { EditorLayout } from 'libs/ui/src/atoms';
-import { ReactNode, RefObject, useCallback, useContext, useRef } from 'react';
+import { Plate, PlateContent } from '@udecode/plate-common';
+import {
+  FC,
+  PropsWithChildren,
+  ReactNode,
+  RefObject,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { BaseEditor, Scrubber, Editor as SlateEditor } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { useDebouncedCallback } from 'use-debounce';
 import { EditorChangeContext } from '../../react-contexts/src/editor-change';
 import { CursorOverlay, RemoteAvatarOverlay, Tooltip } from './components';
 import { DndPreview } from './components/DndPreview/DndPreview';
 import { useAutoAnimate } from './hooks';
-import { useWriteLock } from './utils/useWriteLock';
-import { Scrubber } from 'slate';
 import { editorOnCopy } from './utils/editorOnCopy';
+import { editorOnPaste } from './utils/editorOnPaste';
+import { useWriteLock } from './utils/useWriteLock';
 
 export interface EditorProps {
   notebookId: string;
@@ -32,7 +44,6 @@ export interface EditorProps {
   readOnly: boolean;
   editor?: MyEditor;
   children?: ReactNode;
-  tabIndex: number;
   titleEditor: JSX.Element;
 }
 
@@ -50,19 +61,17 @@ Scrubber.setScrubber((key, value) => {
 
 const InsidePlate = ({
   containerRef,
-  tabIndex,
   children,
 }: EditorProps & {
   containerRef: RefObject<HTMLDivElement>;
-  tabIndex: number;
 }) => (
   <>
     <Tooltip />
     <ErrorBoundary fallback={<></>}>
-      <CursorOverlay containerRef={containerRef} tabIndex={tabIndex} />
+      <CursorOverlay containerRef={containerRef} />
     </ErrorBoundary>
     <ErrorBoundary fallback={<></>}>
-      <RemoteAvatarOverlay containerRef={containerRef} tabIndex={tabIndex} />
+      <RemoteAvatarOverlay containerRef={containerRef} />
     </ErrorBoundary>
     <ErrorBoundary fallback={<></>}>
       <DndPreview />
@@ -71,14 +80,33 @@ const InsidePlate = ({
   </>
 );
 
-/**
- * TODO: remove Plate.id after plate patch
- */
-export const Editor = (props: EditorProps) => {
-  const { editor, readOnly, workspaceId, notebookId } = props;
+export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
+  const { editor, readOnly, workspaceId, notebookId, children } = props;
 
-  // Cursor remote presence
-  // useCursors(editor);
+  //
+  // It's important we don't run this in a useEffect.
+  // Because, React will render before the useEffect can run.
+  // At which point we will crash if the children make any assumptions.
+  //
+  // Like this, we can run normalizations on load.
+  // And this component will no re-render when user is simply editing.
+  //
+  if (editor != null) {
+    SlateEditor.normalize(editor as BaseEditor, { force: true });
+  }
+
+  //
+  // Why do we need this?
+  // - When you update `editor`, the component doesnt change state,
+  // - because as react sees it, nothing much changed. So it will not re-render
+  // - the children.
+  //
+  // Like this, we can tell react that it really is a new component.
+  //
+  const [key, setKey] = useState(0);
+  useEffect(() => {
+    setKey((k) => k + 1);
+  }, [editor]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const changeSubject = useContext(EditorChangeContext);
@@ -92,6 +120,7 @@ export const Editor = (props: EditorProps) => {
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
   const { onRefChange } = useAutoAnimate();
+  const computer = useComputer();
 
   // When in read-mode, disallow any kind of drag & drop.
   useWindowListener(
@@ -120,35 +149,46 @@ export const Editor = (props: EditorProps) => {
     >
       <LoadingFilter loading={isWritingLocked}>
         <EditorBlockParentRefProvider onRefChange={onRefChange}>
-          <EditorLayout>
-            {props.titleEditor}
-            <div ref={containerRef}>
-              <BlockLengthSynchronizationProvider editor={editor}>
-                <TeleportEditor editor={editor}>
-                  <Plate<MyValue>
-                    editor={editor}
-                    onChange={onChange}
-                    readOnly={
-                      // Only respect write locks here and not the readOnly prop.
-                      // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
-                      // The rest are controlled via EditorReadOnlyContext.
-                      isWritingLocked
-                    }
-                    disableCorePlugins={{
-                      history: true,
-                    }}
-                    editableProps={{
-                      onCopy: (e) => editorOnCopy(e, editor),
-                    }}
-                  >
-                    <InsidePlate {...props} containerRef={containerRef} />
-                    <UploadFile notebookId={notebookId} />
-                    <Integrations workspaceId={workspaceId} />
-                  </Plate>
-                </TeleportEditor>
-              </BlockLengthSynchronizationProvider>
-            </div>
-          </EditorLayout>
+          <CategoriesContextProvider>
+            <EditorLayout>
+              {props.titleEditor}
+              <div ref={containerRef}>
+                <BlockLengthSynchronizationProvider editor={editor}>
+                  <TeleportEditor editor={editor}>
+                    <Plate<MyValue>
+                      key={key}
+                      editor={editor}
+                      onChange={onChange}
+                      readOnly={
+                        // Only respect write locks here and not the readOnly prop.
+                        // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
+                        // The rest are controlled via EditorReadOnlyContext.
+                        isWritingLocked
+                      }
+                      disableCorePlugins={{
+                        history: true,
+                      }}
+                    >
+                      <PlateContent
+                        onCopy={(e) => editorOnCopy(e, editor)}
+                        onPaste={(e) => editorOnPaste(e, editor, computer)}
+                      />
+                      <InsidePlate
+                        {...props}
+                        containerRef={containerRef}
+                        children={children}
+                      />
+                      <UploadFile
+                        workspaceId={workspaceId || ''}
+                        notebookId={notebookId}
+                      />
+                      <Integrations workspaceId={workspaceId} />
+                    </Plate>
+                  </TeleportEditor>
+                </BlockLengthSynchronizationProvider>
+              </div>
+            </EditorLayout>
+          </CategoriesContextProvider>
         </EditorBlockParentRefProvider>
       </LoadingFilter>
     </EditorReadOnlyContext.Provider>

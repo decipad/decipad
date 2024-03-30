@@ -11,6 +11,7 @@ import {
   dark700,
   dark800,
   offBlack,
+  offWhite,
   red600,
   red700,
   red800,
@@ -39,6 +40,7 @@ export const theme: CssVariables = {
   backgroundSubdued: dark600.hex,
   backgroundDefault: dark600.hex,
   backgroundHeavy: dark600.hex,
+  backgroundHeavier: dark500.hex,
 
   borderSubdued: dark500.hex,
   borderDefault: dark500.hex,
@@ -66,7 +68,7 @@ export const theme: CssVariables = {
   stateWarningIconOutline: yellow800.hex,
 
   stateOkBackground: brand700.hex,
-  stateOkText: offBlack.hex,
+  stateOkText: offWhite.hex,
   stateOkIconBackground: brand600.hex,
   stateOkIconOutline: brand800.hex,
 
@@ -76,4 +78,6 @@ export const theme: CssVariables = {
   stateNeutralIconOutline: dark600.hex,
 
   editorWidth: '100vw',
+
+  focusOutline: teal700.hex,
 };

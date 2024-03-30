@@ -1,5 +1,5 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { SerializedType } from '@decipad/computer';
+import { type SerializedType } from '@decipad/remote-computer';
 import {
   DraggableBlock,
   useDragAndDropGetAxis,
@@ -12,7 +12,7 @@ import {
   PlateComponent,
   VariableDropdownElement,
   VariableSliderElement,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
@@ -38,7 +38,7 @@ export const VariableDef: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_VARIABLE_DEF);
 
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const readOnly = useIsEditorReadOnly();
   const userEvents = useContext(ClientEventsContext);
   const path = useNodePath(element);
@@ -125,8 +125,12 @@ export const VariableDef: PlateComponent = ({
       if (textPath) {
         mutateText(editor, textPath)(value?.toString() ?? '');
       }
+
+      if (element.variant === 'date') {
+        editor.deselect();
+      }
     },
-    [editor, secondChild]
+    [editor, element.variant, secondChild]
   );
 
   const isHorizontal = isDragAndDropHorizontal(false, editor, path);
@@ -185,7 +189,6 @@ export const VariableDef: PlateComponent = ({
               ? element.children[1].smartSelection
               : false
           }
-          element={element}
         >
           {children}
         </VariableEditor>

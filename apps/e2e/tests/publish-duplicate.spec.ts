@@ -1,6 +1,9 @@
+/* eslint-disable playwright/valid-describe-callback */
+/* eslint-disable playwright/valid-title */
 import { expect, test } from './manager/decipad-tests';
 import { keyPress, editorLocator } from '../utils/page/Editor';
-import { Timeouts, getWorkspaces } from '../utils/src';
+import { Timeouts, getWorkspaces, timeout } from '../utils/src';
+import oldNotebookJson from '../__fixtures__/011-old-notebook-json.json';
 
 import {
   duplicatePad,
@@ -9,12 +12,14 @@ import {
   getPadList,
   navigateToWorkspacePage,
 } from '../utils/page/Workspace';
-import { timeout } from '@decipad/utils';
 
 const someText = 'Some text to show in the editor';
 const moreText = 'Should work even with some delay';
 const justOneMore = 'One more time we gonna celibate';
 const unpublishedParagraph = 'This paragraph isnt published';
+
+// tests on this file can't be ran in paparell, make them flaky, might be related to the workspace reuse
+test.describe.configure({ mode: 'serial' });
 
 test('publish notebook, check logged out reader + logged in duplication', async ({
   testUser,
@@ -104,7 +109,7 @@ test('publish notebook, check logged out reader + logged in duplication', async 
   await test.step('re-publish notebook', async () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUserPage.waitForTimeout(Timeouts.syncDelay);
-    await testUserPage.getByRole('button').getByText('Share').click();
+
     await testUserPage.getByTestId('publish-changes').click();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUserPage.waitForTimeout(Timeouts.syncDelay);
@@ -122,6 +127,19 @@ test('publish notebook, check logged out reader + logged in duplication', async 
     await expect(testUserPage.getByText('Share with new changes')).toHaveCount(
       0
     );
+  });
+
+  await test.step('create new table then republish', async () => {
+    await testUser.notebook.createTab('Published Tab');
+    await testUser.page.getByTestId('publish-changes').click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUserPage.waitForTimeout(Timeouts.syncDelay);
+  });
+
+  await test.step('[unregisteredUser] see the new tab', async () => {
+    await unregisteredUserPage.goto(sharedPageLocation!);
+    await unregisteredUserNotebook.waitForEditorToLoad();
+    await expect(unregisteredUserPage.getByText('Published Tab')).toBeVisible();
   });
 });
 
@@ -160,8 +178,10 @@ test('duplicating only the published changes', async ({
   });
 
   await test.step('add paragraph but dont publish (and checks the unpublished notification)', async () => {
+    await testUserNotebook.focusOnBody(-1);
+
     await testUserPage.keyboard.type(unpublishedParagraph);
-    await expect(testUserNotebook.notebookParagraph.nth(2)).toHaveText(
+    await expect(testUserNotebook.notebookParagraph.nth(-2)).toHaveText(
       unpublishedParagraph
     );
     await expect(testUserNotebook.republishNotification).toBeVisible();
@@ -240,6 +260,8 @@ test('duplicate in workspace with single workspace', async ({
     await page.getByTestId('notebook-title').click();
     await expect(page.getByText('this is the third paragraph')).toBeVisible();
     await expect(page.getByTestId('paragraph-wrapper')).toHaveCount(4);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.redirectDelay);
     await page.getByTestId('go-to-workspace').click();
   });
 
@@ -362,10 +384,32 @@ test('duplicate in workspace with multiple workspaces', async ({
   });
 
   await test.step('new notebook', async () => {
-    await randomFreeUser.newNotebook.click();
+    await randomFreeUser.workspace.newNotebook.click();
     await notebook.waitForEditorToLoad();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.redirectDelay);
     await page.getByTestId('go-to-workspace').click();
     expect(page.url()).toMatch(/\/w\/[^/]+/);
+  });
+
+  await test.step('check new notebook date', async () => {
+    await randomFreeUser.workspace.ellipsisSelector(0);
+    const currentDate = new Date();
+    const day = currentDate.getDate();
+    const month = currentDate.toLocaleString('default', { month: 'short' });
+    const year = currentDate.getFullYear();
+    const formattedDate = `Created: ${day} ${month} ${year}`;
+
+    // checks menu has the notebook creation date
+    await expect(async () => {
+      expect(notebook.page.getByText(formattedDate)).toBeTruthy();
+    }).toPass();
+
+    // checks the menu closed by pressing esc
+    await expect(async () => {
+      await notebook.page.keyboard.press('Escape');
+      await expect(notebook.page.getByText(formattedDate)).toBeHidden();
+    }).toPass();
   });
 
   await test.step('duplicate notebook to same workspace', async () => {
@@ -400,13 +444,15 @@ test('duplicate inside notebook with single workspace', async ({
     currentDate.toString() + Math.round(Math.random() * 10000);
   await randomFreeUserNotebook.updateNotebookTitle(notebookTitle);
   await randomFreeUserNotebook.duplicate();
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await randomFreeUserPage.waitForTimeout(Timeouts.redirectDelay);
   await randomFreeUserPage.getByTestId('go-to-workspace').click();
   await expect(
     randomFreeUserPage.getByText(`Copy of ${notebookTitle}`)
   ).toBeVisible();
 });
 
-test('duplicate inside notebook with multiple workspaces ', async ({
+test('duplicate inside notebook with multiple workspaces', async ({
   randomFreeUser,
 }) => {
   test.slow();
@@ -420,6 +466,8 @@ test('duplicate inside notebook with multiple workspaces ', async ({
 
   await test.step('create new workspace', async () => {
     notebookUrl = randomFreeUserPage.url();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await randomFreeUserPage.waitForTimeout(Timeouts.redirectDelay);
     await randomFreeUserPage.getByTestId('go-to-workspace').click();
     await randomFreeUserPage.getByTestId('workspace-selector-button').click();
     await randomFreeUserPage.getByTestId('create-workspace-button').click();
@@ -457,11 +505,21 @@ test('check collaborator duplicate single workspace', async ({
   test.slow();
   const { page: randomFreeUserPage, notebook: randomFreeUserNotebook } =
     randomFreeUser;
-  const { page: testUserPage, notebook: testUserNotebook } = testUser;
+  const {
+    page: testUserPage,
+    notebook: testUserNotebook,
+    workspace: testUserWorkspace,
+  } = testUser;
   const currentDate = new Date().getTime();
   const notebookTitle =
     currentDate.toString() + Math.round(Math.random() * 10000);
   let notebookURL = '';
+
+  await test.step('create team workspace, so you can invite collaborators', async () => {
+    await testUserPage.goto('/');
+    await testUserWorkspace.newWorkspaceWithPlan('team');
+    await testUserWorkspace.clickNewPadButton();
+  });
 
   await test.step('create notebook', async () => {
     await testUserNotebook.updateNotebookTitle(notebookTitle);
@@ -498,7 +556,11 @@ test('check collaborator duplicate mulpliple workspaces', async ({
     notebook: randomFreeUserNotebook,
     workspace: randomFreeUserWorkspace,
   } = anotherTestUser;
-  const { page: testUserPage, notebook: testUserNotebook } = testUser;
+  const {
+    page: testUserPage,
+    notebook: testUserNotebook,
+    workspace: testUserWorkspace,
+  } = testUser;
   const currentDate = new Date().getTime();
   const notebookTitle =
     currentDate.toString() + Math.round(Math.random() * 10000);
@@ -506,10 +568,16 @@ test('check collaborator duplicate mulpliple workspaces', async ({
   let newWorkspaceURL = '';
   const NewWorkspaceName = `New workspace${Math.round(Math.random() * 10000)}`;
 
+  await test.step('create team workspace, so you can invite collaborators', async () => {
+    await testUserPage.goto('/');
+    await testUserWorkspace.newWorkspaceWithPlan('team');
+    await testUserWorkspace.clickNewPadButton();
+  });
+
   await test.step('create notebook and invite [randomFreeUser] to collaborate', async () => {
     await testUserNotebook.updateNotebookTitle(notebookTitle);
     notebookURL = testUserPage.url();
-    await testUserNotebook.inviteNotebookCollaborator(anotherTestUser.email);
+    await testUserNotebook.inviteUser(anotherTestUser.email, 'collaborator');
   });
 
   await test.step('[randomFreeUser] create new workspace to duplicate shared notebook', async () => {
@@ -523,6 +591,209 @@ test('check collaborator duplicate mulpliple workspaces', async ({
     await randomFreeUserPage.goto(newWorkspaceURL);
     await expect(
       randomFreeUserPage.getByText(`${notebookTitle}`)
+    ).toBeVisible();
+  });
+});
+
+test('reader can load notebook where the first tab is hidden @tabs', async ({
+  testUser,
+  unregisteredUser,
+}) => {
+  const { notebook: testUserNotebook } = testUser;
+  const { page: unregisteredUserPage, notebook: unregisteredUserNotebook } =
+    unregisteredUser;
+  let sharedPageLocation: string;
+  const notebookName = 'Check Redirects';
+
+  await test.step('publish notebook with first tab hidden', async () => {
+    await testUserNotebook.updateNotebookTitle(notebookName);
+    await testUserNotebook.createTabs(['Tab 2', 'Tab 3']);
+    expect(await testUserNotebook.getTabNames()).toEqual([
+      'New Tab',
+      'Tab 2',
+      'Tab 3',
+    ]);
+    await testUserNotebook.hideTab('New Tab');
+    sharedPageLocation = await testUser.notebook.publishNotebook();
+  });
+
+  await test.step('[unregisteredUser] can navigate to notebook with first tab hidden', async () => {
+    await unregisteredUserPage.goto(sharedPageLocation!);
+    await unregisteredUserNotebook.waitForEditorToLoad();
+    await unregisteredUserNotebook.checkNotebookTitle(notebookName);
+    await unregisteredUserPage.getByText('Try Decipad').waitFor();
+    expect(await unregisteredUserNotebook.getTabNames()).toEqual([
+      'Tab 2',
+      'Tab 3',
+    ]);
+    await unregisteredUserPage.reload();
+    await unregisteredUserNotebook.checkNotebookTitle(notebookName);
+  });
+});
+
+test('reader can load notebook with link to deleted tab @tabs', async ({
+  testUser,
+  unregisteredUser,
+}) => {
+  const { page: testUserPage, notebook: testUserNotebook } = testUser;
+  const { page: unregisteredUserPage, notebook: unregisteredUserNotebook } =
+    unregisteredUser;
+  let notebookDeletedTabLink: string;
+  const notebookName = 'Check deleted tab redirects';
+
+  await test.step('publish notebook with first tab hidden', async () => {
+    await testUserNotebook.updateNotebookTitle(notebookName);
+    await testUserNotebook.createTabs(['Tab 2', 'Tab 3']);
+    expect(await testUserNotebook.getTabNames()).toEqual([
+      'New Tab',
+      'Tab 2',
+      'Tab 3',
+    ]);
+    await testUserNotebook.selectTab('Tab 2');
+    // publish and get link from tab that will be deleted
+    notebookDeletedTabLink = testUserPage.url();
+    await testUserNotebook.deleteTab('Tab 2');
+    await testUser.notebook.publishNotebook();
+  });
+
+  await test.step('[unregisteredUser] can navigate to notebook link of deleted tab', async () => {
+    await unregisteredUserPage.goto(notebookDeletedTabLink!);
+    await unregisteredUserNotebook.waitForEditorToLoad();
+    await unregisteredUserNotebook.checkNotebookTitle(notebookName);
+    await unregisteredUserPage.getByText('Try Decipad').waitFor();
+    expect(await unregisteredUserNotebook.getTabNames()).toEqual([
+      'New Tab',
+      'Tab 3',
+    ]);
+    await unregisteredUserPage.reload();
+    await unregisteredUserNotebook.checkNotebookTitle(notebookName);
+  });
+});
+
+test('checks big notebooks dont have issues publishing', async ({
+  testUser,
+}) => {
+  const { page, notebook } = testUser;
+  await testUser.importNotebook(oldNotebookJson);
+  await testUser.notebook.waitForEditorToLoad();
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.chartsDelay + Timeouts.computerDelay);
+  await notebook.publishNotebook();
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.computerDelay);
+  await expect(
+    page.getByTestId('publish-changes'),
+    'Publish changes button is visible after publishing notebook for the first time and no edits'
+  ).toBeHidden();
+  await expect(
+    notebook.republishNotification,
+    'Publish changes notification is visible after publishing notebook for the first time and no edits'
+  ).toBeHidden();
+  await page.reload();
+  await notebook.waitForEditorToLoad();
+  await expect(
+    page.getByTestId('publish-changes'),
+    'Publish changes button is visible after publishing notebook for the first time and no edits'
+  ).toBeHidden();
+  await expect(
+    notebook.republishNotification,
+    'Publish changes notification is visible after publishing notebook for the first time and no edits'
+  ).toBeHidden();
+});
+
+test('checks big notebooks dont get stuck with publish changes notification', async ({
+  testUser,
+}) => {
+  const { page, notebook } = testUser;
+
+  await test.step('publish notebook with old style json', async () => {
+    await testUser.importNotebook(oldNotebookJson);
+    await testUser.notebook.waitForEditorToLoad();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.chartsDelay + Timeouts.computerDelay);
+    await notebook.publishNotebook();
+  });
+
+  await test.step('add a new tab and publish changes', async () => {
+    await notebook.createTab();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
+
+    await expect(
+      page.getByTestId('publish-changes'),
+      'Publish changes button isnt visible after edits'
+    ).toBeVisible();
+    await expect(
+      notebook.republishNotification,
+      'Publish changes notification isnt visible after edits'
+    ).toBeVisible();
+
+    await page.getByTestId('publish-changes').click();
+
+    await expect(
+      page.getByTestId('publish-changes'),
+      'Publish changes button is visible after publishing notebook for the first time and no edits'
+    ).toBeHidden();
+    await expect(
+      notebook.republishNotification,
+      'Publish changes notification is visible after publishing notebook for the first time and no edits'
+    ).toBeHidden();
+  });
+
+  await test.step('check publish changes notification doesnt persist after refresh', async () => {
+    await page.reload();
+    await notebook.waitForEditorToLoad();
+
+    await expect(
+      page.getByTestId('publish-changes'),
+      'Publish changes button is visible after publishing notebook for the first time and no edits'
+    ).toBeHidden();
+    await expect(
+      notebook.republishNotification,
+      'Publish changes notification is visible after publishing notebook for the first time and no edits'
+    ).toBeHidden();
+  });
+});
+
+test('Premium Feature - Allow duplicate, prevent users from duplicating', async ({
+  testUser,
+  anotherTestUser,
+}) => {
+  let notebookLink: string | undefined;
+
+  await test.step('Create and publish notebook', async () => {
+    await testUser.goToWorkspace();
+    await testUser.workspace.newWorkspace('@n1n.co team');
+
+    await testUser.createNewNotebook();
+    await testUser.notebook.publishPrivateURL();
+
+    notebookLink = testUser.page.url();
+
+    await expect(
+      testUser.page.locator('text="Allow readers to duplicate"')
+    ).toBeVisible();
+  });
+
+  await test.step('Logged in user cannot duplicate', async () => {
+    await anotherTestUser.page.goto(notebookLink!);
+    await expect(anotherTestUser.notebook.duplicateNotebook).toBeHidden();
+  });
+
+  await test.step('Original user can go back and allow duplication', async () => {
+    await testUser.page.locator('text="Allow readers to duplicate"').click();
+  });
+
+  await test.step('Logged in user can now duplicate', async () => {
+    await anotherTestUser.page.reload();
+    await expect(
+      anotherTestUser.notebook.topRightDuplicateNotebook
+    ).toBeVisible();
+
+    await anotherTestUser.notebook.topRightDuplicateNotebook.click();
+
+    await expect(
+      anotherTestUser.notebook.page.getByRole('button', { name: 'Share ' })
     ).toBeVisible();
   });
 });

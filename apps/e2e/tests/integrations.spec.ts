@@ -1,14 +1,11 @@
-import { BrowserContext, expect, Page, test } from '@playwright/test';
-import { setUp } from '../utils/page/Editor';
+import { Page, expect, test } from './manager/decipad-tests';
 import {
   codePlaceholders,
-  createWorkspace,
   getClearText,
   Timeouts,
   snapshot,
 } from '../utils/src';
-
-import { createWithSlashCommand } from '../utils/page/Block';
+import { ControlPlus } from '../utils/page/Editor';
 
 const executeCode = (page: Page, sourcecode: string, x: number) =>
   test.step(`Executing ${x}`, async () => {
@@ -86,30 +83,10 @@ const executeCode = (page: Page, sourcecode: string, x: number) =>
     await expect(page.getByTitle('Error')).toBeHidden();
   });
 
-test.describe('Make sure our js code templates work', () => {
-  test.describe.configure({ mode: 'serial' });
+test('Make sure our js code templates work', async ({ testUser }) => {
+  const { page } = testUser;
 
-  let page: Page;
-  let context: BrowserContext;
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    context = page.context();
-
-    await setUp(
-      { page, context },
-      {
-        createAndNavigateToNewPad: true,
-      }
-    );
-
-    await createWorkspace(page);
-  });
-
-  test.afterAll(async () => {
-    await page.close();
-  });
-
-  test('Checks all the files', async () => {
+  await test.step('Checks all the files', async () => {
     const allSources = codePlaceholders;
 
     expect(allSources.length).toBeGreaterThan(0);
@@ -120,7 +97,7 @@ test.describe('Make sure our js code templates work', () => {
     }
   });
 
-  test('Adding a duplicate to make sure it is not allowed', async () => {
+  await test.step('Adding a duplicate to make sure it is not allowed', async () => {
     const allSources = codePlaceholders;
     await executeCode(
       page,
@@ -133,33 +110,16 @@ test.describe('Make sure our js code templates work', () => {
   });
 });
 
-test.describe('More JS codeblock checks', () => {
-  test.describe.configure({ mode: 'serial' });
-
-  let page: Page;
-  let context: BrowserContext;
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    context = page.context();
-
-    await setUp(
-      { page, context },
-      {
-        createAndNavigateToNewPad: true,
-      }
-    );
-
-    await createWorkspace(page);
-  });
-
-  test.afterAll(async () => {
-    await page.close();
-  });
+test('More JS codeblock checks', async ({ testUser }) => {
+  const { page, notebook } = testUser;
 
   let generatedVarName: string;
 
-  test('Create a variable', async () => {
-    await page.getByTestId('paragraph-content').last().click();
+  await test.step('Create a variable', async () => {
+    await notebook.waitForEditorToLoad();
+    await notebook.focusOnBody();
+    await notebook.selectLastParagraph();
+    await page.keyboard.press('Enter');
     await page.keyboard.press('=');
 
     await page
@@ -177,7 +137,7 @@ test.describe('More JS codeblock checks', () => {
     ).toMatch(/[a-zA-Z_$][a-zA-Z0-9_$]*/);
   });
 
-  test('Checks if the variable is accessible inside of the notebook', async () => {
+  await test.step('Checks if the variable is accessible inside of the notebook', async () => {
     const code = `
 // returns variable ${generatedVarName}
 return this.${generatedVarName};`;
@@ -210,104 +170,275 @@ return this.${generatedVarName};`;
   });
 });
 
-test.describe('Import Menu', () => {
-  let page: Page;
-  let context: BrowserContext;
+test('screenshots the import menu', async ({ testUser }) => {
+  const { page } = testUser;
+  await page.getByTestId('paragraph-content').last().click();
+  await page.keyboard.type('hello world');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('/t');
+  await expect(
+    page.locator('article').getByTestId('menu-item-table')
+  ).toBeVisible();
+  await expect(page.getByTestId('paragraph-wrapper')).toHaveCount(3);
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('integrations');
+  await page.keyboard.press('Enter');
+  await snapshot(page as Page, 'Notebook: Import Menu');
+  await page.keyboard.press('Backspace');
+});
 
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    context = page.context();
+test('Checks the ability to change the unit of a response', async ({
+  testUser,
+}) => {
+  const { page, notebook } = testUser;
+  const allSources = codePlaceholders;
+  expect(allSources.length).toBeGreaterThan(0);
 
-    await setUp({ page, context });
-  });
+  await notebook.addBlockSlashCommand('open-integration');
+  await await page.getByTestId('select-integration:Code').click();
 
-  test.afterAll(async () => {
-    await page.close();
-  });
+  // First line of the CodeMirror
+  await page
+    .getByTestId('code-mirror')
+    .getByRole('textbox')
+    .locator('div')
+    .first()
+    .fill(allSources[4]);
+  // .fill(allSources[5]);
+  // Uncomment when the last source is back online (opentdb.com)
 
-  test('screenshots the import menu', async () => {
-    await page.getByTestId('paragraph-content').last().click();
-    await page.keyboard.type('hello world');
-    await page.keyboard.press('Enter');
-    await page.keyboard.type('/t');
+  await page.getByTestId('text-icon-button:Run').click();
+  await expect(page.getByTestId('code-successfully-run')).toBeVisible();
+  await page.getByTestId('integration-modal-continue').click();
+
+  const generatedVarName = await page.evaluate(
+    getClearText,
+    await page.getByTestId('result-preview-input').innerHTML()
+  );
+
+  await page
+    .getByTestId('result-preview-input')
+    .getByText(generatedVarName)
+    .dblclick();
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('F');
+
+  // The column menu button for the API response
+  await page
+    .getByRole('cell', { name: 'value' })
+    .getByTestId('table-column-menu-button')
+    .click();
+
+  await page.getByRole('menuitem').getByText('Number').nth(1).click();
+
+  await page.getByTestId('integration-modal-continue').click();
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.liveBlockDelay);
+});
+
+test('Check sql integrations is working correctly', async ({ testUser }) => {
+  let notebookURL: string;
+
+  await test.step('create integration', async () => {
+    await testUser.notebook.addBlock('open-integration');
+    notebookURL = testUser.page.url();
+    await testUser.page.getByTestId('select-integration:SQL').click();
+    await testUser.page.getByText('Add SQL Connection').click();
+    await testUser.page.getByRole('menuitem', { name: /SQL/ }).click();
+    await testUser.page
+      .getByRole('button', { name: 'Add a New Connection' })
+      .waitFor();
+    await testUser.page
+      .getByRole('button', { name: 'Add a New Connection' })
+      .click();
+    await testUser.page
+      .getByPlaceholder('SQL #')
+      .fill('Planet Scale Intergration');
+    await testUser.page
+      .getByPlaceholder('mysql://user:password@host.')
+      .fill(process.env.TEST_DATABASE!);
+
+    await testUser.page
+      .getByRole('button', { name: 'Test Connection' })
+      .click();
+    await expect(testUser.page.getByText('Connection Worked')).toBeVisible();
+    await testUser.page.getByTestId('add-conn-button').click();
     await expect(
-      page.locator('article').getByTestId('menu-item-table')
+      testUser.page.getByText('Successfully added connection').first(),
+      'Adding SQL connection success message didnt show up'
     ).toBeVisible();
-    await expect(page.getByTestId('paragraph-wrapper')).toHaveCount(3);
-    await page.keyboard.press('Backspace');
-    await page.keyboard.type('integrations');
-    await page.keyboard.press('Enter');
-    await snapshot(page as Page, 'Notebook: Import Menu');
-    await page.keyboard.press('Backspace');
+  });
+
+  await test.step('write query', async () => {
+    await testUser.page.goto(notebookURL);
+    await testUser.notebook.waitForEditorToLoad();
+    await testUser.notebook.addBlock('open-integration');
+    await testUser.page.getByTestId('select-integration:SQL').click();
+    await testUser.page.getByText('Add SQL Connection').click();
+    await testUser.page.getByText('Planet Scale Intergration').first().click();
+    await testUser.page.getByTestId('code-mirror').click();
+
+    await testUser.page
+      .getByRole('textbox')
+      .fill('select text, number from e2e_test_data_table;');
+    await testUser.page.getByRole('button', { name: 'Play Run' }).click();
+    await testUser.page.getByRole('tab', { name: 'Preview' }).click();
+  });
+
+  await test.step('check table data', async () => {
+    await Promise.all([
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^1$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^one$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^10$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^ten$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^11$/ })
+      ).toBeHidden(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^eleven$/ })
+      ).toBeHidden(),
+      expect(
+        testUser.page.getByText('15 rows, previewing rows 1 to 10')
+      ).toBeVisible(),
+    ]);
+
+    testUser.page.getByRole('button', { name: 'Go to page' }).nth(1).click();
+
+    await Promise.all([
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^1$/ })
+      ).toBeHidden(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^one$/ })
+      ).toBeHidden(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^11$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^eleven$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^15$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^fifteen$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.getByText('15 rows, previewing rows 11 to 15')
+      ).toBeVisible(),
+    ]);
   });
 });
 
-test.describe('Checks the ability to change the unit of a response', () => {
-  test.describe.configure({ mode: 'serial' });
+test('Checks copy link to block integrations', async ({ testUser }) => {
+  const { page, notebook, workspace } = testUser;
+  const SourceName = 'Source';
+  const SourceValue = '$400';
+  let SourceNotebookURL: string;
+  let IntegrationNotebookURL: string;
 
-  let page: Page;
-  let context: BrowserContext;
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    context = page.context();
-
-    await setUp(
-      { page, context },
-      {
-        createAndNavigateToNewPad: true,
-      }
-    );
-
-    await createWorkspace(page);
+  await test.step('create source variable and get its url reference', async () => {
+    SourceNotebookURL = await notebook.publishNotebook();
+    await notebook.focusOnBody();
+    await notebook.addFormula(SourceName, SourceValue);
+    await notebook.copyBlockReference(0);
   });
 
-  test.afterAll(async () => {
-    await page.close();
-  });
-
-  test('Checks the ability to change the unit of a response', async () => {
-    const allSources = codePlaceholders;
-    expect(allSources.length).toBeGreaterThan(0);
-
-    await createWithSlashCommand(page, '/integrations');
-    await page.getByTestId('select-integration:Code').click();
-
-    // First line of the CodeMirror
+  await test.step('checks can add reference to formula in another notebook', async () => {
+    await page.getByTestId('go-to-workspace').click();
+    await workspace.createNewNotebook();
+    await testUser.aiAssistant.closePannel();
+    await notebook.waitForEditorToLoad();
+    IntegrationNotebookURL = page.url();
+    await notebook.selectLastParagraph();
+    await ControlPlus(testUser.page, 'V');
+    await page.getByText('Decipad notebook Integration').click();
+    await expect(async () => {
+      await expect(
+        page.getByTestId('live-code').getByTestId('loading-animation').first()
+      ).toBeHidden();
+    }).toPass({
+      timeout: 1000,
+    });
     await page
-      .getByTestId('code-mirror')
-      .getByRole('textbox')
-      .locator('div')
-      .first()
-      .fill(allSources[4]);
-    // .fill(allSources[5]);
-    // Uncomment when the last source is back online (opentdb.com)
-
-    await page.getByTestId('text-icon-button:Run').click();
-    await expect(page.getByTestId('code-successfully-run')).toBeVisible();
-    await page.getByTestId('integration-modal-continue').click();
-
-    const generatedVarName = await page.evaluate(
-      getClearText,
-      await page.getByTestId('result-preview-input').innerHTML()
-    );
-
-    await page
-      .getByTestId('result-preview-input')
-      .getByText(generatedVarName)
-      .dblclick();
-    await page.keyboard.press('Backspace');
-    await page.keyboard.type('F');
-
-    // The column menu button for the API response
-    await page
-      .getByRole('cell', { name: 'value' })
-      .getByTestId('table-column-menu-button')
+      .getByTestId('integration-block')
+      .filter({ hasText: /Variable/ })
+      .getByTestId('segment-button-trigger')
       .click();
+    await expect(page.getByText(SourceValue)).toBeVisible();
+  });
 
-    await page.getByRole('menuitem').getByText('Number').nth(1).click();
+  await test.step('checks we can update original reference and it propagates', async () => {
+    await page.goto(SourceNotebookURL);
+    await notebook.waitForEditorToLoad();
 
-    await page.getByTestId('integration-modal-continue').click();
+    await notebook.focusOnBody();
+    await page
+      .getByTestId('code-line-expression')
+      .getByText(SourceValue)
+      .dblclick();
     // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.liveBlockDelay);
+    await page.waitForTimeout(Timeouts.computerDelay);
+    await page.keyboard.press('Delete');
+    await page.keyboard.type('500');
+    await notebook.publishNotebookChanges();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.syncDelay);
+    await page.goto(IntegrationNotebookURL);
+    await testUser.aiAssistant.closePannel();
+    await notebook.waitForEditorToLoad();
+
+    await notebook.focusOnBody();
+    await expect(async () => {
+      await expect(
+        page.getByTestId('live-code').getByTestId('loading-animation').first()
+      ).toBeHidden();
+    }).toPass({
+      timeout: 1000,
+    });
+    await page
+      .getByTestId('integration-block')
+      .filter({ hasText: /Variable/ })
+      .getByTestId('segment-button-trigger')
+      .click();
+    await expect(page.getByText('$500')).toBeVisible();
+  });
+
+  await test.step('checks connection doesnt have retry error after notebook refresh', async () => {
+    await page.reload();
+    await testUser.aiAssistant.closePannel();
+    await notebook.waitForEditorToLoad();
+    await expect(async () => {
+      await expect(
+        page.getByTestId('live-code').getByTestId('loading-animation').first()
+      ).toBeHidden();
+    }).toPass({
+      timeout: 1000,
+    });
+    await notebook.focusOnBody();
+    await page
+      .getByTestId('integration-block')
+      .filter({ hasText: /Variable/ })
+      .getByTestId('segment-button-trigger')
+      .click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.maxSelectorWaitTime);
+
+    await expect(
+      page.getByTestId('code-line-warning'),
+      'Live connection setup with a retry error'
+    ).toBeHidden();
+    await expect(
+      page.getByText('Retry'),
+      'Live connection setup with a retry error'
+    ).toBeHidden();
   });
 });

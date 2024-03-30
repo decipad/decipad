@@ -1,0 +1,6 @@
+mutation ClaimNotebook($notebookId: ID!) {
+  claimNotebook(notebookId: $notebookId) {
+    ...EditorNotebook
+    ...WorkspaceNotebook
+  }
+}

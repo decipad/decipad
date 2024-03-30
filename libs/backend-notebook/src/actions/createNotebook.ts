@@ -10,13 +10,14 @@ import {
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import slug from 'slug';
+import { z } from 'zod';
 import { ServerSideNotebookApi } from '../types';
 
 export const createNotebook: CustomAction<
   Parameters<ServerSideNotebookApi['createNotebook']>[0],
   ReturnType<ServerSideNotebookApi['createNotebook']>
 > = {
-  summary: 'removes an existing element from the notebook',
+  summary: 'creates a notebook',
   parameters: {
     title: {
       description: 'the title of the notebook you want to create',
@@ -39,16 +40,17 @@ export const createNotebook: CustomAction<
       },
     },
   },
-  validateParams: (
-    params
-  ): params is Parameters<ServerSideNotebookApi['createNotebook']>[0] =>
-    typeof params.title === 'string',
+  parameterSchema: () =>
+    z.object({
+      title: z.string(),
+    }),
   requiresNotebook: false,
+  requiresRootEditor: false,
   handler: async ({ title }) => {
     const notebook = await createNotebookRecord(undefined, {
       name: title,
       isPublic: true,
-      isPublicWritable: true,
+      gist: 'ai',
     });
     await createNotebookContent<NotebookValue>(notebook.id, [
       {

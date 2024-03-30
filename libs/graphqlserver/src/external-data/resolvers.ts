@@ -1,135 +1,127 @@
-import { resource } from '@decipad/backend-resources';
+import tables from '@decipad/tables';
 import {
-  ExternalDataSourceCreateInput,
-  ExternalDataSourceProvider,
-  ExternalDataSourceRecord,
-  ExternalDataSourceUpdateInput,
-  GraphqlContext,
-  PageInput,
-  PagedResult,
-} from '@decipad/backendtypes';
-import { app } from '@decipad/backend-config';
-import Resource from '@decipad/graphqlresource';
-import tables, { paginate } from '@decipad/tables';
-import { identity } from '@decipad/utils';
+  ExternalDataSourceOwnership,
+  Resolvers,
+} from '@decipad/graphqlserver-types';
+import { getDefined } from '@decipad/utils';
+import {
+  authUrlFor,
+  dataUrlFor,
+  externalDataResource,
+} from './externalDataResource';
+import { resource } from '@decipad/backend-resources';
+import Boom from '@hapi/boom';
 import { nanoid } from 'nanoid';
-
-const isDatabaseSource = new Set<ExternalDataSourceProvider>([
-  'postgresql',
-  'mysql',
-  'oracledb',
-  'cockroachdb',
-  'redshift',
-  'mariadb',
-]);
-
-function baseUrlFor(externalDataSource: ExternalDataSourceRecord): string {
-  const { urlBase, apiPathBase } = app();
-  return `${urlBase}${apiPathBase}/externaldatasources/${
-    isDatabaseSource.has(externalDataSource.provider) ? 'db/' : ''
-  }${externalDataSource.id}`;
-}
-
-function dataUrlFor(externalDataSource: ExternalDataSourceRecord): string {
-  return `${baseUrlFor(externalDataSource)}/data`;
-}
-
-function authUrlFor(externalDataSource: ExternalDataSourceRecord): string {
-  return `${baseUrlFor(externalDataSource)}/auth`;
-}
+import { ExternalDataSourceDataLinks } from '@decipad/backendtypes';
 
 const notebooks = resource('notebook');
 const workspaces = resource('workspace');
 
-const externalDataResource = Resource({
-  resourceTypeName: 'externaldatasources',
-  humanName: 'external data source',
-  dataTable: async () => (await tables()).externaldatasources,
-  toGraphql: identity,
-  newRecordFrom: ({
-    dataSource,
-  }: {
-    dataSource: ExternalDataSourceCreateInput;
-  }) => {
-    const eds: ExternalDataSourceRecord = {
-      id: nanoid(),
-      name: dataSource.name,
-      padId: dataSource.padId,
-      workspace_id: dataSource.workspace_id,
-      provider: dataSource.provider,
-      externalId: dataSource.externalId,
-      dataSourceName: dataSource.dataSourceName,
-    };
-    return eds;
-  },
-  updateRecordFrom: (
-    record: ExternalDataSourceRecord,
-    { dataSource }: { dataSource: ExternalDataSourceUpdateInput }
-  ) => {
-    return {
-      ...record,
-      ...dataSource,
-    };
-  },
-  skipPermissions: true,
-});
+function getExternalResourceKey(
+  owner: ExternalDataSourceOwnership,
+  ownerId: string
+): string {
+  if (owner === 'PAD') {
+    return `/pads/${ownerId}`;
+  }
 
-const resolvers = {
+  if (owner === 'WORKSPACE') {
+    return `/workspaces/${ownerId}`;
+  }
+
+  throw new Error('Unreachable');
+}
+
+const resolvers: Resolvers = {
   Query: {
-    getExternalDataSource: externalDataResource.getById,
-    getExternalDataSources: async (
-      _: unknown,
-      { notebookId, page }: { notebookId: string; page: PageInput },
-      context: GraphqlContext
-    ): Promise<PagedResult<ExternalDataSourceRecord>> => {
+    async getExternalDataSource(pad, input, context) {
+      return getDefined(
+        await externalDataResource.getById(pad, input, context)
+      );
+    },
+    getExternalDataSources: async (_, { notebookId }, context) => {
       await notebooks.expectAuthorizedForGraphql({
         context,
         recordId: notebookId,
         minimumPermissionType: 'READ',
       });
       const data = await tables();
-      return paginate(
-        data.externaldatasources,
-        {
-          IndexName: 'byPadId',
-          KeyConditionExpression: 'padId = :padId',
-          ExpressionAttributeValues: {
-            ':padId': notebookId,
-          },
+
+      const { Items } = await data.externaldatasources.query({
+        IndexName: 'byPadId',
+        KeyConditionExpression: 'padId = :padId',
+        ExpressionAttributeValues: {
+          ':padId': notebookId,
         },
-        page,
-        { gqlType: 'ExternalDataSource' }
-      );
+      });
+
+      return Items.map(externalDataResource.toGraphql);
     },
-    getExternalDataSourcesWorkspace: async (
-      _: unknown,
-      { workspaceId, page }: { workspaceId: string; page: PageInput },
-      context: GraphqlContext
-    ): Promise<PagedResult<ExternalDataSourceRecord>> => {
+    getExternalDataSourcesWorkspace: async (_, { workspaceId }, context) => {
       await workspaces.expectAuthorizedForGraphql({
         context,
         recordId: workspaceId,
         minimumPermissionType: 'READ',
       });
+
       const data = await tables();
 
-      return paginate(
-        data.externaldatasources,
-        {
-          IndexName: 'byWorkspace',
-          KeyConditionExpression: 'workspace_id = :workspaceId',
-          ExpressionAttributeValues: {
-            ':workspaceId': workspaceId,
-          },
+      const { Items } = await data.externaldatasources.query({
+        IndexName: 'byWorkspace',
+        KeyConditionExpression: 'workspace_id = :workspace_id',
+        ExpressionAttributeValues: {
+          ':workspace_id': workspaceId,
         },
-        page,
-        { gqlType: 'ExternalDataSource' }
-      );
+      });
+
+      return Items.map(externalDataResource.toGraphql);
     },
   },
 
   Mutation: {
-    createExternalDataSource: externalDataResource.create,
+    async createExternalDataSource(_, { dataSource }, context) {
+      //
+      // Ideally, we would have a union type on the input.
+      //
+      // But Graphql doesnt support input unions :(
+      // @link https://github.com/graphql/graphql-spec/issues/488
+      //
+
+      if (dataSource.padId == null && dataSource.workspaceId == null) {
+        throw Boom.badRequest('padId OR workspaceId must be defined');
+      }
+
+      if (dataSource.padId != null && dataSource.workspaceId != null) {
+        throw Boom.badRequest(
+          'You must only provide a padId OR a workspaceID, not both'
+        );
+      }
+
+      return externalDataResource.create(_, dataSource, context);
+    },
+
+    async createExternalDataLink(_, { externalDataId, name, url, method }) {
+      const data = await tables();
+
+      const externalDataSource = await data.externaldatasources.get({
+        id: externalDataId,
+      });
+      if (externalDataSource == null) {
+        throw Boom.badRequest('ExternalData does not exist with this ID');
+      }
+
+      const dataLink: ExternalDataSourceDataLinks = {
+        id: nanoid(),
+        resource_uri: externalDataId,
+        name,
+        url,
+        method,
+      };
+
+      await data.externaldatasourcedatalinks.put(dataLink);
+
+      return dataLink;
+    },
     updateExternalDataSource: externalDataResource.update,
     removeExternalDataSource: externalDataResource.remove,
     shareExternalDataSourceWithUser: externalDataResource.shareWithUser,
@@ -141,20 +133,39 @@ const resolvers = {
 
   ExternalDataSource: {
     access: externalDataResource.access,
-    keys: async (externalDataSource: ExternalDataSourceRecord) => {
+    keys: async (externalDataSource) => {
       const data = await tables();
+      const externalDataResourceUri = getExternalResourceKey(
+        externalDataSource.owner,
+        externalDataSource.ownerId
+      );
+
       return (
         await data.externaldatasourcekeys.query({
           IndexName: 'byResource',
           KeyConditionExpression: 'resource_uri = :resource_uri',
           ExpressionAttributeValues: {
-            ':resource_uri': `/pads/${externalDataSource.padId}`,
+            ':resource_uri': externalDataResourceUri,
           },
         })
       ).Items;
     },
-    dataUrl: (d: ExternalDataSourceRecord) => dataUrlFor(d),
-    authUrl: (d: ExternalDataSourceRecord) => authUrlFor(d),
+    dataUrl: (d) => dataUrlFor(d),
+    authUrl: (d) => authUrlFor(d),
+
+    async dataLinks(externalData) {
+      const data = await tables();
+
+      return data.externaldatasourcedatalinks
+        .query({
+          IndexName: 'byResource',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
+          ExpressionAttributeValues: {
+            ':resource_uri': externalData.id,
+          },
+        })
+        .then((r) => r.Items);
+    },
   },
 };
 

@@ -1,3 +1,4 @@
+/* eslint-disable playwright/no-wait-for-selector */
 import { Flag } from '@decipad/feature-flags';
 import { expect, BrowserContext, Page } from '@playwright/test';
 import {
@@ -7,7 +8,6 @@ import {
   createWorkspace,
   importNotebook,
 } from '../src';
-import { isOnPlayground, navigateToPlayground } from './Playground';
 import { navigateToWorkspacePage } from './Workspace';
 import stringify from 'json-stringify-safe';
 import emptyNotebook from '../../__fixtures__/010-empty-notebook.json';
@@ -16,6 +16,7 @@ interface SetupOptions {
   createAndNavigateToNewPad?: boolean;
   featureFlags?: Partial<Record<Flag, boolean>>;
   randomUser?: boolean;
+  workspaceName?: string;
 }
 
 export const editorLocator = (): string => {
@@ -31,16 +32,6 @@ export async function waitForEditorToLoad(page: Page) {
     await expect(page.getByTestId('notebook-title')).toBeVisible();
   }).toPass();
   await page.getByTestId('notebook-title').click();
-  if (!isOnPlayground(page)) {
-    if (await page.isVisible('text=/clear all/i')) {
-      await page.click('text=/clear all/i');
-      await page.locator(editorTitleLocator()).first().click({
-        timeout: Timeouts.maxSelectorWaitTime,
-      });
-      // since we have changed the title, we need to move the cursor the to the end of the text
-      await page.keyboard.press('ArrowRight');
-    }
-  }
 }
 
 export async function waitForNotebookToLoad(page: Page) {
@@ -66,6 +57,7 @@ export async function setUp(
     createAndNavigateToNewPad = true,
     featureFlags,
     randomUser = false,
+    workspaceName,
   } = options;
 
   const newUser = randomUser
@@ -82,7 +74,7 @@ export async function setUp(
   }
 
   if (createAndNavigateToNewPad) {
-    const workspaceId = await createWorkspace(page);
+    const workspaceId = await createWorkspace(page, workspaceName);
     const notebookId = await importNotebook(
       workspaceId,
       Buffer.from(stringify(emptyNotebook), 'utf-8').toString('base64'),
@@ -98,24 +90,11 @@ export async function setUp(
   return newUser;
 }
 
-export async function goToPlayground(page: Page) {
-  await navigateToPlayground(page);
-  await waitForEditorToLoad(page);
-  await page.click('[data-slate-editor] h1');
-}
-
 export async function getPadName(page: Page) {
   await page.waitForSelector(editorTitleLocator());
   // eslint-disable-next-line playwright/no-element-handle
   const name = await page.$('[data-slate-editor] h1');
   return (await name?.textContent())?.trim();
-}
-
-export async function focusOnBody(page: Page, paragraphNumber = 0) {
-  const p = await page.waitForSelector(
-    `[data-testid="paragraph-wrapper"] >> nth=${paragraphNumber}`
-  );
-  await p.click();
 }
 
 export async function keyPress(page: Page, k: string) {
@@ -129,5 +108,9 @@ export async function keyPress(page: Page, k: string) {
 export async function ControlPlus(page: Page, key: string) {
   const isMac = process.platform === 'darwin';
   const modifier = isMac ? 'Meta' : 'Control';
-  await page.keyboard.press(`${modifier}+Key${key.toLocaleUpperCase()}`);
+  if (key === 'Enter') {
+    await page.keyboard.press(`${modifier}+${key}`);
+  } else {
+    await page.keyboard.press(`${modifier}+Key${key.toLocaleUpperCase()}`);
+  }
 }

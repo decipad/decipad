@@ -24,17 +24,17 @@ import { createNormalizeTableFormulaPlugin } from './createNormalizeTableFormula
 // import { createExtraColumnPlaceholderPlugin } from './createExtraColumnPlaceholderPlugin';
 // import { createExtraRowPlaceholderPlugin } from './createExtraRowPlaceholderPlugin';
 import { addColumn, addRow } from '../hooks/index';
-import { createCellFormulaShortcutPlugin } from './createCellFormulaShortcutPlugin';
+import { createArrowCellNavigationPlugin } from './createArrowCellNavigationPlugin';
 import { createCursorFocusPlugin } from './createCursorFocusPlugin';
 import { createNormalizeTableFormulaAndSeriesCellsPlugin } from './createNormalizeTableFormulaAndSeriesCellsPlugin';
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createNormalizeTdPlugin } from './createNormalizeTdPlugin';
-import { createPreventDestructiveDeleteOnTablePlugin } from './createPreventDestructiveDeleteOnTablePlugin';
-import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
+import { createClearCellPlugin } from './createClearCellPlugin';
 import { onDropSmartCellResult } from './onDropSmartCellResult';
 import { onKeyDownTable } from './onKeyDownTable';
 import { withTable } from './withTable';
 import { TablePlugin } from '@udecode/plate-table';
+import { TableAboveEditable } from './TableAboveEditable';
 
 type Attributes =
   | {
@@ -67,21 +67,20 @@ export const createTablePlugin = <
       addRow(editor, tablePath);
     },
   },
+  renderAboveEditable: TableAboveEditable,
   withOverrides: withTable(),
   handlers: {
     onDrop: onDropSmartCellResult() as any,
     onKeyDown: onKeyDownTable(),
   },
   plugins: [
-    createPreventEnterToCreateCellPlugin(),
-    createPreventDestructiveDeleteOnTablePlugin(),
-    // createArrowCellNavigationPlugin(),
+    createClearCellPlugin(),
+    createArrowCellNavigationPlugin(),
     createCursorFocusPlugin(),
     // TODO: enable this
     // createExtraColumnPlaceholderPlugin(),
     // TODO: enable this
     // createExtraRowPlaceholderPlugin(),
-    createCellFormulaShortcutPlugin(),
     createNormalizeTableFormulaPlugin(computer),
     createNormalizeTableFormulaAndSeriesCellsPlugin(computer),
     createNormalizeTablesPlugin<TV, TE>(computer),
@@ -101,6 +100,7 @@ export const createTablePlugin = <
     {
       key: ELEMENT_TD,
       isElement: true,
+      isVoid: true,
       component: TableCell,
       deserializeHtml: {
         attributeNames: ['rowspan', 'colspan'],

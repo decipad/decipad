@@ -1,4 +1,10 @@
-import { Result, SerializedType, isTableResult } from '@decipad/computer';
+import {
+  Result,
+  SerializedType,
+  Unknown,
+  buildResult,
+  isTableResult,
+} from '@decipad/remote-computer';
 import { empty } from '@decipad/generator-utils';
 import { TableColumn } from '..';
 
@@ -6,7 +12,7 @@ const unknownResult: Result.Result<'pending'> = {
   type: {
     kind: 'pending',
   },
-  value: Result.Unknown,
+  value: Unknown,
 };
 
 type ColumnReplacement = Omit<TableColumn, 'blockId'> & {
@@ -36,18 +42,19 @@ const fixTableResult = (
       : createEmptyColumnResult(col);
   });
 
-  return {
-    type: {
+  return buildResult(
+    {
       ...result.type,
       columnNames: replaceWithColumns.map((col) => col.name),
       columnTypes: replaceWithColumns.map(
         (col) => col.cellType as SerializedType
       ),
     },
-    value: replaceWithColumns.map((col) => col.value) as Result.Result<
-      'table' | 'materialized-table'
-    >['value'],
-  };
+    replaceWithColumns.map(
+      (col) =>
+        col.value as Result.Result<'table' | 'materialized-table'>['value']
+    )
+  );
 };
 
 export const selectTableResult = (

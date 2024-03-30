@@ -4,33 +4,29 @@ import {
   isElement,
   TNodeEntry,
 } from '@udecode/plate-common';
+import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import { notAcceptable, notFound } from '@hapi/boom';
 import { matchElementId } from '../utils/matchElementId';
-import { Action, ActionParams } from './types';
+import { Action } from './types';
 import { replaceText } from './utils/replaceText';
 import { MyValue } from '@decipad/editor-types';
 
+extendZodWithOpenApi(z);
+
 export const changeText: Action<'changeText'> = {
   summary: 'Changes the text in a text element',
-  parameters: {
-    elementId: {
-      description: 'the id of the text element you want to change',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    newText: {
-      description: 'the new content of the text element',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-  },
-  validateParams: (params): params is ActionParams<'changeText'> =>
-    typeof params.elementId === 'string' && typeof params.newText === 'string',
+  parameterSchema: () =>
+    z.object({
+      elementId: z.string().openapi({
+        description: 'the id of the text element you want to change',
+      }),
+      newText: z
+        .string()
+        .openapi({ description: 'the new content of the text element' }),
+    }),
   requiresNotebook: true,
+  requiresRootEditor: false,
   returnsActionResultWithNotebookError: true,
   handler: (editor, { elementId, newText }) => {
     if (typeof elementId !== 'string') {
@@ -48,5 +44,9 @@ export const changeText: Action<'changeText'> = {
       throw notAcceptable(`node with id ${elementId} is not an element`);
     }
     replaceText(editor, [node, path] as TNodeEntry<EElement<MyValue>>, newText);
+
+    return {
+      summary: `Changed text`,
+    };
   },
 };

@@ -1,10 +1,10 @@
 import { findNodePath } from '@udecode/plate-common';
-import { Result, isTableResult } from '@decipad/computer';
+import { Result, isTableResult } from '@decipad/remote-computer';
 import {
   MyReactEditor,
   TableCellElement,
   TableHeaderElement,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { useEditorTableResultContext } from '@decipad/react-contexts';
 import { useMemo } from 'react';
@@ -12,9 +12,9 @@ import { all } from '@decipad/generator-utils';
 import { useResolved } from '@decipad/react-utils';
 
 export function useTableColumnFormulaResultForCell(
-  element: TableCellElement | TableHeaderElement
+  element: TableCellElement | TableHeaderElement | undefined
 ): Result.Result | undefined {
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const [rowIndex, colIndex] = findFormulaCoordinates(editor, element);
   const columnResult = useTableColumnFormulaResultForColumn(colIndex);
   return useMemo(

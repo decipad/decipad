@@ -1,4 +1,5 @@
-import { expect, Locator, Page } from '@playwright/test';
+/* eslint-disable playwright/no-wait-for-selector */
+import { Locator, Page } from '@playwright/test';
 import { Timeouts, cleanText } from '../src';
 import { ControlPlus, keyPress } from './Editor';
 
@@ -151,6 +152,8 @@ export async function createSliderBelow(
   await page.keyboard.type(identifier);
 
   await page.click('div [data-testid="input-widget-name"] >> nth=-1');
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
   await keyPress(page, 'ArrowDown');
   // erase 100$, then focus goes to title, we come back down
   await keyPress(page, 'End');
@@ -159,7 +162,7 @@ export async function createSliderBelow(
   await keyPress(page, 'Backspace');
   await keyPress(page, 'Backspace');
 
-  await page.keyboard.type(value.toString());
+  await page.keyboard.type(value.toString(), { delay: Timeouts.typing });
 
   if (options) {
     await page
@@ -199,26 +202,6 @@ export async function createDateBelow(page: Page, identifier: string) {
   await keyPress(page, 'Backspace');
 
   await page.keyboard.type(identifier);
-}
-
-export async function createCalculationBlockBelow(
-  page: Page,
-  decilang: string
-) {
-  const checkIncremented = await page.getByTestId('code-line').count();
-  await createWithSlashCommand(page, '/advanced');
-  await expect(async () => {
-    await expect(await page.getByTestId('code-line').count()).toBe(
-      checkIncremented + 1
-    );
-  }).toPass();
-
-  await page.keyboard.type(decilang);
-
-  await page.waitForSelector('[data-testid="code-line"] >> nth=-1');
-
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.computerDelay);
 }
 
 export async function createCodeLineV2Below(

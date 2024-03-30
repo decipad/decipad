@@ -13,7 +13,10 @@ interface StartWorkerResult {
 }
 
 const createRPCWorker = async (): Promise<StartWorkerResult> => {
-  const worker = new Worker(new URL('./LiveConnect.worker', import.meta.url));
+  const worker = new Worker(
+    new URL('./LiveConnect.worker.bundle.js', import.meta.url),
+    { type: 'module' }
+  );
 
   const rpc = new RPC({
     target: {
@@ -23,12 +26,9 @@ const createRPCWorker = async (): Promise<StartWorkerResult> => {
     },
     receiver: {
       readMessages: (cb) => {
-        const listener = (ev: MessageEvent) => {
-          cb(ev);
-        };
-        worker.addEventListener('message', listener);
+        worker.addEventListener('message', cb);
 
-        return () => worker.removeEventListener('message', listener);
+        return () => worker.removeEventListener('message', cb);
       },
     },
     serviceId: 'live-connect',

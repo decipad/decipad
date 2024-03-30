@@ -1,8 +1,8 @@
 import { N } from '@decipad/number';
 import ptime from 'p-time';
+// eslint-disable-next-line no-restricted-imports
+import { buildType as t, Time } from '@decipad/language-types';
 import { u, U } from './utils';
-import { buildType as t } from './type';
-import { cleanDate } from './date';
 import {
   runCodeForVariables,
   objectToTableType,
@@ -450,7 +450,7 @@ describe('use of funds document', () => {
 describe('more models', () => {
   test('Discounted cash flow (for dogecoin)', async () => {
     const years = Array.from({ length: 4 }, (_, i) =>
-      cleanDate(BigInt(Date.UTC(2020 + i, 0)), 'year')
+      Time.cleanDate(BigInt(Date.UTC(2020 + i, 0)), 'year')
     );
     const unit = [
       {
@@ -516,7 +516,7 @@ describe('more models', () => {
 
   test('retirement model', async () => {
     const years = Array.from({ length: 3 }, (_, i) =>
-      cleanDate(BigInt(Date.UTC(2020 + i, 0)), 'year')
+      Time.cleanDate(BigInt(Date.UTC(2020 + i, 0)), 'year')
     );
 
     const [result, time] = await runAndMeasure(async () =>
@@ -1155,8 +1155,9 @@ ${'' /* Get capital needed */}
                 "date": "year",
                 "delegatesIndexTo": undefined,
                 "errorCause": null,
-                "functionArgCount": undefined,
+                "functionArgNames": undefined,
                 "functionName": undefined,
+                "functionScopeDepth": undefined,
                 "functionness": false,
                 "indexName": null,
                 "indexedBy": "T",
@@ -1184,8 +1185,9 @@ ${'' /* Get capital needed */}
                 "date": null,
                 "delegatesIndexTo": undefined,
                 "errorCause": null,
-                "functionArgCount": undefined,
+                "functionArgNames": undefined,
                 "functionName": undefined,
+                "functionScopeDepth": undefined,
                 "functionness": false,
                 "indexName": null,
                 "indexedBy": "T",
@@ -1208,8 +1210,9 @@ ${'' /* Get capital needed */}
             "date": null,
             "delegatesIndexTo": "T",
             "errorCause": null,
-            "functionArgCount": undefined,
+            "functionArgNames": undefined,
             "functionName": undefined,
+            "functionScopeDepth": undefined,
             "functionness": false,
             "indexName": "T",
             "indexedBy": null,
@@ -1300,8 +1303,9 @@ describe('column assignment integration', () => {
               "date": null,
               "delegatesIndexTo": undefined,
               "errorCause": null,
-              "functionArgCount": undefined,
+              "functionArgNames": undefined,
               "functionName": undefined,
+              "functionScopeDepth": undefined,
               "functionness": false,
               "indexName": null,
               "indexedBy": "T1",
@@ -1329,8 +1333,9 @@ describe('column assignment integration', () => {
               "date": null,
               "delegatesIndexTo": undefined,
               "errorCause": null,
-              "functionArgCount": undefined,
+              "functionArgNames": undefined,
               "functionName": undefined,
+              "functionScopeDepth": undefined,
               "functionness": false,
               "indexName": null,
               "indexedBy": "T3",
@@ -1353,8 +1358,9 @@ describe('column assignment integration', () => {
           "date": null,
           "delegatesIndexTo": "T1",
           "errorCause": null,
-          "functionArgCount": undefined,
+          "functionArgNames": undefined,
           "functionName": undefined,
+          "functionScopeDepth": undefined,
           "functionness": false,
           "indexName": "T3",
           "indexedBy": null,
@@ -1457,8 +1463,9 @@ describe('column assignment integration', () => {
           "date": null,
           "delegatesIndexTo": undefined,
           "errorCause": null,
-          "functionArgCount": undefined,
+          "functionArgNames": undefined,
           "functionName": undefined,
+          "functionScopeDepth": undefined,
           "functionness": false,
           "indexName": null,
           "indexedBy": null,
@@ -1510,8 +1517,9 @@ describe('previous', () => {
             "date": null,
             "delegatesIndexTo": undefined,
             "errorCause": null,
-            "functionArgCount": undefined,
+            "functionArgNames": undefined,
             "functionName": undefined,
+            "functionScopeDepth": undefined,
             "functionness": false,
             "indexName": null,
             "indexedBy": "T1",
@@ -1535,8 +1543,9 @@ describe('previous', () => {
           "date": null,
           "delegatesIndexTo": undefined,
           "errorCause": null,
-          "functionArgCount": undefined,
+          "functionArgNames": undefined,
           "functionName": undefined,
+          "functionScopeDepth": undefined,
           "functionness": false,
           "indexName": null,
           "indexedBy": "T1",
@@ -1600,8 +1609,9 @@ describe('previous', () => {
             "date": null,
             "delegatesIndexTo": undefined,
             "errorCause": null,
-            "functionArgCount": undefined,
+            "functionArgNames": undefined,
             "functionName": undefined,
+            "functionScopeDepth": undefined,
             "functionness": false,
             "indexName": null,
             "indexedBy": "T1",
@@ -1625,8 +1635,9 @@ describe('previous', () => {
           "date": null,
           "delegatesIndexTo": undefined,
           "errorCause": null,
-          "functionArgCount": undefined,
+          "functionArgNames": undefined,
           "functionName": undefined,
+          "functionScopeDepth": undefined,
           "functionness": false,
           "indexName": null,
           "indexedBy": "T1",
@@ -1690,8 +1701,9 @@ describe('previous', () => {
             "date": null,
             "delegatesIndexTo": undefined,
             "errorCause": null,
-            "functionArgCount": undefined,
+            "functionArgNames": undefined,
             "functionName": undefined,
+            "functionScopeDepth": undefined,
             "functionness": false,
             "indexName": null,
             "indexedBy": "T1",
@@ -1715,8 +1727,9 @@ describe('previous', () => {
           "date": null,
           "delegatesIndexTo": undefined,
           "errorCause": null,
-          "functionArgCount": undefined,
+          "functionArgNames": undefined,
           "functionName": undefined,
+          "functionScopeDepth": undefined,
           "functionness": false,
           "indexName": null,
           "indexedBy": "T1",

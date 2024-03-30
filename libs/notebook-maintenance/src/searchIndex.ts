@@ -1,9 +1,11 @@
 import { tables } from '@architect/functions';
 import { indexNotebook } from '@decipad/backend-search';
 import { getStoredSnapshot } from '@decipad/services/notebooks';
-import stringify from 'json-stringify-safe';
+import { verbalizeDoc } from '@decipad/doc-verbalizer';
+import { getRemoteComputer } from '@decipad/remote-computer';
+import { PublishedVersionName } from '@decipad/interfaces';
 
-const SNAPSHOT_NAME = 'Published 1';
+const SNAPSHOT_NAME = PublishedVersionName.Published;
 
 export const maybeUpdateSearchIndex = async (
   notebookId: string
@@ -16,7 +18,10 @@ export const maybeUpdateSearchIndex = async (
   if (notebook.isTemplate) {
     const snapshotContent = await getStoredSnapshot(notebookId, SNAPSHOT_NAME);
     if (snapshotContent) {
-      await indexNotebook(notebook, stringify(snapshotContent.doc));
+      const verbalized = verbalizeDoc(snapshotContent.doc, getRemoteComputer())
+        .verbalized.map((v) => v.verbalized)
+        .join('\n\n');
+      await indexNotebook(notebook, verbalized);
     }
   }
 };

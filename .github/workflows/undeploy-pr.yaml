@@ -32,7 +32,7 @@ jobs:
 
       - name: Undeploy
         run: |
-          export SAM_BUCKET="decipad-dev-backend-sam/${{ github.event.pull_request.number }}.staging.decipad.com"
+          export SAM_BUCKET="decipad-newdev-backend-sam"
           export SAM_LOCATION="s3://decipad-dev-backend-sam/${{ github.event.pull_request.number }}.staging.decipad.com"
 
           ./scripts/aws-delete-stack.sh ${{ github.event.pull_request.number }}
@@ -49,7 +49,7 @@ jobs:
     steps:
       - name: Notify
         if: ${{ failure() }}
-        uses: nobrayner/discord-webhook@v1
+        uses: decipad/discord-webhook@v5
         with:
           github-token: ${{ secrets.github_token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}

@@ -1,4 +1,6 @@
 import resolvers from './resolvers';
-import typedefs from './typedefs';
+import { getWorkspaceSubscription } from './subscription.helpers';
 
-export default { typedefs, resolvers };
+export { getWorkspaceSubscription };
+
+export default { resolvers };

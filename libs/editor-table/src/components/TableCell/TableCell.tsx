@@ -1,22 +1,29 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef, useContext } from 'react';
 import {
   ELEMENT_TD,
-  ELEMENT_TH,
   PlateComponent,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { TableData } from '@decipad/ui';
-import { dndStore } from '@udecode/plate-dnd';
-import { useColumnDropDirection } from '../../hooks';
-import { useTableCell } from '../../hooks/useTableCell';
-import { sanitizeColumnDropDirection } from '../../utils';
-import { isCellAlignRight } from '../../utils/isCellAlignRight';
-import { TableCellDropColumnEffect } from './TableCellDropColumnEffect';
-import { TableCellFormulaTableData } from './TableCellFormulaTableData';
-import { RefPipe } from '@decipad/react-utils';
+import { useCellType, useCellAnchor, useCellSelected } from '../../hooks';
+import { useMemoPath } from '@decipad/react-utils';
+import { findNodePath, getNodeString } from '@udecode/plate-common';
+import { setCellText } from '../../utils/setCellText';
+import {
+  cursorsForTab,
+  cursorStore,
+  useEditorTableContext,
+  useTabEditorContext,
+} from '@decipad/react-contexts';
+import { TableData, TableStyleContext } from '@decipad/ui';
+import { CellEditor } from './CellEditor/CellEditor';
+import { changeColumnType } from '../../utils/changeColumnType';
+import { last } from '@decipad/utils';
+import { useFocused } from 'slate-react';
+import { selectNextCell } from '../../utils/selectNextCell';
+import { Path } from 'slate';
 
 declare global {
   interface Window {
@@ -35,6 +42,12 @@ export const TableCell: PlateComponent = ({
   children,
   element,
 }) => {
+  if (!isElementOfType(element, ELEMENT_TD)) {
+    throw new Error(
+      `TableCell is meant to render table cells, not ${element?.type}`
+    );
+  }
+
   if (shouldCountRenders) {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useEffect(() => {
@@ -42,92 +55,109 @@ export const TableCell: PlateComponent = ({
     });
   }
 
-  const [tableDataElementPipe] = useState(
-    () => new RefPipe<HTMLTableCellElement | null>()
+  const editor = useMyEditorRef();
+  const anchor = useCellAnchor();
+  const selected = useCellSelected();
+  const focused = useFocused();
+  const { tableFrozen } = useEditorTableContext();
+  const { hideCellFormulas } = useContext(TableStyleContext);
+  const cellType = useCellType(element);
+  const path = useMemoPath(findNodePath(editor, element)!);
+  const value = getNodeString(element);
+  const [editing, setEditing] = useState(false); // Controlled by CellEditor
+  const [cellEventTarget] = useState<EventTarget>(() => new EventTarget());
+  const { tabIndex } = useTabEditorContext();
+
+  /**
+   * Parts of the cell editor must be re-mounted when the cell type changes.
+   * This is unavoidable in some cases, as the new plugins may use different
+   * hooks and render different higher-order components above the cell editor.
+   * To prevent interrupting the user while editing, we defer changing the cell
+   * type until the user has finished editing the cell.
+   */
+  const deferredCellTypeRef = useRef(cellType);
+  if (!editing && deferredCellTypeRef.current !== cellType) {
+    deferredCellTypeRef.current = cellType;
+  }
+  const { current: deferredCellType } = deferredCellTypeRef;
+
+  const cursor = cursorStore.useStore(
+    ({ userCursors }) =>
+      cursorsForTab(userCursors, tabIndex).find((c) =>
+        Path.isAncestor(path, c.selection.anchor.path)
+      ),
+    (a, b) => a?.key === b?.key
   );
 
-  if (
-    !isElementOfType(element, ELEMENT_TH) &&
-    !isElementOfType(element, ELEMENT_TD)
-  ) {
-    throw new Error(
-      `TableCell is meant to render table cells, not ${element?.type}`
-    );
-  }
+  const setValue = useCallback(
+    (newValue: string) => setCellText(editor, path, newValue),
+    [editor, path]
+  );
 
-  const {
-    selected,
-    editable,
-    disabled,
-    selectedCells,
-    focused,
-    unit,
-    cellType,
-    nodeText,
-    onChangeValue,
-    showParseError,
-    parseErrorMessage,
-    dropdownOptions,
-    dropdownResult,
-    width,
-  } = useTableCell(element);
+  const convertToFormula = useCallback(() => {
+    const tablePath = path.slice(0, 1);
+    const columnIndex = last(path)!;
+    changeColumnType(editor, tablePath, { kind: 'table-formula' }, columnIndex);
+  }, [editor, path]);
 
-  const editor = useTEditorRef();
-  const dropDirection = useColumnDropDirection(editor, element);
-  const isDragging = dndStore.use.isDragging();
+  const selectNextCellCallback = useCallback(
+    (edge?: 'before' | 'after' | 'top' | 'left' | 'right' | 'bottom') =>
+      selectNextCell(editor, path, edge),
+    [editor, path]
+  );
 
-  if (cellType?.kind === 'table-formula') {
-    // IMPORTANT NOTE: do not remove the children elements from rendering.
-    // Even though they're one element with an empty text property, their absence triggers
-    // an uncaught exception in slate-react.
-    // Also, be careful with the element structure:
-    // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
-    return (
-      <TableCellFormulaTableData
-        element={element}
-        attributes={attributes}
-        selected={selected}
-        dropDirection={sanitizeColumnDropDirection(dropDirection)}
-      >
-        {children}
-      </TableCellFormulaTableData>
-    );
-  }
+  // Pass keydown event to cell editor
+  useEffect(() => {
+    if (!focused || !anchor) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (editing) return;
+
+      const cellEvent = new KeyboardEvent(event.type, event);
+      cellEventTarget.dispatchEvent(cellEvent);
+      if (cellEvent.defaultPrevented) event.preventDefault();
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [anchor, focused, editing, cellEventTarget]);
 
   return (
-    <>
-      {isDragging && (
-        <TableCellDropColumnEffect
+    <TableData
+      as="td"
+      isUserContent
+      isFormulaResult={cellType?.kind === 'table-formula'}
+      attributes={attributes}
+      anchor={anchor}
+      selected={selected}
+      cursor={cursor}
+      editing={editing}
+      onDoubleClick={(event) => {
+        const cellEvent = new MouseEvent(event.type, event.nativeEvent);
+        cellEventTarget.dispatchEvent(cellEvent);
+        if (cellEvent.defaultPrevented) event.preventDefault();
+      }}
+    >
+      <div contentEditable={false}>
+        <CellEditor
+          isTableFrozen={tableFrozen}
+          type={deferredCellType}
+          value={value}
+          renderComputedValue={hideCellFormulas}
+          eventTarget={cellEventTarget}
+          onValueChange={setValue}
+          onConvertToFormula={convertToFormula}
+          onSelectNextCell={selectNextCellCallback}
+          path={path}
           element={element}
-          dropTargetPipe={tableDataElementPipe}
+          onEditingChange={setEditing}
         />
-      )}
+      </div>
 
-      <TableData
-        ref={tableDataElementPipe.toRef()}
-        isEditable={editable}
-        disabled={disabled}
-        width={width}
-        isUserContent
-        as="td"
-        attributes={attributes}
-        selected={selected}
-        focused={selectedCells && selectedCells.length > 1 ? false : focused}
-        unit={unit}
-        type={cellType}
-        value={nodeText}
-        onChangeValue={onChangeValue}
-        alignRight={isCellAlignRight(cellType)}
-        parseError={showParseError ? parseErrorMessage : undefined}
-        dropDirection={sanitizeColumnDropDirection(dropDirection)}
-        dropdownOptions={{
-          dropdownOptions,
-          dropdownResult,
-        }}
-        element={element}
-      >
-        {children}
-      </TableData>
-    </>
+      <span css={{ caretColor: 'transparent' }}>{children}</span>
+    </TableData>
   );
 };

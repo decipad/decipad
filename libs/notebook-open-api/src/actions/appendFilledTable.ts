@@ -1,5 +1,7 @@
 import { insertNodes, getNode } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
+import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
@@ -10,64 +12,43 @@ import {
   TableElement,
   TableRowElement,
 } from '@decipad/editor-types';
-import { Action, ActionParams } from './types';
-import { appendPath } from '../utils/appendPath';
-import { getDefined } from '@decipad/utils';
 import { assertElementType } from '@decipad/editor-utils';
+import { getDefined } from '@decipad/utils';
+import { Action } from './types';
+import { appendPath } from '../utils/appendPath';
 import { getNodeString } from '../utils/getNodeString';
+
+extendZodWithOpenApi(z);
 
 export const appendFilledTable: Action<'appendFilledTable'> = {
   summary: 'appends a filled table to the end of the notebook',
-  parameters: {
-    tableName: {
-      description:
-        'the name of the table you want to append. Should have no spaces or special characters.',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    columnNames: {
-      description: 'the column names for the table',
-      required: true,
-      schema: {
-        type: 'array',
-        items: {
-          type: 'string',
-          description:
-            'Column name. Should have no spaces or special characters.',
-        },
-      },
-    },
-    rowsData: {
-      description: 'the data for each row in an array for each row.',
-      required: true,
-      schema: {
-        type: 'array',
-        items: {
-          type: 'array',
-          description: 'the data for a row',
-          items: {
-            type: 'string',
-          },
-        },
-      },
-    },
-  },
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
-  validateParams: (params): params is ActionParams<'appendFilledTable'> =>
-    typeof params.tableName === 'string' &&
-    Array.isArray(params.columnNames) &&
-    params.columnNames.every((colName) => typeof colName === 'string') &&
-    Array.isArray(params.rowsData) &&
-    params.rowsData.every(
-      (rowData) =>
-        Array.isArray(rowData) &&
-        rowData.every((cell) => typeof cell === 'string')
-    ),
+  parameterSchema: () =>
+    z.object({
+      tableName: z.string().openapi({
+        description:
+          'the name of the table you want to append. Should have no spaces or special characters.',
+      }),
+      columnNames: z
+        .array(
+          z.string().openapi({
+            description:
+              'Column name. Should have no spaces or special characters.',
+          })
+        )
+        .openapi({ description: 'the column names for the table' }),
+      rowsData: z
+        .array(z.array(z.string()).describe('the data for a row'))
+        .openapi({
+          description: 'the data for each row in an array for each row.',
+        }),
+    }),
   requiresNotebook: true,
+  requiresRootEditor: false,
   returnsActionResultWithNotebookError: true,
   handler: (editor, { tableName, columnNames, rowsData }) => {
     const table: TableElement = {
@@ -119,6 +100,7 @@ export const appendFilledTable: Action<'appendFilledTable'> = {
     const actualTable = getDefined(getNode<TableElement>(editor, insertPath));
     assertElementType(actualTable, ELEMENT_TABLE);
     return {
+      summary: `Added a new table with name ${tableName}`,
       createdElementId: table.id,
       createdElementType: table.type,
       createdElementName: getNodeString(

@@ -1,11 +1,13 @@
-import { PropsWithChildren } from 'react';
+import React, { PropsWithChildren } from 'react';
 import { createParagraphPlugin } from '@udecode/plate-paragraph';
 import {
   createPlateEditor,
   createPlugins,
+  deselect,
   focusEditor,
   insertText,
   Plate,
+  PlateContent,
   PlateEditor,
   PlateProps,
   select,
@@ -18,24 +20,24 @@ import { ELEMENT_H3, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { noop, timeout } from '@decipad/utils';
 import { act, render, waitFor } from '@testing-library/react';
 import { findDomNodePath } from '@decipad/editor-utils';
-import { Computer } from '@decipad/computer';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import userEvent from '@testing-library/user-event';
 import { InteractiveParagraph } from './InteractiveParagraph';
 import { ToastDisplay } from '@decipad/ui';
 import { BrowserRouter } from 'react-router-dom';
+import { AnnotationsContext } from '@decipad/react-contexts';
 
 let editor: PlateEditor;
-let plateProps: PlateProps;
+let plateProps: Omit<PlateProps, 'children'>;
 let wrapper: React.FC<PropsWithChildren<unknown>>;
 beforeEach(() => {
   const plugins = createPlugins([createParagraphPlugin()], {
     components: {
-      [ELEMENT_PARAGRAPH]: InteractiveParagraph(new Computer()),
+      [ELEMENT_PARAGRAPH]: InteractiveParagraph(getRemoteComputer()),
     },
   });
 
   plateProps = {
-    editableProps: { scrollSelectionIntoView: noop },
     initialValue: [{ type: ELEMENT_PARAGRAPH, children: [{ text: '/' }] }],
     plugins,
   };
@@ -52,19 +54,34 @@ beforeEach(() => {
         },
       }}
     >
-      <ToastDisplay>
-        <BrowserRouter>
-          <DndProvider backend={HTML5Backend}>{children}</DndProvider>
-        </BrowserRouter>
-      </ToastDisplay>
+      <AnnotationsContext.Provider
+        value={{
+          annotations: [],
+          articleRef: { current: null },
+          scenarioId: null,
+          expandedBlockId: null,
+          setExpandedBlockId: () => {},
+        }}
+      >
+        <ToastDisplay>
+          <BrowserRouter>
+            <DndProvider backend={HTML5Backend}>{children}</DndProvider>
+          </BrowserRouter>
+        </ToastDisplay>
+      </AnnotationsContext.Provider>
     </SessionProvider>
   );
 });
 
 it('renders the menu when typing in the selected paragraph starting with a /', async () => {
-  const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
-    wrapper,
-  });
+  const { getByText } = render(
+    <Plate {...plateProps} editor={editor}>
+      <PlateContent scrollSelectionIntoView={noop} />
+    </Plate>,
+    {
+      wrapper,
+    }
+  );
 
   await act(async () => {
     focusEditor(editor);
@@ -81,7 +98,9 @@ it('renders the menu when typing in the selected paragraph starting with a /', a
 
 it('does not render the menu when the editor is not focused', async () => {
   const { getByText, queryByText } = render(
-    <Plate {...plateProps} editor={editor} />,
+    <Plate {...plateProps} editor={editor}>
+      <PlateContent scrollSelectionIntoView={noop} />
+    </Plate>,
     { wrapper }
   );
 
@@ -99,7 +118,9 @@ it('does not render the menu when the editor is not focused', async () => {
 
 it('does not render the menu when the paragraph is not selected', async () => {
   const { getByText, queryByText } = render(
-    <Plate {...plateProps} editor={editor} />,
+    <Plate {...plateProps} editor={editor}>
+      <PlateContent scrollSelectionIntoView={noop} />
+    </Plate>,
     { wrapper }
   );
 
@@ -111,6 +132,7 @@ it('does not render the menu when the paragraph is not selected', async () => {
         offset: '/'.length,
       },
     });
+    deselect(editor);
     await timeout(500);
   });
 
@@ -119,7 +141,9 @@ it('does not render the menu when the paragraph is not selected', async () => {
 
 it('does not render the menu before typing', async () => {
   const { getByText, queryByText } = render(
-    <Plate {...plateProps} editor={editor} />,
+    <Plate {...plateProps} editor={editor}>
+      <PlateContent scrollSelectionIntoView={noop} />
+    </Plate>,
     { wrapper }
   );
 
@@ -139,7 +163,9 @@ it.each([' /cmd', '/cmd#', '/42'])(
   'does not render the menu for the non-command text "%s"',
   async (text) => {
     const { getByText, queryByText } = render(
-      <Plate {...plateProps} editor={editor} />,
+      <Plate {...plateProps} editor={editor}>
+        <PlateContent scrollSelectionIntoView={noop} />
+      </Plate>,
       { wrapper }
     );
 
@@ -166,9 +192,14 @@ it.each([' /cmd', '/cmd#', '/42'])(
 
 describe('the menu', () => {
   it('is scrolled into view on opening', async () => {
-    const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
-      wrapper,
-    });
+    const { getByText } = render(
+      <Plate {...plateProps} editor={editor}>
+        <PlateContent scrollSelectionIntoView={noop} />
+      </Plate>,
+      {
+        wrapper,
+      }
+    );
 
     await act(async () => {
       focusEditor(editor);
@@ -188,7 +219,9 @@ describe('the menu', () => {
 
   it('is scrolled into view when typing', async () => {
     const { getByText, findByText } = render(
-      <Plate {...plateProps} editor={editor} />,
+      <Plate {...plateProps} editor={editor}>
+        <PlateContent scrollSelectionIntoView={noop} />
+      </Plate>,
       {
         wrapper,
       }
@@ -224,7 +257,9 @@ describe('the menu', () => {
 describe('the escape key', () => {
   it('hides the menu until typing again', async () => {
     const { getByText, queryByText, findByText } = render(
-      <Plate {...plateProps} editor={editor} />,
+      <Plate {...plateProps} editor={editor}>
+        <PlateContent scrollSelectionIntoView={noop} />
+      </Plate>,
       { wrapper }
     );
 
@@ -246,9 +281,14 @@ describe('the escape key', () => {
   });
 
   it('does not hide the menu while holding shift', async () => {
-    const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
-      wrapper,
-    });
+    const { getByText } = render(
+      <Plate {...plateProps} editor={editor}>
+        <PlateContent scrollSelectionIntoView={noop} />
+      </Plate>,
+      {
+        wrapper,
+      }
+    );
 
     await act(async () => {
       focusEditor(editor);
@@ -266,9 +306,14 @@ describe('the escape key', () => {
 });
 
 it('executes a command on click', async () => {
-  const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
-    wrapper,
-  });
+  const { getByText } = render(
+    <Plate {...plateProps} editor={editor}>
+      <PlateContent scrollSelectionIntoView={noop} />
+    </Plate>,
+    {
+      wrapper,
+    }
+  );
 
   await act(async () => {
     focusEditor(editor);
@@ -290,7 +335,9 @@ it('executes a command on click', async () => {
 
 it('uses the text after the slash to search for commands', async () => {
   const { getByText, queryByText } = render(
-    <Plate {...plateProps} editor={editor} />,
+    <Plate {...plateProps} editor={editor}>
+      <PlateContent scrollSelectionIntoView={noop} />
+    </Plate>,
     { wrapper }
   );
 

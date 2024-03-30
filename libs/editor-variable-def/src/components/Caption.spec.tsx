@@ -5,13 +5,15 @@ import {
   createPlateEditor,
   createPlugins,
   Plate,
+  PlateContent,
   PlateEditor,
   PlatePlugin,
   PlateProps,
 } from '@udecode/plate-common';
 import { Caption } from './Caption';
+import { ToastDisplay } from '@decipad/ui';
 
-let plateProps: PlateProps;
+let plateProps: Omit<PlateProps, 'children'>;
 let editor: PlateEditor;
 beforeEach(() => {
   const inputPlugin: PlatePlugin = {
@@ -22,7 +24,6 @@ beforeEach(() => {
   const plugins = createPlugins([inputPlugin]);
   plateProps = {
     plugins,
-    editableProps: { scrollSelectionIntoView: noop },
     initialValue: [
       {
         type: ELEMENT_CAPTION,
@@ -34,7 +35,13 @@ beforeEach(() => {
 });
 
 it('renders the element properties', () => {
-  const { getByText } = render(<Plate {...plateProps} editor={editor} />);
+  const { getByText } = render(
+    <ToastDisplay>
+      <Plate {...plateProps} editor={editor}>
+        <PlateContent scrollSelectionIntoView={noop} />
+      </Plate>
+    </ToastDisplay>
+  );
 
   expect(getByText('var')).toBeVisible();
 });

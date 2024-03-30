@@ -1,3 +1,4 @@
+/* eslint-disable playwright/no-standalone-expect */
 import { expect, test as smoketest } from '../manager/decipad-tests';
 import { STORAGE_STATE } from '../../playwright.config';
 import { User } from '../manager/test-users';
@@ -5,6 +6,7 @@ import { User } from '../manager/test-users';
 smoketest(
   'check live collaboration same notebook',
   async ({ testUser: userA, anotherTestUser: userB, browser }) => {
+    smoketest.slow();
     const { page: userAPage, notebook: userANotebook } = userA;
     const { page: userBPage, notebook: userBNotebook } = userB;
     const currentDate = new Date().getTime();
@@ -15,13 +17,18 @@ smoketest(
     let notebookJsonUserB = '';
     let notebookJsonUserARevisited = '';
 
+    await smoketest.step('create team workspace', async () => {
+      await userA.goToWorkspace();
+      await userA.workspace.newWorkspaceWithPlan('team');
+    });
+
     await smoketest.step(
       'create notebook and invite [userB] to collaborate',
       async () => {
-        await userA.createAndNavNewNotebook();
+        await userA.createNewNotebook();
         await userANotebook.updateNotebookTitle(notebookTitle);
         notebookURL = userAPage.url();
-        await userANotebook.inviteNotebookCollaborator(userB.email);
+        await userANotebook.inviteUser(userB.email, 'collaborator');
       }
     );
 
@@ -30,6 +37,8 @@ smoketest(
       async () => {
         await userBPage.goto(notebookURL);
         await userBNotebook.checkNotebookTitle(notebookTitle);
+        await userBNotebook.waitForEditorToLoad();
+        await userB.aiAssistant.closePannel();
         notebookJsonUserB = await userBNotebook.download();
       }
     );
@@ -48,6 +57,10 @@ smoketest(
     // Start modeling
 
     await smoketest.step('create 4 new tabs tabs called Tab #', async () => {
+      await userANotebook.waitForEditorToLoad();
+      await userANotebook.checkNotebookTitle(notebookTitle);
+      await userBNotebook.waitForEditorToLoad();
+      await userBNotebook.checkNotebookTitle(notebookTitle);
       await userANotebook.createTabs(['Tab 2', 'Tab 3', 'Tab 4', 'Tab 5']);
 
       // 5 total tabs = initial tab + 4 created
@@ -276,7 +289,7 @@ smoketest(
         const context = await browser.newContext({
           storageState: STORAGE_STATE,
         });
-        const userPage = new User(await context.newPage());
+        const userPage = new User(context, await context.newPage());
         await userPage.page.goto(notebookURL);
         await userPage.notebook.checkNotebookTitle(notebookTitle);
         notebookJsonUserARevisited = await userPage.notebook.download();

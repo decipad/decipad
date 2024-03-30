@@ -3,7 +3,6 @@ name: Deploy Discord Customer Support Bot
 on:
   workflow_run:
     workflows: ['Deploy Prod']
-    branches: [main]
     types:
       - completed
 
@@ -32,7 +31,7 @@ jobs:
           cache: yarn
 
       - name: Cache node_modules
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: '**/node_modules'
           key: ${{ runner.os }}-modules-${{ hashFiles('**/yarn.lock') }}
@@ -45,7 +44,7 @@ jobs:
 
       - name: Cache NX things
         id: node-modules-nx-cache
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: |
             node_modules/.cache
@@ -62,22 +61,3 @@ jobs:
           DISCORD_BOT_TOKEN: '${{secrets.DISCORD_BOT_TOKEN}}'
         run: |
           yarn deploy:discord-customer-support-bot
-
-  #### Notify
-
-  notify:
-    name: Discord Notification
-    runs-on: ubuntu-latest
-    if: ${{ failure() }}
-    needs: # make sure the notification is sent AFTER the jobs you want included have completed
-      - deploy-bot
-    steps:
-      - name: Notify
-        uses: nobrayner/discord-webhook@v1
-        with:
-          title: "${{ needs.deploy.result == 'failure' && '🔴' || '💚'}} #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }} "
-          description: 'Discord Customer Support Commands deployed'
-          github-token: ${{ secrets.github_token }}
-          avatar-url: "https://singlecolorimage.com/get/${{ needs.deploy.result == 'failure' && 'f6dae1' || 'd2ec7b' }}/100x100"
-          discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
-          include-details: false

@@ -4,12 +4,13 @@ import textOnly from './__fixtures__/text-only.json';
 import someCode from './__fixtures__/some-code.json';
 import uiComponents from './__fixtures__/simple-ui-components.json';
 import mostComponents from './__fixtures__/most-components.json';
-import { RootDocument } from '@decipad/editor-types';
+import { ElementKind, RootDocument } from '@decipad/editor-types';
+import { getRemoteComputer } from '@decipad/remote-computer';
 
 describe('verbalizeDoc', () => {
   it('verbalizes text documents into the text itself', () => {
     const doc = textOnly as RootDocument;
-    const { document, verbalized } = verbalizeDoc(doc);
+    const { document, verbalized } = verbalizeDoc(doc, getRemoteComputer());
     expect(document).toMatchObject(doc);
     expect(verbalized.map((v) => v.element)).toMatchObject(doc.children);
     expect(verbalized.map((v) => v.verbalized)).toMatchInlineSnapshot(`
@@ -23,7 +24,7 @@ describe('verbalizeDoc', () => {
 
   it('verbalizes code lines', () => {
     const doc = someCode as RootDocument;
-    const { document, verbalized } = verbalizeDoc(doc);
+    const { document, verbalized } = verbalizeDoc(doc, getRemoteComputer());
     expect(document).toMatchObject(doc);
     expect(verbalized.map((v) => v.verbalized)).toMatchInlineSnapshot(`
       [
@@ -61,11 +62,28 @@ describe('verbalizeDoc', () => {
         Set {},
       ]
     `);
+
+    expect(
+      verbalized
+        .map((v) => [v.element.id, v.varName])
+        .filter(([, varname]) => varname != null)
+    ).toMatchInlineSnapshot(`
+      [
+        [
+          "FDSffDfa3refdsFsdf",
+          "VarName1",
+        ],
+        [
+          "fjsdfdofsd3-e3dsdcj",
+          "VarName2",
+        ],
+      ]
+    `);
   });
 
   it('verbalizes some simple UI components', () => {
     const doc = uiComponents as RootDocument;
-    const { document, verbalized } = verbalizeDoc(doc);
+    const { document, verbalized } = verbalizeDoc(doc, getRemoteComputer());
     expect(document).toMatchObject(doc);
     expect(verbalized.map((v) => v.verbalized)).toMatchInlineSnapshot(`
       [
@@ -80,7 +98,7 @@ describe('verbalizeDoc', () => {
         "\`\`\`deci
       StartDate = date(2020-10-15)
       \`\`\`",
-        "Dropdown list that exposes a variable named \`Dropdown1\`, currently has the value of "A", where the user can select from any of the elements: \`["A", "B", "C"]\`.",
+        "Dropdown list that exposes a variable named \`Dropdown1\`, with selected value of "A", and options of: \`["A", "B", "C"]\`.",
         "\`\`\`deci
       Historicals = {
         Year = ["2018", "2019", "2020", "2021", "2022"]
@@ -130,11 +148,40 @@ describe('verbalizeDoc', () => {
         },
       ]
     `);
+
+    expect(
+      verbalized
+        .map((v) => [v.element.id, v.varName])
+        .filter(([, varname]) => varname != null)
+    ).toMatchInlineSnapshot(`
+      [
+        [
+          "QeyklnGhr7iEZvZ1ntElO",
+          "Slider",
+        ],
+        [
+          "OcOgbmVNoCfO01wmhFkKO",
+          "UnitCostGrowth",
+        ],
+        [
+          "OcOgbmVNoCfO01wmhFkKO",
+          "StartDate",
+        ],
+        [
+          "nDm8PqFEVkHrR9uLsOQqT",
+          "Dropdown1",
+        ],
+        [
+          "c9z4Gq_NFAzSQjEzufgxt",
+          "Historicals",
+        ],
+      ]
+    `);
   });
 
   it('verbalizes most components', () => {
     const doc = mostComponents as RootDocument;
-    const { document, verbalized } = verbalizeDoc(doc);
+    const { document, verbalized } = verbalizeDoc(doc, getRemoteComputer());
     expect(document).toMatchObject(doc);
     expect(verbalized.map((v) => v.verbalized)).toMatchInlineSnapshot(`
       [
@@ -218,8 +265,8 @@ describe('verbalizeDoc', () => {
         "\`\`\`deci
       👗 = 10%
       \`\`\`",
-        "Dropdown list that exposes a variable named \`Dropdown\`, currently has the value of "10%", where the user can select from any of the elements: \`["10%", "20%", "30%"]\`.",
-        "Dropdown list that exposes a variable named \`Positions\`, currently has the value of "\\"Software Dev\\"", where the user can select from any of the elements: \`["\\"Software Dev\\"", "\\"Designer\\""]\`.",
+        "Dropdown list that exposes a variable named \`Dropdown\`, with selected value of "10%", and options of: \`["10%", "20%", "30%"]\`.",
+        "Dropdown list that exposes a variable named \`Positions\`, with selected value of "\\"Software Dev\\"", and options of: \`["\\"Software Dev\\"", "\\"Designer\\""]\`.",
         "\`\`\`deci
       Input1 = 100$ &
       \`\`\`",
@@ -317,8 +364,8 @@ describe('verbalizeDoc', () => {
         Column4 = [AqD22IuRny6JIpMe9o7Zm, RF8aRVCm2fJJZ4zfi6H59, ]
       }
       \`\`\`",
-        "Dropdown list that exposes a variable named \`Dropdown1\`, currently has the value of "A", where the user can select from any of the elements: \`["A", "B", "C"]\`.",
-        "Dropdown list that exposes a variable named \`Dropdown2\`, currently has the value of "Select", where the user can select from any of the elements: \`[]\`.",
+        "Dropdown list that exposes a variable named \`Dropdown1\`, with selected value of "A", and options of: \`["A", "B", "C"]\`.",
+        "Dropdown list that exposes a variable named \`Dropdown2\`, with selected value of "Select", and options of: \`[]\`.",
         "Long quote underline bold italics crossed highlight💀  code",
         "Long quote underline bold italics crossed highlightcode
 
@@ -360,4 +407,46 @@ describe('verbalizeDoc', () => {
       ]
     `);
   });
+});
+
+it('can filter elements paragraph elements', () => {
+  const doc = uiComponents as RootDocument;
+
+  const elementType = new Set<ElementKind>(['p', 'tab', 'columns']);
+
+  const { verbalized } = verbalizeDoc(doc, getRemoteComputer(), elementType);
+
+  expect(
+    verbalized.filter((el) => !elementType.has(el.element.type))
+  ).toHaveLength(0);
+
+  expect(verbalized.map((v) => v.verbalized)).toMatchInlineSnapshot(`
+    [
+      "During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!",
+      "It looks like I could make a profit and some side income based on my assumptions below. Feedback welcome!",
+    ]
+  `);
+});
+
+it('can filter for code lines', () => {
+  const doc = someCode as RootDocument;
+
+  const elementType = new Set<ElementKind>(['code_line_v2']);
+
+  const { verbalized } = verbalizeDoc(doc, getRemoteComputer(), elementType);
+
+  expect(
+    verbalized.filter((el) => !elementType.has(el.element.type))
+  ).toHaveLength(0);
+
+  expect(verbalized.map((v) => v.verbalized)).toMatchInlineSnapshot(`
+    [
+      "\`\`\`deci
+    VarName1 = 3 / 4
+    \`\`\`",
+      "\`\`\`deci
+    VarName2 = cos(PI)
+    \`\`\`",
+    ]
+  `);
 });

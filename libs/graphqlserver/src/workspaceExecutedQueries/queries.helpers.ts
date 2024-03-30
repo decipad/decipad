@@ -1,12 +1,12 @@
 import { timestamp } from '@decipad/backend-utils';
-import {
-  WorkspaceExecutedQueryRecord,
-  MAX_CREDITS_EXEC_COUNT,
-} from '@decipad/backendtypes';
+import { type WorkspaceExecutedQueryRecord } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { ApolloServerErrorCode } from '@apollo/server/errors';
 import { track } from '@decipad/backend-analytics';
 import { GraphQLError } from 'graphql';
+import { limits } from '@decipad/backend-config';
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import Boom from '@hapi/boom';
 
 export const getWorkspaceExecutedQuery = async (
   workspaceId: string
@@ -16,6 +16,7 @@ export const getWorkspaceExecutedQuery = async (
 };
 
 export const incrementQueryCount = async (
+  event: APIGatewayProxyEventV2,
   workspaceId: string
 ): Promise<WorkspaceExecutedQueryRecord> => {
   const data = await tables();
@@ -34,8 +35,8 @@ export const incrementQueryCount = async (
     id: workspaceId,
   });
   const maxCreditsPerPlan = workspace.isPremium
-    ? MAX_CREDITS_EXEC_COUNT.pro
-    : MAX_CREDITS_EXEC_COUNT.free;
+    ? limits().maxCredits.pro
+    : limits().maxCredits.free;
 
   if (!executedQuery) {
     const execQuery = {
@@ -53,14 +54,14 @@ export const incrementQueryCount = async (
   const { queryCount } = executedQuery;
 
   if (queryCount >= maxCreditsPerPlan) {
-    await track({
+    await track(event, {
       event: 'Query execution limit exceeded',
       properties: {
         workspaceId,
         isPremium: !!workspace.isPremium,
       },
     });
-    throw new GraphQLError(
+    throw Boom.tooManyRequests(
       `Query execution limit of ${maxCreditsPerPlan}/month exceeded.`,
       {
         extensions: {
@@ -76,7 +77,7 @@ export const incrementQueryCount = async (
 
     await data.workspacexecutedqueries.put(newQuery);
 
-    await track({
+    await track(event, {
       event: 'Query execution updated',
       properties: {
         workspaceId,

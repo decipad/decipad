@@ -9,8 +9,8 @@ export const availableFlags = [
   'ALTERNATE_ROTATION_DATA_VIEW',
   'INTEGRATIONS_AUTH',
   'LIVE_CONN_OPTIONS',
-  'LIVE_QUERY',
   'SHEETS_ISLANDS',
+  'ENABLE_SCENARIOS',
   // show computer stats when clicking Alt-Shift-s
   'COMPUTER_STATS',
   'SILLY_NAMES',
@@ -18,10 +18,16 @@ export const availableFlags = [
   'NOTION_CONNECTIONS',
   // Count the number of times TableCell renders
   'COUNT_TABLE_CELL_RENDERS',
-  // Tabs (bottom bar).
-  'TABS',
-  // Enable AI assistant
-  'AI_ASSISTANT_CHAT',
+  'NEW_PAYMENTS',
+  'WORKSPACE_READERS',
+
+  // Allow create workspaces
+  // This will not be enabled in production but must remain a feature flag
+  // because we need it easily test stuff by creating workspaces.
+  'ALLOW_CREATE_NEW_WORKSPACE',
+
+  'VARIABLES_IN_TABLES',
+  'ENABLE_COMMENTS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -68,14 +74,15 @@ export const getQueryStringOverrides = (): Flags => {
 
 // Overrides will always have the highest priority
 let overrides: Flags = {
-  TABS: true,
   POPULATED_NEW_NOTEBOOK: false,
   SILLY_NAMES: false,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
 
-const testOverrides: Flags = {};
+const testOverrides: Flags = {
+  COUNT_TABLE_CELL_RENDERS: true,
+};
 
 const queryStringOverrides: Flags = getQueryStringOverrides();
 

@@ -1,20 +1,20 @@
 import {
+  deleteText,
   EElement,
   ENodeEntry,
+  getNode,
+  hasNode,
+  isElement,
   PlateEditor,
   TDescendant,
   TEditor,
   TElement,
   TNodeEntry,
-  Value,
-  deleteText,
-  getNode,
-  hasNode,
-  isElement,
   unsetNodes,
+  Value,
 } from '@udecode/plate-common';
 import {
-  createTPluginFactory,
+  createMyPluginFactory,
   getMyEditor,
   MyElement,
   MyPlatePlugin,
@@ -165,11 +165,13 @@ const withNormalizerOverride = <
       try {
         const [node] = entry;
 
-        if (!acceptedTypes || isElement(node)) {
+        // eslint-disable-next-line no-labels
+        thisNormalize: if (!acceptedTypes || isElement(node)) {
           if (acceptedTypes) {
             if (acceptedTypes.indexOf((node as MyElement).type) < 0) {
               // no match, break early
-              return nextNormalizer(entry);
+              // eslint-disable-next-line no-labels
+              break thisNormalize;
             }
             if (removeUnacceptableElementProperties(entry)) {
               return;
@@ -228,7 +230,7 @@ export const createNormalizerPluginFactory = <
   name,
   ...props
 }: NormalizerPluginProps<TV, TE>) => {
-  return createTPluginFactory({
+  return createMyPluginFactory({
     key: name,
     withOverrides: withNormalizerOverride<TV, TE>(name, props),
   });

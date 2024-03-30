@@ -1,6 +1,5 @@
-import { DocumentNode } from 'graphql';
 import attachments from './attachments';
-import auth from './auth';
+import annotations from './annotations';
 import base from './base';
 import date from './date';
 import externalData from './external-data';
@@ -11,7 +10,6 @@ import pagination from './pagination';
 import registration from './registration';
 import roles from './roles';
 import sections from './sections';
-import share from './share';
 import tags from './tags';
 import users from './users';
 import workspaces from './workspaces';
@@ -19,11 +17,12 @@ import logs from './logs-module';
 import secrets from './secrets';
 import workspaceSubscriptions from './workspaceSubscriptions';
 import workspaceExecutedQueries from './workspaceExecutedQueries';
-import notion from './notion';
+import resourceUsage from './resource-usage';
+import pricing from './pricing';
+import templates from './templates';
 
 type GraphqlModule = {
-  typedefs: DocumentNode;
-  resolvers?: unknown;
+  resolvers: unknown;
 };
 const modules: GraphqlModule[] = [
   base,
@@ -38,18 +37,19 @@ const modules: GraphqlModule[] = [
   workspaces,
   pads,
   attachments,
-  share,
   externalData,
   logs,
   secrets,
   workspaceSubscriptions,
   workspaceExecutedQueries,
-  notion,
+  resourceUsage,
+  pricing,
+  annotations,
+  templates,
 ];
 
 if (process.env.NODE_ENV !== 'production') {
   modules.push(hello);
-  modules.push(auth); // fake auth
 }
 
 export default modules;

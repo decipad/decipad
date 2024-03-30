@@ -1,16 +1,36 @@
+import { z } from 'zod';
 import { PromiseOrType } from '@decipad/utils';
-import { NotebookOpenApi } from '../types';
 import { MyEditor } from '@decipad/editor-types';
+import { NotebookOpenApi } from '../types';
+import { RemoteComputer } from '@decipad/remote-computer';
+import { RootEditorController } from '@decipad/notebook-tabs';
+
+export interface HandlerContext {
+  computer: RemoteComputer;
+}
 
 export type NotebookActionHandler<
   TParams extends Record<string, unknown> = Record<string, unknown>,
   TRet = unknown
-> = (editor: MyEditor, params: TParams) => PromiseOrType<TRet>;
+> = (
+  editor: MyEditor,
+  params: TParams,
+  context: HandlerContext
+) => PromiseOrType<TRet>;
+
+export type RootEditorActionHandler<
+  TParams extends Record<string, unknown> = Record<string, unknown>,
+  TRet = unknown
+> = (
+  editor: RootEditorController,
+  params: TParams,
+  context: HandlerContext
+) => PromiseOrType<TRet>;
 
 export type NotebooklessActionHandler<
   TParams extends Record<string, unknown> = Record<string, unknown>,
   TRet = unknown
-> = (params: TParams) => PromiseOrType<TRet>;
+> = (params: TParams, context: HandlerContext) => PromiseOrType<TRet>;
 
 export type ActionParams<
   TActionName extends keyof NotebookOpenApi,
@@ -37,16 +57,12 @@ interface InlineSchema {
 }
 
 interface RefSchema {
-  $ref: string;
+  ref: string;
 }
 
-type SchemaResponseSpec =
-  | {
-      schemaName: string;
-    }
-  | {
-      schema: Schema;
-    };
+type SchemaResponseSpec = {
+  schema: Schema;
+};
 
 type ResponseSpec = SchemaResponseSpec;
 
@@ -56,62 +72,74 @@ interface Parameter {
   schema: Schema;
 }
 
-export interface BaseAction<k extends ActionName> {
+export interface BaseCustomAction {
   summary: string;
   description?: string;
   response?: ResponseSpec;
-  parameters: Record<string, Parameter>;
-  validateParams: (
-    params: Record<string, unknown>
-  ) => params is ActionParams<k>;
-}
-
-export interface RequiresNotebookAction<k extends ActionName>
-  extends BaseAction<k> {
-  requiresNotebook: true;
-  returnsActionResultWithNotebookError?: boolean;
-  handler: NotebookActionHandler<ActionParams<k>, ActionResult<k>>;
-}
-
-export interface NoNotebookAction<k extends ActionName> extends BaseAction<k> {
-  requiresNotebook: false;
-  handler: NotebooklessActionHandler<ActionParams<k>, ActionResult<k>>;
-}
-
-export type Action<k extends ActionName> =
-  | NoNotebookAction<k>
-  | RequiresNotebookAction<k>;
-
-export type Actions = {
-  [k in ActionName]: Action<k>;
-};
-
-export interface BaseCustomAction<Params extends Record<string, unknown>> {
-  summary: string;
-  description?: string;
-  response?: ResponseSpec;
-  parameters: Record<string, Parameter>;
-  validateParams: (params: Record<string, unknown>) => params is Params;
+  parameters?: Record<string, Parameter>;
+  parameterSchema: () => ReturnType<typeof z['object' | 'unknown']>;
 }
 
 export interface RequiresNotebookCustomAction<
   CustomActionParams extends Record<string, unknown>,
   CustomActionResult
-> extends BaseCustomAction<CustomActionParams> {
+> extends BaseCustomAction {
   requiresNotebook: true;
+  requiresRootEditor: false;
   returnsActionResultWithNotebookError?: boolean;
   handler: NotebookActionHandler<CustomActionParams, CustomActionResult>;
+}
+
+export interface RequiresRootEditorCustomAction<
+  CustomActionParams extends Record<string, unknown>,
+  CustomActionResult
+> extends BaseCustomAction {
+  requiresNotebook: true;
+  requiresRootEditor: true;
+  returnsActionResultWithNotebookError?: boolean;
+  handler: RootEditorActionHandler<CustomActionParams, CustomActionResult>;
 }
 
 export interface NoNotebookCustomAction<
   CustomActionParams extends Record<string, unknown>,
   CustomActionResult
-> extends BaseCustomAction<CustomActionParams> {
+> extends BaseCustomAction {
   requiresNotebook: false;
+  requiresRootEditor: false;
   handler: NotebooklessActionHandler<CustomActionParams, CustomActionResult>;
 }
 
 export type CustomAction<
   Args extends Record<string, unknown> = Record<string, unknown>,
   Ret = unknown
-> = NoNotebookCustomAction<Args, Ret> | RequiresNotebookCustomAction<Args, Ret>;
+> =
+  | NoNotebookCustomAction<Args, Ret>
+  | RequiresNotebookCustomAction<Args, Ret>
+  | RequiresRootEditorCustomAction<Args, Ret>;
+
+export interface BaseAction {
+  summary: string;
+  description?: string;
+  response?: ResponseSpec;
+  parameterSchema: () => ReturnType<typeof z['object' | 'unknown']>;
+}
+
+export type RequiresNotebookAction<k extends ActionName> =
+  RequiresNotebookCustomAction<ActionParams<k>, ActionResult<k>>;
+
+export type RequiresRootEditorAction<k extends ActionName> =
+  RequiresRootEditorCustomAction<ActionParams<k>, ActionResult<k>>;
+
+export type NoNotebookAction<k extends ActionName> = NoNotebookCustomAction<
+  ActionParams<k>,
+  ActionResult<k>
+>;
+
+export type Action<k extends ActionName> =
+  | NoNotebookAction<k>
+  | RequiresNotebookAction<k>
+  | RequiresRootEditorAction<k>;
+
+export type Actions = {
+  [k in ActionName]: Action<k>;
+};

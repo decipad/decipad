@@ -4,8 +4,9 @@ import {
   TableRecordIdentifier,
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
-import Boom from '@hapi/boom';
 import { hasMinimumPermission } from './minimum-permission';
+import parseResourceUri from '../common/resource/parse-uri';
+import { unauthorized } from '@hapi/boom';
 
 function canonizeResource(resource: string): string {
   const [type, id] = resource.split('/').filter(notEmpty);
@@ -22,6 +23,8 @@ export type IsAuthorizedParams = {
   minimumPermissionType: PermissionType;
   resource?: string;
   resources?: string[];
+
+  ignorePadPublic?: boolean;
 };
 
 export const isAuthorized = async ({
@@ -30,6 +33,7 @@ export const isAuthorized = async ({
   user,
   secret,
   minimumPermissionType,
+  ignorePadPublic,
 }: IsAuthorizedParams): Promise<PermissionType | null> => {
   const resources = (
     typeof _resource === 'string' ? [_resource, ..._resources] : _resources
@@ -76,18 +80,22 @@ export const isAuthorized = async ({
       ).flat(1)
     : [];
 
-  for (const resource of resources) {
-    if (
-      !userPermissions.length &&
-      !secretPermissions.length &&
-      resource.match(/^\/pads\/.*/)
-    ) {
-      // shortcut for when pad is public
-      const padId = resource.split('/')[2];
-      // eslint-disable-next-line no-await-in-loop
-      const pad = await data.pads.get({ id: padId });
-      if (pad?.isPublic && minimumPermissionType === 'READ') {
-        return 'READ';
+  if (!ignorePadPublic) {
+    for (const resource of resources) {
+      const { id, type } = parseResourceUri(resource);
+      if (
+        !userPermissions.length &&
+        !secretPermissions.length &&
+        type === 'pads'
+      ) {
+        // eslint-disable-next-line no-await-in-loop
+        const pad = await data.pads.get({ id });
+        if (pad?.isPublic && minimumPermissionType === 'READ') {
+          return 'READ';
+        }
+        if (pad?.isPublicWritable) {
+          return 'WRITE';
+        }
       }
     }
   }
@@ -112,7 +120,7 @@ export const expectAuthorized = async ({
     minimumPermissionType,
   });
   if (!permissionType) {
-    throw Boom.unauthorized('Forbidden');
+    throw unauthorized('Forbidden');
   }
   return permissionType;
 };

@@ -1,5 +1,5 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { AutocompleteName } from '@decipad/computer';
+import { type AutocompleteName } from '@decipad/remote-computer';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { useComputer, useNotebookMetaData } from '@decipad/react-contexts';
 import {
@@ -56,6 +56,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({ editor }) => {
       if (elementPath) {
         execute({
           editor,
+          computer,
           path: elementPath.slice(0, 1),
           command: command as SlashCommand,
           deleteBlock: false,

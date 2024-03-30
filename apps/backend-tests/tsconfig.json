@@ -15,10 +15,22 @@
       "path": "../../libs/backend-config"
     },
     {
+      "path": "../../libs/shared-config"
+    },
+    {
       "path": "../../libs/lambdas"
     },
     {
       "path": "../../libs/graphql-client"
+    },
+    {
+      "path": "../../libs/graphqlserver-types"
+    },
+    {
+      "path": "../../libs/services"
+    },
+    {
+      "path": "../../libs/backend-notebook-content"
     }
   ]
 }

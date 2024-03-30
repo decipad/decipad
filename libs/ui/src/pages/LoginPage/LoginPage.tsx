@@ -9,9 +9,8 @@ import {
   useState,
 } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Button, InputField } from '../../atoms';
-import { AuthContent, SignUpConditionsContent } from '../../molecules';
-import { LoginBox } from '../../organisms/LoginBox/LoginBox';
+import { Button, InputField } from '../../shared';
+import { AuthContent, SignUpConditionsContent, LoginBox } from '../../modules';
 import { InvitationMessage } from './InvitationMessage.private';
 
 const formStyle = css({
@@ -28,22 +27,24 @@ const useParameter = (name: string) => {
   return params.get(name);
 };
 
-const LoginForm = ({ onSubmit }: LoginPageProps) => {
+const LoginForm = ({ email: initialEmail, onSubmit }: LoginPageProps) => {
   const formRef = useRef<HTMLFormElement>(null);
-  const [formValid, setFormValid] = useState(false);
-  const [email, setEmail] = useState('');
+  const [formValid, setFormValid] = useState(formRef.current?.checkValidity());
+  const [email, setEmail] = useState(initialEmail ?? '');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const signUpEmail = useParameter('email');
   const signUpMessage = useParameter('message');
   const signUpRedirect = useParameter('redirect');
 
+  useEffect(() => {
+    if (formRef.current) {
+      setFormValid(formRef.current.checkValidity());
+    }
+  }, [email]);
+
   const onChangeEmail = (newEmail: string) => {
     setEmail(newEmail);
-
-    // ref must be set here
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    setFormValid(formRef.current!.checkValidity());
   };
 
   const handleSubmit = useCallback(
@@ -98,14 +99,15 @@ const LoginForm = ({ onSubmit }: LoginPageProps) => {
 };
 
 export interface LoginPageProps {
+  email?: string | null;
   onSubmit: (email: string) => void | Promise<void>;
 }
 
-export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
+export const LoginPage = (props: LoginPageProps): ReturnType<FC> => {
   return (
     <LoginBox>
       <AuthContent title="Welcome to Decipad!" />
-      <LoginForm onSubmit={onSubmit} />
+      <LoginForm {...props} />
     </LoginBox>
   );
 };

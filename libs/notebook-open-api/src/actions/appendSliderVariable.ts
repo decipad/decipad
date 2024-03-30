@@ -1,4 +1,6 @@
 import { insertNodes, getNode } from '@udecode/plate-common';
+import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
@@ -7,69 +9,50 @@ import {
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { getDefined } from '@decipad/utils';
-import { Action, ActionParams } from './types';
+import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
 import { VariableSliderElement } from '../../../editor-types/src/interactive-elements';
 import { getNodeString } from '../utils/getNodeString';
+
+extendZodWithOpenApi(z);
 
 export const appendSliderVariable: Action<'appendSliderVariable'> = {
   summary: 'appends a slider component',
   description:
     'appends a slider component into the notebook. The user will be able to change that value by playing with the slider. The value of the slider can be used in code using the given variable name.',
-  parameters: {
-    variableName: {
-      description:
-        'the name of the variable for this slider. Should be unique and have no spaces or weird characters.',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    initialValue: {
-      description: 'the initial value for this slider',
-      required: true,
-      schema: {
-        type: 'number',
-      },
-    },
-    unit: {
-      description:
-        'the unit of the value. Can be something like "USD per month", "GBP", "bananas", "bananas per minute", etc.',
-      required: false,
-      schema: {
-        type: 'string',
-      },
-    },
-    min: {
-      description: 'the minimum value this slider accepts',
-      required: false,
-      schema: {
-        type: 'number',
-      },
-    },
-    max: {
-      description: 'the maximum value this slider accepts',
-      required: false,
-      schema: {
-        type: 'number',
-      },
-    },
-    step: {
-      description: 'the step at which the user can change the value',
-      required: false,
-      schema: {
-        type: 'number',
-      },
-    },
-  },
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
   returnsActionResultWithNotebookError: true,
   requiresNotebook: true,
-  validateParams: (params): params is ActionParams<'appendSliderVariable'> =>
-    typeof params.variableName === 'string' &&
-    typeof params.initialValue === 'number',
+  requiresRootEditor: false,
+  parameterSchema: () =>
+    z.object({
+      variableName: z.string().openapi({
+        description:
+          'the name of the variable for this slider. Should be unique and have no spaces or weird characters.',
+      }),
+      initialValue: z
+        .number()
+        .openapi({ description: 'the initial value for this slider' }),
+      unit: z.string().optional().openapi({
+        description:
+          'the unit of the value. Can be something like "USD per month", "GBP", "bananas", "bananas per minute", etc.',
+      }),
+      min: z
+        .number()
+        .optional()
+        .openapi({ description: 'the minimum value this slider accepts' }),
+      max: z
+        .number()
+        .optional()
+        .openapi({ description: 'the maximum value this slider accepts' }),
+      step: z.number().optional().openapi({
+        description: 'the step at which the user can change the value',
+      }),
+    }),
   handler: (
     editor,
     { variableName, min = 0, max = 100, initialValue, step = 1, unit = '' }
@@ -116,6 +99,7 @@ export const appendSliderVariable: Action<'appendSliderVariable'> = {
       getNode<VariableSliderElement>(editor, insertPath)
     );
     return {
+      summary: `Added a new slider with name "${variableName}"`,
       createdElementId: actualElement.id,
       createdElementType: actualElement.type,
       createdElementName: getNodeString(actualElement.children[0]),

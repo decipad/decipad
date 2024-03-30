@@ -10,9 +10,6 @@ const defaultEnvValues = {
   DECI_APP_URL_BASE: 'http://localhost:3000',
   DECI_PORT: '3000',
 
-  DECI_SES_ACCESS_KEY_ID: 'noneofyourbusiness',
-  DECI_SES_SECRET_ACCESS_KEY: 'noneofyourbusiness',
-
   DECI_S3_ENDPOINT: 'localhost:4568',
   DECI_S3_ACCESS_KEY_ID: 'S3RVER',
   DECI_S3_SECRET_ACCESS_KEY: 'S3RVER',
@@ -41,6 +38,9 @@ const defaultEnvValues = {
   JWT_SECRET: 'catwalklrjqwr92309endasjkdn023eqhjdskajhaskj',
 
   OPENAI_API_KEY: 'ask the dev team',
+  GIPHY_API_KEY: 'ask the dev team',
+  UNSPLASH_API_KEY: 'ask the dev team',
+  REPLICATE_API_KEY: 'ask the dev team',
 
   NEXTAUTH_URL: 'http://localhost:3000/api/auth',
 
@@ -49,7 +49,7 @@ const defaultEnvValues = {
   DISCORD_PUBLIC_KEY: 'LjZeWHYTwsps07NJfu1J',
   DISCORD_APP_ID: 'discord app id',
 
-  REACT_APP_ANALYTICS_WRITE_KEY: '',
+  VITE_ANALYTICS_WRITE_KEY: '',
 
   // Tests-related
   DECI_TEST_USER_SECRET: '8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI',
@@ -61,18 +61,27 @@ const defaultEnvValues = {
     'pk_test_51J3IJaB0kCiHMJmLLVOuP3EvQydQUapNq7cUlEJs7WxIuv6AOFix7iz7urY9vJu8mQR0q6D9KIRb5zbf9184ykzJ00w67LiHvu',
   STRIPE_SECRET_KEY:
     'sk_test_51J3IJaB0kCiHMJmL1UViJeQBjwEvCoDKBEtN2xLyCpjEKB6s6FF3PGcwNC4G5xCZSCtqbOgneM9vORbwrrRh29t200ySTx8I57',
-
-  REACT_APP_STRIPE_PAYMENT_LINK:
-    'https://buy.stripe.com/test_7sI16U2EX4xcgVO000',
-  REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK:
+  STRIPE_EXTRA_CREDITS_PRODUCT_ID: 'prod_PBHKc0MuyDLPro',
+  STRIPE_SUBSCRIPTIONS_PRODUCT_ID: 'prod_O4FJUMlNRyvMtC',
+  VITE_STRIPE_CUSTOMER_PORTAL_LINK:
     'https://billing.stripe.com/p/login/test_3cseXB8O17p9eMo000',
 
-  NOTION_TOKEN: 'secret_g0S3h99PyM20tZ6oxPonoQ66xwxxmUtNaaDTHVKFPFn',
+  NOTION_TOKEN: 'secret_ySMhHZgVC8pG29eBCv0gxkU6cvAHSSzUt2sTz0MEbyH',
+  NOTION_CLIENT_ID: '6d7f202b-804f-4610-948c-a57f8000bf27',
+  NOTION_CLIENT_SECRET: 'secret_hgiZeFldyqVUQTa5DECd0i79ghEdWzzsIMI180b4nXo',
 
   // Internal AI feedback
   DISCORD_FEEDBACK_CHANNEL_TOKEN:
     'rJLUz9bxS-oRyvOEH5dW8ZBM-9qi4Wme0do7JJ_T7Dpg0ZLQo4-pyNCTy8TmhWg9uyJB',
   DISCORD_FEEDBACK_CHANNEL_ID: '1164225554824826961',
+  DECI_MAX_CREDITS_FREE: '50',
+  DECI_MAX_CREDITS_PRO: '500',
+  DECI_TOKENS_TO_CREDITS: '2000',
+  WORKSPACE_FREE_PLAN: 'free',
+  WORKSPACE_PRO_PLAN: 'pro',
+  WORKSPACE_FREE_PLAN_NAME: 'Free',
+  OPENAI_DECIPAD_GPT_BEARER_KEY: '',
+  SENDGRID_API_KEY: '',
 };
 
 export type SupportedEnvKey = keyof typeof defaultEnvValues;

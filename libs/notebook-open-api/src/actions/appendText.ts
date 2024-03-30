@@ -2,30 +2,32 @@ import { getNode, insertNodes } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { AnyElement, MyElement } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
-import { Action, ActionParams } from './types';
-import { appendPath } from '../utils/appendPath';
 import { assertElementType } from '@decipad/editor-utils';
 import { deserializeMd } from '@udecode/plate-serializer-md';
+import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
+import { Action } from './types';
+import { appendPath } from '../utils/appendPath';
+
+extendZodWithOpenApi(z);
 
 export const appendText: Action<'appendText'> = {
   summary: 'Appends markdown text to the end of the notebook',
   description:
     'splits the markdown into separate elements and inserts them one at a time in the notebook',
-  parameters: {
-    markdownText: {
-      description: 'the name of the table you want to append',
-      required: true,
-      schema: {
-        type: 'string',
-      },
+  response: {
+    schema: {
+      ref: '#/components/schemas/CreateResults',
     },
   },
-  response: {
-    schemaName: 'CreateResults',
-  },
-  validateParams: (params): params is ActionParams<'appendText'> =>
-    typeof params.markdownText === 'string',
+  parameterSchema: () =>
+    z.object({
+      markdownText: z
+        .string()
+        .openapi({ description: 'markdown text to add to the notebook' }),
+    }),
   requiresNotebook: true,
+  requiresRootEditor: false,
   returnsActionResultWithNotebookError: true,
   handler: (editor, { markdownText }) => {
     const tree = deserializeMd(editor, markdownText) as MyElement[];
@@ -34,7 +36,7 @@ export const appendText: Action<'appendText'> = {
       throw new Error('Expected tree to be array');
     }
 
-    const response = [];
+    const createdElements = [];
 
     for (const element of tree) {
       const newElement = {
@@ -47,13 +49,17 @@ export const appendText: Action<'appendText'> = {
         getNode<MyElement>(editor, newElementPath)
       );
       assertElementType(actualElement, (element as AnyElement)?.type);
-      response.push({
+      createdElements.push({
+        summary: `Added a new paragraph`,
         createdElementId: actualElement.id,
         createdElementType: actualElement.type,
         createdElementName: actualElement.id,
       });
     }
 
-    return response;
+    return {
+      summary: `Added new paragraph`,
+      createdElements,
+    };
   },
 };
