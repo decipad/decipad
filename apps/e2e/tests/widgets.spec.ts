@@ -332,23 +332,24 @@ test('result widget', async ({ testUser }) => {
     await notebook.focusOnBody();
     await notebook.addAdvancedFormula('Hello = $5 + $1');
     await notebook.addAdvancedFormula('World = $5 + $3.33333');
+    await notebook.addAdvancedFormula('Bye = $8');
     await notebook.resultWidget.click();
-    await notebook.checkDropdownOptions(['Hello', 'World']);
+    await notebook.checkDropdownOptions(['Hello', 'World', 'Bye']);
   });
 
   await test.step('shows correct result of a variable', async () => {
-    await notebook.selectDropdownOption('Hello');
-    await expect(await notebook.getResultWidgetValue('Hello')).toBe('$6');
+    await notebook.selectDropdownOption('Bye');
+    await expect(await notebook.getResultWidgetValue('Bye')).toBe('$8');
   });
 
   await test.step('updates the result when calculation changes', async () => {
-    await page.getByText('Hello = $5 + $1').click();
+    await page.getByText('Bye = $8').click();
     await ControlPlus(page, 'a');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.type(' + 4');
 
     await expect(async () => {
-      await expect(await notebook.getResultWidgetValue('Hello')).toBe('$10');
+      await expect(await notebook.getResultWidgetValue('Bye')).toBe('$12');
     }).toPass();
   });
 
@@ -358,10 +359,10 @@ test('result widget', async ({ testUser }) => {
 
     await notebook.resultWidget.click();
     // make sure formulas and table names weren't added to result widget
-    await notebook.checkDropdownOptions(['Hello', 'World']);
+    await notebook.checkDropdownOptions(['Hello', 'World', 'Bye']);
   });
 
   await test.step('check displayed option is selected', async () => {
-    await notebook.checkDropdownOptionIsSelected('Hello');
+    await notebook.checkDropdownOptionIsSelected('Bye');
   });
 });
