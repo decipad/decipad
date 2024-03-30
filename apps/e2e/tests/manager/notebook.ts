@@ -883,7 +883,8 @@ export class Notebook {
    */
   async checkDropdownOptionIsSelected(option: string) {
     await expect(
-      this.page.getByTestId('dropdown-option').filter({ hasText: option })
+      this.page.getByTestId('dropdown-option').filter({ hasText: option }),
+      `Dropdown did't have "${option}" selected`
     ).toHaveCSS('background-color', 'rgb(245, 247, 250)');
   }
 
