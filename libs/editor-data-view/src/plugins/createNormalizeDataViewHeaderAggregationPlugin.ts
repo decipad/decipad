@@ -7,28 +7,17 @@ import {
   MyNodeEntry,
   ELEMENT_DATA_VIEW_TH,
   DataViewHeader,
-  TableCellType,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-
-import { NodeEntry } from 'slate';
-import { hasAggregationId } from '@decipad/language-aggregations';
-import { setNodes } from '@udecode/plate-common';
-
-const translateAggregationId = (
-  oldAggregationId: string,
-  cellType: TableCellType['kind']
-): string | undefined => {
-  const proposal = `${cellType}:${oldAggregationId}`;
-  if (hasAggregationId(proposal)) {
-    return proposal;
-  }
-  return undefined;
-};
+import {
+  hasAggregationId,
+  translateOldToNewAggregationId,
+} from '@decipad/language-aggregations';
+import { TNodeEntry, setNodes } from '@udecode/plate-common';
 
 const normalizeDataViewHeaderAggregation = (
   editor: MyEditor,
-  entry: NodeEntry<DataViewHeader>
+  entry: TNodeEntry<DataViewHeader>
 ): NormalizerReturnValue => {
   const [node, path] = entry;
 
@@ -43,7 +32,7 @@ const normalizeDataViewHeaderAggregation = (
   }
 
   // we need to migrate the aggregation id to the new format
-  const newAggregation = translateAggregationId(aggregation, cellType.kind);
+  const newAggregation = translateOldToNewAggregationId(aggregation, cellType);
   if (newAggregation) {
     setNodes(editor, { aggregation: newAggregation }, { at: path });
   }
@@ -58,7 +47,7 @@ const normalizeDataViewPlugin =
     assertElementType(node, ELEMENT_DATA_VIEW_TH);
     return normalizeDataViewHeaderAggregation(
       editor,
-      entry as NodeEntry<DataViewHeader>
+      entry as TNodeEntry<DataViewHeader>
     );
   };
 
