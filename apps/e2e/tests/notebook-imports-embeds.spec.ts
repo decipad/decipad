@@ -1,17 +1,27 @@
 import { expect, test, Page } from './manager/decipad-tests';
-import { Timeouts, snapshot } from '../utils/src';
+import { snapshot } from '../utils/src';
 
-test('import images @imports @images', async ({ testUser }) => {
+test('import image via upload @imports @images', async ({ testUser }) => {
   const { page, notebook } = testUser;
 
   await test.step('Importing image through file explorer', async () => {
-    await notebook.openImageUploader();
-    const fileChooserPromise = page.waitForEvent('filechooser');
-    await page.getByText('Choose file').click();
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles('./__fixtures__/images/download.png');
+    await notebook.focusOnBody();
+    await notebook.addParagraph('Insert Below this');
+    await page.keyboard.press('Enter');
+    await notebook.addParagraph('Insert Above this');
+    await page.keyboard.press('ArrowUp');
+
+    await notebook.addImage({
+      method: 'upload',
+      file: './__fixtures__/images/download.png',
+    });
     await expect(
-      page.getByTestId('notebook-image-block').locator('img')
+      page
+        .getByTestId('draggable-block')
+        .nth(1)
+        .getByTestId('notebook-image-block')
+        .getByRole('img'),
+      "Image wasn't added on the second block position between insert below and insert above"
     ).toBeVisible();
     await snapshot(
       page as Page,
@@ -39,7 +49,7 @@ test('import images @imports @images', async ({ testUser }) => {
   });
 
   await test.step('set image caption', async () => {
-    await page.getByTestId('draggable-block').nth(1).click();
+    await page.getByTestId('notebook-image-block').getByRole('img').click();
     await page.getByTestId('notebook-image-caption').fill('Test Caption');
     await notebook.focusOnBody();
     await expect(page.getByTestId('notebook-image-caption')).toHaveText(
@@ -48,44 +58,36 @@ test('import images @imports @images', async ({ testUser }) => {
   });
 
   await test.step('delete image imported via file', async () => {
-    await page.getByTestId('drag-handle').nth(1).click();
-    await page.getByRole('menuitem', { name: 'Delete Delete' }).click();
+    await notebook.deleteBlock(0);
+    await notebook.deleteBlock(0);
+    await notebook.deleteBlock(0);
     await expect(
       page.getByTestId('notebook-image-block').locator('img')
     ).toBeHidden();
   });
+});
 
-  await test.step('Importing image via link', async () => {
-    await notebook.selectLastParagraph();
-    await notebook.openImageUploader();
-    await page.getByTestId('link-file-tab').click();
-    await page
-      .getByPlaceholder('Paste the image link here')
-      .fill(
-        'https://app.decipad.com/docs/assets/images/image_collab-1be976675d57684cb0a1223a5d6551ff.png'
-      );
-    await page.getByRole('button', { name: 'Insert image' }).click();
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.computerDelay);
-    await expect(
-      page.getByTestId('notebook-image-block').locator('img')
-    ).toBeVisible();
+test('import image via link @imports @images', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+  await notebook.focusOnBody();
+  await notebook.addImage({
+    method: 'link',
+    link: 'https://app.decipad.com/docs/assets/images/image_collab-1be976675d57684cb0a1223a5d6551ff.png',
   });
+  await expect(
+    page.getByTestId('notebook-image-block').locator('img')
+  ).toBeVisible();
 });
 
 test('import CSVs via link @imports @csv', async ({ testUser }) => {
   test.slow();
   const { page, notebook } = testUser;
+  await notebook.focusOnBody();
   await test.step('importing csv file through csv panel with file', async () => {
-    await notebook.openCSVUploader();
-    await page.getByTestId('upload-file-tab').click();
-    await page.getByRole('button', { name: 'Choose file' }).click();
-    const fileChooserPromise = page.waitForEvent('filechooser');
-    await page.getByText('Choose file').click();
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles('./__fixtures__/csv/accounts.csv');
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.computerDelay);
+    await notebook.addCSV({
+      method: 'upload',
+      file: './__fixtures__/csv/accounts.csv',
+    });
     await expect(async () => {
       await expect(
         page.getByTestId('live-code').getByTestId('loading-animation').first()
@@ -120,64 +122,49 @@ test('import CSVs via link @imports @csv', async ({ testUser }) => {
   });
 });
 
-test('embed on deipad @embeds', async ({ testUser }) => {
+test('embed loom on deipad @embeds', async ({ testUser }) => {
   const { page, notebook } = testUser;
-  await test.step('embed from loom', async () => {
-    await notebook.openEmbedUploader();
-    await page
-      .getByPlaceholder('Paste the embed link here')
-      .fill(
-        'https://www.loom.com/embed/fdd9cc32f4b2494ca4e4e4420795d2e0?sid=e1964b86-c0a2-424c-8b12-df108627ecd2'
-      );
-    await page.getByRole('button', { name: 'insert embed' }).click();
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.computerDelay);
-    await expect(
-      page
-        .frameLocator('iframe[title="decipad-embed"]')
-        .nth(0)
-        .getByRole('link', {
-          name: 'Loom video for E2E',
-        })
-        .first()
-    ).toBeVisible();
-  });
-  await test.step('embed from google slides', async () => {
-    await notebook.openEmbedUploader();
-    await page
-      .getByPlaceholder('Paste the embed link here')
-      .fill(
-        'https://docs.google.com/presentation/d/e/2PACX-1vR4fKEEmGwjs7JUioJup8U4ERoV7xkVc2NEJdhNlAfIQRo-uShVPz2EERzEef8K5vAoqr4TBgTO8dMC/embed?start=false&loop=false&delayms=3000'
-      );
-    await page.getByRole('button', { name: 'insert embed' }).click();
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.computerDelay);
-    await expect(
-      page
-        .frameLocator('iframe[title="decipad-embed"]')
-        .nth(1)
-        .getByRole('link', { name: 'Google Slides' })
-    ).toBeVisible();
-  });
+  await notebook.focusOnBody();
+  await notebook.addEmbed(
+    'https://www.loom.com/embed/fdd9cc32f4b2494ca4e4e4420795d2e0?sid=e1964b86-c0a2-424c-8b12-df108627ecd2'
+  );
+  await expect(
+    page
+      .frameLocator('iframe[title="decipad-embed"]')
+      .getByRole('link', {
+        name: 'Loom video for E2E',
+      })
+      .first()
+  ).toBeVisible();
+});
 
-  await test.step('embed from pitch', async () => {
-    await notebook.openEmbedUploader();
-    await page
-      .getByPlaceholder('Paste the embed link here')
-      .fill('https://pitch.com/embed/d32f33f3-1ac8-4d44-aee6-672899febcf9');
-    await page.getByRole('button', { name: 'insert embed' }).click();
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.computerDelay);
-    await expect(async () => {
-      await expect(
-        page
-          .frameLocator('iframe[title="decipad-embed"]')
-          .nth(2)
-          .locator('[data-test-id="read-only-text"]')
-          .getByText('Pitch Slides Decipad')
-      ).toBeVisible();
-    }, `Pitch Embed didn't load properly`).toPass();
-  });
+test('embed google slided deipad @embeds', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+  await notebook.focusOnBody();
+  await notebook.addEmbed(
+    'https://docs.google.com/presentation/d/e/2PACX-1vR4fKEEmGwjs7JUioJup8U4ERoV7xkVc2NEJdhNlAfIQRo-uShVPz2EERzEef8K5vAoqr4TBgTO8dMC/embed?start=false&loop=false&delayms=3000'
+  );
+  await expect(
+    page
+      .frameLocator('iframe[title="decipad-embed"]')
+      .getByRole('link', { name: 'Google Slides' })
+  ).toBeVisible();
+});
+
+test('embed pitch on deipad @embeds', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+  await notebook.focusOnBody();
+  await notebook.addEmbed(
+    'https://pitch.com/embed/d32f33f3-1ac8-4d44-aee6-672899febcf9'
+  );
+  await expect(async () => {
+    await expect(
+      page
+        .frameLocator('iframe[title="decipad-embed"]')
+        .locator('[data-test-id="read-only-text"]')
+        .getByText('Pitch Slides Decipad')
+    ).toBeVisible();
+  }, `Pitch Embed didn't load properly`).toPass();
 });
 
 test('check calculations from CSVs imported with link work across tabs @imports @csv @tabs', async ({
@@ -185,17 +172,12 @@ test('check calculations from CSVs imported with link work across tabs @imports 
 }) => {
   test.slow();
   const { page, notebook } = testUser;
+  notebook.focusOnBody();
   await test.step('importing csv link through csv panel with link', async () => {
-    await notebook.openCSVUploader();
-    await page.getByTestId('link-file-tab').click();
-    await page
-      .getByPlaceholder('Paste the data link here')
-      .fill(
-        'https://docs.google.com/spreadsheets/d/e/2PACX-1vRlmKKmOm0b22FcmTTiLy44qz8TPtSipfvnd1hBpucDISH4p02r3QuCKn3LIOe2UFxotVpYdbG8KBSf/pub?gid=0&single=true&output=csv'
-      );
-    await page.getByRole('button', { name: 'insert data' }).click();
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.computerDelay);
+    await notebook.addCSV({
+      method: 'link',
+      link: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRlmKKmOm0b22FcmTTiLy44qz8TPtSipfvnd1hBpucDISH4p02r3QuCKn3LIOe2UFxotVpYdbG8KBSf/pub?gid=0&single=true&output=csv',
+    });
     await expect(async () => {
       await expect(
         page.getByTestId('live-code').getByTestId('loading-animation').first()

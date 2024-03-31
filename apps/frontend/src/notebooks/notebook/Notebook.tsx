@@ -25,9 +25,16 @@ import {
   AddCreditsModal,
   useSetCssVarWidth,
 } from '@decipad/ui';
-import { FC, Suspense, createContext, useState, useEffect } from 'react';
+import {
+  FC,
+  Suspense,
+  createContext,
+  useState,
+  useEffect,
+  useRef,
+} from 'react';
 import { Subject } from 'rxjs';
-import { ErrorPage, RequireSession } from '../../meta';
+import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
 import { useScenarioNavigate } from './hooks/useScenarioNavigate';
@@ -84,6 +91,8 @@ export const Notebook: FC = () => {
     },
   });
 
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
   useEffect(() => {
     if (!docsync || docsync.isReadOnly) {
       return;
@@ -94,7 +103,8 @@ export const Notebook: FC = () => {
         notebookId,
       },
     });
-    setInterval(() => {
+    clearInterval(intervalRef.current ?? undefined);
+    intervalRef.current = setInterval(() => {
       refetch({
         requestPolicy: 'network-only',
         variables: {
@@ -102,6 +112,11 @@ export const Notebook: FC = () => {
         },
       });
     }, 5000);
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
   }, [refetch, notebookId, docsync]);
 
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
@@ -183,15 +198,8 @@ const DocsyncEditorProvider = createContext<DocSyncEditor | undefined>(
 
 export function getNotebookError(error: Error | undefined): JSX.Element | null {
   if (error) {
-    if (/no such/i.test(error?.message))
+    if (/no such/i.test(error?.message) || /forbidden/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
-    if (/forbidden/i.test(error?.message)) {
-      return (
-        <RequireSession>
-          <ErrorPage Heading="h1" wellKnown="403" />
-        </RequireSession>
-      );
-    }
     throw error;
   }
   return null;
