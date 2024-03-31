@@ -1,10 +1,10 @@
 // eslint-disable-next-line no-restricted-imports
-import { AST, Value } from '@decipad/language-types';
+import { type AST, type Value } from '@decipad/language-types';
+import { type TRealm } from './types';
 import { evaluate } from './evaluate';
-import { Realm } from './Realm';
 
 export const functionCallValue = async (
-  realm: Realm,
+  realm: TRealm,
   functionBody: AST.Block,
   argNames: string[],
   args: Value.Value[]

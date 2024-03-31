@@ -13,7 +13,6 @@ import { getOperatorByName } from './operators';
 import { FullBuiltinSpec, Functor } from './interfaces';
 import { parseFunctor } from './parseFunctor';
 import { BuiltinContextUtils, CallBuiltinFunctor } from './types';
-import { callBuiltin } from './callBuiltin';
 
 type CallBuiltinFunctorParams =
   | [BuiltinContextUtils, string, Type[]]
@@ -120,13 +119,8 @@ const enrichErrorType = (
 };
 
 export const callBuiltinFunctor: CallBuiltinFunctor = async (
-  ...[_utils, ...params]
+  ...[utils, ...params]
 ): Promise<Type> => {
-  const utils: BuiltinContextUtils = {
-    ..._utils,
-    callBuiltinFunctor,
-    callBuiltin,
-  };
   const internalParams: CallBuiltinFunctorParams = [
     utils,
     ...(params as [string, Type[], AST.Expression[]]),
