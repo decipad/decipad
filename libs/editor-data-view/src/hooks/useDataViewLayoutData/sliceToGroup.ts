@@ -5,7 +5,7 @@ import {
 } from '@decipad/remote-computer';
 import { DataViewFilter } from '@decipad/editor-types';
 import { type DataGroup } from '../../types';
-import { type GenerateGroups } from './generateGroups';
+import { type GenerateGroups } from './types';
 import { type GenerateSmartRow } from './generateSmartRow';
 import { tryBuildingResult } from './tryBuildingResult';
 

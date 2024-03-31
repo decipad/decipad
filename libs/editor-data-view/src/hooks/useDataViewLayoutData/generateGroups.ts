@@ -1,36 +1,11 @@
 import pSeries from 'p-series';
-import {
-  type Result,
-  type SerializedType,
-  Value,
-  buildResult,
-} from '@decipad/remote-computer';
+import { type Result, Value, buildResult } from '@decipad/remote-computer';
 import { generateHash } from '@decipad/editor-utils';
-import { type DataViewFilter } from '@decipad/editor-types';
 import { type DataGroup } from '../../types';
 import { sliceToGroup } from './sliceToGroup';
 import { generateSmartRow } from './generateSmartRow';
 import { aggregationExpression as createAggregationExpression } from '../../utils/aggregationExpression';
-
-export interface GenerateGroupsProps {
-  tableName: string;
-  tree: Result.Result<'tree'>;
-  previousColumns: Array<Value.TreeColumn>;
-  previousColumnTypes: Array<SerializedType>;
-  previousFilters: Array<DataViewFilter | undefined>;
-  valuePath: Array<Result.OneResult>;
-  aggregations: Array<string | undefined>;
-  roundings: Array<string | undefined>;
-  filters: Array<DataViewFilter | undefined>;
-  parentGroupId?: string;
-  preventExpansion: boolean;
-  indent?: number;
-  expandedGroups?: string[];
-}
-
-export type GenerateGroups = (
-  props: GenerateGroupsProps
-) => Promise<DataGroup[]>;
+import { GenerateGroupsProps } from './types';
 
 export const generateGroups = async ({
   tableName,
