@@ -32,6 +32,7 @@ Object {
               "n": 1n,
               "s": 1n,
             },
+            "rootAggregation": undefined,
           },
           Tree {
             "children": Array [],
@@ -43,6 +44,7 @@ Object {
               "n": 3n,
               "s": 1n,
             },
+            "rootAggregation": undefined,
           },
         ],
         "columns": Array [
@@ -58,6 +60,12 @@ Object {
         ],
         "originalCardinality": 2,
         "root": "A",
+        "rootAggregation": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
       },
       Tree {
         "children": Array [
@@ -71,6 +79,7 @@ Object {
               "n": 2n,
               "s": 1n,
             },
+            "rootAggregation": undefined,
           },
         ],
         "columns": Array [
@@ -86,6 +95,12 @@ Object {
         ],
         "originalCardinality": 1,
         "root": "B",
+        "rootAggregation": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
       },
     ],
     "columns": Array [
@@ -110,6 +125,7 @@ Object {
     ],
     "originalCardinality": 1,
     "root": Symbol(unknown),
+    "rootAggregation": undefined,
   },
 }
 `;

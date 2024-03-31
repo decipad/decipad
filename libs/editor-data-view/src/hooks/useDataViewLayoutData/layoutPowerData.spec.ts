@@ -88,6 +88,7 @@ describe('layoutPowerData', () => {
               "columns": Array [],
               "originalCardinality": 1,
               "root": "A",
+              "rootAggregation": undefined,
             },
           ],
           "columns": Array [
@@ -98,6 +99,7 @@ describe('layoutPowerData', () => {
           ],
           "originalCardinality": 1,
           "root": Symbol(unknown),
+          "rootAggregation": undefined,
         },
       }
     `);
@@ -134,7 +136,7 @@ describe('layoutPowerData', () => {
           "type": Object {
             "kind": "string",
           },
-          "value": undefined,
+          "value": Symbol(unknown),
         },
       ]
     `);
@@ -179,6 +181,7 @@ describe('layoutPowerData', () => {
               "columns": Array [],
               "originalCardinality": 1,
               "root": "A",
+              "rootAggregation": undefined,
             },
           ],
           "columns": Array [
@@ -194,6 +197,7 @@ describe('layoutPowerData', () => {
           ],
           "originalCardinality": 1,
           "root": Symbol(unknown),
+          "rootAggregation": undefined,
         },
       }
     `);
@@ -278,21 +282,10 @@ describe('layoutPowerData', () => {
       Array [
         Object {
           "aggregationExpression": "count(unique((filter(TableName, TableName.Column1 == \\"A\\")).Column1))",
-          "aggregationResult": Object {
-            "type": Object {
-              "kind": "number",
-              "unit": null,
-            },
-            "value": DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 4n,
-              "s": 1n,
-            },
-          },
+          "aggregationResult": undefined,
           "children": Array [
             Object {
-              "aggregationExpression": "count(unique((filter(TableName, TableName.Column1 == \\"A\\")).Column2))",
+              "aggregationExpression": "sum((filter(TableName, TableName.Column1 == \\"A\\")).Column2)",
               "children": Array [],
               "elementType": "smartrow",
               "global": false,
@@ -319,21 +312,10 @@ describe('layoutPowerData', () => {
         },
         Object {
           "aggregationExpression": "count(unique((filter(TableName, TableName.Column1 == \\"B\\")).Column1))",
-          "aggregationResult": Object {
-            "type": Object {
-              "kind": "number",
-              "unit": null,
-            },
-            "value": DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
-          },
+          "aggregationResult": undefined,
           "children": Array [
             Object {
-              "aggregationExpression": "count(unique((filter(filter(TableName, TableName.Column1 == \\"B\\"), (filter(TableName, TableName.Column1 == \\"B\\")).Column2 == 2)).Column2))",
+              "aggregationExpression": "sum((filter(filter(TableName, TableName.Column1 == \\"B\\"), (filter(TableName, TableName.Column1 == \\"B\\")).Column2 == 2)).Column2)",
               "aggregationResult": undefined,
               "children": Array [],
               "collapsible": false,

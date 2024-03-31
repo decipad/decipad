@@ -57,7 +57,7 @@ describe('layoutPowerData', () => {
     ).toMatchInlineSnapshot(`
       Array [
         Object {
-          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationExpression": undefined,
           "aggregationResult": undefined,
           "children": Array [],
           "collapsible": false,
@@ -109,7 +109,7 @@ describe('layoutPowerData', () => {
     ).toMatchInlineSnapshot(`
       Array [
         Object {
-          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationExpression": undefined,
           "aggregationResult": undefined,
           "children": Array [],
           "collapsible": false,
@@ -128,7 +128,7 @@ describe('layoutPowerData', () => {
           },
         },
         Object {
-          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationExpression": undefined,
           "aggregationResult": undefined,
           "children": Array [],
           "collapsible": false,
@@ -147,7 +147,7 @@ describe('layoutPowerData', () => {
           },
         },
         Object {
-          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationExpression": undefined,
           "aggregationResult": undefined,
           "children": Array [],
           "collapsible": false,
@@ -206,7 +206,7 @@ describe('layoutPowerData', () => {
     ).toMatchInlineSnapshot(`
       Array [
         Object {
-          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationExpression": undefined,
           "aggregationResult": undefined,
           "children": Array [],
           "collapsible": false,
@@ -225,7 +225,7 @@ describe('layoutPowerData', () => {
           },
         },
         Object {
-          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationExpression": undefined,
           "aggregationResult": undefined,
           "children": Array [],
           "collapsible": false,
@@ -307,11 +307,11 @@ describe('layoutPowerData', () => {
     ).toMatchInlineSnapshot(`
       Array [
         Object {
-          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationExpression": undefined,
           "aggregationResult": undefined,
           "children": Array [
             Object {
-              "aggregationExpression": "TODO: implement aggregationExpression",
+              "aggregationExpression": undefined,
               "aggregationResult": undefined,
               "children": Array [],
               "collapsible": false,
@@ -346,11 +346,11 @@ describe('layoutPowerData', () => {
           },
         },
         Object {
-          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationExpression": undefined,
           "aggregationResult": undefined,
           "children": Array [
             Object {
-              "aggregationExpression": "TODO: implement aggregationExpression",
+              "aggregationExpression": undefined,
               "aggregationResult": undefined,
               "children": Array [],
               "collapsible": false,
@@ -385,11 +385,11 @@ describe('layoutPowerData', () => {
           },
         },
         Object {
-          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationExpression": undefined,
           "aggregationResult": undefined,
           "children": Array [
             Object {
-              "aggregationExpression": "TODO: implement aggregationExpression",
+              "aggregationExpression": undefined,
               "aggregationResult": undefined,
               "children": Array [],
               "collapsible": false,
@@ -484,7 +484,7 @@ describe('layoutPowerData', () => {
     ).toMatchInlineSnapshot(`
       Array [
         Object {
-          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationExpression": undefined,
           "aggregationResult": undefined,
           "children": Array [],
           "collapsible": true,
@@ -503,11 +503,11 @@ describe('layoutPowerData', () => {
           },
         },
         Object {
-          "aggregationExpression": "TODO: implement aggregationExpression",
+          "aggregationExpression": undefined,
           "aggregationResult": undefined,
           "children": Array [
             Object {
-              "aggregationExpression": "TODO: implement aggregationExpression",
+              "aggregationExpression": undefined,
               "aggregationResult": undefined,
               "children": Array [],
               "collapsible": false,
