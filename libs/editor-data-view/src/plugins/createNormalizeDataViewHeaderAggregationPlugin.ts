@@ -34,7 +34,8 @@ const normalizeDataViewHeaderAggregation = (
   // we need to migrate the aggregation id to the new format
   const newAggregation = translateOldToNewAggregationId(aggregation, cellType);
   if (newAggregation) {
-    setNodes(editor, { aggregation: newAggregation }, { at: path });
+    return () =>
+      setNodes(editor, { aggregation: newAggregation }, { at: path });
   }
 
   return false;

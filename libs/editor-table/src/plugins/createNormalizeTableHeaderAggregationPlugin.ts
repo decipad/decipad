@@ -37,11 +37,12 @@ const normalizeTableHeaderAggregationPlugin =
       cellType
     );
     if (newAggregation) {
-      setNodes<TableHeaderElement>(
-        editor,
-        { aggregation: newAggregation },
-        { at: path }
-      );
+      return () =>
+        setNodes<TableHeaderElement>(
+          editor,
+          { aggregation: newAggregation },
+          { at: path }
+        );
     }
 
     return false;
