@@ -41,7 +41,6 @@ export const DataViewDataAlternatedRotationLayout: FC<
     expandedGroups,
     includeTotal: true,
     preventExpansion: rotate,
-    rotate,
   });
 
   return (

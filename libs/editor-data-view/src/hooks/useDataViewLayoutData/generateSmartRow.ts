@@ -22,7 +22,6 @@ export interface GenerateSmartRowProps {
   roundings: Array<string | undefined>;
   filters: Array<DataViewFilter | undefined>;
   global?: boolean;
-  rotate: boolean;
   indent?: number;
 }
 
@@ -41,7 +40,6 @@ export const generateSmartRow: GenerateSmartRow = ({
   roundings,
   filters,
   global = false,
-  rotate,
   indent = 0,
 }): DataGroup => {
   // console.log(`>>>>>>>>>>>> generateSmartRow (${indent})`, {
@@ -74,7 +72,6 @@ export const generateSmartRow: GenerateSmartRow = ({
             roundings: roundings.slice(1),
             filters: filters.slice(1),
             global,
-            rotate,
             indent: indent + 1,
           }),
         ]

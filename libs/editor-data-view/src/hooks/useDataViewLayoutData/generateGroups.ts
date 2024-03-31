@@ -24,7 +24,6 @@ export interface GenerateGroupsProps {
   filters: Array<DataViewFilter | undefined>;
   parentGroupId?: string;
   preventExpansion: boolean;
-  rotate: boolean;
   indent?: number;
   expandedGroups?: string[];
 }
@@ -46,7 +45,6 @@ export const generateGroups = async ({
   expandedGroups = [],
   parentGroupId = '',
   preventExpansion,
-  rotate,
   indent = 0,
 }: GenerateGroupsProps): Promise<DataGroup[]> => {
   if (!(tree.value instanceof Value.Tree) || tree.value.children.length === 0) {
@@ -109,7 +107,6 @@ export const generateGroups = async ({
         isExpanded,
         hideSmartRow,
         preventExpansion,
-        rotate,
         replicaCount: child.originalCardinality,
         aggregations: aggregations.slice(1),
         roundings: roundings.slice(1),

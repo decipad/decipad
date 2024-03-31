@@ -16,7 +16,6 @@ interface UseDataViewLayoutDataProps {
   expandedGroups: string[] | undefined;
   includeTotal?: boolean;
   preventExpansion: boolean;
-  rotate: boolean;
 }
 
 export const useDataViewLayoutData = ({
@@ -29,7 +28,6 @@ export const useDataViewLayoutData = ({
   expandedGroups,
   includeTotal = true,
   preventExpansion = false,
-  rotate,
 }: UseDataViewLayoutDataProps): DataGroup[] | undefined => {
   const treeIdentResult = useResult(`${blockId}_shadow`);
 
@@ -51,14 +49,12 @@ export const useDataViewLayoutData = ({
         expandedGroups,
         includeTotal,
         preventExpansion,
-        rotate,
       });
     }, [
       aggregationTypes,
       expandedGroups,
       includeTotal,
       preventExpansion,
-      rotate,
       roundings,
       filters,
       tableName,

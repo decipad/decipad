@@ -54,7 +54,6 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     expandedGroups,
     includeTotal: true,
     preventExpansion: rotate,
-    rotate,
   });
 
   const [page, setPage] = useState(1);

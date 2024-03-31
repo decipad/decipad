@@ -50,7 +50,6 @@ describe('layoutPowerData', () => {
         filters: [],
         expandedGroups: [],
         preventExpansion: false,
-        rotate: false,
       })
     ).toMatchInlineSnapshot(`Array []`);
   });
@@ -111,7 +110,6 @@ describe('layoutPowerData', () => {
         roundings: [],
         filters: [],
         preventExpansion: false,
-        rotate: false,
       })
     ).toMatchInlineSnapshot(`
       Array [
@@ -208,7 +206,6 @@ describe('layoutPowerData', () => {
         filters: [],
         expandedGroups: [],
         preventExpansion: false,
-        rotate: false,
       })
     ).toMatchInlineSnapshot(`
       Array [
@@ -276,7 +273,6 @@ describe('layoutPowerData', () => {
         filters: [],
         expandedGroups: [],
         preventExpansion: false,
-        rotate: false,
       })
     ).toMatchInlineSnapshot(`
       Array [

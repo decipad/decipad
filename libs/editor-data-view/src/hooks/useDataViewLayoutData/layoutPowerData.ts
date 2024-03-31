@@ -16,7 +16,6 @@ interface LayoutPowerDataProps {
   expandedGroups: string[] | undefined;
   includeTotal?: boolean;
   preventExpansion: boolean;
-  rotate: boolean;
 }
 
 export const layoutPowerData = async ({
@@ -28,7 +27,6 @@ export const layoutPowerData = async ({
   expandedGroups,
   includeTotal = true,
   preventExpansion = false,
-  rotate,
 }: LayoutPowerDataProps): Promise<DataGroup[]> => {
   if (!(tree.value instanceof Value.Tree)) {
     console.error('Expected tree value', tree);
@@ -41,7 +39,6 @@ export const layoutPowerData = async ({
     tree,
     expandedGroups,
     preventExpansion,
-    rotate,
     valuePath: [],
     previousColumns: [],
     previousColumnTypes: [],
@@ -63,7 +60,6 @@ export const layoutPowerData = async ({
       columnTypes: tree.type.columnTypes,
       columns: tree.value.columns,
       global: true,
-      rotate: false,
       valuePath: [],
       previousColumns: [],
       previousColumnTypes: [],

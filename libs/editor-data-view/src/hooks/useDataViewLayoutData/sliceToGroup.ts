@@ -25,7 +25,6 @@ interface SliceToGroupProps {
   hideSmartRow: boolean;
   groupId: string;
   preventExpansion: boolean;
-  rotate: boolean;
   replicaCount: number;
   indent?: number;
   expandedGroups?: string[];
@@ -50,7 +49,6 @@ export const sliceToGroup = async ({
   hideSmartRow,
   groupId,
   preventExpansion,
-  rotate,
   replicaCount,
   indent = 0,
   expandedGroups,
@@ -76,7 +74,6 @@ export const sliceToGroup = async ({
     valuePath,
     parentGroupId: groupId,
     preventExpansion,
-    rotate,
     aggregations,
     roundings,
     filters,
@@ -99,7 +96,6 @@ export const sliceToGroup = async ({
           previousColumns,
           previousColumnTypes,
           previousFilters,
-          rotate,
           valuePath,
           aggregations,
           roundings,
