@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { css } from '@emotion/react';
+import { css, SerializedStyles } from '@emotion/react';
 import { FC, forwardRef, PropsWithChildren, ReactNode } from 'react';
 import {
   ConnectDragPreview,
@@ -29,16 +29,34 @@ const dragHandleStyles = css({
     width: 16,
     height: 16,
     margin: 'auto',
-    // transform: 'translateY(45%)',
   },
   'svg > rect': {
     fill: 'transparent',
   },
 });
 
-const DragHandle: FC<PropsWithChildren> = ({ children }) => {
+const smallerDragHandleStyles = css({
+  display: 'block',
+  pointerEvents: 'all',
+  height: 2,
+  width: 16,
+
+  svg: {
+    width: 9,
+    height: 9,
+    margin: 'auto',
+    transform: 'translateY(-45%)',
+  },
+  'svg > rect': {
+    fill: 'transparent',
+  },
+});
+
+const DragHandle: FC<
+  PropsWithChildren<{ overrideStyles?: SerializedStyles }>
+> = ({ children, overrideStyles = dragHandleStyles }) => {
   return (
-    <button css={dragHandleStyles} contentEditable={false}>
+    <button css={overrideStyles} contentEditable={false}>
       {children}
     </button>
   );
@@ -165,7 +183,13 @@ export const DataViewColumnHeader = forwardRef<
         contentEditable={false}
       >
         {!readOnly && (
-          <DragHandle>{isHovering ? <DragHandleIcon /> : <Icon />}</DragHandle>
+          <DragHandle
+            overrideStyles={
+              isHovering ? smallerDragHandleStyles : dragHandleStyles
+            }
+          >
+            {isHovering ? <DragHandleIcon /> : <Icon />}
+          </DragHandle>
         )}
         <span>{name}</span>
 
