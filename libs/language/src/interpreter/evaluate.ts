@@ -65,31 +65,24 @@ async function internalEvaluate(
       return value;
     }
     case 'ref': {
-      try {
-        const identifier = getIdentifierString(node);
-        if (isPreviousRef(identifier)) {
-          if (realm.previousStatementValue == null) {
-            throw new RuntimeError('No previous value');
-          }
-          return realm.previousStatementValue;
+      const identifier = getIdentifierString(node);
+      if (isPreviousRef(identifier)) {
+        if (realm.previousStatementValue == null) {
+          throw new RuntimeError('No previous value');
         }
-        const c = getConstantByName(identifier);
-        if (c) {
-          return c.value;
-        }
-        const type = realm.getTypeAt(node);
-        const value = realm.stack.get(identifier);
-        if (value != null) {
-          return Value.sortValue(type, value)[1];
-        }
-
-        return Value.Scalar.fromValue(
-          Unit.multiplyMultipliers(type.unit ?? [])
-        );
-      } catch (e) {
-        console.error(`Error evaluating ref ${prettyPrintAST(node)}`);
-        throw e;
+        return realm.previousStatementValue;
       }
+      const c = getConstantByName(identifier);
+      if (c) {
+        return c.value;
+      }
+      const type = realm.getTypeAt(node);
+      const value = realm.stack.get(identifier);
+      if (value != null) {
+        return Value.sortValue(type, value)[1];
+      }
+
+      return Value.Scalar.fromValue(Unit.multiplyMultipliers(type.unit ?? []));
     }
     case 'externalref': {
       const data = realm.externalData.get(node.args[0]);
