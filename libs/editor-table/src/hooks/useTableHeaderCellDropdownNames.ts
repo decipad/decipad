@@ -5,7 +5,7 @@ import {
   VariableDropdownElement,
   useMyEditorRef,
 } from '@decipad/editor-types';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import {
   useGlobalFindNode,
   usePathMutatorCallback,
@@ -14,6 +14,7 @@ import type { Path } from 'slate';
 import { useCategoriesNames } from '@decipad/react-contexts';
 import { TNode, getNodeString } from '@udecode/plate-common';
 import { assertElementType } from '@decipad/editor-utils';
+import { useDeepMemo } from '@decipad/react-utils';
 
 function FilterForDropdowns(
   el: TNode | undefined
@@ -40,7 +41,7 @@ export const useTableHeaderCellDropdownNames = (
   const categories = useCategoriesNames();
   const globalFindNode = useGlobalFindNode();
 
-  const dropdownNames: Array<ColumnMenuDropdown> = useMemo(() => {
+  const dropdownNames: Array<ColumnMenuDropdown> = useDeepMemo(() => {
     if (globalFindNode == null) {
       return [];
     }
