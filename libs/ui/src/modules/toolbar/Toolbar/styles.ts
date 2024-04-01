@@ -1,23 +1,32 @@
 import styled from '@emotion/styled';
-import { code, cssVar } from '../../../primitives';
+import { motion } from 'framer-motion';
+import { cssVar, p14Medium } from '../../../primitives';
 
-export const ToolbarWrapper = styled.div({
+export const ToolbarContainer = styled.div({
   position: 'fixed',
   zIndex: '999',
+  width: '100%',
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  bottom: 56,
+  padding: '8px',
+});
+
+export const ToolbarWrapper = styled(motion.div)({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  top: 0,
-  left: 0,
-  right: 0,
   height: '40px',
-  padding: '0 16px',
+  padding: '0 12px',
+  borderRadius: 12,
   width: '100%',
+  maxWidth: '800px',
   background: cssVar('backgroundMain'),
-  borderBottom: `1px solid ${cssVar('borderSubdued')}`,
+  border: `1px solid ${cssVar('borderSubdued')}`,
 });
 
-export const ToolbarTitle = styled.span(code, {
+export const ToolbarTitle = styled.span(p14Medium, {
   display: 'inline-flex',
   alignItems: 'center',
   gap: 6,

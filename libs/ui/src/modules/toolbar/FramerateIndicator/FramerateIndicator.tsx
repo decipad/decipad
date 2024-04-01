@@ -20,18 +20,17 @@ export const FramerateIndicator = () => {
 
   return (
     <Styled.Wrapper>
-      {currentFramerate && avgFramerate && (
-        <Styled.Value>
-          {currentFramerate} FPS [{avgFramerate} AVG]
-        </Styled.Value>
-      )}
-      {currentFramerate && maxFramerate && (
-        <Styled.Graph width={WIDTH} color={pickColor(currentFramerate)}>
-          {framerate.map((value, i) => (
-            <Styled.Bar key={i} value={value} max={maxFramerate} />
-          ))}
-        </Styled.Graph>
-      )}
+      <Styled.Value>
+        {currentFramerate && avgFramerate
+          ? `${currentFramerate} FPS [${avgFramerate} AVG]`
+          : 'Calculating...'}
+      </Styled.Value>
+
+      <Styled.Graph width={WIDTH} color={pickColor(currentFramerate)}>
+        {framerate.map((value, i) => (
+          <Styled.Bar key={i} value={value} max={maxFramerate} />
+        ))}
+      </Styled.Graph>
     </Styled.Wrapper>
   );
 };

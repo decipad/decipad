@@ -6,6 +6,7 @@ import { Deci } from '../../../icons';
 import { FeatureFlagsSwitcher } from '../FeatureFlagsSwitcher/FeatureFlagsSwitcher';
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle';
 import { CSSDebugToggle } from '../CSSDebugToggle/CSSDebugToggle';
+import { AnimatePresence } from 'framer-motion';
 
 export const Toolbar = () => {
   const [hidden, setHidden] = useState<boolean>(true);
@@ -23,20 +24,30 @@ export const Toolbar = () => {
     true
   );
 
-  return !hidden ? (
-    <Styled.ToolbarWrapper>
-      <Styled.ToolbarTitle>
-        <Styled.ToolbarIcon>
-          <Deci />
-        </Styled.ToolbarIcon>
-        Decipad Developer
-      </Styled.ToolbarTitle>
-      <Styled.Tools>
-        <FramerateIndicator />
-        <FeatureFlagsSwitcher />
-        <ThemeToggle />
-        <CSSDebugToggle />
-      </Styled.Tools>
-    </Styled.ToolbarWrapper>
-  ) : null;
+  return (
+    <AnimatePresence>
+      {!hidden ? (
+        <Styled.ToolbarContainer>
+          <Styled.ToolbarWrapper
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 80, scaleX: 0.4, filter: 'blur(20px)' }}
+          >
+            <Styled.ToolbarTitle>
+              <Styled.ToolbarIcon>
+                <Deci />
+              </Styled.ToolbarIcon>
+              Deci Tools
+            </Styled.ToolbarTitle>
+            <Styled.Tools>
+              <FramerateIndicator />
+              <FeatureFlagsSwitcher />
+              <ThemeToggle />
+              <CSSDebugToggle />
+            </Styled.Tools>
+          </Styled.ToolbarWrapper>
+        </Styled.ToolbarContainer>
+      ) : null}
+    </AnimatePresence>
+  );
 };
