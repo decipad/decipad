@@ -93,7 +93,7 @@ export const generateSmartRow: GenerateSmartRow = ({
     elementType: 'smartrow',
     children,
     global,
-    type: columnTypes[0],
+    type: aggregation?.type,
     value: aggregation?.value ?? Unknown,
     aggregationExpression,
   };

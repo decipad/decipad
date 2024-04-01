@@ -38,11 +38,17 @@ describe('tree builtin', () => {
     expect(treeResultValue.columns).toMatchInlineSnapshot(`
       Array [
         Object {
-          "aggregation": DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 5n,
-            "s": 1n,
+          "aggregation": Object {
+            "type": Object {
+              "kind": "number",
+              "unit": null,
+            },
+            "value": DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 5n,
+              "s": 1n,
+            },
           },
           "name": "Col1",
         },
@@ -51,11 +57,17 @@ describe('tree builtin', () => {
           "name": "Col2",
         },
         Object {
-          "aggregation": DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 150n,
-            "s": 1n,
+          "aggregation": Object {
+            "type": Object {
+              "kind": "number",
+              "unit": null,
+            },
+            "value": DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 150n,
+              "s": 1n,
+            },
           },
           "name": "Col3",
         },
@@ -65,7 +77,7 @@ describe('tree builtin', () => {
     for (const child of treeResultValue.children) {
       expect(child.root).toBeInstanceOf(DeciNumber);
       expect(child.columns).toHaveLength(2);
-      expect(child.rootAggregation).toBeInstanceOf(DeciNumber);
+      expect(child.rootAggregation?.value).toBeInstanceOf(DeciNumber);
     }
   });
 });
