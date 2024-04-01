@@ -73,7 +73,7 @@ export const resultToValue = async (
       if (typeof columnValue === 'function') {
         columnGen = (start?: number, end?: number) =>
           map(columnValue(start, end), async (cell: Result.OneResult) =>
-            resultToValue(buildResult(columnType.cellType, cell))
+            resultToValue(buildResult(columnType.cellType, cell, false))
           );
       } else if (Array.isArray(columnValue)) {
         columnGen = () =>
@@ -129,7 +129,7 @@ export const resultToValue = async (
       return Value.Row.fromNamedCells(
         await Promise.all(
           rowValue.map(async (cell, index) =>
-            resultToValue(buildResult(rowType.rowCellTypes[index], cell))
+            resultToValue(buildResult(rowType.rowCellTypes[index], cell, false))
           )
         ),
         rowType.rowCellNames

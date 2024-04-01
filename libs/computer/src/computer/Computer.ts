@@ -724,7 +724,7 @@ export class Computer {
       );
 
       if (type.errorCause) {
-        return buildResult(serializeType(type), Unknown);
+        return buildResult(serializeType(type), Unknown, false);
       }
 
       try {
@@ -735,7 +735,8 @@ export class Computer {
 
         return buildResult(
           serializeType(type),
-          (await value.getData()) as Result.OneResult
+          (await value.getData()) as Result.OneResult,
+          false
         );
       } catch (err) {
         return {

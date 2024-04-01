@@ -12,5 +12,5 @@ export const tryBuildingResult = (
   if (value instanceof DeciNumber && maybeType.kind !== 'number') {
     return buildResult({ kind: 'number', unit: [] }, value);
   }
-  return buildResult(maybeType, value);
+  return buildResult(maybeType, value, false);
 };
