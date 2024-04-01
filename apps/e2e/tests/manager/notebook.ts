@@ -947,7 +947,7 @@ export class Notebook {
 
   /**
    * Add Image to Notebook.
-   * 
+   *
    * replicate util to be implemented
    * unsplash util to be implemented
    * giphy util to be implemented
@@ -1018,7 +1018,7 @@ export class Notebook {
 
   /**
    * Add Embed to Notebook.
-   * 
+   *
    *
    * **Usage**
    *
@@ -1036,7 +1036,7 @@ export class Notebook {
 
   /**
    * Add CSV to Notebook.
-   * 
+   *
    *
    * **Usage**
    *
@@ -1223,6 +1223,10 @@ export class Notebook {
   async waitForEditorToLoad() {
     await expect(async () => {
       await expect(this.notebookTitle).toBeVisible();
+    }).toPass();
+    await expect(async () => {
+      // wait for the editor to have no children with `data-loading` set to true
+      await expect(this.page.locator('[data-loading]')).toHaveCount(0);
     }).toPass();
     await this.notebookTitle.click();
   }

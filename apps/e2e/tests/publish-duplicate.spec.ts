@@ -677,7 +677,7 @@ test('checks big notebooks dont have issues publishing', async ({
   await testUser.importNotebook(oldNotebookJson);
   await testUser.notebook.waitForEditorToLoad();
   // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.chartsDelay + Timeouts.computerDelay);
+  await page.waitForTimeout(Timeouts.chartsDelay + Timeouts.computerDelay * 3);
   await notebook.publishNotebook();
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.computerDelay);

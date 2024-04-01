@@ -293,6 +293,10 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             // Useful for telling the user if they have unpublished changes.
             //
             if (!publishedSnapshot) {
+              // console.log(
+              //   'GQL cache: published snapshot NOT found, creating version from remote version',
+              //   args.remoteVersion
+              // );
               data.getPadById.snapshots.push({
                 __typename: 'PadSnapshot',
                 snapshotName: PUBLISHED_SNAPSHOT,
@@ -301,6 +305,10 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
                 version: args.remoteVersion,
               });
             } else {
+              // console.log(
+              //   'GQL cache: published snapshot found, updating version with remote version',
+              //   args.remoteVersion
+              // );
               publishedSnapshot.updatedAt = new Date().getTime();
               publishedSnapshot.version = args.remoteVersion;
             }
