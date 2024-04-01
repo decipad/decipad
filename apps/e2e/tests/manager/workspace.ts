@@ -385,7 +385,7 @@ export class Workspace {
    */
   async addWorkspaceMember(
     email: string,
-    role: 'Admin' | 'Member' | 'Reader' = 'Member'
+    role: 'Admin' | 'Editor' | 'Reader' = 'Editor'
   ) {
     await this.openWorkspaceSettingsSection();
     await this.page.getByTestId('manage-workspace-members').click();
