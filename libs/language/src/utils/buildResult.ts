@@ -9,6 +9,8 @@ import { validateResult } from '../validateResult';
 const VALIDATION_DISABLED_MESSAGE =
   'Validation has been disabled, which means a result is probably wrongly typed. Please fix this.';
 
+let warnedAboutDisabledValidation = false;
+
 export const buildResult = <TK extends SerializedTypeKind>(
   type: Extract<SerializedType, { kind: TK }>,
   _value: Result.OneResult,
@@ -20,8 +22,9 @@ export const buildResult = <TK extends SerializedTypeKind>(
     if (maybeNewValue != null) {
       value = maybeNewValue;
     }
-  } else {
+  } else if (!warnedAboutDisabledValidation) {
     console.warn(VALIDATION_DISABLED_MESSAGE);
+    warnedAboutDisabledValidation = true;
   }
   return { type, value } as Result.Result<TK>;
 };
