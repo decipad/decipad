@@ -633,19 +633,19 @@ test('Paste table from Wikipedia', async ({ randomFreeUser }) => {
     await Promise.all([
       expect(
         page
-          .locator('span')
+          .locator('output')
           .filter({ hasText: 'Count:' })
           .getByTestId('number-result:3')
       ).toBeVisible(),
       expect(
         page
-          .locator('span')
+          .locator('output')
           .filter({ hasText: 'Span:' })
           .getByTestId('number-result:5 years')
       ).toBeVisible(),
       expect(
         page
-          .locator('span')
+          .locator('output')
           .filter({ hasText: 'Count true:' })
           .getByTestId('number-result:1')
       ).toBeVisible(),
