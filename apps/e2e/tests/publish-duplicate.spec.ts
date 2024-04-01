@@ -690,6 +690,16 @@ test("checks big notebooks don't have issues publishing", async ({
     notebook.republishNotification,
     'Publish changes notification is visible after publishing notebook for the first time and no edits'
   ).toBeHidden();
+  await page.reload();
+  await notebook.waitForEditorToLoad();
+  await expect(
+    page.getByTestId('publish-changes'),
+    'Publish changes button is visible after publishing notebook for the first time and no edits'
+  ).toBeHidden();
+  await expect(
+    notebook.republishNotification,
+    'Publish changes notification is visible after publishing notebook for the first time and no edits'
+  ).toBeHidden();
 });
 
 test("checks big notebooks don't get stuck with publish changes notification", async ({
