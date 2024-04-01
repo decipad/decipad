@@ -10,7 +10,7 @@ export const useDeepMemo: typeof useMemo = (factory, deps) => {
       setValue(newValue);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [factory, ...(deps ?? [])]);
+  }, [factory, value, ...(deps ?? [])]);
 
   return value;
 };
