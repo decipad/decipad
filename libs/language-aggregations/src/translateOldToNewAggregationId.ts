@@ -1,4 +1,4 @@
-import { TableCellType } from '@decipad/editor-types';
+import { CellValueType } from '@decipad/editor-types';
 
 type AggregationTypeMap = { [type: string]: { [key: string]: string } };
 
@@ -34,7 +34,7 @@ const aggregationTypes: AggregationTypeMap = {
 
 export const translateOldToNewAggregationId = (
   oldAggregationId: string,
-  type: TableCellType
+  type: CellValueType
 ): string | undefined => {
   const aggregationMap = aggregationTypes[type.kind];
   if (!aggregationMap) {
