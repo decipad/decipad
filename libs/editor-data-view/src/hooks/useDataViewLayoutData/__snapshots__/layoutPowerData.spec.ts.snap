@@ -49,22 +49,34 @@ Object {
         ],
         "columns": Array [
           Object {
-            "aggregation": DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 4n,
-              "s": 1n,
+            "aggregation": Object {
+              "type": Object {
+                "kind": "number",
+                "unit": null,
+              },
+              "value": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 4n,
+                "s": 1n,
+              },
             },
             "name": "Column2",
           },
         ],
         "originalCardinality": 2,
         "root": "A",
-        "rootAggregation": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
+        "rootAggregation": Object {
+          "type": Object {
+            "kind": "number",
+            "unit": null,
+          },
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
         },
       },
       Tree {
@@ -84,41 +96,65 @@ Object {
         ],
         "columns": Array [
           Object {
-            "aggregation": DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
+            "aggregation": Object {
+              "type": Object {
+                "kind": "number",
+                "unit": null,
+              },
+              "value": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 2n,
+                "s": 1n,
+              },
             },
             "name": "Column2",
           },
         ],
         "originalCardinality": 1,
         "root": "B",
-        "rootAggregation": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
+        "rootAggregation": Object {
+          "type": Object {
+            "kind": "number",
+            "unit": null,
+          },
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
         },
       },
     ],
     "columns": Array [
       Object {
-        "aggregation": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
+        "aggregation": Object {
+          "type": Object {
+            "kind": "number",
+            "unit": null,
+          },
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
         },
         "name": "Column1",
       },
       Object {
-        "aggregation": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 6n,
-          "s": 1n,
+        "aggregation": Object {
+          "type": Object {
+            "kind": "number",
+            "unit": null,
+          },
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 6n,
+            "s": 1n,
+          },
         },
         "name": "Column2",
       },

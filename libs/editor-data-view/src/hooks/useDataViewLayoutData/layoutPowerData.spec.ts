@@ -133,9 +133,7 @@ describe('layoutPowerData', () => {
           "children": Array [],
           "elementType": "smartrow",
           "global": true,
-          "type": Object {
-            "kind": "string",
-          },
+          "type": undefined,
           "value": Symbol(unknown),
         },
       ]
@@ -186,11 +184,17 @@ describe('layoutPowerData', () => {
           ],
           "columns": Array [
             Object {
-              "aggregation": DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 1n,
-                "s": 1n,
+              "aggregation": Object {
+                "type": Object {
+                  "kind": "number",
+                  "unit": null,
+                },
+                "value": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 1n,
+                  "s": 1n,
+                },
               },
               "name": "Column1",
             },
@@ -232,7 +236,8 @@ describe('layoutPowerData', () => {
           "elementType": "smartrow",
           "global": true,
           "type": Object {
-            "kind": "string",
+            "kind": "number",
+            "unit": null,
           },
           "value": DeciNumber {
             "d": 1n,
@@ -366,7 +371,8 @@ describe('layoutPowerData', () => {
           "elementType": "smartrow",
           "global": true,
           "type": Object {
-            "kind": "string",
+            "kind": "number",
+            "unit": null,
           },
           "value": DeciNumber {
             "d": 1n,
