@@ -109,7 +109,8 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
 
   const clientEvent = useContext(ClientEventsContext);
 
-  const data = useMemo(() => meta.data?.getPadById, [meta.data]);
+  const data = meta.data?.getPadById;
+
   const userWorkspaces = meta.data?.workspaces ?? [];
 
   // prepping functionality to choose a workspace to duplicate to
@@ -126,14 +127,14 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
     isSharedNotebook: data?.myPermissionType == null,
   });
 
-  if (!meta.data?.getPadById) {
-    return <TopbarPlaceholder />;
-  }
-
   const isReadOnly = Boolean(docsync?.isReadOnly);
   const notebookName = data?.name ?? 'Untitled';
   const showTrigger =
     data?.myPermissionType === 'WRITE' || data?.myPermissionType === 'ADMIN';
+
+  if (!meta.data?.getPadById) {
+    return <TopbarPlaceholder />;
+  }
 
   return (
     <NotebookTopbar

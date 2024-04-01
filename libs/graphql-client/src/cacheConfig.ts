@@ -23,7 +23,6 @@ import {
   GetWorkspaceNotebooksQuery,
   GetWorkspaceNotebooksQueryVariables,
   WorkspaceNotebookFragment,
-  EditorNotebookFragmentDoc,
 } from './generated';
 import * as schema from './schema.generated.json';
 import { nanoid } from 'nanoid';
@@ -265,12 +264,6 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             return data;
           }
         );
-      },
-      updatePad: (_result, args, cache) => {
-        cache.writeFragment(EditorNotebookFragmentDoc, {
-          id: args.id,
-          ...args.pad,
-        });
       },
       setPadPublic: (_result, args, cache) => {
         cache.updateQuery<GetNotebookMetaQuery>(
