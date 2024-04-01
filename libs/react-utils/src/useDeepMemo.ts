@@ -1,7 +1,10 @@
 import { dequal } from '@decipad/utils';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-export const useDeepMemo: typeof useMemo = (factory, deps) => {
+export const useDeepMemo = <T>(
+  factory: () => T,
+  deps: Array<unknown> = []
+): T => {
   const [value, setValue] = useState(() => factory());
 
   useEffect(() => {
@@ -10,7 +13,7 @@ export const useDeepMemo: typeof useMemo = (factory, deps) => {
       setValue(newValue);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [factory, value, ...(deps ?? [])]);
+  }, [factory, value, ...deps]);
 
   return value;
 };

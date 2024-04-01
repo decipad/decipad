@@ -11,6 +11,7 @@ import { useComputer } from '@decipad/react-contexts';
 import { CodeLine, CodeVariable } from '@decipad/ui';
 import { useDeepMemo } from '@decipad/react-utils';
 import { useTableColumnHeaderOfTableAbove } from '../../hooks';
+import { useCallback } from 'react';
 
 const errorDebounceMs = 500;
 
@@ -36,7 +37,9 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
     >
       <span contentEditable={false}>
         <CodeVariable type={{ kind: 'table-formula' }} showTooltip={false}>
-          {useDeepMemo(() => header && Node.string(header), [header])}
+          {useDeepMemo(
+            useCallback(() => header && Node.string(header), [header])
+          )}
         </CodeVariable>{' '}
         ={' '}
       </span>
