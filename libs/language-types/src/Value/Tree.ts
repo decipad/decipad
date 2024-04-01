@@ -1,20 +1,21 @@
+import { Result } from '..';
 import { OneResult } from '../Result';
 import type { Value } from './Value';
 
 export interface TreeColumn {
   name: string;
-  aggregation?: OneResult | undefined;
+  aggregation?: Result.Result | undefined;
 }
 export class Tree implements Value {
   root: OneResult;
-  rootAggregation: OneResult | undefined;
+  rootAggregation: Result.Result | undefined;
   originalCardinality: number;
   children: Tree[];
   columns: TreeColumn[];
 
   constructor(
     root: OneResult,
-    rootAggregation: OneResult | undefined,
+    rootAggregation: Result.Result | undefined,
     children: Tree[],
     columns: TreeColumn[],
     originalCardinality = 1
@@ -41,7 +42,7 @@ export class Tree implements Value {
 
   static from(
     root: OneResult,
-    rootAggregation: OneResult | undefined,
+    rootAggregation: Result.Result | undefined,
     children: Tree[],
     columns: TreeColumn[],
     originalCardinality: number = 1

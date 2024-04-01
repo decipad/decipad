@@ -7,7 +7,6 @@ import {
 import { type DataViewFilter } from '@decipad/editor-types';
 import { type DataGroup } from '../../types';
 import { aggregationExpression as createAggregationExpression } from '../../utils/aggregationExpression';
-import { tryBuildingResult } from './tryBuildingResult';
 
 export interface GenerateSmartRowProps {
   aggregation: Result.Result | undefined;
@@ -60,7 +59,7 @@ export const generateSmartRow: GenerateSmartRow = ({
     rest.length > 0
       ? [
           generateSmartRow({
-            aggregation: tryBuildingResult(rest[0].aggregation, columnTypes[1]),
+            aggregation: rest[0].aggregation,
             tableName,
             columnTypes: columnTypes.slice(1),
             columns: rest,

@@ -10,7 +10,7 @@ import { makeRecursiveTreeValue } from './makeRecursiveTreeValue';
 const makeTreeValue = async (
   ctx: BuiltinContextUtils,
   root: Result.OneResult,
-  rootAggregation: Result.OneResult | undefined,
+  rootAggregation: Result.Result | undefined,
   _table: Value.Table,
   tableType: Type,
   filters: Type | undefined,

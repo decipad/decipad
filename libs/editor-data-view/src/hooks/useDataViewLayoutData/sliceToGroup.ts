@@ -7,7 +7,6 @@ import { DataViewFilter } from '@decipad/editor-types';
 import { type DataGroup } from '../../types';
 import { type GenerateGroups } from './types';
 import { type GenerateSmartRow } from './generateSmartRow';
-import { tryBuildingResult } from './tryBuildingResult';
 
 interface SliceToGroupProps {
   tableName: string;
@@ -86,10 +85,7 @@ export const sliceToGroup = async ({
   const smartRow =
     !hideSmartRow && collapsible && tree.value.columns.length > 0
       ? generateSmartRow({
-          aggregation: tryBuildingResult(
-            tree.value.columns[0].aggregation,
-            type
-          ),
+          aggregation: tree.value.columns[0].aggregation,
           tableName,
           columnTypes: tree.type.columnTypes,
           columns: tree.value.columns,
@@ -109,10 +105,7 @@ export const sliceToGroup = async ({
     ...(isExpanded || !collapsible ? newGroups : []),
   ].filter(Boolean) as DataGroup[];
 
-  const aggregationResult =
-    indent > 0
-      ? tryBuildingResult(tree.value.rootAggregation, type) ?? undefined
-      : undefined;
+  const aggregationResult = indent > 0 ? tree.value.rootAggregation : undefined;
 
   return {
     elementType: 'group',

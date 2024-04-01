@@ -33,7 +33,12 @@ describe('treeToTable value', () => {
         Unknown,
         undefined,
         [Value.Tree.from(N(1), undefined, [], [])],
-        [{ name: 'Col1', aggregation: N(1) }]
+        [
+          {
+            name: 'Col1',
+            aggregation: { type: { kind: 'number' }, value: N(1) },
+          },
+        ]
       )
     );
     expect(tableValue).toMatchInlineSnapshot(`
@@ -75,19 +80,34 @@ describe('treeToTable value', () => {
             N(1),
             undefined,
             [],
-            [{ name: 'Col1', aggregation: N(1) }]
+            [
+              {
+                name: 'Col1',
+                aggregation: { type: { kind: 'number' }, value: N(1) },
+              },
+            ]
           ),
           Value.Tree.from(
             N(2),
             undefined,
             [],
-            [{ name: 'Col1', aggregation: N(1) }]
+            [
+              {
+                name: 'Col1',
+                aggregation: { type: { kind: 'number' }, value: N(1) },
+              },
+            ]
           ),
           Value.Tree.from(
             N(3),
             undefined,
             [],
-            [{ name: 'Col1', aggregation: N(1) }]
+            [
+              {
+                name: 'Col1',
+                aggregation: { type: { kind: 'number' }, value: N(1) },
+              },
+            ]
           ),
         ],
         []
@@ -152,12 +172,23 @@ describe('treeToTable value', () => {
                 'A',
                 undefined,
                 [],
-                [{ name: 'Col2', aggregation: N(1) }]
+                [
+                  {
+                    name: 'Col2',
+                    aggregation: { type: { kind: 'number' }, value: N(1) },
+                  },
+                ]
               ),
             ],
             [
-              { name: 'Col1', aggregation: N(1) },
-              { name: 'Col2', aggregation: N(1) },
+              {
+                name: 'Col1',
+                aggregation: { type: { kind: 'number' }, value: N(1) },
+              },
+              {
+                name: 'Col2',
+                aggregation: { type: { kind: 'number' }, value: N(1) },
+              },
             ]
           ),
         ],
@@ -221,12 +252,23 @@ describe('treeToTable value', () => {
                 'A',
                 undefined,
                 [],
-                [{ name: 'Col2', aggregation: N(1) }]
+                [
+                  {
+                    name: 'Col2',
+                    aggregation: { type: { kind: 'number' }, value: N(1) },
+                  },
+                ]
               ),
             ],
             [
-              { name: 'Col1', aggregation: N(1) },
-              { name: 'Col2', aggregation: N(1) },
+              {
+                name: 'Col1',
+                aggregation: { type: { kind: 'number' }, value: N(1) },
+              },
+              {
+                name: 'Col2',
+                aggregation: { type: { kind: 'number' }, value: N(1) },
+              },
             ]
           ),
           Value.Tree.from(
@@ -237,12 +279,23 @@ describe('treeToTable value', () => {
                 'B',
                 undefined,
                 [],
-                [{ name: 'Col2', aggregation: N(1) }]
+                [
+                  {
+                    name: 'Col2',
+                    aggregation: { type: { kind: 'number' }, value: N(1) },
+                  },
+                ]
               ),
             ],
             [
-              { name: 'Col1', aggregation: N(1) },
-              { name: 'Col2', aggregation: N(1) },
+              {
+                name: 'Col1',
+                aggregation: { type: { kind: 'number' }, value: N(1) },
+              },
+              {
+                name: 'Col2',
+                aggregation: { type: { kind: 'number' }, value: N(1) },
+              },
             ]
           ),
           Value.Tree.from(
@@ -253,12 +306,23 @@ describe('treeToTable value', () => {
                 'C',
                 undefined,
                 [],
-                [{ name: 'Col2', aggregation: N(1) }]
+                [
+                  {
+                    name: 'Col2',
+                    aggregation: { type: { kind: 'number' }, value: N(1) },
+                  },
+                ]
               ),
             ],
             [
-              { name: 'Col1', aggregation: N(1) },
-              { name: 'Col2', aggregation: N(1) },
+              {
+                name: 'Col1',
+                aggregation: { type: { kind: 'number' }, value: N(1) },
+              },
+              {
+                name: 'Col2',
+                aggregation: { type: { kind: 'number' }, value: N(1) },
+              },
             ]
           ),
         ],

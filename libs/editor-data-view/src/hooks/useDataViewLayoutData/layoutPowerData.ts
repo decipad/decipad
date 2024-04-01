@@ -5,7 +5,6 @@ import type { AggregationKind, DataGroup } from '../../types';
 import { generateGroups } from './generateGroups';
 import { generateSmartRow } from './generateSmartRow';
 import { identity } from '@decipad/utils';
-import { tryBuildingResult } from './tryBuildingResult';
 
 interface LayoutPowerDataProps {
   tableName: string;
@@ -52,10 +51,7 @@ export const layoutPowerData = async ({
     includeTotal &&
     tree.value.columns.length > 0 &&
     generateSmartRow({
-      aggregation: tryBuildingResult(
-        tree.value.columns[0].aggregation,
-        tree.type.columnTypes[0]
-      ),
+      aggregation: tree.value.columns[0].aggregation,
       tableName,
       columnTypes: tree.type.columnTypes,
       columns: tree.value.columns,

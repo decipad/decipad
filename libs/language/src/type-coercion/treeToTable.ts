@@ -74,7 +74,7 @@ const concatenateColumnsArray = (
 const treeToColumnsValue = async (
   sourceType: Type,
   sourceValue: Value.Tree,
-  rootAggregation?: Result.OneResult
+  rootAggregation?: Result.Result
 ): Promise<Result.OneResult[][]> => {
   const thisColumn: Result.OneResult[] = [];
   let nextColumns: Result.OneResult[][] = [];
@@ -94,7 +94,7 @@ const treeToColumnsValue = async (
       )
     );
   }
-  const rootValue = rootAggregation ?? sourceValue.root;
+  const rootValue = rootAggregation?.value ?? sourceValue.root;
   const firstNextColumn = nextColumns[0];
   if (firstNextColumn) {
     while (firstNextColumn.length > thisColumn.length) {

@@ -15,7 +15,7 @@ import { getDefined } from '@decipad/utils';
 export const makeRecursiveTreeValue = async (
   fullTable: Value.Table,
   root: Result.OneResult,
-  rootAggregation: Result.OneResult | undefined,
+  rootAggregation: Result.Result | undefined,
   originalCardinality: number,
   table: Value.Table,
   tableType: Type,
@@ -69,7 +69,7 @@ export const makeRecursiveTreeValue = async (
           makeRecursiveTreeValue(
             fullTable,
             await root.getData(),
-            await rootAggregation?.getData(),
+            rootAggregation,
             originalCardinality,
             Value.Table.fromNamedColumns(childColumns, childrenColumnNames),
             buildType.table({
@@ -92,19 +92,17 @@ export const makeRecursiveTreeValue = async (
         (columnName, columnIndex) =>
           async (): Promise<{
             name: string;
-            aggregation: Result.OneResult | undefined;
+            aggregation: Result.Result | undefined;
           }> => ({
             name: columnName,
-            aggregation: await (
-              await maybeAggregateColumn(
-                ctx,
-                fullTable,
-                columnName,
-                sortedColumns[columnIndex],
-                tableType?.columnTypes?.[columnIndex],
-                aggregations
-              )
-            )?.getData(),
+            aggregation: await maybeAggregateColumn(
+              ctx,
+              fullTable,
+              columnName,
+              sortedColumns[columnIndex],
+              tableType?.columnTypes?.[columnIndex],
+              aggregations
+            ),
           })
       )
     ),
