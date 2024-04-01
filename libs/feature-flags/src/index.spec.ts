@@ -35,7 +35,7 @@ describe('in production builds', () => {
   const { mockGetLocation } = mockLocation();
 
   it('disables flags', () => {
-    mockGetLocation.mockReturnValue(new URL('https://alpha.decipad.com'));
+    mockGetLocation.mockReturnValue(new URL('https://app.decipad.com'));
     expect(isFlagEnabled('DEVELOPER_TOOLBAR')).toBe(false);
   });
   it.each([
