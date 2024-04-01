@@ -6,6 +6,7 @@ export const tryBuildingResult = (
   value: Result.OneResult | undefined,
   maybeType: SerializedType
 ): Result.AnyResult | undefined => {
+  console.log('tryBuildingResult', value, maybeType);
   if (value == null) {
     return undefined;
   }
