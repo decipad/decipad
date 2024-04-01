@@ -393,11 +393,11 @@ export class Workspace {
 
     switch (role) {
       case 'Admin':
-        await this.page.getByTestId('text-icon-button:member').first().click();
+        await this.page.getByTestId('text-icon-button:editor').first().click();
         await this.page.getByTestId('collab-member-admin').click();
         break;
       case 'Reader':
-        await this.page.getByTestId('text-icon-button:member').first().click();
+        await this.page.getByTestId('text-icon-button:editor').first().click();
         await this.page.getByTestId('collab-member-reader').click();
         break;
     }
