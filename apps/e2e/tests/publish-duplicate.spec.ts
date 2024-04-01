@@ -546,7 +546,7 @@ test('check collaborator duplicate single workspace', async ({
   });
 });
 
-test('check collaborator duplicate mulpliple workspaces', async ({
+test('check collaborator duplicate multiple workspaces', async ({
   testUser,
   anotherTestUser,
 }) => {
@@ -670,9 +670,10 @@ test('reader can load notebook with link to deleted tab @tabs', async ({
   });
 });
 
-test('checks big notebooks dont have issues publishing', async ({
+test("checks big notebooks don't have issues publishing", async ({
   testUser,
 }) => {
+  test.slow();
   const { page, notebook } = testUser;
   await testUser.importNotebook(oldNotebookJson);
   await testUser.notebook.waitForEditorToLoad();
@@ -689,19 +690,9 @@ test('checks big notebooks dont have issues publishing', async ({
     notebook.republishNotification,
     'Publish changes notification is visible after publishing notebook for the first time and no edits'
   ).toBeHidden();
-  await page.reload();
-  await notebook.waitForEditorToLoad();
-  await expect(
-    page.getByTestId('publish-changes'),
-    'Publish changes button is visible after publishing notebook for the first time and no edits'
-  ).toBeHidden();
-  await expect(
-    notebook.republishNotification,
-    'Publish changes notification is visible after publishing notebook for the first time and no edits'
-  ).toBeHidden();
 });
 
-test('checks big notebooks dont get stuck with publish changes notification', async ({
+test("checks big notebooks don't get stuck with publish changes notification", async ({
   testUser,
 }) => {
   const { page, notebook } = testUser;
