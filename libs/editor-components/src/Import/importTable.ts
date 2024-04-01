@@ -110,7 +110,9 @@ const dataRows = (
       if (col.length < it) {
         hasMoreData = false;
       }
-      const text = valueToString(buildResult(columnTypes[colIndex], col[it]));
+      const text = valueToString(
+        buildResult(columnTypes[colIndex], col[it], false)
+      );
       return {
         type: ELEMENT_TD,
         id: nanoid(),

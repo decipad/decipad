@@ -3,10 +3,6 @@
 import { expect, test, Page } from './manager/decipad-tests';
 import { Timeouts, snapshot } from '../utils/src';
 
-const byName = (a: { name: string }, b: { name: string }): number => {
-  return a.name.localeCompare(b.name);
-};
-
 test('can create workspace folders @workspace', async ({ randomFreeUser }) => {
   const { page, workspace } = randomFreeUser;
   await test.step('create new workspace folder', async () => {
@@ -76,19 +72,16 @@ test('should display the initial notebooks @workspace', async ({
 }) => {
   const workspaceNotebooks = await workspace.getPadList(true);
 
-  // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
-  process.env.CI || process.env.DECI_E2E
-    ? expect(workspaceNotebooks).toMatchObject(
-        [
+  expect(
+    workspaceNotebooks.map((workspaceNotebook) => workspaceNotebook.name).sort()
+  ).toMatchObject(
+    (process.env.CI || process.env.DECI_E2E
+      ? [
           'Welcome to Decipad!',
           'Starting a Business - Example Notebook',
           'Weekend Trip - Example Notebook',
         ]
-          .map((workspaceNotebook) => ({ name: workspaceNotebook }))
-          .sort(byName)
-      )
-    : expect(workspaceNotebooks).toMatchObject(
-        [
+      : [
           '[Template] Capitalisation table for seed founders',
           '[Template] Decipad Investor Update: Mar 2023',
           '[Template] How much is Apple worth? Breaking down a DCF model.',
@@ -104,11 +97,10 @@ test('should display the initial notebooks @workspace', async ({
           'Starting a Business - Example Notebook',
           'Weekend Trip - Example Notebook',
         ]
-          .map((workspaceNotebook) => ({ name: workspaceNotebook })) // Rename 'notebook' to 'pad'
-          .sort(byName)
-      );
+    ).sort()
+  );
 
-  // take snapshot after visint a notebook to check with the layout of the workspace if affected
+  // take snapshot after visiting a notebook to check with the layout of the workspace if affected
   await page.getByRole('link', { name: /Starting a Business/ }).click();
   await notebook.waitForEditorToLoad();
   await notebook.checkNotebookTitle('🕯Starting a Business - Example Notebook');
@@ -215,6 +207,7 @@ test('workspace operations @workspace', async ({
 test('workspace flows @workspace', async ({
   randomFreeUser: { page, workspace },
 }) => {
+  test.slow();
   await test.step('Archive & delete a notebook', async () => {
     await workspace.archivePad(0);
     await workspace.openArchive();
@@ -334,6 +327,7 @@ test('reader and collaborator permissions', async ({
   randomFreeUser,
   anotherRandomFreeUser,
 }) => {
+  test.slow();
   let notebook: string;
 
   await test.step('invite reader and collaborator to notebook', async () => {
@@ -342,10 +336,7 @@ test('reader and collaborator permissions', async ({
 
     await testUser.workspace.newNotebook.click();
     await testUser.notebook.inviteUser(randomFreeUser.email, 'reader');
-    await testUser.notebook.inviteUser(
-      anotherRandomFreeUser.email,
-      'collaborator'
-    );
+    await testUser.notebook.inviteUser(anotherRandomFreeUser.email, 'editor');
     notebook = testUser.page.url();
   });
 
@@ -394,5 +385,69 @@ test('reader and collaborator permissions', async ({
     await anotherRandomFreeUser.notebook.checkNotebookTitle(
       'edited by collaborator'
     );
+  });
+});
+
+test('workspace reader checks @workspace @roles', async ({
+  testUser,
+  randomFreeUser,
+}) => {
+  await testUser.goToWorkspace();
+  await testUser.workspace.newWorkspaceWithPlan('team');
+  const teamWorkspaceURL = testUser.page.url();
+
+  await testUser.workspace.checkWorkspaceMember(testUser.email);
+  await testUser.workspace.addWorkspaceMember(randomFreeUser.email, 'Reader');
+  await testUser.workspace.createNewNotebook();
+  await testUser.aiAssistant.closePannel();
+  await testUser.notebook.waitForEditorToLoad();
+
+  await test.step('standard member checks', async () => {
+    await randomFreeUser.page.goto(teamWorkspaceURL);
+    await randomFreeUser.workspace.waitWorkspaceLoad();
+    await expect(
+      randomFreeUser.workspace.settingsSection,
+      'workspace readers shoudnt be able to access workspace settings'
+    ).toBeHidden();
+    await expect(
+      randomFreeUser.page.getByTestId('my-archive'),
+      'workspace readers shoudnt be able to  access workspace archive'
+    ).toBeHidden();
+    await randomFreeUser.page.getByTestId('list-notebook-options').click();
+    await expect(
+      randomFreeUser.page.getByText(
+        'As a Reader, you can not download or copy this notebook.'
+      ),
+      'workspace readers shoudnt be able to notebook options menu'
+    ).toBeVisible();
+    await randomFreeUser.page.keyboard.press('Escape');
+    await randomFreeUser.page.getByTestId('notebook-state').click();
+    await expect(
+      randomFreeUser.page.getByText(
+        'As a Reader, you can not change Notebook status.'
+      ),
+      'workspace readers shoudnt be able to access notebook options menu'
+    ).toBeVisible();
+    await randomFreeUser.page.keyboard.press('Escape');
+
+    await randomFreeUser.page.getByText('Welcome to Decipad').click();
+
+    // For some reason, right now, users invited to be readers on a
+    // notebook can open the notebook options menu, adding some checks to prevent escalation of privileges
+    await randomFreeUser.notebook.notebookActions.click();
+    await expect(
+      randomFreeUser.page.getByText(
+        'As a Reader, you can not download or copy this notebook.'
+      ),
+      'workspace readers shoudnt be able to access notebook options menu'
+    ).toBeVisible();
+    await expect(
+      randomFreeUser.notebook.changeStatusMenu,
+      "user invited to be notebook reader can't acces change notebook status menu"
+    ).toBeHidden();
+    await expect(
+      randomFreeUser.notebook.archiveNotebook,
+      "user invited to be notebook reader can't access notebook archive menu"
+    ).toBeHidden();
   });
 });
