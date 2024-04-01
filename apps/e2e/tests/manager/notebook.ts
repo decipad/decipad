@@ -1299,10 +1299,6 @@ export class Notebook {
     await expect(async () => {
       await expect(this.notebookTitle).toBeVisible();
     }).toPass();
-    await expect(async () => {
-      // wait for the editor to have no children with `data-loading` set to true
-      await expect(this.page.locator('[data-loading]')).toHaveCount(0);
-    }).toPass();
     await this.notebookTitle.click();
   }
 
