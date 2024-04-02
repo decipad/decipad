@@ -78,8 +78,10 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
     return (
       <Link
         to={
-          workspaces({}).workspace({ workspaceId }).connections({}).services({})
-            .$
+          workspaces({})
+            .workspace({ workspaceId })
+            .connections({})
+            .integrations({}).$
         }
       >
         <Styles.Link>No Notion Connections. Click to create one.</Styles.Link>
