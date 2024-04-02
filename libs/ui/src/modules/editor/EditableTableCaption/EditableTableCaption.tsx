@@ -1,6 +1,12 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { css } from '@emotion/react';
-import { Children, FC, PropsWithChildren, useContext } from 'react';
+import {
+  Children,
+  FC,
+  PropsWithChildren,
+  useCallback,
+  useContext,
+} from 'react';
 import * as userIcons from '../../../icons/user-icons';
 import {
   IconPopover,
@@ -14,7 +20,6 @@ import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { FormulasDrawer } from '../FormulasDrawer/FormulasDrawer';
 import { markTypes } from '../PlotParams/PlotParams';
 import { Formula, Hide, Show, Source, TableRows } from 'libs/ui/src/icons';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 const tableCaptionWideStyles = css({
   maxWidth: `${wideBlockWidth}px`,
@@ -74,13 +79,18 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   const Icon = userIcons[icon];
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
 
+  const onPivotViewButtonPress = useCallback(
+    () => onAddDataViewButtonPress(),
+    [onAddDataViewButtonPress]
+  );
+
   const actions = (
     <>
       {!readOnly && (
         <TextAndIconButton
           text="Pivot view"
           iconPosition="left"
-          onClick={() => onAddDataViewButtonPress()}
+          onClick={onPivotViewButtonPress}
         >
           <TableRows />
         </TextAndIconButton>
@@ -98,18 +108,12 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             iconSize="integrations"
             padding="skinny"
             buttons={[
-              ...(isFlagEnabled('VARIABLES_IN_TABLES')
-                ? [
-                    {
-                      children: <Source />,
-                      tooltip: `${
-                        hideCellFormulas ? 'Show' : 'Hide'
-                      } cell formulas`,
-                      onClick: () => setHideCellFormulas(!hideCellFormulas),
-                      testId: 'cell-formula',
-                    },
-                  ]
-                : []),
+              {
+                children: <Source />,
+                tooltip: `${hideCellFormulas ? 'Show' : 'Hide'} cell formulas`,
+                onClick: () => setHideCellFormulas(!hideCellFormulas),
+                testId: 'cell-formula',
+              },
               {
                 children: <Formula />,
                 tooltip: `${hideFormulas ? 'Show' : 'Hide'} column formulas`,

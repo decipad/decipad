@@ -31,7 +31,6 @@ import {
   serializeCellText,
 } from './serializeCellText';
 import { CellEditorDefaultReadOnly } from './CellEditorDefaultReadOnly';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const { cellProps, value, onChange, onConfirm, onCancel } = props;
@@ -166,7 +165,8 @@ const cellInputStyles = css({
   '& [data-slate-editor]': {
     width: '100%',
     height: '100%',
-    display: 'table',
+    display: 'flex',
+    flexDirection: 'column',
   },
   '& [data-slate-editor] > [data-slate-node="element"]': {
     height: '100%',
@@ -189,14 +189,7 @@ export const createCellEditorInputPlugin = (
   key: 'cell-editor-input',
   decorate: decorateCode(computer, ELEMENT_PARAGRAPH),
   withOverrides: (editor) => {
-    const { insertText, insertTextData } = editor;
-
-    // Prevent inserting text containing line breaks
-    // eslint-disable-next-line no-param-reassign
-    editor.insertText = (text) => {
-      insertText(text.replace(/\n+/g, ' '));
-    };
-
+    const { insertTextData } = editor;
     // Prevent pasting Slate fragments
     // eslint-disable-next-line no-param-reassign
     editor.insertData = insertTextData;
@@ -216,17 +209,15 @@ const CellInput = ({
   const [editor] = useState(() => {
     const plugins = [createCellEditorInputPlugin(computer)];
 
-    if (isFlagEnabled('VARIABLES_IN_TABLES')) {
-      plugins.push(
-        createAutoCompleteMenuPlugin({
-          options: {
-            mode: 'tableCell',
-          },
-        })
-      );
+    plugins.push(
+      createAutoCompleteMenuPlugin({
+        options: {
+          mode: 'tableCell',
+        },
+      })
+    );
 
-      plugins.push(createSmartRefPlugin());
-    }
+    plugins.push(createSmartRefPlugin());
 
     return createPlateEditor<CellInputValue>({
       plugins,
@@ -246,6 +237,11 @@ const CellInput = ({
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (isHotkey('mod+a', event)) {
       editor.select([]);
+      event.preventDefault();
+      return;
+    }
+    if (isHotkey('mod+enter', event)) {
+      editor.insertSoftBreak();
       event.preventDefault();
       return;
     }

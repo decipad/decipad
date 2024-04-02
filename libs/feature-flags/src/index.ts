@@ -3,7 +3,7 @@ export const availableFlags = [
   'COPY_HREF',
   // allows the user to download a chart as a PNG image
   'DOWNLOAD_CHART',
-  'FEATURE_FLAG_SWITCHER',
+  'DEVELOPER_TOOLBAR',
   'POPULATED_NEW_NOTEBOOK',
   'ROTATED_DATA_VIEW',
   'ALTERNATE_ROTATION_DATA_VIEW',
@@ -25,8 +25,6 @@ export const availableFlags = [
   // This will not be enabled in production but must remain a feature flag
   // because we need it easily test stuff by creating workspaces.
   'ALLOW_CREATE_NEW_WORKSPACE',
-
-  'VARIABLES_IN_TABLES',
   'ENABLE_COMMENTS',
 ] as const;
 
@@ -102,7 +100,7 @@ export const isFlagEnabled = (flag: Flag): boolean =>
   envDefaults[process.env.NODE_ENV ?? 'production'] ??
   (!inE2E &&
     'location' in globalThis &&
-    /localhost|.*staging.decipad.com|.*dev.decipad.com/.test(
+    /localhost|.*decipadstaging.com|.*dev.decipad.com/.test(
       globalThis.location.hostname
     ));
 
