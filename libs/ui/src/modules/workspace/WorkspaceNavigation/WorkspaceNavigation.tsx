@@ -155,7 +155,7 @@ export const WorkspaceNavigation = ({
                   <Styled.IconWrapper>
                     <Key />
                   </Styled.IconWrapper>
-                  <Styled.TextWrapper>Data Connections</Styled.TextWrapper>
+                  <Styled.TextWrapper>Data connections</Styled.TextWrapper>
                 </Styled.ItemWrapper>
               </NavigationItem>,
             ]}
