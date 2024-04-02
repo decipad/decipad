@@ -3,6 +3,9 @@ import { env } from '@decipad/utils';
 import { AnalyticsBrowser } from '@segment/analytics-next';
 import { isServerSideRendering } from '@decipad/support';
 import { getSession } from 'next-auth/react';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import ReactGA from 'react-ga';
 
 let globalAnalytics: AnalyticsBrowser;
 
@@ -27,4 +30,15 @@ export const getAnalytics = async (): Promise<AnalyticsBrowser> => {
   }
 
   return globalAnalytics;
+};
+
+const TRACKING_ID = 'G-FCRLZ0V4Q1'; // Replace with your Google Analytics tracking ID
+ReactGA.initialize(TRACKING_ID);
+
+export const useGAPageTracking = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    ReactGA.pageview(window.location.pathname + window.location.search);
+  }, [location]);
 };

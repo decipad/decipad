@@ -21,6 +21,8 @@ import assert from 'assert';
 import { parseNumberWithUnit } from '@decipad/computer';
 import { findNodePath, getNodeString } from '@udecode/plate-common';
 import { useParentNode } from '@decipad/editor-hooks';
+import ReactGA from 'react-ga';
+import { useDebouncedCallback } from 'use-debounce';
 
 /**
  * Grabs the expression element from a slider.
@@ -74,6 +76,16 @@ function useOnSliderChange(
     }
   }, [editor, path, sliderValue, syncValues, element, expression]);
 
+  const gaEvent = useDebouncedCallback(
+    useCallback(() => {
+      ReactGA.event({
+        category: 'Slider',
+        action: 'Change',
+      });
+    }, []),
+    1000
+  );
+
   const onChange = useCallback(
     (newValue: number) => {
       if (!path || !expression) return;
@@ -106,6 +118,8 @@ function useOnSliderChange(
         editor,
         expressionPath
       )(`${prefix}${newValue}${rest ?? expression ?? ''}`);
+
+      gaEvent();
     },
     [editor, expression, path]
   );
