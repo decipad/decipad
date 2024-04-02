@@ -3,7 +3,6 @@ import { css } from '@emotion/react';
 import { Edit, Trash } from 'libs/ui/src/icons';
 import {
   cssVar,
-  p10Bold,
   p12Bold,
   p12Regular,
   p14Medium,
