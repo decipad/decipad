@@ -148,14 +148,14 @@ export const WorkspaceNavigation = ({
                 </Styled.ItemWrapper>
               </NavigationItem>,
               <NavigationItem
-                href={activeWorkspaceRoute.connections({}).codeSecrets({}).$}
+                href={activeWorkspaceRoute.connections({}).integrations({}).$}
                 key="data-connections"
               >
                 <Styled.ItemWrapper>
                   <Styled.IconWrapper>
                     <Key />
                   </Styled.IconWrapper>
-                  <Styled.TextWrapper>Data connections</Styled.TextWrapper>
+                  <Styled.TextWrapper>Data Connections</Styled.TextWrapper>
                 </Styled.ItemWrapper>
               </NavigationItem>,
             ]}

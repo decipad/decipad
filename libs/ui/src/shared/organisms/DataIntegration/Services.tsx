@@ -83,7 +83,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
   const [, setQueryParams] = useSearchParams();
 
   const { connected } = useRouteParams(
-    workspaces({}).workspace({ workspaceId }).connections({}).services
+    workspaces({}).workspace({ workspaceId }).connections({}).integrations
   );
 
   const toast = useToast();

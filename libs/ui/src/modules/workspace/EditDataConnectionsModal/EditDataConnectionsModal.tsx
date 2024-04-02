@@ -48,7 +48,7 @@ export const EditDataConnectionsModal: React.FC<
                 navigate(connections.sqlConnections({}).$);
                 break;
               case 'services':
-                navigate(connections.services({}).$);
+                navigate(connections.integrations({}).$);
                 break;
               default:
                 console.warn('This tab is not available');
@@ -57,6 +57,15 @@ export const EditDataConnectionsModal: React.FC<
           }}
         >
           <TabsList>
+            {isFlagEnabled('NOTION_CONNECTIONS') && (
+              <TabsTrigger
+                name="services"
+                trigger={{
+                  label: 'Integrations',
+                  disabled: false,
+                }}
+              />
+            )}
             <TabsTrigger
               name="code-secrets"
               trigger={{
@@ -78,15 +87,6 @@ export const EditDataConnectionsModal: React.FC<
                 disabled: false,
               }}
             />
-            {isFlagEnabled('NOTION_CONNECTIONS') && (
-              <TabsTrigger
-                name="services"
-                trigger={{
-                  label: 'Services',
-                  disabled: false,
-                }}
-              />
-            )}
           </TabsList>
         </TabsRoot>
 

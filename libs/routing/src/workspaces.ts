@@ -9,8 +9,8 @@ const shared = route('/shared', {}, {});
 const codeSecrets = route('/code-secrets', {}, {});
 const webhooks = route('/webhooks', {}, {});
 const sqlConnections = route('/sql-connections', {}, {});
-const services = route(
-  '/services&:connected?',
+const integrations = route(
+  '/integrations&:connected?',
   {
     connected: stringParser,
   },
@@ -33,7 +33,7 @@ export const connections = route(
     codeSecrets,
     webhooks,
     sqlConnections,
-    services,
+    integrations,
   }
 );
 
