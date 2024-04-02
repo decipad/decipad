@@ -120,6 +120,10 @@ const IntegrationItemTextAndActions = css({
 
 const IntegrationItemStyled = css(IntegrationItemCSS, {
   cursor: 'pointer',
+  ':hover': {
+    backgroundColor: cssVar('iconBackground'),
+    transition: 'all 0.2s ease-out',
+  },
 });
 const IntegrationActionItemStyled = css(IntegrationItemCSS);
 
@@ -152,11 +156,11 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
             icon={IconMap[externalDataSource.provider]}
             title={externalDataSource.name}
             description=""
-            onClick={() =>
+            onClick={() => {}}
+            onEdit={() => OnAuth(externalDataSource)}
+            onDelete={() =>
               removeExternalData({ id: externalDataSource.id, workspaceId })
             }
-            onEdit={() => {}}
-            onDelete={() => {}}
           />
         ))}
     </>
