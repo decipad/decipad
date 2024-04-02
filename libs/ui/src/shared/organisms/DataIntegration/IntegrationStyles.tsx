@@ -98,9 +98,8 @@ const IntegrationItemCSS = css({
 });
 
 const IntegrationItemIconWrapper = css({
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
+  display: 'grid',
+  placeItems: 'center',
   flexShrink: 0,
 
   width: '40px',
