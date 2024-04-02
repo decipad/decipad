@@ -92,13 +92,9 @@ export const callback = async (
     // A brand new externalDataSource will have externalId as nanoid.
     //
     // So lets:
-    //
-    // 1) Delete the temporary external data source we created in `auth.ts`.
-    // 2) Update the key to the new access token.
+    // 1) Update the key to the new access token.
     //
     if (existingExternalData.Items.length === 1) {
-      await data.externaldatasources.delete({ id: externalDataSource.id });
-
       const existingData = existingExternalData.Items[0];
 
       await saveExternalKey({
