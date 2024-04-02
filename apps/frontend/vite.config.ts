@@ -2,6 +2,7 @@ import { UserConfig, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
+import removeAttr from 'react-remove-attr';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -39,6 +40,15 @@ if (process.env.SENTRY_AUTH_TOKEN) {
         name: process.env.GIT_COMMIT_HASH,
         dist: process.env.GIT_COMMIT_HASH,
       },
+    })
+  );
+}
+
+if (process.env.NODE_ENV === 'production') {
+  plugins.unshift(
+    removeAttr({
+      extensions: ['tsx'],
+      attributes: ['data-testid'],
     })
   );
 }

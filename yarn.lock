@@ -32420,6 +32420,11 @@ react-remark@^2.1.0:
     remark-rehype "^8.0.0"
     unified "^9.0.0"
 
+react-remove-attr@^0.0.6:
+  version "0.0.6"
+  resolved "https://registry.yarnpkg.com/react-remove-attr/-/react-remove-attr-0.0.6.tgz#b27f2b766e8f0e03a94d35b49c898a6718c71727"
+  integrity sha512-h+xlchFtfnhBwskPrA4OMx1XjmCQGH2nNz8JUPUFjc4lyhJgr6UdaF42UUGpw0NOpSIn063hPT0TGsU5Oyz5lA==
+
 react-remove-scroll-bar@^2.3.3:
   version "2.3.4"
   resolved "https://registry.yarnpkg.com/react-remove-scroll-bar/-/react-remove-scroll-bar-2.3.4.tgz#53e272d7a5cb8242990c7f144c44d8bd8ab5afd9"
