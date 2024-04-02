@@ -31,7 +31,6 @@ import {
   serializeCellText,
 } from './serializeCellText';
 import { CellEditorDefaultReadOnly } from './CellEditorDefaultReadOnly';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const { cellProps, value, onChange, onConfirm, onCancel } = props;
