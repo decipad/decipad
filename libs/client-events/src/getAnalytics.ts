@@ -32,8 +32,7 @@ export const getAnalytics = async (): Promise<AnalyticsBrowser> => {
   return globalAnalytics;
 };
 
-const TRACKING_ID = 'G-FCRLZ0V4Q1'; // Replace with your Google Analytics tracking ID
-ReactGA.initialize(TRACKING_ID);
+ReactGA.initialize(env.VITE_GOOGLE_ANALYTICS_ID);
 
 export const useGAPageTracking = () => {
   const location = useLocation();
