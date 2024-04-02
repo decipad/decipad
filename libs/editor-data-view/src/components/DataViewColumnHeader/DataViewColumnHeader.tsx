@@ -18,6 +18,7 @@ import { useDragColumn } from 'libs/editor-table/src/hooks/useDragColumn';
 import { useDataViewActions, useDropColumn } from '../../hooks';
 import { availableRoundings } from './availableRoundings';
 import { useDataViewContext } from '../DataViewContext';
+import { useDataViewNormalizeColumnHeader } from '../../hooks/useDataViewNormalizeColumnHeader';
 
 export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
   attributes,
@@ -26,6 +27,7 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
   overridePath,
 }) => {
   assertElementType(element, ELEMENT_DATA_VIEW_TH);
+
   const editor = useMyEditorRef();
   const { columns } = useDataViewContext();
   const { dragSource, dragPreview } = useDragColumn(
@@ -44,6 +46,9 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
         | undefined)
     );
   }, [editor, actualPath]);
+
+  useDataViewNormalizeColumnHeader(dataView?.varName, element);
+
   const columnHeaderRef = useRef<HTMLTableCellElement>(null);
 
   const [{ isOverCurrent }, connectDropTarget, hoverDirection] = useDropColumn(

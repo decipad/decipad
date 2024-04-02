@@ -12,6 +12,8 @@ export const DataView: InteractiveLanguageElement = {
 
     const shadowValueAssign: Program = dataViewShadowValueAssign(element);
     const outputValueAssign: Program = dataViewToOutputAssign(element);
+
+    console.log('Data view shadow value assign:', shadowValueAssign);
     return [...shadowValueAssign, ...outputValueAssign];
   },
 };

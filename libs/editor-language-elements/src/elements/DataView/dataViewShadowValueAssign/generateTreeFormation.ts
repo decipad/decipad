@@ -53,5 +53,5 @@ export const generateTreeFormation = (
       ],
     },
     true,
-    dataView.id
+    [dataView.id, dataView.varName ?? '']
   );

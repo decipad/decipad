@@ -98,6 +98,6 @@ export const generateRoundingsTableDef = (dataView: DataViewElement) => {
       ],
     },
     true,
-    dataView.id
+    [dataView.id, dataView.varName ?? '']
   );
 };
