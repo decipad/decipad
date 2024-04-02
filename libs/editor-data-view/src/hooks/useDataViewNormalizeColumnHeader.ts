@@ -1,45 +1,51 @@
-import { DataViewHeader, useMyEditorRef } from '@decipad/editor-types';
-import { useComputer } from '@decipad/react-contexts';
+import { DataViewHeader, MyEditor } from '@decipad/editor-types';
+import { RemoteComputer } from '@decipad/remote-computer';
 import { findNodePath, setNodes } from '@udecode/plate-common';
 import { useEffect } from 'react';
+import { Subscription, debounceTime } from 'rxjs';
 
 export const useDataViewNormalizeColumnHeader = (
+  editor: MyEditor,
+  computer: RemoteComputer,
   tableBlockId: string | undefined,
-  element: DataViewHeader
+  element?: DataViewHeader
 ) => {
-  const computer = useComputer();
-  const editor = useMyEditorRef();
-
   useEffect(() => {
-    if (!tableBlockId) {
-      return;
-    }
-    const sub = computer.getAllColumns$
-      .observe(tableBlockId)
-      .subscribe((columns) => {
-        const columnDef = columns.find(
-          (column) => column.blockId === element.name
-        );
-        if (!columnDef) {
-          return;
-        }
-
-        if (columnDef.columnName !== element.label) {
-          const path = findNodePath(editor, element);
-          if (path) {
-            setNodes(
-              editor,
-              {
-                label: columnDef.columnName,
-              },
-              { at: path }
-            );
+    let sub: Subscription;
+    let canceled = false;
+    if (tableBlockId && element) {
+      sub = computer.getAllColumns$
+        .observe(tableBlockId)
+        .pipe(debounceTime(100))
+        .subscribe((columns) => {
+          if (canceled) {
+            return;
           }
-        }
-      });
+          const columnDef = columns.find(
+            (column) => column.blockId === element.name
+          );
+          if (!columnDef) {
+            return;
+          }
+
+          if (columnDef.columnName !== element.label) {
+            const path = findNodePath(editor, element);
+            if (path) {
+              setNodes(
+                editor,
+                {
+                  label: columnDef.columnName,
+                },
+                { at: path }
+              );
+            }
+          }
+        });
+    }
 
     return () => {
-      sub.unsubscribe();
+      canceled = true;
+      sub?.unsubscribe();
     };
-  }, [computer.getAllColumns$, editor, element, tableBlockId]);
+  }, [computer, editor, element, tableBlockId]);
 };

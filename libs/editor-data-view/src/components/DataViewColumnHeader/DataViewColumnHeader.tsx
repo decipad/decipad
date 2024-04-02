@@ -18,6 +18,7 @@ import { useDragColumn } from 'libs/editor-table/src/hooks/useDragColumn';
 import { useDataViewActions, useDropColumn } from '../../hooks';
 import { availableRoundings } from './availableRoundings';
 import { useDataViewContext } from '../DataViewContext';
+import { useDeepMemo } from '@decipad/react-utils';
 import { useDataViewNormalizeColumnHeader } from '../../hooks/useDataViewNormalizeColumnHeader';
 
 export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
@@ -46,8 +47,6 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
         | undefined)
     );
   }, [editor, actualPath]);
-
-  useDataViewNormalizeColumnHeader(dataView?.varName, element);
 
   const columnHeaderRef = useRef<HTMLTableCellElement>(null);
 
@@ -82,16 +81,12 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
     }
   }, [onDeleteColumn, actualPath]);
 
-  const computer = useComputer();
-
-  const columnName = element.label
-    ? element.label
-    : computer.getColumnNameDefinedInBlock$.use(element.name) || element.name;
-
   // roundings
-  const roundings = useMemo(
-    () => (element ? availableRoundings(element.cellType) : []),
-    [element]
+  const roundings = useDeepMemo(
+    useCallback(
+      () => (element ? availableRoundings(element.cellType) : []),
+      [element]
+    )
   );
   const onRoundingChange = usePathMutatorCallback(
     editor,
@@ -107,9 +102,17 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
     'DataViewColumnHeader'
   );
 
+  useDataViewNormalizeColumnHeader(
+    editor,
+    useComputer(),
+    dataView?.varName,
+    element
+  );
+
   return (
     <UIDataViewColumnHeader
-      name={columnName}
+      key={element.id}
+      name={element.label}
       type={element.cellType}
       attributes={attributes}
       selectedAggregation={element.aggregation}
