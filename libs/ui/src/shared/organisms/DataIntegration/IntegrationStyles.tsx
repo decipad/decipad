@@ -126,6 +126,10 @@ const IntegrationItemTextAndActions = css({
     flexDirection: 'column',
     gap: '4px',
 
+    'p:first-of-type': {
+      color: cssVar('textTitle'),
+    },
+
     'p:last-of-type': {
       color: cssVar('textSubdued'),
     },
@@ -181,7 +185,7 @@ const IntegrationItemStyled = css(IntegrationItemCSS, {
   transition: 'all 0.2s ease-out',
 
   ':hover': {
-    backgroundColor: cssVar('iconBackground'),
+    backgroundColor: cssVar('backgroundDefault'),
   },
 });
 
