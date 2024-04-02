@@ -3,11 +3,14 @@ import { css } from '@emotion/react';
 import { Edit, Trash } from 'libs/ui/src/icons';
 import {
   cssVar,
+  p10Bold,
+  p12Bold,
   p12Regular,
   p14Medium,
   p8Medium,
 } from 'libs/ui/src/primitives';
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useState } from 'react';
+import { Button } from '../../atoms';
 
 type IntegrationItemProps = Readonly<{
   icon: ReactNode;
@@ -48,25 +51,57 @@ export const IntegrationActionItem: FC<IntegrationActionItemProps> = ({
   testId,
   onEdit,
   onDelete,
-}) => (
-  <div css={IntegrationActionItemStyled} data-testid={testId}>
-    <div css={IntegrationItemIconWrapper}>{icon}</div>
-    <div css={IntegrationItemTextAndActions}>
-      <div>
-        <p css={p14Medium}>{title}</p>
-        <p css={p12Regular}>{description}</p>
-      </div>
-      <div>
-        <div onClick={onEdit}>
-          <Edit />
+}) => {
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const onConfirmDelete = () => {
+    setIsDeleting(false);
+
+    onDelete();
+  };
+
+  if (isDeleting) {
+    return (
+      <div css={IntegrationActionItemStyled} data-testid={testId}>
+        <div css={IntegrationItemIconWrapper}>{icon}</div>
+        <div css={IntegrationItemTextAndActions}>
+          <div>
+            <p css={p14Medium}>{title}</p>
+            <p css={p12Regular}>{description}</p>
+          </div>
+          <div>
+            <span css={IntegrationDeleteText}>
+              Notebooks with this connection could break.
+            </span>
+            <Button type="primary" onClick={onConfirmDelete}>
+              Delete
+            </Button>
+          </div>
         </div>
-        <div onClick={onDelete}>
-          <Trash />
+      </div>
+    );
+  }
+
+  return (
+    <div css={IntegrationActionItemStyled} data-testid={testId}>
+      <div css={IntegrationItemIconWrapper}>{icon}</div>
+      <div css={IntegrationItemTextAndActions}>
+        <div>
+          <p css={p14Medium}>{title}</p>
+          <p css={p12Regular}>{description}</p>
+        </div>
+        <div>
+          <div onClick={onEdit}>
+            <Edit />
+          </div>
+          <div onClick={() => setIsDeleting(true)}>
+            <Trash />
+          </div>
         </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const IntegrationDisabledItem: FC<IntegrationItemProps> = ({
   icon,
@@ -169,6 +204,12 @@ const IntegrationItemDisabledTextAndActions = css(
     p: { color: `${cssVar('textDisabled')} !important` },
   }
 );
+
+const IntegrationDeleteText = css(p12Bold, {
+  width: '140px',
+  textAlign: 'center',
+  marginRight: '4px',
+});
 
 const IntegrationSoonTag = css(p8Medium, {
   display: 'flex',
