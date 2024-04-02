@@ -7,6 +7,7 @@ import {
 } from '@decipad/remote-computer';
 import { DataViewElement } from '@decipad/editor-types';
 import { getAggregationById } from '@decipad/language-aggregations';
+import { getColumnRef } from './getColumnRef';
 
 const generateCustomFunctionName = (dataViewId: string, columnName: string) =>
   `${dataViewId}_${columnName}_function`;
@@ -39,14 +40,15 @@ export const generateAggregationDefs = (
         );
         return [];
       }
-      const customFunctionBlockId = `${aggregationsTableBlockId}-${header.label}-${headerIndex}-function`;
+      const columnRef = getColumnRef(header);
+      const customFunctionBlockId = `${aggregationsTableBlockId}-${columnRef}-${headerIndex}-function`;
       const customFunctionName = generateCustomFunctionName(
         dataView.id,
-        header.label
+        columnRef
       );
       return [
         [
-          `${header.label}_${headerIndex}`,
+          `${columnRef}_${headerIndex}`,
           customFunctionName,
           statementToIdentifiedBlock(
             customFunctionBlockId,

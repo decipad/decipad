@@ -4,6 +4,7 @@ import {
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
 import { DataViewElement } from '@decipad/editor-types';
+import { getColumnRef } from './getColumnRef';
 
 export const generateAssembledTableDef = (
   dataView: DataViewElement
@@ -28,9 +29,7 @@ export const generateAssembledTableDef = (
   );
 
   const columnDefs = headerRow.children.flatMap((header, headerIndex) => {
-    if (!header.label) {
-      return [];
-    }
+    const columnRef = getColumnRef(header);
     return statementToIdentifiedBlock(
       `${assembledTableBlockId}-column-${headerIndex}`,
       {
@@ -42,7 +41,7 @@ export const generateAssembledTableDef = (
           },
           {
             type: 'coldef',
-            args: [`${header.label}_${headerIndex}`],
+            args: [`${columnRef}_${headerIndex}`],
           },
           sourceVarName
             ? {
@@ -54,7 +53,7 @@ export const generateAssembledTableDef = (
                   },
                   {
                     type: 'colref',
-                    args: [header.label],
+                    args: [columnRef],
                   },
                 ],
               }

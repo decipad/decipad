@@ -5,6 +5,7 @@ import {
 } from '@decipad/remote-computer';
 import { DataViewElement } from '@decipad/editor-types';
 import { N } from '@decipad/number';
+import { getColumnRef } from './getColumnRef';
 
 export const generateRoundingsTableDef = (dataView: DataViewElement) => {
   const { varName: sourceVarName } = dataView;
@@ -39,13 +40,14 @@ export const generateRoundingsTableDef = (dataView: DataViewElement) => {
                     type: 'ref',
                     args: [rounding],
                   };
+            const columnRef = getColumnRef(header);
             return [
               {
                 type: 'table-column',
                 args: [
                   {
                     type: 'coldef',
-                    args: [`${header.label}_${headerIndex}`],
+                    args: [`${columnRef}_${headerIndex}`],
                   },
                   {
                     type: 'column',
@@ -63,7 +65,7 @@ export const generateRoundingsTableDef = (dataView: DataViewElement) => {
                               },
                               {
                                 type: 'block',
-                                id: `${roundingsTableBlockId}-${header.label}`,
+                                id: `${roundingsTableBlockId}-${columnRef}`,
                                 args: [
                                   {
                                     type: 'function-call',

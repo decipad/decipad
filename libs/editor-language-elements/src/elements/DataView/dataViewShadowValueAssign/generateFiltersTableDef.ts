@@ -6,6 +6,7 @@ import {
 } from '@decipad/remote-computer';
 import { DataViewElement } from '@decipad/editor-types';
 import { getFilterExpression } from '@decipad/language-filters';
+import { getColumnRef } from './getColumnRef';
 
 export const generateFiltersTableDef = (dataView: DataViewElement) => {
   const { varName: sourceVarName } = dataView;
@@ -49,13 +50,15 @@ export const generateFiltersTableDef = (dataView: DataViewElement) => {
               return [];
             }
 
+            const columnRef = getColumnRef(header);
+
             return [
               {
                 type: 'table-column',
                 args: [
                   {
                     type: 'coldef',
-                    args: [`${header.label}_${headerIndex}`],
+                    args: [`${columnRef}_${headerIndex}`],
                   },
                   {
                     type: 'column',
@@ -73,7 +76,7 @@ export const generateFiltersTableDef = (dataView: DataViewElement) => {
                               },
                               {
                                 type: 'block',
-                                id: `${filtersTableBlockId}-${header.label}-${headerIndex}`,
+                                id: `${filtersTableBlockId}-${columnRef}-${headerIndex}`,
                                 args: [parsedFilterExpression.solution],
                               },
                             ],
