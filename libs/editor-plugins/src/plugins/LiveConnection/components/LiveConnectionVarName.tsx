@@ -25,7 +25,6 @@ import {
   ImportTableFirstRowControls,
   MarkType,
   IntegrationBlock as UIIntegrationBlock,
-  icons,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import {
@@ -34,7 +33,7 @@ import {
   getNodeString,
   isElement,
 } from '@udecode/plate-common';
-import { Hide, Show } from 'libs/ui/src/icons';
+import { Hide, Show, TableSmall } from 'libs/ui/src/icons';
 import { ComponentProps, useCallback, useMemo, useState } from 'react';
 import { useLiveConnectionResult } from '../contexts/LiveConnectionResultContext';
 import { useCoreLiveConnectionActions } from '../hooks/useCoreLiveConnectionActions';
@@ -206,7 +205,7 @@ export const RealLiveConnectionVarName: PlateComponent = ({
             type: 'button',
             text: 'Pivot view',
             onClick: onAddDataViewButtonPress,
-            icon: <icons.TableRows />,
+            icon: <TableSmall />,
           },
           {
             type: 'chart',

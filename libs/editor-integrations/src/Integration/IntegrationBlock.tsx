@@ -31,7 +31,7 @@ import {
   icons,
 } from '@decipad/ui';
 import { getPreviousNode, setNodes } from '@udecode/plate-common';
-import { Hide, Refresh, Show } from 'libs/ui/src/icons';
+import { Hide, Refresh, Show, TableSmall } from 'libs/ui/src/icons';
 import {
   ComponentProps,
   ReactNode,
@@ -229,7 +229,7 @@ export const IntegrationBlock: PlateComponent = ({
             type: 'button',
             text: 'Pivot view',
             onClick: onAddDataViewButtonPress,
-            icon: <icons.TableRows />,
+            icon: <TableSmall />,
           },
           {
             type: 'chart',

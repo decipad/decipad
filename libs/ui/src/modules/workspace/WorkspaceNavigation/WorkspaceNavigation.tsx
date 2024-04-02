@@ -12,7 +12,7 @@ import {
   Archive,
   ArrowDiagonalTopRight,
   Chat,
-  DeciBoxes,
+  Deci,
   Docs,
   Currency,
   Ellipsis,
@@ -102,7 +102,7 @@ export const WorkspaceNavigation = ({
           >
             <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
               <Styled.IconWrapper>
-                <DeciBoxes />
+                <Deci />
               </Styled.IconWrapper>
               <Styled.TextWrapper>Upgrade workspace</Styled.TextWrapper>
             </Styled.ItemWrapper>
@@ -162,7 +162,7 @@ export const WorkspaceNavigation = ({
           >
             <Styled.ItemWrapper data-testid="settings-and-members">
               <Styled.IconWrapper>
-                <Gear />
+                <Settings2 />
               </Styled.IconWrapper>
               <Styled.TextWrapper>Settings and members</Styled.TextWrapper>
             </Styled.ItemWrapper>

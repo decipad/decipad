@@ -34,6 +34,7 @@ import {
   Number,
   ListNumbered,
   Text,
+  Category,
 } from '../../../icons';
 import { MenuItem, MenuList, TriggerMenuItem } from '../../../shared';
 import {
@@ -240,7 +241,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             </MenuItem>
             <MenuItem
               key="category"
-              icon={<ListBulleted />}
+              icon={<Category />}
               onSelect={() => onChangeColumnType({ kind: 'category' })}
               selected={type.kind === 'category'}
             >
@@ -331,7 +332,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               {dropdownNames.map((d, index) => (
                 <MenuItem
                   key={index}
-                  icon={<AddToWorkspace />}
+                  icon={<ListBulleted />}
                   onSelect={() =>
                     onChangeColumnType({
                       kind: 'dropdown',

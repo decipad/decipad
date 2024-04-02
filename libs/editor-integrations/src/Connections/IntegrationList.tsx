@@ -6,10 +6,10 @@ import {
   OtherSql,
   SelectIntegration,
   WebApi,
-  icons,
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { Deci } from 'libs/ui/src/icons';
 
 const store = useConnectionStore.getState();
 export const IntegrationList: ComponentProps<
@@ -41,7 +41,8 @@ export const IntegrationList: ComponentProps<
     ? []
     : [
         {
-          icon: <icons.Notion />,
+          // TODO: add notion icon
+          icon: <Deci />,
           title: 'Notion',
           description: 'Connect your notion databases to decipad.',
           onClick: () => {
