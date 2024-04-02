@@ -193,8 +193,8 @@ const AiPanel = ({
 };
 
 export const CodeConnection: FC<ConnectionProps> = ({
-  setRawResult,
   setResultPreview,
+  setRawResult,
   typeMapping,
 }) => {
   const { stage } = useConnectionStore();
@@ -311,7 +311,11 @@ export const CodeConnection: FC<ConnectionProps> = ({
 
   const runCode = useCallback(() => {
     try {
-      worker?.execute(code, deciVariables);
+      if (!worker) return;
+
+      setTimeout(() => {
+        worker.execute(code, deciVariables);
+      }, 0);
     } catch (err) {
       console.error(err);
       setResultPreview(undefined);
