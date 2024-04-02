@@ -72,6 +72,9 @@ export const IntegrationActionItem: FC<IntegrationActionItemProps> = ({
             <span css={IntegrationDeleteText}>
               Notebooks with this connection could break.
             </span>
+            <Button type="secondary" onClick={() => setIsDeleting(false)}>
+              Cancel
+            </Button>
             <Button type="primary" onClick={onConfirmDelete}>
               Delete
             </Button>
@@ -170,6 +173,8 @@ const IntegrationItemTextAndActions = css({
 
   'div:last-of-type': {
     display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
     marginLeft: 'auto',
 
     div: {
@@ -205,9 +210,8 @@ const IntegrationItemDisabledTextAndActions = css(
 );
 
 const IntegrationDeleteText = css(p12Bold, {
-  width: '140px',
+  width: '160px',
   textAlign: 'center',
-  marginRight: '4px',
 });
 
 const IntegrationSoonTag = css(p8Medium, {
