@@ -109,18 +109,12 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             iconSize="integrations"
             padding="skinny"
             buttons={[
-              ...(isFlagEnabled('VARIABLES_IN_TABLES')
-                ? [
-                    {
-                      children: <Source />,
-                      tooltip: `${
-                        hideCellFormulas ? 'Show' : 'Hide'
-                      } cell formulas`,
-                      onClick: () => setHideCellFormulas(!hideCellFormulas),
-                      testId: 'cell-formula',
-                    },
-                  ]
-                : []),
+              {
+                children: <Source />,
+                tooltip: `${hideCellFormulas ? 'Show' : 'Hide'} cell formulas`,
+                onClick: () => setHideCellFormulas(!hideCellFormulas),
+                testId: 'cell-formula',
+              },
               {
                 children: <Formula />,
                 tooltip: `${hideFormulas ? 'Show' : 'Hide'} column formulas`,

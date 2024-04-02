@@ -210,17 +210,15 @@ const CellInput = ({
   const [editor] = useState(() => {
     const plugins = [createCellEditorInputPlugin(computer)];
 
-    if (isFlagEnabled('VARIABLES_IN_TABLES')) {
-      plugins.push(
-        createAutoCompleteMenuPlugin({
-          options: {
-            mode: 'tableCell',
-          },
-        })
-      );
+    plugins.push(
+      createAutoCompleteMenuPlugin({
+        options: {
+          mode: 'tableCell',
+        },
+      })
+    );
 
-      plugins.push(createSmartRefPlugin());
-    }
+    plugins.push(createSmartRefPlugin());
 
     return createPlateEditor<CellInputValue>({
       plugins,
