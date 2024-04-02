@@ -27,7 +27,7 @@ export const EditDataConnectionsModal: React.FC<
 
   return (
     <Modal
-      title="Integration Settings"
+      title="Data connections"
       size="xl"
       onClose={onClose}
       defaultOpen={true}
