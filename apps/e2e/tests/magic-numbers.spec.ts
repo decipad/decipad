@@ -1,19 +1,12 @@
 import { expect, test } from './manager/decipad-tests';
 import notebookSource from '../__fixtures__/005-magic-numbers.json';
-import {
-  editorTitleLocator,
-  keyPress,
-  focusOnBody,
-} from '../utils/page/Editor';
-import {
-  createCalculationBlockBelow,
-  createCodeLineV2Below,
-  createInputBelow,
-} from '../utils/page/Block';
+import { editorTitleLocator, keyPress } from '../utils/page/Editor';
+import { createCodeLineV2Below, createInputBelow } from '../utils/page/Block';
 
 test('Testing magic numbers', async ({ testUser }) => {
   const { page } = testUser;
   await testUser.importNotebook(notebookSource);
+  await testUser.notebook.waitForEditorToLoad();
 
   await test.step('Checking if the "currently displayed elsewhere" text is shown', async () => {
     // Clicking Letter.Name
@@ -52,7 +45,11 @@ test('Testing magic numbers', async ({ testUser }) => {
   });
 
   await test.step('Testing unit change', async () => {
-    await page.getByTestId('code-result:2042').click();
+    await page.keyboard.press('Escape');
+    await page
+      .getByTestId('number-result:34 minutes 2 seconds')
+      .first()
+      .click();
     await page
       .getByTestId('code-line-float')
       .getByTestId('unit-picker-button')
@@ -60,7 +57,7 @@ test('Testing magic numbers', async ({ testUser }) => {
     await page.getByText('Currency').click();
     await page.getByText('CAD').click();
     await expect(
-      page.getByTestId('code-result:2042').getByText('$2,042')
+      page.getByTestId('number-result:$2,042').getByText('$2,042')
     ).toBeVisible();
   });
 
@@ -135,20 +132,19 @@ test('Testing magic numbers', async ({ testUser }) => {
 
 test('Navigating with magic numbers', async ({ testUser }) => {
   const { page, notebook } = testUser;
-  const notebookTitke = 'Should you buy a house?';
+  const notebookTitle = 'Should you buy a house?';
 
   await test.step('Set editor title', async () => {
-    await notebook.updateNotebookTitle(notebookTitke);
-    await notebook.checkNotebookTitle(notebookTitke);
+    await notebook.updateNotebookTitle(notebookTitle);
+    await notebook.checkNotebookTitle(notebookTitle);
   });
 
   await test.step('creates some text', async () => {
-    await page.getByTestId('paragraph-content').last().click();
+    await notebook.focusOnBody();
     await page.keyboard.type('Price is %Price');
     await page.keyboard.press('%');
-    await page.keyboard.press('Enter');
-    await createCalculationBlockBelow(page, 'Fees = 5£');
-    await page.getByText(notebookTitke).waitFor();
+    await notebook.selectLastParagraph();
+    await notebook.addAdvancedFormula('Fees = 5£');
   });
 
   await test.step('goes all the way down to australia', async () => {
@@ -184,9 +180,9 @@ test('Navigating with magic numbers', async ({ testUser }) => {
 });
 
 test('Inputs and magic numbers', async ({ testUser }) => {
-  const { page } = testUser;
+  const { page, notebook } = testUser;
   await test.step('can create an input', async () => {
-    await focusOnBody(page);
+    await notebook.focusOnBody();
     await createInputBelow(page, 'Foo', 1337);
     await page.keyboard.press('ArrowRight');
     await expect(page.getByText('1337')).toBeVisible();

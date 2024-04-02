@@ -29,9 +29,11 @@ export class Notebook {
   readonly notebookIconButton: Locator;
   readonly notebookHelpButton: Locator;
   readonly archiveNotebook: Locator;
+  readonly changeStatusMenu: Locator;
   readonly downloadNotebook: Locator;
   readonly restoreArchiveNotebook: Locator;
   readonly duplicateNotebook: Locator;
+  readonly resultWidget: Locator;
   readonly topRightDuplicateNotebook: Locator;
   readonly republishNotification: Locator;
   readonly publishingSidebar: Locator;
@@ -62,8 +64,12 @@ export class Notebook {
     this.restoreArchiveNotebook = page.getByRole('menuitem', {
       name: 'Folder Open Unarchive',
     });
+    this.resultWidget = page.getByTestId('result-widget');
     this.republishNotification = page.getByTestId('publish-notification');
     this.publishingSidebar = page.getByTestId('publishing-sidebar');
+    this.changeStatusMenu = page.getByRole('menuitem', {
+      name: 'Change Status',
+    });
   }
 
   /**
@@ -548,11 +554,19 @@ export class Notebook {
    * await notebook.addBlockShashCommand('table');
    * ```
    */
-  async addBlockSlashCommand(command: SlashCommand) {
+  async addBlockSlashCommand(
+    command: SlashCommand,
+    insertLastParagraph = true
+  ) {
     await expect(async () => {
-      await this.notebookParagraph.last().click();
-      await this.notebookParagraph.last().click();
+      if (insertLastParagraph) {
+        this.selectLastParagraph();
+      }
       await expect(this.page.getByText('for new blocks')).toBeVisible();
+      await this.page
+        .getByTestId('draggable-block')
+        .filter({ hasText: 'for new blocks' })
+        .click();
     }).toPass();
     // check paragraph is ready
     await this.page.keyboard.type(`/`);
@@ -618,7 +632,8 @@ export class Notebook {
    */
   async addBlock(
     command: SlashCommand,
-    menu: 'slashmenu' | 'sidebar' | 'plusblockmenu' = 'slashmenu'
+    menu: 'slashmenu' | 'sidebar' | 'plusblockmenu' = 'slashmenu',
+    insertLastParagraph = true
   ) {
     switch (menu) {
       case 'sidebar':
@@ -628,7 +643,7 @@ export class Notebook {
         await this.addBlockPlusBlockCommand(command);
         break;
       default:
-        await this.addBlockSlashCommand(command);
+        await this.addBlockSlashCommand(command, insertLastParagraph);
     }
   }
 
@@ -780,8 +795,19 @@ export class Notebook {
    * await notebook.addDatePickerWidget();
    * ```
    */
-  async addDatePickerWidget() {
-    this.addBlock('datepicker');
+  async addDatePickerWidget(name?: string) {
+    await this.addBlock('datepicker');
+
+    if (name) {
+      await this.page
+        .locator('[data-testid="widget-caption"] >> text=/Input/')
+        .last()
+        .dblclick();
+
+      await this.page.keyboard.press('Backspace');
+
+      await this.page.keyboard.type(name);
+    }
   }
 
   /**
@@ -841,10 +867,83 @@ export class Notebook {
     const dropdownOptionsArray: string[] = [];
     for (const tabElement of await this.page
       .getByTestId('dropdown-option')
-      .all())
+      .all()) {
       dropdownOptionsArray.push(await tabElement.innerText());
+    }
 
     return dropdownOptionsArray;
+  }
+
+  /**
+   * Check Dropdown option is selected.
+   *
+   * This is a hacky solution since current dropdown aren't using the [selected attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/select)
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.checkDropdownOptionIsSelected('Hello')
+   * ```
+   */
+  async checkDropdownOptionIsSelected(option: string) {
+    await expect(
+      this.page.getByTestId('dropdown-option').filter({ hasText: option }),
+      `Dropdown did't have "${option}" selected`
+    ).toHaveCSS('background-color', 'rgb(245, 247, 250)');
+  }
+
+  /**
+   * Validate Dropdown options without caring for display order.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.checkDropdownOptions()
+   * ```
+   * **Example**
+   *
+   * ```js
+   *  await notebook.checkDropdownOptions(['Hello', 'World']);
+   * ```
+   */
+  async checkDropdownOptions(options: string[]) {
+    const dropdownOptionsArray = await this.getDropdownOptions();
+    // make sure all the dropdown options are displayed and don't care about its order, the lenght should also be the same.
+    expect(dropdownOptionsArray).toEqual(expect.arrayContaining(options));
+    expect(dropdownOptionsArray.length).toEqual(options.length);
+  }
+
+  /**
+   * Select Dropdown Option
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.selectDropdownOption()
+   * ```
+   */
+  async selectDropdownOption(option: string) {
+    this.page
+      .getByTestId('dropdown-option')
+      .filter({ hasText: option })
+      .click();
+  }
+
+  /**
+   * Get Result Widget Display Value Option
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.getResultWidgetValue('Hello')
+   * ```
+   */
+  async getResultWidgetValue(widgetName: string) {
+    return this.page
+      .getByTestId('widget-editor')
+      .filter({ hasText: widgetName })
+      .getByTestId('result-widget')
+      .innerText();
   }
 
   /**
@@ -914,15 +1013,152 @@ export class Notebook {
    * **Usage**
    *
    * ```js
-   * await notebook.openImageUploader();
+   * await notebook.openImageUploader(insertLastParagraph = true);
    * ```
    */
-  async openImageUploader() {
-    this.addBlock('upload-image');
+  async openImageUploader(insertLastParagraph = true) {
+    this.addBlock('upload-image', undefined, insertLastParagraph);
     await expect(async () => {
       await expect(this.page.getByText('Add an image')).toBeVisible();
     }, `Embed Image modal didn't open`).toPass();
     await this.page.getByTestId('upload-file-tab').click();
+  }
+
+  /**
+   * Add Image to Notebook.
+   * 
+   * replicate util to be implemented
+   * unsplash util to be implemented
+   * giphy util to be implemented
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addImage({
+          method: 'link',
+          link: './__fixtures__/images/download.png',
+        });
+   * ```
+   */
+  async addImage(
+    option:
+      | { method: 'upload'; file: string }
+      | { method: 'link'; link: string }
+      | { method: 'replicate'; prompt: string }
+      | { method: 'unsplash'; prompt: string }
+      | { method: 'giphy'; prompt: string },
+    insertAtCurrentBlock = false
+  ) {
+    switch (option.method) {
+      case 'upload':
+        await test.step('Importing image through file explorer', async () => {
+          await this.openImageUploader(insertAtCurrentBlock);
+          const fileChooserPromise = this.page.waitForEvent('filechooser');
+          await this.page.getByText('Choose file').click();
+          const fileChooser = await fileChooserPromise;
+          await fileChooser.setFiles(option.file);
+          await expect(
+            this.page.getByTestId('notebook-image-block').locator('img')
+          ).toBeVisible();
+        });
+        break;
+      case 'link':
+        await test.step('Importing image via link', async () => {
+          await this.openImageUploader(insertAtCurrentBlock);
+          await this.page.getByTestId('link-file-tab').click();
+          await this.page
+            .getByPlaceholder('Paste the image link here')
+            .fill(option.link);
+          await this.page.getByRole('button', { name: 'Insert image' }).click();
+          await expect(
+            this.page.getByTestId('notebook-image-block').locator('img')
+          ).toBeVisible();
+        });
+        break;
+      case 'replicate':
+        // replicate util to be implemented
+        test.fail();
+        break;
+      case 'unsplash':
+        // unsplsh util to be implemented
+        test.fail();
+        break;
+      case 'giphy':
+        // giphy util to be implemented
+        test.fail();
+        break;
+      default:
+        this.addImage({
+          method: 'link',
+          link: './__fixtures__/images/download.png',
+        });
+    }
+  }
+
+  /**
+   * Add Embed to Notebook.
+   * 
+   *
+   * **Usage**
+   *
+   * ```js
+ await notebook.addEmbed(
+    'https://www.loom.com/embed/fdd9cc32f4b2494ca4e4e4420795d2e0?sid=e1964b86-c0a2-424c-8b12-df108627ecd2'
+  );
+   * ```
+   */
+  async addEmbed(link: string) {
+    await this.openEmbedUploader();
+    await this.page.getByPlaceholder('Paste the embed link here').fill(link);
+    await this.page.getByRole('button', { name: 'insert embed' }).click();
+  }
+
+  /**
+   * Add CSV to Notebook.
+   * 
+   *
+   * **Usage**
+   *
+   * ```js
+ await notebook.addCSV({
+      method: 'upload',
+      file: './__fixtures__/csv/accounts.csv',
+    });
+   * ```
+   */
+  async addCSV(
+    option:
+      | { method: 'upload'; file: string }
+      | { method: 'link'; link: string }
+  ) {
+    switch (option.method) {
+      case 'upload':
+        await test.step('Importing csv through file explorer', async () => {
+          await this.openCSVUploader();
+          await this.page.getByTestId('upload-file-tab').click();
+          await this.page.getByRole('button', { name: 'Choose file' }).click();
+          const fileChooserPromise = this.page.waitForEvent('filechooser');
+          await this.page.getByText('Choose file').click();
+          const fileChooser = await fileChooserPromise;
+          await fileChooser.setFiles(option.file);
+        });
+        break;
+      case 'link':
+        await test.step('Importing csv via link', async () => {
+          await this.openCSVUploader();
+          await this.page.getByTestId('link-file-tab').click();
+          await this.page
+            .getByPlaceholder('Paste the data link here')
+            .fill(option.link);
+          await this.page.getByRole('button', { name: 'insert data' }).click();
+        });
+        break;
+      default:
+        this.addCSV({
+          method: 'link',
+          link: './__fixtures__/images/download.png',
+        });
+    }
   }
 
   /**
@@ -1241,12 +1477,10 @@ export class Notebook {
    */
   async changeStatus(newSatus: 'Draft' | 'Review' | 'Approval' | 'Done') {
     await this.notebookActions.click();
-    await this.page.getByRole('menuitem', { name: 'Change Status' }).click();
+    await this.changeStatusMenu.click();
     await this.page.getByRole('menuitem', { name: newSatus }).click();
     // check menu closed
-    await expect(
-      this.page.getByRole('menuitem', { name: 'Change Status' })
-    ).toBeHidden();
+    await expect(this.changeStatusMenu).toBeHidden();
   }
   /**
    * Achive notebook using options menu.
@@ -1311,6 +1545,15 @@ export class Notebook {
   }
 
   /**
+   * Return to workspace using the button on the notebook topbar
+   *
+   */
+  async returnToWorkspace() {
+    await this.page.getByTestId('go-to-workspace').click();
+    await expect(this.page.getByTestId('new-notebook')).toBeVisible();
+  }
+
+  /**
    * Duplicate notebook using options menu.
    *
    * **Usage**
@@ -1360,10 +1603,10 @@ export class Notebook {
    * **Usage**
    *
    * ```js
-   * await inviteNotebookCollaborator('test-email@gmal.com')
+   * await inviteUser('test-email@gmal.com')
    * ```
    */
-  async inviteUser(email: string, role: 'reader' | 'collaborator') {
+  async inviteUser(email: string, role: 'reader' | 'editor') {
     if (!(await this.publishingSidebar.isVisible())) {
       await this.page.getByRole('button', { name: 'Share' }).click();
     }
@@ -1373,10 +1616,13 @@ export class Notebook {
     await this.page.keyboard.press('Tab');
     await this.page.keyboard.press('Enter');
 
-    if (role === 'reader') {
-      await this.page.getByTestId('notebook-reader').click();
-    } else {
-      await this.page.getByTestId('notebook-collaborator').click();
+    switch (role) {
+      case 'editor':
+        await this.page.getByTestId('notebook-editor').click();
+        break;
+      case 'reader':
+        await this.page.getByTestId('notebook-reader').click();
+        break;
     }
 
     await this.page.getByTestId('send-invitation').click();
@@ -1499,5 +1745,41 @@ export class Notebook {
    */
   getSliderValueLocator(name: string) {
     return this.getSliderLocator(name).getByTestId('widget-input');
+  }
+
+  /**
+   * Check notebook has calculation errors
+   */
+  async checkCalculationErrors() {
+    await test.step(`Check errors`, async () => {
+      await expect(async () => {
+        // check for errors in calculations
+        await expect(
+          this.page.getByTestId('code-line-warning'),
+          `calculation errors visible`
+        ).toBeHidden();
+
+        // check for error blocks
+        await expect(
+          this.page.getByTestId('error-block'),
+          `broken blocks visible`
+        ).toBeHidden();
+
+        // check for results that didn't load or magic errors, the code base uses loading-results & loading-animation
+        await expect(
+          this.page.getByTestId('loading-results'),
+          `loading blocks visible`
+        ).toBeHidden();
+
+        // check if integrations get stuck loading, the code base uses loading-results & loading-animation
+        await expect(
+          this.page.getByTestId('loading-animation'),
+          `loading blocks visible`
+        ).toBeHidden();
+      }).toPass({
+        intervals: [4_000],
+        timeout: 20_000,
+      });
+    });
   }
 }

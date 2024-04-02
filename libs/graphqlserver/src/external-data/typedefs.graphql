@@ -13,6 +13,18 @@ enum ExternalProvider {
   notion
 }
 
+enum HTTPMethods {
+  GET
+  PUT
+  POST
+  DELETE
+  PATCH
+  HEAD
+  OPTIONS
+  TRACE
+  CONNECT
+}
+
 type ExternalKey {
   id: ID!
   lastError: String
@@ -23,11 +35,12 @@ type ExternalKey {
 
 input ExternalDataSourceCreateInput {
   name: String!
-  workspace_id: ID
-  padId: ID
   provider: ExternalProvider!
   externalId: String!
   dataSourceName: String
+
+  workspaceId: String
+  padId: String
 }
 
 input ExternalDataSourceUpdateInput {
@@ -36,33 +49,55 @@ input ExternalDataSourceUpdateInput {
   externalId: String
 }
 
+type ExternalDataSourceDataLink {
+  id: ID!
+  name: String!
+  url: String!
+
+  method: HTTPMethods
+}
+
+enum ExternalDataSourceOwnership {
+  PAD
+  WORKSPACE
+}
+
 type ExternalDataSource {
   id: ID!
   name: String!
   dataSourceName: String
-  workspace_id: ID
-  padId: ID
   provider: ExternalProvider!
   dataUrl: String
   authUrl: String
   externalId: String
+
+  owner: ExternalDataSourceOwnership!
+  ownerId: String!
+
   access: ResourceAccess!
   keys: [ExternalKey!]!
+
+  dataLinks: [ExternalDataSourceDataLink!]!
 }
 
 extend type Query {
   getExternalDataSource(id: ID!): ExternalDataSource!
-  getExternalDataSources(notebookId: ID!, page: PageInput!): PagedResult!
-  getExternalDataSourcesWorkspace(
-    workspaceId: ID!
-    page: PageInput!
-  ): PagedResult!
+
+  getExternalDataSources(notebookId: ID!): [ExternalDataSource!]!
+  getExternalDataSourcesWorkspace(workspaceId: ID!): [ExternalDataSource!]!
 }
 
 extend type Mutation {
   createExternalDataSource(
     dataSource: ExternalDataSourceCreateInput!
   ): ExternalDataSource
+
+  createExternalDataLink(
+    externalDataId: String!
+    name: String!
+    url: String!
+    method: HTTPMethods
+  ): ExternalDataSourceDataLink
 
   removeExternalDataSource(id: ID!): Boolean
 

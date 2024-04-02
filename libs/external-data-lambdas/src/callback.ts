@@ -1,36 +1,51 @@
-import { ExternalKeyRecord } from '@decipad/backendtypes';
-import { app, thirdParty as thirdPartyConfig } from '@decipad/backend-config';
 import { provider as externalDataProvider } from '@decipad/externaldata';
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 import {
-  APIGatewayProxyEventQueryStringParameters,
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyResultV2 as HttpResponse,
 } from 'aws-lambda';
-import { nanoid } from 'nanoid';
 import { OAuth2 } from 'oauth';
-import { parse as decodeCookie } from 'simple-cookie';
 import { getDefined } from '@decipad/utils';
-import { HttpError, timestamp } from '@decipad/backend-utils';
+import { getOAuthResponse } from './promisify-oauth';
+import { saveExternalKey } from './save-keys';
+import { decodeState } from './state';
 import { checkNotebookOrWorkspaceAccess } from './checkAccess';
+
+async function saveExternalResourceName(
+  externalDataId: string,
+  name: string
+): Promise<void> {
+  const data = await tables();
+
+  const datasource = await data.externaldatasources.get({ id: externalDataId });
+  if (datasource == null) {
+    throw new Error('External data source could not be found');
+  }
+
+  datasource.name = name;
+
+  await data.externaldatasources.put(datasource);
+}
 
 export const callback = async (
   event: APIGatewayProxyEvent
 ): Promise<HttpResponse> => {
-  const cookies = event.cookies?.map((c) => decodeCookie(c));
-  const id = cookies?.find((c) => c.name === 'externaldatasourceid')?.value;
-  const { code } =
-    event.queryStringParameters as APIGatewayProxyEventQueryStringParameters;
-  if (!id || !code) {
+  const { code, state: stringState } = getDefined(event.queryStringParameters);
+
+  if (!stringState || !code) {
     return {
       statusCode: 401,
       body: 'missing parameters',
     };
   }
 
+  const state = decodeState(stringState);
+
   const data = await tables();
-  const externalDataSource = await data.externaldatasources.get({ id });
+  const externalDataSource = await data.externaldatasources.get({
+    id: state.externalDataId,
+  });
   if (!externalDataSource) {
     throw Boom.notFound();
   }
@@ -41,6 +56,7 @@ export const callback = async (
     event,
     permissionType: 'READ',
   });
+
   if (!user) {
     throw Boom.forbidden();
   }
@@ -51,85 +67,48 @@ export const callback = async (
   );
 
   const authorizationUrl = new URL(provider.authorizationUrl);
-  const getThirdPartyBaseUrlFromHeaders =
-    provider.id === 'testdatasource' &&
-    event.headers['x-use-third-party-test-server'];
-  const basePath = getThirdPartyBaseUrlFromHeaders
-    ? getDefined(event.headers['x-use-third-party-test-server'])
-    : authorizationUrl.origin;
   const authorizePath = authorizationUrl.pathname;
   const accessTokenPath = new URL(provider.accessTokenUrl).pathname;
+
+  if (provider.getAccessToken != null) {
+    const { accessToken, refreshToken, resourceName } =
+      await provider.getAccessToken(code);
+
+    if (resourceName != null) {
+      await saveExternalResourceName(state.externalDataId, resourceName);
+    }
+
+    await saveExternalKey({
+      externalDataSource,
+      user,
+      tokenType: 'Bearer',
+      accessToken,
+      refreshToken,
+    });
+
+    return {
+      statusCode: 302,
+      headers: {
+        Location: state.completionUrl,
+      },
+    };
+  }
+
   const oauth2Client = new OAuth2(
     provider.clientId,
     provider.clientSecret,
-    basePath,
+    authorizationUrl.origin,
     authorizePath,
     accessTokenPath,
-    provider.headers || {}
+    provider.headers ?? {}
   );
 
-  const config = app();
-  return new Promise((resolve, reject) => {
-    oauth2Client.getOAuthAccessToken(
-      code,
-      {
-        grant_type: 'authorization_code',
-        scope: provider.scope,
-        redirect_uri: `${config.urlBase}${config.apiPathBase}/externaldatasources/callback`,
-      },
-      async (err, accessToken, refreshToken, results) => {
-        if (err) {
-          reject(err);
-        } else if (!accessToken) {
-          reject(
-            new HttpError(
-              'authentication with third-party failed: no access token',
-              401
-            )
-          );
-        } else {
-          // eslint-disable-next-line camelcase
-          const { scope, token_type = 'Bearer' } = results;
-          if (scope && scope !== provider.scope) {
-            reject(
-              new HttpError(
-                `authentication with third-party failed: scope should be ${provider.scope}`,
-                401
-              )
-            );
-            return;
-          }
-          const keyRecord: ExternalKeyRecord = {
-            id: nanoid(),
-            resource_uri: `/pads/${externalDataSource.padId}`,
-            provider: externalDataSource.provider,
-            // eslint-disable-next-line camelcase
-            token_type,
-            createdBy: user.id,
-            scope,
-            access_token: accessToken,
-            refresh_token: refreshToken,
-            createdAt: timestamp(),
-            expiresAt:
-              timestamp() +
-              (Number(results.expires_in) ||
-                thirdPartyConfig().defaultTokenExpirationSeconds),
-          };
-          await data.externaldatasourcekeys.create(keyRecord);
-
-          const redirectUri = cookies?.find(
-            (c) => c.name === 'redirect_uri'
-          )?.value;
-
-          // redirect user back to where they were
-          resolve({
-            statusCode: 302,
-            headers: {
-              Location: decodeURIComponent(redirectUri || '/'),
-            },
-          });
-        }
-      }
-    );
-  });
+  return getOAuthResponse(
+    oauth2Client,
+    code,
+    provider,
+    externalDataSource,
+    user,
+    state
+  );
 };

@@ -8,6 +8,39 @@ type ResourceAccess {
   roles: [RoleAccess!]!
   users: [UserAccess!]!
 }
+type AnnotationUser {
+  id: ID!
+  username: String!
+  avatar: String
+}
+
+type Annotation {
+  id: ID!
+  content: String!
+  user_id: String!
+  pad_id: String!
+  block_id: String!
+  scenario_id: String
+  dateCreated: Float!
+  dateUpdated: Float
+  user: AnnotationUser
+}
+
+extend type Query {
+  # Needed for polling
+  getAnnotationsByPadId(padId: String!): [Annotation]
+}
+
+extend type Mutation {
+  createAnnotation(
+    content: String!
+    padId: String!
+    blockId: String!
+    scenarioId: String
+  ): Annotation
+  updateAnnotation(id: String!, content: String!): Annotation
+  deleteAnnotation(id: String!): Annotation
+}
 type KeyValue {
   key: String!
   value: String!
@@ -72,6 +105,18 @@ enum ExternalProvider {
   notion
 }
 
+enum HTTPMethods {
+  GET
+  PUT
+  POST
+  DELETE
+  PATCH
+  HEAD
+  OPTIONS
+  TRACE
+  CONNECT
+}
+
 type ExternalKey {
   id: ID!
   lastError: String
@@ -82,11 +127,12 @@ type ExternalKey {
 
 input ExternalDataSourceCreateInput {
   name: String!
-  workspace_id: ID
-  padId: ID
   provider: ExternalProvider!
   externalId: String!
   dataSourceName: String
+
+  workspaceId: String
+  padId: String
 }
 
 input ExternalDataSourceUpdateInput {
@@ -95,33 +141,55 @@ input ExternalDataSourceUpdateInput {
   externalId: String
 }
 
+type ExternalDataSourceDataLink {
+  id: ID!
+  name: String!
+  url: String!
+
+  method: HTTPMethods
+}
+
+enum ExternalDataSourceOwnership {
+  PAD
+  WORKSPACE
+}
+
 type ExternalDataSource {
   id: ID!
   name: String!
   dataSourceName: String
-  workspace_id: ID
-  padId: ID
   provider: ExternalProvider!
   dataUrl: String
   authUrl: String
   externalId: String
+
+  owner: ExternalDataSourceOwnership!
+  ownerId: String!
+
   access: ResourceAccess!
   keys: [ExternalKey!]!
+
+  dataLinks: [ExternalDataSourceDataLink!]!
 }
 
 extend type Query {
   getExternalDataSource(id: ID!): ExternalDataSource!
-  getExternalDataSources(notebookId: ID!, page: PageInput!): PagedResult!
-  getExternalDataSourcesWorkspace(
-    workspaceId: ID!
-    page: PageInput!
-  ): PagedResult!
+
+  getExternalDataSources(notebookId: ID!): [ExternalDataSource!]!
+  getExternalDataSourcesWorkspace(workspaceId: ID!): [ExternalDataSource!]!
 }
 
 extend type Mutation {
   createExternalDataSource(
     dataSource: ExternalDataSourceCreateInput!
   ): ExternalDataSource
+
+  createExternalDataLink(
+    externalDataId: String!
+    name: String!
+    url: String!
+    method: HTTPMethods
+  ): ExternalDataSourceDataLink
 
   removeExternalDataSource(id: ID!): Boolean
 
@@ -199,9 +267,6 @@ input LogInput {
 
 extend type Mutation {
   createLogs(input: LogInput!): Boolean
-}
-extend type Query {
-  getNotion(url: String!, notebookId: ID!): String!
 }
 input PadInput {
   name: String
@@ -321,7 +386,8 @@ extend type Mutation {
   removePad(id: ID!): Boolean
   duplicatePad(id: ID!, targetWorkspace: ID!, document: String): Pad!
   importPad(workspaceId: ID!, source: String!): Pad!
-  movePad(id: ID!, workspaceId: ID!): Pad!
+  # fromWorkspaceId is only used for caching purposes.
+  movePad(id: ID!, workspaceId: ID!, fromWorkspaceId: ID): Pad!
 
   setPadPublic(id: ID!, publishState: PUBLISH_STATE!): Boolean!
 
@@ -384,7 +450,7 @@ type PagedResult {
   cursor: String
 }
 
-union Pageable = SharedResource | ExternalDataSource
+union Pageable = SharedResource
 type CreditPricePlan {
   id: ID!
   title: String

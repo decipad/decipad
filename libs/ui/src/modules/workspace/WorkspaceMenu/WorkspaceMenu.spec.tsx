@@ -15,20 +15,19 @@ const props: ComponentProps<typeof WorkspaceMenu> = {
       id: '42',
       membersCount: 2,
       name: 'Some Workspace',
-      isSelected: true,
       sections: [],
     },
     {
       id: '1337',
       membersCount: 2,
       name: 'Some Other Workspace',
-      isSelected: false,
       sections: [],
     },
   ],
   hasFreeWorkspaceSlot: true,
   onCreateWorkspace: noop,
   onSelectWorkspace: noop,
+  getPlanTitle: () => 'bruh',
 };
 
 const WithContexts: FC<PropsWithChildren> = ({ children }) => (

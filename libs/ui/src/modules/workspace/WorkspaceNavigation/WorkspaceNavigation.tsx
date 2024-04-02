@@ -1,6 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
-import { CreateSectionMutation } from '@decipad/graphql-client';
+import {
+  CreateSectionMutation,
+  ShallowWorkspaceFragment,
+} from '@decipad/graphql-client';
 import { docs, workspaces } from '@decipad/routing';
 import { FC, useContext, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -22,7 +25,7 @@ import {
 } from '../../../icons';
 import { MenuItem, MenuList } from '../../../shared';
 
-import { OpaqueColor } from '@decipad/utils';
+import { OpaqueColor, env } from '@decipad/utils';
 import { hexToOpaqueColor, opaqueColorToHex } from '../../../primitives';
 import {
   AvailableSwatchColor,
@@ -33,16 +36,16 @@ import {
 } from '../../../utils';
 import { CreateOrEditSectionModal } from '../CreateOrEditSectionModal/CreateOrEditSectionModal';
 
-import { Section, SectionRecord, WorkspaceMeta } from 'libs/ui/src/types';
+import { Section, SectionRecord } from 'libs/ui/src/types';
 import { NavigationItem } from '../NavigationItem/NavigationItem';
 import { NavigationList } from '../NavigationList/NavigationList';
 import { SectionItem } from '../SectionItem/SectionItem';
 import * as Styled from './styles';
-import { env } from 'process';
 
 interface WorkspaceNavigationProps {
-  readonly activeWorkspace: WorkspaceMeta;
+  readonly activeWorkspace: ShallowWorkspaceFragment;
   readonly showAdminSettings: boolean;
+  readonly showArchive: boolean;
   readonly onDeleteSection: (sectionId: string) => void;
   readonly onCreateSection: (
     record: SectionRecord
@@ -58,6 +61,7 @@ export const WorkspaceNavigation = ({
   onCreateSection,
   onUpdateSection,
   showAdminSettings = false,
+  showArchive = true,
   onShowFeedback,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
   const activeWorkspaceRoute = workspaces({}).workspace({
@@ -275,17 +279,19 @@ export const WorkspaceNavigation = ({
             <Styled.TextWrapper>Shared with me</Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
-        <NavigationItem
-          href={activeWorkspaceRoute.archived({}).$}
-          key="archieved"
-        >
-          <Styled.ItemWrapper data-testid="my-archive">
-            <Styled.IconWrapper>
-              <Archive />
-            </Styled.IconWrapper>
-            <Styled.TextWrapper>Archived</Styled.TextWrapper>
-          </Styled.ItemWrapper>
-        </NavigationItem>
+        {showArchive && (
+          <NavigationItem
+            href={activeWorkspaceRoute.archived({}).$}
+            key="archieved"
+          >
+            <Styled.ItemWrapper data-testid="my-archive">
+              <Styled.IconWrapper>
+                <Archive />
+              </Styled.IconWrapper>
+              <Styled.TextWrapper>Archived</Styled.TextWrapper>
+            </Styled.ItemWrapper>
+          </NavigationItem>
+        )}
       </NavigationList>
       <NavigationList>
         <NavigationItem

@@ -1,22 +1,36 @@
-import { getAnalytics } from '@decipad/client-events';
+import { Modal } from '../../molecules';
+import {
+  ComponentProps,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { useStripePlans } from '@decipad/react-utils';
+import * as Styled from './styles';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useRouteParams } from 'typesafe-routes/react-router';
+import { workspaces } from '@decipad/routing';
+import { SubscriptionPlansList } from './SubscriptionPlansList';
+import { SubscriptionPayment } from './SubscriptionPayment';
+import { useClient } from 'urql';
 import {
   GetStripeCheckoutSessionInfoDocument,
   GetWorkspaceByIdDocument,
   GetWorkspaceByIdQuery,
   GetWorkspaceByIdQueryVariables,
+  GetWorkspacesWithSharedNotebooksDocument,
+  GetWorkspacesWithSharedNotebooksQuery,
+  GetWorkspacesWithSharedNotebooksQueryVariables,
 } from '@decipad/graphql-client';
-import { useAiUsage } from '@decipad/react-contexts';
-import { useStripePlans } from '@decipad/react-utils';
-import { workspaces } from '@decipad/routing';
+import { getDefined } from '@decipad/utils';
+import { useUserId } from './useUserId';
 import { useToast } from '@decipad/toast';
-import { ComponentProps, useMemo, useState } from 'react';
-import { useRouteParams } from 'typesafe-routes/react-router';
-import { useClient } from 'urql';
-import { Modal } from '../../molecules';
-import { SubscriptionPayment } from './SubscriptionPayment';
-import { SubscriptionPlansList } from './SubscriptionPlansList';
-import * as Styled from './styles';
+import { PaymentAnalyticsProps, getLatestWorkspace } from './helpers';
+import { useAiUsage } from '@decipad/react-contexts';
+import { getAnalytics } from '@decipad/client-events';
+import { useNavigate } from 'react-router-dom';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   workspaceId: string;
@@ -46,9 +60,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
   const plans = useStripePlans();
 
-  const analytics = getAnalytics();
-  const { tokensQuotaLimit, increaseQuotaLimit } = useAiUsage();
-
   const filteredPlans = useMemo(() => {
     return hideFreePlan ? plans.filter((plan) => plan?.key !== 'free') : plans;
   }, [hideFreePlan, plans]);
@@ -57,26 +68,72 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
   const client = useClient();
 
-  const canProceed = useMemo(() => {
-    if (isCreatingNewWorkspace) {
-      return selectedPlan !== undefined;
-    }
-    return selectedPlan !== currentPlan && selectedPlan !== undefined;
-  }, [selectedPlan, currentPlan, isCreatingNewWorkspace]);
-
+  const toast = useToast();
+  const { tokensQuotaLimit, increaseQuotaLimit } = useAiUsage();
+  const navigate = useNavigate();
+  const userId = useUserId();
+  const analytics = getAnalytics();
   const [currentStage, setCurrentStage] = useState('choose-plan');
   const [clientSecret, setClientSecret] = useState('');
 
+  const isFetching = useRef(false);
+
+  const [paymentStatus, setPaymentStatus] = useState('');
+  const [isPollingData, setIsPollingData] = useState(false);
+  const [intervalId, setIntervalId] = useState<NodeJS.Timer | null>(null);
+
+  const trackAnalytics = useCallback(
+    ({ planName, planKey }: PaymentAnalyticsProps) => {
+      if (!analytics) {
+        return;
+      }
+
+      if (paymentStatus === 'success') {
+        analytics.track('Purchase', {
+          category: 'Subscription',
+          subCategory: 'Plan',
+          resource: {
+            type: 'workspace',
+            id: workspaceId,
+          },
+          plan: planName,
+        });
+      } else {
+        analytics.track('Purchase', {
+          category: 'Subscription',
+          subCategory: 'Plan',
+          resource: {
+            type: 'workspace',
+            id: workspaceId,
+          },
+          plan: planName,
+          error: {
+            code: 'Stripe checkout error',
+            message: `Check error message on Stripe dashboard for plan: ${planKey}`,
+          },
+        });
+      }
+    },
+    [analytics, paymentStatus, workspaceId]
+  );
+
   const selectPlanInfo = useMemo(() => {
-    return plans.find((p) => p?.key === selectedPlan);
+    return getDefined(plans.find((p) => p?.key === selectedPlan));
   }, [selectedPlan, plans]);
 
-  const fetchBillingInfo = async (pId: string, wId: string) => {
+  const updateAiCredits = useCallback(() => {
+    const aiCreditsPlan = selectPlanInfo.credits ?? 0;
+    if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
+      increaseQuotaLimit(aiCreditsPlan);
+    }
+  }, [increaseQuotaLimit, selectPlanInfo.credits, tokensQuotaLimit]);
+
+  const fetchBillingInfo = async (pId: string, resourceId: string) => {
     try {
       await client
         .query(GetStripeCheckoutSessionInfoDocument, {
           priceId: pId,
-          workspaceId: wId,
+          workspaceId: resourceId,
         })
         .toPromise()
         .then((result) => {
@@ -90,63 +147,122 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
     }
   };
 
-  const toast = useToast();
-
-  const onConfirmPayment = (paymentStatus: string) => {
-    const aiCreditsPlan = Number(selectPlanInfo?.credits) || 0;
-    if (paymentStatus === 'success') {
-      /*
-       * When a Stripe subscription is completed, 2 events are sent to Decipad: one to the FE where this function is executed
-       * and another one to our webhook (where all the logic is applied to the workspace and store all the info in our databases).
-       * Because they happens concurrently, when this function is executed, we don't know if the webhook has finished to execute
-       * all the operations (such as, marking the current workspace as premium). This way, we need this function to run after the
-       * webhook finishes its operations. The only way so far is to set a 2s delay to retrieve the updated information of the workspace
-       * // TODO: ask @pgte for a better solution
-       */
-      setTimeout(() => {
-        client
-          .query<GetWorkspaceByIdQuery, GetWorkspaceByIdQueryVariables>(
-            GetWorkspaceByIdDocument,
-            { workspaceId },
-            { requestPolicy: 'network-only' }
-          )
-          .toPromise()
-          .then(() => {
-            if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
-              increaseQuotaLimit(aiCreditsPlan);
-            }
-            toast.success(
-              `Workspace upgraded to ${selectPlanInfo?.title} plan`
-            );
-          });
-      }, 2000);
-
-      if (analytics) {
-        analytics.track('Purchase', {
-          category: 'Subscription',
-          subCategory: 'Plan',
-          resource: {
-            type: 'workspace',
-            id: workspaceId,
-          },
-          plan: selectPlanInfo?.title,
-        });
-      }
-    } else if (analytics) {
-      analytics.track('Purchase', {
-        category: 'Subscription',
-        subCategory: 'Plan',
-        resource: {
-          type: 'workspace',
-          id: workspaceId,
-        },
-        plan: selectPlanInfo?.title,
-        error: {
-          code: 'Stripe checkout error',
-          message: `Check error message on Stripe dashboard for plan: ${selectPlanInfo?.key}`,
-        },
-      });
+  const canProceed = useMemo(() => {
+    if (isCreatingNewWorkspace) {
+      return selectedPlan !== undefined;
     }
+    return selectedPlan !== currentPlan && selectedPlan !== undefined;
+  }, [selectedPlan, currentPlan, isCreatingNewWorkspace]);
+
+  const onExecuteGetWSNoNotebooksQuery = useCallback(() => {
+    if (isFetching.current) {
+      return;
+    }
+
+    isFetching.current = true;
+
+    client
+      .query<
+        GetWorkspacesWithSharedNotebooksQuery,
+        GetWorkspacesWithSharedNotebooksQueryVariables
+      >(
+        GetWorkspacesWithSharedNotebooksDocument,
+        {},
+        { requestPolicy: 'network-only' }
+      )
+      .toPromise()
+      .then(({ data }) => {
+        isFetching.current = false;
+        updateAiCredits();
+        trackAnalytics({
+          planKey: selectPlanInfo.key,
+          planName: selectPlanInfo.title || '',
+        });
+        const wsId = getLatestWorkspace(data?.workspaces ?? []);
+        navigate(workspaces({}).workspace({ workspaceId: wsId }).$);
+      });
+  }, [
+    client,
+    selectPlanInfo.key,
+    selectPlanInfo.title,
+    navigate,
+    trackAnalytics,
+    updateAiCredits,
+  ]);
+
+  const onExecuteGetWSByIdQuery = useCallback(() => {
+    if (isFetching.current) {
+      return;
+    }
+
+    isFetching.current = true;
+
+    client
+      .query<GetWorkspaceByIdQuery, GetWorkspaceByIdQueryVariables>(
+        GetWorkspaceByIdDocument,
+        { workspaceId },
+        { requestPolicy: 'network-only' }
+      )
+      .toPromise()
+      .then(({ data }) => {
+        isFetching.current = false;
+
+        if (data?.getWorkspaceById?.plan !== currentPlan) {
+          toast.success(`Workspace upgraded to ${selectPlanInfo.title} plan`);
+          updateAiCredits();
+          trackAnalytics({
+            planKey: selectPlanInfo.key,
+            planName: selectPlanInfo.title || '',
+          });
+        }
+      });
+  }, [
+    client,
+    currentPlan,
+    workspaceId,
+    toast,
+    selectPlanInfo.key,
+    selectPlanInfo.title,
+    trackAnalytics,
+    updateAiCredits,
+  ]);
+
+  useEffect(() => {
+    if (!isPollingData) {
+      if (intervalId != null) {
+        clearInterval(intervalId);
+      }
+      return;
+    }
+
+    if (!intervalId) {
+      setIntervalId(
+        setInterval(() => {
+          if (isCreatingNewWorkspace) {
+            onExecuteGetWSNoNotebooksQuery();
+          } else {
+            onExecuteGetWSByIdQuery();
+          }
+        }, 2000)
+      );
+    }
+
+    return () => {
+      if (intervalId != null) {
+        clearInterval(intervalId);
+      }
+    };
+  }, [
+    isCreatingNewWorkspace,
+    isPollingData,
+    intervalId,
+    onExecuteGetWSByIdQuery,
+    onExecuteGetWSNoNotebooksQuery,
+  ]);
+
+  const onConfirmPayment = (_paymentStatus: string) => {
+    setPaymentStatus(_paymentStatus);
+    setIsPollingData(true);
   };
 
   switch (currentStage) {
@@ -161,7 +277,10 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
           currentPlan={currentPlan}
           handleBillingButton={() => {
             if (selectPlanInfo?.id) {
-              fetchBillingInfo(selectPlanInfo?.id, workspaceId);
+              fetchBillingInfo(
+                selectPlanInfo?.id,
+                isCreatingNewWorkspace ? userId : workspaceId
+              );
             }
           }}
           handleBackButton={onClose}

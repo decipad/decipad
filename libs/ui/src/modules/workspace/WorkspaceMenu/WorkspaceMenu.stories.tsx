@@ -10,19 +10,18 @@ export default {
 export const Normal: StoryFn = () => (
   <WorkspaceMenu
     hasFreeWorkspaceSlot={true}
+    getPlanTitle={() => 'bruh'}
     workspaces={[
       {
         id: '42',
         membersCount: 2,
         name: 'Some Workspace',
-        isSelected: true,
         sections: [],
       },
       {
         id: '1337',
         membersCount: 2,
         name: 'Some Other Workspace',
-        isSelected: false,
         sections: [],
       },
     ]}

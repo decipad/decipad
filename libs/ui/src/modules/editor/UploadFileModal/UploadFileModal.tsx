@@ -1,6 +1,7 @@
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
+import axios from 'axios';
 import {
   Close,
   Giphy,
@@ -128,8 +129,12 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   const handleButtonClick = () => {
     fileInputRef.current?.click();
   };
-
-  const insertFromPreview = (url: string) => {
+  const insertFromPreview = (url: string, trackerUrl?: string) => {
+    if (trackerUrl) {
+      axios.post(`/api/image/unsplash/tracking`, {
+        url: trackerUrl,
+      });
+    }
     onUpload(url, 'link');
   };
 
@@ -225,7 +230,6 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               workspaceId={workspaceId}
               insertFromPreview={insertFromPreview}
               apiSource="replicate"
-              apiKey={process.env.REPLICATE_API_KEY}
             />
           </div>
         </TabsContent>
@@ -282,7 +286,6 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               insertFromPreview={insertFromPreview}
               apiSource="giphy"
               beans={giphyBeans}
-              apiKey={process.env.GIPHY_API_KEY}
             />
           </div>
         </TabsContent>
@@ -292,7 +295,6 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               workspaceId={workspaceId}
               insertFromPreview={insertFromPreview}
               apiSource="unsplash"
-              apiKey={process.env.UNSPLASH_API_KEY}
               beans={unsplashBeans}
             />
           </div>

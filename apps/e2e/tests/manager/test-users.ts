@@ -70,10 +70,6 @@ export class User {
     await this.setupWithEmail(email);
   }
 
-  async setupRandomPremiumUser(email: string = premiumEmail()) {
-    await this.setupWithEmail(email);
-  }
-
   /**
    *Creates and navigates to a new notebook.
    *
@@ -126,8 +122,8 @@ export class User {
       throw new Error(resp.errors[0].message);
     }
     const notebookId = resp.data.importPad.id;
+
     await this.navigateToNotebook(notebookId);
-    await this.notebook.waitForEditorToLoad();
     return notebookId;
   }
 

@@ -67,10 +67,15 @@ const resolvers: Resolvers = {
     async pads(_, { page, workspaceId }, context) {
       const workspaceResource = `/workspaces/${workspaceId}`;
       if (await isAuthorized(workspaceResource, context, 'READ')) {
-        return (await getWorkspaceNotebooks({
+        const pads = await getWorkspaceNotebooks({
           workspaceId,
           page,
-        })) as PagedPadResult;
+        });
+
+        return {
+          ...pads,
+          items: pads.items.map(padResource.toGraphql),
+        };
       }
       return {
         items: [],
@@ -329,7 +334,6 @@ const resolvers: Resolvers = {
           ':section_id': section.id,
         },
       };
-
       const padIds = (await data.pads.query(query)).Items.map((e) => e.id);
       return (await data.pads.batchGet(padIds)) as Array<Pad>;
     },

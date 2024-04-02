@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import {
-  DashboardWorkspaceFragment,
+  ShallowWorkspaceFragment,
   UserAccessMetaFragment,
 } from '@decipad/graphql-client';
 import { useSession } from 'next-auth/react';
@@ -11,7 +11,7 @@ import { WorkspaceMembers } from '../WorkspaceMembers/WorkspaceMembers';
 
 type EditWorkspaceModalProps = {
   readonly onClose: () => void;
-  readonly currentWorkspace: DashboardWorkspaceFragment;
+  readonly currentWorkspace: ShallowWorkspaceFragment;
 };
 
 export const EditMembersModal: React.FC<EditWorkspaceModalProps> = ({
@@ -28,16 +28,8 @@ export const EditMembersModal: React.FC<EditWorkspaceModalProps> = ({
         ...u,
         canComment: true,
       })) ?? []),
-      ...(currentWorkspace.access?.roles?.flatMap((access) =>
-        access.role.users?.map((roleUser) => ({
-          permission: access.permission,
-          // currentSpace is not aware if the user updated their details
-          user: roleUser.id === currentUserId ? user : roleUser,
-          canComment: true,
-        }))
-      ) ?? []),
     ],
-    [currentWorkspace, currentUserId, user]
+    [currentWorkspace]
   );
 
   return (

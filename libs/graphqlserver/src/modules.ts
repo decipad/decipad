@@ -1,4 +1,5 @@
 import attachments from './attachments';
+import annotations from './annotations';
 import base from './base';
 import date from './date';
 import externalData from './external-data';
@@ -17,7 +18,6 @@ import secrets from './secrets';
 import workspaceSubscriptions from './workspaceSubscriptions';
 import workspaceExecutedQueries from './workspaceExecutedQueries';
 import resourceUsage from './resource-usage';
-import notion from './notion';
 import pricing from './pricing';
 import templates from './templates';
 
@@ -43,8 +43,8 @@ const modules: GraphqlModule[] = [
   workspaceSubscriptions,
   workspaceExecutedQueries,
   resourceUsage,
-  notion,
   pricing,
+  annotations,
   templates,
 ];
 
