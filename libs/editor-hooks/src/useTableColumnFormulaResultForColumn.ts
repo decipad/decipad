@@ -21,7 +21,7 @@ export function useTableColumnFormulaResultForCell(
     () =>
       rowIndex != null && columnResult?.type.kind === 'materialized-column'
         ? (buildResult(
-            columnResult.type,
+            columnResult.type.cellType,
             columnResult.value[rowIndex],
             false
           ) as Result.Result)
