@@ -464,7 +464,7 @@ export function formatNumber(
   }
 
   let deciNumber;
-  const units = Unit.normalizeUnits(unit);
+  const units = unit && Unit.normalizeUnits(unit);
   if (units) {
     if (hasCurrency(units) !== -1) {
       deciNumber = formatAnyCurrency(locale, units, fraction);

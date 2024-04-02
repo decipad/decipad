@@ -78,7 +78,7 @@ export const inferFunction = async (
   return internalInferFunction(
     realm,
     fBody,
-    fArgs.args.map((a) => a.args[0]),
+    fArgs.args.map((a) => getIdentifierString(a)),
     givenArguments,
     depth
   );
