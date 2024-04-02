@@ -19,6 +19,7 @@ const serverOptions: UserConfig['server'] = {
       changeOrigin: true,
     },
   },
+  hmr: !process.env.CI,
 };
 
 const plugins = [
