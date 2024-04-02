@@ -33,7 +33,7 @@ export const IntegrationItem: FC<IntegrationItemProps> = ({
     <div css={IntegrationItemTextAndActions}>
       <div>
         <p css={p14Medium}>{title}</p>
-        <p css={p12Regular}>{description}</p>
+        {description.length > 0 && <p css={p12Regular}>{description}</p>}
       </div>
     </div>
   </div>
@@ -90,7 +90,7 @@ export const IntegrationActionItem: FC<IntegrationActionItemProps> = ({
       <div css={IntegrationItemTextAndActions}>
         <div>
           <p css={p14Medium}>{title}</p>
-          <p css={p12Regular}>{description}</p>
+          {description.length > 0 && <p css={p12Regular}>{description}</p>}
         </div>
         <div>
           <div onClick={onEdit}>
@@ -151,6 +151,7 @@ const IntegrationItemIconWrapper = css({
 const IntegrationItemTextAndActions = css({
   display: 'flex',
   width: '100%',
+  alignItems: 'center',
 
   p: {
     display: 'flex',
@@ -173,7 +174,6 @@ const IntegrationItemTextAndActions = css({
 
   'div:last-of-type': {
     display: 'flex',
-    alignItems: 'center',
     gap: '4px',
     marginLeft: 'auto',
 
