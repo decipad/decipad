@@ -8,19 +8,20 @@ import { docs, workspaces } from '@decipad/routing';
 import { FC, useContext, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
+  Add,
   Archive,
   ArrowDiagonalTopRight,
   Chat,
   DeciBoxes,
   Docs,
-  DollarCircle,
+  Currency,
   Ellipsis,
   Folder,
-  Gear,
+  Settings2,
   Home,
   Key,
-  Magic,
   Users,
+  Templates,
 } from '../../../icons';
 import { MenuItem, MenuList } from '../../../shared';
 
@@ -129,7 +130,7 @@ export const WorkspaceNavigation = ({
                 >
                   <Styled.ItemWrapper data-testid="billing-settings">
                     <Styled.IconWrapper>
-                      <DollarCircle />
+                      <Currency />
                     </Styled.IconWrapper>
                     <Styled.TextWrapper>Billing settings</Styled.TextWrapper>
                   </Styled.ItemWrapper>
@@ -141,7 +142,7 @@ export const WorkspaceNavigation = ({
               >
                 <Styled.ItemWrapper>
                   <Styled.IconWrapper>
-                    <Gear />
+                    <Settings2 />
                   </Styled.IconWrapper>
                   <Styled.TextWrapper>Workspace settings</Styled.TextWrapper>
                 </Styled.ItemWrapper>
@@ -299,7 +300,7 @@ export const WorkspaceNavigation = ({
         >
           <Styled.ItemWrapper>
             <Styled.IconWrapper>
-              <Magic />
+              <Templates />
             </Styled.IconWrapper>
             <Styled.TextWrapper>
               Templates <ArrowDiagonalTopRight />

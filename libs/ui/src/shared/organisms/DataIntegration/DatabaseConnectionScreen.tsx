@@ -8,10 +8,10 @@ import { css } from '@emotion/react';
 import { FC, useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MessageBlock } from '.';
-import { CaretDown, Edit, Loading, Trash, Warning } from '../../../icons';
+import { CaretDown, Edit, Trash, Warning } from '../../../icons';
 import { cssVar, p13Bold, p14Medium, p16Bold } from '../../../primitives';
 import { useCancelingEvent } from '../../../utils';
-import { Button, MenuItem } from '../../atoms';
+import { Button, Loading, MenuItem } from '../../atoms';
 import {
   MenuList,
   TabsContent,

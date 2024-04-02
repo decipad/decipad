@@ -9,7 +9,7 @@ import {
   Chat,
   Discord,
   Docs,
-  LightBulb,
+  Bulb,
   QuestionMark,
 } from '../../../icons';
 import { MenuList } from '../../molecules';
@@ -260,7 +260,7 @@ export const HelpMenu = ({
         to={releaseUrl}
         external
         title="What's New"
-        icon={<LightBulb background />}
+        icon={<Bulb />}
         onClick={() =>
           clientEvent({
             type: 'action',

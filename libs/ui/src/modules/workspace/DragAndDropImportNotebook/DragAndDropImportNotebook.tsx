@@ -4,7 +4,7 @@ import { MAX_UPLOAD_FILE_SIZE } from '@decipad/editor-types';
 import { FC, ReactNode } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
-import { GenericTable } from '../../../icons';
+
 import { DashboardDialogCTA } from '../DashboardDialogCTA/DashboardDialogCTA';
 import { cssVar } from '../../../primitives';
 

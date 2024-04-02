@@ -4,9 +4,9 @@ import { EventMessage, MessageStatus } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useCallback, useState } from 'react';
-import { Chat, Sparkles, Refresh, Spinner, Warning } from '../../../icons';
+import { Chat, Sparkles, Refresh, Warning } from '../../../icons';
 import { cssVar, p13Medium } from '../../../primitives';
-import { Tooltip } from '../../../shared';
+import { Spinner, Tooltip } from '../../../shared';
 import { AssistantFeedbackPopUp } from '../AssistantFeedbackPopUp/AssistantFeedbackPopUp';
 
 const wrapperStyles = css({

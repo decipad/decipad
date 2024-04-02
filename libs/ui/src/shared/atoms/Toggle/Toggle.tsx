@@ -4,10 +4,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import {
-  BooleanCheckboxSelected,
-  BooleanCheckboxUnselected,
-} from '../../../icons';
+import { CheckboxSelected, CheckboxUnselected } from '../../../icons';
 import {
   componentCssVars,
   cssVar,
@@ -15,13 +12,13 @@ import {
 } from '../../../primitives';
 
 const BooleanCheckboxSelectedsvgString = encodeURIComponent(
-  renderToStaticMarkup(<BooleanCheckboxSelected />)
+  renderToStaticMarkup(<CheckboxSelected />)
 );
 
 const BooleanCheckboxSelectedsvgStringdataUri = `url("data:image/svg+xml,${BooleanCheckboxSelectedsvgString}")`;
 
 const BooleanCheckboxUnselectedsvgString = encodeURIComponent(
-  renderToStaticMarkup(<BooleanCheckboxUnselected />)
+  renderToStaticMarkup(<CheckboxUnselected />)
 );
 const BooleanCheckboxUnselectedsvgStringdataUri = `url("data:image/svg+xml,${BooleanCheckboxUnselectedsvgString}")`;
 

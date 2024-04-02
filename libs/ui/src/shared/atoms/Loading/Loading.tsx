@@ -1,5 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { keyframes } from '@emotion/react';
+import { cssVar } from 'libs/ui/src/primitives';
 import { FC, SVGProps } from 'react';
 
 // DO NOT change from CSS animations to SVG <animate> tags.

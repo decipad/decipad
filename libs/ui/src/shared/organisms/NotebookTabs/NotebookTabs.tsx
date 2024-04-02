@@ -18,7 +18,7 @@ import {
   Add,
   AlignArrowLeftAlt,
   AlignArrowRightAlt,
-  ArrowLeft,
+  ArrowBack,
   ArrowRight,
   Brush,
   CaretDown,
@@ -26,7 +26,7 @@ import {
   Edit,
   Hide,
   Show,
-  Switch,
+  Move,
   Trash,
 } from '../../../icons';
 import { cssVar, p13Bold, p13Medium } from '../../../primitives';
@@ -491,14 +491,14 @@ const Tab: FC<TabProps> = ({
             itemTrigger={
               <TriggerMenuItem
                 disabled={!(canMove('left') || canMove('right'))}
-                icon={<Switch />}
+                icon={<Move />}
               >
                 Move tab
               </TriggerMenuItem>
             }
           >
             <MenuItem
-              icon={<ArrowLeft />}
+              icon={<ArrowBack />}
               onSelect={() => onMove('left')}
               disabled={!canMove('left')}
             >

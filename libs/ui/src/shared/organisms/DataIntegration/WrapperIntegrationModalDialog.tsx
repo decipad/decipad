@@ -304,7 +304,7 @@ export const WrapperIntegrationModalDialog: FC<
             onClick={execSource}
             disabled={runButtonDisabled}
           >
-            <Play variant="black" />
+            <Play />
           </TextAndIconButton>
         </div>
       )}

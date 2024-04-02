@@ -20,8 +20,8 @@ import {
   useState,
 } from 'react';
 import {
-  Comments,
-  Delete,
+  Chat,
+  Trash,
   Download,
   DragHandle,
   Duplicate,
@@ -30,7 +30,7 @@ import {
   Sparkles,
   Add,
   Show,
-  Switch,
+  Move,
 } from '../../../icons';
 import * as userIcons from '../../../icons/user-icons';
 import {
@@ -269,7 +269,7 @@ export const BlockDragHandle = ({
           {onMoveToTab && tabs.length > 0 && (
             <MenuList
               itemTrigger={
-                <TriggerMenuItem icon={<Switch />}>Move to tab</TriggerMenuItem>
+                <TriggerMenuItem icon={<Move />}>Move to tab</TriggerMenuItem>
               }
             >
               {tabs.map((t, i) => {
@@ -309,7 +309,7 @@ export const BlockDragHandle = ({
           {children}
           {!isMultipleSelection ? aiButton : null}
           {isFlagEnabled('ENABLE_COMMENTS') && (
-            <MenuItem icon={<Comments />} onSelect={onAnnotation}>
+            <MenuItem icon={<Chat />} onSelect={onAnnotation}>
               Comment
             </MenuItem>
           )}
@@ -323,7 +323,7 @@ export const BlockDragHandle = ({
               onSelect={typeof onDelete === 'function' ? onDelete : noop}
             />
           ) : typeof onDelete === 'function' ? ( // dependency graph
-            <MenuItem icon={<Delete />} onSelect={onDelete}>
+            <MenuItem icon={<Trash />} onSelect={onDelete}>
               Delete
             </MenuItem>
           ) : null}

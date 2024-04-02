@@ -2,7 +2,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SearchFieldWithDropdown } from 'libs/ui/src/shared/molecules';
 import { Children, FC, useState } from 'react';
-import { Add, Formula, MagnifyingGlass } from '../../../icons';
+import { Add, Formula, MagnifyingGlass, Sheet } from '../../../icons';
 import {
   SidebarIcon,
   TabsContent,
@@ -27,7 +27,7 @@ const getTriggerMetaForTab = (tab: SelectedTab) => {
       return {
         tooltip: 'Re-use data and variables',
         label: 'Data',
-        children: <SidebarIcon description={'Data'} icon={<Sheett />} />,
+        children: <SidebarIcon description={'Data'} icon={<Sheet />} />,
       };
     case 'block':
       return {

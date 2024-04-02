@@ -15,7 +15,7 @@ import {
   Download,
   FolderOpen,
   GitBranch,
-  Switch,
+  Move,
   Trash,
 } from '../../../icons';
 import { MenuList } from '../../../shared/molecules';
@@ -114,7 +114,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
         {permissionType === 'ADMIN' && workspaces.length > 1 && (
           <MenuList
             itemTrigger={
-              <TriggerMenuItem icon={<Switch />}>
+              <TriggerMenuItem icon={<Move />}>
                 <MinDiv>Move to workspace</MinDiv>
               </TriggerMenuItem>
             }

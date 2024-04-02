@@ -28,10 +28,10 @@ import {
   BulletList,
   Calendar,
   CheckboxSelected,
-  Delete,
-  DollarCircle,
+  Trash,
+  Currency,
   Formula,
-  Magic,
+  Sparkles,
   Number,
   NumberedList,
   Text,
@@ -172,7 +172,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               key="currency"
               itemTrigger={
                 <TriggerMenuItem
-                  icon={<DollarCircle />}
+                  icon={<Currency />}
                   selected={type.kind === 'number' && type.unit != null}
                 >
                   <div css={{ minWidth: '132px' }}>Currency</div>
@@ -374,7 +374,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           <h3 css={dividerLabel}>Column Actions</h3>
           <MenuItem
             key="populate-column"
-            icon={<Magic />}
+            icon={<Sparkles />}
             onSelect={onPopulateColumn}
             disabled={shouldDisableAI}
           >
@@ -396,7 +396,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           </MenuItem>
           <MenuItem
             key="remove-column"
-            icon={<Delete />}
+            icon={<Trash />}
             onSelect={onRemoveColumn}
           >
             Remove column

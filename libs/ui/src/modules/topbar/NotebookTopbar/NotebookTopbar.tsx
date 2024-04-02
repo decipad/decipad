@@ -11,7 +11,7 @@ import {
 import {
   Templates,
   Deci,
-  LeftArrowShort,
+  ArrowBack,
   Show,
   Sidebar,
   Chat,
@@ -168,7 +168,7 @@ const BackButton: FC<AccessInfo & TopbarActions> = ({
     return (
       <Styled.IconWrap>
         <IconButton onClick={onBack} testId="go-to-workspace">
-          <LeftArrowShort />
+          <ArrowBack />
         </IconButton>
       </Styled.IconWrap>
     );
