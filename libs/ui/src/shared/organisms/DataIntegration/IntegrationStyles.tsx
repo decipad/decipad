@@ -1,7 +1,12 @@
 import { Prettify } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Edit, Trash } from 'libs/ui/src/icons';
-import { cssVar, p12Regular, p14Medium } from 'libs/ui/src/primitives';
+import {
+  cssVar,
+  p12Regular,
+  p14Medium,
+  p8Medium,
+} from 'libs/ui/src/primitives';
 import { FC, ReactNode } from 'react';
 
 type IntegrationItemProps = Readonly<{
@@ -10,6 +15,8 @@ type IntegrationItemProps = Readonly<{
   description: string;
 
   onClick: () => void;
+
+  testId?: string;
 }>;
 
 export const IntegrationItem: FC<IntegrationItemProps> = ({
@@ -17,8 +24,9 @@ export const IntegrationItem: FC<IntegrationItemProps> = ({
   title,
   description,
   onClick,
+  testId,
 }) => (
-  <div css={IntegrationItemStyled} onClick={onClick}>
+  <div css={IntegrationItemStyled} onClick={onClick} data-testid={testId}>
     <div css={IntegrationItemIconWrapper}>{icon}</div>
     <div css={IntegrationItemTextAndActions}>
       <div>
@@ -37,10 +45,11 @@ export const IntegrationActionItem: FC<IntegrationActionItemProps> = ({
   icon,
   title,
   description,
+  testId,
   onEdit,
   onDelete,
 }) => (
-  <div css={IntegrationActionItemStyled}>
+  <div css={IntegrationActionItemStyled} data-testid={testId}>
     <div css={IntegrationItemIconWrapper}>{icon}</div>
     <div css={IntegrationItemTextAndActions}>
       <div>
@@ -54,6 +63,25 @@ export const IntegrationActionItem: FC<IntegrationActionItemProps> = ({
         <div onClick={onDelete}>
           <Trash />
         </div>
+      </div>
+    </div>
+  </div>
+);
+
+export const IntegrationDisabledItem: FC<IntegrationItemProps> = ({
+  icon,
+  title,
+  description,
+  testId,
+}) => (
+  <div css={IntegrationActionItemStyled} data-testid={testId}>
+    <div css={IntegrationItemIconDisabledWrapper}>{icon}</div>
+    <div css={IntegrationItemDisabledTextAndActions}>
+      <div>
+        <p css={p14Medium}>
+          {title} <span css={IntegrationSoonTag}>SOON</span>
+        </p>
+        <p css={p12Regular}>{description}</p>
       </div>
     </div>
   </div>
@@ -88,6 +116,11 @@ const IntegrationItemTextAndActions = css({
   display: 'flex',
   width: '100%',
 
+  p: {
+    display: 'flex',
+    gap: '4px',
+  },
+
   'div:first-of-type': {
     width: '100%',
     flexDirection: 'column',
@@ -120,6 +153,29 @@ const IntegrationItemTextAndActions = css({
   },
 });
 
+const IntegrationItemIconDisabledWrapper = css(IntegrationItemIconWrapper, {
+  backgroundColor: cssVar('iconColorSubdued'),
+  img: {
+    filter: 'grayscale(1)',
+  },
+});
+
+const IntegrationItemDisabledTextAndActions = css(
+  IntegrationItemTextAndActions,
+  {
+    p: { color: `${cssVar('textDisabled')} !important` },
+  }
+);
+
+const IntegrationSoonTag = css(p8Medium, {
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  padding: '4px',
+  borderRadius: '4px',
+  backgroundColor: cssVar('backgroundHeavier'),
+});
+
 const IntegrationItemStyled = css(IntegrationItemCSS, {
   cursor: 'pointer',
   transition: 'all 0.2s ease-out',
@@ -128,4 +184,5 @@ const IntegrationItemStyled = css(IntegrationItemCSS, {
     backgroundColor: cssVar('iconBackground'),
   },
 });
+
 const IntegrationActionItemStyled = css(IntegrationItemCSS);
