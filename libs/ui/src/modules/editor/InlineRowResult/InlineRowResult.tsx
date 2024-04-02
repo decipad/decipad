@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { Result } from '@decipad/remote-computer';
+import { type Result } from '@decipad/remote-computer';
 import { CodeResult } from '..';
 import { CodeResultProps } from '../../../types';
 

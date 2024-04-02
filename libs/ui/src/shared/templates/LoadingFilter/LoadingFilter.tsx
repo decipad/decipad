@@ -26,7 +26,6 @@ export const LoadingFilter: FC<{ children: ReactNode; loading: boolean }> = ({
 }) => {
   return (
     <div
-      data-loading={loading}
       css={
         loading && {
           animation: `${loadingKeyframes} linear 1.5s infinite`,
