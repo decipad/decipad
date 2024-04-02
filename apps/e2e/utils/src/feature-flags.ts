@@ -4,4 +4,5 @@ export const e2eFlags = {
   ALLOW_CREATE_NEW_WORKSPACE: true,
   WORKSPACE_READERS: true,
   NOTION_CONNECTIONS: true,
+  DATA_VIEWS_FILTER: true,
 };
