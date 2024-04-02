@@ -7,10 +7,15 @@ import {
 } from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
+import { Prettify } from '@decipad/utils';
+import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { Close, Notion } from 'libs/ui/src/icons';
+import { Close, Edit, Notion, Trash } from 'libs/ui/src/icons';
 import {
   componentCssVars,
+  cssVar,
+  p12Regular,
+  p13Bold,
   p13Regular,
   p14Medium,
 } from 'libs/ui/src/primitives';
@@ -23,14 +28,7 @@ const Wrapper = styled.div({
   display: 'flex',
   flexDirection: 'column',
   width: '100%',
-  div: {
-    display: 'flex',
-    gap: '4px',
-  },
-  svg: {
-    width: '24px',
-  },
-  p: { ...p14Medium, marginBottom: '6px' },
+  gap: '16px',
 });
 
 function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
@@ -59,31 +57,71 @@ const SingleConnectionWrapper = styled.div({
   span: p13Regular,
 });
 
-const ConnectionListWrapper = styled.div({
+const IntegrationItemCSS = css({
   display: 'flex',
-  flexDirection: 'column',
-  marginTop: '24px',
-  gap: '16px',
+  padding: '8px',
+  alignItems: 'center',
+  gap: '12px',
+
+  borderRadius: '8px',
+  border: `1px solid ${cssVar('borderSubdued')}`,
 });
 
-const NotionButtonWrapper = styled.div({
+const IntegrationItemIconWrapper = css({
   display: 'flex',
-  gap: '6px',
-  borderRadius: '6px',
-  padding: '4px 8px',
-  backgroundColor: componentCssVars('ButtonSecondaryDefaultBackground'),
-  width: 'fit-content',
-  transition: 'all 0.2s ease-in-out',
-  ':hover': {
-    backgroundColor: componentCssVars('ButtonSecondaryHoverBackground'),
+  justifyContent: 'center',
+  alignItems: 'center',
+  flexShrink: 0,
+
+  width: '40px',
+  height: '40px',
+
+  padding: '10px',
+
+  backgroundColor: cssVar('iconBackground'),
+  borderRadius: '8px',
+});
+
+const IntegrationItemTextAndActions = css({
+  display: 'flex',
+  width: '100%',
+
+  'div:first-of-type': {
+    width: '100%',
+    flexDirection: 'column',
+    gap: '4px',
+
+    'p:last-of-type': {
+      color: cssVar('textSubdued'),
+    },
   },
-  button: {
-    color: componentCssVars('ButtonSecondaryDefaultText'),
-    ':hover': {
-      color: componentCssVars('ButtonSecondaryHoverText'),
+
+  'div:last-of-type': {
+    display: 'flex',
+    marginLeft: 'auto',
+
+    div: {
+      padding: '6px',
+      borderRadius: '4px',
+      transition: 'all 0.1s ease-out',
+      cursor: 'pointer',
+    },
+
+    'div:hover': {
+      backgroundColor: cssVar('backgroundAccent'),
+    },
+
+    svg: {
+      width: '16px',
+      height: '16px',
     },
   },
 });
+
+const IntegrationItemStyled = css(IntegrationItemCSS, {
+  cursor: 'pointer',
+});
+const IntegrationActionItemStyled = css(IntegrationItemCSS);
 
 interface ServicesProps {
   readonly workspaceId: string;
@@ -93,28 +131,6 @@ const IconMap: Partial<Record<ExternalProvider, ReactNode>> = {
   notion: <Notion />,
 };
 
-interface SingleConnectionProps {
-  dataSource: ExternalDataSourceFragmentFragment;
-  onClose: () => void;
-}
-
-const SingleConnection: FC<SingleConnectionProps> = ({
-  dataSource,
-  onClose,
-}) => {
-  const icon = IconMap[dataSource.provider];
-
-  return (
-    <SingleConnectionWrapper>
-      {icon}
-      <span>{dataSource.name}</span>
-      <div onClick={onClose}>
-        <Close />
-      </div>
-    </SingleConnectionWrapper>
-  );
-};
-
 const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
   const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
     variables: { workspaceId },
@@ -122,25 +138,85 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
 
   const [, removeExternalData] = useDeleteExternalDataMutation();
 
-  if (data == null) {
+  if (data == null || data.getExternalDataSourcesWorkspace.length === 0) {
     return null;
   }
 
   return (
-    <ConnectionListWrapper>
+    <>
+      <p css={p13Bold}>Connected</p>
       {data.getExternalDataSourcesWorkspace
         .filter((e) => e.name !== 'TEMP_CONNECTION' && e.provider === 'notion')
         .map((externalDataSource) => (
-          <SingleConnection
-            dataSource={externalDataSource}
-            onClose={() =>
+          <IntegrationActionItem
+            icon={IconMap[externalDataSource.provider]}
+            title={externalDataSource.name}
+            description=""
+            onClick={() =>
               removeExternalData({ id: externalDataSource.id, workspaceId })
             }
+            onEdit={() => {}}
+            onDelete={() => {}}
           />
         ))}
-    </ConnectionListWrapper>
+    </>
   );
 };
+
+type IntegrationItemProps = Readonly<{
+  icon: ReactNode;
+  title: string;
+  description: string;
+
+  onClick: () => void;
+}>;
+
+const IntegrationItem: FC<IntegrationItemProps> = ({
+  icon,
+  title,
+  description,
+  onClick,
+}) => (
+  <div css={IntegrationItemStyled} onClick={onClick}>
+    <div css={IntegrationItemIconWrapper}>{icon}</div>
+    <div css={IntegrationItemTextAndActions}>
+      <div>
+        <p css={p14Medium}>{title}</p>
+        <p css={p12Regular}>{description}</p>
+      </div>
+    </div>
+  </div>
+);
+
+type IntegrationActionItemProps = Prettify<
+  IntegrationItemProps & { onEdit: () => void; onDelete: () => void }
+>;
+
+const IntegrationActionItem: FC<IntegrationActionItemProps> = ({
+  icon,
+  title,
+  description,
+  onEdit,
+  onDelete,
+}) => (
+  <div css={IntegrationActionItemStyled}>
+    <div css={IntegrationItemIconWrapper}>{icon}</div>
+    <div css={IntegrationItemTextAndActions}>
+      <div>
+        <p css={p14Medium}>{title}</p>
+        <p css={p12Regular}>{description}</p>
+      </div>
+      <div>
+        <div onClick={onEdit}>
+          <Edit />
+        </div>
+        <div onClick={onDelete}>
+          <Trash />
+        </div>
+      </div>
+    </div>
+  </div>
+);
 
 /**
  * Connect to various OAuth services
@@ -186,16 +262,19 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
 
   return (
     <Wrapper>
-      <p>
-        Effortlessly connect your Decipad workspace to any of these services.
-      </p>
-      <NotionButtonWrapper>
-        <Notion />
-        <button onClick={OnConnectNotion}>Notion</button>
-      </NotionButtonWrapper>
       <Suspense>
         <ExistingServices workspaceId={workspaceId} />
       </Suspense>
+
+      <p css={p13Bold}>
+        Effortlessly connect your Decipad workspace to any of these services.
+      </p>
+      <IntegrationItem
+        icon={<Notion />}
+        title="Notion"
+        description="Work with Notion Databases at the speed of thought!"
+        onClick={OnConnectNotion}
+      />
     </Wrapper>
   );
 };
