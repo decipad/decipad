@@ -20,7 +20,6 @@ export const useDataViewNormalizeColumnHeader = (
         const columnDef = columns.find(
           (column) => column.blockId === element.name
         );
-        console.log('columnDef', columnDef);
         if (!columnDef) {
           return;
         }

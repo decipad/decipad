@@ -215,7 +215,6 @@ export class BlockProcessor {
 
   public EditorOverride(op: TOperation) {
     for (const path of affectedPaths(op)) {
-      console.log('affected path', path);
       // Tab editor, skip
       if (path.length <= 1) continue;
 
