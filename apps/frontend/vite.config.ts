@@ -7,10 +7,14 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const isForTests = !!process.env.CI || !!process.env.DECI_E2E;
+// eslint-disable-next-line no-console
+console.log(
+  `Vite config: Running in ${isForTests ? 'test or production' : 'dev'} mode`
+);
 
 const serverOptions: UserConfig['server'] = {
   port: 3000,
-  open: isForTests
+  open: !isForTests
     ? 'http://localhost:3000/api/auth/8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI'
     : undefined,
   proxy: {
