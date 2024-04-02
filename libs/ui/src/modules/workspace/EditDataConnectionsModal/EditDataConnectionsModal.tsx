@@ -35,7 +35,7 @@ export const EditDataConnectionsModal: React.FC<
       <div css={modalWrapper}>
         <TabsRoot
           styles={fullWidth}
-          defaultValue={lastUrlPath ?? 'code-secrets'}
+          defaultValue={lastUrlPath ?? 'integrations'}
           onValueChange={(newTab: string) => {
             switch (newTab) {
               case 'code-secrets':
@@ -47,7 +47,7 @@ export const EditDataConnectionsModal: React.FC<
               case 'connections':
                 navigate(connections.sqlConnections({}).$);
                 break;
-              case 'services':
+              case 'integrations':
                 navigate(connections.integrations({}).$);
                 break;
               default:
@@ -59,7 +59,7 @@ export const EditDataConnectionsModal: React.FC<
           <TabsList>
             {isFlagEnabled('NOTION_CONNECTIONS') && (
               <TabsTrigger
-                name="services"
+                name="integrations"
                 trigger={{
                   label: 'Integrations',
                   disabled: false,
