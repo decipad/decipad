@@ -9,9 +9,8 @@ import format from 'date-fns/format';
 import { FC, ReactNode, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
 import {
-  AddToWorkspace,
   Archive,
-  Copy,
+  Duplicate,
   Download,
   FolderOpen,
   GitBranch,
@@ -82,7 +81,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
           (workspaces.length > 1 ? (
             <MenuList
               itemTrigger={
-                <TriggerMenuItem icon={<Copy />}>
+                <TriggerMenuItem icon={<Duplicate />}>
                   <MinDiv>Duplicate in</MinDiv>
                 </TriggerMenuItem>
               }
@@ -122,7 +121,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             {workspaces.map((workspace) => (
               <MenuItem
                 key={workspace.id}
-                icon={<AddToWorkspace />}
+                icon={<Move />}
                 onSelect={() => {
                   actions.onMoveToWorkspace(id, workspace.id);
                   setIsOpen(false);

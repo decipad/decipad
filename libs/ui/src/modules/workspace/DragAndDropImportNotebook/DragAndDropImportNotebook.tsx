@@ -7,6 +7,7 @@ import { NativeTypes } from 'react-dnd-html5-backend';
 
 import { DashboardDialogCTA } from '../DashboardDialogCTA/DashboardDialogCTA';
 import { cssVar } from '../../../primitives';
+import { Table } from 'libs/ui/src/icons';
 
 const acceptableFileTypes = ['application/json', 'application/zip'];
 
@@ -108,7 +109,7 @@ export const DragAndDropImportNotebook = ({
       {isOver ? (
         <div css={dndAreaStyles}>
           <DashboardDialogCTA
-            icon={<GenericTable />}
+            icon={<Table />}
             primaryText="Drag and drop your notebooks here"
             secondaryText="Quickly import decipad notebooks, csv, and other files..."
           />

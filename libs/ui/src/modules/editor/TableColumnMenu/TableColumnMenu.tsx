@@ -21,11 +21,10 @@ import {
   useState,
 } from 'react';
 import {
-  AddToWorkspace,
   AlignArrowLeft,
   AlignArrowRight,
   All,
-  BulletList,
+  ListBulleted,
   Calendar,
   CheckboxSelected,
   Trash,
@@ -33,7 +32,7 @@ import {
   Formula,
   Sparkles,
   Number,
-  NumberedList,
+  ListNumbered,
   Text,
 } from '../../../icons';
 import { MenuItem, MenuList, TriggerMenuItem } from '../../../shared';
@@ -210,7 +209,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             </MenuList>
             {!isForImportedColumn && (
               <MenuItem
-                icon={<NumberedList />}
+                icon={<ListNumbered />}
                 onSelect={() => onChangeColumnType(getSeriesType('number'))}
                 selected={
                   type.kind === 'series' && type.seriesType === 'number'
@@ -241,7 +240,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             </MenuItem>
             <MenuItem
               key="category"
-              icon={<BulletList />}
+              icon={<ListBulleted />}
               onSelect={() => onChangeColumnType({ kind: 'category' })}
               selected={type.kind === 'category'}
             >
@@ -320,7 +319,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               key="dropdown-tables"
               itemTrigger={
                 <TriggerMenuItem
-                  icon={<AddToWorkspace />}
+                  icon={<ListBulleted />}
                   selected={type.kind === 'date'}
                 >
                   <div css={{ minWidth: '116px' }}>From Dropdown</div>

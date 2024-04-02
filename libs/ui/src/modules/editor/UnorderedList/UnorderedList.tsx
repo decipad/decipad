@@ -50,7 +50,7 @@ export const UnorderedList = ({
               contentEditable={false}
               css={bulletStyles}
             >
-              <Bullet depth={depth} />
+              <Bullet />
             </span>
             {child}
           </li>

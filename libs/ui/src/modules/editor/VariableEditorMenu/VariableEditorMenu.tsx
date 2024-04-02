@@ -15,7 +15,7 @@ import {
   Number as NumberIcon,
   Shapes,
   TableSmall,
-  Telescope,
+  Pyramid,
   Text,
   MagnifyingGlass,
   Currency,
@@ -297,7 +297,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
             </div>
           </MenuItem>
           <MenuItem
-            icon={<Telescope />}
+            icon={<Pyramid />}
             onSelect={() =>
               typeof onChangeFormatting === 'function' &&
               onChangeFormatting('scientific')
