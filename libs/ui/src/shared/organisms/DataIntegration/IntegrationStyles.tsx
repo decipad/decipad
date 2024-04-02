@@ -143,7 +143,7 @@ const IntegrationItemTextAndActions = css({
     },
 
     'div:hover': {
-      backgroundColor: cssVar('backgroundAccent'),
+      backgroundColor: cssVar('backgroundDefault'),
     },
 
     svg: {
