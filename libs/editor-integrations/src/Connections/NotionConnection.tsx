@@ -227,7 +227,13 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
       dropdown
       open={open}
       onChangeOpen={setOpen}
-      trigger={<Styles.Trigger>{getTriggerChildren()}</Styles.Trigger>}
+      trigger={
+        <Styles.Trigger>
+          {getTriggerChildren()}
+
+          <Caret variant={open ? 'up' : 'down'} />
+        </Styles.Trigger>
+      }
     >
       {availableDatabases.map((db) => (
         <MenuItem
