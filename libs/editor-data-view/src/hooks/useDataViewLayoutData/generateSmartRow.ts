@@ -41,14 +41,6 @@ export const generateSmartRow: GenerateSmartRow = ({
   global = false,
   indent = 0,
 }): DataGroup => {
-  // console.log(`>>>>>>>>>>>> generateSmartRow (${indent})`, {
-  //   tableName,
-  //   columns,
-  //   columnTypes,
-  //   valuePath,
-  //   aggregations,
-  //   filters,
-  // });
   const [firstColumn, ...rest] = columns;
 
   const newPreviousColumns = [...previousColumns, firstColumn];
@@ -86,8 +78,6 @@ export const generateSmartRow: GenerateSmartRow = ({
     roundings[0],
     filters[0]
   );
-
-  // console.log(`<<<<<<<<<<<< generateSmartRow (${indent})`);
 
   return {
     elementType: 'smartrow',

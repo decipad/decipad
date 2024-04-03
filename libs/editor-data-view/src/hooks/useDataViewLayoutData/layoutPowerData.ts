@@ -31,7 +31,6 @@ export const layoutPowerData = async ({
     console.error('Expected tree value', tree);
     throw new Error('Expected tree value');
   }
-  // console.log('---------------------------');
   const start = Date.now();
   const rootGroups = await generateGroups({
     tableName,
@@ -72,7 +71,6 @@ export const layoutPowerData = async ({
       ? [totalGroup]
       : []),
   ];
-  // console.log('layoutPowerData result', result);
   const elapsedMs = Date.now() - start;
   editorStatsStore
     .getState()

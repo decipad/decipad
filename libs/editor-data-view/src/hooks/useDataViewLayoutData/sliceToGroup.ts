@@ -55,15 +55,6 @@ export const sliceToGroup = async ({
   generateGroups,
   generateSmartRow,
 }: SliceToGroupProps): Promise<DataGroup> => {
-  // console.log(`>>>>>>>>>>>>>> sliceToGroup (${indent})`, {
-  //   isExpanded,
-  //   tableName,
-  //   valuePath,
-  //   previousColumnTypes,
-  //   previousColumns,
-  //   aggregations,
-  //   tree,
-  // });
   const newGroups = await generateGroups({
     tableName,
     tree,
