@@ -64,6 +64,5 @@ export const createDatabaseClient = (_url: string): [Knex, Knex.Config] => {
       },
     },
   };
-  console.log('clientConfig', clientConfig);
   return [knex(clientConfig), filterConfig(clientConfig)];
 };
