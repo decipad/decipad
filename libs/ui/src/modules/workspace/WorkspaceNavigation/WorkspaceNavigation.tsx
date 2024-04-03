@@ -12,9 +12,7 @@ import {
   Archive,
   ArrowDiagonalTopRight,
   Chat,
-  Deci,
   Docs,
-  Currency,
   Ellipsis,
   Folder,
   Settings2,
@@ -22,6 +20,9 @@ import {
   Key,
   Users,
   Templates,
+  CreditCard,
+  Settings,
+  Upgrade,
 } from '../../../icons';
 import { MenuItem, MenuList } from '../../../shared';
 
@@ -102,7 +103,7 @@ export const WorkspaceNavigation = ({
           >
             <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
               <Styled.IconWrapper>
-                <Deci />
+                <Upgrade />
               </Styled.IconWrapper>
               <Styled.TextWrapper>Upgrade workspace</Styled.TextWrapper>
             </Styled.ItemWrapper>
@@ -130,7 +131,7 @@ export const WorkspaceNavigation = ({
                 >
                   <Styled.ItemWrapper data-testid="billing-settings">
                     <Styled.IconWrapper>
-                      <Currency />
+                      <CreditCard />
                     </Styled.IconWrapper>
                     <Styled.TextWrapper>Billing settings</Styled.TextWrapper>
                   </Styled.ItemWrapper>
@@ -142,7 +143,7 @@ export const WorkspaceNavigation = ({
               >
                 <Styled.ItemWrapper>
                   <Styled.IconWrapper>
-                    <Settings2 />
+                    <Settings />
                   </Styled.IconWrapper>
                   <Styled.TextWrapper>Workspace settings</Styled.TextWrapper>
                 </Styled.ItemWrapper>

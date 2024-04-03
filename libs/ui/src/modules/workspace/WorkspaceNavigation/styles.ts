@@ -51,29 +51,18 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
     },
   },
   props.color && {
-    '& > svg': {
-      '& > path': {
-        fill: transparencyHex(props.color, 0.4),
-        stroke: darkenHex(props.color, 0.4),
-      },
-    },
+    color: darkenHex(props.color, 0.6),
     '&[type="button"]': {
       cursor: 'pointer',
 
       borderRadius: 6,
       padding: 4,
       transition: `all 50ms ${easingTiming.easeIn}`,
+      color: darkenHex(props.color, 0.6),
 
       '&:hover': {
         transition: `all 150ms ${easingTiming.easeOut}`,
         backgroundColor: transparencyHex(props.color, 0.2),
-      },
-
-      '& > svg': {
-        '& > path': {
-          fill: darkenHex(props.color, 0.4),
-          stroke: darkenHex(props.color, 0.4),
-        },
       },
     },
   },
