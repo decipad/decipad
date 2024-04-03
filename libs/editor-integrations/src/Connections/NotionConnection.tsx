@@ -278,19 +278,6 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [info.status, onExecute]);
 
-  if (props.isEditing) {
-    return (
-      <Styles.OuterWrapper>
-        <Styles.Wrapper>
-          <Suspense>
-            <WorkspaceNotionConnections {...props} />
-            <NotionPrivateDatabases {...props} />
-          </Suspense>
-        </Styles.Wrapper>
-      </Styles.OuterWrapper>
-    );
-  }
-
   return (
     <Styles.OuterWrapper>
       <Styles.Wrapper>

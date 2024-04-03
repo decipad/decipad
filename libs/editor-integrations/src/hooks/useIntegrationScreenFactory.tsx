@@ -34,7 +34,6 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
           typeMapping={store.resultTypeMapping}
           setResultPreview={(r) => Set({ resultPreview: r })}
           setRawResult={(r) => Set({ rawResult: r })}
-          isEditing={Boolean(store.existingIntegration)}
         />
       ),
       map: (
@@ -49,7 +48,6 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
     [
       Set,
       store.connectionType,
-      store.existingIntegration,
       store.rawResult,
       store.resultPreview,
       store.resultTypeMapping,
