@@ -19,8 +19,9 @@ import {
 } from '@decipad/ui';
 import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
 import styled from '@emotion/styled';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
+import { Caret } from 'libs/ui/src/icons';
 
 const Styles = {
   OuterWrapper: styled.div({
@@ -32,7 +33,7 @@ const Styles = {
   Wrapper: styled.div({
     display: 'flex',
     flexDirection: 'column',
-    gap: '4px',
+    gap: '8px',
   }),
 
   Trigger: styled.div({
@@ -57,6 +58,21 @@ const getNotionQueryDbLink = (databaseId: string) =>
 
 const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
   const [open, setOpen] = useState(false);
+  const nav = useNavigate();
+
+  const reset = useNotionConnectionStore((s) => s.Reset);
+
+  const navigateToIntegrations = () => {
+    reset();
+    setTimeout(() => {
+      nav(
+        workspaces({})
+          .workspace({ workspaceId })
+          .connections({})
+          .integrations({}).$
+      );
+    }, 0);
+  };
 
   const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
     variables: {
@@ -90,7 +106,7 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
   }
 
   return (
-    <div>
+    <>
       <p css={p13Bold}>
         Connect a Notion Database from a Workspace Connection.
       </p>
@@ -102,13 +118,22 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
         trigger={
           <Styles.Trigger>
             {externalDataName ?? 'Select Notion Connection...'}
+            <Caret variant={open ? 'up' : 'down'} />
           </Styles.Trigger>
         }
       >
+        <MenuItem
+          key="add-new"
+          css={{ minWidth: '240px' }}
+          onSelect={navigateToIntegrations}
+        >
+          + Add new connection
+        </MenuItem>
         {notionConnections
           .filter((c) => c.name !== 'TEMP_CONNECTION')
           .map((conn) => (
             <MenuItem
+              css={{ minWidth: '240px' }}
               key={conn.id}
               onSelect={() =>
                 setter({
@@ -121,7 +146,7 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
             </MenuItem>
           ))}
       </MenuList>
-    </div>
+    </>
   );
 };
 
@@ -207,6 +232,7 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
       {availableDatabases.map((db) => (
         <MenuItem
           key={db.id}
+          css={{ minWidth: '240px' }}
           onSelect={() =>
             setter({
               DatabaseId: db.id,
