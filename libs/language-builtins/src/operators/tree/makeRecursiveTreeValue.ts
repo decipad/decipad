@@ -26,7 +26,10 @@ export const makeRecursiveTreeValue = async (
   if (!firstColumn) {
     return Value.Tree.empty(root);
   }
+
+  // calculate the sort map for the first column
   const firstColumnSortMap = await sortMap(firstColumn, compare);
+  // apply this sort map to all the columns
   const sortedColumns = await pSeries(
     table.columns.map(
       (column) => () =>
@@ -34,10 +37,15 @@ export const makeRecursiveTreeValue = async (
     )
   );
   const [firstSortedColumn, ...restSortedColumns] = sortedColumns;
+
+  // Calculate the slices map for the first column
+  // A slices map contains the start and end index of each contiguous slice
+  // Each slice will constitute a node in the tree
   const slicesMap = await contiguousSlices(firstSortedColumn, compare);
   const firstColumnType = getDefined(tableType.columnTypes)[0];
   const firstColumnName = getDefined(tableType.columnNames)[0];
 
+  // create all the children slices, which will later constitute the children nodes
   const childrenSlices = await pSeries(
     slicesMap.map(([start, end]) => async () => {
       const slicedFirstColumn = Value.Column.fromGenerator(() =>
@@ -53,6 +61,7 @@ export const makeRecursiveTreeValue = async (
           firstColumnType,
           aggregations
         ),
+        // slices each column to the corresponding slice in the first column:
         childColumns: restSortedColumns.map((column) =>
           Value.Column.fromGenerator(() => column.values(start, end + 1))
         ),
@@ -62,6 +71,7 @@ export const makeRecursiveTreeValue = async (
   );
 
   const childrenColumnNames = table.columnNames.slice(1);
+  // children nodes, one for each slice
   const children = await pSeries(
     childrenSlices.map(
       ({ root, childColumns, originalCardinality, rootAggregation }) =>
@@ -72,6 +82,7 @@ export const makeRecursiveTreeValue = async (
             rootAggregation,
             originalCardinality,
             Value.Table.fromNamedColumns(childColumns, childrenColumnNames),
+            // create a new table type for the children so that we can recurse into them
             buildType.table({
               indexName: tableType.indexName,
               columnNames: childrenColumnNames,
@@ -87,6 +98,7 @@ export const makeRecursiveTreeValue = async (
     root,
     rootAggregation,
     children,
+    // each tree contains the column values (properly sliced) and their aggregation
     await pSeries(
       table.columnNames.map(
         (columnName, columnIndex) =>
