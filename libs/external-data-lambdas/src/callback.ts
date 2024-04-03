@@ -11,16 +11,21 @@ import { getOAuthResponse } from './promisify-oauth';
 import { saveExternalKey } from './save-keys';
 import { decodeState } from './state';
 import { checkNotebookOrWorkspaceAccess } from './checkAccess';
+import { app } from '@decipad/backend-config';
 
 export const callback = async (
   event: APIGatewayProxyEvent
 ): Promise<HttpResponse> => {
   const { code, state: stringState } = getDefined(event.queryStringParameters);
 
+  const config = app();
+
   if (!stringState || !code) {
     return {
-      statusCode: 401,
-      body: 'missing parameters',
+      statusCode: 302,
+      headers: {
+        Location: config.urlBase,
+      },
     };
   }
 
