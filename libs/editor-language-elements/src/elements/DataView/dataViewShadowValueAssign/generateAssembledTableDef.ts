@@ -25,7 +25,7 @@ export const generateAssembledTableDef = (
       ],
     },
     true,
-    [dataView.id, dataView.varName ?? '']
+    [dataView.id]
   );
 
   const columnDefs = headerRow.children.flatMap((header, headerIndex) => {
@@ -65,7 +65,7 @@ export const generateAssembledTableDef = (
         ],
       },
       true,
-      [dataView.id, dataView.varName ?? '']
+      [dataView.id]
     );
   });
 

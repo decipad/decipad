@@ -148,7 +148,7 @@ export const generateAggregationDefs = (
       ],
     },
     true,
-    [dataView.id, dataView.varName ?? '']
+    [dataView.id]
   );
 
   return [

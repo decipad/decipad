@@ -93,6 +93,6 @@ export const generateFiltersTableDef = (dataView: DataViewElement) => {
       ],
     },
     true,
-    [dataView.id, dataView.varName ?? '']
+    [dataView.id]
   );
 };
