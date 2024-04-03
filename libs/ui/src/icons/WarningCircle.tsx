@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Templates1 = ({
+export const WarningCircle = ({
   title,
   titleId,
   ...props
@@ -24,20 +24,13 @@ export const Templates1 = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M10.894 13.446v0a1 1 0 0 0 1.158-.812l1.216-6.893a2 2 0 0 0-1.623-2.317l-4.678-.825A1.25 1.25 0 0 0 5.52 3.613v0"
+        d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12"
       />
-      <rect
-        width={8}
-        height={10}
-        x={3}
-        y={4}
+      <path
         fill="currentColor"
-        fillOpacity={0.1}
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={1.2}
-        rx={2}
+        fillRule="evenodd"
+        d="M8 4.516c.457 0 .828.37.828.828V7a.828.828 0 1 1-1.656 0V5.344c0-.457.37-.828.828-.828M8.828 10.311a.828.828 0 1 1-1.656 0 .828.828 0 0 1 1.656 0"
+        clipRule="evenodd"
       />
     </svg>
   );

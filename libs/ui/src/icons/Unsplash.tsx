@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Unspash = ({
+export const Unsplash = ({
   title,
   titleId,
   ...props

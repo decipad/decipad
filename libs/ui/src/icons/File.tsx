@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const Checkbox = ({
+export const File = ({
   title,
   titleId,
   ...props
@@ -19,21 +19,21 @@ export const Checkbox = ({
       {...props}
     >
       {title ? <title id={titleId}>{title}</title> : null}
-      <rect
-        width={11.8}
-        height={11.8}
-        x={2.1}
-        y={2.1}
+      <path
+        fill="currentColor"
+        fillOpacity={0.1}
         stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
         strokeWidth={1.2}
-        rx={2.4}
+        d="M4.599 13.8h6.8a1.6 1.6 0 0 0 1.6-1.6V5.6L9.6 2.198h-5a1.6 1.6 0 0 0-1.6 1.6V12.2a1.6 1.6 0 0 0 1.6 1.6"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="m5.6 8.001 2 2.4 3.2-4"
+        d="M12.801 5.8h-3.4V2.4"
       />
     </svg>
   );

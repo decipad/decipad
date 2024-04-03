@@ -20,20 +20,24 @@ export const Templates = ({
     >
       {title ? <title id={titleId}>{title}</title> : null}
       <path
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.2}
+        d="M10.894 13.446v0a1 1 0 0 0 1.158-.812l1.216-6.893a2 2 0 0 0-1.623-2.317l-4.678-.825A1.25 1.25 0 0 0 5.52 3.613v0"
+      />
+      <rect
+        width={8}
+        height={10}
+        x={3}
+        y={4}
         fill="currentColor"
         fillOpacity={0.1}
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M4.599 13.8h6.8a1.6 1.6 0 0 0 1.6-1.6V5.6L9.6 2.198h-5a1.6 1.6 0 0 0-1.6 1.6V12.2a1.6 1.6 0 0 0 1.6 1.6"
-      />
-      <path
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={1.2}
-        d="M12.801 5.8h-3.4V2.4"
+        rx={2}
       />
     </svg>
   );

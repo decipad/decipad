@@ -7,7 +7,7 @@ import {
   Giphy,
   Link as LinkIcon,
   Replicate,
-  Unspash,
+  Unsplash,
 } from 'libs/ui/src/icons';
 import SearchForm from 'libs/ui/src/shared/organisms/ImageSearch/SearchForm';
 import { ChangeEvent, FC, useRef, useState } from 'react';
@@ -213,7 +213,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                   label: 'Unsplash',
                   icon: (
                     <div css={iconContainerStyle}>
-                      <Unspash />
+                      <Unsplash />
                     </div>
                   ),
                   disabled: false,

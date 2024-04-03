@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { Giphy, Replicate, Unspash } from 'libs/ui/src/icons';
+import { Giphy, Replicate, Unsplash } from 'libs/ui/src/icons';
 import { p12Regular, p13Medium, smallestDesktop } from 'libs/ui/src/primitives';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import React from 'react';
@@ -95,7 +95,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         ) : apiSource === 'giphy' ? (
           <Giphy />
         ) : (
-          <Unspash />
+          <Unsplash />
         )}
         <Link href={`https://${apiSource}.com`}>{apiSource}</Link>
       </div>
