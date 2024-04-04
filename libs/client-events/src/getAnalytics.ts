@@ -10,6 +10,7 @@ const isTesting = !!process.env.JEST_WORKER_ID;
 
 export const getAnalytics = async (): Promise<AnalyticsBrowser> => {
   if (isTesting) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return { track: () => {} } as any;
   }
   if (globalAnalytics) {
