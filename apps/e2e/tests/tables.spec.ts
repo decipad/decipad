@@ -824,17 +824,33 @@ test('table categories', async ({ testUser }) => {
     await page.getByText(dropdownOptions[i], { exact: true }).click();
   }
 
-  // check table have catergories
-
   await notebook.duplicateBlock(0);
 
-  // check new table with categories was added
+  // check table have categories
+  const table = getTableOrPage(page, 'Table');
+  const tableCopy = getTableOrPage(page, 'TableCopy');
 
+  for (const option of dropdownOptions) {
+    await expect(
+      await table.getByRole('button', { name: new RegExp(option) }).first()
+    ).toBeVisible();
+    await expect(
+      await tableCopy.getByRole('button', { name: new RegExp(option) }).first()
+    ).toBeVisible();
+  }
+
+  // check new table with categories was added
   await page.reload();
   await notebook.waitForEditorToLoad();
   await testUser.aiAssistant.closePannel();
 
   // check both tables still have categories
-
-  await expect(page.getByTestId('dropdown-editor')).toHaveCount(2);
+  for (const option of dropdownOptions) {
+    await expect(
+      await table.getByRole('button', { name: new RegExp(option) }).first()
+    ).toBeVisible();
+    await expect(
+      await tableCopy.getByRole('button', { name: new RegExp(option) }).first()
+    ).toBeVisible();
+  }
 });
