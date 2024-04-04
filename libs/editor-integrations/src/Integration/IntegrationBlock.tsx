@@ -197,7 +197,7 @@ export const IntegrationBlock: PlateComponent = ({
         path,
         computer,
         element.id,
-        getNodeString(element)
+        getNodeString(element.children[0])
       )
     );
   }, [computer, editor, element, path]);
