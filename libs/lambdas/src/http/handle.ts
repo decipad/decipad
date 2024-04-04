@@ -129,11 +129,6 @@ const utmKeys = [
   'utm_term',
 ] as const;
 
-const anonymousIdFromCookies = (cookies: string[]): string =>
-  cookies
-    .filter((cookie) => cookie.startsWith('ajs_anonymous_id='))
-    .reduce((_, cookie) => cookie.split('=')[1], '');
-
 const trackingUtmAndReferer = (handler: Handler): HttpHandler => {
   return async (event, ctx, cb) => {
     // track user id
