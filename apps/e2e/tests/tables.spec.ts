@@ -832,10 +832,10 @@ test('table categories', async ({ testUser }) => {
 
   for (const option of dropdownOptions) {
     await expect(
-      await table.getByRole('button', { name: new RegExp(option) }).first()
+      table.getByRole('button', { name: new RegExp(option) }).first()
     ).toBeVisible();
     await expect(
-      await tableCopy.getByRole('button', { name: new RegExp(option) }).first()
+      tableCopy.getByRole('button', { name: new RegExp(option) }).first()
     ).toBeVisible();
   }
 
@@ -847,10 +847,10 @@ test('table categories', async ({ testUser }) => {
   // check both tables still have categories
   for (const option of dropdownOptions) {
     await expect(
-      await table.getByRole('button', { name: new RegExp(option) }).first()
+      table.getByRole('button', { name: new RegExp(option) }).first()
     ).toBeVisible();
     await expect(
-      await tableCopy.getByRole('button', { name: new RegExp(option) }).first()
+      tableCopy.getByRole('button', { name: new RegExp(option) }).first()
     ).toBeVisible();
   }
 });
