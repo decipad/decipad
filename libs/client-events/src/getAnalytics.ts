@@ -6,7 +6,12 @@ import { getSession } from 'next-auth/react';
 
 let globalAnalytics: AnalyticsBrowser;
 
+const isTesting = !!process.env.JEST_WORKER_ID;
+
 export const getAnalytics = async (): Promise<AnalyticsBrowser> => {
+  if (isTesting) {
+    return { track: () => {} } as any;
+  }
   if (globalAnalytics) {
     return globalAnalytics;
   }
