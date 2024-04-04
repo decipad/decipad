@@ -11,6 +11,8 @@ import { useDeciVariables, useIntegrationOptions } from '../hooks';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
 import { useWorker } from '@decipad/editor-hooks';
+import { setNodes } from '@udecode/plate-common';
+import { useMyEditorRef } from '@decipad/editor-types';
 
 /**
  * Code block integration, child of the regular IntegrationBlock
@@ -25,6 +27,8 @@ export const CodeIntegration = function CodeIntegration({
 }: ConcreteIntegrationBlock<'codeconnection'>): null {
   const computer = useComputer();
 
+  const editor = useMyEditorRef();
+
   const store = useConnectionStore();
   const codeStore = useCodeConnectionStore();
 
@@ -35,9 +39,14 @@ export const CodeIntegration = function CodeIntegration({
       blockOptions.latestResult,
       typeMappings
     );
-    if (result) {
-      pushResultToComputer(computer, id, varName, result);
-    }
+
+    if (!result) return;
+
+    pushResultToComputer(computer, id, varName, result);
+
+    return () => {
+      pushResultToComputer(computer, id, varName, undefined);
+    };
   }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
 
   const notebookId = useNotebookId();
@@ -45,11 +54,15 @@ export const CodeIntegration = function CodeIntegration({
     useCallback(
       (msg: ResultMessageType) => {
         const result = importFromJSONAndCoercions(msg.result, typeMappings);
-        if (result) {
-          pushResultToComputer(computer, id, varName, result);
-        }
+        if (!result) return;
+
+        setNodes(editor, { latestResult: msg.result } satisfies Partial<
+          ConcreteIntegrationBlock<'codeconnection'>['blockOptions']
+        >);
+
+        pushResultToComputer(computer, id, varName, result);
       },
-      [computer, id, varName, typeMappings]
+      [editor, computer, id, varName, typeMappings]
     ),
     useCallback((e) => console.error(e), []),
     notebookId

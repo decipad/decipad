@@ -8,6 +8,7 @@ import {
   importFromUnknownJson,
   importFromNotion,
   columnTypeCoercionsToRec,
+  importFromJSONAndCoercions,
 } from '@decipad/import';
 import { useEffect } from 'react';
 import { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
@@ -23,12 +24,16 @@ export const NotionIntegration = function CodeIntegration({
 
   useEffect(() => {
     const res = JSON.parse(blockOptions.latestResult);
-    if (res) {
-      const notionResult = importFromUnknownJson(importFromNotion(res), {
-        columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
-      });
-      pushResultToComputer(computer, id, varName, notionResult);
-    }
+    if (!res) return;
+
+    const notionResult = importFromJSONAndCoercions(
+      JSON.stringify(importFromNotion(res)),
+      typeMappings
+    );
+
+    if (!notionResult) return;
+
+    pushResultToComputer(computer, id, varName, notionResult);
   }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
 
   useIntegrationOptions({
