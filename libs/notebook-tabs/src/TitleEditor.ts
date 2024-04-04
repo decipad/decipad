@@ -1,6 +1,5 @@
 import { BaseEditor, createEditor } from 'slate';
-import { ReactEditor, withReact } from 'slate-react';
 
-export type TitleEditor = BaseEditor & ReactEditor;
+export type TitleEditor = BaseEditor;
 
-export const createTitleEditor = (): TitleEditor => withReact(createEditor());
+export const createTitleEditor = (): TitleEditor => createEditor();
