@@ -255,7 +255,7 @@
     "framer-motion": "^11.0.3",
     "fuse.js": "^7.0.0",
     "get-port": "5.1.1",
-    "get-stream": "^7.0.1",
+    "get-stream": "^9.0.1",
     "globby": "14.0.0",
     "graphql": "16.8.0",
     "graphql-scalars": "1.23.0",
