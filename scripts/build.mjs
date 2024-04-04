@@ -62,6 +62,9 @@ const envVarNames = [
   'WORKSPACE_PRO_PLAN',
   'WORKSPACE_FREE_PLAN',
   'WORKSPACE_FREE_PLAN_NAME',
+
+  'NOTION_CLIENT_ID',
+  'NOTION_CLIENT_SECRET',
 ];
 
 function getEnvVar(name) {
