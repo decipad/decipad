@@ -1,7 +1,11 @@
 import { type NotebookResults, type Result } from '@decipad/remote-computer';
-import { ExportedResult } from '.';
+import type { ExportedResult } from '.';
 import { formatUnit } from '@decipad/format';
-import { ColumnValue, FormattedResult, VarnameExportedResult } from './types';
+import type {
+  ColumnValue,
+  FormattedResult,
+  VarnameExportedResult,
+} from './types';
 
 async function getSingleResult(
   _value: Result.OneResult,

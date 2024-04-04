@@ -5,9 +5,9 @@ import { type FullBuiltinSpec } from './interfaces';
 // eslint-disable-next-line no-restricted-imports
 import {
   type ContextUtils,
+  type Type,
   Dimension,
   RuntimeError,
-  Type,
   Unit,
   Unknown,
   Value,

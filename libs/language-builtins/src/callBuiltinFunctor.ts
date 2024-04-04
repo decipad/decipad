@@ -10,7 +10,7 @@ import {
   typeIsPending,
 } from '@decipad/language-types';
 import { getOperatorByName } from './operators';
-import { FullBuiltinSpec, Functor } from './interfaces';
+import type { FullBuiltinSpec, Functor } from './interfaces';
 import { parseFunctor } from './parseFunctor';
 import { type BuiltinContextUtils, type CallBuiltinFunctor } from './types';
 

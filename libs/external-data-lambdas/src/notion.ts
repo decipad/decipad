@@ -1,5 +1,5 @@
 import { thirdParty } from '@decipad/backend-config';
-import { Handler } from '@decipad/backendtypes';
+import type { Handler } from '@decipad/backendtypes';
 import { provider } from '@decipad/externaldata';
 import { getDefined } from '@decipad/utils';
 
