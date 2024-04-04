@@ -6,7 +6,6 @@ import type {
 } from '@decipad/editor-types';
 import type { Subject } from 'rxjs';
 import type { BaseEditor, Path } from 'slate';
-import type { ReactEditor } from 'slate-react';
 
 export interface ObservableRootEditorNewTabEvent {
   type: 'new-tab';
@@ -58,7 +57,7 @@ interface TabEditable {
 }
 
 interface TitleEditable {
-  getTitleEditor: () => BaseEditor & ReactEditor;
+  getTitleEditor: () => BaseEditor;
 }
 
 interface WithoutNormalizingRootEditor {
