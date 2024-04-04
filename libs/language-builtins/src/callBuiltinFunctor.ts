@@ -1,7 +1,7 @@
 import { getOnly, produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import {
-  AST,
+  type AST,
   Dimension,
   InferError,
   Type,
@@ -12,7 +12,7 @@ import {
 import { getOperatorByName } from './operators';
 import { FullBuiltinSpec, Functor } from './interfaces';
 import { parseFunctor } from './parseFunctor';
-import { BuiltinContextUtils, CallBuiltinFunctor } from './types';
+import { type BuiltinContextUtils, type CallBuiltinFunctor } from './types';
 
 type CallBuiltinFunctorParams =
   | [BuiltinContextUtils, string, Type[]]
