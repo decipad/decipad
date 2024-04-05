@@ -23,15 +23,15 @@ import {
 import { noop } from '@decipad/utils';
 
 const buttonStyles = css({
-  width: '20px',
+  width: '22px',
   height: '22px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
 
   '> svg': {
-    width: '12px',
-    height: '12px',
+    width: '18px',
+    height: '18px',
   },
 });
 
