@@ -8,7 +8,7 @@ import {
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
-import { Notion } from 'libs/ui/src/icons';
+import { Deci } from 'libs/ui/src/icons';
 import { p13Bold } from 'libs/ui/src/primitives';
 import { nanoid } from 'nanoid';
 import { FC, ReactNode, Suspense, useEffect } from 'react';
@@ -28,7 +28,8 @@ interface ServicesProps {
 }
 
 const IconMap: Partial<Record<ExternalProvider, ReactNode>> = {
-  notion: <Notion />,
+  // TODO: Change this to Notion icons
+  notion: <Deci />,
 };
 
 function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
@@ -124,7 +125,8 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
         Effortlessly connect your Decipad workspace to any of these services.
       </p>
       <IntegrationItem
-        icon={<Notion />}
+        // TODO: Change this to Notion icons
+        icon={<Deci />}
         title="Notion"
         description="Work with Notion Databases at the speed of thought!"
         onClick={OnConnectNotion}

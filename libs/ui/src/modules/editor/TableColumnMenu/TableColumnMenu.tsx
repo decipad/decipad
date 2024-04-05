@@ -34,6 +34,7 @@ import {
   ListNumbered,
   Text,
   Category,
+  Trash,
 } from '../../../icons';
 import { MenuItem, MenuList, TriggerMenuItem } from '../../../shared';
 import {
@@ -399,7 +400,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               </MenuItem>
               <MenuItem
                 key="remove-column"
-                icon={<Delete />}
+                icon={<Trash />}
                 onSelect={onRemoveColumn}
               >
                 Remove column
