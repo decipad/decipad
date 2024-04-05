@@ -120,7 +120,7 @@ export interface RemoteComputer {
   // --------------- push --------------//
   pushExternalDataUpdate(key: string, values: [string, Result.Result][]): void;
   pushExternalDataDelete(key: string): void;
-  pushCompute(req: ComputeRequest): Promise<NotebookResults>;
+  pushCompute(req: ComputeRequest): Promise<unknown>;
   pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): void;
   pushExtraProgramBlocksDelete(id: string): void;
 
