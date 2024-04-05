@@ -1,5 +1,11 @@
+import type {
+  MyValue,
+  TableCellType,
+  TableColumnFormulaElement,
+  TableElement,
+} from '@decipad/editor-types';
 import {
-  createTPlateEditor,
+  createMyPlateEditor,
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TABLE_COLUMN_FORMULA,
@@ -7,12 +13,9 @@ import {
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
-  MyValue,
-  TableCellType,
-  TableColumnFormulaElement,
-  TableElement,
 } from '@decipad/editor-types';
-import { BaseEditor, Editor } from 'slate';
+import type { BaseEditor } from 'slate';
+import { Editor } from 'slate';
 import { findNode } from '@udecode/plate-common';
 import { isElementOfType } from '@decipad/editor-utils';
 import { createSmartRefPlugin } from '../createSmartRefPlugin';
@@ -22,7 +25,7 @@ jest.mock('nanoid', () => ({
 }));
 
 it('migrates from the old to the new format and sets the version', () => {
-  const editor = createTPlateEditor({
+  const editor = createMyPlateEditor({
     plugins: [createSmartRefPlugin()],
   });
   editor.children = [mkTable()] as any as MyValue;

@@ -1,5 +1,5 @@
 import type { Result } from '@decipad/remote-computer';
-import { ImportElementSource } from '@decipad/editor-types';
+import type { ImportElementSource } from '@decipad/editor-types';
 
 export interface Provider {
   name: ImportElementSource;
@@ -43,7 +43,7 @@ type JSON = Record<string, unknown>;
 
 export interface ImportResult {
   meta?: ImportResultMeta;
-  result?: Result.Result;
+  result?: Result.AnyResult;
   rawResult?: string | JSON;
   loading: boolean;
 }

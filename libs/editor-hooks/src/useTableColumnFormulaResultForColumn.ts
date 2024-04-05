@@ -1,29 +1,31 @@
 import { findNodePath } from '@udecode/plate-common';
-import { Result, isTableResult } from '@decipad/remote-computer';
-import {
+import type { Result } from '@decipad/remote-computer';
+import { buildResult, isTableResult } from '@decipad/remote-computer';
+import type {
   MyReactEditor,
   TableCellElement,
   TableHeaderElement,
-  useTEditorRef,
 } from '@decipad/editor-types';
+import { useMyEditorRef } from '@decipad/editor-types';
 import { useEditorTableResultContext } from '@decipad/react-contexts';
 import { useMemo } from 'react';
 import { all } from '@decipad/generator-utils';
 import { useResolved } from '@decipad/react-utils';
 
 export function useTableColumnFormulaResultForCell(
-  element: TableCellElement | TableHeaderElement
+  element: TableCellElement | TableHeaderElement | undefined
 ): Result.Result | undefined {
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const [rowIndex, colIndex] = findFormulaCoordinates(editor, element);
   const columnResult = useTableColumnFormulaResultForColumn(colIndex);
   return useMemo(
     () =>
       rowIndex != null && columnResult?.type.kind === 'materialized-column'
-        ? {
-            type: columnResult.type.cellType,
-            value: columnResult.value[rowIndex] as Result.OneResult,
-          }
+        ? (buildResult(
+            columnResult.type.cellType,
+            columnResult.value[rowIndex],
+            false
+          ) as Result.Result)
         : undefined,
     [columnResult, rowIndex]
   );

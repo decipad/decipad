@@ -2,7 +2,7 @@ name: 🔬 Run Production Regression Tests
 
 on:
   workflow_run:
-    workflows: ["Deploy Prod"]
+    workflows: ['Deploy Prod']
     types:
       - completed
 
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Use Node.js
-        uses: buildjet/setup-node@v3
+        uses: buildjet/setup-node@v4
         with:
           node-version: 18.x
           cache: yarn
@@ -29,7 +29,6 @@ jobs:
 
       - name: Install Playwright
         run: npx playwright install --with-deps chromium
-
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -41,14 +40,14 @@ jobs:
       - name: Run e2e Regression Tests
         env:
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
-          VITE_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
           VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
           TESTMAIL_APIKEY: '${{secrets.TESTMAIL_APIKEY}}'
           TESTMAIL_NAMESPACE: '${{secrets.TESTMAIL_NAMESPACE}}'
+          USER_AGENT_KEY: '${{secrets.USER_AGENT_KEY}}'
           DECI_VERBOSE: false
         run: ./scripts/e2e-regression.sh
 
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         if: failure() || cancelled()
         with:
           name: playwright-report

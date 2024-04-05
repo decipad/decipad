@@ -1,21 +1,20 @@
 /* eslint-disable no-param-reassign */
+import type {
+  MyElement,
+  MyValue,
+  MyWithOverride,
+  TableHeaderRowElement,
+} from '@decipad/editor-types';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TH,
   ELEMENT_TR,
   getMyEditor,
-  MyElement,
-  MyValue,
-  MyWithOverride,
-  TableHeaderRowElement,
 } from '@decipad/editor-types';
-import { isElement, someNode, TDescendant, Value } from '@udecode/plate-common';
-import {
-  withDeleteTable,
-  withGetFragmentTable,
-  withSelectionTable,
-} from '@udecode/plate-table';
+import type { TDescendant, Value } from '@udecode/plate-common';
+import { isElement, someNode } from '@udecode/plate-common';
+import { withDeleteTable, withGetFragmentTable } from '@udecode/plate-table';
 import { createTableCaption } from '../utils/createTableCaption';
 import { withInsertFragmentTable } from './withInsertFragmentTable';
 import { withInsertTextTable } from './withInsertTextTable';
@@ -35,7 +34,6 @@ export const withTable =
     editor = withInsertTextTable<TV>(editor);
     editor = withGetFragmentTable<TV>(editor);
     editor = withInsertFragmentTable<TV>(editor, plugin);
-    editor = withSelectionTable<TV>(editor);
 
     const myEditor = getMyEditor(editor);
     const { insertFragment } = myEditor;

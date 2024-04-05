@@ -1,16 +1,17 @@
+import type { MyElement } from '@decipad/editor-types';
 import {
-  createTPlateEditor,
+  createMyPlateEditor,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
   markKinds,
-  MyElement,
 } from '@decipad/editor-types';
-import { normalizeEditor, TEditor } from '@udecode/plate-common';
+import type { TEditor } from '@udecode/plate-common';
+import { normalizeEditor } from '@udecode/plate-common';
 import { createNormalizeLinkPlugin } from './createNormalizeLinkPlugin';
 
 let editor: TEditor;
 beforeEach(() => {
-  editor = createTPlateEditor({
+  editor = createMyPlateEditor({
     plugins: [createNormalizeLinkPlugin()],
   });
 });

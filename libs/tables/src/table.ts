@@ -5,8 +5,8 @@ import { ArcServices } from './types';
 const enhancedTables: Set<keyof DataTables> = new Set([
   'docsyncupdates',
   'users',
+  'anonusers',
   'userkeys',
-  'usergoals',
   'userbackups',
   'permissions',
   'workspaces',

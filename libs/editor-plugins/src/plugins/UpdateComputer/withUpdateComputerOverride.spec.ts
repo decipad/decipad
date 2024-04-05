@@ -1,11 +1,12 @@
+import type { MyEditor } from '@decipad/editor-types';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
-  MyEditor,
-  createTPlateEditor,
+  createMyPlateEditor,
 } from '@decipad/editor-types';
-import { RemoteComputer, getRemoteComputer } from '@decipad/remote-computer';
+import type { RemoteComputer } from '@decipad/remote-computer';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import { timeout } from '@decipad/utils';
 import { insertNodes, removeNodes, setNodes } from '@udecode/plate-common';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
@@ -17,7 +18,7 @@ describe('withUpdateComputerOverride', () => {
   let editor: MyEditor;
   let computer: RemoteComputer;
   beforeEach(() => {
-    const ed = createTPlateEditor();
+    const ed = createMyPlateEditor();
     ed.children = [
       { type: ELEMENT_H1, children: [{ text: 'title' }], id: 'id1' },
       {

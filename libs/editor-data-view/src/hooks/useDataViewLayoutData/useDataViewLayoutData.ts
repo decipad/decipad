@@ -1,62 +1,64 @@
 import { useMemo } from 'react';
 import { useResolved } from '@decipad/react-utils';
-import { Column as ColumnImpl } from '@decipad/column';
-import { AggregationKind, Column, DataGroup } from '../../types';
+import { useResult } from '@decipad/react-contexts';
+import { type Result, Value } from '@decipad/remote-computer';
+import { type DataViewFilter } from '@decipad/editor-types';
+import type { AggregationKind, Column, DataGroup } from '../../types';
 import { layoutPowerData } from './layoutPowerData';
-import { useReplacingColumns } from './useReplacingColumns';
-import { Result } from '@decipad/remote-computer';
 
 interface UseDataViewLayoutDataProps {
+  blockId: string;
   tableName: string;
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
   roundings: Array<string | undefined>;
+  filters: Array<DataViewFilter | undefined>;
   expandedGroups: string[] | undefined;
   includeTotal?: boolean;
   preventExpansion: boolean;
-  rotate: boolean;
 }
 
 export const useDataViewLayoutData = ({
+  blockId,
   tableName,
   columns: _columns,
   aggregationTypes,
   roundings,
+  filters,
   expandedGroups,
   includeTotal = true,
   preventExpansion = false,
-  rotate,
 }: UseDataViewLayoutDataProps): DataGroup[] | undefined => {
-  const columns = useReplacingColumns({
-    tableName,
-    columns: _columns,
-    roundings,
-  });
+  const treeIdentResult = useResult(`${blockId}_shadow`);
 
   return useResolved(
-    useMemo(
-      () =>
-        layoutPowerData({
-          columns: columns.map((column) => ({
-            ...column,
-            value: ColumnImpl.fromValues(
-              column.value as Result.OneMaterializedResult[]
-            ),
-          })),
-          aggregationTypes,
-          expandedGroups,
-          includeTotal,
-          preventExpansion,
-          rotate,
-        }),
-      [
+    useMemo(() => {
+      if (!treeIdentResult || treeIdentResult.type !== 'computer-result') {
+        return undefined;
+      }
+      const tree = treeIdentResult.result;
+      if (tree.type.kind !== 'tree' || !(tree.value instanceof Value.Tree)) {
+        return undefined;
+      }
+      return layoutPowerData({
+        tableName,
+        tree: tree as Result.Result<'tree'>,
         aggregationTypes,
-        columns,
+        roundings,
+        filters,
         expandedGroups,
         includeTotal,
         preventExpansion,
-        rotate,
-      ]
-    )
+      });
+    }, [
+      aggregationTypes,
+      expandedGroups,
+      includeTotal,
+      preventExpansion,
+      roundings,
+      filters,
+      tableName,
+      treeIdentResult,
+    ])
   );
 };

@@ -1,4 +1,4 @@
-import { Client } from '@opensearch-project/opensearch';
+import type { Client } from '@opensearch-project/opensearch';
 import { indexNames } from './config';
 
 const creatingIndex = async (fn: () => Promise<unknown>) => {
@@ -37,6 +37,27 @@ export const createInitialSearchIndexes = async (
                   m: 24,
                 },
               },
+            },
+          },
+        },
+      },
+    })
+  );
+
+  await creatingIndex(() =>
+    store.indices.create({
+      index: indexNames.notebookTemplatesTextOnly,
+      body: {
+        mappings: {
+          properties: {
+            title: {
+              type: 'text',
+            },
+            summary: {
+              type: 'text',
+            },
+            body: {
+              type: 'text',
             },
           },
         },

@@ -1,0 +1,58 @@
+diff --git a/node_modules/@architect/deploy/src/sam/01-deploy/index.js b/node_modules/@architect/deploy/src/sam/01-deploy/index.js
+index 0bbfde2..274a2bd 100644
+--- a/node_modules/@architect/deploy/src/sam/01-deploy/index.js
++++ b/node_modules/@architect/deploy/src/sam/01-deploy/index.js
+@@ -63,8 +63,8 @@ module.exports = function deploy (params, callback) {
+ 
+   let checks = 0
+   let start = Date.now()
+-  let tenMins = 1000 * 60 * 10
+-  let timeout = start + tenMins
++  let ninetyMins = 1000 * 60 * 90
++  let timeout = start + ninetyMins
+   function checkStatus () {
+     if (fast) {
+       update.status('Deploying in fast mode! Please refer to the CloudFormation console for deployment status')
+diff --git a/node_modules/@architect/deploy/src/sam/index.js b/node_modules/@architect/deploy/src/sam/index.js
+index 7abedfd..3e9ef91 100644
+--- a/node_modules/@architect/deploy/src/sam/index.js
++++ b/node_modules/@architect/deploy/src/sam/index.js
+@@ -58,7 +58,7 @@ module.exports = function samDeploy (params, callback) {
+   let compat, finalCloudFormation, template
+ 
+   if (name) {
+-    stackname += toLogicalID(name)
++    stackname += toLogicalID(name.toString())
+   }
+ 
+   if (eject) {
+diff --git a/node_modules/@architect/deploy/src/static/publish/s3/put-files/index.js b/node_modules/@architect/deploy/src/static/publish/s3/put-files/index.js
+index 97a2a9c..cc2cfa9 100644
+--- a/node_modules/@architect/deploy/src/static/publish/s3/put-files/index.js
++++ b/node_modules/@architect/deploy/src/static/publish/s3/put-files/index.js
+@@ -1,7 +1,7 @@
+ let { readFileSync } = require('fs')
+ let crypto = require('crypto')
+ let chalk = require('chalk')
+-let series = require('run-series')
++let parallel = require('run-parallel-limit')
+ let formatKey = require('./format-key')
+ let putParams = require('./put-params')
+ 
+@@ -18,6 +18,7 @@ module.exports = function putFiles (params, callback) {
+     staticManifest,
+     update,
+     verbose,
++    maxParallel = 10
+   } = params
+ 
+   let uploaded = 0
+@@ -107,7 +108,7 @@ module.exports = function putFiles (params, callback) {
+ 
+   // Upload all the objects!
+   // This used to be a parallel op, but large batches could rate limit out, so let's not
+-  series(tasks, (err) => {
++  parallel(tasks, maxParallel, (err) => {
+     if (err) callback(err)
+     else callback(null, uploaded, notModified)
+   })

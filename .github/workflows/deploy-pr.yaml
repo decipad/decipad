@@ -11,8 +11,9 @@ on:
 
 jobs:
   deploy:
-    timeout-minutes: 60
-    runs-on: ubuntu-latest
+    name: 🚧 Deploy PR ${{ github.event.pull_request.number }}
+    timeout-minutes: 90
+    runs-on: buildjet-4vcpu-ubuntu-2204
     concurrency:
       group: 'deploy-pr-${{ github.event.pull_request.number }}'
       cancel-in-progress: false
@@ -28,25 +29,43 @@ jobs:
           aws-region: eu-west-2
 
       - uses: actions/checkout@v4
-      - name: Use Node.js
-        uses: actions/setup-node@v4
         with:
-          node-version: '18'
-          architecture: 'x64'
-          cache: yarn
+          fetch-depth: 0
+      - uses: nrwl/nx-set-shas@v4
 
-      - name: Install
+      - name: Cache Yarn dependencies and Node modules
+        uses: buildjet/cache@v4
+        with:
+          path: |
+            ~/.cache/yarn
+            node_modules
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: buildjet/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Check if node_modules is cached
+        id: cache-check
+        run: |
+          if [ -d "node_modules" ]; then
+            echo "restored=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Install Dependencies
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 'true'
           DECI_IMAGE_LAMBDA_LAYER: 'arn:aws:lambda:eu-west-2:861969788890:layer:sharp:2'
         run: yarn install --ignore-engines
+        if: steps.cache-check.outputs.restored != 'true'
 
       # - name: Install sharp
       #   run: yarn add @img/sharp-linux-x64 --force -W
 
       - name: Cache NX things
         id: node-modules-nx-cache
-        uses: actions/cache@v3
+        uses: buildjet/cache@v4
         with:
           path: |
             node_modules/.cache
@@ -61,26 +80,23 @@ jobs:
         env:
           NODE_ENV: 'production'
           DEPLOY_NAME: '${{ github.event.pull_request.number }}'
-          DECI_CUSTOM_DOMAIN: '${{ github.event.pull_request.number }}.staging.decipad.com'
+          DECI_CUSTOM_DOMAIN: '${{ github.event.pull_request.number }}.decipadstaging.com'
           DECI_ZONE_ID: '${{secrets.DECI_DEV_ZONE_ID}}'
           DECI_CERTIFICATE_ARN: '${{secrets.DECI_DEV_CERTIFICATE_ARN}}'
-          SENTRY_DSN: '${{secrets.SENTRY_DSN}}'
-          SENTRY_ORG: '${{secrets.SENTRY_ORG}}'
-          SENTRY_PROJECT: '${{secrets.SENTRY_PROJECT}}'
-          SENTRY_AUTH_TOKEN: '${{secrets.SENTRY_AUTH_TOKEN}}'
-          SENTRY_ENVIRONMENT: 'development'
           VITE_ANALYTICS_WRITE_KEY: '${{secrets.DEV_ANALYTICS_WRITE_KEY}}'
-          NEXTAUTH_URL: 'https://${{ github.event.pull_request.number }}.staging.decipad.com/api/auth'
+          NEXTAUTH_URL: 'https://${{ github.event.pull_request.number }}.decipadstaging.com/api/auth'
           GITHUB_CLIENT_ID: '${{secrets.DECI_GITHUB_CLIENT_ID}}'
           GITHUB_CLIENT_SECRET: '${{secrets.DECI_GITHUB_CLIENT_SECRET}}'
           JWT_SECRET: '${{secrets.JWT_SECRET}}'
           OPENAI_API_KEY: '${{secrets.OPENAI_API_KEY}}'
-          DECI_SES_ACCESS_KEY_ID: '${{secrets.DECI_SES_ACCESS_KEY_ID}}'
-          DECI_SES_SECRET_ACCESS_KEY: '${{secrets.DECI_SES_SECRET_ACCESS_KEY}}'
+          GIPHY_API_KEY: '${{secrets.GIPHY_API_KEY}}'
+          UNSPLASH_API_KEY: '${{secrets.UNSPLASH_API_KEY}}'
+          REPLICATE_API_KEY: '${{secrets.REPLICATE_API_KEY}}'
+          SENDGRID_API_KEY: '${{secrets.SENDGRID_API_KEY}}'
           DECI_INVITE_EXPIRATION_SECONDS: '${{secrets.DECI_INVITE_EXPIRATION_SECONDS}}'
           DECI_KEY_VALIDATION_EXPIRATION_SECONDS: '${{secrets.DECI_KEY_VALIDATION_EXPIRATION_SECONDS}}'
           DECI_FROM_EMAIL_ADDRESS: '${{secrets.DECI_FROM_EMAIL_ADDRESS}}'
-          DECI_APP_URL_BASE: 'https://${{ github.event.pull_request.number }}.staging.decipad.com'
+          DECI_APP_URL_BASE: 'https://${{ github.event.pull_request.number }}.decipadstaging.com'
           DECI_S3_ENDPOINT: 's3.eu-west-2.amazonaws.com'
           DECI_S3_ACCESS_KEY_ID: '${{secrets.DECI_S3_ACCESS_KEY_ID}}'
           DECI_S3_SECRET_ACCESS_KEY: '${{secrets.DECI_S3_SECRET_ACCESS_KEY}}'
@@ -101,14 +117,16 @@ jobs:
           STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
           STRIPE_SECRET_KEY: '${{secrets.DEV_STRIPE_SECRET_KEY}}'
           STRIPE_EXTRA_CREDITS_PRODUCT_ID: '${{secrets.DEV_STRIPE_EXTRA_CREDITS_PRODUCT_ID}}'
+          STRIPE_SUBSCRIPTIONS_PRODUCT_ID: '${{secrets.DEV_STRIPE_SUBSCRIPTIONS_PRODUCT_ID}}'
           STRIPE_WEBHOOK_SECRET: '${{secrets.DEV_STRIPE_WEBHOOK_SECRET}}'
           GIT_COMMIT_HASH: '${{github.sha}}'
-          VITE_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
           VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
           VITE_STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
-          VITE_MAX_CREDITS_FREE: '${{secrets.DECI_MAX_CREDITS_FREE}}'
-          VITE_MAX_CREDITS_PRO: '${{secrets.DECI_MAX_CREDITS_PRO}}'
-          NOTION_TOKEN: '${{secrets.NOTION_TOKEN}}'
+          NOTION_CLIENT_ID: '${{secrets.NOTION_CLIENT_ID}}'
+          NOTION_CLIENT_SECRET: '${{secrets.NOTION_SECRET}}'
+          WORKSPACE_PRO_PLAN: '${{secrets.WORKSPACE_PRO_PLAN}}'
+          WORKSPACE_FREE_PLAN: '${{secrets.WORKSPACE_FREE_PLAN}}'
+          WORKSPACE_FREE_PLAN_NAME: '${{secrets.WORKSPACE_FREE_PLAN_NAME}}'
           DISCORD_FEEDBACK_CHANNEL_TOKEN: '${{secrets.DISCORD_FEEDBACK_CHANNEL_TOKEN}}'
           DISCORD_FEEDBACK_CHANNEL_ID: '${{secrets.DISCORD_FEEDBACK_CHANNEL_ID}}'
           DEBUG: '@decipad/backend-notebook-assistant,@decipad/backend-notebook-assistan/*t,@decipad/backend-code-assistant,@decipad/notebook-open-api,@decipad/backend-notebook,@decipad/backend-search'
@@ -125,13 +143,13 @@ jobs:
           yarn deploy:pr
           scripts/push-sam.sh
 
-      - name: Update AI indexes
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.DEV_AWS_ACCESS_KEY }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.DEV_AWS_SECRET_ACCESS_KEY }}
-          AWS_REGION: eu-west-2
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: yarn update_ai_indexes DecipadBackendStaging${{ github.event.pull_request.number }}
+      # - name: Update AI indexes
+      #   env:
+      #     AWS_ACCESS_KEY_ID: ${{ secrets.DEV_AWS_ACCESS_KEY }}
+      #     AWS_SECRET_ACCESS_KEY: ${{ secrets.DEV_AWS_SECRET_ACCESS_KEY }}
+      #     AWS_REGION: eu-west-2
+      #     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      #   run: yarn update_ai_indexes DecipadBackendStaging${{ github.event.pull_request.number }}
 
   #### Notify
 
@@ -146,7 +164,7 @@ jobs:
         uses: decipad/discord-webhook@v5
         with:
           title: "${{ needs.deploy.result == 'success' && '💚' || needs.deploy.result == 'cancelled' &&  '🗑️' || '🔴'}} Deploy PR #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }}"
-          description: 'https://${{  github.event.pull_request.number  }}.staging.decipad.com'
+          description: 'https://${{  github.event.pull_request.number  }}.decipadstaging.com'
           github-token: ${{ secrets.github_token }}
           avatar-url: "https://singlecolorimage.com/get/${{ needs.deploy.result == 'failure' && 'f6dae1' || 'd2ec7b' }}/100x100"
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}

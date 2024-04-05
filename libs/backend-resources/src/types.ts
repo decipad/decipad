@@ -1,5 +1,8 @@
-import { ConcreteRecord, DataTable, User } from '@decipad/backendtypes';
-import { GraphqlContext, PermissionType } from '@decipad/graphqlserver-types';
+import type { ConcreteRecord, DataTable, User } from '@decipad/backendtypes';
+import type {
+  GraphqlContext,
+  PermissionType,
+} from '@decipad/graphqlserver-types';
 
 export type BackendResourceDef<DataTableType extends ConcreteRecord> = {
   name: string;
@@ -26,6 +29,7 @@ export type BackendResource = {
     recordId?: string;
     resourceIds?: string[];
     minimumPermissionType: PermissionType;
+    ignorePadPublic?: boolean;
   }) => Promise<AuthorizedResult>;
   getResourceIds: (recordId: string) => Promise<string[]>;
 };

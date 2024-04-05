@@ -1,10 +1,11 @@
 import invariant from 'tiny-invariant';
-import { TOperation } from '@udecode/plate-common';
+import type { TOperation } from '@udecode/plate-common';
 import { captureException } from '@sentry/browser';
-import { SharedType } from '../model';
+import stringify from 'json-stringify-safe';
+import type { SharedType } from '../model';
 import node from './node';
 import text from './text';
-import { ApplyFunc, OpMapper } from './types';
+import type { ApplyFunc, OpMapper } from './types';
 
 const nullOp: ApplyFunc = (doc: SharedType) => doc;
 
@@ -53,12 +54,19 @@ export default function applySlateOps(
           // eslint-disable-next-line no-console
           console.error(
             'Error applying slate op',
-            op,
-            (err as Error).message,
-            (err as Error).stack,
-            err
+            stringify(op),
+            'to',
+            stringify(sharedType.toJSON())
           );
-          captureException(err);
+          // eslint-disable-next-line no-console
+          console.error(err);
+          captureException(err, {
+            data: {
+              op,
+              sharedType: sharedType.toJSON(),
+              origin,
+            },
+          });
         }
       });
     }, origin);

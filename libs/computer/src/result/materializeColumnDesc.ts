@@ -1,17 +1,19 @@
+// eslint-disable-next-line no-restricted-imports
+import { buildResult } from '@decipad/language';
 import { all } from '@decipad/generator-utils';
-import { ColumnDesc, MaterializedColumnDesc } from '../types';
+import type { ColumnDesc, MaterializedColumnDesc } from '../types';
 
 export const materializeColumnDesc = async (
   columnDesc: ColumnDesc
 ): Promise<MaterializedColumnDesc> => {
   return {
     ...columnDesc,
-    result: {
-      type: {
+    result: buildResult(
+      {
         ...columnDesc.result.type,
         kind: 'materialized-column',
       },
-      value: await all(columnDesc.result.value()),
-    },
+      await all(columnDesc.result.value())
+    ),
   };
 };

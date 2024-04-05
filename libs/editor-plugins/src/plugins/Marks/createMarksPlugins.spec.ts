@@ -1,18 +1,18 @@
+import type { MyEditor, MyPlatePlugin } from '@decipad/editor-types';
 import {
-  createTPlateEditor,
+  createMyPlateEditor,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
-  MyEditor,
-  MyPlatePlugin,
 } from '@decipad/editor-types';
-import { createMarksPlugins, StrictPlugin } from './createMarksPlugins';
+import type { StrictPlugin } from './createMarksPlugins';
+import { createMarksPlugins } from './createMarksPlugins';
 
 describe('Ctrl+b', () => {
   let editor: MyEditor;
   let plugins: MyPlatePlugin[];
   beforeEach(() => {
     plugins = createMarksPlugins();
-    editor = createTPlateEditor({
+    editor = createMyPlateEditor({
       plugins,
     });
   });

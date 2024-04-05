@@ -1,9 +1,6 @@
-import {
-  createTPluginFactory,
-  MyGenericEditor,
-  MyKeyboardHandler,
-} from '@decipad/editor-types';
-import { Value } from '@udecode/plate-common';
+import type { MyGenericEditor, MyKeyboardHandler } from '@decipad/editor-types';
+import { createMyPluginFactory } from '@decipad/editor-types';
+import type { Value } from '@udecode/plate-common';
 
 type OnKeyDownFactoryArgs<TV extends Value, TE extends MyGenericEditor<TV>> = {
   name: string;
@@ -17,7 +14,7 @@ export const createOnKeyDownPluginFactory = <
   name,
   plugin,
 }: OnKeyDownFactoryArgs<TV, TE>) =>
-  createTPluginFactory<object, TV, TE>({
+  createMyPluginFactory<object, TV, TE>({
     key: name,
     handlers: {
       onKeyDown: plugin,

@@ -1,18 +1,27 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { ColumnDesc, materializeColumnDesc } from '@decipad/remote-computer';
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
-import { DropdownElement, useTPlateEditorRef } from '@decipad/editor-types';
+import {
+  type ColumnDesc,
+  type MaterializedColumnDesc,
+  buildResult,
+  materializeColumnDesc,
+} from '@decipad/remote-computer';
+import {
+  useNodePath,
+  useGlobalParentNode,
+  usePathMutatorCallback,
+} from '@decipad/editor-hooks';
+import { DropdownElement, useMyEditorRef } from '@decipad/editor-types';
 import { formatResultPreview } from '@decipad/format';
 import {
+  CategoriesContext,
   EditorChangeContext,
   useComputer,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { useResolved } from '@decipad/react-utils';
-import { SelectItems, icons } from '@decipad/ui';
+import { icons, SelectItems } from '@decipad/ui';
 import { dequal } from '@decipad/utils';
-import { insertText, nanoid } from '@udecode/plate-common';
-import { MaterializedColumnDesc } from 'libs/computer/src/types';
+import { insertText, isElement, nanoid } from '@udecode/plate-common';
 import uniqBy from 'lodash.uniqby';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { combineLatestWith, concat, distinctUntilChanged, map, of } from 'rxjs';
@@ -28,12 +37,13 @@ interface UseDropdownResult {
 }
 
 export const useDropdown = (element: DropdownElement): UseDropdownResult => {
-  const editor = useTPlateEditorRef();
+  const editor = useMyEditorRef();
   const computer = useComputer();
   const editorChanges = useContext(EditorChangeContext);
   const path = useNodePath(element);
   const readOnly = useIsEditorReadOnly();
   const userEvents = useContext(ClientEventsContext);
+  const parent = useGlobalParentNode(element);
 
   const preSelectedOptionText = element.children[0].text;
   const preSelectedBlockId = element.options.find(
@@ -241,10 +251,9 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
               ...colValues.result.value.map((v) => ({
                 group: 'Values',
                 blockId: v?.toString(),
-                item: formatResultPreview({
-                  value: v,
-                  type: colValues.result.type.cellType,
-                }),
+                item: formatResultPreview(
+                  buildResult(colValues.result.type.cellType, v, false)
+                ),
               })),
             ],
             'item'
@@ -252,6 +261,18 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
         : []),
     ];
   }, [element.selectedColumn, materializedColumns]);
+
+  // sync options to context
+  const categories = useContext(CategoriesContext);
+  useEffect(() => {
+    const newOptions = element.options;
+    if (
+      isElement(parent) &&
+      !dequal(categories.store.get(parent.id), newOptions)
+    ) {
+      categories.set(parent.id, newOptions);
+    }
+  }, [categories, element.id, element.options, parent]);
 
   return {
     dropdownOpen,

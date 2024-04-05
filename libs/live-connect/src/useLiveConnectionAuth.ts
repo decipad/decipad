@@ -1,18 +1,19 @@
 import { useCallback, useContext } from 'react';
 import type { Context } from 'react';
 import { useToast } from '@decipad/toast';
-import { useTEditorRef } from '@decipad/editor-types';
+import { useMyEditorRef } from '@decipad/editor-types';
 import type { ImportElementSource } from '@decipad/editor-types';
-import type {
-  ExternalDataSource,
-  ExternalDataSourcesContextValue,
-} from '@decipad/interfaces';
-import { PromiseOrType } from '@decipad/utils';
+import type { ExternalDataSourcesContextValue } from '@decipad/interfaces';
+import type { PromiseOrType } from '@decipad/utils';
+import type { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 
 interface UseLiveConnectionAuthProps {
+  notebookId: string;
   provider?: ImportElementSource;
   externalId: string;
-  beforeAuthenticate: (source: ExternalDataSource) => PromiseOrType<void>;
+  beforeAuthenticate: (
+    source: ExternalDataSourceFragmentFragment
+  ) => PromiseOrType<void>;
   context: Context<ExternalDataSourcesContextValue>;
 }
 
@@ -20,8 +21,8 @@ interface LiveConnectionAuthResult {
   authenticate: () => void;
 }
 
-const authUrl = (source: ExternalDataSource): URL => {
-  const url = new URL(source.authUrl);
+const authUrl = (source: ExternalDataSourceFragmentFragment): URL => {
+  const url = new URL(source.authUrl!);
   url.searchParams.set('redirect_uri', window.location.href);
   return url;
 };
@@ -33,7 +34,7 @@ export const useLiveConnectionAuth = ({
   context,
 }: UseLiveConnectionAuthProps): LiveConnectionAuthResult => {
   const { externalDataSources, createExternalDataSource } = useContext(context);
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
 
   const toast = useToast();
   const authenticate = useCallback(async () => {
@@ -42,7 +43,7 @@ export const useLiveConnectionAuth = ({
         return;
       }
       const sources = externalDataSources;
-      let source: ExternalDataSource | undefined = sources.find(
+      let source: ExternalDataSourceFragmentFragment | undefined = sources.find(
         (s) => s.provider === provider && s.keys.length > 0
       );
       if (!source) {

@@ -1,16 +1,14 @@
-import {
+import type {
   DataViewHeader,
   MyEditor,
   TableCellElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { useDragNode } from '@udecode/plate-dnd';
-import { getEmptyImage } from '@decipad/editor-utils';
+import { getEmptyImage } from '@decipad/ui';
 import { useContext, useMemo } from 'react';
-import {
-  TableDndContext,
-  GoodToDragColumns,
-} from '../contexts/TableDndContext';
+import type { GoodToDragColumns } from '../contexts/TableDndContext';
+import { TableDndContext } from '../contexts/TableDndContext';
 
 export const useDragColumn = (
   editor: MyEditor,

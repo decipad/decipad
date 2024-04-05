@@ -1,20 +1,21 @@
+import type { MyElement } from '@decipad/editor-types';
 import {
-  createTPlateEditor,
+  createMyPlateEditor,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_LIC,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
   markKinds,
-  MyElement,
 } from '@decipad/editor-types';
-import { normalizeEditor, TEditor } from '@udecode/plate-common';
+import type { TEditor } from '@udecode/plate-common';
+import { normalizeEditor } from '@udecode/plate-common';
 import { createNormalizeRichTextBlockPlugin } from './createNormalizeRichTextBlockPlugin';
 import { createLinkPlugin } from '../Link/index';
 import { upsertLink } from '@udecode/plate-link';
 
 let editor: TEditor;
 beforeEach(() => {
-  editor = createTPlateEditor({
+  editor = createMyPlateEditor({
     plugins: [createNormalizeRichTextBlockPlugin(), createLinkPlugin() as any],
   });
 });

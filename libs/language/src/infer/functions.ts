@@ -1,20 +1,23 @@
 import pSeries from 'p-series';
-import { PromiseOrType, getDefined, zip } from '@decipad/utils';
+import type { PromiseOrType } from '@decipad/utils';
+import { getDefined, zip } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
+import type { Type, AST } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import {
   buildType as t,
   InferError,
-  Type,
   typeIsPending,
-  AST,
 } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { callBuiltinFunctor } from '@decipad/language-builtins';
 import { inferExpression, inferStatement } from '.';
-import { Realm } from '..';
-import { getIdentifierString, getOfType } from '../utils';
-import { Context, logRetrievedFunctionName } from './context';
+import type { Realm } from '..';
+import { getIdentifierString } from '../utils';
+import type { Context } from './context';
+import { logRetrievedFunctionName } from './context';
 import { isPrevious } from '../utils/isPrevious';
+import { getOfType } from '../parser/getOfType';
 
 export function inferFunctionDefinition(
   ctx: Context,
@@ -25,8 +28,38 @@ export function inferFunctionDefinition(
 
   ctx.functionDefinitions.set(fName, statement);
 
-  return t.functionPlaceholder(fName, args.args.length, ctx.stack.depth);
+  return t.functionPlaceholder(
+    fName,
+    args.args.map((a) => a.args[0]),
+    getOfType('block', statement.args[2]),
+    ctx.stack.depth
+  );
 }
+
+export const internalInferFunction = async (
+  realm: Realm,
+  funcBody: AST.Block,
+  argNames: string[],
+  args: Type[],
+  depth = 0
+) => {
+  const { inferContext: ctx } = realm;
+  return ctx.scopedToDepth(depth, async () =>
+    ctx.stack.withPush(async () => {
+      for (const [argDef, arg] of zip(argNames, args)) {
+        ctx.stack.set(argDef, arg);
+      }
+
+      let returned;
+      for (const statement of funcBody.args) {
+        // eslint-disable-next-line no-await-in-loop
+        returned = await inferStatement(realm, statement);
+      }
+
+      return getDefined(returned, 'panic: function did not return');
+    })
+  );
+};
 
 export const inferFunction = async (
   realm: Realm,
@@ -34,33 +67,22 @@ export const inferFunction = async (
   givenArguments: Type[],
   depth = 0
 ): Promise<Type> => {
-  const { inferContext: ctx } = realm;
-  return ctx.scopedToDepth(depth, async () =>
-    ctx.stack.withPush(async () => {
-      const [fName, fArgs, fBody] = func.args;
+  const [fName, fArgs, fBody] = func.args;
+  if (givenArguments.length !== fArgs.args.length) {
+    const error = InferError.expectedArgCount(
+      getIdentifierString(fName),
+      fArgs.args.length,
+      givenArguments.length
+    );
 
-      if (givenArguments.length !== fArgs.args.length) {
-        const error = InferError.expectedArgCount(
-          getIdentifierString(fName),
-          fArgs.args.length,
-          givenArguments.length
-        );
-
-        return t.impossible(error);
-      }
-
-      for (const [argDef, arg] of zip(fArgs.args, givenArguments)) {
-        ctx.stack.set(getIdentifierString(argDef), arg);
-      }
-
-      let returned;
-      for (const statement of fBody.args) {
-        // eslint-disable-next-line no-await-in-loop
-        returned = await inferStatement(realm, statement);
-      }
-
-      return getDefined(returned, 'panic: function did not return');
-    })
+    return t.impossible(error);
+  }
+  return internalInferFunction(
+    realm,
+    fBody,
+    fArgs.args.map((a) => getIdentifierString(a)),
+    givenArguments,
+    depth
   );
 };
 
@@ -106,6 +128,7 @@ const continueInferFunctionCall = async (
 const guardFunctionCallInfer = (
   realm: Realm,
   expr: AST.FunctionCall
+  // eslint-disable-next-line @typescript-eslint/promise-function-async
 ): Promise<Type> => {
   const fName = getIdentifierString(expr.args[0]);
   const { inferContext: ctx } = realm;

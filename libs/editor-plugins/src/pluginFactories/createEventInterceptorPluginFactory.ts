@@ -1,8 +1,5 @@
-import {
-  createTPluginFactory,
-  EventInterceptor,
-  MyElement,
-} from '@decipad/editor-types';
+import type { EventInterceptor, MyElement } from '@decipad/editor-types';
+import { createMyPluginFactory } from '@decipad/editor-types';
 
 interface EventInterceptorPluginProps {
   name: string;
@@ -20,7 +17,7 @@ export const createEventInterceptorPluginFactory = ({
   elementTypes,
   interceptor,
 }: EventInterceptorPluginProps) => {
-  return createTPluginFactory({
+  return createMyPluginFactory({
     key: name,
     withOverrides: (editor) => {
       const prevInterceptor = editor.interceptEvent ?? (() => false);

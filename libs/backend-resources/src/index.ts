@@ -1,11 +1,11 @@
-import { ConcreteRecord } from '@decipad/backendtypes';
+import type { ConcreteRecord } from '@decipad/backendtypes';
 import { expectAuthorized } from '@decipad/services/authorization';
 import { getDefined } from '@decipad/utils';
 import Boom from '@hapi/boom';
 import { ForbiddenError } from 'apollo-server-lambda';
 import { isAuthorizedGraphql } from './graphql';
 import * as resources from './resources';
-import { BackendResource, BackendResourceDef } from './types';
+import type { BackendResource, BackendResourceDef } from './types';
 
 export const resource = <TData extends ConcreteRecord>(
   name: keyof typeof resources
@@ -88,6 +88,7 @@ export const resource = <TData extends ConcreteRecord>(
       recordId,
       resourceIds: _resourceIds = [],
       minimumPermissionType,
+      ignorePadPublic,
     }) {
       const resourceIds = [..._resourceIds];
       if (recordId) {
@@ -103,7 +104,8 @@ export const resource = <TData extends ConcreteRecord>(
       const { user, permissionType } = await isAuthorizedGraphql(
         resourceIds,
         context,
-        minimumPermissionType
+        minimumPermissionType,
+        ignorePadPublic
       );
       if (!permissionType) {
         throw new ForbiddenError('Forbidden');

@@ -1,7 +1,8 @@
-import { MyElement, useTEditorRef } from '@decipad/editor-types';
+import type { MyElement } from '@decipad/editor-types';
+import { useMyEditorRef } from '@decipad/editor-types';
 import { focusAndSetSelection } from '@decipad/editor-utils';
 import { useSelection } from '@decipad/editor-hooks';
-import { ShadowCalcReference } from '@decipad/react-contexts';
+import type { ShadowCalcReference } from '@decipad/react-contexts';
 import { findNodePath } from '@udecode/plate-common';
 import { useEffect, useState } from 'react';
 import { useSelected } from 'slate-react';
@@ -22,7 +23,7 @@ export const useFocusControl = (
   const [focusState, setFocusState] = useState<FocusStatus>(FocusStatus.None);
 
   const useWatchTeleported = (elementId: string, element: MyElement) => {
-    const editor = useTEditorRef();
+    const editor = useMyEditorRef();
     const selection = useSelection();
     const selected = useSelected();
 

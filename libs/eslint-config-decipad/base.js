@@ -62,8 +62,11 @@ module.exports = {
     'no-cond-assign': ['error', 'except-parens'],
     'no-continue': 'off',
     'no-case-declarations': 'off',
+    'no-void': 'off',
 
     '@typescript-eslint/no-unused-vars': 'off', // or "@typescript-eslint/no-unused-vars": "off",
+    '@typescript-eslint/no-useless-constructor': 'off',
+    '@typescript-eslint/consistent-type-imports': 'error',
     'unused-imports/no-unused-imports': 'error',
     'unused-imports/no-unused-vars': [
       'warn',

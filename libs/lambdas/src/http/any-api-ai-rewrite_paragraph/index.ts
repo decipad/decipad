@@ -3,7 +3,7 @@ import Boom from '@hapi/boom';
 import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import handle from '../handle';
-import { Completion } from 'openai/resources';
+import type { Completion } from 'openai/resources';
 
 const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
@@ -55,7 +55,7 @@ export const handler = handle(async (event) => {
 
   try {
     completion = await openai.completions.create({
-      model: 'text-davinci-003',
+      model: 'gpt-3.5-turbo-instruct',
       prompt,
       temperature: 0.75,
       max_tokens: 300,

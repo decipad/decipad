@@ -1,12 +1,12 @@
-import { Page, expect, test } from './manager/decipad-tests';
+import type { Page } from './manager/decipad-tests';
+import { expect, test } from './manager/decipad-tests';
 import {
   codePlaceholders,
   getClearText,
   Timeouts,
   snapshot,
 } from '../utils/src';
-
-import { createWithSlashCommand } from '../utils/page/Block';
+import { ControlPlus } from '../utils/page/Editor';
 
 const executeCode = (page: Page, sourcecode: string, x: number) =>
   test.step(`Executing ${x}`, async () => {
@@ -112,12 +112,15 @@ test('Make sure our js code templates work', async ({ testUser }) => {
 });
 
 test('More JS codeblock checks', async ({ testUser }) => {
-  const { page } = testUser;
+  const { page, notebook } = testUser;
 
   let generatedVarName: string;
 
   await test.step('Create a variable', async () => {
-    await page.getByTestId('paragraph-content').last().click();
+    await notebook.waitForEditorToLoad();
+    await notebook.focusOnBody();
+    await notebook.selectLastParagraph();
+    await page.keyboard.press('Enter');
     await page.keyboard.press('=');
 
     await page
@@ -188,12 +191,12 @@ test('screenshots the import menu', async ({ testUser }) => {
 test('Checks the ability to change the unit of a response', async ({
   testUser,
 }) => {
-  const { page } = testUser;
+  const { page, notebook } = testUser;
   const allSources = codePlaceholders;
   expect(allSources.length).toBeGreaterThan(0);
 
-  await createWithSlashCommand(page, '/integrations');
-  await page.getByTestId('select-integration:Code').click();
+  await notebook.addBlockSlashCommand('open-integration');
+  await await page.getByTestId('select-integration:Code').click();
 
   // First line of the CodeMirror
   await page
@@ -232,4 +235,211 @@ test('Checks the ability to change the unit of a response', async ({
   await page.getByTestId('integration-modal-continue').click();
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.liveBlockDelay);
+});
+
+test('Check sql integrations is working correctly', async ({ testUser }) => {
+  let notebookURL: string;
+
+  await test.step('create integration', async () => {
+    await testUser.notebook.addBlock('open-integration');
+    notebookURL = testUser.page.url();
+    await testUser.page.getByTestId('select-integration:SQL').click();
+    await testUser.page.getByText('Add SQL Connection').click();
+    await testUser.page.getByRole('menuitem', { name: /SQL/ }).click();
+    await testUser.page
+      .getByRole('button', { name: 'Add a New Connection' })
+      .waitFor();
+    await testUser.page
+      .getByRole('button', { name: 'Add a New Connection' })
+      .click();
+    await testUser.page
+      .getByPlaceholder('SQL #')
+      .fill('Planet Scale Intergration');
+    await testUser.page
+      .getByPlaceholder('mysql://user:password@host.')
+      .fill(process.env.TEST_DATABASE!);
+
+    await testUser.page
+      .getByRole('button', { name: 'Test Connection' })
+      .click();
+    await expect(testUser.page.getByText('Connection Worked')).toBeVisible();
+    await testUser.page.getByTestId('add-conn-button').click();
+    await expect(
+      testUser.page.getByText('Successfully added connection').first(),
+      'Adding SQL connection success message didnt show up'
+    ).toBeVisible();
+  });
+
+  await test.step('write query', async () => {
+    await testUser.page.goto(notebookURL);
+    await testUser.notebook.waitForEditorToLoad();
+    await testUser.notebook.addBlock('open-integration');
+    await testUser.page.getByTestId('select-integration:SQL').click();
+    await testUser.page.getByText('Add SQL Connection').click();
+    await testUser.page.getByText('Planet Scale Intergration').first().click();
+    await testUser.page.getByTestId('code-mirror').click();
+
+    await testUser.page
+      .getByRole('textbox')
+      .fill('select text, number from e2e_test_data_table;');
+    await testUser.page.getByRole('button', { name: 'Play Run' }).click();
+    await testUser.page.getByRole('tab', { name: 'Preview' }).click();
+  });
+
+  await test.step('check table data', async () => {
+    await Promise.all([
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^1$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^one$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^10$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^ten$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^11$/ })
+      ).toBeHidden(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^eleven$/ })
+      ).toBeHidden(),
+      expect(
+        testUser.page.getByText('15 rows, previewing rows 1 to 10')
+      ).toBeVisible(),
+    ]);
+
+    testUser.page.getByRole('button', { name: 'Go to page' }).nth(1).click();
+
+    await Promise.all([
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^1$/ })
+      ).toBeHidden(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^one$/ })
+      ).toBeHidden(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^11$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^eleven$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^15$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.locator('div').filter({ hasText: /^fifteen$/ })
+      ).toBeVisible(),
+      expect(
+        testUser.page.getByText('15 rows, previewing rows 11 to 15')
+      ).toBeVisible(),
+    ]);
+  });
+});
+
+test('Checks copy link to block integrations', async ({ testUser }) => {
+  const { page, notebook, workspace } = testUser;
+  const SourceName = 'Source';
+  const SourceValue = '$400';
+  let SourceNotebookURL: string;
+  let IntegrationNotebookURL: string;
+
+  await test.step('create source variable and get its url reference', async () => {
+    SourceNotebookURL = await notebook.publishNotebook();
+    await notebook.focusOnBody();
+    await notebook.addFormula(SourceName, SourceValue);
+    await notebook.copyBlockReference(0);
+  });
+
+  await test.step('checks can add reference to formula in another notebook', async () => {
+    await page.getByTestId('go-to-workspace').click();
+    await workspace.createNewNotebook();
+    await testUser.aiAssistant.closePannel();
+    await notebook.waitForEditorToLoad();
+    IntegrationNotebookURL = page.url();
+    await notebook.selectLastParagraph();
+    await ControlPlus(testUser.page, 'V');
+    await page.getByText('Decipad notebook Integration').click();
+    await expect(async () => {
+      await expect(
+        page.getByTestId('live-code').getByTestId('loading-animation').first()
+      ).toBeHidden();
+    }).toPass({
+      timeout: 1000,
+    });
+    await page
+      .getByTestId('integration-block')
+      .filter({ hasText: /Variable/ })
+      .getByTestId('segment-button-trigger')
+      .click();
+    await expect(page.getByText(SourceValue)).toBeVisible();
+  });
+
+  await test.step('checks we can update original reference and it propagates', async () => {
+    await page.goto(SourceNotebookURL);
+    await notebook.waitForEditorToLoad();
+
+    await notebook.focusOnBody();
+    await page
+      .getByTestId('code-line-expression')
+      .getByText(SourceValue)
+      .dblclick();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
+    await page.keyboard.press('Delete');
+    await page.keyboard.type('500');
+    await notebook.publishNotebookChanges();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.syncDelay);
+    await page.goto(IntegrationNotebookURL);
+    await testUser.aiAssistant.closePannel();
+    await notebook.waitForEditorToLoad();
+
+    await notebook.focusOnBody();
+    await expect(async () => {
+      await expect(
+        page.getByTestId('live-code').getByTestId('loading-animation').first()
+      ).toBeHidden();
+    }).toPass({
+      timeout: 1000,
+    });
+    await page
+      .getByTestId('integration-block')
+      .filter({ hasText: /Variable/ })
+      .getByTestId('segment-button-trigger')
+      .click();
+    await expect(page.getByText('$500')).toBeVisible();
+  });
+
+  await test.step('checks connection doesnt have retry error after notebook refresh', async () => {
+    await page.reload();
+    await testUser.aiAssistant.closePannel();
+    await notebook.waitForEditorToLoad();
+    await expect(async () => {
+      await expect(
+        page.getByTestId('live-code').getByTestId('loading-animation').first()
+      ).toBeHidden();
+    }).toPass({
+      timeout: 1000,
+    });
+    await notebook.focusOnBody();
+    await page
+      .getByTestId('integration-block')
+      .filter({ hasText: /Variable/ })
+      .getByTestId('segment-button-trigger')
+      .click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.maxSelectorWaitTime);
+
+    await expect(
+      page.getByTestId('code-line-warning'),
+      'Live connection setup with a retry error'
+    ).toBeHidden();
+    await expect(
+      page.getByText('Retry'),
+      'Live connection setup with a retry error'
+    ).toBeHidden();
+  });
 });

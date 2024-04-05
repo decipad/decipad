@@ -1,8 +1,8 @@
-import {
-  ELEMENT_INTEGRATION,
+import type {
   ImportElementSource,
   IntegrationTypes,
 } from '@decipad/editor-types';
+import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import {
   useCodeConnectionStore,
   useConnectionStore,
@@ -11,6 +11,22 @@ import {
 } from '@decipad/react-contexts';
 import { getDefined } from '@decipad/utils';
 import { nanoid } from 'nanoid';
+
+export function getNotionDbLink(url: string): string | undefined {
+  const parsedUrl = url.match(/notion.so\/.*\?v=/);
+  if (parsedUrl == null || parsedUrl.length !== 1) {
+    return undefined;
+  }
+
+  return parsedUrl[0].slice(
+    'notion.so/'.length,
+    parsedUrl[0].length - '?v='.length
+  );
+}
+
+export function getNotionDataLink(notionDatabaseId: string): string {
+  return `${window.location.origin}/api/externaldatasources/notion/${notionDatabaseId}/data`;
+}
 
 /**
  * Helper function to return the correct new integration,
@@ -65,7 +81,7 @@ export function getNewIntegration(
       const notionStore = useNotionConnectionStore.getState();
       const store = useConnectionStore.getState();
 
-      return {
+      const notionIntegration: IntegrationTypes.IntegrationBlock = {
         id: nanoid(),
         type: ELEMENT_INTEGRATION,
         children: [{ text: varName }],
@@ -74,9 +90,14 @@ export function getNewIntegration(
           type: 'notion',
           latestResult: notionStore.latestResult,
           timeOfLastRun: null,
-          notionUrl: getDefined(notionStore.NotionDatabaseUrl),
+          notionUrl: notionStore.NotionDatabaseUrl!,
+          externalDataId: notionStore.ExternalDataId!,
+          externalDataName: notionStore.ExternalDataName!,
+          databaseName: notionStore.DatabaseName!,
         },
       };
+
+      return notionIntegration;
     }
 
     default: {

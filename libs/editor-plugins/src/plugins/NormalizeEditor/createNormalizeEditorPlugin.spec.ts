@@ -1,5 +1,6 @@
+import type { H1Element, MyElement } from '@decipad/editor-types';
 import {
-  createTPlateEditor,
+  createMyPlateEditor,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
@@ -10,10 +11,9 @@ import {
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
   ELEMENT_UL,
-  H1Element,
-  MyElement,
 } from '@decipad/editor-types';
-import { normalizeEditor, TEditor } from '@udecode/plate-common';
+import type { TEditor } from '@udecode/plate-common';
+import { normalizeEditor } from '@udecode/plate-common';
 import { createNormalizeEditorPlugin } from './createNormalizeEditorPlugin';
 
 const h1Element = () =>
@@ -24,7 +24,7 @@ const h1Element = () =>
 
 let editor: TEditor;
 beforeEach(() => {
-  editor = createTPlateEditor({
+  editor = createMyPlateEditor({
     plugins: [createNormalizeEditorPlugin()],
   });
 });

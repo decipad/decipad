@@ -17,15 +17,16 @@ echo "VITE_SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT}" >> apps/frontend/.env.produ
 echo "VITE_ANALYTICS_WRITE_KEY=${VITE_ANALYTICS_WRITE_KEY:-}" >> apps/frontend/.env.production
 echo "VITE_GOOGLE_SHEETS_KEY=${VITE_GOOGLE_SHEETS_KEY:-}" >> apps/frontend/.env.production
 echo "INTERCOM_SECRET_ID=${INTERCOM_SECRET_ID:-}" >> apps/frontend/.env.production
-echo "VITE_STRIPE_PAYMENT_LINK"=${VITE_STRIPE_PAYMENT_LINK:-} >> apps/frontend/.env.production
 echo "VITE_STRIPE_CUSTOMER_PORTAL_LINK"=${VITE_STRIPE_CUSTOMER_PORTAL_LINK:-} >> apps/frontend/.env.production
 echo "VITE_STRIPE_API_KEY"=${VITE_STRIPE_API_KEY:-} >> apps/frontend/.env.production
-echo "VITE_MAX_CREDITS_PRO"=${VITE_STRIPE_CREDITS_PRO:-} >> apps/frontend/.env.production
-echo "VITE_MAX_CREDITS_FREE"=${VITE_STRIPE_CREDITS_FREE:-} >> apps/frontend/.env.production
+echo "VITE_DECI_APP_URL_BASE"=${DECI_APP_URL_BASE:-} >> apps/frontend/.env.production
 
 echo "Building frontend..."
 yarn build:frontend
 cp -rT dist/apps/frontend/. apps/backend/public
+
+# Removes the sourcemaps/built individual JS files
+rm -r dist/apps/frontend/src 2> /dev/null || true
 
 echo "Building notebook open API manifest..."
 DECI_DOMAIN="$DECI_APP_URL_BASE" nx build backend-notebook
@@ -47,6 +48,22 @@ echo "Clearing sourcemaps..."
 echo "Deploying \"$DEPLOY_NAME\"..."
 mkdir -p tmp/deploy
 cd apps/backend
+
+cd public
+
+set +euo pipefail
+SEARCH_RESULT=`grep -rl "AWS_SECRET"`
+set -euo pipefail
+
+if [ -n "${SEARCH_RESULT:-}" ]; then
+  echo "Found AWS_SECRET in production build"
+  exit 1
+else
+  echo "Success: Did NOT find AWS_SECRET in production build"
+fi
+
+cd ..
+
 arc env staging DECI_APP_URL_BASE "$DECI_APP_URL_BASE"
 arc env staging NEXTAUTH_URL "${DECI_APP_URL_BASE}/api/auth"
 

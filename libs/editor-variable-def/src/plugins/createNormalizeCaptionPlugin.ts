@@ -1,8 +1,7 @@
-import { ELEMENT_CAPTION, MyEditor, MyNodeEntry } from '@decipad/editor-types';
-import {
-  NormalizerReturnValue,
-  createNormalizerPluginFactory,
-} from '@decipad/editor-plugins';
+import type { MyEditor, MyNodeEntry } from '@decipad/editor-types';
+import { ELEMENT_CAPTION } from '@decipad/editor-types';
+import type { NormalizerReturnValue } from '@decipad/editor-plugins';
+import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { normalizeIdentifierElement } from '@decipad/editor-utils';
 import {
   deleteText,
@@ -12,8 +11,31 @@ import {
   isText,
   unwrapNodes,
 } from '@udecode/plate-common';
+import type { RemoteComputer } from '@decipad/remote-computer';
+import type { Path } from 'slate';
+
+/**
+ * Solves the edge case of widgets being in columns or top level.
+ *
+ * As this part of the code is only ran if the identifiers are invalid
+ * IE: Something rather odd has happened.
+ *
+ * It is ok to have weird names such as these to guarantee uniqueness.
+ */
+function getPrefixAndStart(path: Path): [string, number] {
+  const isInColumn = path.length === 3;
+  const topLevelPath = path[0];
+
+  if (isInColumn) {
+    const colPath = path[1];
+    return [`Col${topLevelPath + 1}Slider`, colPath + 1];
+  }
+
+  return ['Slider', topLevelPath + 1];
+}
 
 const normalize =
+  (computer: RemoteComputer) =>
   (editor: MyEditor) =>
   (entry: MyNodeEntry): NormalizerReturnValue => {
     const [node, path] = entry;
@@ -38,12 +60,18 @@ const normalize =
     }
 
     const [text] = getChildren(entry);
-    return normalizeIdentifierElement(editor, text);
+
+    const [name, start] = getPrefixAndStart(path);
+
+    return normalizeIdentifierElement(editor, text, () =>
+      computer.getAvailableIdentifier(name, start, false)
+    );
   };
 
-export const createNormalizeCaptionPlugin = createNormalizerPluginFactory({
-  name: 'NORMALIZE_CAPTION_PLUGIN',
-  elementType: ELEMENT_CAPTION,
-  acceptableElementProperties: ['icon', 'color'],
-  plugin: normalize,
-});
+export const createNormalizeCaptionPlugin = (computer: RemoteComputer) =>
+  createNormalizerPluginFactory({
+    name: 'NORMALIZE_CAPTION_PLUGIN',
+    elementType: ELEMENT_CAPTION,
+    acceptableElementProperties: ['icon', 'color'],
+    plugin: normalize(computer),
+  });

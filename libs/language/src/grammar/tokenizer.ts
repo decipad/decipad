@@ -1,4 +1,5 @@
-import moo, { error, Token } from 'moo';
+import type { Token } from 'moo';
+import moo, { error } from 'moo';
 import { BracketCounter, doSeparateStatement } from './containmentCounting';
 
 export type { Token };
@@ -77,6 +78,11 @@ export const tokenRules = {
     colon: ':',
     comma: ',',
     equalSign: '=',
+
+    delimitedIdentifier: {
+      match: regexHack('`.+`'),
+      value: (splitUp: string) => splitUp.slice(1, splitUp.length - 1),
+    },
 
     andSign: '&&',
     orSign: '||',

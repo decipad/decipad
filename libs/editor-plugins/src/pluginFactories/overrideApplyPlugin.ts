@@ -1,4 +1,5 @@
-import { createTPluginFactory, MyEditor } from '@decipad/editor-types';
+import type { MyEditor } from '@decipad/editor-types';
+import { createMyPluginFactory } from '@decipad/editor-types';
 
 interface CreateOverrideApplyPluginFactoryProps {
   name: string;
@@ -9,7 +10,7 @@ export const createOverrideApplyPluginFactory = ({
   name,
   plugin,
 }: CreateOverrideApplyPluginFactoryProps) =>
-  createTPluginFactory({
+  createMyPluginFactory({
     key: name,
     withOverrides: (editor) => {
       const { apply } = editor;

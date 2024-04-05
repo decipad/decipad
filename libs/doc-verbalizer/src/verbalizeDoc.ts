@@ -1,18 +1,19 @@
 import { isElement } from '@udecode/plate-common';
 import {
+  type RootDocument,
+  type TabElement,
+  type ElementKind,
   type AnyElement,
   type ColumnsElement,
   type MyNode,
   ELEMENT_SMART_REF,
   ELEMENT_COLUMNS,
   ELEMENT_TAB,
-  RootDocument,
-  TabElement,
 } from '../../editor-types/src';
 import { getVerbalizer, getVarnameToId } from './verbalizers';
 import { nodeStringVerbalizer } from './verbalizers/nodeStringVerbalizer';
 import { getNodeString } from './utils/getNodeString';
-import { RemoteComputer } from '@decipad/remote-computer';
+import type { RemoteComputer } from '@decipad/remote-computer';
 import { verbalizeResult } from './verbalizeResult';
 
 export interface VerbalizedElement {
@@ -99,12 +100,27 @@ export const verbalizeElement = (
 
 export const verbalizeDoc = (
   doc: RootDocument,
-  computer: RemoteComputer
+  computer: RemoteComputer,
+  filterElementTypes?: Set<ElementKind>
 ): DocumentVerbalization => {
-  return {
+  const verbalizedObject = {
     document: doc,
     verbalized: doc.children.flatMap((child) =>
       verbalizeElement(child, computer, new Set())
+    ),
+  };
+
+  if (filterElementTypes == null) {
+    return verbalizedObject;
+  }
+
+  filterElementTypes.add('columns');
+  filterElementTypes.add('tab');
+
+  return {
+    ...verbalizedObject,
+    verbalized: verbalizedObject.verbalized.filter((el) =>
+      filterElementTypes.has(el.element.type)
     ),
   };
 };

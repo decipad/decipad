@@ -1,14 +1,14 @@
-import { useTPlateEditorRef } from '@decipad/editor-types';
+import { useMyEditorRef } from '@decipad/editor-types';
 import {
   allowsTextStyling,
   getPathContainingSelection,
 } from '@decipad/editor-utils';
+import type { UseVirtualFloatingOptions } from '@udecode/plate-floating';
 import {
   flip,
   offset,
   useFloatingToolbar,
   useFloatingToolbarState,
-  UseVirtualFloatingOptions,
 } from '@udecode/plate-floating';
 
 const floatingOptions: UseVirtualFloatingOptions = {
@@ -28,7 +28,7 @@ const floatingOptions: UseVirtualFloatingOptions = {
 };
 
 export const useEditorTooltip = () => {
-  const editor = useTPlateEditorRef();
+  const editor = useMyEditorRef();
 
   const floatingToolbarState = useFloatingToolbarState({
     floatingOptions,

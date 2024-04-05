@@ -1,4 +1,5 @@
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import type { Observable } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import {
   combineLatestWith,
   distinctUntilChanged,
@@ -9,23 +10,28 @@ import {
 import { fnQueue } from '@decipad/fnqueue';
 
 // eslint-disable-next-line no-restricted-imports
-import {
+import type {
   AutocompleteName,
   ExternalDataMap,
+  AST,
+  Result,
+  SerializedType,
+  SerializedTypes,
+  Unit,
+} from '@decipad/language';
+// eslint-disable-next-line no-restricted-imports
+import {
   evaluateStatement,
   inferExpression,
   parseExpression,
   parseExpressionOrThrow,
   runCode,
   serializeResult,
-  AST,
-  Result,
-  SerializedType,
-  SerializedTypes,
-  Unit,
   deserializeType,
   materializeOneResult,
   serializeType,
+  buildResult,
+  Unknown,
 } from '@decipad/language';
 import {
   anyMappingToMap,
@@ -50,12 +56,16 @@ import type {
   BlockResult,
   ComputeRequest,
   ComputeRequestWithExternalData,
+  ComputeRequestWithResults,
   ComputerProgram,
   IdentifiedError,
   IdentifiedResult,
   NotebookResults,
   Program,
   ProgramBlock,
+  ColumnDesc,
+  DimensionExplanation,
+  TableDesc,
 } from '../types';
 import {
   getDefinedSymbol,
@@ -73,11 +83,11 @@ import { emptyBlockResultSubject } from './emptyBlockSubject';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from '../topological-sort';
 import { flattenTableDeclarations } from './transformTables';
-import { ColumnDesc, DimensionExplanation, TableDesc } from '../types';
 import { programToComputerProgram } from '../utils/programToComputerProgram';
 import { emptyComputerProgram } from '../utils/emptyComputerProgram';
 import { linearizeType } from 'libs/language-types/src/Dimension';
 import { statementToML } from '../mathML/statementToML';
+import omit from 'lodash.omit';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -102,7 +112,7 @@ export class Computer {
   public latestBlockDependents = new Map<string, string[]>();
 
   // streams
-  private readonly computeRequests = new Subject<ComputeRequest>();
+  private readonly computeRequests = new Subject<ComputeRequestWithResults>();
   private readonly extraProgramBlocks = new BehaviorSubject<
     Map<string, ProgramBlock[]>
   >(new Map());
@@ -115,12 +125,26 @@ export class Computer {
   constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
     if (initialProgram) {
-      this.pushCompute({ program: initialProgram });
+      void this.pushCompute({ program: initialProgram });
     }
   }
 
-  public pushCompute(req: ComputeRequest): void {
-    this.computeRequests.next(req);
+  /**
+   * Push the entire program (all blocks), to the computer.
+   *
+   * @returns a promise to notify you when we are done
+   * processing these results. Often you don't need to await this.
+   * But it's useful.
+   *
+   * @see `BlockProcessor.ts`.
+   */
+  public async pushCompute(req: ComputeRequest): Promise<NotebookResults> {
+    return new Promise<NotebookResults>((resolve) => {
+      this.computeRequests.next({
+        ...req,
+        results: resolve,
+      });
+    });
   }
 
   public pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): void {
@@ -149,13 +173,38 @@ export class Computer {
     this.computeRequests
       .pipe(
         combineLatestWith(this.externalData, this.extraProgramBlocks),
-        map(([{ program, ...computeReq }, externalData, extraBlocks]) => ({
-          ...computeReq,
-          program: [...program, ...[...extraBlocks.values()].flat()],
-          externalData: [...externalData.values()].flat(),
-        })),
+        map(
+          ([
+            { program, results, ...computeReq },
+            externalData,
+            extraBlocks,
+          ]) => ({
+            ...computeReq,
+            program: [...program, ...[...extraBlocks.values()].flat()],
+            externalData: [...externalData.values()].flat(),
+            results,
+          })
+        ),
         // Make sure the new request is actually different
-        distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
+        distinctUntilChanged((prevReq, req) => {
+          const isSameAsLast = dequal(
+            omit(prevReq, ['results']),
+            omit(req, ['results'])
+          );
+
+          //
+          // Side-Effect
+          //
+          // If the current program is the same as the last one,
+          // we must still resolve the promise.
+          // Otherwise it will never resolve.
+          //
+          if (isSameAsLast) {
+            req.results(this.results.getValue());
+          }
+
+          return isSameAsLast;
+        }),
         // Compute me some computes!
         dropWhileComputing(
           async (req) => {
@@ -163,14 +212,21 @@ export class Computer {
             const result = await this.computeRequest(req);
             const fullRequestElapsedTimeMs = Date.now() - start;
             this.stats.pushComputerRequestStat({ fullRequestElapsedTimeMs });
-            return result;
+            return { ...result, results: req.results };
           },
           (pendingCount) => this.flushedSubject.next(pendingCount === 0)
         ),
         switchMap((item) => (item == null ? [] : [item])),
         shareReplay(1)
       )
-      .subscribe((results) => this.resultStreams.pushResults(results));
+      .subscribe(({ results, ...rest }) => {
+        // Typescript cant figure out `blockResults` cannot be null.
+        // see `switchMap` above.
+        const notebookResults = getDefined(rest) as NotebookResults;
+
+        this.resultStreams.pushResults(notebookResults);
+        results(notebookResults);
+      });
   }
 
   getVarBlockId(varName: string) {
@@ -468,16 +524,22 @@ export class Computer {
                 }
                 return b.result.type.columnNames.map(
                   (columnName, columnIndex) => {
-                    const result = {
-                      type: {
+                    const cellType = (extData.type as SerializedTypes.Table)
+                      .columnTypes[columnIndex];
+                    const result = buildResult(
+                      {
                         kind: 'column',
-                        cellType: (extData.type as SerializedTypes.Table)
-                          .columnTypes[columnIndex],
+                        cellType,
+                        indexedBy:
+                          cellType.kind === 'column' ||
+                          cellType.kind === 'materialized-column'
+                            ? cellType.indexedBy
+                            : '',
                       },
-                      value: (extData.value as Result.Result<'table'>['value'])[
+                      (extData.value as Result.Result<'table'>['value'])[
                         columnIndex
-                      ],
-                    } as Result.Result<'column'>;
+                      ]
+                    );
                     const tableName = this.getSymbolDefinedInBlock(b.id);
                     return {
                       tableName: tableName ?? 'unnamed',
@@ -502,17 +564,22 @@ export class Computer {
                 const tableName = getIdentifierString(statement.args[0]);
                 return b.result.type.columnNames.map(
                   (columnName, columnIndex) => {
-                    const result = {
-                      type: {
+                    const cellType = (b.result.type as SerializedTypes.Table)
+                      .columnTypes[columnIndex];
+                    const result = buildResult(
+                      {
                         kind: 'column',
-                        cellType: (
-                          b.result.type as Result.Result<'table'>['type']
-                        ).columnTypes[columnIndex],
+                        cellType,
+                        indexedBy:
+                          cellType.kind === 'column' ||
+                          cellType.kind === 'materialized-column'
+                            ? cellType.indexedBy
+                            : '',
                       },
-                      value: (
-                        b.result.value as Result.Result<'table'>['value']
-                      )[columnIndex],
-                    } as Result.Result<'column'>;
+                      (b.result.value as Result.Result<'table'>['value'])[
+                        columnIndex
+                      ]
+                    );
                     return {
                       tableName,
                       readableTableName,
@@ -663,7 +730,7 @@ export class Computer {
       );
 
       if (type.errorCause) {
-        return { value: null, type: serializeType(type) };
+        return buildResult(serializeType(type), Unknown, false);
       }
 
       try {
@@ -672,10 +739,11 @@ export class Computer {
           expression
         );
 
-        return {
-          value: await value.getData(),
-          type: serializeType(type),
-        };
+        return buildResult(
+          serializeType(type),
+          (await value.getData()) as Result.OneResult,
+          false
+        );
       } catch (err) {
         return {
           value: null,

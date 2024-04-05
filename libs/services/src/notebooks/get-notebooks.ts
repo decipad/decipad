@@ -1,11 +1,16 @@
-import { PadRecord, PagedResult, PageInput, User } from '@decipad/backendtypes';
+import type {
+  PadRecord,
+  PagedResult,
+  PageInput,
+  User,
+} from '@decipad/backendtypes';
 import tables, { paginate } from '@decipad/tables';
 import { byDesc } from '@decipad/utils';
 
 const outputPad = (pad: PadRecord): PadRecord => {
   return {
     ...pad,
-    createdAt: Number(pad.createdAt) * 1000,
+    createdAt: Number(pad.createdAt),
   };
 };
 

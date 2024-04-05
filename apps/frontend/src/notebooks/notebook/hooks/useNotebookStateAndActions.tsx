@@ -1,38 +1,35 @@
-import {
-  ComponentProps,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
-import { BehaviorSubject } from 'rxjs';
-import { DocSyncEditor } from '@decipad/docsync';
+import type { ComponentProps } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import type { BehaviorSubject } from 'rxjs';
+import type { DocSyncEditor } from '@decipad/docsync';
 import { useToast } from '@decipad/toast';
 import { ClientEventsContext } from '@decipad/client-events';
-import { PermissionType as PermissionTypeStr } from 'libs/ui/src/types';
-import {
+import type { PermissionType as PermissionTypeStr } from 'libs/ui/src/types';
+import type {
   GetNotebookByIdQuery,
+  PermissionType,
+} from '@decipad/graphql-client';
+import {
   useCreateOrUpdateNotebookSnapshotMutation,
   useGetNotebookByIdQuery,
-  useSetNotebookPublicMutation,
   useUpdateNotebookIconMutation,
   useAttachFileToNotebookMutation,
   useGetCreateAttachmentFormMutation,
   useSharePadWithEmailMutation,
   useUnsharePadWithUserMutation,
   useUpdatePadPermissionMutation,
-  PermissionType,
   useCreateNotebookSnapshotMutation,
+  useSetNotebookPublishStateMutation,
 } from '@decipad/graphql-client';
-import EditorIcon from '../EditorIcon';
-import { TColorStatus } from '@decipad/ui';
+import type EditorIcon from '../EditorIcon';
+import type { TColorStatus } from '@decipad/ui';
 import {
   isNewNotebook,
   parseIconColorFromIdentifier,
 } from 'apps/frontend/src/utils';
 import { useExternalDataSources } from './useExternalDataSources';
-import { ExternalDataSourcesContextValue } from '@decipad/interfaces';
+import type { ExternalDataSourcesContextValue } from '@decipad/interfaces';
+import { PublishedVersionName } from '@decipad/interfaces';
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 
@@ -103,7 +100,7 @@ interface UseNotebookStateAndActionsResult {
   onCreateSnapshot: () => void;
 }
 
-const SNAPSHOT_NAME = 'Published 1';
+const SNAPSHOT_NAME = PublishedVersionName.Published;
 
 export const useNotebookStateAndActions = ({
   notebookId,
@@ -136,7 +133,7 @@ export const useNotebookStateAndActions = ({
   const hasLocalChanges = useMemo(() => docsync?.hasLocalChanges(), [docsync]);
   const isSavedRemotely = useMemo(() => docsync?.isSavedRemotely(), [docsync]);
   const isReadOnly = useMemo(
-    () => (notebook ? notebook.myPermissionType === 'READ' : false),
+    () => (notebook ? notebook.myPermissionType === 'READ' : true),
     [notebook]
   );
   const isPublic = useMemo(
@@ -151,7 +148,8 @@ export const useNotebookStateAndActions = ({
 
   // ------- remote api -------
   const [, remoteUpdateNotebookIcon] = useUpdateNotebookIconMutation();
-  const [, remoteUpdateNotebookIsPublic] = useSetNotebookPublicMutation();
+  const [, remoteUpdateNotebookPublishState] =
+    useSetNotebookPublishStateMutation();
   const [, shareNotebookWithEmail] = useSharePadWithEmailMutation();
   const [, updatePadPermission] = useUpdatePadPermissionMutation();
   const [, unsharePadWithUser] = useUnsharePadWithUserMutation();
@@ -278,12 +276,12 @@ export const useNotebookStateAndActions = ({
 
   const setNotebookPublic = useCallback(
     async (newIsPublic: boolean) => {
-      await remoteUpdateNotebookIsPublic({
+      await remoteUpdateNotebookPublishState({
         id: notebookId,
-        isPublic: newIsPublic,
+        publishState: newIsPublic ? 'PUBLIC' : 'PRIVATE',
       });
     },
-    [notebookId, remoteUpdateNotebookIsPublic]
+    [notebookId, remoteUpdateNotebookPublishState]
   );
 
   const [isPublishing, setIsPublishing] = useState(false);

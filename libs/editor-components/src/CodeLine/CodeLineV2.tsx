@@ -11,8 +11,7 @@ import {
   ELEMENT_STRUCTURED_VARNAME,
   MyElement,
   PlateComponent,
-  useTEditorRef,
-  useTPlateEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
@@ -22,6 +21,8 @@ import {
 import {
   useEditorController,
   useEnsureValidVariableName,
+  useGeneratedName,
+  useNodePath,
   useNodeText,
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
@@ -36,12 +37,15 @@ import {
   ParagraphFormulaEditor,
   StructuredInputUnits,
   Tooltip,
+  focusMouseEventLocation,
+  shouldResetContentEditable,
 } from '@decipad/ui';
 import {
   findNode,
   findNodePath,
   getNodeString,
   getPreviousNode,
+  insertText,
   useElement,
   useEventEditorSelectors,
 } from '@udecode/plate-common';
@@ -57,10 +61,6 @@ import {
 } from 'react';
 import { useSelected } from 'slate-react';
 import { css } from '@emotion/react';
-import {
-  focusMouseEventLocation,
-  shouldResetContentEditable,
-} from '@decipad/ui/src/molecules/CodeVariableDefinition/CodeVariableDefinition';
 import { DraggableBlock } from '../block-management';
 import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 import { CodeLineTeleport } from './CodeLineTeleport';
@@ -171,7 +171,7 @@ export const CodeLineV2: PlateComponent = ({
   assertElementType(element, ELEMENT_CODE_LINE_V2);
 
   const computer = useComputer();
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const sourceCode = getCodeLineSource(element.children[1]);
 
   useAutoConvertToSmartRef(element);
@@ -323,11 +323,26 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
 
   const [contentEditable, setContentEditable] = useState(false);
   const element = useElement<CodeLineV2Element>(ELEMENT_CODE_LINE_V2);
-  const editor = useTPlateEditorRef();
+  const editor = useMyEditorRef();
   const computer = useComputer();
   const varResult = useContext(VarResultContext);
   const simpleValue = useContext(SimpleValueContext);
   const isReadOnly = useIsEditorReadOnly();
+  const path = useNodePath(props.element);
+
+  const setLabel = useCallback(
+    (newOption: string) => {
+      insertText(editor, newOption, {
+        at: path,
+      });
+    },
+    [editor, path]
+  );
+
+  const { generate, cancel } = useGeneratedName({
+    element: props.element,
+    setLabel,
+  });
 
   const { id: lineId } = element;
   const lineResult = computer.getBlockIdResult$.use(lineId);
@@ -398,6 +413,8 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
               readOnly={isReadOnly}
               onClick={handleCodeVariableDefinitionClick}
               onDragStartInlineResult={handleDragStartInlineResult}
+              onGenerateName={generate}
+              onCancelGenerateName={cancel}
             >
               <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
               {props.children}

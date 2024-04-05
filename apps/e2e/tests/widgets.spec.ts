@@ -1,4 +1,6 @@
-import { expect, test, Page, BrowserContext } from './manager/decipad-tests';
+/* eslint-disable playwright/valid-describe-callback */
+/* eslint-disable playwright/valid-title */
+import { expect, test } from './manager/decipad-tests';
 import {
   clickCell,
   createTable,
@@ -10,41 +12,19 @@ import {
 import {
   createDropdownBelow,
   createToggleBelow,
-  createDateBelow,
   createSliderBelow,
-  createCalculationBlockBelow,
   createResultBelow,
 } from '../utils/page/Block';
 
-import {
-  setUp,
-  focusOnBody,
-  goToPlayground,
-  keyPress,
-  waitForEditorToLoad,
-  waitForNotebookToLoad,
-  ControlPlus,
-} from '../utils/page/Editor';
+import { ControlPlus } from '../utils/page/Editor';
 
 import { Timeouts } from '../utils/src';
 
-test.describe('toggle Widget', () => {
-  test.describe.configure({ mode: 'serial' });
+test('toggle Widget', async ({ testUser }) => {
+  const { page, notebook } = testUser;
 
-  let page: Page;
-
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    await goToPlayground(page);
-    await waitForEditorToLoad(page);
-  });
-
-  test.afterAll(async () => {
-    await page.close();
-  });
-
-  test('can create a toggle', async () => {
-    await focusOnBody(page);
+  await test.step('can create a toggle', async () => {
+    await notebook.focusOnBody();
     await createToggleBelow(page, 'Input2');
     await page.keyboard.press('ArrowRight');
     await expect(page.getByText('Input2')).toBeVisible();
@@ -56,14 +36,14 @@ test.describe('toggle Widget', () => {
     ).toBeVisible();
   });
 
-  test('can turn on toggle', async () => {
+  await test.step('can turn on toggle', async () => {
     const widgetEditor = page.getByTestId('widget-editor');
     await page.getByTestId('toggle-cell-editor').click();
     await expect(widgetEditor.getByRole('checkbox')).toBeChecked();
     await expect(page.getByText('true', { exact: true }).first()).toBeVisible();
   });
 
-  test('can turn off toggle', async () => {
+  await test.step('can turn off toggle', async () => {
     const widgetEditor = page.getByTestId('widget-editor');
     await page.getByTestId('toggle-cell-editor').click();
     await expect(widgetEditor.getByRole('checkbox')).not.toBeChecked();
@@ -73,138 +53,70 @@ test.describe('toggle Widget', () => {
   });
 });
 
-test.describe('Date Widget', () => {
-  test.describe.configure({ mode: 'serial' });
-
-  let page: Page;
-
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    await goToPlayground(page);
-    await waitForEditorToLoad(page);
-  });
-
-  test.afterAll(async () => {
-    await page.close();
-  });
-
-  test('Date Widget', async () => {
-    await keyPress(page, 'ArrowDown');
-    await createDateBelow(page, 'Input3');
-
-    await page.getByTestId('widget-input').click();
-    await page.getByText('Today').click();
-
-    const today = new Date();
-
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    const formattedDate = `${year}-${month}-${day}`;
-
-    await expect(page.getByTestId('widget-input')).toContainText(formattedDate);
-  });
-});
-
-test.describe('date widget read mode', () => {
-  test.describe.configure({ mode: 'serial' });
-
+test('date widget + date widget read mode', async ({
+  testUser,
+  unregisteredUser,
+}) => {
   let sharedPageLocation: string | null;
-  let page: Page;
-  let context: BrowserContext;
-  let incognito: BrowserContext;
-  let incognitoPage: Page;
-  let formattedDate: string;
 
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    context = page.context();
+  const today = new Date();
 
-    await setUp({ page, context });
-    await waitForEditorToLoad(page);
-  });
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  const formattedDate = `${year}-${month}-${day}`;
 
-  test.afterAll(async () => {
-    await page.close();
-  });
+  await test.step('publish notebook with date widget', async () => {
+    await testUser.notebook.addDatePickerWidget('Input3');
 
-  test('adds date widget', async () => {
-    await createDateBelow(page, 'Input3');
+    await testUser.page.getByTestId('widget-input').click();
+    await testUser.page.getByText('Today').click();
 
-    await page.getByTestId('widget-input').click();
-    await page.getByText('Today').click();
+    await expect(
+      testUser.page.getByTestId('date-picker'),
+      'data picker didnt close after selecting today'
+    ).toBeHidden();
+    await expect(
+      testUser.page.getByTestId('widget-input'),
+      'date widget doesnt display todays date after selecting today from the picker'
+    ).toContainText(formattedDate);
 
-    const today = new Date();
-
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    formattedDate = `${year}-${month}-${day}`;
-
-    await expect(page.getByTestId('widget-input')).toContainText(formattedDate);
-  });
-
-  test('publish notebook', async () => {
-    await page.getByTestId('publish-button').click();
-    await page.getByTestId('publish-tab').click();
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.chartsDelay);
-    await page.locator('[aria-roledescription="enable publishing"]').click();
-    // eslint-disable-next-line playwright/no-networkidle
-    await page.waitForLoadState('networkidle');
-    await page.getByTestId('copy-published-link').click();
-    sharedPageLocation = (
-      (await page.evaluate('navigator.clipboard.readText()')) as string
-    ).toString();
+    sharedPageLocation = await testUser.notebook.publishNotebook();
     expect(sharedPageLocation).toContain('Welcome-to-Decipad');
   });
 
-  test('[incognito] navigates to published notebook and updates date widget', async ({
-    browser,
-  }) => {
-    incognito = await browser.newContext();
-    incognitoPage = await incognito.newPage();
-    await incognitoPage.goto(sharedPageLocation!);
-    await waitForNotebookToLoad(incognitoPage);
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.chartsDelay);
-    await incognitoPage.getByTestId('widget-input').click();
-    await incognitoPage.locator('text=Today').click();
-    await expect(incognitoPage.getByTestId('widget-input')).toContainText(
-      formattedDate
-    );
+  await test.step('[incognito] navigates to published notebook and updates date widget', async () => {
+    await unregisteredUser.page.goto(sharedPageLocation!);
+    await unregisteredUser.notebook.waitForEditorToLoad();
+    await unregisteredUser.page.getByTestId('widget-input').click();
+    await unregisteredUser.page.locator('text=Today').click();
+    await expect(
+      unregisteredUser.page.getByTestId('date-picker'),
+      'data picker didnt close after selecting today'
+    ).toBeHidden();
+    await expect(
+      unregisteredUser.page.getByTestId('widget-input'),
+      'date widget doesnt display todays date after selecting today from the picker'
+    ).toContainText(formattedDate);
   });
 });
 
-test.describe('slider Widget', () => {
-  test.describe.configure({ mode: 'serial' });
-
-  let page: Page;
-
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    await goToPlayground(page);
-    await waitForEditorToLoad(page);
-  });
-
-  test.afterAll(async () => {
-    await page.close();
-  });
-
-  test('Slider Widget', async () => {
-    await keyPress(page, 'ArrowDown');
-    await createSliderBelow(page, 'Input3', '$5 per hotdog');
-    await page.getByRole('slider').click();
-    await keyPress(page, 'ArrowRight');
-    await expect(page.getByTestId('widget-input')).toContainText(
-      '$6 per hotdog'
-    );
-  });
+test('slider Widget', async ({ testUser }) => {
+  const { page } = testUser;
+  await createSliderBelow(page, 'Input3', '$5 per hotdog');
+  await page.getByRole('slider').click();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('widget-input')).toContainText('$6 per hotdog');
 });
 
-test('dropdown widget', async ({ testUser }) => {
-  const { page, notebook } = testUser;
+test('dropdown widget', async ({ randomFreeUser }) => {
+  const { page, notebook, workspace } = randomFreeUser;
   await test.step('creates an empty dropdown widget', async () => {
+    await workspace.newWorkspaceWithPlan('team');
+    await workspace.createNewNotebook();
+    await randomFreeUser.aiAssistant.closePannel();
+    await notebook.waitForEditorToLoad();
+    await notebook.focusOnBody();
     await createDropdownBelow(page, 'Dropdown');
     expect(await page.getByText('Dropdown').count()).toBe(1);
   });
@@ -261,6 +173,7 @@ test('dropdown widget', async ({ testUser }) => {
 
   await test.step('refresh notebook and see it still can edit', async () => {
     await page.reload();
+    await page.locator('[id="ai-mode"]').click();
     await page.getByText('55%').click();
     await page.getByTestId('dropdown-option').getByText('55%').hover();
     await page
@@ -281,13 +194,13 @@ test('dropdown widget', async ({ testUser }) => {
     await createTable(page);
     await openColTypeMenu(page, 2);
     await expect(
-      page.getByRole('menuitem').getByText('Categories')
+      page.getByRole('menuitem').getByText('From Dropdown')
     ).toBeVisible();
   });
 
   await test.step('You can open dropdown in the cell', async () => {
-    await page.getByRole('menuitem').getByText('Categories').click();
-    await page.getByRole('menuitem').getByText('Dropdown').click();
+    await page.getByRole('menuitem').getByText('From Dropdown').click();
+    await page.getByText('Dropdown').nth(2).click();
 
     await expect(page.getByTestId('dropdown-editor')).toHaveCount(3);
     await clickCell(page, 1, 2);
@@ -313,6 +226,7 @@ test('dropdown widget', async ({ testUser }) => {
       .hover();
 
     await page
+      .getByRole('dialog')
       .getByRole('complementary')
       .locator('div')
       .filter({ hasText: 'Edit' })
@@ -329,7 +243,7 @@ test('dropdown widget', async ({ testUser }) => {
   });
 
   await test.step('Load Drop down with values from table column', async () => {
-    await page.locator('[data-testid="widget-editor"] button >> nth=1').click();
+    await page.getByRole('button', { name: 'Ellipsis' }).click();
     await page.getByRole('menuitem', { name: 'Change type' }).click();
     await page.getByRole('menuitem', { name: 'From existing column' }).click();
 
@@ -338,21 +252,11 @@ test('dropdown widget', async ({ testUser }) => {
     await writeInTable(page, 'Three', 3, 0);
 
     await page.locator('[aria-roledescription="dropdown-open"]').click();
-
-    const [option1, option2, option3] = await Promise.all([
-      page
-        .locator('[aria-roledescription="dropdownOption"] >> nth=0')
-        .innerText(),
-      page
-        .locator('[aria-roledescription="dropdownOption"] >> nth=1')
-        .innerText(),
-      page
-        .locator('[aria-roledescription="dropdownOption"] >> nth=2')
-        .innerText(),
+    expect(await notebook.getDropdownOptions()).toEqual([
+      'Table.Column1',
+      'Table.Column2',
+      'Table.Column3',
     ]);
-    expect(option1).toBe('Table.Column1');
-    expect(option2).toBe('Table.Column2');
-    expect(option3).toBe('Table.Column3');
 
     await page
       .locator('[aria-roledescription="dropdownOption"] >> nth=0')
@@ -378,11 +282,7 @@ test('dropdown widget', async ({ testUser }) => {
       .locator('[aria-roledescription="dropdownOption"] >> nth=1')
       .click();
 
-    const dropDownText = await page
-      .locator('[aria-roledescription="dropdown-open"]')
-      .innerText();
-
-    expect(dropDownText).toBe('One');
+    await expect(page.getByTestId('dropdown-display')).toHaveText(/One/);
   });
 
   await test.step('Get CSV for table', async () => {
@@ -391,73 +291,78 @@ test('dropdown widget', async ({ testUser }) => {
       'Column1,Column2,Column3\n"One","","500%"\n"Two","",""\n"Three","",""'
     );
   });
+
+  await test.step('Move dropdown into a new tab', async () => {
+    await notebook.createTab('Another Tab');
+    await notebook.selectTab('New Tab');
+    await notebook.moveToTab(0, 'Another Tab');
+    await notebook.selectTab('nother Tab');
+    await expect(notebook.getDropdownLocator('Dropdown')).toBeVisible();
+    await notebook.selectTab('New Tab');
+    await expect(notebook.getDropdownLocator('Dropdown')).toBeHidden();
+  });
+
+  await test.step('check table dropdown is still linked to the dropdown that was moved', async () => {
+    await expect(page.getByTestId('dropdown-editor')).toHaveCount(3);
+    await clickCell(page, 2, 2);
+    const dropdownOptions = page.locator(
+      '[aria-roledescription="dropdownOption"]'
+    );
+    expect(
+      await dropdownOptions.count(),
+      "Dropdown on table isn't showing all options"
+    ).toBe(2);
+    await page
+      .locator('[aria-roledescription="dropdownOption"]')
+      .getByText('75%')
+      .click();
+    await expect(dropdownOptions).toBeHidden();
+    expect(await getFromTable(page, 2, 2)).toBe('75%');
+  });
 });
 
-test.describe('result widget', () => {
-  test.describe.configure({ mode: 'serial' });
-
-  let page: Page;
-
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    await goToPlayground(page);
-    await waitForEditorToLoad(page);
-  });
-
-  test.afterAll(async () => {
-    await page.close();
-  });
-
-  test('creates an empty result widget', async () => {
+test('result widget', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+  await test.step('creates an empty result widget', async () => {
     await createResultBelow(page);
     await expect(page.getByText('Result')).toHaveCount(1);
   });
 
-  test('shows the available calculations', async () => {
-    await focusOnBody(page);
-    await createCalculationBlockBelow(page, 'Hello = 5 + 1');
-    await createCalculationBlockBelow(page, 'World = 5 + 3');
-
-    await page.getByTestId('result-widget').click();
-
-    await expect(
-      page.locator('[aria-roledescription="dropdownOption"]').getByText('Hello')
-    ).toBeVisible();
-    await expect(
-      page.locator('[aria-roledescription="dropdownOption"]').getByText('World')
-    ).toBeVisible();
+  await test.step('shows the available calculations', async () => {
+    await notebook.focusOnBody();
+    await notebook.addAdvancedFormula('Hello = $5 + $1');
+    await notebook.addAdvancedFormula('World = $5 + $3.33333');
+    await notebook.addAdvancedFormula('Bye = $8');
+    await notebook.resultWidget.click();
+    await notebook.checkDropdownOptions(['Hello', 'World', 'Bye']);
   });
 
-  test('shows the result of a calculation', async () => {
-    await page
-      .locator('[aria-roledescription="dropdownOption"]')
-      .getByText('Hello')
-      .click();
-
-    await expect(
-      page.getByTestId('result-widget').getByText('6')
-    ).toBeVisible();
+  await test.step('shows correct result of a variable', async () => {
+    await notebook.selectDropdownOption('Bye');
+    await expect(await notebook.getResultWidgetValue('Bye')).toBe('$8');
   });
 
-  test('updates the result when calculation changes', async () => {
-    await page.getByText('Hello = 5 + 1').click();
+  await test.step('updates the result when calculation changes', async () => {
+    await page.getByText('Bye = $8').click();
     await ControlPlus(page, 'a');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.type(' + 4');
 
-    await expect(
-      page.getByTestId('result-widget').getByText('10')
-    ).toBeVisible();
+    await expect(async () => {
+      await expect(await notebook.getResultWidgetValue('Bye')).toBe('$12');
+    }).toPass();
   });
 
-  test('doesnt show tables nor formulas on widget dropdown', async () => {
-    await createCalculationBlockBelow(page, 'table = { hello = [1, 2, 3] }');
-    await createCalculationBlockBelow(page, 'f(x) = x + 10');
+  await test.step('doesnt show tables nor formulas on widget dropdown', async () => {
+    await notebook.addAdvancedFormula('table = { hello = [1, 2, 3] }');
+    await notebook.addAdvancedFormula('f(x) = x + 10');
 
-    await page.getByTestId('result-widget').click();
-    // only one different variable available
-    await expect(
-      page.locator('[aria-roledescription="dropdownOption"]')
-    ).toHaveCount(2);
+    await notebook.resultWidget.click();
+    // make sure formulas and table names weren't added to result widget
+    await notebook.checkDropdownOptions(['Hello', 'World', 'Bye']);
+  });
+
+  await test.step('check displayed option is selected', async () => {
+    await notebook.checkDropdownOptionIsSelected('Bye');
   });
 });

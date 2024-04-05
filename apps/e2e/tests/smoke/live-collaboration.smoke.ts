@@ -1,3 +1,4 @@
+/* eslint-disable playwright/no-standalone-expect */
 import { expect, test as smoketest } from '../manager/decipad-tests';
 import { STORAGE_STATE } from '../../playwright.config';
 import { User } from '../manager/test-users';
@@ -16,13 +17,18 @@ smoketest(
     let notebookJsonUserB = '';
     let notebookJsonUserARevisited = '';
 
+    await smoketest.step('create team workspace', async () => {
+      await userA.goToWorkspace();
+      await userA.workspace.newWorkspaceWithPlan('team');
+    });
+
     await smoketest.step(
       'create notebook and invite [userB] to collaborate',
       async () => {
-        await userA.createAndNavNewNotebook();
+        await userA.createNewNotebook();
         await userANotebook.updateNotebookTitle(notebookTitle);
         notebookURL = userAPage.url();
-        await userANotebook.inviteUser(userB.email, 'collaborator');
+        await userANotebook.inviteUser(userB.email, 'editor');
       }
     );
 
@@ -31,6 +37,8 @@ smoketest(
       async () => {
         await userBPage.goto(notebookURL);
         await userBNotebook.checkNotebookTitle(notebookTitle);
+        await userBNotebook.waitForEditorToLoad();
+        await userB.aiAssistant.closePannel();
         notebookJsonUserB = await userBNotebook.download();
       }
     );
@@ -281,7 +289,7 @@ smoketest(
         const context = await browser.newContext({
           storageState: STORAGE_STATE,
         });
-        const userPage = new User(await context.newPage());
+        const userPage = new User(context, await context.newPage());
         await userPage.page.goto(notebookURL);
         await userPage.notebook.checkNotebookTitle(notebookTitle);
         notebookJsonUserARevisited = await userPage.notebook.download();

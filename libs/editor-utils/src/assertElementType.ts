@@ -1,13 +1,17 @@
-import { AnyElement, MyElement } from '@decipad/editor-types';
-import { isElement } from '@udecode/plate-common';
-import { Node } from 'slate';
+import type { AnyElement, MyElement } from '@decipad/editor-types';
+import { type TElement, isElement } from '@udecode/plate-common';
+import { type Node } from 'slate';
 
 export function assertElementType<Type extends AnyElement['type']>(
   node: Node | undefined,
   type: Type
 ): asserts node is Extract<MyElement, { type: Type }> {
   if (!isElement(node) || node.type !== type) {
-    throw new Error(`Expected element type to be ${type}`);
+    throw new Error(
+      `Expected element type to be ${type} and is ${
+        (node as TElement | undefined)?.type
+      }`
+    );
   }
 }
 

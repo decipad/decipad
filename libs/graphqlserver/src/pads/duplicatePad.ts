@@ -6,21 +6,27 @@ import {
   duplicateNotebookAttachments,
   snapshot,
   getStoredSnapshot,
+  canPublicDuplicatePad,
 } from '@decipad/services/notebooks';
 import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
 import { isAuthorized, loadUser } from '../authorization';
 import { isLocalDev } from '@decipad/initial-workspace';
 import { byAsc } from '@decipad/utils';
-import { ELEMENT_TITLE, RootDocument } from '@decipad/editor-types';
+import type { RootDocument } from '@decipad/editor-types';
+import { ELEMENT_TITLE } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import Boom from '@hapi/boom';
 import { getNodeString } from '@udecode/plate-common';
-import { MutationResolvers } from '@decipad/graphqlserver-types';
+import type {
+  GraphqlContext,
+  MutationResolvers,
+} from '@decipad/graphqlserver-types';
 import { padResource } from './padResource';
+import { PublishedVersionName } from '@decipad/interfaces';
 
 const notebooks = resource('notebook');
-const PUBLISHED_SNAPSHOT_NAME = 'Published 1';
+const PUBLISHED_SNAPSHOT_NAME = PublishedVersionName.Published;
 
 /**
  * Returns the document content and title
@@ -90,6 +96,28 @@ async function getNotebookContent(
   return [publishedDoc.doc, getNodeString(publishedDoc.doc.children[0])];
 }
 
+/**
+ * Helper function, checks if user has `READ` permission on notebook
+ * or if the notebook is public and can be duplicated
+ */
+async function canUserDuplicate(
+  padId: string,
+  context: GraphqlContext
+): Promise<boolean> {
+  try {
+    await notebooks.expectAuthorizedForGraphql({
+      context,
+      recordId: padId,
+      minimumPermissionType: 'READ',
+      ignorePadPublic: true,
+    });
+
+    return true;
+  } catch (e) {
+    return canPublicDuplicatePad(padId);
+  }
+}
+
 export const duplicatePad: MutationResolvers['duplicatePad'] = async (
   _,
   { id, document: _document, targetWorkspace },
@@ -143,6 +171,14 @@ export const duplicatePad: MutationResolvers['duplicatePad'] = async (
         // and non premium workspaces
         if (isLocalDev() && workspaceName.includes('@n1n.co')) {
           ws.isPremium = true;
+
+          if (ws.name.includes('team')) {
+            ws.plan = 'team';
+          } else if (ws.name.includes('enterprise')) {
+            ws.plan = 'enterprise';
+          } else {
+            ws.plan = 'personal';
+          }
         }
 
         workspaceRecords.push(ws);
@@ -154,11 +190,12 @@ export const duplicatePad: MutationResolvers['duplicatePad'] = async (
   if (!workspaceId) {
     throw new ForbiddenError('Could not authenticate.');
   }
-  await notebooks.expectAuthorizedForGraphql({
-    context,
-    recordId: id,
-    minimumPermissionType: 'READ',
-  });
+
+  const isUserAllowedToDuplicate = await canUserDuplicate(id, context);
+
+  if (!isUserAllowedToDuplicate) {
+    throw Boom.forbidden('You cannot duplicate this pad');
+  }
 
   const [doc, name] = await getNotebookContent(user.id, id);
 

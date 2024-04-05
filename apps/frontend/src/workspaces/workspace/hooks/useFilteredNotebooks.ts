@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { WorkspaceNotebookFragment } from '@decipad/graphql-client';
+import type { WorkspaceNotebookFragment } from '@decipad/graphql-client';
 
 export type PageTypes = 'workspace' | 'archived' | 'shared' | 'section';
 
@@ -23,7 +23,7 @@ export function useFilteredNotebooks(
       case 'shared':
         return sharedNotebooks;
       case 'section':
-        return notebooks.filter((n) => n.section?.id === params.sectionId);
+        return notebooks.filter((n) => n.sectionId === params.sectionId);
       default:
         return [];
     }

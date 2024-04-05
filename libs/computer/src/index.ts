@@ -13,6 +13,7 @@ export {
   Value,
   areUnitsConvertible,
   buildType,
+  buildResult,
   convertBetweenUnits,
   currencyUnits,
   deserializeType,
@@ -47,6 +48,7 @@ export {
   simpleValueToString,
   materializeResult,
   tokenRules,
+  walkAst,
   type AutocompleteName,
   type BracketError,
   type Constant,
@@ -83,13 +85,14 @@ export * from './computer';
 
 export * from './reporting';
 
-export { getExprRef, isExprRef } from './exprRefs';
+export { getExprRef, isExprRef, shadowExprRef } from './exprRefs';
 export type {
   IdentifiedBlock,
   BlockDependents,
   DimensionExplanation,
   ColumnDesc,
   ComputeRequestWithExternalData,
+  MaterializedColumnDesc,
 } from './types';
 
 export * from './result';

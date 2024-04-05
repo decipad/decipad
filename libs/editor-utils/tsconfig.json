@@ -7,6 +7,7 @@
   "include": ["src"],
   "references": [
     { "path": "../frontend-config" },
+    { "path": "../shared-config" },
     {
       "path": "../remote-computer"
     },
@@ -33,6 +34,9 @@
     },
     {
       "path": "../react-utils"
+    },
+    {
+      "path": "../number"
     }
   ]
 }

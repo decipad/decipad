@@ -1,4 +1,5 @@
-import { Page, expect, test } from '../../tests/manager/decipad-tests';
+import type { Page } from '../../tests/manager/decipad-tests';
+import { expect, test } from '../../tests/manager/decipad-tests';
 import { STORAGE_STATE_PRODUCTION } from '../../playwright.config';
 import axios from 'axios';
 import { Workspace } from '../../tests/manager/workspace';
@@ -29,11 +30,21 @@ export async function deleteAllWorkspaceNotebooks(
   }).toPass();
 }
 
-test('save storage state for reuse', async ({ page }) => {
+test('save storage state for reuse', async ({ browser }) => {
   // Randomly generating the tag...
   const TAG = 'regression-testing'; // Date.now().toString(36).substr(2, 12);
-
   const email = `q71nx.${TAG}@inbox.testmail.app`;
+
+  // get staging user agent string
+  const userAgent = process.env.USER_AGENT_KEY;
+
+  // Create a new browser context with the custom user agent
+  const context = await browser.newContext({
+    userAgent,
+  });
+
+  // Use the custom context to create a new page
+  const page = await context.newPage();
 
   await page.goto('https://app.decipad.com');
   await page.getByPlaceholder('Enter your email').fill(email);
@@ -74,4 +85,5 @@ test('save storage state for reuse', async ({ page }) => {
   deleteAllWorkspaceNotebooks(page, workspace);
   await expect(page.getByText('No documents to list')).toBeVisible();
   await page.context().storageState({ path: STORAGE_STATE_PRODUCTION });
+  await page.close();
 });

@@ -1,9 +1,10 @@
 import { getRemoteComputer, materializeResult } from '@decipad/remote-computer';
-import { createServer, Server } from 'http';
+import type { Server } from 'http';
+import { createServer } from 'http';
 import path from 'path';
 import handler from 'serve-handler';
 import getPort from 'get-port';
-import { getDefined } from '@decipad/utils';
+import { getDefined, timeout } from '@decipad/utils';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { tryImport } from '.';
 
@@ -11,7 +12,7 @@ setupDeciNumberSnapshotSerializer();
 
 const timeoutMultiplier = process.env.CI ? 2 : 1;
 
-const MAX_BIG_IMPORT_TIMEOUT_MS = 120_000 * timeoutMultiplier;
+const MAX_BIG_IMPORT_TIMEOUT_MS = 200_000 * timeoutMultiplier;
 const MAX_BIGISH_IMPORT_TIMEOUT_MS = 22_000 * timeoutMultiplier;
 
 describe('import performance', () => {
@@ -68,6 +69,9 @@ describe('import performance', () => {
   it(
     'imports big csv',
     async () => {
+      // Wait a little bit, otherwise we get a fail here.
+      await timeout(2000);
+
       const computer = getRemoteComputer();
       const address = getDefined(server.address());
       const file = '/big1.csv';

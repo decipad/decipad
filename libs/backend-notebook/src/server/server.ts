@@ -1,15 +1,15 @@
 import { notAcceptable, unauthorized } from '@hapi/boom';
-import {
+import type {
   APIGatewayProxyStructuredResultV2,
   APIGatewayProxyEventV2,
 } from 'aws-lambda';
 import stringify from 'json-stringify-safe';
 import { getRemoteComputer } from '@decipad/remote-computer';
-import {
+import type {
   CustomAction,
   ActionResultWithNotebookError,
-  callAction,
 } from '@decipad/notebook-open-api';
+import { callAction } from '@decipad/notebook-open-api';
 import { getEditor } from './editor/getEditor';
 import { attachEditorToBackend } from './attachEditorToBackend';
 import { actions } from '../actions';
@@ -31,7 +31,7 @@ export const server = async (
   // Will throw without API-key
   // We might want to change this in the future if we want to allow others
   // to edit notebooks.
-  if (event.headers.authorization !== `Bearer ${gptKey}`) {
+  if (gptKey.length > 0 && event.headers.authorization !== `Bearer ${gptKey}`) {
     throw unauthorized('API_KEY wrong');
   }
 

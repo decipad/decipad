@@ -1,14 +1,14 @@
-import {
+import type {
   LiveConnectionElement,
   LiveDataSetElement,
-  useTEditorRef,
 } from '@decipad/editor-types';
-import { ImportResult } from '@decipad/import';
+import { useMyEditorRef } from '@decipad/editor-types';
+import type { ImportResult } from '@decipad/import';
 import { useComputer } from '@decipad/react-contexts';
 import { varNamify } from '@decipad/utils';
 import { getNodeString, insertText } from '@udecode/plate-common';
 import { useEffect, useRef } from 'react';
-import { Path } from 'slate';
+import type { Path } from 'slate';
 
 interface UseSyncLiveConnectionMetadataProps {
   path?: Path;
@@ -21,7 +21,7 @@ export const useSyncLiveConnectionMetadata = ({
   element,
   result,
 }: UseSyncLiveConnectionMetadataProps) => {
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const computer = useComputer();
   const mutated = useRef(false);
 

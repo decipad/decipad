@@ -1,5 +1,6 @@
 export * from './useElementAbove';
 export * from './useEnsureValidVariableName';
+export * from './useGlobalParentNode';
 export * from './useMaterializedColumnResult';
 export * from './useMaterializedColumnResultValue';
 export * from './useNodePath';
@@ -15,4 +16,4 @@ export * from './useTabs';
 export * from './useDropdownConsumer';
 export * from './useActiveEditor';
 export * from './useWorker';
-export * from './ElementChange';
+export * from './useGeneratedName';

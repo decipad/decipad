@@ -1,4 +1,6 @@
-import { expect, ElementHandle, Page } from '@playwright/test';
+/* eslint-disable playwright/no-wait-for-selector */
+import type { ElementHandle, Page } from '@playwright/test';
+import { expect } from '@playwright/test';
 import Zip from 'adm-zip';
 import { readFile } from 'fs/promises';
 import { nanoid } from 'nanoid';
@@ -64,10 +66,6 @@ function waitForDownload(page: Page): Promise<Buffer> {
       reject(err);
     }
   });
-}
-
-export async function clickNewPadButton(page: Page) {
-  await page.getByTestId('new-notebook').click();
 }
 
 export const ellipsisSelector = (n: number): string => {

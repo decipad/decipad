@@ -56,6 +56,13 @@ any /api/ai/rewrite-paragraph
 any /api/ai/generate-fetch-js
 any /api/ai/complete-column
 post /api/ai/feedback
+post /api/ai/names/:padid
+
+# Image endpoints
+any /api/image/generate
+any /api/image/gif
+any /api/image/stock
+any /api/image/unsplash/tracking
 
 # Server-side rendering
 # get /n/:notebookid
@@ -229,6 +236,13 @@ externaldatasources
   id *String
   encrypt true
 
+externaldatasourcedatalinks
+  id *String
+  name String
+  resource_uri String
+  url String
+  encrypt true
+
 externaldatasourcekeys
   id *String
   resource_uri String
@@ -266,11 +280,6 @@ allowlist
 superadminusers
   id *String
 
-usergoals
-  id *String # /user/:id/goal/#tag
-  user_id String
-  fulfilledAt Number
-
 logs
   resource *String
   seq **String
@@ -284,12 +293,37 @@ secrets
   secret String
   encrypt true
 
+annotations
+  id *String
+  comment String
+  suggestion String
+  scenario_id String
+  user_id String
+  pad_id String
+  block_id String
+  dateUpdated Number
+
+anonusers
+  id *String
+  secret String
+  username String
+  pad_id String
+
+scenarios
+  id *String
+  scenario_name String
+  pad_id String
+  user_id String
+
 # Big composite key
 # /resource_type/sub_type/field_name/[users/workspaces]/id
 # /openai/gpt-4-1106/users
 resourceusages
   id *String
   consumption Number
+
+resourceusagehistory
+  id *String
 
 @tables-indexes
 workspacesubscriptions
@@ -300,6 +334,10 @@ workspacexecutedqueries
   id *String
 
 users
+  secret *String
+  name bySecret
+
+anonusers
   secret *String
   name bySecret
 
@@ -389,7 +427,6 @@ verificationrequests
 workspaceroles
   workspace_id *String
   name byWorkspaceId
-  payment_link String
 
 
 subscriptions
@@ -437,13 +474,18 @@ externaldatasources
   workspace_id *String
   name byWorkspace
 
+externaldatasources
+  externalId *String
+  workspace_id **String
+  name byExternalId
+
 externaldatasourcekeys
   resource_uri *String
   name byResource
 
-usergoals
-  user_id *String
-  name byUserId
+externaldatasourcedatalinks
+  resource_uri *String
+  name byResource
 
 docsyncsnapshots
   docsync_id *String
@@ -458,6 +500,26 @@ secrets
   workspace_id *String
   name byWorkspace
 
+annotations
+  pad_id *String
+  name byPadId
+
+annotations
+  scenario_id *String
+  name byScenarioId
+
+scenarios
+  pad_id *String
+  name byPadId
+
+scenarios
+  pad_id *String
+  scenario_name **String
+  name byPadIdAndName
+resourceusagehistory
+  resource_uri *String
+  name byResource
+
 @queues
 sendemail
 notify-subscriptions
@@ -471,10 +533,6 @@ docsyncupdates-changes
 sync-after-connect
 docsyncsnapshots-changes
 chat-agent-message
-
-
-@scheduled
-reset-querycount cron(0 0 1 * ? *)
 
 @search
 availabilityZoneCount 1

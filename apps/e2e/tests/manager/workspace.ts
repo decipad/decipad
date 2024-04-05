@@ -1,3 +1,4 @@
+/* eslint-disable playwright/no-wait-for-selector */
 import {
   type Locator,
   type Page,
@@ -24,6 +25,11 @@ export class Workspace {
   baseWorkspaceID: string;
   readonly notebookLabel: Locator;
   readonly modalCloseButton: Locator;
+  readonly folderSection: Locator;
+  readonly newFolderButton: Locator;
+  readonly settingsSection: Locator;
+  readonly manageMembersButton: Locator;
+  readonly newNotebook: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -35,6 +41,13 @@ export class Workspace {
     this.baseWorkspaceID = '';
     this.notebookLabel = page.getByTestId('notebook-section-tag');
     this.modalCloseButton = page.getByTestId('closable-modal');
+    this.folderSection = this.page.getByTestId('my-notebooks');
+    this.newFolderButton = this.page.getByTestId('new-section-button');
+    this.newNotebook = this.page.getByTestId('new-notebook');
+    this.manageMembersButton = this.page.getByTestId(
+      'manage-workspace-members'
+    );
+    this.settingsSection = this.page.getByTestId('settings-and-members');
   }
 
   /**
@@ -54,6 +67,33 @@ export class Workspace {
     await this.page.getByRole('button', { name: 'Create Workspace' }).click();
     await expect(this.workspaceHeroName).toHaveText(`Welcome to${name}`);
     return this.page.url();
+  }
+
+  async waitWorkspaceLoad() {
+    await expect(this.workspaceHeroName).toBeVisible();
+  }
+
+  async createNewNotebook() {
+    await this.newNotebook.waitFor();
+    await this.newNotebook.click();
+  }
+
+  /**
+   * Create a new workspace with the specified plan type.
+   *
+   * @param {string} type - The type of plan for the workspace ('free', 'pro', 'personal', 'team', or 'enterprise').
+   * @returns {string} The URL of the newly created workspace.
+   *
+   * @example
+   * ```js
+   * const newWorkspaceURL = workspace.newWorkspaceWithPlan('pro');
+   * ```
+   */
+  async newWorkspaceWithPlan(
+    type: 'free' | 'pro' | 'personal' | 'team' | 'enterprise' = 'free'
+  ) {
+    const workspaceURL = await this.newWorkspace(`@n1n.co ${type}`);
+    return workspaceURL;
   }
 
   /**
@@ -82,39 +122,41 @@ export class Workspace {
     await expect(
       await this.notebookLabel.filter({
         hasText: label,
-      })
+      }),
+      `Notebook doesn't have the folder tag "${label}" visible`
     ).toBeVisible();
   }
 
   /**
-   * Create a new section in the workspace
+   * Create a new folder in the workspace
    *
-   * @param {string} name - Name of the section
-   * @param {number} [options.colourIndex=-1] - Colour index of the section
-   * @param {boolean} [options.create=true] - Whether to create the section or not. If not created modal will still be open after execution.
+   * @param {string} name - Name of the folder
+   * @param {number} [options.colourIndex=-1] - Colour index of the folder
+   * @param {boolean} [options.create=true] - Whether to create the folfer or not. If not created modal will still be open after execution.
    *
    * **Usage**
    * ```js
-   * await workspace.newSection('Section Name');
+   * await workspace.newFolder('Section Name');
    *
    * // with colour
-   * await workspace.newSection('Section Name', { colourIndex: 2 });
+   * await workspace.newFolder('Section Name', { colourIndex: 2 });
    *
    * // without creating
-   * await workspace.newSection('Section Name', { create: false });
+   * await workspace.newFolder('Section Name', { create: false });
    * ```
    */
-  async newSection(
+  async newFolder(
     name: string,
     options: { colourIndex?: number; create?: boolean } = {
       colourIndex: -1,
       create: true,
     }
   ) {
+    await this.openFolderSection();
     await this.page
       .getByTestId('new-section-button')
       .click({ timeout: LONG_TIMEOUT });
-    await this.page.getByPlaceholder('My section').fill(name);
+    await this.page.getByPlaceholder('My folder').fill(name);
     if (options.colourIndex && options.colourIndex > 1) {
       await this.page
         .getByTestId('color-section-button')
@@ -122,7 +164,7 @@ export class Workspace {
         .click();
     }
     if (options.create === false) return;
-    await this.page.getByRole('button', { name: 'Create Section' }).click();
+    await this.page.getByRole('button', { name: 'Create Folder' }).click();
     await expect(this.page.getByText(name)).toBeVisible();
   }
 
@@ -142,23 +184,43 @@ export class Workspace {
   }
 
   /**
-   * Move notebook from current section to another section
+   * Move notebook from current folder to another folder
    * @param {string} notebookName - Name of the notebook to be moved
-   * @param {string} sectionName - Name of the section to move the notebook to
+   * @param {string} folderName - Name of the folder to move the notebook to
    *
    * **Usage**
    * ```js
-   * await workspace.moveNotebookToSection('Notebook Name', 'Section Name');
+   * await workspace.moveNotebookToFolder('Notebook Name', 'Folder Name');
    * ```
    */
-  async moveNotebookToSection(notebookName: string, sectionName: string) {
+  async moveNotebookToFolder(notebookName: string, folderName: string) {
+    await this.openFolderSection();
     await this.page
       .getByTestId('notebook-list-item')
       .getByText(notebookName)
       .hover();
     await this.page.mouse.down();
-    await this.page.getByText(sectionName).hover();
+    await this.page.getByText(folderName).hover();
     await this.page.mouse.up();
+  }
+
+  /**
+   * Open Folder Section
+   * */
+  async openFolderSection() {
+    // open folder sections if they are closed
+    if (await this.newFolderButton.isHidden()) {
+      await this.folderSection.click();
+    }
+  }
+
+  /**
+   * Open Folder Section
+   * */
+  async openWorkspaceSettingsSection() {
+    if (await this.manageMembersButton.isHidden()) {
+      await this.settingsSection.click();
+    }
   }
 
   /**
@@ -166,10 +228,15 @@ export class Workspace {
    * @param {string} sectionName - Name of the section to be selected
    */
   async selectSection(sectionName: string) {
+    await this.openFolderSection();
+    await expect(
+      this.page.getByTestId('navigation-list-item').getByText(sectionName)
+    ).toBeVisible();
     await this.page
       .getByTestId('navigation-list-item')
       .getByText(sectionName)
-      .click();
+      // eslint-disable-next-line playwright/no-force-option
+      .click({ force: true });
   }
 
   /**
@@ -225,6 +292,7 @@ export class Workspace {
    * @param {string} [workspace=''] name of the workspace to copy the notepad to
    */
   async duplicatePad(index = 0, workspace = '') {
+    const padstart = await this.getPadList();
     await this.page.click(this.ellipsisSelector(index));
     await this.page.getByText('Duplicate').click();
     // accounts with multiple workspaces have an extra menu to select where to copy
@@ -237,6 +305,10 @@ export class Workspace {
         selectDuplicateWorkspace.click(),
       ]);
     }
+    await expect(async () => {
+      const padsnow = await this.getPadList();
+      expect(padsnow).toHaveLength(padstart.length + 1);
+    }).toPass();
   }
 
   /**
@@ -252,7 +324,7 @@ export class Workspace {
    * Open archive tab in workspace
    */
   async openArchive() {
-    await this.page.click('aside nav > ul > li a span:has-text("Archived")');
+    await this.page.getByTestId('my-archive').click();
   }
 
   /**
@@ -311,15 +383,42 @@ export class Workspace {
    * @param email - email of user to add
    * @param role - role of user to add
    */
-  async addWorkspaceMember(email: string, role: 'Admin' | 'Member' = 'Member') {
+  async addWorkspaceMember(
+    email: string,
+    role: 'Admin' | 'Editor' | 'Reader' = 'Editor'
+  ) {
+    await this.openWorkspaceSettingsSection();
     await this.page.getByTestId('manage-workspace-members').click();
     await this.page.locator('input[type="email"]').fill(email);
 
-    if (role === 'Admin') {
-      await this.page.getByTestId('text-icon-button:member').click();
-      await this.page.getByText('Workspace admin').click();
+    switch (role) {
+      case 'Admin':
+        await this.page.getByTestId('text-icon-button:editor').first().click();
+        await this.page.getByTestId('collab-member-admin').click();
+        break;
+      case 'Reader':
+        await this.page.getByTestId('text-icon-button:editor').first().click();
+        await this.page.getByTestId('collab-member-reader').click();
+        break;
     }
+
     await this.page.getByText('Send invitation').click();
+    await expect(async () => {
+      await this.page.getByTestId('closable-modal').click();
+      await expect(
+        this.page.getByTestId('manage-workspace-members')
+      ).toBeVisible();
+    }).toPass();
+  }
+
+  /**
+   * Check workspace member
+   */
+  async checkWorkspaceMember(email: string) {
+    await this.openWorkspaceSettingsSection();
+    await this.page.getByTestId('manage-workspace-members').click();
+
+    await expect(this.page.getByRole('dialog').getByText(email)).toBeVisible();
     await expect(async () => {
       await this.page.getByTestId('closable-modal').click();
       await expect(

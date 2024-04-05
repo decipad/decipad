@@ -1,4 +1,3 @@
-import { getExprRef } from '@decipad/remote-computer';
 import {
   DraggableBlock,
   insertDataViewBelow,
@@ -12,7 +11,7 @@ import {
   MyElement,
   PlateComponent,
   SimpleTableCellType,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
@@ -23,29 +22,34 @@ import {
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
+import { getExprRef } from '@decipad/remote-computer';
 import {
   AnimatedIcon,
+  MarkType,
   IntegrationBlock as UIIntegrationBlock,
-  icons,
   UpgradePlanWarningTooltip,
+  icons,
 } from '@decipad/ui';
-import { getPreviousNode, setNodes } from '@udecode/plate-common';
+import {
+  getNodeString,
+  getPreviousNode,
+  setNodes,
+} from '@udecode/plate-common';
 import { Hide, Refresh, Show } from 'libs/ui/src/icons';
-import { MarkType } from 'libs/ui/src/organisms/PlotParams/PlotParams';
 import {
   ComponentProps,
   ReactNode,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
-  useEffect,
 } from 'react';
 import { Subject } from 'rxjs';
-import { CodeIntegration } from './CodeIntegration';
-import { SQLIntegration } from './SQLIntegration';
-import { NotionIntegration } from './NotionIntegration';
 import { ContextActions, IntegrationBlockContext } from '../hooks';
+import { CodeIntegration } from './CodeIntegration';
+import { NotionIntegration } from './NotionIntegration';
+import { SQLIntegration } from './SQLIntegration';
 
 function getIntegrationComponent(
   id: string,
@@ -101,7 +105,7 @@ export const IntegrationBlock: PlateComponent = ({
   const observable = useRef(new Subject<ContextActions>());
   const [animated, setAnimated] = useState(false);
 
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const path = useNodePath(element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
   const { workspaceInfo, setCurrentWorkspaceInfo, isQuotaLimitBeingReached } =
@@ -188,9 +192,15 @@ export const IntegrationBlock: PlateComponent = ({
   const onAddDataViewButtonPress = useCallback(() => {
     return (
       path &&
-      insertDataViewBelow(editor, path, element.id, getExprRef(element.id))
+      insertDataViewBelow(
+        editor,
+        path,
+        computer,
+        element.id,
+        getNodeString(element.children[0])
+      )
     );
-  }, [editor, element, path]);
+  }, [computer, editor, element, path]);
 
   const onAddChartViewButtonPress = useCallback(
     (markType: MarkType) => {
@@ -208,12 +218,12 @@ export const IntegrationBlock: PlateComponent = ({
     resultType?.kind === 'materialized-table';
   const editButton = {
     type: 'button' as 'button',
-    text: 'Edit',
+    text: 'Edit source',
     onClick: () => {
       observable.current.next('show-source');
       removeFocusFromAllBecauseSlate();
     },
-    icon: <icons.Frame />,
+    icon: <icons.Source />,
   };
   const { actionButtons }: IntegrationButtons = {
     actionButtons: canBePlotted

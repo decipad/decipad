@@ -1,4 +1,4 @@
-import { EmailGenerator } from './types';
+import type { EmailGenerator } from './types';
 
 const authMagiclinkFirst: EmailGenerator<{ url: string }> = ({ url }) => ({
   subject: `Decipad - Verify your email`,
@@ -731,7 +731,6 @@ const authMagiclinkFirst: EmailGenerator<{ url: string }> = ({ url }) => ({
   
                                       <!-- ### BEGIN CONTENT ### -->
                                       <!--{{ content }}-->
-  
                                       <h1>Verify your Email</h1>
                                       <p>
                                         Welcome to Decipad! We're excited to have
@@ -863,4 +862,5 @@ const authMagiclinkFirst: EmailGenerator<{ url: string }> = ({ url }) => ({
     </body>
   </html>`,
 });
+
 export default authMagiclinkFirst;

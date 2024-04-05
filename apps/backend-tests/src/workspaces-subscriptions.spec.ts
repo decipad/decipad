@@ -1,13 +1,13 @@
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import Stripe from 'stripe';
 import { addMonths } from 'date-fns';
-import { Workspace } from '@decipad/backendtypes';
+import type { Workspace } from '@decipad/backendtypes';
 import { ensureGraphqlResponseIsErrorFree } from './utils/ensureGraphqlResponseIsErrorFree';
 // eslint-disable-next-line import/no-relative-packages
 import { defaultEnv } from '../../../libs/backend-config/src/default';
 // eslint-disable-next-line import/no-relative-packages
-import { GetWorkspacesDocument } from '../../../libs/graphql-client/src/generated';
-import { thirdParty } from '@decipad/backend-config';
+import { GetWorkspacesWithSharedNotebooksDocument } from '../../../libs/graphql-client/src/generated';
+import { limits, thirdParty } from '@decipad/backend-config';
 
 const stripeApiVersion = thirdParty().stripe.apiVersion;
 
@@ -109,10 +109,15 @@ test('workspaces', (ctx) => {
           invoice_creation: null,
           livemode: false,
           locale: 'auto',
-          metadata: {},
+          metadata: {
+            credits: '500',
+            queries: '500',
+            seats: '1',
+            key: 'personal',
+            storage: '10',
+          },
           mode: 'subscription',
           payment_intent: null,
-          payment_link: 'foo.bar',
           payment_method_collection: 'always',
           payment_method_configuration_details: {
             id: 'pmc_1NI6ldB0kCiHMJmLs8LIhAeB',
@@ -173,7 +178,7 @@ test('workspaces', (ctx) => {
 
     const { workspaces } = (
       await client.query({
-        query: GetWorkspacesDocument,
+        query: GetWorkspacesWithSharedNotebooksDocument,
       })
     ).data;
 
@@ -181,8 +186,9 @@ test('workspaces', (ctx) => {
       workspaces[0];
 
     expect(workspaceSubscription.paymentStatus).toBe('paid');
+    expect(workspaceSubscription.credits).toBe(limits().maxCredits.pro);
     expect(isPremium).toBeTruthy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(500);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxCredits.pro);
   });
 
   it('can update a subscription', async () => {
@@ -204,16 +210,17 @@ test('workspaces', (ctx) => {
 
     const { workspaces } = (
       await client.query({
-        query: GetWorkspacesDocument,
+        query: GetWorkspacesWithSharedNotebooksDocument,
       })
     ).data;
 
     const { workspaceSubscription, isPremium, workspaceExecutedQuery } =
       workspaces[0];
 
-    expect(workspaceSubscription).not.toBeNull();
+    expect(workspaceSubscription.paymentStatus).toBe('paid');
+    expect(workspaceSubscription.credits).toBe(limits().maxCredits.pro);
     expect(isPremium).toBeTruthy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(500);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxCredits.pro);
   });
 
   it('can reset the query count when a subscription is renewed', async () => {
@@ -238,13 +245,13 @@ test('workspaces', (ctx) => {
 
     const { workspaces } = (
       await client.query({
-        query: GetWorkspacesDocument,
+        query: GetWorkspacesWithSharedNotebooksDocument,
       })
     ).data;
 
     const { workspaceSubscription, workspaceExecutedQuery } = workspaces[0];
 
-    expect(workspaceSubscription).not.toBeNull();
+    expect(workspaceSubscription.paymentStatus).toBe('paid');
     expect(workspaceExecutedQuery.queryCount).toBe(0);
   });
 
@@ -277,15 +284,16 @@ test('workspaces', (ctx) => {
 
     const { workspaces } = (
       await client.query({
-        query: GetWorkspacesDocument,
+        query: GetWorkspacesWithSharedNotebooksDocument,
       })
     ).data;
 
     const { workspaceSubscription, isPremium, workspaceExecutedQuery } =
       workspaces[0];
 
-    expect(workspaceSubscription).toBeNull();
+    expect(workspaceSubscription.paymentStatus).toBe('unpaid');
+    expect(workspaceSubscription.credits).toBe(limits().maxCredits.free);
     expect(isPremium).toBeFalsy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(50);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxCredits.free);
   });
 });

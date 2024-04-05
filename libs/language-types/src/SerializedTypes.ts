@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/ban-types */
 import type { Unit } from '@decipad/language-units';
 import type * as Time from './Time';
-import * as AST from './AST';
+import type * as AST from './AST';
 import type { ErrSpec } from './InferError';
 import type { SerializedType } from './SerializedType';
 
@@ -22,6 +22,11 @@ export type Table = {
   readonly kind: 'table';
   readonly indexName: string | null;
   readonly delegatesIndexTo?: string | null;
+  columnTypes: SerializedType[];
+  readonly columnNames: string[];
+} & Common;
+export type Tree = {
+  readonly kind: 'tree';
   columnTypes: SerializedType[];
   readonly columnNames: string[];
 } & Common;
@@ -71,7 +76,8 @@ export type Pending = { readonly kind: 'pending' } & Common; // Top type
 export type Function = {
   readonly kind: 'function';
   readonly name: string;
-  readonly argCount?: number;
+  readonly argNames?: string[];
+  readonly body?: AST.Block;
   readonly ast?: AST.Node | null;
 } & Common;
 export type TypeError = {

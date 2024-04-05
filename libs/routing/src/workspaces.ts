@@ -7,15 +7,33 @@ const archived = route('/archived', {}, {});
 const shared = route('/shared', {}, {});
 
 const codeSecrets = route('/code-secrets', {}, {});
+const webhooks = route('/webhooks', {}, {});
 const sqlConnections = route('/sql-connections', {}, {});
+const integrations = route(
+  '/integrations&:connected?',
+  {
+    connected: stringParser,
+  },
+  {}
+);
+
 const addcredits = route('/add-credits', {}, {});
+const upgrade = route(
+  '/upgrade/:newWorkspace?',
+  {
+    newWorkspace: stringParser,
+  },
+  {}
+);
 
 export const connections = route(
   '/connections',
   {},
   {
     codeSecrets,
+    webhooks,
     sqlConnections,
+    integrations,
   }
 );
 
@@ -33,6 +51,7 @@ const workspace = route(
     shared,
     section,
     addcredits,
+    upgrade,
   }
 );
 

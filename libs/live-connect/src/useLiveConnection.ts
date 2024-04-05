@@ -1,31 +1,34 @@
-import { useCallback, useEffect, Context } from 'react';
+import type { Context } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   astNode,
   buildType,
   deserializeType,
   materializeResult,
   serializeType,
-  Result,
   isTableResult,
   Unknown,
 } from '@decipad/remote-computer';
-import type { RemoteComputer, ProgramBlock } from '@decipad/remote-computer';
-import { PromiseOrType, zip } from '@decipad/utils';
-import {
+import type {
+  RemoteComputer,
+  ProgramBlock,
+  Result,
+} from '@decipad/remote-computer';
+import type { PromiseOrType } from '@decipad/utils';
+import { zip } from '@decipad/utils';
+import type {
   ColIndex,
   ImportElementSource,
   LiveQueryElement,
   TableCellType,
 } from '@decipad/editor-types';
-import { ImportResult } from '@decipad/import';
+import type { ImportResult } from '@decipad/import';
 import { useCache, deserializeResult } from '@decipad/editor-utils';
-import {
-  ExternalDataSource,
-  ExternalDataSourcesContextValue,
-} from '@decipad/interfaces';
+import type { ExternalDataSourcesContextValue } from '@decipad/interfaces';
 import { useDebounce } from 'use-debounce';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
 import { useLiveConnectionAuth } from './useLiveConnectionAuth';
+import type { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 
 export interface LiveConnectionResult {
   error?: Error;
@@ -35,6 +38,7 @@ export interface LiveConnectionResult {
 }
 
 export interface LiveConnectionProps {
+  notebookId: string;
   blockId: string;
   variableName: string;
   url: string;
@@ -48,13 +52,18 @@ export interface LiveConnectionProps {
   jsonPath?: string;
   delimiter?: string;
   externalDataSourceContext: Context<ExternalDataSourcesContextValue>;
-  beforeAuthenticate: (source: ExternalDataSource) => PromiseOrType<void>;
+  beforeAuthenticate: (
+    source: ExternalDataSourceFragmentFragment
+  ) => PromiseOrType<void>;
   liveQuery?: LiveQueryElement;
 }
+
+const WAIT_TIMEOUT_MS = 7000;
 
 export const useLiveConnection = (
   computer: RemoteComputer,
   {
+    notebookId,
     blockId,
     variableName,
     url,
@@ -73,6 +82,20 @@ export const useLiveConnection = (
   }: LiveConnectionProps
 ): LiveConnectionResult => {
   const [jsonPath] = useDebounce(_jsonPath, 2000);
+
+  // timeout
+  const [timedout, setTimedout] = useState(false);
+  useEffect(() => {
+    if (source === 'decipad') {
+      const timeout = setTimeout(() => {
+        setTimedout(true);
+      }, WAIT_TIMEOUT_MS);
+      return () => {
+        clearTimeout(timeout);
+      };
+    }
+    return undefined;
+  }, [source]);
 
   const {
     error,
@@ -130,12 +153,14 @@ export const useLiveConnection = (
   }, [blockId, computer, deleted, variableName]);
 
   const clearCacheAndRetry = useCallback(() => {
+    setTimedout(false);
     clearCache();
     retry();
   }, [clearCache, retry]);
 
   // Authentication
   const { authenticate } = useLiveConnectionAuth({
+    notebookId,
     provider: source,
     externalId: url,
     context: externalDataSourceContext,
@@ -143,7 +168,11 @@ export const useLiveConnection = (
   });
 
   return {
-    error,
+    error:
+      error ??
+      (timedout && liveConnectionResult?.loading
+        ? new Error('No result')
+        : undefined),
     result: {
       ...result,
       ...liveConnectionResult,

@@ -1,7 +1,8 @@
-import { Selection } from 'slate';
+import type { Selection } from 'slate';
 import { dequal } from '@decipad/utils';
-import { createTPluginFactory, MyEditor } from '@decipad/editor-types';
-import { RemoteComputer } from '@decipad/remote-computer';
+import type { MyEditor } from '@decipad/editor-types';
+import { createMyPluginFactory } from '@decipad/editor-types';
+import type { RemoteComputer } from '@decipad/remote-computer';
 
 type OnCursorChangePlugin = (
   editor: MyEditor,
@@ -13,7 +14,7 @@ export const createOnCursorChangePluginFactory = (
   plugin: OnCursorChangePlugin,
   computer?: RemoteComputer
 ) =>
-  createTPluginFactory({
+  createMyPluginFactory({
     key: name,
     withOverrides: (editor) => {
       const onSelectionChange = plugin(editor, computer);

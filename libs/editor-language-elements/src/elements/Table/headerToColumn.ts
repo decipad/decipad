@@ -4,12 +4,12 @@ import {
   type IdentifiedError,
   getExprRef,
 } from '@decipad/remote-computer';
-import {
-  ELEMENT_TABLE_COLUMN_FORMULA,
+import type {
   TableElement,
   TableHeaderElement,
   TableRowElement,
 } from '@decipad/editor-types';
+import { ELEMENT_TABLE_COLUMN_FORMULA } from '@decipad/editor-types';
 import {
   astColumn,
   getCodeLineSource,
@@ -21,7 +21,7 @@ import {
   getNullReplacementValue,
 } from '@decipad/parse';
 import { getNodeString } from '@udecode/plate-common';
-import { PromiseOrType } from '@decipad/utils';
+import type { PromiseOrType } from '@decipad/utils';
 import { formulaSourceToColumnAssign } from './formulaSourceToColumnAssign';
 import { seriesColumn } from './seriesColumn';
 import { simpleArtifficialError } from './common';
@@ -67,7 +67,7 @@ const tableFormulaColumnToColumn = ({
       simpleArtifficialError(
         th.id,
         'Could not find a formula for this column',
-        th.id
+        [th.id]
       ),
     ],
   };
@@ -99,13 +99,13 @@ const seriesColumnToColumn = async ({
   };
 };
 
-const dropdownColumnToColumn = ({
+const dropdownOrCategoryColumnToColumn = ({
   th,
   columnIndex,
   dataRows,
 }: HeaderToColumnProps): ColumnParseReturn => {
-  if (th.cellType.kind !== 'dropdown') {
-    throw new Error('Dropdown column should have dropdown type');
+  if (th.cellType.kind !== 'dropdown' && th.cellType.kind !== 'category') {
+    throw new Error('Dropdown column should have dropdown or category type');
   }
 
   const errors: IdentifiedError[] = [];
@@ -157,15 +157,18 @@ const dataColumnToColumn = async ({
 
   const columnType =
     !th.cellType || th.cellType.kind === 'anything'
-      ? await inferColumn(computer, cellTexts, { userType: th.cellType })
+      ? await inferColumn(computer, cellTexts, {
+          userType: th.cellType,
+        })
       : th.cellType;
 
   const items = await Promise.all(
     cellTexts.map(async (text, index) => {
       let parsed = await parseCell(computer, columnType, text);
+
       if (parsed instanceof Error) {
         errors.push(
-          simpleArtifficialError(cellIds[index], parsed.message, th.id)
+          simpleArtifficialError(cellIds[index], parsed.message, [th.id])
         );
         parsed = null;
       }
@@ -190,11 +193,18 @@ export const headerToColumn = (
 ): PromiseOrType<ColumnParseReturn> => {
   const { th, dataRows } = props;
   const { cellType } = th;
-  return cellType.kind === 'table-formula'
-    ? tableFormulaColumnToColumn(props)
-    : cellType.kind === 'series' && dataRows.length > 0
-    ? seriesColumnToColumn(props)
-    : cellType.kind === 'dropdown'
-    ? dropdownColumnToColumn(props)
-    : dataColumnToColumn(props);
+
+  if (cellType.kind === 'table-formula') {
+    return tableFormulaColumnToColumn(props);
+  }
+
+  if (cellType.kind === 'series' && dataRows.length > 0) {
+    return seriesColumnToColumn(props);
+  }
+
+  if (cellType.kind === 'dropdown' || cellType.kind === 'category') {
+    return dropdownOrCategoryColumnToColumn(props);
+  }
+
+  return dataColumnToColumn(props);
 };

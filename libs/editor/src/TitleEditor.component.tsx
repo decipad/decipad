@@ -1,8 +1,15 @@
-import { MyEditor } from '@decipad/editor-types';
-import { EditorBlock, EditorTitle } from '@decipad/ui';
-import { FC, KeyboardEvent, useMemo } from 'react';
-import { BaseEditor, BaseText, Descendant, Text } from 'slate';
-import { Editable, ReactEditor, RenderElementProps, Slate } from 'slate-react';
+import type { MyEditor } from '@decipad/editor-types';
+import { EditorBlock, EditorTitle, useCancelingEvent } from '@decipad/ui';
+import {
+  type FC,
+  type KeyboardEvent,
+  useMemo,
+  type ClipboardEvent,
+} from 'react';
+import type { BaseEditor, BaseText, Descendant } from 'slate';
+import { Text } from 'slate';
+import type { RenderElementProps } from 'slate-react';
+import { Editable, ReactEditor, Slate } from 'slate-react';
 
 interface TitleEditorProps {
   tab: string | undefined;
@@ -31,14 +38,11 @@ export const TitleEditor: FC<TitleEditorProps> = ({
       <Editable
         readOnly={readOnly}
         onKeyDown={onKeyDown}
-        onPaste={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-
+        onPaste={useCancelingEvent((e: ClipboardEvent) => {
           const data = e.clipboardData.getData('text/plain');
           if (data.length === 0) return;
           editor.insertText(data.replaceAll('\n', ''));
-        }}
+        })}
         renderElement={(props) => {
           const leaf = getLeaf(props);
           return (

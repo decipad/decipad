@@ -1,23 +1,13 @@
 import type { ExternalDataSourceProvider } from '@decipad/backendtypes';
 import { gsheets } from './gsheets';
+import { notion } from './notion';
+import type { GoogleSheetProvider, NotionProvider } from './types';
 
-export interface ProviderOptions {
-  useThirdPartyUrl?: string;
-}
-
-export interface Provider {
-  id: string;
-  accessTokenUrl: string;
-  authorizationUrl: string;
-  clientId: string;
-  clientSecret: string;
-  scope: string;
-  authorizationParams: Record<string, string>;
-  headers: Record<string, string>;
-}
+export type Provider = NotionProvider | GoogleSheetProvider;
 
 export const providers: Partial<
   Record<ExternalDataSourceProvider, () => Provider>
 > = {
   gsheets,
+  notion,
 };

@@ -4,12 +4,8 @@ import {
   useNodePath,
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
-import {
-  ELEMENT_SMART_REF,
-  MyElement,
-  SmartRefElement,
-  useTEditorRef,
-} from '@decipad/editor-types';
+import type { MyElement, SmartRefElement } from '@decipad/editor-types';
+import { ELEMENT_SMART_REF, useMyEditorRef } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import {
   getNextNode,
@@ -70,9 +66,9 @@ export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
     { debounceTimeMs: smartRefDebounceTimeMs }
   );
 
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const path = useNodePath(element);
-  const setLastSeenVariableName = usePathMutatorCallback(
+  const setLastSeenVariableName = usePathMutatorCallback<SmartRefElement>(
     editor,
     path,
     'lastSeenVariableName',

@@ -14,21 +14,28 @@
     "build": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node build-worker.mjs && yarn vite build --mode production",
+        "command": "node build-live-connect-worker.mjs && yarn vite build --mode production",
+        "cwd": "apps/frontend"
+      }
+    },
+    "build-live-connect-worker": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node build-live-connect-worker.mjs",
         "cwd": "apps/frontend"
       }
     },
     "preview": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node build-worker.mjs && yarn vite build --mode development && vite preview",
+        "command": "node build-live-connect-worker.mjs && yarn vite build --mode development && vite preview",
         "cwd": "apps/frontend"
       }
     },
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["apps/frontend/**/*.{ts,tsx,js,jsx}"],
+        "lintFilePatterns": ["apps/frontend/**/*.{ts,tsx}"],
         "maxWarnings": 0
       }
     },

@@ -1,10 +1,12 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { workspaces } from '@decipad/routing';
 import {
   DatabaseConnectionScreen,
+  Services,
   EditDataConnectionsModal as UIEditDataConnectionsModal,
   WorkspaceSecrets,
 } from '@decipad/ui';
-import { ComponentProps, FC } from 'react';
+import type { ComponentProps, FC } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 type EditDataConnectionsModalProps = ComponentProps<
@@ -32,11 +34,23 @@ const EditDataConnectionsModal: FC<EditDataConnectionsModalProps> = (props) => {
           element={<WorkspaceSecrets workspaceId={props.currentWorkspace.id} />}
         />
         <Route
+          path={currentWorkspaceRoute.connections({}).webhooks.template}
+          element={
+            <WorkspaceSecrets webhook workspaceId={props.currentWorkspace.id} />
+          }
+        />
+        <Route
           path={currentWorkspaceRoute.connections({}).sqlConnections.template}
           element={
             <DatabaseConnectionScreen workspaceId={props.currentWorkspace.id} />
           }
         />
+        {isFlagEnabled('NOTION_CONNECTIONS') && (
+          <Route
+            path={currentWorkspaceRoute.connections({}).integrations.template}
+            element={<Services workspaceId={props.currentWorkspace.id} />}
+          />
+        )}
       </Route>
     </Routes>
   );

@@ -1,10 +1,9 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, useContext } from 'react';
 import {
   ELEMENT_TD,
-  ELEMENT_TH,
   PlateComponent,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -12,12 +11,19 @@ import { useCellType, useCellAnchor, useCellSelected } from '../../hooks';
 import { useMemoPath } from '@decipad/react-utils';
 import { findNodePath, getNodeString } from '@udecode/plate-common';
 import { setCellText } from '../../utils/setCellText';
-import { useEditorTableContext } from '@decipad/react-contexts';
-import { TableData, CellEditor } from '@decipad/ui';
+import {
+  cursorsForTab,
+  cursorStore,
+  useEditorTableContext,
+  useTabEditorContext,
+} from '@decipad/react-contexts';
+import { TableData, TableStyleContext } from '@decipad/ui';
+import { CellEditor } from './CellEditor/CellEditor';
 import { changeColumnType } from '../../utils/changeColumnType';
 import { last } from '@decipad/utils';
 import { useFocused } from 'slate-react';
 import { selectNextCell } from '../../utils/selectNextCell';
+import { Path } from 'slate';
 
 declare global {
   interface Window {
@@ -36,10 +42,7 @@ export const TableCell: PlateComponent = ({
   children,
   element,
 }) => {
-  if (
-    !isElementOfType(element, ELEMENT_TH) &&
-    !isElementOfType(element, ELEMENT_TD)
-  ) {
+  if (!isElementOfType(element, ELEMENT_TD)) {
     throw new Error(
       `TableCell is meant to render table cells, not ${element?.type}`
     );
@@ -52,16 +55,39 @@ export const TableCell: PlateComponent = ({
     });
   }
 
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const anchor = useCellAnchor();
   const selected = useCellSelected();
   const focused = useFocused();
   const { tableFrozen } = useEditorTableContext();
+  const { hideCellFormulas } = useContext(TableStyleContext);
   const cellType = useCellType(element);
   const path = useMemoPath(findNodePath(editor, element)!);
   const value = getNodeString(element);
   const [editing, setEditing] = useState(false); // Controlled by CellEditor
   const [cellEventTarget] = useState<EventTarget>(() => new EventTarget());
+  const { tabIndex } = useTabEditorContext();
+
+  /**
+   * Parts of the cell editor must be re-mounted when the cell type changes.
+   * This is unavoidable in some cases, as the new plugins may use different
+   * hooks and render different higher-order components above the cell editor.
+   * To prevent interrupting the user while editing, we defer changing the cell
+   * type until the user has finished editing the cell.
+   */
+  const deferredCellTypeRef = useRef(cellType);
+  if (!editing && deferredCellTypeRef.current !== cellType) {
+    deferredCellTypeRef.current = cellType;
+  }
+  const { current: deferredCellType } = deferredCellTypeRef;
+
+  const cursor = cursorStore.useStore(
+    ({ userCursors }) =>
+      cursorsForTab(userCursors, tabIndex).find((c) =>
+        Path.isAncestor(path, c.selection.anchor.path)
+      ),
+    (a, b) => a?.key === b?.key
+  );
 
   const setValue = useCallback(
     (newValue: string) => setCellText(editor, path, newValue),
@@ -75,7 +101,8 @@ export const TableCell: PlateComponent = ({
   }, [editor, path]);
 
   const selectNextCellCallback = useCallback(
-    () => selectNextCell(editor, path),
+    (edge?: 'before' | 'after' | 'top' | 'left' | 'right' | 'bottom') =>
+      selectNextCell(editor, path, edge),
     [editor, path]
   );
 
@@ -106,6 +133,7 @@ export const TableCell: PlateComponent = ({
       attributes={attributes}
       anchor={anchor}
       selected={selected}
+      cursor={cursor}
       editing={editing}
       onDoubleClick={(event) => {
         const cellEvent = new MouseEvent(event.type, event.nativeEvent);
@@ -116,8 +144,9 @@ export const TableCell: PlateComponent = ({
       <div contentEditable={false}>
         <CellEditor
           isTableFrozen={tableFrozen}
-          type={cellType}
+          type={deferredCellType}
           value={value}
+          renderComputedValue={hideCellFormulas}
           eventTarget={cellEventTarget}
           onValueChange={setValue}
           onConvertToFormula={convertToFormula}

@@ -2,18 +2,23 @@ import DeciNumber from '@decipad/number';
 import { zip } from '@decipad/utils';
 import { empty } from '@decipad/generator-utils';
 // eslint-disable-next-line no-restricted-imports
-import {
-  EMPTY,
+import type {
   Result,
   SerializedType,
   SerializedTypeKind,
+} from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import {
+  EMPTY,
   Time,
   Type,
   Unknown,
+  Value,
   serializeType,
 } from '@decipad/language-types';
 import { validateColumnResult } from './validateColumnResult';
-import { Validate } from './types';
+import type { Validate } from './types';
+import stringify from 'json-stringify-safe';
 
 const getTrue = (cond: boolean, failureMessage: string) => {
   if (cond) return true;
@@ -60,7 +65,10 @@ const validate: Validate = <
       break;
     }
     case 'string': {
-      getTrue(typeof value === 'string', 'panic: expected string');
+      getTrue(
+        typeof value === 'string',
+        `panic: expected string and got ${typeof value} (${stringify(value)})`
+      );
       break;
     }
     case 'date': {
@@ -101,7 +109,7 @@ const validate: Validate = <
       ) as T;
     }
     case 'table': {
-      const columnValues = getArray(value as Result.ResultTable);
+      const columnValues = getArray(value);
       if (columnValues.length !== type.columnTypes.length) {
         console.log('columnValues', columnValues);
         throw new Error(
@@ -121,8 +129,8 @@ const validate: Validate = <
       break;
     }
     case 'row': {
-      zip(type.rowCellTypes, getArray(value as Result.ResultRow)).forEach(
-        ([type, value]) => validate(type, value)
+      zip(type.rowCellTypes, getArray(value)).forEach(([type, value]) =>
+        validate(type, value)
       );
       break;
     }
@@ -135,7 +143,11 @@ const validate: Validate = <
       break;
     }
     case 'function': {
-      getTrue(value == null || value === Unknown, 'expected no value');
+      getTrue(value instanceof Value.FunctionValue, 'expected function value');
+      break;
+    }
+    case 'tree': {
+      getTrue(value instanceof Value.Tree, 'expected tree value');
       break;
     }
   }
@@ -147,7 +159,10 @@ const reportError = (
   value: Result.OneResult | null | undefined,
   error?: Error
 ) => {
-  console.error('Failed to validate a Result:', error?.message);
+  console.error(
+    `Failed to validate a Result of type ${type.kind}"`,
+    error?.message
+  );
   console.error({ type, value });
 };
 

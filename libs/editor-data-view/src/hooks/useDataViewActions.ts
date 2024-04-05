@@ -1,14 +1,14 @@
 /* eslint-disable no-underscore-dangle */
 import { type SerializedType } from '@decipad/remote-computer';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
-import {
+import type {
   DataViewElement,
   DataViewHeader,
   DataViewHeaderRowElement,
-  ELEMENT_DATA_VIEW_TH,
   MyEditor,
   TableCellType,
 } from '@decipad/editor-types';
+import { ELEMENT_DATA_VIEW_TH } from '@decipad/editor-types';
 import { insertNodes, withPath } from '@decipad/editor-utils';
 import {
   deleteText,
@@ -22,10 +22,12 @@ import {
   withoutNormalizing,
 } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
-import { useCallback, useMemo } from 'react';
-import { Observable, Subject } from 'rxjs';
-import { Path } from 'slate';
-import { Column } from '../types';
+import { useCallback, useMemo, useRef } from 'react';
+import type { Observable } from 'rxjs';
+import { Subject } from 'rxjs';
+import type { Path } from 'slate';
+import type { Column } from '../types';
+import { dequal } from '@decipad/utils';
 
 export interface TableActions {
   onDelete: () => void;
@@ -57,8 +59,14 @@ export const useDataViewActions = (
     [editor, element]
   );
 
+  const lastDataColumns = useRef<Column[] | undefined>();
+
   const setDataColumns = useCallback(
     (columns: Column[]) => {
+      if (dequal(lastDataColumns.current, columns)) {
+        return;
+      }
+      lastDataColumns.current = columns;
       const headerRow: DataViewHeaderRowElement | undefined =
         element?.children[1];
       const headerRowPath = headerRow && findNodePath(editor, headerRow);
@@ -227,16 +235,29 @@ export const useDataViewActions = (
     [editor]
   );
 
-  return {
-    onDelete,
-    onVariableNameChange,
-    setDataColumns,
-    onMoveColumn,
-    onInsertColumn,
-    onDeleteColumn,
-    columnChanges$: useMemo(
-      () => columnChanges$.asObservable(),
-      [columnChanges$]
-    ),
-  };
+  const columnChanges$Memo = useMemo(
+    () => columnChanges$.asObservable(),
+    [columnChanges$]
+  );
+
+  return useMemo(
+    () => ({
+      onDelete,
+      onVariableNameChange,
+      setDataColumns,
+      onMoveColumn,
+      onInsertColumn,
+      onDeleteColumn,
+      columnChanges$: columnChanges$Memo,
+    }),
+    [
+      columnChanges$Memo,
+      onDelete,
+      onDeleteColumn,
+      onInsertColumn,
+      onMoveColumn,
+      onVariableNameChange,
+      setDataColumns,
+    ]
+  );
 };

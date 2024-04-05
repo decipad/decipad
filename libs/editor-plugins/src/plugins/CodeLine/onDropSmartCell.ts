@@ -1,17 +1,16 @@
+import type { MyEditor, MyText } from '@decipad/editor-types';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
   MARK_MAGICNUMBER,
-  MyEditor,
-  MyText,
 } from '@decipad/editor-types';
 import { getSlateFragment, selectEventRange } from '@decipad/editor-utils';
 import { cursorStore } from '@decipad/react-contexts';
 import { getBlockAbove } from '@udecode/plate-common';
 import { dndStore } from '@udecode/plate-dnd';
-import React from 'react';
+import type React from 'react';
 
 export const DRAG_SMART_CELL = 'smart-cell';
 
@@ -21,7 +20,7 @@ export const onDropSmartCell =
       // eslint-disable-next-line no-param-reassign
       editor.dragging = null;
 
-      cursorStore.set.reset();
+      cursorStore.set.resetDragCursor();
       dndStore.set.isDragging(false);
       event.preventDefault();
       event.stopPropagation();

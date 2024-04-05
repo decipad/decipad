@@ -1,28 +1,34 @@
-import { expect, test, Page } from './manager/decipad-tests';
-import { snapshot } from '../utils/src';
+/* eslint-disable playwright/valid-describe-callback */
+/* eslint-disable playwright/no-conditional-expect */
+import type { Page } from './manager/decipad-tests';
+import { expect, test } from './manager/decipad-tests';
+import { Timeouts, snapshot } from '../utils/src';
 
-test('Section creation', async ({ randomFreeUser }) => {
+test('can create workspace folders @workspace', async ({ randomFreeUser }) => {
   const { page, workspace } = randomFreeUser;
-  await test.step('Creating a new section', async () => {
-    await workspace.newSection('Section Creation Test 1', { colourIndex: 2 });
+  await test.step('create new workspace folder', async () => {
+    await workspace.newFolder('Section Creation Test 1', { colourIndex: 2 });
   });
 
-  await test.step('Cancelling a new section', async () => {
-    await workspace.newSection('Section Creation Test 1', { create: false });
+  await test.step('can cancel creation of a new workspace folder', async () => {
+    await workspace.newFolder('Section Creation Test 1', { create: false });
     await workspace.modalCloseButton.click();
     await expect(page.getByText('Section Creation Test 2')).toBeHidden();
   });
 });
 
-test('workspace sections', async ({ randomFreeUser }) => {
+test('can move noteboks to workspace folders @workspace', async ({
+  randomFreeUser,
+}) => {
   const { page, workspace } = randomFreeUser;
+  const sectionName = 'Drag and Drop Test';
 
-  await test.step('new workspacsection', async () => {
-    await workspace.newSection('Drag and Drop Test');
+  await test.step('new workspace folder', async () => {
+    await workspace.newFolder(sectionName);
 
     // Navigating back to My Notebooks
     await expect(async () => {
-      await page.getByTestId('my-notebooks-button').click();
+      await page.getByTestId('my-notebooks').click();
       await expect(page.getByText('No documents to list')).toBeHidden();
     }).toPass();
   });
@@ -33,29 +39,27 @@ test('workspace sections', async ({ randomFreeUser }) => {
     }).toPass();
     await workspace.searchForNotebook('Welcome to Decipad!');
 
-    await workspace.moveNotebookToSection(
-      'Welcome to Decipad!',
-      'Drag and Drop Test'
-    );
+    await workspace.moveNotebookToFolder('Welcome to Decipad!', sectionName);
+    await workspace.checkLabel(sectionName);
   });
 
   await test.step('Checking if the right notebook was dragged into the section', async () => {
-    workspace.selectSection('Drag and Drop Test');
+    await workspace.selectSection(sectionName);
     await expect(
       page.getByTestId('notebook-list-item').getByText('Welcome to Decipad!')
     ).toBeVisible();
 
     // check section labels are visible with filter
-    await workspace.checkLabel('Drag and Drop Test');
+    await workspace.checkLabel(sectionName);
 
     // check section label are persistant on reload
     await page.reload();
-    await workspace.checkLabel('Drag and Drop Test');
+    await workspace.checkLabel(sectionName);
 
     // check standard view showcases notebook labels
     await expect(async () => {
-      await page.getByTestId('my-notebooks-button').click();
-      await workspace.checkLabel('Drag and Drop Test');
+      await page.getByTestId('my-notebooks').click();
+      await workspace.checkLabel(sectionName);
     }).toPass();
   });
 
@@ -64,28 +68,21 @@ test('workspace sections', async ({ randomFreeUser }) => {
   });
 });
 
-const byName = (a: { name: string }, b: { name: string }): number => {
-  return a.name.localeCompare(b.name);
-};
-
-test('should display the initial notebooks', async ({
-  randomFreeUser: { page, workspace },
+test('should display the initial notebooks @workspace', async ({
+  randomFreeUser: { page, workspace, notebook },
 }) => {
-  const pads = await workspace.getPadList(true);
+  const workspaceNotebooks = await workspace.getPadList(true);
 
-  // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
-  process.env.CI || process.env.DECI_E2E
-    ? expect(pads).toMatchObject(
-        [
+  expect(
+    workspaceNotebooks.map((workspaceNotebook) => workspaceNotebook.name).sort()
+  ).toMatchObject(
+    (process.env.CI || process.env.DECI_E2E
+      ? [
           'Welcome to Decipad!',
           'Starting a Business - Example Notebook',
           'Weekend Trip - Example Notebook',
         ]
-          .map((notebook) => ({ name: notebook }))
-          .sort(byName)
-      )
-    : expect(pads).toMatchObject(
-        [
+      : [
           '[Template] Capitalisation table for seed founders',
           '[Template] Decipad Investor Update: Mar 2023',
           '[Template] How much is Apple worth? Breaking down a DCF model.',
@@ -101,17 +98,21 @@ test('should display the initial notebooks', async ({
           'Starting a Business - Example Notebook',
           'Weekend Trip - Example Notebook',
         ]
-          .map((notebook) => ({ name: notebook }))
-          .sort(byName)
-      );
+    ).sort()
+  );
 
+  // take snapshot after visiting a notebook to check with the layout of the workspace if affected
+  await page.getByRole('link', { name: /Starting a Business/ }).click();
+  await notebook.waitForEditorToLoad();
+  await notebook.checkNotebookTitle('🕯Starting a Business - Example Notebook');
+  await notebook.returnToWorkspace();
   await snapshot(page as Page, 'Dashboard: Initial Notebooks');
 });
 
-test.use({ colorScheme: 'dark' });
-test('shows workspace in dark mode mode', async ({
+test('shows workspace in dark mode mode @workspace', async ({
   randomFreeUser: { page },
 }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
   let localStorageValue: string | null;
   await expect(async () => {
     localStorageValue = await page.evaluate(() => {
@@ -124,13 +125,14 @@ test('shows workspace in dark mode mode', async ({
     }
   }).toPass();
   await page.reload({ waitUntil: 'load' });
+  await expect(page.getByTestId('dashboard')).toBeVisible();
   await snapshot(page as Page, 'Dashboard: Initial Notebooks Darkmode');
 });
 
-test.use({ colorScheme: 'light' });
-test('shows workspace in light mode mode', async ({
+test('shows workspace in light mode mode @workspace', async ({
   randomFreeUser: { page },
 }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
   await expect(async () => {
     const localStorageValue = await page.evaluate(() => {
       window.localStorage.setItem('deciThemePreference', 'light');
@@ -144,15 +146,18 @@ test('shows workspace in light mode mode', async ({
   await page.reload({ waitUntil: 'load' });
 });
 
-test('Dashboard operations', async ({
+test('workspace operations @workspace', async ({
   randomFreeUser: { page, workspace },
 }) => {
   await test.step('creates a new pad and navigates to pad detail', async () => {
     await Promise.all([
       workspace.clickNewPadButton(),
-      page.waitForNavigation({ url: '/n/*' }),
+      page.waitForURL('/n/**'),
     ]);
 
+    // Waits for docsync to send updates through.
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.syncDelay);
     await page.goBack();
   });
 
@@ -200,7 +205,10 @@ test('Dashboard operations', async ({
   });
 });
 
-test('Workspace flows', async ({ randomFreeUser: { page, workspace } }) => {
+test('workspace flows @workspace', async ({
+  randomFreeUser: { page, workspace },
+}) => {
+  test.slow();
   await test.step('Archive & delete a notebook', async () => {
     await workspace.archivePad(0);
     await workspace.openArchive();
@@ -234,33 +242,34 @@ test('Workspace flows', async ({ randomFreeUser: { page, workspace } }) => {
   });
 });
 
-test('workspace permissions', async ({
-  premiumUser,
+test('workspace permissions @workspace', async ({
+  testUser,
   randomFreeUser,
   anotherRandomFreeUser,
 }) => {
   test.slow();
   let premiumWorkspaceId: string;
   await test.step('premium user is premium', async () => {
-    await premiumUser.goToWorkspace();
+    await testUser.goToWorkspace();
     premiumWorkspaceId = (
-      await premiumUser.workspace.newWorkspace('Premium Workspace@n1n.co')
+      await testUser.workspace.newWorkspace('Premium Workspace@n1n.co team')
     )
       .split('/')
       .at(-1)!;
-    await premiumUser.page.reload();
+    await testUser.page.reload();
   });
 
   await test.step('invite member and admin', async () => {
-    await premiumUser.workspace.addWorkspaceMember(randomFreeUser.email);
-    await premiumUser.workspace.addWorkspaceMember(
+    await testUser.workspace.checkWorkspaceMember(testUser.email);
+    await testUser.workspace.addWorkspaceMember(randomFreeUser.email);
+    await testUser.workspace.addWorkspaceMember(
       anotherRandomFreeUser.email,
       'Admin'
     );
-    await premiumUser.createAndNavNewNotebook(premiumWorkspaceId);
-    await premiumUser.notebook.updateNotebookTitle('Test Notepad');
-    await premiumUser.notebook.checkNotebookTitle('Test Notepad');
-    await premiumUser.goToWorkspace(premiumWorkspaceId);
+    await testUser.createAndNavNewNotebook(premiumWorkspaceId);
+    await testUser.notebook.updateNotebookTitle('Test Notepad');
+    await testUser.notebook.checkNotebookTitle('Test Notepad');
+    await testUser.goToWorkspace(premiumWorkspaceId);
   });
 
   await test.step('standard member checks', async () => {
@@ -282,17 +291,11 @@ test('workspace permissions', async ({
     await randomFreeUser.notebook.checkNotebookTitle('Test Notepad');
     await randomFreeUser.notebook.updateNotebookTitle('Standard member update');
     await randomFreeUser.notebook.checkNotebookTitle('Standard member update');
-
-    await randomFreeUser.page.getByTestId('publish-button').click();
-    await expect(
-      randomFreeUser.page.getByText(
-        'Request access to have more sharing options'
-      )
-    ).toBeVisible();
   });
 
   await test.step('standard member checks', async () => {
     await anotherRandomFreeUser.goToWorkspace(premiumWorkspaceId);
+    await anotherRandomFreeUser.workspace.openWorkspaceSettingsSection();
     await expect(
       anotherRandomFreeUser.page.getByTestId('manage-workspace-members')
     ).toBeVisible();
@@ -320,21 +323,22 @@ test('workspace permissions', async ({
   });
 });
 
-test('reader and collaborator permissions', async ({
-  premiumUser,
+test('notebook reader and editor permissions', async ({
+  testUser,
   randomFreeUser,
   anotherRandomFreeUser,
 }) => {
+  test.slow();
   let notebook: string;
 
-  await test.step('invite reader and collaborator to notebook', async () => {
-    await premiumUser.createAndNavNewNotebook();
-    await premiumUser.notebook.inviteUser(randomFreeUser.email, 'reader');
-    await premiumUser.notebook.inviteUser(
-      anotherRandomFreeUser.email,
-      'collaborator'
-    );
-    notebook = premiumUser.page.url();
+  await test.step('invite reader and editor to notebook', async () => {
+    await testUser.goToWorkspace();
+    await testUser.workspace.newWorkspaceWithPlan('team');
+
+    await testUser.workspace.newNotebook.click();
+    await testUser.notebook.inviteUser(randomFreeUser.email, 'reader');
+    await testUser.notebook.inviteUser(anotherRandomFreeUser.email, 'editor');
+    notebook = testUser.page.url();
   });
 
   await test.step('reader checks', async () => {
@@ -360,6 +364,7 @@ test('reader and collaborator permissions', async ({
   await test.step('collaborator checks', async () => {
     await anotherRandomFreeUser.page.goto(notebook);
     await anotherRandomFreeUser.notebook.waitForEditorToLoad();
+
     await expect(
       anotherRandomFreeUser.page.getByText('You are in reading mode')
     ).toBeHidden();
@@ -367,7 +372,7 @@ test('reader and collaborator permissions', async ({
     await anotherRandomFreeUser.page.getByTestId('publish-button').click();
     await expect(
       anotherRandomFreeUser.page.getByText(
-        'Request access to have more sharing options'
+        'To invite users to the notebook you must have a team or enterprise plan'
       )
     ).toBeVisible();
     await anotherRandomFreeUser.notebook.focusOnBody();
@@ -381,5 +386,93 @@ test('reader and collaborator permissions', async ({
     await anotherRandomFreeUser.notebook.checkNotebookTitle(
       'edited by collaborator'
     );
+  });
+});
+
+test('workspace reader checks @workspace @roles', async ({
+  testUser,
+  randomFreeUser,
+}) => {
+  await testUser.goToWorkspace();
+  await testUser.workspace.newWorkspaceWithPlan('team');
+  const teamWorkspaceURL = testUser.page.url();
+
+  await testUser.workspace.checkWorkspaceMember(testUser.email);
+  await testUser.workspace.addWorkspaceMember(randomFreeUser.email, 'Reader');
+  await testUser.workspace.createNewNotebook();
+  await testUser.aiAssistant.closePannel();
+  await testUser.notebook.waitForEditorToLoad();
+
+  await test.step('standard member checks', async () => {
+    await randomFreeUser.page.goto(teamWorkspaceURL);
+    await randomFreeUser.workspace.waitWorkspaceLoad();
+    await expect(
+      randomFreeUser.workspace.settingsSection,
+      'workspace readers shoudnt be able to access workspace settings'
+    ).toBeHidden();
+    await expect(
+      randomFreeUser.page.getByTestId('my-archive'),
+      'workspace readers shoudnt be able to  access workspace archive'
+    ).toBeHidden();
+    await randomFreeUser.page.getByTestId('list-notebook-options').click();
+    await expect(
+      randomFreeUser.page.getByText(
+        'As a Reader, you can not download or copy this notebook.'
+      ),
+      'workspace readers shoudnt be able to notebook options menu'
+    ).toBeVisible();
+    await randomFreeUser.page.keyboard.press('Escape');
+    await randomFreeUser.page.getByTestId('notebook-state').click();
+    await expect(
+      randomFreeUser.page.getByText(
+        'As a Reader, you can not change Notebook status.'
+      ),
+      'workspace readers shoudnt be able to access notebook options menu'
+    ).toBeVisible();
+    await randomFreeUser.page.keyboard.press('Escape');
+
+    await randomFreeUser.page.getByText('Welcome to Decipad').click();
+
+    // For some reason, right now, users invited to be readers on a
+    // notebook can open the notebook options menu, adding some checks to prevent escalation of privileges
+    await randomFreeUser.notebook.notebookActions.click();
+    await expect(
+      randomFreeUser.page.getByText(
+        'As a Reader, you can not download or copy this notebook.'
+      ),
+      'workspace readers shoudnt be able to access notebook options menu'
+    ).toBeVisible();
+    await expect(
+      randomFreeUser.notebook.changeStatusMenu,
+      "user invited to be notebook reader can't acces change notebook status menu"
+    ).toBeHidden();
+    await expect(
+      randomFreeUser.notebook.archiveNotebook,
+      "user invited to be notebook reader can't access notebook archive menu"
+    ).toBeHidden();
+  });
+});
+
+test('workspace editor checks @workspace @roles', async ({
+  testUser,
+  randomFreeUser,
+}) => {
+  await testUser.goToWorkspace();
+  await testUser.workspace.newWorkspaceWithPlan('team');
+  const teamWorkspaceURL = testUser.page.url();
+
+  await testUser.workspace.checkWorkspaceMember(testUser.email);
+  await testUser.workspace.addWorkspaceMember(randomFreeUser.email, 'Editor');
+  await testUser.workspace.createNewNotebook();
+  await testUser.aiAssistant.closePannel();
+  await testUser.notebook.waitForEditorToLoad();
+
+  await test.step('standard editor member checks', async () => {
+    await randomFreeUser.page.goto(teamWorkspaceURL);
+    await randomFreeUser.workspace.waitWorkspaceLoad();
+    await expect(
+      randomFreeUser.workspace.settingsSection,
+      'workspace editors shoudnt be able to access workspace settings'
+    ).toBeHidden();
   });
 });

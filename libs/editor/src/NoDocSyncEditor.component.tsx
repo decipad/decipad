@@ -5,6 +5,7 @@ import {
 } from '@decipad/editor-components';
 import { plugins } from '@decipad/editor-config';
 import type { MyValue } from '@decipad/editor-types';
+import { createMyPlateEditor } from '@decipad/editor-types';
 import {
   ComputerContextProvider,
   EditorChangeContextProvider,
@@ -14,10 +15,12 @@ import {
   useEditorUserInteractionsContext,
 } from '@decipad/react-contexts';
 import { EditorLayout, LoadingFilter } from '@decipad/ui';
-import { Plate, createPlateEditor } from '@udecode/plate-common';
-import { FC, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { Plate, PlateContent } from '@udecode/plate-common';
+import type { FC } from 'react';
+import { useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Subject } from 'rxjs';
-import { ReactEditor, withReact } from 'slate-react';
+import type { ReactEditor } from 'slate-react';
+import { withReact } from 'slate-react';
 import { Tooltip } from './components';
 import {
   emptyNotebook,
@@ -52,7 +55,7 @@ export const NoDocSyncEditorInternal: FC = () => {
   );
 
   const [editor] = useState(() =>
-    createPlateEditor<MyValue>({ plugins: editorPlugins })
+    createMyPlateEditor({ plugins: editorPlugins })
   );
 
   const [changeSubject] = useState(() => new Subject<undefined>());
@@ -118,6 +121,7 @@ export const NoDocSyncEditorInternal: FC = () => {
                       }
                       readOnly={isWritingLocked}
                     >
+                      <PlateContent />
                       <Tooltip />
                     </Plate>
                   </TeleportEditor>

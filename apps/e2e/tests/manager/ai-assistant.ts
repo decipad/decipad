@@ -140,7 +140,7 @@ export class AiAssistant {
   constructor(page: Page) {
     this.page = page;
     this.messageInput = this.page.getByTestId('message-input');
-    this.chatToggle = this.page.getByLabel('SparklesAI');
+    this.chatToggle = this.page.getByLabel('MagicAI');
     this.sendMessage = this.page.getByRole('button', { name: 'Send' });
   }
 
@@ -287,7 +287,7 @@ export class AiAssistant {
     const aiSwitch = this.page.getByTestId('ai-switch');
     const isAiSwitchChecked = await aiSwitch.getAttribute('aria-checked');
 
-    if (isAiSwitchChecked) {
+    if (!isAiSwitchChecked) {
       return;
     }
 

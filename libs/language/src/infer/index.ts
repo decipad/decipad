@@ -1,11 +1,12 @@
 /* eslint-disable no-await-in-loop */
 import pSeries from 'p-series';
-import { Writable } from 'utility-types';
+import type { Writable } from 'utility-types';
 // eslint-disable-next-line no-restricted-imports
 import { getConstantByName } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
+import type { AST } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import {
-  AST,
   InferError,
   Type,
   deserializeType,
@@ -20,7 +21,8 @@ import { expandDirectiveToType } from '../directives';
 import { inferTable } from '../tables/inference';
 import { inferColumnAssign } from '../tables/column-assign';
 
-import { Context, makeContext, logRetrievedName } from './context';
+import type { Context } from './context';
+import { makeContext, logRetrievedName } from './context';
 import { inferSequence } from './sequence';
 import { isPreviousRef } from '../previous-ref';
 import { inferMatrixAssign, inferMatrixRef } from '../matrix';
@@ -49,12 +51,12 @@ export const linkToAST = (node: Writable<AST.Node>, type: Type) => {
 
 const wrap =
   <T extends AST.Node>(
-    fn: (realm: Realm, node: T, cohercingTo?: Type) => Promise<Type>
+    fn: (realm: Realm, node: T, coercingTo?: Type) => Promise<Type>
   ) =>
-  async (realm: Realm, node: T, cohercingTo?: Type): Promise<Type> => {
+  async (realm: Realm, node: T, coercingTo?: Type): Promise<Type> => {
     let type = await fn(realm, node);
-    if (cohercingTo) {
-      type = await type.sameAs(cohercingTo);
+    if (coercingTo) {
+      type = await type.sameAs(coercingTo);
     }
     return linkToAST(node, type);
   };
@@ -178,7 +180,21 @@ export const inferExpression = wrap(
         const erroredCell = [firstCellType, ...restCellTypes].find(
           (cell) => cell.errorCause != null
         );
-        if (erroredCell != null) return erroredCell;
+
+        if (erroredCell != null) {
+          if (erroredCell.errorCause?.spec.errType === 'expected-but-got') {
+            // Show a more useful error message for inconsistent cell types
+            const [expected, got] = erroredCell.errorCause.spec.expectedButGot;
+            return t.impossible(
+              InferError.columnContainsInconsistentType(
+                expected as Type,
+                got as Type
+              )
+            );
+          }
+
+          return erroredCell;
+        }
 
         for (const restCell of restCellTypes) {
           if (
@@ -258,6 +274,16 @@ export const inferExpression = wrap(
         return inferMatch(realm, expr);
       case 'tiered':
         return inferTiered(realm, expr);
+      case 'function-definition': {
+        const [fName] = expr.args;
+        const functionType = inferFunctionDefinition(ctx, expr);
+        ctx.stack.set(
+          getIdentifierString(fName),
+          functionType,
+          ctx.statementId
+        );
+        return functionType;
+      }
     }
   }
 );
@@ -295,16 +321,6 @@ const inferStatementInternal = wrap(
       }
       case 'categories': {
         return inferCategories(realm, statement);
-      }
-      case 'function-definition': {
-        const [fName] = statement.args;
-        const functionType = inferFunctionDefinition(ctx, statement);
-        ctx.stack.set(
-          getIdentifierString(fName),
-          functionType,
-          ctx.statementId
-        );
-        return functionType;
       }
       default: {
         return inferExpression(realm, statement);

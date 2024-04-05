@@ -1,5 +1,9 @@
-import { getAiUsage, updateExtraAiAllowance } from './queries.helpers';
-import { Resolvers } from '@decipad/graphqlserver-types';
+import {
+  getAiUsage,
+  getStorageUsage,
+  updateExtraAiAllowance,
+} from './queries.helpers';
+import type { Resolvers } from '@decipad/graphqlserver-types';
 
 const resolvers: Resolvers = {
   Mutation: {
@@ -32,7 +36,12 @@ const resolvers: Resolvers = {
   },
   Workspace: {
     async resourceUsages(workspace) {
-      return getAiUsage('workspaces', workspace.id);
+      const usages = await Promise.all([
+        getAiUsage('workspaces', workspace.id),
+        getStorageUsage(workspace.id),
+      ]);
+
+      return usages.flat();
     },
   },
 };

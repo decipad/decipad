@@ -1,12 +1,12 @@
-import { RemoteComputer } from '@decipad/remote-computer';
-import {
+import type { RemoteComputer } from '@decipad/remote-computer';
+import type {
   ColIndex,
   ImportElementSource,
   TableCellType,
 } from '@decipad/editor-types';
 import { importFromUnknown } from './importFromUnknown';
 import { decipad, gsheets } from './providers';
-import { ImportResult } from './types';
+import type { ImportResult } from './types';
 
 export interface ImportParams {
   computer: RemoteComputer;
@@ -22,6 +22,7 @@ export interface ImportOptions {
   maxCellCount?: number;
   jsonPath?: string;
   delimiter?: string;
+  provider?: ImportElementSource;
 }
 
 const internalTryImport = (
@@ -36,11 +37,10 @@ const internalTryImport = (
         return decipad.import(params.url);
     }
   }
-  return importFromUnknown(
-    params.computer,
-    params.proxy ?? params.url,
-    options
-  );
+  return importFromUnknown(params.computer, params.proxy ?? params.url, {
+    ...options,
+    provider: params.provider,
+  });
 };
 
 export const tryImport = async (

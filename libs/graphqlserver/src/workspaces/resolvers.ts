@@ -2,7 +2,11 @@
 /* eslint-disable no-param-reassign */
 import { resource } from '@decipad/backend-resources';
 import { maximumPermissionType } from '@decipad/graphqlresource';
-import { pads } from '@decipad/services';
+import {
+  pads,
+  permissions as servicePermissions,
+  subscriptions,
+} from '@decipad/services';
 import {
   queryAccessibleResources,
   removeAllPermissionsFor,
@@ -10,31 +14,89 @@ import {
 import { notifyAllWithAccessTo } from '@decipad/services/pubsub';
 import { create as createWorkspace2 } from '@decipad/services/workspaces';
 import tables from '@decipad/tables';
-import { byDesc } from '@decipad/utils';
+import { byDesc, isInternalEmail } from '@decipad/utils';
 import { UserInputError } from 'apollo-server-lambda';
 import { isAuthorized, loadUser, requireUser } from '../authorization';
-import { cancelSubscriptionFromWorkspaceId } from '../workspaceSubscriptions/subscription.helpers';
+import {
+  cancelSubscriptionFromWorkspaceId,
+  getWorkspaceSubscription,
+} from '../workspaceSubscriptions/subscription.helpers';
 import { getWorkspaceMembersCount } from './workspace.helpers';
 import { workspaceResource } from './workspaceResource';
 import { withSubscriptionSideEffects } from './workspaceStripeEffects';
-import {
+import type {
   PermissionType,
   Resolvers,
   Role,
+  RoleAccess,
+  User,
+  UserAccess,
   Workspace,
   WorkspaceAccess,
 } from '@decipad/graphqlserver-types';
-import { WorkspaceRecord } from '@decipad/backendtypes';
+import type { PermissionRecord, WorkspaceRecord } from '@decipad/backendtypes';
 import by from 'libs/graphqlresource/src/utils/by';
 import { padResource } from '../pads/padResource';
+import Boom from '@hapi/boom';
+import { maybeThrowForbidden } from './helpers';
 
 const workspaces = resource('workspace');
+
+async function getUsersFromRole(
+  userRolePermissions: Array<PermissionRecord>
+): Promise<Array<UserAccess>> {
+  const data = await tables();
+
+  const users = await Promise.all(
+    userRolePermissions.map(async (r): Promise<UserAccess | undefined> => {
+      const user = await data.users.get({ id: r.user_id });
+      if (!user) {
+        return undefined;
+      }
+
+      return {
+        userId: user.id,
+        user: user as User,
+        permission: r.type,
+        canComment: r.can_comment,
+      };
+    })
+  );
+
+  return users.filter((u): u is UserAccess => u != null);
+}
+
+async function getUsersFromRoles(
+  roleKeys: Array<string>
+): Promise<Array<UserAccess>> {
+  const data = await tables();
+
+  const allRoleUsers = await Promise.all(
+    roleKeys.map(async (r) => {
+      const { Items: userRolePermissions } = await data.permissions.query({
+        IndexName: 'byResource',
+        KeyConditionExpression: 'resource_uri = :resource_uri',
+        ExpressionAttributeValues: {
+          ':resource_uri': r,
+        },
+      });
+
+      return getUsersFromRole(userRolePermissions);
+    })
+  );
+
+  return allRoleUsers.flat();
+}
 
 function WorkspaceRecordToWorkspace(
   workspaceRecord: WorkspaceRecord
 ): Workspace {
   return {
     ...workspaceRecord,
+    createdAt:
+      workspaceRecord.createdAt == null
+        ? undefined
+        : workspaceRecord.createdAt * 1000,
     /* These fields are gathered by sub-resolvers */
     // membersCount: 0,
     // pads: {
@@ -45,6 +107,19 @@ function WorkspaceRecordToWorkspace(
     // secrets: [],
     // sections: [],
   } as unknown as Workspace;
+}
+
+function isLocalOrDev(): boolean {
+  const url = process.env.DECI_APP_URL_BASE;
+  const stagingRegex = /^https:\/\/\d+\.decipadstaging\.com/;
+
+  return (
+    url == null ||
+    url.startsWith('http://localhost') ||
+    url.startsWith('http://127.0.0.1') ||
+    url.startsWith('https://dev.decipad.com') ||
+    stagingRegex.test(url)
+  );
 }
 
 const getWorkspaceById: NonNullable<
@@ -100,8 +175,21 @@ const resolvers: Resolvers = {
       )
         .filter((w): w is Workspace => w != null)
         .map((w) => {
-          if (w.name.includes('@n1n.co')) {
+          if (isLocalOrDev() && w.name.includes('@n1n.co')) {
             w.isPremium = true;
+
+            if (w.name.includes('team')) {
+              w.plan = 'team';
+            } else if (w.name.includes('enterprise')) {
+              w.plan = 'enterprise';
+            } else {
+              w.plan = 'personal';
+            }
+          }
+
+          // small hack to handle existing workspaces
+          if (!w.plan) {
+            w.plan = w.isPremium ? 'pro' : 'free';
           }
           return w;
         });
@@ -112,6 +200,18 @@ const resolvers: Resolvers = {
 
   Mutation: {
     async shareWorkspaceWithEmail(parent, args, context) {
+      const sub = await getWorkspaceSubscription(args.id);
+      if (sub == null) {
+        throw Boom.unauthorized('Cannot share in a free workspace');
+      }
+
+      if (args.permissionType === 'READ') {
+        // Readers do not count towards workspace seats.
+        return WorkspaceRecordToWorkspace(
+          await workspaceResource.shareWithEmail(parent, args, context)
+        );
+      }
+
       return WorkspaceRecordToWorkspace(
         await withSubscriptionSideEffects(workspaceResource.shareWithEmail)(
           parent,
@@ -131,9 +231,50 @@ const resolvers: Resolvers = {
     },
     async createWorkspace(_, { workspace }, context) {
       const user = requireUser(context);
-      return WorkspaceRecordToWorkspace(
+
+      const resources = await servicePermissions.queryAccessibleResources({
+        userId: user.id,
+        resourceType: 'workspaces',
+        parentResourceUri: null,
+      });
+
+      //
+      // Let's check if the user has access to a workspace WITHOUT a subscription.
+      // A workspace without subscription = a free workspace.
+      //
+      // And a free workspace can only have 1 member, meaning this workspace must
+      // be the users own workspace.
+      //
+
+      const workspaceSubscriptions = await Promise.all(
+        resources.map((r) => subscriptions.getWsSubscription(r.id))
+      );
+
+      const hasFreeWorkspace = workspaceSubscriptions.some(
+        (w) => w === undefined
+      );
+
+      const isInternal = isInternalEmail(user.email);
+
+      maybeThrowForbidden({ isInternal, hasFreeWorkspace });
+
+      const newWorkspace = WorkspaceRecordToWorkspace(
         await createWorkspace2(workspace, user)
       );
+
+      if (isLocalOrDev() && newWorkspace.name.includes('@n1n.co')) {
+        newWorkspace.isPremium = true;
+
+        if (newWorkspace.name.includes('team')) {
+          newWorkspace.plan = 'team';
+        } else if (newWorkspace.name.includes('enterprise')) {
+          newWorkspace.plan = 'enterprise';
+        } else {
+          newWorkspace.plan = 'personal';
+        }
+      }
+
+      return newWorkspace;
     },
 
     async updateWorkspace(_, { id, workspace }, context) {
@@ -266,31 +407,35 @@ const resolvers: Resolvers = {
 
       const roleAccesses = permissions
         .filter((p) => p.role_id !== 'null')
-        .map((p) => ({
-          role_id: p.role_id,
-          permission: p.type,
-          canComment: p.can_comment,
-          createdAt: p.createdAt,
-        }))
+        .map(
+          (p): RoleAccess => ({
+            roleId: p.role_id,
+            permission: p.type,
+            canComment: p.can_comment,
+            role: {} as unknown as Role, // Subresolver will catch this
+          })
+        )
         .sort(by('permission'));
 
-      const userAccesses = permissions
+      const rolelessUsers = permissions
         .filter((p) => p.user_id !== 'null' && p.role_id === 'null')
-        .map((p) => ({
-          userId: p.user_id,
-          permission: p.type,
-          canComment: p.can_comment,
-          createdAt: p.createdAt,
-        }))
+        .map(
+          (p): UserAccess => ({
+            userId: p.user_id,
+            permission: p.type,
+            canComment: p.can_comment,
+          })
+        )
         .sort(by('permission'));
+
+      const roleResourceKeys = roleAccesses.map((r) => `/roles/${r.roleId}`);
+
+      const users = await getUsersFromRoles(roleResourceKeys);
 
       return {
         id: workspace.id,
-        roles: roleAccesses.map((r) => ({
-          ...r,
-          roleId: r.role_id,
-        })),
-        users: userAccesses,
+        roles: roleAccesses,
+        users: [...rolelessUsers, ...users],
       } as unknown as WorkspaceAccess;
     },
 
@@ -333,6 +478,14 @@ const resolvers: Resolvers = {
         return (maximumPermissionType(permissions) as PermissionType) ?? null;
       }
       return undefined;
+    },
+
+    async isPremium(workspace) {
+      if (isLocalOrDev() && workspace.name.includes('@n1n.co')) {
+        return true;
+      }
+
+      return !!workspace.isPremium;
     },
 
     async pads(workspace, { page }) {

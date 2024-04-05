@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import { AST } from '@decipad/language-types';
+import type { AST } from '@decipad/language-types';
 import { parseStatementOrThrow } from '..';
 import { mutateAst, isNode, isIdentifier } from '../utils';
 
@@ -15,6 +15,7 @@ export const decilang = <RetType extends AST.Statement = AST.Statement>(
   strings: TemplateStringsArray,
   ...interpolations: (AST.Node | { name: string })[]
 ): RetType => {
+  // eslint-disable-next-line no-restricted-globals
   const idsToInterpolations = new Map<string, AST.Node | { name: string }>();
 
   const codeWithIds = strings

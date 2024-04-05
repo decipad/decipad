@@ -1,13 +1,26 @@
-import { UserConfig, defineConfig } from 'vite';
+import type { UserConfig } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tsconfigPaths from 'vite-tsconfig-paths';
+import { sentryVitePlugin } from '@sentry/vite-plugin';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
+const isForTests = !!process.env.CI || !!process.env.DECI_E2E;
+// eslint-disable-next-line no-console
+console.log(
+  `Vite config: Running in ${isForTests ? 'test or production' : 'dev'} mode`
+);
+
 const serverOptions: UserConfig['server'] = {
   port: 3000,
-  open: 'http://localhost:3000/api/auth/8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI',
+  fs: {
+    cachedChecks: false,
+  },
+  open: !isForTests
+    ? 'http://localhost:3000/api/auth/8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI'
+    : undefined,
   proxy: {
     '/api': {
       target: 'http://localhost:3333',
@@ -18,30 +31,45 @@ const serverOptions: UserConfig['server'] = {
       changeOrigin: true,
     },
   },
+  hmr: !isForTests,
 };
+
+const plugins = [
+  react({
+    jsxImportSource: '@emotion/react',
+    plugins: [['@swc/plugin-emotion', {}]],
+  }),
+  tsconfigPaths(),
+];
+
+if (process.env.SENTRY_AUTH_TOKEN) {
+  plugins.push(
+    sentryVitePlugin({
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      release: {
+        name: process.env.GIT_COMMIT_HASH,
+        dist: process.env.GIT_COMMIT_HASH,
+      },
+    })
+  );
+}
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [
-    react({
-      jsxImportSource: '@emotion/react',
-      plugins: [['@swc/plugin-emotion', {}]],
-    }),
-    tsconfigPaths(),
-  ],
+  plugins,
   build: {
-    rollupOptions: {
-      external: [
-        '../../libs/live-connect/src/LiveConnect.worker.bundle.js',
-        '../../libs/live-connect/src/notebook.bundle.js',
-      ],
-    },
+    sourcemap: true,
     outDir: '../../dist/apps/frontend',
   },
   define: {
-    'process.env': process.env,
+    'process.env': {},
     global: 'globalThis',
   },
   server: serverOptions,
   preview: serverOptions,
+  worker: {
+    plugins: () => [tsconfigPaths()],
+  },
 });

@@ -1,12 +1,17 @@
+enum ResourceTypes {
+  openai
+  storage
+}
+
 type ResourceUsage {
   id: ID!
-  resourceType: String! # openai
-  consumption: Int!
-  quotaLimit: Int!
+  resourceType: ResourceTypes!
+  consumption: Float!
+  originalAmount: Float
 }
 
 type NewResourceQuotaLimit {
-  newQuotaLimit: Int!
+  newQuotaLimit: Float!
 }
 
 extend type Mutation {

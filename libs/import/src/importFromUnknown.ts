@@ -1,8 +1,9 @@
-import { RemoteComputer, Result, isColumn } from '@decipad/remote-computer';
+import type { RemoteComputer, Result } from '@decipad/remote-computer';
+import { isColumn } from '@decipad/remote-computer';
 import type { ImportOptions } from './import';
 import { importFromCsv } from './importFromCsv';
 import { importFromUnknownJson } from './importFromUnknownJson';
-import { ImportResult } from './types';
+import type { ImportResult } from './types';
 import { sanitizeRawResult } from './utils/sanitizeRawResult';
 
 const unnestOneColumnOneCellIfNecessary = (
@@ -16,7 +17,7 @@ const unnestOneColumnOneCellIfNecessary = (
     return {
       type: result.type.cellType,
       value: result.value[0],
-    };
+    } as Result.Result;
   }
   return result;
 };
@@ -36,11 +37,21 @@ const importFromUnknownResponse = async (
   let rawResult: ImportResult['rawResult'] | undefined;
   let result: Result.Result;
   if (contentType?.startsWith('application/json')) {
+    if (options.provider && options.provider !== 'json') {
+      throw new TypeError(
+        `expected provider to be 'json' when content type is application/json, but got ${options.provider}`
+      );
+    }
     rawResult = sanitizeRawResult(await resp.json()) as
       | ImportResult['rawResult']
       | undefined;
     result = importFromUnknownJson(rawResult, options);
   } else if (contentType?.startsWith('text/csv')) {
+    if (options.provider && options.provider !== 'csv') {
+      throw new TypeError(
+        `expected provider to be 'csv' when content type is text/csv, but got ${options.provider}`
+      );
+    }
     rawResult = await resp.text();
     result = (await importFromCsv(
       computer,
@@ -48,13 +59,9 @@ const importFromUnknownResponse = async (
       options
     )) as Result.Result;
   } else {
-    rawResult = await resp.text();
-    result = {
-      type: {
-        kind: 'string',
-      },
-      value: rawResult,
-    };
+    throw new TypeError(
+      `provider ${options.provider} is not supported for content type ${contentType}`
+    );
   }
 
   return [

@@ -1,18 +1,22 @@
 import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
-import { DataViewRow, PaginationControl, p13Medium } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { DataViewRow, PaginationControl, p13Medium } from '@decipad/ui';
+import { DataViewElement, DataViewFilter } from '@decipad/editor-types';
 import { AggregationKind, Column } from '../../types';
 import { treeToTable } from '../../utils/treeToTable';
 import { useDataViewLayoutData } from '../../hooks';
 import { DataViewDataGroupElement } from '../DataViewDataGroup';
 import { DataViewTableHeader } from '..';
 import { SmartCell } from '../SmartCell';
+import { getAggregationShortName } from '../../../../language-aggregations/src/aggregations';
 
 export interface DataViewLayoutProps {
+  element: DataViewElement;
   tableName: string;
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
   roundings: Array<string | undefined>;
+  filters: Array<DataViewFilter | undefined>;
   expandedGroups: string[] | undefined;
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
   rotate: boolean;
@@ -29,10 +33,12 @@ const paginationWrapperStyles = css({
 });
 
 export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
+  element,
   tableName,
   columns,
   aggregationTypes,
   roundings,
+  filters,
   expandedGroups = [],
   onChangeExpandedGroups,
   rotate,
@@ -40,13 +46,14 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
 }: DataViewLayoutProps) => {
   const groups = useDataViewLayoutData({
     tableName,
+    blockId: element.id,
     columns,
     aggregationTypes,
     roundings,
+    filters,
     expandedGroups,
     includeTotal: true,
     preventExpansion: rotate,
-    rotate,
   });
 
   const [page, setPage] = useState(1);
@@ -70,9 +77,9 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
         {
           elementType: 'group',
           children: pageGroups,
-          columnIndex: -1,
-          previousColumns: [],
           replicaCount: 1,
+          aggregationResult: undefined,
+          aggregationExpression: undefined,
         },
         {
           rotate,
@@ -113,14 +120,14 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
             rotate={rotate}
           >
             {rotate && headers[index]}
-            {row.map((element, elementIndex) => (
+            {row.map((cell, cellIndex) => (
               <DataViewDataGroupElement
-                key={`${table.indexOf(row)}-${index}-${elementIndex}}`}
+                key={`${table.indexOf(row)}-${index}-${cellIndex}}`}
                 index={index}
-                tableName={tableName}
-                element={element}
-                roundings={roundings}
-                aggregationType={aggregationTypes[element.columnIndex]}
+                element={cell}
+                aggregationType={getAggregationShortName(
+                  aggregationTypes[cellIndex]
+                )}
                 Header={DataViewTableHeader}
                 SmartCell={SmartCell}
                 isFullWidthRow={row.length === maxCols}

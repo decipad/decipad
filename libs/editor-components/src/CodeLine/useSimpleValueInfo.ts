@@ -1,16 +1,12 @@
 import { useCallback, useMemo } from 'react';
+import type { RemoteComputer, AST } from '@decipad/remote-computer';
 import {
-  RemoteComputer,
-  AST,
   simpleValueToString,
   parseSimpleValueUnit,
   parseSimpleValue,
 } from '@decipad/remote-computer';
-import {
-  CodeLineV2Element,
-  ELEMENT_SMART_REF,
-  useTEditorRef,
-} from '@decipad/editor-types';
+import type { CodeLineV2Element } from '@decipad/editor-types';
+import { ELEMENT_SMART_REF, useMyEditorRef } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import { findNodePath, insertText } from '@udecode/plate-common';
 
@@ -21,7 +17,7 @@ export function useSimpleValueInfo(
 ) {
   const definedVariables = computer.getSetOfNamesDefined$.use();
 
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
 
   // What state are we in? Code line, input, or error?
   const hasSmartRefs = useMemo(

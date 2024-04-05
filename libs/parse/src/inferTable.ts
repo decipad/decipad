@@ -1,16 +1,19 @@
-import {
+import type {
   RemoteComputer,
   Result,
   SerializedType,
+} from '@decipad/remote-computer';
+import {
   memoizedColumnResultGenerator,
   Time,
+  buildResult,
 } from '@decipad/remote-computer';
 import { varNamify } from '@decipad/utils';
 import { slice } from '@decipad/generator-utils';
 import { columnNameFromIndex } from './columnNameFromIndex';
 import { inferColumn } from './inferColumn';
 import { parseDate } from './parseDate';
-import { Sheet, SpreadsheetColumn, InferTableOptions } from './types';
+import type { Sheet, SpreadsheetColumn, InferTableOptions } from './types';
 import { parseBoolean } from './inferBoolean';
 import { fasterNumber } from './fasterNumber';
 
@@ -97,13 +100,13 @@ export const inferTable = async (
     )
   );
 
-  return {
-    type: {
+  return buildResult(
+    {
       kind: 'table',
       columnTypes,
       columnNames,
       indexName: columnNames[0],
     },
-    value: tableToValue(columnTypes, columnValues),
-  };
+    tableToValue(columnTypes, columnValues)
+  );
 };

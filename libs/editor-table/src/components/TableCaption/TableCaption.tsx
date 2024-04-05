@@ -1,4 +1,3 @@
-import { getExprRef } from '@decipad/remote-computer';
 import {
   insertDataViewBelow,
   insertPlotBelow,
@@ -9,18 +8,18 @@ import {
   ELEMENT_TABLE_CAPTION,
   PlateComponent,
   TableElement,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, getAboveNodeSafe } from '@decipad/editor-utils';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { EditableTableCaption, Tooltip } from '@decipad/ui';
+import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
+import { getExprRef } from '@decipad/remote-computer';
+import { EditableTableCaption, MarkType, Tooltip } from '@decipad/ui';
 import {
   findNodePath,
   getNodeChild,
   getNodeString,
   isElement,
 } from '@udecode/plate-common';
-import { MarkType } from 'libs/ui/src/organisms/PlotParams/PlotParams';
 import { useCallback } from 'react';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTableColumnCount } from '../../hooks';
@@ -31,10 +30,11 @@ export const TableCaption: PlateComponent = ({
   children,
 }) => {
   const readOnly = useIsEditorReadOnly();
+  const computer = useComputer();
 
   assertElementType(element, ELEMENT_TABLE_CAPTION);
   const columnCount = useTableColumnCount(element);
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const path = findNodePath(editor, element);
   const parent = getAboveNodeSafe<TableElement>(editor, {
     at: path,
@@ -65,11 +65,12 @@ export const TableCaption: PlateComponent = ({
       insertDataViewBelow(
         editor,
         parentPath,
+        computer,
         tableElement.id,
         getNodeString(getNodeChild(element, 0))
       )
     );
-  }, [editor, element, parent, path]);
+  }, [computer, editor, element, parent, path]);
 
   const onAddChartViewButtonPress = useCallback(
     (markType: MarkType) => {
@@ -102,7 +103,6 @@ export const TableCaption: PlateComponent = ({
         empty={getNodeString(element.children[0]).length === 0}
         onAddDataViewButtonPress={onAddDataViewButtonPress}
         onAddChartViewButtonPress={onAddChartViewButtonPress}
-        showToggleCollapsedButton={!!parent}
       >
         {children}
       </EditableTableCaption>

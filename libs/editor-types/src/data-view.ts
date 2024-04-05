@@ -1,5 +1,5 @@
 import type { BaseElement, EmptyText, TableCellType, Text } from '.';
-import {
+import type {
   ELEMENT_DATA_VIEW,
   ELEMENT_DATA_VIEW_CAPTION,
   ELEMENT_DATA_VIEW_NAME,
@@ -15,15 +15,9 @@ export interface DataViewHeaderRowElement extends BaseElement {
 export interface DataViewHeader extends BaseElement {
   type: typeof ELEMENT_DATA_VIEW_TH;
   cellType: TableCellType;
-  aggregation?:
-    | 'average'
-    | 'max'
-    | 'median'
-    | 'min'
-    | 'span'
-    | 'sum'
-    | 'stddev';
+  aggregation?: string;
   rounding?: string;
+  filter?: DataViewFilter;
   name: string;
   label: string;
   children: [EmptyText];
@@ -49,3 +43,43 @@ export interface DataViewElement extends BaseElement {
   color?: string;
   icon?: string;
 }
+
+// eq = equal
+// ne = not equal
+// bt = between
+
+export type DataViewStringOperation = 'in';
+export type DataViewNumberOperation = 'eq' | 'ne' | 'bt';
+export type DataViewDateOperation = 'eq' | 'ne' | 'bt';
+export type DataViewBooleanOperation = 'eq';
+export type DataViewFilter =
+  | {
+      operation: DataViewStringOperation;
+      // valueOrValues is not optional as empty array serves as undefined
+      valueOrValues: string[];
+    }
+  | {
+      operation: Exclude<DataViewNumberOperation, 'bt'>;
+      valueOrValues?: number;
+    }
+  | {
+      operation: Exclude<DataViewDateOperation, 'bt'>;
+      valueOrValues?: string;
+    }
+  | {
+      operation: 'bt';
+      // fixed length of 2 [from, to]
+      valueOrValues?:
+        | [number | undefined, number | undefined]
+        | [string | undefined, string | undefined];
+    }
+  | {
+      operation: DataViewBooleanOperation;
+      valueOrValues: boolean;
+    };
+
+export type DataViewOperation =
+  | DataViewStringOperation
+  | DataViewNumberOperation
+  | DataViewDateOperation
+  | DataViewBooleanOperation;

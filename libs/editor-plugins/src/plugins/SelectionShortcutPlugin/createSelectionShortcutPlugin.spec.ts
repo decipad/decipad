@@ -1,8 +1,8 @@
+import type { MyEditor } from '@decipad/editor-types';
 import {
-  createTPlateEditor,
+  createMyPlateEditor,
   ELEMENT_INLINE_NUMBER,
   ELEMENT_PARAGRAPH,
-  MyEditor,
 } from '@decipad/editor-types';
 import { getRange, getStartPoint } from '@udecode/plate-common';
 import { createSelectionShortcutPlugin } from './createSelectionShortcutPlugin';
@@ -23,7 +23,7 @@ const triggerKeyDownEvent = (
 
 let editor: MyEditor;
 beforeEach(() => {
-  editor = createTPlateEditor({
+  editor = createMyPlateEditor({
     plugins: [
       {
         key: ELEMENT_PARAGRAPH,

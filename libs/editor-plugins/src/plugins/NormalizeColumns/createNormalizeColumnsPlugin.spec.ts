@@ -1,7 +1,8 @@
-import { normalizeEditor, TEditor } from '@udecode/plate-common';
+import type { TEditor } from '@udecode/plate-common';
+import { normalizeEditor } from '@udecode/plate-common';
+import type { ColumnsElement } from '@decipad/editor-types';
 import {
-  ColumnsElement,
-  createTPlateEditor,
+  createMyPlateEditor,
   ELEMENT_COLUMNS,
   ELEMENT_PARAGRAPH,
   ELEMENT_VARIABLE_DEF,
@@ -12,7 +13,7 @@ import { createNormalizeColumnsPlugin } from './createNormalizeColumnsPlugin';
 
 let editor: TEditor;
 beforeEach(() => {
-  editor = createTPlateEditor({
+  editor = createMyPlateEditor({
     plugins: [createNormalizeColumnsPlugin()],
   });
 });

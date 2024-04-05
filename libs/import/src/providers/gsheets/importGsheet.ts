@@ -1,13 +1,14 @@
 import { captureException } from '@sentry/react';
-import { RemoteComputer, Result, Unknown } from '@decipad/remote-computer';
+import type { RemoteComputer, Result } from '@decipad/remote-computer';
+import { Unknown } from '@decipad/remote-computer';
 import { inferTable } from '@decipad/parse';
 import { getDefined } from '@decipad/utils';
-import {
+import type {
   ImportResult,
   ImportResultWithMandatoryResult,
   Sheet,
 } from '../../types';
-import { ImportOptions, ImportParams } from '../../import';
+import type { ImportOptions, ImportParams } from '../../import';
 import { getSheetMeta } from './getSheetMeta';
 import { getSheetRequestDataFromUrl } from './getSheetRequestDataFromUrl';
 import { getDataUrlFromSheetMeta } from './getDataUrlFromSheetUrl';
@@ -117,7 +118,7 @@ const loadAllSubsheets = async (
       };
       results.push({
         meta: subMeta,
-        result: result as Result.Result,
+        result,
         loading: false,
       });
     } catch (err) {
@@ -145,11 +146,7 @@ const importOneGsheet = async (
   const url = getDataUrlFromSheetMeta(sheetId, gid, meta);
   try {
     const resp = await request(url, true, params);
-    const result = (await handleGsheetsResponse(
-      params.computer,
-      resp,
-      options
-    )) as Result.Result;
+    const result = await handleGsheetsResponse(params.computer, resp, options);
 
     const importResult = {
       meta: {

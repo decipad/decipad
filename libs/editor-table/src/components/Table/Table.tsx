@@ -5,7 +5,7 @@ import {
   ELEMENT_TABLE,
   PlateComponent,
   UserIconKey,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
@@ -16,6 +16,7 @@ import {
   EditorTableContextValue,
   EditorTableResultContext,
   useComputer,
+  useCurrentWorkspaceStore,
   useEditorStylesContext,
 } from '@decipad/react-contexts';
 import { AvailableSwatchColor, EditorTable } from '@decipad/ui';
@@ -32,7 +33,7 @@ import { useSelectedCells } from './useSelectedCells';
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
 
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
 
   const [tableFrozen, setTableFrozen] = useState(false);
   const {
@@ -41,6 +42,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
     onChangeColumnAggregation,
     onSetCollapsed,
     onSetHideFormulas,
+    onSetHideCellFormulas,
     onSaveColor,
     onSaveIcon,
     onDownload,
@@ -81,6 +83,8 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   const { color: defaultColor } = useEditorStylesContext();
 
+  const { workspaceInfo } = useCurrentWorkspaceStore();
+
   return (
     <DraggableBlock
       element={element}
@@ -92,6 +96,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
       key={blockId}
       isDownloadable
       onDownload={onDownload}
+      needsUpgrade={!workspaceInfo.isPremium}
     >
       <EditorTableContext.Provider value={contextValue}>
         <EditorTableResultContext.Provider
@@ -105,6 +110,8 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
               onSetCollapsed={onSetCollapsed}
               hideFormulas={element.hideFormulas}
               onSetHideFormulas={onSetHideFormulas}
+              hideCellFormulas={element.hideCellFormulas}
+              onSetHideCellFormulas={onSetHideCellFormulas}
               icon={(element.icon ?? 'TableSmall') as UserIconKey}
               color={(element.color ?? defaultColor) as AvailableSwatchColor}
               isCollapsed={element.isCollapsed}

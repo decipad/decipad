@@ -6,7 +6,7 @@ import { resource } from '@decipad/backend-resources';
 import { getAuthenticatedUser } from '@decipad/services/authentication';
 import { thirdParty } from '@decipad/backend-config';
 import handle from '../handle';
-import { ExternalDataSourceRecord } from '../../types';
+import type { ExternalDataSourceRecord } from '../../types';
 import { getSchemaString } from './getSchemaString';
 
 const openai = new OpenAI({
@@ -72,7 +72,7 @@ export const handler = handle(async (event) => {
   const prompt = createPrompt(schemaString, requestBody.prompt);
 
   const completion = await openai.completions.create({
-    model: 'text-davinci-003',
+    model: 'gpt-3.5-turbo-instruct',
     prompt,
     temperature: 0,
     max_tokens: 150,

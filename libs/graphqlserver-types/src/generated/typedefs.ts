@@ -8,6 +8,39 @@ type ResourceAccess {
   roles: [RoleAccess!]!
   users: [UserAccess!]!
 }
+type AnnotationUser {
+  id: ID!
+  username: String!
+  avatar: String
+}
+
+type Annotation {
+  id: ID!
+  content: String!
+  user_id: String!
+  pad_id: String!
+  block_id: String!
+  scenario_id: String
+  dateCreated: Float!
+  dateUpdated: Float
+  user: AnnotationUser
+}
+
+extend type Query {
+  # Needed for polling
+  getAnnotationsByPadId(padId: String!): [Annotation]
+}
+
+extend type Mutation {
+  createAnnotation(
+    content: String!
+    padId: String!
+    blockId: String!
+    scenarioId: String
+  ): Annotation
+  updateAnnotation(id: String!, content: String!): Annotation
+  deleteAnnotation(id: String!): Annotation
+}
 type KeyValue {
   key: String!
   value: String!
@@ -45,9 +78,6 @@ extend type Mutation {
 extend type Pad {
   attachments: [Attachment!]!
 }
-extend type Mutation {
-  pretendUser(userId: ID!): Boolean
-}
 type Query {
   version: String
 }
@@ -75,6 +105,18 @@ enum ExternalProvider {
   notion
 }
 
+enum HTTPMethods {
+  GET
+  PUT
+  POST
+  DELETE
+  PATCH
+  HEAD
+  OPTIONS
+  TRACE
+  CONNECT
+}
+
 type ExternalKey {
   id: ID!
   lastError: String
@@ -85,11 +127,12 @@ type ExternalKey {
 
 input ExternalDataSourceCreateInput {
   name: String!
-  workspace_id: ID
-  padId: ID
   provider: ExternalProvider!
   externalId: String!
   dataSourceName: String
+
+  workspaceId: String
+  padId: String
 }
 
 input ExternalDataSourceUpdateInput {
@@ -98,27 +141,42 @@ input ExternalDataSourceUpdateInput {
   externalId: String
 }
 
+type ExternalDataSourceDataLink {
+  id: ID!
+  name: String!
+  url: String!
+
+  method: HTTPMethods
+}
+
+enum ExternalDataSourceOwnership {
+  PAD
+  WORKSPACE
+}
+
 type ExternalDataSource {
   id: ID!
   name: String!
   dataSourceName: String
-  workspace_id: ID
-  padId: ID
   provider: ExternalProvider!
   dataUrl: String
   authUrl: String
   externalId: String
+
+  owner: ExternalDataSourceOwnership!
+  ownerId: String!
+
   access: ResourceAccess!
   keys: [ExternalKey!]!
+
+  dataLinks: [ExternalDataSourceDataLink!]!
 }
 
 extend type Query {
   getExternalDataSource(id: ID!): ExternalDataSource!
-  getExternalDataSources(notebookId: ID!, page: PageInput!): PagedResult!
-  getExternalDataSourcesWorkspace(
-    workspaceId: ID!
-    page: PageInput!
-  ): PagedResult!
+
+  getExternalDataSources(notebookId: ID!): [ExternalDataSource!]!
+  getExternalDataSourcesWorkspace(workspaceId: ID!): [ExternalDataSource!]!
 }
 
 extend type Mutation {
@@ -126,7 +184,15 @@ extend type Mutation {
     dataSource: ExternalDataSourceCreateInput!
   ): ExternalDataSource
 
-  removeExternalDataSource(id: ID!): Boolean
+  createExternalDataLink(
+    externalDataId: String!
+    name: String!
+    url: String!
+    method: HTTPMethods
+  ): ExternalDataSourceDataLink
+
+  # WorkspaceID used for caching on frontend, not used in backend.
+  removeExternalDataSource(id: ID!, workspaceId: ID): Boolean
 
   updateExternalDataSource(
     id: ID!
@@ -163,7 +229,6 @@ type User {
   email: String
   image: String
   createdAt: DateTime
-  hideChecklist: Boolean
   onboarded: Boolean
   emailValidatedAt: DateTime
 }
@@ -204,9 +269,6 @@ input LogInput {
 extend type Mutation {
   createLogs(input: LogInput!): Boolean
 }
-extend type Query {
-  getNotion(url: String!, notebookId: ID!): String!
-}
 input PadInput {
   name: String
   icon: String
@@ -215,6 +277,7 @@ input PadInput {
   section_id: String
   tags: [String!]
   isTemplate: Boolean
+  canPublicDuplicate: Boolean
 }
 
 type SecretAccess {
@@ -243,7 +306,13 @@ type Pad {
   workspace: Workspace
 
   createdAt: DateTime!
+
   isPublic: Boolean
+
+  # Has the user published to the internet?
+  # And allow us to feature this notebook on our website.
+  userAllowsPublicHighlighting: Boolean
+
   icon: String
   status: String
   archived: Boolean
@@ -256,11 +325,15 @@ type Pad {
   # And can be claimed by any user.
   gist: Gist
 
+  canPublicDuplicate: Boolean
+
   padConnectionParams: PadConnectionParams!
   initialState: String
   snapshots: [PadSnapshot!]!
   document: String!
   isTemplate: Boolean
+
+  banned: Boolean
 }
 
 type PagedPadResult {
@@ -288,8 +361,16 @@ input CreateOrUpdateSnapshotInput {
   notebookId: ID!
   snapshotName: String!
   remoteState: String
-  localVersionHash: String # For caching use on the frontend
+  remoteVersion: String
   forceSearchIndexUpdate: Boolean
+}
+
+enum PUBLISH_STATE {
+  PRIVATE
+  # Anyone with a link can access the notebook.
+  PUBLIC
+  # Anyone with a link, but also featured on our website.
+  PUBLICLY_HIGHLIGHTED
 }
 
 extend type Query {
@@ -297,7 +378,7 @@ extend type Query {
   pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
   padsSharedWithMe(page: PageInput!): PagedPadResult!
   featuredPad: Pad
-  searchTemplates(query: String!, page: PageInput!): PagedPadResult!
+  publiclyHighlightedPads(page: PageInput!): PagedPadResult!
 }
 
 extend type Mutation {
@@ -306,9 +387,10 @@ extend type Mutation {
   removePad(id: ID!): Boolean
   duplicatePad(id: ID!, targetWorkspace: ID!, document: String): Pad!
   importPad(workspaceId: ID!, source: String!): Pad!
-  movePad(id: ID!, workspaceId: ID!): Pad!
+  # fromWorkspaceId is only used for caching purposes.
+  movePad(id: ID!, workspaceId: ID!, fromWorkspaceId: ID): Pad!
 
-  setPadPublic(id: ID!, isPublic: Boolean!): Boolean!
+  setPadPublic(id: ID!, publishState: PUBLISH_STATE!): Boolean!
 
   sharePadWithRole(
     id: ID!
@@ -347,7 +429,7 @@ extend type Mutation {
 
   createSnapshot(notebookId: ID!): Boolean!
 
-  claimNotebook(notebookId: ID!): Boolean!
+  claimNotebook(notebookId: ID!): Pad
 }
 
 extend type Subscription {
@@ -369,20 +451,72 @@ type PagedResult {
   cursor: String
 }
 
-union Pageable = SharedResource | ExternalDataSource
+union Pageable = SharedResource
+type CreditPricePlan {
+  id: ID!
+  title: String
+  description: String
+  price: Int!
+  currency: String!
+  credits: Int!
+  isDefault: Boolean
+  promotionTag: String
+}
+
+type CreditsPlan {
+  id: ID!
+  title: String
+  description: String
+  plans: [CreditPricePlan!]!
+}
+
+type SubscriptionPlan {
+  paymentLink: String
+  credits: Int
+  queries: Int
+  seats: Int
+  storage: Int
+  description: String
+  price: Int
+  currency: String
+  title: String
+  id: ID!
+  key: String!
+  isDefault: Boolean
+  pricePerSeat: Int
+}
+
+type CheckoutSessionInfo {
+  clientSecret: String
+  id: ID
+}
+
+extend type Query {
+  getCreditsPlans: CreditsPlan
+  getSubscriptionsPlans: [SubscriptionPlan]
+  getStripeCheckoutSessionInfo(
+    priceId: ID!
+    workspaceId: ID!
+  ): CheckoutSessionInfo
+}
 extend type Mutation {
   createUserViaMagicLink(email: String!): User!
   resendRegistrationMagicLinkEmail(email: String!): Boolean
 }
+enum ResourceTypes {
+  openai
+  storage
+}
+
 type ResourceUsage {
   id: ID!
-  resourceType: String! # openai
-  consumption: Int!
-  quotaLimit: Int!
+  resourceType: ResourceTypes!
+  consumption: Float!
+  originalAmount: Float
 }
 
 type NewResourceQuotaLimit {
-  newQuotaLimit: Int!
+  newQuotaLimit: Float!
 }
 
 extend type Mutation {
@@ -601,10 +735,34 @@ extend type Pad {
 extend type Subscription {
   tagsChanged(workspaceId: ID!): TagChanges!
 }
+type TemplateSearchResultNotebook {
+  id: ID!
+  name: String!
+  icon: String
+}
+
+type TemplateSearchResult {
+  notebook: TemplateSearchResultNotebook!
+  summary: String
+}
+
+type PagedTemplateSearchResult {
+  items: [TemplateSearchResult!]!
+  count: Int!
+  hasNextPage: Boolean!
+  cursor: String
+}
+
+extend type Query {
+  searchTemplates(
+    prompt: String!
+    faster: Boolean
+    page: PageInput!
+  ): PagedTemplateSearchResult!
+}
 input UserInput {
   name: String
   description: String
-  hideChecklist: Boolean
   onboarded: Boolean
   image: String
 }
@@ -627,12 +785,10 @@ input UsernameInput {
 
 extend type Query {
   self: User
-  selfFulfilledGoals: [String!]!
 }
 
 extend type Mutation {
   updateSelf(props: UserInput!): User!
-  fulfilGoal(props: GoalFulfilmentInput!): Boolean! ## returns false if already fulfilled
   setUsername(props: UsernameInput!): Boolean! ## returns false if another user with that name already exists
 }
 type WorkspaceExecutedQuery {
@@ -661,6 +817,16 @@ enum SubscriptionStatus {
   paused
 }
 
+enum SubscriptionPlansNames {
+  free
+  # Pro and personal are basically the same
+  # Only that pro is legacy
+  pro
+  personal
+  team
+  enterprise
+}
+
 enum SubscriptionPaymentStatus {
   paid
   unpaid
@@ -670,10 +836,12 @@ enum SubscriptionPaymentStatus {
 type WorkspaceSubscription {
   id: String!
   paymentStatus: SubscriptionPaymentStatus!
-  paymentLink: String!
   status: SubscriptionStatus
   workspace: Workspace
   seats: Int
+  credits: Int
+  queries: Int
+  storage: Int
 }
 
 extend type Mutation {
@@ -706,6 +874,7 @@ type Workspace {
   access: WorkspaceAccess
   secrets: [Secret!]!
   membersCount: Int
+  plan: SubscriptionPlansNames
 }
 
 type WorkspacesChanges {

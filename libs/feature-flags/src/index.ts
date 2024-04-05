@@ -3,14 +3,14 @@ export const availableFlags = [
   'COPY_HREF',
   // allows the user to download a chart as a PNG image
   'DOWNLOAD_CHART',
-  'FEATURE_FLAG_SWITCHER',
+  'DEVELOPER_TOOLBAR',
   'POPULATED_NEW_NOTEBOOK',
   'ROTATED_DATA_VIEW',
   'ALTERNATE_ROTATION_DATA_VIEW',
   'INTEGRATIONS_AUTH',
   'LIVE_CONN_OPTIONS',
-  'LIVE_QUERY',
   'SHEETS_ISLANDS',
+  'ENABLE_SCENARIOS',
   // show computer stats when clicking Alt-Shift-s
   'COMPUTER_STATS',
   'SILLY_NAMES',
@@ -18,15 +18,16 @@ export const availableFlags = [
   'NOTION_CONNECTIONS',
   // Count the number of times TableCell renders
   'COUNT_TABLE_CELL_RENDERS',
-  // Tabs (bottom bar).
-  'TABS',
-  // Enable AI assistant
-  'AI_ASSISTANT_CHAT',
-  // Enable UI tokens usage
-  'RESOURCE_USAGE_COUNT',
-  'ENABLE_SUBMIT_FORM',
-  // Enable buy more AI credits
-  'AI_BUY_MORE_CREDITS',
+  'NEW_PAYMENTS',
+  'WORKSPACE_READERS',
+
+  // Allow create workspaces
+  // This will not be enabled in production but must remain a feature flag
+  // because we need it easily test stuff by creating workspaces.
+  'ALLOW_CREATE_NEW_WORKSPACE',
+  'ENABLE_COMMENTS',
+  // Data views filtering
+  'DATA_VIEWS_FILTER',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -73,12 +74,8 @@ export const getQueryStringOverrides = (): Flags => {
 
 // Overrides will always have the highest priority
 let overrides: Flags = {
-  TABS: true,
   POPULATED_NEW_NOTEBOOK: false,
   SILLY_NAMES: false,
-  RESOURCE_USAGE_COUNT: true,
-  AI_ASSISTANT_CHAT: true,
-  AI_BUY_MORE_CREDITS: true,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
@@ -105,7 +102,7 @@ export const isFlagEnabled = (flag: Flag): boolean =>
   envDefaults[process.env.NODE_ENV ?? 'production'] ??
   (!inE2E &&
     'location' in globalThis &&
-    /localhost|.*staging.decipad.com|.*dev.decipad.com/.test(
+    /localhost|.*decipadstaging.com|.*dev.decipad.com/.test(
       globalThis.location.hostname
     ));
 

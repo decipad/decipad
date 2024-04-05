@@ -1,9 +1,9 @@
-import { BaseRange, Selection } from 'slate';
+import type { Selection } from 'slate';
+import type { TEditor, Value } from '@udecode/plate-common';
 import {
-  TEditor,
-  Value,
   // eslint-disable-next-line no-restricted-imports
   setSelection as plateSetSelection,
+  deselect,
 } from '@udecode/plate-common';
 import { hasPoint } from './hasPoint';
 
@@ -32,7 +32,9 @@ export const setSelection = <
   editor: TE,
   sel: Partial<Selection>
 ): void => {
-  if (isValidSelection(editor, sel)) {
-    plateSetSelection(editor, sel as BaseRange);
+  if (sel === null) {
+    deselect(editor);
+  } else if (isValidSelection(editor, sel)) {
+    plateSetSelection(editor, sel);
   }
 };

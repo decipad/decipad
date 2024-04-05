@@ -1,19 +1,17 @@
-import {
-  ComponentProps,
-  FC,
-  useMemo,
-  useEffect,
-  useState,
-  useRef,
-} from 'react';
-import { findNode, TNodeEntry } from '@udecode/plate-common';
+import type { ComponentProps, FC, PropsWithChildren } from 'react';
+import { useMemo, useEffect, useState, useRef } from 'react';
 import { Editor } from './Editor.component';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
-import { EditorIdContext, useNotebookMetaData } from '@decipad/react-contexts';
+import type { TabEditorContextValue } from '@decipad/react-contexts';
+import {
+  EditorIdContext,
+  TabEditorContext,
+  useNotebookMetaData,
+} from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
 import { useUndo } from './hooks/useUndo';
-import {
+import type {
   AnyElement,
   MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios,
   WithScenarios,
@@ -31,8 +29,9 @@ import {
 } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { useIntercom } from 'react-use-intercom';
-import { captureException } from '@decipad/computer';
 import { nanoid } from 'nanoid';
+import { captureException } from '@decipad/remote-computer';
+import { withReact } from 'slate-react';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
@@ -46,13 +45,9 @@ type TabEditorComponentProps = Omit<
  * and then render them instead of doing this here.
  */
 
-export const TabEditorComponent: FC<TabEditorComponentProps> = ({
-  controller,
-  readOnly,
-  notebookId,
-  workspaceId,
-  loaded,
-}) => {
+export const TabEditorComponent: FC<
+  PropsWithChildren<TabEditorComponentProps>
+> = ({ children, controller, readOnly, notebookId, workspaceId, loaded }) => {
   const { tab: tabId } = useRouteParams(notebooks({}).notebook);
   const tabs = useTabs(readOnly);
   const [scenarios, setScenarios] = useState<WithScenarios['scenarios']>(
@@ -83,6 +78,18 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     return tabs.at(0);
   }, [tabId, tabs]);
 
+  const titleEditor = useMemo(
+    () => withReact(controller.getTitleEditor()),
+    [controller]
+  );
+
+  const tabEditorContextValue: TabEditorContextValue = useMemo(
+    () => ({
+      tabIndex: tab ? tabs.findIndex((t) => t.id === tab.id) : -1,
+    }),
+    [tab, tabs]
+  );
+
   if (!tab) {
     if (showRecovery) {
       if (readOnly) {
@@ -94,103 +101,104 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   }
 
   unsetTimer();
+
   const subEditor = controller.getTabEditor(tab.id);
-  const titleEditor = controller.getTitleEditor();
 
   return (
     <EditorIdContext.Provider value={notebookId}>
-      <div
-        css={{
-          position: 'fixed',
-          background: cssVarHex('backgroundHeavy'),
-          top: 70,
-          zIndex: 1000,
-          padding: 20,
-          right: 23,
-          borderRadius: 5,
-          minHeight: 200,
-          table: {
-            width: '100%',
-          },
-          input: {
-            background: 'none',
-          },
-        }}
-      >
-        <h2>Scenarios</h2>
-        <br />
-        {Object.entries(scenarios).map(([scenarioId, scenario]) => {
-          return (
-            <div
-              key={scenarioId}
-              css={{
-                // border: 'solid 1px white',
-                padding: 10,
-                borderRadius: 10,
-                marginBottom: 20,
-                background: cssVar('backgroundAccent'),
-                border:
-                  scenarioId === activeScenario ? `solid 1px white` : 'none',
-              }}
-            >
-              <h3>
-                <label htmlFor={scenarioId + '_scenario'}>
-                  <input
-                    type="radio"
-                    id={scenarioId + '_scenario'}
-                    checked={scenarioId === controller.activeScenario}
-                    onChange={() => {
-                      controller.setActiveScenario(scenarioId);
-                    }}
-                  />{' '}
-                  <input
-                    type="text"
-                    value={scenario.name}
-                    placeholder="Unnamed scenario"
-                    onChange={(e) => {
-                      controller.setScenarioName(scenarioId, e.target.value);
-                    }}
-                  />
-                </label>
-              </h3>
-              <Button
-                onClick={() => {
-                  controller.deleteScenario(scenarioId);
-                }}
-              >
-                Delete
-              </Button>
-            </div>
-          );
-        })}
-        <button
-          onClick={() => {
-            const scenarioId = nanoid();
-            controller.createScenario(scenarioId);
+      <TabEditorContext.Provider value={tabEditorContextValue}>
+        <div
+          css={{
+            position: 'fixed',
+            background: cssVarHex('backgroundHeavy'),
+            top: 70,
+            zIndex: 1000,
+            padding: 20,
+            right: 23,
+            borderRadius: 5,
+            minHeight: 200,
+            table: {
+              width: '100%',
+            },
+            input: {
+              background: 'none',
+            },
           }}
         >
-          New Scenario
-        </button>
-      </div>
-      <Editor
-        key={tab.id}
-        notebookId={notebookId}
-        workspaceId={workspaceId}
-        readOnly={readOnly}
-        loaded={loaded}
-        editor={subEditor}
-        tabIndex={tabs.findIndex((t) => t.id === tab.id)}
-        titleEditor={
-          <TitleEditor
-            tab={tab.id}
-            editor={titleEditor}
-            initialValue={titleEditor.children}
-            readOnly={readOnly}
-            onUndo={controller.undo}
-            onRedo={controller.redo}
-          />
-        }
-      />
+          <h2>Scenarios</h2>
+          <br />
+          {Object.entries(scenarios).map(([scenarioId, scenario]) => {
+            return (
+              <div
+                key={scenarioId}
+                css={{
+                  // border: 'solid 1px white',
+                  padding: 10,
+                  borderRadius: 10,
+                  marginBottom: 20,
+                  background: cssVar('backgroundAccent'),
+                  border:
+                    scenarioId === activeScenario ? `solid 1px white` : 'none',
+                }}
+              >
+                <h3>
+                  <label htmlFor={scenarioId + '_scenario'}>
+                    <input
+                      type="radio"
+                      id={scenarioId + '_scenario'}
+                      checked={scenarioId === controller.activeScenario}
+                      onChange={() => {
+                        controller.setActiveScenario(scenarioId);
+                      }}
+                    />{' '}
+                    <input
+                      type="text"
+                      value={scenario.name}
+                      placeholder="Unnamed scenario"
+                      onChange={(e) => {
+                        controller.setScenarioName(scenarioId, e.target.value);
+                      }}
+                    />
+                  </label>
+                </h3>
+                <Button
+                  onClick={() => {
+                    controller.deleteScenario(scenarioId);
+                  }}
+                >
+                  Delete
+                </Button>
+              </div>
+            );
+          })}
+          <button
+            onClick={() => {
+              const scenarioId = nanoid();
+              controller.createScenario(scenarioId);
+            }}
+          >
+            New Scenario
+          </button>
+        </div>
+        <Editor
+          key={tab.id}
+          notebookId={notebookId}
+          workspaceId={workspaceId}
+          readOnly={readOnly}
+          loaded={loaded}
+          editor={subEditor}
+          titleEditor={
+            <TitleEditor
+              tab={tab.id}
+              editor={titleEditor}
+              initialValue={titleEditor.children}
+              readOnly={readOnly}
+              onUndo={controller.undo}
+              onRedo={controller.redo}
+            />
+          }
+        />
+      </TabEditorContext.Provider>
     </EditorIdContext.Provider>
   );
 };

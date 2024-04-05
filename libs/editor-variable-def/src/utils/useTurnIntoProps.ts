@@ -1,10 +1,6 @@
-import { Result } from '@decipad/remote-computer';
-import {
-  ELEMENT_VARIABLE_DEF,
-  MyEditor,
-  MyElement,
-  useTEditorRef,
-} from '@decipad/editor-types';
+import type { Result } from '@decipad/remote-computer';
+import type { MyEditor, MyElement } from '@decipad/editor-types';
+import { ELEMENT_VARIABLE_DEF, useMyEditorRef } from '@decipad/editor-types';
 import {
   createStructuredCodeLine,
   getNodeEntrySafe,
@@ -41,7 +37,7 @@ export const convertInto =
     if (value === 'calculation' && result) {
       let code: string;
       try {
-        code = textify(result);
+        code = textify(result.value as Result.OneResult, result.type);
       } catch {
         return;
       }
@@ -88,7 +84,7 @@ export const convertInto =
 const turnIntoResultDebounceMs = 500;
 
 export const useTurnIntoProps = (element: MyElement) => {
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const computer = useComputer();
 
   const result = computer.getBlockIdResult$.useWithSelectorDebounced(

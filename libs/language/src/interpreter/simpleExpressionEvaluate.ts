@@ -1,10 +1,13 @@
 import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import { Value, AST, InferError } from '@decipad/language-types';
+import type { AST } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { Value, InferError } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { callBuiltin } from '@decipad/language-builtins';
-import { getOfType, getIdentifierString } from '../utils';
+import { getIdentifierString } from '../utils';
 import type { Realm } from './Realm';
+import { getOfType } from '../parser/getOfType';
 
 // Gets a single value from a simple expression (literals and
 // zero-dimension builtin functions only) expanded AST.

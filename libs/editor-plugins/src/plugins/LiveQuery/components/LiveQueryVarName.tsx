@@ -1,8 +1,9 @@
 import {
   ELEMENT_LIVE_QUERY_VARIABLE_NAME,
-  LiveQueryElement,
-  PlateComponent,
-  useTEditorRef,
+  type LiveQueryElement,
+  type PlateComponent,
+  useMyEditorRef,
+  type LiveQueryVarNameElement,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import {
@@ -36,7 +37,7 @@ export const LiveQueryVarName: PlateComponent = ({
   children,
 }) => {
   assertElementType(element, ELEMENT_LIVE_QUERY_VARIABLE_NAME);
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const parent = useParentNodeEntry<LiveQueryElement>(element);
 
   // ensure var name is unique
@@ -56,7 +57,7 @@ export const LiveQueryVarName: PlateComponent = ({
         label="Source:"
         variableNames={useSourceLiveConnections()}
         selectedVariableName={parent?.[0].connectionBlockId}
-        onChangeVariableName={usePathMutatorCallback(
+        onChangeVariableName={usePathMutatorCallback<LiveQueryVarNameElement>(
           editor,
           parent?.[1],
           'connectionBlockId',

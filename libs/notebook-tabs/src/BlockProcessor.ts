@@ -4,19 +4,20 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-param-reassign */
 
-import type {
-  MyElement,
-  NotebookValue,
-  TabElement,
-  AnyElement,
+import {
+  type MyElement,
+  type NotebookValue,
+  type AnyElement,
+  ELEMENT_TAB,
 } from '@decipad/editor-types';
 import type { RemoteComputer, ProgramBlock } from '@decipad/remote-computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import debounce from 'lodash.debounce';
-import { EElement, TOperation, isElement } from '@udecode/plate-common';
+import type { EElement, TOperation } from '@udecode/plate-common';
+import { isElement } from '@udecode/plate-common';
 import { affectedPaths } from './affectedPaths';
 import { allBlockIds } from './allBlockIds';
-import { RootEditorController } from './types';
+import type { RootEditorController } from './types';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
@@ -62,18 +63,61 @@ export class BlockProcessor {
     };
 
     rootEditor.onChange = () => {
-      if (this.isFirst) {
-        this.SetAllBlocksDirty();
-        this.isFirst = false;
-      }
       onChange.bind(rootEditor)();
       this.MaybeCompute();
     };
   }
 
+  /**
+   * In some situations, we will end up parsing blocks that are references,
+   * but references to blocks that aren't defined yet.
+   *
+   * By parsing the first time around twice, we define all the values first.
+   * And then we the reference errors disappear because everything is nice a
+   * and defined already.
+   */
+  public async DoublePass() {
+    //
+    // Start by re-setting the DirtyBlockSets
+    //
+    // At this point some editor changes could have happened already,
+    // such as any normalizations. We don't want that to mess with our
+    // first passes.
+    //
+
+    this.DirtyBlocksSet.clear();
+    this.SetAllBlocksDirty();
+
+    let wholeProgram = await editorToProgram(
+      this.rootEditor,
+      this.DirtyBlocksSet.values() as Iterable<AnyElement>,
+      this.Computer
+    );
+
+    await this.Computer.pushCompute({ program: wholeProgram });
+
+    wholeProgram = await editorToProgram(
+      this.rootEditor,
+      this.DirtyBlocksSet.values() as Iterable<AnyElement>,
+      this.Computer
+    );
+
+    await this.Computer.pushCompute({ program: wholeProgram });
+
+    for (const update of wholeProgram) {
+      this.ProgramCache.set(update.id, update);
+    }
+
+    this.DirtyBlocksSet.clear();
+  }
+
   public SetAllBlocksDirty() {
     for (const _tab of this.rootEditor.children.slice(1)) {
-      const tab = _tab as TabElement;
+      const tab = _tab as AnyElement;
+      if (tab.type !== ELEMENT_TAB) {
+        continue;
+      }
+
       for (const block of tab.children) {
         this.DirtyBlocksSet.set(block.id, block);
       }
@@ -81,6 +125,12 @@ export class BlockProcessor {
   }
 
   private async Compute() {
+    if (this.isFirst) {
+      this.isFirst = false;
+      await this.DoublePass();
+      return;
+    }
+
     this.RemoveDirtyBlocks();
     this.SetAllBlocksDirty();
 
@@ -94,11 +144,11 @@ export class BlockProcessor {
       this.ProgramCache.set(update.id, update);
     }
 
-    this.Computer.pushCompute({
+    await this.Computer.pushCompute({
       program: Array.from(this.ProgramCache.values()),
     });
 
-    this.DirtyBlocksSet = new Map();
+    this.DirtyBlocksSet.clear();
   }
 
   /**
@@ -110,7 +160,7 @@ export class BlockProcessor {
    */
   private PushCompute() {
     if (this.Computing != null) {
-      this.Next = this.PushCompute;
+      this.Next = this.PushCompute.bind(this);
       return;
     }
 
@@ -132,7 +182,9 @@ export class BlockProcessor {
       if (
         block.isArtificial &&
         block.artificiallyDerivedFrom != null &&
-        this.DirtyBlocksSet.has(block.artificiallyDerivedFrom)
+        block.artificiallyDerivedFrom.some((blockId) =>
+          this.DirtyBlocksSet.has(blockId)
+        )
       ) {
         this.ProgramCache.delete(id);
       }
@@ -148,7 +200,10 @@ export class BlockProcessor {
           if (
             block.type === 'identified-block' &&
             block.isArtificial &&
-            block.artificiallyDerivedFrom === blockId
+            block.artificiallyDerivedFrom != null &&
+            block.artificiallyDerivedFrom.some(
+              (derivedFromBlockId) => derivedFromBlockId === blockId
+            )
           ) {
             this.RemoveNode(nodeId);
           }

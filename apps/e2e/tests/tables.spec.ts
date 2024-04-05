@@ -1,6 +1,7 @@
-import { expect, test, Page } from './manager/decipad-tests';
+import os from 'node:os';
+import type { Page } from './manager/decipad-tests';
+import { expect, test } from './manager/decipad-tests';
 import {
-  focusOnBody,
   ControlPlus,
   keyPress,
   navigateToNotebook,
@@ -32,6 +33,8 @@ import {
   changeColumnDay,
   doubleClickCell,
   downloadTableCSV,
+  addColumnUnit,
+  openColTypeMenu,
 } from '../utils/page/Table';
 
 import notebookSource from '../__fixtures__/006-notebook-formula-tables.json';
@@ -48,11 +51,6 @@ const getTableCellRenderCount = (page: Page) =>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   page.evaluate(() => (window as any).tableCellRenderCount);
 
-const wait = (ms: number) =>
-  new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-
 const STOP_RENDERING_POLL_INTERVAL = 5000;
 const STOP_RENDERING_MAX_POLL_COUNT = 6;
 
@@ -60,7 +58,8 @@ const waitUntilStopRendering = async (page: Page): Promise<number> => {
   let previousRenderCount = await getTableCellRenderCount(page);
 
   for (let i = 0; i < STOP_RENDERING_MAX_POLL_COUNT; i += 1) {
-    await wait(STOP_RENDERING_POLL_INTERVAL);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(STOP_RENDERING_POLL_INTERVAL);
     const renderCount = await getTableCellRenderCount(page);
     if (renderCount === previousRenderCount) return renderCount;
     previousRenderCount = renderCount;
@@ -217,13 +216,13 @@ test('Basic Table Interactions + Collisions', async ({ testUser }) => {
   });
 
   await test.step('update 2 columns  data types from first table', async () => {
-    await updateDataType(testUser.page, 1, 'NewTableName');
-    await updateDataType(testUser.page, 2, 'NewTableName');
+    await updateDataType(testUser.page, 1, 'NewTableName', 'Text', 'Text');
+    await updateDataType(testUser.page, 2, 'NewTableName', 'Text', 'Text');
   });
 
   await test.step('update 2 columns  data types from second table', async () => {
-    await updateDataType(testUser.page, 1, 'NewTableName2');
-    await updateDataType(testUser.page, 2, 'NewTableName2');
+    await updateDataType(testUser.page, 1, 'NewTableName2', 'Text', 'Text');
+    await updateDataType(testUser.page, 2, 'NewTableName2', 'Text', 'Text');
   });
 
   await test.step('copy and paste', async () => {
@@ -294,6 +293,14 @@ test('Basic Table', async ({ testUser }) => {
     // row 4 with 1% is now row 5
     expect(await getFromTable(testUser.page, 5, 1)).toBe('1%');
   });
+
+  await test.step("deleting table doesn't delete block after", async () => {
+    await testUser.page.getByTestId('paragraph-content').click();
+    await testUser.page.getByTestId('paragraph-content').dblclick();
+    await testUser.page.keyboard.type('Hello, World');
+    await testUser.notebook.deleteBlock(0);
+    await expect(testUser.page.getByText('Hello, World')).toBeVisible();
+  });
 });
 
 test('tests table date pickers', async ({ testUser }) => {
@@ -305,7 +312,7 @@ test('tests table date pickers', async ({ testUser }) => {
   const day = String(today.getDate()).padStart(2, '0');
 
   await test.step('checks table year picker', async () => {
-    await focusOnBody(testUser.page);
+    await testUser.notebook.focusOnBody();
     await createTable(testUser.page);
     line = 1;
     col = 1;
@@ -389,8 +396,7 @@ test('Number Parsing Checks', async ({ testUser }) => {
   });
 
   await test.step('update data type to number', async () => {
-    await testUser.page.getByTestId('table-column-menu-button').nth(1).click();
-    await testUser.page.getByRole('menuitem', { name: 'Number' }).click();
+    await updateDataType(testUser.page, 1, undefined, 'Number', 'Number');
     await testUser.notebook.focusOnBody();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUser.page.waitForTimeout(Timeouts.syncDelay);
@@ -477,21 +483,20 @@ const checkForError = (page: Page, value: string, row: number, col: number) =>
     await expect(page.getByText('Cannot parse')).toBeHidden();
   });
 
-const changeToGBP = (page: Page, nth: number) =>
-  test.step(`Checking for error`, async () => {
-    await page.getByTestId('table-column-menu-button').nth(nth).click();
-    await page.getByTestId('trigger-menu-item').getByText('Currency').click();
-    await page.getByText('Currency').click();
-    await page.getByText('GBP').click();
-  });
-
 test('Make sure deleting decimals does not break parsing', async ({
   testUser,
 }) => {
   await test.step('Creates a table and sets a value', async () => {
     await createTable(testUser.page);
     await writeInTable(testUser.page, '13.21', 1);
-    await changeToGBP(testUser.page, 0);
+    await updateDataType(
+      testUser.page,
+      0,
+      undefined,
+      'Number',
+      'Currency',
+      'GBP'
+    );
   });
 
   await test.step('Causes error by deleting values', async () => {
@@ -519,7 +524,14 @@ test('Make sure deleting decimals does not break parsing', async ({
   });
 
   await test.step('Checks other column', async () => {
-    await changeToGBP(testUser.page, 1);
+    await updateDataType(
+      testUser.page,
+      0,
+      undefined,
+      'Number',
+      'Currency',
+      'GBP'
+    );
     await checkForError(testUser.page, '13.22', 1, 1);
   });
 
@@ -543,95 +555,98 @@ test('Make sure deleting decimals does not break parsing', async ({
   });
 });
 
-test('Paste table from Wikipedia', async ({ testUser }) => {
+test('Paste table from Wikipedia', async ({ randomFreeUser }) => {
+  const { page, notebook, workspace } = randomFreeUser;
   await test.step('set clipboard', async () => {
     const textTable = fs.readFileSync(
       path.join(__dirname, '../__fixtures__/clipboard/table1.txt'),
       'utf-8'
     );
 
-    await testUser.writeToClipboard({
+    await randomFreeUser.writeToClipboard({
       'text/html': textTable,
     });
   });
 
   await test.step('paste table', async () => {
-    await testUser.notebook.focusOnBody();
-    await testUser.page.keyboard.press('Control+v');
+    await workspace.newWorkspaceWithPlan('team');
+    await workspace.createNewNotebook();
+    await randomFreeUser.aiAssistant.closePannel();
+    await notebook.waitForEditorToLoad();
+    await notebook.focusOnBody();
+
+    await page.keyboard.press(
+      os.platform() === 'darwin' ? 'Meta+v' : 'Control+v'
+    );
   });
 
   await test.step("check that table's data is correct", async () => {
-    expect(await getFromTable(testUser.page, 0, 0, 'Table')).toBe('Index');
-    expect(await getFromTable(testUser.page, 0, 1, 'Table')).toBe('Driver');
-    expect(await getFromTable(testUser.page, 0, 2, 'Table')).toBe('Age');
-    expect(await getFromTable(testUser.page, 0, 3, 'Table')).toBe('Year');
+    expect(await getFromTable(page, 0, 0, 'Table')).toBe('Index');
+    expect(await getFromTable(page, 0, 1, 'Table')).toBe('Driver');
+    expect(await getFromTable(page, 0, 2, 'Table')).toBe('Age');
+    expect(await getFromTable(page, 0, 3, 'Table')).toBe('Year');
 
-    expect(await getFromTable(testUser.page, 2, 0, 'Table')).toBe('2');
-    expect(await getFromTable(testUser.page, 2, 1, 'Table')).toBe(
-      'Lewis Hamilton'
-    );
-    expect(await getFromTable(testUser.page, 2, 2, 'Table')).toBe(
-      '23 years, 300 days'
-    );
-    expect(await getFromTable(testUser.page, 2, 3, 'Table')).toBe('2008');
+    expect(await getFromTable(page, 2, 0, 'Table')).toBe('2');
+    expect(await getFromTable(page, 2, 1, 'Table')).toBe('Lewis Hamilton');
+    expect(await getFromTable(page, 2, 2, 'Table')).toBe('23 years, 300 days');
+    expect(await getFromTable(page, 2, 3, 'Table')).toBe('2008');
   });
 
   await test.step('make changes in preparation for data view', async () => {
-    await addColumn(testUser.page, 'Table');
-    await renameColumn(testUser.page, 4, 'Checkbox', 'Table');
-    await updateDataType(testUser.page, 0, 'Table', 'Number');
-    await updateDataType(testUser.page, 3, 'Table', 'Date', 'Year');
-    await updateDataType(testUser.page, 4, 'Table', 'Checkbox');
-    await testUser.page
+    await addColumn(page, 'Table');
+    await renameColumn(page, 4, 'Checkbox', 'Table');
+    await updateDataType(page, 0, 'Table', 'Number', 'Number');
+    await updateDataType(page, 3, 'Table', 'Date', 'Year');
+    await updateDataType(page, 4, 'Table', 'Checkbox');
+    await page
       .getByRole('row', { name: 'Drag Handle 2 Lewis Hamilton' })
       .getByRole('checkbox')
       .click();
   });
 
   await test.step('create data view and display data from table', async () => {
-    await testUser.notebook.addDataView();
-    await testUser.page.getByTestId('data-view-source').click();
-    await testUser.page.keyboard.press('ArrowDown');
-    await testUser.page.keyboard.press('Enter');
+    await notebook.addDataView();
+    await page.getByTestId('data-view-source').click();
+    await page.getByTestId('data-view-source').selectOption('Table');
 
-    await testUser.page.getByTestId('add-data-view-column-button').click();
-    await testUser.page.getByRole('menuitem', { name: 'Index' }).click();
-    await testUser.page.getByTestId('add-data-view-column-button').click();
-    await testUser.page.getByRole('menuitem', { name: 'Driver' }).click();
-    await testUser.page.getByTestId('add-data-view-column-button').click();
-    await testUser.page.getByRole('menuitem', { name: 'Year' }).click();
-    await testUser.page.getByTestId('add-data-view-column-button').click();
-    await testUser.page.getByRole('menuitem', { name: 'Checkbox' }).click();
+    await page.getByTestId('add-data-view-column-button').click();
+    await page.getByRole('menuitem', { name: 'Index' }).click();
+    await page.getByTestId('add-data-view-column-button').click();
+    await page.getByRole('menuitem', { name: 'Driver' }).click();
+    await page.getByTestId('add-data-view-column-button').click();
+    await page.getByRole('menuitem', { name: 'Year' }).click();
+    await page.getByTestId('add-data-view-column-button').click();
+    await page.getByRole('menuitem', { name: 'Checkbox' }).click();
 
-    await testUser.page.getByTestId('data-view-options-menu-Driver').click();
-    await testUser.page.getByRole('menuitem', { name: 'Aggregate' }).click();
-    await testUser.page.getByRole('menuitem', { name: 'Count Values' }).click();
+    await page.getByTestId('data-view-options-menu-Driver').click();
+    await page.getByRole('menuitem', { name: 'Aggregate' }).click();
+    await page.getByRole('menuitem', { name: 'Count Values' }).click();
 
-    await testUser.page.getByTestId('data-view-options-menu-Year').click();
-    await testUser.page.getByRole('menuitem', { name: 'Aggregate' }).click();
-    await testUser.page.getByRole('menuitem', { name: 'Time span' }).click();
+    await page.getByTestId('data-view-options-menu-Year').click();
+    await page.getByRole('menuitem', { name: 'Aggregate' }).click();
+    await page.getByRole('menuitem', { name: 'Time span' }).click();
 
-    await testUser.page.getByTestId('data-view-options-menu-Checkbox').click();
-    await testUser.page.getByRole('menuitem', { name: 'Aggregate' }).click();
-    await testUser.page.getByRole('menuitem', { name: 'Count true' }).click();
+    await page.getByTestId('data-view-options-menu-Checkbox').click();
+    await page.getByRole('menuitem', { name: 'Aggregate' }).click();
+    await page.getByRole('menuitem', { name: 'Count true' }).click();
   });
 
   await test.step('check data view values are correct', async () => {
     await Promise.all([
       expect(
-        testUser.page
+        page
           .locator('output')
-          .filter({ hasText: 'Count values:' })
+          .filter({ hasText: 'Count:' })
           .getByTestId('number-result:3')
       ).toBeVisible(),
       expect(
-        testUser.page
+        page
           .locator('output')
-          .filter({ hasText: 'Time span:' })
+          .filter({ hasText: 'Span:' })
           .getByTestId('number-result:5 years')
       ).toBeVisible(),
       expect(
-        testUser.page
+        page
           .locator('output')
           .filter({ hasText: 'Count true:' })
           .getByTestId('number-result:1')
@@ -640,7 +655,7 @@ test('Paste table from Wikipedia', async ({ testUser }) => {
   });
 
   await test.step("download csv and check it's correct", async () => {
-    const csvData = await downloadTableCSV(testUser.page, 'Table');
+    const csvData = await downloadTableCSV(page, 'Table');
     expect(csvData).toBe(
       'Index,Driver,Age,Year,Checkbox\n1,"Sebastian Vettel","23 years, 134 days",2010,false\n2,"Lewis Hamilton","23 years, 300 days",2008,true\n3,"Fernando Alonso","24 years, 59 days",2005,false'
     );
@@ -655,12 +670,188 @@ test('Starts editing cell on enter', async ({ testUser }) => {
   await test.step('edit cell', async () => {
     await writeInTable(testUser.page, 'before', 1);
     await clickCell(testUser.page, 1);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
     await testUser.page.keyboard.press('Enter');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
     await testUser.page.keyboard.type(' after');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
+    await testUser.page.keyboard.press('Enter');
+  });
+
+  await test.step('keyboard navigation', async () => {
+    await testUser.page.keyboard.press('Enter');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
+    await testUser.page.keyboard.type('1,2', { delay: 100 });
+    await testUser.page.keyboard.press('Enter');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
+    await testUser.page.keyboard.press('ArrowRight');
+  });
+
+  await test.step('use Shift Enter to move to the box above', async () => {
+    await testUser.page.keyboard.press('Enter');
+    await testUser.page.keyboard.type('2,3', { delay: 100 });
+    await testUser.page.keyboard.press('Shift+Enter');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
+  });
+
+  await test.step('use the up arrow key during edit mode', async () => {
+    await testUser.page.keyboard.press('Enter');
+    await testUser.page.keyboard.type('2,2', { delay: 100 });
+    await testUser.page.keyboard.press('ArrowUp');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.tableDelay);
+    await testUser.page.keyboard.type('2,1', { delay: 100 });
     await testUser.page.keyboard.press('Enter');
   });
 
   await test.step('check that cell is edited', async () => {
-    expect(await getFromTable(testUser.page, 1)).toBe('before after');
+    const res = await Promise.all([
+      getFromTable(testUser.page, 1, 0, 'Table'),
+      getFromTable(testUser.page, 2, 0, 'Table'),
+      getFromTable(testUser.page, 1, 1, 'Table'),
+      getFromTable(testUser.page, 2, 1, 'Table'),
+      getFromTable(testUser.page, 3, 1, 'Table'),
+    ]);
+
+    expect(res).toStrictEqual(['before after', '1.2', '2.1', '2.2', '2.3']);
   });
+});
+
+test('Table Custom Units', async ({ testUser: { page, notebook } }) => {
+  await notebook.focusOnBody();
+  await createTable(page);
+  await addColumnUnit(page, 1, 'bananas');
+  // second column
+  await writeInTable(page, '1', 1, 1);
+  await writeInTable(page, '2', 2, 1);
+  await writeInTable(page, '3', 3, 1);
+  expect(await getFromTable(page, 1, 1)).toBe('1 bananas');
+  expect(await getFromTable(page, 2, 1)).toBe('2 bananas');
+  expect(await getFromTable(page, 3, 1)).toBe('3 bananas');
+});
+
+test('Variables in Table', async ({ testUser: { page, notebook } }) => {
+  await notebook.focusOnBody();
+
+  await notebook.addAdvancedFormula('Hello = 3 + 6');
+  await notebook.addAdvancedFormula('World = 2 + 1');
+
+  await notebook.addTable();
+
+  await doubleClickCell(page, 1, 0);
+  await page.keyboard.type('He');
+  await page.getByTestId('autocomplete-item:Hello').click();
+
+  await doubleClickCell(page, 2, 0);
+  await page.keyboard.type('Wo');
+  await page.getByTestId('autocomplete-item:World').click();
+
+  await clickCell(page, 1, 1);
+  await page.keyboard.press('=');
+
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.typing);
+
+  await page.keyboard.type('Col');
+  await page.getByTestId('autocomplete-item:Column1').click();
+
+  expect(await getFromTable(page, 1, 1)).toBe('9');
+  expect(await getFromTable(page, 2, 1)).toBe('3');
+});
+
+test('multiline table cells', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+  await notebook.focusOnBody();
+  await createTable(page);
+
+  // +---------+----------+
+  // | Column1 | Column2  |
+  // +---------+----------+
+  // | A       |          |
+  // | B       |          |
+  // +---------+----------+
+  // |         |          |
+  // +---------+----------+
+  // |         |          |
+  // +---------+----------+
+
+  await writeInTable(testUser.page, 'A', 1, 0, 'Table');
+  await doubleClickCell(page, 1, 0);
+  await page.keyboard.press('End');
+  await ControlPlus(testUser.page, 'Enter');
+  await page.keyboard.insertText('B');
+  expect(await getFromTable(testUser.page, 1, 0, 'Table')).toBe('A\nBA﻿B');
+});
+
+test('table categories', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+  const dropdownOptions = ['option 1', 'option 2', 'option 3'];
+  await notebook.focusOnBody();
+  await createTable(page);
+
+  await openColTypeMenu(page, 2);
+  await page.getByRole('menuitem', { name: /Text/ }).click();
+  await page.getByRole('menuitem', { name: /Category/ }).click();
+  await clickCell(page, 1, 2);
+  await expect(async () => {
+    await expect(page.getByPlaceholder('Type here')).toBeVisible();
+  }).toPass();
+
+  // add new table categories to column
+  for (const option of dropdownOptions) {
+    await page.keyboard.type(option);
+    await page.keyboard.press('Enter');
+    const addNew = page.getByText('Add new');
+    await addNew.click();
+  }
+
+  expect(
+    await notebook.getDropdownOptions(),
+    `table categories on dropdown don't match ${dropdownOptions}`
+  ).toEqual(dropdownOptions);
+
+  // click away to remove selection
+  await clickCell(page, 1, 0);
+
+  // use table categoties on table
+  for (let i = 0; i < dropdownOptions.length; i++) {
+    await clickCell(page, i + 1, 2);
+    await page.getByText(dropdownOptions[i], { exact: true }).click();
+  }
+
+  await notebook.duplicateBlock(0);
+
+  // check table have categories
+  const table = getTableOrPage(page, 'Table');
+  const tableCopy = getTableOrPage(page, 'TableCopy');
+
+  for (const option of dropdownOptions) {
+    await expect(
+      table.getByRole('button', { name: new RegExp(option) }).first()
+    ).toBeVisible();
+    await expect(
+      tableCopy.getByRole('button', { name: new RegExp(option) }).first()
+    ).toBeVisible();
+  }
+
+  // check new table with categories was added
+  await page.reload();
+  await notebook.waitForEditorToLoad();
+  await testUser.aiAssistant.closePannel();
+
+  // check both tables still have categories
+  for (const option of dropdownOptions) {
+    await expect(
+      table.getByRole('button', { name: new RegExp(option) }).first()
+    ).toBeVisible();
+    await expect(
+      tableCopy.getByRole('button', { name: new RegExp(option) }).first()
+    ).toBeVisible();
+  }
 });

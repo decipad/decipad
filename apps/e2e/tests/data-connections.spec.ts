@@ -1,19 +1,20 @@
 import { expect, test } from './manager/decipad-tests';
 
 test('Data connections', async ({ testUser }) => {
-  const { page } = testUser;
+  const { page, workspace } = testUser;
   await test.step('Can see data connections button', async () => {
     await page.goto('/');
-    const dataConnections = page.locator('text="Data Connections"');
+    await workspace.openWorkspaceSettingsSection();
+    const dataConnections = page.locator('text="Data connections"');
     await expect(dataConnections).toBeVisible();
   });
 
   await test.step('Can click data connections and view modal', async () => {
-    const dataConnections = page.locator('text="Data Connections"');
+    const dataConnections = page.locator('text="Data connections"');
     await dataConnections.click();
 
     const apiSecrets = page.locator('text="API Secrets"');
-    const sqlConnections = page.locator('text="SQL Connections"');
+    const sqlConnections = page.locator('text="SQL"');
 
     await expect(apiSecrets).toBeVisible();
     await expect(sqlConnections).toBeVisible();
@@ -46,7 +47,7 @@ test('Data connections', async ({ testUser }) => {
   });
 
   await test.step('Can view SQL Connections', async () => {
-    const sqlConnectionButton = page.locator('text="SQL Connections"');
+    const sqlConnectionButton = page.locator('text="SQL"');
     await sqlConnectionButton.click();
 
     const addConnButton = page.locator('text="Add a New Connection"');

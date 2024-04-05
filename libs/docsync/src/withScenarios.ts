@@ -1,24 +1,24 @@
 import * as Y from 'yjs';
-import { instance, parse, object, map, string, type Output } from 'valibot';
 import {
   MinimalRootEditor,
   MyElement,
   WithScenarios,
 } from '@decipad/editor-types';
 import { findNode, setNodes } from '@udecode/plate-common';
+import { z } from 'zod';
 
 const LOCAL_STORAGE_ACTIVE_SCENARIO_KEY = '__DECIPAD_active_scenario';
 
-const scenarioSchema = object({
-  name: string(),
-  suggestions: map(string(), string()),
+const scenarioSchema = z.object({
+  name: z.string(),
+  suggestions: z.map(z.string(), z.string()),
 });
 
-export type Scenario = Output<typeof scenarioSchema>;
+export type Scenario = z.infer<typeof scenarioSchema>;
 
-const scenariosSchema = map(string(), scenarioSchema);
+const scenariosSchema = z.map(z.string(), scenarioSchema);
 
-export type Scenarios = Output<typeof scenariosSchema>;
+export type Scenarios = z.infer<typeof scenariosSchema>;
 
 export type TScenarioEditor<TEditor extends MinimalRootEditor> = TEditor &
   WithScenarios;
@@ -43,8 +43,8 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     suggestionId: string,
     value: string
   ) {
-    const scenario = parse(instance(Y.Map), scenarios.get(scenarioId));
-    const suggestion = parse(instance(Y.Map), scenario.get('suggestions'));
+    const scenario = z.instanceof(Y.Map).parse(scenarios.get(scenarioId));
+    const suggestion = z.instanceof(Y.Map).parse(scenario.get('suggestions'));
     suggestion.set(suggestionId, value);
     editor.onChange();
   };
@@ -53,8 +53,8 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     scenarioId: string,
     suggestionId: string
   ) {
-    const scenario = parse(instance(Y.Map), scenarios.get(scenarioId));
-    const suggestion = parse(instance(Y.Map), scenario.get('suggestions'));
+    const scenario = z.instanceof(Y.Map).parse(scenarios.get(scenarioId));
+    const suggestion = z.instanceof(Y.Map).parse(scenario.get('suggestions'));
     suggestion.delete(suggestionId);
     editor.onChange();
   };
@@ -117,7 +117,7 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
   };
 
   editor.setScenarioName = function setScenarioName(id: string, name: string) {
-    const scenario = parse(instance(Y.Map), scenarios.get(id));
+    const scenario = z.instanceof(Y.Map).parse(scenarios.get(id));
     scenario.set('name', name);
     editor.onChange();
   };

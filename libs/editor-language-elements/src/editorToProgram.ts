@@ -1,4 +1,4 @@
-import {
+import type {
   AnyElement,
   MinimalRootEditor,
   MyEditor,

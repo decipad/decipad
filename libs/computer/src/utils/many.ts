@@ -178,6 +178,7 @@ export const hasBracketError = (
 };
 
 export const identifiedErrorToMessage = (error: IdentifiedError): string => {
+  console.error(error.error);
   switch (error.errorKind) {
     case 'parse-error': {
       return error.error.message;
@@ -192,7 +193,7 @@ export function statementToIdentifiedBlock(
   id: string,
   stat: AST.Statement,
   isArtificial?: boolean,
-  artificiallyDerivedFrom?: string
+  artificiallyDerivedFrom?: Array<string>
 ): IdentifiedBlock {
   const varName = getDefinedSymbol(stat, true);
   let defs: Partial<IdentifiedBlock> = {};

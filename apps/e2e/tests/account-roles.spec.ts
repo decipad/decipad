@@ -1,30 +1,32 @@
 import { expect, test } from './manager/decipad-tests';
 
 test('workspace permissions', async ({
-  premiumUser,
+  testUser,
   randomFreeUser,
   anotherRandomFreeUser,
 }) => {
+  test.slow();
+
   let premiumWorkspaceId: string;
   await test.step('premium user is premium', async () => {
-    await premiumUser.goToWorkspace();
+    await testUser.goToWorkspace();
     premiumWorkspaceId = (
-      await premiumUser.workspace.newWorkspace('Premium Workspace@n1n.co')
+      await testUser.workspace.newWorkspace('Premium Workspace@n1n.co')
     )
       .split('/')
       .at(-1)!;
-    await premiumUser.page.reload();
+    await testUser.page.reload();
   });
 
   await test.step('invite member and admin', async () => {
-    await premiumUser.workspace.addWorkspaceMember(randomFreeUser.email);
-    await premiumUser.workspace.addWorkspaceMember(
+    await testUser.workspace.addWorkspaceMember(randomFreeUser.email);
+    await testUser.workspace.addWorkspaceMember(
       anotherRandomFreeUser.email,
       'Admin'
     );
-    await premiumUser.createAndNavNewNotebook(premiumWorkspaceId);
-    await premiumUser.notebook.updateNotebookTitle('Test Notepad');
-    await premiumUser.goToWorkspace(premiumWorkspaceId);
+    await testUser.createAndNavNewNotebook(premiumWorkspaceId);
+    await testUser.notebook.updateNotebookTitle('Test Notepad');
+    await testUser.goToWorkspace(premiumWorkspaceId);
   });
 
   await test.step('standard member checks', async () => {
@@ -34,7 +36,8 @@ test('workspace permissions', async ({
     ).toBeHidden();
 
     await randomFreeUser.page.getByTestId('list-notebook-title').click();
-    await expect(randomFreeUser.page.getByText('Test Notepad')).toBeVisible();
+    await randomFreeUser.notebook.waitForEditorToLoad();
+    await randomFreeUser.notebook.checkNotebookTitle('Test Notepad');
     await expect(
       randomFreeUser.page.getByTestId('editor-title')
     ).toBeEditable();
@@ -45,14 +48,15 @@ test('workspace permissions', async ({
 
   await test.step('standard member checks', async () => {
     await anotherRandomFreeUser.goToWorkspace(premiumWorkspaceId);
+    await anotherRandomFreeUser.workspace.openWorkspaceSettingsSection();
     await expect(
       anotherRandomFreeUser.page.getByTestId('manage-workspace-members')
     ).toBeVisible();
 
     await anotherRandomFreeUser.page.getByTestId('list-notebook-title').click();
-    await expect(
-      anotherRandomFreeUser.page.getByText('Test Notepad')
-    ).toBeVisible();
+    await anotherRandomFreeUser.notebook.waitForEditorToLoad();
+    await anotherRandomFreeUser.notebook.checkNotebookTitle('Test Notepad');
+
     await expect(
       anotherRandomFreeUser.page.getByTestId('editor-title')
     ).toBeEditable();

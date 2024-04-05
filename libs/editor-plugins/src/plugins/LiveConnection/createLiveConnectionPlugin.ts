@@ -1,5 +1,11 @@
+import type {
+  LiveConnectionVarNameElement,
+  LiveDataSetVarNameElement,
+  LiveQueryElement,
+  MyGenericEditor,
+} from '@decipad/editor-types';
 import {
-  createTPluginFactory,
+  createMyPluginFactory,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   ELEMENT_LIVE_DATASET,
@@ -7,27 +13,16 @@ import {
   ELEMENT_LIVE_QUERY,
   ELEMENT_LIVE_QUERY_QUERY,
   ELEMENT_LIVE_QUERY_VARIABLE_NAME,
-  LiveConnectionVarNameElement,
-  LiveDataSetVarNameElement,
-  LiveQueryElement,
-  MyGenericEditor,
 } from '@decipad/editor-types';
 import {
   assertElementType,
   normalizeIdentifierElement,
 } from '@decipad/editor-utils';
-import {
-  getChildren,
-  insertNodes,
-  removeNodes,
-  Value,
-  ENodeEntry,
-} from '@udecode/plate-common';
+import type { ENodeEntry, Value } from '@udecode/plate-common';
+import { getChildren, insertNodes, removeNodes } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
-import {
-  createNormalizerPlugin,
-  NormalizerReturnValue,
-} from '../../pluginFactories';
+import type { NormalizerReturnValue } from '../../pluginFactories';
+import { createNormalizerPlugin } from '../../pluginFactories';
 import { lazyElementComponent } from '../../utils/lazyElement';
 import { LiveConnectionVarName } from './components/LiveConnectionVarName';
 import { LiveDataSetVarName } from './components/LiveDataSetVarName';
@@ -43,7 +38,7 @@ export const createLiveConnectionPlugin = <
   TV extends Value,
   TE extends MyGenericEditor<TV>
 >() =>
-  createTPluginFactory<object, TV, TE>({
+  createMyPluginFactory<object, TV, TE>({
     key: ELEMENT_LIVE_CONNECTION,
     isElement: true,
     component: LazyLiveConnection,
@@ -92,7 +87,7 @@ export const createLiveDataSetPlugin = <
   TV extends Value,
   TE extends MyGenericEditor<TV>
 >() =>
-  createTPluginFactory<unknown, TV, TE>({
+  createMyPluginFactory<unknown, TV, TE>({
     key: ELEMENT_LIVE_DATASET,
     isElement: true,
     component: LazyLiveConnection,
