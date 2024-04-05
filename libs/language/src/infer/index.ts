@@ -1,11 +1,12 @@
 /* eslint-disable no-await-in-loop */
 import pSeries from 'p-series';
-import { Writable } from 'utility-types';
+import type { Writable } from 'utility-types';
 // eslint-disable-next-line no-restricted-imports
 import { getConstantByName } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
+import type { AST } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import {
-  AST,
   InferError,
   Type,
   deserializeType,
@@ -20,7 +21,8 @@ import { expandDirectiveToType } from '../directives';
 import { inferTable } from '../tables/inference';
 import { inferColumnAssign } from '../tables/column-assign';
 
-import { Context, makeContext, logRetrievedName } from './context';
+import type { Context } from './context';
+import { makeContext, logRetrievedName } from './context';
 import { inferSequence } from './sequence';
 import { isPreviousRef } from '../previous-ref';
 import { inferMatrixAssign, inferMatrixRef } from '../matrix';
@@ -49,12 +51,12 @@ export const linkToAST = (node: Writable<AST.Node>, type: Type) => {
 
 const wrap =
   <T extends AST.Node>(
-    fn: (realm: Realm, node: T, cohercingTo?: Type) => Promise<Type>
+    fn: (realm: Realm, node: T, coercingTo?: Type) => Promise<Type>
   ) =>
-  async (realm: Realm, node: T, cohercingTo?: Type): Promise<Type> => {
+  async (realm: Realm, node: T, coercingTo?: Type): Promise<Type> => {
     let type = await fn(realm, node);
-    if (cohercingTo) {
-      type = await type.sameAs(cohercingTo);
+    if (coercingTo) {
+      type = await type.sameAs(coercingTo);
     }
     return linkToAST(node, type);
   };

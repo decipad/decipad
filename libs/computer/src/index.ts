@@ -85,13 +85,14 @@ export * from './computer';
 
 export * from './reporting';
 
-export { getExprRef, isExprRef } from './exprRefs';
+export { getExprRef, isExprRef, shadowExprRef } from './exprRefs';
 export type {
   IdentifiedBlock,
   BlockDependents,
   DimensionExplanation,
   ColumnDesc,
   ComputeRequestWithExternalData,
+  MaterializedColumnDesc,
 } from './types';
 
 export * from './result';
