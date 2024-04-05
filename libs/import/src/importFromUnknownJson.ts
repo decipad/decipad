@@ -2,7 +2,13 @@ import type { Result, SerializedTypes } from '@decipad/remote-computer';
 import { isColumn, Unknown, buildResult } from '@decipad/remote-computer';
 import type { ColIndex, TableCellType } from '@decipad/editor-types';
 import { N } from '@decipad/number';
-import { columnNameFromIndex, parseBoolean, parseDate } from '@decipad/parse';
+import {
+  columnNameFromIndex,
+  inferNumber,
+  inferType,
+  parseBoolean,
+  parseDate,
+} from '@decipad/parse';
 import stringify from 'json-stringify-safe';
 import type { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
@@ -11,14 +17,16 @@ import { rowsToColumns } from './utils/rowsToColumns';
 import { sameType } from './utils/sameType';
 import { selectUsingJsonPath } from './utils/selectUsingJsonPath';
 import omit from 'lodash.omit';
+import { Computer } from '@decipad/computer';
 
-const importTableFromArray = (
+const importTableFromArray = async (
   arr: Array<unknown>,
   options: ImportOptions
-): Result.Result => {
+): Promise<Result.Result> => {
   if (arr.length === 0) {
     return errorResult('Don`t know how to import empty array');
   }
+
   return importTableFromObject(
     Object.fromEntries(
       arr.map((elem, index) => [columnNameFromIndex(index), elem])
@@ -27,11 +35,11 @@ const importTableFromArray = (
   );
 };
 
-const importFromArray = (
+const importFromArray = async (
   arr: Array<unknown>,
   options: ImportOptions,
   cohersion?: TableCellType
-): Result.Result => {
+): Promise<Result.Result> => {
   if (arr.length === 0) {
     return {
       type: {
@@ -43,8 +51,9 @@ const importFromArray = (
   if (arr.some((elem) => Array.isArray(elem))) {
     return importTableFromArray(arr, options);
   }
-  const results = arr.map((cell) =>
-    importFromUnknownJson(cell, options, cohersion)
+
+  const results = await Promise.all(
+    arr.map((cell) => importFromUnknownJson(cell, options, cohersion))
   );
 
   if (!sameType(results.map(({ type }) => type))) {
@@ -61,6 +70,10 @@ const importFromArray = (
     ) as Result.Result;
   }
 
+  //
+  // Find sensible defaults.
+  //
+
   return buildResult(
     {
       kind: 'column',
@@ -71,23 +84,26 @@ const importFromArray = (
   ) as Result.Result;
 };
 
-const importTableFromObject = (
+const importTableFromObject = async (
   obj: Record<string, unknown>,
   options: ImportOptions
-): Result.AnyResult => {
+): Promise<Result.AnyResult> => {
   const values = Object.values(obj);
   if (values.length < 0) {
     return errorResult('Don`t know how to import an empty object');
   }
-  const results = values
-    .map((value, index) => [index, value])
-    .map(([index, value]) =>
-      importFromUnknownJson(
-        value,
-        options,
-        options.columnTypeCoercions?.[index as ColIndex]
+  const results = await Promise.all(
+    values
+      .map((value, index) => [index, value])
+      .map(([index, value]) =>
+        importFromUnknownJson(
+          value,
+          options,
+          options.columnTypeCoercions?.[index as ColIndex]
+        )
       )
-    );
+  );
+
   const value = results.map((res) => {
     if (res.value == null) {
       return Unknown;
@@ -124,11 +140,11 @@ interface ToStringable {
 }
 
 // eslint-disable-next-line complexity
-const internalImportFromUnknownJson = (
+const internalImportFromUnknownJson = async (
   _json: unknown,
   { jsonPath, ...options }: ImportOptions,
   cohersion?: TableCellType
-): Result.Result => {
+): Promise<Result.Result> => {
   const json = jsonPath ? selectUsingJsonPath(_json, jsonPath) : _json;
   if (Array.isArray(json)) {
     return importFromArray(
@@ -137,78 +153,181 @@ const internalImportFromUnknownJson = (
       cohersion
     );
   }
-  const tof = typeof json;
-
-  if (cohersion?.kind === 'string') {
-    return {
-      type: {
-        ...cohersion,
-      },
-      value: (json as ToStringable).toString(),
-    };
-  }
-
-  if ((tof === 'number' || tof === 'bigint') && cohersion?.kind === 'date') {
-    return {
-      type: {
-        ...cohersion,
-      },
-      value: BigInt(json as number),
-    };
-  }
 
   if (
-    tof === 'number' ||
-    tof === 'bigint' ||
-    (tof === 'string' && cohersion?.kind === 'number')
+    typeof json === 'undefined' ||
+    typeof json === 'symbol' ||
+    typeof json === 'function'
   ) {
-    const type: SerializedTypes.Number =
-      cohersion?.kind === 'number' ? cohersion : { kind: 'number' };
-    return {
-      type,
-      value: N(json as number | bigint | string),
-    };
+    throw new Error(`Dont know what to do with ${stringify(typeof json)}`);
   }
-  if (
-    tof === 'boolean' ||
-    (tof === 'string' && cohersion?.kind === 'boolean')
-  ) {
-    return {
-      type: {
-        kind: 'boolean',
-      },
-      value:
-        tof === 'boolean' ? (json as boolean) : parseBoolean(json as string),
-    };
-  }
-  if (tof === 'string') {
-    const value = (json as string).trim();
-    if (cohersion?.kind === 'date') {
-      const date = parseDate(value, cohersion.date);
-      if (date) {
+
+  const puntedJson = json as object | bigint | number | boolean | string;
+
+  if (cohersion == null) {
+    switch (typeof puntedJson) {
+      case 'object':
+        return importTableFromObject(json as Record<string, unknown>, options);
+      case 'bigint':
+      case 'number':
         return {
-          type: { ...cohersion },
-          value: date.date,
+          type: {
+            kind: 'number',
+            unit: null,
+          },
+          value: N(puntedJson),
+        };
+      case 'boolean':
+        return {
+          type: {
+            kind: 'boolean',
+          },
+          value: puntedJson,
+        };
+      case 'string': {
+        const inferredType = await inferNumber(new Computer(), puntedJson);
+
+        if (inferredType == null) {
+          return {
+            type: {
+              kind: 'string',
+            },
+            value: puntedJson,
+          };
+        }
+
+        return {
+          type: inferredType.type,
+          value: puntedJson,
         };
       }
+      default: {
+        throw new Error('Reached default, shouldnt happen');
+      }
     }
-    return {
-      type: {
-        kind: 'string',
-      },
-      value: json as string,
-    };
   }
 
-  if (tof === 'object' && json != null) {
-    return importTableFromObject(json as Record<string, unknown>, options);
+  const nonObjectJson = json as bigint | number | boolean | string;
+
+  switch (cohersion.kind) {
+    case 'string':
+      return {
+        type: {
+          kind: 'string',
+        },
+        value: nonObjectJson.toString(),
+      };
+    case 'date': {
+      //
+      // We should be able to try and parse these into dates.
+      //
+
+      let unixDate = 0n;
+      if (typeof nonObjectJson === 'string') {
+        let parsedDate = new Date(nonObjectJson);
+        if (parsedDate.toString() === 'Invalid Date') {
+          parsedDate = new Date(0);
+        }
+
+        unixDate = BigInt(parsedDate.getTime());
+      } else if (typeof nonObjectJson === 'boolean') {
+        unixDate = BigInt(new Date(0).getTime());
+      } else {
+        unixDate = BigInt(nonObjectJson);
+      }
+
+      return {
+        type: cohersion,
+        value: unixDate,
+      };
+    }
+    case 'number': {
+      let num = 0;
+      if (typeof nonObjectJson === 'string') {
+        num = parseFloat(nonObjectJson);
+      } else if (typeof nonObjectJson === 'boolean') {
+        num = nonObjectJson ? 1 : 0;
+      } else {
+        num = Number(nonObjectJson);
+      }
+
+      // continue here
+
+      return {};
+    }
+
+    case 'boolean': {
+    }
   }
-  throw new Error(`Don't know what to do with ${stringify(_json)}`);
+
+  // if (cohersion?.kind === 'string') {
+  //   return {
+  //     type: {
+  //       ...cohersion,
+  //     },
+  //     value: (json as ToStringable).toString(),
+  //   };
+  // }
+  //
+  // if ((tof === 'number' || tof === 'bigint') && cohersion?.kind === 'date') {
+  //   return {
+  //     type: {
+  //       ...cohersion,
+  //     },
+  //     value: BigInt(json as number),
+  //   };
+  // }
+  //
+  // if (
+  //   tof === 'number' ||
+  //   tof === 'bigint' ||
+  //   (tof === 'string' && cohersion?.kind === 'number')
+  // ) {
+  //   const type: SerializedTypes.Number =
+  //     cohersion?.kind === 'number' ? cohersion : { kind: 'number' };
+  //   return {
+  //     type,
+  //     value: N(json as number | bigint | string),
+  //   };
+  // }
+  // if (
+  //   tof === 'boolean' ||
+  //   (tof === 'string' && cohersion?.kind === 'boolean')
+  // ) {
+  //   return {
+  //     type: {
+  //       kind: 'boolean',
+  //     },
+  //     value:
+  //       tof === 'boolean' ? (json as boolean) : parseBoolean(json as string),
+  //   };
+  // }
+  //
+  // if (tof === 'string') {
+  //   const value = (json as string).trim();
+  //   if (cohersion?.kind === 'date') {
+  //     const date = parseDate(value, cohersion.date);
+  //     if (date) {
+  //       return {
+  //         type: { ...cohersion },
+  //         value: date.date,
+  //       };
+  //     }
+  //   }
+  //   return {
+  //     type: {
+  //       kind: 'string',
+  //     },
+  //     value: json as string,
+  //   };
+  // }
+  //
+  // throw new Error(`Don't know what to do with ${stringify(_json)}`);
 };
 
-export const importFromUnknownJson = (
+export const importFromUnknownJson = async (
   json: unknown,
   options: ImportOptions,
   cohersion?: TableCellType
-): Result.Result =>
-  rowsToColumns(internalImportFromUnknownJson(json, options, cohersion));
+): Promise<Result.Result> =>
+  rowsToColumns(await internalImportFromUnknownJson(json, options, cohersion));
