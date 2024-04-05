@@ -10,8 +10,9 @@ import {
   columnTypeCoercionsToRec,
 } from '@decipad/import';
 import { useEffect } from 'react';
-import { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
+import type { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
 import { useIntegrationOptions } from '../hooks';
+import { deserializeResult } from '@decipad/editor-utils';
 
 export const NotionIntegration = function CodeIntegration({
   blockOptions,
@@ -27,7 +28,12 @@ export const NotionIntegration = function CodeIntegration({
       const notionResult = importFromUnknownJson(importFromNotion(res), {
         columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
       });
-      pushResultToComputer(computer, id, varName, notionResult);
+      pushResultToComputer(
+        computer,
+        id,
+        varName,
+        deserializeResult(notionResult)
+      );
     }
   }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
 
