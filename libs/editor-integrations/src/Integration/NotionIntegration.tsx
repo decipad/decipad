@@ -41,7 +41,6 @@ export const NotionIntegration = function CodeIntegration({
           const result = importFromUnknownJson(notionImported, {
             columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
           });
-
           pushResultToComputer(computer, id, varName, hydrateResult(result));
         });
     },

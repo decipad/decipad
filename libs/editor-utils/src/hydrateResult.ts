@@ -47,7 +47,7 @@ export const hydrateResult = <T extends Result.Result>(
     case 'column':
     case 'materialized-column':
       if (type.cellType.kind === 'number') {
-        replaceValue = (value as Result.OneResult[])?.map(fromNumber);
+        replaceValue = (value as Result.OneResult[])?.map((n) => fromNumber(n));
         replaceType = {
           ...type,
           kind: 'materialized-column',
