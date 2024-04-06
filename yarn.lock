@@ -39222,10 +39222,10 @@ zipit@~2.0.0:
     insync "2.1.1"
     yazl "2.5.1"
 
-zod-openapi@^2.14.0:
-  version "2.14.0"
-  resolved "https://registry.yarnpkg.com/zod-openapi/-/zod-openapi-2.14.0.tgz#9c87f3821d226f2d1fec3ecd0c16fe952f279ee9"
-  integrity sha512-TywDpZKfbNSMspWtT152DaO+/cK0xqK/bv7Kt4ZMHhzEZS1rCFYxxFwDZdQd4Nrq5g4kX/R1SKI+FkYg4QkBlw==
+zod-openapi@^2.15.0:
+  version "2.15.0"
+  resolved "https://registry.yarnpkg.com/zod-openapi/-/zod-openapi-2.15.0.tgz#37de1a96073ff1aa272486b09d6c3505c5f16ac3"
+  integrity sha512-pISLVXyOtczrpZeXBDNLl4zYCvKMRbeWZNyEyiMGHpAvWQy9mXbfXAPPcTe6ejXHlgvTMu0y4OKX1dHnYosc6A==
 
 zod-to-json-schema@3.20.3:
   version "3.20.3"
