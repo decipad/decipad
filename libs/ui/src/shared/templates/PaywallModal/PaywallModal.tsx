@@ -49,6 +49,25 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   hasFreeWorkspaceSlot,
   currentPlan,
 }) => {
+  useEffect(() => {
+    const handleResize = () => {
+      const screenWidth = window.innerWidth;
+      const isNewPaymentsEnabled = isFlagEnabled('NEW_PAYMENTS');
+      setBigModal(screenWidth > 980 && isNewPaymentsEnabled);
+    };
+
+    handleResize();
+
+    window.addEventListener('resize', handleResize);
+
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const [bigModal, setBigModal] = useState(false);
+  let size: 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | undefined = bigModal
+    ? 'xxl'
+    : 'md';
+
   const params = useRouteParams(
     workspaces({}).workspace({ workspaceId }).upgrade
   );
@@ -285,9 +304,10 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
           handleBackButton={onClose}
           canProceed={canProceed}
           workspaceId={workspaceId}
+          bigModal={bigModal}
         />
       );
-      paywallTitle = 'Choose a plan';
+      paywallTitle = 'Workspace Plan';
       break;
     }
     case 'make-payment': {
@@ -300,6 +320,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
         <></>
       );
       paywallTitle = `Upgrade to ${selectPlanInfo?.title}`;
+      size = 'md';
       break;
     }
     default: {
@@ -317,6 +338,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
         top: '15%',
         transform: 'translate(-50%, 0)',
       }}
+      size={size}
+      darken={true}
     >
       <Styled.PaywallContainer>{modalContent}</Styled.PaywallContainer>
     </Modal>

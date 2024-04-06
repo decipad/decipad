@@ -1,11 +1,12 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
-import { FC, useState } from 'react';
+import React, { FC, useState } from 'react';
 import * as Styled from './styles';
 import { Button, Link } from '../../atoms';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { Loading } from 'libs/ui/src/icons/Loading/Loading';
+import { Check } from '../../../icons';
 
 interface SubscriptionPlansListProps {
   plans: (SubscriptionPlan | null)[];
@@ -18,6 +19,7 @@ interface SubscriptionPlansListProps {
   canProceed?: boolean | null | '';
   handleBillingButton: () => void;
   handleBackButton: () => void;
+  bigModal: boolean;
 }
 
 interface SubscriptionPlan {
@@ -48,6 +50,7 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
   handleBillingButton,
   handleBackButton,
   workspaceId,
+  bigModal,
 }) => {
   const navigate = useNavigate();
 
@@ -67,9 +70,14 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
         }}
         asChild
       >
-        <Styled.PlanContainer>
-          {plans.map((plan) =>
-            plan ? (
+        <Styled.PlanContainer bigModal={bigModal}>
+          {plans.map((plan, index) => {
+            const previousPlanTitle =
+              index > 0 ? plans[index - 1]?.title ?? '' : '';
+            const parsedDescription = plan?.description
+              ? JSON.parse(plan.description)
+              : null;
+            return plan ? (
               <ToggleGroup.Item
                 key={plan?.id}
                 value={plan?.key}
@@ -77,9 +85,12 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
                 asChild
                 data-testid={`paywall_plan_item_${plan?.key}`}
               >
-                <Styled.PlanItem>
-                  <Styled.PlanTitle>
-                    <Styled.PlanRadio />
+                <Styled.PlanItem bigModal={bigModal}>
+                  <Styled.PlanTitle bigModal={bigModal}>
+                    {!bigModal &&
+                      (isCreatingNewWorkspace || plan.key !== currentPlan) && (
+                        <Styled.PlanRadio />
+                      )}
                     {plan.title}
                     {!isCreatingNewWorkspace && plan.key === currentPlan && (
                       <Styled.PlanBadge>CURRENT PLAN</Styled.PlanBadge>
@@ -92,33 +103,64 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
                         </Styled.PlanBadge>
                       )}
                   </Styled.PlanTitle>
-                  <Styled.PlanPrice>
+                  <Styled.PlanPrice bigModal={bigModal}>
                     {formatPrice(plan.price, plan.currency ?? 'usd')}
-                    <Styled.PlanPriceSuffix>/mo</Styled.PlanPriceSuffix>
+                    <Styled.PlanPriceSuffix>
+                      {plan.key === 'free'
+                        ? ' forever'
+                        : ` per editor/${bigModal ? 'month' : 'mo'}`}
+                    </Styled.PlanPriceSuffix>
                   </Styled.PlanPrice>
-                  <Styled.PlanDescription>
-                    {plan.description}
+                  <Styled.PlanDescription bigModal={bigModal}>
+                    {parsedDescription?.title
+                      ?.split('\n')
+                      .map((line: string, indexDescription: number) => (
+                        <React.Fragment key={indexDescription}>
+                          {line}
+                          <br />
+                        </React.Fragment>
+                      ))}
                   </Styled.PlanDescription>
+                  <span>
+                    {bigModal && (
+                      <>
+                        <Styled.PlanIncludeTitle>
+                          {plan.key === 'free'
+                            ? `What's included:`
+                            : `Everything on ${previousPlanTitle}, and`}
+                        </Styled.PlanIncludeTitle>
+                        <ul>
+                          {parsedDescription?.items.map((item: string) => (
+                            <Styled.PlanIncluded>
+                              <Check /> {item}
+                            </Styled.PlanIncluded>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </span>
                 </Styled.PlanItem>
               </ToggleGroup.Item>
-            ) : null
-          )}
+            ) : null;
+          })}
         </Styled.PlanContainer>
       </ToggleGroup.Root>
       {isFlagEnabled('NEW_PAYMENTS') && (
         <Styled.FakePlanItem>
-          <Styled.PlanTitle>{'Enterprise'}</Styled.PlanTitle>
-          <Styled.PlanDescription>
-            <p>Need more credits? More control? More everything? </p>
+          <Styled.PlanTitle bigModal={bigModal}>
+            {'Enterprise'}
+          </Styled.PlanTitle>
+          <Styled.PlanDescription bigModal={bigModal}>
+            <p>A custom plan tailored to your needs.</p>
             <Link href="mailto:info@decipad.com" color="plain">
-              Get in touch
+              Schedule a call
             </Link>{' '}
-            and we'll figure it out!
+            to learn more.
           </Styled.PlanDescription>
         </Styled.FakePlanItem>
       )}
       <Styled.PaywallText>
-        You can compare all the details on our{' '}
+        Compare plan details on our{' '}
         <Link color="plain" href="https://www.decipad.com/pricing">
           pricing page
         </Link>
@@ -145,10 +187,6 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
           {isStripeInfoLoading && (
             <Loading width="16px" style={{ marginLeft: '6px' }} />
           )}
-        </Button>
-
-        <Button type="secondary" onClick={handleBackButton}>
-          Cancel
         </Button>
       </Styled.ButtonContainer>
     </>

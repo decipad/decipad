@@ -7,10 +7,10 @@ import {
   p12Regular,
   p13Medium,
   p13Regular,
-  p14Bold,
   p14Medium,
   p14Regular,
   p16Medium,
+  p18Medium,
 } from 'libs/ui/src/primitives';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 
@@ -18,7 +18,7 @@ export const PaywallContainer = styled.div({
   width: '100%',
   display: 'flex',
   flexDirection: 'column',
-  alignItems: 'flex-start',
+  alignItems: 'flex-end',
   gap: 16,
 });
 
@@ -30,58 +30,69 @@ export const PaywallText = styled.p(p13Medium, {
   color: cssVar('textSubdued'),
 });
 
-export const PlanContainer = styled.div({
-  width: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 8,
-});
+type PlanContainerProps = {
+  bigModal: boolean;
+};
 
-export const PlanItem = styled.button({
-  width: '100%',
-  display: 'grid',
-  gridTemplateColumns: 'auto 80px',
-  gridTemplateRows: 'auto auto',
-  gap: 2,
-  padding: 16,
-  borderRadius: 12,
-  backgroundColor: cssVar('backgroundDefault'),
-  border: `1px solid transparent`,
-  cursor: 'pointer',
+export const PlanContainer = styled.div<PlanContainerProps>((props) => [
+  {
+    width: '100%',
+    display: 'flex',
+    flexDirection: props.bigModal ? 'row' : 'column',
+    gap: 8,
+  },
+]);
 
-  '&[data-state="on"]': {
-    borderColor: componentCssVars('RequiresPremiumBorder'),
+export const PlanItem = styled.div<PlanContainerProps>((props) => [
+  {
+    width: '100%',
+    display: 'grid',
+    gridTemplateRows: props.bigModal ? 'auto auto auto' : 'auto auto',
+    gridTemplateColumns: props.bigModal ? 'auto' : 'auto auto',
+    gap: props.bigModal ? 8 : 4,
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: componentCssVars('PlansButtonDefaultColor'),
+    border: `1px solid`,
+    cursor: 'pointer',
+    borderColor: componentCssVars('PlansButtonBorder'),
 
-    '& label': {
-      borderColor: cssVar('textHeavy'),
+    '&[data-state="on"]': {
+      borderColor: componentCssVars('RequiresPremiumBorder'),
 
-      '&::before': {
-        backgroundColor: cssVar('textHeavy'),
+      '& label': {
+        borderColor: cssVar('textHeavy'),
+
+        '&::before': {
+          backgroundColor: cssVar('textHeavy'),
+        },
+      },
+    },
+
+    '&[data-disabled]': {
+      cursor: 'not-allowed',
+
+      '& label': {
+        borderColor: cssVar('textDisabled'),
+
+        '&::before': {
+          backgroundColor: 'transparent',
+        },
       },
     },
   },
+]);
 
-  '&[data-disabled]': {
-    backgroundColor: cssVar('backgroundSubdued'),
-    cursor: 'not-allowed',
-
-    '& label': {
-      borderColor: cssVar('textDisabled'),
-
-      '&::before': {
-        backgroundColor: 'transparent',
-      },
-    },
+export const PlanTitle = styled.span<PlanContainerProps>((props) => [
+  {
+    textAlign: 'left',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: props.bigModal ? 'space-between' : 'flex-start',
+    gap: 4,
+    ...(props.bigModal ? p18Medium : p14Medium),
   },
-});
-
-export const PlanTitle = styled.span(p14Medium, {
-  textAlign: 'left',
-  display: 'flex',
-  alignItems: 'center',
-  gap: 4,
-  color: cssVar('textHeavy'),
-});
+]);
 
 export const PlanRadio = styled.label({
   width: 12,
@@ -109,20 +120,47 @@ export const PlanBadge = styled.span(p10Medium, {
   color: componentCssVars('RequiresPremiumText'),
 });
 
-export const PlanPrice = styled.span(p14Bold, {
-  textAlign: 'right',
-  color: cssVar('textHeavy'),
-});
+export const PlanPrice = styled.span<PlanContainerProps>((props) => [
+  {
+    textAlign: props.bigModal ? 'left' : 'right',
+    color: cssVar('textHeavy'),
+    fontSize: props.bigModal ? 32 : 'inherit',
+    fontWeight: props.bigModal ? '600' : 'inherit',
+  },
+]);
 
 export const PlanPriceSuffix = styled.span(p13Medium, {
   textAlign: 'right',
   color: cssVar('textSubdued'),
 });
 
-export const PlanDescription = styled.span(p13Medium, {
-  textAlign: 'left',
-  color: cssVar('textSubdued'),
+export const PlanIncludeTitle = styled.p(p13Medium, {
+  color: cssVar('textHeavy'),
+  fontWeight: 'light',
+  margin: '8px 0px',
 });
+
+export const PlanIncluded = styled.li(p13Regular, {
+  display: 'flex',
+  alignItems: 'center',
+  lineHeight: '24px',
+  '& svg': {
+    width: 10,
+    height: 10,
+    marginRight: 8,
+  },
+});
+
+export const PlanDescription = styled.span<PlanContainerProps>(
+  p13Medium,
+  (props) => [
+    {
+      textAlign: 'left',
+      lineHeight: props.bigModal ? '18px' : 'normal',
+      fontWeight: props.bigModal ? 'lighter' : 'regular',
+    },
+  ]
+);
 
 export const ButtonContainer = styled.div({
   display: 'inline-flex',
@@ -152,11 +190,13 @@ export const FakePlanItem = styled.div({
   width: '100%',
   padding: 16,
   borderRadius: 12,
-  backgroundColor: cssVar('backgroundDefault'),
-  border: `1px solid transparent`,
+  display: 'grid',
+  gap: 4,
+  backgroundColor: componentCssVars('PlansButtonDefaultColor'),
+  border: `1px solid`,
+  borderColor: componentCssVars('PlansButtonBorder'),
   // to compensate the 8px gap from the plan container
   marginTop: '-8px',
-  gap: '2px',
 });
 
 export const PaymentMethodTitle = styled.p(p16Medium, {

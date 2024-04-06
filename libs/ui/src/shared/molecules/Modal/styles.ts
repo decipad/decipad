@@ -1,7 +1,13 @@
 import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
 import React from 'react';
-import { cssVar, offBlack, p14Medium, transparency } from '../../../primitives';
+import {
+  componentCssVars,
+  cssVar,
+  offBlack,
+  p14Medium,
+  transparency,
+} from '../../../primitives';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 
 export const ModalOverlay = styled(motion.div)({
@@ -16,6 +22,7 @@ export const sizes = {
   md: 480,
   lg: 640,
   xl: 800,
+  xxl: 950,
 };
 
 type ModalWrapperProps = {
@@ -39,21 +46,25 @@ export const ModalWrapper = styled(motion.div)<ModalWrapperProps>((props) => [
   },
 ]);
 
-export const ModalContainer = styled(motion.div)({
-  backgroundColor: cssVar('backgroundMain'),
-  border: `1px solid ${cssVar('borderSubdued')}`,
-  borderRadius: 24,
-  height: '100%',
-  maxHeight: 'inherit',
-  display: 'flex',
-  flexDirection: 'column',
-  width: '100%',
-  padding: 24,
-  boxShadow: `0px 2px 8px ${transparency(offBlack, 0.08).rgba}, 0px 4px 16px ${
-    transparency(offBlack, 0.08).rgba
-  }`,
-  '&:focus': { outline: 'none' },
-});
+export const ModalContainer = styled(motion.div)<{ darken?: boolean }>(
+  ({ darken }) => ({
+    backgroundColor: darken
+      ? componentCssVars('ModalBackgroundDarken')
+      : componentCssVars('ModalBackground'), // Updated: Background color based on "open" prop
+    border: `1px solid ${cssVar('borderSubdued')}`,
+    borderRadius: 24,
+    height: '100%',
+    maxHeight: 'inherit',
+    display: 'flex',
+    flexDirection: 'column',
+    width: '100%',
+    padding: 24,
+    boxShadow: `0px 2px 8px ${
+      transparency(offBlack, 0.08).rgba
+    }, 0px 4px 16px ${transparency(offBlack, 0.08).rgba}`,
+    '&:focus': { outline: 'none' },
+  })
+);
 
 export const ModalContent = styled(motion.div)(
   {

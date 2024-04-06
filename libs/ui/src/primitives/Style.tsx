@@ -532,6 +532,15 @@ export interface ComponentCssVariables {
   RequiresPremiumBorder: string;
   RequiresPremiumText: string;
   // -------- End Premium Indicators ----------
+  //
+  // ----------- Plans Buttons ----------------
+  PlansButtonBorder: string;
+  PlansButtonDefaultColor: string;
+  // ---------- End Plans Buttons -------------
+  //
+  // ------------ Modals ----------------------
+  ModalBackground: string;
+  ModalBackgroundDarken: string;
 }
 
 /**
@@ -649,9 +658,15 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       AIAssistantHighlightTextColor: brand700.hex,
       AIAssistantCodeBackgroundColor: teal900.hex,
 
-      RequiresPremium: brand500.hex,
+      RequiresPremium: grey200.hex,
       RequiresPremiumBorder: brand600.hex,
       RequiresPremiumText: blackWhiteBlack.hex,
+
+      PlansButtonBorder: grey300.hex,
+      PlansButtonDefaultColor: white.hex,
+
+      ModalBackground: white.hex,
+      ModalBackgroundDarken: grey100.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -765,6 +780,12 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       RequiresPremium: purple300.hex,
       RequiresPremiumBorder: purple500.hex,
       RequiresPremiumText: blackWhiteBlack.hex,
+
+      PlansButtonBorder: dark700.hex,
+      PlansButtonDefaultColor: dark600.hex,
+
+      ModalBackground: blackWhiteBlack.hex,
+      ModalBackgroundDarken: offBlack.hex,
     },
   } as const;
 

@@ -11,6 +11,7 @@ type ModalContentProps = {
   readonly testId?: string;
   readonly stickyToTopProps?: React.CSSProperties;
   readonly size?: keyof typeof Styled.sizes;
+  readonly darken?: boolean;
 };
 
 const ModalContent: FC<ModalContentProps> = ({
@@ -19,6 +20,7 @@ const ModalContent: FC<ModalContentProps> = ({
   title,
   stickyToTopProps = {},
   size = 'md',
+  darken,
 }): ReturnType<FC> => (
   <Dialog.Portal forceMount>
     <Dialog.Overlay asChild>
@@ -34,6 +36,7 @@ const ModalContent: FC<ModalContentProps> = ({
           initial={{ y: 120, opacity: 0, scale: 0.9 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: -40, opacity: 0, scale: 0.9 }}
+          darken={darken}
         >
           {title && (
             <Styled.ModalHeader>
@@ -73,6 +76,7 @@ const UncontrolledModal = ({
   stickyToTopProps = {},
   modal = true,
   onClose,
+  darken,
 }: UncontrolledModalProps): ReturnType<React.FC> => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
@@ -95,6 +99,7 @@ const UncontrolledModal = ({
           testId={testId}
           size={size}
           stickyToTopProps={stickyToTopProps}
+          darken={darken}
         >
           {children}
         </ModalContent>
@@ -109,7 +114,7 @@ type ControlledModalProps = UncontrolledModalProps & {
   readonly onOpenChange: (open: boolean) => void;
 };
 
-const ControlledModal = ({
+const ControlledModal: FC<ControlledModalProps> = ({
   children,
   testId,
   trigger,
@@ -122,6 +127,7 @@ const ControlledModal = ({
   onOpenChange,
   defaultOpen,
   onClose,
+  darken,
 }: ControlledModalProps): ReturnType<React.FC> => {
   const handleOpenChange = useCallback(
     (o: boolean) => {
@@ -147,6 +153,7 @@ const ControlledModal = ({
           testId={testId}
           size={size}
           stickyToTopProps={stickyToTopProps}
+          darken={darken}
         >
           {children}
         </ModalContent>

@@ -51,7 +51,55 @@ export const useStripePlans = (): Array<UseStripePlansReturn> => {
   }, [availablePlans]);
 
   const sortedPlans = useMemo(() => {
+    const mapping = [
+      {
+        id: '1',
+        key: 'free',
+        title: 'Free',
+        price: 0,
+        description:
+          '{"title":"For data enthusiasts,\\nCreate dynamic models to share.","items":["Only 1 editor","Up to 3 readers","No private publishing","AI assistant: 500 one-off credits","File uploads (CSV, media files): 10 MB","Googl Sheets & Notion Integrations"]}',
+      },
+      {
+        id: '2',
+        key: 'pro',
+        title: 'Pro',
+        price: 1500,
+        description:
+          '{"title":"Ideal for individuals and small teams,\\nPublish Controls & extra AI credits.","items":["Up to 3 editors","Up to 5 readers","Full publish controls","AI assistant: 500 monthly credits","File uploads (CSV, media files): 50 MB","File uploads (CSV, media files): 50 MB","Lead capturing"]}',
+      },
+      {
+        id: '3',
+        key: 'personal',
+        title: 'Plus',
+        price: 2000,
+        description:
+          '{"title":"Ideal for individuals and small teams,\\nPublish Controls & extra AI credits.","items":["Up to 3 editors","Up to 5 readers","Full publish controls","AI assistant: 500 monthly credits","File uploads (CSV, media files): 50 MB","Lead capturing"]}',
+      },
+      {
+        id: '4',
+        key: 'team',
+        title: 'Business',
+        price: 3500,
+        description:
+          '{"title":"Ideal for companies,\\nCollect Leads & Schedule Integrations.","items":["Up to 5 editors","Unlimited readers","Export CSV Data","AI assistant: 2,000 monthly credits","File uploads (CSV, media files): 200 MB","Priority support via Slack/Discord"]}',
+      },
+    ];
     return linkedPlans
+      .map((plan) => {
+        const foundPlan = mapping.find(
+          (mappedPlan) => mappedPlan?.key === plan?.key
+        );
+        if (foundPlan) {
+          return {
+            ...plan!,
+            description: foundPlan.description ?? plan?.description,
+            price: foundPlan.price ?? plan?.price,
+            title: foundPlan.title ?? plan?.title,
+          };
+        }
+        return plan!;
+      })
       .sort((a, b) => (a?.price ?? 0) - (b?.price ?? 0))
       .filter((plan): plan is UseStripePlansReturn => plan != null);
   }, [linkedPlans]);
