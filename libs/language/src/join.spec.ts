@@ -44,7 +44,6 @@ describe('table join', () => {
     );
     const joinResult = results.JoinResult;
     const errorType = joinResult.type as SerializedTypes.TypeError;
-    console.log(errorType);
     expect(errorType.errorCause).toMatchObject({
       message: 'Could not find table to join on',
     });
@@ -108,6 +107,58 @@ describe('table join', () => {
           },
           Object {
             "kind": "boolean",
+          },
+          Object {
+            "kind": "boolean",
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+        ],
+        "delegatesIndexTo": "Table1",
+        "indexName": "JoinResult",
+        "kind": "table",
+      }
+    `);
+  });
+
+  it('can join 3 tables', async () => {
+    const results = await evaluateForVariables(
+      `
+        Table1 = { a = [1, 2, 3], b = [true, false, true] }
+        Table2 = { a = [true, false, true], b = [1, 2, 3] }
+        Table3 = { a = [true, false, true], c = [1, 2, 3] }
+        JoinResult = join(Table1.a == Table2.b and Table1.a == Table3.c)
+      `,
+      ['JoinResult'],
+      evalOptions
+    );
+    const joinResult = results.JoinResult;
+    expect(joinResult.type).toMatchInlineSnapshot(`
+      Object {
+        "columnNames": Array [
+          "a",
+          "b",
+          "Table2_a",
+          "Table2_b",
+          "Table3_a",
+          "Table3_c",
+        ],
+        "columnTypes": Array [
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "boolean",
+          },
+          Object {
+            "kind": "boolean",
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
           },
           Object {
             "kind": "boolean",

@@ -1,6 +1,6 @@
 /* eslint-disable no-await-in-loop */
 // eslint-disable-next-line no-restricted-imports
-import { Type, buildType } from '@decipad/language-types';
+import { Type, Value, buildType } from '@decipad/language-types';
 import type { FullBuiltinSpec } from '../../interfaces';
 import { getDefined, produce, unique } from '@decipad/utils';
 
@@ -34,7 +34,6 @@ export const joinFunctorNoAutomap: FullBuiltinSpec['functorNoAutomap'] = async (
       column = await column.reduced();
     }
 
-    console.log('sourceTables', sourceTables);
     const uniqueSourceTables = unique(sourceTables);
     if (uniqueSourceTables.length < 1) {
       return buildType.impossible('Could not find table to join on');
@@ -57,4 +56,6 @@ export const joinFunctorNoAutomap: FullBuiltinSpec['functorNoAutomap'] = async (
 export const joinValuesNoAutomap: FullBuiltinSpec['fnValuesNoAutomap'] = async (
   [condition],
   [conditionType]
-) => {};
+) => {
+  return Value.UnknownValue;
+};
