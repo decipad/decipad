@@ -5,6 +5,7 @@ import { tree } from '../tree';
 import { lookupFunctorNoAutomap, lookupValuesNoAutomap } from './lookup';
 import { sortByFunctorNoAutomap, sortyByValuesNoAutomap } from './sortby';
 import { filterFunctorNoAutomap, filterValuesNoAutomap } from './filter';
+import { joinFunctorNoAutomap, joinValuesNoAutomap } from './join';
 
 export const tableOperators: { [fname: string]: BuiltinSpec } = {
   lookup: {
@@ -45,4 +46,13 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
     example: 'grab(Prices, Prices.Discount > 20%)',
   },
   tree,
+  join: {
+    argCount: 1,
+    functorNoAutomap: joinFunctorNoAutomap,
+    fnValuesNoAutomap: joinValuesNoAutomap,
+    explanation: 'Joins tables by specifying the column to join on.',
+    syntax: 'join(Column Condition)',
+    formulaGroup: 'Tables',
+    example: 'join(Employees.DepartmentID == Departments.ID)',
+  },
 };

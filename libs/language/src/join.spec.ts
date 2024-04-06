@@ -1,0 +1,84 @@
+import type { SerializedTypes } from '@decipad/language-types';
+import { evaluateForVariables } from './testUtils';
+
+const evalOptions = {
+  typesAsUser: true,
+  valuesAsUser: true,
+  continueOnTypeErrors: true,
+};
+
+describe('table join', () => {
+  it('errors when passed not a column', async () => {
+    const results = await evaluateForVariables(
+      `
+        JoinResult = join(3)
+      `,
+      ['JoinResult'],
+      evalOptions
+    );
+    const joinResult = results.JoinResult;
+    const errorType = joinResult.type as SerializedTypes.TypeError;
+    expect(errorType.errorCause.errType).toBe('expected-but-got');
+  });
+
+  it('errors when passed not a column of booleans', async () => {
+    const results = await evaluateForVariables(
+      `
+        JoinResult = join([1, 2, 3])
+      `,
+      ['JoinResult'],
+      evalOptions
+    );
+    const joinResult = results.JoinResult;
+    const errorType = joinResult.type as SerializedTypes.TypeError;
+    expect(errorType.errorCause.errType).toBe('expected-but-got');
+  });
+
+  it('errors when passed not a column of booleans without source table', async () => {
+    const results = await evaluateForVariables(
+      `
+        JoinResult = join([true, false])
+      `,
+      ['JoinResult'],
+      evalOptions
+    );
+    const joinResult = results.JoinResult;
+    const errorType = joinResult.type as SerializedTypes.TypeError;
+    console.log(errorType);
+    expect(errorType.errorCause).toMatchObject({
+      message: 'Could not find table to join on',
+    });
+  });
+
+  it('can join table with itself', async () => {
+    const results = await evaluateForVariables(
+      `
+        Table = { a = [1, 2, 3], b = [true, false, true] }
+        JoinResult = join(Table.a == Table.a)
+      `,
+      ['JoinResult'],
+      evalOptions
+    );
+    const joinResult = results.JoinResult;
+    expect(joinResult.type).toMatchInlineSnapshot(`
+      Object {
+        "columnNames": Array [
+          "a",
+          "b",
+        ],
+        "columnTypes": Array [
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "boolean",
+          },
+        ],
+        "delegatesIndexTo": "Table",
+        "indexName": "JoinResult",
+        "kind": "table",
+      }
+    `);
+  });
+});

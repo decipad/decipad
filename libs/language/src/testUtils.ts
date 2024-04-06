@@ -80,14 +80,15 @@ const userValue = (type: Type, value: Result.OneResult): Result.OneResult => {
 };
 
 interface TypeAndValuePair {
-  type: Type;
+  type: Type | SerializedType;
   value: Result.OneResult;
 }
 
 const typeAndValuePairs = (
   types: Record<string, Type>,
   values: Record<string, Result.OneResult>,
-  asUser = true
+  valueAsUser = true,
+  typeAsUser = false
 ): Record<string, TypeAndValuePair> => {
   const keys = new Set(Object.keys(types));
   for (const key of Object.keys(values)) {
@@ -100,8 +101,8 @@ const typeAndValuePairs = (
     pairs.push([
       key,
       {
-        type,
-        value: asUser ? userValue(type, value) : value,
+        type: typeAsUser ? serializeType(type) : type,
+        value: valueAsUser ? userValue(type, value) : value,
       },
     ]);
   }
@@ -109,10 +110,20 @@ const typeAndValuePairs = (
   return Object.fromEntries(pairs);
 };
 
+interface EvaluateForVariablesOptions {
+  valuesAsUser?: boolean;
+  typesAsUser?: boolean;
+  continueOnTypeErrors?: boolean;
+}
+
 export const evaluateForVariables = async (
   source: string,
   wantedVariables: string[],
-  asUser = true
+  {
+    valuesAsUser = true,
+    typesAsUser = false,
+    continueOnTypeErrors = false,
+  }: EvaluateForVariablesOptions = {}
 ) => {
   const program = [parseBlockOrThrow(source)];
 
@@ -121,13 +132,11 @@ export const evaluateForVariables = async (
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
   const erroredType = Object.values(types).find(getErrSpec);
-  if (erroredType != null) {
+  if (erroredType != null && !continueOnTypeErrors) {
     throw new Error(
-      `runCodeForVariables found an error\n${stringify(
-        erroredType,
-        null,
-        '\t'
-      )}`
+      `evaluateForVariables found an error ${
+        erroredType.errorCause?.spec.errType
+      } \n${stringify(erroredType.errorCause, null, '\t')}`
     );
   }
 
@@ -136,7 +145,8 @@ export const evaluateForVariables = async (
   return typeAndValuePairs(
     types,
     Object.fromEntries(zip(wantedVariables, variables)),
-    asUser
+    valuesAsUser,
+    typesAsUser
   );
 };
 
