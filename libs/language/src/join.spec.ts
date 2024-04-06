@@ -81,4 +81,46 @@ describe('table join', () => {
       }
     `);
   });
+
+  it('can join 2 tables', async () => {
+    const results = await evaluateForVariables(
+      `
+        Table1 = { a = [1, 2, 3], b = [true, false, true] }
+        Table2 = { a = [true, false, true], b = [1, 2, 3] }
+        JoinResult = join(Table1.a == Table2.b)
+      `,
+      ['JoinResult'],
+      evalOptions
+    );
+    const joinResult = results.JoinResult;
+    expect(joinResult.type).toMatchInlineSnapshot(`
+      Object {
+        "columnNames": Array [
+          "a",
+          "b",
+          "Table2_a",
+          "Table2_b",
+        ],
+        "columnTypes": Array [
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "boolean",
+          },
+          Object {
+            "kind": "boolean",
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+        ],
+        "delegatesIndexTo": "Table1",
+        "indexName": "JoinResult",
+        "kind": "table",
+      }
+    `);
+  });
 });

@@ -19,7 +19,6 @@ export const joinFunctorNoAutomap: FullBuiltinSpec['functorNoAutomap'] = async (
     let column = condition;
 
     while ((await column.isScalar('boolean')).errorCause != null) {
-      console.log('column', column);
       const sourceType =
         column.indexedBy != null
           ? await utils.retrieveIndexByName(column.indexedBy)?.isTable()
@@ -37,7 +36,7 @@ export const joinFunctorNoAutomap: FullBuiltinSpec['functorNoAutomap'] = async (
 
     console.log('sourceTables', sourceTables);
     const uniqueSourceTables = unique(sourceTables);
-    if (uniqueSourceTables.length !== 1) {
+    if (uniqueSourceTables.length < 1) {
       return buildType.impossible('Could not find table to join on');
     }
 
@@ -48,7 +47,7 @@ export const joinFunctorNoAutomap: FullBuiltinSpec['functorNoAutomap'] = async (
         );
         table.columnNames = getDefined(table.columnNames).concat(
           getDefined(sourceTable.columnNames).map(
-            (name) => `${sourceTable.indexedBy}_${name}`
+            (name) => `${sourceTable.indexName}_${name}`
           )
         );
       })
