@@ -1,4 +1,3 @@
-import { slice } from '@decipad/generator-utils';
 import type { ColumnLike } from './ColumnLike';
 
 export class FilteredColumnStream<TValue> implements ColumnLike<TValue> {
@@ -46,9 +45,26 @@ export class FilteredColumnStream<TValue> implements ColumnLike<TValue> {
     return rowCount;
   }
 
-  async atIndex(wantedIndex: number): Promise<TValue> {
-    return (
-      await (await slice(this.values(), wantedIndex, wantedIndex + 1)).next()
-    ).value;
+  async getSourceIndex(outwardIndex: number): Promise<number | undefined> {
+    let insideCursor = -1;
+    let outsideCursor = -1;
+    for await (const b of this.map.values()) {
+      insideCursor += 1;
+      if (b) {
+        outsideCursor += 1;
+        if (outsideCursor === outwardIndex) {
+          return insideCursor;
+        }
+      }
+    }
+    return -1;
+  }
+
+  async atIndex(wantedIndex: number): Promise<TValue | undefined> {
+    const sourceIndex = await this.getSourceIndex(wantedIndex);
+    if (sourceIndex == null) {
+      return undefined;
+    }
+    return this.sourceColumn.atIndex(sourceIndex);
   }
 }

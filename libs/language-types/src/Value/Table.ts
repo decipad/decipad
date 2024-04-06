@@ -3,7 +3,12 @@ import { isColumnLike } from './ColumnLike';
 import type { Value } from './Value';
 import { EmptyColumn } from './EmptyColumn';
 import type { AnyMapping } from '@decipad/utils';
-import { anyMappingToMap, filterUnzipped, unzip } from '@decipad/utils';
+import {
+  anyMappingToMap,
+  filterUnzipped,
+  getInstanceof,
+  unzip,
+} from '@decipad/utils';
 import { RuntimeError } from '../RuntimeError';
 import type { OneResult } from '../Result';
 
@@ -65,3 +70,5 @@ export class Table implements Value {
 
 export const isTableValue = (v: Value | undefined | null): v is Table =>
   v instanceof Table && v.columnNames != null && v.columns != null;
+
+export const getTableValue = (v: Value): Table => getInstanceof(v, Table);

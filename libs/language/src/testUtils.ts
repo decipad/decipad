@@ -113,17 +113,12 @@ const typeAndValuePairs = (
 interface EvaluateForVariablesOptions {
   valuesAsUser?: boolean;
   typesAsUser?: boolean;
-  continueOnTypeErrors?: boolean;
 }
 
 export const evaluateForVariables = async (
   source: string,
   wantedVariables: string[],
-  {
-    valuesAsUser = true,
-    typesAsUser = false,
-    continueOnTypeErrors = false,
-  }: EvaluateForVariablesOptions = {}
+  { valuesAsUser = true, typesAsUser = false }: EvaluateForVariablesOptions = {}
 ) => {
   const program = [parseBlockOrThrow(source)];
 
@@ -132,7 +127,7 @@ export const evaluateForVariables = async (
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
   const erroredType = Object.values(types).find(getErrSpec);
-  if (erroredType != null && !continueOnTypeErrors) {
+  if (erroredType != null) {
     throw new Error(
       `evaluateForVariables found an error ${
         erroredType.errorCause?.spec.errType

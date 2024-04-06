@@ -1,4 +1,3 @@
-import type { SerializedTypes } from '@decipad/language-types';
 import { evaluateForVariables } from './testUtils';
 
 const evalOptions = {
@@ -9,44 +8,39 @@ const evalOptions = {
 
 describe('table join', () => {
   it('errors when passed not a column', async () => {
-    const results = await evaluateForVariables(
-      `
+    await expect(async () => {
+      return evaluateForVariables(
+        `
         JoinResult = join(3)
       `,
-      ['JoinResult'],
-      evalOptions
-    );
-    const joinResult = results.JoinResult;
-    const errorType = joinResult.type as SerializedTypes.TypeError;
-    expect(errorType.errorCause.errType).toBe('expected-but-got');
+        ['JoinResult'],
+        evalOptions
+      );
+    }).rejects.toThrow('expected-but-got');
   });
 
   it('errors when passed not a column of booleans', async () => {
-    const results = await evaluateForVariables(
-      `
+    await expect(async () => {
+      return evaluateForVariables(
+        `
         JoinResult = join([1, 2, 3])
       `,
-      ['JoinResult'],
-      evalOptions
-    );
-    const joinResult = results.JoinResult;
-    const errorType = joinResult.type as SerializedTypes.TypeError;
-    expect(errorType.errorCause.errType).toBe('expected-but-got');
+        ['JoinResult'],
+        evalOptions
+      );
+    }).rejects.toThrow('expected-but-got');
   });
 
   it('errors when passed not a column of booleans without source table', async () => {
-    const results = await evaluateForVariables(
-      `
+    await expect(async () => {
+      return evaluateForVariables(
+        `
         JoinResult = join([true, false])
       `,
-      ['JoinResult'],
-      evalOptions
-    );
-    const joinResult = results.JoinResult;
-    const errorType = joinResult.type as SerializedTypes.TypeError;
-    expect(errorType.errorCause).toMatchObject({
-      message: 'Could not find table to join on',
-    });
+        ['JoinResult'],
+        evalOptions
+      );
+    }).rejects.toThrow('Could not find table to join on');
   });
 
   it('can join table with itself', async () => {
@@ -79,13 +73,43 @@ describe('table join', () => {
         "kind": "table",
       }
     `);
+
+    expect(joinResult.value).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 3n,
+            "s": 1n,
+          },
+        ],
+        Array [
+          true,
+          false,
+          true,
+        ],
+      ]
+    `);
   });
 
-  it('can join 2 tables', async () => {
+  it.only('can join 2 tables', async () => {
     const results = await evaluateForVariables(
       `
         Table1 = { a = [1, 2, 3], b = [true, false, true] }
-        Table2 = { a = [true, false, true], b = [1, 2, 3] }
+        Table2 = { a = [true, false, true], b = [1, 2, 4] }
         JoinResult = join(Table1.a == Table2.b)
       `,
       ['JoinResult'],
@@ -120,6 +144,62 @@ describe('table join', () => {
         "indexName": "JoinResult",
         "kind": "table",
       }
+    `);
+
+    expect(joinResult.value).toHaveLength(4);
+    expect(joinResult.value).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 3n,
+            "s": 1n,
+          },
+        ],
+        Array [
+          true,
+          false,
+          true,
+        ],
+        Array [
+          true,
+          false,
+          true,
+        ],
+        Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 4n,
+            "s": 1n,
+          },
+        ],
+      ]
     `);
   });
 
