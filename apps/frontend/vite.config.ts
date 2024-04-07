@@ -1,4 +1,5 @@
-import { UserConfig, defineConfig } from 'vite';
+import type { UserConfig } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
@@ -7,9 +8,20 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+const isForTests = !!process.env.CI || !!process.env.DECI_E2E;
+// eslint-disable-next-line no-console
+console.log(
+  `Vite config: Running in ${isForTests ? 'test or production' : 'dev'} mode`
+);
+
 const serverOptions: UserConfig['server'] = {
   port: 3000,
-  open: 'http://localhost:3000/api/auth/8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI',
+  fs: {
+    cachedChecks: false,
+  },
+  open: !isForTests
+    ? 'http://localhost:3000/api/auth/8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI'
+    : undefined,
   proxy: {
     '/api': {
       target: 'http://localhost:3333',
@@ -20,6 +32,7 @@ const serverOptions: UserConfig['server'] = {
       changeOrigin: true,
     },
   },
+  hmr: !isForTests,
 };
 
 const plugins = [

@@ -1,5 +1,10 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { ColumnDesc, materializeColumnDesc } from '@decipad/remote-computer';
+import {
+  type ColumnDesc,
+  type MaterializedColumnDesc,
+  buildResult,
+  materializeColumnDesc,
+} from '@decipad/remote-computer';
 import {
   useNodePath,
   useGlobalParentNode,
@@ -17,7 +22,6 @@ import { useResolved } from '@decipad/react-utils';
 import { icons, SelectItems } from '@decipad/ui';
 import { dequal } from '@decipad/utils';
 import { insertText, isElement, nanoid } from '@udecode/plate-common';
-import { MaterializedColumnDesc } from 'libs/computer/src/types';
 import uniqBy from 'lodash.uniqby';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { combineLatestWith, concat, distinctUntilChanged, map, of } from 'rxjs';
@@ -247,10 +251,9 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
               ...colValues.result.value.map((v) => ({
                 group: 'Values',
                 blockId: v?.toString(),
-                item: formatResultPreview({
-                  value: v,
-                  type: colValues.result.type.cellType,
-                }),
+                item: formatResultPreview(
+                  buildResult(colValues.result.type.cellType, v, false)
+                ),
               })),
             ],
             'item'

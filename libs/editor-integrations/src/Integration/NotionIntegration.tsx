@@ -10,8 +10,9 @@ import {
   columnTypeCoercionsToRec,
 } from '@decipad/import';
 import { useEffect } from 'react';
-import { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
+import type { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
 import { useIntegrationOptions } from '../hooks';
+import { hydrateResult } from '@decipad/editor-utils';
 
 export const NotionIntegration = function CodeIntegration({
   blockOptions,
@@ -27,7 +28,7 @@ export const NotionIntegration = function CodeIntegration({
       const notionResult = importFromUnknownJson(importFromNotion(res), {
         columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
       });
-      pushResultToComputer(computer, id, varName, notionResult);
+      pushResultToComputer(computer, id, varName, hydrateResult(notionResult));
     }
   }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
 
@@ -40,8 +41,7 @@ export const NotionIntegration = function CodeIntegration({
           const result = importFromUnknownJson(notionImported, {
             columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
           });
-
-          pushResultToComputer(computer, id, varName, result);
+          pushResultToComputer(computer, id, varName, hydrateResult(result));
         });
     },
     onShowSource() {
@@ -49,9 +49,6 @@ export const NotionIntegration = function CodeIntegration({
       const notionStore = useNotionConnectionStore.getState();
 
       store.abort();
-      store.setConnectionType('notion');
-      store.setStage('connect');
-      store.setExistingIntegration(id);
 
       const notionResult = importFromUnknownJson(
         importFromNotion(JSON.parse(blockOptions.latestResult)),
@@ -61,18 +58,28 @@ export const NotionIntegration = function CodeIntegration({
       );
 
       if (notionResult) {
-        store.setResultPreview(notionResult);
+        store.Set({ resultPreview: notionResult });
       }
 
-      store.setRawResult(blockOptions.latestResult);
+      store.Set({
+        connectionType: 'notion',
+        stage: 'connect',
+        existingIntegration: id,
+        rawResult: blockOptions.latestResult,
+        varName,
+      });
+
       store.setAllTypeMapping(typeMappings);
-      store.setVarName(varName);
       store.changeOpen(true);
 
       notionStore.Set({
         latestResult: blockOptions.latestResult,
         timeOfLastRun: blockOptions.timeOfLastRun,
         NotionDatabaseUrl: blockOptions.notionUrl,
+
+        ExternalDataId: blockOptions.externalDataId,
+        ExternalDataName: blockOptions.externalDataName,
+        DatabaseName: blockOptions.databaseName,
       });
     },
     onDelete() {

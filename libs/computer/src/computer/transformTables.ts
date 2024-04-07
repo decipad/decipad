@@ -1,7 +1,7 @@
 import groupBy from 'lodash.groupby';
 // eslint-disable-next-line no-restricted-imports
 import { type AST } from '@decipad/language';
-import { ProgramBlock } from '../types';
+import type { ProgramBlock } from '../types';
 import { decilang } from '..';
 import { statementToIdentifiedBlock } from '../utils';
 
@@ -59,12 +59,9 @@ export const flattenTableDeclarations = (programs: ProgramBlock[]) => {
         // Hacking the block ID to be unique here because column assigns
         // don't have a place in the UI to live, but block IDs must be unique
         // or column assigns won't be computed.
-        statementToIdentifiedBlock(
-          `${block.id}_${i}`,
-          columnAssign,
-          true,
-          block.id
-        )
+        statementToIdentifiedBlock(`${block.id}_${i}`, columnAssign, true, [
+          block.id,
+        ])
       );
     });
     return assigns;

@@ -1,6 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
 import Fraction, { F, isFractionLike } from '../../fraction/src';
-import {
+import type {
   DeciNumberInput,
   DeciNumberInputWithNumerator,
   FiniteNumber,
@@ -204,6 +204,7 @@ export class DeciNumber {
           infinite: false,
         });
       }
+
       // n / 0 = infinity
       return new DeciNumber({
         n: undefined,
