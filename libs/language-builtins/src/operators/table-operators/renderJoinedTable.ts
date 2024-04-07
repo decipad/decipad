@@ -1,5 +1,6 @@
+import { from } from '@decipad/generator-utils';
 // eslint-disable-next-line no-restricted-imports
-import type { Type } from '@decipad/language-types';
+import type { Result, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 
@@ -17,29 +18,39 @@ const validateRenderJoinedTableParams = (
   }
 };
 
-const renderJoinedColumns = (
-  sourceTables: Value.Value[],
-  sourceTableTypes: Type[],
-  condition: Value.ColumnLikeValue
-): Value.ColumnLikeValue[] => {
-  validateRenderJoinedTableParams(sourceTables, sourceTableTypes);
-  const level = sourceTables.length;
-  if (level > 1) {
-    renderJoinedColumns(
-      sourceTables.slice(1),
-      sourceTableTypes.slice(1),
-      condition
-    );
+const toGen = async (
+  result: Result.OneResult
+): Promise<AsyncGenerator<Result.OneResult>> => {
+  if (Array.isArray(result)) {
+    return from(result);
   }
+  if (typeof result === 'function') {
+    return result();
+  }
+  throw new Error(`Unexpected result type: ${typeof result}`);
 };
 
-export const renderJoinedTable = (
+const valueToGen = async (
+  value: Value.Value
+): Promise<AsyncGenerator<Result.OneResult>> => {
+  return toGen(await value.getData());
+};
+
+const renderJoinedColumns = async (
+  sourceTables: Value.Value[],
+  sourceTableTypes: Type[],
+  conditions: Value.ColumnLikeValue
+): Promise<Value.ColumnLikeValue[]> => {
+  validateRenderJoinedTableParams(sourceTables, sourceTableTypes);
+};
+
+export const renderJoinedTable = async (
   sourceTables: Value.Value[],
   sourceTableTypes: Type[],
   targetColumnNames: string[],
   condition: Value.ColumnLikeValue
-): Value.Table => {
-  const columns = renderJoinedColumns(
+): Promise<Value.Table> => {
+  const columns = await renderJoinedColumns(
     sourceTables,
     sourceTableTypes,
     condition

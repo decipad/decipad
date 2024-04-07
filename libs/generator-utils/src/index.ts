@@ -17,3 +17,4 @@ export * from './one';
 export * from './transform';
 export * from './skip';
 export * from './slice';
+export * from './zip';

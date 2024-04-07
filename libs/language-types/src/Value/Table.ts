@@ -11,8 +11,11 @@ import {
 } from '@decipad/utils';
 import { RuntimeError } from '../RuntimeError';
 import type { OneResult } from '../Result';
+import type { TableValue } from './TableValue';
+import { FilteredColumnStream } from './FilteredColumnStream';
+import type { ColumnLike } from '@decipad/column';
 
-export class Table implements Value {
+export class Table implements TableValue {
   columns: ColumnLikeValue[];
   columnNames: string[];
 
@@ -28,13 +31,23 @@ export class Table implements Value {
     );
   }
 
-  async tableRowCount(): Promise<number | undefined> {
-    return this.columns.at(0)?.rowCount();
-  }
-
   static fromMapping(mapping: AnyMapping<ColumnLikeValue>) {
     const [columnNames, columns] = unzip(anyMappingToMap(mapping).entries());
     return new Table(columns, columnNames);
+  }
+
+  static fromTableAndFilter(table: TableValue, filter: ColumnLikeValue): Table {
+    const filteredColumns = table.columns.map((col) =>
+      FilteredColumnStream.fromColumnValueAndMap(
+        col,
+        filter as ColumnLike<boolean>
+      )
+    );
+    return new Table(filteredColumns, table.columnNames);
+  }
+
+  async tableRowCount(): Promise<number | undefined> {
+    return this.columns.at(0)?.rowCount();
   }
 
   getColumn(name: string) {
