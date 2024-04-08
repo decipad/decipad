@@ -183,7 +183,7 @@ const importSingleValueWithCohersion = async (
 
       return {
         type: cohersion,
-        value: N(num),
+        value: BigInt(num),
       };
     }
 
@@ -246,7 +246,7 @@ const importSingleValue = async (
 
       return {
         type: inferredType.type,
-        value,
+        value: BigInt(value),
       };
     }
     default: {
