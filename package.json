@@ -157,7 +157,7 @@
     "@storybook/core-server": "7.6.1",
     "@storybook/react": "7.6.1",
     "@stripe/react-stripe-js": "^2.6.0",
-    "@stripe/stripe-js": "^3.1.0",
+    "@stripe/stripe-js": "^3.2.0",
     "@swc/core": "^1.4.0",
     "@swc/jest": "^0.2.29",
     "@swc/plugin-emotion": "^2.5.119",
@@ -396,7 +396,7 @@
     "yarn": "^1.22.21",
     "yjs": "13.6.12",
     "zod": "^3.22.4",
-    "zod-openapi": "^2.14.0",
+    "zod-openapi": "^2.15.0",
     "zustand": "4.5.0"
   },
   "devDependencies": {
@@ -502,7 +502,7 @@
     "eslint-import-resolver-typescript": "3.6.0",
     "eslint-plugin-decipad": "file:libs/eslint-plugin-decipad",
     "eslint-plugin-import": "2.29.0",
-    "eslint-plugin-jest": "27.9.0",
+    "eslint-plugin-jest": "28.2.0",
     "eslint-plugin-playwright": "1.5.1",
     "eslint-plugin-prettier": "4.2.1",
     "eslint-plugin-react": "7.34.0",

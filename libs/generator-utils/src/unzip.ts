@@ -63,9 +63,7 @@ export async function* unzip(
         });
         break;
       }
-      await Promise.all(
-        values.value.map((value, i) => subGenerators[i].push(value))
-      );
+      values.value.map((value, i) => subGenerators[i].push(value));
     }
   })();
 }
