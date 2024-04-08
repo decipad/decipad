@@ -1,4 +1,6 @@
-import { expect, test, Page } from './manager/decipad-tests';
+import os from 'node:os';
+import type { Page } from './manager/decipad-tests';
+import { expect, test } from './manager/decipad-tests';
 import {
   ControlPlus,
   keyPress,
@@ -32,6 +34,7 @@ import {
   doubleClickCell,
   downloadTableCSV,
   addColumnUnit,
+  openColTypeMenu,
 } from '../utils/page/Table';
 
 import notebookSource from '../__fixtures__/006-notebook-formula-tables.json';
@@ -571,7 +574,10 @@ test('Paste table from Wikipedia', async ({ randomFreeUser }) => {
     await randomFreeUser.aiAssistant.closePannel();
     await notebook.waitForEditorToLoad();
     await notebook.focusOnBody();
-    await page.keyboard.press('Control+v');
+
+    await page.keyboard.press(
+      os.platform() === 'darwin' ? 'Meta+v' : 'Control+v'
+    );
   });
 
   await test.step("check that table's data is correct", async () => {
@@ -601,8 +607,7 @@ test('Paste table from Wikipedia', async ({ randomFreeUser }) => {
   await test.step('create data view and display data from table', async () => {
     await notebook.addDataView();
     await page.getByTestId('data-view-source').click();
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('Enter');
+    await page.getByTestId('data-view-source').selectOption('Table');
 
     await page.getByTestId('add-data-view-column-button').click();
     await page.getByRole('menuitem', { name: 'Index' }).click();
@@ -631,13 +636,13 @@ test('Paste table from Wikipedia', async ({ randomFreeUser }) => {
       expect(
         page
           .locator('output')
-          .filter({ hasText: 'Count values:' })
+          .filter({ hasText: 'Count:' })
           .getByTestId('number-result:3')
       ).toBeVisible(),
       expect(
         page
           .locator('output')
-          .filter({ hasText: 'Time span:' })
+          .filter({ hasText: 'Span:' })
           .getByTestId('number-result:5 years')
       ).toBeVisible(),
       expect(
@@ -758,4 +763,95 @@ test('Variables in Table', async ({ testUser: { page, notebook } }) => {
 
   expect(await getFromTable(page, 1, 1)).toBe('9');
   expect(await getFromTable(page, 2, 1)).toBe('3');
+});
+
+test('multiline table cells', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+  await notebook.focusOnBody();
+  await createTable(page);
+
+  // +---------+----------+
+  // | Column1 | Column2  |
+  // +---------+----------+
+  // | A       |          |
+  // | B       |          |
+  // +---------+----------+
+  // |         |          |
+  // +---------+----------+
+  // |         |          |
+  // +---------+----------+
+
+  await writeInTable(testUser.page, 'A', 1, 0, 'Table');
+  await doubleClickCell(page, 1, 0);
+  await page.keyboard.press('End');
+  await ControlPlus(testUser.page, 'Enter');
+  await page.keyboard.insertText('B');
+  expect(await getFromTable(testUser.page, 1, 0, 'Table')).toBe('A\nBA﻿B');
+});
+
+test('table categories', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+  const dropdownOptions = ['option 1', 'option 2', 'option 3'];
+  await notebook.focusOnBody();
+  await createTable(page);
+
+  await openColTypeMenu(page, 2);
+  await page.getByRole('menuitem', { name: /Text/ }).click();
+  await page.getByRole('menuitem', { name: /Category/ }).click();
+  await clickCell(page, 1, 2);
+  await expect(async () => {
+    await expect(page.getByPlaceholder('Type here')).toBeVisible();
+  }).toPass();
+
+  // add new table categories to column
+  for (const option of dropdownOptions) {
+    await page.keyboard.type(option);
+    await page.keyboard.press('Enter');
+    const addNew = page.getByText('Add new');
+    await addNew.click();
+  }
+
+  expect(
+    await notebook.getDropdownOptions(),
+    `table categories on dropdown don't match ${dropdownOptions}`
+  ).toEqual(dropdownOptions);
+
+  // click away to remove selection
+  await clickCell(page, 1, 0);
+
+  // use table categoties on table
+  for (let i = 0; i < dropdownOptions.length; i++) {
+    await clickCell(page, i + 1, 2);
+    await page.getByText(dropdownOptions[i], { exact: true }).click();
+  }
+
+  await notebook.duplicateBlock(0);
+
+  // check table have categories
+  const table = getTableOrPage(page, 'Table');
+  const tableCopy = getTableOrPage(page, 'TableCopy');
+
+  for (const option of dropdownOptions) {
+    await expect(
+      table.getByRole('button', { name: new RegExp(option) }).first()
+    ).toBeVisible();
+    await expect(
+      tableCopy.getByRole('button', { name: new RegExp(option) }).first()
+    ).toBeVisible();
+  }
+
+  // check new table with categories was added
+  await page.reload();
+  await notebook.waitForEditorToLoad();
+  await testUser.aiAssistant.closePannel();
+
+  // check both tables still have categories
+  for (const option of dropdownOptions) {
+    await expect(
+      table.getByRole('button', { name: new RegExp(option) }).first()
+    ).toBeVisible();
+    await expect(
+      tableCopy.getByRole('button', { name: new RegExp(option) }).first()
+    ).toBeVisible();
+  }
 });

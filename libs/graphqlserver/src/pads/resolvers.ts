@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { badRequest, unauthorized, internal, notFound } from '@hapi/boom';
 import { Doc as YDoc, applyUpdate } from 'yjs';
-import { DynamoDbQuery, PadRecord } from '@decipad/backendtypes';
+import type { DynamoDbQuery, PadRecord } from '@decipad/backendtypes';
 import tables, { paginate } from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import {
@@ -67,10 +67,15 @@ const resolvers: Resolvers = {
     async pads(_, { page, workspaceId }, context) {
       const workspaceResource = `/workspaces/${workspaceId}`;
       if (await isAuthorized(workspaceResource, context, 'READ')) {
-        return (await getWorkspaceNotebooks({
+        const pads = await getWorkspaceNotebooks({
           workspaceId,
           page,
-        })) as PagedPadResult;
+        });
+
+        return {
+          ...pads,
+          items: pads.items.map(padResource.toGraphql),
+        };
       }
       return {
         items: [],

@@ -20,10 +20,8 @@ import {
   exportNotebookBackups,
   useMutationResultHandler,
 } from '../utils';
-import {
-  NotebookMetaActionsReturn,
-  PublishedVersionName,
-} from '@decipad/interfaces';
+import type { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import { PublishedVersionName } from '@decipad/interfaces';
 import { getLocalNotebookUpdates } from '@decipad/docsync';
 import { captureException } from '@sentry/browser';
 import md5 from 'md5';
@@ -156,9 +154,9 @@ export function useNotebookMetaActions(
   const onMoveToWorkspace = useCallback<
     NotebookMetaActionsReturn['onMoveToWorkspace']
   >(
-    (notebookId, workspaceId) => {
+    (notebookId, workspaceId, fromWorkspaceId) => {
       toast('Successfully moved notebook!', 'info');
-      moveNotebook({ id: notebookId, workspaceId });
+      moveNotebook({ id: notebookId, workspaceId, fromWorkspaceId });
     },
     [moveNotebook, toast]
   );
@@ -191,10 +189,10 @@ export function useNotebookMetaActions(
   const onDuplicateNotebook = useCallback<
     NotebookMetaActionsReturn['onDuplicateNotebook']
   >(
-    async (notebookId, navigateToNotebook, workspaceId) => {
+    async (notebookId, workspaceId, navigateToNotebook) => {
       const res = await duplicateNotebook({
         id: notebookId,
-        targetWorkspace: workspaceId ?? '',
+        targetWorkspace: workspaceId,
       });
 
       if (res.error || !res.data?.duplicatePad) {

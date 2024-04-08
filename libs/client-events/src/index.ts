@@ -1,22 +1,24 @@
 import { createContext } from 'react';
-import { ActionEvent } from './action';
-import { PageEvent } from './page';
-import { ChecklistEvent } from './checklist';
-import { EventArgs } from 'react-ga';
-
-export type HandleClientEventArgs =
-  | {
-      segmentEvent: ClientEvent;
-    }
-  | {
-      gaEvent: EventArgs;
-    }
-  | {
-      segmentEvent: ClientEvent;
-      gaEvent: EventArgs;
-    };
+import type { ActionEvent } from './action';
+import type { PageEvent } from './page';
+import type { ChecklistEvent } from './checklist';
+import type { EventArgs } from 'react-ga';
 
 export type ClientEvent = PageEvent | ActionEvent | ChecklistEvent;
+
+export type SegmentEventArgs = {
+  segmentEvent: ClientEvent;
+};
+
+export type GaEventArgs = {
+  gaEvent: EventArgs;
+};
+
+export type HandleClientEventArgs =
+  | SegmentEventArgs
+  | GaEventArgs
+  | (SegmentEventArgs & GaEventArgs);
+
 export type ClientEventContextType = (
   arg0: HandleClientEventArgs
 ) => Promise<void>;

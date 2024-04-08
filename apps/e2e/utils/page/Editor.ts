@@ -1,6 +1,7 @@
 /* eslint-disable playwright/no-wait-for-selector */
-import { Flag } from '@decipad/feature-flags';
-import { expect, BrowserContext, Page } from '@playwright/test';
+import type { Flag } from '@decipad/feature-flags';
+import type { BrowserContext, Page } from '@playwright/test';
+import { expect } from '@playwright/test';
 import {
   Timeouts,
   genericTestEmail,
@@ -108,5 +109,9 @@ export async function keyPress(page: Page, k: string) {
 export async function ControlPlus(page: Page, key: string) {
   const isMac = process.platform === 'darwin';
   const modifier = isMac ? 'Meta' : 'Control';
-  await page.keyboard.press(`${modifier}+Key${key.toLocaleUpperCase()}`);
+  if (key === 'Enter') {
+    await page.keyboard.press(`${modifier}+${key}`);
+  } else {
+    await page.keyboard.press(`${modifier}+Key${key.toLocaleUpperCase()}`);
+  }
 }

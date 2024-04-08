@@ -1,4 +1,4 @@
-import { Observable, BehaviorSubject } from 'rxjs';
+import type { Observable, BehaviorSubject } from 'rxjs';
 // eslint-disable-next-line no-restricted-imports
 import type {
   IdentifiedError,
@@ -38,6 +38,7 @@ export type ResultType = Result.Result<
   | 'materialized-column'
   | 'table'
   | 'materialized-table'
+  | 'tree'
   | 'row'
   | 'date'
   | 'range'

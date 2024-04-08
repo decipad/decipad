@@ -1,5 +1,5 @@
-import { MyElement, MyEditor } from '@decipad/editor-types';
-import { RemoteComputer, ProgramBlock } from '@decipad/remote-computer';
+import type { MyElement, MyEditor } from '@decipad/editor-types';
+import type { RemoteComputer, ProgramBlock } from '@decipad/remote-computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import debounce from 'lodash.debounce';
 import { findNode, getNode, isElement } from '@udecode/plate-common';
@@ -34,7 +34,10 @@ export const withUpdateComputerOverride =
         if (
           block.isArtificial &&
           block.artificiallyDerivedFrom != null &&
-          dirtyBlocksSet.has(block.artificiallyDerivedFrom)
+          // eslint-disable-next-line no-loop-func
+          block.artificiallyDerivedFrom.some((derivedFromBlockId) =>
+            dirtyBlocksSet.has(derivedFromBlockId)
+          )
         ) {
           programCache.delete(id);
         }
@@ -89,7 +92,10 @@ export const withUpdateComputerOverride =
           if (
             block.type === 'identified-block' &&
             block.isArtificial &&
-            block.artificiallyDerivedFrom === blockId
+            block.artificiallyDerivedFrom != null &&
+            block.artificiallyDerivedFrom.some(
+              (derivedFromBlockId) => derivedFromBlockId === blockId
+            )
           ) {
             removeNode(nodeId);
           }

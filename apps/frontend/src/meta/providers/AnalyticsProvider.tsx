@@ -1,14 +1,11 @@
 /* eslint-disable no-console */
-import {
-  ClientEvent,
-  ClientEventsContext,
-  HandleClientEventArgs,
-  getAnalytics,
-} from '@decipad/client-events';
+import type { HandleClientEventArgs } from '@decipad/client-events';
+import { ClientEventsContext, getAnalytics } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
-import { ReactNode, useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import * as Sentry from '@sentry/react';
-import ReactGA, { EventArgs } from 'react-ga';
+import ReactGA from 'react-ga';
 
 const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
   children,
@@ -58,7 +55,7 @@ const ClientEventsAnalytics: React.FC<{ children: ReactNode }> = ({
       return;
     }
     if ('segmentEvent' in clientEvent) {
-      const segmentEvent = clientEvent.segmentEvent;
+      const { segmentEvent } = clientEvent;
       switch (segmentEvent.type) {
         case 'page': {
           await analytics.page(segmentEvent.category);

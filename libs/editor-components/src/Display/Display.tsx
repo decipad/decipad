@@ -12,6 +12,7 @@ import {
   PlateComponent,
   UserIconKey,
   useMyEditorRef,
+  MyNode,
 } from '@decipad/editor-types';
 import {
   assertElementType,
@@ -19,6 +20,7 @@ import {
 } from '@decipad/editor-utils';
 import {
   useComputer,
+  useEditorStylesContext,
   useIsEditorReadOnly,
   useResult,
 } from '@decipad/react-contexts';
@@ -50,26 +52,36 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const editor = useMyEditorRef();
   const path = useNodePath(element);
 
-  const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'Display');
-  const saveColor = usePathMutatorCallback(editor, path, 'color', 'Display');
+  const saveIcon = usePathMutatorCallback(
+    editor,
+    path,
+    'icon' as keyof MyNode,
+    'Display'
+  );
+  const saveColor = usePathMutatorCallback(
+    editor,
+    path,
+    'color' as keyof MyNode,
+    'Display'
+  );
 
   const changeFormatting = usePathMutatorCallback(
     editor,
     path,
-    'formatting',
+    'formatting' as keyof MyNode,
     'Display'
   );
 
   const changeBlockId = usePathMutatorCallback(
     editor,
     path,
-    'blockId',
+    'blockId' as keyof MyNode,
     'Display'
   );
   const changeVarName = usePathMutatorCallback(
     editor,
     path,
-    'varName',
+    'varName' as keyof MyNode,
     'Display'
   );
 
@@ -179,6 +191,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     }
   }, [changeResult, element.blockId, allResults.length, loaded]);
 
+  const { color: defaultColor } = useEditorStylesContext();
+  const { color = defaultColor } = element;
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock
@@ -192,7 +206,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           onChangeFormatting={changeFormatting}
           variant="display"
           readOnly={readOnly}
-          color={element.color as AvailableSwatchColor}
+          color={color as AvailableSwatchColor}
           lineResult={res}
           formatting={element.formatting as ResultFormatting}
         >
@@ -205,7 +219,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
             lineResult={res}
             result={element.varName}
             readOnly={readOnly}
-            color={element.color as AvailableSwatchColor}
+            color={color as AvailableSwatchColor}
             icon={element.icon as UserIconKey}
             saveIcon={saveIcon}
             saveColor={saveColor}
