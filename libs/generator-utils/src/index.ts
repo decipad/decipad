@@ -14,6 +14,7 @@ export * from './map';
 export * from './maxOf';
 export * from './memoizing';
 export * from './one';
+export * from './queuedGen';
 export * from './transform';
 export * from './unzip';
 export * from './skip';

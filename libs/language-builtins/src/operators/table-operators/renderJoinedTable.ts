@@ -1,4 +1,11 @@
-import { from, zip, unzip, first } from '@decipad/generator-utils';
+/* eslint-disable no-await-in-loop */
+import {
+  from,
+  slice,
+  fromGeneratorPromise,
+  queuedGen,
+  all,
+} from '@decipad/generator-utils';
 // eslint-disable-next-line no-restricted-imports
 import type { Result, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
@@ -28,7 +35,7 @@ const toGen = async (
   if (typeof result === 'function') {
     return result();
   }
-  throw new Error(`Unexpected result type: ${typeof result}`);
+  return from([result]);
 };
 
 const valueToGen = async (
@@ -39,63 +46,69 @@ const valueToGen = async (
 
 const renderJoinedColumns = async (
   sourceTables: Value.Table[],
-  sourceTableTypes: Type[],
-  conditions: Value.ColumnLikeValue
-): Promise<AsyncGenerator<Result.OneResult>[]> => {
-  validateRenderJoinedTableParams(sourceTables, sourceTableTypes);
-  if (sourceTables.length === 0) {
-    return [];
-  }
-  const lastTable = sourceTables[sourceTables.length - 1];
-  const restColumns = await Promise.all(
-    await renderJoinedColumns(
-      sourceTables.slice(0, -1),
-      sourceTableTypes.slice(0, -1),
-      conditions
-    )
-  );
-  const totalColumnCount = lastTable.columnNames.length + restColumns.length;
-  const restColumnsGens: AsyncGenerator<Result.OneResult>[] = await Promise.all(
-    restColumns
-  );
-  const zippedRest = await zip(...restColumnsGens);
-  const firstRowItResult: IteratorResult<Result.OneResult[]> =
-    await zippedRest.next();
-  if (firstRowItResult.done) {
-    return []; // TODO: WAT?
-  }
-  const firstRow = firstRowItResult.value;
+  conditions: Result.OneResult
+): Promise<AsyncGenerator<Result.OneResult[]>> => {
+  const [firstTable, ...restTables] = sourceTables;
 
-  const lastTableColumns = await valueToGen(lastTable);
-  const lastTableRows = zip(lastTableColumns);
-  const rowTandemGen = async function* rowTandemGen() {
-    for await (const row of lastTableRows) {
-      yield [...firstRow, ...row];
+  const firstTableColumns = await valueToGen(firstTable);
+  const conditionsGen = await toGen(conditions);
+
+  const { push, gen, end } = queuedGen<Result.OneResult[]>();
+
+  (async () => {
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      const condition = await conditionsGen.next();
+      if (condition.done) {
+        break;
+      }
+
+      const conditionValue = condition.value;
+
+      const row = await firstTableColumns.next();
+      if (row.done) {
+        break;
+      }
+
+      if (typeof conditionValue === 'boolean' && !conditionValue) {
+        continue;
+      }
+
+      const restColumnsGen = await renderJoinedColumns(
+        restTables,
+        condition.value
+      );
+
+      for await (const restRow of restColumnsGen) {
+        await push([...(await all(toGen(row.value))), ...restRow]);
+      }
     }
-  };
+  })().catch((e) => {
+    console.error('Error generating joined columns');
+    console.error(e);
+    end(e);
+  });
 
-  return first(unzip(rowTandemGen(), totalColumnCount));
+  return gen();
 };
 export const joinedTable = async (
   sourceTables: Value.Value[],
   sourceTableTypes: Type[],
   targetColumnNames: string[],
   condition: Value.ColumnLikeValue
-): Promise<Value.Table> => {
+): Promise<Value.TableValue> => {
   validateRenderJoinedTableParams(
     sourceTables,
     sourceTableTypes,
     targetColumnNames
   );
-  const columns = await joinedColumns(
-    sourceTables.map((table) => getInstanceof(table, Value.Table)),
-    sourceTableTypes,
-    condition
-  );
-  if (columns.length !== targetColumnNames.length) {
-    throw new Error(
-      'joinedTable: Mismatch between resulting columns and targetColumnNames'
+  return Value.GeneratorTable.fromNamedColumns((start, end) => {
+    const genP = condition.getData().then(async (conditionData) =>
+      renderJoinedColumns(
+        sourceTables.map((table) => getInstanceof(table, Value.Table)),
+        conditionData
+      )
     );
-  }
-  return Value.Table.fromNamedColumns(columns, targetColumnNames);
+    return slice(fromGeneratorPromise(genP), start, end);
+  }, targetColumnNames);
 };

@@ -103,6 +103,8 @@ export class GeneratorTable implements TableValue {
   }
 
   async getData(): Promise<ResultGenerator[]> {
+    // we need to transform the data from row-oriented to column-oriented
+    // here, unzip emits an array of generators as its first and sole value, each of which emits a column
     return first(unzip(this.generateRows(), this.columnNames.length)).then(
       (colGens) =>
         colGens.map(

@@ -1,6 +1,7 @@
 export const queuedGen = <T>() => {
   const queue: Array<T> = [];
   let done = false;
+  let error: Error | undefined;
   let signalCB: (() => void) | undefined;
   let flushedCB: (() => void) | undefined;
 
@@ -44,8 +45,9 @@ export const queuedGen = <T>() => {
       signal();
       return waitForFlushed();
     },
-    end: () => {
+    end: (err?: Error) => {
       done = true;
+      error = err;
       signal();
     },
     async *gen(): AsyncGenerator<T> {
@@ -56,6 +58,9 @@ export const queuedGen = <T>() => {
         }
         signalFlushed();
         if (done) {
+          if (error) {
+            throw error;
+          }
           return;
         }
         // eslint-disable-next-line no-await-in-loop
