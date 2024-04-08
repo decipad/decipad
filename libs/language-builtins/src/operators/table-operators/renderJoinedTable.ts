@@ -5,7 +5,6 @@ import {
   fromGeneratorPromise,
   queuedGen,
   all,
-  zip,
 } from '@decipad/generator-utils';
 // eslint-disable-next-line no-restricted-imports
 import type { Result, Type } from '@decipad/language-types';
@@ -49,13 +48,13 @@ const renderJoinedColumns = async (
 ): Promise<AsyncGenerator<Result.OneResult[]>> => {
   const [firstTable, ...restTables] = sourceTables;
 
-  const firstTableColumns = zip(await valueToGen(firstTable));
+  const firstTableRows = await valueToGen(firstTable);
   const conditionsGen = await toGen(conditions);
 
   const { push: finalPush, gen, end } = queuedGen<Result.OneResult[]>();
 
-  const push = (value: Result.OneResult[]) => {
-    console.log('pushing value', value);
+  const push = (value: Result.OneResult[], ctx: string) => {
+    console.log(`pushing value (${ctx})`, value);
     return finalPush(value);
   };
 
@@ -69,7 +68,7 @@ const renderJoinedColumns = async (
 
       const conditionValue = condition.value;
 
-      const row = await firstTableColumns.next();
+      const row = await firstTableRows.next();
       if (row.done) {
         break;
       }
@@ -80,7 +79,7 @@ const renderJoinedColumns = async (
       }
 
       if (isFinalCondition) {
-        await push(await all(toGen(row.value)));
+        await push(await all(toGen(row.value)), 'final');
         continue;
       }
 
@@ -90,7 +89,7 @@ const renderJoinedColumns = async (
       );
 
       for await (const restRow of restColumnsGen) {
-        await push([...(await all(toGen(row.value))), ...restRow]);
+        await push([...(await all(toGen(row.value))), ...restRow], 'rest');
       }
     }
   })().catch((e) => {
