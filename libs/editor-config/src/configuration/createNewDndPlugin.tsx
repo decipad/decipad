@@ -40,7 +40,6 @@ type DropLine = HorizontalDropLine | VerticalDropLine;
  *  - Headings lack spacing below
  *  - Lists lack spacing above
  *  - Multiple consecutive code lines do not act like other blocks
- *  - Vertical drop lines to left of images are too close to the image
  */
 
 const getDropLines = (editor: MyEditor): DropLine[] => {
@@ -144,7 +143,12 @@ const getDropLines = (editor: MyEditor): DropLine[] => {
       return [
         {
           ...partialDropLine,
-          mainAxis: direction === 'before' ? left : right + columnGap / 2,
+          mainAxis:
+            direction === 'before'
+              ? left -
+                parseFloat(getComputedStyle(domNode).marginLeft) -
+                columnGap / 2
+              : right + columnGap / 2,
           crossAxis: {
             start: rect.top + blockGap / 2,
             end: rect.bottom + blockGap / 2,
