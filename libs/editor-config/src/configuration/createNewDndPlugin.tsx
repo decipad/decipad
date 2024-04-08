@@ -1,12 +1,17 @@
 import React, { useEffect, useReducer } from 'react';
-import type { MyEditor } from '@decipad/editor-types';
+import type { MyEditor, MyNode } from '@decipad/editor-types';
 import {
   COLUMN_KINDS,
   ELEMENT_COLUMNS,
   createMyPluginFactory,
   useMyEditorRef,
 } from '@decipad/editor-types';
-import { getNode, getNodeChildren, toDOMNode } from '@udecode/plate-common';
+import {
+  getNode,
+  getNodeChildren,
+  isElement,
+  toDOMNode,
+} from '@udecode/plate-common';
 import type { Path } from 'slate';
 
 const blockGap = 24;
@@ -35,46 +40,76 @@ type VerticalDropLine = BaseDropLine & {
 
 type DropLine = HorizontalDropLine | VerticalDropLine;
 
-/**
- * TODO: Fix these inaccuracies in how drop lines are positioned:
- *  - Headings lack spacing below
- *  - Lists lack spacing above
- *  - Multiple consecutive code lines do not act like other blocks
- */
+const getNodeDropLinePositions = (
+  editor: MyEditor,
+  node: MyNode
+): null | {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+} => {
+  const domNode = toDOMNode(editor, node);
+  if (!domNode) return null;
+
+  const { top, bottom, left, right } = domNode.getBoundingClientRect();
+  const computedStyle = window.getComputedStyle(domNode);
+
+  /**
+   * For most elements, vertical spacing is achieved through padding-top on the
+   * element DOM node. Column elements work differently; their spacing comes
+   * from the padding-top on their children.
+   */
+  const paddingTop =
+    isElement(node) && node.type === ELEMENT_COLUMNS
+      ? (() => {
+          const firstChildNode = node.children[0];
+          const firstChildDOMNode = toDOMNode(editor, firstChildNode);
+          if (!firstChildDOMNode) return 0;
+          const firstChildComputedStyles =
+            window.getComputedStyle(firstChildDOMNode);
+          return parseFloat(firstChildComputedStyles.paddingTop);
+        })()
+      : parseFloat(computedStyle.paddingTop);
+
+  return {
+    top: top + paddingTop / 2,
+    bottom: bottom + blockGap / 2,
+    left: left - parseFloat(computedStyle.marginLeft) - columnGap / 2,
+    right: right + columnGap / 2,
+  };
+};
 
 const getDropLines = (editor: MyEditor): DropLine[] => {
   const editorChildren = Array.from(getNodeChildren(editor, []));
 
   const horizontalDropLines: HorizontalDropLine[] = editorChildren.flatMap(
     ([node, path], index) => {
-      const domNode = toDOMNode(editor, node);
-      if (!domNode) return [];
+      const positions = getNodeDropLinePositions(editor, node);
+      if (!positions) return [];
+      const { top, bottom } = positions;
 
-      const rect = domNode.getBoundingClientRect();
-      const top = rect.top + blockGap;
-      const { bottom } = rect;
-
-      const bottomDropLine: DropLine = {
+      const topDropLine: DropLine = {
         type: 'horizontal',
         path,
-        direction: 'after',
-        mainAxis: bottom + blockGap / 2,
+        direction: 'before',
+        mainAxis: top,
         crossAxis: null,
       };
 
-      if (index === 0) {
-        const topDropLine: DropLine = {
+      if (index === editorChildren.length - 1) {
+        const bottomDropLine: DropLine = {
           type: 'horizontal',
           path,
-          direction: 'before',
-          mainAxis: top - blockGap / 2,
+          direction: 'after',
+          mainAxis: bottom,
           crossAxis: null,
         };
 
         return [topDropLine, bottomDropLine];
       }
 
-      return [bottomDropLine];
+      return [topDropLine];
     }
   );
 
@@ -133,26 +168,16 @@ const getDropLines = (editor: MyEditor): DropLine[] => {
       const { path, direction } = partialDropLine;
 
       const node = getNode(editor, path);
-      const domNode = node && toDOMNode(editor, node);
-      if (!domNode) return [];
-
-      const rect = domNode.getBoundingClientRect();
-      const { left } = rect;
-      const { right } = rect;
+      if (!node) return [];
+      const positions = getNodeDropLinePositions(editor, node);
+      if (!positions) return [];
+      const { left, right, top, bottom } = positions;
 
       return [
         {
           ...partialDropLine,
-          mainAxis:
-            direction === 'before'
-              ? left -
-                parseFloat(getComputedStyle(domNode).marginLeft) -
-                columnGap / 2
-              : right + columnGap / 2,
-          crossAxis: {
-            start: rect.top + blockGap / 2,
-            end: rect.bottom + blockGap / 2,
-          },
+          mainAxis: direction === 'before' ? left : right,
+          crossAxis: { start: top, end: bottom },
         },
       ];
     });
