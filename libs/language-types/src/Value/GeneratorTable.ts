@@ -9,7 +9,10 @@ import { count, first, map, slice, unzip } from '@decipad/generator-utils';
 import { GeneratorColumn } from './GeneratorColumn';
 import type { Type } from '..';
 import { typedResultToValue } from '../utils/typedResultToValue';
-import { fromGeneratorFunctionPromiseToGeneratorFunction } from '../utils/fromGeneratorFunctionPromiseToGeneratorFunction';
+import {
+  fromGeneratorFunctionPromiseToGeneratorFunction,
+  fromGeneratorFunctionsPromiseToGeneratorFunctions,
+} from '../utils/fromGeneratorFunctionPromiseToGeneratorFunction';
 
 type TableRowGenerator = (
   start?: number,
@@ -54,6 +57,32 @@ export class GeneratorTable implements TableValue {
     );
     return GeneratorColumn.fromGenerator(
       fromGeneratorFunctionPromiseToGeneratorFunction(colGenPromise)
+    );
+  }
+
+  get columns() {
+    const genFnsPromises = this.columnTypes.map(typedResultToValue);
+    const genFns = Promise.all(genFnsPromises).then(async (convFns) =>
+      this.getColumnsOneResultGenFunctions(convFns)
+    );
+    const generators = fromGeneratorFunctionsPromiseToGeneratorFunctions(
+      genFns,
+      this.columnTypes.length
+    );
+    return this.columnTypes.map((_, index) =>
+      GeneratorColumn.fromGenerator(generators[index])
+    );
+  }
+
+  private async getColumnsOneResultGenFunctions<T>(
+    mapFns: ((result: OneResult) => T)[]
+  ) {
+    return first(unzip(this.generateRows(), this.columnNames.length)).then(
+      (colGens) =>
+        colGens.map(
+          (colGen, index) => (start?: number, end?: number) =>
+            map(slice(colGen, start, end), mapFns[index])
+        )
     );
   }
 
