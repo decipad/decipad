@@ -7,13 +7,18 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/doc-verbalizer/**/*.ts"],
+        "lintFilePatterns": [
+          "libs/doc-verbalizer/**/*.ts",
+          "libs/doc-verbalizer/**/*.tsx"
+        ],
         "maxWarnings": 0
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/doc-verbalizer"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/doc-verbalizer"
+      ],
       "options": {
         "jestConfig": "libs/doc-verbalizer/jest.config.js"
       }

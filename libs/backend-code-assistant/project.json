@@ -7,7 +7,10 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/backend-code-assistant/src/**/*.ts"],
+        "lintFilePatterns": [
+          "libs/backend-code-assistant/src/**/*.ts",
+          "libs/backend-code-assistant/src/**/*.tsx"
+        ],
         "maxWarnings": 0
       }
     },
@@ -33,7 +36,9 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/backend-code-assistant"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/backend-code-assistant"
+      ],
       "options": {
         "jestConfig": "libs/backend-code-assistant/jest.config.js",
         "bail": true
@@ -41,12 +46,18 @@
     },
     "test:local": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/backend-code-assistant"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/backend-code-assistant"
+      ],
       "options": {
         "jestConfig": "libs/backend-code-assistant/jest.config.js",
         "bail": true,
-        "testMatch": ["**/*.spec.disabled.ts"],
-        "testPathPattern": ["libs/backend-code-assistant/src/tests"]
+        "testMatch": [
+          "**/*.spec.disabled.ts"
+        ],
+        "testPathPattern": [
+          "libs/backend-code-assistant/src/tests"
+        ]
       }
     }
   },

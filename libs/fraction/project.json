@@ -7,7 +7,10 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/fraction/**/*.ts"],
+        "lintFilePatterns": [
+          "libs/fraction/**/*.ts",
+          "libs/fraction/**/*.tsx"
+        ],
         "maxWarnings": 0
       }
     },
@@ -19,7 +22,9 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/fraction"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/fraction"
+      ],
       "options": {
         "jestConfig": "libs/fraction/jest.config.js"
       }

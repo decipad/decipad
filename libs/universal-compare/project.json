@@ -7,13 +7,18 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/universal-compare/**/*.ts"],
+        "lintFilePatterns": [
+          "libs/universal-compare/**/*.ts",
+          "libs/universal-compare/**/*.tsx"
+        ],
         "maxWarnings": 0
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/universal-compare"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/universal-compare"
+      ],
       "options": {
         "jestConfig": "libs/universal-compare/jest.config.js"
       }

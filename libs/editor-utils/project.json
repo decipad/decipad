@@ -7,7 +7,10 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/editor-utils/**/*.ts"],
+        "lintFilePatterns": [
+          "libs/editor-utils/**/*.ts",
+          "libs/editor-utils/**/*.tsx"
+        ],
         "maxWarnings": 0
       }
     },
@@ -26,7 +29,9 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/editor-utils"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/editor-utils"
+      ],
       "options": {
         "jestConfig": "libs/editor-utils/jest.config.js"
       }

@@ -7,7 +7,10 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/fnqueue/**/*.ts"],
+        "lintFilePatterns": [
+          "libs/fnqueue/**/*.ts",
+          "libs/fnqueue/**/*.tsx"
+        ],
         "maxWarnings": 0
       }
     },
@@ -19,7 +22,9 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/fnqueue"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/fnqueue"
+      ],
       "options": {
         "jestConfig": "libs/fnqueue/jest.config.js"
       }

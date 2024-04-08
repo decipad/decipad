@@ -7,13 +7,18 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/computer/**/*.ts"],
+        "lintFilePatterns": [
+          "libs/computer/**/*.ts",
+          "libs/computer/**/*.tsx"
+        ],
         "maxWarnings": 0
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/computer"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/computer"
+      ],
       "options": {
         "jestConfig": "libs/computer/jest.config.js"
       }

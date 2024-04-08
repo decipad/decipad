@@ -7,7 +7,10 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/graphqlserver/src/**/*.ts"],
+        "lintFilePatterns": [
+          "libs/graphqlserver/src/**/*.ts",
+          "libs/graphqlserver/src/**/*.tsx"
+        ],
         "maxWarnings": 0
       }
     },
@@ -19,7 +22,9 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/graphqlserver"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/graphqlserver"
+      ],
       "options": {
         "jestConfig": "libs/graphqlserver/jest.config.js"
       }

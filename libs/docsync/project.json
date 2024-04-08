@@ -7,13 +7,18 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/docsync/**/*.ts"],
+        "lintFilePatterns": [
+          "libs/docsync/**/*.ts",
+          "libs/docsync/**/*.tsx"
+        ],
         "maxWarnings": 0
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/docsync"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/docsync"
+      ],
       "options": {
         "jestConfig": "libs/docsync/jest.config.js"
       }

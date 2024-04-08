@@ -7,13 +7,18 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/dynamodb-lock/**/*.ts"],
+        "lintFilePatterns": [
+          "libs/dynamodb-lock/**/*.ts",
+          "libs/dynamodb-lock/**/*.tsx"
+        ],
         "maxWarnings": 0
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/dynamodb-lock"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/dynamodb-lock"
+      ],
       "options": {
         "jestConfig": "libs/dynamodb-lock/jest.config.js"
       }

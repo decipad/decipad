@@ -7,13 +7,18 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/notebook-open-api/src/**/*.ts"],
+        "lintFilePatterns": [
+          "libs/notebook-open-api/src/**/*.ts",
+          "libs/notebook-open-api/src/**/*.tsx"
+        ],
         "maxWarnings": 0
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/notebook-open-api"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/notebook-open-api"
+      ],
       "options": {
         "jestConfig": "libs/notebook-open-api/jest.config.js"
       }

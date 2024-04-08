@@ -7,7 +7,10 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/repl/**/*.ts"],
+        "lintFilePatterns": [
+          "libs/repl/**/*.ts",
+          "libs/repl/**/*.tsx"
+        ],
         "maxWarnings": 0
       }
     },
@@ -26,7 +29,9 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/repl"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/repl"
+      ],
       "options": {
         "jestConfig": "libs/repl/jest.config.js"
       }
