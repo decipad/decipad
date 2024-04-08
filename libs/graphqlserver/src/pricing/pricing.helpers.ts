@@ -73,10 +73,6 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
         (s) => s.metadata.type === 'plan'
       );
 
-      // const pricesPerSeat = (subscriptionPlansAndData.data || []).filter(
-      //   (s) => s.metadata.type === 'seat'
-      // );
-
       const allPlans: SubscriptionPlan[] = subscriptionPlans.map((p) => {
         // eslint-disable-next-line camelcase
         const { id, metadata, unit_amount, currency } = p;
