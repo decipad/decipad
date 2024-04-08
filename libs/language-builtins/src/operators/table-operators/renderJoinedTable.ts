@@ -5,6 +5,7 @@ import {
   fromGeneratorPromise,
   queuedGen,
   all,
+  zip,
 } from '@decipad/generator-utils';
 // eslint-disable-next-line no-restricted-imports
 import type { Result, Type } from '@decipad/language-types';
@@ -14,15 +15,13 @@ import { getInstanceof } from '@decipad/utils';
 
 const validateRenderJoinedTableParams = (
   sourceTables: Value.Value[],
-  sourceTableTypes: Type[],
-  targetColumnNames?: string[]
+  sourceTableTypes: Type[]
 ) => {
   const expectedLength = sourceTables.length;
   if (expectedLength !== sourceTableTypes.length) {
-    throw new Error('Mismatch between sourceTables and sourceTableTypes');
-  }
-  if (targetColumnNames && expectedLength !== targetColumnNames.length) {
-    throw new Error('Mismatch between sourceTables and targetColumnNames');
+    throw new Error(
+      `Mismatch length between sourceTables (${expectedLength}) and sourceTableTypes (${sourceTableTypes.length})`
+    );
   }
 };
 
@@ -50,10 +49,15 @@ const renderJoinedColumns = async (
 ): Promise<AsyncGenerator<Result.OneResult[]>> => {
   const [firstTable, ...restTables] = sourceTables;
 
-  const firstTableColumns = await valueToGen(firstTable);
+  const firstTableColumns = zip(await valueToGen(firstTable));
   const conditionsGen = await toGen(conditions);
 
-  const { push, gen, end } = queuedGen<Result.OneResult[]>();
+  const { push: finalPush, gen, end } = queuedGen<Result.OneResult[]>();
+
+  const push = (value: Result.OneResult[]) => {
+    console.log('pushing value', value);
+    return finalPush(value);
+  };
 
   (async () => {
     // eslint-disable-next-line no-constant-condition
@@ -70,7 +74,13 @@ const renderJoinedColumns = async (
         break;
       }
 
+      const isFinalCondition = restTables.length === 0;
       if (typeof conditionValue === 'boolean' && !conditionValue) {
+        continue;
+      }
+
+      if (isFinalCondition) {
+        await push(await all(toGen(row.value)));
         continue;
       }
 
@@ -97,11 +107,8 @@ export const joinedTable = async (
   targetColumnNames: string[],
   condition: Value.ColumnLikeValue
 ): Promise<Value.TableValue> => {
-  validateRenderJoinedTableParams(
-    sourceTables,
-    sourceTableTypes,
-    targetColumnNames
-  );
+  console.log('joinedTable', targetColumnNames);
+  validateRenderJoinedTableParams(sourceTables, sourceTableTypes);
   return Value.GeneratorTable.fromNamedColumns((start, end) => {
     const genP = condition.getData().then(async (conditionData) =>
       renderJoinedColumns(
