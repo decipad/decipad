@@ -1,5 +1,6 @@
-import { FC, Suspense, useEffect, useState } from 'react';
-import { ConnectionProps } from './types';
+import type { FC } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import type { ConnectionProps } from './types';
 import {
   useExecutionContext,
   useNotionConnectionStore,
