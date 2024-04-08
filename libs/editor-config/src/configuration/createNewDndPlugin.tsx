@@ -1,66 +1,252 @@
 import React, { useEffect, useReducer } from 'react';
+import type { MyEditor } from '@decipad/editor-types';
 import {
   COLUMN_KINDS,
   ELEMENT_COLUMNS,
   createMyPluginFactory,
+  useMyEditorRef,
 } from '@decipad/editor-types';
-import { TElement, toDOMNode, useEditorState } from '@udecode/plate-common';
+import { getNode, getNodeChildren, toDOMNode } from '@udecode/plate-common';
+import type { Path } from 'slate';
 
-const DebugRegion = ({
-  top,
-  left,
-  width,
-  height,
-  color,
-  opacity = 1,
-}: {
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-  color: string;
-  opacity?: number;
-}) => {
+const blockGap = 24;
+const columnGap = 52;
+
+type BaseDropLine = {
+  type: 'horizontal' | 'vertical';
+  path: Path;
+  direction: 'before' | 'after';
+  mainAxis: number;
+  crossAxis: null | {
+    start: number;
+    end: number;
+  };
+};
+
+type HorizontalDropLine = BaseDropLine & {
+  type: 'horizontal';
+  crossAxis: null;
+};
+
+type VerticalDropLine = BaseDropLine & {
+  type: 'vertical';
+  crossAxis: object;
+};
+
+type DropLine = HorizontalDropLine | VerticalDropLine;
+
+/**
+ * TODO: Fix these inaccuracies in how drop lines are positioned:
+ *  - Headings lack spacing below
+ *  - Lists lack spacing above
+ *  - Multiple consecutive code lines do not act like other blocks
+ *  - Vertical drop lines to left of images are too close to the image
+ */
+
+const getDropLines = (editor: MyEditor): DropLine[] => {
+  const editorChildren = Array.from(getNodeChildren(editor, []));
+
+  const horizontalDropLines: HorizontalDropLine[] = editorChildren.flatMap(
+    ([node, path], index) => {
+      const domNode = toDOMNode(editor, node);
+      if (!domNode) return [];
+
+      const rect = domNode.getBoundingClientRect();
+      const top = rect.top + blockGap;
+      const { bottom } = rect;
+
+      const bottomDropLine: DropLine = {
+        type: 'horizontal',
+        path,
+        direction: 'after',
+        mainAxis: bottom + blockGap / 2,
+        crossAxis: null,
+      };
+
+      if (index === 0) {
+        const topDropLine: DropLine = {
+          type: 'horizontal',
+          path,
+          direction: 'before',
+          mainAxis: top - blockGap / 2,
+          crossAxis: null,
+        };
+
+        return [topDropLine, bottomDropLine];
+      }
+
+      return [bottomDropLine];
+    }
+  );
+
+  type PartialVerticalDropLine = Pick<
+    VerticalDropLine,
+    'type' | 'path' | 'direction'
+  >;
+
+  const partialVerticalDropLines: PartialVerticalDropLine[] =
+    editorChildren.flatMap(([node, path]) => {
+      /**
+       * If the node is a group of columns, we want to return drop lines
+       * to the right of each column, and to the left of the first column.
+       */
+      if (node.type === ELEMENT_COLUMNS) {
+        const nodeChildren = Array.from(getNodeChildren(editor, path));
+
+        const rightDropLineNodes = nodeChildren.map(
+          ([, childPath]) =>
+            ({
+              type: 'vertical',
+              path: childPath,
+              direction: 'after',
+            } satisfies PartialVerticalDropLine as PartialVerticalDropLine)
+        );
+
+        const leftDropLineNode: PartialVerticalDropLine = {
+          type: 'vertical',
+          path: nodeChildren[0][1],
+          direction: 'before',
+        };
+
+        return [leftDropLineNode, ...rightDropLineNodes];
+      }
+
+      /**
+       * Otherwise, if the node can form part of a column, return a drop line
+       * either side of it.
+       */
+      if (COLUMN_KINDS.includes(node.type)) {
+        return (['before', 'after'] as const).map(
+          (direction) =>
+            ({
+              type: 'vertical',
+              path,
+              direction,
+            } satisfies PartialVerticalDropLine as PartialVerticalDropLine)
+        );
+      }
+
+      return [];
+    });
+
+  const verticalDropLines: VerticalDropLine[] =
+    partialVerticalDropLines.flatMap((partialDropLine) => {
+      const { path, direction } = partialDropLine;
+
+      const node = getNode(editor, path);
+      const domNode = node && toDOMNode(editor, node);
+      if (!domNode) return [];
+
+      const rect = domNode.getBoundingClientRect();
+      const { left } = rect;
+      const { right } = rect;
+
+      return [
+        {
+          ...partialDropLine,
+          mainAxis: direction === 'before' ? left : right + columnGap / 2,
+          crossAxis: {
+            start: rect.top + blockGap / 2,
+            end: rect.bottom + blockGap / 2,
+          },
+        },
+      ];
+    });
+
+  return [...horizontalDropLines, ...verticalDropLines];
+};
+
+const getNearestDropLine = (
+  dropLines: DropLine[],
+  referencePosition: { x: number; y: number }
+): DropLine | null => {
+  const getDropLineDistance = ({
+    type,
+    mainAxis,
+    crossAxis,
+  }: DropLine): number | null => {
+    const [referenceMainAxis, referenceCrossAxis] =
+      type === 'vertical'
+        ? [referencePosition.x, referencePosition.y]
+        : [referencePosition.y, referencePosition.x];
+
+    const inBounds =
+      !crossAxis ||
+      (referenceCrossAxis > crossAxis.start &&
+        referenceCrossAxis < crossAxis.end);
+
+    if (!inBounds) return null;
+
+    return Math.abs(mainAxis - referenceMainAxis);
+  };
+
+  const nearestDropLine: [DropLine, number] | null = dropLines.reduce(
+    (nearest, dropLine) => {
+      const distance = getDropLineDistance(dropLine);
+      if (distance === null) return nearest;
+
+      if (!nearest || distance < nearest[1]) {
+        return [dropLine, distance];
+      }
+
+      return nearest;
+    },
+    null as [DropLine, number] | null
+  );
+
+  return nearestDropLine && nearestDropLine[0];
+};
+
+const DebugHorizontalDropLine = ({
+  mainAxis,
+  opacity,
+}: HorizontalDropLine & { opacity?: number }) => {
   return (
     <div
       style={{
         position: 'fixed',
-        top,
-        left,
-        width,
-        height,
-        backgroundColor: color,
-        opacity,
+        top: mainAxis,
+        left: 0,
+        width: window.innerWidth,
+        height: 2,
+        backgroundColor: 'red',
         pointerEvents: 'none',
         zIndex: 1000,
+        opacity,
       }}
     />
   );
 };
 
-// const rainbowColors = [
-//   'red',
-//   'orange',
-//   'yellow',
-//   'green',
-//   'blue',
-//   'indigo',
-//   'violet',
-// ];
+const DebugVerticalDropLine = ({
+  mainAxis,
+  crossAxis,
+  opacity,
+}: VerticalDropLine & { opacity?: number }) => {
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        top: crossAxis.start,
+        left: mainAxis,
+        width: 2,
+        height: crossAxis.end - crossAxis.start,
+        backgroundColor: 'red',
+        pointerEvents: 'none',
+        zIndex: 1000,
+        opacity,
+      }}
+    />
+  );
+};
 
-const blockGap = 24;
-const columnGap = 52;
-
-type VerticalDropLineNode = [TElement, 'left' | 'right'];
-type VerticalDropLine = { x: number; top: number; height: number };
-
-const AboveEditable = ({ children }: { children: React.ReactNode }) => {
-  const editor = useEditorState();
-  const [, rerender] = useReducer((x) => x + 1, 0);
+const useDebugMousePosition = () => {
   const [mousePosition, setMousePosition] = React.useState({
     x: 0,
     y: 0,
   });
+
+  const [, rerender] = useReducer((x) => x + 1, 0);
 
   useEffect(() => {
     const scrollTarget = document.querySelector('#overflowing-editor')!;
@@ -78,214 +264,37 @@ const AboveEditable = ({ children }: { children: React.ReactNode }) => {
     };
   }, []);
 
-  const elementBounds = editor.children
-    .map((node) => {
-      const domNode = toDOMNode(editor, node);
-      if (!domNode) return null;
-      const rect = domNode.getBoundingClientRect();
-      return {
-        top: rect.top + blockGap,
-        bottom: rect.bottom,
-      };
-    })
-    .filter((rect) => rect) as DOMRect[];
+  return mousePosition;
+};
 
-  const verticalDropLineNodes: VerticalDropLineNode[] = editor.children.flatMap(
-    (node) => {
-      if (node.type === ELEMENT_COLUMNS) {
-        const rightDropLineNodes = node.children.map(
-          (child) => [child, 'right'] as VerticalDropLineNode
-        );
-        const leftDropLineNode = [
-          node.children[0],
-          'left',
-        ] as VerticalDropLineNode;
-        return [leftDropLineNode, ...rightDropLineNodes];
-      }
+const AboveEditable = ({ children }: { children: React.ReactNode }) => {
+  const editor = useMyEditorRef();
 
-      if (COLUMN_KINDS.includes(node.type)) {
-        return [
-          [node, 'left'],
-          [node, 'right'],
-        ];
-      }
-
-      return [];
-    }
-  );
-
-  const verticalDropLines: (VerticalDropLine | null)[] =
-    verticalDropLineNodes.map(([node, side]) => {
-      const domNode = toDOMNode(editor, node)?.childNodes[0]?.childNodes[1] as
-        | HTMLElement
-        | undefined;
-      if (!domNode) return null;
-
-      const rect = domNode.getBoundingClientRect();
-
-      return {
-        x:
-          side === 'left'
-            ? rect.left - columnGap / 2
-            : rect.right + columnGap / 2,
-        top: rect.top - blockGap / 2,
-        height: rect.height + blockGap,
-      };
-    });
-
-  const horizontalDropLineYs = elementBounds
-    .slice(0, elementBounds.length - 1)
-    .map((aboveRect, i) => {
-      const belowRect = elementBounds[i + 1];
-      return (aboveRect.bottom + belowRect.top) / 2;
-    });
-
-  if (elementBounds.length > 0) {
-    horizontalDropLineYs.unshift(elementBounds[0].top - blockGap / 2);
-    horizontalDropLineYs.push(
-      elementBounds[elementBounds.length - 1].bottom + blockGap / 2
-    );
-  }
-
-  const nearestHorizontalDropLineInfo = horizontalDropLineYs.reduce(
-    (acc, y, index) => {
-      const distance = Math.abs(y - mousePosition.y);
-      if (!acc || distance < acc.distance) {
-        return { distance, y, index };
-      }
-      return acc;
-    },
-    null as { distance: number; y: number; index: number } | null
-  );
-
-  const nearestVerticalDropLineInfo = verticalDropLines.reduce(
-    (acc, line, index) => {
-      if (!line) return acc;
-
-      const inBounds =
-        mousePosition.y > line.top && mousePosition.y < line.top + line.height;
-      if (!inBounds) return acc;
-
-      const distance = Math.abs(line.x - mousePosition.x);
-
-      if (!acc || distance < acc.distance) {
-        return { distance, line, index };
-      }
-
-      return acc;
-    },
-    null as { distance: number; line: VerticalDropLine; index: number } | null
-  );
-
-  const nearestDropLine = (() => {
-    if (!nearestVerticalDropLineInfo)
-      return (
-        nearestHorizontalDropLineInfo && {
-          type: 'horizontal',
-          dropLine: nearestHorizontalDropLineInfo,
-        }
-      );
-
-    if (!nearestHorizontalDropLineInfo)
-      return {
-        type: 'vertical',
-        dropLine: nearestVerticalDropLineInfo,
-      };
-
-    const horizontalDistance = nearestHorizontalDropLineInfo.distance;
-    const verticalDistance = nearestVerticalDropLineInfo.distance;
-
-    if (horizontalDistance < verticalDistance) {
-      return {
-        type: 'horizontal',
-        dropLine: nearestHorizontalDropLineInfo,
-      };
-    }
-
-    return {
-      type: 'vertical',
-      dropLine: nearestVerticalDropLineInfo,
-    };
-  })();
-
-  // const dropRegions = horizontalDropLineYs.map((y, i) => {
-  //   const prevY = i === 0 ? undefined : horizontalDropLineYs[i - 1];
-  //   const nextY = horizontalDropLineYs[i + 1] as number | undefined;
-
-  //   const top = prevY ? (prevY + y) / 2 : 0;
-  //   const bottom = nextY ? (nextY + y) / 2 : window.innerHeight;
-
-  //   return {
-  //     top,
-  //     left: 0,
-  //     width: window.innerWidth,
-  //     height: bottom - top,
-  //     color: rainbowColors[i % rainbowColors.length],
-  //   };
-  // });
-
-  // const currentRegionIndex = dropRegions.findIndex((region) => {
-  //   return (
-  //     region.top < mousePosition.y &&
-  //     region.top + region.height > mousePosition.y
-  //   );
-  // });
+  const mousePosition = useDebugMousePosition();
+  const dropLines = getDropLines(editor);
+  const nearestDropLine = getNearestDropLine(dropLines, mousePosition);
 
   return (
     <>
       {children}
 
-      {/* dropRegions.map((rect, index) => (
-        <DebugRegion
-          key={index}
-          top={rect.top}
-          left={rect.left}
-          width={rect.width}
-          height={rect.height}
-          color={rainbowColors[index % rainbowColors.length]}
-          opacity={currentRegionIndex === index ? 0.5 : 0.2}
-        />
-      )) */}
+      {dropLines.map((dropLine, i) => {
+        if (dropLine.type === 'horizontal') {
+          return (
+            <DebugHorizontalDropLine key={i} {...dropLine} opacity={0.25} />
+          );
+        }
 
-      {horizontalDropLineYs.map((y, index) => (
-        <DebugRegion
-          key={index}
-          top={y}
-          left={0}
-          width={window.innerWidth}
-          height={2}
-          color="black"
-          // opacity={currentRegionIndex === index ? 1 : 0}
-          opacity={
-            nearestDropLine?.type === 'horizontal' &&
-            nearestDropLine.dropLine.index === index
-              ? 1
-              : 0
-          }
-        />
-      ))}
+        return <DebugVerticalDropLine key={i} {...dropLine} opacity={0.25} />;
+      })}
 
-      {verticalDropLines.map(
-        (line, index) =>
-          line && (
-            <DebugRegion
-              key={index}
-              top={line.top}
-              left={line.x}
-              width={2}
-              height={line.height}
-              color="black"
-              opacity={
-                nearestDropLine?.type === 'vertical' &&
-                nearestDropLine.dropLine.index === index
-                  ? 1
-                  : 0
-              }
-            />
-          )
+      {nearestDropLine && nearestDropLine.type === 'horizontal' && (
+        <DebugHorizontalDropLine {...nearestDropLine} />
       )}
 
-      {JSON.stringify(nearestDropLine, null, 2)}
+      {nearestDropLine && nearestDropLine.type === 'vertical' && (
+        <DebugVerticalDropLine {...nearestDropLine} />
+      )}
     </>
   );
 };
