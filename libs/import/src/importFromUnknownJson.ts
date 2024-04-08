@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import type { Result } from '@decipad/remote-computer';
 import {
   isColumn,
@@ -6,8 +7,8 @@ import {
   getRemoteComputer,
 } from '@decipad/remote-computer';
 import type { ColIndex, TableCellType } from '@decipad/editor-types';
-import { N } from '@decipad/number';
 import { columnNameFromIndex, inferBoolean, inferNumber } from '@decipad/parse';
+import { hydrateResult } from '@decipad/editor-utils';
 import stringify from 'json-stringify-safe';
 import type { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
@@ -46,6 +47,7 @@ const importFromArray = async (
       value: Unknown,
     };
   }
+
   if (arr.some((elem) => Array.isArray(elem))) {
     return importTableFromArray(arr, options);
   }
@@ -55,7 +57,6 @@ const importFromArray = async (
   );
 
   if (!sameType(results.map(({ type }) => type))) {
-    // return errorResult('not all elements of array are of same type');
     return buildResult(
       {
         kind: 'column',
@@ -67,10 +68,6 @@ const importFromArray = async (
       results.map((r) => r.value as Result.OneResult)
     ) as Result.Result;
   }
-
-  //
-  // Find sensible defaults.
-  //
 
   return buildResult(
     {
@@ -90,6 +87,7 @@ const importTableFromObject = async (
   if (values.length < 0) {
     return errorResult('Don`t know how to import an empty object');
   }
+
   const results = await Promise.all(
     values
       .map((value, index) => [index, value])
@@ -166,24 +164,13 @@ const importSingleValueWithCohersion = async (
       };
     }
     case 'number': {
-      let num = 0;
-      if (typeof value === 'string') {
-        num = parseFloat(value);
-      } else if (typeof value === 'boolean') {
-        num = value ? 1 : 0;
-      } else {
-        num = Number(value);
+      if (typeof value === 'boolean') {
+        value = value ? '1' : '0';
       }
-
-      if (Number.isNaN(num)) {
-        throw new Error('Found NaN when cohersing to number');
-      }
-
-      // continue here
 
       return {
         type: cohersion,
-        value: BigInt(num),
+        value: value.toString(),
       };
     }
 
@@ -246,7 +233,7 @@ const importSingleValue = async (
 
       return {
         type: inferredType.type,
-        value: BigInt(value),
+        value: value.replaceAll(/[^0-9.]*/g, ''),
       };
     }
     default: {
@@ -305,5 +292,14 @@ export const importFromUnknownJson = async (
   json: unknown,
   options: ImportOptions,
   cohersion?: TableCellType
-): Promise<Result.Result> =>
-  rowsToColumns(await internalImportFromUnknownJson(json, options, cohersion));
+): Promise<Result.Result> => {
+  const hydratedResult = hydrateResult(
+    rowsToColumns(await internalImportFromUnknownJson(json, options, cohersion))
+  );
+
+  if (hydratedResult == null) {
+    throw new Error('Could not hydrate the result');
+  }
+
+  return hydratedResult;
+};

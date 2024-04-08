@@ -9,6 +9,9 @@
       "path": "../editor-types"
     },
     {
+      "path": "../editor-utils"
+    },
+    {
       "path": "../remote-computer"
     },
     {
