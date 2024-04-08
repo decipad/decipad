@@ -239,5 +239,86 @@ describe('table join', () => {
         "kind": "table",
       }
     `);
+
+    expect(joinResult.value).toHaveLength(6);
+    expect(joinResult.value).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 3n,
+            "s": 1n,
+          },
+        ],
+        Array [
+          true,
+          false,
+          true,
+        ],
+        Array [
+          true,
+          false,
+          true,
+        ],
+        Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 3n,
+            "s": 1n,
+          },
+        ],
+        Array [
+          true,
+          false,
+          true,
+        ],
+        Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 3n,
+            "s": 1n,
+          },
+        ],
+      ]
+    `);
   });
 });
