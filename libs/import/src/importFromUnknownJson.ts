@@ -245,7 +245,6 @@ const importSingleValue = async (
   }
 };
 
-// eslint-disable-next-line complexity
 const internalImportFromUnknownJson = async (
   _json: unknown,
   options: ImportOptions,
