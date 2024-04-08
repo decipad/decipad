@@ -1,14 +1,13 @@
-import type { Result, SerializedTypes } from '@decipad/remote-computer';
-import { isColumn, Unknown, buildResult } from '@decipad/remote-computer';
+import type { Result } from '@decipad/remote-computer';
+import {
+  isColumn,
+  Unknown,
+  buildResult,
+  getRemoteComputer,
+} from '@decipad/remote-computer';
 import type { ColIndex, TableCellType } from '@decipad/editor-types';
 import { N } from '@decipad/number';
-import {
-  columnNameFromIndex,
-  inferNumber,
-  inferType,
-  parseBoolean,
-  parseDate,
-} from '@decipad/parse';
+import { columnNameFromIndex, inferNumber } from '@decipad/parse';
 import stringify from 'json-stringify-safe';
 import type { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
@@ -17,7 +16,6 @@ import { rowsToColumns } from './utils/rowsToColumns';
 import { sameType } from './utils/sameType';
 import { selectUsingJsonPath } from './utils/selectUsingJsonPath';
 import omit from 'lodash.omit';
-import { Computer } from '@decipad/computer';
 
 const importTableFromArray = async (
   arr: Array<unknown>,
@@ -85,7 +83,7 @@ const importFromArray = async (
 };
 
 const importTableFromObject = async (
-  obj: Record<string, unknown>,
+  obj: object,
   options: ImportOptions
 ): Promise<Result.AnyResult> => {
   const values = Object.values(obj);
@@ -135,17 +133,129 @@ const importTableFromObject = async (
   );
 };
 
-interface ToStringable {
-  toString: () => string;
-}
+const importSingleValueWithCohersion = async (
+  value: bigint | number | boolean | string,
+  cohersion: TableCellType
+): Promise<Result.Result> => {
+  switch (cohersion.kind) {
+    case 'string':
+      return {
+        type: {
+          kind: 'string',
+        },
+        value: value.toString(),
+      };
+    case 'date': {
+      let unixDate = 0n;
+      if (typeof value === 'string') {
+        let parsedDate = new Date(value);
+        if (parsedDate.toString() === 'Invalid Date') {
+          parsedDate = new Date(0);
+        }
+
+        unixDate = BigInt(parsedDate.getTime());
+      } else if (typeof value === 'boolean') {
+        unixDate = BigInt(new Date(0).getTime());
+      } else {
+        unixDate = BigInt(value);
+      }
+
+      return {
+        type: cohersion,
+        value: unixDate,
+      };
+    }
+    case 'number': {
+      let num = 0;
+      if (typeof value === 'string') {
+        num = parseFloat(value);
+      } else if (typeof value === 'boolean') {
+        num = value ? 1 : 0;
+      } else {
+        num = Number(value);
+      }
+
+      if (Number.isNaN(num)) {
+        throw new Error('Found NaN when cohersing to number');
+      }
+
+      // continue here
+
+      return {
+        type: cohersion,
+        value: N(num),
+      };
+    }
+
+    case 'boolean': {
+      const booleanValue = Boolean(value);
+
+      return {
+        type: cohersion,
+        value: booleanValue,
+      };
+    }
+    default: {
+      throw new Error(
+        `Don't know what to do with cohersion of ${stringify(cohersion)}`
+      );
+    }
+  }
+};
+
+const importSingleValue = async (
+  value: bigint | number | boolean | string
+): Promise<Result.Result> => {
+  switch (typeof value) {
+    case 'bigint':
+    case 'number':
+      return {
+        type: {
+          kind: 'number',
+          unit: null,
+        },
+        value: BigInt(value),
+      };
+    case 'boolean':
+      return {
+        type: {
+          kind: 'boolean',
+        },
+        value: Boolean(value),
+      };
+    case 'string': {
+      const inferredType = await inferNumber(getRemoteComputer(), value);
+
+      if (inferredType == null) {
+        return {
+          type: {
+            kind: 'string',
+          },
+          value,
+        };
+      }
+
+      return {
+        type: inferredType.type,
+        value,
+      };
+    }
+    default: {
+      throw new Error('Reached default, shouldnt happen');
+    }
+  }
+};
 
 // eslint-disable-next-line complexity
 const internalImportFromUnknownJson = async (
   _json: unknown,
-  { jsonPath, ...options }: ImportOptions,
+  options: ImportOptions,
   cohersion?: TableCellType
 ): Promise<Result.Result> => {
-  const json = jsonPath ? selectUsingJsonPath(_json, jsonPath) : _json;
+  const json = options.jsonPath
+    ? selectUsingJsonPath(_json, options.jsonPath)
+    : _json;
+
   if (Array.isArray(json)) {
     return importFromArray(
       json,
@@ -162,167 +272,24 @@ const internalImportFromUnknownJson = async (
     throw new Error(`Dont know what to do with ${stringify(typeof json)}`);
   }
 
-  const puntedJson = json as object | bigint | number | boolean | string;
+  if (typeof json === 'object') {
+    if (json == null) {
+      throw new Error("Don't know what to do with null");
+    }
+    return importTableFromObject(json, options);
+  }
+
+  const puntedJson = json as bigint | number | boolean | string;
 
   if (cohersion == null) {
-    switch (typeof puntedJson) {
-      case 'object':
-        return importTableFromObject(json as Record<string, unknown>, options);
-      case 'bigint':
-      case 'number':
-        return {
-          type: {
-            kind: 'number',
-            unit: null,
-          },
-          value: N(puntedJson),
-        };
-      case 'boolean':
-        return {
-          type: {
-            kind: 'boolean',
-          },
-          value: puntedJson,
-        };
-      case 'string': {
-        const inferredType = await inferNumber(new Computer(), puntedJson);
-
-        if (inferredType == null) {
-          return {
-            type: {
-              kind: 'string',
-            },
-            value: puntedJson,
-          };
-        }
-
-        return {
-          type: inferredType.type,
-          value: puntedJson,
-        };
-      }
-      default: {
-        throw new Error('Reached default, shouldnt happen');
-      }
-    }
+    return importSingleValue(puntedJson);
   }
 
-  const nonObjectJson = json as bigint | number | boolean | string;
-
-  switch (cohersion.kind) {
-    case 'string':
-      return {
-        type: {
-          kind: 'string',
-        },
-        value: nonObjectJson.toString(),
-      };
-    case 'date': {
-      //
-      // We should be able to try and parse these into dates.
-      //
-
-      let unixDate = 0n;
-      if (typeof nonObjectJson === 'string') {
-        let parsedDate = new Date(nonObjectJson);
-        if (parsedDate.toString() === 'Invalid Date') {
-          parsedDate = new Date(0);
-        }
-
-        unixDate = BigInt(parsedDate.getTime());
-      } else if (typeof nonObjectJson === 'boolean') {
-        unixDate = BigInt(new Date(0).getTime());
-      } else {
-        unixDate = BigInt(nonObjectJson);
-      }
-
-      return {
-        type: cohersion,
-        value: unixDate,
-      };
-    }
-    case 'number': {
-      let num = 0;
-      if (typeof nonObjectJson === 'string') {
-        num = parseFloat(nonObjectJson);
-      } else if (typeof nonObjectJson === 'boolean') {
-        num = nonObjectJson ? 1 : 0;
-      } else {
-        num = Number(nonObjectJson);
-      }
-
-      // continue here
-
-      return {};
-    }
-
-    case 'boolean': {
-    }
+  if (cohersion != null) {
+    return importSingleValueWithCohersion(puntedJson, cohersion);
   }
 
-  // if (cohersion?.kind === 'string') {
-  //   return {
-  //     type: {
-  //       ...cohersion,
-  //     },
-  //     value: (json as ToStringable).toString(),
-  //   };
-  // }
-  //
-  // if ((tof === 'number' || tof === 'bigint') && cohersion?.kind === 'date') {
-  //   return {
-  //     type: {
-  //       ...cohersion,
-  //     },
-  //     value: BigInt(json as number),
-  //   };
-  // }
-  //
-  // if (
-  //   tof === 'number' ||
-  //   tof === 'bigint' ||
-  //   (tof === 'string' && cohersion?.kind === 'number')
-  // ) {
-  //   const type: SerializedTypes.Number =
-  //     cohersion?.kind === 'number' ? cohersion : { kind: 'number' };
-  //   return {
-  //     type,
-  //     value: N(json as number | bigint | string),
-  //   };
-  // }
-  // if (
-  //   tof === 'boolean' ||
-  //   (tof === 'string' && cohersion?.kind === 'boolean')
-  // ) {
-  //   return {
-  //     type: {
-  //       kind: 'boolean',
-  //     },
-  //     value:
-  //       tof === 'boolean' ? (json as boolean) : parseBoolean(json as string),
-  //   };
-  // }
-  //
-  // if (tof === 'string') {
-  //   const value = (json as string).trim();
-  //   if (cohersion?.kind === 'date') {
-  //     const date = parseDate(value, cohersion.date);
-  //     if (date) {
-  //       return {
-  //         type: { ...cohersion },
-  //         value: date.date,
-  //       };
-  //     }
-  //   }
-  //   return {
-  //     type: {
-  //       kind: 'string',
-  //     },
-  //     value: json as string,
-  //   };
-  // }
-  //
-  // throw new Error(`Don't know what to do with ${stringify(_json)}`);
+  throw new Error('Shouldnt reach end of function');
 };
 
 export const importFromUnknownJson = async (
