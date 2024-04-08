@@ -4,7 +4,7 @@ import { Type, Value, buildType } from '@decipad/language-types';
 import type { FullBuiltinSpec } from '../../interfaces';
 import { getDefined, produce, unique } from '@decipad/utils';
 import type { BuiltinContextUtils } from '../../types';
-import { renderJoinedTable } from './renderJoinedTable';
+import { joinedTable } from './renderJoinedTable';
 
 const gatherSourceTables = async (
   columnType: Type,
@@ -84,7 +84,7 @@ export const joinValuesNoAutomap: FullBuiltinSpec['fnValuesNoAutomap'] = async (
   const resultTableType = concatTableTypes(sourceTableTypes);
   const resultColumnNames = getDefined(resultTableType.columnNames);
 
-  return renderJoinedTable(
+  return joinedTable(
     sourceTables,
     sourceTableTypes,
     resultColumnNames,

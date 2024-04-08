@@ -15,6 +15,7 @@ export * from './maxOf';
 export * from './memoizing';
 export * from './one';
 export * from './transform';
+export * from './unzip';
 export * from './skip';
 export * from './slice';
 export * from './zip';
