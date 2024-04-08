@@ -38,12 +38,16 @@ export const getAnalytics = async (): Promise<AnalyticsBrowser> => {
   return globalAnalytics;
 };
 
-ReactGA.initialize(env.VITE_GOOGLE_ANALYTICS_ID);
+if (!isTesting) {
+  ReactGA.initialize(env.VITE_GOOGLE_ANALYTICS_ID);
+}
 
 export const useGAPageTracking = () => {
   const location = useLocation();
 
   useEffect(() => {
-    ReactGA.pageview(window.location.pathname + window.location.search);
+    if (!isTesting) {
+      ReactGA.pageview(window.location.pathname + window.location.search);
+    }
   }, [location]);
 };
