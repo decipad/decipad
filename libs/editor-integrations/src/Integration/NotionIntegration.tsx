@@ -12,7 +12,6 @@ import {
 import { useEffect } from 'react';
 import type { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
 import { useIntegrationOptions } from '../hooks';
-import { hydrateResult } from '@decipad/editor-utils';
 
 export const NotionIntegration = function CodeIntegration({
   blockOptions,
@@ -30,7 +29,7 @@ export const NotionIntegration = function CodeIntegration({
       const notionResult = await importFromUnknownJson(importFromNotion(res), {
         columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
       });
-      pushResultToComputer(computer, id, varName, hydrateResult(notionResult));
+      pushResultToComputer(computer, id, varName, notionResult);
     }
 
     getResult();
@@ -45,7 +44,7 @@ export const NotionIntegration = function CodeIntegration({
           const result = await importFromUnknownJson(notionImported, {
             columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
           });
-          pushResultToComputer(computer, id, varName, hydrateResult(result));
+          pushResultToComputer(computer, id, varName, result);
         });
     },
     onShowSource() {

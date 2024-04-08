@@ -4,10 +4,10 @@ import {
   Unknown,
   buildResult,
   getRemoteComputer,
+  hydrateResult,
 } from '@decipad/remote-computer';
 import type { ColIndex, TableCellType } from '@decipad/editor-types';
 import { columnNameFromIndex, inferBoolean, inferNumber } from '@decipad/parse';
-import { hydrateResult } from '@decipad/editor-utils';
 import stringify from 'json-stringify-safe';
 import type { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
