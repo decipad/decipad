@@ -58,8 +58,8 @@ interface GraphqlProviderProps {
 const useMySession = () => {
   const [session, setSession] = useState<Session | null>(null);
   useEffect(() => {
-    getSession().then((session) => {
-      setSession(session);
+    getSession().then((s) => {
+      setSession(s);
     });
   }, []);
 

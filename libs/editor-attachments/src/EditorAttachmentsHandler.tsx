@@ -41,9 +41,9 @@ const uploadProgressWrapperStyles = css({
 type EditorAttachmentsHandlerProps = PropsWithChildren<{
   notebookId: string;
   getAttachmentForm: (
-    file: File
+    _file: File
   ) => Promise<undefined | [URL, FormData, string]>;
-  onAttached: (handle: string) => Promise<undefined | { url: URL }>;
+  onAttached: (_handle: string) => Promise<undefined | { url: URL }>;
 }>;
 
 export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({

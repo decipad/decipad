@@ -53,7 +53,7 @@ export const SQLConnection: FC<ConnectionProps> = ({
       onExecute({ status: 'error', err: 'No data connection selected.' });
       setLog([{ status: 'error', err: 'No data connection selected.' }]);
     }
-  }, [onExecute, setResultPreview, sqlStore, typeMapping]);
+  }, [onExecute, setRawResult, setResultPreview, sqlStore, typeMapping]);
 
   useEffect(() => {
     if (info.status === 'run') {
