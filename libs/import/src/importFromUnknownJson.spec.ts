@@ -104,3 +104,53 @@ describe('single json values and infers correct type', () => {
     });
   });
 });
+
+describe('Nested objects', () => {
+  it('can import nested JSON objects', async () => {
+    await expect(
+      importFromUnknownJson({ hello: [{ world: 'a string' }] }, {})
+    ).resolves.toMatchObject({
+      type: {
+        columnNames: ['hello'],
+        columnTypes: [
+          {
+            columnNames: ['world'],
+            columnTypes: [
+              {
+                kind: 'string',
+              },
+            ],
+            indexName: 'world',
+            kind: 'materialized-table',
+          },
+        ],
+        indexName: 'hello',
+        kind: 'materialized-table',
+      },
+      value: [[[['a string']]]],
+    });
+  });
+
+  it('can import some nested objects', async () => {
+    await expect(
+      importFromUnknownJson({ col1: 123, col2: [500, 600, 890] }, {})
+    ).resolves.toMatchObject({
+      type: {
+        columnNames: ['col1', 'col2'],
+        columnTypes: [
+          {
+            kind: 'number',
+            unit: null,
+          },
+          {
+            kind: 'number',
+            unit: null,
+          },
+        ],
+        indexName: 'col1',
+        kind: 'materialized-table',
+      },
+      value: [[123n], [500n, 600n, 890n]],
+    });
+  });
+});
