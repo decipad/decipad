@@ -8,10 +8,11 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const isForTests = !!process.env.CI || !!process.env.DECI_E2E;
+const e2eTesting = !!process.env.DECI_E2E || !!process.env.JEST_WORKER_ID;
+
 // eslint-disable-next-line no-console
 console.log(
-  `Vite config: Running in ${isForTests ? 'test or production' : 'dev'} mode`
+  `Vite config: Running in ${e2eTesting ? 'test' : 'dev or prod'} mode`
 );
 
 const serverOptions: UserConfig['server'] = {
@@ -19,7 +20,7 @@ const serverOptions: UserConfig['server'] = {
   fs: {
     cachedChecks: false,
   },
-  open: !isForTests
+  open: !e2eTesting
     ? 'http://localhost:3000/api/auth/8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI'
     : undefined,
   proxy: {
@@ -32,7 +33,7 @@ const serverOptions: UserConfig['server'] = {
       changeOrigin: true,
     },
   },
-  hmr: !isForTests,
+  hmr: !e2eTesting,
 };
 
 const plugins = [
@@ -57,7 +58,7 @@ if (process.env.SENTRY_AUTH_TOKEN) {
   );
 }
 
-if (process.env.NODE_ENV === 'production') {
+if (!e2eTesting && process.env.NODE_ENV === 'production') {
   plugins.unshift(
     removeAttr({
       extensions: ['tsx'],
