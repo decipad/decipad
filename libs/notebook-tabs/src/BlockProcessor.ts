@@ -13,10 +13,11 @@ import {
 import type { RemoteComputer, ProgramBlock } from '@decipad/remote-computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import debounce from 'lodash.debounce';
-import { EElement, TOperation, isElement } from '@udecode/plate-common';
+import type { EElement, TOperation } from '@udecode/plate-common';
+import { isElement } from '@udecode/plate-common';
 import { affectedPaths } from './affectedPaths';
 import { allBlockIds } from './allBlockIds';
-import { RootEditorController } from './types';
+import type { RootEditorController } from './types';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
@@ -183,7 +184,9 @@ export class BlockProcessor {
       if (
         block.isArtificial &&
         block.artificiallyDerivedFrom != null &&
-        this.DirtyBlocksSet.has(block.artificiallyDerivedFrom)
+        block.artificiallyDerivedFrom.some((blockId) =>
+          this.DirtyBlocksSet.has(blockId)
+        )
       ) {
         this.ProgramCache.delete(id);
       }
@@ -199,7 +202,10 @@ export class BlockProcessor {
           if (
             block.type === 'identified-block' &&
             block.isArtificial &&
-            block.artificiallyDerivedFrom === blockId
+            block.artificiallyDerivedFrom != null &&
+            block.artificiallyDerivedFrom.some(
+              (derivedFromBlockId) => derivedFromBlockId === blockId
+            )
           ) {
             this.RemoveNode(nodeId);
           }

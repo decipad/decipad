@@ -1,34 +1,37 @@
 /* eslint-disable no-labels */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-param-reassign */
-import { Cache } from '@urql/exchange-graphcache';
-import {
+import type { Cache } from '@urql/exchange-graphcache';
+import type {
   ExternalDataSource,
-  GetExternalDataSourcesWorkspaceDocument,
   GetExternalDataSourcesWorkspaceQuery,
-  GetNotebookAnnotationsDocument,
+  GetExternalDataSourcesWorkspaceQueryVariables,
   GetNotebookAnnotationsQuery,
   GetNotebookAnnotationsQueryVariables,
-  GetNotebookMetaDocument,
   GetNotebookMetaQuery,
-  GetWorkspacesWithSharedNotebooksDocument,
   GetWorkspacesWithSharedNotebooksQuery,
   GraphCacheConfig,
   Pad,
   Section,
-  UserDocument,
   UserQuery,
   Workspace,
-  GetWorkspaceNotebooksDocument,
   GetWorkspaceNotebooksQuery,
   GetWorkspaceNotebooksQueryVariables,
   WorkspaceNotebookFragment,
+} from './generated';
+import {
+  GetExternalDataSourcesWorkspaceDocument,
+  GetNotebookAnnotationsDocument,
+  GetNotebookMetaDocument,
+  GetWorkspacesWithSharedNotebooksDocument,
+  UserDocument,
+  GetWorkspaceNotebooksDocument,
 } from './generated';
 import * as schema from './schema.generated.json';
 import { nanoid } from 'nanoid';
 import { PublishedVersionName } from './PublishedStates';
 import { gql } from 'urql';
-import { Session } from 'next-auth';
+import type { Session } from 'next-auth';
 
 const PUBLISHED_SNAPSHOT = PublishedVersionName.Published;
 
@@ -383,6 +386,38 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
           cache,
           result.addSectionToWorkspace as Section,
           args.workspaceId as string
+        );
+      },
+      removeExternalDataSource(_result, args, cache) {
+        if (args.workspaceId == null) {
+          return;
+        }
+
+        cache.updateQuery<
+          GetExternalDataSourcesWorkspaceQuery,
+          GetExternalDataSourcesWorkspaceQueryVariables
+        >(
+          {
+            query: GetExternalDataSourcesWorkspaceDocument,
+            variables: { workspaceId: args.workspaceId },
+          },
+          (data) => {
+            if (data == null) {
+              return data;
+            }
+
+            const externalDataId =
+              data.getExternalDataSourcesWorkspace.findIndex(
+                (d) => d.id === args.id
+              );
+            if (externalDataId === -1) {
+              throw new Error('Could not find external data to delete');
+            }
+
+            data.getExternalDataSourcesWorkspace.splice(externalDataId, 1);
+
+            return data;
+          }
         );
       },
       updateSectionInWorkspace: (_result, args, cache) => {
