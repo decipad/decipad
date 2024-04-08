@@ -44,6 +44,8 @@ interface WrapperIntegrationModalDialogProps {
   readonly title: string;
   readonly workspaceId?: string;
 
+  readonly connectionTabLabel?: string;
+
   readonly showTabs: boolean;
   readonly tabStage?: Stages;
   readonly onTabClick?: (s: Stages) => void;
@@ -57,6 +59,8 @@ interface WrapperIntegrationModalDialogProps {
 
   // REFACTOR: Remove this.
   readonly isCode: boolean;
+
+  readonly hideRunButton?: boolean;
 
   /** Display custom react component to perform some actions
    * Currently being used for SecretsMenu or ConnectionsMenu
@@ -80,6 +84,9 @@ export const WrapperIntegrationModalDialog: FC<
   children,
   workspaceId,
   isCode,
+  connectionTabLabel = 'Code',
+
+  hideRunButton = false,
 
   actionMenu,
 }) => {
@@ -178,7 +185,7 @@ export const WrapperIntegrationModalDialog: FC<
         <TabsTrigger
           name="connect"
           trigger={{
-            label: 'Code',
+            label: connectionTabLabel,
             disabled: false,
           }}
         />
@@ -296,16 +303,18 @@ export const WrapperIntegrationModalDialog: FC<
               )}
             </>
           )}
-          <TextAndIconButton
-            text="Run"
-            size="normal"
-            iconPosition="left"
-            color="brand"
-            onClick={execSource}
-            disabled={runButtonDisabled}
-          >
-            <Play variant="black" />
-          </TextAndIconButton>
+          {!hideRunButton && (
+            <TextAndIconButton
+              text="Run"
+              size="normal"
+              iconPosition="left"
+              color="brand"
+              onClick={execSource}
+              disabled={runButtonDisabled}
+            >
+              <Play variant="black" />
+            </TextAndIconButton>
+          )}
         </div>
       )}
     </div>

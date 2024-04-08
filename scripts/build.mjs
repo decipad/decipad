@@ -53,7 +53,6 @@ const envVarNames = [
   'STRIPE_SUBSCRIPTIONS_PRODUCT_ID',
   'VITE_STRIPE_CUSTOMER_PORTAL_LINK',
   'VITE_STRIPE_API_KEY',
-  'NOTION_TOKEN',
   'DISCORD_FEEDBACK_CHANNEL_TOKEN',
   'DISCORD_FEEDBACK_CHANNEL_ID',
   'DEBUG',
@@ -63,6 +62,9 @@ const envVarNames = [
   'WORKSPACE_PRO_PLAN',
   'WORKSPACE_FREE_PLAN',
   'WORKSPACE_FREE_PLAN_NAME',
+
+  'NOTION_CLIENT_ID',
+  'NOTION_CLIENT_SECRET',
 ];
 
 function getEnvVar(name) {
@@ -130,6 +132,9 @@ async function esBuildOptions(env) {
     define: envVarDefines(env),
     minify: !process.env.DEBUG && !!process.env.MINIFY,
     watch,
+    logOverride: {
+      'empty-import-meta': 'silent',
+    },
     loader: {
       '.woff': 'file',
       '.woff2': 'file',

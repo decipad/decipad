@@ -1,7 +1,8 @@
 // eslint-disable-next-line no-restricted-imports
 import { immerable } from 'immer';
 import omit from 'lodash.omit';
-import { PromiseOrType, produce, getDefined } from '@decipad/utils';
+import type { PromiseOrType } from '@decipad/utils';
+import { produce, getDefined } from '@decipad/utils';
 import type { Unit } from '@decipad/language-units';
 import type { AST, Time } from '..';
 import {
@@ -9,6 +10,7 @@ import {
   getRangeOf,
   isColumn,
   isDate,
+  isFunction,
   isNothing,
   isPrimitive,
   isRange,
@@ -16,6 +18,7 @@ import {
   isTable,
   isTableOrRow,
   isTimeQuantity,
+  isTree,
   multiplyUnit,
   reduced,
   reducedToLowest,
@@ -25,7 +28,7 @@ import {
   withMinimumColumnCount,
 } from './checks';
 import { InferError } from '../InferError';
-import { Specificity } from '../Time/Time';
+import type { Specificity } from '../Time/Time';
 import { N } from '@decipad/number';
 import { timeUnitFromUnit } from '../Time/timeUnitFromUnit';
 
@@ -70,7 +73,10 @@ export class Type {
   functionness = false;
   functionName: string | undefined;
   functionArgNames: string[] | undefined;
+  functionBody: AST.Block | undefined;
   functionScopeDepth: number | undefined;
+
+  tree: Type[] | undefined;
 
   // Set to true when the type is still pending inference
   pending = false;
@@ -168,6 +174,14 @@ export class Type {
 
   async isColumn(): Promise<Type> {
     return isColumn(this);
+  }
+
+  async isTree(): Promise<Type> {
+    return isTree(this);
+  }
+
+  async isFunction(): Promise<Type> {
+    return isFunction(this);
   }
 
   async isTable(): Promise<Type> {
@@ -294,6 +308,24 @@ export const table = ({
   });
 };
 
+interface BuildTreeArgs {
+  columnTypes: Type[];
+  columnNames: string[];
+}
+
+export const tree = ({ columnTypes, columnNames }: BuildTreeArgs) => {
+  if (!columnTypes) {
+    throw new TypeError('columnTypes is required when building tree');
+  }
+  if (!columnNames) {
+    throw new TypeError('columnNames is required when building tree');
+  }
+  return produce(new Type(), (t) => {
+    t.tree = columnTypes;
+    t.columnNames = columnNames;
+  });
+};
+
 export const row = (
   cells: Type[],
   cellNames: string[],
@@ -334,13 +366,15 @@ export const column = (
 
 export const functionPlaceholder = (
   name: string,
-  argNames: string[] | undefined,
+  argNames?: string[],
+  functionBody?: AST.Block,
   scopeDepth = 0
 ) =>
   produce(new Type(), (fType) => {
     fType.functionness = true;
     fType.functionName = name;
     fType.functionArgNames = argNames;
+    fType.functionBody = functionBody;
     fType.functionScopeDepth = scopeDepth;
   });
 

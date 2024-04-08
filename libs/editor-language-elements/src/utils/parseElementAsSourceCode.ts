@@ -1,7 +1,7 @@
+import type { Program } from '@decipad/remote-computer';
 import {
   parseExpression,
   parseStatement,
-  Program,
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
 
@@ -15,7 +15,7 @@ export function parseElementAsSourceCode(
   source: string,
   sourceKind: 'statement' | 'expression' = 'statement',
   isArtificial = false,
-  artificiallyDerivedFrom: string | undefined = undefined
+  artificiallyDerivedFrom: Array<string> | undefined = undefined
 ): Program {
   const { solution, error } =
     sourceKind === 'statement'

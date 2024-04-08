@@ -1,15 +1,16 @@
 // eslint-disable-next-line no-restricted-imports
+import type { Result } from '@decipad/language';
+// eslint-disable-next-line no-restricted-imports
 import {
   deserializeType,
   serializeType,
   Dimension,
-  Result,
   materializeOneResult,
 } from '@decipad/language';
 import { getDefined, last } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
 import { getResultGenerator } from '../utils';
-import { DimensionExplanation } from '../types';
+import type { DimensionExplanation } from '../types';
 
 export type LabelInfo = {
   indexName?: string;
@@ -51,7 +52,10 @@ export async function* unnestTableRows(
     if (dims.length === 0) {
       yield {
         labelInfo,
-        result: { type: scalarType, value: deepValue },
+        result: {
+          type: scalarType,
+          value: deepValue as Result.OneResult,
+        } as Result.Result,
       };
       return;
     }

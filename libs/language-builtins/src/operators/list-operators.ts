@@ -8,7 +8,7 @@ import {
   Type,
   buildType as t,
 } from '@decipad/language-types';
-import { BuiltinSpec } from '../interfaces';
+import type { BuiltinSpec } from '../interfaces';
 import { reverse, sort, unique } from '../utils/valueTransforms';
 
 export const listOperators: Record<string, BuiltinSpec> = {
@@ -27,21 +27,6 @@ export const listOperators: Record<string, BuiltinSpec> = {
     syntax: 'len(Table.Column)',
     example: 'len(Sales.Entries)',
     formulaGroup: 'Columns',
-  },
-  cat: {
-    argCount: 2,
-    argCardinalities: [2, 2],
-    // TODO: make this a varargs function
-    fnValues: async ([a, b]: Value.Value[]) =>
-      Value.createConcatenatedColumn(
-        Value.getColumnLike(a),
-        Value.getColumnLike(b)
-      ),
-    functionSignature: 'column<A>, column<A> -> column<A>',
-    explanation: 'Joins two tables or columns into one.',
-    syntax: 'cat(Table1.Col1, Table2.Col2)',
-    example: 'cat(Day1.Sales, Day2.Sales)',
-    formulaGroup: 'Tables or Columns',
   },
   first: {
     argCount: 1,
