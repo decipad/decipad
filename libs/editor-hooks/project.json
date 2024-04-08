@@ -29,9 +29,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/libs/editor-hooks"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/libs/editor-hooks"],
       "options": {
         "jestConfig": "libs/editor-hooks/jest.config.js"
       }

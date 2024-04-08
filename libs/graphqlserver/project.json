@@ -22,9 +22,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/libs/graphqlserver"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/libs/graphqlserver"],
       "options": {
         "jestConfig": "libs/graphqlserver/jest.config.js"
       }

@@ -16,9 +16,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/libs/doc-verbalizer"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/libs/doc-verbalizer"],
       "options": {
         "jestConfig": "libs/doc-verbalizer/jest.config.js"
       }

@@ -16,9 +16,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/libs/notebook-tabs"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/libs/notebook-tabs"],
       "options": {
         "jestConfig": "libs/notebook-tabs/jest.config.js"
       }

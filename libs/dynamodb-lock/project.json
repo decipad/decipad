@@ -16,9 +16,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/libs/dynamodb-lock"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/libs/dynamodb-lock"],
       "options": {
         "jestConfig": "libs/dynamodb-lock/jest.config.js"
       }

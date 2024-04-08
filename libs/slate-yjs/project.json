@@ -22,9 +22,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/libs/slate-yjs"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/libs/slate-yjs"],
       "options": {
         "jestConfig": "libs/slate-yjs/jest.config.js"
       }

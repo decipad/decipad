@@ -29,9 +29,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "coverage/libs/message-packer"
-      ],
+      "outputs": ["coverage/libs/message-packer"],
       "options": {
         "jestConfig": "libs/message-packer/jest.config.js"
       }

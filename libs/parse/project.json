@@ -7,18 +7,13 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": [
-          "libs/parse/**/*.ts",
-          "libs/parse/**/*.tsx"
-        ],
+        "lintFilePatterns": ["libs/parse/**/*.ts", "libs/parse/**/*.tsx"],
         "maxWarnings": 0
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/libs/parse"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/libs/parse"],
       "options": {
         "jestConfig": "libs/parse/jest.config.js"
       }

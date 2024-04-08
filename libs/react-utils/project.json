@@ -29,9 +29,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/libs/react-utils"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/libs/react-utils"],
       "options": {
         "jestConfig": "libs/react-utils/jest.config.js"
       }

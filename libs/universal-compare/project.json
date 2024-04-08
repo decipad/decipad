@@ -16,9 +16,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/libs/universal-compare"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/libs/universal-compare"],
       "options": {
         "jestConfig": "libs/universal-compare/jest.config.js"
       }

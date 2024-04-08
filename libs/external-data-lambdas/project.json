@@ -29,9 +29,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/libs/external-data-lambdas"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/libs/external-data-lambdas"],
       "options": {
         "jestConfig": "libs/external-data-lambdas/jest.config.js"
       }

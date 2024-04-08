@@ -29,9 +29,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/libs/routing"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/libs/routing"],
       "options": {
         "jestConfig": "libs/routing/jest.config.js"
       }

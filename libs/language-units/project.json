@@ -22,9 +22,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/libs/language-units"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/libs/language-units"],
       "options": {
         "jestConfig": "libs/language-units/jest.config.js"
       }
