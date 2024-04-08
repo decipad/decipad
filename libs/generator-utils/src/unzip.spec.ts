@@ -10,7 +10,9 @@ describe('generators unzip', () => {
     }
     const unzipped = unzip(gen(), 2);
     const [[gen1, gen2]] = await all(unzipped);
-    expect(await all(gen1)).toEqual([1, 2, 3]);
-    expect(await all(gen2)).toEqual(['a', 'b', 'c']);
+    expect(await Promise.all([all(gen1), all(gen2)])).toEqual([
+      [1, 2, 3],
+      ['a', 'b', 'c'],
+    ]);
   });
 });

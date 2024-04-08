@@ -1,24 +1,48 @@
 export const queuedGen = <T>() => {
   const queue: Array<T> = [];
   let done = false;
-  let signalP: (() => void) | undefined;
+  let signalCB: (() => void) | undefined;
+  let flushedCB: (() => void) | undefined;
 
-  const wait = () =>
-    new Promise<void>((resolve) => {
-      signalP = resolve;
+  const waitForSignal = () => {
+    const previousSignalCB = signalCB;
+    return new Promise<void>((resolve) => {
+      signalCB = resolve;
+    }).then(() => {
+      previousSignalCB?.();
+      signalCB = undefined;
     });
+  };
 
   const signal = () => {
-    if (signalP) {
-      signalP();
-      signalP = undefined;
+    if (signalCB) {
+      signalCB();
+      signalCB = undefined;
+    }
+  };
+
+  const waitForFlushed = () => {
+    const previousFlushedCB = flushedCB;
+    return new Promise<void>((resolve) => {
+      flushedCB = resolve;
+    }).then(() => {
+      previousFlushedCB?.();
+      flushedCB = undefined;
+    });
+  };
+
+  const signalFlushed = () => {
+    if (flushedCB) {
+      flushedCB();
+      flushedCB = undefined;
     }
   };
 
   return {
-    push: (value: T): void => {
+    push: (value: T): Promise<void> => {
       queue.push(value);
       signal();
+      return waitForFlushed();
     },
     end: () => {
       done = true;
@@ -30,11 +54,12 @@ export const queuedGen = <T>() => {
           const next = queue.shift() as T;
           yield next;
         }
+        signalFlushed();
         if (done) {
           return;
         }
         // eslint-disable-next-line no-await-in-loop
-        await wait();
+        await waitForSignal();
       }
     },
   };

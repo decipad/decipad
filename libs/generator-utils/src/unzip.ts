@@ -1,3 +1,4 @@
+/* eslint-disable no-await-in-loop */
 import { queuedGen } from './queuedGen';
 
 /* eslint-disable no-empty-function */
@@ -52,18 +53,19 @@ export async function* unzip(
   yield subGenerators.map((g) => g.gen());
 
   const iter = withIterator(gen);
-  // eslint-disable-next-line no-constant-condition
-  while (true) {
-    // eslint-disable-next-line no-await-in-loop
-    const values = await withNext(iter);
-    if (values.done) {
-      subGenerators.forEach((subgen) => {
-        subgen.end();
-      });
-      break;
+  (async () => {
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      const values = await withNext(iter);
+      if (values.done) {
+        subGenerators.forEach((subgen) => {
+          subgen.end();
+        });
+        break;
+      }
+      await Promise.all(
+        values.value.map((value, i) => subGenerators[i].push(value))
+      );
     }
-    values.value.forEach((value, i) => {
-      subGenerators[i].push(value);
-    });
-  }
+  })();
 }
