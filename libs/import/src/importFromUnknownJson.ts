@@ -65,7 +65,8 @@ const importFromArray = async (
           kind: 'string',
         },
       },
-      results.map((r) => r.value as Result.OneResult)
+      results.map((r) => r.value as Result.OneResult),
+      false
     ) as Result.Result;
   }
 
@@ -75,7 +76,8 @@ const importFromArray = async (
       indexedBy: null,
       cellType: results[0].type,
     },
-    results.map((r) => r.value as Result.OneResult)
+    results.map((r) => r.value as Result.OneResult),
+    false
   ) as Result.Result;
 };
 
@@ -127,7 +129,8 @@ const importTableFromObject = async (
       }),
       indexName: columnNames[0],
     },
-    value
+    value,
+    false
   );
 };
 
