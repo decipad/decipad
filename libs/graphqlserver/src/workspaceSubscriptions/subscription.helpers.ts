@@ -128,40 +128,6 @@ export const updateStripeIfNeeded = async (
         plan: workspacePlan,
       },
     });
-    // } else if (subs.seats && workspace?.isPremium) {
-    //   if (newQuantity < subs.seats) {
-    //     // nothing to do
-    //     return;
-    //   }
-
-    // const nrOfAdditionalSeats = newQuantity - subs.seats;
-    // const subscriptionItemId = subscription.items.data.find(
-    //   (si) => si.price.id === pricePerSeat.id
-    // )?.id;
-
-    // if (!subscriptionItemId) {
-    //   await stripe.subscriptionItems.create({
-    //     subscription: subs.id,
-    //     quantity: nrOfAdditionalSeats,
-    //   });
-    // } else {
-    //   await stripe.subscriptionItems.update(subscriptionItemId, {
-    //     quantity: nrOfAdditionalSeats,
-    //   });
-    // }
-
-    // if (nrOfAdditionalSeats > 0) {
-    //   await track(event, {
-    //     event: 'update Stripe subscription seats',
-    //     properties: {
-    //       stripeSubscriptionId: subscription.id,
-    //       previousQuantity: (nrOfAdditionalSeats - 1).toString(),
-    //       newQuantity: nrOfAdditionalSeats.toString(),
-    //       workspaceId,
-    //       plan: workspacePlan,
-    //     },
-    //   });
-    // }
   }
 };
 
