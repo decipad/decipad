@@ -76,3 +76,31 @@ describe('Inferring types', () => {
     });
   });
 });
+
+describe('single json values and infers correct type', () => {
+  it('parses strings', async () => {
+    await expect(importFromUnknownJson('hello', {})).resolves.toMatchObject({
+      type: {
+        kind: 'string',
+      },
+      value: 'hello',
+    });
+  });
+  it('parses numbers', async () => {
+    await expect(importFromUnknownJson('250', {})).resolves.toMatchObject({
+      type: {
+        kind: 'number',
+        unit: null,
+      },
+      value: '250',
+    });
+  });
+  it('parses booleans', async () => {
+    await expect(importFromUnknownJson('true', {})).resolves.toMatchObject({
+      type: {
+        kind: 'boolean',
+      },
+      value: true,
+    });
+  });
+});

@@ -7,7 +7,7 @@ import {
 } from '@decipad/remote-computer';
 import type { ColIndex, TableCellType } from '@decipad/editor-types';
 import { N } from '@decipad/number';
-import { columnNameFromIndex, inferNumber } from '@decipad/parse';
+import { columnNameFromIndex, inferBoolean, inferNumber } from '@decipad/parse';
 import stringify from 'json-stringify-safe';
 import type { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
@@ -224,6 +224,15 @@ const importSingleValue = async (
         value: Boolean(value),
       };
     case 'string': {
+      const inferredBoolean = inferBoolean(value);
+
+      if (inferredBoolean != null) {
+        return {
+          type: inferredBoolean.type,
+          value: Boolean(value.toLowerCase()),
+        };
+      }
+
       const inferredType = await inferNumber(getRemoteComputer(), value);
 
       if (inferredType == null) {
