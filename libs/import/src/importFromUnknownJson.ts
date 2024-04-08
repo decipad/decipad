@@ -1,4 +1,3 @@
-/* eslint-disable no-param-reassign */
 import type { Result } from '@decipad/remote-computer';
 import {
   isColumn,
@@ -167,13 +166,14 @@ const importSingleValueWithCohersion = async (
       };
     }
     case 'number': {
+      let newValue = value;
       if (typeof value === 'boolean') {
-        value = value ? '1' : '0';
+        newValue = value ? '1' : '0';
       }
 
       return {
         type: cohersion,
-        value: value.toString(),
+        value: newValue.toString(),
       };
     }
 
