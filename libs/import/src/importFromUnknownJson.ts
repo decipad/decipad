@@ -204,7 +204,7 @@ const importSingleValue = async (
           kind: 'number',
           unit: null,
         },
-        value: BigInt(value),
+        value: value.toString(),
       };
     case 'boolean':
       return {
