@@ -69,6 +69,9 @@ export class GeneratorTable implements TableValue {
       genFns,
       this.columnTypes.length
     );
+    if (generators.length !== this.columnTypes.length) {
+      throw new RuntimeError('Column count mismatch');
+    }
     return this.columnTypes.map((_, index) =>
       GeneratorColumn.fromGenerator(generators[index])
     );
@@ -80,8 +83,9 @@ export class GeneratorTable implements TableValue {
     return first(unzip(this.generateRows(), this.columnNames.length)).then(
       (colGens) =>
         colGens.map(
-          (colGen, index) => (start?: number, end?: number) =>
-            map(slice(colGen, start, end), mapFns[index])
+          (colGen, index) =>
+            (start = 0, end = Infinity) =>
+              map(slice(colGen, start, end), mapFns[index])
         )
     );
   }
@@ -96,7 +100,7 @@ export class GeneratorTable implements TableValue {
         if (!colGen) {
           throw new Error(`Column index ${index} out of bounds`);
         }
-        return (start?: number, end?: number) =>
+        return (start = 0, end = Infinity) =>
           map(slice(colGen, start, end), mapFn);
       }
     );
@@ -109,7 +113,7 @@ export class GeneratorTable implements TableValue {
       (colGens) =>
         colGens.map(
           (colGen): ResultGenerator =>
-            (start?: number, end?: number) =>
+            (start = 0, end = Infinity) =>
               slice(colGen, start, end)
         )
     );

@@ -105,11 +105,11 @@ describe('table join', () => {
     `);
   });
 
-  it.only('can join 2 tables', async () => {
+  it('can join 2 tables', async () => {
     const results = await evaluateForVariables(
       `
         Table1 = { a = [1, 2, 3], b = [true, false, true] }
-        Table2 = { a = [true, false, true], b = [1, 2, 4] }
+        Table2 = { a = ["A", "B", "C"], b = [1, 2, 4] }
         JoinResult = join(Table1.a == Table2.b)
       `,
       ['JoinResult'],
@@ -133,7 +133,7 @@ describe('table join', () => {
             "kind": "boolean",
           },
           Object {
-            "kind": "boolean",
+            "kind": "string",
           },
           Object {
             "kind": "number",
@@ -162,22 +162,14 @@ describe('table join', () => {
             "n": 2n,
             "s": 1n,
           },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 3n,
-            "s": 1n,
-          },
         ],
         Array [
           true,
           false,
-          true,
         ],
         Array [
-          true,
-          false,
-          true,
+          "A",
+          "B",
         ],
         Array [
           DeciNumber {
@@ -190,12 +182,6 @@ describe('table join', () => {
             "d": 1n,
             "infinite": false,
             "n": 2n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 4n,
             "s": 1n,
           },
         ],

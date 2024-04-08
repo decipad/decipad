@@ -5,6 +5,7 @@ import {
   fromGeneratorPromise,
   queuedGen,
   all,
+  zip,
 } from '@decipad/generator-utils';
 // eslint-disable-next-line no-restricted-imports
 import type { Result, Type } from '@decipad/language-types';
@@ -24,9 +25,7 @@ const validateRenderJoinedTableParams = (
   }
 };
 
-const toGen = async (
-  result: Result.OneResult
-): Promise<AsyncGenerator<Result.OneResult>> => {
+const toGen = (result: Result.OneResult): AsyncGenerator<Result.OneResult> => {
   if (Array.isArray(result)) {
     return from(result);
   }
@@ -48,21 +47,18 @@ const renderJoinedColumns = async (
 ): Promise<AsyncGenerator<Result.OneResult[]>> => {
   const [firstTable, ...restTables] = sourceTables;
 
-  const firstTableRows = await valueToGen(firstTable);
+  const firstTableColumnGens = (await all(valueToGen(firstTable))).map(toGen);
+  const firstTableRows = zip(...firstTableColumnGens);
   const conditionsGen = await toGen(conditions);
 
-  const { push: finalPush, gen, end } = queuedGen<Result.OneResult[]>();
-
-  const push = (value: Result.OneResult[], ctx: string) => {
-    console.log(`pushing value (${ctx})`, value);
-    return finalPush(value);
-  };
+  const { push, gen, end } = queuedGen<Result.OneResult[]>();
 
   (async () => {
     // eslint-disable-next-line no-constant-condition
     while (true) {
       const condition = await conditionsGen.next();
       if (condition.done) {
+        end();
         break;
       }
 
@@ -70,6 +66,7 @@ const renderJoinedColumns = async (
 
       const row = await firstTableRows.next();
       if (row.done) {
+        end();
         break;
       }
 
@@ -79,7 +76,7 @@ const renderJoinedColumns = async (
       }
 
       if (isFinalCondition) {
-        await push(await all(toGen(row.value)), 'final');
+        await push(await all(toGen(row.value)));
         continue;
       }
 
@@ -89,7 +86,7 @@ const renderJoinedColumns = async (
       );
 
       for await (const restRow of restColumnsGen) {
-        await push([...(await all(toGen(row.value))), ...restRow], 'rest');
+        await push([...(await all(toGen(row.value))), ...restRow]);
       }
     }
   })().catch((e) => {
@@ -106,9 +103,8 @@ export const joinedTable = async (
   targetColumnNames: string[],
   condition: Value.ColumnLikeValue
 ): Promise<Value.TableValue> => {
-  console.log('joinedTable', targetColumnNames);
   validateRenderJoinedTableParams(sourceTables, sourceTableTypes);
-  return Value.GeneratorTable.fromNamedColumns((start, end) => {
+  return Value.GeneratorTable.fromNamedColumns((start = 0, end = Infinity) => {
     const genP = condition.getData().then(async (conditionData) =>
       renderJoinedColumns(
         sourceTables.map((table) => getInstanceof(table, Value.Table)),
