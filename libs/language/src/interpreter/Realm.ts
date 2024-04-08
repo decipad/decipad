@@ -1,4 +1,4 @@
-import { type PromiseOrType, getDefined, zip } from '@decipad/utils';
+import { type PromiseOrType, getDefined, zip, identity } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { type AST, type ContextUtils, Value } from '@decipad/language-types';
 import type { ExternalDataMap, Context } from '..';
@@ -90,6 +90,7 @@ export class Realm implements TRealm {
 
   get utils(): ContextUtils {
     return {
+      retrieveHumanVariableNameByGlobalVariableName: identity,
       ...this.inferContext.utils,
       simpleExpressionEvaluate: async (s: AST.Statement) =>
         simpleExpressionEvaluate(this, s),

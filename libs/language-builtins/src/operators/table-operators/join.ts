@@ -36,7 +36,7 @@ const gatherSourceTables = async (
   return unique(sourceTables);
 };
 
-const concatTableTypes = (tables: Type[]): Type =>
+const concatTableTypes = (tables: Type[], utils: BuiltinContextUtils): Type =>
   tables.reduce((resultTable, sourceTable) =>
     sourceTable.errorCause
       ? sourceTable
@@ -46,7 +46,10 @@ const concatTableTypes = (tables: Type[]): Type =>
           );
           table.columnNames = getDefined(table.columnNames).concat(
             getDefined(sourceTable.columnNames).map(
-              (name) => `${sourceTable.indexName}_${name}`
+              (name) =>
+                `${utils.retrieveHumanVariableNameByGlobalVariableName(
+                  sourceTable.indexName ?? ''
+                )}_${name}`
             )
           );
         })
@@ -63,7 +66,7 @@ export const joinFunctorNoAutomap: FullBuiltinSpec['functorNoAutomap'] = async (
       (await conditionType.reducedToLowest()).isScalar('boolean')
     )
   ).mapType(async () =>
-    concatTableTypes(await gatherSourceTables(conditionType, utils))
+    concatTableTypes(await gatherSourceTables(conditionType, utils), utils)
   );
 
 export const joinValuesNoAutomap: FullBuiltinSpec['fnValuesNoAutomap'] = async (
@@ -81,7 +84,7 @@ export const joinValuesNoAutomap: FullBuiltinSpec['fnValuesNoAutomap'] = async (
     )
   );
 
-  const resultTableType = concatTableTypes(sourceTableTypes);
+  const resultTableType = concatTableTypes(sourceTableTypes, utils);
   const resultColumnNames = getDefined(resultTableType.columnNames);
 
   return joinedTable(

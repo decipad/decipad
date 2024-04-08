@@ -13,6 +13,7 @@ import { getStatementsToEvict } from '../caching/getStatementsToEvict';
 import type { ComputerProgram, IdentifiedResult } from '../types';
 import { getDefinedSymbol, getStatementFromProgram } from '../utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
+import type { ComputerStats } from './computerStats';
 import { createComputerStats } from './computerStats';
 import type { ReadOnlyVarNameToBlockMap } from '../internalTypes';
 
@@ -22,12 +23,20 @@ export type CacheContents = {
 };
 
 export class ComputationRealm {
-  inferContext = makeInferContext();
-  interpreterRealm = new Realm(this.inferContext);
+  inferContext: language.Context;
+  interpreterRealm: Realm;
   locCache = new Map<string, CacheContents>();
   errorLocs = new Set<string>();
   epoch = 0n;
-  stats = createComputerStats(this.inferContext, this.interpreterRealm);
+  stats: ComputerStats;
+
+  constructor(contextUtils: Partial<language.ContextUtils> = {}) {
+    this.inferContext = makeInferContext({
+      contextUtils,
+    });
+    this.interpreterRealm = new Realm(this.inferContext);
+    this.stats = createComputerStats(this.inferContext, this.interpreterRealm);
+  }
 
   setExternalData(externalData: language.ExternalDataMap) {
     this.interpreterRealm.externalData = externalData;
