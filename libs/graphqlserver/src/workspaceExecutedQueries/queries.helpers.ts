@@ -35,8 +35,8 @@ export const incrementQueryCount = async (
     id: workspaceId,
   });
   const maxCreditsPerPlan = workspace.isPremium
-    ? limits().maxCredits.pro
-    : limits().maxCredits.free;
+    ? limits().maxQueries.pro
+    : limits().maxQueries.free;
 
   if (!executedQuery) {
     const execQuery = {
