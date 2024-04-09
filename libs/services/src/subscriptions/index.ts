@@ -195,6 +195,8 @@ const metadataValidator = z.object({
   seats: nonNegativeString,
   storage: nonNegativeString,
   queries: nonNegativeString,
+  readers: nonNegativeString,
+  editors: nonNegativeString,
 });
 
 type StripeOptions = {
@@ -270,6 +272,9 @@ export async function createWorkspaceSubscription({
     paymentStatus: payment_status,
     credits: validMetadata.credits,
     queries: validMetadata.queries,
+    // TODO: remove this field - deprecated
+    editors: validMetadata.editors,
+    readers: validMetadata.readers,
     seats: validMetadata.seats,
     storage: validMetadata.storage,
     email,
