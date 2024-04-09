@@ -1,11 +1,10 @@
 /* eslint-disable no-console */
 import type { ClientEvent } from '@decipad/client-events';
-import { ClientEventsContext } from '@decipad/client-events';
+import { ClientEventsContext, useAnalytics } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import * as Sentry from '@sentry/react';
-import { useAnalytics } from '../../hooks/useAnalytics';
 
 const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
   children,
