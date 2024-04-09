@@ -1,0 +1,9 @@
+mutation AttachFileToNotebook($handle: ID!) {
+  attachFileToPad(handle: $handle) {
+    url
+  }
+}
+
+mutation RemoveFileFromNotebook($attachmentId: ID!) {
+  removeAttachmentFromPad(attachmentId: $attachmentId)
+}
