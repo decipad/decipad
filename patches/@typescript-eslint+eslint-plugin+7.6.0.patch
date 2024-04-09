@@ -1,5 +1,5 @@
 diff --git a/node_modules/@typescript-eslint/eslint-plugin/dist/rules/consistent-type-imports.js b/node_modules/@typescript-eslint/eslint-plugin/dist/rules/consistent-type-imports.js
-index 67bbcbd..84315f1 100644
+index 67bbcbd..3f677eb 100644
 --- a/node_modules/@typescript-eslint/eslint-plugin/dist/rules/consistent-type-imports.js
 +++ b/node_modules/@typescript-eslint/eslint-plugin/dist/rules/consistent-type-imports.js
 @@ -263,7 +263,7 @@ exports.default = (0, util_1.createRule)({
