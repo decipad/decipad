@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 import type { ClientEvent } from '@decipad/client-events';
-import { ClientEventsContext, getAnalytics } from '@decipad/client-events';
+import { ClientEventsContext, useAnalytics } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
@@ -9,7 +9,7 @@ import * as Sentry from '@sentry/react';
 const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const analytics = getAnalytics();
+  const analytics = useAnalytics();
   const { data: session } = useSession();
   const [userId, setUserId] = useState<string | undefined>();
   const [userEmail, setUserEmail] = useState<string | undefined>();
@@ -25,10 +25,8 @@ const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
       setUserId(session.user.id);
       setUserEmail(session.user.email);
       console.debug('analytics: identifying user with id', userId);
-      analytics.then(({ identify }) => {
-        identify(userId, {
-          email: userEmail,
-        });
+      analytics.identify(userId, {
+        email: userEmail,
       });
     }
   }, [analytics, session, userId, userEmail]);
@@ -48,8 +46,8 @@ const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
 const ClientEventsAnalytics: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
+  const analytics = useAnalytics();
   const handleClientEvent = async (clientEvent: ClientEvent) => {
-    const [analytics] = await getAnalytics();
     if (!analytics) {
       return;
     }

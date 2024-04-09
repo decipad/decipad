@@ -4,8 +4,8 @@ import {
   EmbeddedCheckout,
   EmbeddedCheckoutProvider,
 } from '@stripe/react-stripe-js';
-import { env } from '@decipad/utils';
 import { loadStripe } from '@stripe/stripe-js';
+import { env } from '@decipad/frontend-env';
 
 interface SubscriptionPaymentProps {
   clientSecret: string;
