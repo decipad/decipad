@@ -1,4 +1,5 @@
 import { maybeBackup } from './backup';
+import { checkAttachments } from './checkAttachments';
 import { compact } from './compact';
 import { maybeRemoveOldBackups } from './removeOldBackups';
 // import { maybeUpdateSearchIndex } from './searchIndex';
@@ -40,6 +41,7 @@ export const notebookMaintenance = async (resourceId: string) => {
     await maybeBackup(notebookId);
     await compact(resourceId);
     await maybeRemoveOldBackups(notebookId);
+    await checkAttachments(notebookId);
     // await maybeUpdateSearchIndex(notebookId);
   } finally {
     console.log(
