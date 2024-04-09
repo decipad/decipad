@@ -78,26 +78,30 @@ export function Select<T extends string>({
             </button>
           }
         >
-          {clear && (
-            <MenuItem
-              itemAlignment="left"
-              selected={value == null}
-              key="clear"
-              onSelect={() => onChange(undefined)}
-            >
-              <span css={itemStyles}>Reset</span>
-            </MenuItem>
-          )}
-          {options.map((text, index) => (
-            <MenuItem
-              itemAlignment="left"
-              selected={value === text}
-              key={index}
-              onSelect={() => onChange(text)}
-            >
-              <span css={itemStyles}>{text}</span>
-            </MenuItem>
-          ))}
+          {opened ? (
+            <>
+              {clear && (
+                <MenuItem
+                  itemAlignment="left"
+                  selected={value == null}
+                  key="clear"
+                  onSelect={() => onChange(undefined)}
+                >
+                  <span css={itemStyles}>Reset</span>
+                </MenuItem>
+              )}
+              {options.map((text, index) => (
+                <MenuItem
+                  itemAlignment="left"
+                  selected={value === text}
+                  key={index}
+                  onSelect={() => onChange(text)}
+                >
+                  <span css={itemStyles}>{text}</span>
+                </MenuItem>
+              ))}
+            </>
+          ) : null}
         </MenuList>
       </div>
     </div>
