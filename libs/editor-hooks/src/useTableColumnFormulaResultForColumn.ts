@@ -35,17 +35,18 @@ export function useTableColumnFormulaResultForColumn(
   colIndex?: number
 ): Result.Result<'materialized-column'> | undefined {
   const tableResult = useEditorTableResultContext();
-  const memo = useMemo(
-    async () =>
-      isTableResult(tableResult)
-        ? getColumnResult(
-            tableResult as Result.Result<'table' | 'materialized-table'>,
-            colIndex
-          )
-        : undefined,
-    [colIndex, tableResult]
-  ) as Promise<Result.Result<'materialized-column'>> | undefined;
-  return useResolved(memo);
+  return useResolved(
+    useMemo(
+      async () =>
+        isTableResult(tableResult)
+          ? getColumnResult(
+              tableResult as Result.Result<'table' | 'materialized-table'>,
+              colIndex
+            )
+          : undefined,
+      [colIndex, tableResult]
+    ) as Promise<Result.Result<'materialized-column'>> | undefined
+  );
 }
 
 const findFormulaCoordinates = (
