@@ -304,7 +304,7 @@ export const WorkspaceNavigation = ({
               <Templates />
             </Styled.IconWrapper>
             <Styled.TextWrapper>
-              Templates <ArrowDiagonalTopRight />
+              Templates <ArrowDiagonalTopRight size={10} />
             </Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
@@ -315,7 +315,7 @@ export const WorkspaceNavigation = ({
               <Docs />
             </Styled.IconWrapper>
             <Styled.TextWrapper>
-              Docs & Examples <ArrowDiagonalTopRight />
+              Docs & Examples <ArrowDiagonalTopRight size={16} />
             </Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
