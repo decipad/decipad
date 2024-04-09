@@ -29,4 +29,3 @@ export const ClientEventsContext = createContext<ClientEventContextType>(noop);
 
 export * from './getAnalytics';
 export * from './action';
-export * from './useAnalytics';

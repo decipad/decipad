@@ -61,9 +61,6 @@
     },
     {
       "path": "../../libs/editor-ai-assistant"
-    },
-    {
-      "path": "../../libs/frontend-env"
     }
   ]
 }

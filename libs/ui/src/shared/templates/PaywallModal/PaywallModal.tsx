@@ -29,7 +29,7 @@ import { useUserId } from './useUserId';
 import { useToast } from '@decipad/toast';
 import { PaymentAnalyticsProps, getLatestWorkspace } from './helpers';
 import { useAiUsage } from '@decipad/react-contexts';
-import { useAnalytics } from '@decipad/client-events';
+import { getAnalytics } from '@decipad/client-events';
 import { useNavigate } from 'react-router-dom';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
@@ -81,37 +81,39 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const [isPollingData, setIsPollingData] = useState(false);
   const [intervalId, setIntervalId] = useState<NodeJS.Timer | null>(null);
 
-  const analytics = useAnalytics();
-
   const trackAnalytics = useCallback(
     ({ planName, planKey }: PaymentAnalyticsProps) => {
       if (paymentStatus === 'success') {
-        analytics?.track('Purchase', {
-          category: 'Subscription',
-          subCategory: 'Plan',
-          resource: {
-            type: 'workspace',
-            id: workspaceId,
-          },
-          plan: planName,
-        });
+        getAnalytics().then(({ track }) =>
+          track('Purchase', {
+            category: 'Subscription',
+            subCategory: 'Plan',
+            resource: {
+              type: 'workspace',
+              id: workspaceId,
+            },
+            plan: planName,
+          })
+        );
       } else {
-        analytics?.track('Purchase', {
-          category: 'Subscription',
-          subCategory: 'Plan',
-          resource: {
-            type: 'workspace',
-            id: workspaceId,
-          },
-          plan: planName,
-          error: {
-            code: 'Stripe checkout error',
-            message: `Check error message on Stripe dashboard for plan: ${planKey}`,
-          },
-        });
+        getAnalytics().then(({ track }) =>
+          track('Purchase', {
+            category: 'Subscription',
+            subCategory: 'Plan',
+            resource: {
+              type: 'workspace',
+              id: workspaceId,
+            },
+            plan: planName,
+            error: {
+              code: 'Stripe checkout error',
+              message: `Check error message on Stripe dashboard for plan: ${planKey}`,
+            },
+          })
+        );
       }
     },
-    [analytics, paymentStatus, workspaceId]
+    [paymentStatus, workspaceId]
   );
 
   const selectPlanInfo = useMemo(() => {

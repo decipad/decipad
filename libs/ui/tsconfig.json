@@ -69,9 +69,6 @@
     },
     {
       "path": "../import"
-    },
-    {
-      "path": "../frontend-env"
     }
   ]
 }

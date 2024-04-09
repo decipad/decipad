@@ -13,12 +13,6 @@
     },
     {
       "path": "../support"
-    },
-    {
-      "path": "../frontend-env"
-    },
-    {
-      "path": "../react-utils"
     }
   ]
 }

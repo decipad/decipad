@@ -1,14 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { useLocation, useNavigate } from 'react-router-dom';
 import { ClientEventsContext } from '@decipad/client-events';
-import { type FC, useContext, useMemo, useState } from 'react';
 import {
   CreateSectionMutation,
   ShallowWorkspaceFragment,
 } from '@decipad/graphql-client';
 import { docs, workspaces } from '@decipad/routing';
-import { env } from '@decipad/frontend-env';
-import { OpaqueColor } from '@decipad/utils';
+import { FC, useContext, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Archive,
   ArrowDiagonalTopRight,
@@ -27,6 +25,7 @@ import {
 } from '../../../icons';
 import { MenuItem, MenuList } from '../../../shared';
 
+import { OpaqueColor, env } from '@decipad/utils';
 import { hexToOpaqueColor, opaqueColorToHex } from '../../../primitives';
 import {
   AvailableSwatchColor,
