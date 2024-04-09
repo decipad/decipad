@@ -9,6 +9,8 @@ import { getDefined } from '@decipad/utils';
 // for now its not a problem though
 const MAX_ITEMS = 10000;
 
+const MEGABYTE = 1_000_000;
+
 export class StorageTracker implements ResourceTracker {
   async getUsage(workspaceId: string): Promise<number> {
     const data = await tables();
@@ -36,7 +38,7 @@ export class StorageTracker implements ResourceTracker {
 
     const totalAttachmentsSizes = padAttachmentSizes.reduce((n, c) => n + c, 0);
 
-    return totalAttachmentsSizes;
+    return totalAttachmentsSizes / MEGABYTE;
   }
 
   async getLimit(workspaceId: string): Promise<number> {

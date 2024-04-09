@@ -70,3 +70,19 @@ export async function upsertResourceUsage(
 
   await incrementTableField(data.resourceusages, key, CONSUMPTION, consumption);
 }
+
+export async function resetQueryCount(workspaceId: string): Promise<void> {
+  const data = await tables();
+
+  const queryExecutionRecord = await data.workspacexecutedqueries.get({
+    id: workspaceId,
+  });
+
+  if (queryExecutionRecord) {
+    await data.workspacexecutedqueries.put({
+      ...queryExecutionRecord,
+      query_reset_date: timestamp(),
+      queryCount: 0,
+    });
+  }
+}

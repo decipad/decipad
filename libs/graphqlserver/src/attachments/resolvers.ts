@@ -110,7 +110,7 @@ const resolvers: Resolvers = {
       const wsPlan = await subscriptions.getWsSubscription(workspaceId);
       const isPremium = await subscriptions.isPremiumWorkspace(workspaceId);
 
-      const storageMegabytesUsed = await resourceusage.getStorageUsage(
+      const storageMegabytesUsed = await resourceusage.storage.getUsage(
         workspaceId
       );
 
@@ -141,12 +141,6 @@ const resolvers: Resolvers = {
 
       await data.fileattachments.create(newFileAttachment);
       await data.futurefileattachments.delete({ id: handle });
-
-      await resourceusage.upsertStorage(
-        workspaceId,
-        'files',
-        filesizeMegabytes
-      );
 
       return {
         id: newFileAttachment.id,

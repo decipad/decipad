@@ -11,7 +11,6 @@ import handle from '../handle';
 import tables from '@decipad/tables';
 
 const notebooks = resource('notebook');
-const MEGABYTE = 1_000_000;
 
 exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   const [{ user }] = await expectAuthenticated(event);
@@ -37,8 +36,7 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
     throw new Error('WorkspaceID doesnt exist on this notebook, cannot attach');
   }
 
-  const hasReachedLimit = await resourceusage.hasReachedLimit(
-    'storage',
+  const hasReachedLimit = await resourceusage.storage.hasReachedLimit(
     workspaceId
   );
 
@@ -50,12 +48,6 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
     headers: event.headers,
     body: event.body,
   });
-
-  await resourceusage.upsertStorage(
-    workspaceId,
-    'images',
-    attachment.filesize / MEGABYTE
-  );
 
   return {
     statusCode: 200,

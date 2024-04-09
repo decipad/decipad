@@ -1,5 +1,6 @@
 import type {
   AiFields,
+  ResourceConsumer,
   ResourceUsageHistoryRecord,
   ResourceUsageRecord,
 } from '@decipad/backendtypes';
@@ -326,4 +327,30 @@ export async function getPreviousAiUsageRecord(
       },
     })
   ).Items;
+}
+
+/**
+ * @returns the AI usage as a tuple: [PromptTokensUsed, CompletionTokensUsed]
+ */
+export async function getAiTokens(
+  consumer: ResourceConsumer,
+  consumerId: string
+): Promise<[number, number]> {
+  const promptKey = getKey(
+    `openai/gpt-4-1106-preview/promptTokensUsed/${consumer}`,
+    consumerId
+  );
+  const completionKey = getKey(
+    `openai/gpt-4-1106-preview/completionTokensUsed/${consumer}`,
+    consumerId
+  );
+
+  // Using `then`, so we dont have to await here, and then await where `getAiTokens` is called
+  // Smol improvement, but still.
+  const [prompt, completion] = await getResourceUsageRecords(
+    promptKey,
+    completionKey
+  );
+
+  return [prompt?.consumption ?? 0, completion?.consumption ?? 0];
 }
