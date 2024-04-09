@@ -11,7 +11,7 @@ import {
   useLocation,
   useNavigationType,
 } from 'react-router-dom';
-import { env } from '@decipad/utils';
+import { env } from '@decipad/frontend-env';
 
 const sentryDsn = env.VITE_SENTRY_DSN;
 

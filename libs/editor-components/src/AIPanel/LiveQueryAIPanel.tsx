@@ -1,4 +1,4 @@
-import { getAnalytics } from '@decipad/client-events';
+import { useAnalytics } from '@decipad/client-events';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { UpgradePlanWarning, p13Regular } from '@decipad/ui';
@@ -62,11 +62,11 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
     });
   }, [workspaceInfo.id, updateQueryExecCount]);
 
+  const analytics = useAnalytics();
+
   const handleSubmit = useCallback(async () => {
     const promptText = prompt.prompt;
-    getAnalytics().then(({ track }) => {
-      track('submit AI live query', { promptText });
-    });
+    analytics?.track('submit AI live query', { promptText });
     const result = await updateQueryExecutionCount();
     const newExecutedQueryData = result.data?.incrementQueryCount;
     const errors = result.error?.graphQLErrors;
@@ -85,12 +85,13 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
       setMaxQueryExecution(true);
     }
   }, [
-    fetch,
-    prompt,
-    setCurrentWorkspaceInfo,
+    prompt.prompt,
+    analytics,
     updateQueryExecutionCount,
-    workspaceInfo,
+    fetch,
     id,
+    setCurrentWorkspaceInfo,
+    workspaceInfo,
   ]);
   const makeUseOfSuggestion = useCallback(
     (s: string) => {

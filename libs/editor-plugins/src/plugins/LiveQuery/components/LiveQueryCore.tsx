@@ -1,4 +1,8 @@
-import { getAnalytics } from '@decipad/client-events';
+import { css } from '@emotion/react';
+import { setNodes } from '@udecode/plate-common';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { useLiveQuery } from '../hooks/useLiveQuery';
+import { useAnalytics } from '@decipad/client-events';
 import { Result } from '@decipad/remote-computer';
 import { useNodePath } from '@decipad/editor-hooks';
 import {
@@ -22,10 +26,6 @@ import {
   transparency,
   UpgradePlanWarningTooltip,
 } from '@decipad/ui';
-import { css } from '@emotion/react';
-import { setNodes } from '@udecode/plate-common';
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
-import { useLiveQuery } from '../hooks/useLiveQuery';
 
 export interface LiveConnectionCoreProps {
   element: LiveQueryElement;
@@ -136,8 +136,10 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
     runQuery();
   }, [element, runQuery, store]);
 
+  const analytics = useAnalytics();
+
   const onRunQuery = async () => {
-    getAnalytics().then(({ track }) => track('run live query', { prompt }));
+    analytics?.track('run live query', { prompt });
     const result = await updateQueryExecutionCount();
     const newExecutedQueryData = result.data?.incrementQueryCount;
     const errors = result.error?.graphQLErrors;
