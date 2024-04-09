@@ -32,6 +32,7 @@
     "graphqlresource",
     "graphqlserver",
     "groupable",
+    "immat",
     "indexeddb",
     "jsonify",
     "jsurl",
