@@ -5,13 +5,7 @@ import type {
 } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { PlateElement, withHOC } from '@udecode/plate-common';
-import {
-  useCallback,
-  type ComponentProps,
-  type FC,
-  type ReactNode,
-  useMemo,
-} from 'react';
+import type { ComponentProps, FC, ReactNode } from 'react';
 import type { DraggableBlock } from '@decipad/ui';
 import { cn, componentCssVars, cssVar, p14Regular } from '@decipad/ui';
 import { MediaPopover } from './media-popover';
@@ -27,13 +21,7 @@ import {
   ResizeHandle,
 } from './resizable';
 import { Caption, CaptionTextarea } from './caption';
-import { assertElementType } from '@decipad/editor-utils';
-import {
-  useGetNotebookByIdQuery,
-  useRemoveFileFromNotebookMutation,
-} from '@decipad/graphql-client';
-import { useRouteParams } from 'typesafe-routes/react-router';
-import { notebooks } from '@decipad/routing';
+import { assertElementType, useDeleteAttachment } from '@decipad/editor-utils';
 
 export const draggableStyles = css({
   paddingTop: 8,
@@ -73,33 +61,6 @@ type ImageComponent = PlateComponent<{
   onDrop?: any;
 }>;
 
-type UseDeleteImage = (_url: string) => { onDeleteImage: () => void };
-
-const useDeleteImage: UseDeleteImage = (url) => {
-  const { notebook } = useRouteParams(notebooks({}).notebook);
-
-  const [{ data }] = useGetNotebookByIdQuery({
-    variables: { id: notebook.id },
-  });
-
-  const [, removeAttachment] = useRemoveFileFromNotebookMutation();
-
-  const attachment = useMemo(
-    () => data?.getPadById?.attachments.find((a) => a.url === url),
-    [data?.getPadById?.attachments, url]
-  );
-
-  const onDeleteImage = useCallback(() => {
-    if (attachment == null) {
-      throw new Error('Cannot find attachment');
-    }
-
-    removeAttachment({ attachmentId: attachment.id });
-  }, [attachment, removeAttachment]);
-
-  return { onDeleteImage };
-};
-
 export const ImageElement: ImageComponent = withHOC(
   ResizableProvider,
   ({
@@ -118,7 +79,7 @@ export const ImageElement: ImageComponent = withHOC(
     const width = useResizableStore().get.width();
     const isSelected = !readOnly && focused && selected;
 
-    const { onDeleteImage } = useDeleteImage(element.url);
+    const { onDeleteImage } = useDeleteAttachment(element.url);
 
     return (
       <MediaPopover pluginKey={ELEMENT_IMAGE} onDelete={onDeleteImage}>
