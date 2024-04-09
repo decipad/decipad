@@ -48,10 +48,7 @@ test('AI Usage', (ctx) => {
   });
 
   it('returns correct limits for workspace', async () => {
-    await expect(ai.getLimit(workspace.id)).resolves.toMatchObject({
-      openai: 50,
-      storage: 10,
-    });
+    await expect(ai.getLimit(workspace.id)).resolves.toBe(50);
   });
 
   it('returns correct usage after inserting', async () => {
@@ -117,10 +114,10 @@ test('AI Usage', (ctx) => {
     await ai.upsertExtra(secondWorkspace.id, 50);
     await ai.upsertExtra(secondWorkspace.id, 25);
 
-    await expect(ai.getLimit(secondWorkspace.id)).resolves.toMatchObject({
-      openai: 50 + 50 + 25,
-      openaiExtraCredits: 75,
-    });
+    await expect(ai.getLimit(secondWorkspace.id)).resolves.toBe(50 + 50 + 25);
+    await expect(ai.getRemainingExtraCredits(secondWorkspace.id)).resolves.toBe(
+      75
+    );
 
     await expect(ai.getUsage(secondWorkspace.id)).resolves.toBe(0);
   });
