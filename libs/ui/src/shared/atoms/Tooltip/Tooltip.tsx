@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { useCanUseDom } from '@decipad/react-utils';
+import { useCanUseDom, useIsHovering } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css, SerializedStyles } from '@emotion/react';
 import {
@@ -116,6 +116,14 @@ export const Tooltip = ({
     [onClick, stopClickPropagation]
   );
 
+  const canUseDom = useCanUseDom();
+
+  const { isHovering, ...hoverHandlers } = useIsHovering();
+
+  if (!isHovering && !open) {
+    return <span {...hoverHandlers}>{trigger}</span>;
+  }
+
   const content = (
     <Content
       side={side}
@@ -165,8 +173,8 @@ export const Tooltip = ({
       >
         {trigger}
       </Trigger>
-      {useCanUseDom() && usePortal && <Portal>{content}</Portal>}
-      {useCanUseDom() && !usePortal && content}
+      {canUseDom && usePortal && <Portal>{content}</Portal>}
+      {canUseDom && !usePortal && content}
     </Root>
   );
 };
