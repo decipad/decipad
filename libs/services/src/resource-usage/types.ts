@@ -1,17 +1,25 @@
-export interface ResourceTracker<TFields extends string, TUsage> {
+export interface WithReset {
+  reset: (workspaceId: string) => Promise<void>;
+}
+
+export interface WithExtraCredits {
+  getRemainingExtraCredits: (workspaceId: string) => Promise<number>;
+}
+
+export interface ResourceTracker {
   getUsage: (workspaceId: string) => Promise<number>;
+
+  getLimit: (workspaceId: string) => Promise<number>;
+  hasReachedLimit: (workspaceId: string) => Promise<boolean>;
+}
+
+interface ResourceTrackerInserter<TFields extends string, TUsage>
+  extends ResourceTracker {
   upsert: (
     workspaceId: string,
     field: TFields,
     consumption: number
   ) => Promise<void>;
-
-  getLimit: (workspaceId: string) => Promise<number>;
-  hasReachedLimit: (workspaceId: string) => Promise<boolean>;
-
-  getRemainingExtraCredits: (workspaceId: string) => Promise<number>;
-
-  reset: (workspaceId: string) => Promise<void>;
 
   updateWorkspaceAndUser: (props: {
     workspaceId: string;
@@ -19,3 +27,8 @@ export interface ResourceTracker<TFields extends string, TUsage> {
     usage?: TUsage;
   }) => Promise<void>;
 }
+
+export type ResourceTrackerInserterWithCreditsAndReset<
+  TFields extends string,
+  TUsage
+> = ResourceTrackerInserter<TFields, TUsage> & WithExtraCredits & WithReset;

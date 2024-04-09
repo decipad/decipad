@@ -3,7 +3,7 @@ import type {
   ResourceUsageHistoryRecord,
   ResourceUsageRecord,
 } from '@decipad/backendtypes';
-import type { ResourceTracker } from './types';
+import type { ResourceTrackerInserterWithCreditsAndReset } from './types';
 import {
   CONSUMPTION,
   ORIGINAL_AMOUNT,
@@ -22,7 +22,8 @@ import { nanoid } from 'nanoid';
 import type { CompletionUsage } from 'openai/resources';
 
 export class AiResourceTracker
-  implements ResourceTracker<AiFields, CompletionUsage>
+  implements
+    ResourceTrackerInserterWithCreditsAndReset<AiFields, CompletionUsage>
 {
   private getExtraAiRecord(
     workspaceId: string
@@ -270,7 +271,10 @@ export class AiResourceTracker
     userId,
     usage,
   }: Parameters<
-    ResourceTracker<AiFields, CompletionUsage>['updateWorkspaceAndUser']
+    ResourceTrackerInserterWithCreditsAndReset<
+      AiFields,
+      CompletionUsage
+    >['updateWorkspaceAndUser']
   >[0]): Promise<void> {
     const updates: Array<Promise<unknown>> = [];
 
