@@ -368,7 +368,7 @@
     "storybook-dark-mode": "4.0.0",
     "stream-browserify": "3.0.0",
     "strip-markdown": "^6.0.0",
-    "stripe": "^13.10.0",
+    "stripe": "^14.25.0",
     "tailwind-merge": "^2.2.1",
     "tedious": "^17.0.0",
     "tiny-invariant": "1.3.1",
