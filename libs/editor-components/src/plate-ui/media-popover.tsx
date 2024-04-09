@@ -46,8 +46,6 @@ export const MediaPopover = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
-  // const [, bruh] = useRemoveFileFromNotebookMutation();
-
   const element = useElement();
   const { props: buttonProps } = useRemoveNodeButton({ element });
 
