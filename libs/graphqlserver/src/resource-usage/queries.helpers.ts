@@ -101,7 +101,7 @@ export const updateExtraAiAllowance = async (
     },
   });
 
-  await resourceusage.insertExtraAi(workspaceId, credits);
+  await resourceusage.ai.upsertExtra(workspaceId, credits);
 
   return {
     newQuotaLimit: credits,

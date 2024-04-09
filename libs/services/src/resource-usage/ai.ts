@@ -1,4 +1,8 @@
-import type { AiFields, ResourceUsageRecord } from '@decipad/backendtypes';
+import type {
+  AiFields,
+  ResourceUsageHistoryRecord,
+  ResourceUsageRecord,
+} from '@decipad/backendtypes';
 import type { ResourceTracker } from './types';
 import {
   CONSUMPTION,
@@ -297,4 +301,25 @@ export class AiResourceTracker
 
     await Promise.all(updates);
   }
+}
+
+/**
+ * Retrieves a workspace's previous usage records.
+ *
+ * @returns Map<Timestamp of last usage -> Usage Record>
+ */
+export async function getPreviousAiUsageRecord(
+  workspaceId: string
+): Promise<Array<ResourceUsageHistoryRecord>> {
+  const data = await tables();
+
+  return (
+    await data.resourceusagehistory.query({
+      IndexName: 'byResource',
+      KeyConditionExpression: 'resource_uri = :resource_uri',
+      ExpressionAttributeValues: {
+        ':resource_uri': getResourceUri(workspaceId),
+      },
+    })
+  ).Items;
 }
