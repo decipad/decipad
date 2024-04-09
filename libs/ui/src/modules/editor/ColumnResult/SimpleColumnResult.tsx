@@ -36,7 +36,7 @@ export const SimpleColumnResult: FC<CodeResultProps<'materialized-column'>> = ({
   element,
 }) => {
   const { page, valuesForPage, setPage } = useSimplePagination({
-    all: useMaterializedResult(value),
+    all: useMaterializedResult(value) as Result.OneResult[] | undefined,
     maxRowsPerPage: MAX_CELLS_PER_PAGE,
   });
 

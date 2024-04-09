@@ -1,16 +1,14 @@
-import { Result, materializeOneResult } from '@decipad/remote-computer';
+import { materializeOneResult, type Result } from '@decipad/remote-computer';
+import type { PromiseOrType } from '@decipad/utils';
 import { useResolved } from '@decipad/react-utils';
 import { useMemo } from 'react';
 
 export const useMaterializedResult = <TResult extends Result.OneResult>(
-  result: TResult | null
-): TResult | undefined => {
-  return useResolved(
+  result: PromiseOrType<TResult> | undefined | null
+): Result.OneResult | undefined =>
+  useResolved<Result.OneResult>(
     useMemo(
-      // result `false` is ok, we support booleans in our language
-      // this is for typecheck
       () => (result != null ? materializeOneResult(result) : undefined),
       [result]
     )
-  ) as TResult | undefined;
-};
+  );
