@@ -1,9 +1,9 @@
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import type { PadRecord, WorkspaceRecord } from '@decipad/backendtypes';
 import { create } from '../../../libs/services/src/workspaces/create';
-import { create as createNotebook } from '../../../libs/services/src/notebooks';
+import { create as createNotebook } from '../../../libs/services/src/notebooks/create';
 import { storage } from '../../../libs/services/src/resource-usage';
-import { notebookMaintenance } from '@decipad/notebook-maintenance';
+import { notebookMaintenance } from '../../../libs/notebook-maintenance/src/index';
 import { getDefined } from '@decipad/utils';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
@@ -114,6 +114,32 @@ test('Storage Usage', (ctx) => {
 
     const doc = new Y.Doc();
     const sharedType = doc.getArray();
+
+    applySlateOps(
+      sharedType as any,
+      [
+        {
+          type: 'insert_node',
+          path: [0],
+          node: {
+            id: '1',
+            type: 'title',
+            children: [{ text: 'title' }],
+          } satisfies TitleElement,
+        },
+        {
+          type: 'insert_node',
+          path: [1],
+          node: {
+            id: '2',
+            type: 'tab',
+            name: 'my_tab',
+            children: [],
+          } satisfies TabElement,
+        },
+      ],
+      'origin'
+    );
 
     applySlateOps(
       sharedType as any,
