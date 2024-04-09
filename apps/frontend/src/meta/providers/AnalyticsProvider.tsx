@@ -10,7 +10,6 @@ const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const analytics = useAnalytics();
-  console.log('analytics', analytics);
   const { data: session } = useSession();
   const [userId, setUserId] = useState<string | undefined>();
   const [userEmail, setUserEmail] = useState<string | undefined>();
