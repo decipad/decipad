@@ -26,13 +26,16 @@ const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
       element={element}
       {...attributes}
       onDelete={() => {
+        setDeleted(true);
         if (
           element.type === ELEMENT_LIVE_CONNECTION &&
           (element.source === 'json' || element.source === 'csv')
         ) {
-          onDeleteAttachment();
+          const url = new URL(element.url);
+          if (url.origin === window.location.origin) {
+            onDeleteAttachment();
+          }
         }
-        setDeleted(true);
       }}
       dependencyId={element.id}
     >

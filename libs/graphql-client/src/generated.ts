@@ -1196,7 +1196,7 @@ export type AttachFileToNotebookMutationVariables = Exact<{
 }>;
 
 
-export type AttachFileToNotebookMutation = { __typename?: 'Mutation', attachFileToPad?: { __typename?: 'Attachment', url: string } | null };
+export type AttachFileToNotebookMutation = { __typename?: 'Mutation', attachFileToPad?: { __typename?: 'Attachment', id: string, padId: string, fileName: string, fileType: string, fileSize: number, url: string } | null };
 
 export type RemoveFileFromNotebookMutationVariables = Exact<{
   attachmentId: Scalars['ID']['input'];
@@ -1965,6 +1965,11 @@ export const WorkspaceNotebookFragmentDoc = gql`
 export const AttachFileToNotebookDocument = gql`
     mutation AttachFileToNotebook($handle: ID!) {
   attachFileToPad(handle: $handle) {
+    id
+    padId
+    fileName
+    fileType
+    fileSize
     url
   }
 }
