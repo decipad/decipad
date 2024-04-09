@@ -1,14 +1,16 @@
 /* eslint-disable jest/no-disabled-tests */
 import { limits } from '@decipad/backend-config';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
+import { getUsageRecord } from '../../../libs/services/src/resource-usage/common';
 import {
-  ai,
+  AiResourceTracker,
   getPreviousAiUsageRecord,
-  getUsageRecord,
-} from '../../../libs/services/src/resource-usage';
+} from '../../../libs/services/src/resource-usage/ai';
 import { create } from '../../../libs/services/src/workspaces/create';
 import { getDefined } from '@decipad/utils';
 import type { WorkspaceRecord } from '@decipad/backendtypes';
+
+const ai = new AiResourceTracker();
 
 // Otherwise debugging becomes very strange.
 jest.retryTimes(1);

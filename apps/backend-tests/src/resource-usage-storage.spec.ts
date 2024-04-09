@@ -2,7 +2,7 @@ import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import type { PadRecord, WorkspaceRecord } from '@decipad/backendtypes';
 import { create } from '../../../libs/services/src/workspaces/create';
 import { create as createNotebook } from '../../../libs/services/src/notebooks/create';
-import { storage } from '../../../libs/services/src/resource-usage';
+import { StorageTracker } from '../../../libs/services/src/resource-usage/storage';
 import { notebookMaintenance } from '../../../libs/notebook-maintenance/src/index';
 import { getDefined } from '@decipad/utils';
 import tables from '@decipad/tables';
@@ -16,6 +16,8 @@ import type {
 } from '@decipad/editor-types';
 
 jest.retryTimes(0);
+
+const storage = new StorageTracker();
 
 test('Storage Usage', (ctx) => {
   let workspace: WorkspaceRecord;
