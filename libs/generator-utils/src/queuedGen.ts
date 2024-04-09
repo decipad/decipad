@@ -23,6 +23,9 @@ export const queuedGen = <T>() => {
   };
 
   const waitForFlushed = () => {
+    if (!queue.length) {
+      return Promise.resolve();
+    }
     const previousFlushedCB = flushedCB;
     return new Promise<void>((resolve) => {
       flushedCB = resolve;
@@ -46,6 +49,9 @@ export const queuedGen = <T>() => {
       return waitForFlushed();
     },
     end: (err?: Error) => {
+      if (done) {
+        return;
+      }
       done = true;
       error = err;
       signal();
