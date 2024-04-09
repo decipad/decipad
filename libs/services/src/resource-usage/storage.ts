@@ -1,6 +1,6 @@
 import { tables } from '@decipad/tables';
 import type { ResourceTracker } from './types';
-import { getWorkspaceNotebooks } from '../notebooks';
+import { getWorkspaceNotebooks } from '../notebooks/get-notebooks';
 import * as subscriptions from '../subscriptions';
 import { limits } from '@decipad/backend-config';
 import { getDefined } from '@decipad/utils';
