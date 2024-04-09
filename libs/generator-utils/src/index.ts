@@ -13,6 +13,7 @@ export * from './generatorOfPromisesToGenerator';
 export * from './map';
 export * from './maxOf';
 export * from './memoizing';
+export * from './observe';
 export * from './one';
 export * from './queuedGen';
 export * from './transform';

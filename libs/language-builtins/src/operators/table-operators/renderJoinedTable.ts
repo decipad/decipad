@@ -3,7 +3,6 @@ import {
   from,
   slice,
   fromGeneratorPromise,
-  queuedGen,
   all,
   zip,
 } from '@decipad/generator-utils';
@@ -11,8 +10,7 @@ import {
 import type { Result, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
-import { getInstanceof } from '@decipad/utils';
-import type { OneResult } from 'libs/language-types/src/Result';
+import { getInstanceof, getTrue } from '@decipad/utils';
 
 const validateRenderJoinedTableParams = (
   sourceTables: Value.Value[],
@@ -53,21 +51,9 @@ const renderJoinedColumns = async (
   const firstTableRows = zip(...firstTableColumnGens);
   const conditionsGen = await toGen(conditions);
 
-  const { push: finalPush, gen, end } = queuedGen<Result.OneResult[]>();
-  const push = async (v: OneResult[]) => {
-    console.warn(`push (${indent})`, v);
-    return finalPush(v);
-  };
-
-  (async () => {
+  return (async function* generateJoinedColumns() {
     // eslint-disable-next-line no-constant-condition
-    while (true) {
-      const condition = await conditionsGen.next();
-      if (condition.done) {
-        break;
-      }
-
-      const conditionValue = condition.value;
+    for await (const conditionValue of conditionsGen) {
       console.log(`condition (${indent})`, conditionValue);
 
       const row = await firstTableRows.next();
@@ -76,35 +62,37 @@ const renderJoinedColumns = async (
       }
 
       const isFinalCondition = restTables.length === 0;
-      if (typeof conditionValue === 'boolean' && !conditionValue) {
+      getTrue(
+        !isFinalCondition || typeof conditionValue === 'boolean',
+        'Expected boolean value for final condition'
+      );
+      if (!conditionValue) {
+        getTrue(
+          isFinalCondition,
+          'Unexpected falsy condition value for non-final condition'
+        );
         console.log(`skipping row (${indent})`, row.value);
         continue;
       }
 
       if (isFinalCondition) {
-        push(await all(toGen(row.value)));
+        yield await all(toGen(row.value));
         continue;
       }
 
       const restColumnsGen = await renderJoinedColumns(
         restTables,
-        condition.value,
+        conditionValue,
         indent + 1
       );
 
       for await (const restRow of restColumnsGen) {
-        console.log(`restRow (${indent})`, restRow);
-        push([...(await all(toGen(row.value))), ...restRow]);
+        const finalRow = [...(await all(toGen(row.value))), ...restRow];
+        console.log(`finalRow (${indent})`, restRow);
+        yield finalRow;
       }
     }
-    end();
-  })().catch((e) => {
-    console.error('Error generating joined columns');
-    console.error(e);
-    end(e);
-  });
-
-  return gen();
+  })();
 };
 export const joinedTable = async (
   sourceTables: Value.Value[],
@@ -115,7 +103,7 @@ export const joinedTable = async (
   validateRenderJoinedTableParams(sourceTables, sourceTableTypes);
   return Value.GeneratorTable.fromNamedColumns((start = 0, end = Infinity) => {
     const genP = condition.getData().then(async (conditionData) => {
-      console.log('---------------------');
+      console.log('---------------------', { start, end, targetColumnNames });
       return renderJoinedColumns(
         sourceTables.map((table) => getInstanceof(table, Value.Table)),
         conditionData

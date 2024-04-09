@@ -1,5 +1,8 @@
+import { getTrue } from '@decipad/utils';
+
 export const queuedGen = <T>() => {
   const queue: Array<T> = [];
+  let genStarted = false;
   let done = false;
   let error: Error | undefined;
   let signalCB: (() => void) | undefined;
@@ -44,6 +47,7 @@ export const queuedGen = <T>() => {
 
   return {
     push: (value: T): Promise<void> => {
+      getTrue(!done, 'Cannot push to done generator');
       queue.push(value);
       signal();
       return waitForFlushed();
@@ -57,6 +61,8 @@ export const queuedGen = <T>() => {
       signal();
     },
     async *gen(): AsyncGenerator<T> {
+      getTrue(!genStarted, 'Cannot start generator more than once');
+      genStarted = true;
       while (true) {
         while (queue.length) {
           const next = queue.shift() as T;
