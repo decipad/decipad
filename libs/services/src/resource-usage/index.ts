@@ -16,6 +16,7 @@ import { paymentRequired } from '@hapi/boom';
 import { nanoid } from 'nanoid';
 import type { CompletionUsage } from 'openai/resources';
 import * as subscriptions from '../subscriptions';
+import { AiResourceTracker } from './ai';
 
 const CONSUMPTION = 'consumption';
 const ORIGINAL_AMOUNT = 'originalAmount';
@@ -75,6 +76,46 @@ async function upsertResourceUsage(
   }
 
   await incrementTableField(data.resourceusages, key, CONSUMPTION, consumption);
+}
+
+/**
+ * decrease a resource usage by a specific amount
+ *
+ * @throws if `decreaseAmount` is negative
+ *
+ * @note if the resource usage record deoesnt exist this function
+ * simply returns, so no need for further validation on your end.
+ */
+async function decreaseResourceUsage(
+  key: ResourceUsageKeys,
+  decreaseAmount: number
+): Promise<void> {
+  if (decreaseAmount < 0) {
+    throw new Error('You cannot decrease by a negative number');
+  }
+
+  const data = await tables();
+  const usage = await data.resourceusages.get({ id: key });
+
+  //
+  // If we don't have a record, let's do nothing
+  // as its similar to decreasing.
+  //
+  // This means we need to do less validation on code calling
+  // this function.
+  //
+  if (usage == null) {
+    return;
+  }
+
+  const limitedDecreaseAmount = Math.min(usage.consumption, decreaseAmount);
+
+  await incrementTableField(
+    data.resourceusages,
+    key,
+    CONSUMPTION,
+    limitedDecreaseAmount
+  );
 }
 
 async function getExtraAiRecord(
@@ -558,3 +599,5 @@ export async function resetAiUsage(workspaceId: string): Promise<void> {
     });
   }
 }
+
+export const ai = new AiResourceTracker();
