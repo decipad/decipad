@@ -91,7 +91,13 @@ const handleStyle = css(handleButtonStyle, {
   cursor: 'grab',
   height: '20px',
   width: '20px',
+  padding: '1px',
+  color: cssVar('iconColorHeavy'),
   marginLeft: '2px',
+
+  '> svg': {
+    height: '100%',
+  },
 });
 
 const plusStyle = css(handleButtonStyle, {
@@ -99,7 +105,12 @@ const plusStyle = css(handleButtonStyle, {
   cursor: 'pointer',
   color: cssVar('iconColorHeavy'),
   height: '20px',
+  padding: '1px',
   width: '20px',
+
+  '> svg': {
+    height: '100%',
+  },
 });
 
 interface BlockDragHandleProps {
@@ -179,7 +190,7 @@ export const BlockDragHandle = ({
       onMouseEnter={setHovered}
       onMouseLeave={setNotHovered}
       onClick={onClick}
-      css={[handleStyle, !showHidden && css({ padding: '5px' })]}
+      css={[handleStyle, !showHidden]}
       tabIndex={-1}
     >
       {showHidden ? <EyeLabel /> : <DragHandle />}

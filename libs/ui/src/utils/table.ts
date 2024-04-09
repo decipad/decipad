@@ -18,6 +18,7 @@ import {
   Currency,
   Formula,
   Number,
+  NumberAlt,
   Text,
   Warning,
 } from '../icons';
@@ -36,14 +37,14 @@ export function getTypeIcon(
       return CheckboxSelected;
     case 'number':
       return type.unit == null
-        ? Number
+        ? NumberAlt
         : isCurrencyUnit(type.unit)
         ? Currency
         : All;
     case 'table-formula':
       return Formula;
     case 'series':
-      return type.seriesType === 'date' ? Calendar : Number;
+      return type.seriesType === 'date' ? Calendar : NumberAlt;
     case 'dropdown':
       return type.type === 'number' ? Number : Text;
     case 'type-error':

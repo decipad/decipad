@@ -795,26 +795,17 @@ const NewTabButton = styled.button({
   color: cssVar('textSubdued'),
   whiteSpace: 'nowrap',
   cursor: 'pointer',
+  gap: '2px',
   boxShadow: `inset 0px 0px 0px 1px ${cssVar('backgroundHeavy')}`,
 
   svg: {
-    width: '18px',
-    height: '18px',
-    marginBottom: '2px',
-
-    path: {
-      stroke: cssVar('textSubdued'),
-    },
+    width: '16px',
+    height: '16px',
+    marginBottom: '1px',
   },
 
   '&:hover': {
     backgroundColor: cssVar('backgroundDefault'),
     color: cssVar('textHeavy'),
-
-    svg: {
-      path: {
-        stroke: cssVar('textHeavy'),
-      },
-    },
   },
 });

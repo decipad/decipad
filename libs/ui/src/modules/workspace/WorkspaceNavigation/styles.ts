@@ -78,8 +78,9 @@ export const TextWrapper = styled.span(p14Medium, {
   // some things about our font are just weird, you can't fix that
   paddingTop: 0.5,
 
-  // '& > svg': {
-  //   width: 16,
-  //   height: 16,
-  // },
+  '& > svg': {
+    width: 16,
+    height: 16,
+    color: cssVar('textSubdued'),
+  },
 });

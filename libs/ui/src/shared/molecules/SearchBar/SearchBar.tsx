@@ -14,7 +14,7 @@ import {
   CaretDown,
   Close,
   Globe,
-  Hide,
+  Lock,
   MagnifyingGlass,
 } from 'libs/ui/src/icons';
 
@@ -123,7 +123,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ compact }) => {
             <span>Public</span>
           </MenuItem>
           <MenuItem
-            icon={<Hide />}
+            icon={<Lock />}
             onSelect={() => {
               setVisibility('private');
               setVisibilityOpen(!visibilityOpen);
