@@ -70,7 +70,6 @@ export const TableResult: FC<TableResultProps> = ({
   isResultPreview,
   element,
 }) => {
-  console.log('TableResult -- materialized?');
   let value = useMaterializedOneResult(_value) as
     | undefined
     | CodeResultProps<'materialized-table'>['value'];

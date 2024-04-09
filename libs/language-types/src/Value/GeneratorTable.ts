@@ -5,14 +5,7 @@ import type {
   ResultGenerator,
 } from '../Result';
 import type { TableValue } from './TableValue';
-import {
-  count,
-  first,
-  map,
-  observe,
-  slice,
-  unzip,
-} from '@decipad/generator-utils';
+import { count, first, map, slice, unzip } from '@decipad/generator-utils';
 import { GeneratorColumn } from './GeneratorColumn';
 import type { Type } from '..';
 import { typedResultToValue } from '../utils/typedResultToValue';
@@ -122,11 +115,9 @@ export class GeneratorTable implements TableValue {
     return first(unzip(this.generateRows(), this.columnNames.length)).then(
       (colGens) =>
         colGens.map(
-          (colGen, index): ResultGenerator =>
+          (colGen): ResultGenerator =>
             (start = 0, end = Infinity) =>
-              observe(slice(colGen, start, end), (v) =>
-                console.warn(`column ${index} observed value:`, v)
-              )
+              slice(colGen, start, end)
         )
     );
   }

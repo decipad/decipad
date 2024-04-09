@@ -47,7 +47,7 @@ export const queuedGen = <T>() => {
 
   return {
     push: (value: T): Promise<void> => {
-      getTrue(!done, 'Cannot push to done generator');
+      getTrue(!done, 'Cannot push after ending generator');
       queue.push(value);
       signal();
       return waitForFlushed();

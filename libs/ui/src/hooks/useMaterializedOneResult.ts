@@ -13,7 +13,6 @@ export const useMaterializedOneResult = <TResult extends Result.OneResult>(
       if (result != null) {
         const newResult = await materializeOneResult(result);
         if (!canceled) {
-          console.log('setting materialized result', newResult);
           setMaterializedResult(newResult);
         }
       }

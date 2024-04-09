@@ -54,8 +54,6 @@ const renderJoinedColumns = async (
   return (async function* generateJoinedColumns() {
     // eslint-disable-next-line no-constant-condition
     for await (const conditionValue of conditionsGen) {
-      console.log(`condition (${indent})`, conditionValue);
-
       const row = await firstTableRows.next();
       if (row.done) {
         break;
@@ -71,7 +69,6 @@ const renderJoinedColumns = async (
           isFinalCondition,
           'Unexpected falsy condition value for non-final condition'
         );
-        console.log(`skipping row (${indent})`, row.value);
         continue;
       }
 
@@ -88,7 +85,6 @@ const renderJoinedColumns = async (
 
       for await (const restRow of restColumnsGen) {
         const finalRow = [...(await all(toGen(row.value))), ...restRow];
-        console.log(`finalRow (${indent})`, restRow);
         yield finalRow;
       }
     }
@@ -103,7 +99,6 @@ export const joinedTable = async (
   validateRenderJoinedTableParams(sourceTables, sourceTableTypes);
   return Value.GeneratorTable.fromNamedColumns((start = 0, end = Infinity) => {
     const genP = condition.getData().then(async (conditionData) => {
-      console.log('---------------------', { start, end, targetColumnNames });
       return renderJoinedColumns(
         sourceTables.map((table) => getInstanceof(table, Value.Table)),
         conditionData

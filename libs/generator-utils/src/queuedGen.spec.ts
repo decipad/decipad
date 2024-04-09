@@ -7,11 +7,14 @@ describe('queuedGen', () => {
 
     (async () => {
       await queue.push(1);
-      await queue.push(2);
-      await queue.push(3);
-      queue.end();
+      queue.push(2);
+      setTimeout(() => {
+        queue.push(4);
+        queue.end();
+      }, 0);
+      queue.push(3);
     })();
 
-    expect(await all(queue.gen())).toEqual([1, 2, 3]);
+    expect(await all(queue.gen())).toEqual([1, 2, 3, 4]);
   });
 });
