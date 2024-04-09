@@ -9,16 +9,15 @@ const path = require('path');
 // This takes the paths defined in our tsconfig, and makes sure
 // that jest knows what they all are!
 //
-// `index.ts.length + 1` is to remove the index.ts and the slash.
-//
 
 const reducedTsconfig = {};
 for (const [key, value] of Object.entries(tsconfig.compilerOptions.paths)) {
-  reducedTsconfig[key] = path.join(
-    __dirname,
-    value[0].slice(0, value[0].length - ('index.ts'.length + 1))
-  );
+  const correctedPath = value[0].replaceAll(/\/index\.tsx?/g, '');
+
+  reducedTsconfig[key] = path.join(__dirname, correctedPath);
 }
+
+console.log(reducedTsconfig);
 
 module.exports = {
   presets: [...config.presets, ...babelrc.presets],
