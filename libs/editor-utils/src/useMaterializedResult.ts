@@ -1,6 +1,6 @@
 import type { Result } from '@decipad/remote-computer';
 import { materializeResult } from '@decipad/remote-computer';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 export const useMaterializedResult = <TResult extends Result.AnyResult>(
   result: TResult | undefined
@@ -8,20 +8,22 @@ export const useMaterializedResult = <TResult extends Result.AnyResult>(
   const [materializedResult, setMaterializedResult] = useState<
     Result.Result | undefined
   >();
+  const latest = useRef<TResult | undefined>();
+
   useEffect(() => {
-    let canceled = false;
+    if (result == null) {
+      return;
+    }
+    if (latest.current === result) {
+      return;
+    }
+    latest.current = result;
     (async () => {
-      if (result != null) {
-        const newResult = await materializeResult(result);
-        if (!canceled) {
-          setMaterializedResult(newResult);
-        }
+      const newResult = await materializeResult(result);
+      if (latest.current === result) {
+        setMaterializedResult(newResult);
       }
     })();
-
-    return () => {
-      canceled = true;
-    };
   }, [result]);
   return materializedResult;
 };

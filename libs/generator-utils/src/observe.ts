@@ -1,9 +1,11 @@
 export async function* observe<T>(
   gen: AsyncGenerator<T>,
-  observer: (v: T) => unknown
+  valueObserver?: (v: T) => unknown,
+  endObserver?: () => unknown
 ): AsyncGenerator<T> {
   for await (const value of gen) {
-    observer(value);
+    valueObserver?.(value);
     yield value;
   }
+  endObserver?.();
 }

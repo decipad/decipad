@@ -11,7 +11,7 @@ import pSeries from 'p-series';
 export const materializeOneResult = async (
   _immatResult: PromiseOrType<OneResult>
 ): Promise<OneResult> => {
-  const immatResult = await _immatResult;
+  const immatResult = await Promise.resolve(_immatResult);
   if (typeof immatResult === 'function') {
     const gen = immatResult as ResultGenerator;
     const result = await all(map(gen(), materializeOneResult));

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Result, materializeOneResult } from '@decipad/remote-computer';
 
 export const useMaterializedOneResult = <TResult extends Result.OneResult>(
@@ -7,20 +7,22 @@ export const useMaterializedOneResult = <TResult extends Result.OneResult>(
   const [materializedResult, setMaterializedResult] = useState<
     Result.OneResult | undefined
   >();
+  const latest = useRef<TResult | undefined>();
+
   useEffect(() => {
-    let canceled = false;
+    if (result == null) {
+      return;
+    }
+    if (latest.current === result) {
+      return;
+    }
+    latest.current = result;
     (async () => {
-      if (result != null) {
-        const newResult = await materializeOneResult(result);
-        if (!canceled) {
-          setMaterializedResult(newResult);
-        }
+      const newResult = await materializeOneResult(result);
+      if (latest.current === result) {
+        setMaterializedResult(newResult);
       }
     })();
-
-    return () => {
-      canceled = true;
-    };
   }, [result]);
   return materializedResult as TResult | undefined;
 };
