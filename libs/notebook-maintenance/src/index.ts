@@ -38,10 +38,10 @@ export const notebookMaintenance = async (resourceId: string) => {
   console.log('starting maintenance on notebook', notebookId);
   const start = Date.now();
   try {
+    await checkAttachments(notebookId);
     await maybeBackup(notebookId);
     await compact(resourceId);
     await maybeRemoveOldBackups(notebookId);
-    await checkAttachments(notebookId);
     // await maybeUpdateSearchIndex(notebookId);
   } finally {
     console.log(

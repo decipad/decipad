@@ -32,10 +32,10 @@ export const checkAttachments = async (notebookId: string) => {
     },
   });
 
-  const bruh = await getNotebookContent(notebookId);
+  const content = await getNotebookContent(notebookId);
 
-  const tabs = bruh.children.slice(1) as Array<TabElement>;
-  const allElements = tabs.map((t) => t.children).flat();
+  const tabs = content.children as Array<TabElement>;
+  const allElements = tabs.map((t) => t.children ?? []).flat();
 
   const attachableElements = allElements.filter(
     (e): e is ImageElement | LiveConnectionElement =>
