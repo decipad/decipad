@@ -6,7 +6,7 @@ import { notebooks } from '@decipad/routing';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { useCallback, useMemo } from 'react';
 
-type UseDeleteAttachment = (_url: string) => { onDeleteImage: () => void };
+type UseDeleteAttachment = (_url: string) => { onDeleteAttachment: () => void };
 
 export const useDeleteAttachment: UseDeleteAttachment = (url) => {
   const { notebook } = useRouteParams(notebooks({}).notebook);
@@ -22,7 +22,7 @@ export const useDeleteAttachment: UseDeleteAttachment = (url) => {
     [data?.getPadById?.attachments, url]
   );
 
-  const onDeleteImage = useCallback(() => {
+  const onDeleteAttachment = useCallback(() => {
     if (attachment == null) {
       throw new Error('Cannot find attachment');
     }
@@ -30,5 +30,5 @@ export const useDeleteAttachment: UseDeleteAttachment = (url) => {
     removeAttachment({ attachmentId: attachment.id });
   }, [attachment, removeAttachment]);
 
-  return { onDeleteImage };
+  return { onDeleteAttachment };
 };

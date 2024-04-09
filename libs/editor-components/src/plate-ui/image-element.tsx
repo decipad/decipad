@@ -79,10 +79,10 @@ export const ImageElement: ImageComponent = withHOC(
     const width = useResizableStore().get.width();
     const isSelected = !readOnly && focused && selected;
 
-    const { onDeleteImage } = useDeleteAttachment(element.url);
+    const { onDeleteAttachment } = useDeleteAttachment(element.url);
 
     return (
-      <MediaPopover pluginKey={ELEMENT_IMAGE} onDelete={onDeleteImage}>
+      <MediaPopover pluginKey={ELEMENT_IMAGE} onDelete={onDeleteAttachment}>
         <PlateElement className={cn('py-2.5', className)} {...(props as any)}>
           <Draggable
             blockKind="media"
@@ -91,7 +91,7 @@ export const ImageElement: ImageComponent = withHOC(
             accept={accept}
             getAxis={getAxis}
             onDrop={onDrop}
-            onDelete={onDeleteImage}
+            onDelete={onDeleteAttachment}
           >
             <figure
               className="block-figure group relative m-0"
