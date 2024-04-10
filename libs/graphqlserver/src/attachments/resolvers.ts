@@ -34,6 +34,8 @@ export interface ICreateAttachmentFormParams {
   fileType: string;
 }
 
+const ONE_MONTH = 30 * 24 * 60 * 60;
+
 const resolvers: Resolvers = {
   Mutation: {
     async getCreateAttachmentForm(
@@ -124,9 +126,9 @@ const resolvers: Resolvers = {
         wsPlan == null
           ? limits().storage[isPremium ? 'pro' : 'free']
           : getDefined(
-              wsPlan.storage,
-              'Subscription should always have storage set'
-            );
+            wsPlan.storage,
+            'Subscription should always have storage set'
+          );
 
       const filesizeMegabytes = filesize / MEGABYTE;
 
@@ -167,7 +169,25 @@ const resolvers: Resolvers = {
         minimumPermissionType: 'WRITE',
       });
 
-      await data.fileattachments.delete({ id: attachmentId });
+      attachment.toBeDeleted = timestamp() + ONE_MONTH;
+      await data.fileattachments.put(attachment);
+
+      return true;
+    },
+
+    async undeleteAttachment(_, { attachmentId }, context) {
+      const data = await tables();
+      const attachment = await data.fileattachments.get({ id: attachmentId });
+      if (!attachment) return false;
+
+      await notebooks.expectAuthorizedForGraphql({
+        context,
+        resourceIds: [attachment.resource_uri],
+        minimumPermissionType: 'WRITE',
+      });
+
+      delete attachment.toBeDeleted;
+      await data.fileattachments.put(attachment);
 
       return true;
     },

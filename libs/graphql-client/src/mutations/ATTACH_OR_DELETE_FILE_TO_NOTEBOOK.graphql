@@ -12,3 +12,7 @@ mutation AttachFileToNotebook($handle: ID!) {
 mutation RemoveFileFromNotebook($attachmentId: ID!) {
   removeAttachmentFromPad(attachmentId: $attachmentId)
 }
+
+mutation UndeleteFileFromNotebook($attachmentId: ID!) {
+  undeleteAttachment(attachmentId: $attachmentId)
+}
