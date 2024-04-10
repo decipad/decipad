@@ -133,10 +133,8 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
           track({
             segmentEvent: {
               type: 'action',
-              properties: {
-                action: 'Create Integration Clicked',
-                integration: 'Notion',
-              },
+              action: 'Integration: Workspace Integration connection added',
+              props: { type: 'notion' },
             },
           });
           OnConnectNotion();
