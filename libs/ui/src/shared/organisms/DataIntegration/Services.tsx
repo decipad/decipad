@@ -15,7 +15,7 @@ import { FC, ReactNode, Suspense, useContext, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { IntegrationActionItem, IntegrationItem } from './IntegrationStyles';
-import { ClientEventsContext, getAnalytics } from '@decipad/client-events';
+import { ClientEventsContext } from '@decipad/client-events';
 
 const Wrapper = css({
   display: 'flex',
