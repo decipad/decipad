@@ -1,9 +1,10 @@
-import { tables } from '@decipad/tables';
+import { allPages, tables } from '@decipad/tables';
 import type { ResourceTracker } from './types';
 import { getWorkspaceNotebooks } from '../notebooks';
 import * as subscriptions from '../subscriptions';
 import { limits } from '@decipad/backend-config';
 import { getDefined } from '@decipad/utils';
+import type { FileAttachmentRecord } from '@decipad/backendtypes';
 
 // TODO: could actually paginate,
 // for now its not a problem though
@@ -24,15 +25,25 @@ export class StorageTracker implements ResourceTracker {
 
     const padAttachmentSizes = await Promise.all(
       padIds.map(async (id) => {
-        const { Items } = await data.fileattachments.query({
+        const attachmentPages = allPages(data.fileattachments, {
           IndexName: 'byResource',
           KeyConditionExpression: 'resource_uri = :resource_uri',
+          ProjectionExpression: 'filesize',
           ExpressionAttributeValues: {
             ':resource_uri': `/pads/${id}`,
           },
         });
 
-        return Items.reduce((next, current) => current.filesize + next, 0);
+        const records: Array<FileAttachmentRecord> = [];
+        for await (const record of attachmentPages) {
+          if (record == null) {
+            continue;
+          }
+
+          records.push(record);
+        }
+
+        return records.reduce((next, current) => current.filesize + next, 0);
       })
     );
 
