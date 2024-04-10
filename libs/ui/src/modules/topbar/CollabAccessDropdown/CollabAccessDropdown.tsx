@@ -42,11 +42,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
   canAddEditors = false,
   canAddReaders = true,
 }) => {
-  let permissionLabel = HumanReadablePermission[currentPermission];
-
-  if (currentPermission === 'WRITE' && !canAddEditors) {
-    permissionLabel = HumanReadablePermission.READ;
-  }
+  const permissionLabel = HumanReadablePermission[currentPermission];
 
   const onReaderSelected = useCallback(() => {
     onChange?.('READ');
@@ -88,7 +84,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
     >
       <MenuItem
         onSelect={onCollaboratorSelected}
-        selected={currentPermission === 'WRITE' && canAddEditors}
+        selected={currentPermission === 'WRITE'}
         testid="notebook-editor"
         disabled={!canAddEditors}
       >
@@ -97,7 +93,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
       </MenuItem>
       <MenuItem
         onSelect={onReaderSelected}
-        selected={currentPermission === 'READ' && canAddReaders}
+        selected={currentPermission === 'READ'}
         disabled={!canAddReaders}
         testid="notebook-reader"
       >

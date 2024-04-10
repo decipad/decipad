@@ -80,6 +80,8 @@ interface NotebookCollaborateTabProps {
   readonly nrOfTeamMembers?: number | null;
   readonly manageTeamURL?: string;
   readonly teamName?: string;
+  readonly canAddEditors?: boolean;
+  readonly canAddReaders?: boolean;
 
   readonly notebookId: string;
   readonly onRemove: NotebookAccessActionsReturn['onRemoveAccess'];
@@ -101,6 +103,8 @@ export const NotebookCollaborateTab = ({
   manageTeamURL,
   isAdmin,
   notebookId,
+  canAddEditors,
+  canAddReaders,
   onInvite = () => Promise.resolve(),
   onRemove = () => Promise.resolve(),
   onChange = () => Promise.resolve(),
@@ -227,6 +231,8 @@ export const NotebookCollaborateTab = ({
                 isInvitationPicker
                 currentPermission={permission}
                 onChange={setPermission}
+                canAddEditors={canAddEditors}
+                canAddReaders={canAddReaders}
               />
             </span>
           </div>

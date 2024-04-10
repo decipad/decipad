@@ -14,7 +14,7 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { workspaces } from '@decipad/routing';
 import { NotebookPublishingPopUp } from '@decipad/ui';
-import type { FC } from 'react';
+import { FC, useMemo } from 'react';
 import { useCallback, useState } from 'react';
 import {
   useNotebookAccessActions,
@@ -171,6 +171,34 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
   const publishingState =
     localPublish.localPublishState ?? getPublishingState(data);
 
+  const canAddEditors = useMemo(() => {
+    const nrOfAllowedEditors =
+      data?.workspace?.workspaceSubscription?.editors || 0;
+    const nrOfEditorMembers =
+      data?.workspace?.access?.users?.filter(
+        (member) => member.permission === 'WRITE'
+      ).length || 0;
+
+    return nrOfAllowedEditors > nrOfEditorMembers;
+  }, [
+    data?.workspace?.access?.users,
+    data?.workspace?.workspaceSubscription?.editors,
+  ]);
+
+  const canAddReaders = useMemo(() => {
+    const nrOfAllowedReaders =
+      data?.workspace?.workspaceSubscription?.readers || 0;
+    const nrOfReaderMembers =
+      data?.workspace?.access?.users?.filter(
+        (member) => member.permission === 'READ'
+      ).length || 0;
+
+    return nrOfAllowedReaders > nrOfReaderMembers;
+  }, [
+    data?.workspace?.access?.users,
+    data?.workspace?.workspaceSubscription?.readers,
+  ]);
+
   return (
     <NotebookPublishingPopUp
       isPremium={isPremiumWorkspace}
@@ -195,6 +223,8 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
       allowDuplicate={data?.canPublicDuplicate ?? true}
       onChangeSelectedTab={onChangeSelectedTab}
       onUpdateAllowDuplicate={actions.onUpdateAllowDuplicate}
+      canAddReaders={canAddReaders}
+      canAddEditors={canAddEditors}
     />
   );
 };

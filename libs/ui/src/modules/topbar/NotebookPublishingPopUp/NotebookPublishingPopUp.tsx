@@ -84,6 +84,8 @@ export type NotebookSharingPopUpProps = Pick<
 
     readonly selectedTab: SidebarPublishingTab;
     readonly onChangeSelectedTab: (tab: SidebarPublishingTab) => void;
+    readonly canAddReaders?: boolean;
+    readonly canAddEditors?: boolean;
   };
 
 const SNAPSHOT_NAME = PublishedVersionName.Published;
@@ -120,6 +122,8 @@ export const NotebookPublishingPopUp = ({
   selectedTab,
   onChangeSelectedTab,
   onUpdateAllowDuplicate,
+  canAddEditors,
+  canAddReaders,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const activeTabId = useActiveTabId();
 
@@ -195,6 +199,8 @@ export const NotebookPublishingPopUp = ({
                   onRemove={onRemove}
                   onInvite={onInvite}
                   onChange={onChange}
+                  canAddEditors={canAddEditors}
+                  canAddReaders={canAddReaders}
                 />
               </div>
             </TabsContent>
