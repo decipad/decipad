@@ -11,17 +11,17 @@ type Action =
   | { action: 'notebook icon color changed'; props?: undefined }
   | { action: 'notebook local changes removed'; props?: undefined }
   | {
-    action: 'publish notebook';
-    props: {
-      id: string;
-    };
-  }
+      action: 'publish notebook';
+      props: {
+        id: string;
+      };
+    }
   | {
-    action: 'unpublish notebook';
-    props: {
-      id: string;
-    };
-  }
+      action: 'unpublish notebook';
+      props: {
+        id: string;
+      };
+    }
   | { action: 'clear all'; props?: undefined }
   // Visitor
   | { action: 'try decipad'; props?: undefined }
@@ -48,14 +48,14 @@ type Action =
   | { action: 'sidebar block add'; props: { command: string } }
   // Generic code actions
   | {
-    action: 'user code error';
-    props: {
-      errorType: string;
-      message: string;
-      url: string;
-      elementType?: AnyElement['type'];
-    };
-  }
+      action: 'user code error';
+      props: {
+        errorType: string;
+        message: string;
+        url: string;
+        elementType?: AnyElement['type'];
+      };
+    }
   // Onboarding
   | { action: 'onboarding screen'; props?: { screen: string } }
   // Inviting
@@ -70,35 +70,35 @@ type Action =
   | { action: 'user code error'; props: { message: string; url: string } }
   // Widget actions
   | {
-    action: 'widget value updated';
-    props: { variant: ElementVariants; isReadOnly: boolean };
-  }
+      action: 'widget value updated';
+      props: { variant: ElementVariants; isReadOnly: boolean };
+    }
   | {
-    action: 'widget type changed';
-    props: {
-      variant: ElementVariants;
-      subVar?: string;
-      isReadOnly: boolean;
-      newType: string;
-    };
-  }
+      action: 'widget type changed';
+      props: {
+        variant: ElementVariants;
+        subVar?: string;
+        isReadOnly: boolean;
+        newType: string;
+      };
+    }
   | {
-    action: 'widget renamed';
-    props: { variant: ElementVariants };
-  }
+      action: 'widget renamed';
+      props: { variant: ElementVariants };
+    }
   // Tabs actions
   | { action: 'create new tab'; props?: undefined }
   // AI chat assistant actions
   | { action: 'ai chat send message'; props: { isSuggested: boolean } }
   | { action: 'Integration: Notebook viewed'; props: { type: 'notion' } }
   | {
-    action: 'Integration: Workspace Integration connection added';
-    props: { type: 'notion' };
-  }
+      action: 'Integration: Workspace Integration connection added';
+      props: { type: 'notion' };
+    }
   | {
-    action: 'Integration: Notebook Integration added';
-    props: { type: 'notion' };
-  }
+      action: 'Integration: Notebook Integration added';
+      props: { type: 'notion' };
+    }
   | { action: 'Integration: Query sent'; props: { type: 'notion' } }
   | { action: '-' };
 

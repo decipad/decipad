@@ -62,7 +62,7 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
           icon={IconMap[externalDataSource.provider]}
           title={externalDataSource.name}
           description=""
-          onClick={() => { }}
+          onClick={() => {}}
           onEdit={() => OnAuth(externalDataSource)}
           onDelete={() =>
             removeExternalData({ id: externalDataSource.id, workspaceId })
