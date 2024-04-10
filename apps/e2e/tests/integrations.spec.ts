@@ -85,7 +85,12 @@ const executeCode = (page: Page, sourcecode: string, x: number) =>
   });
 
 test('Make sure our js code templates work', async ({ randomFreeUser }) => {
-  const { page } = randomFreeUser;
+  const { page, notebook, workspace } = randomFreeUser;
+
+  await workspace.createNewNotebook();
+  await randomFreeUser.aiAssistant.closePannel();
+  await notebook.waitForEditorToLoad();
+  await notebook.focusOnBody();
 
   await test.step('Checks all the files', async () => {
     const allSources = codePlaceholders;
@@ -112,7 +117,12 @@ test('Make sure our js code templates work', async ({ randomFreeUser }) => {
 });
 
 test('More JS codeblock checks', async ({ randomFreeUser }) => {
-  const { page, notebook } = randomFreeUser;
+  const { page, notebook, workspace } = randomFreeUser;
+
+  await workspace.createNewNotebook();
+  await randomFreeUser.aiAssistant.closePannel();
+  await notebook.waitForEditorToLoad();
+  await notebook.focusOnBody();
 
   let generatedVarName: string;
 
@@ -172,7 +182,13 @@ return this.${generatedVarName};`;
 });
 
 test('screenshots the import menu', async ({ randomFreeUser }) => {
-  const { page } = randomFreeUser;
+  const { page, notebook, workspace } = randomFreeUser;
+
+  await workspace.createNewNotebook();
+  await randomFreeUser.aiAssistant.closePannel();
+  await notebook.waitForEditorToLoad();
+  await notebook.focusOnBody();
+
   await page.getByTestId('paragraph-content').last().click();
   await page.keyboard.type('hello world');
   await page.keyboard.press('Enter');
@@ -191,9 +207,14 @@ test('screenshots the import menu', async ({ randomFreeUser }) => {
 test('Checks the ability to change the unit of a response', async ({
   randomFreeUser,
 }) => {
-  const { page, notebook } = randomFreeUser;
+  const { page, notebook, workspace } = randomFreeUser;
   const allSources = codePlaceholders;
   expect(allSources.length).toBeGreaterThan(0);
+
+  await workspace.createNewNotebook();
+  await randomFreeUser.aiAssistant.closePannel();
+  await notebook.waitForEditorToLoad();
+  await notebook.focusOnBody();
 
   await notebook.addBlockSlashCommand('open-integration');
   await await page.getByTestId('select-integration:Code').click();
