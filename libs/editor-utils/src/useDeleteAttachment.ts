@@ -4,11 +4,11 @@ import {
 } from '@decipad/graphql-client';
 import { notebooks } from '@decipad/routing';
 import { useRouteParams } from 'typesafe-routes/react-router';
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 
-type UseDeleteAttachment = (_url: string) => { onDeleteAttachment: () => void };
+type UseDeleteAttachment = () => { onDeleteAttachment: (_url: string) => void };
 
-export const useDeleteAttachment: UseDeleteAttachment = (url) => {
+export const useDeleteAttachment: UseDeleteAttachment = () => {
   const { notebook } = useRouteParams(notebooks({}).notebook);
 
   const [{ data }] = useGetNotebookByIdQuery({
@@ -17,18 +17,20 @@ export const useDeleteAttachment: UseDeleteAttachment = (url) => {
 
   const [, removeAttachment] = useRemoveFileFromNotebookMutation();
 
-  const attachment = useMemo(
-    () => data?.getPadById?.attachments.find((a) => a.url === url),
-    [data?.getPadById?.attachments, url]
+  const onDeleteAttachment = useCallback(
+    (url: string) => {
+      const attachment = data?.getPadById?.attachments.find(
+        (a) => a.url === url
+      );
+
+      if (attachment == null) {
+        throw new Error('Cannot find attachment');
+      }
+
+      removeAttachment({ attachmentId: attachment.id });
+    },
+    [data?.getPadById?.attachments, removeAttachment]
   );
-
-  const onDeleteAttachment = useCallback(() => {
-    if (attachment == null) {
-      throw new Error('Cannot find attachment');
-    }
-
-    removeAttachment({ attachmentId: attachment.id });
-  }, [attachment, removeAttachment]);
 
   return { onDeleteAttachment };
 };

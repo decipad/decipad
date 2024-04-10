@@ -91,7 +91,7 @@ export const ImageElement: ImageComponent = withHOC(
             accept={accept}
             getAxis={getAxis}
             onDrop={onDrop}
-            onDelete={onDeleteAttachment}
+            onDelete={() => { }}
           >
             <figure
               className="block-figure group relative m-0"

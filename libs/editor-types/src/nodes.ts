@@ -93,6 +93,7 @@ export interface ObservableRootEditorNewTabEvent {
 }
 export interface ObservableRootEditorAnyChangeEvent {
   type: 'any-change';
+  op?: TOperation;
 }
 export interface ObservableRootEditorRemoveTabEvent {
   type: 'remove-tab';
