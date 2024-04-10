@@ -1,14 +1,28 @@
-import { materializeOneResult, type Result } from '@decipad/remote-computer';
-import type { PromiseOrType } from '@decipad/utils';
-import { useResolved } from '@decipad/react-utils';
-import { useMemo } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Result, materializeOneResult } from '@decipad/remote-computer';
 
 export const useMaterializedResult = <TResult extends Result.OneResult>(
-  result: PromiseOrType<TResult> | undefined | null
-): Result.OneResult | undefined =>
-  useResolved<Result.OneResult>(
-    useMemo(
-      () => (result != null ? materializeOneResult(result) : undefined),
-      [result]
-    )
-  );
+  result: TResult | null | undefined
+): TResult | undefined => {
+  const [materializedResult, setMaterializedResult] = useState<
+    Result.OneResult | undefined
+  >();
+  const latest = useRef<TResult | undefined>();
+
+  useEffect(() => {
+    if (result == null) {
+      return;
+    }
+    if (latest.current === result) {
+      return;
+    }
+    latest.current = result;
+    (async () => {
+      const newResult = await materializeOneResult(result);
+      if (latest.current === result) {
+        setMaterializedResult(newResult);
+      }
+    })();
+  }, [result]);
+  return materializedResult as TResult | undefined;
+};
