@@ -6,7 +6,6 @@ import { StorageTracker } from '../../../libs/services/src/resource-usage/storag
 import { checkAttachments } from '../../../libs/notebook-maintenance/src/checkAttachments';
 import { getDefined } from '@decipad/utils';
 import tables from '@decipad/tables';
-import { nanoid } from 'nanoid';
 import * as Y from 'yjs';
 import { applySlateOps } from '@decipad/slate-yjs';
 import type {
@@ -110,7 +109,6 @@ test('Storage Usage', (ctx) => {
 
   it('doesnt remove storage if file attachment is attached to content', async () => {
     const data = await tables();
-    const id = nanoid();
 
     await data.fileattachments.create({
       filesize: 5000,
@@ -119,7 +117,7 @@ test('Storage Usage', (ctx) => {
       user_filename: 'my_image',
       filename: 'my_image',
       filetype: 'png',
-      id,
+      id: 'second-attachment',
     });
 
     const doc = new Y.Doc();
@@ -159,7 +157,7 @@ test('Storage Usage', (ctx) => {
           path: [1, 0],
           node: {
             type: 'img',
-            url: `http://localhost:3000/pad/123123/attachment/${id}`,
+            url: 'http://localhost:3000/pad/123123/attachment/second-attachment',
             id: '3',
             children: [{ text: '' }],
           } satisfies ImageElement,
@@ -204,5 +202,26 @@ test('Storage Usage', (ctx) => {
       id: 'first-attachment',
     });
     expect(firstAttachment).toBeUndefined();
+  });
+
+  it('clears the deletion mark from attachments that have references in the document', async () => {
+    const data = await tables();
+
+    const attachment = (await data.fileattachments.get({
+      id: 'second-attachment',
+    }))!;
+    attachment.toBeDeleted = 5000;
+
+    await checkAttachments(pad.id);
+
+    const attachmentAgain = await data.fileattachments.get({
+      id: 'second-attachment',
+    });
+
+    expect(attachmentAgain).toMatchObject({
+      id: 'second-attachment',
+    });
+
+    expect(attachmentAgain!.toBeDeleted).toBeUndefined();
   });
 });
