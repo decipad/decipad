@@ -1,5 +1,5 @@
 import type { ComponentProps, FC, PropsWithChildren } from 'react';
-import { useMemo, useEffect, useState, useRef } from 'react';
+import { useMemo, useEffect } from 'react';
 import { Editor } from './Editor.component';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
@@ -11,11 +11,7 @@ import {
 } from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
 import { useUndo } from './hooks/useUndo';
-import type {
-  AnyElement,
-  MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios,
-  WithScenarios,
-} from '@decipad/editor-types';
+import type { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios } from '@decipad/editor-types';
 import { useTabs } from '@decipad/editor-hooks';
 import { useRecoverNotebook } from './hooks';
 import {
@@ -29,7 +25,6 @@ import {
 } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { useIntercom } from 'react-use-intercom';
-import { nanoid } from 'nanoid';
 import { captureException } from '@decipad/remote-computer';
 import { withReact } from 'slate-react';
 
@@ -48,22 +43,10 @@ type TabEditorComponentProps = Omit<
 export const TabEditorComponent: FC<
   PropsWithChildren<TabEditorComponentProps>
 > = ({ children, controller, readOnly, notebookId, workspaceId, loaded }) => {
+  const x = useRouteParams(notebooks({}).notebook);
+  x.scenario;
   const { tab: tabId } = useRouteParams(notebooks({}).notebook);
   const tabs = useTabs(readOnly);
-  const [scenarios, setScenarios] = useState<WithScenarios['scenarios']>(
-    controller.scenarios
-  );
-  const [activeScenario, setActiveScenario] = useState(
-    controller.activeScenario
-  );
-
-  useEffect(() => {
-    setScenarios(controller.scenarios);
-    controller.observeScenarios(() => {
-      setScenarios(controller.scenarios);
-      setActiveScenario(controller.activeScenario);
-    });
-  }, [controller, setScenarios, setActiveScenario]);
 
   useUndo(controller);
   const [showRecovery, unsetTimer] = useRecoverNotebook();
@@ -107,79 +90,6 @@ export const TabEditorComponent: FC<
   return (
     <EditorIdContext.Provider value={notebookId}>
       <TabEditorContext.Provider value={tabEditorContextValue}>
-        <div
-          css={{
-            position: 'fixed',
-            background: cssVarHex('backgroundHeavy'),
-            top: 70,
-            zIndex: 1000,
-            padding: 20,
-            right: 23,
-            borderRadius: 5,
-            minHeight: 200,
-            table: {
-              width: '100%',
-            },
-            input: {
-              background: 'none',
-            },
-          }}
-        >
-          <h2>Scenarios</h2>
-          <br />
-          {Object.entries(scenarios).map(([scenarioId, scenario]) => {
-            return (
-              <div
-                key={scenarioId}
-                css={{
-                  // border: 'solid 1px white',
-                  padding: 10,
-                  borderRadius: 10,
-                  marginBottom: 20,
-                  background: cssVar('backgroundAccent'),
-                  border:
-                    scenarioId === activeScenario ? `solid 1px white` : 'none',
-                }}
-              >
-                <h3>
-                  <label htmlFor={scenarioId + '_scenario'}>
-                    <input
-                      type="radio"
-                      id={scenarioId + '_scenario'}
-                      checked={scenarioId === controller.activeScenario}
-                      onChange={() => {
-                        controller.setActiveScenario(scenarioId);
-                      }}
-                    />{' '}
-                    <input
-                      type="text"
-                      value={scenario.name}
-                      placeholder="Unnamed scenario"
-                      onChange={(e) => {
-                        controller.setScenarioName(scenarioId, e.target.value);
-                      }}
-                    />
-                  </label>
-                </h3>
-                <Button
-                  onClick={() => {
-                    controller.deleteScenario(scenarioId);
-                  }}
-                >
-                  Delete
-                </Button>
-              </div>
-            );
-          })}
-          <button
-            onClick={() => {
-              const scenarioId = nanoid();
-              controller.createScenario(scenarioId);
-            }}
-          >
-            New Scenario
-          </button>
-        </div>
         <Editor
           key={tab.id}
           notebookId={notebookId}

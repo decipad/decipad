@@ -30,7 +30,7 @@ const tryParseAsNumber: InteractiveLanguageElement['getParsedBlockFromElement'] 
         parsedInput = await parseCell(
           computer,
           { kind: 'number', unit: null },
-          getNodeString(vname) === 'test' ? '420' : source
+          source
         );
       } catch (err) {
         // do nothing

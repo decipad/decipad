@@ -355,9 +355,7 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           {AiModeSwitch}
         </Styled.LeftContainer>
         <Styled.RightContainer>
-          {isFlagEnabled('ENABLE_COMMENTS') && (
-            <AnnotationsToggle {...actions} />
-          )}
+          <AnnotationsToggle {...actions} />
           <Templates {...actions} />
           <Help />
           <SidebarToggle {...actions} />
