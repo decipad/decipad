@@ -526,6 +526,8 @@ interface FutureFileAttachmentRecord extends TableRecordBase {
 
 export interface FileAttachmentRecord extends FutureFileAttachmentRecord {
   filesize: number;
+  // When are we going to delete this attachment?
+  toBeDeleted?: number;
 }
 
 export interface VerificationRequestRecord extends TableRecordBase {

@@ -4,7 +4,6 @@ import { getWorkspaceNotebooks } from '../notebooks';
 import * as subscriptions from '../subscriptions';
 import { limits } from '@decipad/backend-config';
 import { getDefined } from '@decipad/utils';
-import type { FileAttachmentRecord } from '@decipad/backendtypes';
 
 // TODO: could actually paginate,
 // for now its not a problem though
@@ -28,22 +27,22 @@ export class StorageTracker implements ResourceTracker {
         const attachmentPages = allPages(data.fileattachments, {
           IndexName: 'byResource',
           KeyConditionExpression: 'resource_uri = :resource_uri',
-          ProjectionExpression: 'filesize',
+          ProjectionExpression: 'filesize, toBeDeleted',
           ExpressionAttributeValues: {
             ':resource_uri': `/pads/${id}`,
           },
         });
 
-        const records: Array<FileAttachmentRecord> = [];
+        let counter = 0;
         for await (const record of attachmentPages) {
-          if (record == null) {
+          if (record == null || record.toBeDeleted != null) {
             continue;
           }
 
-          records.push(record);
+          counter += record.filesize;
         }
 
-        return records.reduce((next, current) => current.filesize + next, 0);
+        return counter;
       })
     );
 

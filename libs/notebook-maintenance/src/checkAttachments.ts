@@ -1,4 +1,6 @@
+/* eslint-disable no-param-reassign */
 import { getNotebookContent } from '@decipad/backend-notebook-content';
+import type { FileAttachmentRecord } from '@decipad/backendtypes';
 import {
   ELEMENT_IMAGE,
   ELEMENT_LIVE_CONNECTION,
@@ -6,8 +8,10 @@ import {
   type LiveConnectionElement,
   type TabElement,
 } from '@decipad/editor-types';
-import tables from '@decipad/tables';
+import tables, { allPages, timestamp } from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
+
+const ONE_MONTH = 30 * 24 * 60 * 60;
 
 function getIdFromUrl(url: string): string {
   return getDefined(url.split('/').at(-1));
@@ -24,13 +28,54 @@ function getIdFromUrl(url: string): string {
 export const checkAttachments = async (notebookId: string) => {
   const data = await tables();
 
-  const { Items: padAttachments } = await data.fileattachments.query({
+  const attachments = allPages(data.fileattachments, {
     IndexName: 'byResource',
     KeyConditionExpression: 'resource_uri = :resource_uri',
     ExpressionAttributeValues: {
       ':resource_uri': `/pads/${notebookId}`,
     },
   });
+
+  //
+  // First
+  //
+  // Let's find all the file attachments that have surpased their `deletionTimestamp`,
+  // this means that it has been long enough, that we can actually delete them.
+  //
+
+  const currentTimestamp = timestamp();
+
+  const padAttachments: Array<FileAttachmentRecord> = [];
+  const toBeDeleted: Array<{ id: string }> = [];
+
+  for await (const attachment of attachments) {
+    if (attachment == null) {
+      continue;
+    }
+
+    if (
+      attachment.toBeDeleted == null ||
+      attachment.toBeDeleted > currentTimestamp
+    ) {
+      padAttachments.push(attachment);
+    } else {
+      toBeDeleted.push({ id: attachment.id });
+    }
+  }
+
+  await data.fileattachments.batchDelete(toBeDeleted);
+
+  //
+  // Second
+  //
+  // Go though all the attachments of the pad and check.
+  //
+  // If there is an element related to this attachment
+  // - Check if the attachment is marked for deletion, if so
+  //   we want to unmark it (as we have now got the image back).
+  // - Otherwise, if the element doesn't exist for this attachment
+  //   we mark this attachment for deletion.
+  //
 
   const content = await getNotebookContent(notebookId);
 
@@ -59,10 +104,16 @@ export const checkAttachments = async (notebookId: string) => {
       // So we must regain that storage by deleting this attachment
       //
       if (element != null) {
+        if (attachment.toBeDeleted != null) {
+          attachment.toBeDeleted = undefined;
+          return data.fileattachments.put(attachment);
+        }
+
         return;
       }
 
-      return data.fileattachments.delete({ id: attachment.id });
+      attachment.toBeDeleted = timestamp() + ONE_MONTH;
+      return data.fileattachments.put(attachment);
     })
   );
 };

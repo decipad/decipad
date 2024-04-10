@@ -31,6 +31,7 @@ const cleanUp = () => {
 /* eslint-disable no-console */
 export const notebookMaintenance = async (resourceId: string) => {
   const notebookId = parseId(resourceId);
+
   if (!shouldProcessNotebook(notebookId)) {
     return;
   }

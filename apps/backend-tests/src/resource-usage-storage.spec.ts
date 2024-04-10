@@ -3,7 +3,7 @@ import type { PadRecord, WorkspaceRecord } from '@decipad/backendtypes';
 import { create } from '../../../libs/services/src/workspaces/create';
 import { create as createNotebook } from '../../../libs/services/src/notebooks/create';
 import { StorageTracker } from '../../../libs/services/src/resource-usage/storage';
-import { notebookMaintenance } from '../../../libs/notebook-maintenance/src/index';
+import { checkAttachments } from '../../../libs/notebook-maintenance/src/checkAttachments';
 import { getDefined } from '@decipad/utils';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
@@ -86,7 +86,7 @@ test('Storage Usage', (ctx) => {
       user_filename: 'my_file',
       filename: 'my_file',
       filetype: 'csv',
-      id: nanoid(),
+      id: 'first-attachment',
     });
 
     await expect(storage.getUsage(workspace.id)).resolves.toBe(
@@ -95,7 +95,15 @@ test('Storage Usage', (ctx) => {
   });
 
   it('removes storage using notebook maintenance (file attachment is not attached to notebook content)', async () => {
-    await notebookMaintenance(`/pads/${pad.id}`);
+    await checkAttachments(pad.id);
+
+    const data = await tables();
+
+    await expect(
+      data.fileattachments.get({ id: 'first-attachment' })
+    ).resolves.toMatchObject({
+      toBeDeleted: expect.any(Number),
+    });
 
     await expect(storage.getUsage(workspace.id)).resolves.toBe(0);
   });
@@ -172,10 +180,29 @@ test('Storage Usage', (ctx) => {
       5000 / 1_000_000
     );
 
-    await notebookMaintenance(`/pads/${pad.id}`);
+    await checkAttachments(pad.id);
 
     await expect(storage.getUsage(workspace.id)).resolves.toBe(
       5000 / 1_000_000
     );
+  });
+
+  it('cleans up `fileattachments` when deletionTimestamp is reached', async () => {
+    const data = await tables();
+
+    const attachment = await data.fileattachments.get({
+      id: 'first-attachment',
+    });
+
+    attachment!.toBeDeleted = 1000;
+
+    await data.fileattachments.put(attachment!);
+
+    await checkAttachments(pad.id);
+
+    const firstAttachment = await data.fileattachments.get({
+      id: 'first-attachment',
+    });
+    expect(firstAttachment).toBeUndefined();
   });
 });
