@@ -85,11 +85,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
       }
 
       const controller = new EditorController(notebookId, plugins);
-      const blockProcessor = new BlockProcessor(
-        controller,
-        computer,
-        COMPUTER_DEBOUNCE
-      );
+      const blockProcessor = new BlockProcessor(controller, computer);
 
       const changeTitleNoDebounce = (title: string) => {
         const { destroyed } = get();

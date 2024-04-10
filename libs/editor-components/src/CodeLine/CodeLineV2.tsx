@@ -4,7 +4,6 @@ import type {
   SimpleValue,
 } from '@decipad/remote-computer';
 import {
-  AnyElement,
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
@@ -41,7 +40,6 @@ import {
   shouldResetContentEditable,
 } from '@decipad/ui';
 import {
-  findNode,
   findNodePath,
   getNodeString,
   getPreviousNode,
@@ -73,8 +71,6 @@ import { useTurnIntoProps } from './useTurnIntoProps';
 import { useCreateSuggestion } from './useCreateSuggestion';
 import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
-import { useRouteParams } from 'typesafe-routes/react-router';
-import { notebooks } from '@decipad/routing';
 
 export type Variant = 'error' | 'calculation' | 'value';
 

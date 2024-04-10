@@ -25,7 +25,7 @@ export type OnSavedCallback = (source: SyncSource) => void;
 export type OnConnectedCallback = () => void;
 export type OnDisconnectedCallback = () => void;
 
-interface UndoEditor {
+export interface UndoEditor {
   undo: () => void;
   redo: () => void;
   undoManager?: UndoManager;

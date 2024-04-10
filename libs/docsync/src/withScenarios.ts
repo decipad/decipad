@@ -27,7 +27,7 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
   _editor: TEditor,
   doc: Y.Doc
 ): TScenarioEditor<TEditor> {
-  const scenarios = doc.getMap('scenarios');
+  const scenarios = doc.getMap<Y.Map<unknown>>('scenarios');
   const editor = _editor as TScenarioEditor<TEditor>;
   // HACK will break if observeScenarios called from multiple places
   const observeCallback: (() => void)[] = [];
@@ -59,11 +59,11 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     editor.onChange();
   };
 
-  editor.applySuggestion = function applySuggestion(id: string, value: string) {
-    console.log('id', id);
-    console.log('editor', editor);
+  editor.applySuggestion = function applySuggestion(
+    id: string,
+    value: string[]
+  ) {
     const entry = findNode<MyElement>(editor as any, { match: { id } });
-    console.log('entry', entry);
     if (entry) {
       const [, path] = entry;
       setNodes(editor as any, { children: value }, { at: path });
@@ -96,9 +96,9 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     const scenario = new Y.Map();
     let _name: string;
     if (name === undefined) {
-      const scenarioNames = [...scenarios.values()].map((scenario) =>
-        scenario.get('name')
-      );
+      const scenarioNames = [...scenarios.values()].map((scenario) => {
+        return scenario.get('name') as string;
+      });
       let i = 1;
       while (scenarioNames.includes(`Scenario ${i}`)) {
         // eslint-disable-next-line no-param-reassign

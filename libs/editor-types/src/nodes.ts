@@ -73,14 +73,15 @@ export type MinimalRootEditor = Pick<
   getNode: (path: Path) => TNode | null;
 };
 
-interface WithTitleEditor {
+export interface WithTitleEditor {
   getTitleEditor: () => BaseEditor;
 }
+
 export interface WithScenarios {
   scenarios: {
     [key: string]: {
       name: string;
-      suggestions: { [key: string]: string };
+      suggestions: { [key: string]: string[] };
     };
   };
   activeScenario: string | null;
@@ -97,7 +98,7 @@ export interface WithScenarios {
   applySuggestion: (scenarioId: string, suggestionId: string[]) => void;
   observeScenarios: (callback: () => void) => void;
 }
-interface WithTabs {
+export interface WithTabs {
   insertTab: (tabId?: string, skipParagraph?: boolean) => string;
   renameTab: (tabId: string, name: string) => void;
   removeTab: (tabId: string) => void;
@@ -137,7 +138,7 @@ export type ObservableRootEditorEvent =
   | ObservableRootEditorRedoEvent
   | ObservableRootEditorNewTabEditorEvent;
 
-interface WithEvents {
+export interface WithEvents {
   events: Subject<ObservableRootEditorEvent>;
 }
 
@@ -157,6 +158,7 @@ export type MinimalRootEditorWithEventsAndTabsAndUndo =
 
 export type MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor =
   MinimalRootEditorWithEventsAndTabsAndUndo & WithTitleEditor;
+
 export type MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios =
   MinimalRootEditorWithEventsAndTabsAndUndo & WithTitleEditor & WithScenarios;
 /**

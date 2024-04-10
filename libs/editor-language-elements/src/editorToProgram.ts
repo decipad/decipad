@@ -36,7 +36,8 @@ export const editorToProgram = async (
       blockResult = parseElementAsVariableAssignment(
         element.id,
         element.id + '_hello',
-        suggestions[element.id]
+        // Not sure about this
+        suggestions[element.id][1]
       );
     } else {
       // eslint-disable-next-line no-await-in-loop
