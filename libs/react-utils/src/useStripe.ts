@@ -61,13 +61,34 @@ export const useStripePlans = (): Array<UseStripePlansReturn> => {
 
 export const useStripeCollaborationRules = (
   usersWithAccess: NotebookAvatarTrait[] = [],
-  usersFromTeam: NotebookAvatarTrait[] = []
+  workspace: any
 ) => {
+  const usersFromTeam: NotebookAvatarTrait[] = workspace?.access?.users || [];
   const teamExcludingAdmins = usersFromTeam.filter(
     (member) => member.permission !== 'ADMIN'
   );
 
+  const maxNotebookReaders = workspace?.workspaceSubscription.readers;
+  const maxNotebookEditors = workspace?.workspaceSubscription.editors;
+
+  const editorsWithAccess = usersWithAccess.filter(
+    (user) => user.permission === 'WRITE'
+  );
+  const readersWithAccess = usersWithAccess.filter(
+    (user) => user.permission === 'READ'
+  );
+
   if (isFlagEnabled('NEW_PAYMENTS')) {
+    if (
+      editorsWithAccess.length >= maxNotebookEditors &&
+      readersWithAccess.length >= maxNotebookReaders
+    ) {
+      return {
+        canInvite: false,
+        canRemove: true,
+      };
+    }
+
     return {
       canInvite: true,
       canRemove: true,

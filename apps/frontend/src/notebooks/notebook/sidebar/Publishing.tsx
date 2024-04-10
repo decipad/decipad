@@ -154,7 +154,7 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
 
   const { canInvite } = useStripeCollaborationRules(
     data?.access.users,
-    data?.workspace?.access?.users ?? []
+    data?.workspace
   );
 
   if (meta.data == null || meta.data.getPadById == null) {
@@ -165,7 +165,7 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
   const isPremiumWorkspace = Boolean(data?.workspace?.isPremium);
 
   const allowInviting = isFlagEnabled('NEW_PAYMENTS')
-    ? data?.workspace?.plan === 'team' || data?.workspace?.plan === 'enterprise'
+    ? canInvite
     : data?.workspace?.isPremium || canInvite;
 
   const publishingState =
