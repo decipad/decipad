@@ -84,8 +84,8 @@ const executeCode = (page: Page, sourcecode: string, x: number) =>
     await expect(page.getByTitle('Error')).toBeHidden();
   });
 
-test('Make sure our js code templates work', async ({ testUser }) => {
-  const { page } = testUser;
+test('Make sure our js code templates work', async ({ randomFreeUser }) => {
+  const { page } = randomFreeUser;
 
   await test.step('Checks all the files', async () => {
     const allSources = codePlaceholders;
@@ -111,8 +111,8 @@ test('Make sure our js code templates work', async ({ testUser }) => {
   });
 });
 
-test('More JS codeblock checks', async ({ testUser }) => {
-  const { page, notebook } = testUser;
+test('More JS codeblock checks', async ({ randomFreeUser }) => {
+  const { page, notebook } = randomFreeUser;
 
   let generatedVarName: string;
 
@@ -171,8 +171,8 @@ return this.${generatedVarName};`;
   });
 });
 
-test('screenshots the import menu', async ({ testUser }) => {
-  const { page } = testUser;
+test('screenshots the import menu', async ({ randomFreeUser }) => {
+  const { page } = randomFreeUser;
   await page.getByTestId('paragraph-content').last().click();
   await page.keyboard.type('hello world');
   await page.keyboard.press('Enter');
@@ -189,9 +189,9 @@ test('screenshots the import menu', async ({ testUser }) => {
 });
 
 test('Checks the ability to change the unit of a response', async ({
-  testUser,
+  randomFreeUser,
 }) => {
-  const { page, notebook } = testUser;
+  const { page, notebook } = randomFreeUser;
   const allSources = codePlaceholders;
   expect(allSources.length).toBeGreaterThan(0);
 
