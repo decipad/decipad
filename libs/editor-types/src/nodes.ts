@@ -84,9 +84,7 @@ export interface WithScenarios {
       suggestions: { [key: string]: string[] };
     };
   };
-  activeScenario: string | null;
   createScenario: (id: string, name?: string) => void;
-  setActiveScenario: (value: string | null) => void;
   deleteScenario: (id: string) => void;
   setScenarioName: (id: string, name: string) => void;
   setSuggestion: (

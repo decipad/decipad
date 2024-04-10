@@ -7,8 +7,6 @@ import {
 import { findNode, setNodes } from '@udecode/plate-common';
 import { z } from 'zod';
 
-const LOCAL_STORAGE_ACTIVE_SCENARIO_KEY = '__DECIPAD_active_scenario';
-
 const scenarioSchema = z.object({
   name: z.string(),
   suggestions: z.map(z.string(), z.string()),
@@ -70,23 +68,6 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     }
   };
 
-  Object.defineProperty(editor, 'activeScenario', {
-    get() {
-      return localStorage.getItem(LOCAL_STORAGE_ACTIVE_SCENARIO_KEY);
-    },
-  });
-
-  editor.setActiveScenario = function setActiveScenario(value) {
-    if (value === null) {
-      localStorage.removeItem(LOCAL_STORAGE_ACTIVE_SCENARIO_KEY);
-    } else {
-      localStorage.setItem(LOCAL_STORAGE_ACTIVE_SCENARIO_KEY, value);
-    }
-    observeCallback.forEach((callback) => callback());
-
-    editor.onChange();
-  };
-
   editor.observeScenarios = function observeScenario(callback: () => void) {
     observeCallback.push(callback);
     scenarios.observeDeep(callback);
@@ -112,7 +93,6 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     scenario.set('name', _name);
     scenario.set('suggestions', new Y.Map());
     scenarios.set(id, scenario);
-    editor.setActiveScenario(id);
     editor.onChange();
   };
 
@@ -124,9 +104,6 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
 
   editor.deleteScenario = function deleteScenario(id: string) {
     scenarios.delete(id);
-    if (editor.activeScenario === id) {
-      editor.setActiveScenario(null);
-    }
     editor.onChange();
   };
 

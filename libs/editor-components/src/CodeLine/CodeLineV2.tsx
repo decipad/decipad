@@ -3,13 +3,15 @@ import type {
   IdentifiedResult,
   SimpleValue,
 } from '@decipad/remote-computer';
-import {
+import type {
   CodeLineV2Element,
+  MyElement,
+  PlateComponent,
+} from '@decipad/editor-types';
+import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_STRUCTURED_VARNAME,
-  MyElement,
-  PlateComponent,
   useMyEditorRef,
 } from '@decipad/editor-types';
 import {
@@ -18,7 +20,6 @@ import {
   isStructuredElement,
 } from '@decipad/editor-utils';
 import {
-  useEditorController,
   useEnsureValidVariableName,
   useGeneratedName,
   useNodePath,
@@ -47,10 +48,10 @@ import {
   useElement,
   useEventEditorSelectors,
 } from '@udecode/plate-common';
+import type { MouseEvent } from 'react';
 import {
   Children,
   createContext,
-  MouseEvent,
   useCallback,
   useContext,
   useEffect,
@@ -68,96 +69,12 @@ import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
 import { useTurnIntoProps } from './useTurnIntoProps';
-import { useCreateSuggestion } from './useCreateSuggestion';
 import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
 
 export type Variant = 'error' | 'calculation' | 'value';
 
 const codeLineDebounceResultMs = 500;
-
-// TODO move this somewhere else!
-
-const codeLineSuggestionsStyles = css({
-  position: 'absolute',
-  height: 36,
-  bottom: 0,
-  left: 'calc(100% + 65px)',
-  zIndex: 1000,
-  padding: 5,
-  borderRadius: 5,
-  border: '1px solid white',
-  display: 'flex',
-  alignItems: 'center',
-  gridGap: 10,
-  input: {
-    background: 'none',
-  },
-});
-
-const CodeLineSuggestions = ({ id }: { id: string }) => {
-  const controller = useEditorController();
-  if (!controller) {
-    return null;
-  }
-
-  const [scenarios, setScenarios] = useState<typeof controller['scenarios']>(
-    controller.scenarios
-  );
-
-  const [activeScenario, setActiveScenario] = useState(
-    controller.activeScenario
-  );
-
-  useEffect(() => {
-    setScenarios(controller.scenarios);
-    controller.observeScenarios(() => {
-      setScenarios(controller.scenarios);
-      setActiveScenario(controller.activeScenario);
-    });
-  }, [controller, setScenarios, setActiveScenario]);
-
-  const scenario = Object.entries(scenarios).find(([scenarioId]) => {
-    return scenarioId === activeScenario;
-  });
-  if (!activeScenario || !scenario) {
-    return null;
-  }
-  const idAndSuggestion = Object.entries(scenario?.[1].suggestions).find(
-    ([key]) => key === id
-  );
-  if (idAndSuggestion === undefined) {
-    return null;
-  }
-  const [, suggestion] = idAndSuggestion;
-
-  return (
-    <div css={codeLineSuggestionsStyles} contentEditable={false}>
-      <input
-        type="text"
-        value={suggestion}
-        onChange={(e) => {
-          controller.setSuggestion(activeScenario, id, e.target.value);
-        }}
-      />
-      <button
-        onClick={() => {
-          console.log('suggestion', id, suggestion);
-          controller.applySuggestion(id, suggestion);
-        }}
-      >
-        ✓
-      </button>
-      <button
-        onClick={() => {
-          controller.deleteSuggestion(activeScenario, id);
-        }}
-      >
-        X
-      </button>
-    </div>
-  );
-};
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -222,7 +139,6 @@ export const CodeLineV2: PlateComponent = ({
   const teleport = editing?.codeLineId === element.id ? portal : undefined;
 
   const turnIntoProps = useTurnIntoProps(element, computer, lineId);
-  const createSuggestion = useCreateSuggestion(element, lineId);
 
   const onTeleportDismiss = useCallback(() => {
     closeEditor(element.id, focusNumber);
@@ -267,7 +183,6 @@ export const CodeLineV2: PlateComponent = ({
       element={element}
       {...turnIntoProps}
       {...attributes}
-      onCreateSuggestion={createSuggestion}
       dependencyId={lineId}
       id={lineId}
       isCentered={true}
@@ -300,7 +215,6 @@ export const CodeLineV2: PlateComponent = ({
             setShowResult={setShowResult}
           />
         )}
-        <CodeLineSuggestions id={lineId} />
       </CodeLineTeleport>
     </DraggableBlock>
   );

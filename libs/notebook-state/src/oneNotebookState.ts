@@ -133,13 +133,6 @@ export const createNotebookStore = (onDestroy: () => void) =>
         getSession
       );
 
-      const { setActiveScenario } = docSyncEditor;
-      (docSyncEditor as any).setActiveScenario = (value: string | null) => {
-        setActiveScenario(value);
-        blockProcessor.SetAllBlocksDirty();
-        blockProcessor.MaybeCompute();
-      };
-
       //
       // Only to be used in read mode.
       // It clears all the current read mode changes and resets notebook

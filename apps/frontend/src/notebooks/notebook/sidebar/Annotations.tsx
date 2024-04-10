@@ -10,6 +10,7 @@ import { Button, cssVar, cssVarHex, tabletScreenQuery } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { nanoid } from 'nanoid';
 import { useContext, useEffect, useState } from 'react';
+import { useScenarioNavigate } from '../hooks/useScenarioNavigate';
 
 const containerStyles = css({
   width: '100%',
@@ -35,17 +36,14 @@ const ScenarioPicker = ({
   const [scenarios, setScenarios] = useState<WithScenarios['scenarios']>(
     controller.scenarios
   );
-  const [activeScenario, setActiveScenario] = useState(
-    controller.activeScenario
-  );
+  const [activeScenario, setActiveScenario] = useScenarioNavigate();
 
   useEffect(() => {
     setScenarios(controller.scenarios);
     controller.observeScenarios(() => {
       setScenarios(controller.scenarios);
-      setActiveScenario(controller.activeScenario);
     });
-  }, [controller, setScenarios, setActiveScenario]);
+  }, [controller, setScenarios]);
 
   return (
     <div
@@ -77,24 +75,19 @@ const ScenarioPicker = ({
               borderRadius: 10,
               marginBottom: 20,
               background: cssVar('backgroundAccent'),
-              border:
-                scenarioId === activeScenario ? `solid 1px white` : 'none',
+              border: scenarioId === activeScenario ? `solid 1px red` : 'none',
+            }}
+            onClick={() => {
+              setActiveScenario(scenarioId);
             }}
           >
             <h3>
               <label htmlFor={scenarioId + '_scenario'}>
                 <input
-                  type="radio"
-                  id={scenarioId + '_scenario'}
-                  checked={scenarioId === controller.activeScenario}
-                  onChange={() => {
-                    controller.setActiveScenario(scenarioId);
-                  }}
-                />{' '}
-                <input
                   type="text"
                   value={scenario.name}
                   placeholder="Unnamed scenario"
+                  onClick={(e) => e.stopPropagation()}
                   onChange={(e) => {
                     controller.setScenarioName(scenarioId, e.target.value);
                   }}
@@ -103,6 +96,7 @@ const ScenarioPicker = ({
             </h3>
             <Button
               onClick={() => {
+                setActiveScenario(undefined);
                 controller.deleteScenario(scenarioId);
               }}
             >
@@ -115,6 +109,7 @@ const ScenarioPicker = ({
         onClick={() => {
           const scenarioId = nanoid();
           controller.createScenario(scenarioId);
+          setActiveScenario(scenarioId);
         }}
       >
         New Scenario
