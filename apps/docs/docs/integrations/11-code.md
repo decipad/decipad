@@ -2,7 +2,7 @@
 sidebar_position: 11
 ---
 
-# Javascript Imports
+# JavaScript Imports
 
 Import data from web APIs into Decipad using javascript.
 
