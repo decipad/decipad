@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Result, materializeOneResult } from '@decipad/remote-computer';
 
-export const useMaterializedResult = <TResult extends Result.OneResult>(
+export const useMaterializedOneResult = <TResult extends Result.OneResult>(
   result: TResult | null | undefined
 ): TResult | undefined => {
   const [materializedResult, setMaterializedResult] = useState<
