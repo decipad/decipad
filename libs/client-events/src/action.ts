@@ -89,7 +89,17 @@ type Action =
   // Tabs actions
   | { action: 'create new tab'; props?: undefined }
   // AI chat assistant actions
-  | { action: 'ai chat send message'; props: { isSuggested: boolean } };
+  | { action: 'ai chat send message'; props: { isSuggested: boolean } }
+  | { action: 'Integration: Notebook modal opened'; props: { type: 'notion' } }
+  | {
+      action: 'Integration: Workspace Integration connection added';
+      props: { type: 'notion' };
+    }
+  | {
+      action: 'Integration: Notebook Integration added';
+      props: { type: 'notion' };
+    }
+  | { action: 'Integration: Query sent'; props: { type: 'notion' } };
 
 export type ActionEvent = {
   type: 'action';
