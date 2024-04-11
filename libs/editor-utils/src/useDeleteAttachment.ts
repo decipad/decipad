@@ -2,6 +2,7 @@ import {
   useRemoveFileFromNotebookMutation,
   useUndeleteFileFromNotebookMutation,
 } from '@decipad/graphql-client';
+import { useToast } from '@decipad/toast';
 import { useCallback } from 'react';
 
 type UseDeleteAttachment = () => {
@@ -17,6 +18,8 @@ export const useDeleteAttachment: UseDeleteAttachment = () => {
   const [, removeAttachment] = useRemoveFileFromNotebookMutation();
   const [, undeleteFile] = useUndeleteFileFromNotebookMutation();
 
+  const toast = useToast();
+
   const onDeleteAttachment = useCallback(
     (url: string) => {
       const attachmentId = getAttachmentId(url);
@@ -24,9 +27,11 @@ export const useDeleteAttachment: UseDeleteAttachment = () => {
         throw new Error('Could not find attachment ID');
       }
 
-      removeAttachment({ attachmentId });
+      removeAttachment({ attachmentId }).catch(() => {
+        toast('Could not delete file from the notebook', 'error');
+      });
     },
-    [removeAttachment]
+    [removeAttachment, toast]
   );
 
   const onUndeleteAttachment = useCallback(
@@ -36,9 +41,11 @@ export const useDeleteAttachment: UseDeleteAttachment = () => {
         throw new Error('Could not find attachment ID');
       }
 
-      undeleteFile({ attachmentId });
+      undeleteFile({ attachmentId }).catch(() => {
+        toast('Could not reupload file to the notebook', 'error');
+      });
     },
-    [undeleteFile]
+    [undeleteFile, toast]
   );
 
   return { onDeleteAttachment, onUndeleteAttachment };
