@@ -10,6 +10,7 @@ import {
 } from '@decipad/editor-types';
 import tables, { allPages, timestamp } from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
+import { resourceusage } from '@decipad/services';
 
 const ONE_MONTH = 30 * 24 * 60 * 60;
 
@@ -27,6 +28,17 @@ function getIdFromUrl(url: string): string {
  */
 export const checkAttachments = async (notebookId: string) => {
   const data = await tables();
+
+  const pad = await data.pads.get({ id: notebookId });
+  if (pad == null) {
+    throw new Error(`Could not find pad with id ${notebookId}`);
+  }
+
+  if (pad.workspace_id == null) {
+    throw new Error(`Pad with ID ${notebookId} does not have a workspace`);
+  }
+
+  const workspaceId = pad.workspace_id;
 
   const attachments = allPages(data.fileattachments, {
     IndexName: 'byResource',
@@ -46,7 +58,9 @@ export const checkAttachments = async (notebookId: string) => {
   const currentTimestamp = timestamp();
 
   const padAttachments: Array<FileAttachmentRecord> = [];
-  const toBeDeleted: Array<{ id: string }> = [];
+  const toBeDeleted: Array<{
+    id: string;
+  }> = [];
 
   for await (const attachment of attachments) {
     if (attachment == null) {
@@ -59,7 +73,9 @@ export const checkAttachments = async (notebookId: string) => {
     ) {
       padAttachments.push(attachment);
     } else {
-      toBeDeleted.push({ id: attachment.id });
+      toBeDeleted.push({
+        id: attachment.id,
+      });
     }
   }
 
@@ -90,7 +106,7 @@ export const checkAttachments = async (notebookId: string) => {
   );
 
   await Promise.all(
-    padAttachments.map((attachment) => {
+    padAttachments.map(async (attachment) => {
       const element = attachableElements.find(
         (i) => getIdFromUrl(i.url) === attachment.id
       );
@@ -106,6 +122,17 @@ export const checkAttachments = async (notebookId: string) => {
       if (element != null) {
         if (attachment.toBeDeleted != null) {
           attachment.toBeDeleted = undefined;
+
+          await resourceusage.storage.updateWorkspaceAndUser({
+            workspaceId,
+            padId: notebookId,
+            userId: attachment.user_id,
+            usage: {
+              type: attachment.filetype === 'images/png' ? 'images' : 'files',
+              consumption: attachment.filesize,
+            },
+          });
+
           return data.fileattachments.put(attachment);
         }
 
@@ -113,6 +140,16 @@ export const checkAttachments = async (notebookId: string) => {
       }
 
       attachment.toBeDeleted = timestamp() + ONE_MONTH;
+      await resourceusage.storage.updateWorkspaceAndUser({
+        workspaceId,
+        padId: notebookId,
+        userId: attachment.user_id,
+        usage: {
+          type: attachment.filetype === 'images/png' ? 'images' : 'files',
+          consumption: -attachment.filesize,
+        },
+      });
+
       return data.fileattachments.put(attachment);
     })
   );

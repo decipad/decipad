@@ -144,6 +144,16 @@ const resolvers: Resolvers = {
       await data.fileattachments.create(newFileAttachment);
       await data.futurefileattachments.delete({ id: handle });
 
+      await resourceusage.storage.updateWorkspaceAndUser({
+        workspaceId,
+        userId: context.user?.id,
+        padId: pad?.id,
+        usage: {
+          type: newFileAttachment.filetype === 'image/png' ? 'images' : 'files',
+          consumption: newFileAttachment.filesize,
+        },
+      });
+
       return {
         id: newFileAttachment.id,
         fileName: newFileAttachment.user_filename,
@@ -169,8 +179,25 @@ const resolvers: Resolvers = {
         minimumPermissionType: 'WRITE',
       });
 
+      const pad = await data.pads.get({
+        id: attachment.resource_uri.split('/').at(-1)!,
+      });
+      if (pad == null) {
+        throw new Error('Pad could not be found');
+      }
+
       attachment.toBeDeleted = timestamp() + ONE_MONTH;
       await data.fileattachments.put(attachment);
+
+      await resourceusage.storage.updateWorkspaceAndUser({
+        workspaceId: getDefined(pad.workspace_id),
+        userId: context.user?.id,
+        padId: pad?.id,
+        usage: {
+          type: attachment.filetype === 'image/png' ? 'images' : 'files',
+          consumption: -attachment.filesize,
+        },
+      });
 
       return true;
     },
@@ -186,8 +213,25 @@ const resolvers: Resolvers = {
         minimumPermissionType: 'WRITE',
       });
 
+      const pad = await data.pads.get({
+        id: attachment.resource_uri.split('/').at(-1)!,
+      });
+      if (pad == null) {
+        throw new Error('Pad could not be found');
+      }
+
       delete attachment.toBeDeleted;
       await data.fileattachments.put(attachment);
+
+      await resourceusage.storage.updateWorkspaceAndUser({
+        workspaceId: getDefined(pad.workspace_id),
+        userId: context.user?.id,
+        padId: pad?.id,
+        usage: {
+          type: attachment.filetype === 'image/png' ? 'images' : 'files',
+          consumption: -attachment.filesize,
+        },
+      });
 
       return true;
     },

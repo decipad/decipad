@@ -22,7 +22,7 @@ export interface ResourceTrackerInserter<TFields extends string, TUsage>
   ) => Promise<void>;
 
   updateWorkspaceAndUser: (props: {
-    workspaceId: string;
+    workspaceId?: string;
     userId?: string;
     padId?: string;
     usage?: TUsage;

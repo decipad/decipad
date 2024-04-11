@@ -96,7 +96,7 @@ export class StorageTracker
   }
 
   async updateWorkspaceAndUser(props: {
-    workspaceId: string;
+    workspaceId?: string;
     userId?: string;
     padId?: string;
     usage?: StorageConsumption;
@@ -107,15 +107,17 @@ export class StorageTracker
 
     const updates: Array<Promise<void>> = [];
 
-    updates.push(
-      upsertResourceUsage(
-        getKey(
-          `storage/${props.usage.type}/null/workspaces`,
-          props.workspaceId
-        ),
-        props.usage.consumption
-      )
-    );
+    if (props.workspaceId) {
+      updates.push(
+        upsertResourceUsage(
+          getKey(
+            `storage/${props.usage.type}/null/workspaces`,
+            props.workspaceId
+          ),
+          props.usage.consumption
+        )
+      );
+    }
 
     if (props.userId) {
       updates.push(
