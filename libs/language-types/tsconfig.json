@@ -22,6 +22,9 @@
     },
     {
       "path": "../language-units"
+    },
+    {
+      "path": "../fnqueue"
     }
   ]
 }

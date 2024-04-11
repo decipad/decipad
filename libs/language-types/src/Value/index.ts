@@ -6,7 +6,6 @@ export * from './ConcatenatedColumn';
 export * from './Date';
 export * from './EmptyColumn';
 export * from './FilteredColumn';
-export * from './FilteredColumnStream';
 export * from './GeneratorTable';
 export * from './fromJS';
 export * from './MappedColumn';

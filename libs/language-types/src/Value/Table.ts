@@ -12,8 +12,6 @@ import {
 import { RuntimeError } from '../RuntimeError';
 import type { OneResult } from '../Result';
 import type { TableValue } from './TableValue';
-import { FilteredColumnStream } from './FilteredColumnStream';
-import type { ColumnLike } from '@decipad/column';
 import { GeneratorTable } from './GeneratorTable';
 
 export class Table implements TableValue {
@@ -35,16 +33,6 @@ export class Table implements TableValue {
   static fromMapping(mapping: AnyMapping<ColumnLikeValue>) {
     const [columnNames, columns] = unzip(anyMappingToMap(mapping).entries());
     return new Table(columns, columnNames);
-  }
-
-  static fromTableAndFilter(table: TableValue, filter: ColumnLikeValue): Table {
-    const filteredColumns = table.columns.map((col) =>
-      FilteredColumnStream.fromColumnValueAndMap(
-        col,
-        filter as ColumnLike<boolean>
-      )
-    );
-    return new Table(filteredColumns, table.columnNames);
   }
 
   async tableRowCount(): Promise<number | undefined> {

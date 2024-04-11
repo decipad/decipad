@@ -85,12 +85,11 @@ export const joinValuesNoAutomap: FullBuiltinSpec['fnValuesNoAutomap'] = async (
   );
 
   const resultTableType = concatTableTypes(sourceTableTypes, utils);
-  const resultColumnNames = getDefined(resultTableType.columnNames);
 
   return joinedTable(
     sourceTables,
     sourceTableTypes,
-    resultColumnNames,
+    resultTableType,
     Value.getColumnLike(condition)
   );
 };

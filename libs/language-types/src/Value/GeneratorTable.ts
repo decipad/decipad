@@ -1,3 +1,4 @@
+import { fnQueue } from '@decipad/fnqueue';
 import { RuntimeError } from '../RuntimeError';
 import type {
   GenericResultGenerator,
@@ -5,7 +6,14 @@ import type {
   ResultGenerator,
 } from '../Result';
 import type { TableValue } from './TableValue';
-import { count, first, map, slice, unzip } from '@decipad/generator-utils';
+import {
+  count,
+  first,
+  map,
+  observe,
+  slice,
+  unzip,
+} from '@decipad/generator-utils';
 import { GeneratorColumn } from './GeneratorColumn';
 import type { Type } from '..';
 import { typedResultToValue } from '../utils/typedResultToValue';
@@ -23,6 +31,8 @@ export class GeneratorTable implements TableValue {
   generateRows: TableRowGenerator;
   columnNames: string[];
   columnTypes: Type[];
+  // TODO: we need a queue here because the language runtime does not yet support concurrency
+  queue = fnQueue();
 
   constructor(
     generateRows: TableRowGenerator,
@@ -39,6 +49,11 @@ export class GeneratorTable implements TableValue {
     columnNames: string[] = [],
     columnTypes: Type[] = []
   ) {
+    if (columnNames.length !== columnTypes.length) {
+      throw new Error(
+        `Column count mismatch: column types (${columnTypes.length}) and column names (${columnNames.length}) do not match`
+      );
+    }
     return new GeneratorTable(gen, columnNames, columnTypes);
   }
 
@@ -108,16 +123,20 @@ export class GeneratorTable implements TableValue {
   }
 
   async getData(): Promise<ResultGenerator[]> {
-    console.warn('getData');
-    // we need to transform the data from row-oriented to column-oriented
-    // here, unzip emits an array of generators as its first and sole value, each of which emits a column
-    return first(unzip(this.generateRows(), this.columnNames.length)).then(
-      (colGens) =>
-        colGens.map(
-          (colGen): ResultGenerator =>
-            (start = 0, end = Infinity) =>
-              slice(colGen, start, end)
-        )
-    );
+    return this.queue.push(async () => {
+      console.warn('getData');
+      // we need to transform the data from row-oriented to column-oriented
+      // here, unzip emits an array of generators as its first and sole value, each of which emits a column
+      return first(unzip(this.generateRows(), this.columnNames.length)).then(
+        (colGens) =>
+          colGens.map(
+            (colGen, colIndex): ResultGenerator =>
+              (start = 0, end = Infinity) =>
+                observe(slice(colGen, start, end), (v) =>
+                  console.warn(`column ${colIndex}:`, v)
+                )
+          )
+      );
+    });
   }
 }
