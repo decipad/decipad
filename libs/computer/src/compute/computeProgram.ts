@@ -10,6 +10,7 @@ import {
   inferBlock,
   serializeResult,
   validateResult,
+  materializeOneResult,
 } from '@decipad/language';
 import { getDefined, zip } from '@decipad/utils';
 import { captureException } from '../reporting';
@@ -102,6 +103,8 @@ const internalComputeStatement = async (
       data = newData;
     }
   }
+
+  data = await materializeOneResult(data);
 
   const variableName =
     statement.type === 'assign' || statement.type === 'table'
