@@ -1,4 +1,5 @@
-import { FC, useEffect } from 'react';
+import type { FC } from 'react';
+import { useEffect } from 'react';
 import { pushResultToComputer } from '@decipad/live-connect';
 import {
   useComputer,
@@ -7,7 +8,7 @@ import {
 } from '@decipad/react-contexts';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { fetchQuery } from '../utils';
-import { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
+import type { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
 import { useIntegrationOptions } from '../hooks';
 
 export const SQLIntegration: FC<ConcreteIntegrationBlock<'mysql'>> = ({
@@ -22,56 +23,64 @@ export const SQLIntegration: FC<ConcreteIntegrationBlock<'mysql'>> = ({
   const sqlStore = useSQLConnectionStore();
 
   useEffect(() => {
-    const result = importFromJSONAndCoercions(
-      blockOptions.latestResult,
-      typeMappings
-    );
-    if (result) {
+    async function getResult() {
+      const result = await importFromJSONAndCoercions(
+        blockOptions.latestResult,
+        typeMappings
+      );
+
+      if (!result) return;
+
       pushResultToComputer(computer, id, varName, result);
     }
+
+    getResult();
   }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
 
   useIntegrationOptions({
     onRefresh() {
       fetchQuery(blockOptions.externalDataUrl, blockOptions.query).then(
-        (res) => {
-          if (res?.type === 'success') {
-            const result = importFromJSONAndCoercions(
-              JSON.stringify(res.data),
-              typeMappings
-            );
-            if (result) {
-              pushResultToComputer(computer, id, varName, result);
-            }
+        async (res) => {
+          if (res?.type !== 'success') {
+            return;
           }
-          // TODO: Handle error case
+
+          const result = await importFromJSONAndCoercions(
+            JSON.stringify(res.data),
+            typeMappings
+          );
+          if (!result) return;
+          pushResultToComputer(computer, id, varName, result);
         }
       );
     },
     onShowSource() {
       store.abort();
-      store.setConnectionType('mysql');
-      store.setStage('connect');
-      store.setExistingIntegration(id);
 
-      const res = importFromJSONAndCoercions(
-        blockOptions.latestResult,
-        typeMappings
+      importFromJSONAndCoercions(blockOptions.latestResult, typeMappings).then(
+        (res) => {
+          if (res) {
+            store.Set({ resultPreview: res });
+          }
+
+          store.Set({
+            connectionType: 'mysql',
+            stage: 'connect',
+            existingIntegration: id,
+            varName,
+          });
+
+          store.setAllTypeMapping(typeMappings);
+          store.changeOpen(true);
+
+          sqlStore.Set({
+            Query: blockOptions.query,
+            latestResult: blockOptions.latestResult,
+            ExternalDataName: blockOptions.externalDataName,
+            ExternalDataId: blockOptions.externalDataUrl,
+          });
+        }
       );
-      if (res) {
-        store.setResultPreview(res);
-      }
-
-      store.setAllTypeMapping(typeMappings);
-      store.setVarName(varName);
-      store.changeOpen(true);
-
-      sqlStore.Set({
-        Query: blockOptions.query,
-        latestResult: blockOptions.latestResult,
-        ExternalDataName: blockOptions.externalDataName,
-        ExternalDataId: blockOptions.externalDataUrl,
-      });
     },
     onDelete() {
       pushResultToComputer(computer, id, varName, undefined);

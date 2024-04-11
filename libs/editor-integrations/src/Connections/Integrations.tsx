@@ -1,16 +1,19 @@
+import type { TExecution } from '@decipad/react-contexts';
 import {
   ExecutionContext,
-  TExecution,
+  getConnectionDisplayLabel,
   useCodeConnectionStore,
   useConnectionStore,
 } from '@decipad/react-contexts';
 import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
-import { FC, useEffect, useState } from 'react';
+import type { FC } from 'react';
+import { useEffect, useState } from 'react';
 import {
   useConnectionActionMenu,
   useCreateIntegration,
   useIntegrationScreenFactory,
 } from '../hooks';
+import { useClientEvents } from '@decipad/client-events';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
@@ -32,6 +35,46 @@ function useAbortOnMount() {
   }, [abort]);
 }
 
+function useAnalytics() {
+  const [stage, connectionType, createIntegration] = useConnectionStore((s) => [
+    s.stage,
+    s.connectionType,
+    s.createIntegration,
+  ]);
+
+  const track = useClientEvents();
+
+  useEffect(() => {
+    if (
+      connectionType !== 'notion' &&
+      connectionType !== 'codeconnection' &&
+      connectionType !== 'mysql'
+    ) {
+      return;
+    }
+
+    if (stage === 'connect') {
+      track({
+        segmentEvent: {
+          type: 'action',
+          action: 'Integration: Notebook viewed',
+          props: { type: connectionType },
+        },
+      });
+    }
+
+    if (createIntegration) {
+      track({
+        segmentEvent: {
+          type: 'action',
+          action: 'Integration: Notebook Integration added',
+          props: { type: connectionType },
+        },
+      });
+    }
+  }, [connectionType, stage, track, createIntegration]);
+}
+
 export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   const store = useConnectionStore();
   const codeStore = useCodeConnectionStore();
@@ -47,6 +90,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   const actionMenu = useConnectionActionMenu(workspaceId, onExecute);
 
   useCreateIntegration();
+  useAnalytics();
 
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>
@@ -55,8 +99,9 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
           title="Connect to your data"
           workspaceId={workspaceId}
           tabStage={store.stage}
+          connectionTabLabel={getConnectionDisplayLabel(store.connectionType)}
           showTabs={store.stage !== 'pick-integration'}
-          onTabClick={(stage) => store.setStage(stage)}
+          onTabClick={(stage) => store.Set({ stage })}
           onBack={store.back}
           onReset={codeStore.reset}
           onContinue={store.next}
@@ -64,6 +109,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
           isEditing={!!store.existingIntegration}
           actionMenu={actionMenu}
           isCode={store.connectionType === 'codeconnection'}
+          hideRunButton={store.connectionType === 'notion'}
         >
           {screen}
         </WrapperIntegrationModalDialog>

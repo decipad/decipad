@@ -1,6 +1,7 @@
-import { S3ClientConfig } from '@aws-sdk/client-s3';
+import type { S3ClientConfig } from '@aws-sdk/client-s3';
 import { Buffer } from 'buffer';
-import { defaultEnv, SupportedEnvKey } from './default';
+import type { SupportedEnvKey } from './default';
+import { defaultEnv } from './default';
 
 export { defaultEnv };
 
@@ -99,6 +100,8 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.NEXTAUTH_URL);
     case 'VITE_ANALYTICS_WRITE_KEY':
       return valueOrDefault(name, process.env.VITE_ANALYTICS_WRITE_KEY);
+    case 'VITE_GOOGLE_ANALYTICS_ID':
+      return valueOrDefault(name, process.env.VITE_GOOGLE_ANALYTICS_ID);
     case 'SENTRY_DSN':
       return valueOrDefault(name, process.env.SENTRY_DSN);
     case 'INTERCOM_SECRET_ID':
@@ -115,8 +118,6 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.STRIPE_SUBSCRIPTIONS_PRODUCT_ID);
     case 'VITE_STRIPE_CUSTOMER_PORTAL_LINK':
       return valueOrDefault(name, process.env.VITE_STRIPE_CUSTOMER_PORTAL_LINK);
-    case 'NOTION_TOKEN':
-      return valueOrDefault(name, process.env.NOTION_TOKEN);
     case 'NOTION_CLIENT_ID':
       return valueOrDefault(name, process.env.NOTION_CLIENT_ID);
     case 'NOTION_CLIENT_SECRET':
@@ -129,6 +130,10 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.DECI_MAX_CREDITS_FREE);
     case 'DECI_MAX_CREDITS_PRO':
       return valueOrDefault(name, process.env.DECI_MAX_CREDITS_PRO);
+    case 'DECI_MAX_QUERIES_FREE':
+      return valueOrDefault(name, process.env.DECI_MAX_QUERIES_FREE);
+    case 'DECI_MAX_QUERIES_PRO':
+      return valueOrDefault(name, process.env.DECI_MAX_QUERIES_PRO);
     case 'DECI_TOKENS_TO_CREDITS':
       return valueOrDefault(name, process.env.DECI_TOKENS_TO_CREDITS);
     case 'WORKSPACE_FREE_PLAN':
@@ -267,9 +272,16 @@ export function limits() {
     pro: 50,
   };
 
+  // please don't remove those as they are not the same as AI Credits
+  const maxQueries = {
+    free: Number(env('DECI_MAX_QUERIES_FREE')),
+    pro: Number(env('DECI_MAX_QUERIES_PRO')),
+  };
+
   const TOKENS_TO_CREDITS = Number(env('DECI_TOKENS_TO_CREDITS'));
   return {
     maxCredits,
+    maxQueries,
     openAiTokensLimit: {
       free: maxCredits.free * TOKENS_TO_CREDITS,
       pro: maxCredits.pro * TOKENS_TO_CREDITS,
@@ -328,7 +340,6 @@ export function thirdParty() {
       env('DECI_DEFAULT_TOKEN_EXPIRATION_SECONDS')
     ),
     notion: {
-      apiKey: env('NOTION_TOKEN'),
       clientId: env('NOTION_CLIENT_ID'),
       clientSecret: env('NOTION_CLIENT_SECRET'),
     },

@@ -1,12 +1,12 @@
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import Stripe from 'stripe';
 import { addMonths } from 'date-fns';
-import { Workspace } from '@decipad/backendtypes';
+import type { Workspace } from '@decipad/backendtypes';
 import { ensureGraphqlResponseIsErrorFree } from './utils/ensureGraphqlResponseIsErrorFree';
 // eslint-disable-next-line import/no-relative-packages
 import { defaultEnv } from '../../../libs/backend-config/src/default';
 // eslint-disable-next-line import/no-relative-packages
-import { GetWorkspacesWithNotebooksDocument } from '../../../libs/graphql-client/src/generated';
+import { GetWorkspacesWithSharedNotebooksDocument } from '../../../libs/graphql-client/src/generated';
 import { limits, thirdParty } from '@decipad/backend-config';
 
 const stripeApiVersion = thirdParty().stripe.apiVersion;
@@ -178,7 +178,7 @@ test('workspaces', (ctx) => {
 
     const { workspaces } = (
       await client.query({
-        query: GetWorkspacesWithNotebooksDocument,
+        query: GetWorkspacesWithSharedNotebooksDocument,
       })
     ).data;
 
@@ -188,7 +188,7 @@ test('workspaces', (ctx) => {
     expect(workspaceSubscription.paymentStatus).toBe('paid');
     expect(workspaceSubscription.credits).toBe(limits().maxCredits.pro);
     expect(isPremium).toBeTruthy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxCredits.pro);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxQueries.pro);
   });
 
   it('can update a subscription', async () => {
@@ -210,7 +210,7 @@ test('workspaces', (ctx) => {
 
     const { workspaces } = (
       await client.query({
-        query: GetWorkspacesWithNotebooksDocument,
+        query: GetWorkspacesWithSharedNotebooksDocument,
       })
     ).data;
 
@@ -220,7 +220,7 @@ test('workspaces', (ctx) => {
     expect(workspaceSubscription.paymentStatus).toBe('paid');
     expect(workspaceSubscription.credits).toBe(limits().maxCredits.pro);
     expect(isPremium).toBeTruthy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxCredits.pro);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxQueries.pro);
   });
 
   it('can reset the query count when a subscription is renewed', async () => {
@@ -245,7 +245,7 @@ test('workspaces', (ctx) => {
 
     const { workspaces } = (
       await client.query({
-        query: GetWorkspacesWithNotebooksDocument,
+        query: GetWorkspacesWithSharedNotebooksDocument,
       })
     ).data;
 
@@ -284,7 +284,7 @@ test('workspaces', (ctx) => {
 
     const { workspaces } = (
       await client.query({
-        query: GetWorkspacesWithNotebooksDocument,
+        query: GetWorkspacesWithSharedNotebooksDocument,
       })
     ).data;
 
@@ -294,6 +294,6 @@ test('workspaces', (ctx) => {
     expect(workspaceSubscription.paymentStatus).toBe('unpaid');
     expect(workspaceSubscription.credits).toBe(limits().maxCredits.free);
     expect(isPremium).toBeFalsy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxCredits.free);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxQueries.free);
   });
 });

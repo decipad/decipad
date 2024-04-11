@@ -6,8 +6,6 @@ import {
 } from '@decipad/remote-computer';
 import { isDeciNumberInput } from '@decipad/number';
 
-import { useMaterializedResult } from '../../../hooks';
-
 import { CodeResultProps } from '../../../types';
 import { InlineCodeError } from '../InlineCodeError/InlineCodeError';
 import { AnyResult } from '../AnyResult/AnyResult';
@@ -38,6 +36,9 @@ const DefaultResult: CodeResultComponentType<SerializedTypeKind> = ({
 }) => <span>{String(value ?? '')}</span>;
 const InlineTableResult: CodeResultComponentType<'table'> = () => (
   <span>Table</span>
+);
+const InlineTreeResult: CodeResultComponentType<'tree'> = () => (
+  <span>Tree</span>
 );
 
 // Result matchers
@@ -131,6 +132,10 @@ const getResultMatchers = (): ResultMatcher[] => [
     component: PendingResult,
     match: ({ type }) => type.kind === 'pending',
   },
+  {
+    component: InlineTreeResult,
+    match: ({ type }) => type.kind === 'tree',
+  },
 ];
 
 function getResultComponent<T extends SerializedTypeKind>(
@@ -158,13 +163,8 @@ export function CodeResult<T extends SerializedTypeKind>(
     isLiveResult,
     expanded,
   } = props;
-  const materializedValue = useMaterializedResult(value) as
-    | CodeResultProps<T>['value']
-    | undefined;
-  const shouldUseMaterializedValue =
-    isLiveResult && value != null && materializedValue;
   const ResultComponent = getResultComponent({
-    value: shouldUseMaterializedValue ? materializedValue : value,
+    value,
     variant,
     type,
     element,

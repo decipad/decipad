@@ -9,7 +9,7 @@ import type { ResultMessageType } from '@decipad/safejs';
 import { useCallback, useEffect } from 'react';
 import { useDeciVariables, useIntegrationOptions } from '../hooks';
 import { importFromJSONAndCoercions } from '@decipad/import';
-import { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
+import type { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
 import { useWorker } from '@decipad/editor-hooks';
 
 /**
@@ -31,23 +31,36 @@ export const CodeIntegration = function CodeIntegration({
   const deciVars = useDeciVariables();
 
   useEffect(() => {
-    const result = importFromJSONAndCoercions(
-      blockOptions.latestResult,
-      typeMappings
-    );
-    if (result) {
+    async function getResult() {
+      const result = await importFromJSONAndCoercions(
+        blockOptions.latestResult,
+        typeMappings
+      );
+
+      if (!result) return;
+
       pushResultToComputer(computer, id, varName, result);
     }
+
+    getResult();
   }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
 
   const notebookId = useNotebookId();
   const [worker] = useWorker(
     useCallback(
       (msg: ResultMessageType) => {
-        const result = importFromJSONAndCoercions(msg.result, typeMappings);
-        if (result) {
+        async function getResult() {
+          const result = await importFromJSONAndCoercions(
+            msg.result,
+            typeMappings
+          );
+
+          if (!result) return;
+
           pushResultToComputer(computer, id, varName, result);
         }
+
+        getResult();
       },
       [computer, id, varName, typeMappings]
     ),
@@ -61,24 +74,28 @@ export const CodeIntegration = function CodeIntegration({
     },
     onShowSource() {
       store.abort();
-      store.setConnectionType('codeconnection');
-      store.setStage('connect');
-      store.setExistingIntegration(id);
 
-      const res = importFromJSONAndCoercions(
+      importFromJSONAndCoercions(
         blockOptions.latestResult,
         store.resultTypeMapping
-      );
-      if (res) {
-        store.setResultPreview(res);
-      }
+      ).then((res) => {
+        if (res) {
+          store.Set({ resultPreview: res });
+        }
 
-      store.setAllTypeMapping(typeMappings);
-      store.setVarName(varName);
-      store.changeOpen(true);
+        store.Set({
+          connectionType: 'codeconnection',
+          stage: 'connect',
+          existingIntegration: id,
+          varName,
+        });
 
-      codeStore.setCode(blockOptions.code);
-      codeStore.setLatestResult(blockOptions.latestResult);
+        store.setAllTypeMapping(typeMappings);
+        store.changeOpen(true);
+
+        codeStore.setCode(blockOptions.code);
+        codeStore.setLatestResult(blockOptions.latestResult);
+      });
     },
     onDelete() {
       pushResultToComputer(computer, id, varName, undefined);

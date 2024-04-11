@@ -15,6 +15,7 @@ const pExec = promisify(exec);
 const envVarNames = [
   'NEXTAUTH_URL',
   'VITE_ANALYTICS_WRITE_KEY',
+  'VITE_GOOGLE_ANALYTICS_ID',
   'VITE_HOTJAR_SITE_ID',
   'GIT_COMMIT_HASH',
   'GITHUB_CLIENT_ID',
@@ -53,16 +54,20 @@ const envVarNames = [
   'STRIPE_SUBSCRIPTIONS_PRODUCT_ID',
   'VITE_STRIPE_CUSTOMER_PORTAL_LINK',
   'VITE_STRIPE_API_KEY',
-  'NOTION_TOKEN',
   'DISCORD_FEEDBACK_CHANNEL_TOKEN',
   'DISCORD_FEEDBACK_CHANNEL_ID',
   'DEBUG',
   'DECI_MAX_CREDITS_FREE',
   'DECI_MAX_CREDITS_PRO',
+  'DECI_MAX_QUERIES_FREE',
+  'DECI_MAX_QUERIES_PRO',
   'DECI_TOKENS_TO_CREDITS',
   'WORKSPACE_PRO_PLAN',
   'WORKSPACE_FREE_PLAN',
   'WORKSPACE_FREE_PLAN_NAME',
+
+  'NOTION_CLIENT_ID',
+  'NOTION_CLIENT_SECRET',
 ];
 
 function getEnvVar(name) {
@@ -130,6 +135,9 @@ async function esBuildOptions(env) {
     define: envVarDefines(env),
     minify: !process.env.DEBUG && !!process.env.MINIFY,
     watch,
+    logOverride: {
+      'empty-import-meta': 'silent',
+    },
     loader: {
       '.woff': 'file',
       '.woff2': 'file',

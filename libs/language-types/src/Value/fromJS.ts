@@ -1,5 +1,5 @@
-import DeciNumber from '@decipad/number';
-import { Value } from './Value';
+import type DeciNumber from '@decipad/number';
+import type { Value } from './Value';
 import { Column } from './Column';
 import type { ValueGeneratorFunction } from './ValueGenerator';
 import { Scalar } from './Scalar';
@@ -16,7 +16,12 @@ type ValidFromJSArg =
   // eslint-disable-next-line @typescript-eslint/ban-types
   | Function;
 
-export type FromJSArg = symbol | undefined | FromJSArg[] | ValidFromJSArg;
+export type FromJSArg =
+  | symbol
+  | undefined
+  | FromJSArg[]
+  | ValidFromJSArg
+  | ValidFromJSArg[];
 
 const invalidTypes = new Set(['symbol']);
 

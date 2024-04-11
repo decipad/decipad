@@ -2,12 +2,13 @@ import DeciNumber from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import { Type, Value, compare, buildType as t } from '@decipad/language-types';
 import { overloadBuiltin } from '../overloadBuiltin';
-import { BuiltinSpec } from '../interfaces';
+import type { BuiltinSpec } from '../interfaces';
 import { getDefined, getInstanceof } from '@decipad/utils';
+import { concat } from './concat';
 
 const extractDateValues = async (a: Value.Value) => {
   const aVal = getInstanceof(a, Value.DateValue);
-  return [await aVal.getData(), await aVal.getEnd()];
+  return [await aVal.getData(), aVal.getEnd()];
 };
 
 export const miscOperators: Record<string, BuiltinSpec> = {
@@ -107,5 +108,12 @@ export const miscOperators: Record<string, BuiltinSpec> = {
     example: 'getunit(5 minutes)',
     syntax: 'getunit(Number with unit)',
     formulaGroup: 'Units',
+  },
+  concat,
+  cat: {
+    aliasFor: 'concat',
+  },
+  concatenate: {
+    aliasFor: 'concat',
   },
 };

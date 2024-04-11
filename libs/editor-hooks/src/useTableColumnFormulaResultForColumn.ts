@@ -1,11 +1,12 @@
 import { findNodePath } from '@udecode/plate-common';
-import { Result, isTableResult } from '@decipad/remote-computer';
-import {
+import type { Result } from '@decipad/remote-computer';
+import { buildResult, isTableResult } from '@decipad/remote-computer';
+import type {
   MyReactEditor,
   TableCellElement,
   TableHeaderElement,
-  useMyEditorRef,
 } from '@decipad/editor-types';
+import { useMyEditorRef } from '@decipad/editor-types';
 import { useEditorTableResultContext } from '@decipad/react-contexts';
 import { useMemo } from 'react';
 import { all } from '@decipad/generator-utils';
@@ -20,10 +21,11 @@ export function useTableColumnFormulaResultForCell(
   return useMemo(
     () =>
       rowIndex != null && columnResult?.type.kind === 'materialized-column'
-        ? {
-            type: columnResult.type.cellType,
-            value: columnResult.value[rowIndex] as Result.OneResult,
-          }
+        ? (buildResult(
+            columnResult.type.cellType,
+            columnResult.value[rowIndex],
+            false
+          ) as Result.Result)
         : undefined,
     [columnResult, rowIndex]
   );
@@ -43,7 +45,7 @@ export function useTableColumnFormulaResultForColumn(
             )
           : undefined,
       [colIndex, tableResult]
-    )
+    ) as Promise<Result.Result<'materialized-column'>> | undefined
   );
 }
 

@@ -1,6 +1,6 @@
 import { app, thirdParty } from '@decipad/backend-config';
 import fetch from 'node-fetch';
-import { NotionProvider } from './types';
+import type { NotionProvider } from './types';
 
 type NotionAccessTokenResponse = {
   access_token: string;
@@ -86,8 +86,8 @@ export const notion = (): NotionProvider => {
 
       return {
         accessToken: jsonRes.access_token,
-        refreshToken: undefined,
         resourceName: jsonRes.workspace_name,
+        workspaceId: jsonRes.workspace_id,
       };
     },
 

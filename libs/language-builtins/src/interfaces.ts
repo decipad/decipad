@@ -1,12 +1,19 @@
-import { PromiseOrType } from '@decipad/utils';
+import { type PromiseOrType } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import type { Value, Type, AST, ContextUtils } from '@decipad/language-types';
+import { type BuiltinContextUtils } from './types';
 
 export type Functor = (
   types: Type[],
   values: AST.Expression[],
   utils: ContextUtils
 ) => Type | Promise<Type>;
+
+export type Evaluator = (
+  args: Value.Value[],
+  argTypes: Type[],
+  utils: BuiltinContextUtils
+) => PromiseOrType<Value.Value>;
 
 export interface GenericBuiltinSpec {
   explanation?: string;
@@ -38,22 +45,14 @@ export interface FullBuiltinSpec extends GenericBuiltinSpec {
   absoluteNumberInput?: boolean;
   coerceToColumn?: boolean;
 
-  fnValuesNoAutomap?: (
-    args: Value.Value[],
-    argTypes: Type[],
-    utils: ContextUtils
-  ) => PromiseOrType<Value.Value>;
-  fnValues?: (
-    args: Value.Value[],
-    argTypes: Type[],
-    utils: ContextUtils
-  ) => PromiseOrType<Value.Value>;
+  fnValuesNoAutomap?: Evaluator;
+  fnValues?: Evaluator;
   functor?: Functor;
   functionSignature?: string;
   functorNoAutomap?: (
     types: Type[],
     values: AST.Expression[],
-    utils: ContextUtils
+    utils: BuiltinContextUtils
   ) => PromiseOrType<Type>;
   toMathML?: (args: string[]) => string;
 }

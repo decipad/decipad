@@ -3,16 +3,17 @@ import {
   importFromUnknownJson,
   tableFlip,
 } from '@decipad/import';
+import type { TExecution } from '@decipad/react-contexts';
 import {
   ExecutionContext,
-  TExecution,
   useCodeConnectionStore,
   useConnectionStore,
   useCurrentWorkspaceStore,
   useNotebookId,
 } from '@decipad/react-contexts';
 import type { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
-import { FC, useCallback, useContext, useEffect, useState } from 'react';
+import type { FC } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import {
   Button,
   CodeEditor,
@@ -24,12 +25,10 @@ import {
 } from '@decipad/ui';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
-import {
-  RemoteData,
-  useRdFetch,
-} from 'libs/editor-components/src/AIPanel/hooks';
+import type { RemoteData } from 'libs/editor-components/src/AIPanel/hooks';
+import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
 import { useDeciVariables } from '../hooks';
-import { ConnectionProps } from './types';
+import type { ConnectionProps } from './types';
 import { useWorker } from '@decipad/editor-hooks';
 
 const fieldsetStyles = css({
@@ -194,17 +193,17 @@ const AiPanel = ({
 
 export const CodeConnection: FC<ConnectionProps> = ({
   setResultPreview,
+  setRawResult,
   typeMapping,
 }) => {
-  const { stage, setRawResult } = useConnectionStore();
+  const { stage } = useConnectionStore();
 
   const { setCode, setLatestResult, code, showAi, toggleShowAi, onReset } =
     useCodeConnectionStore();
 
   const { onExecute, info } = useContext(ExecutionContext);
-  const [log, setLog] = useState<TExecution<boolean>[]>(
-    [] as TExecution<boolean>[]
-  );
+  const [log, setLog] = useState<TExecution<boolean>[]>([]);
+
   const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
   const { quotaLimit, queryCount, id } = workspaceInfo;
   const [, updateQueryExecCount] = useIncrementQueryCountMutation();
@@ -268,12 +267,13 @@ export const CodeConnection: FC<ConnectionProps> = ({
           jsonMsg = tableFlip(jsonMsg);
         }
 
-        const res = importFromUnknownJson(jsonMsg, {
+        importFromUnknownJson(jsonMsg, {
           columnTypeCoercions: columnTypeCoercionsToRec(typeMapping),
-        });
-        setResultPreview(res);
+        }).then((res) => {
+          setResultPreview(res);
 
-        onExecute({ status: 'success', ok: true });
+          onExecute({ status: 'success', ok: true });
+        });
       } catch (err) {
         setResultPreview(undefined);
         console.error(err);
@@ -311,7 +311,11 @@ export const CodeConnection: FC<ConnectionProps> = ({
 
   const runCode = useCallback(() => {
     try {
-      worker?.execute(code, deciVariables);
+      if (!worker) return;
+
+      setTimeout(() => {
+        worker.execute(code, deciVariables);
+      }, 0);
     } catch (err) {
       console.error(err);
       setResultPreview(undefined);

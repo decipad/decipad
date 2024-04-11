@@ -49,6 +49,8 @@
           "echo DECI_GOOGLESHEETS_CLIENT_SECRET=$DECI_GOOGLESHEETS_CLIENT_SECRET",
           "echo DECI_MAX_CREDITS_FREE",
           "echo DECI_MAX_CREDITS_PRO",
+          "echo DECI_MAX_QUERIES_FREE",
+          "echo DECI_MAX_QUERIES_PRO",
           "echo DISCORD_PUBLIC_KEY=$DISCORD_PUBLIC_KEY",
           "echo DISCORD_APP_ID=$DISCORD_APP_ID",
           "echo ARC_STATIC_SPA=$ARC_STATIC_SPA",
@@ -61,10 +63,9 @@
           "echo STRIPE_EXTRA_CREDITS_PRODUCT_ID=$STRIPE_EXTRA_CREDITS_PRODUCT_ID",
           "echo STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET",
           "echo WORKSPACE_FREE_PLAN=$WORKSPACE_FREE_PLAN",
-          "echo WORKSPACE_PRO_PLAN=$WORKSPACE_PRO_PLAN",
-          "echo NOTION_TOKEN=$NOTION_TOKEN"
+          "echo WORKSPACE_PRO_PLAN=$WORKSPACE_PRO_PLAN"
         ],
-        "parallel": 3
+        "parallel": 8
       }
     }
   },

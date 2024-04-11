@@ -1,5 +1,6 @@
-import { materializeResult, Result } from '@decipad/computer';
-import { CellValueType } from '@decipad/editor-types';
+import type { Result } from '@decipad/computer';
+import { materializeResult } from '@decipad/computer';
+import type { CellValueType } from '@decipad/editor-types';
 import { useMemo } from 'react';
 import { useCategories, useComputer } from '@decipad/react-contexts';
 import { useResolved } from '@decipad/react-utils';
@@ -30,7 +31,7 @@ export const useMaterializedDropdownResult = (blockId: string | undefined) => {
     blockId
   );
 
-  const materializedDropdownResult = useResolved(
+  const materializedDropdownResult: Result.Result | undefined = useResolved(
     useMemo(
       () =>
         dropdownResult && dropdownResult?.type.kind !== 'pending'

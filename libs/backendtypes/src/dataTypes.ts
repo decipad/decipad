@@ -1,12 +1,12 @@
 import type { PromiseOrType } from '@decipad/utils';
-import { APIGatewayProxyEventV2 } from 'aws-lambda';
-import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
-import { OBSERVED } from './constants';
-import {
+import type { APIGatewayProxyEventV2 } from 'aws-lambda';
+import type { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
+import type { OBSERVED } from './constants';
+import type {
   HttpMethods,
   SubscriptionPlansNames,
 } from '@decipad/graphqlserver-types';
-import { ArcTable } from '@architect/functions/types/tables';
+import type { ArcTable } from '@architect/functions/types/tables';
 import type { DynamoDB } from 'aws-sdk';
 
 /* Basic */
@@ -226,6 +226,7 @@ export interface ExternalDataSourceCreateInput
   dataSourceName?: string;
 }
 
+// TODO: This is an old graphql type we don't need anymore!
 export interface ExternalDataSource extends ExternalDataSourceCreateInput {
   dataUrl: string;
   authUrl: string;
@@ -284,7 +285,6 @@ export interface SubscriptionPlan {
   key: string;
   isDefault?: boolean;
   storage?: number;
-  pricePerSeat?: number;
 }
 
 export interface CheckoutSessionInfo {
@@ -568,6 +568,12 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   provider: ExternalDataSourceProvider;
   externalId: string;
   dataSourceName?: string;
+
+  //
+  // We create the external data source before finishing its completion
+  // So, we must keep track of whether it is currently being processed or not.
+  //
+  isProcessing?: boolean;
 }
 
 export interface SecretRecord extends TableRecordBase {
@@ -880,7 +886,7 @@ export interface VersionedDataTables {
 
 /* Lambda */
 
-export type WSRequest = import('aws-lambda').APIGatewayProxyEventV2 & {
+export type WSRequest = APIGatewayProxyEventV2 & {
   requestContext: {
     connectionId: string;
   };

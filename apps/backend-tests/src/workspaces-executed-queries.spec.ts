@@ -3,8 +3,9 @@
 // existing tests very granular
 /* eslint-disable jest/expect-expect */
 
-import { Workspace } from '@decipad/backendtypes';
+import type { Workspace } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
+import { limits } from '@decipad/backend-config';
 
 test('Executed queries', (ctx) => {
   const { test: it } = ctx;
@@ -42,6 +43,6 @@ test('Executed queries', (ctx) => {
       })
     ).data.incrementQueryCount;
     expect(workspaceQueryCount.queryCount).toBe(1);
-    expect(workspaceQueryCount.quotaLimit).toBe(50);
+    expect(workspaceQueryCount.quotaLimit).toBe(limits().maxQueries.free);
   });
 });

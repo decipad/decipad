@@ -1,5 +1,7 @@
-import React, { PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
+import React from 'react';
 import { createParagraphPlugin } from '@udecode/plate-paragraph';
+import type { PlateEditor, PlateProps } from '@udecode/plate-common';
 import {
   createPlateEditor,
   createPlugins,
@@ -8,8 +10,6 @@ import {
   insertText,
   Plate,
   PlateContent,
-  PlateEditor,
-  PlateProps,
   select,
 } from '@udecode/plate-common';
 import { DndProvider } from 'react-dnd';
@@ -30,6 +30,7 @@ import { AnnotationsContext } from '@decipad/react-contexts';
 let editor: PlateEditor;
 let plateProps: Omit<PlateProps, 'children'>;
 let wrapper: React.FC<PropsWithChildren<unknown>>;
+
 beforeEach(() => {
   const plugins = createPlugins([createParagraphPlugin()], {
     components: {

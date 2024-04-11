@@ -191,7 +191,8 @@ extend type Mutation {
     method: HTTPMethods
   ): ExternalDataSourceDataLink
 
-  removeExternalDataSource(id: ID!): Boolean
+  # WorkspaceID used for caching on frontend, not used in backend.
+  removeExternalDataSource(id: ID!, workspaceId: ID): Boolean
 
   updateExternalDataSource(
     id: ID!
@@ -386,7 +387,8 @@ extend type Mutation {
   removePad(id: ID!): Boolean
   duplicatePad(id: ID!, targetWorkspace: ID!, document: String): Pad!
   importPad(workspaceId: ID!, source: String!): Pad!
-  movePad(id: ID!, workspaceId: ID!): Pad!
+  # fromWorkspaceId is only used for caching purposes.
+  movePad(id: ID!, workspaceId: ID!, fromWorkspaceId: ID): Pad!
 
   setPadPublic(id: ID!, publishState: PUBLISH_STATE!): Boolean!
 
@@ -481,7 +483,6 @@ type SubscriptionPlan {
   id: ID!
   key: String!
   isDefault: Boolean
-  pricePerSeat: Int
 }
 
 type CheckoutSessionInfo {

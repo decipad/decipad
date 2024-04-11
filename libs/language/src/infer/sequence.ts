@@ -1,18 +1,20 @@
-import DeciNumber, { N, ONE, ZERO } from '@decipad/number';
+import type DeciNumber from '@decipad/number';
+import { N, ONE, ZERO } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
+import type { Type, AST } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import {
   InferError,
-  Type,
   typeIsPending,
   buildType as t,
   Time,
   Value,
-  AST,
 } from '@decipad/language-types';
-import { Realm } from '..';
-import { getIdentifierString, getOfType } from '../utils';
+import type { Realm } from '..';
+import { getIdentifierString } from '../utils';
 import { getJSDateUnitAndMultiplier, sortTimeUnits } from '../date';
+import { getOfType } from '../parser/getOfType';
 
 const millisecondsInDay = 24 * 60 * 60 * 1000;
 
@@ -69,10 +71,7 @@ export const getDateSequenceError = async (
   }
   // Get the end of the year, month or day.
   const end = getDefined(
-    await Value.DateValue.fromDateAndSpecificity(
-      _end,
-      boundsSpecificity
-    ).getEnd()
+    Value.DateValue.fromDateAndSpecificity(_end, boundsSpecificity).getEnd()
   );
 
   const dateUnitAndMultiplier = getJSDateUnitAndMultiplier(by);

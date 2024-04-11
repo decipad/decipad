@@ -1,12 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FC } from 'react';
 import { css } from '@emotion/react';
+import { Result } from '@decipad/remote-computer';
 import { cssVar } from '../../../primitives';
-
 import { CodeResultProps } from '../../../types';
 import { cellLeftPaddingStyles } from '../../../styles/table';
 import { useSimplePagination } from '../../../utils/usePagination';
-import { useMaterializedResult } from '../../../hooks';
+import { useMaterializedOneResult } from '../../../hooks';
 import { Table } from '../Table/Table';
 import { TableRow } from '../TableRow/TableRow';
 import { TableData } from '../TableData/TableData';
@@ -36,7 +36,7 @@ export const SimpleColumnResult: FC<CodeResultProps<'materialized-column'>> = ({
   element,
 }) => {
   const { page, valuesForPage, setPage } = useSimplePagination({
-    all: useMaterializedResult(value),
+    all: useMaterializedOneResult(value) as Result.OneResult[] | undefined,
     maxRowsPerPage: MAX_CELLS_PER_PAGE,
   });
 
@@ -52,7 +52,7 @@ export const SimpleColumnResult: FC<CodeResultProps<'materialized-column'>> = ({
                   <span css={rowLabelStyles}>
                     <CodeResult
                       type={type.cellType}
-                      value={oneValue}
+                      value={oneValue as Result.Result['value']}
                       element={element}
                     />
                   </span>

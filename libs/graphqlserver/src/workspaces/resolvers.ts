@@ -24,7 +24,7 @@ import {
 import { getWorkspaceMembersCount } from './workspace.helpers';
 import { workspaceResource } from './workspaceResource';
 import { withSubscriptionSideEffects } from './workspaceStripeEffects';
-import {
+import type {
   PermissionType,
   Resolvers,
   Role,
@@ -34,7 +34,7 @@ import {
   Workspace,
   WorkspaceAccess,
 } from '@decipad/graphqlserver-types';
-import { PermissionRecord, WorkspaceRecord } from '@decipad/backendtypes';
+import type { PermissionRecord, WorkspaceRecord } from '@decipad/backendtypes';
 import by from 'libs/graphqlresource/src/utils/by';
 import { padResource } from '../pads/padResource';
 import Boom from '@hapi/boom';
@@ -111,7 +111,7 @@ function WorkspaceRecordToWorkspace(
 
 function isLocalOrDev(): boolean {
   const url = process.env.DECI_APP_URL_BASE;
-  const stagingRegex = /^https:\/\/\d{4}\.staging\.decipad\.com/;
+  const stagingRegex = /^https:\/\/\d+\.decipadstaging\.com/;
 
   return (
     url == null ||
@@ -178,7 +178,7 @@ const resolvers: Resolvers = {
           if (isLocalOrDev() && w.name.includes('@n1n.co')) {
             w.isPremium = true;
 
-            if (w.name.includes('team')) {
+            if (w.name.includes('team') || w.name.includes('business')) {
               w.plan = 'team';
             } else if (w.name.includes('enterprise')) {
               w.plan = 'enterprise';
@@ -265,7 +265,10 @@ const resolvers: Resolvers = {
       if (isLocalOrDev() && newWorkspace.name.includes('@n1n.co')) {
         newWorkspace.isPremium = true;
 
-        if (newWorkspace.name.includes('team')) {
+        if (
+          newWorkspace.name.includes('team') ||
+          newWorkspace.name.includes('business')
+        ) {
           newWorkspace.plan = 'team';
         } else if (newWorkspace.name.includes('enterprise')) {
           newWorkspace.plan = 'enterprise';

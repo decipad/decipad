@@ -4,13 +4,15 @@ import {
   insertPlotBelow,
 } from '@decipad/editor-components';
 import { useNodePath } from '@decipad/editor-hooks';
-import {
-  ELEMENT_INTEGRATION,
-  ImportElementSourcePretty,
+import type {
   IntegrationTypes,
   MyElement,
   PlateComponent,
   SimpleTableCellType,
+} from '@decipad/editor-types';
+import {
+  ELEMENT_INTEGRATION,
+  ImportElementSourcePretty,
   useMyEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
@@ -23,29 +25,28 @@ import {
 } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import { getExprRef } from '@decipad/remote-computer';
+import type { MarkType } from '@decipad/ui';
 import {
   AnimatedIcon,
-  MarkType,
   IntegrationBlock as UIIntegrationBlock,
   UpgradePlanWarningTooltip,
   icons,
 } from '@decipad/ui';
-import { getPreviousNode, setNodes } from '@udecode/plate-common';
-import { Hide, Refresh, Show } from 'libs/ui/src/icons';
 import {
-  ComponentProps,
-  ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+  getNodeString,
+  getPreviousNode,
+  setNodes,
+} from '@udecode/plate-common';
+import { Hide, Refresh, Show } from 'libs/ui/src/icons';
+import type { ComponentProps, ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Subject } from 'rxjs';
-import { ContextActions, IntegrationBlockContext } from '../hooks';
+import type { ContextActions } from '../hooks';
+import { IntegrationBlockContext } from '../hooks';
 import { CodeIntegration } from './CodeIntegration';
 import { NotionIntegration } from './NotionIntegration';
 import { SQLIntegration } from './SQLIntegration';
+import { useClientEvents } from '@decipad/client-events';
 
 function getIntegrationComponent(
   id: string,
@@ -193,10 +194,10 @@ export const IntegrationBlock: PlateComponent = ({
         path,
         computer,
         element.id,
-        getExprRef(element.id)
+        getNodeString(element.children[0])
       )
     );
-  }, [computer, editor, element.id, path]);
+  }, [computer, editor, element, path]);
 
   const onAddChartViewButtonPress = useCallback(
     (markType: MarkType) => {
@@ -239,6 +240,8 @@ export const IntegrationBlock: PlateComponent = ({
       : [editButton],
   };
 
+  const track = useClientEvents();
+
   const handleClick = async () => {
     setAnimated(true);
     const result = await updateQueryExecutionCount();
@@ -254,6 +257,15 @@ export const IntegrationBlock: PlateComponent = ({
 
     if (newExecutedQueryData) {
       observable.current.next('refresh');
+
+      track({
+        segmentEvent: {
+          type: 'action',
+          action: 'Integration: Query sent',
+          props: { type: element.integrationType.type },
+        },
+      });
+
       setCurrentWorkspaceInfo({
         ...workspaceInfo,
         queryCount: newExecutedQueryData.queryCount,

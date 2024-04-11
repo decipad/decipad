@@ -10,7 +10,7 @@ import {
   columnTypeCoercionsToRec,
 } from '@decipad/import';
 import { useEffect } from 'react';
-import { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
+import type { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
 import { useIntegrationOptions } from '../hooks';
 
 export const NotionIntegration = function CodeIntegration({
@@ -23,24 +23,27 @@ export const NotionIntegration = function CodeIntegration({
 
   useEffect(() => {
     const res = JSON.parse(blockOptions.latestResult);
-    if (res) {
-      const notionResult = importFromUnknownJson(importFromNotion(res), {
+    if (!res) return;
+
+    async function getResult() {
+      const notionResult = await importFromUnknownJson(importFromNotion(res), {
         columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
       });
       pushResultToComputer(computer, id, varName, notionResult);
     }
+
+    getResult();
   }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
 
   useIntegrationOptions({
     onRefresh() {
       fetch(blockOptions.notionUrl)
         .then((res) => res.json())
-        .then((res) => {
+        .then(async (res) => {
           const notionImported = importFromNotion(res);
-          const result = importFromUnknownJson(notionImported, {
+          const result = await importFromUnknownJson(notionImported, {
             columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
           });
-
           pushResultToComputer(computer, id, varName, result);
         });
     },
@@ -49,30 +52,37 @@ export const NotionIntegration = function CodeIntegration({
       const notionStore = useNotionConnectionStore.getState();
 
       store.abort();
-      store.setConnectionType('notion');
-      store.setStage('connect');
-      store.setExistingIntegration(id);
 
-      const notionResult = importFromUnknownJson(
+      importFromUnknownJson(
         importFromNotion(JSON.parse(blockOptions.latestResult)),
         {
           columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
         }
-      );
+      ).then((notionResult) => {
+        if (notionResult) {
+          store.Set({ resultPreview: notionResult });
+        }
 
-      if (notionResult) {
-        store.setResultPreview(notionResult);
-      }
+        store.Set({
+          connectionType: 'notion',
+          stage: 'connect',
+          existingIntegration: id,
+          rawResult: blockOptions.latestResult,
+          varName,
+        });
 
-      store.setRawResult(blockOptions.latestResult);
-      store.setAllTypeMapping(typeMappings);
-      store.setVarName(varName);
-      store.changeOpen(true);
+        store.setAllTypeMapping(typeMappings);
+        store.changeOpen(true);
 
-      notionStore.Set({
-        latestResult: blockOptions.latestResult,
-        timeOfLastRun: blockOptions.timeOfLastRun,
-        NotionDatabaseUrl: blockOptions.notionUrl,
+        notionStore.Set({
+          latestResult: blockOptions.latestResult,
+          timeOfLastRun: blockOptions.timeOfLastRun,
+          NotionDatabaseUrl: blockOptions.notionUrl,
+
+          ExternalDataId: blockOptions.externalDataId,
+          ExternalDataName: blockOptions.externalDataName,
+          DatabaseName: blockOptions.databaseName,
+        });
       });
     },
     onDelete() {

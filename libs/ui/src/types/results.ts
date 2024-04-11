@@ -18,8 +18,9 @@ export type ResultFormatting =
   | 'financial'
   | 'scientific';
 
-export interface CodeResultProps<T extends SerializedTypeKind>
-  extends Result.Result<T> {
+export interface CodeResultProps<T extends SerializedTypeKind> {
+  readonly type: Result.Result<T>['type'];
+  readonly value: Result.Result<T>['value'];
   readonly parentType?: SerializedType;
   readonly variant?: 'block' | 'inline';
   readonly expanded?: boolean;
@@ -31,6 +32,7 @@ export interface CodeResultProps<T extends SerializedTypeKind>
   readonly tooltip?: boolean;
   readonly formatting?: ResultFormatting;
   readonly isLiveResult?: boolean;
+  readonly isResultPreview?: boolean;
   readonly isNotEditable?: boolean;
   readonly firstTableRowControls?: ReactNode;
   readonly onChangeColumnType?: (

@@ -1,12 +1,14 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { FC, useContext, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ClientEventsContext } from '@decipad/client-events';
 import {
   CreateSectionMutation,
-  DashboardWorkspaceFragment,
+  ShallowWorkspaceFragment,
 } from '@decipad/graphql-client';
 import { docs, workspaces } from '@decipad/routing';
-import { FC, useContext, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { OpaqueColor } from '@decipad/utils';
+import { env } from '@decipad/client-env';
 import {
   Archive,
   ArrowDiagonalTopRight,
@@ -25,7 +27,6 @@ import {
 } from '../../../icons';
 import { MenuItem, MenuList } from '../../../shared';
 
-import { OpaqueColor, env } from '@decipad/utils';
 import { hexToOpaqueColor, opaqueColorToHex } from '../../../primitives';
 import {
   AvailableSwatchColor,
@@ -43,7 +44,7 @@ import { SectionItem } from '../SectionItem/SectionItem';
 import * as Styled from './styles';
 
 interface WorkspaceNavigationProps {
-  readonly activeWorkspace: DashboardWorkspaceFragment;
+  readonly activeWorkspace: ShallowWorkspaceFragment;
   readonly showAdminSettings: boolean;
   readonly showArchive: boolean;
   readonly onDeleteSection: (sectionId: string) => void;
@@ -148,7 +149,7 @@ export const WorkspaceNavigation = ({
                 </Styled.ItemWrapper>
               </NavigationItem>,
               <NavigationItem
-                href={activeWorkspaceRoute.connections({}).codeSecrets({}).$}
+                href={activeWorkspaceRoute.connections({}).integrations({}).$}
                 key="data-connections"
               >
                 <Styled.ItemWrapper>
@@ -322,8 +323,10 @@ export const WorkspaceNavigation = ({
           key={'feedback'}
           onClick={() => {
             clientEvent({
-              type: 'action',
-              action: 'send feedback',
+              segmentEvent: {
+                type: 'action',
+                action: 'send feedback',
+              },
             });
             onShowFeedback();
           }}

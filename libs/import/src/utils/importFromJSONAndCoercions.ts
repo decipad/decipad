@@ -1,13 +1,13 @@
-import { Result } from '@decipad/remote-computer';
-import { TableCellType } from '@decipad/editor-types';
+import type { Result } from '@decipad/remote-computer';
+import type { TableCellType } from '@decipad/editor-types';
 import { columnTypeCoercionsToRec } from './columnTypeCoersionsToRec';
 import { tableFlip } from './tableFlip';
 import { importFromUnknownJson } from '../importFromUnknownJson';
 
-export const importFromJSONAndCoercions = (
+export const importFromJSONAndCoercions = async (
   msg: string,
   columnTypeCoercions: Array<TableCellType | undefined>
-): Result.Result | undefined => {
+): Promise<Result.Result | undefined> => {
   try {
     let parsedMsg: unknown = JSON.parse(msg);
     if (parsedMsg == null) {

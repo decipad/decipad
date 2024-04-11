@@ -50,6 +50,7 @@ const defaultEnvValues = {
   DISCORD_APP_ID: 'discord app id',
 
   VITE_ANALYTICS_WRITE_KEY: '',
+  VITE_GOOGLE_ANALYTICS_ID: '',
 
   // Tests-related
   DECI_TEST_USER_SECRET: '8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI',
@@ -66,14 +67,15 @@ const defaultEnvValues = {
   VITE_STRIPE_CUSTOMER_PORTAL_LINK:
     'https://billing.stripe.com/p/login/test_3cseXB8O17p9eMo000',
 
-  NOTION_TOKEN: 'secret_ySMhHZgVC8pG29eBCv0gxkU6cvAHSSzUt2sTz0MEbyH',
-  NOTION_CLIENT_ID: '6d7f202b-804f-4610-948c-a57f8000bf27',
-  NOTION_CLIENT_SECRET: 'secret_hgiZeFldyqVUQTa5DECd0i79ghEdWzzsIMI180b4nXo',
+  NOTION_CLIENT_ID: 'use .env',
+  NOTION_CLIENT_SECRET: 'use .env',
 
   // Internal AI feedback
   DISCORD_FEEDBACK_CHANNEL_TOKEN:
     'rJLUz9bxS-oRyvOEH5dW8ZBM-9qi4Wme0do7JJ_T7Dpg0ZLQo4-pyNCTy8TmhWg9uyJB',
   DISCORD_FEEDBACK_CHANNEL_ID: '1164225554824826961',
+  DECI_MAX_QUERIES_FREE: '10',
+  DECI_MAX_QUERIES_PRO: '500',
   DECI_MAX_CREDITS_FREE: '50',
   DECI_MAX_CREDITS_PRO: '500',
   DECI_TOKENS_TO_CREDITS: '2000',
