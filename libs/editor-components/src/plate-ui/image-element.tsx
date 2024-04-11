@@ -21,7 +21,7 @@ import {
   ResizeHandle,
 } from './resizable';
 import { Caption, CaptionTextarea } from './caption';
-import { assertElementType, useDeleteAttachment } from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
 
 export const draggableStyles = css({
   paddingTop: 8,
@@ -79,10 +79,8 @@ export const ImageElement: ImageComponent = withHOC(
     const width = useResizableStore().get.width();
     const isSelected = !readOnly && focused && selected;
 
-    const { onDeleteAttachment } = useDeleteAttachment(element.url);
-
     return (
-      <MediaPopover pluginKey={ELEMENT_IMAGE} onDelete={onDeleteAttachment}>
+      <MediaPopover pluginKey={ELEMENT_IMAGE}>
         <PlateElement className={cn('py-2.5', className)} {...(props as any)}>
           <Draggable
             blockKind="media"
@@ -91,7 +89,7 @@ export const ImageElement: ImageComponent = withHOC(
             accept={accept}
             getAxis={getAxis}
             onDrop={onDrop}
-            onDelete={() => { }}
+            onDelete={() => {}}
           >
             <figure
               className="block-figure group relative m-0"

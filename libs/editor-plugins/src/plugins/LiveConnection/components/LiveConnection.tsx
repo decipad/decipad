@@ -4,10 +4,7 @@ import {
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_DATASET,
 } from '@decipad/editor-types';
-import {
-  assertElementMultipleType,
-  useDeleteAttachment,
-} from '@decipad/editor-utils';
+import { assertElementMultipleType } from '@decipad/editor-utils';
 import { useState } from 'react';
 import { LiveConnectionCore } from './LiveConnectionCore';
 import { LiveConnectionResultContextProvider } from '../contexts/LiveConnectionResultContext';
@@ -18,7 +15,6 @@ const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
     ELEMENT_LIVE_DATASET,
   ]);
   const [deleted, setDeleted] = useState(false);
-  const { onDeleteAttachment } = useDeleteAttachment(element.url);
 
   return (
     <DraggableBlock
@@ -27,15 +23,6 @@ const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
       {...attributes}
       onDelete={() => {
         setDeleted(true);
-        if (
-          element.type === ELEMENT_LIVE_CONNECTION &&
-          (element.source === 'json' || element.source === 'csv')
-        ) {
-          const url = new URL(element.url);
-          if (url.origin === window.location.origin) {
-            onDeleteAttachment();
-          }
-        }
       }}
       dependencyId={element.id}
     >

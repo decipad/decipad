@@ -5,7 +5,7 @@ import {
   useRemoveNodeButton,
 } from '@udecode/plate-common';
 import { useSelected } from 'slate-react';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 import {
   FloatingMedia as FloatingMediaPrimitive,
   floatingMediaActions,
@@ -20,15 +20,10 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 
 export interface MediaPopoverProps {
   pluginKey?: string;
-  onDelete?: () => void;
   children: React.ReactNode;
 }
 
-export const MediaPopover = ({
-  pluginKey,
-  onDelete,
-  children,
-}: MediaPopoverProps) => {
+export const MediaPopover = ({ pluginKey, children }: MediaPopoverProps) => {
   const readOnly = useIsEditorReadOnly();
   const selected = useSelected();
   const selectionCollapsed = useEditorSelector(
@@ -48,23 +43,6 @@ export const MediaPopover = ({
 
   const element = useElement();
   const { props: buttonProps } = useRemoveNodeButton({ element });
-
-  const wrapperButtonProps = useMemo<typeof buttonProps>(() => {
-    if (onDelete == null) {
-      return buttonProps;
-    }
-
-    return {
-      onMouseDown(e) {
-        onDelete();
-        buttonProps.onMouseDown(e);
-      },
-      onClick() {
-        onDelete();
-        buttonProps.onClick();
-      },
-    };
-  }, [buttonProps, onDelete]);
 
   if (readOnly) return <>{children}</>;
 
@@ -102,7 +80,7 @@ export const MediaPopover = ({
 
             <Separator orientation="vertical" className="h-5" />
 
-            <Button variant="ghost" size="sms" {...wrapperButtonProps}>
+            <Button variant="ghost" size="sms" {...buttonProps}>
               <Icons.delete className="size-4" />
             </Button>
           </div>
