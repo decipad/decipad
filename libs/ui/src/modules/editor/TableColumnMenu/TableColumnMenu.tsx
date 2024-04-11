@@ -400,7 +400,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               </MenuItem>
               <MenuItem
                 key="remove-column"
-                icon={<Trash />}
+                icon={<Trash title="Delete" />}
                 onSelect={onRemoveColumn}
               >
                 Remove column

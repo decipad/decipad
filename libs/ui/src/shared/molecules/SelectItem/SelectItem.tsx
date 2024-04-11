@@ -185,7 +185,7 @@ export const SelectItem: FC<SelectItemProps> = ({
               onClick={onRemove}
               aria-roledescription="dropdown-delete"
             >
-              <Trash />
+              <Trash title="Delete" />
             </div>
           </aside>
         )}

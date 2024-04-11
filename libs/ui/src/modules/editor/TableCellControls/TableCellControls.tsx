@@ -98,7 +98,7 @@ export const TableCellControls = forwardRef<
             </MenuItem>
             {onRemove && (
               <MenuItem
-                icon={<Trash />}
+                icon={<Trash title="Delete" />}
                 onSelect={onRemove}
                 selected={false}
                 testid="delete-row"

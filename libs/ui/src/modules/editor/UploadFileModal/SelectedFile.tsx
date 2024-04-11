@@ -76,7 +76,7 @@ export const SelectedFile: React.FC<SelectedFileProps> = ({
         onClick={removeSelectedFile}
         aria-label="Remove file"
       >
-        <Trash />
+        <Trash title="Delete" />
       </button>
     </div>
   );

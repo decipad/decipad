@@ -193,7 +193,7 @@ export const BlockDragHandle = ({
       css={[handleStyle, !showHidden]}
       tabIndex={-1}
     >
-      {showHidden ? <EyeLabel /> : <DragHandle title="drag handle" />}
+      {showHidden ? <EyeLabel /> : <DragHandle title="DragHandle" />}
     </div>
   );
 
@@ -334,7 +334,7 @@ export const BlockDragHandle = ({
               onSelect={typeof onDelete === 'function' ? onDelete : noop}
             />
           ) : typeof onDelete === 'function' ? ( // dependency graph
-            <MenuItem icon={<Trash />} onSelect={onDelete}>
+            <MenuItem icon={<Trash title="Delete" />} onSelect={onDelete}>
               Delete
             </MenuItem>
           ) : null}
