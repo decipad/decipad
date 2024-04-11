@@ -99,8 +99,7 @@ type Action =
       action: 'Integration: Notebook Integration added';
       props: { type: 'notion' };
     }
-  | { action: 'Integration: Query sent'; props: { type: 'notion' } }
-  | { action: '-' };
+  | { action: 'Integration: Query sent'; props: { type: 'notion' } };
 
 export type ActionEvent = {
   type: 'action';
