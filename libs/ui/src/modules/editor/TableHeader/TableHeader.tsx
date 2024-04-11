@@ -92,7 +92,7 @@ const DropSourceAndTarget = forwardRef<
     >
       <span aria-roledescription="table-header-icon">{icon}</span>
       <span aria-roledescription="table-header-icon-handle">
-        <DragHandle title="DragHandle" />
+        <DragHandle />
       </span>
     </div>
   );
