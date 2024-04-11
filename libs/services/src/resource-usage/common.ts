@@ -2,10 +2,13 @@ import type {
   AiResourceUsageKeyWithoutID,
   ResourceUsageKeys,
   ResourceUsageRecord,
+  StorageResourceUsageKeyWithoutID,
 } from '@decipad/backendtypes';
 import tables, { incrementTableField, timestamp } from '@decipad/tables';
 
-type ResourceKeyWithoutID = AiResourceUsageKeyWithoutID;
+type ResourceKeyWithoutID =
+  | AiResourceUsageKeyWithoutID
+  | StorageResourceUsageKeyWithoutID;
 
 export const CONSUMPTION = 'consumption';
 export const ORIGINAL_AMOUNT = 'originalAmount';
