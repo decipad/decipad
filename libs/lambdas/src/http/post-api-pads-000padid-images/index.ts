@@ -51,6 +51,7 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
 
   await resourceusage.storage.updateWorkspaceAndUser({
     workspaceId,
+    padId,
     userId: user.id,
     usage: { type: 'images', consumption: attachment.filesize },
   });

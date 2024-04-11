@@ -98,6 +98,7 @@ export class StorageTracker
   async updateWorkspaceAndUser(props: {
     workspaceId: string;
     userId?: string;
+    padId?: string;
     usage?: StorageConsumption;
   }): Promise<void> {
     if (props.usage == null) {
@@ -120,6 +121,15 @@ export class StorageTracker
       updates.push(
         upsertResourceUsage(
           getKey(`storage/${props.usage.type}/null/users`, props.userId),
+          props.usage.consumption
+        )
+      );
+    }
+
+    if (props.padId) {
+      updates.push(
+        upsertResourceUsage(
+          getKey(`storage/${props.usage.type}/null/pads`, props.padId),
           props.usage.consumption
         )
       );
