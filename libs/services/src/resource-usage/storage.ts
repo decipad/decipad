@@ -4,7 +4,9 @@ import { getWorkspaceNotebooks } from '../notebooks';
 import * as subscriptions from '../subscriptions';
 import { limits } from '@decipad/backend-config';
 import { getDefined } from '@decipad/utils';
-import type { StorageResourceUsageKeyWithoutID } from '@decipad/backendtypes';
+import type { StorageSubtypes } from '@decipad/backendtypes';
+import { getKey, upsertResourceUsage } from './common';
+import { paymentRequired } from '@hapi/boom';
 
 // TODO: could actually paginate,
 // for now its not a problem though
@@ -12,8 +14,10 @@ const MAX_ITEMS = 10000;
 
 const MEGABYTE = 1_000_000;
 
+type StorageConsumption = { type: StorageSubtypes; consumption: number };
+
 export class StorageTracker
-  implements ResourceTrackerInserter<StorageResourceUsageKeyWithoutID, number>
+  implements ResourceTrackerInserter<StorageSubtypes, StorageConsumption>
 {
   async getUsage(workspaceId: string): Promise<number> {
     const data = await tables();
@@ -75,5 +79,52 @@ export class StorageTracker
     ]);
 
     return workspaceUsage >= workspaceLimit;
+  }
+
+  async upsert(
+    workspaceId: string,
+    field: StorageSubtypes,
+    consumption: number
+  ): Promise<void> {
+    const key = getKey(`storage/${field}/null/workspaces`, workspaceId);
+
+    if (await this.hasReachedLimit(workspaceId)) {
+      throw paymentRequired('Reached limit on storage');
+    }
+
+    await upsertResourceUsage(key, consumption);
+  }
+
+  async updateWorkspaceAndUser(props: {
+    workspaceId: string;
+    userId?: string;
+    usage?: StorageConsumption;
+  }): Promise<void> {
+    if (props.usage == null) {
+      return;
+    }
+
+    const updates: Array<Promise<void>> = [];
+
+    updates.push(
+      upsertResourceUsage(
+        getKey(
+          `storage/${props.usage.type}/null/workspaces`,
+          props.workspaceId
+        ),
+        props.usage.consumption
+      )
+    );
+
+    if (props.userId) {
+      updates.push(
+        upsertResourceUsage(
+          getKey(`storage/${props.usage.type}/null/users`, props.userId),
+          props.usage.consumption
+        )
+      );
+    }
+
+    await Promise.all(updates);
   }
 }

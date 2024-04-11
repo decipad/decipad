@@ -12,6 +12,7 @@ export const handler = handle(async (event, user) => {
   if (!padId) {
     throw Boom.notAcceptable('missing parameters');
   }
+
   await notebooks.expectAuthorized({
     user,
     recordId: padId,
@@ -27,12 +28,14 @@ export const handler = handle(async (event, user) => {
   }
   const data = await tables();
   const attachment = await data.fileattachments.get({ id: attachmentId });
+
   if (!attachment) {
     throw Boom.notFound('No such attachment');
   }
   if (attachment.resource_uri !== `/pads/${padId}`) {
     throw Boom.forbidden('Forbidden');
   }
+
   const url = await getURL(attachment.filename);
   return {
     statusCode: 302,
