@@ -1,7 +1,6 @@
 import styled from '@emotion/styled';
 import {
   cssVar,
-  darkenHex,
   easingTiming,
   p14Medium,
   transparencyHex,
@@ -51,14 +50,13 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
     },
   },
   props.color && {
-    color: darkenHex(props.color, 0.6),
+    color: props.color,
     '&[type="button"]': {
       cursor: 'pointer',
 
       borderRadius: 6,
       padding: 4,
       transition: `all 50ms ${easingTiming.easeIn}`,
-      color: darkenHex(props.color, 0.6),
 
       '&:hover': {
         transition: `all 150ms ${easingTiming.easeOut}`,

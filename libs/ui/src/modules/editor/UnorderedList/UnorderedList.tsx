@@ -25,8 +25,8 @@ const bulletStyles = css({
   // align vertically with the first line, even if the item is multiline
   alignSelf: 'start',
 
-  width: '6px',
-  height: `${p16Regular.lineHeight}`,
+  width: p16Regular.lineHeight,
+  height: p16Regular.lineHeight,
 
   display: 'grid',
   alignContent: 'center',

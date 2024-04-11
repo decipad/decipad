@@ -123,7 +123,7 @@ export const ActionButtons = styled.div({
       color: componentCssVars('ButtonTertiaryAltHoverText'),
     },
     '&:disabled': {
-      backgroundColor: componentCssVars('ButtonTertiaryAltDisabledBackground'),
+      backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
       color: componentCssVars('ButtonTertiaryAltDisabledText'),
     },
   },
