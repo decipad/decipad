@@ -283,10 +283,16 @@ export class AiResourceTracker
       return;
     }
 
-    updates.push(
-      this.upsert(workspaceId, 'promptTokensUsed', usage.prompt_tokens),
-      this.upsert(workspaceId, 'completionTokensUsed', usage.completion_tokens)
-    );
+    if (workspaceId != null) {
+      updates.push(
+        this.upsert(workspaceId, 'promptTokensUsed', usage.prompt_tokens),
+        this.upsert(
+          workspaceId,
+          'completionTokensUsed',
+          usage.completion_tokens
+        )
+      );
+    }
 
     if (userId != null) {
       const promptUserKey = getKey(
