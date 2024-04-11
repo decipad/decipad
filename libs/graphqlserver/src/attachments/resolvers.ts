@@ -220,6 +220,10 @@ const resolvers: Resolvers = {
         throw new Error('Pad could not be found');
       }
 
+      if (attachment.toBeDeleted == null) {
+        return false;
+      }
+
       delete attachment.toBeDeleted;
       await data.fileattachments.put(attachment);
 
