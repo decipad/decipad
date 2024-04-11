@@ -10,7 +10,7 @@ import {
 } from '@decipad/editor-types';
 import tables, { allPages, timestamp } from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
-import { resourceusage } from '@decipad/services';
+import { blobs, resourceusage } from '@decipad/services';
 
 const ONE_MONTH = 30 * 24 * 60 * 60;
 
@@ -54,12 +54,15 @@ export const checkAttachments = async (notebookId: string) => {
   // Let's find all the file attachments that have surpased their `deletionTimestamp`,
   // this means that it has been long enough, that we can actually delete them.
   //
+  // We also delete them from the S3 Bucket
+  //
 
   const currentTimestamp = timestamp();
 
   const padAttachments: Array<FileAttachmentRecord> = [];
   const toBeDeleted: Array<{
     id: string;
+    filename: string;
   }> = [];
 
   for await (const attachment of attachments) {
@@ -75,13 +78,22 @@ export const checkAttachments = async (notebookId: string) => {
     } else {
       toBeDeleted.push({
         id: attachment.id,
+        filename: attachment.filename,
       });
     }
   }
 
-  await data.fileattachments.batchDelete(toBeDeleted);
+  await data.fileattachments.batchDelete(
+    toBeDeleted.map((i) => ({ id: i.id }))
+  );
 
-  // TODO: Delete from S3
+  await Promise.all(
+    toBeDeleted.map((item) =>
+      blobs.deleteBlob(
+        blobs.attachmentFilePath(notebookId, item.filename, item.id)
+      )
+    )
+  );
 
   //
   // Second

@@ -3,6 +3,8 @@ import type { PadRecord, WorkspaceRecord } from '@decipad/backendtypes';
 import { create } from '../../../libs/services/src/workspaces/create';
 import { create as createNotebook } from '../../../libs/services/src/notebooks/create';
 import { StorageTracker } from '../../../libs/services/src/resource-usage/storage';
+import { save } from '../../../libs/services/src/blobs/save';
+import { attachmentFilePath } from '../../../libs/services/src/blobs/attachments';
 import {
   getKey,
   getResourceUsageRecords,
@@ -99,6 +101,12 @@ test('Storage Usage', (ctx) => {
       usage: { type: 'files', consumption: 1000 },
     });
 
+    await save(
+      attachmentFilePath(pad.id, 'my_file', 'first-attachment'),
+      Buffer.from('hello world', 'utf8'),
+      'plain/txt'
+    );
+
     await expect(storage.getUsage(workspace.id)).resolves.toBe(
       1000 / 1_000_000
     );
@@ -177,6 +185,12 @@ test('Storage Usage', (ctx) => {
       usage: { type: 'images', consumption: 5000 },
     });
 
+    await save(
+      attachmentFilePath(pad.id, 'my_image', 'second-attachment'),
+      Buffer.from('this is an image', 'utf8'),
+      'image/png'
+    );
+
     applySlateOps(
       sharedType as any,
       [
@@ -233,25 +247,6 @@ test('Storage Usage', (ctx) => {
     );
   });
 
-  it('cleans up `fileattachments` when deletionTimestamp is reached', async () => {
-    const data = await tables();
-
-    const attachment = await data.fileattachments.get({
-      id: 'first-attachment',
-    });
-
-    attachment!.toBeDeleted = 1000;
-
-    await data.fileattachments.put(attachment!);
-
-    await checkAttachments(pad.id);
-
-    const firstAttachment = await data.fileattachments.get({
-      id: 'first-attachment',
-    });
-    expect(firstAttachment).toBeUndefined();
-  });
-
   it('clears the deletion mark from attachments that have references in the document', async () => {
     const data = await tables();
 
@@ -271,5 +266,24 @@ test('Storage Usage', (ctx) => {
     });
 
     expect(attachmentAgain!.toBeDeleted).toBeUndefined();
+  });
+
+  it('cleans up `fileattachments` when deletionTimestamp is reached', async () => {
+    const data = await tables();
+
+    const attachment = await data.fileattachments.get({
+      id: 'first-attachment',
+    });
+
+    attachment!.toBeDeleted = 1000;
+
+    await data.fileattachments.put(attachment!);
+
+    await checkAttachments(pad.id);
+
+    const firstAttachment = await data.fileattachments.get({
+      id: 'first-attachment',
+    });
+    expect(firstAttachment).toBeUndefined();
   });
 });
