@@ -34,7 +34,8 @@ export interface ICreateAttachmentFormParams {
   fileType: string;
 }
 
-const ONE_MONTH = 30 * 24 * 60 * 60;
+// const ONE_MONTH = 30 * 24 * 60 * 60;
+const ONE_MONTH = 10 * 60;
 
 const resolvers: Resolvers = {
   Mutation: {

@@ -12,7 +12,8 @@ import tables, { allPages, timestamp } from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import { blobs, resourceusage } from '@decipad/services';
 
-const ONE_MONTH = 30 * 24 * 60 * 60;
+// const ONE_MONTH = 30 * 24 * 60 * 60;
+const ONE_MONTH = 10 * 60;
 
 function getIdFromUrl(url: string): string {
   return getDefined(url.split('/').at(-1));

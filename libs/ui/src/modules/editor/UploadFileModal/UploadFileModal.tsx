@@ -64,7 +64,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
     }
     setSelectedFile(file);
     setFileError(null);
-    if (file.size > maxSize) {
+    if (false && file.size > maxSize) {
       const limit = Math.round(maxSize / 1_000_000);
       toast(
         <div>
