@@ -125,16 +125,16 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
     }
     if (n.temporaryMark) {
       // Circular dep
-      // if (!isTesting) {
-      console.error('node %s has a dependency cycle', n.value.id);
-      console.error(
-        'node %s depends on',
-        n.value.id,
-        Array.from(n.edges ?? []).map((edge) => [
-          Array.from(edge.edges ?? []).map((edge) => edge.value.id),
-        ])
-      );
-      // }
+      if (!isTesting) {
+        console.error('node %s has a dependency cycle', n.value.id);
+        console.error(
+          'node %s depends on',
+          n.value.id,
+          Array.from(n.edges ?? []).map((edge) => [
+            Array.from(edge.edges ?? []).map((edge) => edge.value.id),
+          ])
+        );
+      }
       if (!n.permanentMark) {
         const errorNode = identifiedErrorFromNode(n.value.id);
         n.permanentMark = true;
