@@ -125,15 +125,16 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
     }
     if (n.temporaryMark) {
       // Circular dep
-      if (!isTesting) {
-        console.error('node has a dependency cycle', n.value.id);
-        console.error(
-          'node depends on',
-          Array.from(n.edges ?? []).map((edge) => [
-            Array.from(edge.edges ?? []).map((edge) => edge.value.id),
-          ])
-        );
-      }
+      // if (!isTesting) {
+      console.error('node %s has a dependency cycle', n.value.id);
+      console.error(
+        'node %s depends on',
+        n.value.id,
+        Array.from(n.edges ?? []).map((edge) => [
+          Array.from(edge.edges ?? []).map((edge) => edge.value.id),
+        ])
+      );
+      // }
       if (!n.permanentMark) {
         const errorNode = identifiedErrorFromNode(n.value.id);
         n.permanentMark = true;
@@ -239,9 +240,12 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
   };
 
   const nodeIsTableOrTableColumn = (
-    node: Node
+    node: Node,
+    tryTableColumns: boolean
   ): [string[], Node[]] | undefined => {
-    return nodeIsTable(node) ?? nodeIsTableColumn(node);
+    return nodeIsTable(node) ?? tryTableColumns
+      ? nodeIsTableColumn(node)
+      : undefined;
   };
 
   // if some node A has a table as a dep, and A is not a property of that table, add all the table's columns as deps
@@ -250,7 +254,13 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
       continue;
     }
     for (const edge of node.edges) {
-      const pointsToTable = nodeIsTableOrTableColumn(edge);
+      const pointsToTable = nodeIsTableOrTableColumn(
+        edge,
+        // skip table columns if node defines a table
+        // column. This allows different tables to
+        // depend on each other.
+        !node.value.definesTableColumn
+      );
       if (!pointsToTable) {
         continue;
       }
@@ -260,8 +270,8 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
         ...columns.flatMap((n) => Array.from(n.entities)),
       ]);
       if (
-        Array.from(node.entities).every(
-          (nodeEnt) => !tableOrColumnEntities.has(nodeEnt)
+        !Array.from(node.entities).some((nodeEnt) =>
+          tableOrColumnEntities.has(nodeEnt)
         )
       ) {
         for (const col of columns) {
