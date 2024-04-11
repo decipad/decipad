@@ -3,6 +3,10 @@ import type { PadRecord, WorkspaceRecord } from '@decipad/backendtypes';
 import { create } from '../../../libs/services/src/workspaces/create';
 import { create as createNotebook } from '../../../libs/services/src/notebooks/create';
 import { StorageTracker } from '../../../libs/services/src/resource-usage/storage';
+import {
+  getKey,
+  getResourceUsageRecords,
+} from '../../../libs/services/src/resource-usage/common';
 import { checkAttachments } from '../../../libs/notebook-maintenance/src/checkAttachments';
 import { getDefined } from '@decipad/utils';
 import tables from '@decipad/tables';
@@ -22,6 +26,9 @@ test('Storage Usage', (ctx) => {
   let workspace: WorkspaceRecord;
   let pad: PadRecord;
 
+  const doc = new Y.Doc();
+  const sharedType = doc.getArray();
+
   beforeAll(async () => {
     const user = await ctx.auth();
 
@@ -33,8 +40,6 @@ test('Storage Usage', (ctx) => {
     expect(pad).toMatchObject({ name: 'Test notebook' });
 
     const data = await tables();
-    const doc = new Y.Doc();
-    const sharedType = doc.getArray();
 
     applySlateOps(
       sharedType as any,
@@ -88,8 +93,34 @@ test('Storage Usage', (ctx) => {
       id: 'first-attachment',
     });
 
+    await storage.updateWorkspaceAndUser({
+      workspaceId: workspace.id,
+      padId: pad.id,
+      usage: { type: 'files', consumption: 1000 },
+    });
+
     await expect(storage.getUsage(workspace.id)).resolves.toBe(
       1000 / 1_000_000
+    );
+
+    const records = await getResourceUsageRecords(
+      getKey('storage/files/null/pads', pad.id),
+      getKey('storage/files/null/workspaces', workspace.id)
+    );
+
+    expect(records).toEqual(
+      expect.arrayContaining([
+        {
+          consumption: 1000,
+          createdAt: expect.any(Number),
+          id: `storage/files/null/pads/${pad.id}`,
+        },
+        {
+          consumption: 1000,
+          createdAt: expect.any(Number),
+          id: `storage/files/null/workspaces/${workspace.id}`,
+        },
+      ])
     );
   });
 
@@ -105,6 +136,26 @@ test('Storage Usage', (ctx) => {
     });
 
     await expect(storage.getUsage(workspace.id)).resolves.toBe(0);
+
+    const records = await getResourceUsageRecords(
+      getKey('storage/files/null/pads', pad.id),
+      getKey('storage/files/null/workspaces', workspace.id)
+    );
+
+    expect(records).toEqual(
+      expect.arrayContaining([
+        {
+          consumption: 0,
+          createdAt: expect.any(Number),
+          id: `storage/files/null/pads/${pad.id}`,
+        },
+        {
+          consumption: 0,
+          createdAt: expect.any(Number),
+          id: `storage/files/null/workspaces/${workspace.id}`,
+        },
+      ])
+    );
   });
 
   it('doesnt remove storage if file attachment is attached to content', async () => {
@@ -116,38 +167,15 @@ test('Storage Usage', (ctx) => {
       resource_uri: `/pads/${pad.id}`,
       user_filename: 'my_image',
       filename: 'my_image',
-      filetype: 'png',
+      filetype: 'image/png',
       id: 'second-attachment',
     });
 
-    const doc = new Y.Doc();
-    const sharedType = doc.getArray();
-
-    applySlateOps(
-      sharedType as any,
-      [
-        {
-          type: 'insert_node',
-          path: [0],
-          node: {
-            id: '1',
-            type: 'title',
-            children: [{ text: 'title' }],
-          } satisfies TitleElement,
-        },
-        {
-          type: 'insert_node',
-          path: [1],
-          node: {
-            id: '2',
-            type: 'tab',
-            name: 'my_tab',
-            children: [],
-          } satisfies TabElement,
-        },
-      ],
-      'origin'
-    );
+    await storage.updateWorkspaceAndUser({
+      workspaceId: workspace.id,
+      padId: pad.id,
+      usage: { type: 'images', consumption: 5000 },
+    });
 
     applySlateOps(
       sharedType as any,
@@ -182,6 +210,26 @@ test('Storage Usage', (ctx) => {
 
     await expect(storage.getUsage(workspace.id)).resolves.toBe(
       5000 / 1_000_000
+    );
+
+    const records = await getResourceUsageRecords(
+      getKey('storage/images/null/pads', pad.id),
+      getKey('storage/images/null/workspaces', workspace.id)
+    );
+
+    expect(records).toEqual(
+      expect.arrayContaining([
+        {
+          consumption: 5000,
+          createdAt: expect.any(Number),
+          id: `storage/images/null/pads/${pad.id}`,
+        },
+        {
+          consumption: 5000,
+          createdAt: expect.any(Number),
+          id: `storage/images/null/workspaces/${workspace.id}`,
+        },
+      ])
     );
   });
 

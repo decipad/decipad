@@ -81,6 +81,8 @@ export const checkAttachments = async (notebookId: string) => {
 
   await data.fileattachments.batchDelete(toBeDeleted);
 
+  // TODO: Delete from S3
+
   //
   // Second
   //
@@ -136,6 +138,10 @@ export const checkAttachments = async (notebookId: string) => {
           return data.fileattachments.put(attachment);
         }
 
+        return;
+      }
+
+      if (attachment.toBeDeleted != null) {
         return;
       }
 
