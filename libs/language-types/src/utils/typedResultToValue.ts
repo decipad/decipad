@@ -8,7 +8,6 @@ import { resultToValue } from './resultToValue';
 export const typedResultToValue = async (
   type: Type
 ): Promise<(result: OneResult) => Value> => {
-  console.log('typedResultToValue', type);
   const sType = serializeType(await type.reducedToLowest());
   return (result: OneResult) => resultToValue(buildResult(sType, result));
 };
