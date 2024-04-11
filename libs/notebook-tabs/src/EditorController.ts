@@ -304,8 +304,8 @@ export class EditorController implements RootEditorController {
   ): AnyElement | null {
     const matchingChild = isElement(base)
       ? (base.children as ENode<NotebookValue>[]).find((child) =>
-        match(child as ENode<NotebookValue>)
-      )
+          match(child as ENode<NotebookValue>)
+        )
       : null;
     if (matchingChild && isElement(matchingChild)) {
       return matchingChild as AnyElement;
@@ -623,12 +623,12 @@ export class EditorController implements RootEditorController {
         children: _skipParagraph
           ? []
           : [
-            {
-              type: ELEMENT_PARAGRAPH,
-              id: nanoid(),
-              children: [{ text: '' }],
-            },
-          ],
+              {
+                type: ELEMENT_PARAGRAPH,
+                id: nanoid(),
+                children: [{ text: '' }],
+              },
+            ],
       },
     });
     return id;
