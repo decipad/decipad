@@ -45,7 +45,11 @@ function useAnalytics() {
   const track = useClientEvents();
 
   useEffect(() => {
-    if (connectionType !== 'notion') {
+    if (
+      connectionType !== 'notion' &&
+      connectionType !== 'codeconnection' &&
+      connectionType !== 'mysql'
+    ) {
       return;
     }
 
@@ -54,7 +58,7 @@ function useAnalytics() {
         segmentEvent: {
           type: 'action',
           action: 'Integration: Notebook viewed',
-          props: { type: 'notion' },
+          props: { type: connectionType },
         },
       });
     }
@@ -64,7 +68,7 @@ function useAnalytics() {
         segmentEvent: {
           type: 'action',
           action: 'Integration: Notebook Integration added',
-          props: { type: 'notion' },
+          props: { type: connectionType },
         },
       });
     }
