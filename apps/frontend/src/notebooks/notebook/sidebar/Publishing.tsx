@@ -152,10 +152,10 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
         .members({}).$
     : workspaces({}).$;
 
-  const { canInvite } = useStripeCollaborationRules(
-    data?.access.users,
-    data?.workspace
-  );
+  const { canInvite, canInviteEditors, canInviteReaders } =
+    useStripeCollaborationRules(data?.access.users, data?.workspace);
+
+  console.log('> canInviteEditors: ', canInviteEditors);
 
   if (meta.data == null || meta.data.getPadById == null) {
     return null;
@@ -165,39 +165,11 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
   const isPremiumWorkspace = Boolean(data?.workspace?.isPremium);
 
   const allowInviting = isFlagEnabled('NEW_PAYMENTS')
-    ? canInvite
+    ? canInviteEditors || canInviteReaders
     : data?.workspace?.isPremium || canInvite;
 
   const publishingState =
     localPublish.localPublishState ?? getPublishingState(data);
-
-  const canAddEditors = useMemo(() => {
-    const nrOfAllowedEditors =
-      data?.workspace?.workspaceSubscription?.editors || 0;
-    const nrOfEditorMembers =
-      data?.workspace?.access?.users?.filter(
-        (member) => member.permission === 'WRITE'
-      ).length || 0;
-
-    return nrOfAllowedEditors > nrOfEditorMembers;
-  }, [
-    data?.workspace?.access?.users,
-    data?.workspace?.workspaceSubscription?.editors,
-  ]);
-
-  const canAddReaders = useMemo(() => {
-    const nrOfAllowedReaders =
-      data?.workspace?.workspaceSubscription?.readers || 0;
-    const nrOfReaderMembers =
-      data?.workspace?.access?.users?.filter(
-        (member) => member.permission === 'READ'
-      ).length || 0;
-
-    return nrOfAllowedReaders > nrOfReaderMembers;
-  }, [
-    data?.workspace?.access?.users,
-    data?.workspace?.workspaceSubscription?.readers,
-  ]);
 
   return (
     <NotebookPublishingPopUp
@@ -223,8 +195,8 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
       allowDuplicate={data?.canPublicDuplicate ?? true}
       onChangeSelectedTab={onChangeSelectedTab}
       onUpdateAllowDuplicate={actions.onUpdateAllowDuplicate}
-      canAddReaders={canAddReaders}
-      canAddEditors={canAddEditors}
+      canInviteReaders={canInviteReaders}
+      canInviteEditors={canInviteEditors}
     />
   );
 };

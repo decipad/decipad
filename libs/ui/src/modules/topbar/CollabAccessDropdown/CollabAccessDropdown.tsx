@@ -23,8 +23,8 @@ type CollabAccessDropdownProps = {
   disable?: boolean;
   onRemove?: () => void;
   onChange?: (newPermission: PermissionType) => void;
-  canAddEditors?: boolean;
-  canAddReaders?: boolean;
+  canInviteEditors?: boolean;
+  canInviteReaders?: boolean;
 };
 
 const HumanReadablePermission: Record<PermissionType, string> = {
@@ -39,8 +39,8 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
   onRemove,
   onChange,
   disable,
-  canAddEditors = false,
-  canAddReaders = true,
+  canInviteReaders,
+  canInviteEditors,
 }) => {
   const permissionLabel = HumanReadablePermission[currentPermission];
 
@@ -51,6 +51,8 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
   const onCollaboratorSelected = useCallback(() => {
     onChange?.('WRITE');
   }, [onChange]);
+
+  console.log('== canInviteEditor:', canInviteEditors);
 
   if (disable) {
     return <div css={css(p12Medium)}>{permissionLabel}</div>;
@@ -86,7 +88,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
         onSelect={onCollaboratorSelected}
         selected={currentPermission === 'WRITE'}
         testid="notebook-editor"
-        disabled={!canAddEditors}
+        disabled={!canInviteEditors}
       >
         <p css={p13Medium}>Notebook editor</p>
         <p css={dropDownItemStyles}>Can edit only this notebook</p>
@@ -94,7 +96,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
       <MenuItem
         onSelect={onReaderSelected}
         selected={currentPermission === 'READ'}
-        disabled={!canAddReaders}
+        disabled={!canInviteReaders}
         testid="notebook-reader"
       >
         <p css={p13Medium}>Notebook reader</p>

@@ -79,18 +79,19 @@ export const useStripeCollaborationRules = (
   );
 
   if (isFlagEnabled('NEW_PAYMENTS')) {
-    if (
-      editorsWithAccess.length >= maxNotebookEditors &&
-      readersWithAccess.length >= maxNotebookReaders
-    ) {
-      return {
-        canInvite: false,
-        canRemove: true,
-      };
+    let canInviteReaders = true;
+    let canInviteEditors = true;
+
+    if (editorsWithAccess.length >= maxNotebookEditors) {
+      canInviteEditors = false;
+    }
+    if (readersWithAccess.length >= maxNotebookReaders) {
+      canInviteReaders = false;
     }
 
     return {
-      canInvite: true,
+      canInviteReaders,
+      canInviteEditors,
       canRemove: true,
     };
   }

@@ -80,8 +80,8 @@ interface NotebookCollaborateTabProps {
   readonly nrOfTeamMembers?: number | null;
   readonly manageTeamURL?: string;
   readonly teamName?: string;
-  readonly canAddEditors?: boolean;
-  readonly canAddReaders?: boolean;
+  readonly canInviteEditors?: boolean;
+  readonly canInviteReaders?: boolean;
 
   readonly notebookId: string;
   readonly onRemove: NotebookAccessActionsReturn['onRemoveAccess'];
@@ -103,8 +103,8 @@ export const NotebookCollaborateTab = ({
   manageTeamURL,
   isAdmin,
   notebookId,
-  canAddEditors,
-  canAddReaders,
+  canInviteEditors,
+  canInviteReaders,
   onInvite = () => Promise.resolve(),
   onRemove = () => Promise.resolve(),
   onChange = () => Promise.resolve(),
@@ -195,6 +195,8 @@ export const NotebookCollaborateTab = ({
           onRemoveCollaborator={handleRemoveCollaborator}
           onChangePermission={handleChangePermission}
           disabled={!isAdmin}
+          canInviteReaders={canInviteReaders}
+          canInviteEditors={canInviteEditors}
         />
       </div>
     );
@@ -231,8 +233,8 @@ export const NotebookCollaborateTab = ({
                 isInvitationPicker
                 currentPermission={permission}
                 onChange={setPermission}
-                canAddEditors={canAddEditors}
-                canAddReaders={canAddReaders}
+                canInviteEditors={canInviteEditors}
+                canInviteReaders={canInviteReaders}
               />
             </span>
           </div>
@@ -264,6 +266,8 @@ export const NotebookCollaborateTab = ({
         onRemoveCollaborator={handleRemoveCollaborator}
         onChangePermission={handleChangePermission}
         disabled={!isAdmin}
+        canInviteReaders={canInviteReaders}
+        canInviteEditors={canInviteEditors}
       />
     </div>
   );
