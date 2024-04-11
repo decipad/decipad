@@ -1219,6 +1219,7 @@ export type CreateAnnotationMutationVariables = Exact<{
   content: Scalars['String']['input'];
   padId: Scalars['String']['input'];
   blockId: Scalars['String']['input'];
+  scenarioId?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
@@ -1990,8 +1991,13 @@ export function useClaimNotebookMutation() {
   return Urql.useMutation<ClaimNotebookMutation, ClaimNotebookMutationVariables>(ClaimNotebookDocument);
 };
 export const CreateAnnotationDocument = gql`
-    mutation CreateAnnotation($content: String!, $padId: String!, $blockId: String!) {
-  createAnnotation(content: $content, padId: $padId, blockId: $blockId) {
+    mutation CreateAnnotation($content: String!, $padId: String!, $blockId: String!, $scenarioId: String) {
+  createAnnotation(
+    content: $content
+    padId: $padId
+    blockId: $blockId
+    scenarioId: $scenarioId
+  ) {
     id
     content
     pad_id

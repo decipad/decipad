@@ -67,6 +67,7 @@ const resolvers: Resolvers = {
         scenario_id: scenarioId,
         dateCreated: new Date().getTime(),
       };
+      console.log('annotation', annotation);
       await data.annotations.put(annotation);
       return annotation;
     },

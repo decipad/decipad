@@ -215,7 +215,6 @@ const NewAnnotation = ({
   setShowNewAnnotation: (value: boolean) => void;
   scenarioId: string | null;
 }) => {
-  console.log('scenario', scenarioId);
   const toast = useToast();
   const [annotation, setAnnotation] = useState<string>('');
   const [, createAnnotation] = useCreateAnnotationMutation();
@@ -237,7 +236,9 @@ const NewAnnotation = ({
       content: annotation,
       blockId,
       padId: notebookId,
+      scenarioId,
     });
+    console.log('scenarioId', scenarioId);
     if (res.error) {
       toast.error('Error creating annotation');
       setStatus('error');

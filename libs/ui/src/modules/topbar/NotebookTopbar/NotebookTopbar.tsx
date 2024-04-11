@@ -29,7 +29,6 @@ import {
 } from './types';
 import { NotebookAvatars } from '../NotebookAvatars/NotebookAvatars';
 import { NotebookPath } from '../NotebookPath/NotebookPath';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 const Templates: FC<TopbarActions> = ({ onGalleryClick }) => (
   <Styled.TemplateWrapper>
@@ -267,6 +266,7 @@ const NoAccessReaderTopbar: FC<TopbarGenericProps> = ({
           />
         </Styled.LeftContainer>
         <Styled.RightContainer>
+          <AnnotationsToggle {...actions} />
           <WritingAuthors {...authors} />
           <NotebookAuthors {...authors} />
           <TryOrDuplicate {...actions} {...access} />
@@ -299,6 +299,7 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({
         </Styled.LeftContainer>
 
         <Styled.RightContainer>
+          <AnnotationsToggle {...actions} />
           <ReadOnlyWriting />
           <NotebookAuthors {...authors} />
           <Help />
