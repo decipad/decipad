@@ -60,7 +60,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     interactions,
   });
 
-  const { onDeleteAttachment } = useDeleteAttachment();
+  const { onDeleteAttachment, onUndeleteAttachment } = useDeleteAttachment();
 
   useEffect(() => {
     if (!editor) {
@@ -71,11 +71,25 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
         return;
       }
 
-      if (v.op.type !== 'remove_node' || v.op.node.type !== ELEMENT_IMAGE) {
+      if (
+        (v.op.type !== 'remove_node' && v.op.type !== 'insert_node') ||
+        v.op.node.type !== ELEMENT_IMAGE
+      ) {
         return;
       }
 
       const imageElement = v.op.node as ImageElement;
+
+      if (v.op.type === 'insert_node') {
+        //
+        // Just always fire this event, just in case.
+        // Most of the time it's a user adding an image.
+        // But backend doesn't really care.
+        //
+
+        onUndeleteAttachment(imageElement.url);
+        return;
+      }
 
       //
       // Let's see if any other image in the editor uses it
@@ -107,10 +121,9 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
         return;
       }
 
-      // we can actually delete shit.
       onDeleteAttachment(imageElement.url);
     });
-  }, [editor, onDeleteAttachment]);
+  }, [editor, onDeleteAttachment, onUndeleteAttachment]);
 
   const init = useCallback(() => {
     if (notebookMetaLoaded && plugins) {

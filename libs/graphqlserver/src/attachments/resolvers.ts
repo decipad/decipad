@@ -126,9 +126,9 @@ const resolvers: Resolvers = {
         wsPlan == null
           ? limits().storage[isPremium ? 'pro' : 'free']
           : getDefined(
-            wsPlan.storage,
-            'Subscription should always have storage set'
-          );
+              wsPlan.storage,
+              'Subscription should always have storage set'
+            );
 
       const filesizeMegabytes = filesize / MEGABYTE;
 
@@ -206,26 +206,26 @@ const resolvers: Resolvers = {
       const data = await tables();
 
       const attachments: Attachment[] = [];
-      for await (const attachment of allPages<FileAttachmentRecord, Attachment>(
-        data.fileattachments,
-        query,
-        (fileAttachment) => ({
-          id: fileAttachment.id,
-          fileName: fileAttachment.user_filename,
-          fileType: fileAttachment.filetype,
-          fileSize: fileAttachment.filesize,
-          userId: fileAttachment.user_id,
-          createdAt: fileAttachment.createdAt,
-          url: fileAttachment.resource_uri,
-          padId: pad.id,
-        })
-      )) {
-        if (attachment) {
+      for await (const attachment of allPages<
+        FileAttachmentRecord,
+        Attachment & { toBeDeleted?: number }
+      >(data.fileattachments, query, (fileAttachment) => ({
+        id: fileAttachment.id,
+        fileName: fileAttachment.user_filename,
+        fileType: fileAttachment.filetype,
+        fileSize: fileAttachment.filesize,
+        userId: fileAttachment.user_id,
+        createdAt: fileAttachment.createdAt,
+        url: fileAttachment.resource_uri,
+        padId: pad.id,
+        toBeDeleted: fileAttachment.toBeDeleted,
+      }))) {
+        if (attachment && attachment.toBeDeleted == null) {
           attachments.push(attachment);
         }
       }
 
-      return attachments;
+      return attachments.filter((a) => a);
     },
   },
 
