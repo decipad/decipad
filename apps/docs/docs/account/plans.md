@@ -21,5 +21,5 @@ Admins can easily adjust the number of members in the workspace. Please note tha
 To manage seats in your workspace:
 
 1. Ensure you're in the correct workspace, then click on "Manage members."
-2. To add a seat, enter the email address and select the access role (either "reader", "member" or "admin") from the dropdown, then click "Send invitation."
+2. To add a seat, enter the email address and select the access role (either "reader", "editor" or "admin") from the dropdown, then click "Send invitation."
 3. To remove a seat or revoke an invite, go to the "Users" section, where you can see the list of seats, click the "..." button next to the member you wish to remove, and choose "Revoke invite."
