@@ -92,6 +92,14 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
             setUploadProgress(percentCompleted);
           },
         });
+
+        if (response.status === 429) {
+          toast.warning(
+            "You've reached your storage limit. Upgrade to get more."
+          );
+          return;
+        }
+
         if (response.status >= 400) {
           toast.warning('There was an error uploading your file');
           return;

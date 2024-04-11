@@ -41,7 +41,10 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   );
 
   if (hasReachedLimit) {
-    throw Boom.tooManyRequests("You've exceeded your storage quota");
+    return {
+      status: 429,
+      body: 'You have reached your storage limit.',
+    };
   }
 
   const attachment = await createImageAttachment(user.id, padId, {
