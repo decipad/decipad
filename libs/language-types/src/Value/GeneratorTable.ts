@@ -1,4 +1,3 @@
-import { fnQueue } from '@decipad/fnqueue';
 import { RuntimeError } from '../RuntimeError';
 import type {
   GenericResultGenerator,
@@ -31,8 +30,6 @@ export class GeneratorTable implements TableValue {
   generateRows: TableRowGenerator;
   columnNames: string[];
   columnTypes: Type[];
-  // TODO: we need a queue here because the language runtime does not yet support concurrency
-  queue = fnQueue();
 
   constructor(
     generateRows: TableRowGenerator,
@@ -62,7 +59,6 @@ export class GeneratorTable implements TableValue {
   }
 
   getColumn(name: string) {
-    console.warn('COLUMN');
     const index = this.columnNames.indexOf(name);
     if (index < 0) {
       throw new RuntimeError(`Missing column ${name}`);
@@ -123,20 +119,18 @@ export class GeneratorTable implements TableValue {
   }
 
   async getData(): Promise<ResultGenerator[]> {
-    return this.queue.push(async () => {
-      console.warn('getData');
-      // we need to transform the data from row-oriented to column-oriented
-      // here, unzip emits an array of generators as its first and sole value, each of which emits a column
-      return first(unzip(this.generateRows(), this.columnNames.length)).then(
-        (colGens) =>
-          colGens.map(
-            (colGen, colIndex): ResultGenerator =>
-              (start = 0, end = Infinity) =>
-                observe(slice(colGen, start, end), (v) =>
-                  console.warn(`column ${colIndex}:`, v)
-                )
-          )
-      );
-    });
+    console.warn('getData');
+    // we need to transform the data from row-oriented to column-oriented
+    // here, unzip emits an array of generators as its first and sole value, each of which emits a column
+    return first(unzip(this.generateRows(), this.columnNames.length)).then(
+      (colGens) =>
+        colGens.map(
+          (colGen, colIndex): ResultGenerator =>
+            (start = 0, end = Infinity) =>
+              observe(slice(colGen, start, end), (v) =>
+                console.warn(`column ${colIndex}:`, v)
+              )
+        )
+    );
   }
 }
