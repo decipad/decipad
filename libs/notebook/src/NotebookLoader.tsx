@@ -17,8 +17,8 @@ import { TabEditorComponent } from '@decipad/editor';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import { OutsideTabHiddenLanguageElements } from './OutsideTabHiddenLanguageElements';
-import { ELEMENT_IMAGE, ELEMENT_MEDIA } from '@udecode/plate-media';
-import { ImageElement, TabElement } from '@decipad/editor-types';
+import { ELEMENT_IMAGE } from '@udecode/plate-media';
+import type { ImageElement, TabElement } from '@decipad/editor-types';
 import { useDeleteAttachment } from '@decipad/editor-utils';
 
 type NotebookLoaderProps = Omit<
@@ -67,8 +67,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
       return;
     }
     editor.events.subscribe((v) => {
-      debugger;
-
       if (v.type !== 'any-change' || v.op == null) {
         return;
       }
@@ -94,7 +92,10 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
 
         if (
           tab.children.some(
-            (c) => c.type === ELEMENT_IMAGE && c.url === imageElement.url
+            (c) =>
+              c.type === ELEMENT_IMAGE &&
+              c.url === imageElement.url &&
+              c.id !== imageElement.id
           )
         ) {
           anotherImageExists = true;
