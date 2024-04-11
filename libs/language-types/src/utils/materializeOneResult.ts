@@ -4,10 +4,6 @@ import type { PromiseOrType } from '@decipad/utils';
 import type { OneResult, ResultGenerator } from '../Result';
 import pSeries from 'p-series';
 
-// const getType = (value: any): string => {
-//   return Array.isArray(value) ? 'array' : typeof value;
-// };
-
 export const materializeOneResult = async (
   _immatResult: PromiseOrType<OneResult>
 ): Promise<OneResult> => {

@@ -62,7 +62,6 @@ export class GeneratorTable implements TableValue {
   }
 
   get columns() {
-    console.warn('COLUMNS');
     const genFnsPromises = this.columnTypes.map(typedResultToValue);
     const genFns = Promise.all(genFnsPromises).then(async (convFns) =>
       this.getColumnsOneResultGenFunctions(convFns)

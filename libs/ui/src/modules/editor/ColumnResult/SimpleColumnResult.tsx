@@ -12,7 +12,6 @@ import { TableData } from '../TableData/TableData';
 import { CodeResult } from '..';
 import { PaginationControl } from 'libs/ui/src/shared';
 import { useMaterializedOneResult } from 'libs/ui/src/hooks';
-import { OneResult } from 'libs/language-types/src/Result';
 
 const rowLabelStyles = css(cellLeftPaddingStyles, {
   color: cssVar('textDefault'),
@@ -36,8 +35,8 @@ export const SimpleColumnResult: FC<CodeResultProps<'materialized-column'>> = ({
   value,
   element,
 }) => {
-  const { page, valuesForPage, setPage } = useSimplePagination<OneResult>({
-    all: useMaterializedOneResult(value),
+  const { page, valuesForPage, setPage } = useSimplePagination({
+    all: useMaterializedOneResult(value) as Result.OneResult[] | undefined,
     maxRowsPerPage: MAX_CELLS_PER_PAGE,
   });
 

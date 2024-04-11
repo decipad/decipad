@@ -14,6 +14,7 @@ import type { OneResult } from '../Result';
 import type { TableValue } from './TableValue';
 import { FilteredColumnStream } from './FilteredColumnStream';
 import type { ColumnLike } from '@decipad/column';
+import { GeneratorTable } from './GeneratorTable';
 
 export class Table implements TableValue {
   columns: ColumnLikeValue[];
@@ -81,7 +82,14 @@ export class Table implements TableValue {
   }
 }
 
-export const isTableValue = (v: Value | undefined | null): v is Table =>
-  v instanceof Table && v.columnNames != null && v.columns != null;
+export const isTableValue = (
+  v: Value | undefined | null
+): v is Table | GeneratorTable =>
+  (v instanceof Table || v instanceof GeneratorTable) &&
+  v.columnNames != null &&
+  v.columns != null;
 
-export const getTableValue = (v: Value): Table => getInstanceof(v, Table);
+export const getTableValue = (v: Value): Table | GeneratorTable =>
+  v instanceof Table
+    ? getInstanceof(v, Table)
+    : getInstanceof(v, GeneratorTable);
