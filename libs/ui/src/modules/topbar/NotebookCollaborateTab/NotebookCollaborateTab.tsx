@@ -182,8 +182,7 @@ export const NotebookCollaborateTab = ({
               : 'Invitees of this notebook'}
           </p>
           <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
-            To invite users to the notebook you must have a team or enterprise
-            plan.
+            To invite more users to the notebook you must upgrade plan.
           </p>
         </div>
 

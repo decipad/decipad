@@ -52,8 +52,6 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
     onChange?.('WRITE');
   }, [onChange]);
 
-  console.log('== canInviteEditor:', canInviteEditors);
-
   if (disable) {
     return <div css={css(p12Medium)}>{permissionLabel}</div>;
   }

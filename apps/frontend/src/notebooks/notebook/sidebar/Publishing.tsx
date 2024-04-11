@@ -155,8 +155,6 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
   const { canInvite, canInviteEditors, canInviteReaders } =
     useStripeCollaborationRules(data?.access.users, data?.workspace);
 
-  console.log('> canInviteEditors: ', canInviteEditors);
-
   if (meta.data == null || meta.data.getPadById == null) {
     return null;
   }
