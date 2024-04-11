@@ -66,7 +66,7 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
 const DragHandle = () => {
   return (
     <div css={dragHandleStyles} contentEditable={false}>
-      <DragHandleIcon />
+      <DragHandleIcon title="DragHandle" />
     </div>
   );
 };
@@ -92,7 +92,7 @@ const DropSourceAndTarget = forwardRef<
     >
       <span aria-roledescription="table-header-icon">{icon}</span>
       <span aria-roledescription="table-header-icon-handle">
-        <DragHandle />
+        <DragHandle title="DragHandle" />
       </span>
     </div>
   );

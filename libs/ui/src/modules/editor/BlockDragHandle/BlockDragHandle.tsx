@@ -193,7 +193,7 @@ export const BlockDragHandle = ({
       css={[handleStyle, !showHidden]}
       tabIndex={-1}
     >
-      {showHidden ? <EyeLabel /> : <DragHandle />}
+      {showHidden ? <EyeLabel /> : <DragHandle title="drag handle" />}
     </div>
   );
 

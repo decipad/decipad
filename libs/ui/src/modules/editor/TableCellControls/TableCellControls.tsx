@@ -56,7 +56,7 @@ export const TableCellControls = forwardRef<
 
   const menuButton = (
     <button onClick={handleMenuClick} css={normalDragHandleStyles}>
-      <DragHandle />
+      <DragHandle title="DragHandle" />
     </button>
   );
 
