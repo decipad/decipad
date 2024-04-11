@@ -13,7 +13,7 @@ export interface ResourceTracker {
   hasReachedLimit: (workspaceId: string) => Promise<boolean>;
 }
 
-interface ResourceTrackerInserter<TFields extends string, TUsage>
+export interface ResourceTrackerInserter<TFields extends string, TUsage>
   extends ResourceTracker {
   upsert: (
     workspaceId: string,

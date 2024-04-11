@@ -1,9 +1,10 @@
 import { allPages, tables } from '@decipad/tables';
-import type { ResourceTracker } from './types';
+import type { ResourceTrackerInserter } from './types';
 import { getWorkspaceNotebooks } from '../notebooks';
 import * as subscriptions from '../subscriptions';
 import { limits } from '@decipad/backend-config';
 import { getDefined } from '@decipad/utils';
+import type { StorageResourceUsageKeyWithoutID } from '@decipad/backendtypes';
 
 // TODO: could actually paginate,
 // for now its not a problem though
@@ -11,7 +12,9 @@ const MAX_ITEMS = 10000;
 
 const MEGABYTE = 1_000_000;
 
-export class StorageTracker implements ResourceTracker {
+export class StorageTracker
+  implements ResourceTrackerInserter<StorageResourceUsageKeyWithoutID, number>
+{
   async getUsage(workspaceId: string): Promise<number> {
     const data = await tables();
 
