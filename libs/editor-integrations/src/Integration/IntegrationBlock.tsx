@@ -31,13 +31,16 @@ import {
   IntegrationBlock as UIIntegrationBlock,
   UpgradePlanWarningTooltip,
   icons,
+  Hide,
+  Refresh,
+  Show,
+  TableSmall,
 } from '@decipad/ui';
 import {
   getNodeString,
   getPreviousNode,
   setNodes,
 } from '@udecode/plate-common';
-import { Hide, Refresh, Show } from 'libs/ui/src/icons';
 import type { ComponentProps, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Subject } from 'rxjs';
