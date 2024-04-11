@@ -225,7 +225,7 @@ const resolvers: Resolvers = {
         }
       }
 
-      return attachments.filter((a) => a);
+      return attachments;
     },
   },
 

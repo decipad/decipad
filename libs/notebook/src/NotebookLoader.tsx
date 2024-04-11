@@ -17,9 +17,7 @@ import { TabEditorComponent } from '@decipad/editor';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import { OutsideTabHiddenLanguageElements } from './OutsideTabHiddenLanguageElements';
-import { ELEMENT_IMAGE } from '@udecode/plate-media';
-import type { ImageElement, TabElement } from '@decipad/editor-types';
-import { useDeleteAttachment } from '@decipad/editor-utils';
+import { useEditorEvents } from './useEditorEvents';
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
@@ -60,70 +58,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     interactions,
   });
 
-  const { onDeleteAttachment, onUndeleteAttachment } = useDeleteAttachment();
-
-  useEffect(() => {
-    if (!editor) {
-      return;
-    }
-    editor.events.subscribe((v) => {
-      if (v.type !== 'any-change' || v.op == null) {
-        return;
-      }
-
-      if (
-        (v.op.type !== 'remove_node' && v.op.type !== 'insert_node') ||
-        v.op.node.type !== ELEMENT_IMAGE
-      ) {
-        return;
-      }
-
-      const imageElement = v.op.node as ImageElement;
-
-      if (v.op.type === 'insert_node') {
-        //
-        // Just always fire this event, just in case.
-        // Most of the time it's a user adding an image.
-        // But backend doesn't really care.
-        //
-
-        onUndeleteAttachment(imageElement.url);
-        return;
-      }
-
-      //
-      // Let's see if any other image in the editor uses it
-      //
-
-      const tabs = editor.children.slice(1) as Array<TabElement>;
-      let anotherImageExists = false;
-
-      for (const tab of tabs) {
-        if (tab.type !== 'tab') {
-          // sanity check
-          continue;
-        }
-
-        if (
-          tab.children.some(
-            (c) =>
-              c.type === ELEMENT_IMAGE &&
-              c.url === imageElement.url &&
-              c.id !== imageElement.id
-          )
-        ) {
-          anotherImageExists = true;
-          break;
-        }
-      }
-
-      if (anotherImageExists) {
-        return;
-      }
-
-      onDeleteAttachment(imageElement.url);
-    });
-  }, [editor, onDeleteAttachment, onUndeleteAttachment]);
+  useEditorEvents(editor);
 
   const init = useCallback(() => {
     if (notebookMetaLoaded && plugins) {
