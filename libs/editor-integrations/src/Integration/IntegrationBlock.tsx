@@ -31,10 +31,6 @@ import {
   IntegrationBlock as UIIntegrationBlock,
   UpgradePlanWarningTooltip,
   icons,
-  Hide,
-  Refresh,
-  Show,
-  TableSmall,
 } from '@decipad/ui';
 import {
   getNodeString,
@@ -233,7 +229,7 @@ export const IntegrationBlock: PlateComponent = ({
             type: 'button',
             text: 'Pivot view',
             onClick: onAddDataViewButtonPress,
-            icon: <TableSmall />,
+            icon: <icons.TableSmall />,
           },
           {
             type: 'chart',
@@ -315,14 +311,16 @@ export const IntegrationBlock: PlateComponent = ({
           actionButtons={actionButtons}
           buttons={[
             {
-              children: <AnimatedIcon icon={<Refresh />} animated={animated} />,
+              children: (
+                <AnimatedIcon icon={<icons.Refresh />} animated={animated} />
+              ),
               onClick: handleClick,
               tooltip: tooltipContent,
               visible: !readOnly,
               disabled: maxQueryExecution,
             },
             {
-              children: showData ? <Hide /> : <Show />,
+              children: showData ? <icons.Hide /> : <icons.Show />,
               onClick: () => {
                 setShowData(!showData);
                 removeFocusFromAllBecauseSlate();
