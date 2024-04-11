@@ -785,7 +785,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       PlansButtonDefaultColor: dark600.hex,
 
       ModalBackground: blackWhiteBlack.hex,
-      ModalBackgroundDarken: offBlack.hex,
+      ModalBackgroundDarken: dark700.hex,
     },
   } as const;
 

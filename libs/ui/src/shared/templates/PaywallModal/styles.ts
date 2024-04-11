@@ -18,7 +18,7 @@ export const PaywallContainer = styled.div({
   width: '100%',
   display: 'flex',
   flexDirection: 'column',
-  alignItems: 'flex-end',
+  alignItems: 'flex-start',
   gap: 16,
 });
 
