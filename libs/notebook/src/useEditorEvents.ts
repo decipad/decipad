@@ -5,33 +5,22 @@ import {
   type LiveConnectionElement,
   type ImageElement,
   type TabElement,
+  ELEMENT_TAB,
 } from '@decipad/editor-types';
 import type { TOperation } from '@udecode/plate-common';
 import { useDeleteAttachment } from '@decipad/editor-utils';
 import { useEffect } from 'react';
 
-const attachmentManagement =
+const singleAttachment =
   (
-    actions: ReturnType<typeof useDeleteAttachment>,
-    editor: DocSyncEditor | undefined
+    editor: DocSyncEditor | undefined,
+    actions: ReturnType<typeof useDeleteAttachment>
   ) =>
-  (op: TOperation) => {
+  (attachmentElement: ImageElement | LiveConnectionElement, op: TOperation) => {
     if (editor == null) {
       return;
     }
 
-    if (op.type !== 'remove_node' && op.type !== 'insert_node') {
-      return;
-    }
-
-    if (
-      op.node.type !== ELEMENT_IMAGE &&
-      op.node.type !== ELEMENT_LIVE_CONNECTION
-    ) {
-      return;
-    }
-
-    const attachmentElement = op.node as ImageElement | LiveConnectionElement;
     const url = new URL(attachmentElement.url);
 
     //
@@ -91,6 +80,49 @@ const attachmentManagement =
 
     actions.onDeleteAttachment(attachmentElement.url);
   };
+
+const attachmentManagement = (
+  actions: ReturnType<typeof useDeleteAttachment>,
+  editor: DocSyncEditor | undefined
+) => {
+  return (op: TOperation) => {
+    if (editor == null) {
+      return;
+    }
+
+    const singleAttachmentCurried = singleAttachment(editor, actions);
+
+    if (op.type !== 'remove_node' && op.type !== 'insert_node') {
+      return;
+    }
+
+    if (
+      op.node.type !== ELEMENT_IMAGE &&
+      op.node.type !== ELEMENT_LIVE_CONNECTION &&
+      op.node.type !== ELEMENT_TAB
+    ) {
+      return;
+    }
+
+    if (op.node.type === ELEMENT_TAB) {
+      const tab = op.node as TabElement;
+
+      for (const child of tab.children) {
+        if (
+          child.type === ELEMENT_IMAGE ||
+          child.type === ELEMENT_LIVE_CONNECTION
+        ) {
+          singleAttachmentCurried(child, op);
+        }
+      }
+    } else {
+      singleAttachmentCurried(
+        op.node as ImageElement | LiveConnectionElement,
+        op
+      );
+    }
+  };
+};
 
 /**
  *

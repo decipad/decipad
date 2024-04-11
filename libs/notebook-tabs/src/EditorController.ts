@@ -646,11 +646,15 @@ export class EditorController implements RootEditorController {
       throw new Error('Should only get a tab element');
     }
 
-    this.apply({
+    const op = {
       type: 'remove_node',
       path: [index],
       node: tab,
-    } as unknown as TOperation);
+    } as unknown as TOperation;
+
+    this.apply(op);
+
+    this.events.next({ type: 'any-change', op });
   }
 
   public renameTab(id: string, name: string): void {
