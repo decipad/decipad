@@ -2,8 +2,14 @@ mutation CreateAnnotation(
   $content: String!
   $padId: String!
   $blockId: String!
+  $scenarioId: String
 ) {
-  createAnnotation(content: $content, padId: $padId, blockId: $blockId) {
+  createAnnotation(
+    content: $content
+    padId: $padId
+    blockId: $blockId
+    scenarioId: $scenarioId
+  ) {
     id
     content
     pad_id

@@ -47,7 +47,7 @@ const resolvers: Resolvers = {
   Mutation: {
     createAnnotation: async (
       _,
-      { padId, content, blockId },
+      { padId, content, blockId, scenarioId },
       context
     ): Promise<AnnotationRecord> => {
       const data = await tables();
@@ -64,6 +64,7 @@ const resolvers: Resolvers = {
         content,
         block_id: blockId,
         user_id: user.id,
+        scenario_id: scenarioId,
         dateCreated: new Date().getTime(),
       };
       await data.annotations.put(annotation);

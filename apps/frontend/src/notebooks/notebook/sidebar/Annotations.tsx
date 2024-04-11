@@ -53,7 +53,6 @@ const ScenarioPicker = ({
         zIndex: 1000,
         padding: 20,
         borderRadius: 5,
-        minHeight: 200,
         width: '100%',
         table: {
           width: '100%',
@@ -63,57 +62,54 @@ const ScenarioPicker = ({
         },
       }}
     >
-      <h2>Scenarios</h2>
-      <br />
-      {Object.entries(scenarios).map(([scenarioId, scenario]) => {
-        return (
-          <div
-            key={scenarioId}
-            css={{
-              // border: 'solid 1px white',
-              padding: 10,
-              borderRadius: 10,
-              marginBottom: 20,
-              background: cssVar('backgroundAccent'),
-              border: scenarioId === activeScenario ? `solid 1px red` : 'none',
-            }}
+      <div
+        css={{
+          display: 'flex',
+          columnGap: '8px',
+          alignItems: 'stretch',
+          marginBottom: 8,
+        }}
+      >
+        <h2 css={{ display: 'flex', alignItems: 'center' }}>Scenario</h2>
+        <select
+          value={activeScenario || 'none'}
+          onChange={(e) => {
+            setActiveScenario(
+              e.target.value === 'none' ? undefined : e.target.value
+            );
+          }}
+        >
+          <option value="none">Select a scenario</option>
+          {Object.entries(scenarios).map(([scenarioId, scenario]) => (
+            <option key={scenarioId} value={scenarioId}>
+              {scenario.name || 'Unnamed scenario'}
+            </option>
+          ))}
+        </select>
+
+        {activeScenario && (
+          <Button
             onClick={() => {
-              setActiveScenario(scenarioId);
+              setActiveScenario(undefined);
+              controller.deleteScenario(activeScenario);
             }}
+            type="primary"
           >
-            <h3>
-              <label htmlFor={scenarioId + '_scenario'}>
-                <input
-                  type="text"
-                  value={scenario.name}
-                  placeholder="Unnamed scenario"
-                  onClick={(e) => e.stopPropagation()}
-                  onChange={(e) => {
-                    controller.setScenarioName(scenarioId, e.target.value);
-                  }}
-                />
-              </label>
-            </h3>
-            <Button
-              onClick={() => {
-                setActiveScenario(undefined);
-                controller.deleteScenario(scenarioId);
-              }}
-            >
-              Delete
-            </Button>
-          </div>
-        );
-      })}
-      <button
+            Delete
+          </Button>
+        )}
+      </div>
+
+      <Button
         onClick={() => {
           const scenarioId = nanoid();
           controller.createScenario(scenarioId);
           setActiveScenario(scenarioId);
         }}
+        type="primary"
       >
         New Scenario
-      </button>
+      </Button>
     </div>
   );
 };

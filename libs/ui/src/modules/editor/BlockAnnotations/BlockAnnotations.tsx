@@ -207,6 +207,7 @@ const NewAnnotation = ({
   notebookId,
   showNewAnnotation,
   setShowNewAnnotation,
+  scenarioId,
 }: {
   blockId: string;
   notebookId: string;
@@ -214,6 +215,7 @@ const NewAnnotation = ({
   setShowNewAnnotation: (value: boolean) => void;
   scenarioId: string | null;
 }) => {
+  console.log('scenario', scenarioId);
   const toast = useToast();
   const [annotation, setAnnotation] = useState<string>('');
   const [, createAnnotation] = useCreateAnnotationMutation();
@@ -397,7 +399,9 @@ export const BlockAnnotations = ({
   }
 
   const blockAnnotations = annotations.filter(
-    (annotation): annotation is Annotation => annotation?.block_id === blockId
+    (annotation): annotation is Annotation =>
+      annotation?.block_id === blockId &&
+      annotation.scenario_id === ctx.scenarioId
   );
 
   if (blockAnnotations.length === 0 && showNewAnnotation) {
