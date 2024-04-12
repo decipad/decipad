@@ -101,8 +101,8 @@ export const useBlockActions = ({ editor, element }: BlockActionParams) => {
         const [isMultipleSelection, blockSelectedIds] = getSelection();
 
         if (!isMultipleSelection) {
-          onDelete();
           moveTab(tabId, element as TopLevelValue);
+          onDelete();
           return;
         }
 
@@ -118,10 +118,11 @@ export const useBlockActions = ({ editor, element }: BlockActionParams) => {
         entries.sort(([, aPath], [, bPath]) => aPath[0] - bPath[0]);
 
         for (let i = 0; i < entries.length; i += 1) {
+          moveTab(tabId, entries[i][0]);
+
           // entry = [node, path]
           // so we are selecting the first number, of the path, of the first entry.
           removeNodes(editor, { at: [entries[0][1][0]] });
-          moveTab(tabId, entries[i][0]);
         }
 
         // Reset the selection

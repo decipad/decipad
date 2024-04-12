@@ -45,7 +45,8 @@ const singleAttachment =
     }
 
     //
-    // Find another element that has the same URL but not the same ID.
+    // Find, in all the tabs children. An element with the same URL
+    // If you find more than one, then you can't delete the attachment
     //
     // This is incase the user duplicates the block, we can't delete the attachment.
     // based on one deletion, we can only delete when all blocks dependent on
@@ -53,28 +54,17 @@ const singleAttachment =
     //
 
     const tabs = editor.children.slice(1) as Array<TabElement>;
-    let anotherAttachmentExists = false;
 
-    for (const tab of tabs) {
-      if (tab.type !== 'tab') {
-        // sanity check
-        continue;
-      }
+    const similarAttachmentElements = tabs
+      .map((t) => t.children)
+      .flat()
+      .filter(
+        (c) =>
+          (c.type === ELEMENT_IMAGE || c.type === ELEMENT_LIVE_CONNECTION) &&
+          c.url === attachmentElement.url
+      );
 
-      if (
-        tab.children.some(
-          (c) =>
-            (c.type === ELEMENT_IMAGE || c.type === ELEMENT_LIVE_CONNECTION) &&
-            c.url === attachmentElement.url &&
-            c.id !== attachmentElement.id
-        )
-      ) {
-        anotherAttachmentExists = true;
-        break;
-      }
-    }
-
-    if (anotherAttachmentExists) {
+    if (similarAttachmentElements.length > 1) {
       return;
     }
 
