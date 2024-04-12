@@ -186,8 +186,7 @@ return this.${generatedVarName};`;
   });
 
   await test.step('Check duplicating works', async () => {
-    await page.getByTestId('drag-handle').nth(2).click();
-    await page.getByTestId('duplicate-block').click();
+    await randomFreeUser.notebook.duplicateBlock(2);
 
     // 1 for MyCode, and another for MyCodeCopy
     await expect(page.getByText('MyCode')).toHaveCount(2);
