@@ -288,7 +288,7 @@ export const WorkspaceNavigation = ({
           >
             <Styled.ItemWrapper data-testid="my-archive">
               <Styled.IconWrapper>
-                <Archive />
+                <Archive title="Archive" />
               </Styled.IconWrapper>
               <Styled.TextWrapper>Archived</Styled.TextWrapper>
             </Styled.ItemWrapper>

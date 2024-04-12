@@ -171,7 +171,13 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
 
         {permissionType !== 'READ' && (canDelete || !isArchived) && (
           <MenuItem
-            icon={isArchived ? <Trash title="Delete" /> : <Archive />}
+            icon={
+              isArchived ? (
+                <Trash title="Delete" />
+              ) : (
+                <Archive title="Archive" />
+              )
+            }
             onSelect={() => {
               actions.onDeleteNotebook(id, true);
               setIsOpen(false);

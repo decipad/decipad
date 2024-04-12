@@ -548,7 +548,7 @@ const Tab: FC<TabProps> = ({
             <hr css={{ color: cssVar('backgroundDefault') }} />
           </MenuItem>
           <MenuItem
-            icon={<Trash title="Delete" />}
+            icon={<Trash />}
             onSelect={onDelete}
             disabled={!canHideDelete}
             onClick={(event) => event.stopPropagation()}
