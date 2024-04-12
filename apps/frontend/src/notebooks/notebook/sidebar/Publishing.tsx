@@ -14,7 +14,7 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { workspaces } from '@decipad/routing';
 import { NotebookPublishingPopUp } from '@decipad/ui';
-import { FC, useMemo } from 'react';
+import { FC } from 'react';
 import { useCallback, useState } from 'react';
 import {
   useNotebookAccessActions,

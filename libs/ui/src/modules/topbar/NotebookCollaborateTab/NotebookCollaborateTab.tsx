@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
-import { FC, useCallback, useState } from 'react';
+import { FC, useCallback, useEffect, useState } from 'react';
 import { Button, InputField } from '../../../shared';
 import { Check, Loading } from '../../../icons';
 import { CollabAccessDropdown } from '../CollabAccessDropdown/CollabAccessDropdown';
@@ -114,6 +114,12 @@ export const NotebookCollaborateTab = ({
   const [loading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [permission, setPermission] = useState<PermissionType>('WRITE');
+
+  useEffect(() => {
+    if (!canInviteEditors && permission === 'WRITE') {
+      setPermission('READ');
+    }
+  }, [canInviteEditors, permission]);
 
   const navigate = useNavigate();
 
