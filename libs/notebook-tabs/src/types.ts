@@ -60,6 +60,9 @@ interface TabEditable {
   getTabEditorAt: (tabIndex: number) => MyEditor;
   getAllTabEditors: () => Array<MyEditor>;
   moveTabs: (fromTabId: string, toTabId: string) => void;
+
+  isMoving: boolean;
+  whileMoving: (callback: () => void) => void;
 }
 
 interface TitleEditable {

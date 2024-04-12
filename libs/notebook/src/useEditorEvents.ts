@@ -17,7 +17,8 @@ const singleAttachment =
     actions: ReturnType<typeof useDeleteAttachment>
   ) =>
   (attachmentElement: ImageElement | LiveConnectionElement, op: TOperation) => {
-    if (editor == null) {
+    debugger;
+    if (editor == null || editor.isMoving) {
       return;
     }
 

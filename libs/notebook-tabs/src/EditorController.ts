@@ -94,6 +94,7 @@ export class OutOfSyncError extends Error {
 export class EditorController implements RootEditorController {
   public id: string;
   public events: RootEditorController['events'];
+  public isMoving: boolean;
 
   private titleEditor: BaseEditor;
   private tabEditors: Array<MyTabEditor> = [];
@@ -107,6 +108,7 @@ export class EditorController implements RootEditorController {
    */
   constructor(id: string, editorPlugins: Array<MyPlatePlugin> = []) {
     this.id = id;
+    this.isMoving = false;
 
     this.editorPlugins = editorPlugins;
     this.events = new Subject();
@@ -818,5 +820,11 @@ export class EditorController implements RootEditorController {
   // for tests only
   public forceNormalize() {
     this.mirrorEditor.normalize();
+  }
+
+  public whileMoving(callback: () => void): void {
+    this.isMoving = true;
+    callback();
+    this.isMoving = false;
   }
 }
