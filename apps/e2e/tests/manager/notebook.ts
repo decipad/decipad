@@ -62,7 +62,7 @@ export class Notebook {
     this.duplicateNotebook = page.getByRole('menuitem', { name: 'Duplicate' });
     this.topRightDuplicateNotebook = page.getByTestId('duplicate-button');
     this.restoreArchiveNotebook = page.getByRole('menuitem', {
-      name: 'Folder Open Unarchive',
+      name: 'Unarchive Unarchive',
     });
     this.resultWidget = page.getByTestId('result-widget');
     this.republishNotification = page.getByTestId('publish-notification');

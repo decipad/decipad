@@ -23,7 +23,7 @@ import { css } from '@emotion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Close, Add, Email, Send } from '../../../icons';
-import { brand200, cssVar, p13Medium, white } from '../../../primitives';
+import { brand200, cssVar, p13Medium } from '../../../primitives';
 import {
   IconButton,
   InputField,
@@ -249,7 +249,7 @@ const Form = ({
             {formStatus.status === 'loading' ? (
               <Spinner />
             ) : (
-              <Send fill={white.rgb} />
+              <Send title="Submit" />
             )}
           </TextAndIconButton>
         </div>

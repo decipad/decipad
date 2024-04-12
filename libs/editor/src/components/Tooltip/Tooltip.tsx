@@ -50,7 +50,7 @@ const toolTipMarks: TooltipMark[] = [
     type: MARK_UNDERLINE,
     icon: (
       <div css={iconWrapper}>
-        <icons.Underline title="Undeline" />
+        <icons.Underline title="Underline" />
       </div>
     ),
     divider: false,
