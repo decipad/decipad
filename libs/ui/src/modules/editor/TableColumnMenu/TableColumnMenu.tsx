@@ -353,7 +353,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           {!isForImportedColumn && (
             <MenuItem
               key="table-formula"
-              icon={<Formula />}
+              icon={<Formula title="Formula" />}
               onSelect={() => onChangeColumnType(getFormulaType())}
               selected={type.kind === 'table-formula'}
             >

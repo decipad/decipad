@@ -70,7 +70,7 @@ export const NestedThree: StoryFn<{ children: string }> = () => (
       iconPosition="left"
       animateIcon
     >
-      <Show />
+      <Show title="Show" />
     </TextAndIconButton>
     <TextAndIconButton
       key="3"

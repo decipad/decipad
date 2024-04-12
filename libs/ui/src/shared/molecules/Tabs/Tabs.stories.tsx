@@ -49,7 +49,7 @@ export const WithIcons: StoryFn = () => (
         name="preview"
         trigger={{
           label: 'Preview',
-          icon: <Show />,
+          icon: <Show title="Show" />,
           disabled: false,
         }}
       />

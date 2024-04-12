@@ -198,11 +198,11 @@ export const BlockDragHandle = ({
   );
 
   const showHideButton = isHidden ? (
-    <MenuItem icon={<Show />} onSelect={showAction}>
+    <MenuItem icon={<Show title="Show" />} onSelect={showAction}>
       Show to reader
     </MenuItem>
   ) : (
-    <MenuItem icon={<Hide />} onSelect={hideAction}>
+    <MenuItem icon={<Hide title="Hide" />} onSelect={hideAction}>
       Hide from reader
     </MenuItem>
   );
@@ -380,6 +380,6 @@ const tooltipContent = css(p12Regular, {
 
 const EyeLabel = () => (
   <div css={eyeLabelStyles} contentEditable={false}>
-    <Hide />
+    <Hide title="Hide" />
   </div>
 );

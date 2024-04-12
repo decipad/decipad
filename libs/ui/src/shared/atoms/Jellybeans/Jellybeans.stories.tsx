@@ -71,7 +71,7 @@ MixedStates.args = {
     },
     {
       text: 'Disabled & Icon',
-      icon: <Formula />,
+      icon: <Formula title="Formula" />,
       disabled: true,
     },
   ],

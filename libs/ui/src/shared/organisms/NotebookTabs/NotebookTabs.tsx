@@ -455,7 +455,7 @@ const Tab: FC<TabProps> = ({
           </TabIcon>
         ) : isHidden ? (
           <TabIcon data-testid="tab-hidden">
-            <Hide />
+            <Hide title="Hide" />
           </TabIcon>
         ) : (
           <IconPopover
@@ -538,7 +538,7 @@ const Tab: FC<TabProps> = ({
             Change icon
           </MenuItem>
           <MenuItem
-            icon={isHidden ? <Show /> : <Hide />}
+            icon={isHidden ? <Show title="Show" /> : <Hide title="Hide" />}
             onSelect={onToggleShowHide}
             disabled={!canHideDelete}
           >

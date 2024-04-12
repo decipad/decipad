@@ -79,7 +79,7 @@ const getAutocompleteIconFor = (type: ACItemType) => {
     date: <Calendar />,
     table: <TableSmall />,
     column: <TableSmall />,
-    function: <Formula />,
+    function: <Formula title="Formula" />,
   };
   const selected = icons[type] || <Number title="Number" />;
   return selected;

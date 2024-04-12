@@ -96,7 +96,7 @@ describe('search', () => {
     expect(getAllByRole('menuitem').map((x) => x.textContent))
       .toMatchInlineSnapshot(`
       Array [
-        "Revenue",
+        "NumberRevenue",
       ]
     `);
 
@@ -116,9 +116,9 @@ describe('search', () => {
     expect(getAllByRole('menuitem').map((x) => x.textContent))
       .toMatchInlineSnapshot(`
       Array [
-        "Losses",
-        "Profit",
-        "Profit",
+        "NumberLosses",
+        "NumberProfit",
+        "NumberProfit",
       ]
     `);
   });

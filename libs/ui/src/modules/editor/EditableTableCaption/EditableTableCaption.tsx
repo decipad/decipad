@@ -115,7 +115,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                 testId: 'cell-formula',
               },
               {
-                children: <Formula />,
+                children: <Formula title="Formula" />,
                 tooltip: `${hideFormulas ? 'Show' : 'Hide'} column formulas`,
                 onClick: () =>
                   tableFormulaEditors.length !== 0
@@ -124,7 +124,11 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                 testId: 'formula',
               },
               {
-                children: isCollapsed ? <Show /> : <Hide />,
+                children: isCollapsed ? (
+                  <Show title="Show" />
+                ) : (
+                  <Hide title="Hide" />
+                ),
                 tooltip: `${isCollapsed ? 'Show' : 'Hide'} table`,
                 onClick: () => setCollapsed(!isCollapsed),
                 testId: 'table',
