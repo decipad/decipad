@@ -9,10 +9,10 @@ import {
   Value,
   buildType as t,
 } from '@decipad/language-types';
-import type { Realm } from '../interpreter';
 import { evaluate } from '../interpreter';
 import { getIndexName } from './getVariable';
 import { matchTargets } from './matcher';
+import type { TRealm } from '../interpreter/types';
 
 export async function inferMultidimAssignment(
   dimension: Type,
@@ -29,7 +29,7 @@ export async function inferMultidimAssignment(
 }
 
 export async function evaluateMultidimAssignment(
-  realm: Realm,
+  realm: TRealm,
   node: AST.MatrixAssign,
   dimension: Value.ColumnLikeValue
 ): Promise<Value.ColumnLikeValue> {

@@ -12,12 +12,12 @@ import {
 // eslint-disable-next-line no-restricted-imports
 import { callBuiltinFunctor } from '@decipad/language-builtins';
 import { inferExpression, inferStatement } from '.';
-import type { Realm } from '..';
 import { getIdentifierString } from '../utils';
 import type { Context } from './context';
-import { logRetrievedFunctionName } from './context';
+import { logRetrievedName } from './context';
 import { isPrevious } from '../utils/isPrevious';
 import { getOfType } from '../parser/getOfType';
+import type { TRealm } from '../interpreter/types';
 
 export function inferFunctionDefinition(
   ctx: Context,
@@ -25,8 +25,6 @@ export function inferFunctionDefinition(
 ): Type {
   const [name, args] = statement.args;
   const fName = getIdentifierString(name);
-
-  ctx.functionDefinitions.set(fName, statement);
 
   return t.functionPlaceholder(
     fName,
@@ -37,7 +35,7 @@ export function inferFunctionDefinition(
 }
 
 export const internalInferFunction = async (
-  realm: Realm,
+  realm: TRealm,
   funcBody: AST.Block,
   argNames: string[],
   args: Type[],
@@ -62,7 +60,7 @@ export const internalInferFunction = async (
 };
 
 export const inferFunction = async (
-  realm: Realm,
+  realm: TRealm,
   func: AST.FunctionDefinition,
   givenArguments: Type[],
   depth = 0
@@ -87,7 +85,7 @@ export const inferFunction = async (
 };
 
 const continueInferFunctionCall = async (
-  realm: Realm,
+  realm: TRealm,
   expr: AST.FunctionCall
 ): Promise<Type> => {
   const fName = getIdentifierString(expr.args[0]);
@@ -107,14 +105,14 @@ const continueInferFunctionCall = async (
 
   const { inferContext: ctx } = realm;
 
-  logRetrievedFunctionName(ctx, fName);
+  logRetrievedName(ctx, fName);
 
-  const functionDefinition = ctx.functionDefinitions.get(fName);
+  const functionDefinition = ctx.stack.get(fName)?.node;
 
   if (functionDefinition != null) {
     return inferFunction(
       realm,
-      functionDefinition,
+      getOfType('function-definition', functionDefinition),
       givenArguments,
       functionDefinition.inferredType?.functionScopeDepth ?? 0
     );
@@ -126,13 +124,13 @@ const continueInferFunctionCall = async (
 // IMPORTANT: keep this function below synchronous, otherwise the guard is not guaranteed.
 // eslint-disable-next-line @typescript-eslint/promise-function-async
 const guardFunctionCallInfer = (
-  realm: Realm,
+  realm: TRealm,
   expr: AST.FunctionCall
   // eslint-disable-next-line @typescript-eslint/promise-function-async
 ): Promise<Type> => {
   const fName = getIdentifierString(expr.args[0]);
   const { inferContext: ctx } = realm;
-  const functionDefinition = ctx.functionDefinitions.get(fName);
+  const functionDefinition = ctx.stack.get(fName);
   if (functionDefinition != null) {
     if (ctx.onGoingFunctionCalls.has(fName)) {
       return Promise.resolve(
@@ -147,6 +145,6 @@ const guardFunctionCallInfer = (
 };
 
 export const inferFunctionCall = (
-  realm: Realm,
+  realm: TRealm,
   expr: AST.FunctionCall
 ): PromiseOrType<Type> => guardFunctionCallInfer(realm, expr);

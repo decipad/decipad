@@ -13,12 +13,13 @@ import { fnQueue } from '@decipad/fnqueue';
 import type {
   AutocompleteName,
   ExternalDataMap,
-  AST,
   Result,
   SerializedType,
   SerializedTypes,
   Unit,
+  AST,
 } from '@decipad/language';
+import { getOfType } from '@decipad/language';
 // eslint-disable-next-line no-restricted-imports
 import {
   evaluateStatement,
@@ -405,7 +406,10 @@ export class Computer {
   getFunctionDefinition(_funcName: string): AST.FunctionDefinition | undefined {
     const blockId = this.latestVarNameToBlockMap.get(_funcName)?.id;
     const funcName = blockId ? getExprRef(blockId) : _funcName;
-    return this.computationRealm.inferContext.functionDefinitions.get(funcName);
+    const node = this.computationRealm.inferContext.stack.get(funcName)?.node;
+    return node
+      ? getOfType('function-definition', getDefined(node))
+      : undefined;
   }
 
   getFunctionDefinition$ = listenerHelper(this.results, (_, funcName: string) =>

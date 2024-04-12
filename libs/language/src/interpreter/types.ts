@@ -8,7 +8,6 @@ import type { InterpreterStats } from './interpreterStats';
 
 export type TRealm = {
   stack: Stack<Value.Value>;
-  functions: Map<string, AST.FunctionDefinition>;
   previousRow: Map<string | symbol, Value.Value> | null;
   inferContext: Context;
   previousStatementValue?: Value.Value;

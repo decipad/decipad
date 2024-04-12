@@ -112,12 +112,18 @@ async function internalEvaluate(
         const previousExpression: AST.Expression = funcArgs[1];
 
         return usingPrevious(realm, previousExpression, evaluate);
-      } else if (realm.functions.has(funcName)) {
+      } else if (realm.inferContext.stack.has(funcName)) {
         const args = await pSeries(
           funcArgs.map((arg) => async () => evaluate(realm, arg))
         );
-        const customFunc = getDefined(realm.functions.get(funcName));
-        const functionType = realm.getTypeAt(customFunc);
+        const functionType = getDefined(realm.inferContext.stack.get(funcName));
+        const customFunc = getOfType(
+          'function-definition',
+          getDefined(
+            functionType?.node,
+            `could not find function definition node for function "${funcName}"`
+          )
+        );
         return realm.scopedToDepth(
           functionType.functionScopeDepth ?? 0,
           async () => {
@@ -231,9 +237,6 @@ async function internalEvaluate(
     }
     case 'function-definition': {
       const funcName = getIdentifierString(getDefined(node.args[0]));
-      if (funcName) {
-        realm.functions.set(funcName, node);
-      }
       const value = Value.FunctionValue.from(
         getDefined(getDefined(node.inferredType).functionArgNames),
         node.args[2]

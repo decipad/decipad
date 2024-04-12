@@ -4,13 +4,13 @@ import type { AST, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { InferError, Value, buildType as t } from '@decipad/language-types';
 import { getIdentifierString } from '../utils';
-import type { Realm } from '../interpreter';
 import { inferTableColumn } from './inference';
 import { evaluateTableColumn } from './evaluate';
 import { shouldEvaluate } from './shouldEvaluate';
+import type { TRealm } from '../interpreter/types';
 
 export const inferColumnAssign = async (
-  realm: Realm,
+  realm: TRealm,
   assign: AST.TableColumnAssign
 ): Promise<Type> => {
   const { inferContext: ctx } = realm;
@@ -49,7 +49,7 @@ export const inferColumnAssign = async (
 };
 
 export async function evaluateColumnAssign(
-  realm: Realm,
+  realm: TRealm,
   assign: AST.TableColumnAssign
 ): Promise<Value.Value> {
   const [tableNameAst, tableColAst, expAst] = assign.args;

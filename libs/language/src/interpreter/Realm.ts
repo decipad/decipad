@@ -27,7 +27,6 @@ export class Realm implements TRealm {
     tableItemsToTable,
     tableToTableItems
   );
-  functions = new Map<string, AST.FunctionDefinition>();
   previousRow: Map<string | symbol, Value.Value> | null = null;
   inferContext: Context;
   previousStatementValue?: Value.Value;

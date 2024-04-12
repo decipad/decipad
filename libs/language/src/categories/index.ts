@@ -3,12 +3,12 @@ import type { AST, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { InferError, Value, buildType as t } from '@decipad/language-types';
 import { inferExpression } from '../infer';
-import type { Realm } from '../interpreter';
 import { evaluate } from '../interpreter';
 import { getIdentifierString } from '../utils';
+import type { TRealm } from '../interpreter/types';
 
 export const inferCategories = async (
-  realm: Realm,
+  realm: TRealm,
   category: AST.Categories
 ): Promise<Type> => {
   const { inferContext: ctx } = realm;
@@ -35,7 +35,7 @@ export const inferCategories = async (
 };
 
 export const evaluateCategories = async (
-  realm: Realm,
+  realm: TRealm,
   category: AST.Categories
 ): Promise<Value.ColumnLikeValue> => {
   const [nameExp, contentsExp] = category.args;

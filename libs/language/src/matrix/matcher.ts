@@ -11,12 +11,12 @@ import {
 } from '@decipad/language-types';
 import type { Context } from '..';
 import { inferExpression, logRetrievedName } from '../infer';
-import type { Realm } from '../interpreter';
 import { evaluate } from '../interpreter';
 import { getIdentifierString } from '../utils';
 import { evaluateVariable, getIndexName } from './getVariable';
 import { generatorOfPromisesToGenerator } from '../../../generator-utils/src/generatorOfPromisesToGenerator';
 import { getOfType } from '../parser/getOfType';
+import type { TRealm } from '../interpreter/types';
 
 /** Read inside the square brackets */
 export const readSimpleMatchers = (ctx: Context, matcher: AST.Expression) => {
@@ -37,7 +37,7 @@ export const readSimpleMatchers = (ctx: Context, matcher: AST.Expression) => {
 
 export const matchTargets = async (
   ctx: Context,
-  realm: Realm,
+  realm: TRealm,
   matchers: AST.MatrixMatchers
 ): Promise<[number, boolean[]]> => {
   const matcher = getOnly(matchers.args);
@@ -82,7 +82,7 @@ export const matchTargets = async (
 };
 
 export const inferMatchers = async (
-  realm: Realm,
+  realm: TRealm,
   matchers: AST.MatrixMatchers
 ): Promise<Type> => {
   const { inferContext: ctx } = realm;

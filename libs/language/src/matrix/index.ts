@@ -6,7 +6,6 @@ import { Type, typeIsPending } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { valueTransforms } from '@decipad/language-builtins';
 import { inferExpression } from '../infer';
-import type { Realm } from '../interpreter';
 import { getIdentifierString } from '../utils';
 import {
   evaluateMultidimAssignment,
@@ -14,9 +13,10 @@ import {
 } from './assignMultidim';
 import { evaluateVariable, inferVariable } from './getVariable';
 import { inferMatchers, matchTargets, readSimpleMatchers } from './matcher';
+import type { TRealm } from '../interpreter/types';
 
 export async function inferMatrixRef(
-  realm: Realm,
+  realm: TRealm,
   ref: AST.MatrixRef
 ): Promise<Type> {
   const [varExp, matchersExp] = ref.args;
@@ -35,7 +35,7 @@ export async function inferMatrixRef(
 }
 
 export async function evaluateMatrixRef(
-  realm: Realm,
+  realm: TRealm,
   ref: AST.MatrixRef
 ): Promise<Value.ColumnLikeValue> {
   const {
@@ -51,7 +51,7 @@ export async function evaluateMatrixRef(
 }
 
 export async function inferMatrixAssign(
-  realm: Realm,
+  realm: TRealm,
   assign: AST.MatrixAssign
 ): Promise<Type> {
   const {
@@ -93,7 +93,7 @@ export async function inferMatrixAssign(
 }
 
 export async function evaluateMatrixAssign(
-  realm: Realm,
+  realm: TRealm,
   assign: AST.MatrixAssign
 ): Promise<Value.ColumnLikeValue> {
   const [varRef, matchers] = assign.args;

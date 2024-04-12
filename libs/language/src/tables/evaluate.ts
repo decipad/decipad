@@ -6,11 +6,11 @@ import { RuntimeError, Value } from '@decipad/language-types';
 import { refersToOtherColumnsByName } from './inference';
 import { mapWithPrevious } from '../interpreter/previous';
 import { walkAst, getIdentifierString, isExpression } from '../utils';
-import type { Realm } from '../interpreter';
 import { evaluate } from '../interpreter';
 import { coerceTableColumnIndices } from './dimensionCoersion';
 import { requiresWholeColumn } from './requiresWholeColumn';
 import { isPrevious } from '../utils/isPrevious';
+import type { TRealm } from '../interpreter/types';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -39,7 +39,7 @@ const usesOrdinalReference = (expr: AST.Expression): boolean => {
 };
 
 export const evaluateTableColumn = async (
-  realm: Realm,
+  realm: TRealm,
   tableColumns: Map<string, Value.ColumnLikeValue>,
   column: AST.Expression,
   indexName: string,
@@ -69,7 +69,7 @@ export const evaluateTableColumn = async (
 };
 
 export const evaluateTableColumnIteratively = async (
-  realm: Realm,
+  realm: TRealm,
   otherColumns: Map<string, Value.ColumnLikeValue>,
   column: AST.Expression,
   rowCount: number
@@ -100,7 +100,7 @@ export const evaluateTableColumnIteratively = async (
   });
 
 export const evaluateTable = async (
-  realm: Realm,
+  realm: TRealm,
   table: AST.Table
 ): Promise<Value.Table> => {
   const tableColumns = new Map<string, Value.ColumnLikeValue>();

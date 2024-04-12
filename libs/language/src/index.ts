@@ -43,6 +43,7 @@ export {
   parseStatement,
   parseExpression,
   Parser,
+  getOfType,
   SyntaxError,
 } from './parser';
 export { prettyPrintAST } from './parser/utils';

@@ -9,12 +9,12 @@ import {
   Value,
   convertBetweenUnits,
 } from '@decipad/language-types';
-import type { Realm } from '../interpreter';
 import { evaluate } from '../interpreter';
 import { getIdentifierString } from '../utils';
 import { predicateSymbols } from './inferTiered';
 import { cleanInferred } from './cleanInferred';
 import { getDefined, getInstanceof } from '@decipad/utils';
+import type { TRealm } from '../interpreter/types';
 
 const maybeConvertBetweenUnits = (
   f: DeciNumber,
@@ -73,7 +73,7 @@ const collectDefs = (tierDefs: AST.TieredDef[]) => {
 };
 
 const evaluateTier = async (
-  realm: Realm,
+  realm: TRealm,
   tierValueExp: AST.Expression,
   tierSize: DeciNumber,
   tierResultType: Type
@@ -99,7 +99,7 @@ interface IterateTierResult {
 }
 
 const iterateTier = async (
-  realm: Realm,
+  realm: TRealm,
   globalTierSizeType: Type,
   tierResultType: Type,
   tier: Tier,
@@ -136,7 +136,7 @@ const iterateTier = async (
 };
 
 export const evaluateTiered = async (
-  realm: Realm,
+  realm: TRealm,
   node: AST.Tiered
 ): Promise<Value.Value> => {
   const [initial, ...tierDefs] = node.args;

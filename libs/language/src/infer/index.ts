@@ -20,7 +20,6 @@ import { getDateFromAstForm } from '../date';
 import { expandDirectiveToType } from '../directives';
 import { inferTable } from '../tables/inference';
 import { inferColumnAssign } from '../tables/column-assign';
-
 import type { Context } from './context';
 import { makeContext, logRetrievedName } from './context';
 import { inferSequence } from './sequence';
@@ -33,6 +32,7 @@ import { inferTiered } from '../tiered/inferTiered';
 import { sortType } from './sortType';
 import { Realm } from '../interpreter/Realm';
 import { getDefined } from '@decipad/utils';
+import type { TRealm } from '../interpreter/types';
 
 export { makeContext, logRetrievedName };
 export type { Context };
@@ -40,20 +40,23 @@ export type { ContextStats } from './inferStats';
 export { initialInferStats } from './inferStats';
 
 export const linkToAST = (node: Writable<AST.Node>, type: Type) => {
+  // here we mutate the AST to add the inferred type so that it can be accessible to
+  // other stages of the pipeline
   node.inferredType = type;
 
   if (type.errorCause != null && type.node == null) {
+    // here we return a new type based on the inferred one but with the node set to the current node
     return type.inNode(node);
   } else {
     return type;
   }
 };
 
-const wrap =
+const linkingToAST =
   <T extends AST.Node>(
-    fn: (realm: Realm, node: T, coercingTo?: Type) => Promise<Type>
+    fn: (realm: TRealm, node: T, coercingTo?: Type) => Promise<Type>
   ) =>
-  async (realm: Realm, node: T, coercingTo?: Type): Promise<Type> => {
+  async (realm: TRealm, node: T, coercingTo?: Type): Promise<Type> => {
     let type = await fn(realm, node);
     if (coercingTo) {
       type = await type.sameAs(coercingTo);
@@ -70,10 +73,10 @@ const wrap =
 
  AST.Assign is special-cased by looking at its expression and returning just that
 */
-export const inferExpression = wrap(
+export const inferExpression = linkingToAST(
   // exhaustive switch
   // eslint-disable-next-line consistent-return, complexity
-  async (realm: Realm, expr: Writable<AST.Expression>): Promise<Type> => {
+  async (realm: TRealm, expr: Writable<AST.Expression>): Promise<Type> => {
     const { inferContext: ctx } = realm;
     ctx.incrementStatsCounter('inferExpressionCount');
     switch (expr.type) {
@@ -276,7 +279,7 @@ export const inferExpression = wrap(
         return inferTiered(realm, expr);
       case 'function-definition': {
         const [fName] = expr.args;
-        const functionType = inferFunctionDefinition(ctx, expr);
+        const functionType = inferFunctionDefinition(ctx, expr).inNode(expr);
         ctx.stack.set(
           getIdentifierString(fName),
           functionType,
@@ -288,9 +291,9 @@ export const inferExpression = wrap(
   }
 );
 
-const inferStatementInternal = wrap(
+const inferStatementInternal = linkingToAST(
   async (
-    /* Mutable! */ realm: Realm,
+    /* Mutable! */ realm: TRealm,
     statement: AST.Statement
   ): Promise<Type> => {
     const { inferContext: ctx } = realm;

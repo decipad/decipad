@@ -13,9 +13,9 @@ import { pushTableContext } from '../infer/context';
 import { coerceTableColumnTypeIndices } from './dimensionCoersion';
 import { sortType } from '../infer/sortType';
 import { fakeFunctionCall, requiresWholeColumn } from './requiresWholeColumn';
-import type { Realm } from '../interpreter';
+import type { TRealm } from '../interpreter/types';
 
-export const inferTable = async (realm: Realm, table: AST.Table) => {
+export const inferTable = async (realm: TRealm, table: AST.Table) => {
   const { inferContext: ctx } = realm;
 
   const tableDef = table.args[0];
@@ -120,7 +120,7 @@ const fixColumnExp = (
 };
 
 export async function inferTableColumn(
-  realm: Realm,
+  realm: TRealm,
   {
     columnAst,
     tableName,
@@ -178,7 +178,7 @@ export async function inferTableColumn(
 }
 
 export async function inferTableColumnPerCell(
-  realm: Realm,
+  realm: TRealm,
   otherColumns: Map<string, Type>,
   columnAst: AST.Expression
 ) {

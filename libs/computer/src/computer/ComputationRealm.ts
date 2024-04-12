@@ -54,9 +54,7 @@ export class ComputationRealm {
       if (sym) {
         this.interpreterRealm.stack.delete(sym);
         this.inferContext.stack.delete(sym);
-        this.interpreterRealm.functions.delete(sym);
         this.interpreterRealm.clearCacheForSymbols([sym]);
-        this.inferContext.functionDefinitions.delete(sym);
       }
     }
   }
