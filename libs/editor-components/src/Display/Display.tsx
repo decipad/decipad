@@ -119,7 +119,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
       )
     )
     .filter((n): n is SelectItems => n !== undefined)
-    .map((name) => ({ ...name, icon: <Number /> }));
+    .map((name) => ({ ...name, icon: <Number title="Number" /> }));
 
   // Decilang codelines do not need to have a name defining them.
   // But we still want to add them.
@@ -133,7 +133,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         item: r.sourceCode,
         blockId: r.blockId,
         group: 'Calculations',
-        icon: <Number />,
+        icon: <Number title="Number" />,
       })),
     ],
     [namesDefined, unnamedResults]

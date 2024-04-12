@@ -152,7 +152,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             key="number-list"
             itemTrigger={
               <TriggerMenuItem
-                icon={<Number />}
+                icon={<Number title="Number" />}
                 selected={
                   type.kind === 'number' ||
                   (type.kind === 'series' && type.seriesType === 'number')
@@ -164,7 +164,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           >
             <MenuItem
               key="number"
-              icon={<Number />}
+              icon={<Number title="Number" />}
               onSelect={() => onChangeColumnType(getNumberType())}
               selected={type.kind === 'number' && type.unit == null}
             >

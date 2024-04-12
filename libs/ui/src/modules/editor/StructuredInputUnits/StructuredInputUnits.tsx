@@ -170,7 +170,10 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
             </span>
           }
         >
-          <MenuItem icon={<Number />} onSelect={() => onChangeUnit(undefined)}>
+          <MenuItem
+            icon={<Number title="Number" />}
+            onSelect={() => onChangeUnit(undefined)}
+          >
             <span>Number</span>
           </MenuItem>
           <MenuItem icon={<Percentage />} onSelect={() => onChangeUnit('%')}>

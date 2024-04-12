@@ -214,7 +214,7 @@ export const BlockDragHandle = ({
       css={plusStyle}
       data-testid="plus-block-button"
     >
-      <Add />
+      <Add title="Create" />
     </button>
   );
 
