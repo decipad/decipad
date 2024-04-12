@@ -267,7 +267,7 @@ export const PlotParams = ({
         dataTestid="chart-settings-menu"
         trigger={
           <button css={buttonStyles} data-testid="chart-settings-button">
-            <span css={iconStyles}>{<Settings title="Settings" />}</span>
+            <span css={iconStyles}>{<Settings />}</span>
           </button>
         }
       >

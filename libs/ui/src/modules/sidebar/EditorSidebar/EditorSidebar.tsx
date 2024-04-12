@@ -39,9 +39,7 @@ const getTriggerMetaForTab = (tab: SelectedTab) => {
       return {
         tooltip: tab,
         label: tab,
-        children: (
-          <SidebarIcon description={tab} icon={<Formula title="Formula" />} />
-        ),
+        children: <SidebarIcon description={tab} icon={<Formula />} />,
       };
   }
 };

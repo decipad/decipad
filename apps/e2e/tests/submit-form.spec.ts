@@ -100,7 +100,7 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
     await createSliderBelow(page, sliderName, originalSliderValue);
     await notebook.addBlock('submit-form');
 
-    await page.getByRole('button', { name: 'Submit Submit' }).click();
+    await page.getByRole('button', { name: 'Send Submit' }).click();
 
     await expect(
       page.getByText('No secret selected').first(),
@@ -125,13 +125,13 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
   });
 
   await test.step('use submit form', async () => {
-    await page.getByRole('button', { name: 'Submit Submit' }).click();
+    await page.getByRole('button', { name: 'Send Submit' }).click();
     await expect(
       page.getByText('Email is required').first(),
       'the submit form shows error message when no email is added to the form before submit'
     ).toBeVisible();
     await page.getByPlaceholder('Email').fill(weebookEmail);
-    await page.getByRole('button', { name: 'Submit Submit' }).click();
+    await page.getByRole('button', { name: 'Send Submit' }).click();
 
     await expect(
       page.getByText('All done!'),
@@ -159,7 +159,7 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
     await notebook.updateSlider(sliderName, newSliderValue);
     await page.getByTestId('close-submit-form').click();
     await page.getByPlaceholder('Email').fill(weebookEmail);
-    await page.getByRole('button', { name: 'Submit Submit' }).click();
+    await page.getByRole('button', { name: 'Send Submit' }).click();
 
     await expect(
       page.getByText('All done!'),

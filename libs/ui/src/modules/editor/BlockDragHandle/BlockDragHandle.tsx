@@ -193,16 +193,16 @@ export const BlockDragHandle = ({
       css={[handleStyle, !showHidden]}
       tabIndex={-1}
     >
-      {showHidden ? <EyeLabel /> : <DragHandle title="DragHandle" />}
+      {showHidden ? <EyeLabel /> : <DragHandle />}
     </div>
   );
 
   const showHideButton = isHidden ? (
-    <MenuItem icon={<Show title="Show" />} onSelect={showAction}>
+    <MenuItem icon={<Show />} onSelect={showAction}>
       Show to reader
     </MenuItem>
   ) : (
-    <MenuItem icon={<Hide title="Hide" />} onSelect={hideAction}>
+    <MenuItem icon={<Hide />} onSelect={hideAction}>
       Hide from reader
     </MenuItem>
   );
@@ -214,7 +214,7 @@ export const BlockDragHandle = ({
       css={plusStyle}
       data-testid="plus-block-button"
     >
-      <Add title="Create" />
+      <Add />
     </button>
   );
 
@@ -338,7 +338,7 @@ export const BlockDragHandle = ({
               onSelect={typeof onDelete === 'function' ? onDelete : noop}
             />
           ) : typeof onDelete === 'function' ? ( // dependency graph
-            <MenuItem icon={<Trash title="Delete" />} onSelect={onDelete}>
+            <MenuItem icon={<Trash />} onSelect={onDelete}>
               Delete
             </MenuItem>
           ) : null}
@@ -380,6 +380,6 @@ const tooltipContent = css(p12Regular, {
 
 const EyeLabel = () => (
   <div css={eyeLabelStyles} contentEditable={false}>
-    <Hide title="Hide" />
+    <Hide />
   </div>
 );

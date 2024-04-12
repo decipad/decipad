@@ -48,7 +48,7 @@ type Kind =
 const getIconForType = (type?: Kind): ReactNode => {
   switch (type) {
     case 'number':
-      return <Number title="Number" />;
+      return <Number />;
     case 'boolean':
       return <CheckboxSelected />;
     case 'string':
@@ -61,7 +61,7 @@ const getIconForType = (type?: Kind): ReactNode => {
     case 'table':
       return <TableSmall />;
     case 'type-error':
-      return <Warning title="Warning" />;
+      return <Warning />;
     case 'pending':
       return <Loading />;
     default:

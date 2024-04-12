@@ -74,7 +74,7 @@ export const DeleteWithDepsMenuItem: FC<DeleteWithDepsMenuItemProps> = ({
   );
 
   return (
-    <MenuItem icon={<Warning title="Warning" />} onSelect={onSelect}>
+    <MenuItem icon={<Warning />} onSelect={onSelect}>
       <Tooltip
         trigger={
           <div css={deleteWithDepsWrapperStyles}>

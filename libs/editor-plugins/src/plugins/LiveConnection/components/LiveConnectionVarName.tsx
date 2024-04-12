@@ -229,7 +229,7 @@ export const RealLiveConnectionVarName: PlateComponent = ({
         actionButtons={actionButtons}
         buttons={[
           {
-            children: showData ? <Hide title="Hide" /> : <Show title="Show" />,
+            children: showData ? <Hide /> : <Show />,
             onClick: () => {
               setShowData(!showData);
               removeFocusFromAllBecauseSlate();

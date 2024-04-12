@@ -61,7 +61,7 @@ export const TableButton: FC<TableButtonProps> = ({
             {isInState && isExpandButton ? <CaretUp /> : <CaretDown />}
           </div>
         ) : (
-          <Show title="Show" />
+          <Show />
         )}
       </TextAndIconButton>
     </div>

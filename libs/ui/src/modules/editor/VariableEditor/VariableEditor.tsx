@@ -269,7 +269,7 @@ export const VariableEditor = ({
                   >)}
                   trigger={
                     <button css={[buttonWrapperStyles(variant)]}>
-                      <Ellipsis title="Ellipsis" />
+                      <Ellipsis />
                     </button>
                   }
                   lineResult={lineResult}

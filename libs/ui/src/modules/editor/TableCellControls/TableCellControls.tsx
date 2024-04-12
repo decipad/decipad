@@ -56,7 +56,7 @@ export const TableCellControls = forwardRef<
 
   const menuButton = (
     <button onClick={handleMenuClick} css={normalDragHandleStyles}>
-      <DragHandle title="DragHandle" />
+      <DragHandle />
     </button>
   );
 
@@ -98,7 +98,7 @@ export const TableCellControls = forwardRef<
             </MenuItem>
             {onRemove && (
               <MenuItem
-                icon={<Trash title="Delete" />}
+                icon={<Trash />}
                 onSelect={onRemove}
                 selected={false}
                 testid="delete-row"

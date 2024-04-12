@@ -85,7 +85,7 @@ export const NumberCatalogItem = ({
         css={numberCatalogListItemStyles}
       >
         <span data-drag-handle css={dragHandleStyles}>
-          <DragHandle title="DragHandle" />
+          <DragHandle />
         </span>
         <span
           css={css(p14Medium, {

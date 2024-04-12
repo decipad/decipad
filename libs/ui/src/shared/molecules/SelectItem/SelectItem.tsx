@@ -178,14 +178,14 @@ export const SelectItem: FC<SelectItemProps> = ({
               onClick={onEdit}
               aria-roledescription="dropdown-edit"
             >
-              <Edit title="Edit" />
+              <Edit />
             </div>
             <div
               css={iconStyles}
               onClick={onRemove}
               aria-roledescription="dropdown-delete"
             >
-              <Trash title="Delete" />
+              <Trash />
             </div>
           </aside>
         )}

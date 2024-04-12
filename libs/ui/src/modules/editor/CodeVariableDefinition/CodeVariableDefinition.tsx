@@ -234,7 +234,7 @@ export const CodeVariableDefinition = ({
             },
           ]}
         >
-          <Formula title="Formula" />
+          <Formula />
         </span>
       )}
       {(!hovering || readOnly) && !isGenerating ? (

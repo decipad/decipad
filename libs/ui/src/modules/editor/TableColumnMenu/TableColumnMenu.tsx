@@ -152,7 +152,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             key="number-list"
             itemTrigger={
               <TriggerMenuItem
-                icon={<Number title="Number" />}
+                icon={<Number />}
                 selected={
                   type.kind === 'number' ||
                   (type.kind === 'series' && type.seriesType === 'number')
@@ -164,7 +164,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           >
             <MenuItem
               key="number"
-              icon={<Number title="Number" />}
+              icon={<Number />}
               onSelect={() => onChangeColumnType(getNumberType())}
               selected={type.kind === 'number' && type.unit == null}
             >
@@ -353,7 +353,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           {!isForImportedColumn && (
             <MenuItem
               key="table-formula"
-              icon={<Formula title="Formula" />}
+              icon={<Formula />}
               onSelect={() => onChangeColumnType(getFormulaType())}
               selected={type.kind === 'table-formula'}
             >
@@ -400,7 +400,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               </MenuItem>
               <MenuItem
                 key="remove-column"
-                icon={<Trash title="Delete" />}
+                icon={<Trash />}
                 onSelect={onRemoveColumn}
               >
                 Remove column

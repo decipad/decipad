@@ -66,7 +66,7 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
 const DragHandle = () => {
   return (
     <div css={dragHandleStyles} contentEditable={false}>
-      <DragHandleIcon title="DragHandle" />
+      <DragHandleIcon />
     </div>
   );
 };
@@ -179,7 +179,7 @@ export const TableHeader = ({
 
   const hasErrors = error && error !== 'Expected expression';
   const chosenIcon = hasErrors ? (
-    <Tooltip onClick={toggleOpen} trigger={<Warning title="Warning" />}>
+    <Tooltip onClick={toggleOpen} trigger={<Warning />}>
       {type.kind !== 'table-formula'
         ? error
         : "There's a problem with your formulas"}

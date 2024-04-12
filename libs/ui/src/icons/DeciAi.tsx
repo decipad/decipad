@@ -1,24 +1,15 @@
 import type { SVGProps } from 'react';
 
-interface SVGRProps {
-  title?: string;
-  titleId?: string;
-}
-export const DeciAi = ({
-  title,
-  titleId,
-  ...props
-}: SVGProps<SVGSVGElement> & SVGRProps) => {
+export const DeciAi = (props: SVGProps<SVGSVGElement>) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 16 16"
       role="img"
-      aria-labelledby={titleId}
       {...props}
     >
-      {title ? <title id={titleId}>{title}</title> : null}
+      <title>DeciAi</title>
       <g fill="currentColor" clipPath="url(#DeciAI_svg__a)">
         <path d="M4.285 3.822h1.858a.464.464 0 0 0 .464-.464V1.964a.464.464 0 0 1 .464-.464h1.393a.464.464 0 0 1 .464.464v1.394a.464.464 0 0 1-.464.464H7.071a.464.464 0 0 0-.464.464v1.857a.464.464 0 0 1-.464.464H4.285a.464.464 0 0 1-.464-.464V4.286a.464.464 0 0 1 .464-.464M3.822 11.716V9.858a.464.464 0 0 0-.464-.464H1.964A.464.464 0 0 1 1.5 8.93V7.537a.464.464 0 0 1 .464-.464h1.394a.464.464 0 0 1 .464.464V8.93a.464.464 0 0 0 .464.464h1.857a.464.464 0 0 1 .464.464v1.858a.464.464 0 0 1-.464.464H4.286a.464.464 0 0 1-.464-.464M11.715 12.176H9.856a.464.464 0 0 0-.464.464v1.393a.464.464 0 0 1-.464.465H7.536a.464.464 0 0 1-.464-.465V12.64a.464.464 0 0 1 .464-.464h1.393a.464.464 0 0 0 .464-.464V9.854a.464.464 0 0 1 .464-.464h1.858a.464.464 0 0 1 .464.464v1.858a.464.464 0 0 1-.465.464" />
         <path

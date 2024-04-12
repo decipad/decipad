@@ -95,7 +95,7 @@ export const TableResultCell: FC<TableResultCellProps> = ({
             cursor: 'grab',
           }}
         >
-          <DragHandle title="DragHandle" />
+          <DragHandle />
         </button>
       </div>
 

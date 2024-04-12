@@ -154,7 +154,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
             varName={
               <div css={codeBlock.pAdvCalcStyles}>
                 <span css={codeBlock.pIconStyles}>
-                  <Formula title="Formula" />
+                  <Formula />
                 </span>
                 <span>Formula</span>
               </div>

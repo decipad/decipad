@@ -214,12 +214,12 @@ const getEventMeta = (status: MessageStatus) => {
     case 'error':
       return {
         label: 'Something went wrong',
-        icon: <Warning title="Warning" />,
+        icon: <Warning />,
       };
     default:
       return {
         label: 'Something went wrong',
-        icon: <Warning title="Warning" />,
+        icon: <Warning />,
       };
   }
 };

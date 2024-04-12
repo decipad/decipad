@@ -116,7 +116,7 @@ const ReadOnlyWriting: FC = () => {
         hoverOnly
         trigger={
           <Styled.ReadOnlyWritingTrigger>
-            <Show title="Show" />
+            <Show />
             <span>You have view-only access</span>
           </Styled.ReadOnlyWritingTrigger>
         }
@@ -140,7 +140,7 @@ const WritingAuthors: FC<Authors> = ({ adminName }) => {
         hoverOnly
         trigger={
           <Styled.AuthorsTrigger>
-            <Show title="Show" />
+            <Show />
           </Styled.AuthorsTrigger>
         }
       >

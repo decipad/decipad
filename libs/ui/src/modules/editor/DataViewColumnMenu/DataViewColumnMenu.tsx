@@ -166,7 +166,7 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
       <div role="presentation" css={hrStyles}>
         <Divider />
       </div>
-      <MenuItem onSelect={onDeleteColumn} icon={<Trash title="Delete" />}>
+      <MenuItem onSelect={onDeleteColumn} icon={<Trash />}>
         Remove column
       </MenuItem>
     </MenuList>

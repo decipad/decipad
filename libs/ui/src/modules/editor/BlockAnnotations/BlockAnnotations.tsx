@@ -165,7 +165,7 @@ const AnnotationView = ({
         </div>
         <div css={menuButtonStyles} ref={ref}>
           <button onClick={() => setShowMenu((s) => !s)}>
-            <Ellipsis title="Ellipsis" />
+            <Ellipsis />
           </button>
 
           {showMenu && (
@@ -273,7 +273,7 @@ const NewAnnotation = ({
   return (
     <>
       <form css={newAnnotationStyles} onSubmit={handleSubmit}>
-        <Edit title="Edit" />
+        <Edit />
         <textarea
           disabled={status === 'loading'}
           ref={inputRef}

@@ -167,7 +167,7 @@ export const DataViewColumnHeader = forwardRef<
       >
         {!readOnly && (
           <DragHandle overrideStyles={dragHandleStyles}>
-            {isHovering ? <DragHandleIcon title="DragHandle" /> : <Icon />}
+            {isHovering ? <DragHandleIcon /> : <Icon />}
           </DragHandle>
         )}
         <span>{name}</span>

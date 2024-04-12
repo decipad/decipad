@@ -32,7 +32,7 @@ const toolTipMarks: TooltipMark[] = [
     type: MARK_BOLD,
     icon: (
       <div css={iconWrapper}>
-        <icons.StyleBold title="Bold" />
+        <icons.StyleBold />
       </div>
     ),
     divider: false,
@@ -41,7 +41,7 @@ const toolTipMarks: TooltipMark[] = [
     type: MARK_ITALIC,
     icon: (
       <div css={iconWrapper}>
-        <icons.StyleItalic title="Italic" />
+        <icons.StyleItalic />
       </div>
     ),
     divider: false,
@@ -50,7 +50,7 @@ const toolTipMarks: TooltipMark[] = [
     type: MARK_UNDERLINE,
     icon: (
       <div css={iconWrapper}>
-        <icons.Underline title="Underline" />
+        <icons.Underline />
       </div>
     ),
     divider: false,
@@ -59,7 +59,7 @@ const toolTipMarks: TooltipMark[] = [
     type: MARK_STRIKETHROUGH,
     icon: (
       <div css={iconWrapper}>
-        <icons.Strikethrough title="Strikethrough" />
+        <icons.Strikethrough />
       </div>
     ),
     divider: false,
@@ -68,7 +68,7 @@ const toolTipMarks: TooltipMark[] = [
     type: MARK_HIGHLIGHT,
     icon: (
       <div css={iconWrapper}>
-        <icons.Highlight title="Highlight" />
+        <icons.Highlight />
       </div>
     ),
     divider: true,
@@ -77,7 +77,7 @@ const toolTipMarks: TooltipMark[] = [
     type: MARK_CODE,
     icon: (
       <div css={iconWrapper}>
-        <icons.Code title="Code" />
+        <icons.Code />
       </div>
     ),
     divider: false,

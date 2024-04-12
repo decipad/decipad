@@ -78,7 +78,7 @@ export const AIModeSwitch: React.FC<AIModeSwitchProps> = ({
     <div css={switchWrapperStyles}>
       <label css={labelStyles} htmlFor="ai-mode">
         <div css={switchIconStyles}>
-          <Sparkles title="MagicAI" />
+          <Sparkles />
         </div>
         AI
       </label>

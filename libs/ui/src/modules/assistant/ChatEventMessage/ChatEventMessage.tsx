@@ -98,7 +98,7 @@ const messageMeta = (status: MessageStatus) => {
       };
     case 'error':
       return {
-        icon: <Warning title="Warning" />,
+        icon: <Warning />,
       };
     case 'success':
       return {
@@ -106,7 +106,7 @@ const messageMeta = (status: MessageStatus) => {
       };
     default:
       return {
-        icon: <Warning title="Warning" />,
+        icon: <Warning />,
       };
   }
 };

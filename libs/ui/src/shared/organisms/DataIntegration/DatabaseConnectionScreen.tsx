@@ -477,7 +477,7 @@ function NewDataConnection({
           <div css={errorBlockStyles}>
             <MessageBlock
               type="error"
-              icon={<Warning title="Warning" />}
+              icon={<Warning />}
               title="Error: "
               message={errorMessage}
             />

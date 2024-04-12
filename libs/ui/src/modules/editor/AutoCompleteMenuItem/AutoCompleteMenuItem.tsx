@@ -74,14 +74,14 @@ interface AutoCompleteMenuItemProps {
 
 const getAutocompleteIconFor = (type: ACItemType) => {
   const icons: Partial<Record<ACItemType, ReactNode>> = {
-    number: <Number title="Number" />,
+    number: <Number />,
     string: <Text />,
     date: <Calendar />,
     table: <TableSmall />,
     column: <TableSmall />,
-    function: <Formula title="Formula" />,
+    function: <Formula />,
   };
-  const selected = icons[type] || <Number title="Number" />;
+  const selected = icons[type] || <Number />;
   return selected;
 };
 

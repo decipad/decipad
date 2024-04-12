@@ -246,11 +246,7 @@ const Form = ({
             iconPosition="left"
             color={formStatus.status === 'loading' ? 'grey' : 'black'}
           >
-            {formStatus.status === 'loading' ? (
-              <Spinner />
-            ) : (
-              <Send title="Submit" />
-            )}
+            {formStatus.status === 'loading' ? <Spinner /> : <Send />}
           </TextAndIconButton>
         </div>
       </form>

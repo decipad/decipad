@@ -57,10 +57,7 @@ export const NotebookStatus: FC<NotebookStatusProps> = ({
         ) : null}
 
         {isArchived && (
-          <FilterBubbles
-            description="Archive"
-            icon={<Archive title="Archive" />}
-          />
+          <FilterBubbles description="Archive" icon={<Archive />} />
         )}
       </span>
     </div>

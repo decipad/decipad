@@ -208,7 +208,7 @@ export const WorkspaceNavigation = ({
                         side="bottom"
                         trigger={
                           <Styled.IconWrapper as="button" color={section.color}>
-                            <Ellipsis title="Ellipsis" />
+                            <Ellipsis />
                           </Styled.IconWrapper>
                         }
                       >
@@ -288,7 +288,7 @@ export const WorkspaceNavigation = ({
           >
             <Styled.ItemWrapper data-testid="my-archive">
               <Styled.IconWrapper>
-                <Archive title="Archive" />
+                <Archive />
               </Styled.IconWrapper>
               <Styled.TextWrapper>Archived</Styled.TextWrapper>
             </Styled.ItemWrapper>

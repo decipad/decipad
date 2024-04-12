@@ -1,24 +1,15 @@
 import type { SVGProps } from 'react';
 
-interface SVGRProps {
-  title?: string;
-  titleId?: string;
-}
-export const ThumbnailGoogleDriveDark = ({
-  title,
-  titleId,
-  ...props
-}: SVGProps<SVGSVGElement> & SVGRProps) => {
+export const ThumbnailGoogleDriveDark = (props: SVGProps<SVGSVGElement>) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 40 40"
       role="img"
-      aria-labelledby={titleId}
       {...props}
     >
-      {title ? <title id={titleId}>{title}</title> : null}
+      <title>ThumbnailGoogleDriveDark</title>
       <rect width={40} height={40} fill="#29283A" rx={8} />
       <g clipPath="url(#ThumbnailGoogleDriveDark_svg__a)">
         <path
