@@ -124,4 +124,6 @@ describe('Create Integration Block Normalizer', () => {
       },
     ]);
   });
+
+  it.todo('fix latestResult and time of last run move');
 });
