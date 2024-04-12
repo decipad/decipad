@@ -451,7 +451,7 @@ const Tab: FC<TabProps> = ({
       <TabContent>
         {isReadOnly ? (
           <TabIcon data-testid="tab-icon">
-            <Icon title={icon} />
+            <Icon />
           </TabIcon>
         ) : isHidden ? (
           <TabIcon data-testid="tab-hidden">
@@ -463,7 +463,7 @@ const Tab: FC<TabProps> = ({
             color="Catskill"
             trigger={
               <TabIcon data-testid="tab-icon" ref={iconRef}>
-                <Icon title={icon} />
+                <Icon />
               </TabIcon>
             }
             onChangeIcon={onChangeIcon}

@@ -222,7 +222,7 @@ export const Caption: FC<CaptionProps> = ({
     <div css={nameWrapperStyles}>
       {useIsEditorReadOnly() ? (
         <span contentEditable={false} css={iconWrapperStyles}>
-          <Icon title={icon} />
+          <Icon />
         </span>
       ) : (
         <IconPopover
@@ -231,7 +231,7 @@ export const Caption: FC<CaptionProps> = ({
           color={color}
           trigger={
             <button contentEditable={false} css={iconWrapperStyles}>
-              <Icon title={icon} />
+              <Icon />
             </button>
           }
         />
