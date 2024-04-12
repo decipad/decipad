@@ -90,10 +90,10 @@ describe('Create Integration Block Normalizer', () => {
         id: nanoid(),
         children: [{ text: '' }],
         typeMappings: [],
+        latestResult: 'result',
+        timeOfLastRun: 'bruh',
         integrationType: {
           type: 'notion',
-          latestResult: 'result',
-          timeOfLastRun: 'bruh',
           notionUrl:
             'https://dev.decipad.com/api/externaldatasources/notion/56a46e9f8d6d49e082641b7bd081fe65/data',
         } as any,

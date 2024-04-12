@@ -5,35 +5,33 @@ import {
   useConnectionStore,
   useNotebookId,
 } from '@decipad/react-contexts';
-import type { ResultMessageType } from '@decipad/safejs';
 import { useCallback, useEffect } from 'react';
 import { useDeciVariables, useIntegrationOptions } from '../hooks';
 import { importFromJSONAndCoercions } from '@decipad/import';
-import type { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
 import { useWorker } from '@decipad/editor-hooks';
+import { getNodeString } from '@udecode/plate-common';
+import type { ResultMessageType } from '@decipad/safejs';
+import type { IntegrationTypes } from '@decipad/editor-types';
+import type { FC } from 'react';
 
 /**
  * Code block integration, child of the regular IntegrationBlock
  * This component handles the execution of user code, and also
  * pushing it to the computer.
  */
-export const CodeIntegration = function CodeIntegration({
-  typeMappings,
-  blockOptions,
-  id,
-  varName,
-}: ConcreteIntegrationBlock<'codeconnection'>): null {
+export const CodeIntegration: FC<
+  IntegrationTypes.IntegrationBlock<'codeconnection'>
+> = ({ id, typeMappings, latestResult, integrationType, children }) => {
   const computer = useComputer();
-
   const store = useConnectionStore();
   const codeStore = useCodeConnectionStore();
-
   const deciVars = useDeciVariables();
+  const varName = getNodeString(children[0]);
 
   useEffect(() => {
     async function getResult() {
       const result = await importFromJSONAndCoercions(
-        blockOptions.latestResult,
+        latestResult,
         typeMappings
       );
 
@@ -43,7 +41,7 @@ export const CodeIntegration = function CodeIntegration({
     }
 
     getResult();
-  }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
+  }, [computer, id, varName, typeMappings, latestResult, children]);
 
   const notebookId = useNotebookId();
   const [worker] = useWorker(
@@ -62,7 +60,7 @@ export const CodeIntegration = function CodeIntegration({
 
         getResult();
       },
-      [computer, id, varName, typeMappings]
+      [typeMappings, computer, id, varName]
     ),
     useCallback((e) => console.error(e), []),
     notebookId
@@ -70,32 +68,31 @@ export const CodeIntegration = function CodeIntegration({
 
   useIntegrationOptions({
     onRefresh() {
-      worker?.execute(blockOptions.code, deciVars);
+      worker?.execute(integrationType.code, deciVars);
     },
     onShowSource() {
       store.abort();
 
-      importFromJSONAndCoercions(
-        blockOptions.latestResult,
-        store.resultTypeMapping
-      ).then((res) => {
-        if (res) {
-          store.Set({ resultPreview: res });
+      importFromJSONAndCoercions(latestResult, store.resultTypeMapping).then(
+        (res) => {
+          if (res) {
+            store.Set({ resultPreview: res });
+          }
+
+          store.Set({
+            connectionType: 'codeconnection',
+            stage: 'connect',
+            existingIntegration: id,
+            varName,
+          });
+
+          store.setAllTypeMapping(typeMappings);
+          store.changeOpen(true);
+
+          codeStore.setCode(integrationType.code);
+          codeStore.setLatestResult(latestResult);
         }
-
-        store.Set({
-          connectionType: 'codeconnection',
-          stage: 'connect',
-          existingIntegration: id,
-          varName,
-        });
-
-        store.setAllTypeMapping(typeMappings);
-        store.changeOpen(true);
-
-        codeStore.setCode(blockOptions.code);
-        codeStore.setLatestResult(blockOptions.latestResult);
-      });
+      );
     },
     onDelete() {
       pushResultToComputer(computer, id, varName, undefined);

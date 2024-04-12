@@ -10,19 +10,19 @@ import {
   columnTypeCoercionsToRec,
 } from '@decipad/import';
 import { useEffect } from 'react';
-import type { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
 import { useIntegrationOptions } from '../hooks';
+import { getNodeString } from '@udecode/plate-common';
+import type { FC } from 'react';
+import type { IntegrationTypes } from '@decipad/editor-types';
 
-export const NotionIntegration = function CodeIntegration({
-  blockOptions,
-  typeMappings,
-  id,
-  varName,
-}: ConcreteIntegrationBlock<'notion'>): null {
+export const NotionIntegration: FC<
+  IntegrationTypes.IntegrationBlock<'notion'>
+> = ({ integrationType, typeMappings, id, children, latestResult }) => {
   const computer = useComputer();
+  const varName = getNodeString(children[0]);
 
   useEffect(() => {
-    const res = JSON.parse(blockOptions.latestResult);
+    const res = JSON.parse(latestResult);
     if (!res) return;
 
     async function getResult() {
@@ -33,11 +33,11 @@ export const NotionIntegration = function CodeIntegration({
     }
 
     getResult();
-  }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
+  }, [computer, id, varName, typeMappings, latestResult]);
 
   useIntegrationOptions({
     onRefresh() {
-      fetch(blockOptions.notionUrl)
+      fetch(integrationType.notionUrl)
         .then((res) => res.json())
         .then(async (res) => {
           const notionImported = importFromNotion(res);
@@ -53,12 +53,9 @@ export const NotionIntegration = function CodeIntegration({
 
       store.abort();
 
-      importFromUnknownJson(
-        importFromNotion(JSON.parse(blockOptions.latestResult)),
-        {
-          columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
-        }
-      ).then((notionResult) => {
+      importFromUnknownJson(importFromNotion(JSON.parse(latestResult)), {
+        columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
+      }).then((notionResult) => {
         if (notionResult) {
           store.Set({ resultPreview: notionResult });
         }
@@ -67,7 +64,7 @@ export const NotionIntegration = function CodeIntegration({
           connectionType: 'notion',
           stage: 'connect',
           existingIntegration: id,
-          rawResult: blockOptions.latestResult,
+          rawResult: latestResult,
           varName,
         });
 
@@ -75,13 +72,13 @@ export const NotionIntegration = function CodeIntegration({
         store.changeOpen(true);
 
         notionStore.Set({
-          latestResult: blockOptions.latestResult,
-          timeOfLastRun: blockOptions.timeOfLastRun,
-          NotionDatabaseUrl: blockOptions.notionUrl,
+          NotionDatabaseUrl: integrationType.notionUrl,
 
-          ExternalDataId: blockOptions.externalDataId,
-          ExternalDataName: blockOptions.externalDataName,
-          DatabaseName: blockOptions.databaseName,
+          ExternalDataId: integrationType.externalDataId,
+          ExternalDataName: integrationType.externalDataName,
+          DatabaseName: integrationType.databaseName,
+
+          latestResult,
         });
       });
     },
