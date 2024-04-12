@@ -243,9 +243,10 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
     node: Node,
     tryTableColumns: boolean
   ): [string[], Node[]] | undefined => {
-    return nodeIsTable(node) ?? tryTableColumns
-      ? nodeIsTableColumn(node)
-      : undefined;
+    return (
+      nodeIsTable(node) ??
+      (tryTableColumns ? nodeIsTableColumn(node) : undefined)
+    );
   };
 
   // if some node A has a table as a dep, and A is not a property of that table, add all the table's columns as deps
@@ -274,6 +275,11 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
           tableOrColumnEntities.has(nodeEnt)
         )
       ) {
+        // console.log(
+        //   'adding edges',
+        //   node.value.id,
+        //   columns.map((c) => c.value.id)
+        // );
         for (const col of columns) {
           node.edges.add(col);
         }
