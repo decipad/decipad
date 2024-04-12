@@ -94,7 +94,7 @@ export const IntegrationActionItem: FC<IntegrationActionItemProps> = ({
         </div>
         <div>
           <div onClick={onEdit}>
-            <Edit />
+            <Edit title="Edit" />
           </div>
           <div onClick={() => setIsDeleting(true)}>
             <Trash title="Delete" />

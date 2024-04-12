@@ -485,7 +485,7 @@ const Tab: FC<TabProps> = ({
           onChangeOpen={setOpen}
           dataTestid="tab-options-menu"
         >
-          <MenuItem icon={<Edit />} onSelect={onRename}>
+          <MenuItem icon={<Edit title="Edit" />} onSelect={onRename}>
             Rename tab
           </MenuItem>
 
