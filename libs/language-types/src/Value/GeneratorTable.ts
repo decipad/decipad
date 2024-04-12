@@ -5,14 +5,7 @@ import type {
   ResultGenerator,
 } from '../Result';
 import type { TableValue } from './TableValue';
-import {
-  count,
-  first,
-  map,
-  observe,
-  slice,
-  unzip,
-} from '@decipad/generator-utils';
+import { count, first, map, slice, unzip } from '@decipad/generator-utils';
 import { GeneratorColumn } from './GeneratorColumn';
 import type { Type } from '..';
 import { typedResultToValue } from '../utils/typedResultToValue';
@@ -119,17 +112,14 @@ export class GeneratorTable implements TableValue {
   }
 
   async getData(): Promise<ResultGenerator[]> {
-    console.warn('getData');
     // we need to transform the data from row-oriented to column-oriented
     // here, unzip emits an array of generators as its first and sole value, each of which emits a column
     return first(unzip(this.generateRows(), this.columnNames.length)).then(
       (colGens) =>
         colGens.map(
-          (colGen, colIndex): ResultGenerator =>
+          (colGen): ResultGenerator =>
             (start = 0, end = Infinity) =>
-              observe(slice(colGen, start, end), (v) =>
-                console.warn(`column ${colIndex}:`, v)
-              )
+              slice(colGen, start, end)
         )
     );
   }
