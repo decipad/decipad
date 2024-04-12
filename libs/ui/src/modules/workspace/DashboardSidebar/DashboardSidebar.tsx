@@ -149,6 +149,7 @@ export const DashboardSidebar = ({
                   activeWorkspace={activeWorkspace}
                   showAdminSettings={showAdminSettings}
                   showArchive={showArchive}
+                  showAddFolders={showArchive}
                 />
                 <Styled.Separator />
                 <WorkspaceAccount />
