@@ -30,7 +30,7 @@ Within a Workspace, you can create sections to categorize and organize your note
 
 Invite team members to your workspace and collaborate together.
 
-- **Invite Members**: Go to Workspace settings > Manage members and enter the email address of the team member you want to invite. Choose the appropriate access level (admin, editor or reader) and click the invite button.
+- **Invite Members**: Go to Workspace settings > Manage members and enter the email address of the team member you want to invite. Choose the appropriate access level (admin or editor) and click the invite button.
 - **Manage Permissions**: In Workspace settings > Manage members, use the access level picker next to a member's name to update their access level. To revoke access, click the three-dot menu next to the member's name and select the option to revoke access.
 
 **Note:** Please note that currently, all notebooks created in a workspace are visible to everyone by default. We recommend being cautious about the sensitive information you include until fine-grained permissions are available.
