@@ -47,6 +47,7 @@ interface WorkspaceNavigationProps {
   readonly activeWorkspace: ShallowWorkspaceFragment;
   readonly showAdminSettings: boolean;
   readonly showArchive: boolean;
+  readonly showAddFolders: boolean;
   readonly onDeleteSection: (sectionId: string) => void;
   readonly onCreateSection: (
     record: SectionRecord
@@ -62,6 +63,7 @@ export const WorkspaceNavigation = ({
   onCreateSection,
   onUpdateSection,
   showAdminSettings = false,
+  showAddFolders = false,
   showArchive = true,
   onShowFeedback,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
@@ -170,105 +172,120 @@ export const WorkspaceNavigation = ({
           </NavigationItem>
         )}
 
-        <NavigationItem
-          href={activeWorkspaceRoute.$}
-          key="notebooks"
-          items={[
-            sections.map((section) => {
-              const selected =
-                location.pathname ===
-                activeWorkspaceRoute.section({
-                  sectionId: section.id,
-                }).$;
-              return (
-                <SectionItem
-                  href={
-                    activeWorkspaceRoute.section({
-                      sectionId: section.id,
-                    }).$
-                  }
-                  dndInfo={{
-                    target: DNDItemTypes.ICON,
-                    id: section.id,
-                  }}
-                  isActive={selected}
-                  color={
-                    hexToOpaqueColor(section.color) ||
-                    colorSwatches.Catskill.base
-                  }
-                  key={`section-item-${section.id}`}
-                  MenuComponent={
-                    selected ? (
-                      <MenuList
-                        root
-                        dropdown
-                        modal={false}
-                        align="start"
-                        side="bottom"
-                        trigger={
-                          <Styled.IconWrapper as="button" color={section.color}>
-                            <Ellipsis />
-                          </Styled.IconWrapper>
-                        }
-                      >
-                        <MenuItem
-                          key={`menu-item-rename-${section.id}`}
-                          onSelect={() => {
-                            const updateStore = {
-                              name: section.name,
-                              id: section.id,
-                              color: 'Malibu' as AvailableSwatchColor,
-                            };
-                            const colorName = hexBaseSwatches[section.color];
-                            if (swatchNames.includes(colorName))
-                              updateStore.color = colorName;
-                            setSectionStore(updateStore);
-                            setOpenRenameMenu(!openRenameMenu);
-                          }}
+        {!showAddFolders && sections.length === 0 ? (
+          <NavigationItem href={activeWorkspaceRoute.$} key="shared-with-me">
+            <Styled.ItemWrapper data-testid="my-notebooks">
+              <Styled.IconWrapper>
+                <Home />
+              </Styled.IconWrapper>
+              <Styled.TextWrapper>My notebooks</Styled.TextWrapper>
+            </Styled.ItemWrapper>
+          </NavigationItem>
+        ) : (
+          <NavigationItem
+            href={activeWorkspaceRoute.$}
+            key="notebooks"
+            items={[
+              sections.map((section) => {
+                const selected =
+                  location.pathname ===
+                  activeWorkspaceRoute.section({
+                    sectionId: section.id,
+                  }).$;
+                return (
+                  <SectionItem
+                    href={
+                      activeWorkspaceRoute.section({
+                        sectionId: section.id,
+                      }).$
+                    }
+                    dndInfo={{
+                      target: DNDItemTypes.ICON,
+                      id: section.id,
+                    }}
+                    isActive={selected}
+                    color={
+                      hexToOpaqueColor(section.color) ||
+                      colorSwatches.Catskill.base
+                    }
+                    key={`section-item-${section.id}`}
+                    MenuComponent={
+                      selected ? (
+                        <MenuList
+                          root
+                          dropdown
+                          modal={false}
+                          align="start"
+                          side="bottom"
+                          trigger={
+                            <Styled.IconWrapper
+                              as="button"
+                              color={section.color}
+                            >
+                              <Ellipsis />
+                            </Styled.IconWrapper>
+                          }
                         >
-                          <div css={{ minWidth: '132px' }}>Edit</div>
-                        </MenuItem>
-                        <MenuItem
-                          key={`menu-item-delete-${section.id}`}
-                          onSelect={() => onDeleteSection(section.id)}
-                        >
-                          <div css={{ minWidth: '132px' }}>Delete</div>
-                        </MenuItem>
-                      </MenuList>
-                    ) : undefined
-                  }
-                >
-                  <Styled.ItemWrapper>
-                    <Styled.IconWrapper color={section.color}>
-                      <Folder />
+                          <MenuItem
+                            key={`menu-item-rename-${section.id}`}
+                            onSelect={() => {
+                              const updateStore = {
+                                name: section.name,
+                                id: section.id,
+                                color: 'Malibu' as AvailableSwatchColor,
+                              };
+                              const colorName = hexBaseSwatches[section.color];
+                              if (swatchNames.includes(colorName))
+                                updateStore.color = colorName;
+                              setSectionStore(updateStore);
+                              setOpenRenameMenu(!openRenameMenu);
+                            }}
+                          >
+                            <div css={{ minWidth: '132px' }}>Edit</div>
+                          </MenuItem>
+                          <MenuItem
+                            key={`menu-item-delete-${section.id}`}
+                            onSelect={() => onDeleteSection(section.id)}
+                          >
+                            <div css={{ minWidth: '132px' }}>Delete</div>
+                          </MenuItem>
+                        </MenuList>
+                      ) : undefined
+                    }
+                  >
+                    <Styled.ItemWrapper>
+                      <Styled.IconWrapper color={section.color}>
+                        <Folder />
+                      </Styled.IconWrapper>
+                      <Styled.TextWrapper>{section.name}</Styled.TextWrapper>
+                    </Styled.ItemWrapper>
+                  </SectionItem>
+                );
+              }),
+              <NavigationItem
+                onClick={() => setOpenMenu(!openMenu)}
+                isActive={openMenu}
+                key="new-folder"
+              >
+                {showAddFolders && (
+                  <Styled.ItemWrapper data-testid="new-section-button" isButton>
+                    <Styled.IconWrapper>
+                      <Plus />
                     </Styled.IconWrapper>
-                    <Styled.TextWrapper>{section.name}</Styled.TextWrapper>
+                    <Styled.TextWrapper>New folder</Styled.TextWrapper>
                   </Styled.ItemWrapper>
-                </SectionItem>
-              );
-            }),
-            <NavigationItem
-              onClick={() => setOpenMenu(!openMenu)}
-              isActive={openMenu}
-              key="new-folder"
-            >
-              <Styled.ItemWrapper data-testid="new-section-button" isButton>
-                <Styled.IconWrapper>
-                  <Plus />
-                </Styled.IconWrapper>
-                <Styled.TextWrapper>New folder</Styled.TextWrapper>
-              </Styled.ItemWrapper>
-            </NavigationItem>,
-          ]}
-        >
-          <Styled.ItemWrapper data-testid="my-notebooks">
-            <Styled.IconWrapper>
-              <Home />
-            </Styled.IconWrapper>
-            <Styled.TextWrapper>My notebooks</Styled.TextWrapper>
-          </Styled.ItemWrapper>
-        </NavigationItem>
-
+                )}
+              </NavigationItem>,
+            ]}
+          >
+            <Styled.ItemWrapper data-testid="my-notebooks">
+              <Styled.IconWrapper>
+                <Home />
+              </Styled.IconWrapper>
+              <Styled.TextWrapper>My notebooks</Styled.TextWrapper>
+            </Styled.ItemWrapper>
+          </NavigationItem>
+        )}
         <NavigationItem
           href={activeWorkspaceRoute.shared({}).$}
           key="shared-with-me"

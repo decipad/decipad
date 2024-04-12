@@ -77,6 +77,7 @@ export const DashboardSidebar = ({
 
   const showAdminSettings = activeWorkspace.myPermissionType === 'ADMIN';
   const showArchive = activeWorkspace.myPermissionType !== 'READ';
+  const showAddFolders = activeWorkspace.myPermissionType !== 'READ';
 
   const SELECTED_WORKSPACE_KEY = 'selectedWorkspace';
 
@@ -182,6 +183,7 @@ export const DashboardSidebar = ({
         activeWorkspace={activeWorkspace}
         showAdminSettings={showAdminSettings}
         showArchive={showArchive}
+        showAddFolders={showAddFolders}
       />
       <Styled.Separator />
       <WorkspaceAccount />
