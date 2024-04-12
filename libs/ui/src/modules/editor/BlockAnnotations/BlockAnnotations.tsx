@@ -165,7 +165,7 @@ const AnnotationView = ({
         </div>
         <div css={menuButtonStyles} ref={ref}>
           <button onClick={() => setShowMenu((s) => !s)}>
-            <Ellipsis />
+            <Ellipsis title="Ellipsis" />
           </button>
 
           {showMenu && (

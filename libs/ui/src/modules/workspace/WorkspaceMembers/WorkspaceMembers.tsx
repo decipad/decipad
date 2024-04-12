@@ -178,7 +178,7 @@ const WorkspaceMemberOptions: React.FC<{ onRevoke(): void }> = ({
     trigger={
       <span css={threeDotsButtonStyles}>
         <span css={ellipsisIconStyles}>
-          <Ellipsis />
+          <Ellipsis title="Ellipsis" />
         </span>
       </span>
     }

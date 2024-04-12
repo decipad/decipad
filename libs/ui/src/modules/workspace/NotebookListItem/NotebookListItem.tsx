@@ -209,7 +209,7 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
               onDuplicate={onDuplicate}
               trigger={
                 <div css={mainIconWrapper} data-testid="list-notebook-options">
-                  <Ellipsis />
+                  <Ellipsis title="Ellipsis" />
                 </div>
               }
               workspaces={workspaces}
