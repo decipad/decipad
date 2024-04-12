@@ -55,7 +55,7 @@ export const DropdownOption = ({
         <Tooltip
           trigger={
             <div css={{ width: 16, height: 16 }}>
-              <Warning />
+              <Warning title="Warning" />
             </div>
           }
         >

@@ -82,7 +82,7 @@ export const CodeError: FC<CodeErrorProps> = ({
             title={message}
             data-testid="code-line-warning"
           >
-            <Warning />
+            <Warning title="Warning" />
           </span>
         }
       >

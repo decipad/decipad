@@ -58,7 +58,7 @@ export const MathBlock: FC<MathBlockProps> = ({
       ) : (
         <span css={warningMessageStyles}>
           <span css={iconStyles}>
-            <Warning />
+            <Warning title="Warning" />
           </span>
           {hasReference ? (
             <span>There seems to be an error in this formula.</span>

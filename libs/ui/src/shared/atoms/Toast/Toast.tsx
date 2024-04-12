@@ -258,7 +258,7 @@ const type = {
     <span
       css={css({ '> svg > path': { stroke: red700.rgb, fill: red200.rgb } })}
     >
-      <Warning />
+      <Warning title="Warning" />
     </span>
   ),
   info: (
@@ -285,7 +285,7 @@ const type = {
         '> svg > path': { stroke: yellow700.rgb, fill: yellow200.rgb },
       })}
     >
-      <Warning />
+      <Warning title="Warning" />
     </span>
   ),
   'soft-warning': (
@@ -294,7 +294,7 @@ const type = {
         '> svg > path': { stroke: grey600.rgb, fill: grey200.rgb },
       })}
     >
-      <Warning />
+      <Warning title="Warning" />
     </span>
   ),
 };

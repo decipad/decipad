@@ -3,7 +3,7 @@ import { Warning } from '../../../icons';
 import { FilterBubbles } from './FilterBubbles';
 
 const args = {
-  icon: <Warning />,
+  icon: <Warning title="Warning" />,
   description: 'Warning',
 };
 

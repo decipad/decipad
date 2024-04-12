@@ -46,7 +46,7 @@ export const SmartRef: FC<SmartRefProps> = ({
         decoration={decoration}
         injectErrorChildren={
           isInitialized && errorMessage && errorMessage !== '' ? (
-            <Warning />
+            <Warning title="Warning" />
           ) : undefined
         }
       >

@@ -34,7 +34,7 @@ export const ErrorMessage = ({
   variant === 'default' ? (
     <div contentEditable={false} css={errorStyles}>
       <span css={iconWrapperStyles}>
-        <Warning />
+        <Warning title="Warning" />
       </span>{' '}
       <span>{error instanceof Error ? error.message : error}</span>
     </div>

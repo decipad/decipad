@@ -61,7 +61,7 @@ const getIconForType = (type?: Kind): ReactNode => {
     case 'table':
       return <TableSmall />;
     case 'type-error':
-      return <Warning />;
+      return <Warning title="Warning" />;
     case 'pending':
       return <Loading />;
     default:

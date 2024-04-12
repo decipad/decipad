@@ -179,7 +179,7 @@ export const TableHeader = ({
 
   const hasErrors = error && error !== 'Expected expression';
   const chosenIcon = hasErrors ? (
-    <Tooltip onClick={toggleOpen} trigger={<Warning />}>
+    <Tooltip onClick={toggleOpen} trigger={<Warning title="Warning" />}>
       {type.kind !== 'table-formula'
         ? error
         : "There's a problem with your formulas"}
