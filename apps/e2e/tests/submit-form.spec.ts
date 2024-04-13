@@ -6,6 +6,7 @@ import bodyParser from 'body-parser';
 import type { Server } from 'http';
 import { createSliderBelow } from '../utils/page/Block';
 import util from 'util';
+import { Timeouts } from '../utils/src';
 
 interface Payload {
   data: {
@@ -98,6 +99,8 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
 
   await test.step('adds submit form to a notebook', async () => {
     await createSliderBelow(page, sliderName, originalSliderValue);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
     await notebook.addBlock('submit-form');
 
     await page.getByRole('button', { name: 'Send Submit' }).click();
@@ -125,6 +128,8 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
   });
 
   await test.step('use submit form', async () => {
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
     await page.getByRole('button', { name: 'Send Submit' }).click();
     await expect(
       page.getByText('Email is required').first(),
@@ -152,13 +157,13 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
       email: webHookEmail,
     };
 
-    await expect(() =>
-      expect(lastPayload).toMatchObject(expectedPayload)
-    ).toPass();
+    expect(lastPayload).toMatchObject(expectedPayload);
   });
 
   await test.step('update slider and check form sends new value', async () => {
     await notebook.updateSlider(sliderName, newSliderValue);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
     await page.getByTestId('close-submit-form').click();
     await page.getByPlaceholder('Email').fill(webHookEmail);
     await page.getByRole('button', { name: 'Send Submit' }).click();
@@ -182,9 +187,7 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
       email: webHookEmail,
     };
 
-    await expect(() =>
-      expect(lastPayload).toMatchObject(expectedPayloadAfterSliderUpdate)
-    ).toPass();
+    expect(lastPayload).toMatchObject(expectedPayloadAfterSliderUpdate);
   });
   await stopServer(server);
 });
