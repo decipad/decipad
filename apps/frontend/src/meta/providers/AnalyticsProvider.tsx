@@ -6,6 +6,8 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import * as Sentry from '@sentry/react';
 import ReactGA from 'react-ga';
+import { fnQueue } from '@decipad/fnqueue';
+import { env } from '@decipad/client-env';
 
 const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
   children,
@@ -46,30 +48,37 @@ const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
   return <>{children}</>;
 };
 
+const perhapsIgnore = env.PROD ? console.log.bind(console) : () => {};
+const queue = fnQueue({ onError: perhapsIgnore });
+
 const ClientEventsAnalytics: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const handleClientEvent = async (clientEvent: HandleClientEventArgs) => {
-    const [analytics] = await getAnalytics();
-    if (!analytics) {
-      return;
-    }
-    if ('segmentEvent' in clientEvent) {
-      const { segmentEvent } = clientEvent;
-      switch (segmentEvent.type) {
-        case 'page': {
-          await analytics.page(segmentEvent.category);
-          break;
+    return queue
+      .push(async () => {
+        const [analytics] = await getAnalytics();
+        if (!analytics) {
+          return;
         }
-        case 'action': {
-          await analytics.track(segmentEvent.action, segmentEvent.props);
+        if ('segmentEvent' in clientEvent) {
+          const { segmentEvent } = clientEvent;
+          switch (segmentEvent.type) {
+            case 'page': {
+              await analytics.page(segmentEvent.category);
+              break;
+            }
+            case 'action': {
+              await analytics.track(segmentEvent.action, segmentEvent.props);
+            }
+          }
         }
-      }
-    }
 
-    if ('gaEvent' in clientEvent) {
-      ReactGA.event(clientEvent.gaEvent);
-    }
+        if ('gaEvent' in clientEvent) {
+          ReactGA.event(clientEvent.gaEvent);
+        }
+      })
+      .catch(perhapsIgnore);
   };
 
   return (
