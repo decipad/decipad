@@ -1,9 +1,10 @@
 import type { UserConfig } from 'vite';
 import { defineConfig } from 'vite';
+import dotenv from 'dotenv';
 import react from '@vitejs/plugin-react-swc';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
-import dotenv from 'dotenv';
+import { VitePWA } from 'vite-plugin-pwa';
 
 dotenv.config();
 
@@ -40,6 +41,16 @@ const plugins = [
     plugins: [['@swc/plugin-emotion', {}]],
   }),
   tsconfigPaths(),
+  VitePWA({
+    registerType: 'prompt',
+    injectRegister: 'inline',
+    workbox: {
+      globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+    },
+    devOptions: {
+      enabled: true,
+    },
+  }),
 ];
 
 if (process.env.SENTRY_AUTH_TOKEN) {

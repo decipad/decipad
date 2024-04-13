@@ -1,75 +1,43 @@
 import { useToast } from '@decipad/toast';
 import { UpdatePrompt } from '@decipad/ui';
 import type { FC, PropsWithChildren } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect } from 'react';
+// eslint-disable-next-line import/no-unresolved
+import { useRegisterSW } from 'virtual:pwa-register/react';
 import { UpdatesContextProvider } from './UpdatesProvider';
-
-const initialTimeoutMs = 1_000;
-const checkForUpdatesIntervalMs = 60_000;
 
 export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
   const toast = useToast();
-  const [foundUpdate, setFoundUpdate] = useState(false);
-  const onReload = useCallback(() => window.location.reload(), []);
-  const onUpdateFound = useCallback(() => setFoundUpdate(true), []);
-  const reloading = useRef(false);
+  const {
+    needRefresh: [needRefresh],
+    updateServiceWorker,
+  } = useRegisterSW({
+    onRegistered(r) {
+      // eslint-disable-next-line no-console
+      console.log('SW Registered: ', r);
+    },
+    onRegisterError(error) {
+      console.warn('SW registration error', error);
+    },
+  });
 
   useEffect(() => {
-    if (foundUpdate && !reloading.current) {
-      reloading.current = true;
-      toast(<UpdatePrompt onReload={onReload} />, 'info', {
-        autoDismiss: true,
-      });
-    }
-  }, [foundUpdate, onReload, toast]);
-
-  useEffect(() => {
-    let registration: ServiceWorkerRegistration | undefined;
-    if (!foundUpdate && 'serviceWorker' in navigator) {
-      (async () => {
-        registration = await navigator.serviceWorker.getRegistration();
-        if (registration) {
-          registration.addEventListener('updatefound', onUpdateFound);
+    if (needRefresh) {
+      toast(
+        <UpdatePrompt
+          // eslint-disable-next-line react-hooks/rules-of-hooks
+          onReload={useCallback(() => updateServiceWorker(true), [])}
+        />,
+        'info',
+        {
+          autoDismiss: true,
         }
-      })();
+      );
     }
-
-    return () => {
-      if (registration) {
-        registration.removeEventListener('updatefound', onUpdateFound);
-      }
-    };
-  }, [foundUpdate, onUpdateFound]);
-
-  const tryToUpdate = useCallback(async () => {
-    const registration = await navigator.serviceWorker.getRegistration();
-    if (registration) {
-      try {
-        await registration.update();
-      } catch (err) {
-        // ignore
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!foundUpdate && 'serviceWorker' in navigator) {
-      const interval = setInterval(() => {
-        if (!foundUpdate) {
-          tryToUpdate();
-        }
-      }, checkForUpdatesIntervalMs);
-
-      setTimeout(tryToUpdate, initialTimeoutMs);
-      tryToUpdate();
-
-      return () => clearInterval(interval);
-    }
-    return undefined;
-  }, [foundUpdate, tryToUpdate]);
+  }, [needRefresh, toast, updateServiceWorker]);
 
   return (
-    <UpdatesContextProvider hasUpdate={foundUpdate}>
+    <UpdatesContextProvider hasUpdate={needRefresh}>
       {children}
     </UpdatesContextProvider>
   );
