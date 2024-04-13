@@ -148,7 +148,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
           );
         }
 
-        idb.deleteDB(`${docSyncEditor.id}:readonly`).then(() => {
+        return idb.deleteDB(`${docSyncEditor.id}:readonly`).then(() => {
           docSyncEditor.destroy();
           // Forces us to get a new editor.
           set(() => ({

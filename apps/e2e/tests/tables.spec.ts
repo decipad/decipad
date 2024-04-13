@@ -761,6 +761,9 @@ test('Variables in Table', async ({ testUser: { page, notebook } }) => {
   await page.keyboard.type('Col');
   await page.getByTestId('autocomplete-item:Column1').click();
 
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.computerDelay);
+
   expect(await getFromTable(page, 1, 1)).toBe('9');
   expect(await getFromTable(page, 2, 1)).toBe('3');
 });
