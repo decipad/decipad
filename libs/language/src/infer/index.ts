@@ -280,6 +280,13 @@ export const inferExpression = linkingToAST(
       case 'function-definition': {
         const [fName] = expr.args;
         const functionType = inferFunctionDefinition(ctx, expr).inNode(expr);
+        console.log(
+          `inferred functionType for function named "${getIdentifierString(
+            fName
+          )}"`,
+          functionType
+        );
+
         ctx.stack.set(
           getIdentifierString(fName),
           functionType,

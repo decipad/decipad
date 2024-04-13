@@ -109,6 +109,13 @@ const continueInferFunctionCall = async (
 
   const functionDefinition = ctx.stack.get(fName)?.node;
 
+  if (!functionDefinition) {
+    console.log(
+      `functionDefinition for function named "${fName}" does not exist`,
+      ctx.stack
+    );
+  }
+
   if (functionDefinition != null) {
     return inferFunction(
       realm,
@@ -131,12 +138,10 @@ const guardFunctionCallInfer = (
   const fName = getIdentifierString(expr.args[0]);
   const { inferContext: ctx } = realm;
   const functionDefinition = ctx.stack.get(fName);
-  if (functionDefinition != null) {
-    if (ctx.onGoingFunctionCalls.has(fName)) {
-      return Promise.resolve(
-        t.impossible(InferError.formulaCannotCallItself(fName))
-      );
-    }
+  if (functionDefinition != null && ctx.onGoingFunctionCalls.has(fName)) {
+    return Promise.resolve(
+      t.impossible(InferError.formulaCannotCallItself(fName))
+    );
   }
   ctx.onGoingFunctionCalls.add(fName);
   return continueInferFunctionCall(realm, expr).finally(() => {

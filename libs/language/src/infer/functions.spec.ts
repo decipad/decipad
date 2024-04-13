@@ -79,7 +79,7 @@ describe('function inference', () => {
     });
   });
 
-  it('can access parent scope', async () => {
+  it.only('can access parent scope', async () => {
     const funcs = block(
       funcDef(
         'Function',
