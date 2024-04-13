@@ -214,6 +214,8 @@ test('dropdown widget', async ({ randomFreeUser }) => {
       .getByText('50%')
       .click();
     await expect(dropdownOptions).toBeHidden();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
     expect(await getFromTable(page, 1, 2)).toBe('50%');
   });
 

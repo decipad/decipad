@@ -152,7 +152,9 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
       email: weebookEmail,
     };
 
-    expect(lastPayload).toMatchObject(expectedPayload);
+    await expect(() =>
+      expect(lastPayload).toMatchObject(expectedPayload)
+    ).toPass();
   });
 
   await test.step('update slider and check form sends new value', async () => {
@@ -180,7 +182,9 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
       email: weebookEmail,
     };
 
-    expect(lastPayload).toMatchObject(expectedPayloadAfterSliderUpdate);
+    await expect(() =>
+      expect(lastPayload).toMatchObject(expectedPayloadAfterSliderUpdate)
+    ).toPass();
   });
   await stopServer(server);
 });
