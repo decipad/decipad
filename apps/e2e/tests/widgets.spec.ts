@@ -106,6 +106,8 @@ test('slider Widget', async ({ testUser }) => {
   await createSliderBelow(page, 'Input3', '$5 per hotdog');
   await page.getByRole('slider').click();
   await page.keyboard.press('ArrowRight');
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.computerDelay);
   await expect(page.getByTestId('widget-input')).toContainText('$6 per hotdog');
 });
 
