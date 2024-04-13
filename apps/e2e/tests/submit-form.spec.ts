@@ -84,7 +84,7 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
   const { page, notebook, workspace } = randomFreeUser;
   const server = await startServer();
   const webhookName = 'localhostWebhook';
-  const weebookEmail = 'simao@n1n.co';
+  const webHookEmail = 'simao@n1n.co';
   const sliderName = 'TestSlider';
   const originalSliderValue = '5';
   const newSliderValue = '6';
@@ -130,7 +130,7 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
       page.getByText('Email is required').first(),
       'the submit form shows error message when no email is added to the form before submit'
     ).toBeVisible();
-    await page.getByPlaceholder('Email').fill(weebookEmail);
+    await page.getByPlaceholder('Email').fill(webHookEmail);
     await page.getByRole('button', { name: 'Send Submit' }).click();
 
     await expect(
@@ -149,7 +149,7 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
           },
         },
       },
-      email: weebookEmail,
+      email: webHookEmail,
     };
 
     await expect(() =>
@@ -160,7 +160,7 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
   await test.step('update slider and check form sends new value', async () => {
     await notebook.updateSlider(sliderName, newSliderValue);
     await page.getByTestId('close-submit-form').click();
-    await page.getByPlaceholder('Email').fill(weebookEmail);
+    await page.getByPlaceholder('Email').fill(webHookEmail);
     await page.getByRole('button', { name: 'Send Submit' }).click();
 
     await expect(
@@ -179,7 +179,7 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
           },
         },
       },
-      email: weebookEmail,
+      email: webHookEmail,
     };
 
     await expect(() =>
