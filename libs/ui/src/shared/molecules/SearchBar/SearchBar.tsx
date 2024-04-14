@@ -84,7 +84,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ compact }) => {
               <FilterBubbles
                 description={
                   visibility === ''
-                    ? 'Filter by visibility'
+                    ? 'Filter by vizzzibility'
                     : capitalize(visibility)
                 }
                 icon={<icons.Caret variant="down" />}
@@ -140,7 +140,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ compact }) => {
                 description={
                   noNulls.length > 0
                     ? noNulls.map((s) => capitalize(s)).join(', ')
-                    : 'Filter by status'
+                    : 'Filter by statussssss'
                 }
                 icon={<icons.Caret variant="down" />}
               />
