@@ -21,12 +21,17 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
     },
   });
 
+  const triggerReload = useCallback(
+    () => updateServiceWorker(true),
+    [updateServiceWorker]
+  );
+
   useEffect(() => {
     if (needRefresh) {
       toast(
         <UpdatePrompt
           // eslint-disable-next-line react-hooks/rules-of-hooks
-          onReload={useCallback(() => updateServiceWorker(true), [])}
+          onReload={triggerReload}
         />,
         'info',
         {
@@ -34,7 +39,7 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
         }
       );
     }
-  }, [needRefresh, toast, updateServiceWorker]);
+  }, [needRefresh, toast, triggerReload]);
 
   return (
     <UpdatesContextProvider hasUpdate={needRefresh}>
