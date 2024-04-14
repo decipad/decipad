@@ -48,7 +48,7 @@ describe('Can render typed icons', () => {
       </table>
     );
 
-    expect(screen.getByText('Number')).toBeDefined();
+    expect(screen.getByText('NumberAlt')).toBeDefined();
   });
 });
 
