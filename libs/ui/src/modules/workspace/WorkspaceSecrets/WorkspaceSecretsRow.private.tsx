@@ -37,7 +37,7 @@ export const WorkspaceSecretsRow: React.FC<RowProps> = ({
           transparent
           testId="delete-secret"
         >
-          <Trash title="Delete" />
+          <Trash />
         </IconButton>
       </div>
     </div>

@@ -67,13 +67,14 @@ export const PaginationControl: FC<
             <Button
               type="minimal"
               size="extraExtraSlim"
+              data-testid={`Go to page ${targetPage(page, -1)}`}
               onClick={useCallback(
                 () => onPageChange(targetPage(page, -1)),
                 [onPageChange, page, targetPage]
               )}
             >
               <span css={iconWrapperStyles}>
-                <ArrowBack title={`Go to page ${targetPage(page, -1)}`} />
+                <ArrowBack />
               </span>
             </Button>
           </VoidBlock>
@@ -91,13 +92,14 @@ export const PaginationControl: FC<
             <Button
               type="minimal"
               size="extraExtraSlim"
+              data-testid={`Go to page ${targetPage(page, 1)}`}
               onClick={useCallback(
                 () => onPageChange(targetPage(page, 1)),
                 [onPageChange, page, targetPage]
               )}
             >
               <span css={iconWrapperStyles}>
-                <ArrowRight title={`Go to page ${targetPage(page, 1)}`} />
+                <ArrowRight />
               </span>
             </Button>
           </VoidBlock>
