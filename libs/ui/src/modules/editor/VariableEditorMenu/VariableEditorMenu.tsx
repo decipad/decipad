@@ -18,7 +18,7 @@ import {
   Pyramid,
   Text,
   MagnifyingGlass,
-  Currency,
+  Dollar,
 } from '../../../icons';
 import { getDateType, getNumberType, getStringType } from '../../../utils';
 import type {
@@ -278,7 +278,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
             </div>
           </MenuItem>
           <MenuItem
-            icon={<Currency />}
+            icon={<Dollar />}
             onSelect={() =>
               typeof onChangeFormatting === 'function' &&
               onChangeFormatting('financial')

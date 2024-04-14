@@ -6,7 +6,8 @@ import { FC, useCallback, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
 import {
   CaretDown,
-  Currency,
+  Dollar,
+  Dollar,
   Number,
   Percentage,
   Ruler,
@@ -28,7 +29,7 @@ const ExpandableColumnsArr = [
   ['Distance', Ruler],
   ['Weight', Scale],
   ['Time', Timer],
-  ['Currency', Currency],
+  ['Currency', Dollar],
 ] as const;
 type ExpandableColumns = typeof ExpandableColumnsArr[number][0] | null;
 
@@ -178,7 +179,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           </MenuItem>
           <MenuList
             itemTrigger={
-              <TriggerMenuItem icon={<Currency />}>
+              <TriggerMenuItem icon={<Dollar />}>
                 <div css={{ minWidth: '132px' }}>Currency</div>
               </TriggerMenuItem>
             }

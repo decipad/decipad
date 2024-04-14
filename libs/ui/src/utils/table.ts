@@ -15,7 +15,7 @@ import {
   All,
   Calendar,
   CheckboxSelected,
-  Currency,
+  Dollar,
   Formula,
   Number,
   NumberAlt,
@@ -39,7 +39,7 @@ export function getTypeIcon(
       return type.unit == null
         ? NumberAlt
         : isCurrencyUnit(type.unit)
-        ? Currency
+        ? Dollar
         : All;
     case 'table-formula':
       return Formula;

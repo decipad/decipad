@@ -27,7 +27,7 @@ import {
   ListBulleted,
   Calendar,
   CheckboxSelected,
-  Currency,
+  Dollar,
   Formula,
   Sparkles,
   Number,
@@ -174,7 +174,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               key="currency"
               itemTrigger={
                 <TriggerMenuItem
-                  icon={<Currency />}
+                  icon={<Dollar />}
                   selected={type.kind === 'number' && type.unit != null}
                 >
                   <div css={{ minWidth: '132px' }}>Currency</div>

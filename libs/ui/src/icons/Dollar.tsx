@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react';
 
-export const Currency = (props: SVGProps<SVGSVGElement>) => {
+export const Dollar = (props: SVGProps<SVGSVGElement>) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -9,7 +9,7 @@ export const Currency = (props: SVGProps<SVGSVGElement>) => {
       role="img"
       {...props}
     >
-      <title>Currency</title>
+      <title>Dollar</title>
       <path
         stroke="currentColor"
         strokeLinecap="round"
