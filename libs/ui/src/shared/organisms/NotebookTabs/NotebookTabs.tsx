@@ -504,14 +504,14 @@ const Tab: FC<TabProps> = ({
               onSelect={() => onMove('left')}
               disabled={!canMove('left')}
             >
-              <div css={{ minWidth: '64px' }}>Left</div>
+              <div css={{ minWidth: '64px' }}>To the left</div>
             </MenuItem>
             <MenuItem
               icon={<ArrowRight />}
               onSelect={() => onMove('right')}
               disabled={!canMove('right')}
             >
-              <div css={{ minWidth: '64px' }}>Right</div>
+              <div css={{ minWidth: '64px' }}>To the right</div>
             </MenuItem>
             <MenuItem
               icon={<AlignArrowLeftAlt />}
