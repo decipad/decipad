@@ -29,6 +29,7 @@ export { Briefcase } from './Briefcase';
 export { Brush } from './Brush';
 export { Bulb } from './Bulb';
 export { Bullet } from './Bullet';
+export { BulletAlt } from './BulletAlt';
 export { Calendar } from './Calendar';
 export { CaretDown } from './CaretDown';
 export { CaretLeft } from './CaretLeft';

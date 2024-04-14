@@ -1,7 +1,7 @@
 import { FC, ReactNode, Children, createContext, useContext } from 'react';
 import { css } from '@emotion/react';
 import { p16Regular } from '../../../primitives';
-import { Bullet } from '../../../icons';
+import { Bullet, BulletAlt } from '../../../icons';
 
 const Depth = createContext(0);
 
@@ -32,6 +32,18 @@ const bulletStyles = css({
   alignContent: 'center',
 });
 
+type BulletIconProps = {
+  readonly depth: number;
+};
+
+const BulletIcon = ({ depth }: BulletIconProps) => {
+  if (depth % 2 === 0) {
+    return <Bullet />;
+  }
+
+  return <BulletAlt />;
+};
+
 type UnorderedListProps = {
   readonly children?: ReactNode;
 };
@@ -50,7 +62,7 @@ export const UnorderedList = ({
               contentEditable={false}
               css={bulletStyles}
             >
-              <Bullet />
+              <BulletIcon depth={depth} />
             </span>
             {child}
           </li>
