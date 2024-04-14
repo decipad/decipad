@@ -46,14 +46,7 @@ const plugins = [
     injectRegister: 'inline',
     workbox: {
       globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-      runtimeCaching: [
-        {
-          urlPattern: ({ url }) =>
-            url.pathname.startsWith('/api') ||
-            url.pathname.startsWith('/graphql'),
-          handler: 'NetworkOnly',
-        },
-      ],
+      navigateFallbackDenylist: [/^\/api/, /^\/graphql/],
     },
     devOptions: {
       enabled: true,
