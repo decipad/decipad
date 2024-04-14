@@ -45,6 +45,7 @@ const plugins = [
     registerType: 'prompt',
     injectRegister: 'inline',
     workbox: {
+      skipWaiting: true,
       globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       navigateFallbackDenylist: [/^\/api/, /^\/graphql/],
     },
