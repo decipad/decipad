@@ -7,7 +7,6 @@ import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
 import {
   CaretDown,
   Dollar,
-  Dollar,
   Number,
   Percentage,
   Ruler,
