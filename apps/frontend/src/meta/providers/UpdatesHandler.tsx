@@ -1,21 +1,39 @@
 import { useToast } from '@decipad/toast';
 import { UpdatePrompt } from '@decipad/ui';
 import type { FC, PropsWithChildren } from 'react';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 // eslint-disable-next-line import/no-unresolved
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { UpdatesContextProvider } from './UpdatesProvider';
 
+const updateIntervalMS = 60 * 1000; // check for updates every minute
+
 export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
   const toast = useToast();
+  const updateInterval = useRef<NodeJS.Timer | null>(null);
+
+  const onRegistered = useCallback(
+    (r: ServiceWorkerRegistration | undefined) => {
+      // eslint-disable-next-line no-console
+      console.log('SW Registered: ', r);
+      if (!r) {
+        return;
+      }
+      if (updateInterval.current) {
+        clearInterval(updateInterval.current);
+      }
+      updateInterval.current = setInterval(() => {
+        r.update();
+      }, updateIntervalMS);
+    },
+    []
+  );
+
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW({
-    onRegistered(r) {
-      // eslint-disable-next-line no-console
-      console.log('SW Registered: ', r);
-    },
+    onRegistered,
     onRegisterError(error) {
       console.warn('SW registration error', error);
     },
