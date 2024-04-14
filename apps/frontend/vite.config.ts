@@ -42,7 +42,7 @@ const plugins = [
   }),
   tsconfigPaths(),
   VitePWA({
-    registerType: 'prompt',
+    registerType: null,
     injectRegister: 'inline',
     workbox: {
       skipWaiting: true,
