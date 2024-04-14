@@ -220,16 +220,6 @@ export const NotebookCollaborateTab = ({
             ? 'Invited users will receive an email to the provided email address'
             : 'Request access to have more sharing options'}
         </p>
-        {!canInviteEditors && (
-          <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
-            To invite more editors to the notebook you must upgrade plan.
-          </p>
-        )}
-        {!canInviteReaders && (
-          <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
-            To invite more readers to the notebook you must upgrade plan.
-          </p>
-        )}
       </div>
 
       {isAdmin && (
