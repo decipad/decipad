@@ -156,7 +156,7 @@ export const NewElementLine = ({
                 if (onAdd !== undefined) onAdd();
               }}
             >
-              <span css={iconWrapperStyles}>
+              <span css={iconWrapperStyles} data-testid="add-new-line-button">
                 <Add />
               </span>
             </button>

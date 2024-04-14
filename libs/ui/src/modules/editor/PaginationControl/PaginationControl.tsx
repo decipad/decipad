@@ -67,7 +67,7 @@ export const PaginationControl: FC<
             <Button
               type="minimal"
               size="extraExtraSlim"
-              data-testid={`Go to page ${targetPage(page, -1)}`}
+              testId={`Go to page ${targetPage(page, -1)}`}
               onClick={useCallback(
                 () => onPageChange(targetPage(page, -1)),
                 [onPageChange, page, targetPage]
@@ -92,7 +92,7 @@ export const PaginationControl: FC<
             <Button
               type="minimal"
               size="extraExtraSlim"
-              data-testid={`Go to page ${targetPage(page, 1)}`}
+              testId={`Go to page ${targetPage(page, 1)}`}
               onClick={useCallback(
                 () => onPageChange(targetPage(page, 1)),
                 [onPageChange, page, targetPage]

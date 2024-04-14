@@ -346,7 +346,7 @@ test('Check sql integrations is working correctly', async ({ testUser }) => {
     ]);
 
     testUser.page
-      .getByTestId(/ Go to page /)
+      .getByTestId(/Go to page/)
       .nth(1)
       .click();
 
