@@ -38,10 +38,10 @@ type BulletIconProps = {
 
 const BulletIcon = ({ depth }: BulletIconProps) => {
   if (depth % 2 === 0) {
-    return <Bullet />;
+    return <BulletAlt />;
   }
 
-  return <BulletAlt />;
+  return <Bullet />;
 };
 
 type UnorderedListProps = {

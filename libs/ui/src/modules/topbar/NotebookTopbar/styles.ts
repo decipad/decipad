@@ -58,6 +58,14 @@ export const IconWrap = styled.div({
   height: '32px',
 
   display: 'grid',
+
+  '& > a': {
+    color: cssVar('textDefault'),
+
+    '&:hover': {
+      color: cssVar('textDefault'),
+    },
+  },
 });
 
 export const TitleContainer = styled.div({
