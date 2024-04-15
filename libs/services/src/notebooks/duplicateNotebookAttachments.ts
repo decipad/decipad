@@ -75,7 +75,7 @@ export const duplicateNotebookAttachments = async (
         attachment
       );
 
-      storageUsed += newAttachment.filesize;
+      storageUsed += attachment.filesize;
 
       replacements[
         `/attachments/${attachment.id}`

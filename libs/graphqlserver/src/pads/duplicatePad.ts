@@ -216,7 +216,10 @@ export const duplicatePad: MutationResolvers['duplicatePad'] = async (
     clonedPad.id
   );
 
-  resourceusage.storage.upsert(workspaceId, 'files', storageUsed);
+  await resourceusage.storage.updateWorkspaceAndUser({
+    workspaceId,
+    usage: { consumption: storageUsed, type: 'files' },
+  });
 
   const document = _document != null ? _document : stringify(doc);
 
