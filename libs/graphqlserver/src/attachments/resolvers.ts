@@ -19,8 +19,7 @@ import type {
 } from '@decipad/graphqlserver-types';
 import type { FileAttachmentRecord } from '@decipad/backendtypes';
 import Boom from '@hapi/boom';
-import { resourceusage, subscriptions } from '@decipad/services';
-import { limits } from '@decipad/backend-config';
+import { resourceusage } from '@decipad/services';
 import { getDefined } from '@decipad/utils';
 
 const ONE_HOUR_IN_SECONDS = 60 * 60;
@@ -110,30 +109,12 @@ const resolvers: Resolvers = {
         );
       }
 
-      const wsPlan = await subscriptions.getWsSubscription(workspaceId);
-      const isPremium = await subscriptions.isPremiumWorkspace(workspaceId);
-
-      const storageMegabytesUsed = await resourceusage.storage.getUsage(
-        workspaceId
-      );
-
-      //
-      // Some legacy stuff. Our old `pro` plans didnt have `workspacesubscriptions`,
-      // and used a `isPremium` flag.
-      //
-      // TODO: Remove this check when `pro` gets phased out.
-      //
-      const limit =
-        wsPlan == null
-          ? limits().storage[isPremium ? 'pro' : 'free']
-          : getDefined(
-              wsPlan.storage,
-              'Subscription should always have storage set'
-            );
-
       const filesizeMegabytes = filesize / MEGABYTE;
 
-      if (storageMegabytesUsed + filesizeMegabytes > limit) {
+      const storageUsed = await resourceusage.storage.getUsage(workspaceId);
+      const limit = await resourceusage.storage.getLimit(workspaceId);
+
+      if (storageUsed + filesizeMegabytes > limit) {
         throw Boom.tooManyRequests("You've exceeded your quota limit");
       }
 
@@ -150,7 +131,7 @@ const resolvers: Resolvers = {
         userId: context.user?.id,
         padId: pad?.id,
         usage: {
-          type: newFileAttachment.filetype === 'image/png' ? 'images' : 'files',
+          type: 'files',
           consumption: newFileAttachment.filesize,
         },
       });

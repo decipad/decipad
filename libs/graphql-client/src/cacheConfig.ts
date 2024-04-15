@@ -439,8 +439,8 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
       },
       attachFileToPad(result, _args, cache) {
         const attachment = result.attachFileToPad!;
-        if (attachment.padId == null) {
-          throw new Error('should not be null');
+        if (attachment == null || attachment.padId == null) {
+          return;
         }
 
         cache.updateQuery<GetNotebookByIdQuery, GetNotebookByIdQueryVariables>(

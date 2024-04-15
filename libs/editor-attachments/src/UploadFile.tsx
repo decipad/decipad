@@ -137,7 +137,8 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
     async (handle: string) => {
       const resp = await attachFileToNotebook({ handle });
       if (resp.error) {
-        throw new Error(resp.error.message);
+        toast(resp.error.graphQLErrors[0].message, 'warning');
+        return;
       }
       const urlString = resp.data?.attachFileToPad?.url;
       if (!urlString) {
@@ -148,7 +149,7 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
         url,
       };
     },
-    [attachFileToNotebook]
+    [toast, attachFileToNotebook]
   );
 
   const uploadFile = useCallback(
@@ -198,13 +199,10 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
             };
             attachGenericFile(fileInfo, () => noop, form, onAttached)
               .then((response) => {
-                if (!response?.url) {
-                  toast(
-                    'We had a server error processing your file',
-                    'warning'
-                  );
+                if (!response) {
                   return;
                 }
+
                 insertByUrl(response.url, fileInfo.name);
               })
               .catch((err) => {
