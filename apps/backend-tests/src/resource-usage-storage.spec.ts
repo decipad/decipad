@@ -311,7 +311,7 @@ test('Storage Usage', (ctx) => {
     await expect(storage.getUsage(workspace.id)).resolves.toEqual(0);
 
     const attachment = await data.fileattachments.get({
-      id: 'third-attachment ',
+      id: 'third-attachment',
     });
     expect(attachment).toBeUndefined();
   });
