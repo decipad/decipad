@@ -198,7 +198,7 @@ const IntegrationItemTextAndActions = css({
 
 const IntegrationItemIconDisabledWrapper = css(IntegrationItemIconWrapper, {
   backgroundColor: cssVar('iconColorSubdued'),
-  img: {
+  svg: {
     filter: 'grayscale(1)',
   },
 });
