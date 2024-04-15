@@ -272,6 +272,10 @@ export function limits() {
     pro: 50,
   };
 
+  const maxNotebookReaders = {
+    free: Number(env('DECI_MAX_NOTEBOOK_READERS')),
+  };
+
   // please don't remove those as they are not the same as AI Credits
   const maxQueries = {
     free: Number(env('DECI_MAX_QUERIES_FREE')),
@@ -280,6 +284,7 @@ export function limits() {
 
   const TOKENS_TO_CREDITS = Number(env('DECI_TOKENS_TO_CREDITS'));
   return {
+    maxNotebookReaders,
     maxCredits,
     maxQueries,
     openAiTokensLimit: {

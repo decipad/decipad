@@ -42,6 +42,7 @@ import type {
 import { claimNotebook } from './claimNotebook';
 import { PublishedVersionName } from '@decipad/interfaces';
 import { subscriptions } from '@decipad/services';
+import { dataUrlFor } from '../external-data/externalDataResource';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -138,12 +139,27 @@ const resolvers: Resolvers = {
     sharePadWithUser: padResource.shareWithUser,
     unsharePadWithUser: padResource.unshareWithUser,
     sharePadWithEmail: async (parent, args, context) => {
+      // marta
+
+      const data = await tables();
+      const pad = await data.pads.get({ id: args.id });
+
+      if (!pad) {
+        throw new Error(`Pad ${args.id} does not exist`);
+      }
+
+      const accessList = await padResource.access(pad as Pad, args, context);
+
       if (
-        !(await subscriptions.isTeamOrEnterpriseWs(args.id)) &&
+        !(await subscriptions.canUserBeInvitedWithPermission(
+          args.id,
+          args.permissionType,
+          accessList.users
+        )) &&
         NEW_PAYMENTS
       ) {
         throw new Error(
-          "You cannot share notebook if you aren't on team or enterprise plan"
+          'You have reached your limit of notebook collaborators for your current plan'
         );
       }
 
