@@ -23,7 +23,6 @@ import { resourceusage } from '@decipad/services';
 import { getDefined } from '@decipad/utils';
 
 const ONE_HOUR_IN_SECONDS = 60 * 60;
-const MEGABYTE = 1_000_000;
 
 const notebooks = resource('notebook');
 
@@ -109,12 +108,7 @@ const resolvers: Resolvers = {
         );
       }
 
-      const filesizeMegabytes = filesize / MEGABYTE;
-
-      const storageUsed = await resourceusage.storage.getUsage(workspaceId);
-      const limit = await resourceusage.storage.getLimit(workspaceId);
-
-      if (storageUsed + filesizeMegabytes > limit) {
+      if (await resourceusage.storage.hasReachedLimit(workspaceId)) {
         throw Boom.tooManyRequests("You've exceeded your quota limit");
       }
 
@@ -176,7 +170,7 @@ const resolvers: Resolvers = {
         userId: context.user?.id,
         padId: pad?.id,
         usage: {
-          type: attachment.filetype === 'image/png' ? 'images' : 'files',
+          type: 'files',
           consumption: -attachment.filesize,
         },
       });
