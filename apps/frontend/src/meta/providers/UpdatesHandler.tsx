@@ -12,8 +12,8 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
   const toast = useToast();
   const updateInterval = useRef<NodeJS.Timer | null>(null);
 
-  const onRegistered = useCallback(
-    (r: ServiceWorkerRegistration | undefined) => {
+  const onRegisteredSW = useCallback(
+    (_: string, r: ServiceWorkerRegistration | undefined) => {
       // eslint-disable-next-line no-console
       console.log('SW Registered: ', r);
       if (!r) {
@@ -35,7 +35,7 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
     needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW({
-    onRegistered,
+    onRegisteredSW,
     onRegisterError(error) {
       console.warn('SW registration error', error);
     },
