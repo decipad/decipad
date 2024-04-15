@@ -14,13 +14,11 @@ export class StorageTracker
   implements ResourceTrackerInserter<StorageSubtypes, StorageConsumption>
 {
   async getUsage(workspaceId: string): Promise<number> {
-    const [files, images] = await getResourceUsageRecords(
-      getKey('storage/files/null/workspaces', workspaceId),
-      getKey('storage/images/null/workspaces', workspaceId)
+    const [files] = await getResourceUsageRecords(
+      getKey('storage/files/null/workspaces', workspaceId)
     );
 
-    const totalAttachmentsSizes =
-      (files?.consumption ?? 0) + (images?.consumption ?? 0);
+    const totalAttachmentsSizes = files?.consumption ?? 0;
 
     return totalAttachmentsSizes / MEGABYTE;
   }

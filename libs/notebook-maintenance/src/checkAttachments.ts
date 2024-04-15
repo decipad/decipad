@@ -143,7 +143,7 @@ export const checkAttachments = async (notebookId: string) => {
             padId: notebookId,
             userId: attachment.user_id,
             usage: {
-              type: attachment.filetype === 'images/png' ? 'images' : 'files',
+              type: 'files',
               consumption: attachment.filesize,
             },
           });
@@ -164,7 +164,7 @@ export const checkAttachments = async (notebookId: string) => {
         padId: notebookId,
         userId: attachment.user_id,
         usage: {
-          type: attachment.filetype === 'images/png' ? 'images' : 'files',
+          type: 'files',
           consumption: -attachment.filesize,
         },
       });

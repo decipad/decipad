@@ -24,6 +24,7 @@ import type {
 } from '@decipad/graphqlserver-types';
 import { padResource } from './padResource';
 import { PublishedVersionName } from '@decipad/interfaces';
+import { resourceusage } from '@decipad/services';
 
 const notebooks = resource('notebook');
 const PUBLISHED_SNAPSHOT_NAME = PublishedVersionName.Published;
@@ -210,10 +211,12 @@ export const duplicatePad: MutationResolvers['duplicatePad'] = async (
 
   // TODO: If duplicating a published notebook, we shouldn't duplicate
   // ALL attachments, only the ones saved before the time of publishing.
-  const replaceList = await duplicateNotebookAttachments(
+  const [replaceList, storageUsed] = await duplicateNotebookAttachments(
     previousPad.id,
     clonedPad.id
   );
+
+  resourceusage.storage.upsert(workspaceId, 'files', storageUsed);
 
   const document = _document != null ? _document : stringify(doc);
 

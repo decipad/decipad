@@ -182,7 +182,7 @@ test('Storage Usage', (ctx) => {
     await storage.updateWorkspaceAndUser({
       workspaceId: workspace.id,
       padId: pad.id,
-      usage: { type: 'images', consumption: 5000 },
+      usage: { type: 'files', consumption: 5000 },
     });
 
     await save(
@@ -227,8 +227,8 @@ test('Storage Usage', (ctx) => {
     );
 
     const records = await getResourceUsageRecords(
-      getKey('storage/images/null/pads', pad.id),
-      getKey('storage/images/null/workspaces', workspace.id)
+      getKey('storage/files/null/pads', pad.id),
+      getKey('storage/files/null/workspaces', workspace.id)
     );
 
     expect(records).toEqual(
@@ -236,12 +236,12 @@ test('Storage Usage', (ctx) => {
         {
           consumption: 5000,
           createdAt: expect.any(Number),
-          id: `storage/images/null/pads/${pad.id}`,
+          id: `storage/files/null/pads/${pad.id}`,
         },
         {
           consumption: 5000,
           createdAt: expect.any(Number),
-          id: `storage/images/null/workspaces/${workspace.id}`,
+          id: `storage/files/null/workspaces/${workspace.id}`,
         },
       ])
     );

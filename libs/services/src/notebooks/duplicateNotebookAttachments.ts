@@ -47,7 +47,7 @@ const duplicateAttachment = async (
 export const duplicateNotebookAttachments = async (
   sourceNotebookId: string,
   targetNotebookId: string
-): Promise<ReplaceList> => {
+): Promise<[ReplaceList, number]> => {
   const data = await tables();
 
   const sourceNoteBookResource = `/pads/${sourceNotebookId}`;
@@ -62,6 +62,8 @@ export const duplicateNotebookAttachments = async (
     })
   ).Items;
 
+  let storageUsed = 0;
+
   const replacements: ReplaceList = {
     [sourceNoteBookResource]: `/pads/${targetNotebookId}`,
   };
@@ -72,6 +74,9 @@ export const duplicateNotebookAttachments = async (
         targetNotebookId,
         attachment
       );
+
+      storageUsed += newAttachment.filesize;
+
       replacements[
         `/attachments/${attachment.id}`
       ] = `/attachments/${newAttachment.id}`;
@@ -81,5 +86,5 @@ export const duplicateNotebookAttachments = async (
     }
   }
 
-  return replacements;
+  return [replacements, storageUsed];
 };

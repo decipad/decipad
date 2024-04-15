@@ -846,7 +846,7 @@ export interface ResourceUsageHistoryRecord extends TableRecordBase {
 // =================    RESOURCE USAGE    =================
 
 export type ResourceConsumer = 'users' | 'workspaces' | 'pads';
-export type StorageSubtypes = 'images' | 'files';
+export type StorageSubtypes = 'files';
 export type AiSubtypes = 'gpt-4-1106-preview';
 export type AiFields = 'promptTokensUsed' | 'completionTokensUsed';
 
