@@ -16,6 +16,7 @@ export const CheckboxUnselected = (props: SVGProps<SVGSVGElement>) => {
         x={2.1}
         y={2.1}
         stroke="currentColor"
+        strokeOpacity={0.6}
         strokeWidth={1.2}
         rx={2.4}
       />
@@ -23,9 +24,9 @@ export const CheckboxUnselected = (props: SVGProps<SVGSVGElement>) => {
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeOpacity={0.1}
+        strokeOpacity={0.2}
         strokeWidth={1.2}
-        d="m5.6 8.001 2 2.4 3.2-4"
+        d="m5.6 8.002 2 2.4 3.2-4"
       />
     </svg>
   );
