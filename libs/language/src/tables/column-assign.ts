@@ -7,14 +7,14 @@ import { getIdentifierString } from '../utils';
 import { inferTableColumn } from './inference';
 import { evaluateTableColumn } from './evaluate';
 import { shouldEvaluate } from './shouldEvaluate';
-import type { TRealm } from '../interpreter/types';
+import type { TRealm } from '../scopedRealm';
 
 export const inferColumnAssign = async (
   realm: TRealm,
   assign: AST.TableColumnAssign
 ): Promise<Type> => {
   const { inferContext: ctx } = realm;
-  if (!ctx.stack.isInGlobalScope) {
+  if (realm.depth !== 0) {
     return t.impossible(InferError.forbiddenInsideFunction('table'));
   }
 

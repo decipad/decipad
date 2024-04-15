@@ -1,4 +1,4 @@
-import type { TRealm } from '../interpreter/types';
+import type { TRealm } from '../scopedRealm';
 
 /** If the typecheck failed, we don't execute */
 export const shouldEvaluate = (

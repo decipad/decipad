@@ -90,7 +90,7 @@ export class ScopedInferContext implements TScopedInferContext {
     };
   }
 
-  push() {
+  push(): TScopedInferContext {
     return new ScopedInferContext({
       parent: this,
       externalData: this.externalData,
@@ -98,3 +98,6 @@ export class ScopedInferContext implements TScopedInferContext {
     });
   }
 }
+
+export const makeInferContext = (args: MakeContextArgs = {}) =>
+  new ScopedInferContext(args);

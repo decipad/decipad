@@ -4,17 +4,16 @@ import { callBuiltin, getConstantByName } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
 import type { AST } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { RuntimeError, Unit, Value } from '@decipad/language-types';
+import { Unit, Value } from '@decipad/language-types';
 import { getDefined } from '@decipad/utils';
-import { type TRealm } from './types';
-import { prettyPrintAST } from '..';
+import type { TRealm } from '..';
+import { prettyPrintAST, withPush } from '..';
 import { getIdentifierString } from '../utils';
 import { getDateFromAstForm } from '../date';
 import { expandDirectiveToValue } from '../directives';
 import { columnFromDateSequence, columnFromSequence } from '../value';
 import { evaluateTable, getProperty } from '../tables/evaluate';
 import { getDateSequenceIncrement } from '../infer/sequence';
-import { isPreviousRef } from '../previous-ref';
 import { evaluateMatrixRef, evaluateMatrixAssign } from '../matrix';
 import { evaluateCategories } from '../categories';
 import { evaluateColumnAssign } from '../tables/column-assign';
@@ -68,12 +67,6 @@ async function internalEvaluate(
     }
     case 'ref': {
       const identifier = getIdentifierString(node);
-      if (isPreviousRef(identifier)) {
-        if (realm.previousStatementValue == null) {
-          throw new RuntimeError('No previous value');
-        }
-        return realm.previousStatementValue;
-      }
       const c = getConstantByName(identifier);
       if (c) {
         return c.value;
@@ -105,7 +98,7 @@ async function internalEvaluate(
 
         if (funcArgs.length < 2) {
           return getDefined(
-            realm.previousRow.get(CURRENT_COLUMN_SYMBOL),
+            realm.previousRow?.get(CURRENT_COLUMN_SYMBOL),
             'no previous value'
           );
         }
@@ -124,31 +117,26 @@ async function internalEvaluate(
             `could not find function definition node for function "${funcName}"`
           )
         );
-        return realm.scopedToDepth(
-          functionType.functionScopeDepth ?? 0,
-          async () => {
-            return realm.withPush(async () => {
-              for (let i = 0; i < args.length; i++) {
-                const argName = getIdentifierString(customFunc.args[1].args[i]);
+        return withPush(realm, async (newRealm) => {
+          for (let i = 0; i < args.length; i++) {
+            const argName = getIdentifierString(customFunc.args[1].args[i]);
 
-                realm.stack.set(argName, args[i]);
-              }
-
-              const funcBody: AST.Block = customFunc.args[2];
-
-              for (let i = 0; i < funcBody.args.length; i++) {
-                // eslint-disable-next-line no-await-in-loop
-                const value = await evaluate(realm, funcBody.args[i]);
-
-                if (i === funcBody.args.length - 1) {
-                  return value;
-                }
-              }
-
-              throw new Error('function is empty');
-            });
+            newRealm.stack.set(argName, args[i]);
           }
-        );
+
+          const funcBody: AST.Block = customFunc.args[2];
+
+          for (let i = 0; i < funcBody.args.length; i++) {
+            // eslint-disable-next-line no-await-in-loop
+            const value = await evaluate(newRealm, funcBody.args[i]);
+
+            if (i === funcBody.args.length - 1) {
+              return value;
+            }
+          }
+
+          throw new Error('function is empty');
+        });
       } else {
         const args = await pSeries(
           funcArgs.map((arg) => async () => evaluate(realm, arg))
@@ -262,7 +250,6 @@ export async function evaluate(
   realm: TRealm,
   node: AST.Statement
 ): Promise<Value.Value> {
-  realm.incrementStatsCounter('evaluateCount');
   const cachedValue = node.cacheKey
     ? realm.expressionCache.getCacheResult(node.cacheKey)
     : undefined;
@@ -278,13 +265,7 @@ export async function evaluate(
   return value;
 }
 
-export async function evaluateStatement(
-  realm: TRealm,
-  statement: AST.Statement
-) {
-  realm.incrementStatsCounter('evaluateStatementCount');
-  return evaluate(realm, statement);
-}
+export const evaluateStatement = evaluate;
 
 export async function evaluateBlock(
   realm: TRealm,

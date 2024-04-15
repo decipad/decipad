@@ -14,7 +14,7 @@ import {
 import { getIdentifierString } from '../utils';
 import { getJSDateUnitAndMultiplier, sortTimeUnits } from '../date';
 import { getOfType } from '../parser/getOfType';
-import type { TRealm } from '../interpreter/types';
+import type { TRealm } from '../scopedRealm';
 
 const millisecondsInDay = 24 * 60 * 60 * 1000;
 

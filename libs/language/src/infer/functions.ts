@@ -13,14 +13,13 @@ import {
 import { callBuiltinFunctor } from '@decipad/language-builtins';
 import { inferExpression, inferStatement } from '.';
 import { getIdentifierString } from '../utils';
-import type { Context } from './context';
 import { logRetrievedName } from './context';
 import { isPrevious } from '../utils/isPrevious';
 import { getOfType } from '../parser/getOfType';
-import type { TRealm } from '../interpreter/types';
+import { withPush, type TRealm } from '../scopedRealm';
 
 export function inferFunctionDefinition(
-  ctx: Context,
+  realm: TRealm,
   statement: AST.FunctionDefinition
 ): Type {
   const [name, args] = statement.args;
@@ -30,40 +29,35 @@ export function inferFunctionDefinition(
     fName,
     args.args.map((a) => a.args[0]),
     getOfType('block', statement.args[2]),
-    ctx.stack.depth
+    realm.depth
   );
 }
 
 export const internalInferFunction = async (
-  realm: TRealm,
+  _realm: TRealm,
   funcBody: AST.Block,
   argNames: string[],
-  args: Type[],
-  depth = 0
-) => {
-  const { inferContext: ctx } = realm;
-  return ctx.scopedToDepth(depth, async () =>
-    ctx.stack.withPush(async () => {
-      for (const [argDef, arg] of zip(argNames, args)) {
-        ctx.stack.set(argDef, arg);
-      }
+  args: Type[]
+) =>
+  withPush(_realm, async (realm) => {
+    const { inferContext: ctx } = realm;
+    for (const [argDef, arg] of zip(argNames, args)) {
+      ctx.stack.set(argDef, arg);
+    }
 
-      let returned;
-      for (const statement of funcBody.args) {
-        // eslint-disable-next-line no-await-in-loop
-        returned = await inferStatement(realm, statement);
-      }
+    let returned;
+    for (const statement of funcBody.args) {
+      // eslint-disable-next-line no-await-in-loop
+      returned = await inferStatement(realm, statement);
+    }
 
-      return getDefined(returned, 'panic: function did not return');
-    })
-  );
-};
+    return getDefined(returned, 'panic: function did not return');
+  });
 
 export const inferFunction = async (
   realm: TRealm,
   func: AST.FunctionDefinition,
-  givenArguments: Type[],
-  depth = 0
+  givenArguments: Type[]
 ): Promise<Type> => {
   const [fName, fArgs, fBody] = func.args;
   if (givenArguments.length !== fArgs.args.length) {
@@ -79,8 +73,7 @@ export const inferFunction = async (
     realm,
     fBody,
     fArgs.args.map((a) => getIdentifierString(a)),
-    givenArguments,
-    depth
+    givenArguments
   );
 };
 
@@ -127,8 +120,7 @@ const continueInferFunctionCall = async (
     return inferFunction(
       realm,
       getOfType('function-definition', functionDefinition),
-      givenArguments,
-      functionDefinition.inferredType?.functionScopeDepth ?? 0
+      givenArguments
     );
   } else {
     return callBuiltinFunctor(realm.utils, fName, givenArguments, fArgs);

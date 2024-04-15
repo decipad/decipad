@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 // eslint-disable-next-line no-restricted-imports
 import type { AST, ContextUtils } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
@@ -21,7 +22,7 @@ export class ScopedRealm implements TScopedRealm {
   stack: TStackFrame<Value.Value>;
   previousRow: Map<string | symbol, Value.Value> | undefined = undefined;
   inferContext: TScopedInferContext;
-  statementId?: string;
+  private _statementId?: string;
   expressionCache: ExpressionCache<Value.Value>;
 
   constructor(
@@ -77,6 +78,18 @@ export class ScopedRealm implements TScopedRealm {
       callFunctor: async (...args) => internalInferFunction(this, ...args),
     };
   }
+
+  get statementId(): string | undefined {
+    return this._statementId ?? this.parent?.statementId;
+  }
+
+  set statementId(id: string | undefined) {
+    this._statementId = id;
+  }
+
+  get depth() {
+    return this.parent ? this.parent.depth + 1 : 0;
+  }
 }
 
 const tableItemsToTable: StackNamespaceJoiner<Value.Value> = (tableItems) => {
@@ -93,4 +106,11 @@ const tableToTableItems: StackNamespaceSplitter<Value.Value> = (table) => {
     return zip(table.columnNames, table.columns);
   }
   return undefined;
+};
+
+export const withPush = <T>(
+  realm: TScopedRealm,
+  fn: (newRealm: TScopedRealm) => T
+): T => {
+  return fn(realm.push());
 };

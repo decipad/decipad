@@ -8,7 +8,7 @@ import pSeries from 'p-series';
 import { inferExpression } from '../infer';
 import { getIdentifierString } from '../utils';
 import { cleanInferred } from './cleanInferred';
-import type { TRealm } from '../interpreter/types';
+import { withPush, type TRealm } from '../scopedRealm';
 
 export const predicateSymbols = new Set(['rest', 'max', 'min']);
 
@@ -21,11 +21,11 @@ const isPredicate = (exp: AST.Expression): boolean => {
 
 const inferTieredDef = async (
   initialType: Type,
-  realm: TRealm,
+  _realm: TRealm,
   def: AST.TieredDef
-): Promise<Type> => {
-  const { inferContext: ctx } = realm;
-  return ctx.stack.withPush(async () => {
+): Promise<Type> =>
+  withPush(_realm, async (realm) => {
+    const { inferContext: ctx } = realm;
     ctx.stack.set('tier', initialType);
     ctx.stack.set('slice', initialType);
 
@@ -41,7 +41,6 @@ const inferTieredDef = async (
     }
     return cleanInferred(await inferExpression(realm, result));
   });
-};
 
 export const inferTiered = async (
   realm: TRealm,

@@ -10,7 +10,7 @@ import { evaluate } from '../interpreter';
 import { coerceTableColumnIndices } from './dimensionCoersion';
 import { requiresWholeColumn } from './requiresWholeColumn';
 import { isPrevious } from '../utils/isPrevious';
-import type { TRealm } from '../interpreter/types';
+import { withPush, type TRealm } from '../scopedRealm';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -69,12 +69,12 @@ export const evaluateTableColumn = async (
 };
 
 export const evaluateTableColumnIteratively = async (
-  realm: TRealm,
+  _realm: TRealm,
   otherColumns: Map<string, Value.ColumnLikeValue>,
   column: AST.Expression,
   rowCount: number
 ): Promise<Value.ColumnLikeValue> =>
-  realm.withPush(async () => {
+  withPush(_realm, async (realm) => {
     const cells = await mapWithPrevious(
       realm,
       otherColumns,

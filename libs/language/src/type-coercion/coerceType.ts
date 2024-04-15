@@ -6,7 +6,7 @@ import { serializeType, buildType as t } from '@decipad/language-types';
 import { singular } from '@decipad/language-utils';
 import { columnToTable } from './columnToTable';
 import { treeToTable } from './treeToTable';
-import type { TRealm } from '../interpreter/types';
+import type { TRealm } from '../scopedRealm';
 
 const normalizeTarget = (target: string) => singular(target.toLowerCase());
 

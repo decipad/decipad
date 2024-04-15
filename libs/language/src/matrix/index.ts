@@ -13,7 +13,7 @@ import {
 } from './assignMultidim';
 import { evaluateVariable, inferVariable } from './getVariable';
 import { inferMatchers, matchTargets, readSimpleMatchers } from './matcher';
-import type { TRealm } from '../interpreter/types';
+import type { TRealm } from '../scopedRealm';
 
 export async function inferMatrixRef(
   realm: TRealm,
@@ -44,7 +44,7 @@ export async function evaluateMatrixRef(
 
   // variable[dimname == needle]
   const variable = evaluateVariable(realm, getIdentifierString(varName));
-  const [, matches] = await matchTargets(realm.inferContext, realm, matchers);
+  const [, matches] = await matchTargets(realm, matchers);
 
   // Let's run the matcher against every item in Column
   return valueTransforms.applyFilterMap(variable, matches);
@@ -88,7 +88,7 @@ export async function inferMatrixAssign(
     ).mapType(async (newMatrix: Type) => dimension.sameAs(newMatrix));
   }
 
-  context.stack.set(varName, newMatrix, context.statementId);
+  context.stack.set(varName, newMatrix, realm.statementId);
   return newMatrix;
 }
 

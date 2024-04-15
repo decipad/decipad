@@ -7,15 +7,14 @@ import {
   Value,
   RuntimeError,
 } from '@decipad/language-types';
-import { type Context } from '..';
 import { getIdentifierString } from '../utils';
-import type { TRealm } from '../interpreter/types';
+import type { ScopedInferContext, TRealm } from '../scopedRealm';
 
 export const getIndexName = (type: Type) =>
   type.indexedBy ?? type.indexName ?? null;
 
 export const inferVariable = async (
-  context: Context,
+  context: ScopedInferContext,
   varName: RefLike,
   expectedDim?: string | null
 ) => {

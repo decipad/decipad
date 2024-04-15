@@ -1,7 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
 import type { AST, Type, Value } from '@decipad/language-types';
 import { directives } from './directives';
-import type { TRealm } from '../interpreter/types';
+import type { TRealm } from '../scopedRealm';
 
 export const expandDirectiveToType = async (
   realm: TRealm,

@@ -8,7 +8,7 @@ import {
   Value,
   buildType as t,
 } from '@decipad/language-types';
-import type { TRealm } from '../interpreter/types';
+import type { TRealm } from '../scopedRealm';
 
 const getColumnDimensionTypes = (
   realm: TRealm,

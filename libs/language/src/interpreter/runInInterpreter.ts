@@ -6,18 +6,19 @@ import { materializeOneResult } from '@decipad/language-types';
 import pSeries from 'p-series';
 import { block } from '../utils';
 import { inferProgram } from '../infer';
-import { Realm } from './Realm';
 import { evaluate } from './evaluate';
 import { evaluateTargets } from './selective';
+import type { TRealm } from '../scopedRealm';
+import { ScopedRealm } from '../scopedRealm/ScopedRealm';
 // TODO replace these with the ones in src/run, or move them there
 
 export const run = async (
   program: AST.Block[],
   desiredTargets: Array<string | number | [number, number]>,
-  realm?: Realm,
+  realm?: TRealm,
   doNotMaterialiseResults?: boolean
 ): Promise<Result.OneResult[]> => {
-  realm = realm ?? new Realm(await inferProgram(program));
+  realm = realm ?? new ScopedRealm(undefined, await inferProgram(program));
 
   return pSeries(
     (await evaluateTargets(program, desiredTargets, realm)).map(
@@ -29,15 +30,16 @@ export const run = async (
   );
 };
 
-export const runOne = async (statement: AST.Statement, realm?: Realm) => {
-  realm = realm ?? new Realm(await inferProgram([block(statement)]));
+export const runOne = async (statement: AST.Statement, realm?: TRealm) => {
+  realm =
+    realm ?? new ScopedRealm(undefined, await inferProgram([block(statement)]));
 
   const value = await evaluate(realm, statement);
   return value.getData();
 };
 
-export const runBlock = async (block: AST.Block, realm?: Realm) => {
-  realm = realm ?? new Realm(await inferProgram([block]));
+export const runBlock = async (block: AST.Block, realm?: TRealm) => {
+  realm = realm ?? new ScopedRealm(undefined, await inferProgram([block]));
 
   let last;
   for (const stmt of block.args) {

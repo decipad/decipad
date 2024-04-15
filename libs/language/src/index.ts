@@ -24,17 +24,15 @@ export {
   inferExpression,
   inferProgram,
   inferStatement,
-  makeContext,
   initialInferStats,
 } from './infer';
-export type { Context, ContextStats } from './infer';
 export { tableValueToTableResultValue } from './value';
 export {
   evaluateStatement,
-  Realm,
   runBlock,
   initialInterpreterStats,
 } from './interpreter';
+export * from './scopedRealm';
 export type { InterpreterStats } from './interpreter';
 export {
   parse,
@@ -47,7 +45,6 @@ export {
   SyntaxError,
 } from './parser';
 export { prettyPrintAST } from './parser/utils';
-export { previousRefSymbols } from './previous-ref';
 export { serializeResult } from './result';
 export { validateResult } from './validateResult';
 export * from './run';

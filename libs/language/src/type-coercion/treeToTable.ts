@@ -7,7 +7,7 @@ import {
   Value,
   buildType as t,
 } from '@decipad/language-types';
-import type { TRealm } from '../interpreter/types';
+import type { TRealm } from '../scopedRealm';
 
 const treeToTableType = (_realm: TRealm, source: Type): Type => {
   const columnTypes = getDefined(source.tree);

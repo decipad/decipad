@@ -1,7 +1,7 @@
 import type { PromiseOrType } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import type { AST, Type, Value } from '@decipad/language-types';
-import type { TRealm } from '../interpreter/types';
+import type { TRealm } from '../scopedRealm';
 
 /**
  * Macros are for new language features that don't deserve their own AST node.

@@ -2,18 +2,17 @@ import { getDefined, produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import type { AST, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { InferError, buildType as t } from '@decipad/language-types';
+import { InferError, Value, buildType as t } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import type { FullBuiltinSpec } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
 import { operators } from '@decipad/language-builtins';
 import { getIdentifierString, walkAst, mutateAst } from '../utils';
 import { inferExpression, linkToAST } from '../infer';
-import { pushTableContext } from '../infer/context';
 import { coerceTableColumnTypeIndices } from './dimensionCoersion';
 import { sortType } from '../infer/sortType';
 import { fakeFunctionCall, requiresWholeColumn } from './requiresWholeColumn';
-import type { TRealm } from '../interpreter/types';
+import { withPush, type TRealm } from '../scopedRealm';
 
 export const inferTable = async (realm: TRealm, table: AST.Table) => {
   const { inferContext: ctx } = realm;
@@ -24,13 +23,14 @@ export const inferTable = async (realm: TRealm, table: AST.Table) => {
     return t.impossible(InferError.duplicatedName(tableName));
   }
 
-  const tableType = await pushTableContext(ctx, tableName, async () => {
-    ctx.stack.createNamespace(tableName);
+  ctx.stack.createNamespace(tableName);
+  const type = await withPush(realm, async (tableRealm) => {
+    tableRealm.stack.set('first', Value.Scalar.fromValue(true));
 
     for (const tableItem of table.args.slice(1)) {
       if (tableItem.type === 'table-column') {
         // eslint-disable-next-line no-await-in-loop
-        await inferTableColumn(realm, {
+        await inferTableColumn(tableRealm, {
           tableName,
           columnAst: tableItem,
           columnName: getIdentifierString(tableItem.args[0]),
@@ -40,16 +40,18 @@ export const inferTable = async (realm: TRealm, table: AST.Table) => {
       }
     }
 
-    return sortType(getDefined(ctx.stack.get(tableName)));
+    const tableType = sortType(
+      getDefined(tableRealm.inferContext.stack.get(tableName))
+    );
+
+    return produce(tableType, (type) => {
+      [, type.rowCount] = tableDef.args;
+    });
   });
 
-  const tableFinalType = produce(tableType, (type) => {
-    [, type.rowCount] = tableDef.args;
-  });
+  realm.inferContext.stack.set(tableName, type);
 
-  ctx.stack.set(tableName, tableFinalType);
-
-  return tableFinalType;
+  return type;
 };
 
 const fixColumnExp = (
@@ -139,13 +141,13 @@ export async function inferTableColumn(
   const _exp: AST.Expression =
     columnAst.type === 'table-column' ? columnAst.args[1] : columnAst.args[2];
 
-  let type = await pushTableContext(ctx, tableName, async () => {
+  let type = await withPush(realm, async (columnRealm) => {
     const exp = fixColumnExp(_exp, tableName, otherColumns);
     if (refersToOtherColumnsByName(exp, otherColumns)) {
-      return inferTableColumnPerCell(realm, otherColumns, exp);
+      return inferTableColumnPerCell(columnRealm, otherColumns, exp);
     } else {
       return coerceTableColumnTypeIndices(
-        await inferExpression(realm, exp),
+        await inferExpression(columnRealm, exp),
         tableName
       );
     }
@@ -168,11 +170,7 @@ export async function inferTableColumn(
 
   linkToAST(columnAst, type);
 
-  ctx.stack.setNamespaced([tableName, columnName], type, ctx.statementId);
-
-  if (type.errorCause) {
-    return type;
-  }
+  ctx.stack.setNamespaced([tableName, columnName], type, realm.statementId);
 
   return type;
 }

@@ -4,7 +4,7 @@ import type { AST, Value } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { RuntimeError } from '@decipad/language-types';
 import { evaluate } from '../interpreter';
-import type { TRealm } from '../interpreter/types';
+import type { TRealm } from '../scopedRealm';
 
 const evaluateMatchDef = async (
   realm: TRealm,
