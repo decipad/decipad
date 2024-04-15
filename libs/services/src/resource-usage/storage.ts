@@ -59,7 +59,9 @@ export class StorageTracker
       throw paymentRequired('Reached limit on storage');
     }
 
-    await upsertResourceUsage(key, consumption);
+    const currentStorage = await this.getUsage(workspaceId);
+
+    await upsertResourceUsage(key, Math.max(0, currentStorage - consumption));
   }
 
   async updateWorkspaceAndUser(props: {
