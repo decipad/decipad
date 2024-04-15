@@ -269,19 +269,14 @@ export const inferExpression = linkingToAST(
         return inferTiered(realm, expr);
       case 'function-definition': {
         const [fName] = expr.args;
+        const functionName = getIdentifierString(fName);
         const functionType = inferFunctionDefinition(realm, expr).inNode(expr);
         console.log(
-          `inferred functionType for function named "${getIdentifierString(
-            fName
-          )}"`,
+          `inferred functionType for function named "${functionName}" at depth ${realm.depth}`,
           functionType
         );
 
-        ctx.stack.set(
-          getIdentifierString(fName),
-          functionType,
-          realm.statementId
-        );
+        ctx.stack.set(functionName, functionType, realm.statementId);
         return functionType;
       }
     }

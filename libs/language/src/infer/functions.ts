@@ -16,7 +16,7 @@ import { getIdentifierString } from '../utils';
 import { logRetrievedName } from './context';
 import { isPrevious } from '../utils/isPrevious';
 import { getOfType } from '../parser/getOfType';
-import { withPush, type TRealm } from '../scopedRealm';
+import { scopedToDepthAndWithPush, type TRealm } from '../scopedRealm';
 
 export function inferFunctionDefinition(
   realm: TRealm,
@@ -25,21 +25,23 @@ export function inferFunctionDefinition(
   const [name, args] = statement.args;
   const fName = getIdentifierString(name);
 
-  return t.functionPlaceholder(
+  const functionType = t.functionPlaceholder(
     fName,
     args.args.map((a) => a.args[0]),
     getOfType('block', statement.args[2]),
     realm.depth
   );
+  return functionType;
 }
 
 export const internalInferFunction = async (
   _realm: TRealm,
   funcBody: AST.Block,
   argNames: string[],
-  args: Type[]
+  args: Type[],
+  depth = 0
 ) =>
-  withPush(_realm, async (realm) => {
+  scopedToDepthAndWithPush(_realm, depth, async (realm) => {
     const { inferContext: ctx } = realm;
     for (const [argDef, arg] of zip(argNames, args)) {
       ctx.stack.set(argDef, arg);
@@ -57,7 +59,8 @@ export const internalInferFunction = async (
 export const inferFunction = async (
   realm: TRealm,
   func: AST.FunctionDefinition,
-  givenArguments: Type[]
+  givenArguments: Type[],
+  depth = 0
 ): Promise<Type> => {
   const [fName, fArgs, fBody] = func.args;
   if (givenArguments.length !== fArgs.args.length) {
@@ -73,7 +76,8 @@ export const inferFunction = async (
     realm,
     fBody,
     fArgs.args.map((a) => getIdentifierString(a)),
-    givenArguments
+    givenArguments,
+    depth
   );
 };
 
@@ -120,7 +124,8 @@ const continueInferFunctionCall = async (
     return inferFunction(
       realm,
       getOfType('function-definition', functionDefinition),
-      givenArguments
+      givenArguments,
+      functionDefinition.inferredType?.functionScopeDepth ?? 0
     );
   } else {
     return callBuiltinFunctor(realm.utils, fName, givenArguments, fArgs);
@@ -142,9 +147,9 @@ const guardFunctionCallInfer = (
       t.impossible(InferError.formulaCannotCallItself(fName))
     );
   }
-  ctx.onGoingFunctionCalls.add(fName);
+  ctx.addOngoingFunctionCall(fName);
   return continueInferFunctionCall(realm, expr).finally(() => {
-    ctx.onGoingFunctionCalls.delete(fName);
+    ctx.removeOngoingFunctionCall(fName);
   });
 };
 

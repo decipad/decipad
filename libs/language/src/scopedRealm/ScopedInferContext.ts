@@ -114,11 +114,23 @@ export class ScopedInferContext implements TScopedInferContext {
     this._usedNames = names;
   }
 
+  addUsedName(name: [string, string]): void {
+    this._usedNames = [...(this._usedNames ?? []), name];
+  }
+
   get onGoingFunctionCalls() {
     return new Set([
       ...(this.parent?.onGoingFunctionCalls ?? []),
       ...this._onGoingFunctionCalls,
     ]);
+  }
+
+  addOngoingFunctionCall(name: string): void {
+    this._onGoingFunctionCalls.add(name);
+  }
+
+  removeOngoingFunctionCall(name: string): void {
+    this._onGoingFunctionCalls.delete(name);
   }
 
   push(): TScopedInferContext {

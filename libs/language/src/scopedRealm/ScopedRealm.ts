@@ -17,7 +17,7 @@ import { functionCallValue } from '../interpreter/functionCallValue';
 import { internalInferFunction } from '../infer/functions';
 
 export class ScopedRealm implements TScopedRealm {
-  private parent?: TScopedRealm;
+  parent?: TScopedRealm;
 
   stack: TStackFrame<Value.Value>;
   previousRow: Map<string | symbol, Value.Value> | undefined = undefined;
@@ -113,4 +113,23 @@ export const withPush = <T>(
   fn: (newRealm: TScopedRealm) => T
 ): T => {
   return fn(realm.push());
+};
+
+export const scopedToDepth = (
+  _realm: TScopedRealm,
+  depth: number
+): TScopedRealm => {
+  let realm = _realm;
+  while (realm.depth > depth && realm.parent) {
+    realm = realm.parent;
+  }
+  return realm;
+};
+
+export const scopedToDepthAndWithPush = <T>(
+  realm: TScopedRealm,
+  depth: number,
+  fn: (newRealm: TScopedRealm) => T
+) => {
+  return fn(scopedToDepth(realm, depth).push());
 };

@@ -61,7 +61,7 @@ export { buildResult } from './utils/buildResult';
 export { materializeResult } from './utils/materializeResult';
 export * from './simpleValues';
 
-export type ExternalDataMap = Map<string, Result.Result>;
+export type ExternalDataMap = ReadonlyMap<string, Result.Result>;
 
 export interface AutocompleteName {
   kind: 'function' | 'variable' | 'column';

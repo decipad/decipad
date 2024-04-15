@@ -74,9 +74,8 @@ describe('function inference', () => {
       c('Func', l('string'))
     );
 
-    const ctx = makeInferContext();
     expect(
-      await inferBlock(funcs, new ScopedRealm(undefined, ctx))
+      await inferBlock(funcs, new ScopedRealm(undefined, makeInferContext()))
     ).toMatchObject({
       type: 'number',
       unit: U('OtherFunctionsArgument', { known: false }),

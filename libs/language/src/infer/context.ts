@@ -6,6 +6,6 @@ export const logRetrievedName = (
 ) => {
   const nsName = typeof name === 'string' ? (['', name] as const) : name;
   if (ctx.usedNames && ctx.stack.isNameGlobal(nsName)) {
-    ctx.usedNames.push(nsName);
+    ctx.addUsedName(nsName);
   }
 };
