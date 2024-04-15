@@ -42,6 +42,7 @@ const plugins = [
   }),
   tsconfigPaths(),
   VitePWA({
+    filename: 'service-worker.js',
     registerType: null,
     injectRegister: 'inline',
     workbox: {

@@ -23,6 +23,8 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
         clearInterval(updateInterval.current);
       }
       updateInterval.current = setInterval(() => {
+        // eslint-disable-next-line no-console
+        console.log('SW: Checking for updates');
         r.update();
       }, updateIntervalMS);
     },
@@ -46,6 +48,8 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
 
   useEffect(() => {
     if (needRefresh) {
+      // eslint-disable-next-line no-console
+      console.log('SW: needs refresh');
       toast(
         <UpdatePrompt
           // eslint-disable-next-line react-hooks/rules-of-hooks
