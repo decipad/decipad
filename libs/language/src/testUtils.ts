@@ -2,7 +2,7 @@ import stringify from 'json-stringify-safe';
 import pTime from 'p-time';
 import DeciNumber, { N } from '@decipad/number';
 import type { AnyMapping } from '@decipad/utils';
-import { getDefined, zip, produce } from '@decipad/utils';
+import { getDefined, zip, produce, anyMappingToMap } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import {
   type AST,
@@ -15,26 +15,28 @@ import {
   serializeType,
   buildType as t,
 } from '@decipad/language-types';
-import { parseBlockOrThrow } from '.';
-import { inferBlock, inferProgram, makeContext } from './infer';
-import { Realm, run } from './interpreter';
+import { ScopedRealm, makeInferContext, parseBlockOrThrow } from '.';
+import { inferBlock, inferProgram } from './infer';
 import { getErrSpec } from './type/getErrorSpec';
 import type { FromJSArg } from '../../language-types/src/Value';
 import { fromJS, getColumnLike } from '../../language-types/src/Value';
+import { run } from './interpreter';
 
 export const runAST = async (
   block: AST.Block,
   { externalData }: { externalData?: AnyMapping<Result.Result> } = {}
 ) => {
-  const ctx = makeContext({ externalData });
-  const realm = new Realm(ctx);
+  const ctx = makeInferContext({
+    externalData: anyMappingToMap(externalData ?? {}),
+  });
+  const realm = new ScopedRealm(undefined, ctx);
 
   const inferResult = await inferBlock(block, realm);
 
   const erroredType = inferResult.errorCause != null ? inferResult : null;
   expect(erroredType).toEqual(null);
 
-  const [value] = await run([block], [0], new Realm(ctx));
+  const [value] = await run([block], [0], new ScopedRealm(undefined, ctx));
 
   return {
     value: await materializeOneResult(value),

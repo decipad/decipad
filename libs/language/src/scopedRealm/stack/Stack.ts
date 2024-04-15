@@ -247,10 +247,10 @@ export const createStack = <T>(
   initialGlobalScope: AnyReadonlyMapping<T> | undefined,
   namespaceJoiner: StackNamespaceJoiner<T>,
   namespaceSplitter: StackNamespaceSplitter<T>,
-  namespaceRetriever:
+  namespaceRetriever?:
     | StackNamespaceRetrieverHackForTypesystemTables<T>
     | undefined,
-  parentStack: TStackFrame<T> | undefined
+  parentStack?: TStackFrame<T> | undefined
 ): StackFrame<T> =>
   new StackFrame(
     parentStack,

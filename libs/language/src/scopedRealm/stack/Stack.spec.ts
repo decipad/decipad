@@ -1,4 +1,5 @@
 import stringify from 'json-stringify-safe';
+import type { TStackFrame } from './index';
 import { createStack } from './index';
 import type { StackFrame } from './Stack';
 
@@ -119,7 +120,7 @@ it('can expand an empty namespace', () => {
 });
 
 describe('scope modifiers', () => {
-  const getHas = (stackFrame: StackFrame<string>, name: string) => {
+  const getHas = (stackFrame: TStackFrame<string>, name: string) => {
     const has = stackFrame.has(name);
     const val = stackFrame.get(name);
 
