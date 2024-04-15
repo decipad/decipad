@@ -6,6 +6,7 @@ export async function deleteAttachments(padRecord: PadRecord): Promise<void> {
   const data = await tables();
 
   if (padRecord.workspace_id == null) {
+    // eslint-disable-next-line no-console
     console.error('Pad does not belong to a workspace');
     return;
   }
