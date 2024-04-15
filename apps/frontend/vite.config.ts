@@ -43,10 +43,11 @@ const plugins = [
   tsconfigPaths(),
   VitePWA({
     filename: 'service-worker.js',
-    registerType: null,
+    registerType: 'prompt',
     injectRegister: 'inline',
     workbox: {
       skipWaiting: true,
+      clientsClaim: true,
       globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       navigateFallbackDenylist: [/^\/api/, /^\/graphql/],
     },
