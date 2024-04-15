@@ -30,7 +30,9 @@ export async function deleteAttachments(padRecord: PadRecord): Promise<void> {
     storageUsed += attachment.filesize;
   }
 
-  await data.fileattachments.batchDelete(attachmentIds);
+  await data.fileattachments.batchDelete(
+    attachmentIds.map((i) => ({ id: i.id }))
+  );
 
   await Promise.all(
     attachmentIds.map((item) =>

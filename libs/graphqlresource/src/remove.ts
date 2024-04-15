@@ -39,7 +39,7 @@ export function remove<
     );
 
     if (resourceType.afterDeletion != null) {
-      resourceType.afterDeletion(record);
+      await resourceType.afterDeletion(record);
     }
 
     return true;

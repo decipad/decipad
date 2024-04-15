@@ -291,21 +291,9 @@ test('Storage Usage', (ctx) => {
   it('removes all attachments if the pad is deleted', async () => {
     const data = await tables();
 
-    await data.fileattachments.create({
-      filesize: 3000,
-      user_id: 'user_id',
-      resource_uri: `/pads/${pad.id}`,
-      user_filename: 'my_image',
-      filename: 'my_image',
-      filetype: 'image/png',
-      id: 'third-attachment',
-    });
-
-    await storage.updateWorkspaceAndUser({
-      workspaceId: workspace.id,
-      padId: pad.id,
-      usage: { type: 'files', consumption: 3000 },
-    });
+    await expect(storage.getUsage(workspace.id)).resolves.toEqual(
+      5000 / 1_000_000
+    );
 
     const client = ctx.graphql.withAuth(await ctx.auth());
     await ensureGraphqlResponseIsErrorFree(
