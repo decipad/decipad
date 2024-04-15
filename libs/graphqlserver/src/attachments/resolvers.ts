@@ -208,7 +208,7 @@ const resolvers: Resolvers = {
         userId: context.user?.id,
         padId: pad?.id,
         usage: {
-          type: attachment.filetype === 'image/png' ? 'images' : 'files',
+          type: 'files',
           consumption: -attachment.filesize,
         },
       });
