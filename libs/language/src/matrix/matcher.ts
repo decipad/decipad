@@ -15,11 +15,11 @@ import { getIdentifierString } from '../utils';
 import { evaluateVariable, getIndexName } from './getVariable';
 import { generatorOfPromisesToGenerator } from '../../../generator-utils/src/generatorOfPromisesToGenerator';
 import { getOfType } from '../parser/getOfType';
-import type { ScopedInferContext, TRealm } from '../scopedRealm';
+import type { TRealm, TScopedInferContext } from '../scopedRealm';
 
 /** Read inside the square brackets */
 export const readSimpleMatchers = (
-  ctx: ScopedInferContext,
+  ctx: TScopedInferContext,
   matcher: AST.Expression
 ) => {
   if (matcher.type === 'ref') {

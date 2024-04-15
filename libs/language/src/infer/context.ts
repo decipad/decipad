@@ -1,7 +1,7 @@
-import type { ScopedInferContext } from '../scopedRealm/ScopedInferContext';
+import type { TScopedInferContext } from '../scopedRealm';
 
 export const logRetrievedName = (
-  ctx: ScopedInferContext,
+  ctx: TScopedInferContext,
   name: string | readonly [string, string]
 ) => {
   const nsName = typeof name === 'string' ? (['', name] as const) : name;

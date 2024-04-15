@@ -1073,7 +1073,6 @@ describe('name usage tracking', () => {
   const track = async (source: string) => {
     const ctx = makeInferContext();
     const realm = new ScopedRealm(undefined, ctx);
-    ctx.usedNames = [];
 
     const program = parseBlockOrThrow(source);
     await inferBlock(program, realm);
