@@ -7,6 +7,7 @@ import {
   snapshot,
   getStoredSnapshot,
   canPublicDuplicatePad,
+  getPadAttachmentSize,
 } from '@decipad/services/notebooks';
 import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
@@ -196,6 +197,18 @@ export const duplicatePad: MutationResolvers['duplicatePad'] = async (
 
   if (!isUserAllowedToDuplicate) {
     throw Boom.forbidden('You cannot duplicate this pad');
+  }
+
+  const padStorage = await getPadAttachmentSize(previousPad.id);
+  const [usage, limit] = await Promise.all([
+    resourceusage.storage.getUsage(workspaceId),
+    resourceusage.storage.getLimit(workspaceId),
+  ]);
+
+  if (usage + padStorage > limit) {
+    throw Boom.forbidden(
+      'The attachments are too big to duplicate, free up some storage.'
+    );
   }
 
   const [doc, name] = await getNotebookContent(user.id, id);
