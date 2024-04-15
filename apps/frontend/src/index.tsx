@@ -13,6 +13,7 @@ import AppLoader from './AppLoader';
 import { requiresHydration } from './utils/requiresHydration';
 import { loadCrucialDependencies } from './loadCrucialDependencies';
 import { Buffer } from 'buffer';
+// import { registerSW } from 'virtual:pwa-register';
 
 suppressWarnings();
 
@@ -38,6 +39,15 @@ const cache = createCache({ key: 'deci' });
 type WindowWithSession = typeof window & {
   __SESSION__?: Session;
 };
+
+// const updateSW = registerSW({
+//   onNeedRefresh() {
+//     debugger;
+//   },
+//   onOfflineReady() {
+//     debugger;
+//   },
+// });
 
 const container = document.getElementById('root');
 if (container) {

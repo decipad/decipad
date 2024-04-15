@@ -42,21 +42,22 @@ const plugins = [
   }),
   tsconfigPaths(),
   VitePWA({
-    filename: 'service-worker.js',
+    // filename: 'service-worker.js',
     registerType: 'prompt',
-    injectRegister: null,
     workbox: {
       globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       navigateFallbackDenylist: [/^\/api/, /^\/graphql/],
     },
     devOptions: {
-      enabled: process.env.NODE_ENV !== 'production',
+      enabled: true,
       /* when using generateSW the PWA plugin will switch to classic */
-      type: 'module',
-      navigateFallback: 'index.html',
+      // type: 'module',
+      // navigateFallback: 'index.html',
     },
   }),
 ];
+
+// todo: add the manifest!
 
 if (process.env.SENTRY_AUTH_TOKEN) {
   plugins.push(
