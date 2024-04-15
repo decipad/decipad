@@ -97,11 +97,15 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
           toast.warning(
             "You've reached your storage limit. Upgrade to get more."
           );
+          setUploading(false);
+          setUploadProgress(0);
           return;
         }
 
         if (response.status >= 400) {
           toast.warning('There was an error uploading your file');
+          setUploading(false);
+          setUploadProgress(0);
           return;
         }
         const url = response.data;
