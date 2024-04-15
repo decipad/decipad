@@ -52,7 +52,10 @@ const plugins = [
       navigateFallbackDenylist: [/^\/api/, /^\/graphql/],
     },
     devOptions: {
-      enabled: true,
+      enabled: process.env.NODE_ENV !== 'production',
+      /* when using generateSW the PWA plugin will switch to classic */
+      type: 'module',
+      navigateFallback: 'index.html',
     },
   }),
 ];
