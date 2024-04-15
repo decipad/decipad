@@ -1,18 +1,16 @@
 // eslint-disable-next-line no-restricted-imports
-import type { AST, ContextUtils, Value } from '@decipad/language-types';
+import type { AST, ContextUtils } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { Value } from '@decipad/language-types';
 import { zip, getDefined } from '@decipad/utils';
 import type {
   StackNamespaceJoiner,
   StackNamespaceSplitter,
-  Stack,
+  TStackFrame,
 } from './stack';
 import { createStack } from './stack';
 import { ExpressionCache } from '../expression-cache';
-import type {
-  TScopedContext,
-  TScopedRealm,
-  TScopedInferContext,
-} from './types';
+import type { TScopedRealm, TScopedInferContext } from './types';
 import { simpleExpressionEvaluate } from '../interpreter/simpleExpressionEvaluate';
 import { functionCallValue } from '../interpreter/functionCallValue';
 import { internalInferFunction } from '../infer/functions';
@@ -20,16 +18,16 @@ import { internalInferFunction } from '../infer/functions';
 export class ScopedRealm implements TScopedRealm {
   private parent?: TScopedRealm;
 
-  stack: Stack<Value.Value>;
+  stack: TStackFrame<Value.Value>;
   previousRow: Map<string | symbol, Value.Value> | undefined = undefined;
-  inferContext: TScopedContext;
+  inferContext: TScopedInferContext;
   statementId?: string;
   expressionCache: ExpressionCache<Value.Value>;
 
-  withPush(): TScopedRealm;
-  clearCacheForSymbols(symbols: string[]): void;
-
-  constructor(parent?: TScopedRealm, inferContext: TScopedInferContext) {
+  constructor(
+    parent: TScopedRealm | undefined,
+    inferContext: TScopedInferContext
+  ) {
     this.parent = parent;
     this.inferContext = inferContext;
     this.expressionCache = new ExpressionCache<Value.Value>(
@@ -38,7 +36,9 @@ export class ScopedRealm implements TScopedRealm {
     this.stack = createStack<Value.Value>(
       undefined,
       tableItemsToTable,
-      tableToTableItems
+      tableToTableItems,
+      undefined,
+      parent?.stack
     );
   }
 
@@ -57,8 +57,12 @@ export class ScopedRealm implements TScopedRealm {
     );
   }
 
-  withPush(): TScopedRealm {
-    return new ScopedRealm(this, this.inferContext.withPush());
+  push(): TScopedRealm {
+    return new ScopedRealm(this, this.inferContext.push());
+  }
+
+  clearCacheForSymbols(symbols: string[]): void {
+    this.expressionCache.clearCacheResultsForSymbols(symbols);
   }
 
   get utils(): ContextUtils {

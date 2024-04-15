@@ -8,7 +8,7 @@ import type {
 } from './types';
 
 export class StackFrame<T> implements TStackFrame<T> {
-  private parent?: StackFrame<T>;
+  private parent?: TStackFrame<T>;
   private bindings: Map<string, Map<string, T>>;
   private namespaceJoiner: StackNamespaceJoiner<T>;
   private namespaceSplitter: StackNamespaceSplitter<T>;
@@ -17,7 +17,7 @@ export class StackFrame<T> implements TStackFrame<T> {
   private idMap = new Map<string, readonly [string, string]>();
 
   constructor(
-    parent: StackFrame<T> | undefined,
+    parent: TStackFrame<T> | undefined,
     initialBindings: AnyReadonlyMapping<T> | undefined,
     namespaceJoiner: StackNamespaceJoiner<T>,
     namespaceSplitter: StackNamespaceSplitter<T>,
@@ -32,7 +32,7 @@ export class StackFrame<T> implements TStackFrame<T> {
     this.namespaceRetriever = namespaceRetriever;
   }
 
-  private *getVisibleScopes(): Generator<Map<string, Map<string, T>>> {
+  *getVisibleScopes(): Generator<Map<string, Map<string, T>>> {
     yield this.bindings;
     if (this.parent) {
       yield* this.parent.getVisibleScopes();
@@ -176,7 +176,7 @@ export class StackFrame<T> implements TStackFrame<T> {
     name: string
   ]) {
     return (
-      (ns == '' && this.bindings.has(name)) ||
+      (ns === '' && this.bindings.has(name)) ||
       (this.bindings.get(ns)?.has(name) ?? false)
     );
   }
@@ -232,7 +232,7 @@ export class StackFrame<T> implements TStackFrame<T> {
     }
   }
 
-  push(): StackFrame<T> {
+  push(): TStackFrame<T> {
     return new StackFrame(
       this,
       undefined,
@@ -247,10 +247,13 @@ export const createStack = <T>(
   initialGlobalScope: AnyReadonlyMapping<T> | undefined,
   namespaceJoiner: StackNamespaceJoiner<T>,
   namespaceSplitter: StackNamespaceSplitter<T>,
-  namespaceRetriever?: StackNamespaceRetrieverHackForTypesystemTables<T>
+  namespaceRetriever:
+    | StackNamespaceRetrieverHackForTypesystemTables<T>
+    | undefined,
+  parentStack: TStackFrame<T> | undefined
 ): StackFrame<T> =>
   new StackFrame(
-    undefined,
+    parentStack,
     initialGlobalScope,
     namespaceJoiner,
     namespaceSplitter,

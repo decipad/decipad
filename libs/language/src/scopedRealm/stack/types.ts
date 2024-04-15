@@ -55,4 +55,6 @@ export interface TStackFrame<T> {
   ]): void;
 
   push(): TStackFrame<T>;
+
+  getVisibleScopes(): Generator<Map<string, Map<string, T>>>;
 }
