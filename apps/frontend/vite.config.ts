@@ -44,7 +44,7 @@ const plugins = [
   VitePWA({
     filename: 'service-worker.js',
     registerType: 'prompt',
-    injectRegister: 'inline',
+    injectRegister: null,
     workbox: {
       skipWaiting: true,
       clientsClaim: true,
