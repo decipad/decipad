@@ -19,6 +19,7 @@ import type {
   TabElement,
   TitleElement,
 } from '@decipad/editor-types';
+import { ensureGraphqlResponseIsErrorFree } from './utils/ensureGraphqlResponseIsErrorFree';
 
 jest.retryTimes(0);
 
@@ -285,5 +286,45 @@ test('Storage Usage', (ctx) => {
       id: 'first-attachment',
     });
     expect(firstAttachment).toBeUndefined();
+  });
+
+  it('removes all attachments if the pad is deleted', async () => {
+    const data = await tables();
+
+    await data.fileattachments.create({
+      filesize: 3000,
+      user_id: 'user_id',
+      resource_uri: `/pads/${pad.id}`,
+      user_filename: 'my_image',
+      filename: 'my_image',
+      filetype: 'image/png',
+      id: 'third-attachment',
+    });
+
+    await storage.updateWorkspaceAndUser({
+      workspaceId: workspace.id,
+      padId: pad.id,
+      usage: { type: 'files', consumption: 3000 },
+    });
+
+    const client = ctx.graphql.withAuth(await ctx.auth());
+    await ensureGraphqlResponseIsErrorFree(
+      client.mutate({
+        mutation: ctx.gql`
+          mutation {
+            removePad(
+              id: "${pad.id}"
+            )
+          }
+        `,
+      })
+    );
+
+    await expect(storage.getUsage(workspace.id)).resolves.toEqual(0);
+
+    const attachment = await data.fileattachments.get({
+      id: 'third-attachment ',
+    });
+    expect(attachment).toBeUndefined();
   });
 });
