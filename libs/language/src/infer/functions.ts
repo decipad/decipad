@@ -107,7 +107,14 @@ const continueInferFunctionCall = async (
 
   logRetrievedName(ctx, fName);
 
-  const functionDefinition = ctx.stack.get(fName)?.node;
+  const functionType = ctx.stack.get(fName);
+  if (!functionType) {
+    console.log(
+      `functionType for function named "${fName}" does not exist`,
+      ctx.stack
+    );
+  }
+  const functionDefinition = functionType?.node;
 
   if (!functionDefinition) {
     console.log(

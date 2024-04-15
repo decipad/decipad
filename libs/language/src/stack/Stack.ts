@@ -22,10 +22,11 @@ export class StackImpl<T> {
   private globalScope: Map<string, Map<string, T>>;
 
   /** Non-call scopes that can be pushed and popped. Used within tables for storing column names */
-  private temporaryScopes: Map<string, Map<string, T>>[];
+  private allTemporaryScopes: Map<string, Map<string, T>>[];
   private namespaceJoiner: StackNamespaceJoiner<T>;
   private namespaceSplitter: StackNamespaceSplitter<T>;
   private namespaceRetriever: StackNamespaceRetrieverHackForTypesystemTables<T>;
+  depth: number;
 
   private idMap = new Map<string, readonly [string, string]>();
 
@@ -34,15 +35,21 @@ export class StackImpl<T> {
     namespaceJoiner: StackNamespaceJoiner<T>,
     namespaceSplitter: StackNamespaceSplitter<T>,
     namespaceRetriever: StackNamespaceRetrieverHackForTypesystemTables<T> = identity,
-    temporaryScopes: Map<string, Map<string, T>>[] = []
+    temporaryScopes: Map<string, Map<string, T>>[] = [],
+    depth = temporaryScopes.length
   ) {
     this.globalScope = new Map([
       ['', anyMappingToMap(initialGlobalScope ?? new Map())],
     ]);
-    this.temporaryScopes = temporaryScopes;
+    this.allTemporaryScopes = temporaryScopes;
     this.namespaceJoiner = namespaceJoiner;
     this.namespaceSplitter = namespaceSplitter;
     this.namespaceRetriever = namespaceRetriever;
+    this.depth = depth;
+  }
+
+  private get temporaryScopes() {
+    return this.allTemporaryScopes.slice(0, this.depth);
   }
 
   private *getVisibleScopes() {
@@ -103,17 +110,15 @@ export class StackImpl<T> {
     return out;
   }
 
-  get depth(): number {
-    return this.temporaryScopes.length;
-  }
-
   scopedToDepth(depth: number) {
+    console.log('scopedToDepth', depth);
     return new StackImpl(
       this.globalVariables,
       this.namespaceJoiner as StackNamespaceJoiner<T>,
       this.namespaceSplitter,
       this.namespaceRetriever,
-      this.temporaryScopes.slice(0, depth)
+      this.allTemporaryScopes,
+      depth
     );
   }
 
@@ -258,12 +263,12 @@ export class StackImpl<T> {
   }
 
   async withPush<T>(wrapper: () => PromiseOrType<T>): Promise<T> {
-    this.temporaryScopes.push(new Map());
+    this.allTemporaryScopes.push(new Map());
 
     try {
       return await wrapper();
     } finally {
-      getDefined(this.temporaryScopes.pop());
+      getDefined(this.allTemporaryScopes.pop());
     }
   }
 }

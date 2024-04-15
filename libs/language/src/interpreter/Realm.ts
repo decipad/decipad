@@ -56,12 +56,14 @@ export class Realm implements TRealm {
     depth: number,
     wrapper: () => PromiseOrType<T>
   ): Promise<T> {
+    console.log('---> scopedToDepth', depth);
     const stackBefore = this.stack;
     this.stack = stackBefore.scopedToDepth(depth);
     try {
       return await wrapper();
     } finally {
       this.stack = stackBefore;
+      console.log('<--- scopedToDepth', depth);
     }
   }
 
