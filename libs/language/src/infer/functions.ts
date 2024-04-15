@@ -25,13 +25,12 @@ export function inferFunctionDefinition(
   const [name, args] = statement.args;
   const fName = getIdentifierString(name);
 
-  const functionType = t.functionPlaceholder(
+  return t.functionPlaceholder(
     fName,
     args.args.map((a) => a.args[0]),
     getOfType('block', statement.args[2]),
     realm.depth
   );
-  return functionType;
 }
 
 export const internalInferFunction = async (
@@ -125,7 +124,7 @@ const continueInferFunctionCall = async (
       realm,
       getOfType('function-definition', functionDefinition),
       givenArguments,
-      functionDefinition.inferredType?.functionScopeDepth ?? 0
+      getDefined(functionType).functionScopeDepth ?? 0
     );
   } else {
     return callBuiltinFunctor(realm.utils, fName, givenArguments, fArgs);

@@ -271,10 +271,6 @@ export const inferExpression = linkingToAST(
         const [fName] = expr.args;
         const functionName = getIdentifierString(fName);
         const functionType = inferFunctionDefinition(realm, expr).inNode(expr);
-        console.log(
-          `inferred functionType for function named "${functionName}" at depth ${realm.depth}`,
-          functionType
-        );
 
         ctx.stack.set(functionName, functionType, realm.statementId);
         return functionType;
