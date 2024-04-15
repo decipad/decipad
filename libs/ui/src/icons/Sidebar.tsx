@@ -15,14 +15,14 @@ export const Sidebar = (props: SVGProps<SVGSVGElement>) => {
         fillOpacity={0.1}
         stroke="currentColor"
         strokeWidth={1.2}
-        d="M2 11V5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z"
+        d="M3 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M5.5 10.833V5.167"
+        d="M6 10.5v-5"
       />
     </svg>
   );
