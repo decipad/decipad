@@ -17,6 +17,7 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   if (!event.pathParameters) {
     throw Boom.notAcceptable('missing parameters');
   }
+
   const padId = getDefined(event.pathParameters.padid);
   await notebooks.expectAuthorized({
     user,
@@ -56,7 +57,7 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
     workspaceId,
     padId,
     userId: user.id,
-    usage: { type: 'images', consumption: attachment.filesize },
+    usage: { type: 'files', consumption: attachment.filesize },
   });
 
   return {
