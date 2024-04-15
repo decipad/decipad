@@ -93,7 +93,7 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
           },
         });
 
-        if (response.status === 429) {
+        if (response.data.status === 429) {
           toast.warning(
             "You've reached your storage limit. Upgrade to get more."
           );
@@ -102,7 +102,7 @@ export const UploadFile: FC<{ notebookId: string; workspaceId: string }> = ({
           return;
         }
 
-        if (response.status >= 400) {
+        if (response.data.status >= 400) {
           toast.warning('There was an error uploading your file');
           setUploading(false);
           setUploadProgress(0);
