@@ -14,7 +14,7 @@ import {
   ControllerProvider,
   EditorChangeContextProvider,
   useAiCreditsStore,
-  AnnotationsContext,
+  AnnotationsProvider,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
@@ -124,7 +124,7 @@ export const Notebook: FC = () => {
       <DocsyncEditorProvider.Provider value={docsync} key={notebookId}>
         <ControllerProvider.Provider value={docsync}>
           <ComputerContextProvider computer={computer}>
-            <AnnotationsContext.Provider
+            <AnnotationsProvider
               value={{
                 annotations:
                   annotations.data?.getAnnotationsByPadId || undefined,
@@ -176,7 +176,7 @@ export const Notebook: FC = () => {
                   />
                 )}
               </Suspense>
-            </AnnotationsContext.Provider>
+            </AnnotationsProvider>
           </ComputerContextProvider>
         </ControllerProvider.Provider>
       </DocsyncEditorProvider.Provider>

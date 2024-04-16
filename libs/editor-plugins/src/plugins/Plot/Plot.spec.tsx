@@ -2,7 +2,7 @@ import type { PlotElement } from '@decipad/editor-types';
 import { ELEMENT_PLOT } from '@decipad/editor-types';
 import type { NotebookResults, SerializedType } from '@decipad/remote-computer';
 import {
-  AnnotationsContext,
+  AnnotationsProvider,
   ComputerContextProvider,
   TestResultsProvider,
 } from '@decipad/react-contexts';
@@ -105,7 +105,7 @@ const PlotWithProviders = ({
 
 it('shows nothing if no var has been selected', async () => {
   const { queryByRole } = render(
-    <AnnotationsContext.Provider
+    <AnnotationsProvider
       value={{
         annotations: [],
         articleRef: { current: null },
@@ -115,14 +115,14 @@ it('shows nothing if no var has been selected', async () => {
       }}
     >
       <PlotWithProviders />
-    </AnnotationsContext.Provider>
+    </AnnotationsProvider>
   );
   expect(await queryByRole('graphics-document')).toBeNull();
 });
 
 it('shows nothing if var has been selected but no data', async () => {
   const { queryByRole } = render(
-    <AnnotationsContext.Provider
+    <AnnotationsProvider
       value={{
         annotations: [],
         articleRef: { current: null },
@@ -134,7 +134,7 @@ it('shows nothing if var has been selected but no data', async () => {
       <PlotWithProviders
         element={{ sourceVarName: 'varName' }}
       ></PlotWithProviders>
-    </AnnotationsContext.Provider>
+    </AnnotationsProvider>
   );
   expect(await queryByRole('graphics-document')).toBeNull();
 });
@@ -142,7 +142,7 @@ it('shows nothing if var has been selected but no data', async () => {
 it('shows a plot if has data and options', async () => {
   const blockId = 'block-id';
   const { queryByRole } = render(
-    <AnnotationsContext.Provider
+    <AnnotationsProvider
       value={{
         annotations: [],
         articleRef: { current: null },
@@ -165,7 +165,7 @@ it('shows a plot if has data and options', async () => {
           },
         }}
       />
-    </AnnotationsContext.Provider>
+    </AnnotationsProvider>
   );
   expect(await queryByRole('graphics-document')).toBeDefined();
 });

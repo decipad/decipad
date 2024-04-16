@@ -25,7 +25,7 @@ import userEvent from '@testing-library/user-event';
 import { InteractiveParagraph } from './InteractiveParagraph';
 import { ToastDisplay } from '@decipad/ui';
 import { BrowserRouter } from 'react-router-dom';
-import { AnnotationsContext } from '@decipad/react-contexts';
+import { AnnotationsProvider } from '@decipad/react-contexts';
 
 let editor: PlateEditor;
 let plateProps: Omit<PlateProps, 'children'>;
@@ -55,7 +55,7 @@ beforeEach(() => {
         },
       }}
     >
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
           articleRef: { current: null },
@@ -69,7 +69,7 @@ beforeEach(() => {
             <DndProvider backend={HTML5Backend}>{children}</DndProvider>
           </BrowserRouter>
         </ToastDisplay>
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     </SessionProvider>
   );
 });

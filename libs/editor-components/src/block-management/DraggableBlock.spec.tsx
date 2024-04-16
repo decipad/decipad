@@ -18,10 +18,7 @@ import type { PropsWithChildren } from 'react';
 import React from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import {
-  AnnotationsContext,
-  EditorReadOnlyContext,
-} from '@decipad/react-contexts';
+import { EditorReadOnlyContext } from '@decipad/react-contexts';
 import { DraggableBlock } from './DraggableBlock';
 import { BrowserRouter } from 'react-router-dom';
 
@@ -51,7 +48,7 @@ beforeEach(() => {
   };
   editor = createPlateEditor({ plugins });
   wrapper = ({ children }) => (
-    <AnnotationsContext.Provider
+    <AnnotationsProvider
       value={{
         annotations: [],
         articleRef: { current: null },
@@ -63,7 +60,7 @@ beforeEach(() => {
       <DndProvider backend={HTML5Backend}>
         <BrowserRouter>{children}</BrowserRouter>
       </DndProvider>
-    </AnnotationsContext.Provider>
+    </AnnotationsProvider>
   );
 });
 

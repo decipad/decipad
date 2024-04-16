@@ -1,7 +1,6 @@
 import {
   KeyboardEventHandler,
   useCallback,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -22,7 +21,7 @@ import {
   tabletScreenQuery,
 } from 'libs/ui/src/primitives';
 import { Edit, Ellipsis } from 'libs/ui/src/icons';
-import { AnnotationsContext, useNotebookId } from '@decipad/react-contexts';
+import { useAnnotations, useNotebookId } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { Avatar, Button } from 'libs/ui/src/shared';
 import { useActiveElement } from '@decipad/react-utils';
@@ -357,16 +356,17 @@ export const BlockAnnotations = ({
   setShowNewAnnotation: (value: boolean) => void;
   setBlockHighlighted: (value: boolean) => void;
 }) => {
-  const ctx = useContext(AnnotationsContext);
+  const {
+    annotations,
+    articleRef,
+    expandedBlockId,
+    setExpandedBlockId,
+    scenarioId,
+  } = useAnnotations();
   const notbeookId = useNotebookId();
-  const toast = useToast();
-  if (!ctx) {
-    toast.error('Something went wrong loading annotations');
-    throw new Error('AnnotationsContext is not defined');
-  }
 
   const [, deleteAnnotation] = useDeleteAnnotationMutation();
-  const { annotations, articleRef, expandedBlockId, setExpandedBlockId } = ctx;
+
   const offset = useVerticalOffset(articleRef, blockRef);
 
   const [containerRect, setContainerRect] = useState<DOMRectReadOnly | null>(
@@ -414,7 +414,7 @@ export const BlockAnnotations = ({
           blockId={blockId}
           notebookId={notbeookId}
           showNewAnnotation={showNewAnnotation}
-          scenarioId={ctx.scenarioId}
+          scenarioId={scenarioId}
           setShowNewAnnotation={setShowNewAnnotation}
         />
       </BlockContainer>
@@ -433,7 +433,7 @@ export const BlockAnnotations = ({
   // return null if no block has annotations for current scenario
   if (
     blockAnnotations.every(
-      (annotation) => annotation.scenario_id !== ctx.scenarioId
+      (annotation) => annotation.scenario_id !== scenarioId
     ) &&
     !showNewAnnotation
   ) {
@@ -461,7 +461,7 @@ export const BlockAnnotations = ({
       {collapsed ? null : (
         <>
           {blockAnnotations.map((annotation) => {
-            if (annotation.scenario_id !== ctx.scenarioId) {
+            if (annotation.scenario_id !== scenarioId) {
               return null;
             }
 
@@ -477,7 +477,7 @@ export const BlockAnnotations = ({
             blockId={blockId}
             notebookId={notbeookId}
             showNewAnnotation={showNewAnnotation}
-            scenarioId={ctx.scenarioId}
+            scenarioId={scenarioId}
             setShowNewAnnotation={setShowNewAnnotation}
           />
         </>

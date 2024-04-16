@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { lazyLoad } from '@decipad/react-utils';
 import { Frame } from '../meta';
 import { useAnimateMutations } from '../notebooks/notebook/hooks/useAnimateMutations';
-import { AnnotationsContext } from '@decipad/react-contexts';
+import { AnnotationsProvider } from '@decipad/react-contexts';
 
 const loadEditor = () =>
   import(/* webpackChunkName: "playground-editor" */ './Editor');
@@ -29,7 +29,7 @@ const Playground: React.FC = () => {
   const articleRef = useSetCssVarWidth('editorWidth');
 
   return (
-    <AnnotationsContext.Provider
+    <AnnotationsProvider
       value={{
         annotations: undefined,
         articleRef,
@@ -64,7 +64,7 @@ const Playground: React.FC = () => {
         isEmbed={false}
         isReadOnly={false}
       />
-    </AnnotationsContext.Provider>
+    </AnnotationsProvider>
   );
 };
 export default Playground;

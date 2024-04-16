@@ -1,7 +1,6 @@
-import { AnnotationsContext } from '@decipad/react-contexts';
+import { useAnnotations } from '@decipad/react-contexts';
 import { tabletScreenQuery } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { useContext } from 'react';
 
 const containerStyles = css({
   width: '100%',
@@ -20,8 +19,8 @@ const noCommentsStyles = css({
 });
 
 const Annotations = () => {
-  const ctx = useContext(AnnotationsContext);
-  if (ctx?.annotations === undefined) {
+  const { annotations, expandedBlockId, setExpandedBlockId } = useAnnotations();
+  if (annotations === undefined) {
     return null;
   }
 
@@ -30,12 +29,12 @@ const Annotations = () => {
       css={containerStyles}
       id="annotations-container"
       onClick={() => {
-        ctx?.setExpandedBlockId(null);
+        setExpandedBlockId(null);
       }}
     >
-      {(!ctx || ctx.annotations.length === 0) &&
+      {annotations.length === 0 &&
         // Hide message if user is in the process of creating the first comment.
-        ctx?.expandedBlockId === null && (
+        expandedBlockId === null && (
           <div css={noCommentsStyles}>
             This document doesn't have any comments yet.
           </div>

@@ -20,8 +20,8 @@ import {
 } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
-  AnnotationsContext,
   dndPreviewActions,
+  useAnnotations,
   useComputer,
   useIsEditorReadOnly,
   useNotebookMetaData,
@@ -139,12 +139,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const tabs = useFilteredTabs();
 
     const event = useContext(ClientEventsContext);
-    const annotationsContext = useContext(AnnotationsContext);
-    if (!annotationsContext) {
-      throw new Error('AnnotationsContext is not defined');
-    }
 
-    const { setExpandedBlockId } = annotationsContext;
+    const { setExpandedBlockId } = useAnnotations();
 
     const dependencyArray = Array.isArray(dependencyId)
       ? dependencyId
