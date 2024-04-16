@@ -8,21 +8,27 @@ import {
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { fetchQuery } from '../utils';
 import { useIntegrationOptions } from '../hooks';
-import { getNodeString } from '@udecode/plate-common';
-import type { IntegrationTypes } from '@decipad/editor-types';
+import { findNodePath, getNodeString, setNodes } from '@udecode/plate-common';
+import { useMyEditorRef, type IntegrationTypes } from '@decipad/editor-types';
 import type { FC } from 'react';
 
-export const SQLIntegration: FC<IntegrationTypes.IntegrationBlock<'mysql'>> = ({
+export const SQLIntegration: FC<
+  IntegrationTypes.IntegrationBlock<'mysql'> & {
+    element: IntegrationTypes.IntegrationBlock;
+  }
+> = ({
   typeMappings,
   integrationType,
   latestResult,
   id,
   children,
+  element,
 }) => {
   const computer = useComputer();
   const store = useConnectionStore();
   const sqlStore = useSQLConnectionStore();
   const varName = getNodeString(children[0]);
+  const editor = useMyEditorRef();
 
   useEffect(() => {
     async function getResult() {
@@ -53,6 +59,19 @@ export const SQLIntegration: FC<IntegrationTypes.IntegrationBlock<'mysql'>> = ({
           );
           if (!result) return;
           pushResultToComputer(computer, id, varName, result);
+
+          const path = findNodePath(editor, element);
+          if (path == null) {
+            return;
+          }
+
+          setNodes(
+            editor,
+            {
+              latestResult: JSON.stringify(res.data),
+            } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+            { at: path }
+          );
         }
       );
     },

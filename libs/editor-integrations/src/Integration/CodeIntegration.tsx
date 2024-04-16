@@ -9,9 +9,9 @@ import { useCallback, useEffect } from 'react';
 import { useDeciVariables, useIntegrationOptions } from '../hooks';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { useWorker } from '@decipad/editor-hooks';
-import { getNodeString } from '@udecode/plate-common';
+import { findNodePath, getNodeString, setNodes } from '@udecode/plate-common';
 import type { ResultMessageType } from '@decipad/safejs';
-import type { IntegrationTypes } from '@decipad/editor-types';
+import { useMyEditorRef, type IntegrationTypes } from '@decipad/editor-types';
 import type { FC } from 'react';
 
 /**
@@ -20,13 +20,23 @@ import type { FC } from 'react';
  * pushing it to the computer.
  */
 export const CodeIntegration: FC<
-  IntegrationTypes.IntegrationBlock<'codeconnection'>
-> = ({ id, typeMappings, latestResult, integrationType, children }) => {
+  IntegrationTypes.IntegrationBlock<'codeconnection'> & {
+    element: IntegrationTypes.IntegrationBlock;
+  }
+> = ({
+  id,
+  typeMappings,
+  latestResult,
+  integrationType,
+  children,
+  element,
+}) => {
   const computer = useComputer();
   const store = useConnectionStore();
   const codeStore = useCodeConnectionStore();
   const deciVars = useDeciVariables();
   const varName = getNodeString(children[0]);
+  const editor = useMyEditorRef();
 
   useEffect(() => {
     async function getResult() {
@@ -56,11 +66,24 @@ export const CodeIntegration: FC<
           if (!result) return;
 
           pushResultToComputer(computer, id, varName, result);
+
+          const path = findNodePath(editor, element);
+          if (path == null) {
+            return;
+          }
+
+          setNodes(
+            editor,
+            {
+              latestResult: msg.result,
+            } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+            { at: path }
+          );
         }
 
         getResult();
       },
-      [typeMappings, computer, id, varName]
+      [typeMappings, computer, id, varName, editor, element]
     ),
     useCallback((e) => console.error(e), []),
     notebookId

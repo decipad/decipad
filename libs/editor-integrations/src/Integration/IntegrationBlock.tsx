@@ -50,11 +50,22 @@ import { useClientEvents } from '@decipad/client-events';
 function getIntegrationComponent(
   element: IntegrationTypes.IntegrationBlock
 ): ReactNode {
+  //
+  // Ok, its a little big cursed.
+  //
+  // We can spread the element as long as we specify `integrationType`,
+  // but we also want access to the `raw` element. This is just a way to
+  // prevent type casting.
+  //
+  // TypeScript cannot narrow unions based on children type unfortuntely :(
+  //
+
   switch (element.integrationType.type) {
     case 'codeconnection':
       return (
         <CodeIntegration
           {...element}
+          element={element}
           integrationType={element.integrationType}
         />
       );
@@ -62,6 +73,7 @@ function getIntegrationComponent(
       return (
         <SQLIntegration
           {...element}
+          element={element}
           integrationType={element.integrationType}
         />
       );
@@ -69,6 +81,7 @@ function getIntegrationComponent(
       return (
         <NotionIntegration
           {...element}
+          element={element}
           integrationType={element.integrationType}
         />
       );

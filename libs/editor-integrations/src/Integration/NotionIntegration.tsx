@@ -11,15 +11,25 @@ import {
 } from '@decipad/import';
 import { useEffect } from 'react';
 import { useIntegrationOptions } from '../hooks';
-import { getNodeString } from '@udecode/plate-common';
+import { findNodePath, getNodeString, setNodes } from '@udecode/plate-common';
 import type { FC } from 'react';
-import type { IntegrationTypes } from '@decipad/editor-types';
+import { useMyEditorRef, type IntegrationTypes } from '@decipad/editor-types';
 
 export const NotionIntegration: FC<
-  IntegrationTypes.IntegrationBlock<'notion'>
-> = ({ integrationType, typeMappings, id, children, latestResult }) => {
+  IntegrationTypes.IntegrationBlock<'notion'> & {
+    element: IntegrationTypes.IntegrationBlock;
+  }
+> = ({
+  integrationType,
+  typeMappings,
+  id,
+  children,
+  latestResult,
+  element,
+}) => {
   const computer = useComputer();
   const varName = getNodeString(children[0]);
+  const editor = useMyEditorRef();
 
   useEffect(() => {
     const res = JSON.parse(latestResult);
@@ -45,6 +55,19 @@ export const NotionIntegration: FC<
             columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
           });
           pushResultToComputer(computer, id, varName, result);
+
+          const path = findNodePath(editor, element);
+          if (path == null) {
+            return;
+          }
+
+          setNodes(
+            editor,
+            {
+              latestResult: JSON.stringify(res.data),
+            } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+            { at: path }
+          );
         });
     },
     onShowSource() {
