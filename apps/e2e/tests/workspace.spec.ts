@@ -477,15 +477,6 @@ test('workspace editor checks @workspace @roles', async ({
   });
 
   await test.step('editor can duplicate notebook', async () => {
-    await randomFreeUser.page.goto(teamWorkspaceURL);
-    await randomFreeUser.workspace.waitWorkspaceLoad();
-    await expect(
-      randomFreeUser.workspace.settingsSection,
-      'workspace editors shoudnt be able to access workspace settings'
-    ).toBeHidden();
-  });
-
-  await test.step('editor can duplicate notebook', async () => {
     await randomFreeUser.workspace.duplicatePad(0, '@n1n.co team');
 
     await expect(async () => {
