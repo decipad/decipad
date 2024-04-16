@@ -4264,6 +4264,38 @@ describe('first in column formula', () => {
       ],
     });
   });
+
+  it('first works 2', async () => {
+    expect(
+      await runCode(`
+      Initial = 7
+
+      Table = {
+        Id = [1 .. 10]
+        Total = if first then Initial else previous(0) + Initial
+      }`)
+    ).toMatchObject({
+      type: {
+        columnNames: ['Id', 'Total'],
+        columnTypes: [
+          {
+            type: 'number',
+            unit: null,
+          },
+          {
+            type: 'number',
+            unit: null,
+          },
+        ],
+        delegatesIndexTo: 'Table',
+        indexName: 'Table',
+      },
+      value: [
+        [N(1), N(2), N(3), N(4), N(5), N(6), N(7), N(8), N(9), N(10)],
+        [N(7), N(14), N(21), N(28), N(35), N(42), N(49), N(56), N(63), N(70)],
+      ],
+    });
+  });
 });
 
 describe('lookup syntactic sugar', () => {

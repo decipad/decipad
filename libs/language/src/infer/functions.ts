@@ -13,7 +13,7 @@ import {
 import { callBuiltinFunctor } from '@decipad/language-builtins';
 import { inferExpression, inferStatement } from '.';
 import { getIdentifierString } from '../utils';
-import { logRetrievedName } from './context';
+import { logRetrievedName } from './logRetrievedName';
 import { isPrevious } from '../utils/isPrevious';
 import { getOfType } from '../parser/getOfType';
 import { scopedToDepthAndWithPush, type TRealm } from '../scopedRealm';

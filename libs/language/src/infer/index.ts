@@ -20,7 +20,7 @@ import { getDateFromAstForm } from '../date';
 import { expandDirectiveToType } from '../directives';
 import { inferTable } from '../tables/inference';
 import { inferColumnAssign } from '../tables/column-assign';
-import { logRetrievedName } from './context';
+import { logRetrievedName } from './logRetrievedName';
 import { inferSequence } from './sequence';
 import { inferMatrixAssign, inferMatrixRef } from '../matrix';
 import { inferCategories } from '../categories';

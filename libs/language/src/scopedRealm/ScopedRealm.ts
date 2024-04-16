@@ -81,7 +81,12 @@ export class ScopedRealm implements TScopedRealm {
   }
 
   push(nameOfNewRealm: string): TScopedRealm {
-    return new ScopedRealm(this, this.inferContext.push(), nameOfNewRealm);
+    return new ScopedRealm(
+      this,
+      this.inferContext.push(),
+      nameOfNewRealm,
+      this.utils
+    );
   }
 
   clearCacheForSymbols(symbols: string[]): void {

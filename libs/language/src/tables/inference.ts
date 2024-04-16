@@ -2,7 +2,12 @@ import { getDefined, produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import type { AST, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { InferError, buildType, buildType as t } from '@decipad/language-types';
+import {
+  InferError,
+  Value,
+  buildType,
+  buildType as t,
+} from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import type { FullBuiltinSpec } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
@@ -28,6 +33,7 @@ export const inferTable = async (realm: TRealm, table: AST.Table) => {
     realm,
     async (tableRealm) => {
       tableRealm.inferContext.stack.set('first', buildType.boolean());
+      tableRealm.stack.set('first', Value.Scalar.fromValue(false));
 
       for (const tableItem of table.args.slice(1)) {
         if (tableItem.type === 'table-column') {
@@ -148,6 +154,8 @@ export async function inferTableColumn(
   let type = await withPush(
     realm,
     async (columnRealm) => {
+      columnRealm.inferContext.stack.set('first', buildType.boolean());
+      columnRealm.stack.set('first', Value.Scalar.fromValue(false));
       const exp = fixColumnExp(_exp, tableName, otherColumns);
       if (refersToOtherColumnsByName(exp, otherColumns)) {
         return inferTableColumnPerCell(columnRealm, otherColumns, exp);
