@@ -5,7 +5,9 @@ it('merges two number arrays', () => {
 });
 
 it('merges two arrays of different sizes', () => {
-  expect(merge([1, undefined], [10, 20, 30, 50, 80])).toMatchObject([1, 20]);
+  expect(merge([1, undefined], [10, 20, 30, 50, 80])).toMatchObject([
+    1, 20, 30, 50, 80,
+  ]);
 });
 
 it('merges two arrays of different sizes swapped positions', () => {

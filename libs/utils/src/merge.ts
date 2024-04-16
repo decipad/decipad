@@ -1,13 +1,11 @@
 export function merge<T>(leaderArr: Array<T>, fillerArr: Array<T>) {
-  const shallowLeaderArr = [...leaderArr];
+  const resultArr = Array<T | undefined>(
+    Math.max(leaderArr.length, fillerArr.length)
+  ).fill(undefined);
 
-  for (let i = 0; i < shallowLeaderArr.length && i < fillerArr.length; i++) {
-    if (leaderArr[i] != null) {
-      continue;
-    }
-
-    shallowLeaderArr[i] = fillerArr[i];
+  for (let i = 0; i < resultArr.length; i++) {
+    resultArr[i] = leaderArr[i] ?? fillerArr[i];
   }
 
-  return shallowLeaderArr;
+  return resultArr;
 }
