@@ -8,7 +8,7 @@ import type { AST } from '@decipad/language-types';
 import { Unit, Value } from '@decipad/language-types';
 import { getDefined } from '@decipad/utils';
 import type { TRealm, TScopedRealm } from '..';
-import { prettyPrintAST, withPush } from '..';
+import { prettyPrintAST } from '..';
 import { getIdentifierString } from '../utils';
 import { getDateFromAstForm } from '../date';
 import { expandDirectiveToValue } from '../directives';
@@ -25,6 +25,7 @@ import { getDependencies } from '../dependencies/getDependencies';
 import { CURRENT_COLUMN_SYMBOL, usingPrevious } from './previous';
 import { isPrevious } from '../utils/isPrevious';
 import { getOfType } from '../parser/getOfType';
+import { scopedToDepthAndWithPush } from '../scopedRealm/ScopedRealm';
 
 // Gets a single value from an expanded AST.
 
@@ -115,8 +116,10 @@ async function internalEvaluate(
             `could not find function definition node for function "${funcName}"`
           )
         );
-        return withPush(
+        return scopedToDepthAndWithPush(
           realm,
+          functionType.functionScopeDepth ?? 0,
+          `function call ${funcName}`,
           async (newRealm) => {
             for (let i = 0; i < args.length; i++) {
               const argName = getIdentifierString(customFunc.args[1].args[i]);
@@ -136,8 +139,7 @@ async function internalEvaluate(
             }
 
             throw new Error('function is empty');
-          },
-          `function call ${funcName}`
+          }
         );
       } else {
         const args = await pSeries(
