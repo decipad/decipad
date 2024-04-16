@@ -2,7 +2,7 @@ import { getDefined, produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import type { AST, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { InferError, Value, buildType as t } from '@decipad/language-types';
+import { InferError, buildType, buildType as t } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import type { FullBuiltinSpec } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
@@ -27,7 +27,7 @@ export const inferTable = async (realm: TRealm, table: AST.Table) => {
   const type = await withPush(
     realm,
     async (tableRealm) => {
-      tableRealm.stack.set('first', Value.Scalar.fromValue(true));
+      tableRealm.inferContext.stack.set('first', buildType.boolean());
 
       for (const tableItem of table.args.slice(1)) {
         if (tableItem.type === 'table-column') {

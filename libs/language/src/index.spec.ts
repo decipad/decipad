@@ -4234,7 +4234,7 @@ describe('grammar extensions', () => {
 });
 
 describe('first in column formula', () => {
-  it.only('first works', async () => {
+  it('first works', async () => {
     expect(
       await runCode(`
         T1 = {
