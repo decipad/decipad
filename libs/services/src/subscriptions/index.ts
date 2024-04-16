@@ -159,9 +159,9 @@ export async function canUserBeInvitedWithPermission(
   if (!wsPlan || wsPlan === 'free') {
     if (permissionType !== 'READ') {
       return false;
-    } else {
-      return nrOfCollaborators < maxEditorFreePlan;
     }
+
+    return nrOfCollaborators < maxEditorFreePlan;
   }
 
   const subsPlan = (

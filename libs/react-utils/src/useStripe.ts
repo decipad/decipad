@@ -1,4 +1,4 @@
-import type { SubPlansFragment } from '@decipad/graphql-client';
+import type { SubPlansFragment, Workspace } from '@decipad/graphql-client';
 import { useGetSubscriptionsPlansQuery } from '@decipad/graphql-client';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useMemo } from 'react';
@@ -60,21 +60,16 @@ export const useStripePlans = (): Array<UseStripePlansReturn> => {
 };
 
 export const useStripeCollaborationRules = (
-  usersWithAccess: NotebookAvatarTrait[] = [],
-  workspace: any
+  workspace: Workspace,
+  usersWithAccess: NotebookAvatarTrait[] = []
 ) => {
   const usersFromTeam: NotebookAvatarTrait[] = workspace?.access?.users || [];
   const teamExcludingAdmins = usersFromTeam.filter(
     (member) => member.permission !== 'ADMIN'
   );
 
-  const maxCollabReaders = workspace?.workspaceSubscription.readers;
-  const maxCollabEditors = workspace?.workspaceSubscription.editors;
-
-  console.log(
-    'workspace?.workspaceSubscription: ',
-    workspace?.workspaceSubscription
-  );
+  const maxCollabReaders = workspace?.workspaceSubscription?.readers || 0;
+  const maxCollabEditors = workspace?.workspaceSubscription?.editors || 0;
 
   const editorsWithAccess = usersWithAccess.filter(
     (user) => user.permission === 'WRITE'

@@ -14,7 +14,7 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { workspaces } from '@decipad/routing';
 import { NotebookPublishingPopUp } from '@decipad/ui';
-import { FC } from 'react';
+import type { FC } from 'react';
 import { useCallback, useState } from 'react';
 import {
   useNotebookAccessActions,
@@ -153,7 +153,7 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
     : workspaces({}).$;
 
   const { canInvite, canInviteEditors, canInviteReaders } =
-    useStripeCollaborationRules(data?.access.users, data?.workspace);
+    useStripeCollaborationRules(data?.workspace, data?.access.users);
 
   if (meta.data == null || meta.data.getPadById == null) {
     return null;
@@ -161,8 +161,6 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
 
   const notebookName = data?.name ?? 'My Notebook';
   const isPremiumWorkspace = Boolean(data?.workspace?.isPremium);
-
-  console.log('canInviteEditors: ', canInviteEditors);
 
   const allowInviting = isFlagEnabled('NEW_PAYMENTS')
     ? canInviteEditors || canInviteReaders
