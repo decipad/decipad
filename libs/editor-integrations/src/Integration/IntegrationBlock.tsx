@@ -37,7 +37,6 @@ import {
   getPreviousNode,
   setNodes,
 } from '@udecode/plate-common';
-import { Hide, Refresh, Show } from 'libs/ui/src/icons';
 import type { ComponentProps, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -46,6 +45,7 @@ import { IntegrationBlockContext } from '../hooks';
 import { CodeIntegration } from './CodeIntegration';
 import { NotionIntegration } from './NotionIntegration';
 import { SQLIntegration } from './SQLIntegration';
+import { useClientEvents } from '@decipad/client-events';
 
 function getIntegrationComponent(
   id: string,
@@ -229,7 +229,7 @@ export const IntegrationBlock: PlateComponent = ({
             type: 'button',
             text: 'Pivot view',
             onClick: onAddDataViewButtonPress,
-            icon: <icons.TableRows />,
+            icon: <icons.TableSmall />,
           },
           {
             type: 'chart',
@@ -238,6 +238,8 @@ export const IntegrationBlock: PlateComponent = ({
         ]
       : [editButton],
   };
+
+  const track = useClientEvents();
 
   const handleClick = async () => {
     setAnimated(true);
@@ -254,6 +256,15 @@ export const IntegrationBlock: PlateComponent = ({
 
     if (newExecutedQueryData) {
       observable.current.next('refresh');
+
+      track({
+        segmentEvent: {
+          type: 'action',
+          action: 'Integration: Query sent',
+          props: { type: element.integrationType.type },
+        },
+      });
+
       setCurrentWorkspaceInfo({
         ...workspaceInfo,
         queryCount: newExecutedQueryData.queryCount,
@@ -300,14 +311,16 @@ export const IntegrationBlock: PlateComponent = ({
           actionButtons={actionButtons}
           buttons={[
             {
-              children: <AnimatedIcon icon={<Refresh />} animated={animated} />,
+              children: (
+                <AnimatedIcon icon={<icons.Refresh />} animated={animated} />
+              ),
               onClick: handleClick,
               tooltip: tooltipContent,
               visible: !readOnly,
               disabled: maxQueryExecution,
             },
             {
-              children: showData ? <Hide /> : <Show />,
+              children: showData ? <icons.Hide /> : <icons.Show />,
               onClick: () => {
                 setShowData(!showData);
                 removeFocusFromAllBecauseSlate();
