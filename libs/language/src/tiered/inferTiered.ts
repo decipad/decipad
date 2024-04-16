@@ -4,7 +4,6 @@ import type { PromiseOrType } from '@decipad/utils';
 import type { AST, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { buildType as t } from '@decipad/language-types';
-import pSeries from 'p-series';
 import { inferExpression } from '../infer';
 import { getIdentifierString } from '../utils';
 import { cleanInferred } from './cleanInferred';
@@ -64,10 +63,8 @@ export const inferTiered = async (
   if (!tieredDefs.length) {
     return t.impossible('tiered definitions are empty');
   }
-  const types = await pSeries(
-    tieredDefs.map(
-      (def) => async () => inferTieredDef(argTypeNumber, realm, def)
-    )
+  const types = await Promise.all(
+    tieredDefs.map(async (def) => inferTieredDef(argTypeNumber, realm, def))
   );
   return cleanInferred(
     await types.reduce<PromiseOrType<Type>>(
