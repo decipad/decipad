@@ -3,7 +3,7 @@ import stringify from 'json-stringify-safe';
 import type { AST, Result, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { materializeOneResult } from '@decipad/language-types';
-import type { ExternalDataMap, ScopedInferContext, TRealm } from '.';
+import type { ExternalDataMap, TRealm, TScopedInferContext } from '.';
 import {
   ScopedRealm,
   isExpression,
@@ -61,7 +61,7 @@ export const parseExpressionOrThrow = (
 
 interface RunAstOptions {
   externalData?: ExternalDataMap;
-  ctx?: ScopedInferContext;
+  ctx?: TScopedInferContext;
   realm?: TRealm;
   throwOnError?: boolean;
   doNotValidateResults?: boolean;
@@ -73,7 +73,7 @@ export interface RunAstResult {
   value: Result.OneResult;
 }
 export type RunAstAndGetContextResult = RunAstResult & {
-  context: ScopedInferContext;
+  context: TScopedInferContext;
   realm: TRealm;
 };
 

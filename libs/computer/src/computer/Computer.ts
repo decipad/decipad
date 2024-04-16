@@ -19,9 +19,9 @@ import type {
   Unit,
   AST,
 } from '@decipad/language';
-import { getOfType } from '@decipad/language';
 // eslint-disable-next-line no-restricted-imports
 import {
+  getOfType,
   evaluateStatement,
   inferExpression,
   parseExpression,
@@ -119,7 +119,6 @@ export class Computer {
   >(new Map());
   private resultStreams = new ResultStreams(this);
   public results = this.resultStreams.global;
-  public stats = this.computationRealm.stats;
 
   private flushedSubject = new BehaviorSubject<boolean>(true);
 
@@ -209,10 +208,7 @@ export class Computer {
         // Compute me some computes!
         dropWhileComputing(
           async (req) => {
-            const start = Date.now();
             const result = await this.computeRequest(req);
-            const fullRequestElapsedTimeMs = Date.now() - start;
-            this.stats.pushComputerRequestStat({ fullRequestElapsedTimeMs });
             return { ...result, results: req.results };
           },
           (pendingCount) => this.flushedSubject.next(pendingCount === 0)
@@ -727,7 +723,6 @@ export class Computer {
         _expression,
         this.latestVarNameToBlockMap
       );
-      const start = Date.now();
       const type = await inferExpression(
         this.computationRealm.interpreterRealm,
         expression
@@ -759,11 +754,6 @@ export class Computer {
             },
           },
         };
-      } finally {
-        const elapsedMs = Date.now() - start;
-        this.stats.pushComputerExpressionResultStat({
-          expressionResultElapsedTimeMs: elapsedMs,
-        });
       }
     });
   }

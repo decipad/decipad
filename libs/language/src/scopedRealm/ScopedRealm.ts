@@ -15,6 +15,7 @@ import type { TScopedRealm, TScopedInferContext } from './types';
 import { simpleExpressionEvaluate } from '../interpreter/simpleExpressionEvaluate';
 import { functionCallValue } from '../interpreter/functionCallValue';
 import { internalInferFunction } from '../infer/functions';
+import type { ExternalDataMap } from '..';
 
 export class ScopedRealm implements TScopedRealm {
   name: string;
@@ -52,6 +53,10 @@ export class ScopedRealm implements TScopedRealm {
 
   get externalData() {
     return this.inferContext.externalData;
+  }
+
+  setExternalData(externalData: ExternalDataMap) {
+    this.inferContext.setExternalData(externalData);
   }
 
   maybeGetTypeAt(node: AST.Node) {
