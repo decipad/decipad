@@ -13,7 +13,6 @@ import {
 import { Caret } from '../../../icons/Caret/Caret';
 import { MenuList } from '../../../shared/molecules';
 import { PermissionType } from '../../../types';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 type CollabAccessDropdownProps = {
   isActivatedAccount?: boolean;
