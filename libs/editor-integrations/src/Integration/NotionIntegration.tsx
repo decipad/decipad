@@ -14,6 +14,7 @@ import { useIntegrationOptions } from '../hooks';
 import { findNodePath, getNodeString, setNodes } from '@udecode/plate-common';
 import type { FC } from 'react';
 import { useMyEditorRef, type IntegrationTypes } from '@decipad/editor-types';
+import { merge } from '@decipad/utils';
 
 export const NotionIntegration: FC<
   IntegrationTypes.IntegrationBlock<'notion'> & {
@@ -36,8 +37,11 @@ export const NotionIntegration: FC<
     if (!res) return;
 
     async function getResult() {
-      const notionResult = await importFromUnknownJson(importFromNotion(res), {
-        columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
+      const [notionRes, cohersions] = importFromNotion(res);
+      const mergedTypeMappings = merge(typeMappings, cohersions);
+
+      const notionResult = await importFromUnknownJson(notionRes, {
+        columnTypeCoercions: columnTypeCoercionsToRec(mergedTypeMappings),
       });
       pushResultToComputer(computer, id, varName, notionResult);
     }
@@ -64,7 +68,7 @@ export const NotionIntegration: FC<
           setNodes(
             editor,
             {
-              latestResult: JSON.stringify(res.data),
+              latestResult: JSON.stringify(res),
             } satisfies Partial<IntegrationTypes.IntegrationBlock>,
             { at: path }
           );
