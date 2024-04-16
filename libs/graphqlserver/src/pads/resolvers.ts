@@ -42,7 +42,6 @@ import type {
 import { claimNotebook } from './claimNotebook';
 import { PublishedVersionName } from '@decipad/interfaces';
 import { subscriptions } from '@decipad/services';
-import { dataUrlFor } from '../external-data/externalDataResource';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -158,8 +157,10 @@ const resolvers: Resolvers = {
         )) &&
         NEW_PAYMENTS
       ) {
+        const humanWordingCollaborators =
+          args.permissionType === 'READ' ? 'readers' : 'editors';
         throw new Error(
-          'You have reached your limit of notebook collaborators for your current plan'
+          `You have reached your limit of notebook ${humanWordingCollaborators} for your current plan`
         );
       }
 

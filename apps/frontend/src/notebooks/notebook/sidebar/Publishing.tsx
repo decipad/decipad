@@ -162,6 +162,8 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
   const notebookName = data?.name ?? 'My Notebook';
   const isPremiumWorkspace = Boolean(data?.workspace?.isPremium);
 
+  console.log('canInviteEditors: ', canInviteEditors);
+
   const allowInviting = isFlagEnabled('NEW_PAYMENTS')
     ? canInviteEditors || canInviteReaders
     : data?.workspace?.isPremium || canInvite;

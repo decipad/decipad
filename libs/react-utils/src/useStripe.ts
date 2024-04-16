@@ -68,8 +68,13 @@ export const useStripeCollaborationRules = (
     (member) => member.permission !== 'ADMIN'
   );
 
-  const maxNotebookReaders = workspace?.workspaceSubscription.readers;
-  const maxNotebookEditors = workspace?.workspaceSubscription.editors;
+  const maxCollabReaders = workspace?.workspaceSubscription.readers;
+  const maxCollabEditors = workspace?.workspaceSubscription.editors;
+
+  console.log(
+    'workspace?.workspaceSubscription: ',
+    workspace?.workspaceSubscription
+  );
 
   const editorsWithAccess = usersWithAccess.filter(
     (user) => user.permission === 'WRITE'
@@ -82,10 +87,10 @@ export const useStripeCollaborationRules = (
     let canInviteReaders = true;
     let canInviteEditors = true;
 
-    if (editorsWithAccess.length >= maxNotebookEditors) {
+    if (editorsWithAccess.length >= maxCollabEditors) {
       canInviteEditors = false;
     }
-    if (readersWithAccess.length >= maxNotebookReaders) {
+    if (readersWithAccess.length >= maxCollabReaders) {
       canInviteReaders = false;
     }
 
