@@ -141,10 +141,6 @@ const AnnotationView = ({
   const [showMenu, setShowMenu] = useState(false);
   const ref = useActiveElement(() => setShowMenu(false));
   const handleDelete = useCallback(() => {
-    // eslint-disable-next-line no-alert
-    if (!window.confirm('Are you sure you want to delete this annotation?')) {
-      return;
-    }
     deleteAnnotation({ annotationId: id });
   }, [deleteAnnotation, id]);
 

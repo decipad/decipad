@@ -1,0 +1,43 @@
+import { useAnnotations } from '@decipad/react-contexts';
+
+import { useMemo } from 'react';
+import * as Styled from './styles';
+import { ThumbnailChat } from 'libs/ui/src/icons/thumbnail-icons';
+import { DragHandle } from 'libs/ui/src/icons';
+
+export const Annotations = () => {
+  const { annotations, expandedBlockId, setExpandedBlockId } = useAnnotations();
+
+  const showPlaceholder = useMemo(
+    () =>
+      annotations === undefined ||
+      annotations.length === 0 ||
+      expandedBlockId === null,
+    [annotations, expandedBlockId]
+  );
+
+  return (
+    <Styled.Container
+      id="annotations-container"
+      onClick={() => {
+        setExpandedBlockId(null);
+      }}
+    >
+      {showPlaceholder && (
+        <Styled.Placeholder>
+          <Styled.PlaceholderIcon>
+            <ThumbnailChat />
+          </Styled.PlaceholderIcon>
+          <Styled.HelperTitle>Be first one to chat</Styled.HelperTitle>
+          <Styled.HelperText>
+            Click on the block{' '}
+            <Styled.HelperIcon>
+              <DragHandle />
+            </Styled.HelperIcon>{' '}
+            you want to comment on
+          </Styled.HelperText>
+        </Styled.Placeholder>
+      )}
+    </Styled.Container>
+  );
+};
