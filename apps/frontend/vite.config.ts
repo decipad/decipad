@@ -46,7 +46,7 @@ const plugins = [
     registerType: 'prompt',
     injectRegister: 'auto',
     workbox: {
-      globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+      // globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       navigateFallbackDenylist: [/^\/api/, /^\/graphql/],
     },
     devOptions: {
@@ -58,6 +58,8 @@ const plugins = [
     manifest: {
       short_name: 'Decipad',
       name: 'Decipad — Make sense of numbers',
+      theme_color: '#C1FA6B',
+      background_color: '#F5F7FA',
       icons: [
         {
           src: 'pwa-64x64.png',
@@ -81,10 +83,6 @@ const plugins = [
           purpose: 'maskable',
         },
       ],
-      start_url: '.',
-      display: 'standalone',
-      theme_color: '#C1FA6B',
-      background_color: '#F5F7FA',
     },
   }),
 ];
