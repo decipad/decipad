@@ -232,7 +232,6 @@ export const NotebookCollaborateTab = ({
               onChange={setEmail}
               onEnter={handleAddCollaborator}
             />
-
             <span data-testid="select-share-permission">
               <CollabAccessDropdown
                 isInvitationPicker

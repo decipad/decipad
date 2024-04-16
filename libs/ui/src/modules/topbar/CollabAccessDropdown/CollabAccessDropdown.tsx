@@ -3,9 +3,11 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
 import { MenuList } from '../../../shared/molecules';
-import { MenuItem, TextAndIconButton } from '../../../shared/atoms';
+import { MenuItem, TextAndIconButton, Tooltip } from '../../../shared/atoms';
 import {
+  componentCssVars,
   cssVar,
+  grey500,
   p12Medium,
   p12Regular,
   p13Medium,
@@ -13,7 +15,7 @@ import {
   red500,
 } from '../../../primitives';
 import { PermissionType } from '../../../types';
-import { CaretDown } from 'libs/ui/src/icons';
+import { CaretDown, WarningCircle } from 'libs/ui/src/icons';
 
 type CollabAccessDropdownProps = {
   isActivatedAccount?: boolean;
@@ -71,6 +73,44 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
     </div>
   );
 
+  const tooltipContentEditor = (
+    <>
+      <p css={[p12Medium, { color: componentCssVars('TooltipText') }]}>
+        <strong>Unlock invite editors</strong>
+      </p>
+      <p
+        css={[
+          p12Regular,
+          {
+            color: componentCssVars('TooltipTextSecondary'),
+            textAlign: 'center',
+          },
+        ]}
+      >
+        Upgrade your plan to invite more editors.
+      </p>
+    </>
+  );
+
+  const tooltipContentReader = (
+    <>
+      <p css={[p12Medium, { color: componentCssVars('TooltipText') }]}>
+        <strong>Unlock invite readers</strong>
+      </p>
+      <p
+        css={[
+          p12Regular,
+          {
+            color: componentCssVars('TooltipTextSecondary'),
+            textAlign: 'center',
+          },
+        ]}
+      >
+        Upgrade your plan to invite more readers.
+      </p>
+    </>
+  );
+
   return currentPermission === 'ADMIN' ? (
     triggerElement(false)
   ) : (
@@ -89,7 +129,21 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
         disabled={!canInviteEditors}
       >
         <p css={p13Medium}>Notebook editor</p>
-        <p css={dropDownItemStyles}>Can edit only this notebook</p>
+        <div css={warningWrapperStyles}>
+          <p css={dropDownItemStyles}>Can edit only this notebook</p>
+          {!canInviteEditors && (
+            <Tooltip
+              side="top"
+              trigger={
+                <div>
+                  <WarningCircle />
+                </div>
+              }
+            >
+              {tooltipContentEditor}
+            </Tooltip>
+          )}
+        </div>
       </MenuItem>
       <MenuItem
         onSelect={onReaderSelected}
@@ -98,9 +152,23 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
         testid="notebook-reader"
       >
         <p css={p13Medium}>Notebook reader</p>
-        <p css={dropDownItemStyles}>
-          Can read and interact only with this notebook
-        </p>
+        <div css={warningWrapperStyles}>
+          <p css={dropDownItemStyles}>
+            Can read and interact only with this notebook
+          </p>
+          {!canInviteReaders && (
+            <Tooltip
+              side="top"
+              trigger={
+                <div>
+                  <WarningCircle />
+                </div>
+              }
+            >
+              {tooltipContentReader}
+            </Tooltip>
+          )}
+        </div>
       </MenuItem>
 
       {onRemove && (
@@ -120,4 +188,12 @@ const dropDownItemStyles = css(p12Regular, {
 
 const dangerOptionStyles = css(p14Medium, {
   color: red500.rgb,
+});
+
+const warningWrapperStyles = css({
+  display: 'flex',
+  justifyContent: 'space-between',
+  '& > div': {
+    width: '16px',
+  },
 });
