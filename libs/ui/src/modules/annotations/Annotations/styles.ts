@@ -9,22 +9,24 @@ import {
 export const Container = styled.div({
   width: '100%',
   position: 'relative',
-  borderRadius: 16,
-  border: `1px solid ${cssVar('borderSubdued')}`,
-  display: 'flex',
-
-  alignItems: 'center',
-  justifyContent: 'center',
 });
 
 export const Placeholder = styled.div({
-  padding: 16,
-  maxWidth: 200,
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+
   textAlign: 'center',
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
+  justifyContent: 'center',
   gap: 4,
+  borderRadius: 16,
+  padding: '32px 32px 64px',
+  border: `1px solid ${cssVar('borderSubdued')}`,
   [tabletScreenQuery]: {
     display: 'none',
   },

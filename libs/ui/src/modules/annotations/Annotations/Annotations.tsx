@@ -10,8 +10,7 @@ export const Annotations = () => {
 
   const showPlaceholder = useMemo(
     () =>
-      annotations === undefined ||
-      annotations.length === 0 ||
+      (annotations === undefined || annotations.length === 0) &&
       expandedBlockId === null,
     [annotations, expandedBlockId]
   );
