@@ -97,6 +97,10 @@ export class ScopedRealm implements TScopedRealm {
   get depth() {
     return this.parent ? this.parent.depth + 1 : 0;
   }
+
+  toString() {
+    return `previousRow: ${this.previousRow}`;
+  }
 }
 
 const tableItemsToTable: StackNamespaceJoiner<Value.Value> = (tableItems) => {

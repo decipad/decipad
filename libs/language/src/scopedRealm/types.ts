@@ -41,6 +41,7 @@ export interface TScopedRealm {
   clearCacheForSymbols(symbols: string[]): void;
   utils: ContextUtils;
   depth: number;
+  toString(): string;
 }
 
 export type TRealm = TScopedRealm;

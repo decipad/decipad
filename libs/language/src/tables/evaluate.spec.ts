@@ -32,7 +32,7 @@ describe('evaluateTableColumn', () => {
       .value as Array<unknown>;
   };
 
-  it.only('can emulate a quadratic function', async () => {
+  it('can emulate a quadratic function', async () => {
     expect(await testEvaluate(c('*', l(2), c('previous', l(1)))))
       .toMatchInlineSnapshot(`
       Array [

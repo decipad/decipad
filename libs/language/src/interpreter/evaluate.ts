@@ -93,15 +93,12 @@ async function internalEvaluate(
 
       if (isPrevious(funcName)) {
         const defaultValue = await evaluate(realm, funcArgs[0]);
-        if (realm.previousRow === null) {
+        if (realm.previousRow == null) {
           return defaultValue;
         }
 
         if (funcArgs.length < 2) {
-          return getDefined(
-            realm.previousRow?.get(CURRENT_COLUMN_SYMBOL),
-            'no previous value'
-          );
+          return realm.previousRow.get(CURRENT_COLUMN_SYMBOL) ?? defaultValue;
         }
         const previousExpression: AST.Expression = funcArgs[1];
 
@@ -254,6 +251,10 @@ async function internalEvaluate(
 const loggedError = Symbol('loggedError');
 type ErrorWithLoggedError = Error & { [loggedError]?: boolean };
 
+const shouldOutputDebugInfo =
+  !!process.env.DEBUG ||
+  (process.env.NODE_ENV !== 'test' && !process.env.JEST_WORKER_ID);
+
 export async function evaluate(
   realm: TRealm,
   node: AST.Statement
@@ -274,16 +275,20 @@ export async function evaluate(
     return value;
   } catch (err) {
     if (!(err as ErrorWithLoggedError)[loggedError]) {
-      let info = `Error evaluating \`${prettyPrintAST(node)}\`: ${
-        (err as Error).message
-      }`;
-      let _realm: TScopedRealm | undefined = realm;
-      while (_realm) {
-        info += `\n  - in realm "${_realm.name}" (depth ${_realm.depth})`;
-        _realm = _realm.parent;
-      }
+      if (shouldOutputDebugInfo) {
+        let info = `Error evaluating \`${prettyPrintAST(node)}\`: ${
+          (err as Error).message
+        }`;
+        let _realm: TScopedRealm | undefined = realm;
+        while (_realm) {
+          info += `\n  ${_realm.depth}: in realm "${_realm.name}"`;
+          info += `\n    ${realm.toString()}`;
+          _realm = _realm.parent;
+        }
 
-      console.error(info);
+        console.warn(info);
+        console.error(err);
+      }
 
       (err as ErrorWithLoggedError)[loggedError] = true;
     }
