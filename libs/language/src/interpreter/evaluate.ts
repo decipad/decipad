@@ -117,26 +117,30 @@ async function internalEvaluate(
             `could not find function definition node for function "${funcName}"`
           )
         );
-        return withPush(realm, async (newRealm) => {
-          for (let i = 0; i < args.length; i++) {
-            const argName = getIdentifierString(customFunc.args[1].args[i]);
+        return withPush(
+          realm,
+          async (newRealm) => {
+            for (let i = 0; i < args.length; i++) {
+              const argName = getIdentifierString(customFunc.args[1].args[i]);
 
-            newRealm.stack.set(argName, args[i]);
-          }
-
-          const funcBody: AST.Block = customFunc.args[2];
-
-          for (let i = 0; i < funcBody.args.length; i++) {
-            // eslint-disable-next-line no-await-in-loop
-            const value = await evaluate(newRealm, funcBody.args[i]);
-
-            if (i === funcBody.args.length - 1) {
-              return value;
+              newRealm.stack.set(argName, args[i]);
             }
-          }
 
-          throw new Error('function is empty');
-        });
+            const funcBody: AST.Block = customFunc.args[2];
+
+            for (let i = 0; i < funcBody.args.length; i++) {
+              // eslint-disable-next-line no-await-in-loop
+              const value = await evaluate(newRealm, funcBody.args[i]);
+
+              if (i === funcBody.args.length - 1) {
+                return value;
+              }
+            }
+
+            throw new Error('function is empty');
+          },
+          `function call ${funcName}`
+        );
       } else {
         const args = await pSeries(
           funcArgs.map((arg) => async () => evaluate(realm, arg))
@@ -246,6 +250,9 @@ async function internalEvaluate(
   }
 }
 
+const loggedError = Symbol('loggedError');
+type ErrorWithLoggedError = Error & { [loggedError]?: boolean };
+
 export async function evaluate(
   realm: TRealm,
   node: AST.Statement
@@ -257,12 +264,25 @@ export async function evaluate(
     return cachedValue;
   }
 
-  const value = await internalEvaluate(realm, node);
-  if (node.cacheKey) {
-    const dependencies = getDependencies(node);
-    realm.expressionCache.putCacheResult(node.cacheKey, dependencies, value);
+  try {
+    const value = await internalEvaluate(realm, node);
+    if (node.cacheKey) {
+      const dependencies = getDependencies(node);
+      realm.expressionCache.putCacheResult(node.cacheKey, dependencies, value);
+    }
+    return value;
+  } catch (err) {
+    if (!(err as ErrorWithLoggedError)[loggedError]) {
+      console.warn(
+        `Error evaluating \`${prettyPrintAST(node)}\` in realm "${
+          realm.name
+        }" (depth ${realm.depth})`
+      );
+
+      (err as ErrorWithLoggedError)[loggedError] = true;
+    }
+    throw err;
   }
-  return value;
 }
 
 export const evaluateStatement = evaluate;

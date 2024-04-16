@@ -40,7 +40,7 @@ export const internalInferFunction = async (
   args: Type[],
   depth = 0
 ) =>
-  scopedToDepthAndWithPush(_realm, depth, async (realm) => {
+  scopedToDepthAndWithPush(_realm, depth, 'infer function', async (realm) => {
     const { inferContext: ctx } = realm;
     for (const [argDef, arg] of zip(argNames, args)) {
       ctx.stack.set(argDef, arg);
@@ -104,20 +104,7 @@ const continueInferFunctionCall = async (
   logRetrievedName(ctx, fName);
 
   const functionType = ctx.stack.get(fName);
-  if (!functionType) {
-    console.log(
-      `functionType for function named "${fName}" does not exist`,
-      ctx.stack
-    );
-  }
   const functionDefinition = functionType?.node;
-
-  if (!functionDefinition) {
-    console.log(
-      `functionDefinition for function named "${fName}" does not exist`,
-      ctx.stack
-    );
-  }
 
   if (functionDefinition != null) {
     return inferFunction(

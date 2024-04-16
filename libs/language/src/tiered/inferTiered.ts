@@ -9,6 +9,7 @@ import { inferExpression } from '../infer';
 import { getIdentifierString } from '../utils';
 import { cleanInferred } from './cleanInferred';
 import { withPush, type TRealm } from '../scopedRealm';
+import { prettyPrintAST } from '../parser/utils';
 
 export const predicateSymbols = new Set(['rest', 'max', 'min']);
 
@@ -24,23 +25,27 @@ const inferTieredDef = async (
   _realm: TRealm,
   def: AST.TieredDef
 ): Promise<Type> =>
-  withPush(_realm, async (realm) => {
-    const { inferContext: ctx } = realm;
-    ctx.stack.set('tier', initialType);
-    ctx.stack.set('slice', initialType);
+  withPush(
+    _realm,
+    async (realm) => {
+      const { inferContext: ctx } = realm;
+      ctx.stack.set('tier', initialType);
+      ctx.stack.set('slice', initialType);
 
-    const [condition, result] = def.args;
-    let conditionType: Type | undefined;
-    if (!isPredicate(condition)) {
-      conditionType = await (
-        await (await inferExpression(realm, condition)).isScalar('number')
-      ).sameAs(initialType);
-    }
-    if (conditionType?.errorCause) {
-      return conditionType;
-    }
-    return cleanInferred(await inferExpression(realm, result));
-  });
+      const [condition, result] = def.args;
+      let conditionType: Type | undefined;
+      if (!isPredicate(condition)) {
+        conditionType = await (
+          await (await inferExpression(realm, condition)).isScalar('number')
+        ).sameAs(initialType);
+      }
+      if (conditionType?.errorCause) {
+        return conditionType;
+      }
+      return cleanInferred(await inferExpression(realm, result));
+    },
+    `infer tiered def ${prettyPrintAST(def)}`
+  );
 
 export const inferTiered = async (
   realm: TRealm,

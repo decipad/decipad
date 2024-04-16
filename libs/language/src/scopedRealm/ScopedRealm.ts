@@ -17,6 +17,7 @@ import { functionCallValue } from '../interpreter/functionCallValue';
 import { internalInferFunction } from '../infer/functions';
 
 export class ScopedRealm implements TScopedRealm {
+  name: string;
   parent?: TScopedRealm;
 
   stack: TStackFrame<Value.Value>;
@@ -27,8 +28,10 @@ export class ScopedRealm implements TScopedRealm {
 
   constructor(
     parent: TScopedRealm | undefined,
-    inferContext: TScopedInferContext
+    inferContext: TScopedInferContext,
+    name = 'root'
   ) {
+    this.name = name;
     this.parent = parent;
     this.inferContext = inferContext;
     this.expressionCache = new ExpressionCache<Value.Value>(
@@ -58,8 +61,8 @@ export class ScopedRealm implements TScopedRealm {
     );
   }
 
-  push(): TScopedRealm {
-    return new ScopedRealm(this, this.inferContext.push());
+  push(nameOfNewRealm: string): TScopedRealm {
+    return new ScopedRealm(this, this.inferContext.push(), nameOfNewRealm);
   }
 
   clearCacheForSymbols(symbols: string[]): void {
@@ -110,9 +113,10 @@ const tableToTableItems: StackNamespaceSplitter<Value.Value> = (table) => {
 
 export const withPush = <T>(
   realm: TScopedRealm,
-  fn: (newRealm: TScopedRealm) => T
+  fn: (newRealm: TScopedRealm) => T,
+  nameOfNewRealm: string
 ): T => {
-  return fn(realm.push());
+  return fn(realm.push(nameOfNewRealm));
 };
 
 export const scopedToDepth = (
@@ -129,7 +133,8 @@ export const scopedToDepth = (
 export const scopedToDepthAndWithPush = <T>(
   realm: TScopedRealm,
   depth: number,
+  nameOfNewRealm: string,
   fn: (newRealm: TScopedRealm) => T
 ) => {
-  return fn(scopedToDepth(realm, depth).push());
+  return fn(scopedToDepth(realm, depth).push(nameOfNewRealm));
 };

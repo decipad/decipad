@@ -24,30 +24,34 @@ export const inferTable = async (realm: TRealm, table: AST.Table) => {
   }
 
   ctx.stack.createNamespace(tableName);
-  const type = await withPush(realm, async (tableRealm) => {
-    tableRealm.stack.set('first', Value.Scalar.fromValue(true));
+  const type = await withPush(
+    realm,
+    async (tableRealm) => {
+      tableRealm.stack.set('first', Value.Scalar.fromValue(true));
 
-    for (const tableItem of table.args.slice(1)) {
-      if (tableItem.type === 'table-column') {
-        // eslint-disable-next-line no-await-in-loop
-        await inferTableColumn(tableRealm, {
-          tableName,
-          columnAst: tableItem,
-          columnName: getIdentifierString(tableItem.args[0]),
-        });
-      } else {
-        throw new Error('panic: unreachable');
+      for (const tableItem of table.args.slice(1)) {
+        if (tableItem.type === 'table-column') {
+          // eslint-disable-next-line no-await-in-loop
+          await inferTableColumn(tableRealm, {
+            tableName,
+            columnAst: tableItem,
+            columnName: getIdentifierString(tableItem.args[0]),
+          });
+        } else {
+          throw new Error('panic: unreachable');
+        }
       }
-    }
 
-    const tableType = sortType(
-      getDefined(tableRealm.inferContext.stack.get(tableName))
-    );
+      const tableType = sortType(
+        getDefined(tableRealm.inferContext.stack.get(tableName))
+      );
 
-    return produce(tableType, (type) => {
-      [, type.rowCount] = tableDef.args;
-    });
-  });
+      return produce(tableType, (type) => {
+        [, type.rowCount] = tableDef.args;
+      });
+    },
+    `table ${tableName}`
+  );
 
   realm.inferContext.stack.set(tableName, type);
 
@@ -141,17 +145,21 @@ export async function inferTableColumn(
   const _exp: AST.Expression =
     columnAst.type === 'table-column' ? columnAst.args[1] : columnAst.args[2];
 
-  let type = await withPush(realm, async (columnRealm) => {
-    const exp = fixColumnExp(_exp, tableName, otherColumns);
-    if (refersToOtherColumnsByName(exp, otherColumns)) {
-      return inferTableColumnPerCell(columnRealm, otherColumns, exp);
-    } else {
-      return coerceTableColumnTypeIndices(
-        await inferExpression(columnRealm, exp),
-        tableName
-      );
-    }
-  });
+  let type = await withPush(
+    realm,
+    async (columnRealm) => {
+      const exp = fixColumnExp(_exp, tableName, otherColumns);
+      if (refersToOtherColumnsByName(exp, otherColumns)) {
+        return inferTableColumnPerCell(columnRealm, otherColumns, exp);
+      } else {
+        return coerceTableColumnTypeIndices(
+          await inferExpression(columnRealm, exp),
+          tableName
+        );
+      }
+    },
+    `column ${columnName}`
+  );
 
   if (columnAst.type === 'table-column-assign') {
     type = produce(type, (t: Type) => {

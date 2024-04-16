@@ -11,6 +11,7 @@ import { coerceTableColumnIndices } from './dimensionCoersion';
 import { requiresWholeColumn } from './requiresWholeColumn';
 import { isPrevious } from '../utils/isPrevious';
 import { withPush, type TRealm } from '../scopedRealm';
+import { prettyPrintAST } from '../parser/utils';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -74,30 +75,34 @@ export const evaluateTableColumnIteratively = async (
   column: AST.Expression,
   rowCount: number
 ): Promise<Value.ColumnLikeValue> =>
-  withPush(_realm, async (realm) => {
-    const cells = await mapWithPrevious(
-      realm,
-      otherColumns,
-      async function* mapper() {
-        for (let index = 0; index < rowCount; index++) {
-          // Make other cells available
-          for (const [otherColName, otherCol] of otherColumns) {
+  withPush(
+    _realm,
+    async (realm) => {
+      const cells = await mapWithPrevious(
+        realm,
+        otherColumns,
+        async function* mapper() {
+          for (let index = 0; index < rowCount; index++) {
+            // Make other cells available
+            for (const [otherColName, otherCol] of otherColumns) {
+              // eslint-disable-next-line no-await-in-loop
+              realm.stack.set(otherColName, await otherCol.atIndex(index));
+            }
+            // make ordinal references available
+            realm.stack.set('first', Value.Scalar.fromValue(index === 0));
             // eslint-disable-next-line no-await-in-loop
-            realm.stack.set(otherColName, await otherCol.atIndex(index));
+            yield evaluate(realm, column);
           }
-          // make ordinal references available
-          realm.stack.set('first', Value.Scalar.fromValue(index === 0));
-          // eslint-disable-next-line no-await-in-loop
-          yield evaluate(realm, column);
         }
-      }
-    );
+      );
 
-    return Value.Column.fromValues(
-      cells,
-      Value.defaultValue(getDefined(column.inferredType))
-    );
-  });
+      return Value.Column.fromValues(
+        cells,
+        Value.defaultValue(getDefined(column.inferredType))
+      );
+    },
+    `column (iteratively) ${prettyPrintAST(column)}`
+  );
 
 export const evaluateTable = async (
   realm: TRealm,

@@ -2,6 +2,7 @@ import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { type AST, type Value } from '@decipad/language-types';
 import { withPush, type TRealm } from '../scopedRealm';
+import { prettyPrintAST } from '../parser/utils';
 
 type Evaluate = (realm: TRealm, block: AST.Statement) => Promise<Value.Value>;
 
@@ -48,12 +49,16 @@ export const usingPrevious = async (
   evaluate: Evaluate
 ): Promise<Value.Value> => {
   const previousRow = getDefined(realm.previousRow, 'no previous row');
-  return withPush(realm, async (newRealm) => {
-    for (const [columnName, columnValue] of previousRow) {
-      if (typeof columnName === 'string') {
-        newRealm.stack.set(columnName, columnValue);
+  return withPush(
+    realm,
+    async (newRealm) => {
+      for (const [columnName, columnValue] of previousRow) {
+        if (typeof columnName === 'string') {
+          newRealm.stack.set(columnName, columnValue);
+        }
       }
-    }
-    return evaluate(newRealm, expression);
-  });
+      return evaluate(newRealm, expression);
+    },
+    `usingPrevious(${prettyPrintAST(expression)})`
+  );
 };

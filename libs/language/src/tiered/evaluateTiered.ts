@@ -15,6 +15,7 @@ import { predicateSymbols } from './inferTiered';
 import { cleanInferred } from './cleanInferred';
 import { getDefined, getInstanceof } from '@decipad/utils';
 import { withPush, type TRealm } from '../scopedRealm';
+import { prettyPrintAST } from '../parser/utils';
 
 const maybeConvertBetweenUnits = (
   f: DeciNumber,
@@ -78,18 +79,24 @@ const evaluateTier = async (
   tierSize: DeciNumber,
   tierResultType: Type
 ): Promise<DeciNumber> =>
-  withPush(_realm, async (realm) => {
-    const tierValueType = cleanInferred(getDefined(tierValueExp.inferredType));
-    const tierSizeValue = Value.NumberValue.fromValue(tierSize);
-    realm.stack.set('tier', tierSizeValue);
-    realm.stack.set('slice', tierSizeValue);
-    const tierValue = await evaluate(realm, tierValueExp);
-    return maybeConvertBetweenUnits(
-      getInstanceof(await tierValue.getData(), DeciNumber),
-      tierValueType.unit,
-      tierResultType.unit
-    );
-  });
+  withPush(
+    _realm,
+    async (realm) => {
+      const tierValueType = cleanInferred(
+        getDefined(tierValueExp.inferredType)
+      );
+      const tierSizeValue = Value.NumberValue.fromValue(tierSize);
+      realm.stack.set('tier', tierSizeValue);
+      realm.stack.set('slice', tierSizeValue);
+      const tierValue = await evaluate(realm, tierValueExp);
+      return maybeConvertBetweenUnits(
+        getInstanceof(await tierValue.getData(), DeciNumber),
+        tierValueType.unit,
+        tierResultType.unit
+      );
+    },
+    `evaluate tier ${prettyPrintAST(tierValueExp)}`
+  );
 
 interface IterateTierResult {
   slice: DeciNumber;

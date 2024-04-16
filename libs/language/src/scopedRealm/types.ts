@@ -27,16 +27,17 @@ export interface TScopedInferContext {
 }
 
 export interface TScopedRealm {
+  name: string;
   parent?: TScopedRealm;
   stack: TStackFrame<Value.Value>;
-  previousRow: Map<string | symbol, Value.Value> | undefined;
+  previousRow: ReadonlyMap<string | symbol, Value.Value> | undefined;
   inferContext: TScopedInferContext;
   statementId?: string;
   expressionCache: ExpressionCache<Value.Value>;
   externalData: ExternalDataMap;
   maybeGetTypeAt(node: AST.Node): Type | undefined;
   getTypeAt(node: AST.Node): Type;
-  push(): TScopedRealm;
+  push(nameOfNewReal: string): TScopedRealm;
   clearCacheForSymbols(symbols: string[]): void;
   utils: ContextUtils;
   depth: number;

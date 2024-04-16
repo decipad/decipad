@@ -34,7 +34,7 @@ it('infers sets', async () => {
 });
 
 it('does not infer inside functions', async () => {
-  const scopedRealm = testRealm.push();
+  const scopedRealm = testRealm.push('categories test');
   expect(
     (await inferCategories(scopedRealm, categories('Name', col(1, 2))))
       .errorCause?.spec?.errType

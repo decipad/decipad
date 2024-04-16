@@ -24,7 +24,7 @@ describe('mapWithPrevious', () => {
   });
 
   test('realm.previousRow should be set to null at the end', () => {
-    expect(realm.previousRow).toEqual(null);
+    expect(realm.previousRow).toBeUndefined();
   });
 
   test('accumulator should work', () => {
