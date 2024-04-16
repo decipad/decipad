@@ -30,6 +30,7 @@ export type WorkspaceMembersProps = {
   workspaceId: string;
   workspaceMembers: UserAccessMetaFragment[];
   currentUserId?: string;
+  canInviteEditors?: boolean;
 };
 
 const CheckMark = () => <Check width="16px" style={{ marginRight: '6px' }} />;
@@ -41,6 +42,7 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
   workspaceId,
   workspaceMembers,
   currentUserId,
+  canInviteEditors = true,
 }) => {
   const [email, setEmail] = useState('');
   const [loading, setIsLoading] = useState(false);
@@ -115,6 +117,7 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
             size="extraSlim"
             testId="send-invitation"
             onClick={handleAddCollaborator}
+            disabled={!canInviteEditors}
           >
             <div css={invitationButtonContentStyles}>
               {success && <CheckMark />}
