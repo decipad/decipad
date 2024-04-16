@@ -44,6 +44,7 @@ const plugins = [
   VitePWA({
     // filename: 'service-worker.js',
     registerType: 'prompt',
+    injectRegister: 'auto',
     workbox: {
       globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       navigateFallbackDenylist: [/^\/api/, /^\/graphql/],
@@ -53,6 +54,37 @@ const plugins = [
       /* when using generateSW the PWA plugin will switch to classic */
       // type: 'module',
       // navigateFallback: 'index.html',
+    },
+    manifest: {
+      short_name: 'Decipad',
+      name: 'Decipad — Make sense of numbers',
+      icons: [
+        {
+          src: 'pwa-64x64.png',
+          sizes: '64x64',
+          type: 'image/png',
+        },
+        {
+          src: 'pwa-192x192.png',
+          sizes: '192x192',
+          type: 'image/png',
+        },
+        {
+          src: 'pwa-512x512.png',
+          sizes: '512x512',
+          type: 'image/png',
+        },
+        {
+          src: 'maskable-icon-512x512.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable',
+        },
+      ],
+      start_url: '.',
+      display: 'standalone',
+      theme_color: '#C1FA6B',
+      background_color: '#F5F7FA',
     },
   }),
 ];
