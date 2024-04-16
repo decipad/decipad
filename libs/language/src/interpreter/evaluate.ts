@@ -1,5 +1,4 @@
 /* eslint-disable no-underscore-dangle */
-import pSeries from 'p-series';
 // eslint-disable-next-line no-restricted-imports
 import { callBuiltin, getConstantByName } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
@@ -105,8 +104,8 @@ async function internalEvaluate(
 
         return usingPrevious(realm, previousExpression, evaluate);
       } else if (realm.inferContext.stack.has(funcName)) {
-        const args = await pSeries(
-          funcArgs.map((arg) => async () => evaluate(realm, arg))
+        const args = await Promise.all(
+          funcArgs.map(async (arg) => evaluate(realm, arg))
         );
         const functionType = getDefined(realm.inferContext.stack.get(funcName));
         const customFunc = getOfType(
@@ -142,8 +141,8 @@ async function internalEvaluate(
           }
         );
       } else {
-        const args = await pSeries(
-          funcArgs.map((arg) => async () => evaluate(realm, arg))
+        const args = await Promise.all(
+          funcArgs.map(async (arg) => evaluate(realm, arg))
         );
         const argTypes = funcArgs.map((arg) =>
           getDefined(
@@ -156,8 +155,8 @@ async function internalEvaluate(
       }
     }
     case 'range': {
-      const [start, end] = await pSeries(
-        node.args.map((arg) => async () => evaluate(realm, getDefined(arg)))
+      const [start, end] = await Promise.all(
+        node.args.map(async (arg) => evaluate(realm, getDefined(arg)))
       );
 
       return Value.Range.fromBounds(start, end);
@@ -198,8 +197,8 @@ async function internalEvaluate(
       return Value.DateValue.fromDateAndSpecificity(dateMs, specificity);
     }
     case 'column': {
-      const values: Value.Value[] = await pSeries(
-        node.args[0].args.map((v) => async () => evaluate(realm, v))
+      const values: Value.Value[] = await Promise.all(
+        node.args[0].args.map(async (v) => evaluate(realm, v))
       );
 
       return Value.Column.fromValues(

@@ -3,7 +3,6 @@ import { getDefined } from '@decipad/utils';
 import type { AST, Result } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { materializeOneResult } from '@decipad/language-types';
-import pSeries from 'p-series';
 import { block } from '../utils';
 import { inferProgram } from '../infer';
 import { evaluate } from './evaluate';
@@ -20,12 +19,9 @@ export const run = async (
 ): Promise<Result.OneResult[]> => {
   realm = realm ?? new ScopedRealm(undefined, await inferProgram(program));
 
-  return pSeries(
-    (await evaluateTargets(program, desiredTargets, realm)).map(
-      (v) => async () =>
-        doNotMaterialiseResults
-          ? v.getData()
-          : materializeOneResult(v.getData())
+  return Promise.all(
+    (await evaluateTargets(program, desiredTargets, realm)).map(async (v) =>
+      doNotMaterialiseResults ? v.getData() : materializeOneResult(v.getData())
     )
   );
 };

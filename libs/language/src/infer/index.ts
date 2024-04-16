@@ -1,5 +1,4 @@
 /* eslint-disable no-await-in-loop */
-import pSeries from 'p-series';
 import type { Writable } from 'utility-types';
 // eslint-disable-next-line no-restricted-imports
 import { getConstantByName } from '@decipad/language-builtins';
@@ -126,9 +125,9 @@ export const inferExpression = linkingToAST(
         return t[litType]();
       }
       case 'range': {
-        const [start, end] = await pSeries(
-          expr.args.map(
-            (expr) => async () => inferExpression(realm, getDefined(expr))
+        const [start, end] = await Promise.all(
+          expr.args.map(async (expr) =>
+            inferExpression(realm, getDefined(expr))
           )
         );
         const pending = [start, end].find(typeIsPending);
@@ -158,9 +157,9 @@ export const inferExpression = linkingToAST(
         }
         const [firstCellNode, ...restCellNodes] = columnItems.args;
         const firstCellType = await inferExpression(realm, firstCellNode);
-        const restCellTypes = await pSeries(
-          restCellNodes.map(
-            (a) => async () => inferExpression(realm, a, firstCellType)
+        const restCellTypes = await Promise.all(
+          restCellNodes.map(async (a) =>
+            inferExpression(realm, a, firstCellType)
           )
         );
 

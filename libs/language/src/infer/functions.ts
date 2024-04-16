@@ -1,4 +1,3 @@
-import pSeries from 'p-series';
 import type { PromiseOrType } from '@decipad/utils';
 import { getDefined, zip } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
@@ -86,8 +85,8 @@ const continueInferFunctionCall = async (
 ): Promise<Type> => {
   const fName = getIdentifierString(expr.args[0]);
   const fArgs = getOfType('argument-list', expr.args[1]).args;
-  const givenArguments = await pSeries(
-    fArgs.map((arg) => async () => inferExpression(realm, arg))
+  const givenArguments = await Promise.all(
+    fArgs.map(async (arg) => inferExpression(realm, arg))
   );
   if (isPrevious(fName)) {
     return givenArguments[0];
