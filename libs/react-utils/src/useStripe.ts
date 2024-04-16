@@ -60,7 +60,7 @@ export const useStripePlans = (): Array<UseStripePlansReturn> => {
 };
 
 export const useStripeCollaborationRules = (
-  workspace: Workspace,
+  workspace?: Workspace | null,
   usersWithAccess: NotebookAvatarTrait[] = []
 ) => {
   const usersFromTeam: NotebookAvatarTrait[] = workspace?.access?.users || [];

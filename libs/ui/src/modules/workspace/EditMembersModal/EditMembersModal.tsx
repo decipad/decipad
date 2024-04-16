@@ -13,7 +13,7 @@ import { WorkspaceMembers } from '../WorkspaceMembers/WorkspaceMembers';
 type EditWorkspaceModalProps = {
   readonly onClose: () => void;
   readonly currentWorkspace: ShallowWorkspaceFragment;
-  readonly currentSubscriptionPlan: SubscriptionPlan;
+  readonly currentSubscriptionPlan?: SubscriptionPlan | null;
 };
 
 export const EditMembersModal: React.FC<EditWorkspaceModalProps> = ({
@@ -37,8 +37,8 @@ export const EditMembersModal: React.FC<EditWorkspaceModalProps> = ({
 
   const canInviteEditors = useMemo(() => {
     // this -1 is just syntax sugar, there's a proper validation on the BE
-    return (currentSubscriptionPlan.editors || 0) - 1 > members.length;
-  }, [members, currentSubscriptionPlan.editors]);
+    return (currentSubscriptionPlan?.editors || 0) - 1 > members.length;
+  }, [members, currentSubscriptionPlan?.editors]);
 
   return (
     <Modal title="Workspace members" onClose={onClose} defaultOpen={true}>
