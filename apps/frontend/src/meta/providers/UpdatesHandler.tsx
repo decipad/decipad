@@ -1,10 +1,19 @@
+/* eslint-disable import/no-unresolved */
 import { useToast } from '@decipad/toast';
 import { UpdatePrompt } from '@decipad/ui';
 import type { FC, PropsWithChildren } from 'react';
 import { useCallback, useEffect, useRef } from 'react';
-// eslint-disable-next-line import/no-unresolved
-import { useRegisterSW } from 'virtual:pwa-register/react';
 import { UpdatesContextProvider } from './UpdatesProvider';
+
+// @ts-ignore
+import { useRegisterSW } from 'virtual:pwa-register/react';
+
+//
+// We have a few @ts-ignore's
+// Because our current setup doesn't enjoy the virtual modules
+//
+// But you do get auto complete using the LSP, so I guess that's ok.
+//
 
 const updateIntervalMS = 60 * 1000; // check for updates every minute
 
@@ -36,6 +45,7 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW,
+    // @ts-ignore
     onRegisterError(error) {
       console.warn('SW registration error', error);
     },
