@@ -113,7 +113,7 @@ async function canUserDuplicate(
       });
 
       return 'snapshot';
-    } catch (e) {
+    } catch (otherE) {
       return (await canPublicDuplicatePad(padId)) ? 'snapshot' : 'none';
     }
   }
