@@ -54,6 +54,17 @@ async function getNotebookContent(
     return [doc, getNodeString(doc.children[0])];
   }
 
+  const data = await tables();
+
+  const notebook = await data.pads.get({ id: notebookId });
+  if (notebook == null) {
+    throw Boom.notAcceptable('Could not find this notebook.');
+  }
+
+  if (!notebook.isPublic) {
+    throw Boom.forbidden('You do not have permission to duplica this notebook');
+  }
+
   const publishedDoc = await getStoredSnapshot(
     notebookId,
     PUBLISHED_SNAPSHOT_NAME
