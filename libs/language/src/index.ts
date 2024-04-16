@@ -31,6 +31,7 @@ export {
   evaluateStatement,
   runBlock,
   initialInterpreterStats,
+  functionCallValue,
 } from './interpreter';
 export * from './scopedRealm';
 export type { InterpreterStats } from './interpreter';

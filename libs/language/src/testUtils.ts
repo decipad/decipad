@@ -15,12 +15,13 @@ import {
   serializeType,
   buildType as t,
 } from '@decipad/language-types';
+import type { TScopedRealm } from '.';
 import { ScopedRealm, makeInferContext, parseBlockOrThrow } from '.';
 import { inferBlock, inferProgram } from './infer';
 import { getErrSpec } from './type/getErrorSpec';
 import type { FromJSArg } from '../../language-types/src/Value';
 import { fromJS, getColumnLike } from '../../language-types/src/Value';
-import { run } from './interpreter';
+import { functionCallValue, run } from './interpreter';
 
 export const runAST = async (
   block: AST.Block,
@@ -50,7 +51,15 @@ export const runCodeForVariables = async (
 ) => {
   const program = [parseBlockOrThrow(source)];
 
-  const inferResult = await inferProgram(program);
+  const realm: TScopedRealm = new ScopedRealm(
+    undefined,
+    makeInferContext(),
+    'runCode',
+    {
+      callValue: async (...args) => functionCallValue(realm, ...args),
+    }
+  );
+  const inferResult = await inferProgram(program, realm);
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
@@ -65,7 +74,7 @@ export const runCodeForVariables = async (
     );
   }
 
-  const variables = await run(program, wantedVariables);
+  const variables = await run(program, wantedVariables, realm);
 
   return {
     types,

@@ -1,7 +1,13 @@
 // eslint-disable-next-line no-restricted-imports
 import type * as language from '@decipad/language';
 // eslint-disable-next-line no-restricted-imports
-import { Time, Value, makeInferContext, ScopedRealm } from '@decipad/language';
+import {
+  Time,
+  Value,
+  makeInferContext,
+  ScopedRealm,
+  functionCallValue,
+} from '@decipad/language';
 import { all, map } from '@decipad/generator-utils';
 import type { GetStatementsToEvictArgs } from '../caching/getStatementsToEvict';
 import { getStatementsToEvict } from '../caching/getStatementsToEvict';
@@ -19,7 +25,12 @@ export class ComputationRealm {
   inferContext: language.TScopedInferContext = makeInferContext();
   interpreterRealm: language.TScopedRealm = new ScopedRealm(
     undefined,
-    this.inferContext
+    this.inferContext,
+    'interpreter',
+    {
+      callValue: async (...args) =>
+        functionCallValue(this.interpreterRealm, ...args),
+    }
   );
   locCache = new Map<string, CacheContents>();
   errorLocs = new Set<string>();

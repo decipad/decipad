@@ -13,7 +13,6 @@ import { createStack } from './stack';
 import { ExpressionCache } from '../expression-cache';
 import type { TScopedRealm, TScopedInferContext } from './types';
 import { simpleExpressionEvaluate } from '../interpreter/simpleExpressionEvaluate';
-import { functionCallValue } from '../interpreter/functionCallValue';
 import { internalInferFunction } from '../infer/functions';
 import type { ExternalDataMap } from '..';
 
@@ -27,11 +26,13 @@ export class ScopedRealm implements TScopedRealm {
   inferContext: TScopedInferContext;
   private _statementId?: string;
   expressionCache: ExpressionCache<Value.Value>;
+  utils: ContextUtils;
 
   constructor(
     parent: TScopedRealm | undefined,
     inferContext: TScopedInferContext,
-    name = 'root'
+    name = 'root',
+    utils: Partial<ContextUtils> = {}
   ) {
     this.name = name;
     this.parent = parent;
@@ -49,6 +50,15 @@ export class ScopedRealm implements TScopedRealm {
     if (parent) {
       this.previousRow = parent.previousRow;
     }
+    this.utils = {
+      ...this.inferContext?.utils,
+      ...utils,
+      simpleExpressionEvaluate: async (s: AST.Statement) =>
+        simpleExpressionEvaluate(this, s),
+      retrieveVariableValueByGlobalVariableName: (varName) =>
+        this.stack.get(varName),
+      callFunctor: async (...args) => internalInferFunction(this, ...args),
+    } as ContextUtils;
   }
 
   get externalData() {
@@ -76,19 +86,6 @@ export class ScopedRealm implements TScopedRealm {
 
   clearCacheForSymbols(symbols: string[]): void {
     this.expressionCache.clearCacheResultsForSymbols(symbols);
-  }
-
-  get utils(): ContextUtils {
-    return {
-      ...this.inferContext.utils,
-      simpleExpressionEvaluate: async (s: AST.Statement) =>
-        simpleExpressionEvaluate(this, s),
-      retrieveVariableValueByGlobalVariableName: (varName) =>
-        this.stack.get(varName),
-      callValue: async (body, argNames, args) =>
-        functionCallValue(this, body, argNames, args),
-      callFunctor: async (...args) => internalInferFunction(this, ...args),
-    };
   }
 
   get statementId(): string | undefined {

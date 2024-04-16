@@ -29,7 +29,7 @@ import { inferMatch } from '../match/inferMatch';
 import { inferTiered } from '../tiered/inferTiered';
 import { sortType } from './sortType';
 import { getDefined } from '@decipad/utils';
-import type { TScopedInferContext, TRealm } from '../scopedRealm';
+import type { TScopedInferContext, TRealm, TScopedRealm } from '../scopedRealm';
 import { ScopedRealm, makeInferContext } from '../scopedRealm';
 
 export { logRetrievedName };
@@ -337,7 +337,7 @@ export const inferStatement = async (
 
 export const inferBlock = async (
   block: AST.Block,
-  realm: TRealm = new ScopedRealm(undefined, makeInferContext())
+  realm: TScopedRealm = new ScopedRealm(undefined, makeInferContext())
 ): Promise<Type> => {
   if (block.hasDuplicateName) {
     return t.impossible(InferError.duplicatedName(block.hasDuplicateName));
@@ -353,7 +353,7 @@ export const inferBlock = async (
 
 export const inferProgram = async (
   program: AST.Block[],
-  realm = new ScopedRealm(undefined, makeInferContext())
+  realm: TScopedRealm = new ScopedRealm(undefined, makeInferContext())
 ): Promise<TScopedInferContext> => {
   for (const block of program) {
     // eslint-disable-next-line no-await-in-loop
