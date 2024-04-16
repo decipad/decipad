@@ -42,18 +42,15 @@ const plugins = [
   }),
   tsconfigPaths(),
   VitePWA({
-    // filename: 'service-worker.js',
+    filename: 'service-worker.js',
     registerType: 'prompt',
     injectRegister: 'auto',
     workbox: {
-      // globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+      globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       navigateFallbackDenylist: [/^\/api/, /^\/graphql/],
     },
     devOptions: {
       enabled: true,
-      /* when using generateSW the PWA plugin will switch to classic */
-      // type: 'module',
-      // navigateFallback: 'index.html',
     },
     manifest: {
       short_name: 'Decipad',
