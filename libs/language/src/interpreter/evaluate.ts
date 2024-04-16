@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 import pSeries from 'p-series';
 // eslint-disable-next-line no-restricted-imports
 import { callBuiltin, getConstantByName } from '@decipad/language-builtins';
@@ -6,7 +7,7 @@ import type { AST } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { Unit, Value } from '@decipad/language-types';
 import { getDefined } from '@decipad/utils';
-import type { TRealm } from '..';
+import type { TRealm, TScopedRealm } from '..';
 import { prettyPrintAST, withPush } from '..';
 import { getIdentifierString } from '../utils';
 import { getDateFromAstForm } from '../date';
@@ -273,11 +274,16 @@ export async function evaluate(
     return value;
   } catch (err) {
     if (!(err as ErrorWithLoggedError)[loggedError]) {
-      console.warn(
-        `Error evaluating \`${prettyPrintAST(node)}\` in realm "${
-          realm.name
-        }" (depth ${realm.depth})`
-      );
+      let info = `Error evaluating \`${prettyPrintAST(node)}\`: ${
+        (err as Error).message
+      }`;
+      let _realm: TScopedRealm | undefined = realm;
+      while (_realm) {
+        info += `\n  - in realm "${_realm.name}" (depth ${_realm.depth})`;
+        _realm = _realm.parent;
+      }
+
+      console.error(info);
 
       (err as ErrorWithLoggedError)[loggedError] = true;
     }

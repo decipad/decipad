@@ -39,36 +39,6 @@ const usesOrdinalReference = (expr: AST.Expression): boolean => {
   return result;
 };
 
-export const evaluateTableColumn = async (
-  realm: TRealm,
-  tableColumns: Map<string, Value.ColumnLikeValue>,
-  column: AST.Expression,
-  indexName: string,
-  rowCount?: number
-): Promise<Value.ColumnLikeValue> => {
-  if (
-    (refersToOtherColumnsByName(column, tableColumns) ||
-      usesRecursion(column) ||
-      usesOrdinalReference(column)) &&
-    !requiresWholeColumn(column)
-  ) {
-    return evaluateTableColumnIteratively(
-      realm,
-      tableColumns,
-      column,
-      rowCount ?? 1
-    );
-  }
-
-  // Evaluate the column as a whole
-  return coerceTableColumnIndices(
-    realm.getTypeAt(column),
-    await evaluate(realm, column),
-    indexName,
-    rowCount
-  );
-};
-
 export const evaluateTableColumnIteratively = async (
   _realm: TRealm,
   otherColumns: Map<string, Value.ColumnLikeValue>,
@@ -101,8 +71,38 @@ export const evaluateTableColumnIteratively = async (
         Value.defaultValue(getDefined(column.inferredType))
       );
     },
-    `column (iteratively) ${prettyPrintAST(column)}`
+    `evaluate column iteratively \`${prettyPrintAST(column)}\``
   );
+
+export const evaluateTableColumn = async (
+  realm: TRealm,
+  tableColumns: Map<string, Value.ColumnLikeValue>,
+  column: AST.Expression,
+  indexName: string,
+  rowCount?: number
+): Promise<Value.ColumnLikeValue> => {
+  if (
+    (refersToOtherColumnsByName(column, tableColumns) ||
+      usesRecursion(column) ||
+      usesOrdinalReference(column)) &&
+    !requiresWholeColumn(column)
+  ) {
+    return evaluateTableColumnIteratively(
+      realm,
+      tableColumns,
+      column,
+      rowCount ?? 1
+    );
+  }
+
+  // Evaluate the column as a whole
+  return coerceTableColumnIndices(
+    realm.getTypeAt(column),
+    await evaluate(realm, column),
+    indexName,
+    rowCount
+  );
+};
 
 export const evaluateTable = async (
   realm: TRealm,

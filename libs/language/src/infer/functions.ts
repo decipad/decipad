@@ -111,7 +111,7 @@ const continueInferFunctionCall = async (
       realm,
       getOfType('function-definition', functionDefinition),
       givenArguments,
-      getDefined(functionType).functionScopeDepth ?? 0
+      functionType!.functionScopeDepth ?? 0
     );
   } else {
     return callBuiltinFunctor(realm.utils, fName, givenArguments, fArgs);
