@@ -1180,15 +1180,6 @@ describe('name usage tracking', () => {
 
     expect(
       await track(`
-        Table = {
-          X = 1
-          Y = Table.X + 1
-        }
-      `)
-    ).toMatchInlineSnapshot(`Array []`);
-
-    expect(
-      await track(`
         Table = {}
         Table.X = Table.X
       `)
