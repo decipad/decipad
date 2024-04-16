@@ -207,7 +207,7 @@ const resolvers: Resolvers = {
 
       if (!['WRITE', 'ADMIN'].includes(args.permissionType)) {
         Boom.unauthorized(
-          'To be part of a workspace, the invited members needs to be an editor or admin'
+          'To be part of a workspace, the invited members need to be an editor or admin'
         );
       }
 
