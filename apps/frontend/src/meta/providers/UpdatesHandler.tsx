@@ -64,7 +64,7 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
   }, [needRefresh, toast, triggerReload]);
 
   return (
-    <UpdatesContextProvider hasUpdate={false}>
+    <UpdatesContextProvider hasUpdate={needRefresh}>
       {children}
     </UpdatesContextProvider>
   );
