@@ -21,7 +21,8 @@ export class ScopedRealm implements TScopedRealm {
   parent?: TScopedRealm;
 
   stack: TStackFrame<Value.Value>;
-  previousRow: Map<string | symbol, Value.Value> | undefined = undefined;
+  previousRow: ReadonlyMap<string | symbol, Value.Value> | undefined =
+    undefined;
   inferContext: TScopedInferContext;
   private _statementId?: string;
   expressionCache: ExpressionCache<Value.Value>;
@@ -44,6 +45,9 @@ export class ScopedRealm implements TScopedRealm {
       undefined,
       parent?.stack
     );
+    if (parent) {
+      this.previousRow = parent.previousRow;
+    }
   }
 
   get externalData() {
