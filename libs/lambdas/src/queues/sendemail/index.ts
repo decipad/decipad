@@ -39,8 +39,8 @@ async function handleSendEmail(
     debug('email sent', params);
     await track(event, { event: 'email sent', properties: params });
   } catch (err) {
-    await captureException(err as Error);
     console.error('Error sending email', err);
+    await captureException(err as Error);
   }
 }
 
