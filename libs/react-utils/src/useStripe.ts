@@ -84,6 +84,7 @@ export const useStripeCollaborationRules = (
   const editorsWithAccess = usersWithAccess.filter(
     (user) => user.permission === 'WRITE'
   );
+
   const readersWithAccess = usersWithAccess.filter(
     (user) => user.permission === 'READ'
   );
@@ -92,13 +93,12 @@ export const useStripeCollaborationRules = (
     let canInviteReaders = true;
     let canInviteEditors = true;
 
-    // this -1 is just syntax sugar, there's a proper validation on the BE
+    // According to requirements, the admin is also considered an editor
     if (editorsWithAccess.length >= maxCollabEditors - 1) {
       canInviteEditors = false;
     }
 
-    // this -1 is just syntax sugar, there's a proper validation on the BE
-    if (readersWithAccess.length >= maxCollabReaders - 1) {
+    if (readersWithAccess.length >= maxCollabReaders) {
       canInviteReaders = false;
     }
 

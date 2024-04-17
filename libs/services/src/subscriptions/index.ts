@@ -178,12 +178,12 @@ export async function canUserBeInvitedWithPermission(
     return false;
   }
 
-  return (
-    nrOfCollaborators <
-    Number(
-      subsPlan.metadata[permissionType === 'WRITE' ? 'editors' : 'readers']
-    )
-  );
+  if (permissionType === 'WRITE') {
+    // according to requirements, the owner of the notebook counts as an editor
+    return nrOfCollaborators < Number(subsPlan.metadata.editors) - 1;
+  }
+
+  return nrOfCollaborators < Number(subsPlan.metadata.readers);
 }
 
 /**
