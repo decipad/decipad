@@ -5,7 +5,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
 import { useRequiresOnboarding } from './useRequiresOnboarding';
 
-const DISABLE_WAITING_LIST = true;
+const DISABLE_WAITING_LIST = false;
 
 interface RequireOnboardProps {
   readonly children: ReactNode;

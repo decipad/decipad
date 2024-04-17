@@ -3,6 +3,7 @@ import {
   useSetUsernameMutation,
   useUpdateUserMutation,
 } from '@decipad/graphql-client';
+import { useMutationResultHandler } from '../utils/useMutationResultHandler';
 import { onboard } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
@@ -28,8 +29,14 @@ export const Onboard = () => {
   const navigate = useNavigate();
   const { data: session, update } = useSession();
   const toast = useToast();
-  const updateUser = useUpdateUserMutation()[1];
-  const updateUsername = useSetUsernameMutation()[1];
+  const updateUser = useMutationResultHandler(
+    useUpdateUserMutation()[1],
+    'Failed to save user'
+  );
+  const updateUsername = useMutationResultHandler(
+    useSetUsernameMutation()[1],
+    'Could not change your username'
+  );
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -113,28 +120,21 @@ export const Onboard = () => {
                   }),
                 ])
                   .then(([userUpdate, usernameUpdate]) => {
-                    if (
-                      userUpdate.status === 'rejected' ||
-                      (userUpdate.status === 'fulfilled' &&
-                        userUpdate.value.error)
-                    ) {
-                      const error =
-                        userUpdate.status === 'rejected'
-                          ? userUpdate.reason
-                          : userUpdate.value.error;
+                    if (userUpdate.status === 'rejected') {
+                      const error = userUpdate.reason;
                       console.error('Failed to update name. Error:', error);
                       toast('Could not change your name', 'error');
                     } else if (
                       usernameUpdate.status === 'fulfilled' &&
                       username.trim() !== '' &&
-                      usernameUpdate.value?.data?.setUsername !== true
+                      usernameUpdate.value?.setUsername !== true
                     ) {
                       toast(
                         'That username is already taken, please change it',
                         'error'
                       );
                     } else {
-                      update({ name, description, username });
+                      // update({ name, username });
                       next();
                     }
                   })
@@ -165,14 +165,8 @@ export const Onboard = () => {
                   updateUser({ props: { description, onboarded: true } }),
                 ])
                   .then(([result]) => {
-                    if (
-                      result.status === 'rejected' ||
-                      (result.status === 'fulfilled' && result.value.error)
-                    ) {
-                      const error =
-                        result.status === 'rejected'
-                          ? result.reason
-                          : result.value.error;
+                    if (result.status === 'rejected') {
+                      const error = result.reason;
                       console.error(
                         'Failed to onboard the user. Error:',
                         error
@@ -182,6 +176,7 @@ export const Onboard = () => {
                         'error'
                       );
                     } else {
+                      update({ name, description, username });
                       navigate(redirectPath);
                       clientEvent({
                         segmentEvent: {
