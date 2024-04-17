@@ -35,14 +35,14 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
       (async () => {
         registration = await navigator.serviceWorker.getRegistration();
         if (registration) {
-          registration.addEventListener('updatefound', onUpdateFound);
+          registration.addEventListener('installing', onUpdateFound);
         }
       })();
     }
 
     return () => {
       if (registration) {
-        registration.removeEventListener('updatefound', onUpdateFound);
+        registration.removeEventListener('installing', onUpdateFound);
       }
     };
   }, [foundUpdate, onUpdateFound]);
