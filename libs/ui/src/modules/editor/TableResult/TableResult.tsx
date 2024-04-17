@@ -3,11 +3,10 @@ import { FC, useMemo } from 'react';
 import { css } from '@emotion/react';
 import pluralize from 'pluralize';
 import { SimpleTableCellType } from '@decipad/editor-types';
-import { usePagination } from '@decipad/react-utils';
+import { usePagination, useResolved } from '@decipad/react-utils';
 import { PaginationControl } from '../../../shared';
 import { Table } from '../Table/Table';
 import { TableHeader } from '../TableHeader/TableHeader';
-import { useMaterializedOneResult } from '../../../hooks/useMaterializedOneResult';
 import { TableHeaderRow } from '../TableHeaderRow/TableHeaderRow';
 import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
 import { TableRow } from '../TableRow/TableRow';
@@ -21,6 +20,8 @@ import {
   tableWrapperStyles,
 } from '../EditorTable/EditorTable';
 import { TableResultCell } from './TableResultCell';
+import { count } from '@decipad/generator-utils';
+import { Result } from '@decipad/remote-computer';
 
 const MAX_ROWS_PER_PAGE = 10;
 
@@ -70,28 +71,43 @@ export const TableResult: FC<TableResultProps> = ({
   isResultPreview,
   element,
 }) => {
-  let value = useMaterializedOneResult(_value) as
-    | undefined
-    | CodeResultProps<'materialized-table'>['value'];
-
   const allowsForLookup =
     type.columnTypes && type.columnTypes[0]?.kind === 'string';
 
-  const tableLength = Array.isArray(value) ? value?.at(0)?.length : 0;
+  const isExpectedValueType = useMemo(
+    () =>
+      Array.isArray(_value) &&
+      _value.every(
+        (col: Result.ResultGenerator | Result.ResultMaterializedColumn) =>
+          typeof col === 'function'
+      ),
+    [_value]
+  );
+  const preStartedValue = useMemo(
+    () => (isExpectedValueType ? _value : []),
+    [_value, isExpectedValueType]
+  ) as Result.ResultTable;
 
+  const value = useMemo(
+    () => preStartedValue.map((col) => col()),
+    [preStartedValue]
+  );
+
+  const tableLength = useResolved(
+    useMemo(
+      () =>
+        isExpectedValueType
+          ? count(preStartedValue[0]())
+          : Promise.resolve(Infinity),
+      [isExpectedValueType, preStartedValue]
+    )
+  );
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
 
-  if (
-    value &&
-    (!Array.isArray(value) ||
-      !(value as Array<unknown>).every((col: unknown) => Array.isArray(col)))
-  ) {
-    value = undefined;
-  }
-
   const { page, offset, presentRowCount, valuesForPage, setPage } =
-    usePagination({
+    usePagination<Result.OneResult>({
       all: value,
+      totalRowCount: tableLength ?? Infinity,
       maxRowsPerPage: MAX_ROWS_PER_PAGE,
     });
 
