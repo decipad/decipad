@@ -1,4 +1,4 @@
-import type { SubPlansFragment, Workspace } from '@decipad/graphql-client';
+import type { SubPlansFragment } from '@decipad/graphql-client';
 import { useGetSubscriptionsPlansQuery } from '@decipad/graphql-client';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useMemo } from 'react';
@@ -7,6 +7,16 @@ import { useMemo } from 'react';
 type NotebookAvatarTrait = {
   user?: { id: string } | null;
   permission: string;
+};
+
+type WorkspaceData = {
+  workspaceSubscription?: {
+    readers?: number | null;
+    editors?: number | null;
+  } | null;
+  access?: {
+    users?: NotebookAvatarTrait[] | null;
+  } | null;
 };
 
 const MAX_NOTEBOOK_COLLABORATORS = 3;
@@ -60,7 +70,7 @@ export const useStripePlans = (): Array<UseStripePlansReturn> => {
 };
 
 export const useStripeCollaborationRules = (
-  workspace?: Workspace | null,
+  workspace?: WorkspaceData | null,
   usersWithAccess: NotebookAvatarTrait[] = []
 ) => {
   const usersFromTeam: NotebookAvatarTrait[] = workspace?.access?.users || [];
