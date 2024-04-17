@@ -44,6 +44,7 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
     needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW({
+    immediate: false,
     onRegisteredSW,
     // @ts-ignore
     onRegisterError(error) {

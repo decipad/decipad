@@ -46,11 +46,13 @@ const plugins = [
     registerType: 'prompt',
     injectRegister: 'auto',
     workbox: {
+      inlineWorkboxRuntime: true,
       globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       navigateFallbackDenylist: [/^\/api/, /^\/graphql/],
+      skipWaiting: true,
     },
     devOptions: {
-      enabled: true,
+      enabled: process.env.NODE_ENV !== 'production',
     },
     manifest: {
       short_name: 'Decipad',
