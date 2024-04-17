@@ -58,10 +58,11 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
     }
   }, [needRefresh]);
 
-  const triggerReload = useCallback(
-    () => updateServiceWorker(true),
-    [updateServiceWorker]
-  );
+  const triggerReload = useCallback(() => {
+    // eslint-disable-next-line no-console
+    console.log('SW: Reloading');
+    updateServiceWorker(true);
+  }, [updateServiceWorker]);
 
   useEffect(() => {
     if (needRefresh) {
