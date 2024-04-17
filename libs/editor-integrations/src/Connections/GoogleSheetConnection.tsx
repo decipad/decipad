@@ -1,13 +1,17 @@
 import { Button } from '@decipad/ui';
 import type { ConnectionProps } from './types';
-import { useEffect, type FC, useState, useRef } from 'react';
+import type { FC } from 'react';
 import useDrivePicker from 'react-google-drive-picker';
-import { gsheets } from 'libs/import/src/providers';
-import { useComputer } from '@decipad/react-contexts';
+import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
 
-export const GoogleSheetConnection: FC<ConnectionProps> = () => {
-  const [openPicker, authResponse] = useDrivePicker();
-  const computer = useComputer();
+export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
+  const [openPicker] = useDrivePicker();
+
+  const [{ data: wsDatasources }] = useGetExternalDataSourcesWorkspaceQuery({
+    variables: {
+      workspaceId,
+    },
+  });
 
   const handleOpenPicker = () => {
     openPicker({
@@ -22,12 +26,24 @@ export const GoogleSheetConnection: FC<ConnectionProps> = () => {
       multiselect: false,
       // customViews: customViewsArray, // custom view
       callbackFunction: async (data) => {
-        if (data.action === 'cancel') {
-          console.log('User clicked cancel/close button');
+        if (data.action === 'cancel' || data.docs.length === 0) {
+          return;
+        }
+
+        const source = wsDatasources?.getExternalDataSourcesWorkspace.find(
+          (s) => s.provider === 'gsheets'
+        );
+        if (source == null) {
           return;
         }
 
         debugger;
+
+        const req = await fetch(
+          `${window.location.origin}/api/externaldatasources/${source.id}/data?url=${data.docs[0].url}`
+        );
+
+        const res = await req.json();
       },
     });
   };
