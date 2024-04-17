@@ -7,7 +7,6 @@ import { MenuItem, TextAndIconButton, Tooltip } from '../../../shared/atoms';
 import {
   componentCssVars,
   cssVar,
-  grey500,
   p12Medium,
   p12Regular,
   p13Medium,
