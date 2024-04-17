@@ -46,10 +46,12 @@ const plugins = [
     registerType: null,
     injectRegister: null,
     workbox: {
+      skipWaiting: true,
+      clientsClaim: true,
       inlineWorkboxRuntime: true,
+      cleanupOutdatedCaches: true,
       globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       navigateFallbackDenylist: [/^\/api/, /^\/graphql/],
-      skipWaiting: true,
     },
     devOptions: {
       enabled: process.env.NODE_ENV !== 'production',
