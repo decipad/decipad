@@ -96,12 +96,12 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
     }
   }, [connected, setQueryParams, toast]);
 
-  async function OnConnectNotion() {
+  async function OnConnectIntegration(provider: ExternalProvider) {
     const res = await createDataSource({
       dataSource: {
         externalId: nanoid(),
         workspaceId,
-        provider: 'notion',
+        provider,
 
         name: 'TEMP_CONNECTION',
       },
@@ -137,7 +137,15 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
               props: { type: 'notion' },
             },
           });
-          OnConnectNotion();
+          OnConnectIntegration('notion');
+        }}
+      />
+      <IntegrationItem
+        icon={<ThumbnailNotion />}
+        title="Google Sheets"
+        description="Import your spreadsheet and use it yay?!"
+        onClick={() => {
+          OnConnectIntegration('gsheets');
         }}
       />
     </div>

@@ -55,8 +55,10 @@ export const IntegrationList: ComponentProps<
     icon: <ThumbnailGoogleSheet />,
     title: 'Google sheet',
     description: 'Import, collaborate, and analyze Google Sheets data.',
-    onClick: noop,
-    enabled: false,
+    onClick: () => {
+      store.Set({ connectionType: 'gsheets', stage: 'connect' });
+    },
+    enabled: true,
   },
   {
     icon: <ThumbnailMongoDb />,
