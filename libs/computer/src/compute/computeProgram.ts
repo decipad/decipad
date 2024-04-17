@@ -15,7 +15,6 @@ import {
   inferBlock,
   serializeResult,
   validateResult,
-  materializeOneResult,
 } from '@decipad/language';
 import { getDefined, zip } from '@decipad/utils';
 import { captureException } from '../reporting';
@@ -108,11 +107,6 @@ const internalComputeStatement = async (
       data = newData;
     }
   }
-
-  // TODO: This is a temporary fix to avoid breaking the computer
-  // TODO: The computer does not allow concurrent evaluation, and emitting materialized-only values is a way to avoid this.
-  // TODO: This should be removed once the computer is updated to allow concurrent evaluation
-  data = await materializeOneResult(data);
 
   const variableName =
     statement.type === 'assign' || statement.type === 'table'
