@@ -52,6 +52,38 @@ const plugins = [
       cleanupOutdatedCaches: true,
       globPatterns: ['**/*.{js,css,ico,png,svg,woff2}'],
       navigateFallbackDenylist: [/^\/api/, /^\/graphql/],
+      runtimeCaching: [
+        {
+          urlPattern: ({ request }) =>
+            ['script', 'font', 'image', 'manifest', 'style', 'worker'].includes(
+              request.destination
+            ),
+          handler: 'StaleWhileRevalidate',
+          options: {
+            cacheName: 'immutable-assets-cache',
+            expiration: {
+              maxAgeSeconds: 60 * 70 * 24 * 30, // 1 month
+            },
+            matchOptions: {
+              ignoreVary: true,
+            },
+          },
+        },
+        {
+          urlPattern: ({ request }) => request.destination === 'document',
+          handler: 'StaleWhileRevalidate',
+          cacheName: 'index-cache',
+          expiration: {
+            maxAgeSeconds: 60, // 1 minute
+          },
+        },
+        {
+          urlPattern: ({ url }) =>
+            url.pathname.startsWith('/api') ||
+            url.pathname.startsWith('/graphql'),
+          handler: 'NetworkOnly',
+        },
+      ],
     },
     devOptions: {
       enabled: process.env.NODE_ENV !== 'production',
