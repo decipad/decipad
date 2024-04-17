@@ -2,10 +2,10 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
 import { Result } from '@decipad/remote-computer';
+import { useSimplePagination } from '@decipad/react-utils';
 import { cssVar } from '../../../primitives';
 import { CodeResultProps } from '../../../types';
 import { cellLeftPaddingStyles } from '../../../styles/table';
-import { useSimplePagination } from '../../../utils/usePagination';
 import { useMaterializedOneResult } from '../../../hooks';
 import { Table } from '../Table/Table';
 import { TableRow } from '../TableRow/TableRow';

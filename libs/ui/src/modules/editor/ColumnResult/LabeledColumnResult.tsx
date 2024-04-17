@@ -7,13 +7,12 @@ import {
   ResultAndLabelInfo,
 } from '@decipad/remote-computer';
 import { all as allElements } from '@decipad/generator-utils';
-import { useResolved } from '@decipad/react-utils';
+import { useResolved, useSimplePagination } from '@decipad/react-utils';
 import { cssVar } from '../../../primitives';
 
 import { table } from '../../../styles';
 import { CodeResultProps } from '../../../types';
 import { cellLeftPaddingStyles } from '../../../styles/table';
-import { useSimplePagination } from '../../../utils/usePagination';
 import { Table } from '../Table/Table';
 import { TableRow } from '../TableRow/TableRow';
 import { TableData } from '../TableData/TableData';
