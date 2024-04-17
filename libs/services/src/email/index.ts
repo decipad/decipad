@@ -1,10 +1,10 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
-import sgMail from '@sendgrid/mail';
+import { Recipient, EmailParams, MailerSend, Sender } from 'mailersend';
 import { email as emailConfig } from '@decipad/backend-config';
 import { debug } from './debug';
 
 const { apiKey, senderEmailAddress } = emailConfig();
-sgMail.setApiKey(apiKey);
+const sender = new MailerSend({ apiKey });
 
 type SendEmailParams = {
   to: string;
@@ -23,14 +23,13 @@ export async function sendEmail({
     return;
   }
   debug('will send email', { to, body, subject });
-  const params = {
-    html: body,
-    subject,
-    to,
-    from: senderEmailAddress,
-  };
+  const params = new EmailParams()
+    .setHtml(body)
+    .setSubject(subject)
+    .setTo([new Recipient(to)])
+    .setFrom(new Sender(senderEmailAddress, 'Decipad'));
   debug('send email params', params);
-  const [result] = await sgMail.send(params);
+  const result = await sender.email.send(params);
   if (result.statusCode >= 300) {
     throw new Error(`Error sending email: ${result.body}`);
   }
