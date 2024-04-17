@@ -51,6 +51,13 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
     },
   });
 
+  useEffect(() => {
+    if (needRefresh) {
+      // eslint-disable-next-line no-console
+      console.log('SW needs refresh');
+    }
+  }, [needRefresh]);
+
   const triggerReload = useCallback(
     () => updateServiceWorker(true),
     [updateServiceWorker]
@@ -60,16 +67,9 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
     if (needRefresh) {
       // eslint-disable-next-line no-console
       console.log('SW: needs refresh');
-      toast(
-        <UpdatePrompt
-          // eslint-disable-next-line react-hooks/rules-of-hooks
-          onReload={triggerReload}
-        />,
-        'info',
-        {
-          autoDismiss: true,
-        }
-      );
+      toast(<UpdatePrompt onReload={triggerReload} />, 'info', {
+        autoDismiss: false,
+      });
     }
   }, [needRefresh, toast, triggerReload]);
 
