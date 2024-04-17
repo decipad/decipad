@@ -1,5 +1,6 @@
 /* eslint-disable playwright/valid-describe-callback */
 /* eslint-disable playwright/no-conditional-expect */
+/* eslint-disable playwright/no-skipped-test */
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
 import { Timeouts, snapshot } from '../utils/src';
