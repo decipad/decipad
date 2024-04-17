@@ -50,7 +50,7 @@ const plugins = [
       clientsClaim: false,
       inlineWorkboxRuntime: true,
       cleanupOutdatedCaches: true,
-      globPatterns: ['**/*.{js,css,ico,png,svg,woff2}'],
+      globPatterns: ['**/*.{js,html,css,ico,png,svg,woff2}'],
       navigateFallbackDenylist: [/^\/api/, /^\/graphql/],
       runtimeCaching: [
         {
