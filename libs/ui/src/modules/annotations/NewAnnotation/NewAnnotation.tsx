@@ -1,0 +1,105 @@
+import { useCreateAnnotationMutation } from '@decipad/graphql-client';
+import { useToast } from '@decipad/toast';
+import { useAutoResizeTextarea } from 'libs/ui/src/hooks';
+import { useCallback, useMemo, useState } from 'react';
+import * as Styled from './styles';
+import { Send } from 'libs/ui/src/icons';
+
+type NewAnnotationProps = {
+  blockId: string;
+  notebookId: string;
+  closeAnnotation: () => void;
+  scenarioId: string | null;
+  extendedView: boolean;
+};
+
+export const NewAnnotation: React.FC<NewAnnotationProps> = ({
+  blockId,
+  notebookId,
+  closeAnnotation,
+  extendedView,
+}) => {
+  const toast = useToast();
+  const [annotation, setAnnotation] = useState<string>('');
+  const [, createAnnotation] = useCreateAnnotationMutation();
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+
+  const inputRef = useAutoResizeTextarea();
+
+  const isDisabled = useMemo(() => {
+    return status === 'loading' || annotation.length === 0;
+  }, [status, annotation]);
+
+  const handleSubmit = useCallback(async () => {
+    if (isDisabled) {
+      return;
+    }
+
+    const res = await createAnnotation({
+      content: annotation,
+      blockId,
+      padId: notebookId,
+    });
+    if (res.error) {
+      toast.error('Error creating annotation');
+      setStatus('error');
+      return;
+    }
+    setStatus('idle');
+    setAnnotation('');
+    closeAnnotation();
+  }, [
+    createAnnotation,
+    annotation,
+    blockId,
+    notebookId,
+    toast,
+    isDisabled,
+    closeAnnotation,
+  ]);
+
+  const handleForm = useCallback(
+    async (event: React.FormEvent) => {
+      event.preventDefault();
+
+      await handleSubmit();
+    },
+    [handleSubmit]
+  );
+
+  const handleKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+
+        handleSubmit();
+      }
+      if (event.key === 'Esc') {
+        event.preventDefault();
+
+        setAnnotation('');
+        closeAnnotation();
+      }
+    },
+    [handleSubmit, closeAnnotation]
+  );
+
+  return (
+    <Styled.Wrapper extendedView={extendedView} onSubmit={handleForm}>
+      <Styled.Textarea
+        disabled={status === 'loading'}
+        ref={inputRef}
+        value={annotation}
+        autoFocus
+        rows={1}
+        placeholder="Add a comment..."
+        onKeyDown={handleKeyDown}
+        onChange={(e) => setAnnotation(e.target.value)}
+      />
+
+      <Styled.SubmitButton type="submit" disabled={isDisabled}>
+        <Send />
+      </Styled.SubmitButton>
+    </Styled.Wrapper>
+  );
+};

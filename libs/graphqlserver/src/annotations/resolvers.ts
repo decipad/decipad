@@ -84,6 +84,7 @@ const resolvers: Resolvers = {
         throw new Error('User not allowed to delete annotation');
       }
       await data.annotations.delete({ id });
+
       return annotation;
     },
   },

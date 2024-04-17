@@ -32,6 +32,7 @@ import {
   EditorBlock,
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
+  BlockAnnotations,
 } from '@decipad/ui';
 import { generateVarName, noop } from '@decipad/utils';
 import styled from '@emotion/styled';
@@ -64,7 +65,6 @@ import type { UseDndNodeOptions } from '../utils/useDnd';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
-import { BlockAnnotations } from 'libs/ui/src/modules/editor/BlockAnnotations/BlockAnnotations';
 
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(
   ({ blockHighlighted }) => ({

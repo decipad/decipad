@@ -25,7 +25,7 @@ export const Placeholder = styled.div({
   justifyContent: 'center',
   gap: 4,
   borderRadius: 16,
-  padding: '32px 32px 64px',
+  padding: '32px 48px 64px',
   border: `1px solid ${cssVar('borderSubdued')}`,
   [tabletScreenQuery]: {
     display: 'none',
