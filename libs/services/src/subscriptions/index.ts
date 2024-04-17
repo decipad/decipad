@@ -144,6 +144,7 @@ export async function canUserBeInvitedWithPermission(
 ): Promise<boolean> {
   const maxEditorFreePlan = limits().maxCollabReaders.free;
   const wsPlan = await getWsPlanFromPad(padId);
+
   const nrOfCollaborators = accessList.filter(
     (accessUser) => accessUser.permission === permissionType
   ).length;

@@ -92,10 +92,13 @@ export const useStripeCollaborationRules = (
     let canInviteReaders = true;
     let canInviteEditors = true;
 
-    if (editorsWithAccess.length >= maxCollabEditors) {
+    // this -1 is just syntax sugar, there's a proper validation on the BE
+    if (editorsWithAccess.length >= maxCollabEditors - 1) {
       canInviteEditors = false;
     }
-    if (readersWithAccess.length >= maxCollabReaders) {
+
+    // this -1 is just syntax sugar, there's a proper validation on the BE
+    if (readersWithAccess.length >= maxCollabReaders - 1) {
       canInviteReaders = false;
     }
 
