@@ -46,7 +46,7 @@ const plugins = [
     registerType: null,
     injectRegister: null,
     workbox: {
-      skipWaiting: false,
+      skipWaiting: true,
       clientsClaim: false,
       inlineWorkboxRuntime: true,
       cleanupOutdatedCaches: true,
