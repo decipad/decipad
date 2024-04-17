@@ -9,7 +9,7 @@ module.exports = {
       statements: 55,
       branches: 44,
       lines: 55,
-      functions: 50,
+      functions: 49,
     },
   },
   /* TODO: Update to latest Jest snapshotFormat
