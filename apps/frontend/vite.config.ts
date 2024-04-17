@@ -72,9 +72,11 @@ const plugins = [
         {
           urlPattern: ({ request }) => request.destination === 'document',
           handler: 'StaleWhileRevalidate',
-          cacheName: 'index-cache',
-          expiration: {
-            maxAgeSeconds: 60, // 1 minute
+          options: {
+            cacheName: 'index-cache',
+            expiration: {
+              maxAgeSeconds: 60, // 1 minute
+            },
           },
         },
         {
