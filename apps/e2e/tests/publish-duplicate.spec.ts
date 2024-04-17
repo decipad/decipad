@@ -1,5 +1,6 @@
 /* eslint-disable playwright/valid-describe-callback */
 /* eslint-disable playwright/valid-title */
+/* eslint-disable playwright/no-skipped-test */
 import { expect, test } from './manager/decipad-tests';
 import { keyPress, editorLocator } from '../utils/page/Editor';
 import { Timeouts, getWorkspaces, timeout } from '../utils/src';
