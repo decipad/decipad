@@ -43,8 +43,8 @@ const plugins = [
   tsconfigPaths(),
   VitePWA({
     filename: 'service-worker.js',
-    registerType: 'prompt',
-    injectRegister: 'auto',
+    registerType: null,
+    injectRegister: null,
     workbox: {
       inlineWorkboxRuntime: true,
       globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],

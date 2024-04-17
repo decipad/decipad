@@ -1,33 +1,22 @@
 import type { FC, PropsWithChildren } from 'react';
 import { createContext, useEffect } from 'react';
-import { noop } from '@decipad/utils';
 
-export type UpdatesContextValue = {
-  hasUpdate: boolean;
-  triggerReload: () => void;
-};
+export type UpdatesContextValue = boolean;
 
-const UpdatesContext = createContext<UpdatesContextValue>({
-  hasUpdate: false,
-  triggerReload: noop,
-});
+const UpdatesContext = createContext<UpdatesContextValue>(false);
 
-let globalHasUpdate: UpdatesContextValue = {
-  hasUpdate: false,
-  triggerReload: noop,
-};
+let globalHasUpdate = false;
 
 export const UpdatesContextProvider: FC<
   PropsWithChildren<{
     hasUpdate: boolean;
-    triggerReload: () => void;
   }>
-> = ({ hasUpdate, triggerReload, children }) => {
+> = ({ hasUpdate, children }) => {
   useEffect(() => {
-    globalHasUpdate = { hasUpdate, triggerReload };
-  }, [hasUpdate, triggerReload]);
+    globalHasUpdate = hasUpdate;
+  }, [hasUpdate]);
   return (
-    <UpdatesContext.Provider value={{ hasUpdate, triggerReload }}>
+    <UpdatesContext.Provider value={hasUpdate}>
       {children}
     </UpdatesContext.Provider>
   );

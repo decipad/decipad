@@ -1,85 +1,75 @@
-/* eslint-disable import/no-unresolved */
 import { useToast } from '@decipad/toast';
 import { UpdatePrompt } from '@decipad/ui';
 import type { FC, PropsWithChildren } from 'react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { UpdatesContextProvider } from './UpdatesProvider';
 
-// @ts-ignore
-import { useRegisterSW } from 'virtual:pwa-register/react';
-
-//
-// We have a few @ts-ignore's
-// Because our current setup doesn't enjoy the virtual modules
-//
-// But you do get auto complete using the LSP, so I guess that's ok.
-//
-
-const updateIntervalMS = 60 * 1000; // check for updates every minute
+const initialTimeoutMs = 1_000;
+const checkForUpdatesIntervalMs = 60_000;
 
 export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
   const toast = useToast();
-  const updateInterval = useRef<NodeJS.Timer | null>(null);
-
-  const onRegisteredSW = useCallback(
-    (_: string, r: ServiceWorkerRegistration | undefined) => {
-      // eslint-disable-next-line no-console
-      console.log('SW Registered: ', r);
-      if (!r) {
-        return;
-      }
-      if (updateInterval.current) {
-        clearInterval(updateInterval.current);
-      }
-      updateInterval.current = setInterval(() => {
-        // eslint-disable-next-line no-console
-        console.log('SW: Checking for updates');
-        r.update();
-      }, updateIntervalMS);
-    },
-    []
-  );
-
-  const {
-    needRefresh: [needRefresh],
-    updateServiceWorker,
-  } = useRegisterSW({
-    immediate: false,
-    onRegisteredSW,
-    // @ts-ignore
-    onRegisterError(error) {
-      console.warn('SW registration error', error);
-    },
-  });
+  const [foundUpdate, setFoundUpdate] = useState(false);
+  const onReload = useCallback(() => window.location.reload(), []);
+  const onUpdateFound = useCallback(() => setFoundUpdate(true), []);
+  const reloading = useRef(false);
 
   useEffect(() => {
-    if (needRefresh) {
-      // eslint-disable-next-line no-console
-      console.log('SW needs refresh');
-    }
-  }, [needRefresh]);
-
-  const triggerReload = useCallback(() => {
-    // eslint-disable-next-line no-console
-    console.log('SW: Reloading');
-    updateServiceWorker(true);
-  }, [updateServiceWorker]);
-
-  useEffect(() => {
-    if (needRefresh) {
-      // eslint-disable-next-line no-console
-      console.log('SW: needs refresh');
-      toast(<UpdatePrompt onReload={triggerReload} />, 'info', {
-        autoDismiss: false,
+    if (foundUpdate && !reloading.current) {
+      reloading.current = true;
+      toast(<UpdatePrompt onReload={onReload} />, 'info', {
+        autoDismiss: true,
       });
     }
-  }, [needRefresh, toast, triggerReload]);
+  }, [foundUpdate, onReload, toast]);
+
+  useEffect(() => {
+    let registration: ServiceWorkerRegistration | undefined;
+    if (!foundUpdate && 'serviceWorker' in navigator) {
+      (async () => {
+        registration = await navigator.serviceWorker.getRegistration();
+        if (registration) {
+          registration.addEventListener('updatefound', onUpdateFound);
+        }
+      })();
+    }
+
+    return () => {
+      if (registration) {
+        registration.removeEventListener('updatefound', onUpdateFound);
+      }
+    };
+  }, [foundUpdate, onUpdateFound]);
+
+  const tryToUpdate = useCallback(async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (registration) {
+      try {
+        await registration.update();
+      } catch (err) {
+        // ignore
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!foundUpdate && 'serviceWorker' in navigator) {
+      const interval = setInterval(() => {
+        if (!foundUpdate) {
+          tryToUpdate();
+        }
+      }, checkForUpdatesIntervalMs);
+
+      setTimeout(tryToUpdate, initialTimeoutMs);
+      tryToUpdate();
+
+      return () => clearInterval(interval);
+    }
+    return undefined;
+  }, [foundUpdate, tryToUpdate]);
 
   return (
-    <UpdatesContextProvider
-      hasUpdate={needRefresh}
-      triggerReload={triggerReload}
-    >
+    <UpdatesContextProvider hasUpdate={foundUpdate}>
       {children}
     </UpdatesContextProvider>
   );

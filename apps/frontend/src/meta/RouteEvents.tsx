@@ -4,7 +4,7 @@ import { useSession } from 'next-auth/react';
 import type { ReactNode, FC } from 'react';
 import { useContext, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { hasUpdate as getHasUpdate } from './providers/UpdatesProvider';
+import { hasUpdate } from './providers/UpdatesProvider';
 
 type PageEvent = ClientEvent & { type: 'page' };
 type PlainPageEvent = PageEvent;
@@ -24,9 +24,8 @@ export function RouteEvents({
 
   useEffect(() => {
     // reload on location changes
-    const { hasUpdate, triggerReload } = getHasUpdate();
-    if (hasUpdate && status === 'authenticated') {
-      triggerReload();
+    if (hasUpdate() && status === 'authenticated') {
+      global.location.reload();
     }
   }, [status, url]);
 
