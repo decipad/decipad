@@ -3,7 +3,7 @@ import { Recipient, EmailParams, MailerSend, Sender } from 'mailersend';
 import { email as emailConfig } from '@decipad/backend-config';
 import { debug } from './debug';
 
-const { apiKey, senderEmailAddress } = emailConfig();
+const { apiKey } = emailConfig();
 const sender = new MailerSend({ apiKey });
 
 type SendEmailParams = {
@@ -28,7 +28,7 @@ export async function sendEmail({
     .setHtml(body)
     .setSubject(subject)
     .setTo([new Recipient(to)])
-    .setFrom(new Sender(senderEmailAddress, 'Decipad'));
+    .setFrom(new Sender('info@decipad.com', 'Decipad'));
   // eslint-disable-next-line no-console
   console.log('send email params', params);
   const result = await sender.email.send(params);
