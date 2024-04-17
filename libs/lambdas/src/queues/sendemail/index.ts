@@ -23,6 +23,8 @@ async function handleSendEmail(
     return;
   }
 
+  console.log('send email', { templateName, params });
+
   const template = templates[templateName];
   if (!template) {
     throw new Error(`Could not find template with name ${templateName}`);

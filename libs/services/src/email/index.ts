@@ -22,13 +22,15 @@ export async function sendEmail({
     console.log('skipping email send because no api key');
     return;
   }
-  debug('will send email', { to, body, subject });
+  // eslint-disable-next-line no-console
+  console.log('will send email', { to, body, subject });
   const params = new EmailParams()
     .setHtml(body)
     .setSubject(subject)
     .setTo([new Recipient(to)])
     .setFrom(new Sender(senderEmailAddress, 'Decipad'));
-  debug('send email params', params);
+  // eslint-disable-next-line no-console
+  console.log('send email params', params);
   const result = await sender.email.send(params);
   if (result.statusCode >= 300) {
     throw new Error(`Error sending email: ${result.body}`);
