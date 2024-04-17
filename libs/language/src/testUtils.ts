@@ -2,7 +2,13 @@ import stringify from 'json-stringify-safe';
 import pTime from 'p-time';
 import DeciNumber, { N } from '@decipad/number';
 import type { AnyMapping } from '@decipad/utils';
-import { getDefined, zip, produce, anyMappingToMap } from '@decipad/utils';
+import {
+  getDefined,
+  zip,
+  produce,
+  anyMappingToMap,
+  identity,
+} from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import {
   type AST,
@@ -133,7 +139,15 @@ export const evaluateForVariables = async (
 ) => {
   const program = [parseBlockOrThrow(source)];
 
-  const inferResult = await inferProgram(program);
+  const realm = new ScopedRealm(
+    undefined,
+    makeInferContext(),
+    'evaluateForVariables',
+    {
+      retrieveHumanVariableNameByGlobalVariableName: identity,
+    }
+  );
+  const inferResult = await inferProgram(program, realm);
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
@@ -146,7 +160,7 @@ export const evaluateForVariables = async (
     );
   }
 
-  const variables = await run(program, wantedVariables);
+  const variables = await run(program, wantedVariables, realm);
 
   return typeAndValuePairs(
     types,
