@@ -46,8 +46,8 @@ const plugins = [
     registerType: null,
     injectRegister: null,
     workbox: {
-      skipWaiting: false,
-      clientsClaim: true,
+      skipWaiting: true,
+      clientsClaim: false,
       inlineWorkboxRuntime: true,
       cleanupOutdatedCaches: true,
       globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
