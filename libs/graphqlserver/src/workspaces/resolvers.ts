@@ -29,7 +29,6 @@ import type {
   Resolvers,
   Role,
   RoleAccess,
-  SubscriptionPlansNames,
   User,
   UserAccess,
   Workspace,
