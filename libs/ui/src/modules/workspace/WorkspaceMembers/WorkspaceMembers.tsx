@@ -140,12 +140,13 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
             />
           </span>
         </div>
-        {isFlagEnabled('NEW_PAYMENTS') && (
+        {isFlagEnabled('NEW_PAYMENTS') && !canInviteEditors && (
           <Tooltip side="top" trigger={tooltTipTrigger}>
             {tooltipContentEditor}
           </Tooltip>
         )}
-        {!isFlagEnabled('NEW_PAYMENTS') && (
+        {(!isFlagEnabled('NEW_PAYMENTS') ||
+          (isFlagEnabled('NEW_PAYMENTS') && canInviteEditors)) && (
           <div css={sendInvitationButtonStyles}>
             <Button
               size="extraSlim"

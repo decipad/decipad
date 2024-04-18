@@ -36,8 +36,7 @@ export const EditMembersModal: React.FC<EditWorkspaceModalProps> = ({
   );
 
   const canInviteEditors = useMemo(() => {
-    // this -1 is just syntax sugar, there's a proper validation on the BE
-    return (currentSubscriptionPlan?.editors || 0) - 1 > members.length;
+    return (currentSubscriptionPlan?.editors || 0) > members.length;
   }, [members, currentSubscriptionPlan?.editors]);
 
   return (
