@@ -40,15 +40,6 @@ type WindowWithSession = typeof window & {
   __SESSION__?: Session;
 };
 
-// const updateSW = registerSW({
-//   onNeedRefresh() {
-//     debugger;
-//   },
-//   onOfflineReady() {
-//     debugger;
-//   },
-// });
-
 const container = document.getElementById('root');
 if (container) {
   const app = (

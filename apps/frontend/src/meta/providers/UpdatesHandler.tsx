@@ -51,8 +51,6 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
     const registration = await navigator.serviceWorker.getRegistration();
     if (registration) {
       try {
-        // eslint-disable-next-line no-console
-        console.log('SW: checking for updates');
         await registration.update();
       } catch (err) {
         console.error('SW: failed to update', err);
