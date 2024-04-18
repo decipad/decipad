@@ -45,6 +45,7 @@ export {
   ScopedRealm,
   runBlock,
   runCode,
+  type RunAstOptions,
   safeNumberForPrecision,
   selectErrorFromResult,
   serializeResult,

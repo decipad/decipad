@@ -80,6 +80,7 @@ export const TableResult: FC<TableResultProps> = ({
       (_value as Array<Result.OneResult>).every(isResultGenerator),
     [_value]
   );
+
   const preStartedValue = useMemo(
     () => (isExpectedValueType ? _value : []) as Result.ResultTable,
     [_value, isExpectedValueType]
