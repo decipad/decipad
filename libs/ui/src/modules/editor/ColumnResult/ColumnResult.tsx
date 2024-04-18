@@ -11,7 +11,7 @@ export const ColumnResult = ({
   type,
   value,
   element,
-}: CodeResultProps<'materialized-column'>): ReturnType<FC> => {
+}: CodeResultProps<'materialized-column' | 'column'>): ReturnType<FC> => {
   const computer = useComputer();
 
   const result = useMemo(() => ({ type, value }), [type, value]);

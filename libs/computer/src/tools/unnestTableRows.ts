@@ -33,8 +33,8 @@ export type ResultAndLabelInfo = {
  */
 export async function* unnestTableRows(
   r: DimensionExplanation[],
-  result: Result.Result<'materialized-column'>
-): AsyncIterable<ResultAndLabelInfo> {
+  result: Result.Result<'materialized-column'> | Result.Result<'column'>
+): AsyncGenerator<ResultAndLabelInfo> {
   const scalarType = serializeType(
     getDefined(last(Dimension.linearizeType(deserializeType(result.type))))
   );
@@ -43,7 +43,7 @@ export async function* unnestTableRows(
     dims: DimensionExplanation[],
     _deepValue: Result.OneResult,
     labelInfo: LabelInfo[] = []
-  ): AsyncIterable<ResultAndLabelInfo> {
+  ): AsyncGenerator<ResultAndLabelInfo> {
     const deepValue = await materializeOneResult(_deepValue);
     if (Array.isArray(deepValue) !== dims.length > 0) {
       return;
