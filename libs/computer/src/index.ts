@@ -77,6 +77,7 @@ export {
   isTableColumn,
   isTableResult,
   getResultGenerator,
+  isResultGenerator,
   selectErrorFromResult,
   hydrateResult,
 } from './utils';

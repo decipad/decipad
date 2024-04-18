@@ -30,7 +30,7 @@ const footerRowStyles = css({
 
 const MAX_CELLS_PER_PAGE = 10;
 
-export const SimpleColumnResult: FC<CodeResultProps<'materialized-column'>> = ({
+export const SimpleColumnResult: FC<CodeResultProps<'column'>> = ({
   type,
   value,
   element,

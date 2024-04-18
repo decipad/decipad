@@ -4,6 +4,8 @@ import { css } from '@emotion/react';
 import pluralize from 'pluralize';
 import { SimpleTableCellType } from '@decipad/editor-types';
 import { usePagination, useResolved } from '@decipad/react-utils';
+import { Result, isResultGenerator } from '@decipad/remote-computer';
+import { all, count } from '@decipad/generator-utils';
 import { PaginationControl } from '../../../shared';
 import { Table } from '../Table/Table';
 import { TableHeader } from '../TableHeader/TableHeader';
@@ -20,8 +22,6 @@ import {
   tableWrapperStyles,
 } from '../EditorTable/EditorTable';
 import { TableResultCell } from './TableResultCell';
-import { count } from '@decipad/generator-utils';
-import { Result } from '@decipad/remote-computer';
 
 const MAX_ROWS_PER_PAGE = 10;
 
@@ -65,7 +65,6 @@ export const TableResult: FC<TableResultProps> = ({
   onDragEnd,
   tooltip = true,
   isLiveResult = false,
-  // isNotEditable = false,
   firstTableRowControls,
   onChangeColumnType,
   isResultPreview,
@@ -77,10 +76,7 @@ export const TableResult: FC<TableResultProps> = ({
   const isExpectedValueType = useMemo(
     () =>
       Array.isArray(_value) &&
-      _value.every(
-        (col: Result.ResultGenerator | Result.ResultMaterializedColumn) =>
-          typeof col === 'function'
-      ),
+      (_value as Array<Result.OneResult>).every(isResultGenerator),
     [_value]
   );
   const preStartedValue = useMemo(
@@ -110,6 +106,13 @@ export const TableResult: FC<TableResultProps> = ({
       totalRowCount: tableLength ?? Infinity,
       maxRowsPerPage: MAX_ROWS_PER_PAGE,
     });
+
+  const materializedValuesForPage = useResolved(
+    useMemo(
+      () => Promise.all(valuesForPage.map((col) => all(col))),
+      [valuesForPage]
+    )
+  );
 
   if (tableLength == null) {
     return null;
@@ -170,7 +173,7 @@ export const TableResult: FC<TableResultProps> = ({
         }
         body={
           <>
-            {value &&
+            {materializedValuesForPage &&
               Array.from({ length: presentRowCount }, (_, rowIndex) => (
                 <TableRow
                   key={rowIndex}
@@ -184,7 +187,7 @@ export const TableResult: FC<TableResultProps> = ({
                   {isLiveResult && rowIndex > 0 && (
                     <th css={liveTableEmptyCellStyles}></th>
                   )}
-                  {valuesForPage.map((column, colIndex) => (
+                  {materializedValuesForPage.map((column, colIndex) => (
                     <TableResultCell
                       key={colIndex}
                       cellValue={column[rowIndex]}
@@ -196,7 +199,10 @@ export const TableResult: FC<TableResultProps> = ({
                       tableType={type}
                       columnName={type.columnNames[colIndex]}
                       columnType={type.columnTypes[colIndex]}
-                      value={(value?.[0][rowIndex] as string | undefined) ?? ''}
+                      value={
+                        materializedValuesForPage?.[0][rowIndex]?.toString() ??
+                        ''
+                      }
                       element={element}
                       tooltip={tooltip}
                     />

@@ -15,6 +15,7 @@ export {
   getExprRef,
   shadowExprRef,
   getResultGenerator,
+  isResultGenerator,
   getUsedIdentifiers,
   hasBracketError,
   identifierRegExpGlobal,
