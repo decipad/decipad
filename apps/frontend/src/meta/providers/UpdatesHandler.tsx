@@ -35,14 +35,14 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
       (async () => {
         registration = await navigator.serviceWorker.getRegistration();
         if (registration) {
-          registration.addEventListener('installing', onUpdateFound);
+          registration.addEventListener('updatefound', onUpdateFound);
         }
       })();
     }
 
     return () => {
       if (registration) {
-        registration.removeEventListener('installing', onUpdateFound);
+        registration.removeEventListener('updatefound', onUpdateFound);
       }
     };
   }, [foundUpdate, onUpdateFound]);
@@ -55,7 +55,7 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
         console.log('SW: checking for updates');
         await registration.update();
       } catch (err) {
-        // ignore
+        console.error('SW: failed to update', err);
       }
     }
   }, []);
