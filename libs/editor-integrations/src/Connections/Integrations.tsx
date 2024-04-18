@@ -68,7 +68,7 @@ function useAnalytics() {
         segmentEvent: {
           type: 'action',
           action: 'Integration: Notebook Integration added',
-          props: { type: connectionType },
+          props: { type: 'notion' },
         },
       });
     }

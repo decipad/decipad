@@ -10,6 +10,7 @@ fragment ExternalDataSourceFragment on ExternalDataSource {
   externalId
   keys {
     id
+    access
     lastError
     createdAt
     expiresAt

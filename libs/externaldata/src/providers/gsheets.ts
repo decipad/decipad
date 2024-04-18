@@ -10,7 +10,8 @@ export const gsheets = (): GoogleSheetProvider => {
     accessTokenUrl: 'https://accounts.google.com/o/oauth2/token',
     clientId: config.google.sheets.clientId,
     clientSecret: config.google.sheets.clientSecret,
-    scope: 'https://www.googleapis.com/auth/spreadsheets.readonly',
+    scope:
+      'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/spreadsheets.readonly',
     authorizationParams: {
       response_type: 'code',
       access_type: 'offline',

@@ -136,6 +136,15 @@ export const callback = async (
     };
   }
 
+  console.log(
+    provider.clientId,
+    provider.clientSecret,
+    authorizationUrl.origin,
+    authorizePath,
+    accessTokenPath,
+    provider.headers ?? {}
+  );
+
   const oauth2Client = new OAuth2(
     provider.clientId,
     provider.clientSecret,

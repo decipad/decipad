@@ -134,7 +134,7 @@ const resolvers: Resolvers = {
             ':resource_uri': externalDataSource.id,
           },
         })
-      ).Items;
+      ).Items.map((i) => ({ ...i, access: i.access_token }));
     },
     dataUrl: (d) => dataUrlFor(d),
     authUrl: (d) => authUrlFor(d),

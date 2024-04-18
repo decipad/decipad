@@ -33,6 +33,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   setName,
   setTypeMapping,
 }) => {
+  console.log(result);
   const [foundError, setFoundError] = useState<ErrSpec | null>(null);
   const foundErrorOnce = useCallback(
     (newFound: ErrSpec) => {
