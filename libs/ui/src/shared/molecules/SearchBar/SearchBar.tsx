@@ -91,7 +91,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ compact }) => {
               <FilterBubbles
                 description={
                   visibility === ''
-                    ? 'Filter hhhhby visibility'
+                    ? 'Filter iiiiiiby visibility'
                     : capitalize(visibility)
                 }
                 icon={<CaretDown />}
