@@ -1,18 +1,21 @@
 import styled from '@emotion/styled';
+import { motion } from 'framer-motion';
 import { cssVar, p14Medium } from 'libs/ui/src/primitives';
 
 type WrapperProps = {
   extendedView: boolean;
 };
 
-export const Wrapper = styled.form<WrapperProps>(({ extendedView }) => ({
-  display: 'grid',
-  gridTemplateColumns: 'auto 20px',
-  alignItems: 'end',
-  gridTemplateAreas: extendedView
-    ? '"input input" "void submit"'
-    : '"input submit"',
-}));
+export const Wrapper = styled(motion.form)<WrapperProps>(
+  ({ extendedView }) => ({
+    display: 'grid',
+    gridTemplateColumns: extendedView ? 'auto 20px' : '28px auto 20px',
+    alignItems: 'end',
+    gridTemplateAreas: extendedView
+      ? '"input input" "void submit"'
+      : '"void input submit"',
+  })
+);
 
 export const Textarea = styled.textarea(p14Medium, {
   gridArea: 'input',

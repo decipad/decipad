@@ -79,41 +79,37 @@ export const Notebook: FC = () => {
     notebookId,
     docsync,
   };
-  const [annotations, refetch] = useGetNotebookAnnotationsQuery({
-    variables: {
-      notebookId,
-    },
-  });
 
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  // const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  useEffect(() => {
-    if (!docsync || docsync.isReadOnly) {
-      return;
-    }
-    refetch({
-      requestPolicy: 'network-only',
-      variables: {
-        notebookId,
-      },
-    });
-    clearInterval(intervalRef.current ?? undefined);
-    intervalRef.current = setInterval(() => {
-      refetch({
-        requestPolicy: 'network-only',
-        variables: {
-          notebookId,
-        },
-      });
-    }, 5000);
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [refetch, notebookId, docsync]);
+  // useEffect(() => {
+  //   if (!docsync || docsync.isReadOnly) {
+  //     return;
+  //   }
+  //   refetch({
+  //     requestPolicy: 'cache-and-network',
+  //     variables: {
+  //       notebookId,
+  //     },
+  //   });
+  //   clearInterval(intervalRef.current ?? undefined);
+  //   intervalRef.current = setInterval(() => {
+  //     refetch({
+  //       requestPolicy: 'cache-and-network',
+  //       variables: {
+  //         notebookId,
+  //       },
+  //     });
+  //   }, 20_000);
+  //   return () => {
+  //     if (intervalRef.current) {
+  //       clearInterval(intervalRef.current);
+  //     }
+  //   };
+  // }, [refetch, notebookId, docsync]);
 
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
+  const [annotations, setAnnotations] = useState<any>(undefined);
 
   if (error) {
     return getNotebookError(error);
@@ -126,8 +122,8 @@ export const Notebook: FC = () => {
           <ComputerContextProvider computer={computer}>
             <AnnotationsProvider
               value={{
-                annotations:
-                  annotations.data?.getAnnotationsByPadId || undefined,
+                annotations,
+                setAnnotations,
                 articleRef,
                 scenarioId: scenarioId || null,
                 expandedBlockId,

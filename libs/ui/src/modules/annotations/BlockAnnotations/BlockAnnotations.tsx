@@ -11,6 +11,7 @@ import { NewAnnotation } from '../NewAnnotation/NewAnnotation';
 import { SingleAnnotation } from '../SingleAnnotation/SingleAnnotation';
 
 import * as Styled from './styles';
+import { AnimatePresence } from 'framer-motion';
 
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -79,31 +80,33 @@ export const BlockAnnotations = ({
 
   if (blockAnnotations.length === 0 && showNewAnnotation) {
     return (
-      <Styled.Annotation
-        initial={{
-          opacity: 0,
-          y: 10,
-        }}
-        animate={{
-          opacity: 1,
-          y: 0,
-        }}
-        exit={{
-          opacity: 0,
-          y: -10,
-        }}
-        collapsed={false}
-        offset={offset}
-        overflowing={false}
-      >
-        <NewAnnotation
-          extendedView={true}
-          blockId={blockId}
-          notebookId={notbeookId}
-          closeAnnotation={() => setShowNewAnnotation(false)}
-          scenarioId={scenarioId}
-        />
-      </Styled.Annotation>
+      <AnimatePresence>
+        <Styled.Annotation
+          initial={{
+            opacity: 0,
+            y: 10,
+          }}
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
+          exit={{
+            opacity: 0,
+            y: -10,
+          }}
+          collapsed={false}
+          offset={offset}
+          overflowing={false}
+        >
+          <NewAnnotation
+            isReply={true}
+            blockId={blockId}
+            notebookId={notbeookId}
+            closeAnnotation={() => setShowNewAnnotation(false)}
+            scenarioId={scenarioId}
+          />
+        </Styled.Annotation>
+      </AnimatePresence>
     );
   }
 
@@ -131,59 +134,58 @@ export const BlockAnnotations = ({
     : false;
 
   return (
-    <Styled.Annotation
-      collapsed={collapsed}
-      offset={offset}
-      overflowing={overflowing}
-      ref={containerRef}
-      initial={{
-        opacity: 0,
-        y: 10,
-      }}
-      animate={{
-        opacity: 1,
-        y: 0,
-      }}
-      exit={{
-        opacity: 0,
-        y: -10,
-      }}
-      layout
-      style={{
-        borderRadius: 12,
-      }}
-      onMouseOver={() => setBlockHighlighted(true)}
-      onMouseOut={() => setBlockHighlighted(false)}
-    >
-      <CollapsedAnnotation
+    <AnimatePresence>
+      <Styled.Annotation
         collapsed={collapsed}
-        setCollapsed={setCollapsed}
-        annotations={blockAnnotations}
-      />
-      {collapsed ? null : (
-        <>
-          {blockAnnotations.map((annotation) => {
-            if (annotation.scenario_id !== scenarioId) {
-              return null;
-            }
-
-            return (
-              <SingleAnnotation
-                key={annotation.id}
-                deleteAnnotation={deleteAnnotation}
-                {...annotation}
-              />
-            );
-          })}
-          <NewAnnotation
-            extendedView={false}
-            blockId={blockId}
-            notebookId={notbeookId}
-            closeAnnotation={() => setShowNewAnnotation(false)}
-            scenarioId={scenarioId}
+        offset={offset}
+        overflowing={overflowing}
+        ref={containerRef}
+        initial={{
+          opacity: 0,
+          y: 10,
+        }}
+        animate={{
+          opacity: 1,
+          y: 0,
+        }}
+        exit={{
+          opacity: 0,
+          y: -10,
+        }}
+        onMouseOver={() => setBlockHighlighted(true)}
+        onMouseOut={() => setBlockHighlighted(false)}
+      >
+        {collapsed ? (
+          <CollapsedAnnotation
+            collapsed={collapsed}
+            setCollapsed={setCollapsed}
+            annotations={blockAnnotations}
           />
-        </>
-      )}
-    </Styled.Annotation>
+        ) : (
+          <>
+            {blockAnnotations.map((annotation) => {
+              if (annotation.scenario_id !== scenarioId) {
+                return null;
+              }
+
+              return (
+                <SingleAnnotation
+                  key={annotation.id}
+                  deleteAnnotation={deleteAnnotation}
+                  {...annotation}
+                />
+              );
+            })}
+            <NewAnnotation
+              isReply={false}
+              blockId={blockId}
+              notebookId={notbeookId}
+              closeAnnotation={() => setShowNewAnnotation(false)}
+              scenarioId={scenarioId}
+            />
+          </>
+        )}
+      </Styled.Annotation>
+    </AnimatePresence>
   );
 };

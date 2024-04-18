@@ -10,14 +10,14 @@ type NewAnnotationProps = {
   notebookId: string;
   closeAnnotation: () => void;
   scenarioId: string | null;
-  extendedView: boolean;
+  isReply: boolean;
 };
 
 export const NewAnnotation: React.FC<NewAnnotationProps> = ({
   blockId,
   notebookId,
   closeAnnotation,
-  extendedView,
+  isReply,
 }) => {
   const toast = useToast();
   const [annotation, setAnnotation] = useState<string>('');
@@ -85,14 +85,14 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
   );
 
   return (
-    <Styled.Wrapper extendedView={extendedView} onSubmit={handleForm}>
+    <Styled.Wrapper extendedView={isReply} onSubmit={handleForm}>
       <Styled.Textarea
         disabled={status === 'loading'}
         ref={inputRef}
         value={annotation}
         autoFocus
         rows={1}
-        placeholder="Add a comment..."
+        placeholder={isReply ? 'Add a reply' : 'Add a comment'}
         onKeyDown={handleKeyDown}
         onChange={(e) => setAnnotation(e.target.value)}
       />

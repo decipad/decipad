@@ -2,7 +2,7 @@ import { Avatar } from 'libs/ui/src/shared';
 import { GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 
-import { CaretDown, CaretUp } from 'libs/ui/src/icons';
+import { CaretDown } from 'libs/ui/src/icons';
 import { tabletScreenQuery } from 'libs/ui/src/primitives';
 
 import { useMemo } from 'react';
@@ -80,27 +80,28 @@ export const CollapsedAnnotation = ({
     >
       {collapsed && (
         <>
-          <div css={avatarStackStyles}>
+          <Styled.AvatarStack>
             {users
               .map((user) => (
-                <div css={avatarContainerStyles}>
+                <Styled.Avatar>
                   <Avatar
+                    size={20}
                     name={user?.username || ''}
                     useSecondLetter={false}
                     imageHash={user?.avatar}
                   />
-                </div>
+                </Styled.Avatar>
               ))
               .slice(0, 5)}
-          </div>
-          <div css={commentCountStyles}>
+          </Styled.AvatarStack>
+          <Styled.CommentCount>
             {annotations.length} {pluralize('comment', annotations.length)}
-          </div>
+          </Styled.CommentCount>
         </>
       )}
-      <div css={chevronContainerStyles}>
-        {collapsed ? <CaretUp /> : <CaretDown />}
-      </div>
+      <Styled.Caret>
+        <CaretDown />
+      </Styled.Caret>
     </Styled.Wrapper>
   );
 };

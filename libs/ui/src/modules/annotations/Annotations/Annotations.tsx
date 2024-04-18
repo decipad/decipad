@@ -1,12 +1,31 @@
 import { useAnnotations } from '@decipad/react-contexts';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import * as Styled from './styles';
 import { ThumbnailChat } from 'libs/ui/src/icons/thumbnail-icons';
 import { DragHandle } from 'libs/ui/src/icons';
+import { useGetNotebookAnnotationsQuery } from '@decipad/graphql-client';
 
-export const Annotations = () => {
-  const { annotations, expandedBlockId, setExpandedBlockId } = useAnnotations();
+type AnnotationsProps = {
+  notebookId: string;
+};
+
+export const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
+  const { annotations, setAnnotations, expandedBlockId, setExpandedBlockId } =
+    useAnnotations();
+
+  const [annotationData] = useGetNotebookAnnotationsQuery({
+    variables: {
+      notebookId,
+    },
+    requestPolicy: 'network-only',
+  });
+
+  useEffect(() => {
+    if (annotationData) {
+      setAnnotations(annotationData.data?.getAnnotationsByPadId);
+    }
+  }, [annotationData, setAnnotations]);
 
   const showPlaceholder = useMemo(
     () =>
@@ -27,7 +46,7 @@ export const Annotations = () => {
           <Styled.PlaceholderIcon>
             <ThumbnailChat />
           </Styled.PlaceholderIcon>
-          <Styled.HelperTitle>Be first one to chat</Styled.HelperTitle>
+          <Styled.HelperTitle>Be the first one to chat</Styled.HelperTitle>
           <Styled.HelperText>
             Click on the block{' '}
             <Styled.HelperIcon>

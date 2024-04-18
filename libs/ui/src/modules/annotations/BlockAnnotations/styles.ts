@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
-import { cssVar } from 'libs/ui/src/primitives';
+import { cssVar, normalShadow } from 'libs/ui/src/primitives';
 
 type AnnotationProps = {
   collapsed: boolean;
@@ -21,7 +21,12 @@ export const Annotation = styled(motion.div)<AnnotationProps>(
     left: '0',
     backgroundColor: cssVar('backgroundMain'),
     border: `1px solid ${cssVar('borderDefault')}`,
+    boxShadow: normalShadow,
     borderRadius: '12px',
     padding: '16px 16px 12px',
+    paddingTop: collapsed ? '12px' : '16px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
   })
 );

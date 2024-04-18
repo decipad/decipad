@@ -6,12 +6,12 @@ import {
 import { useActiveElement } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { format, fromUnixTime } from 'date-fns';
-import { motion } from 'framer-motion';
-import { Ellipsis } from 'libs/ui/src/icons';
 import { cssVar, grey200, grey400 } from 'libs/ui/src/primitives';
 import { Avatar } from 'libs/ui/src/shared';
 import { useCallback, useState } from 'react';
 import { UseMutationExecute } from 'urql';
+
+import * as Styled from './styles';
 
 const annotationContainerStyles = css(`
   padding: 8px;
@@ -135,21 +135,25 @@ export const SingleAnnotation = ({
     [deleteAnnotation]
   );
 
+  console.log(user);
+
   return (
-    <motion.div layout="position" css={annotationContainerStyles}>
-      <div css={annotationHeaderStyles}>
-        <div css={avatarContainerStyles}>
-          <Avatar
-            name={user?.username || ''}
-            useSecondLetter={false}
-            imageHash={user?.avatar}
-          />
-        </div>
-        <div css={usernameStyles}>{user?.username}</div>
-        <div css={dateStyles}>
+    <Styled.Wrapper>
+      <Styled.Avatar>
+        <Avatar
+          name={user?.username || ''}
+          useSecondLetter={false}
+          imageHash={user?.avatar}
+          size={20}
+        />
+      </Styled.Avatar>
+      <Styled.Header>
+        <Styled.Username>{user?.username}</Styled.Username>
+        <Styled.Date>
           {format(fromUnixTime(dateCreated / 1000), `HH:mm, MMM do, yyyy`)}
-        </div>
-        <div css={menuButtonStyles} ref={ref}>
+        </Styled.Date>
+
+        {/* <div css={menuButtonStyles} ref={ref}>
           <button onClick={() => setShowMenu((s) => !s)}>
             <Ellipsis />
           </button>
@@ -159,9 +163,9 @@ export const SingleAnnotation = ({
               <button onClick={() => handleDelete(id)}>Delete</button>
             </div>
           )}
-        </div>
-      </div>
-      <div css={annotationContentStyles}>{renderAnnotationString(content)}</div>
-    </motion.div>
+        </div> */}
+      </Styled.Header>
+      <Styled.Content>{renderAnnotationString(content)}</Styled.Content>
+    </Styled.Wrapper>
   );
 };
