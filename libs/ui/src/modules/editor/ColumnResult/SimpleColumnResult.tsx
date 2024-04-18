@@ -1,17 +1,17 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import { css } from '@emotion/react';
 import { Result } from '@decipad/remote-computer';
-import { useSimplePagination } from '@decipad/react-utils';
+import { useResolved, useSimplePagination } from '@decipad/react-utils';
+import { from, all as allEntries, count } from '@decipad/generator-utils';
 import { cssVar } from '../../../primitives';
 import { CodeResultProps } from '../../../types';
 import { cellLeftPaddingStyles } from '../../../styles/table';
-import { useMaterializedOneResult } from '../../../hooks';
 import { Table } from '../Table/Table';
 import { TableRow } from '../TableRow/TableRow';
 import { TableData } from '../TableData/TableData';
 import { CodeResult } from '..';
-import { PaginationControl } from 'libs/ui/src/shared';
+import { PaginationControl, Spinner } from 'libs/ui/src/shared';
 
 const rowLabelStyles = css(cellLeftPaddingStyles, {
   color: cssVar('textDefault'),
@@ -30,36 +30,48 @@ const footerRowStyles = css({
 
 const MAX_CELLS_PER_PAGE = 10;
 
-export const SimpleColumnResult: FC<CodeResultProps<'column'>> = ({
-  type,
-  value,
-  element,
-}) => {
+export const SimpleColumnResult: FC<
+  CodeResultProps<'column'> | CodeResultProps<'materialized-column'>
+> = ({ type, value, element }) => {
+  const all = useMemo(
+    (): Result.ResultColumn =>
+      Array.isArray(value) ? () => from(value) : value,
+    [value]
+  );
+  const totalCount = useResolved(useMemo(() => count(all()), [all])) ?? 0;
   const { page, valuesForPage, setPage } = useSimplePagination({
-    all: useMaterializedOneResult(value) as Result.OneResult[] | undefined,
+    all: all(),
     maxRowsPerPage: MAX_CELLS_PER_PAGE,
   });
+
+  const materializedResultsForPage = useResolved(
+    useMemo(() => allEntries(valuesForPage), [valuesForPage])
+  );
 
   return (
     <Table
       isReadOnly={true}
       body={
         <>
-          {valuesForPage.map((oneValue, index) => {
-            return (
-              <TableRow readOnly key={index}>
-                <TableData as="td" showPlaceholder={false}>
-                  <span css={rowLabelStyles}>
-                    <CodeResult
-                      type={type.cellType}
-                      value={oneValue as Result.Result['value']}
-                      element={element}
-                    />
-                  </span>
-                </TableData>
-              </TableRow>
-            );
-          })}
+          {materializedResultsForPage ? (
+            materializedResultsForPage.map((oneValue, index) => {
+              return (
+                <TableRow readOnly key={index}>
+                  <TableData as="td" showPlaceholder={false}>
+                    <span css={rowLabelStyles}>
+                      <CodeResult
+                        type={type.cellType}
+                        value={oneValue as Result.Result['value']}
+                        element={element}
+                      />
+                    </span>
+                  </TableData>
+                </TableRow>
+              );
+            })
+          ) : (
+            <Spinner />
+          )}
         </>
       }
       footer={
@@ -70,7 +82,7 @@ export const SimpleColumnResult: FC<CodeResultProps<'column'>> = ({
                 page={page}
                 onPageChange={setPage}
                 startAt={1}
-                maxPages={Math.ceil(value.length / MAX_CELLS_PER_PAGE)}
+                maxPages={Math.ceil(totalCount / MAX_CELLS_PER_PAGE)}
               />
             </td>
           </TableRow>

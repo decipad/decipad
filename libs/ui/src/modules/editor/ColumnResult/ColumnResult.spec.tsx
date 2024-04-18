@@ -18,7 +18,7 @@ function withResultContextWrapper(
 // eslint-disable-next-line jest/no-disabled-tests
 it.skip('renders a single column table', async () => {
   const { getAllByRole } = render(
-    <ColumnResult {...await runCode('[1, 2, 3]')} />
+    <ColumnResult {...((await runCode('[1, 2, 3]')) as any)} />
   );
 
   const rows = getAllByRole('row');
@@ -32,7 +32,7 @@ it.skip('renders a single column table', async () => {
 // eslint-disable-next-line jest/no-disabled-tests
 it.skip('renders padding on cells contents', async () => {
   const { getByText } = render(
-    <ColumnResult {...await runCode('[10, 20, 30]')} />
+    <ColumnResult {...((await runCode('[10, 20, 30]')) as any)} />
   );
 
   const cellPaddings = ['10', '20', '30']
@@ -58,9 +58,12 @@ describe('dimensions', () => {
 
   // eslint-disable-next-line jest/no-disabled-tests
   it.skip('renders a bidimensional column', async () => {
-    const { container } = render(<ColumnResult {...await runCode(code)} />, {
-      wrapper: withResultContextWrapper({ indexLabels }),
-    });
+    const { container } = render(
+      <ColumnResult {...((await runCode(code)) as any)} />,
+      {
+        wrapper: withResultContextWrapper({ indexLabels }),
+      }
+    );
 
     const rows = [...container.querySelectorAll('tbody > tr')];
 
