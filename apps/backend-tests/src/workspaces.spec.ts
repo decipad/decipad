@@ -503,7 +503,7 @@ test('workspaces', (ctx) => {
   /*
    * TODO: enabled this when we find a way to make workspace paid in these tests
    */
-  it('invitee can get workspace', async () => {
+  it.skip('invitee can get workspace', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth('test user id 2'));
 
     const workspace2 = (
@@ -549,7 +549,7 @@ test('workspaces', (ctx) => {
   /*
    * TODO: enabled this when we find a way to make workspace paid in these tests
    */
-  it('invitee can still get workspace', async () => {
+  it.skip('invitee can still get workspace', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth('test user id 2'));
 
     const workspace2 = (
