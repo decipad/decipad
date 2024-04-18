@@ -140,7 +140,8 @@ export async function isWsPlan(
 export async function canUserBeInvitedWithPermission(
   padId: string,
   permissionType: PermissionType,
-  accessList: UserAccess[]
+  accessList: UserAccess[],
+  isNewPaymentsEnabled = false
 ): Promise<boolean> {
   const maxEditorFreePlan = limits().maxCollabReaders.free;
   const wsPlan = await getWsPlanFromPad(padId);
@@ -149,41 +150,49 @@ export async function canUserBeInvitedWithPermission(
     (accessUser) => accessUser.permission === permissionType
   ).length;
 
-  if (permissionType === 'READ' && PLANS[wsPlan] >= PLANS.team) {
-    return true;
-  }
+  if (isNewPaymentsEnabled) {
+    if (permissionType === 'READ' && PLANS[wsPlan] >= PLANS.team) {
+      return true;
+    }
 
-  /*
-   * some workspaces in production don't have a plan name, it means it is a free
-   * subscription but we haven't had time to migrate these workspaces
-   */
-  if (!wsPlan || wsPlan === 'free') {
-    if (permissionType !== 'READ') {
+    /*
+     * some workspaces in production don't have a plan name, it means it is a free
+     * subscription but we haven't had time to migrate these workspaces
+     */
+    if (!wsPlan || wsPlan === 'free') {
+      if (permissionType !== 'READ') {
+        return false;
+      }
+
+      return nrOfCollaborators < maxEditorFreePlan;
+    }
+
+    const subsPlan = (
+      await stripe.prices.list({
+        product: subscriptionsProdId,
+        active: true,
+        type: 'recurring',
+      })
+    ).data.find((plan) => plan.metadata.key === wsPlan);
+
+    // if it is a free subscription, no need to throw an error if the plan doesn't exist
+    if (!subsPlan) {
       return false;
     }
 
+    if (permissionType === 'WRITE') {
+      // according to requirements, the owner of the notebook counts as an editor
+      return nrOfCollaborators < Number(subsPlan.metadata.editors) - 1;
+    }
+
+    return nrOfCollaborators < Number(subsPlan.metadata.readers);
+  }
+
+  if (!wsPlan || wsPlan === 'free') {
     return nrOfCollaborators < maxEditorFreePlan;
   }
 
-  const subsPlan = (
-    await stripe.prices.list({
-      product: subscriptionsProdId,
-      active: true,
-      type: 'recurring',
-    })
-  ).data.find((plan) => plan.metadata.key === wsPlan);
-
-  // if it is a free subscription, no need to throw an error if the plan doesn't exist
-  if (!subsPlan) {
-    return false;
-  }
-
-  if (permissionType === 'WRITE') {
-    // according to requirements, the owner of the notebook counts as an editor
-    return nrOfCollaborators < Number(subsPlan.metadata.editors) - 1;
-  }
-
-  return nrOfCollaborators < Number(subsPlan.metadata.readers);
+  return true;
 }
 
 /**
