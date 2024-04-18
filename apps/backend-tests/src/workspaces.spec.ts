@@ -457,7 +457,7 @@ test('workspaces', (ctx) => {
     expect(workspaces).toMatchObject([]);
   });
 
-  it('admin user cannot share the workspace with readers', async () => {
+  it('admin user cannot share a free workspace with users', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
     expect(
       await client.mutate({
@@ -466,20 +466,22 @@ test('workspaces', (ctx) => {
                 shareWorkspaceWithEmail(
                   id: "${workspace.id}"
                   email: "test2@decipad.com"
-                  permissionType: READ
+                  permissionType: WRITE
                   canComment: true) {
                   id
                 }
               }
             `,
       })
-    ).toThrowError();
+    ).toThrow('Cannot invite editors to a free workspace');
   });
 
-  it("admin user can share the workspace with another user's email", async () => {
+  it('admin user can share a paid workspace with another users email', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
-    await client.mutate({
-      mutation: ctx.gql`
+
+    workspace = (
+      await client.mutate({
+        mutation: ctx.gql`
         mutation {
           updateWorkspace(id: "${workspace.id}", workspace: { plan: "personal" }) {
             id
@@ -487,27 +489,8 @@ test('workspaces', (ctx) => {
           }
         }
       `,
-    });
-
-    expect(
-      await client.mutate({
-        mutation: ctx.gql`
-            mutation {
-              shareWorkspaceWithEmail(
-                id: "${workspace.id}"
-                email: "test2@decipad.com"
-                permissionType: READ
-                canComment: true) {
-                id
-              }
-            }
-          `,
       })
-    ).toThrowError();
-  });
-
-  it('admin user can share the workspace with another users email', async () => {
-    const client = ctx.graphql.withAuth(await ctx.auth());
+    ).data.updateWorkspace;
 
     await client.mutate({
       mutation: ctx.gql`
@@ -515,7 +498,7 @@ test('workspaces', (ctx) => {
             shareWorkspaceWithEmail(
               id: "${workspace.id}"
               email: "test2@decipad.com"
-              permissionType: READ
+              permissionType: WRITE
               canComment: true) {
               id
             }
