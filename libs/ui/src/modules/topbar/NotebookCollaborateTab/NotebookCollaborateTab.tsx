@@ -116,7 +116,11 @@ export const NotebookCollaborateTab = ({
   const [permission, setPermission] = useState<PermissionType>('WRITE');
 
   useEffect(() => {
-    if (!canInviteEditors && permission === 'WRITE') {
+    if (
+      !canInviteEditors &&
+      permission === 'WRITE' &&
+      isFlagEnabled('NEW_PAYMENTS')
+    ) {
       setPermission('READ');
     }
   }, [canInviteEditors, permission]);
