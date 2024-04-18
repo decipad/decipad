@@ -109,8 +109,6 @@ export const TableResult: FC<TableResultProps> = ({
       maxRowsPerPage: MAX_ROWS_PER_PAGE,
     });
 
-  console.log('presentRowCount', presentRowCount);
-
   const materializedValuesForPage = useResolved(
     useMemo(
       () => Promise.all(valuesForPage.map((col) => all(col))),
