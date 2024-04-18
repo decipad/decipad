@@ -29,6 +29,7 @@ import type {
   Resolvers,
   Role,
   RoleAccess,
+  SubscriptionPlansNames,
   User,
   UserAccess,
   Workspace,
@@ -217,6 +218,10 @@ const resolvers: Resolvers = {
         context,
         {} as any
       );
+
+      if (!workspace?.plan || workspace?.plan === 'free') {
+        throw Boom.unauthorized('Cannot invite editors to a free workspace');
+      }
       const wsMembersCount = await getWorkspaceMembersCount(args.id);
       // we cannot rely on the nr of editors from `sub` because legacy subscriptions won't have this info
       const stripePlan = await getPlanInfoFromStripe(workspace?.plan || '');
