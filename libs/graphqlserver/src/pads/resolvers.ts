@@ -45,8 +45,7 @@ import { subscriptions } from '@decipad/services';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
-// TODO: set this to false before merge. This should only be true
-const NEW_PAYMENTS = true;
+const NEW_PAYMENTS = false;
 
 const workspaces = resource('workspace');
 
