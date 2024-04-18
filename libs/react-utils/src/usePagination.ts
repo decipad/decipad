@@ -46,7 +46,7 @@ export const usePagination = <T>({
       offset,
       valuesForPage,
       setPage,
-      presentRowCount: totalRowCount - offset,
+      presentRowCount: Math.max(totalRowCount - offset, 0),
     }),
     [page, offset, valuesForPage, totalRowCount]
   );

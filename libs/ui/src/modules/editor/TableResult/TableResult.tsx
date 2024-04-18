@@ -76,36 +76,40 @@ export const TableResult: FC<TableResultProps> = ({
   const isExpectedValueType = useMemo(
     () =>
       Array.isArray(_value) &&
+      _value.length > 0 &&
       (_value as Array<Result.OneResult>).every(isResultGenerator),
     [_value]
   );
   const preStartedValue = useMemo(
-    () => (isExpectedValueType ? _value : []),
+    () => (isExpectedValueType ? _value : []) as Result.ResultTable,
     [_value, isExpectedValueType]
-  ) as Result.ResultTable;
+  );
 
   const value = useMemo(
     () => preStartedValue.map((col) => col()),
     [preStartedValue]
   );
 
-  const tableLength = useResolved(
-    useMemo(
-      () =>
-        isExpectedValueType
-          ? count(preStartedValue[0]())
-          : Promise.resolve(Infinity),
-      [isExpectedValueType, preStartedValue]
-    )
-  );
+  const tableLength =
+    useResolved(
+      useMemo(
+        () =>
+          isExpectedValueType
+            ? count(preStartedValue[0]())
+            : Promise.resolve(0),
+        [isExpectedValueType, preStartedValue]
+      )
+    ) ?? 0;
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
 
   const { page, offset, presentRowCount, valuesForPage, setPage } =
     usePagination<Result.OneResult>({
       all: value,
-      totalRowCount: tableLength ?? Infinity,
+      totalRowCount: tableLength ?? 0,
       maxRowsPerPage: MAX_ROWS_PER_PAGE,
     });
+
+  console.log('presentRowCount', presentRowCount);
 
   const materializedValuesForPage = useResolved(
     useMemo(
@@ -113,10 +117,6 @@ export const TableResult: FC<TableResultProps> = ({
       [valuesForPage]
     )
   );
-
-  if (tableLength == null) {
-    return null;
-  }
 
   return (
     <div
