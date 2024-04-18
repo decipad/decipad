@@ -41,7 +41,7 @@ const TemplatesLink: FC<TopbarActions> = ({ onGalleryClick }) => (
       >
         <Styled.TemplatesText>
           <Templates />
-          Templatesss
+          Templates
         </Styled.TemplatesText>
       </Anchor>
     </em>
