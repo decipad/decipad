@@ -12,6 +12,7 @@ import { TableRow } from '../TableRow/TableRow';
 import { TableData } from '../TableData/TableData';
 import { CodeResult } from '..';
 import { PaginationControl, Spinner } from 'libs/ui/src/shared';
+import { componentCssVars } from '@decipad/ui';
 
 const rowLabelStyles = css(cellLeftPaddingStyles, {
   color: cssVar('textDefault'),
@@ -28,6 +29,17 @@ const footerRowStyles = css({
   backgroundColor: cssVar('backgroundDefault'),
 });
 
+const spinnerCss = css({
+  width: 24,
+  height: 24,
+  padding: 0,
+  background: componentCssVars('AiSendButtonBgColor'),
+  marginRight: 8,
+  borderRadius: 4,
+  display: 'grid',
+  placeItems: 'center',
+});
+
 const MAX_CELLS_PER_PAGE = 10;
 
 export const SimpleColumnResult: FC<
@@ -39,39 +51,48 @@ export const SimpleColumnResult: FC<
     [value]
   );
   const totalCount = useResolved(useMemo(() => count(all()), [all])) ?? 0;
-  const { page, valuesForPage, setPage } = useSimplePagination({
-    all: all(),
-    maxRowsPerPage: MAX_CELLS_PER_PAGE,
-  });
+  const { page, valuesForPage, setPage } = useSimplePagination(
+    useMemo(
+      () => ({
+        all: all(),
+        maxRowsPerPage: MAX_CELLS_PER_PAGE,
+      }),
+      [all]
+    )
+  );
 
   const materializedResultsForPage = useResolved(
     useMemo(() => allEntries(valuesForPage), [valuesForPage])
   );
+
+  if (!materializedResultsForPage) {
+    return (
+      <div css={spinnerCss}>
+        <Spinner />
+      </div>
+    );
+  }
 
   return (
     <Table
       isReadOnly={true}
       body={
         <>
-          {materializedResultsForPage ? (
-            materializedResultsForPage.map((oneValue, index) => {
-              return (
-                <TableRow readOnly key={index}>
-                  <TableData as="td" showPlaceholder={false}>
-                    <span css={rowLabelStyles}>
-                      <CodeResult
-                        type={type.cellType}
-                        value={oneValue as Result.Result['value']}
-                        element={element}
-                      />
-                    </span>
-                  </TableData>
-                </TableRow>
-              );
-            })
-          ) : (
-            <Spinner />
-          )}
+          {materializedResultsForPage.map((oneValue, index) => {
+            return (
+              <TableRow readOnly key={index}>
+                <TableData as="td" showPlaceholder={false}>
+                  <span css={rowLabelStyles}>
+                    <CodeResult
+                      type={type.cellType}
+                      value={oneValue as Result.Result['value']}
+                      element={element}
+                    />
+                  </span>
+                </TableData>
+              </TableRow>
+            );
+          })}
         </>
       }
       footer={

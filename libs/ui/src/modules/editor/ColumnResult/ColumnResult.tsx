@@ -19,6 +19,8 @@ export const ColumnResult: FC<
     )
   );
 
+  console.log('labels', labels);
+
   return labels ? (
     <LabeledColumnResult labels={labels} element={element} {...result} />
   ) : (

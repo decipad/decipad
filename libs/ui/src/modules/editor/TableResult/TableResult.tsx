@@ -104,11 +104,16 @@ export const TableResult: FC<TableResultProps> = ({
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
 
   const { page, offset, presentRowCount, valuesForPage, setPage } =
-    usePagination<Result.OneResult>({
-      all: value,
-      totalRowCount: tableLength ?? 0,
-      maxRowsPerPage: MAX_ROWS_PER_PAGE,
-    });
+    usePagination<Result.OneResult>(
+      useMemo(
+        () => ({
+          all: value,
+          totalRowCount: tableLength ?? 0,
+          maxRowsPerPage: MAX_ROWS_PER_PAGE,
+        }),
+        [tableLength, value]
+      )
+    );
 
   const materializedValuesForPage = useResolved(
     useMemo(

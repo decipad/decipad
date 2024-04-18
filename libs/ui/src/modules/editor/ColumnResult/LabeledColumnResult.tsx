@@ -20,6 +20,7 @@ import { TableRow } from '../TableRow/TableRow';
 import { TableData } from '../TableData/TableData';
 import { CodeResult } from '..';
 import { PaginationControl, Spinner } from 'libs/ui/src/shared';
+import { componentCssVars } from '@decipad/ui';
 
 const rowLabelStyles = css(cellLeftPaddingStyles, {
   color: cssVar('textDefault'),
@@ -34,6 +35,17 @@ const paginationControlWrapperTdStyles = css({
 
 const footerRowStyles = css({
   backgroundColor: cssVar('backgroundDefault'),
+});
+
+const spinnerCss = css({
+  width: 24,
+  height: 24,
+  padding: 0,
+  background: componentCssVars('AiSendButtonBgColor'),
+  marginRight: 8,
+  borderRadius: 4,
+  display: 'grid',
+  placeItems: 'center',
 });
 
 const MAX_CELLS_PER_PAGE = 10;
@@ -57,10 +69,11 @@ export const LabeledColumnResult: FC<LabeledColumnResultProps> = ({
   element,
   labels,
 }) => {
-  const pageSize = targetPageSize(labels);
+  console.log('labeled column result', labels);
+  const pageSize = useMemo(() => targetPageSize(labels), [labels]);
   const all =
     useMemo(
-      () =>
+      () => () =>
         unnestTableRows(
           labels,
           buildResult(type, value) as
@@ -69,18 +82,34 @@ export const LabeledColumnResult: FC<LabeledColumnResultProps> = ({
         ),
       [labels, type, value]
     ) ?? empty();
+  console.log('all', all);
 
-  const total = useResolved(useMemo(() => count(all), [all])) ?? 0;
+  const total = useResolved(useMemo(() => count(all()), [all])) ?? 0;
 
   const { page, setPage, valuesForPage } =
-    useSimplePagination<ResultAndLabelInfo>({
-      all,
-      maxRowsPerPage: pageSize,
-    });
+    useSimplePagination<ResultAndLabelInfo>(
+      useMemo(
+        () => ({
+          all: all(),
+          maxRowsPerPage: pageSize,
+        }),
+        [all, pageSize]
+      )
+    );
 
   const materializedValuesForPage = useResolved(
     useMemo(() => allElements(valuesForPage), [valuesForPage])
   );
+
+  console.log('materializedValuesForPage', materializedValuesForPage);
+
+  if (!materializedValuesForPage) {
+    return (
+      <div css={spinnerCss}>
+        <Spinner />
+      </div>
+    );
+  }
 
   return (
     <Table
@@ -125,7 +154,7 @@ export const LabeledColumnResult: FC<LabeledColumnResultProps> = ({
                 </TableData>
               </TableRow>
             );
-          }) ?? <Spinner />}
+          })}
         </>
       }
       footer={

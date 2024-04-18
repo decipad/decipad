@@ -1,12 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
 import type { Result } from '@decipad/language';
 // eslint-disable-next-line no-restricted-imports
-import {
-  deserializeType,
-  serializeType,
-  Dimension,
-  materializeOneResult,
-} from '@decipad/language';
+import { deserializeType, serializeType, Dimension } from '@decipad/language';
 import { getDefined, last } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
 import { getResultGenerator } from '../utils';
@@ -41,10 +36,9 @@ export async function* unnestTableRows(
 
   async function* recurseDimensions(
     dims: DimensionExplanation[],
-    _deepValue: Result.OneResult,
+    deepValue: Result.OneResult,
     labelInfo: LabelInfo[] = []
   ): AsyncGenerator<ResultAndLabelInfo> {
-    const deepValue = await materializeOneResult(_deepValue);
     if (Array.isArray(deepValue) !== dims.length > 0) {
       return;
     }

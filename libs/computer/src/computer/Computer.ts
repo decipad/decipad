@@ -89,7 +89,7 @@ import { emptyComputerProgram } from '../utils/emptyComputerProgram';
 import { linearizeType } from 'libs/language-types/src/Dimension';
 import { statementToML } from '../mathML/statementToML';
 import omit from 'lodash.omit';
-import { count } from '@decipad/generator-utils';
+import { count, first } from '@decipad/generator-utils';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -453,7 +453,10 @@ export class Computer {
         value: Result.OneResult
       ): Promise<number[]> => {
         if (isResultGenerator(value)) {
-          return [await count(value())];
+          return [
+            await count(value()),
+            ...(await getDeepLengths(await first(value()))),
+          ];
         }
         return Array.isArray(value)
           ? [value.length, ...(await getDeepLengths(value[0]))]

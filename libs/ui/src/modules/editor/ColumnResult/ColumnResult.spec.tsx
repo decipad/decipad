@@ -6,6 +6,7 @@ import type { NotebookResults } from '@decipad/remote-computer';
 
 import { runCode } from '../../../test-utils';
 import { ColumnResult } from './ColumnResult';
+import { timeout } from '@decipad/utils';
 
 function withResultContextWrapper(
   value: Partial<NotebookResults>
@@ -16,9 +17,13 @@ function withResultContextWrapper(
 }
 
 // eslint-disable-next-line jest/no-disabled-tests
-it.skip('renders a single column table', async () => {
+it('renders a single column table', async () => {
   const { getAllByRole } = render(
-    <ColumnResult {...((await runCode('[1, 2, 3]')) as any)} />
+    <ColumnResult
+      {...((await runCode('[1, 2, 3]', {
+        doNotMaterialiseResults: true,
+      })) as any)}
+    />
   );
 
   const rows = getAllByRole('row');
@@ -30,10 +35,13 @@ it.skip('renders a single column table', async () => {
 });
 
 // eslint-disable-next-line jest/no-disabled-tests
-it.skip('renders padding on cells contents', async () => {
+it('renders padding on cells contents', async () => {
   const { getByText } = render(
     <ColumnResult {...((await runCode('[10, 20, 30]')) as any)} />
   );
+
+  // time to stream columns
+  await timeout(2000);
 
   const cellPaddings = ['10', '20', '30']
     .map((text) => getByText(text))
@@ -59,11 +67,16 @@ describe('dimensions', () => {
   // eslint-disable-next-line jest/no-disabled-tests
   it.skip('renders a bidimensional column', async () => {
     const { container } = render(
-      <ColumnResult {...((await runCode(code)) as any)} />,
+      <ColumnResult
+        {...((await runCode(code, { doNotMaterialiseResults: true })) as any)}
+      />,
       {
         wrapper: withResultContextWrapper({ indexLabels }),
       }
     );
+
+    // time to stream columns
+    await timeout(2000);
 
     const rows = [...container.querySelectorAll('tbody > tr')];
 
