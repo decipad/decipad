@@ -39,10 +39,6 @@ export async function* unnestTableRows(
     deepValue: Result.OneResult,
     labelInfo: LabelInfo[] = []
   ): AsyncGenerator<ResultAndLabelInfo> {
-    if (Array.isArray(deepValue) !== dims.length > 0) {
-      return;
-    }
-
     if (dims.length === 0) {
       yield {
         labelInfo,

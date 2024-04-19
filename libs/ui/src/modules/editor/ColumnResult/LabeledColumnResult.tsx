@@ -10,7 +10,7 @@ import {
 } from '@decipad/remote-computer';
 import { all as allElements, count, empty } from '@decipad/generator-utils';
 import { useResolved, useSimplePagination } from '@decipad/react-utils';
-import { cssVar } from '../../../primitives';
+import { componentCssVars, cssVar } from '../../../primitives';
 
 import { table } from '../../../styles';
 import { CodeResultProps } from '../../../types';
@@ -19,8 +19,7 @@ import { Table } from '../Table/Table';
 import { TableRow } from '../TableRow/TableRow';
 import { TableData } from '../TableData/TableData';
 import { CodeResult } from '..';
-import { PaginationControl, Spinner } from 'libs/ui/src/shared';
-import { componentCssVars } from '@decipad/ui';
+import { PaginationControl, Spinner } from '../../../shared';
 
 const rowLabelStyles = css(cellLeftPaddingStyles, {
   color: cssVar('textDefault'),
@@ -69,8 +68,8 @@ export const LabeledColumnResult: FC<LabeledColumnResultProps> = ({
   element,
   labels,
 }) => {
-  console.log('labeled column result', labels);
   const pageSize = useMemo(() => targetPageSize(labels), [labels]);
+
   const all =
     useMemo(
       () => () =>
@@ -82,7 +81,6 @@ export const LabeledColumnResult: FC<LabeledColumnResultProps> = ({
         ),
       [labels, type, value]
     ) ?? empty();
-  console.log('all', all);
 
   const total = useResolved(useMemo(() => count(all()), [all])) ?? 0;
 
@@ -90,7 +88,7 @@ export const LabeledColumnResult: FC<LabeledColumnResultProps> = ({
     useSimplePagination<ResultAndLabelInfo>(
       useMemo(
         () => ({
-          all: all(),
+          all,
           maxRowsPerPage: pageSize,
         }),
         [all, pageSize]
@@ -98,10 +96,8 @@ export const LabeledColumnResult: FC<LabeledColumnResultProps> = ({
     );
 
   const materializedValuesForPage = useResolved(
-    useMemo(() => allElements(valuesForPage), [valuesForPage])
+    useMemo(() => allElements(valuesForPage()), [valuesForPage])
   );
-
-  console.log('materializedValuesForPage', materializedValuesForPage);
 
   if (!materializedValuesForPage) {
     return (

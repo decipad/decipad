@@ -4,15 +4,14 @@ import { css } from '@emotion/react';
 import { Result } from '@decipad/remote-computer';
 import { useResolved, useSimplePagination } from '@decipad/react-utils';
 import { from, all as allEntries, count } from '@decipad/generator-utils';
-import { cssVar } from '../../../primitives';
+import { cssVar, componentCssVars } from '../../../primitives';
 import { CodeResultProps } from '../../../types';
 import { cellLeftPaddingStyles } from '../../../styles/table';
 import { Table } from '../Table/Table';
 import { TableRow } from '../TableRow/TableRow';
 import { TableData } from '../TableData/TableData';
 import { CodeResult } from '..';
-import { PaginationControl, Spinner } from 'libs/ui/src/shared';
-import { componentCssVars } from '@decipad/ui';
+import { PaginationControl, Spinner } from '../../../shared';
 
 const rowLabelStyles = css(cellLeftPaddingStyles, {
   color: cssVar('textDefault'),
@@ -54,7 +53,7 @@ export const SimpleColumnResult: FC<
   const { page, valuesForPage, setPage } = useSimplePagination(
     useMemo(
       () => ({
-        all: all(),
+        all,
         maxRowsPerPage: MAX_CELLS_PER_PAGE,
       }),
       [all]
@@ -62,7 +61,7 @@ export const SimpleColumnResult: FC<
   );
 
   const materializedResultsForPage = useResolved(
-    useMemo(() => allEntries(valuesForPage), [valuesForPage])
+    useMemo(() => allEntries(valuesForPage()), [valuesForPage])
   );
 
   if (!materializedResultsForPage) {
