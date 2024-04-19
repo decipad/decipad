@@ -66,7 +66,7 @@ import { dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
 
-const DraggableBlockStyled = styled.div(() => ({
+const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   '> div': {
     position: 'relative',
     borderRadius: 8,

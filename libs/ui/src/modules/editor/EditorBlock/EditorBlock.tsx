@@ -2,7 +2,7 @@
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { forwardRef, ReactNode, useState } from 'react';
-import { cssVar, p16Regular } from '../../../primitives';
+import { p16Regular } from '../../../primitives';
 import { blockAlignment } from '../../../styles';
 import { Chat } from 'libs/ui/src/icons';
 
