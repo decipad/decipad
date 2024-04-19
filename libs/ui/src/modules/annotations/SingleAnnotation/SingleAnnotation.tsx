@@ -1,14 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import {
-  DeleteAnnotationMutation,
-  Exact,
-  GetNotebookAnnotationsQuery,
-} from '@decipad/graphql-client';
+import { GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
 
 import { format, fromUnixTime } from 'date-fns';
 import { Avatar, MenuItem, MenuList, Tooltip } from 'libs/ui/src/shared';
 import { useCallback } from 'react';
-import { UseMutationExecute } from 'urql';
 
 import * as Styled from './styles';
 import { Ellipsis } from 'libs/ui/src/icons';
@@ -40,12 +35,7 @@ export const SingleAnnotation = ({
   dateCreated,
   deleteAnnotation,
 }: Annotation & {
-  deleteAnnotation: UseMutationExecute<
-    DeleteAnnotationMutation,
-    Exact<{
-      annotationId: string;
-    }>
-  >;
+  deleteAnnotation: (annotationId: string) => void;
 }) => {
   const { canDeleteComments } = useAnnotations();
   const { data: session } = useSession();
@@ -58,7 +48,7 @@ export const SingleAnnotation = ({
 
   const handleDelete = useCallback(
     (annotationId: string) => {
-      deleteAnnotation({ annotationId });
+      deleteAnnotation(annotationId);
     },
     [deleteAnnotation]
   );

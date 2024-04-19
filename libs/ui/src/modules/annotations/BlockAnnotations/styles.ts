@@ -33,6 +33,7 @@ export const Annotation = styled(motion.div)<AnnotationProps>(
       flexDirection: 'column',
       gap: '16px',
       maxHeight: `calc(100vh - ${offset}px + ${scroll}px - 96px)`,
+      overflowX: 'hidden',
 
       [tabletScreenQuery]: {
         position: 'absolute',

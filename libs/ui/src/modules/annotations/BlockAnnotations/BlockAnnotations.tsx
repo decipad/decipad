@@ -12,7 +12,7 @@ import { SingleAnnotation } from '../SingleAnnotation/SingleAnnotation';
 import * as Styled from './styles';
 import { AnimatePresence } from 'framer-motion';
 import { useActiveElement } from '@decipad/react-utils';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -49,12 +49,12 @@ export const BlockAnnotations = ({
 
   const [scrollY, setScrollY] = useState(0);
 
-  useEffect(() => {
-    // Cleanup function to ensure state is correct if component unmounts while hovered
-    return () => {
-      setBlockHighlighted(false);
-    };
-  }, [setBlockHighlighted]);
+  const onDeleteAnnotation = useCallback(
+    (id: string) => {
+      deleteAnnotation({ annotationId: id });
+    },
+    [deleteAnnotation]
+  );
 
   useEffect(() => {
     const handleScroll = () => {
@@ -171,7 +171,7 @@ export const BlockAnnotations = ({
               return (
                 <SingleAnnotation
                   key={annotation.id}
-                  deleteAnnotation={deleteAnnotation}
+                  deleteAnnotation={onDeleteAnnotation}
                   {...annotation}
                 />
               );

@@ -23,11 +23,17 @@ const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
     setSidebar('closed');
     return null;
   }
-  if (
-    !notebook.data?.getPadById?.access.users.some((user) => {
+
+  const currentUserPermission = notebook.data?.getPadById?.access.users.find(
+    (user) => {
       return user.user?.id === id;
-    })
-  ) {
+    }
+  )?.permission;
+
+  const isWriter =
+    currentUserPermission === 'WRITE' || currentUserPermission === 'ADMIN';
+
+  if (!isWriter) {
     setSidebar('closed');
     return null;
   }

@@ -16,8 +16,6 @@ export const Wrapper = styled(motion.form)<WrapperProps>(({ extendedView }) => [
     gridTemplateAreas: extendedView
       ? '"input input" "void submit"'
       : '"void input submit"',
-  },
-  extendedView && {
     position: 'sticky',
     margin: '-12px',
     padding: '12px',

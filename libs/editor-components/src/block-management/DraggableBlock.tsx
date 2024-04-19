@@ -33,7 +33,6 @@ import {
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
   BlockAnnotations,
-  componentCssVars,
 } from '@decipad/ui';
 import { generateVarName, noop } from '@decipad/utils';
 import styled from '@emotion/styled';
@@ -67,26 +66,25 @@ import { dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
 
-const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(
-  ({ blockHighlighted }) => ({
-    '> div': {
-      position: 'relative',
-      borderRadius: 8,
-      ...(blockHighlighted
-        ? {
-            '&:before': {
-              content: '""',
-              position: 'absolute',
-              width: 4,
-              height: '100%',
-              background: componentCssVars('ButtonPrimaryDefaultBackground'),
-              left: -16,
-            },
-          }
-        : {}),
-    },
-  })
-);
+const DraggableBlockStyled = styled.div(() => ({
+  '> div': {
+    position: 'relative',
+    borderRadius: 8,
+    // comment this out for now, because it's causing issues
+    // ...(blockHighlighted
+    //   ? {
+    //       '&:before': {
+    //         content: '""',
+    //         position: 'absolute',
+    //         width: 4,
+    //         height: '100%',
+    //         left: -16,
+    //         background: componentCssVars('ButtonPrimaryDefaultBackground'),
+    //       },
+    //     }
+    //   : {}),
+  },
+}));
 
 type DraggableBlockProps = {
   readonly element: MyElement;

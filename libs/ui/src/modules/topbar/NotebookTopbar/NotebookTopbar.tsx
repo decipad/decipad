@@ -301,9 +301,7 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({
         <Styled.RightContainer>
           <ReadOnlyWriting />
           <NotebookAuthors {...authors} />
-          {isFlagEnabled('ENABLE_COMMENTS') && (
-            <AnnotationsToggle {...actions} />
-          )}
+
           <Help />
         </Styled.RightContainer>
       </Styled.InnerStyles>
@@ -343,6 +341,8 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
   authors,
   status,
 }) => {
+  const canAccessComments =
+    access.permissionType === 'WRITE' || access.permissionType === 'ADMIN';
   return (
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
@@ -358,9 +358,10 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           {AiModeSwitch}
         </Styled.LeftContainer>
         <Styled.RightContainer>
-          {isFlagEnabled('ENABLE_COMMENTS') && (
+          {isFlagEnabled('ENABLE_COMMENTS') && canAccessComments && (
             <AnnotationsToggle {...actions} />
           )}
+
           <TemplatesLink {...actions} />
           <Help />
           <SidebarToggle {...actions} />
