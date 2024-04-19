@@ -5,7 +5,12 @@ import pluralize from 'pluralize';
 import { SimpleTableCellType } from '@decipad/editor-types';
 import { usePagination, useResolved } from '@decipad/react-utils';
 import { Result, isResultGenerator } from '@decipad/remote-computer';
-import { all, count } from '@decipad/generator-utils';
+import {
+  all as allElements,
+  count,
+  from,
+  slice,
+} from '@decipad/generator-utils';
 import { PaginationControl } from '../../../shared';
 import { Table } from '../Table/Table';
 import { TableHeader } from '../TableHeader/TableHeader';
@@ -57,6 +62,19 @@ type TableResultProps =
   | CodeResultProps<'table'>
   | CodeResultProps<'materialized-table'>;
 
+const isTableValue = (
+  value: Result.OneResult
+): value is Result.ResultTable | Result.ResultMaterializedTable =>
+  Array.isArray(value) &&
+  (value as Array<Result.OneResult>).every(
+    (column) => Array.isArray(column) || isResultGenerator(column)
+  );
+
+const isMaterializedTableValue = (
+  value: Result.OneResult
+): value is Result.ResultTable =>
+  Array.isArray(value) && value.every((column) => Array.isArray(column));
+
 export const TableResult: FC<TableResultProps> = ({
   parentType,
   type,
@@ -74,31 +92,33 @@ export const TableResult: FC<TableResultProps> = ({
     type.columnTypes && type.columnTypes[0]?.kind === 'string';
 
   const isExpectedValueType = useMemo(
-    () =>
-      Array.isArray(_value) &&
-      _value.length > 0 &&
-      (_value as Array<Result.OneResult>).every(isResultGenerator),
+    () => isTableValue(_value) && _value.length > 0,
+    [_value]
+  );
+  const isMaterializedTable = useMemo(
+    () => isMaterializedTableValue(_value),
     [_value]
   );
 
-  const preStartedValue = useMemo(
-    () => (isExpectedValueType ? _value : []) as Result.ResultTable,
-    [_value, isExpectedValueType]
-  );
-
-  const value = useMemo(
-    () => preStartedValue.map((col) => col()),
-    [preStartedValue]
+  const all = useMemo(
+    () =>
+      (isExpectedValueType
+        ? isMaterializedTable
+          ? (_value as Result.ResultMaterializedTable).map(
+              (col) =>
+                (start = 0, end = Infinity) =>
+                  slice(from(col), start, end)
+            )
+          : _value
+        : []) as Result.ResultTable,
+    [_value, isExpectedValueType, isMaterializedTable]
   );
 
   const tableLength =
     useResolved(
       useMemo(
-        () =>
-          isExpectedValueType
-            ? count(preStartedValue[0]())
-            : Promise.resolve(0),
-        [isExpectedValueType, preStartedValue]
+        () => (isExpectedValueType ? count(all[0]()) : Promise.resolve(0)),
+        [isExpectedValueType, all]
       )
     ) ?? 0;
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
@@ -107,17 +127,17 @@ export const TableResult: FC<TableResultProps> = ({
     usePagination<Result.OneResult>(
       useMemo(
         () => ({
-          all: value,
+          all,
           totalRowCount: tableLength ?? 0,
           maxRowsPerPage: MAX_ROWS_PER_PAGE,
         }),
-        [tableLength, value]
+        [tableLength, all]
       )
     );
 
   const materializedValuesForPage = useResolved(
     useMemo(
-      () => Promise.all(valuesForPage.map((col) => all(col))),
+      () => Promise.all(valuesForPage.map((col) => allElements(col()))),
       [valuesForPage]
     )
   );

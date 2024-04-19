@@ -5,7 +5,7 @@ interface UsePaginationResult<T> {
   page: number;
   offset: number;
   presentRowCount: number;
-  valuesForPage: Array<AsyncGenerator<T>>;
+  valuesForPage: Array<() => AsyncGenerator<T>>;
   setPage: (page: number) => void;
 }
 
@@ -17,7 +17,7 @@ type UseSimplePaginationResult<T> = Omit<
 };
 
 interface UsePaginationProps<T> {
-  all?: Array<AsyncGenerator<T>>;
+  all?: Array<() => AsyncGenerator<T>>;
   totalRowCount: number;
   maxRowsPerPage: number;
 }
@@ -35,10 +35,10 @@ export const usePagination = <T>({
   const valuesForPage = useMemo(
     () =>
       all != null
-        ? all.map((col) => slice(col, offset, offset + maxRowsPerPage))
+        ? all.map((col) => () => slice(col(), offset, offset + maxRowsPerPage))
         : [],
     [all, maxRowsPerPage, offset]
-  ) as Array<AsyncGenerator<T>>;
+  );
 
   return useMemo(
     () => ({
@@ -46,9 +46,9 @@ export const usePagination = <T>({
       offset,
       valuesForPage,
       setPage,
-      presentRowCount: Math.max(totalRowCount - offset, 0),
+      presentRowCount: Math.min(totalRowCount - offset, maxRowsPerPage),
     }),
-    [page, offset, valuesForPage, totalRowCount]
+    [page, offset, valuesForPage, totalRowCount, maxRowsPerPage]
   );
 };
 
