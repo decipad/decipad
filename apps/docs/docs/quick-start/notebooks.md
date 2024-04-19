@@ -67,13 +67,11 @@ On Decipad everything is a block, that you can combine to present and analyze yo
 
 ---
 
+<YouTubePlayer videoId="LtMIT095exc" thumbnailUrl="/docs/img/thumbnails/thumbnail-tabs.png" />
+
+<br/>
+
 Organize your notebook blocks into separate tabs.
-
-<div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
-  <iframe src="https://www.loom.com/embed/14016c3eead24523ac0b123dc9411627?sid=54999995-483b-4968-9158-0059631b86a7" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
-</div>
-
-<br />
 
 1.  **Add Tabs:**
     Click the `Add tab` button at the bottom of your notebooks. Choose a new name for your tab and press enter to confirm. To delete a tab, select it, click the dropdown next to its name, and choose `Delete tab`. To update the tab's icon, click on it and choose a new one. You can also reorder your tabs using `Move tab` in the dropdown menu.
