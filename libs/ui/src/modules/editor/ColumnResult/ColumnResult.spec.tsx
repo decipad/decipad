@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { render } from '@testing-library/react';
+import { render, act } from '@testing-library/react';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { TestResultsProvider } from '@decipad/react-contexts';
 import type { NotebookResults } from '@decipad/remote-computer';
@@ -27,7 +27,7 @@ it('renders a single column table', async () => {
   );
 
   // time to stream columns
-  await timeout(1000);
+  await act(() => timeout(1000));
 
   const rows = getAllByRole('row');
   const cells = getAllByRole('cell');
@@ -44,7 +44,7 @@ it('renders padding on cells contents', async () => {
   );
 
   // time to stream columns
-  await timeout(1000);
+  await act(() => timeout(1000));
 
   const cellPaddings = ['10', '20', '30']
     .map((text) => getByText(text))
@@ -79,7 +79,7 @@ describe('dimensions', () => {
     );
 
     // time to stream columns
-    await timeout(2000);
+    await act(() => timeout(1000));
 
     const rows = [...container.querySelectorAll('tbody > tr')];
 
