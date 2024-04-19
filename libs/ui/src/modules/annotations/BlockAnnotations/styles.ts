@@ -35,7 +35,7 @@ export const Annotation = styled(motion.div)<AnnotationProps>(
       maxHeight: `calc(100vh - ${offset}px + ${scroll}px - 96px)`,
 
       [tabletScreenQuery]: {
-        position: 'fixed',
+        position: 'absolute',
         right: 24,
         left: 'auto',
         top: offset + 80,

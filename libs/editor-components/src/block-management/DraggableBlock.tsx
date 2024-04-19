@@ -33,6 +33,7 @@ import {
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
   BlockAnnotations,
+  componentCssVars,
 } from '@decipad/ui';
 import { generateVarName, noop } from '@decipad/utils';
 import styled from '@emotion/styled';
@@ -69,16 +70,17 @@ import { createPortal } from 'react-dom';
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(
   ({ blockHighlighted }) => ({
     '> div': {
+      position: 'relative',
       borderRadius: 8,
       ...(blockHighlighted
         ? {
             '&:before': {
               content: '""',
               position: 'absolute',
-              width: 5,
+              width: 4,
               height: '100%',
-              background: '#FFD700',
-              left: -5,
+              background: componentCssVars('ButtonPrimaryDefaultBackground'),
+              left: -16,
             },
           }
         : {}),
