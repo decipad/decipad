@@ -32,7 +32,6 @@ const spinnerCss = css({
   width: 24,
   height: 24,
   padding: 0,
-  background: componentCssVars('AiSendButtonBgColor'),
   marginRight: 8,
   borderRadius: 4,
   display: 'grid',
