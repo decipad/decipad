@@ -6,6 +6,7 @@ import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { runCode } from '../../../test-utils';
 
 import { RowResult } from './RowResult';
+import { timeout } from '@decipad/utils';
 
 const code = `
   Table = {
@@ -55,6 +56,9 @@ describe('dimensions', () => {
       <RowResult {...await runCode(dimensionalCode)} />
     );
 
+    // wait for the table to render
+    await timeout(100);
+
     const dimensions = getAllDescendantsByRole(
       container.querySelector('table')!,
       'table'
@@ -68,6 +72,8 @@ describe('dimensions', () => {
       <RowResult {...await runCode(dimensionalCode)} />
     );
 
+    // wait for the table to render
+    await timeout(100);
     const dimensions = getAllDescendantsByRole(
       container.querySelector('table')!,
       'table'
