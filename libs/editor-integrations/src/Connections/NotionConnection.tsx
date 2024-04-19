@@ -22,7 +22,8 @@ import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client
 import styled from '@emotion/styled';
 import { Link, useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
-import { Caret } from 'libs/ui/src/icons';
+import { CaretDown, CaretUp } from 'libs/ui/src/icons';
+import { merge } from '@decipad/utils';
 
 const Styles = {
   OuterWrapper: styled.div({
@@ -119,7 +120,7 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
         trigger={
           <Styles.Trigger>
             {externalDataName ?? 'Select Notion Connection...'}
-            <Caret variant={open ? 'up' : 'down'} />
+            {open ? <CaretUp /> : <CaretDown />}
           </Styles.Trigger>
         }
       >
@@ -237,7 +238,7 @@ const NotionPrivateDatabases: FC<ConnectionProps & { onRun: () => void }> = ({
         <Styles.Trigger>
           {getTriggerChildren()}
 
-          <Caret variant={open ? 'up' : 'down'} />
+          {open ? <CaretUp /> : <CaretDown />}
         </Styles.Trigger>
       }
     >
@@ -267,10 +268,13 @@ async function notionResponseToDeciResult(
   const state = useNotionConnectionStore.getState();
   const notionResult = await notionResponse.json();
 
-  const importedNotion = importFromNotion(notionResult);
+  const [importedNotion, cohersions] = importFromNotion(notionResult);
   const rawStringResult = JSON.stringify(notionResult);
+
+  const mergedTypeMappings = merge(props.typeMapping, cohersions);
+
   importFromUnknownJson(importedNotion, {
-    columnTypeCoercions: columnTypeCoercionsToRec(props.typeMapping),
+    columnTypeCoercions: columnTypeCoercionsToRec(mergedTypeMappings),
   }).then((deciRes) => {
     props.setRawResult(rawStringResult);
     state.Set({ latestResult: rawStringResult });

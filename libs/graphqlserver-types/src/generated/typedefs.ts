@@ -73,6 +73,7 @@ extend type Mutation {
   ): CreateAttachmentForm!
   attachFileToPad(handle: ID!): Attachment
   removeAttachmentFromPad(attachmentId: ID!): Boolean
+  undeleteAttachment(attachmentId: ID!): Boolean
 }
 
 extend type Pad {
@@ -475,6 +476,8 @@ type SubscriptionPlan {
   credits: Int
   queries: Int
   seats: Int
+  editors: Int
+  readers: Int
   storage: Int
   description: String
   price: Int
@@ -838,6 +841,8 @@ type WorkspaceSubscription {
   status: SubscriptionStatus
   workspace: Workspace
   seats: Int
+  editors: Int
+  readers: Int
   credits: Int
   queries: Int
   storage: Int
