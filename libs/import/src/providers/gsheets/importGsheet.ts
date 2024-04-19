@@ -148,13 +148,14 @@ const importOneGsheet = async (
     const resp = await request(url, true, params);
     const result = await handleGsheetsResponse(params.computer, resp, options);
 
-    const importResult = {
+    const importResult: ImportResult = {
       meta: {
         title: meta.properties.title,
         importedAt: new Date(),
       },
       result,
       loading: false,
+      rawResult: resp.body as string,
     };
     return [importResult];
   } catch (err) {
