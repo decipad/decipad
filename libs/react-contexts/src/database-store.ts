@@ -6,7 +6,7 @@ import type {
   ImportElementSource,
   SimpleTableCellType,
 } from '@decipad/editor-types';
-import { generateVarName } from '@decipad/utils';
+import { Prettify, generateVarName } from '@decipad/utils';
 import { importFromJSONAndCoercions, importFromNotion } from '@decipad/import';
 import { Subject } from 'rxjs';
 
@@ -300,7 +300,9 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
 interface GSheetConnectionStore {
   SpreadsheetURL: string | undefined;
 
-  Set: (NewState: Omit<Partial<GSheetConnectionStore>, 'Set'>) => void;
+  Set: (
+    NewState: Prettify<Omit<Partial<GSheetConnectionStore>, 'Set'>>
+  ) => void;
 }
 
 export const useGSheetConnectionStore = create<GSheetConnectionStore>(

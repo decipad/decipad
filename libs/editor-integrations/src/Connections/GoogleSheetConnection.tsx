@@ -10,11 +10,8 @@ import {
   useGSheetConnectionStore,
 } from '@decipad/react-contexts';
 import { materializeResult } from '@decipad/computer';
-import { parseSourceUrl, tryImport } from '@decipad/import';
-import { justGsheetResult } from 'libs/import/src/providers/gsheets/importGsheet';
+import { tryImport } from '@decipad/import';
 
-const CLIENT_ID =
-  '27809002747-8o7a3spqcpuu1qnfnlq1n63fq7t7uvq2.apps.googleusercontent.com';
 const API_KEY = 'AIzaSyA4S9o6jdNvlxK6yCE_TQdoa8Zx1bfbZKw';
 
 const useCustomScript = (url: string, onload: () => void) => {
@@ -34,6 +31,15 @@ const useCustomScript = (url: string, onload: () => void) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
 };
+
+type CallbackResponse =
+  | {
+      action: 'loaded';
+    }
+  | {
+      action: 'picked';
+      docs: Array<{ url: string }>;
+    };
 
 export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
   const [{ data: wsDatasources }] = useGetExternalDataSourcesWorkspaceQuery({
@@ -61,30 +67,29 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
       throw new Error('gr');
     }
 
-    const picker = new google.picker.PickerBuilder()
-      .addView(google.picker.ViewId.DOCS)
+    //
+    // We loaded the google library above.
+    // However, we don't have very good types from google,
+    // So we have to make our own where possible.
+    //
+
+    // @ts-ignore
+    const googleLib: any = google;
+
+    const picker = new googleLib.picker.PickerBuilder()
+      .addView(googleLib.picker.ViewId.DOCS)
       .setOAuthToken(access)
       .setDeveloperKey(API_KEY)
-      .setCallback(async (picked) => {
+      .setCallback(async (picked: CallbackResponse) => {
         if (picked.action !== 'picked') {
           return;
         }
 
-        const grrr = gsheets.parseSourceUrl!(picked.docs[0].url);
-        const bruh = await justGsheetResult({
-          provider: 'gsheets',
-          url: new URL(grrr.userUrl),
-          proxy: new URL(
-            `${window.location.origin}/api/externaldatasources/${source.id}/data`
-          ),
-          computer,
-        });
+        const parsedSheetUrl = gsheets.parseSourceUrl!(picked.docs[0].url);
 
-        if (bruh == null) {
-          throw new Error('null');
-        }
+        gsheetStore.Set({ SpreadsheetURL: parsedSheetUrl.userUrl });
 
-        const res = await tryImport(
+        const googleSheetImport = await tryImport(
           {
             provider: 'gsheets',
             computer,
@@ -92,27 +97,38 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
             proxy: new URL(
               `${window.location.origin}/api/externaldatasources/${source.id}/data`
             ),
-            rawResult: bruh,
           },
           {}
         );
 
         picker.setVisible(false);
 
-        const result = await materializeResult(res[0].result);
-        console.log(result);
+        if (googleSheetImport.length !== 1) {
+          throw new Error('not implemented yet. Multiple imported');
+        }
+
+        const importedResult = googleSheetImport[0];
+        if (
+          importedResult == null ||
+          importedResult.rawResult == null ||
+          importedResult.result == null
+        ) {
+          throw new Error('No result was imported');
+        }
+
+        const result = await materializeResult(importedResult.result);
 
         store.Set({
-          rawResult: 'raw result',
+          rawResult:
+            typeof importedResult.rawResult !== 'string'
+              ? JSON.stringify(importedResult.rawResult)
+              : importedResult.rawResult,
           resultPreview: result,
         });
       })
       .build();
     picker.setVisible(true);
   };
-
-  // const doStuff = async () => {
-  // };
 
   if (source == null) {
     return <>no source :(</>;
