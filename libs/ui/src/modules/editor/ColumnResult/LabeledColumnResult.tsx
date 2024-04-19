@@ -8,7 +8,7 @@ import {
   buildResult,
   Result,
 } from '@decipad/remote-computer';
-import { all as allElements, count, empty } from '@decipad/generator-utils';
+import { all as allElements, count } from '@decipad/generator-utils';
 import { useResolved, useSimplePagination } from '@decipad/react-utils';
 import { componentCssVars, cssVar } from '../../../primitives';
 
@@ -70,17 +70,16 @@ export const LabeledColumnResult: FC<LabeledColumnResultProps> = ({
 }) => {
   const pageSize = useMemo(() => targetPageSize(labels), [labels]);
 
-  const all =
-    useMemo(
-      () => () =>
-        unnestTableRows(
-          labels,
-          buildResult(type, value) as
-            | Result.Result<'materialized-column'>
-            | Result.Result<'column'>
-        ),
-      [labels, type, value]
-    ) ?? empty();
+  const all = useMemo(
+    () => () =>
+      unnestTableRows(
+        labels,
+        buildResult(type, value) as
+          | Result.Result<'materialized-column'>
+          | Result.Result<'column'>
+      ),
+    [labels, type, value]
+  );
 
   const total = useResolved(useMemo(() => count(all()), [all])) ?? 0;
 
