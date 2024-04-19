@@ -62,24 +62,27 @@ export const SingleAnnotation = ({
         />
       </Styled.Avatar>
       <Styled.Header>
-        <Styled.Username>{user?.username}</Styled.Username>
-        <Tooltip
-          trigger={
-            <Styled.Date>
-              {format(fromUnixTime(dateCreated / 1000), `MMM do`)}
-            </Styled.Date>
-          }
-        >
-          <p>
-            {format(fromUnixTime(dateCreated / 1000), `HH:mm, MMM do, yyyy`)}
-          </p>
-        </Tooltip>
+        <Styled.Meta>
+          <Styled.Username>{user?.username}</Styled.Username>
+          <Tooltip
+            trigger={
+              <Styled.Date>
+                {format(fromUnixTime(dateCreated / 1000), `MMM do`)}
+              </Styled.Date>
+            }
+          >
+            <p>
+              {format(fromUnixTime(dateCreated / 1000), `HH:mm, MMM do, yyyy`)}
+            </p>
+          </Tooltip>
+        </Styled.Meta>
 
         <MenuList
           root
           dropdown
           align="end"
           sideOffset={4}
+          portal={false}
           trigger={
             <Styled.MenuButton>
               <Ellipsis />

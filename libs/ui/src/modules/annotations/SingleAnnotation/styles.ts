@@ -35,12 +35,24 @@ export const Header = styled.div({
   justifyContent: 'space-between',
 });
 
+export const Meta = styled.div({
+  flex: 1,
+  display: 'flex',
+  alignItems: 'center',
+  gap: 4,
+});
+
 export const Username = styled.span(p14Medium, {
   color: cssVar('textDefault'),
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  maxWidth: '160px',
 });
 
 export const Date = styled.span(p13Regular, {
   color: cssVar('textSubdued'),
+  whiteSpace: 'nowrap',
 });
 
 export const Content = styled.div(p14Regular, {

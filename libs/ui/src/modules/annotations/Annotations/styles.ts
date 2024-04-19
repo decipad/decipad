@@ -41,6 +41,11 @@ export const PlaceholderIcon = styled.div({
   alignItems: 'center',
   justifyContent: 'center',
   marginBottom: 8,
+
+  '& > svg': {
+    height: '100%',
+    width: '100%',
+  },
 });
 
 export const HelperTitle = styled.p(p14Medium, {
