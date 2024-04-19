@@ -6,6 +6,7 @@ import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import {
   useCodeConnectionStore,
   useConnectionStore,
+  useGSheetConnectionStore,
   useNotionConnectionStore,
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
@@ -99,6 +100,26 @@ export function getNewIntegration(
       };
 
       return notionIntegration;
+    }
+
+    case 'gsheets': {
+      const gsheetStore = useGSheetConnectionStore.getState();
+      const store = useConnectionStore.getState();
+
+      const gsheetIntegration: IntegrationTypes.IntegrationBlock = {
+        id: nanoid(),
+        type: ELEMENT_INTEGRATION,
+        children: [{ text: varName }],
+        typeMappings: store.resultTypeMapping,
+        latestResult: store.rawResult!,
+        timeOfLastRun: store.timeOfLastRun,
+        integrationType: {
+          type: 'gsheet',
+          spreadsheetUrl: gsheetStore.SpreadsheetURL!,
+        },
+      };
+
+      return gsheetIntegration;
     }
 
     default: {

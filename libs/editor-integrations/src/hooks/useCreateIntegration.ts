@@ -33,37 +33,36 @@ function useBeforeCreateConnection(): UseBeforeCreateConnectionReturn {
 
   return useCallback<UseBeforeCreateConnectionReturn>(
     async (type) => {
-      if (type !== 'notion') {
-        return;
+      if (type === 'notion') {
+        const notionState = useNotionConnectionStore.getState();
+
+        if (
+          notionState.ExternalDataId == null ||
+          notionState.DatabaseName == null ||
+          notionState.DatabaseId == null
+        ) {
+          throw new Error('i probably dont want to throw here');
+        }
+
+        const res = await createDataLink({
+          externalDataId: notionState.ExternalDataId,
+          name: notionState.DatabaseName,
+          url: getNotionQueryDbLink(notionState.DatabaseId),
+          method: 'POST',
+        });
+
+        if (res.error != null) {
+          throw res.error;
+        }
+
+        const data = res.data?.createExternalDataLink;
+        assertDefined(data);
+
+        const url = `${window.location.origin}/api/externaldatasources/${notionState.ExternalDataId}/data?externalDataLinkId=${data.id}`;
+
+        notionState.Set({ NotionDatabaseUrl: url });
+      } else if (type === 'gsheets') {
       }
-
-      const notionState = useNotionConnectionStore.getState();
-
-      if (
-        notionState.ExternalDataId == null ||
-        notionState.DatabaseName == null ||
-        notionState.DatabaseId == null
-      ) {
-        throw new Error('i probably dont want to throw here');
-      }
-
-      const res = await createDataLink({
-        externalDataId: notionState.ExternalDataId,
-        name: notionState.DatabaseName,
-        url: getNotionQueryDbLink(notionState.DatabaseId),
-        method: 'POST',
-      });
-
-      if (res.error != null) {
-        throw res.error;
-      }
-
-      const data = res.data?.createExternalDataLink;
-      assertDefined(data);
-
-      const url = `${window.location.origin}/api/externaldatasources/${notionState.ExternalDataId}/data?externalDataLinkId=${data.id}`;
-
-      notionState.Set({ NotionDatabaseUrl: url });
     },
     [createDataLink]
   );

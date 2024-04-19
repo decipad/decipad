@@ -26,10 +26,16 @@ export interface NotionBlockIntegration {
   databaseName: string;
 }
 
+export interface GoogleSheetIntegration {
+  type: 'gsheet';
+  spreadsheetUrl: string;
+}
+
 type IntegrationTypes =
   | CodeBlockIntegration
   | SQLBlockIntegration
-  | NotionBlockIntegration;
+  | NotionBlockIntegration
+  | GoogleSheetIntegration;
 
 export interface IntegrationBlock<
   T extends IntegrationTypes['type'] = IntegrationTypes['type']
