@@ -4,7 +4,16 @@ import { useEffect, useMemo } from 'react';
 import * as Styled from './styles';
 import { ThumbnailChat } from 'libs/ui/src/icons/thumbnail-icons';
 import { DragHandle } from 'libs/ui/src/icons';
-import { useGetNotebookAnnotationsQuery } from '@decipad/graphql-client';
+import {
+  GetNotebookAnnotationsQuery,
+  useGetNotebookAnnotationsQuery,
+} from '@decipad/graphql-client';
+
+type AnnotationArray = NonNullable<
+  GetNotebookAnnotationsQuery['getAnnotationsByPadId']
+>;
+
+type Annotation = NonNullable<AnnotationArray[number]>;
 
 type AnnotationsProps = {
   notebookId: string;
@@ -23,7 +32,9 @@ export const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
 
   useEffect(() => {
     if (annotationData) {
-      setAnnotations(annotationData.data?.getAnnotationsByPadId);
+      setAnnotations(
+        annotationData.data?.getAnnotationsByPadId as Annotation[]
+      );
     }
   }, [annotationData, setAnnotations]);
 

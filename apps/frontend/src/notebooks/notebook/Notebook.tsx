@@ -8,6 +8,7 @@ import {
   useFinishOnboarding,
   useGetNotebookMetaQuery,
 } from '@decipad/graphql-client';
+import type { AnnotationArray } from '@decipad/react-contexts';
 import {
   ComputerContextProvider,
   ControllerProvider,
@@ -108,7 +109,9 @@ export const Notebook: FC = () => {
   // }, [refetch, notebookId, docsync]);
 
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
-  const [annotations, setAnnotations] = useState<any>(undefined);
+  const [annotations, setAnnotations] = useState<AnnotationArray | undefined>(
+    undefined
+  );
 
   if (error) {
     return getNotebookError(error);

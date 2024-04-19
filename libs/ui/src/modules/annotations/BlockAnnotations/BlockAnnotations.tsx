@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   GetNotebookAnnotationsQuery,
   useDeleteAnnotationMutation,
@@ -12,6 +12,7 @@ import { SingleAnnotation } from '../SingleAnnotation/SingleAnnotation';
 
 import * as Styled from './styles';
 import { AnimatePresence } from 'framer-motion';
+import { useActiveElement } from '@decipad/react-utils';
 
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -42,13 +43,13 @@ export const BlockAnnotations = ({
   const notbeookId = useNotebookId();
 
   const [, deleteAnnotation] = useDeleteAnnotationMutation();
+  const containerRef = useActiveElement(() => setCollapsed(true));
 
   const offset = useVerticalOffset(articleRef, blockRef);
 
   const [containerRect, setContainerRect] = useState<DOMRectReadOnly | null>(
     null
   );
-  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!containerRef?.current) {
@@ -172,6 +173,7 @@ export const BlockAnnotations = ({
                 <SingleAnnotation
                   key={annotation.id}
                   deleteAnnotation={deleteAnnotation}
+                  setCollapsed={setCollapsed}
                   {...annotation}
                 />
               );

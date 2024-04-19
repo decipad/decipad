@@ -8,6 +8,8 @@ import {
 } from 'libs/ui/src/primitives';
 
 export const Wrapper = styled(motion.div)({
+  width: '100%',
+  maxWidth: 320,
   display: 'grid',
   gridTemplateColumns: '20px auto',
   gridTemplateAreas: '"avatar header" "void content"',
@@ -31,8 +33,6 @@ export const Header = styled.div({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  backgroundColor: '#fff',
-  borderRadius: '8px',
 });
 
 export const Username = styled.span(p14Medium, {
@@ -45,4 +45,29 @@ export const Date = styled.span(p13Regular, {
 
 export const Content = styled.div(p14Regular, {
   gridArea: 'content',
+  // break text to new line
+  wordBreak: 'break-word',
+  overflowWrap: 'break-word',
+});
+
+export const MenuButton = styled.button({
+  height: 20,
+  width: 20,
+  padding: 2,
+  borderRadius: 4,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+  color: cssVar('textSubdued'),
+
+  '&:hover': {
+    backgroundColor: cssVar('backgroundDefault'),
+    color: cssVar('textDefault'),
+  },
+
+  '& > svg': {
+    height: '100%',
+    width: '100%',
+  },
 });

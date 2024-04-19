@@ -34,6 +34,8 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
     if (isDisabled) {
       return;
     }
+    setStatus('idle');
+    setAnnotation('');
 
     const res = await createAnnotation({
       content: annotation,
@@ -45,8 +47,7 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
       setStatus('error');
       return;
     }
-    setStatus('idle');
-    setAnnotation('');
+
     closeAnnotation();
   }, [
     createAnnotation,

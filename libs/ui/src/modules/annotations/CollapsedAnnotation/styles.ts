@@ -7,6 +7,10 @@ export const Wrapper = styled(motion.header)({
   display: 'grid',
   gridTemplateColumns: 'min-content auto 20px',
   gap: 8,
+  cursor: 'pointer',
+  // don't ask me why, this is hacky, but i'll fix it
+  margin: '-12px',
+  padding: '12px',
 });
 
 export const AvatarStack = styled.div({
@@ -33,7 +37,6 @@ export const Caret = styled.div({
   height: 20,
   flexShrink: 0,
   color: cssVar('textSubdued'),
-  backgroundColor: cssVar('backgroundDefault'),
   borderRadius: 4,
   display: 'flex',
   alignItems: 'center',
