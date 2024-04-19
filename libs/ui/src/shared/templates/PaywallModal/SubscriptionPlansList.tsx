@@ -5,7 +5,7 @@ import * as Styled from './styles';
 import { Button, Link, Loading } from '../../atoms';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
-import { getAnalytics } from '@decipad/client-events';
+import { useClientEvents } from '@decipad/client-events';
 
 interface SubscriptionPlansListProps {
   plans: (SubscriptionPlan | null)[];
@@ -51,6 +51,7 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const track = useClientEvents();
 
   const [isStripeInfoLoading, setStripeInfoLoading] = useState(false);
   const [billingButtonTitle, setBillingButtonTitle] = useState(
@@ -58,12 +59,14 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
   );
 
   useEffect(() => {
-    getAnalytics().then(({ track }) =>
-      track('View pricing modal', {
-        url: location.pathname,
-      })
-    );
-  }, []);
+    track({
+      segmentEvent: {
+        type: 'action',
+        action: 'View Pricing Modal',
+        props: { url: location.pathname },
+      },
+    });
+  }, [location.pathname]);
 
   return (
     <>
