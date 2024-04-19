@@ -83,15 +83,12 @@ export const NotionIntegration: FC<
       importFromUnknownJson(importFromNotion(JSON.parse(latestResult)), {
         columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
       }).then((notionResult) => {
-        if (notionResult) {
-          store.Set({ resultPreview: notionResult });
-        }
-
         store.Set({
           connectionType: 'notion',
           stage: 'connect',
           existingIntegration: id,
           rawResult: latestResult,
+          resultPreview: notionResult,
           varName,
         });
 
@@ -100,12 +97,9 @@ export const NotionIntegration: FC<
 
         notionStore.Set({
           NotionDatabaseUrl: integrationType.notionUrl,
-
           ExternalDataId: integrationType.externalDataId,
           ExternalDataName: integrationType.externalDataName,
           DatabaseName: integrationType.databaseName,
-
-          latestResult,
         });
       });
     },

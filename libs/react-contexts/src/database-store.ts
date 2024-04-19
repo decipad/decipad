@@ -35,6 +35,7 @@ export interface IntegrationStore {
   rawResult: string | undefined;
   resultPreview: Result.Result | undefined;
   resultTypeMapping: Array<SimpleTableCellType | undefined>;
+  timeOfLastRun: string | null;
 
   // Index is the index of the column (or if not a column, then defaults to 0)
   setResultTypeMapping: (index: number, type: SimpleTableCellType) => void;
@@ -100,6 +101,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     }
   },
 
+  timeOfLastRun: null,
   connectionType: undefined,
   stage: 'pick-integration',
   varName: generateVarName(true),
@@ -190,18 +192,11 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   warning: undefined,
 }));
 
-interface ConnectionStore {
-  /* Latest result from the connection, so we can fallback on it. */
-  latestResult: string;
-  timeOfLastRun: string | null;
-}
-
 // ------ CODE ------
 
-interface CodeConnectionStore extends ConnectionStore {
+interface CodeConnectionStore {
   code: string;
   setCode: (newCode: string) => void;
-  setLatestResult: (newResult: string) => void;
 
   reset: () => void;
   onReset: Subject<undefined>;
@@ -214,20 +209,10 @@ export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
   code: codePlaceholder(),
   setCode: (v) => set(() => ({ code: v })),
 
-  latestResult: '',
-  setLatestResult: (v) =>
-    set(() => {
-      return { latestResult: v, timeOfLastRun: new Date().toISOString() };
-    }),
-
-  timeOfLastRun: null,
-
   onReset: new Subject<undefined>(),
   reset: () =>
     set(() => ({
       code: codePlaceholder(),
-      latestResult: '',
-      timeOfLastRun: null,
     })),
 
   showAi: false,
@@ -237,7 +222,7 @@ export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
 
 // ------ SQL ------
 
-interface SQLConnectionStore extends ConnectionStore {
+interface SQLConnectionStore {
   ExternalDataId: string | undefined;
   ExternalDataName: string | undefined;
   Query: string;
@@ -247,10 +232,6 @@ interface SQLConnectionStore extends ConnectionStore {
 }
 
 export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
-  /* Generic Connection Fields */
-  latestResult: '',
-  timeOfLastRun: null,
-
   /* SQL Specific Fields */
   ExternalDataId: undefined,
   ExternalDataName: undefined,
@@ -259,8 +240,6 @@ export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
   reset() {
     set(() => ({
       Query: '',
-      latestResult: '',
-      timeOfLastRun: null,
       ExternalDataId: undefined,
       ExternalDataName: undefined,
     }));
@@ -273,7 +252,7 @@ export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
 
 // ------ NOTION ------
 
-interface NotionConnectionStore extends ConnectionStore {
+interface NotionConnectionStore {
   NotionDatabaseUrl: string | undefined;
   AvailableDatabases: Array<{ id: string; name: string }>;
 
@@ -291,10 +270,6 @@ interface NotionConnectionStore extends ConnectionStore {
 
 export const useNotionConnectionStore = create<NotionConnectionStore>(
   (set) => ({
-    /* Generic Connection Fields */
-    latestResult: '',
-    timeOfLastRun: null,
-
     ExternalDataId: undefined,
     ExternalDataName: undefined,
 
@@ -308,8 +283,6 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
     Reset() {
       set(() => ({
         NotionDatabaseUrl: undefined,
-        latestResult: '',
-        timeOfLastRun: null,
         ExternalDataId: undefined,
         ExternalDataName: undefined,
         DatabaseId: undefined,
@@ -325,6 +298,8 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
     },
   })
 );
+
+// export const useGSheetConnectionStore = create
 
 /**
  * Small helper function to do any pre processing of the raw result.

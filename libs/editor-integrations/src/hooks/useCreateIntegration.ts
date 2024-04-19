@@ -110,8 +110,8 @@ export const useCreateIntegration = () => {
             {
               ...node,
               typeMappings: store.resultTypeMapping,
-              latestResult: codeStore.latestResult,
-              timeOfLastRun: codeStore.timeOfLastRun,
+              latestResult: store.rawResult,
+              timeOfLastRun: store.timeOfLastRun,
               integrationType: {
                 code: codeStore.code,
                 type: 'codeconnection',
@@ -126,8 +126,8 @@ export const useCreateIntegration = () => {
             {
               ...node,
               typeMappings: store.resultTypeMapping,
-              latestResult: sqlStore.latestResult,
-              timeOfLastRun: sqlStore.timeOfLastRun,
+              latestResult: store.rawResult,
+              timeOfLastRun: store.timeOfLastRun,
               integrationType: {
                 query: sqlStore.Query,
                 type: 'mysql',
@@ -145,8 +145,8 @@ export const useCreateIntegration = () => {
             {
               ...node,
               typeMappings: store.resultTypeMapping,
-              latestResult: notionStore.latestResult,
-              timeOfLastRun: notionStore.timeOfLastRun,
+              latestResult: store.rawResult,
+              timeOfLastRun: store.timeOfLastRun,
               integrationType: {
                 type: 'notion',
                 notionUrl: notionStore.NotionDatabaseUrl!,

@@ -25,8 +25,6 @@ export const SQLIntegration: FC<
   element,
 }) => {
   const computer = useComputer();
-  const store = useConnectionStore();
-  const sqlStore = useSQLConnectionStore();
   const varName = getNodeString(children[0]);
   const editor = useMyEditorRef();
 
@@ -76,17 +74,18 @@ export const SQLIntegration: FC<
       );
     },
     onShowSource() {
+      const store = useConnectionStore.getState();
+      const sqlStore = useSQLConnectionStore.getState();
+
       store.abort();
 
       importFromJSONAndCoercions(latestResult, typeMappings).then((res) => {
-        if (res) {
-          store.Set({ resultPreview: res });
-        }
-
         store.Set({
           connectionType: 'mysql',
           stage: 'connect',
           existingIntegration: id,
+          rawResult: latestResult,
+          resultPreview: res,
           varName,
         });
 
@@ -97,7 +96,6 @@ export const SQLIntegration: FC<
           Query: integrationType.query,
           ExternalDataName: integrationType.externalDataName,
           ExternalDataId: integrationType.externalDataUrl,
-          latestResult,
         });
       });
     },

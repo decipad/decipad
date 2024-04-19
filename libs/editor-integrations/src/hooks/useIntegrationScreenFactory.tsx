@@ -42,6 +42,7 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
           name={store.varName || ''}
           setName={(name) => Set({ varName: name })}
           setTypeMapping={store.setResultTypeMapping}
+          timeOfLastRun={store.timeOfLastRun}
         />
       ),
     }),
@@ -52,6 +53,7 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
       store.resultPreview,
       store.resultTypeMapping,
       store.setResultTypeMapping,
+      store.timeOfLastRun,
       store.varName,
       workspaceId,
     ]

@@ -265,7 +265,6 @@ async function notionResponseToDeciResult(
   notionResponse: Response,
   props: ConnectionProps
 ) {
-  const state = useNotionConnectionStore.getState();
   const notionResult = await notionResponse.json();
 
   const [importedNotion, cohersions] = importFromNotion(notionResult);
@@ -277,7 +276,6 @@ async function notionResponseToDeciResult(
     columnTypeCoercions: columnTypeCoercionsToRec(mergedTypeMappings),
   }).then((deciRes) => {
     props.setRawResult(rawStringResult);
-    state.Set({ latestResult: rawStringResult });
     props.setResultPreview(deciRes);
   });
 }
