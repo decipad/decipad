@@ -12,6 +12,9 @@ import { UseMutationExecute } from 'urql';
 
 import * as Styled from './styles';
 import { Ellipsis } from 'libs/ui/src/icons';
+import { useAnnotations } from '@decipad/react-contexts';
+import { useSession } from 'next-auth/react';
+import { User } from 'next-auth';
 
 type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -44,6 +47,15 @@ export const SingleAnnotation = ({
     }>
   >;
 }) => {
+  const { canDeleteComments } = useAnnotations();
+  const { data: session } = useSession();
+  const currentUser = session?.user as User;
+  const currentUserId = currentUser?.id;
+
+  const isOwner = user?.id === currentUserId;
+
+  const canDelete = isOwner || canDeleteComments;
+
   const handleDelete = useCallback(
     (annotationId: string) => {
       deleteAnnotation({ annotationId });
@@ -76,23 +88,24 @@ export const SingleAnnotation = ({
             </p>
           </Tooltip>
         </Styled.Meta>
-
-        <MenuList
-          root
-          dropdown
-          align="end"
-          sideOffset={4}
-          portal={false}
-          trigger={
-            <Styled.MenuButton>
-              <Ellipsis />
-            </Styled.MenuButton>
-          }
-        >
-          <MenuItem onSelect={() => handleDelete(id)}>
-            <p css={{ minWidth: '132px' }}>Delete</p>
-          </MenuItem>
-        </MenuList>
+        {canDelete && (
+          <MenuList
+            root
+            dropdown
+            align="end"
+            sideOffset={4}
+            portal={false}
+            trigger={
+              <Styled.MenuButton>
+                <Ellipsis />
+              </Styled.MenuButton>
+            }
+          >
+            <MenuItem onSelect={() => handleDelete(id)}>
+              <p css={{ minWidth: '132px' }}>Delete</p>
+            </MenuItem>
+          </MenuList>
+        )}
       </Styled.Header>
       <Styled.Content>{renderAnnotationString(content)}</Styled.Content>
     </Styled.Wrapper>

@@ -8,13 +8,14 @@ type AnnotationsProps = {
 };
 
 const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
-  // All of this code prevents the user from seeing the annotations if they are not a member of the notebook.
+  // All of this code prevents the user from seeing the annotations sidebar if they are not a member of the notebook.
   // This fix is a little hacky, and is in place to get comments ready for release.
   // Linear ticker to remove this:
   // https://linear.app/decipad/issue/ENG-3203/refactor-logic-to-guard-comments-tab-from-from-opening-for-public
   const [notebook] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+
   const [setSidebar] = useNotebookMetaData((s) => [s.setSidebar]);
   const session = useSession();
   const id = session.data?.user?.id;

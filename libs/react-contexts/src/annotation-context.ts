@@ -11,6 +11,7 @@ type AnnotationsContextValue = {
   scenarioId: string | null;
   expandedBlockId: string | null;
   setExpandedBlockId: (id: string | null) => void;
+  canDeleteComments: boolean;
 };
 
 const AnnotationsContext = createContext<AnnotationsContextValue | null>(null);

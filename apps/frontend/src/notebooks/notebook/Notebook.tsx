@@ -26,7 +26,7 @@ import {
   useSetCssVarWidth,
 } from '@decipad/ui';
 import type { FC } from 'react';
-import { Suspense, useState, useEffect } from 'react';
+import { Suspense, useState, useEffect, useMemo } from 'react';
 import { Subject } from 'rxjs';
 import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
@@ -80,33 +80,9 @@ export const Notebook: FC = () => {
     docsync,
   };
 
-  // const intervalRef = useRef<NodeJS.Timeout | null>(null);
-
-  // useEffect(() => {
-  //   if (!docsync || docsync.isReadOnly) {
-  //     return;
-  //   }
-  //   refetch({
-  //     requestPolicy: 'cache-and-network',
-  //     variables: {
-  //       notebookId,
-  //     },
-  //   });
-  //   clearInterval(intervalRef.current ?? undefined);
-  //   intervalRef.current = setInterval(() => {
-  //     refetch({
-  //       requestPolicy: 'cache-and-network',
-  //       variables: {
-  //         notebookId,
-  //       },
-  //     });
-  //   }, 20_000);
-  //   return () => {
-  //     if (intervalRef.current) {
-  //       clearInterval(intervalRef.current);
-  //     }
-  //   };
-  // }, [refetch, notebookId, docsync]);
+  const canDeleteComments = useMemo(() => {
+    return notebookMetadaData?.getPadById?.myPermissionType === 'ADMIN';
+  }, [notebookMetadaData?.getPadById?.myPermissionType]);
 
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
   const [annotations, setAnnotations] = useState<AnnotationArray | undefined>(
@@ -129,6 +105,7 @@ export const Notebook: FC = () => {
               scenarioId: scenarioId || null,
               expandedBlockId,
               setExpandedBlockId,
+              canDeleteComments,
             }}
           >
             <NotebookPage
