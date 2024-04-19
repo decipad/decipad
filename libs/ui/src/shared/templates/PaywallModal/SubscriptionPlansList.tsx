@@ -1,10 +1,11 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
-import { FC, useState } from 'react';
+import { FC, useEffect, useState } from 'react';
 import * as Styled from './styles';
 import { Button, Link, Loading } from '../../atoms';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
+import { getAnalytics } from '@decipad/client-events';
 
 interface SubscriptionPlansListProps {
   plans: (SubscriptionPlan | null)[];
@@ -49,11 +50,20 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
   workspaceId,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [isStripeInfoLoading, setStripeInfoLoading] = useState(false);
   const [billingButtonTitle, setBillingButtonTitle] = useState(
     'Continue to billing'
   );
+
+  useEffect(() => {
+    getAnalytics().then(({ track }) =>
+      track('View pricing modal', {
+        url: location.pathname,
+      })
+    );
+  }, []);
 
   return (
     <>
