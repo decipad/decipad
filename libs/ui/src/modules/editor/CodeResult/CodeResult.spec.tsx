@@ -38,21 +38,16 @@ it('renders a range result', async () => {
   expect(container.textContent).toContain('1');
 });
 
-it.only.each(['block'] as const)(
-  'renders a %s column result',
-  async (variant) => {
-    console.log('-----------------------');
-    const { container } = render(
-      <CodeResult
-        {...await runCode('[1, 2, 3]', { doNotMaterialiseResults: true })}
-        variant={variant}
-      />
-    );
-    await timeout(2000);
-    console.log('container', container);
-    expect(container.textContent).toContain('1');
-  }
-);
+it.each(['block'] as const)('renders a %s column result', async (variant) => {
+  const { container } = render(
+    <CodeResult
+      {...await runCode('[1, 2, 3]', { doNotMaterialiseResults: true })}
+      variant={variant}
+    />
+  );
+  await timeout(2000);
+  expect(container.textContent).toContain('1');
+});
 
 it.each(['block', 'inline'] as const)(
   'renders a %s table result',
