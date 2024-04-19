@@ -75,10 +75,12 @@ describe('variable highlights', () => {
       <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <PlateWrapper children={children} computer={computer} />
@@ -125,10 +127,12 @@ describe('variable highlights', () => {
       <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <PlateWrapper children={children} computer={computer} />
@@ -182,10 +186,12 @@ describe('variable highlights', () => {
       <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <PlateWrapper children={children} computer={computer} />
@@ -234,10 +240,12 @@ describe('variable highlights', () => {
       <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <PlateWrapper children={children} computer={computer} />
@@ -280,10 +288,12 @@ describe('variable highlights', () => {
       <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <PlateWrapper children={children} computer={computer} />
@@ -375,10 +385,12 @@ describe('variable highlights', () => {
       <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <PlateWrapper children={children} computer={computer} />

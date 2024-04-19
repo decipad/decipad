@@ -31,11 +31,13 @@ const Playground: React.FC = () => {
   return (
     <AnnotationsProvider
       value={{
-        annotations: undefined,
-        articleRef,
+        annotations: [],
+        setAnnotations: () => {},
+        articleRef: { current: null },
         scenarioId: null,
         expandedBlockId: null,
         setExpandedBlockId: () => {},
+        canDeleteComments: true,
       }}
     >
       <NotebookPage

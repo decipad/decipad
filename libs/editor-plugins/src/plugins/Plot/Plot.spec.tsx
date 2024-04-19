@@ -108,10 +108,12 @@ it('shows nothing if no var has been selected', async () => {
     <AnnotationsProvider
       value={{
         annotations: [],
+        setAnnotations: () => {},
         articleRef: { current: null },
         scenarioId: null,
         expandedBlockId: null,
         setExpandedBlockId: () => {},
+        canDeleteComments: true,
       }}
     >
       <PlotWithProviders />
@@ -125,10 +127,12 @@ it('shows nothing if var has been selected but no data', async () => {
     <AnnotationsProvider
       value={{
         annotations: [],
+        setAnnotations: () => {},
         articleRef: { current: null },
         scenarioId: null,
         expandedBlockId: null,
         setExpandedBlockId: () => {},
+        canDeleteComments: true,
       }}
     >
       <PlotWithProviders
@@ -145,10 +149,12 @@ it('shows a plot if has data and options', async () => {
     <AnnotationsProvider
       value={{
         annotations: [],
+        setAnnotations: () => {},
         articleRef: { current: null },
         scenarioId: null,
         expandedBlockId: null,
         setExpandedBlockId: () => {},
+        canDeleteComments: true,
       }}
     >
       <PlotWithProviders

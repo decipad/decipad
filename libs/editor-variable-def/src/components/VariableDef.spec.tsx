@@ -67,10 +67,12 @@ describe('Variable def expression element', () => {
       <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <DndProvider backend={HTML5Backend}>
@@ -143,10 +145,12 @@ describe('Variable def slider element', () => {
       <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <DndProvider backend={HTML5Backend}>

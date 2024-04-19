@@ -1,6 +1,10 @@
 import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
-import { cssVar, normalShadow } from 'libs/ui/src/primitives';
+import {
+  cssVar,
+  normalShadow,
+  tabletScreenQuery,
+} from 'libs/ui/src/primitives';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 
 type AnnotationProps = {
@@ -12,10 +16,11 @@ type AnnotationProps = {
 export const Annotation = styled(motion.div)<AnnotationProps>(
   ({ collapsed, offset, scroll }) => [
     {
-      top: scroll > offset ? 80 : offset + 16,
+      top: offset + 16,
       zIndex: collapsed ? 0 : 1,
       position: 'absolute',
-      width: 320,
+      width: '100%',
+      maxWidth: 320,
       right: '0',
       left: '0',
       backgroundColor: cssVar('backgroundMain'),
@@ -28,6 +33,13 @@ export const Annotation = styled(motion.div)<AnnotationProps>(
       flexDirection: 'column',
       gap: '16px',
       maxHeight: `calc(100vh - ${offset}px + ${scroll}px - 96px)`,
+
+      [tabletScreenQuery]: {
+        position: 'fixed',
+        right: 24,
+        left: 'auto',
+        top: offset + 80,
+      },
     },
     deciOverflowYStyles,
   ]
