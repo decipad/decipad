@@ -14,7 +14,7 @@ export interface AccessInfo {
   readonly isSharedNotebook: boolean;
   readonly isDuplicateAllowed: boolean;
 
-  readonly hasWorkspaceAccess: boolean;
+  readonly isInvitedReader: boolean;
   readonly permissionType?: PermissionType;
 
   readonly isGPTGenerated: boolean;

@@ -106,7 +106,7 @@ const args: ComponentProps<typeof NotebookTopbar> = {
   access: {
     isAuthenticated: true,
     isSharedNotebook: false,
-    hasWorkspaceAccess: true,
+    isInvitedReader: true,
     permissionType: 'ADMIN',
     isGPTGenerated: false,
     isDuplicateAllowed: true,
