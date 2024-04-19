@@ -59,7 +59,7 @@ export const IconWrap = styled.div({
 
   display: 'grid',
 
-  '& > svg': {
+  '& > a': {
     color: cssVar('textDefault'),
 
     '&:hover': {

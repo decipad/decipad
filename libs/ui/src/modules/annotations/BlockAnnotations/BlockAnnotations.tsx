@@ -50,13 +50,6 @@ export const BlockAnnotations = ({
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
-    // Cleanup function to ensure state is correct if component unmounts while hovered
-    return () => {
-      setBlockHighlighted(false);
-    };
-  }, [setBlockHighlighted]);
-
-  useEffect(() => {
     const handleScroll = () => {
       setScrollY(window.scrollY);
     };
@@ -152,8 +145,8 @@ export const BlockAnnotations = ({
           opacity: 0,
           y: -10,
         }}
-        onMouseEnter={() => setBlockHighlighted(true)}
-        onMouseLeave={() => setBlockHighlighted(false)}
+        onMouseOver={() => setBlockHighlighted(true)}
+        onMouseOut={() => setBlockHighlighted(false)}
       >
         {collapsed ? (
           <CollapsedAnnotation

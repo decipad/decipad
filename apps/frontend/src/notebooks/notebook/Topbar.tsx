@@ -63,9 +63,6 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
 
   const actions = useNotebookMetaActions();
 
-  const { data: session } = useSession();
-  const userId = session?.user?.id;
-
   const [isNotebookCreated, setIsNotebookCreated] = useState(
     searchParams.get('openAiPanel') === 'true'
   );
@@ -217,9 +214,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
       access={{
         isAuthenticated: sessionStatus === 'authenticated',
         isSharedNotebook: data?.myPermissionType == null,
-        isInvitedReader: !!data?.access.users.some(
-          (u) => u.user?.id === userId
-        ),
+        hasWorkspaceAccess: data?.workspace?.myPermissionType != null,
         permissionType: data?.myPermissionType ?? undefined,
         isGPTGenerated,
         isDuplicateAllowed: data?.canPublicDuplicate ?? true,

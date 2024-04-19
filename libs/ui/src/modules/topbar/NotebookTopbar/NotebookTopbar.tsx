@@ -161,10 +161,10 @@ const NotebookAuthors: FC<Authors> = (props) => {
 
 const BackButton: FC<AccessInfo & TopbarActions> = ({
   isSharedNotebook,
-  isInvitedReader,
+  hasWorkspaceAccess,
   onBack,
 }) => {
-  if (isSharedNotebook || isInvitedReader) {
+  if (isSharedNotebook || hasWorkspaceAccess) {
     return (
       <Styled.IconWrap>
         <IconButton onClick={onBack} testId="go-to-workspace">
@@ -255,11 +255,11 @@ const NoAccessReaderTopbar: FC<TopbarGenericProps> = ({
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
         <Styled.LeftContainer>
-          <Link target="_blank" rel="noreferrer" href="https://decipad.com">
-            <Styled.IconWrap>
+          <Styled.IconWrap>
+            <Link target="_blank" rel="noreferrer" href="https://decipad.com">
               <Deci />
-            </Styled.IconWrap>
-          </Link>
+            </Link>
+          </Styled.IconWrap>
 
           <NotebookPath
             notebookName="Decipad — smart document"
@@ -412,7 +412,7 @@ export const NotebookTopbar: FC<TopbarGenericProps> = (props) => {
     case undefined:
     case null:
     case 'READ': {
-      if (props.access.isInvitedReader) {
+      if (props.access.hasWorkspaceAccess) {
         return <ReaderTopbar {...props} />;
       }
       return <NoAccessReaderTopbar {...props} />;
