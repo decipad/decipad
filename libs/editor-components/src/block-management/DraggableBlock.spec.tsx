@@ -18,7 +18,10 @@ import type { PropsWithChildren } from 'react';
 import React from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { EditorReadOnlyContext } from '@decipad/react-contexts';
+import {
+  EditorReadOnlyContext,
+  AnnotationsProvider,
+} from '@decipad/react-contexts';
 import { DraggableBlock } from './DraggableBlock';
 import { BrowserRouter } from 'react-router-dom';
 
@@ -51,10 +54,12 @@ beforeEach(() => {
     <AnnotationsProvider
       value={{
         annotations: [],
+        setAnnotations: () => {},
         articleRef: { current: null },
         scenarioId: null,
         expandedBlockId: null,
         setExpandedBlockId: () => {},
+        canDeleteComments: true,
       }}
     >
       <DndProvider backend={HTML5Backend}>

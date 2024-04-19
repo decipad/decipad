@@ -1,9 +1,7 @@
 import { Avatar } from 'libs/ui/src/shared';
 import { GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
-import { css } from '@emotion/react';
 
 import { CaretDown } from 'libs/ui/src/icons';
-import { tabletScreenQuery } from 'libs/ui/src/primitives';
 
 import { useMemo } from 'react';
 
@@ -16,34 +14,6 @@ export type AnnotationArray = NonNullable<
 
 export type Annotation = NonNullable<AnnotationArray[number]>;
 type User = Annotation['user'];
-
-const avatarStackStyles = css(`
-  display: flex;
-`);
-
-const avatarContainerStyles = css({
-  width: '28px',
-  height: '28px',
-  marginRight: '-8px',
-  [tabletScreenQuery]: {
-    marginRight: 0,
-  },
-});
-
-const commentCountStyles = css({
-  marginLeft: '16px',
-});
-
-const chevronContainerStyles = css({
-  gridColumn: '3',
-  height: '28px',
-  display: 'flex',
-  alignItems: 'center',
-  '& > svg': {
-    width: '12px',
-    height: '12px',
-  },
-});
 
 export const CollapsedAnnotation = ({
   collapsed,
