@@ -6,16 +6,24 @@ type WrapperProps = {
   extendedView: boolean;
 };
 
-export const Wrapper = styled(motion.form)<WrapperProps>(
-  ({ extendedView }) => ({
+export const Wrapper = styled(motion.form)<WrapperProps>(({ extendedView }) => [
+  {
     display: 'grid',
+    borderRadius: '6px',
+    backgroundColor: cssVar('backgroundMain'),
     gridTemplateColumns: extendedView ? 'auto 20px' : '28px auto 20px',
     alignItems: 'end',
     gridTemplateAreas: extendedView
       ? '"input input" "void submit"'
       : '"void input submit"',
-  })
-);
+  },
+  extendedView && {
+    position: 'sticky',
+    margin: '-12px',
+    padding: '12px',
+    bottom: '-12px',
+  },
+]);
 
 export const Textarea = styled.textarea(p14Medium, {
   gridArea: 'input',

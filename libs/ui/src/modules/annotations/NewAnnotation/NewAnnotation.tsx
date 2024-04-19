@@ -1,7 +1,6 @@
 import { useCreateAnnotationMutation } from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
-import { useAutoResizeTextarea } from 'libs/ui/src/hooks';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Styled from './styles';
 import { Send } from 'libs/ui/src/icons';
 
@@ -24,7 +23,20 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
   const [, createAnnotation] = useCreateAnnotationMutation();
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
 
-  const inputRef = useAutoResizeTextarea();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const handleTextAreaChange = () => {
+    const textarea = inputRef.current;
+
+    if (textarea === null) return;
+
+    textarea.style.height = 'auto';
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  };
+
+  useEffect(() => {
+    handleTextAreaChange();
+  }, [annotation]);
 
   const isDisabled = useMemo(() => {
     return status === 'loading' || annotation.length === 0;

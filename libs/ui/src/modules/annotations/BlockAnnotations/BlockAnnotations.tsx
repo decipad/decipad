@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import {
   GetNotebookAnnotationsQuery,
   useDeleteAnnotationMutation,
@@ -13,6 +12,7 @@ import { SingleAnnotation } from '../SingleAnnotation/SingleAnnotation';
 import * as Styled from './styles';
 import { AnimatePresence } from 'framer-motion';
 import { useActiveElement } from '@decipad/react-utils';
+import { useEffect, useState } from 'react';
 
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -47,23 +47,19 @@ export const BlockAnnotations = ({
 
   const offset = useVerticalOffset(articleRef, blockRef);
 
-  const [containerRect, setContainerRect] = useState<DOMRectReadOnly | null>(
-    null
-  );
+  const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
-    if (!containerRef?.current) {
-      return;
-    }
-    setContainerRect(containerRef.current.getBoundingClientRect());
-    const resizeObserver = new ResizeObserver((entries) => {
-      const contentRect = entries[0].target.getBoundingClientRect();
-      setContainerRect(contentRect);
-    });
-    resizeObserver.observe(containerRef.current);
+    const handleScroll = () => {
+      setScrollY(window.scrollY);
+    };
 
-    return () => resizeObserver.disconnect();
-  }, [containerRef]);
+    window.addEventListener('scroll', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   const collapsed = expandedBlockId !== blockId;
 
@@ -97,7 +93,7 @@ export const BlockAnnotations = ({
           }}
           collapsed={false}
           offset={offset}
-          overflowing={false}
+          scroll={scrollY}
         >
           <NewAnnotation
             isReply={true}
@@ -130,16 +126,12 @@ export const BlockAnnotations = ({
     return null;
   }
 
-  const overflowing = containerRect
-    ? containerRect.bottom > document.documentElement.clientHeight
-    : false;
-
   return (
     <AnimatePresence>
       <Styled.Annotation
+        scroll={scrollY}
         collapsed={collapsed}
         offset={offset}
-        overflowing={overflowing}
         ref={containerRef}
         initial={{
           opacity: 0,
@@ -173,7 +165,6 @@ export const BlockAnnotations = ({
                 <SingleAnnotation
                   key={annotation.id}
                   deleteAnnotation={deleteAnnotation}
-                  setCollapsed={setCollapsed}
                   {...annotation}
                 />
               );
