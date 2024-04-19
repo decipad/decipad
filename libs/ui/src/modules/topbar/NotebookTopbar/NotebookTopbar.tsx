@@ -301,6 +301,9 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({
         <Styled.RightContainer>
           <ReadOnlyWriting />
           <NotebookAuthors {...authors} />
+          {isFlagEnabled('ENABLE_COMMENTS') && (
+            <AnnotationsToggle {...actions} />
+          )}
           <Help />
         </Styled.RightContainer>
       </Styled.InnerStyles>
