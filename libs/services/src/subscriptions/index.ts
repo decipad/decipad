@@ -160,7 +160,7 @@ export async function canUserBeInvitedWithPermission(
      * subscription but we haven't had time to migrate these workspaces
      */
     if (!wsPlan || wsPlan === 'free') {
-      if (permissionType === 'READ') {
+      if (permissionType !== 'READ') {
         return false;
       }
 
