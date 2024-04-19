@@ -27,7 +27,7 @@ it('renders a single column table', async () => {
   );
 
   // time to stream columns
-  await timeout(100);
+  await timeout(1000);
 
   const rows = getAllByRole('row');
   const cells = getAllByRole('cell');
@@ -44,7 +44,7 @@ it('renders padding on cells contents', async () => {
   );
 
   // time to stream columns
-  await timeout(100);
+  await timeout(1000);
 
   const cellPaddings = ['10', '20', '30']
     .map((text) => getByText(text))

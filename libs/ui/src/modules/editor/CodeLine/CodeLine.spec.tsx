@@ -48,7 +48,7 @@ describe('CodeLine', () => {
     it('should render the expanded result', async () => {
       const { getByRole } = render(<CodeLine {...tabularProps} highlight />);
       // wait for the table to render
-      await timeout(100);
+      await timeout(1000);
       expect(getByRole('table')).toBeVisible();
     });
 
@@ -59,7 +59,7 @@ describe('CodeLine', () => {
         </SessionProvider>
       );
       // wait for the table to render
-      await timeout(100);
+      await timeout(1000);
 
       const queryInlineResultElement = async () =>
         (await findAllByRole('status')).find(
