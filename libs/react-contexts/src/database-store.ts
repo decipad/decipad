@@ -6,7 +6,7 @@ import type {
   ImportElementSource,
   SimpleTableCellType,
 } from '@decipad/editor-types';
-import { Prettify, generateVarName } from '@decipad/utils';
+import { type Prettify, generateVarName } from '@decipad/utils';
 import { importFromJSONAndCoercions, importFromNotion } from '@decipad/import';
 import { Subject } from 'rxjs';
 
