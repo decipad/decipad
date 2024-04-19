@@ -4,9 +4,14 @@ import type { ConnectionProps } from './types';
 import { useEffect, type FC, useState } from 'react';
 import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
 import { gsheets } from 'libs/import/src/providers';
-import { useComputer, useConnectionStore } from '@decipad/react-contexts';
+import {
+  useComputer,
+  useConnectionStore,
+  useGSheetConnectionStore,
+} from '@decipad/react-contexts';
 import { materializeResult } from '@decipad/computer';
-import { tryImport } from '@decipad/import';
+import { parseSourceUrl, tryImport } from '@decipad/import';
+import { justGsheetResult } from 'libs/import/src/providers/gsheets/importGsheet';
 
 const CLIENT_ID =
   '27809002747-8o7a3spqcpuu1qnfnlq1n63fq7t7uvq2.apps.googleusercontent.com';
@@ -38,6 +43,7 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
   });
 
   const store = useConnectionStore();
+  const gsheetStore = useGSheetConnectionStore();
 
   const source = wsDatasources?.getExternalDataSourcesWorkspace.at(-1);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -64,16 +70,29 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
           return;
         }
 
-        const url = gsheets.parseSourceUrl!(picked.docs[0].url);
+        const grrr = gsheets.parseSourceUrl!(picked.docs[0].url);
+        const bruh = await justGsheetResult({
+          provider: 'gsheets',
+          url: new URL(grrr.userUrl),
+          proxy: new URL(
+            `${window.location.origin}/api/externaldatasources/${source.id}/data`
+          ),
+          computer,
+        });
+
+        if (bruh == null) {
+          throw new Error('null');
+        }
 
         const res = await tryImport(
           {
             provider: 'gsheets',
             computer,
-            url: new URL(url.userUrl),
+            url: new URL(picked.docs[0].url),
             proxy: new URL(
               `${window.location.origin}/api/externaldatasources/${source.id}/data`
             ),
+            rawResult: bruh,
           },
           {}
         );

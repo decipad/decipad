@@ -278,7 +278,6 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
 
     lastFetchedDatabasesFor: undefined,
 
-    /* Notion Specific Fields */
     NotionDatabaseUrl: undefined,
     Reset() {
       set(() => ({
@@ -287,7 +286,6 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
         ExternalDataName: undefined,
         DatabaseId: undefined,
         DatabaseName: undefined,
-        mode: undefined,
       }));
     },
 
@@ -299,7 +297,21 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
   })
 );
 
-// export const useGSheetConnectionStore = create
+interface GSheetConnectionStore {
+  SpreadsheetURL: string | undefined;
+
+  Set: (NewState: Omit<Partial<GSheetConnectionStore>, 'Set'>) => void;
+}
+
+export const useGSheetConnectionStore = create<GSheetConnectionStore>(
+  (set) => ({
+    SpreadsheetURL: undefined,
+
+    Set(NewState) {
+      set(() => NewState);
+    },
+  })
+);
 
 /**
  * Small helper function to do any pre processing of the raw result.
