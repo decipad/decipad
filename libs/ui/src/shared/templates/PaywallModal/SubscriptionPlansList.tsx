@@ -66,7 +66,7 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
         props: { url: location.pathname },
       },
     });
-  }, [location.pathname]);
+  }, [location.pathname, track]);
 
   return (
     <>
