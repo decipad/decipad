@@ -97,80 +97,6 @@ export const WorkspaceNavigation = ({
   return (
     <Styled.Container>
       <NavigationList>
-        {!activeWorkspace.isPremium && (
-          <NavigationItem
-            href={activeWorkspaceRoute.upgrade({}).$}
-            key="workspace-upgrade-pro"
-          >
-            <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
-              <Styled.IconWrapper>
-                <Upgrade />
-              </Styled.IconWrapper>
-              <Styled.TextWrapper>Upgrade workspace</Styled.TextWrapper>
-            </Styled.ItemWrapper>
-          </NavigationItem>
-        )}
-        {showAdminSettings && (
-          <NavigationItem
-            key="settings-and-members"
-            items={[
-              <NavigationItem
-                href={activeWorkspaceRoute.members({}).$}
-                key="manage-workspace-members"
-              >
-                <Styled.ItemWrapper data-testid="manage-workspace-members">
-                  <Styled.IconWrapper>
-                    <Users />
-                  </Styled.IconWrapper>
-                  <Styled.TextWrapper>Manage members</Styled.TextWrapper>
-                </Styled.ItemWrapper>
-              </NavigationItem>,
-              customerPortalLink && (
-                <NavigationItem
-                  href={customerPortalLink}
-                  key="billing-settings"
-                >
-                  <Styled.ItemWrapper data-testid="billing-settings">
-                    <Styled.IconWrapper>
-                      <CreditCard />
-                    </Styled.IconWrapper>
-                    <Styled.TextWrapper>Billing settings</Styled.TextWrapper>
-                  </Styled.ItemWrapper>
-                </NavigationItem>
-              ),
-              <NavigationItem
-                href={activeWorkspaceRoute.edit({}).$}
-                key="workspace-settings"
-              >
-                <Styled.ItemWrapper>
-                  <Styled.IconWrapper>
-                    <Settings />
-                  </Styled.IconWrapper>
-                  <Styled.TextWrapper>Workspace settings</Styled.TextWrapper>
-                </Styled.ItemWrapper>
-              </NavigationItem>,
-              <NavigationItem
-                href={activeWorkspaceRoute.connections({}).integrations({}).$}
-                key="data-connections"
-              >
-                <Styled.ItemWrapper>
-                  <Styled.IconWrapper>
-                    <Key />
-                  </Styled.IconWrapper>
-                  <Styled.TextWrapper>Data connections</Styled.TextWrapper>
-                </Styled.ItemWrapper>
-              </NavigationItem>,
-            ]}
-          >
-            <Styled.ItemWrapper data-testid="settings-and-members">
-              <Styled.IconWrapper>
-                <Settings2 />
-              </Styled.IconWrapper>
-              <Styled.TextWrapper>Settings and members</Styled.TextWrapper>
-            </Styled.ItemWrapper>
-          </NavigationItem>
-        )}
-
         <NavigationItem
           href={activeWorkspaceRoute.$}
           key="notebooks"
@@ -266,21 +192,69 @@ export const WorkspaceNavigation = ({
             <Styled.IconWrapper>
               <Home />
             </Styled.IconWrapper>
-            <Styled.TextWrapper>My notebooks</Styled.TextWrapper>
+            <Styled.TextWrapper>Workspace</Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
-
-        <NavigationItem
-          href={activeWorkspaceRoute.shared({}).$}
-          key="shared-with-me"
-        >
-          <Styled.ItemWrapper>
-            <Styled.IconWrapper>
-              <Users />
-            </Styled.IconWrapper>
-            <Styled.TextWrapper>Shared with me</Styled.TextWrapper>
-          </Styled.ItemWrapper>
-        </NavigationItem>
+        {showAdminSettings && (
+          <NavigationItem
+            key="settings-and-members"
+            items={[
+              <NavigationItem
+                href={activeWorkspaceRoute.members({}).$}
+                key="manage-workspace-members"
+              >
+                <Styled.ItemWrapper data-testid="manage-workspace-members">
+                  <Styled.IconWrapper>
+                    <Users />
+                  </Styled.IconWrapper>
+                  <Styled.TextWrapper>Manage members</Styled.TextWrapper>
+                </Styled.ItemWrapper>
+              </NavigationItem>,
+              customerPortalLink && (
+                <NavigationItem
+                  href={customerPortalLink}
+                  key="billing-settings"
+                >
+                  <Styled.ItemWrapper data-testid="billing-settings">
+                    <Styled.IconWrapper>
+                      <CreditCard />
+                    </Styled.IconWrapper>
+                    <Styled.TextWrapper>Billing settings</Styled.TextWrapper>
+                  </Styled.ItemWrapper>
+                </NavigationItem>
+              ),
+              <NavigationItem
+                href={activeWorkspaceRoute.edit({}).$}
+                key="workspace-settings"
+              >
+                <Styled.ItemWrapper>
+                  <Styled.IconWrapper>
+                    <Settings />
+                  </Styled.IconWrapper>
+                  <Styled.TextWrapper>Workspace settings</Styled.TextWrapper>
+                </Styled.ItemWrapper>
+              </NavigationItem>,
+              <NavigationItem
+                href={activeWorkspaceRoute.connections({}).integrations({}).$}
+                key="data-connections"
+              >
+                <Styled.ItemWrapper>
+                  <Styled.IconWrapper>
+                    <Key />
+                  </Styled.IconWrapper>
+                  <Styled.TextWrapper>Data connections</Styled.TextWrapper>
+                </Styled.ItemWrapper>
+              </NavigationItem>,
+            ]}
+          >
+            <Styled.ItemWrapper data-testid="settings-and-members">
+              <Styled.IconWrapper>
+                <Settings2 />
+              </Styled.IconWrapper>
+              <Styled.TextWrapper>Settings and members</Styled.TextWrapper>
+            </Styled.ItemWrapper>
+          </NavigationItem>
+        )}
         {showArchive && (
           <NavigationItem
             href={activeWorkspaceRoute.archived({}).$}
@@ -294,8 +268,33 @@ export const WorkspaceNavigation = ({
             </Styled.ItemWrapper>
           </NavigationItem>
         )}
+        <Styled.Separator />
+        <NavigationItem
+          href={activeWorkspaceRoute.shared({}).$}
+          key="shared-with-me"
+        >
+          <Styled.ItemWrapper>
+            <Styled.IconWrapper>
+              <Users />
+            </Styled.IconWrapper>
+            <Styled.TextWrapper>Shared with me</Styled.TextWrapper>
+          </Styled.ItemWrapper>
+        </NavigationItem>
       </NavigationList>
       <NavigationList>
+        {!activeWorkspace.isPremium && (
+          <NavigationItem
+            href={activeWorkspaceRoute.upgrade({}).$}
+            key="workspace-upgrade-pro"
+          >
+            <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
+              <Styled.IconWrapper>
+                <Upgrade />
+              </Styled.IconWrapper>
+              <Styled.TextWrapper>Upgrade workspace</Styled.TextWrapper>
+            </Styled.ItemWrapper>
+          </NavigationItem>
+        )}
         <NavigationItem
           href={'http://www.decipad.com/templates'}
           key="templates"
@@ -309,7 +308,6 @@ export const WorkspaceNavigation = ({
             </Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
-
         <NavigationItem href={docs({}).$} key="docs-and-examples">
           <Styled.ItemWrapper>
             <Styled.IconWrapper>

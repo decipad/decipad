@@ -14,6 +14,13 @@ export const Container = styled.div({
   justifyContent: 'space-between',
 });
 
+export const Separator = styled.div({
+  width: '100%',
+  borderBottom: `0.5px solid ${cssVar('borderSubdued')}`,
+  borderTop: `0.5px solid ${cssVar('borderSubdued')}`,
+  margin: '8px 0',
+});
+
 type ItemWrapperProps = {
   isButton?: boolean;
 };
@@ -67,10 +74,10 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
 ]);
 
 export const TextWrapper = styled.span(p14Medium, {
-  lineHeight: 1,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'flex-start',
+  lineHeight: 'initial',
   gap: 4,
   color: 'inherit',
   // some things about our font are just weird, you can't fix that
