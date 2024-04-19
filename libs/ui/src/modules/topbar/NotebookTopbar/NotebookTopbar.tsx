@@ -255,11 +255,11 @@ const NoAccessReaderTopbar: FC<TopbarGenericProps> = ({
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
         <Styled.LeftContainer>
-          <Styled.IconWrap>
-            <Link target="_blank" rel="noreferrer" href="https://decipad.com">
+          <Link target="_blank" rel="noreferrer" href="https://decipad.com">
+            <Styled.IconWrap>
               <Deci />
-            </Link>
-          </Styled.IconWrap>
+            </Styled.IconWrap>
+          </Link>
 
           <NotebookPath
             notebookName="Decipad — smart document"
@@ -316,11 +316,11 @@ const EmbedTopbar: FC<TopbarGenericProps> = ({ UndoButtons }) => {
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
         <Styled.LeftContainer>
-          <Styled.IconWrap>
-            <Link target="_blank" rel="noreferrer" href="https://decipad.com">
+          <Link target="_blank" rel="noreferrer" href="https://decipad.com">
+            <Styled.IconWrap>
               <Deci />
-            </Link>
-          </Styled.IconWrap>
+            </Styled.IconWrap>
+          </Link>
 
           <NotebookPath
             notebookName="Decipad — smart document"
@@ -378,11 +378,11 @@ const AiGeneratedTopbar: FC<TopbarGenericProps> = ({ access, actions }) => {
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
         <Styled.LeftContainer>
-          <Styled.IconWrap>
-            <Link target="_blank" rel="noreferrer" href="https://decipad.com">
+          <Link target="_blank" rel="noreferrer" href="https://decipad.com">
+            <Styled.IconWrap>
               <Deci />
-            </Link>
-          </Styled.IconWrap>
+            </Styled.IconWrap>
+          </Link>
 
           <NotebookPath
             notebookName="Decipad — smart document"
