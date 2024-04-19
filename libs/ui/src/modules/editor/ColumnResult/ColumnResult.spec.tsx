@@ -68,7 +68,7 @@ describe('dimensions', () => {
   const indexLabels = new Map([['table', ['A', 'B', 'C']]]);
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('renders a bidimensional column', async () => {
+  it('renders a bidimensional column', async () => {
     const { container } = render(
       <ColumnResult
         {...((await runCode(code, { doNotMaterialiseResults: true })) as any)}
