@@ -63,7 +63,7 @@ const ClientEventsAnalytics: FC<PropsWithChildren> = ({ children }) => {
               break;
             }
             case 'group': {
-              await analytics.group(segmentEvent.group, segmentEvent.props);
+              await analytics.group(segmentEvent.groupId, segmentEvent.props);
               break;
             }
           }
