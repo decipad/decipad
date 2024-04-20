@@ -6,7 +6,7 @@ import * as Sentry from '@sentry/react';
 import ReactGA from 'react-ga';
 import type { HandleClientEventArgs } from '@decipad/client-events';
 import { ClientEventsContext, getAnalytics } from '@decipad/client-events';
-import { AnalyticsBrowser } from '@segment/analytics-next';
+import type { AnalyticsBrowser } from '@segment/analytics-next';
 
 const IdentifyUserAnalytics: FC<PropsWithChildren> = ({ children }) => {
   const [analytics, setAnalytics] = useState<AnalyticsBrowser | undefined>(
