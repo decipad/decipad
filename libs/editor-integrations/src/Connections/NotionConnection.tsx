@@ -1,5 +1,6 @@
-import { FC, Suspense, useEffect, useState } from 'react';
-import { ConnectionProps } from './types';
+import type { FC } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import type { ConnectionProps } from './types';
 import {
   useExecutionContext,
   useNotionConnectionStore,
@@ -21,7 +22,8 @@ import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client
 import styled from '@emotion/styled';
 import { Link, useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
-import { Caret } from 'libs/ui/src/icons';
+import { CaretDown, CaretUp } from 'libs/ui/src/icons';
+import { merge } from '@decipad/utils';
 
 const Styles = {
   OuterWrapper: styled.div({
@@ -118,7 +120,7 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
         trigger={
           <Styles.Trigger>
             {externalDataName ?? 'Select Notion Connection...'}
-            <Caret variant={open ? 'up' : 'down'} />
+            {open ? <CaretUp /> : <CaretDown />}
           </Styles.Trigger>
         }
       >
@@ -236,7 +238,7 @@ const NotionPrivateDatabases: FC<ConnectionProps & { onRun: () => void }> = ({
         <Styles.Trigger>
           {getTriggerChildren()}
 
-          <Caret variant={open ? 'up' : 'down'} />
+          {open ? <CaretUp /> : <CaretDown />}
         </Styles.Trigger>
       }
     >
@@ -266,15 +268,18 @@ async function notionResponseToDeciResult(
   const state = useNotionConnectionStore.getState();
   const notionResult = await notionResponse.json();
 
-  const importedNotion = importFromNotion(notionResult);
+  const [importedNotion, cohersions] = importFromNotion(notionResult);
   const rawStringResult = JSON.stringify(notionResult);
-  const deciRes = importFromUnknownJson(importedNotion, {
-    columnTypeCoercions: columnTypeCoercionsToRec(props.typeMapping),
-  });
 
-  props.setRawResult(rawStringResult);
-  state.Set({ latestResult: rawStringResult });
-  props.setResultPreview(deciRes);
+  const mergedTypeMappings = merge(props.typeMapping, cohersions);
+
+  importFromUnknownJson(importedNotion, {
+    columnTypeCoercions: columnTypeCoercionsToRec(mergedTypeMappings),
+  }).then((deciRes) => {
+    props.setRawResult(rawStringResult);
+    state.Set({ latestResult: rawStringResult });
+    props.setResultPreview(deciRes);
+  });
 }
 
 async function runPrivateIntegration(props: ConnectionProps) {
@@ -285,7 +290,8 @@ async function runPrivateIntegration(props: ConnectionProps) {
   }
 
   const notionQuery = await fetch(
-    `${window.location.origin}/api/externaldatasources/${state.ExternalDataId
+    `${window.location.origin}/api/externaldatasources/${
+      state.ExternalDataId
     }/data?url=${getNotionQueryDbLink(state.DatabaseId)}&method=POST`
   );
 

@@ -1,10 +1,7 @@
 import { useCallback, useState, createContext } from 'react';
 import { DraggableBlock } from '@decipad/editor-components';
-import {
-  ELEMENT_LIVE_QUERY,
-  LiveDataSetElement,
-  PlateComponent,
-} from '@decipad/editor-types';
+import type { LiveDataSetElement, PlateComponent } from '@decipad/editor-types';
+import { ELEMENT_LIVE_QUERY } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useParentNode } from '@decipad/editor-hooks';
 import { getAnalytics } from '@decipad/client-events';
@@ -22,7 +19,9 @@ const LiveQuery: PlateComponent = ({ attributes, children, element }) => {
   const parent = useParentNode<LiveDataSetElement>(element);
   const [showAiPanel, setShowAiPanel] = useState(false);
   const toggleAiPanel = useCallback(() => {
-    getAnalytics().then(({ track }) => track('Opening live query AI panel'));
+    getAnalytics().then((analytics) =>
+      analytics?.track('Opening live query AI panel')
+    );
     setShowAiPanel((t) => !t);
   }, [setShowAiPanel]);
 

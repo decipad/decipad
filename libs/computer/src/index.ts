@@ -3,7 +3,8 @@ export {
   AST,
   CurrencyUnits,
   InferError,
-  Realm,
+  type TRealm,
+  ScopedRealm,
   Result,
   RuntimeError,
   Time,
@@ -42,7 +43,7 @@ export {
   decilang,
   inferBlock,
   isStatement,
-  makeContext,
+  makeInferContext,
   runBlock,
   simpleValueUnitToString,
   simpleValueToString,
@@ -77,9 +78,10 @@ export {
   isTableResult,
   getResultGenerator,
   selectErrorFromResult,
+  hydrateResult,
 } from './utils';
 
-export { unnestTableRows } from './tools';
+export { unnestTableRows, type ResultAndLabelInfo } from './tools';
 
 export * from './computer';
 

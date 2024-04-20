@@ -58,7 +58,7 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 'true'
           DECI_IMAGE_LAMBDA_LAYER: 'arn:aws:lambda:eu-west-2:861969788890:layer:sharp:2'
         run: yarn install --ignore-engines
-        if: steps.cache-check.outputs.restored != 'true'
+        # if: steps.cache-check.outputs.restored != 'true'
 
       # - name: Install sharp
       #   run: yarn add @img/sharp-linux-x64 --force -W
@@ -84,6 +84,7 @@ jobs:
           DECI_ZONE_ID: '${{secrets.DECI_DEV_ZONE_ID}}'
           DECI_CERTIFICATE_ARN: '${{secrets.DECI_DEV_CERTIFICATE_ARN}}'
           VITE_ANALYTICS_WRITE_KEY: '${{secrets.DEV_ANALYTICS_WRITE_KEY}}'
+          VITE_GOOGLE_ANALYTICS_ID: '${{secrets.DEV_GOOGLE_ANALYTICS_ID}}'
           NEXTAUTH_URL: 'https://${{ github.event.pull_request.number }}.decipadstaging.com/api/auth'
           GITHUB_CLIENT_ID: '${{secrets.DECI_GITHUB_CLIENT_ID}}'
           GITHUB_CLIENT_SECRET: '${{secrets.DECI_GITHUB_CLIENT_SECRET}}'
@@ -92,7 +93,7 @@ jobs:
           GIPHY_API_KEY: '${{secrets.GIPHY_API_KEY}}'
           UNSPLASH_API_KEY: '${{secrets.UNSPLASH_API_KEY}}'
           REPLICATE_API_KEY: '${{secrets.REPLICATE_API_KEY}}'
-          SENDGRID_API_KEY: '${{secrets.SENDGRID_API_KEY}}'
+          MAILERSEND_API_KEY: '${{secrets.MAILERSEND_API_KEY}}'
           DECI_INVITE_EXPIRATION_SECONDS: '${{secrets.DECI_INVITE_EXPIRATION_SECONDS}}'
           DECI_KEY_VALIDATION_EXPIRATION_SECONDS: '${{secrets.DECI_KEY_VALIDATION_EXPIRATION_SECONDS}}'
           DECI_FROM_EMAIL_ADDRESS: '${{secrets.DECI_FROM_EMAIL_ADDRESS}}'
@@ -108,6 +109,9 @@ jobs:
           DECI_GOOGLESHEETS_CLIENT_SECRET: '${{secrets.DECI_GOOGLESHEETS_CLIENT_SECRET}}'
           DECI_MAX_CREDITS_FREE: '${{secrets.DECI_MAX_CREDITS_FREE}}'
           DECI_MAX_CREDITS_PRO: '${{secrets.DECI_MAX_CREDITS_PRO}}'
+          DECI_MAX_QUERIES_FREE: '${{secrets.DECI_MAX_QUERIES_FREE}}'
+          DECI_MAX_QUERIES_PRO: '${{secrets.DECI_MAX_QUERIES_PRO}}'
+          DECI_MAX_COLLAB_READERS_FREE_PLAN: '${{vars.DECI_MAX_COLLAB_READERS_FREE_PLAN}}'
           DISCORD_PUBLIC_KEY: '${{secrets.DEV_DISCORD_PUBLIC_KEY}}'
           DISCORD_APP_ID: '${{secrets.DEV_DISCORD_APP_ID}}'
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=32768'

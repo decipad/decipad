@@ -1,11 +1,13 @@
 import { ClientEventsContext } from '@decipad/client-events';
+import type {
+  ExpressionElement,
+  PlateComponent,
+  SliderElement,
+} from '@decipad/editor-types';
 import {
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
-  ExpressionElement,
-  PlateComponent,
-  SliderElement,
   useMyEditorRef,
 } from '@decipad/editor-types';
 import {
@@ -123,11 +125,18 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
   const onCommit = useCallback(() => {
     setSyncValues(true);
     userEvents({
-      type: 'action',
-      action: 'widget value updated',
-      props: {
-        variant: 'slider',
-        isReadOnly,
+      segmentEvent: {
+        type: 'action',
+        action: 'widget value updated',
+        props: {
+          variant: 'slider',
+          isReadOnly,
+        },
+      },
+      gaEvent: {
+        category: 'widget',
+        action: 'widget value updated',
+        label: 'slider',
       },
     });
   }, [isReadOnly, userEvents, setSyncValues]);

@@ -1,18 +1,27 @@
 import type { Result } from '@decipad/remote-computer';
 import { materializeResult } from '@decipad/remote-computer';
-import type { PromiseOrType } from '@decipad/utils';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 export const useMaterializedResult = <TResult extends Result.AnyResult>(
-  result: PromiseOrType<TResult> | undefined
+  result: TResult | undefined
 ): Result.Result | undefined => {
   const [materializedResult, setMaterializedResult] = useState<
     Result.Result | undefined
   >();
+  const latest = useRef<TResult | undefined>();
+
   useEffect(() => {
+    if (result == null) {
+      return;
+    }
+    if (latest.current === result) {
+      return;
+    }
+    latest.current = result;
     (async () => {
-      if (result != null) {
-        setMaterializedResult(await materializeResult(await result));
+      const newResult = await materializeResult(result);
+      if (latest.current === result) {
+        setMaterializedResult(newResult);
       }
     })();
   }, [result]);

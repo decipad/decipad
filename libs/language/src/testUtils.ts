@@ -2,7 +2,13 @@ import stringify from 'json-stringify-safe';
 import pTime from 'p-time';
 import DeciNumber, { N } from '@decipad/number';
 import type { AnyMapping } from '@decipad/utils';
-import { getDefined, zip, produce } from '@decipad/utils';
+import {
+  getDefined,
+  zip,
+  produce,
+  anyMappingToMap,
+  identity,
+} from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import {
   type AST,
@@ -15,26 +21,29 @@ import {
   serializeType,
   buildType as t,
 } from '@decipad/language-types';
-import { parseBlockOrThrow } from '.';
-import { inferBlock, inferProgram, makeContext } from './infer';
-import { Realm, run } from './interpreter';
+import type { TScopedRealm } from '.';
+import { ScopedRealm, makeInferContext, parseBlockOrThrow } from '.';
+import { inferBlock, inferProgram } from './infer';
 import { getErrSpec } from './type/getErrorSpec';
 import type { FromJSArg } from '../../language-types/src/Value';
 import { fromJS, getColumnLike } from '../../language-types/src/Value';
+import { functionCallValue, run } from './interpreter';
 
 export const runAST = async (
   block: AST.Block,
   { externalData }: { externalData?: AnyMapping<Result.Result> } = {}
 ) => {
-  const ctx = makeContext({ externalData });
-  const realm = new Realm(ctx);
+  const ctx = makeInferContext({
+    externalData: anyMappingToMap(externalData ?? {}),
+  });
+  const realm = new ScopedRealm(undefined, ctx);
 
   const inferResult = await inferBlock(block, realm);
 
   const erroredType = inferResult.errorCause != null ? inferResult : null;
   expect(erroredType).toEqual(null);
 
-  const [value] = await run([block], [0], new Realm(ctx));
+  const [value] = await run([block], [0], new ScopedRealm(undefined, ctx));
 
   return {
     value: await materializeOneResult(value),
@@ -48,7 +57,15 @@ export const runCodeForVariables = async (
 ) => {
   const program = [parseBlockOrThrow(source)];
 
-  const inferResult = await inferProgram(program);
+  const realm: TScopedRealm = new ScopedRealm(
+    undefined,
+    makeInferContext(),
+    'runCode',
+    {
+      callValue: async (...args) => functionCallValue(realm, ...args),
+    }
+  );
+  const inferResult = await inferProgram(program, realm);
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
@@ -63,7 +80,7 @@ export const runCodeForVariables = async (
     );
   }
 
-  const variables = await run(program, wantedVariables);
+  const variables = await run(program, wantedVariables, realm);
 
   return {
     types,
@@ -80,14 +97,15 @@ const userValue = (type: Type, value: Result.OneResult): Result.OneResult => {
 };
 
 interface TypeAndValuePair {
-  type: Type;
+  type: Type | SerializedType;
   value: Result.OneResult;
 }
 
 const typeAndValuePairs = (
   types: Record<string, Type>,
   values: Record<string, Result.OneResult>,
-  asUser = true
+  valueAsUser = true,
+  typeAsUser = false
 ): Record<string, TypeAndValuePair> => {
   const keys = new Set(Object.keys(types));
   for (const key of Object.keys(values)) {
@@ -100,8 +118,8 @@ const typeAndValuePairs = (
     pairs.push([
       key,
       {
-        type,
-        value: asUser ? userValue(type, value) : value,
+        type: typeAsUser ? serializeType(type) : type,
+        value: valueAsUser ? userValue(type, value) : value,
       },
     ]);
   }
@@ -109,34 +127,46 @@ const typeAndValuePairs = (
   return Object.fromEntries(pairs);
 };
 
+interface EvaluateForVariablesOptions {
+  valuesAsUser?: boolean;
+  typesAsUser?: boolean;
+}
+
 export const evaluateForVariables = async (
   source: string,
   wantedVariables: string[],
-  asUser = true
+  { valuesAsUser = true, typesAsUser = false }: EvaluateForVariablesOptions = {}
 ) => {
   const program = [parseBlockOrThrow(source)];
 
-  const inferResult = await inferProgram(program);
+  const realm = new ScopedRealm(
+    undefined,
+    makeInferContext(),
+    'evaluateForVariables',
+    {
+      retrieveHumanVariableNameByGlobalVariableName: identity,
+    }
+  );
+  const inferResult = await inferProgram(program, realm);
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `runCodeForVariables found an error\n${stringify(
-        erroredType,
-        null,
-        '\t'
-      )}`
+      `evaluateForVariables found an error ${
+        erroredType.errorCause?.spec.errType
+      } \n${stringify(erroredType.errorCause, null, '\t')}`
     );
   }
 
-  const variables = await run(program, wantedVariables);
+  const variables = await run(program, wantedVariables, realm);
 
   return typeAndValuePairs(
     types,
     Object.fromEntries(zip(wantedVariables, variables)),
-    asUser
+    valuesAsUser,
+    typesAsUser
   );
 };
 

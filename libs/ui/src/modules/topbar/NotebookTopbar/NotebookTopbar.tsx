@@ -9,12 +9,12 @@ import {
   HelpMenu,
 } from '../../../shared';
 import {
-  Cards,
-  Chat,
+  Templates,
   Deci,
-  LeftArrowShort,
+  ArrowBack,
   Show,
-  SidebarOpen,
+  Sidebar,
+  Chat,
 } from '../../../icons';
 
 import { p13Bold } from '../../../primitives';
@@ -31,7 +31,7 @@ import { NotebookAvatars } from '../NotebookAvatars/NotebookAvatars';
 import { NotebookPath } from '../NotebookPath/NotebookPath';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
-const Templates: FC<TopbarActions> = ({ onGalleryClick }) => (
+const TemplatesLink: FC<TopbarActions> = ({ onGalleryClick }) => (
   <Styled.TemplateWrapper>
     <em css={p13Bold}>
       <Anchor
@@ -40,7 +40,7 @@ const Templates: FC<TopbarActions> = ({ onGalleryClick }) => (
         onClick={onGalleryClick}
       >
         <Styled.TemplatesText>
-          <Cards />
+          <Templates />
           Templates
         </Styled.TemplatesText>
       </Anchor>
@@ -69,7 +69,7 @@ const SidebarToggle: FC<TopbarActions> = ({
         {
           children: (
             <Styled.SidebarToggleTrigger>
-              <SidebarOpen />
+              <Sidebar />
             </Styled.SidebarToggleTrigger>
           ),
           onClick: onToggleSidebar,
@@ -168,7 +168,7 @@ const BackButton: FC<AccessInfo & TopbarActions> = ({
     return (
       <Styled.IconWrap>
         <IconButton onClick={onBack} testId="go-to-workspace">
-          <LeftArrowShort />
+          <ArrowBack />
         </IconButton>
       </Styled.IconWrap>
     );
@@ -255,11 +255,11 @@ const NoAccessReaderTopbar: FC<TopbarGenericProps> = ({
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
         <Styled.LeftContainer>
-          <Styled.IconWrap>
-            <Link target="_blank" rel="noreferrer" href="https://decipad.com">
+          <Link target="_blank" rel="noreferrer" href="https://decipad.com">
+            <Styled.IconWrap>
               <Deci />
-            </Link>
-          </Styled.IconWrap>
+            </Styled.IconWrap>
+          </Link>
 
           <NotebookPath
             notebookName="Decipad — smart document"
@@ -301,6 +301,7 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({
         <Styled.RightContainer>
           <ReadOnlyWriting />
           <NotebookAuthors {...authors} />
+
           <Help />
         </Styled.RightContainer>
       </Styled.InnerStyles>
@@ -313,11 +314,11 @@ const EmbedTopbar: FC<TopbarGenericProps> = ({ UndoButtons }) => {
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
         <Styled.LeftContainer>
-          <Styled.IconWrap>
-            <Link target="_blank" rel="noreferrer" href="https://decipad.com">
+          <Link target="_blank" rel="noreferrer" href="https://decipad.com">
+            <Styled.IconWrap>
               <Deci />
-            </Link>
-          </Styled.IconWrap>
+            </Styled.IconWrap>
+          </Link>
 
           <NotebookPath
             notebookName="Decipad — smart document"
@@ -340,6 +341,8 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
   authors,
   status,
 }) => {
+  const canAccessComments =
+    access.permissionType === 'WRITE' || access.permissionType === 'ADMIN';
   return (
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
@@ -355,10 +358,11 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           {AiModeSwitch}
         </Styled.LeftContainer>
         <Styled.RightContainer>
-          {isFlagEnabled('ENABLE_COMMENTS') && (
+          {isFlagEnabled('ENABLE_COMMENTS') && canAccessComments && (
             <AnnotationsToggle {...actions} />
           )}
-          <Templates {...actions} />
+
+          <TemplatesLink {...actions} />
           <Help />
           <SidebarToggle {...actions} />
           <NotebookAuthors {...authors} />
@@ -375,11 +379,11 @@ const AiGeneratedTopbar: FC<TopbarGenericProps> = ({ access, actions }) => {
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
         <Styled.LeftContainer>
-          <Styled.IconWrap>
-            <Link target="_blank" rel="noreferrer" href="https://decipad.com">
+          <Link target="_blank" rel="noreferrer" href="https://decipad.com">
+            <Styled.IconWrap>
               <Deci />
-            </Link>
-          </Styled.IconWrap>
+            </Styled.IconWrap>
+          </Link>
 
           <NotebookPath
             notebookName="Decipad — smart document"
