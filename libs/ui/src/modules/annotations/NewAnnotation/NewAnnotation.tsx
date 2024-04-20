@@ -86,6 +86,7 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
         props: {
           notebook_id: notebookId,
           permissions_type: data?.myPermissionType,
+          analytics_source: 'frontend',
         },
       },
     });

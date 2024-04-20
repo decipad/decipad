@@ -31,6 +31,7 @@ type Action =
       props: {
         notebook_id: string;
         permissions_type: PermissionType | null | undefined;
+        analytics_source: 'frontend' | 'backend';
       };
     }
   // Visitor
