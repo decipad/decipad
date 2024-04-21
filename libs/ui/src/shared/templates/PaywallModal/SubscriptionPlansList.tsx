@@ -1,6 +1,6 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
-import { FC, useEffect, useState } from 'react';
+import { FC, useEffect, useRef, useState } from 'react';
 import * as Styled from './styles';
 import { Button, Link, Loading } from '../../atoms';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -57,15 +57,20 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
   const [billingButtonTitle, setBillingButtonTitle] = useState(
     'Continue to billing'
   );
+  const hasFiredRef = useRef(false);
 
   useEffect(() => {
-    track({
-      segmentEvent: {
-        type: 'action',
-        action: 'View Pricing Modal',
-        props: { url: location.pathname },
-      },
-    });
+    if (!hasFiredRef.current) {
+      console.log('fired event');
+      track({
+        segmentEvent: {
+          type: 'action',
+          action: 'View Pricing Modal',
+          props: { url: location.pathname },
+        },
+      });
+      hasFiredRef.current = true;
+    }
   }, [location.pathname, track]);
 
   return (
