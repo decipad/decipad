@@ -114,7 +114,8 @@ export function getNewIntegration(
         latestResult: store.rawResult!,
         timeOfLastRun: store.timeOfLastRun,
         integrationType: {
-          type: 'gsheet',
+          type: 'gsheets',
+          externalDataId: gsheetStore.ExternalDataId!,
           spreadsheetUrl: gsheetStore.SpreadsheetURL!,
         },
       };

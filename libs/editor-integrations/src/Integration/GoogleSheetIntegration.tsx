@@ -1,23 +1,72 @@
-import { IntegrationTypes } from '@decipad/editor-types';
+import type { IntegrationTypes } from '@decipad/editor-types';
+import { materializeResult } from '@decipad/computer';
 import { tryImport } from '@decipad/import';
+import { pushResultToComputer } from '@decipad/live-connect';
 import { useComputer } from '@decipad/react-contexts';
-import { FC, useEffect } from 'react';
+import { getNodeString } from '@udecode/plate-common';
+import { useEffect, useCallback } from 'react';
+import { useIntegrationOptions } from '../hooks';
 
-export const GoogleSheetIntegration: FC<
-  IntegrationTypes.IntegrationBlock<'gsheet'> & {
+export const GoogleSheetIntegration: React.FC<
+  IntegrationTypes.IntegrationBlock<'gsheets'> & {
     element: IntegrationTypes.IntegrationBlock;
   }
-> = ({ integrationType }) => {
+> = ({ integrationType, id, children }) => {
   const computer = useComputer();
+  const varName = getNodeString(children[0]);
 
-  useEffect(() => {
+  const importResult = useCallback(async (): Promise<void> => {
     const googleSheetImport = await tryImport({
       provider: 'gsheets',
       computer,
       url: new URL(integrationType.spreadsheetUrl),
       proxy: new URL(
-        `${window.location.origin}/api/externaldatasources/${source.id}/data`
+        `${window.location.origin}/api/externaldatasources/${integrationType.externalDataId}/data`
       ),
     });
-  }, []);
+
+    if (googleSheetImport.length !== 1) {
+      throw new Error('not implemented yet. Multiple imported');
+    }
+
+    const importedResult = googleSheetImport[0];
+    if (
+      importedResult == null ||
+      importedResult.rawResult == null ||
+      importedResult.result == null
+    ) {
+      throw new Error('No result was imported');
+    }
+
+    const result = await materializeResult(importedResult.result);
+    pushResultToComputer(computer, id, varName, result);
+  }, [
+    computer,
+    id,
+    integrationType.externalDataId,
+    integrationType.spreadsheetUrl,
+    varName,
+  ]);
+
+  useEffect(() => {
+    importResult();
+
+    return () => {
+      pushResultToComputer(computer, id, varName, undefined);
+    };
+  }, [computer, id, importResult, varName]);
+
+  useIntegrationOptions({
+    onRefresh() {
+      importResult();
+    },
+    onShowSource() {
+      // todo
+    },
+    onDelete() {
+      // todo
+    },
+  });
+
+  return null;
 };

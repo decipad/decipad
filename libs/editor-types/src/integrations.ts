@@ -27,8 +27,9 @@ export interface NotionBlockIntegration {
 }
 
 export interface GoogleSheetIntegration {
-  type: 'gsheet';
+  type: 'gsheets';
   spreadsheetUrl: string;
+  externalDataId: string;
 }
 
 type IntegrationTypes =

@@ -46,6 +46,7 @@ import { CodeIntegration } from './CodeIntegration';
 import { NotionIntegration } from './NotionIntegration';
 import { SQLIntegration } from './SQLIntegration';
 import { useClientEvents } from '@decipad/client-events';
+import { GoogleSheetIntegration } from './GoogleSheetIntegration';
 
 function getIntegrationComponent(
   element: IntegrationTypes.IntegrationBlock
@@ -80,6 +81,14 @@ function getIntegrationComponent(
     case 'notion':
       return (
         <NotionIntegration
+          {...element}
+          element={element}
+          integrationType={element.integrationType}
+        />
+      );
+    case 'gsheets':
+      return (
+        <GoogleSheetIntegration
           {...element}
           element={element}
           integrationType={element.integrationType}

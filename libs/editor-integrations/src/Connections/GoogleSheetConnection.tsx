@@ -67,6 +67,8 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
       throw new Error('gr');
     }
 
+    gsheetStore.Set({ ExternalDataId: source.id });
+
     //
     // We loaded the google library above.
     // However, we don't have very good types from google,
