@@ -61,7 +61,6 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
 
   useEffect(() => {
     if (!hasFiredRef.current) {
-      console.log('fired event');
       track({
         segmentEvent: {
           type: 'action',
