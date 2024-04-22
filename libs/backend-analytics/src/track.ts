@@ -24,7 +24,6 @@ export const track = (
       };
       // eslint-disable-next-line no-console
       console.log('analytics tracking', consumeEvent);
-      // fire and forget
       client.track(consumeEvent, async (err) => {
         if (err) {
           // eslint-disable-next-line no-console
