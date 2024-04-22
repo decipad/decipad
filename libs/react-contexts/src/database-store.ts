@@ -300,6 +300,7 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
 interface GSheetConnectionStore {
   SpreadsheetURL: string | undefined;
   ExternalDataId: string | undefined;
+  ExternalDataLink: string | undefined;
 
   Set: (
     NewState: Prettify<Omit<Partial<GSheetConnectionStore>, 'Set'>>
@@ -310,6 +311,7 @@ export const useGSheetConnectionStore = create<GSheetConnectionStore>(
   (set) => ({
     SpreadsheetURL: undefined,
     ExternalDataId: undefined,
+    ExternalDataLink: undefined,
 
     Set(NewState) {
       set(() => NewState);

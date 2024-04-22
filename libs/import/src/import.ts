@@ -20,6 +20,11 @@ export interface ImportOptions {
   columnTypeCoercions?: Record<ColIndex, TableCellType>;
   doNotTryExpressionNumbersParse?: boolean;
   maxCellCount?: number;
+
+  // Potentially tidy these up.
+  useRawResult?: string;
+  useProxy?: boolean;
+
   jsonPath?: string;
   delimiter?: string;
   provider?: ImportElementSource;

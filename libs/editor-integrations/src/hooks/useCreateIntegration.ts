@@ -89,7 +89,7 @@ function useBeforeCreateConnection(): UseBeforeCreateConnectionReturn {
 
         const url = `${window.location.origin}/api/externaldatasources/${gsheet.ExternalDataId}/data?externalDataLinkId=${data.id}`;
 
-        gsheet.Set({ SpreadsheetURL: url });
+        gsheet.Set({ ExternalDataLink: url });
       }
     },
     [createDataLink]

@@ -120,11 +120,13 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
 
         const result = await materializeResult(importedResult.result);
 
+        const jsonRawResult =
+          typeof importedResult.rawResult === 'string'
+            ? JSON.parse(importedResult.rawResult)
+            : importedResult.rawResult;
+
         store.Set({
-          rawResult:
-            typeof importedResult.rawResult !== 'string'
-              ? JSON.stringify(importedResult.rawResult)
-              : importedResult.rawResult,
+          rawResult: JSON.stringify({ body: jsonRawResult }),
           resultPreview: result,
         });
       })

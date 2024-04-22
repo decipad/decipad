@@ -137,27 +137,54 @@ const importGsheetIslands = async (
   );
 };
 
+const importOneGsheetFromResponse = async (
+  resp: Awaited<ReturnType<typeof request>>,
+  title: string,
+  params: ImportParams,
+  options: ImportOptions
+): Promise<ImportResult[]> => {
+  const result = await handleGsheetsResponse(params.computer, resp, options);
+
+  const importResult: ImportResult = {
+    meta: {
+      title,
+      importedAt: new Date(),
+    },
+    result,
+    loading: false,
+    rawResult: resp.body as string,
+  };
+  return [importResult];
+};
+
 const importOneGsheet = async (
   params: ImportParams,
   options: ImportOptions
 ): Promise<ImportResult[]> => {
+  if (options.useRawResult != null) {
+    const respResult = JSON.parse(options.useRawResult) as Awaited<
+      ReturnType<typeof request>
+    >;
+
+    return importOneGsheetFromResponse(
+      respResult,
+      'not requesting',
+      params,
+      options
+    );
+  }
+
   const { sheetId, gid } = getSheetRequestDataFromUrl(params.url);
   const meta = await getSheetMeta(sheetId, params);
   const url = getDataUrlFromSheetMeta(sheetId, gid, meta);
   try {
     const resp = await request(url, true, params);
-    const result = await handleGsheetsResponse(params.computer, resp, options);
-
-    const importResult: ImportResult = {
-      meta: {
-        title: meta.properties.title,
-        importedAt: new Date(),
-      },
-      result,
-      loading: false,
-      rawResult: resp.body as string,
-    };
-    return [importResult];
+    return importOneGsheetFromResponse(
+      resp,
+      meta.properties.title,
+      params,
+      options
+    );
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error('Error importing one Gsheet', err);

@@ -11,54 +11,59 @@ export const GoogleSheetIntegration: React.FC<
   IntegrationTypes.IntegrationBlock<'gsheets'> & {
     element: IntegrationTypes.IntegrationBlock;
   }
-> = ({ integrationType, id, children }) => {
+> = ({ integrationType, id, children, latestResult }) => {
   const computer = useComputer();
   const varName = getNodeString(children[0]);
 
-  const importResult = useCallback(async (): Promise<void> => {
-    const googleSheetImport = await tryImport({
-      provider: 'gsheets',
+  const importResult = useCallback(
+    async (rawResult: string | undefined): Promise<void> => {
+      debugger;
+      const googleSheetImport = await tryImport(
+        {
+          provider: 'gsheets',
+          computer,
+          url: new URL(integrationType.spreadsheetUrl),
+          proxy: new URL(integrationType.externalDataLink),
+        },
+        { useRawResult: rawResult, useProxy: true }
+      );
+
+      if (googleSheetImport.length !== 1) {
+        throw new Error('not implemented yet. Multiple imported');
+      }
+
+      const importedResult = googleSheetImport[0];
+      if (
+        importedResult == null ||
+        importedResult.rawResult == null ||
+        importedResult.result == null
+      ) {
+        throw new Error('No result was imported');
+      }
+
+      const result = await materializeResult(importedResult.result);
+      pushResultToComputer(computer, id, varName, result);
+    },
+    [
       computer,
-      url: new URL(integrationType.spreadsheetUrl),
-      proxy: new URL(
-        `${window.location.origin}/api/externaldatasources/${integrationType.externalDataId}/data`
-      ),
-    });
-
-    if (googleSheetImport.length !== 1) {
-      throw new Error('not implemented yet. Multiple imported');
-    }
-
-    const importedResult = googleSheetImport[0];
-    if (
-      importedResult == null ||
-      importedResult.rawResult == null ||
-      importedResult.result == null
-    ) {
-      throw new Error('No result was imported');
-    }
-
-    const result = await materializeResult(importedResult.result);
-    pushResultToComputer(computer, id, varName, result);
-  }, [
-    computer,
-    id,
-    integrationType.externalDataId,
-    integrationType.spreadsheetUrl,
-    varName,
-  ]);
+      id,
+      integrationType.externalDataLink,
+      integrationType.spreadsheetUrl,
+      varName,
+    ]
+  );
 
   useEffect(() => {
-    importResult();
+    importResult(latestResult);
 
     return () => {
       pushResultToComputer(computer, id, varName, undefined);
     };
-  }, [computer, id, importResult, varName]);
+  }, [computer, id, importResult, latestResult, varName]);
 
   useIntegrationOptions({
     onRefresh() {
-      importResult();
+      importResult(undefined);
     },
     onShowSource() {
       // todo
