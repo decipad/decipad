@@ -106,7 +106,7 @@ type Action =
     }
   | { action: 'Integration: Query sent'; props: { type: TrackedIntegrations } }
   // Pricing
-  | { action: 'View Pricing Modal'; props: { url: string } };
+  | { action: 'Pricing Modal Viewed'; props: { url: string } };
 
 export type ActionEvent = {
   type: 'action';

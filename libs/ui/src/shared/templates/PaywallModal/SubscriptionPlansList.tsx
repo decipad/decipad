@@ -64,7 +64,7 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
       track({
         segmentEvent: {
           type: 'action',
-          action: 'View Pricing Modal',
+          action: 'Pricing Modal Viewed',
           props: { url: location.pathname },
         },
       });
