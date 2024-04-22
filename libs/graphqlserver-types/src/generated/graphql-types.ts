@@ -244,6 +244,7 @@ export type Mutation = {
   sharePadWithUser?: Maybe<Pad>;
   shareWorkspaceWithEmail: Workspace;
   syncWorkspaceSeats: WorkspaceSubscription;
+  undeleteAttachment?: Maybe<Scalars['Boolean']['output']>;
   unshareExternalDataSourceWithRole?: Maybe<Scalars['Boolean']['output']>;
   unshareExternalDataSourceWithUser: ExternalDataSource;
   unshareNotebookWithSecret?: Maybe<Scalars['Boolean']['output']>;
@@ -529,6 +530,11 @@ export type MutationShareWorkspaceWithEmailArgs = {
 
 export type MutationSyncWorkspaceSeatsArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationUndeleteAttachmentArgs = {
+  attachmentId: Scalars['ID']['input'];
 };
 
 
@@ -875,6 +881,7 @@ export type RoleAccess = {
   __typename?: 'RoleAccess';
   canComment: Scalars['Boolean']['output'];
   permission: PermissionType;
+  resourceId?: Maybe<Scalars['ID']['output']>;
   role: Role;
   roleId: Scalars['ID']['output'];
 };
@@ -1028,13 +1035,14 @@ export type SubscriptionPlan = {
   credits?: Maybe<Scalars['Int']['output']>;
   currency?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
+  editors?: Maybe<Scalars['Int']['output']>;
   id: Scalars['ID']['output'];
   isDefault?: Maybe<Scalars['Boolean']['output']>;
   key: Scalars['String']['output'];
   paymentLink?: Maybe<Scalars['String']['output']>;
   price?: Maybe<Scalars['Int']['output']>;
-  pricePerSeat?: Maybe<Scalars['Int']['output']>;
   queries?: Maybe<Scalars['Int']['output']>;
+  readers?: Maybe<Scalars['Int']['output']>;
   seats?: Maybe<Scalars['Int']['output']>;
   storage?: Maybe<Scalars['Int']['output']>;
   title?: Maybe<Scalars['String']['output']>;
@@ -1112,6 +1120,7 @@ export type UserAccess = {
   __typename?: 'UserAccess';
   canComment: Scalars['Boolean']['output'];
   permission: PermissionType;
+  resourceId?: Maybe<Scalars['ID']['output']>;
   user?: Maybe<User>;
   userId?: Maybe<Scalars['ID']['output']>;
 };
@@ -1175,9 +1184,11 @@ export type WorkspaceInput = {
 export type WorkspaceSubscription = {
   __typename?: 'WorkspaceSubscription';
   credits?: Maybe<Scalars['Int']['output']>;
+  editors?: Maybe<Scalars['Int']['output']>;
   id: Scalars['String']['output'];
   paymentStatus: SubscriptionPaymentStatus;
   queries?: Maybe<Scalars['Int']['output']>;
+  readers?: Maybe<Scalars['Int']['output']>;
   seats?: Maybe<Scalars['Int']['output']>;
   status?: Maybe<SubscriptionStatus>;
   storage?: Maybe<Scalars['Int']['output']>;
@@ -1591,6 +1602,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   sharePadWithUser?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<MutationSharePadWithUserArgs, 'canComment' | 'id' | 'permissionType' | 'userId'>>;
   shareWorkspaceWithEmail?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationShareWorkspaceWithEmailArgs, 'canComment' | 'email' | 'id' | 'permissionType'>>;
   syncWorkspaceSeats?: Resolver<ResolversTypes['WorkspaceSubscription'], ParentType, ContextType, RequireFields<MutationSyncWorkspaceSeatsArgs, 'id'>>;
+  undeleteAttachment?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUndeleteAttachmentArgs, 'attachmentId'>>;
   unshareExternalDataSourceWithRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUnshareExternalDataSourceWithRoleArgs, 'id' | 'roleId'>>;
   unshareExternalDataSourceWithUser?: Resolver<ResolversTypes['ExternalDataSource'], ParentType, ContextType, RequireFields<MutationUnshareExternalDataSourceWithUserArgs, 'id' | 'userId'>>;
   unshareNotebookWithSecret?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUnshareNotebookWithSecretArgs, 'id' | 'secret'>>;
@@ -1754,6 +1766,7 @@ export type RoleResolvers<ContextType = GraphqlContext, ParentType extends Resol
 export type RoleAccessResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['RoleAccess'] = ResolversParentTypes['RoleAccess']> = {
   canComment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   permission?: Resolver<ResolversTypes['PermissionType'], ParentType, ContextType>;
+  resourceId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   role?: Resolver<ResolversTypes['Role'], ParentType, ContextType>;
   roleId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
@@ -1871,13 +1884,14 @@ export type SubscriptionPlanResolvers<ContextType = GraphqlContext, ParentType e
   credits?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   currency?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   description?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  editors?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   isDefault?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   key?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   paymentLink?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   price?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  pricePerSeat?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   queries?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  readers?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   seats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   storage?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   title?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -1938,6 +1952,7 @@ export type UserResolvers<ContextType = GraphqlContext, ParentType extends Resol
 export type UserAccessResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['UserAccess'] = ResolversParentTypes['UserAccess']> = {
   canComment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   permission?: Resolver<ResolversTypes['PermissionType'], ParentType, ContextType>;
+  resourceId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   userId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
@@ -1981,9 +1996,11 @@ export type WorkspaceExecutedQueryResolvers<ContextType = GraphqlContext, Parent
 
 export type WorkspaceSubscriptionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['WorkspaceSubscription'] = ResolversParentTypes['WorkspaceSubscription']> = {
   credits?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  editors?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   paymentStatus?: Resolver<ResolversTypes['SubscriptionPaymentStatus'], ParentType, ContextType>;
   queries?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  readers?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   seats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   status?: Resolver<Maybe<ResolversTypes['SubscriptionStatus']>, ParentType, ContextType>;
   storage?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;

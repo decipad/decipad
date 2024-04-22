@@ -10,8 +10,8 @@ import { css } from '@emotion/react';
 import { EElementOrText } from '@udecode/plate-common';
 import copyToClipboard from 'copy-to-clipboard';
 import { nanoid } from 'nanoid';
-import { Fragment, useCallback, useContext, useState } from 'react';
-import { Chevron, Code, DeciAI, Duplicate } from '../../../icons';
+import { Fragment, useCallback, useContext, useState, useEffect } from 'react';
+import { CaretDown, CaretUp, Code, DeciAi, Duplicate } from '../../../icons';
 import {
   componentCssVars,
   cssVar,
@@ -28,6 +28,7 @@ import { Button, CodeEditor, InputField, Tooltip } from '../../../shared';
 import { ChatMarkdownRenderer } from '../ChatMarkdownRenderer/ChatMarkdownRenderer';
 import { ResultPreview } from './ResultPreview';
 import { SecretInput } from './SecretInput';
+import { Result } from '@decipad/computer';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -277,11 +278,11 @@ const Integration = ({
       type: ELEMENT_INTEGRATION,
       children: [{ text: fnName }],
       typeMappings: [],
+      latestResult: resultJSON.result,
+      timeOfLastRun,
       integrationType: {
         type: 'codeconnection',
         code,
-        latestResult: resultJSON.result,
-        timeOfLastRun,
       },
     };
     insertNodes([newIntegration]);
@@ -296,6 +297,22 @@ const Integration = ({
     toast,
   ]);
 
+  const [deciResult, setDeciResult] = useState<Result.Result | undefined>(
+    undefined
+  );
+
+  useEffect(() => {
+    async function getResult() {
+      if (resultJSON.status !== 'success') {
+        return;
+      }
+
+      setDeciResult(await jsonToResult(resultJSON.result));
+    }
+
+    getResult();
+  }, [resultJSON]);
+
   return (
     <div>
       <div css={codeContainerStyles}>
@@ -307,7 +324,7 @@ const Integration = ({
             css={showCodeButtonStyles}
           >
             {showCode ? 'Hide' : 'Show'}
-            <Chevron type={showCode ? 'collapse' : 'expand'} />
+            {showCode ? <CaretUp /> : <CaretDown />}
           </button>
         </div>
         {showCode && (
@@ -375,7 +392,7 @@ const Integration = ({
       )}
       {resultJSON.status === 'success' && functionBody && (
         <ResultPreview
-          result={jsonToResult(resultJSON.result)}
+          result={deciResult}
           name={fnName}
           setName={() => {}}
           setTypeMapping={() => {}}
@@ -421,7 +438,7 @@ export const ChatIntegrationMessage: React.FC<Props> = ({
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
-        <DeciAI />
+        <DeciAi />
       </div>
       <div css={contentStyles}>
         <ChatMarkdownRenderer content={content} />

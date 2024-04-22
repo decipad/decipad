@@ -1,4 +1,5 @@
-import { FC, Suspense, useCallback, useEffect, useMemo } from 'react';
+import type { FC } from 'react';
+import { Suspense, useCallback, useEffect, useMemo } from 'react';
 import { useSession } from 'next-auth/react';
 import { lastValueFrom } from 'rxjs';
 import {
@@ -16,6 +17,7 @@ import { TabEditorComponent } from '@decipad/editor';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import { OutsideTabHiddenLanguageElements } from './OutsideTabHiddenLanguageElements';
+import { useEditorEvents } from './useEditorEvents';
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
@@ -55,6 +57,8 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     readOnly,
     interactions,
   });
+
+  useEditorEvents(editor);
 
   const init = useCallback(() => {
     if (notebookMetaLoaded && plugins) {

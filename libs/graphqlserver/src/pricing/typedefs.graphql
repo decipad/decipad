@@ -21,6 +21,8 @@ type SubscriptionPlan {
   credits: Int
   queries: Int
   seats: Int
+  editors: Int
+  readers: Int
   storage: Int
   description: String
   price: Int
@@ -29,7 +31,6 @@ type SubscriptionPlan {
   id: ID!
   key: String!
   isDefault: Boolean
-  pricePerSeat: Int
 }
 
 type CheckoutSessionInfo {

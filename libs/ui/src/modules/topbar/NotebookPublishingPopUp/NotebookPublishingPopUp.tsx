@@ -52,8 +52,12 @@ const groupStyles = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
-  marginTop: '16px',
 });
+
+const groupStylesTabs = css`
+  ${groupStyles};
+  margin-top: 18px;
+`;
 
 export type NotebookSharingPopUpProps = Pick<
   ComponentProps<typeof NotebookCollaborateTab>,
@@ -84,6 +88,8 @@ export type NotebookSharingPopUpProps = Pick<
 
     readonly selectedTab: SidebarPublishingTab;
     readonly onChangeSelectedTab: (tab: SidebarPublishingTab) => void;
+    readonly canInviteReaders?: boolean;
+    readonly canInviteEditors?: boolean;
   };
 
 const SNAPSHOT_NAME = PublishedVersionName.Published;
@@ -120,6 +126,8 @@ export const NotebookPublishingPopUp = ({
   selectedTab,
   onChangeSelectedTab,
   onUpdateAllowDuplicate,
+  canInviteEditors,
+  canInviteReaders,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const activeTabId = useActiveTabId();
 
@@ -182,7 +190,7 @@ export const NotebookPublishingPopUp = ({
               />
             </TabsList>
             <TabsContent name="collaborators">
-              <div css={groupStyles} className="notebook-collaborate-tab">
+              <div css={groupStylesTabs} className="notebook-collaborate-tab">
                 <NotebookCollaborateTab
                   hasPaywall={hasPaywall}
                   usersWithAccess={invitedUsers}
@@ -195,11 +203,13 @@ export const NotebookPublishingPopUp = ({
                   onRemove={onRemove}
                   onInvite={onInvite}
                   onChange={onChange}
+                  canInviteEditors={canInviteEditors}
+                  canInviteReaders={canInviteReaders}
                 />
               </div>
             </TabsContent>
             <TabsContent name="publishing">
-              <div css={groupStyles} className="notebook-publish-tab">
+              <div css={groupStylesTabs} className="notebook-publish-tab">
                 <NotebookPublishTab
                   isPremium={isPremium}
                   notebookId={notebookId}
@@ -216,7 +226,7 @@ export const NotebookPublishingPopUp = ({
               </div>
             </TabsContent>
             <TabsContent name="embed">
-              <div css={groupStyles} className="notebook-embed-tab">
+              <div css={groupStylesTabs} className="notebook-embed-tab">
                 <NotebookEmbedTab
                   isAdmin={isAdmin}
                   isPublished={isPublished}
@@ -243,21 +253,24 @@ export const NotebookPublishingPopUp = ({
                 onChange={onChange}
               />
             </div>
-            <div css={groupStyles} className="notebook-not-admin-tab">
-              <NotebookPublishTab
-                notebookId={notebookId}
-                isAdmin={isAdmin}
-                publishingState={publishingState}
-                link={link}
-                isPremium={isPremium}
-                publishedVersionState={publishedVersionState}
-                currentSnapshot={currentSnapshot}
-                onUpdatePublish={onUpdatePublish}
-                onPublish={onPublish}
-                allowDuplicate={allowDuplicate}
-                onUpdateAllowDuplicate={onUpdateAllowDuplicate}
-              />
-            </div>
+
+            {publishingState !== 'PRIVATE' && (
+              <div css={groupStyles} className="notebook-not-admin-tab">
+                <NotebookPublishTab
+                  notebookId={notebookId}
+                  isAdmin={isAdmin}
+                  publishingState={publishingState}
+                  link={link}
+                  isPremium={isPremium}
+                  publishedVersionState={publishedVersionState}
+                  currentSnapshot={currentSnapshot}
+                  onUpdatePublish={onUpdatePublish}
+                  onPublish={onPublish}
+                  allowDuplicate={allowDuplicate}
+                  onUpdateAllowDuplicate={onUpdateAllowDuplicate}
+                />
+              </div>
+            )}
           </>
         )}
       </div>

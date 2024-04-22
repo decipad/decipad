@@ -38,6 +38,7 @@ export const processSessionComplete = async (
       id: subscriptionId,
       workspaceId,
       billingEmail: customer_details?.email || '',
+      plan: metadata?.title,
     },
   });
 
@@ -80,7 +81,7 @@ export const processSubscriptionDeleted = async (
     });
     subscriptions.updateQueryExecutionTable(
       workspace.id,
-      limits().maxCredits.free
+      limits().maxQueries.free
     );
 
     await track(req, {
@@ -150,7 +151,7 @@ export const processSubscriptionUpdated = async (
   });
   subscriptions.updateQueryExecutionTable(
     workspace.id,
-    wsSubscription.queries ?? limits().maxCredits.pro
+    wsSubscription.queries ?? limits().maxQueries.pro
   );
 
   return {
@@ -177,7 +178,7 @@ export const processInvoiceCreated = async (event: Stripe.Event) => {
 
     if (workspaceSubscription) {
       await resourceusage.resetQueryCount(workspaceSubscription.workspace_id);
-      await resourceusage.resetAiUsage(workspaceSubscription.workspace_id);
+      await resourceusage.ai.reset(workspaceSubscription.workspace_id);
 
       return {
         statusCode: 200,

@@ -167,9 +167,9 @@ smoketest(
         await userANotebook.selectTab('Tab 4');
         await userANotebook.addAdvancedFormula('num1 = 10');
         await userAPage.keyboard.press('Shift+Enter');
-        await userAPage.keyboard.type('num2 = 20');
+        await userAPage.keyboard.type('num2 = 20', { delay: 100 });
         await userAPage.keyboard.press('Shift+Enter');
-        await userAPage.keyboard.type('num1 + num2');
+        await userAPage.keyboard.type('num1 + num2', { delay: 100 });
         await userANotebook.moveToTab(2, 'Tab 5');
 
         await expect(
@@ -233,14 +233,14 @@ smoketest(
     });
 
     await smoketest.step('move tab 4', async () => {
-      await userANotebook.moveTab('Tab 4', 'Left');
+      await userANotebook.moveTab('Tab 4', 'To the left');
       expect(await userANotebook.getTabNames()).toEqual([
         'Tab 1',
         'Tab 2',
         'Tab 4',
         'Tab 3',
       ]);
-      await userANotebook.moveTab('Tab 4', 'Right');
+      await userANotebook.moveTab('Tab 4', 'To the right');
       expect(await userANotebook.getTabNames()).toEqual([
         'Tab 1',
         'Tab 2',

@@ -1,31 +1,33 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { FC, useContext, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ClientEventsContext } from '@decipad/client-events';
 import {
   CreateSectionMutation,
   ShallowWorkspaceFragment,
 } from '@decipad/graphql-client';
 import { docs, workspaces } from '@decipad/routing';
-import { FC, useContext, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { OpaqueColor } from '@decipad/utils';
+import { env } from '@decipad/client-env';
 import {
+  Add,
   Archive,
   ArrowDiagonalTopRight,
   Chat,
-  DeciBoxes,
   Docs,
-  DollarCircle,
   Ellipsis,
   Folder,
-  Gear,
+  Settings2,
   Home,
   Key,
-  Magic,
-  Plus,
   Users,
+  Templates,
+  CreditCard,
+  Settings,
+  Upgrade,
 } from '../../../icons';
 import { MenuItem, MenuList } from '../../../shared';
 
-import { OpaqueColor, env } from '@decipad/utils';
 import { hexToOpaqueColor, opaqueColorToHex } from '../../../primitives';
 import {
   AvailableSwatchColor,
@@ -102,7 +104,7 @@ export const WorkspaceNavigation = ({
           >
             <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
               <Styled.IconWrapper>
-                <DeciBoxes />
+                <Upgrade />
               </Styled.IconWrapper>
               <Styled.TextWrapper>Upgrade workspace</Styled.TextWrapper>
             </Styled.ItemWrapper>
@@ -130,7 +132,7 @@ export const WorkspaceNavigation = ({
                 >
                   <Styled.ItemWrapper data-testid="billing-settings">
                     <Styled.IconWrapper>
-                      <DollarCircle />
+                      <CreditCard />
                     </Styled.IconWrapper>
                     <Styled.TextWrapper>Billing settings</Styled.TextWrapper>
                   </Styled.ItemWrapper>
@@ -142,7 +144,7 @@ export const WorkspaceNavigation = ({
               >
                 <Styled.ItemWrapper>
                   <Styled.IconWrapper>
-                    <Gear />
+                    <Settings />
                   </Styled.IconWrapper>
                   <Styled.TextWrapper>Workspace settings</Styled.TextWrapper>
                 </Styled.ItemWrapper>
@@ -162,7 +164,7 @@ export const WorkspaceNavigation = ({
           >
             <Styled.ItemWrapper data-testid="settings-and-members">
               <Styled.IconWrapper>
-                <Gear />
+                <Settings2 />
               </Styled.IconWrapper>
               <Styled.TextWrapper>Settings and members</Styled.TextWrapper>
             </Styled.ItemWrapper>
@@ -253,7 +255,7 @@ export const WorkspaceNavigation = ({
             >
               <Styled.ItemWrapper data-testid="new-section-button" isButton>
                 <Styled.IconWrapper>
-                  <Plus />
+                  <Add />
                 </Styled.IconWrapper>
                 <Styled.TextWrapper>New folder</Styled.TextWrapper>
               </Styled.ItemWrapper>
@@ -300,7 +302,7 @@ export const WorkspaceNavigation = ({
         >
           <Styled.ItemWrapper>
             <Styled.IconWrapper>
-              <Magic />
+              <Templates />
             </Styled.IconWrapper>
             <Styled.TextWrapper>
               Templates <ArrowDiagonalTopRight />
@@ -322,8 +324,10 @@ export const WorkspaceNavigation = ({
           key={'feedback'}
           onClick={() => {
             clientEvent({
-              type: 'action',
-              action: 'send feedback',
+              segmentEvent: {
+                type: 'action',
+                action: 'send feedback',
+              },
             });
             onShowFeedback();
           }}
