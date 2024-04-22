@@ -7,6 +7,7 @@ export * from './Date';
 export * from './EmptyColumn';
 export * from './FilteredColumn';
 export * from './GeneratorTable';
+export * from './LeanColumn';
 export * from './fromJS';
 export * from './MappedColumn';
 export * from './MinimalTensor';

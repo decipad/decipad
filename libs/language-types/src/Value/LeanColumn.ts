@@ -3,6 +3,7 @@ import {
   firstOrUndefined,
   from,
   fromGeneratorPromise,
+  map,
   memoizing,
   slice,
 } from '@decipad/generator-utils';
@@ -13,16 +14,21 @@ import type { Dimension } from '../Dimension';
 import { lowLevelGet } from './lowLevelGet';
 import type { PromiseOrType } from '@decipad/utils';
 import { getDefined } from '@decipad/utils';
+import { resultToValue } from '../utils';
+import type { SerializedType } from '../SerializedType';
+import { buildResult } from '../utils/buildResult';
 
 const MAX_GENERATOR_MEMO_ELEMENTS = 10_000;
 
 export class LeanColumn implements ColumnLikeValue {
   private gen: PromiseOrType<ResultGenerator>;
+  private type: SerializedType;
   private memo: undefined | Array<Value>;
   private partialMemo: undefined | boolean;
 
-  constructor(gen: PromiseOrType<ResultGenerator>) {
+  constructor(gen: PromiseOrType<ResultGenerator>, type: SerializedType) {
     this.gen = gen;
+    this.type = type;
   }
   indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;
   async dimensions(): Promise<Dimension[]> {
@@ -65,7 +71,10 @@ export class LeanColumn implements ColumnLikeValue {
     return fromGeneratorPromise(this.asyncValues(start, end));
   }
 
-  private async asyncValues(start = 0, end = Infinity) {
+  private async asyncValues(
+    start = 0,
+    end = Infinity
+  ): Promise<AsyncGenerator<Value>> {
     if (
       this.memo != null &&
       (end < this.memo.length || !getDefined(this.partialMemo))
@@ -74,7 +83,9 @@ export class LeanColumn implements ColumnLikeValue {
     }
     return slice(
       memoizing(
-        (await this.gen)(),
+        map((await this.gen)(), (r) =>
+          resultToValue(buildResult(this.type, r))
+        ),
         (all, partial) => {
           this.memo = all;
           this.partialMemo = partial;
@@ -86,9 +97,10 @@ export class LeanColumn implements ColumnLikeValue {
     );
   }
 
-  static fromGenerator(
-    gen: (start?: number, end?: number) => AsyncGenerator<Value>
+  static fromGeneratorAndType(
+    gen: (start?: number, end?: number) => AsyncGenerator<OneResult>,
+    type: SerializedType
   ) {
-    return new GeneratorColumn(gen);
+    return new LeanColumn(gen, type);
   }
 }
