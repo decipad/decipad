@@ -339,7 +339,7 @@ export function thirdParty() {
       apiKey: env('UNSPLASH_API_KEY'),
     },
     stripe: {
-      apiVersion: '2023-08-16' as const,
+      apiVersion: '2024-04-10' as const,
       webhookSecret: env('STRIPE_WEBHOOK_SECRET'),
       secretKey: env('STRIPE_SECRET_KEY'), // 'sk_test_...
       apiKey: env('STRIPE_API_KEY'), // 'pk_test_...
