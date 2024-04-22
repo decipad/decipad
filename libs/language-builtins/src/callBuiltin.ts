@@ -110,6 +110,27 @@ async function callBuiltinAfterAutoconvert(
   );
 }
 
+const maybeFixArgs = async (
+  args: Value.Value[],
+  argTypes: Type[]
+): Promise<Value.Value[]> => {
+  return Promise.all(
+    args.map(async (value, index) => {
+      const type = argTypes[index];
+      if (type.type === 'number') {
+        const data = await value.getData();
+        if (data instanceof DeciNumber) {
+          return Value.fromJS(
+            Unit.convertToMultiplierUnit(data, type.unit),
+            Value.defaultValue('number')
+          );
+        }
+      }
+      return value;
+    })
+  );
+};
+
 const stages = ['autoConvertArguments', 'callBuiltin', 'autoConvertResult'];
 
 // eslint-disable-next-line complexity
@@ -135,21 +156,7 @@ export const callBuiltin: CallBuiltin = async (
       : argsBeforeConvert;
 
     if (op.absoluteNumberInput && !returnType.unit) {
-      args = await Promise.all(
-        args.map(async (value, index) => {
-          const type = argTypes[index];
-          if (type.type === 'number') {
-            const data = await value.getData();
-            if (data instanceof DeciNumber) {
-              return Value.fromJS(
-                Unit.convertToMultiplierUnit(data, type.unit),
-                Value.defaultValue('number')
-              );
-            }
-          }
-          return value;
-        })
-      );
+      args = await maybeFixArgs(args, argTypes);
     }
 
     stage += 1;
