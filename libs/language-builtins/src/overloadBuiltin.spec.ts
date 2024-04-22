@@ -1,6 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
 import { InferError, buildType as t, Value } from '@decipad/language-types';
-import type { OverloadedBuiltinSpec } from './overloadBuiltin';
 import {
   getOverloadedTypeFromType,
   getOverloadedTypeFromValue,
@@ -8,15 +7,14 @@ import {
 } from './overloadBuiltin';
 import { makeContext } from './utils/testUtils';
 import { getDefined } from '@decipad/utils';
+import type { FullBuiltinSpec } from './interfaces';
 
-const numberPlus: OverloadedBuiltinSpec = {
-  argTypes: ['number', 'number'],
+const numberPlus: FullBuiltinSpec = {
   functor: async ([a, b]) => (await a.isScalar('number')).sameAs(b),
   fnValues: async ([a, b]) =>
     Value.fromJS(Number(await a.getData()) + Number(await b.getData())),
 };
-const stringPlus: OverloadedBuiltinSpec = {
-  argTypes: ['string', 'string'],
+const stringPlus: FullBuiltinSpec = {
   functor: async ([a, b]) => (await a.isScalar('string')).sameAs(b),
   fnValues: async ([a, b]) =>
     Value.fromJS(String(await a.getData()) + String(await b.getData())),
@@ -29,21 +27,24 @@ it('chooses the correct overload for a value', async () => {
     await plus.fnValues!(
       [Value.fromJS(1), Value.fromJS(2)],
       [t.number(), t.number()],
-      makeContext()
+      makeContext(),
+      []
     )
   ).toEqual(Value.fromJS(3));
   expect(
     await plus.fnValues!(
       [Value.fromJS('hello '), Value.fromJS('world')],
       [t.string(), t.string()],
-      makeContext()
+      makeContext(),
+      []
     )
   ).toEqual(Value.fromJS('hello world'));
   await expect(async () =>
     plus.fnValues!(
       [Value.fromJS('notnumberpls'), Value.fromJS(1)],
       [t.string(), t.number()],
-      makeContext()
+      makeContext(),
+      []
     )
   ).rejects.toThrow();
 });

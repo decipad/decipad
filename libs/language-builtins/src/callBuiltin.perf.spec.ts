@@ -42,7 +42,7 @@ describe('callBuiltin performance', () => {
 
     const start = Date.now();
     const resultValue = (
-      await callBuiltin(nilCtx, '+', args, argsTypes, returnType)
+      await callBuiltin(nilCtx, '+', args, argsTypes, returnType, [])
     ).getData();
     const end = Date.now();
     const elapsed1 = end - start;

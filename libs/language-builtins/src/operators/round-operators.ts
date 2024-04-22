@@ -69,17 +69,14 @@ export const roundOperators: Record<string, BuiltinSpec> = {
       [1, 2],
       [
         {
-          argTypes: ['number', 'number'],
           functor: roundNumberFunctor,
           fnValues: roundWrap(roundNumber),
         },
         {
-          argTypes: ['number'],
           functor: roundNumberFunctor,
           fnValues: roundWrap(roundNumber),
         },
         {
-          argTypes: ['date', 'number'],
           functor: roundDateFunctor,
           fnValues: async ([date], types) => {
             const d = await date.getData();

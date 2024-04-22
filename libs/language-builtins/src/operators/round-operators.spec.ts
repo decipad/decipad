@@ -17,7 +17,8 @@ describe('round', () => {
           await round.fnValues!(
             [Value.fromJS(N(1127, 1000)), Value.fromJS(N(2))],
             [t.number()],
-            makeContext()
+            makeContext(),
+            []
           )
         ).getData()
       )?.valueOf()
@@ -28,7 +29,8 @@ describe('round', () => {
           await round.fnValues!(
             [Value.fromJS(N(1127, 10)), Value.fromJS(N(0))],
             [t.number()],
-            makeContext()
+            makeContext(),
+            []
           )
         ).getData()
       )?.valueOf()
@@ -42,7 +44,8 @@ describe('round', () => {
           await round.fnValues!(
             [Value.fromJS(N(1127, 10))],
             [t.number()],
-            makeContext()
+            makeContext(),
+            []
           )
         ).getData()
       )?.valueOf()
@@ -56,7 +59,8 @@ describe('round', () => {
           await round.fnValues!(
             [Value.fromJS(N(112799, 1000)), Value.fromJS(N(1))],
             [t.number()],
-            makeContext()
+            makeContext(),
+            []
           )
         ).getData()
       )?.valueOf()
@@ -70,7 +74,8 @@ describe('round', () => {
           await round.fnValues!(
             [Value.fromJS(N(112799, 1000)), Value.fromJS(N(0))],
             [t.number()],
-            makeContext()
+            makeContext(),
+            []
           )
         ).getData()
       )?.valueOf()
@@ -84,7 +89,8 @@ describe('round', () => {
           await round.fnValues!(
             [Value.fromJS(N(112799, 1000)), Value.fromJS(N(-2))],
             [t.number()],
-            makeContext()
+            makeContext(),
+            []
           )
         ).getData()
       )?.valueOf()
@@ -98,7 +104,8 @@ describe('round', () => {
           await round.fnValues!(
             [Value.fromJS(N(112799, 1000)), Value.fromJS(N(-5))],
             [t.number()],
-            makeContext()
+            makeContext(),
+            []
           )
         ).getData()
       )?.valueOf()
@@ -112,7 +119,8 @@ describe('round', () => {
           await (operators.rounddown as FullBuiltinSpec).fnValues!(
             [Value.fromJS(N(112799, 1000)), Value.fromJS(N(1))],
             [t.number()],
-            makeContext()
+            makeContext(),
+            []
           )
         ).getData()
       )?.valueOf()
@@ -126,7 +134,8 @@ describe('round', () => {
           await (operators.rounddown as FullBuiltinSpec).fnValues!(
             [Value.fromJS(N(1127, 10))],
             [t.number()],
-            makeContext()
+            makeContext(),
+            []
           )
         ).getData()
       )?.valueOf()

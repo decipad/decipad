@@ -374,7 +374,6 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       2,
       [
         {
-          argTypes: ['number', 'number'],
           fnValues: async ([n1, n2], types) => {
             if (secondArgIsPercentage(types)) {
               return Value.Scalar.fromValue(
@@ -393,7 +392,6 @@ export const mathOperators: Record<string, BuiltinSpec> = {
           functor: binopFunctor,
         },
         {
-          argTypes: ['string', 'string'],
           fnValues: async ([n1, n2]) =>
             Value.Scalar.fromValue(
               String(await n1.getData()) + String(await n2.getData())
@@ -413,7 +411,6 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       2,
       [
         {
-          argTypes: ['number', 'number'],
           fnValues: async ([a, b], types) => {
             if (secondArgIsPercentage(types)) {
               return Value.Scalar.fromValue(

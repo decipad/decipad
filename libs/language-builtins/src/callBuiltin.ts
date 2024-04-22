@@ -1,11 +1,9 @@
 import DeciNumber from '@decipad/number';
 import { getDefined, getOnly } from '@decipad/utils';
-import { getOperatorByName } from './operators';
-import { type FullBuiltinSpec } from './interfaces';
+// eslint-disable-next-line no-restricted-imports
+import type { AST, ContextUtils, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import {
-  type ContextUtils,
-  type Type,
   Dimension,
   RuntimeError,
   Unit,
@@ -14,6 +12,8 @@ import {
   autoconvertArguments,
   autoconvertResult,
 } from '@decipad/language-types';
+import { getOperatorByName } from './operators';
+import { type FullBuiltinSpec } from './interfaces';
 import { type BuiltinContextUtils, type CallBuiltin } from './types';
 
 async function shouldAutoconvert(types: Type[]): Promise<boolean> {
@@ -41,10 +41,11 @@ async function callBuiltinAfterAutoconvert(
   funcName: string,
   builtin: FullBuiltinSpec,
   args: Value.Value[],
-  argTypes: Type[]
+  argTypes: Type[],
+  argNodes: AST.Expression[]
 ): Promise<Value.Value> {
   if (builtin.fnValuesNoAutomap) {
-    return builtin.fnValuesNoAutomap(args, argTypes, context);
+    return builtin.fnValuesNoAutomap(args, argTypes, context, argNodes);
   }
 
   const lowerDimFn = async (
@@ -75,7 +76,8 @@ async function callBuiltinAfterAutoconvert(
       return builtin.fnValues(
         argsLowerDims as Value.Value[],
         typesLowerDims,
-        context
+        context,
+        argNodes
       );
     } else {
       /* istanbul ignore next */
@@ -139,12 +141,11 @@ export const callBuiltin: CallBuiltin = async (
   funcName,
   argsBeforeConvert,
   argTypes,
-  returnType
+  returnType,
+  argNodes,
+  _op: FullBuiltinSpec | undefined = getOperatorByName(funcName) ?? undefined
 ) => {
-  const op = getDefined(
-    getOperatorByName(funcName),
-    `panic: builtin not found: ${funcName}`
-  );
+  const op = getDefined(_op, `panic: builtin not found: ${funcName}`);
 
   let stage = 0;
   try {
@@ -165,7 +166,8 @@ export const callBuiltin: CallBuiltin = async (
       funcName,
       op,
       args,
-      argTypes
+      argTypes,
+      argNodes
     );
 
     stage += 1;

@@ -12,7 +12,8 @@ export type Functor = (
 export type Evaluator = (
   args: Value.Value[],
   argTypes: Type[],
-  utils: BuiltinContextUtils
+  utils: BuiltinContextUtils,
+  valueNodes: AST.Expression[]
 ) => PromiseOrType<Value.Value>;
 
 export interface GenericBuiltinSpec {

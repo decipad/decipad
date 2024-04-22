@@ -8,8 +8,8 @@ import {
   Unknown,
   buildType as t,
 } from '@decipad/language-types';
-import type { OverloadedBuiltinSpec } from './overloadBuiltin';
 import { getDefined, getInstanceof } from '@decipad/utils';
+import type { FullBuiltinSpec } from './interfaces';
 
 export const addDateAndTimeQuantity = async (
   date: Value.DateValue,
@@ -85,10 +85,9 @@ const dateAndNumberFnValues = async (
   );
 };
 
-export const dateOverloads: Record<string, OverloadedBuiltinSpec[]> = {
+export const dateOverloads: Record<string, FullBuiltinSpec[]> = {
   '+': [
     {
-      argTypes: ['date', 'number'],
       fnValues: dateAndNumberFnValues,
       functor: async ([t1, t2]) =>
         Type.combine(t2.isTimeQuantity(), async () =>
@@ -96,7 +95,6 @@ export const dateOverloads: Record<string, OverloadedBuiltinSpec[]> = {
         ),
     },
     {
-      argTypes: ['number', 'date'],
       fnValues: async (values, types = []) =>
         dateAndNumberFnValues(values.reverse(), types.reverse()),
       functor: async ([t1, t2]) =>
@@ -107,7 +105,6 @@ export const dateOverloads: Record<string, OverloadedBuiltinSpec[]> = {
   ],
   '-': [
     {
-      argTypes: ['date', 'number'],
       fnValues: async ([v1, v2], [, t2] = []) => {
         const number = getInstanceof(v2, Value.NumberValue);
 
@@ -124,7 +121,6 @@ export const dateOverloads: Record<string, OverloadedBuiltinSpec[]> = {
       functor: dateAndTimeQuantityFunctor,
     },
     {
-      argTypes: ['date', 'date'],
       fnValues: async ([v1, v2]) => {
         const d1 = getInstanceof(v1, Value.DateValue);
         const d2 = getInstanceof(v2, Value.DateValue);

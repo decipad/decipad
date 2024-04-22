@@ -149,7 +149,8 @@ describe('date overloads', () => {
         ],
 
         [t.date('day'), t.number(U('month'))],
-        makeContext()
+        makeContext(),
+        []
       )
     ).toMatchInlineSnapshot(`
       DateValue {
@@ -181,7 +182,8 @@ describe('date overloads', () => {
         ],
 
         [t.date('minute'), t.number(U('minute'))],
-        makeContext()
+        makeContext(),
+        []
       )
     ).toMatchInlineSnapshot(`
       DateValue {
@@ -264,7 +266,8 @@ describe('date overloads', () => {
               ),
             ],
             [t.date(date1Specificity), t.date(date2Specificity)],
-            makeContext()
+            makeContext(),
+            []
           )
         )?.getData()
       );

@@ -49,6 +49,7 @@ export class LeanColumn implements ColumnLikeValue {
   }
 
   async lowLevelGet(...keys: number[]) {
+    console.log('lowLevelGet', keys);
     return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1)).catch(
       (err) => {
         console.error('GeneratorColumn lowLevelGet error', err, this.gen);

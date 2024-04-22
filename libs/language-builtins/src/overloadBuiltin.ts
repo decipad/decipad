@@ -1,92 +1,83 @@
-import { getDefined } from '@decipad/utils';
-import type { PromiseOrType } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import {
-  InferError,
-  type Type,
-  Value,
-  buildType as t,
-} from '@decipad/language-types';
-import { type FullBuiltinSpec, type Functor } from './interfaces';
-import { parseFunctor } from './parseFunctor';
-import { type BuiltinContextUtils } from './types';
 
-export type OverloadTypeName =
-  | 'number'
-  | 'string'
-  | 'boolean'
-  | 'unit'
-  | 'date'
-  | 'range';
-
-export type OverloadedBuiltinSpec =
-  | {
-      argTypes: OverloadTypeName[];
-      fnValues: (
-        values: Value.Value[],
-        types: Type[],
-        utils: BuiltinContextUtils
-      ) => PromiseOrType<Value.Value>;
-      functor: Functor;
-      functionSignature?: undefined;
-    }
-  | {
-      argTypes: OverloadTypeName[];
-      fnValues: (
-        values: Value.Value[],
-        types: Type[],
-        utils: BuiltinContextUtils
-      ) => PromiseOrType<Value.Value>;
-      functor?: undefined;
-      functionSignature: string;
-    };
+// eslint-disable-next-line no-restricted-imports
+import { Value, type Type } from '@decipad/language-types';
+import type { FullBuiltinSpec, Functor, Evaluator } from './interfaces';
+import { callBuiltinFunctor } from './callBuiltinFunctor';
+import { callBuiltin } from './callBuiltin';
 
 export const overloadBuiltin = (
   fName: string,
   argCount: number | number[],
-  overloads: OverloadedBuiltinSpec[],
+  overloads: FullBuiltinSpec[],
   operatorKind?: 'prefix' | 'infix'
 ): FullBuiltinSpec => {
-  const byArgTypes = new Map(
-    overloads.map((o) => [argTypesKey(o.argTypes), o])
-  );
+  const functor: Functor = async (types, values, context) => {
+    let lastError: Type | undefined;
+    for (const overload of overloads) {
+      if (overload.argCount === types.length) {
+        // eslint-disable-next-line no-await-in-loop
+        const result = await callBuiltinFunctor(
+          context,
+          fName,
+          types,
+          values,
+          overload
+        );
+        if (result.errorCause != null) {
+          return result;
+        }
+        lastError = result;
+      }
+    }
+    if (!lastError) {
+      throw new Error(
+        `panic: could not find overload for ${fName}(${getArgTypeKey(types)})`
+      );
+    }
+    return lastError;
+  };
 
-  const getArgTypeKey = (types: Type[]): string =>
-    argTypesKey(types.map(getOverloadedTypeFromType));
-
-  const getOverload = (types: Type[]): OverloadedBuiltinSpec | undefined =>
-    byArgTypes.get(getArgTypeKey(types));
-
-  const fnValues = async (
-    values: Value.Value[],
-    types: Type[],
-    utils: BuiltinContextUtils
-  ): Promise<Value.Value> => {
+  const fnValues: Evaluator = async (values, argTypes, utils, valueNodes) => {
     if (values.find(Value.isUnknownValue)) {
       return Value.UnknownValue;
     }
-    const overload = getOverload(getDefined(types));
-    if (!overload) {
+    let selectedOverload: FullBuiltinSpec | undefined;
+    let returnType: Type | undefined;
+    for (const overload of overloads) {
+      if (overload.argCount !== argTypes.length) {
+        continue;
+      }
+      // eslint-disable-next-line no-await-in-loop
+      returnType = await callBuiltinFunctor(
+        utils,
+        fName,
+        argTypes,
+        valueNodes,
+        overload
+      );
+      if (returnType.errorCause != null) {
+        selectedOverload = overload;
+        break;
+      }
+    }
+    if (!selectedOverload || !returnType) {
       throw new Error(
         `panic: could not find overload for ${fName}(${getArgTypeKey(
-          getDefined(types)
+          argTypes
         )})`
       );
     }
-    return overload.fnValues(values, types, utils);
-  };
 
-  const functor: Functor = async (types, values, context): Promise<Type> => {
-    const argTypeNames = types.map(getOverloadedTypeFromType);
-    const overload = byArgTypes.get(argTypesKey(argTypeNames));
-
-    if (overload == null) {
-      return t.impossible(InferError.badOverloadedBuiltinCall(fName, types));
-    } else {
-      const resolvedFunctor =
-        overload.functor ?? parseFunctor(overload.functionSignature);
-      return resolvedFunctor(types, values, context);
-    }
+    return callBuiltin(
+      utils,
+      fName,
+      values,
+      argTypes,
+      returnType,
+      valueNodes,
+      selectedOverload
+    );
   };
 
   return {
@@ -96,9 +87,6 @@ export const overloadBuiltin = (
     operatorKind,
   };
 };
-
-// for string Maps
-const argTypesKey = (types: (OverloadTypeName | null)[]) => types.join(';');
 
 export const getOverloadedTypeFromValue = (
   val: Value.Value
@@ -117,7 +105,6 @@ export const getOverloadedTypeFromValue = (
     return null;
   }
 };
-
 export const getOverloadedTypeFromType = (t: Type): OverloadTypeName | null => {
   if (t.type != null) {
     return t.type;
@@ -129,3 +116,17 @@ export const getOverloadedTypeFromType = (t: Type): OverloadTypeName | null => {
     return null;
   }
 };
+
+export type OverloadTypeName =
+  | 'number'
+  | 'string'
+  | 'boolean'
+  | 'unit'
+  | 'date'
+  | 'range';
+
+// for string Maps
+const argTypesKey = (types: (OverloadTypeName | null)[]) => types.join(';');
+
+const getArgTypeKey = (types: Type[]): string =>
+  argTypesKey(types.map(getOverloadedTypeFromType));

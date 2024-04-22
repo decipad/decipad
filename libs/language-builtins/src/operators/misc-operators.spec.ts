@@ -12,7 +12,8 @@ it('knows whether a range contains a value', async () => {
         Value.fromJS(1),
       ],
       [t.range(t.number()), t.number()],
-      makeContext()
+      makeContext(),
+      []
     )
   ).toMatchInlineSnapshot(`
     BooleanValue {
@@ -27,7 +28,8 @@ it('knows whether a range contains a value', async () => {
         Value.fromJS(3),
       ],
       [t.range(t.number()), t.number()],
-      makeContext()
+      makeContext(),
+      []
     )
   ).toMatchInlineSnapshot(`
     BooleanValue {
@@ -48,7 +50,8 @@ it('knows whether a range contains a value', async () => {
         ),
       ],
       [t.date('month'), t.date('day')],
-      makeContext()
+      makeContext(),
+      []
     )
   ).toMatchInlineSnapshot(`
     BooleanValue {
@@ -69,7 +72,8 @@ it('knows whether a range contains a value', async () => {
         ),
       ],
       [t.date('day'), t.date('month')],
-      makeContext()
+      makeContext(),
+      []
     )
   ).toMatchInlineSnapshot(`
     BooleanValue {

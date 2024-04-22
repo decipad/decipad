@@ -28,7 +28,6 @@ export const miscOperators: Record<string, BuiltinSpec> = {
   contains: {
     ...overloadBuiltin('contains', 2, [
       {
-        argTypes: ['range', 'number'],
         fnValues: async ([a, b]) => {
           const [aStart, aEnd] = (await a.getData()) as DeciNumber[];
           const bNumber = getInstanceof(await b.getData(), DeciNumber);
@@ -45,7 +44,6 @@ export const miscOperators: Record<string, BuiltinSpec> = {
           ),
       },
       {
-        argTypes: ['date', 'date'],
         fnValues: async ([a, b]) => {
           const [[aDate, aEndDate], [bDate, bEndDate]] = await Promise.all(
             [a, b].map(extractDateValues)
@@ -63,7 +61,6 @@ export const miscOperators: Record<string, BuiltinSpec> = {
           Type.combine(a.isDate(), b.isDate(), t.boolean()),
       },
       {
-        argTypes: ['range', 'date'],
         fnValues: async ([rangeV, dateD]) => {
           const { start, end } = getInstanceof(rangeV, Value.Range);
           const [[startDate], [endDate]] = await Promise.all(

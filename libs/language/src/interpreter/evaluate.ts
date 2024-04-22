@@ -150,7 +150,14 @@ async function internalEvaluate(
           )
         );
         const returnType = getDefined(node.inferredType);
-        return callBuiltin(realm.utils, funcName, args, argTypes, returnType);
+        return callBuiltin(
+          realm.utils,
+          funcName,
+          args,
+          argTypes,
+          returnType,
+          funcArgs
+        );
       }
     }
     case 'range': {

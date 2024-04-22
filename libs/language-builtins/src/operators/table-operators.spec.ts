@@ -46,7 +46,8 @@ describe('table operators', () => {
               columnNames: ['Numbers', 'Strings'],
             }),
           ],
-          makeContext()
+          makeContext(),
+          []
         )
       )?.getData()
     ).toMatchInlineSnapshot(`
@@ -113,7 +114,8 @@ describe('table operators', () => {
       await (miscOperators.concat as FullBuiltinSpec).fnValuesNoAutomap?.(
         [t1, t2],
         [t1Type, t2Type],
-        makeContext()
+        makeContext(),
+        []
       )
     )?.getData();
 
@@ -234,7 +236,8 @@ describe('table operators', () => {
           await (operators.sortby as FullBuiltinSpec).fnValues!(
             [tableValue, columnValue],
             [],
-            makeContext()
+            makeContext(),
+            []
           )
         ).getData()
       )
@@ -317,7 +320,8 @@ describe('table operators', () => {
           await (operators.filter as FullBuiltinSpec).fnValuesNoAutomap!(
             [tableValue, columnValue],
             [],
-            makeContext()
+            makeContext(),
+            []
           )
         ).getData()
       )
@@ -375,7 +379,8 @@ describe('table operators', () => {
         await fnValues!(
           [tableValue, Value.fromJS('The Thing')],
           [tableType],
-          makeContext()
+          makeContext(),
+          []
         )
       ).getData()
     ).toEqual(['The Thing', N(12345)]);
@@ -383,7 +388,8 @@ describe('table operators', () => {
       fnValues!(
         [tableValue, Value.fromJS('Not found')],
         [tableType],
-        makeContext()
+        makeContext(),
+        []
       )
     ).rejects.toThrow(`Could not find a row with the given condition`);
   });
@@ -419,7 +425,8 @@ describe('table operators', () => {
         await fnValues!(
           [tableValue, Value.fromJS('The Thing')],
           [tableType],
-          makeContext()
+          makeContext(),
+          []
         )
       ).getData()
     ).toEqual(['The Thing', BigInt(new Date('2022-03-01').getTime())]);
@@ -427,7 +434,8 @@ describe('table operators', () => {
       fnValues?.(
         [tableValue, Value.fromJS('Not found')],
         [tableType],
-        makeContext()
+        makeContext(),
+        []
       )
     ).rejects.toThrowErrorMatchingInlineSnapshot(
       `"Could not find a row with the given condition"`
@@ -476,7 +484,8 @@ describe('table operators', () => {
         await (operators.lookup as FullBuiltinSpec).fnValuesNoAutomap!(
           [columnValue, Value.fromJS(3)],
           [column],
-          ctx
+          ctx,
+          []
         )
       ).getData()
     ).toMatchInlineSnapshot(`true`);
@@ -485,7 +494,8 @@ describe('table operators', () => {
       (operators.lookup as FullBuiltinSpec).fnValuesNoAutomap?.(
         [columnValue, Value.fromJS(404)],
         [column],
-        ctx
+        ctx,
+        []
       )
     ).rejects.toThrow(RuntimeError);
   });
@@ -514,7 +524,12 @@ describe('table operators', () => {
     });
     expect(
       await (
-        await fnValues!([tableValue, conditionColumnValue], [], makeContext())
+        await fnValues!(
+          [tableValue, conditionColumnValue],
+          [],
+          makeContext(),
+          []
+        )
       ).getData()
     ).toEqual(['b', N(2)]);
   });
