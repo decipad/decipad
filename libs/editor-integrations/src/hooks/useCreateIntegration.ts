@@ -7,6 +7,7 @@ import { setSelection } from '@decipad/editor-utils';
 import {
   useCodeConnectionStore,
   useConnectionStore,
+  useGSheetConnectionStore,
   useNotionConnectionStore,
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
@@ -62,6 +63,33 @@ function useBeforeCreateConnection(): UseBeforeCreateConnectionReturn {
 
         notionState.Set({ NotionDatabaseUrl: url });
       } else if (type === 'gsheets') {
+        const gsheet = useGSheetConnectionStore.getState();
+
+        if (gsheet.ExternalDataId == null || gsheet.SpreadsheetURL == null) {
+          throw new Error('i probably dont want to throw here');
+        }
+
+        //
+        // Some duplicate code.
+        // TODO: Refactor into a small helper
+        //
+
+        const res = await createDataLink({
+          externalDataId: gsheet.ExternalDataId,
+          name: 'testinggg',
+          url: gsheet.SpreadsheetURL,
+        });
+
+        if (res.error != null) {
+          throw res.error;
+        }
+
+        const data = res.data?.createExternalDataLink;
+        assertDefined(data);
+
+        const url = `${window.location.origin}/api/externaldatasources/${gsheet.ExternalDataId}/data?externalDataLinkId=${data.id}`;
+
+        gsheet.Set({ SpreadsheetURL: url });
       }
     },
     [createDataLink]
