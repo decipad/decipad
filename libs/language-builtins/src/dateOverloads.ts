@@ -7,6 +7,7 @@ import {
   Type,
   Unknown,
   buildType as t,
+  isDateType,
 } from '@decipad/language-types';
 import { getDefined, getInstanceof } from '@decipad/utils';
 import type { FullBuiltinSpec } from './interfaces';
@@ -47,27 +48,29 @@ export const dateAndTimeQuantityFunctor = async ([
   );
 
 export const subtractDatesFunctor = async ([t1, t2]: Type[]) => {
-  const d1Specificity = getDefined(t1.date);
-  const d2Specificity = getDefined(t2.date);
+  if (isDateType(t1) && isDateType(t2)) {
+    const d1Specificity = getDefined(t1.date);
+    const d2Specificity = getDefined(t2.date);
 
-  if (Time.cmpSpecificities(d1Specificity, d2Specificity) !== 0) {
-    return t.impossible(
-      InferError.mismatchedSpecificity(d1Specificity, d2Specificity)
+    if (Time.cmpSpecificities(d1Specificity, d2Specificity) !== 0) {
+      return t.impossible(
+        InferError.mismatchedSpecificity(d1Specificity, d2Specificity)
+      );
+    }
+    return Type.combine(
+      t1.isDate(),
+      t2.isDate(),
+      t.number([
+        {
+          unit: d1Specificity,
+          exp: N(1),
+          multiplier: N(1),
+          known: true,
+        },
+      ])
     );
   }
-
-  return Type.combine(
-    t1.isDate(),
-    t2.isDate(),
-    t.number([
-      {
-        unit: d1Specificity,
-        exp: N(1),
-        multiplier: N(1),
-        known: true,
-      },
-    ])
-  );
+  return Type.combine(t1.isDate(), t2.isDate());
 };
 
 const dateAndNumberFnValues = async (
