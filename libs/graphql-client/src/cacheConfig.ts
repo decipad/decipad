@@ -67,14 +67,6 @@ const addSectionToItsWorkspace = (
   );
 };
 
-//
-// Pad -> Access -> UserAccess (userId)
-//
-// Pad2 -> Access2 -> UserAccess (userId)
-//
-
-// Pad -> [UserAccess1, UserAccess2]
-
 export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
   schema: schema as GraphCacheConfig['schema'],
   keys: {
