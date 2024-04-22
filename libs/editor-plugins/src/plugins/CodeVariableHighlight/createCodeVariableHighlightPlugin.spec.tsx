@@ -1,21 +1,21 @@
 import { applyCssVars, findParentWithStyle } from '@decipad/dom-test-utils';
-import {
+import type {
   CodeLineElement,
-  DEPRECATED_ELEMENT_CODE_BLOCK,
   DeprecatedCodeBlockElement,
-  ELEMENT_CODE_LINE,
   MyValue,
 } from '@decipad/editor-types';
-import { render } from '@testing-library/react';
-import { Plate, PlateContent, PlatePlugin } from '@udecode/plate-common';
 import {
-  getRemoteComputer,
-  parseBlock,
-  RemoteComputer,
-} from '@decipad/remote-computer';
+  DEPRECATED_ELEMENT_CODE_BLOCK,
+  ELEMENT_CODE_LINE,
+} from '@decipad/editor-types';
+import { render } from '@testing-library/react';
+import type { PlatePlugin } from '@udecode/plate-common';
+import { Plate, PlateContent } from '@udecode/plate-common';
+import type { RemoteComputer } from '@decipad/remote-computer';
+import { getRemoteComputer, parseBlock } from '@decipad/remote-computer';
 import { getDefined, timeout } from '@decipad/utils';
 import {
-  AnnotationsContext,
+  AnnotationsProvider,
   ComputerContextProvider,
 } from '@decipad/react-contexts';
 import { DndProvider } from 'react-dnd';
@@ -72,17 +72,19 @@ describe('variable highlights', () => {
     ];
 
     const { getByText, getAllByText } = render(
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <PlateWrapper children={children} computer={computer} />
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     );
     cleanup = await applyCssVars();
     const bubbleBackgroundColor = findParentWithStyle(
@@ -122,17 +124,19 @@ describe('variable highlights', () => {
     ];
 
     const { getAllByText } = render(
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <PlateWrapper children={children} computer={computer} />
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     );
 
     const [xDecl, xUsage] = getAllByText(/x/);
@@ -179,17 +183,19 @@ describe('variable highlights', () => {
     ];
 
     const { getByText, getAllByText } = render(
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <PlateWrapper children={children} computer={computer} />
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     );
 
     cleanup = await applyCssVars();
@@ -231,20 +237,23 @@ describe('variable highlights', () => {
     ];
 
     const { getAllByText } = render(
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <PlateWrapper children={children} computer={computer} />
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     );
 
-    const [colDecl, colUsage1, colUsage2] = getAllByText(/A/);
+    // first element resolves to <Add /> icon
+    const [_, colDecl, colUsage1, colUsage2] = getAllByText(/A/);
     cleanup = await applyCssVars();
     expect(
       findParentWithStyle(colDecl, 'backgroundColor')!.backgroundColor
@@ -276,17 +285,19 @@ describe('variable highlights', () => {
     ];
 
     const { getAllByText } = render(
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <PlateWrapper children={children} computer={computer} />
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     );
 
     const [colDecl, colUsage] = getAllByText(/A/);
@@ -371,17 +382,19 @@ describe('variable highlights', () => {
     ];
 
     const { getAllByText } = render(
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           setExpandedBlockId: () => {},
+          canDeleteComments: true,
         }}
       >
         <PlateWrapper children={children} computer={computer} />
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     );
 
     const [xDecl, xUsage] = getAllByText(/X/);

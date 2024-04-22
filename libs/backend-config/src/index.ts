@@ -100,6 +100,8 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.NEXTAUTH_URL);
     case 'VITE_ANALYTICS_WRITE_KEY':
       return valueOrDefault(name, process.env.VITE_ANALYTICS_WRITE_KEY);
+    case 'VITE_GOOGLE_ANALYTICS_ID':
+      return valueOrDefault(name, process.env.VITE_GOOGLE_ANALYTICS_ID);
     case 'SENTRY_DSN':
       return valueOrDefault(name, process.env.SENTRY_DSN);
     case 'INTERCOM_SECRET_ID':
@@ -124,10 +126,19 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.DISCORD_FEEDBACK_CHANNEL_TOKEN);
     case 'DISCORD_FEEDBACK_CHANNEL_ID':
       return valueOrDefault(name, process.env.DISCORD_FEEDBACK_CHANNEL_ID);
+    case 'DECI_MAX_COLLAB_READERS_FREE_PLAN':
+      return valueOrDefault(
+        name,
+        process.env.DECI_MAX_COLLAB_READERS_FREE_PLAN
+      );
     case 'DECI_MAX_CREDITS_FREE':
       return valueOrDefault(name, process.env.DECI_MAX_CREDITS_FREE);
     case 'DECI_MAX_CREDITS_PRO':
       return valueOrDefault(name, process.env.DECI_MAX_CREDITS_PRO);
+    case 'DECI_MAX_QUERIES_FREE':
+      return valueOrDefault(name, process.env.DECI_MAX_QUERIES_FREE);
+    case 'DECI_MAX_QUERIES_PRO':
+      return valueOrDefault(name, process.env.DECI_MAX_QUERIES_PRO);
     case 'DECI_TOKENS_TO_CREDITS':
       return valueOrDefault(name, process.env.DECI_TOKENS_TO_CREDITS);
     case 'WORKSPACE_FREE_PLAN':
@@ -138,8 +149,8 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.WORKSPACE_FREE_PLAN_NAME);
     case 'OPENAI_DECIPAD_GPT_BEARER_KEY':
       return valueOrDefault(name, process.env.OPENAI_DECIPAD_GPT_BEARER_KEY);
-    case 'SENDGRID_API_KEY':
-      return valueOrDefault(name, process.env.SENDGRID_API_KEY);
+    case 'MAILERSEND_API_KEY':
+      return valueOrDefault(name, process.env.MAILERSEND_API_KEY);
   }
 }
 
@@ -266,9 +277,21 @@ export function limits() {
     pro: 50,
   };
 
+  const maxCollabReaders = {
+    free: Number(env('DECI_MAX_COLLAB_READERS_FREE_PLAN')),
+  };
+
+  // please don't remove those as they are not the same as AI Credits
+  const maxQueries = {
+    free: Number(env('DECI_MAX_QUERIES_FREE')),
+    pro: Number(env('DECI_MAX_QUERIES_PRO')),
+  };
+
   const TOKENS_TO_CREDITS = Number(env('DECI_TOKENS_TO_CREDITS'));
   return {
+    maxCollabReaders,
     maxCredits,
+    maxQueries,
     openAiTokensLimit: {
       free: maxCredits.free * TOKENS_TO_CREDITS,
       pro: maxCredits.pro * TOKENS_TO_CREDITS,
@@ -286,7 +309,7 @@ export interface EmailConfig {
 export function email(): EmailConfig {
   return {
     senderEmailAddress: env('DECI_FROM_EMAIL_ADDRESS'),
-    apiKey: env('SENDGRID_API_KEY'),
+    apiKey: env('MAILERSEND_API_KEY'),
   };
 }
 

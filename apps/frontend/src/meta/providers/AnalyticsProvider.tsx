@@ -1,68 +1,43 @@
 /* eslint-disable no-console */
-import type { ClientEvent } from '@decipad/client-events';
+import { useCallback } from 'react';
+import type { FC, PropsWithChildren, ReactNode } from 'react';
+import type { HandleClientEventArgs } from '@decipad/client-events';
 import { ClientEventsContext, getAnalytics } from '@decipad/client-events';
-import { useSession } from 'next-auth/react';
-import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
-import * as Sentry from '@sentry/react';
+import { env } from '@decipad/client-env';
 
-const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
-  children,
-}) => {
-  const analytics = getAnalytics();
-  const { data: session } = useSession();
-  const [userId, setUserId] = useState<string | undefined>();
-  const [userEmail, setUserEmail] = useState<string | undefined>();
-
-  useEffect(() => {
-    if (
-      analytics &&
-      session?.user &&
-      session.user.id &&
-      session.user.email &&
-      (session.user.id !== userId || session.user.email !== userEmail)
-    ) {
-      setUserId(session.user.id);
-      setUserEmail(session.user.email);
-      console.debug('analytics: identifying user with id', userId);
-      analytics.then(({ identify }) => {
-        identify(userId, {
-          email: userEmail,
-        });
+const ClientEventsAnalytics: FC<PropsWithChildren> = ({ children }) => {
+  const handleClientEvent = useCallback(
+    async (clientEvent: HandleClientEventArgs) => {
+      await getAnalytics().then(async (analytics) => {
+        if (!analytics) {
+          return;
+        }
+        console.log('analytics', analytics);
+        if ('segmentEvent' in clientEvent) {
+          console.log('segmentEvent', clientEvent.segmentEvent);
+          const { segmentEvent } = clientEvent;
+          if (segmentEvent) {
+            switch (segmentEvent.type) {
+              case 'page': {
+                await analytics.page(segmentEvent.category);
+                break;
+              }
+              case 'action': {
+                await analytics.track(segmentEvent.action, segmentEvent.props);
+              }
+            }
+          }
+        }
       });
-    }
-  }, [analytics, session, userId, userEmail]);
 
-  useEffect(() => {
-    if (session?.user?.id) {
-      Sentry.setUser({
-        id: session.user.id,
-        email: session.user.email,
-      });
-    }
-  }, [session?.user?.email, session?.user?.id]);
-
-  return <>{children}</>;
-};
-
-const ClientEventsAnalytics: React.FC<{ children: ReactNode }> = ({
-  children,
-}) => {
-  const handleClientEvent = async (clientEvent: ClientEvent) => {
-    const [analytics] = await getAnalytics();
-    if (!analytics) {
-      return;
-    }
-    switch (clientEvent.type) {
-      case 'page': {
-        await analytics.page(clientEvent.category);
-        break;
+      if (clientEvent.gaEvent) {
+        const ReactGA = await import('react-ga');
+        ReactGA.initialize(env.VITE_GOOGLE_ANALYTICS_ID);
+        ReactGA.event(clientEvent.gaEvent);
       }
-      case 'action': {
-        await analytics.track(clientEvent.action, clientEvent.props);
-      }
-    }
-  };
+    },
+    []
+  );
 
   return (
     <ClientEventsContext.Provider value={handleClientEvent}>
@@ -74,9 +49,5 @@ const ClientEventsAnalytics: React.FC<{ children: ReactNode }> = ({
 export const AnalyticsProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  return (
-    <IdentifyUserAnalytics>
-      <ClientEventsAnalytics>{children}</ClientEventsAnalytics>
-    </IdentifyUserAnalytics>
-  );
+  return <ClientEventsAnalytics>{children}</ClientEventsAnalytics>;
 };

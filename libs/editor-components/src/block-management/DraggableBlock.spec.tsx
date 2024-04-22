@@ -1,22 +1,26 @@
-import { ELEMENT_PARAGRAPH, PlateComponent } from '@decipad/editor-types';
+import type { PlateComponent } from '@decipad/editor-types';
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { noop, thro } from '@decipad/utils';
 import { act, fireEvent, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type {
+  PlateEditor,
+  PlatePlugin,
+  PlateProps,
+} from '@udecode/plate-common';
 import {
   createPlateEditor,
   createPlugins,
   Plate,
   PlateContent,
-  PlateEditor,
-  PlatePlugin,
-  PlateProps,
 } from '@udecode/plate-common';
-import React, { PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
+import React from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import {
-  AnnotationsContext,
   EditorReadOnlyContext,
+  AnnotationsProvider,
 } from '@decipad/react-contexts';
 import { DraggableBlock } from './DraggableBlock';
 import { BrowserRouter } from 'react-router-dom';
@@ -47,19 +51,21 @@ beforeEach(() => {
   };
   editor = createPlateEditor({ plugins });
   wrapper = ({ children }) => (
-    <AnnotationsContext.Provider
+    <AnnotationsProvider
       value={{
         annotations: [],
+        setAnnotations: () => {},
         articleRef: { current: null },
         scenarioId: null,
         expandedBlockId: null,
         setExpandedBlockId: () => {},
+        canDeleteComments: true,
       }}
     >
       <DndProvider backend={HTML5Backend}>
         <BrowserRouter>{children}</BrowserRouter>
       </DndProvider>
-    </AnnotationsContext.Provider>
+    </AnnotationsProvider>
   );
 });
 
@@ -134,7 +140,7 @@ it('can delete the block', async () => {
   await userEvent.click(secondDragHandle);
 
   expect(editor.children).toHaveChildrenText(['first', 'second']);
-  await userEvent.click(getByTitle(/delete/i));
+  await userEvent.click(getByTitle(/trash/i));
   expect(editor.children).toHaveChildrenText(['first']);
 });
 

@@ -113,6 +113,8 @@ test('workspaces', (ctx) => {
             credits: '500',
             queries: '500',
             seats: '1',
+            editors: '3',
+            readers: '10',
             key: 'personal',
             storage: '10',
           },
@@ -188,7 +190,7 @@ test('workspaces', (ctx) => {
     expect(workspaceSubscription.paymentStatus).toBe('paid');
     expect(workspaceSubscription.credits).toBe(limits().maxCredits.pro);
     expect(isPremium).toBeTruthy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxCredits.pro);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxQueries.pro);
   });
 
   it('can update a subscription', async () => {
@@ -220,7 +222,7 @@ test('workspaces', (ctx) => {
     expect(workspaceSubscription.paymentStatus).toBe('paid');
     expect(workspaceSubscription.credits).toBe(limits().maxCredits.pro);
     expect(isPremium).toBeTruthy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxCredits.pro);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxQueries.pro);
   });
 
   it('can reset the query count when a subscription is renewed', async () => {
@@ -294,6 +296,6 @@ test('workspaces', (ctx) => {
     expect(workspaceSubscription.paymentStatus).toBe('unpaid');
     expect(workspaceSubscription.credits).toBe(limits().maxCredits.free);
     expect(isPremium).toBeFalsy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxCredits.free);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxQueries.free);
   });
 });

@@ -1,4 +1,7 @@
 import type { AnyElement, ElementVariants } from '@decipad/editor-types';
+import type { PermissionType } from '@decipad/graphql-client';
+
+type TrackedIntegrations = 'notion' | 'codeconnection' | 'mysql';
 
 type Action =
   // Notebook operations
@@ -23,6 +26,14 @@ type Action =
       };
     }
   | { action: 'clear all'; props?: undefined }
+  | {
+      action: 'Comment Submitted';
+      props: {
+        notebook_id: string;
+        permissions_type: PermissionType | null | undefined;
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
   // Visitor
   | { action: 'try decipad'; props?: undefined }
   // Editor actions
@@ -89,7 +100,25 @@ type Action =
   // Tabs actions
   | { action: 'create new tab'; props?: undefined }
   // AI chat assistant actions
-  | { action: 'ai chat send message'; props: { isSuggested: boolean } };
+  | { action: 'ai chat send message'; props: { isSuggested: boolean } }
+  | {
+      action: 'Integration: Notebook viewed';
+      props: { type: TrackedIntegrations };
+    }
+  | {
+      action: 'Integration: Workspace Integration connection added';
+      props: { type: TrackedIntegrations };
+    }
+  | {
+      action: 'Integration: Notebook Integration added';
+      props: { type: TrackedIntegrations };
+    }
+  | { action: 'Integration: Query sent'; props: { type: TrackedIntegrations } }
+  // Pricing
+  | {
+      action: 'Pricing Modal Viewed';
+      props: { url: string; analytics_source: 'frontend' | 'backend' };
+    };
 
 export type ActionEvent = {
   type: 'action';

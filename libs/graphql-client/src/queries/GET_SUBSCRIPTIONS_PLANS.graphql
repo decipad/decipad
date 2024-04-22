@@ -3,6 +3,8 @@ fragment SubPlans on SubscriptionPlan {
   credits
   queries
   seats
+  editors
+  readers
   storage
   description
   price
@@ -11,7 +13,6 @@ fragment SubPlans on SubscriptionPlan {
   id
   key
   isDefault
-  pricePerSeat
 }
 
 query GetSubscriptionsPlans {
