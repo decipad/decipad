@@ -1,12 +1,12 @@
 import { type PromiseOrType } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import type { Value, Type, AST, ContextUtils } from '@decipad/language-types';
+import type { Value, Type, AST } from '@decipad/language-types';
 import { type BuiltinContextUtils } from './types';
 
 export type Functor = (
   types: Type[],
   values: AST.Expression[],
-  utils: ContextUtils
+  utils: BuiltinContextUtils
 ) => Type | Promise<Type>;
 
 export type Evaluator = (

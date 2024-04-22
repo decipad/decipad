@@ -412,3 +412,13 @@ export const impossible = (
     const sanitized = inNode && omit(inNode, 'inferredType');
     impossibleType.node = sanitized as AST.Node;
   });
+
+export const isDateType = (t: Type): t is Type & { date: Time.Specificity } => {
+  return t.date != null;
+};
+
+export const isErrorType = (
+  t: Type
+): t is Type & { errorCause: InferError } => {
+  return t.errorCause != null;
+};

@@ -176,14 +176,22 @@ export const callBuiltin: CallBuiltin = async (
       : resultBeforeConvertingBack;
   } catch (err) {
     if (
-      process.env.NODE_ENV !== 'test' &&
-      typeof jest === 'undefined' &&
+      // process.env.NODE_ENV !== 'test' &&
+      // typeof jest === 'undefined' &&
       !(err instanceof RuntimeError)
     ) {
       console.error(
         `callBuiltin "${funcName}": Error at stage ${stage} (${stages[stage]})`
       );
       console.error(err);
+      console.error('arguments to callBuiltin:', {
+        funcName,
+        argsBeforeConvert,
+        argTypes,
+        returnType,
+        argNodes,
+        op,
+      });
     }
     throw new RuntimeError((err as Error)?.message || 'Unknown error');
   }

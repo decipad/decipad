@@ -10,11 +10,13 @@ import { getDefined } from '@decipad/utils';
 import type { FullBuiltinSpec } from './interfaces';
 
 const numberPlus: FullBuiltinSpec = {
+  argCount: 2,
   functor: async ([a, b]) => (await a.isScalar('number')).sameAs(b),
   fnValues: async ([a, b]) =>
     Value.fromJS(Number(await a.getData()) + Number(await b.getData())),
 };
 const stringPlus: FullBuiltinSpec = {
+  argCount: 2,
   functor: async ([a, b]) => (await a.isScalar('string')).sameAs(b),
   fnValues: async ([a, b]) =>
     Value.fromJS(String(await a.getData()) + String(await b.getData())),
@@ -86,7 +88,11 @@ describe('utils', () => {
     expect(
       getOverloadedTypeFromType(t.table({ columnTypes: [], columnNames: [] }))
     ).toEqual(null);
-    expect(getOverloadedTypeFromType(t.row([t.string()], ['A']))).toEqual(null);
-    expect(getOverloadedTypeFromType(t.column(t.number()))).toEqual(null);
+    expect(getOverloadedTypeFromType(t.row([t.string()], ['A']))).toEqual(
+      'row'
+    );
+    expect(getOverloadedTypeFromType(t.column(t.number()))).toEqual(
+      'column<number>'
+    );
   });
 });

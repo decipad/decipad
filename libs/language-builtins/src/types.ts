@@ -20,4 +20,7 @@ export type CallBuiltin = (
   op?: FullBuiltinSpec
 ) => Promise<Value.Value>;
 
-export type BuiltinContextUtils = ContextUtils;
+export type BuiltinContextUtils = ContextUtils & {
+  callBuiltinFunctor: CallBuiltinFunctor;
+  callBuiltin: CallBuiltin;
+};

@@ -1,10 +1,35 @@
 // eslint-disable-next-line no-restricted-imports
 
 // eslint-disable-next-line no-restricted-imports
-import { Value, type Type } from '@decipad/language-types';
+import {
+  InferError,
+  Value,
+  buildType,
+  isDateType,
+  isErrorType,
+  type Type,
+} from '@decipad/language-types';
 import type { FullBuiltinSpec, Functor, Evaluator } from './interfaces';
-import { callBuiltinFunctor } from './callBuiltinFunctor';
-import { callBuiltin } from './callBuiltin';
+
+const selectMostSpecificErrorForTypes = (
+  previousErrorType: Type | undefined,
+  errorType: Type,
+  argTypes: Type[]
+): Type => {
+  if (!previousErrorType) {
+    return errorType;
+  }
+  const selectableErrorTypes = [previousErrorType, errorType];
+  if (argTypes.some(isDateType)) {
+    return (
+      selectableErrorTypes.find(
+        (err) =>
+          isErrorType(err) &&
+          err.errorCause.spec.errType === 'mismatched-specificity'
+      ) ?? errorType
+    );
+  }
+};
 
 export const overloadBuiltin = (
   fName: string,
@@ -15,24 +40,23 @@ export const overloadBuiltin = (
   const functor: Functor = async (types, values, context) => {
     let lastError: Type | undefined;
     for (const overload of overloads) {
-      if (overload.argCount === types.length) {
-        // eslint-disable-next-line no-await-in-loop
-        const result = await callBuiltinFunctor(
-          context,
-          fName,
-          types,
-          values,
-          overload
-        );
-        if (result.errorCause != null) {
-          return result;
-        }
-        lastError = result;
+      // eslint-disable-next-line no-await-in-loop
+      const result = await context.callBuiltinFunctor(
+        context,
+        fName,
+        types,
+        values,
+        overload
+      );
+      // the first to not have an errorCause is the one we want
+      if (result.errorCause == null) {
+        return result;
       }
+      lastError = selectMostSpecificErrorForTypes(lastError, result, types);
     }
     if (!lastError) {
-      throw new Error(
-        `panic: could not find overload for ${fName}(${getArgTypeKey(types)})`
+      return buildType.impossible(
+        InferError.badOverloadedBuiltinCall(fName, types)
       );
     }
     return lastError;
@@ -45,18 +69,15 @@ export const overloadBuiltin = (
     let selectedOverload: FullBuiltinSpec | undefined;
     let returnType: Type | undefined;
     for (const overload of overloads) {
-      if (overload.argCount !== argTypes.length) {
-        continue;
-      }
       // eslint-disable-next-line no-await-in-loop
-      returnType = await callBuiltinFunctor(
+      returnType = await utils.callBuiltinFunctor(
         utils,
         fName,
         argTypes,
         valueNodes,
         overload
       );
-      if (returnType.errorCause != null) {
+      if (returnType.errorCause == null) {
         selectedOverload = overload;
         break;
       }
@@ -69,7 +90,7 @@ export const overloadBuiltin = (
       );
     }
 
-    return callBuiltin(
+    return utils.callBuiltin(
       utils,
       fName,
       values,
@@ -106,7 +127,11 @@ export const getOverloadedTypeFromValue = (
   }
 };
 export const getOverloadedTypeFromType = (t: Type): OverloadTypeName | null => {
-  if (t.type != null) {
+  if (t.cellType != null) {
+    return `column<${getOverloadedTypeFromType(t.cellType)}>`;
+  } else if (t.rowCellTypes != null) {
+    return `row`;
+  } else if (t.type != null) {
     return t.type;
   } else if (t.date != null) {
     return 'date';
@@ -117,13 +142,7 @@ export const getOverloadedTypeFromType = (t: Type): OverloadTypeName | null => {
   }
 };
 
-export type OverloadTypeName =
-  | 'number'
-  | 'string'
-  | 'boolean'
-  | 'unit'
-  | 'date'
-  | 'range';
+export type OverloadTypeName = string;
 
 // for string Maps
 const argTypesKey = (types: (OverloadTypeName | null)[]) => types.join(';');
