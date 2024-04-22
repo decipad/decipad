@@ -43,7 +43,6 @@ const clientForEvent = new WeakMap<APIGatewayProxyEventV2, MyAnalyticsClient>();
 
 const analyticsSettings = (): AnalyticsSettings => ({
   writeKey: secretKey,
-  host: 'https://events.eu1.segmentapis.com',
   maxEventsInBatch: 1,
   maxRetries: 1,
 });
