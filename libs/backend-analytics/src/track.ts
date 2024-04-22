@@ -25,11 +25,17 @@ export const track = (
       // eslint-disable-next-line no-console
       console.log('analytics tracking', consumeEvent);
       client.track(consumeEvent, async (err) => {
+        // eslint-disable-next-line no-console
+        console.log('analytics tracking called back');
         if (err) {
           // eslint-disable-next-line no-console
           console.error('Error tracking event', err);
           await captureException(err as Error);
         }
+        // we must wait for client flush to ensure the event gets sent to provider before the request ends
+        await client.flush();
+        // eslint-disable-next-line no-console
+        console.log('analytics tracking flushed');
         resolve();
       });
     } else {
