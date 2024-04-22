@@ -477,6 +477,8 @@ type SubscriptionPlan {
   credits: Int
   queries: Int
   seats: Int
+  editors: Int
+  readers: Int
   storage: Int
   description: String
   price: Int
@@ -561,6 +563,8 @@ type RoleInvitation {
 
 type RoleAccess {
   roleId: ID!
+  resourceId: ID
+
   role: Role!
   permission: PermissionType!
   canComment: Boolean!
@@ -771,6 +775,8 @@ input UserInput {
 type UserAccess {
   # Helps with resolvers
   userId: ID
+  resourceId: ID
+
   user: User
   permission: PermissionType!
   canComment: Boolean!
@@ -893,6 +899,8 @@ type WorkspaceSubscription {
   status: SubscriptionStatus
   workspace: Workspace
   seats: Int
+  editors: Int
+  readers: Int
   credits: Int
   queries: Int
   storage: Int

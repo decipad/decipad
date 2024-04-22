@@ -78,6 +78,8 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
         const { id, metadata, unit_amount, currency } = p;
         const {
           seats,
+          readers,
+          editors,
           credits,
           queries,
           description,
@@ -94,6 +96,8 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
           // eslint-disable-next-line camelcase
           price: unit_amount ?? 0,
           seats: Number(seats) || 0,
+          editors: Number(editors) || 0,
+          readers: Number(readers) || 0,
           credits: Number(credits) || 0,
           queries: Number(queries) || 0,
           description,
@@ -113,7 +117,7 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
         seats: 1,
         queries: limits().maxQueries.free,
         description:
-          'The perfect starting point. All the good data modeling stuff, no fluff.',
+          'The perfect starting point. All our unique modeling features, free forever.',
       });
 
       return allPlans;

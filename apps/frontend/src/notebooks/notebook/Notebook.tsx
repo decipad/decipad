@@ -6,15 +6,15 @@ import {
 import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useFinishOnboarding,
-  useGetNotebookAnnotationsQuery,
   useGetNotebookMetaQuery,
 } from '@decipad/graphql-client';
+import type { AnnotationArray } from '@decipad/react-contexts';
 import {
   ComputerContextProvider,
   ControllerProvider,
   EditorChangeContextProvider,
   useAiCreditsStore,
-  AnnotationsContext,
+  AnnotationsProvider,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
@@ -26,12 +26,14 @@ import {
   useSetCssVarWidth,
 } from '@decipad/ui';
 import type { FC } from 'react';
-import { Suspense, createContext, useState, useEffect, useRef } from 'react';
+import { Suspense, useState, useEffect, useMemo } from 'react';
 import { Subject } from 'rxjs';
 import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
 import { useScenarioNavigate } from './hooks/useScenarioNavigate';
+import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
+import { ClientEventsContext } from '@decipad/client-events';
 
 /**
  * Entire Application Wrapper.
@@ -79,41 +81,17 @@ export const Notebook: FC = () => {
     notebookId,
     docsync,
   };
-  const [annotations, refetch] = useGetNotebookAnnotationsQuery({
-    variables: {
-      notebookId,
-    },
-  });
 
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    if (!docsync || docsync.isReadOnly) {
-      return;
-    }
-    refetch({
-      requestPolicy: 'network-only',
-      variables: {
-        notebookId,
-      },
-    });
-    clearInterval(intervalRef.current ?? undefined);
-    intervalRef.current = setInterval(() => {
-      refetch({
-        requestPolicy: 'network-only',
-        variables: {
-          notebookId,
-        },
-      });
-    }, 5000);
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [refetch, notebookId, docsync]);
+  const canDeleteComments = useMemo(() => {
+    return notebookMetadaData?.getPadById?.myPermissionType === 'ADMIN';
+  }, [notebookMetadaData?.getPadById?.myPermissionType]);
 
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
+  const [annotations, setAnnotations] = useState<AnnotationArray | undefined>(
+    undefined
+  );
+
+  const editorClientEvents = useEditorClientEvents(notebookId);
 
   if (error) {
     return getNotebookError(error);
@@ -121,17 +99,18 @@ export const Notebook: FC = () => {
 
   return (
     <EditorChangeContextProvider changeSubject={changeSubject}>
-      <DocsyncEditorProvider.Provider value={docsync} key={notebookId}>
-        <ControllerProvider.Provider value={docsync}>
+      <ControllerProvider.Provider value={docsync}>
+        <ClientEventsContext.Provider value={editorClientEvents}>
           <ComputerContextProvider computer={computer}>
-            <AnnotationsContext.Provider
+            <AnnotationsProvider
               value={{
-                annotations:
-                  annotations.data?.getAnnotationsByPadId || undefined,
+                annotations,
+                setAnnotations,
                 articleRef,
                 scenarioId: scenarioId || null,
                 expandedBlockId,
                 setExpandedBlockId,
+                canDeleteComments,
               }}
             >
               <NotebookPage
@@ -176,19 +155,15 @@ export const Notebook: FC = () => {
                   />
                 )}
               </Suspense>
-            </AnnotationsContext.Provider>
+            </AnnotationsProvider>
           </ComputerContextProvider>
-        </ControllerProvider.Provider>
-      </DocsyncEditorProvider.Provider>
+        </ClientEventsContext.Provider>
+      </ControllerProvider.Provider>
     </EditorChangeContextProvider>
   );
 };
 
 export default Notebook;
-
-const DocsyncEditorProvider = createContext<DocSyncEditor | undefined>(
-  undefined
-);
 
 export function getNotebookError(error: Error | undefined): JSX.Element | null {
   if (error) {
