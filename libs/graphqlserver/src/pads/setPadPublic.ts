@@ -86,7 +86,7 @@ export const setPadPublic: MutationResolvers['setPadPublic'] = async (
             ? 'Private URL'
             : publishState === 'PUBLICLY_HIGHLIGHTED'
             ? 'Public URL'
-            : undefined,
+            : 'Unpublished',
       },
     },
     context
