@@ -16,19 +16,21 @@ const ClientEventsAnalytics: FC<PropsWithChildren> = ({ children }) => {
         if ('segmentEvent' in clientEvent) {
           console.log('segmentEvent', clientEvent.segmentEvent);
           const { segmentEvent } = clientEvent;
-          switch (segmentEvent.type) {
-            case 'page': {
-              await analytics.page(segmentEvent.category);
-              break;
-            }
-            case 'action': {
-              await analytics.track(segmentEvent.action, segmentEvent.props);
+          if (segmentEvent) {
+            switch (segmentEvent.type) {
+              case 'page': {
+                await analytics.page(segmentEvent.category);
+                break;
+              }
+              case 'action': {
+                await analytics.track(segmentEvent.action, segmentEvent.props);
+              }
             }
           }
         }
       });
 
-      if ('gaEvent' in clientEvent) {
+      if (clientEvent.gaEvent) {
         const ReactGA = await import('react-ga');
         ReactGA.initialize(env.VITE_GOOGLE_ANALYTICS_ID);
         ReactGA.event(clientEvent.gaEvent);

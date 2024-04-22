@@ -27,8 +27,7 @@ export const getAnalytics = async (): Promise<Analytics | undefined> => {
     console.log('NOT LOGGED IN');
     return undefined;
   }
-  const writeKey =
-    env.VITE_ANALYTICS_WRITE_KEY ?? 'A3CvU3XTuGfruIIrvzJdnOp9cHvKNN3Y';
+  const writeKey = env.VITE_ANALYTICS_WRITE_KEY;
   if (writeKey) {
     try {
       globalAnalytics = (await AnalyticsBrowser.load({ writeKey }))?.[0];
