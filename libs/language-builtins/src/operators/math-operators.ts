@@ -16,6 +16,8 @@ import { coherceToFraction } from '../utils/coherceToFraction';
 import { binopFunctor } from '../utils/binopFunctor';
 import { add } from './add';
 import { subtract } from './subtract';
+import { overloadBuiltin } from '../overloadBuiltin';
+import { binopBuiltin } from '../utils/binopBuiltin';
 
 const removeUnit = produce((t: Type) => {
   if (t.type === 'number') t.unit = null;
@@ -379,15 +381,21 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     operatorKind: 'prefix',
   },
   '*': {
-    argCount: 2,
-    fn: ([a, b]) => getInstanceof(a, DeciNumber).mul(b),
-    functor: async ([a, b]) =>
-      Type.combine(
-        a.isScalar('number'),
-        b.isScalar('number'),
-        (await a.sharePercentage(b)).multiplyUnit(b.unit)
-      ),
-    operatorKind: 'infix',
+    ...overloadBuiltin(
+      '*',
+      2,
+      binopBuiltin({
+        primitiveEval: (n1, n2) =>
+          coherceToFraction(n1).mul(coherceToFraction(n2)),
+        primitiveFunctor: async ([a, b]) =>
+          Type.combine(
+            a.isScalar('number'),
+            b.isScalar('number'),
+            (await a.sharePercentage(b)).multiplyUnit(b.unit)
+          ),
+      }),
+      'infix'
+    ),
     toMathML: ([a, b]) => `${a}<mo>*</mo>${b}`,
   },
   // this is added when we use implicit multiplication instead of '*'

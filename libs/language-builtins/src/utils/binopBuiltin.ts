@@ -1,45 +1,39 @@
 // eslint-disable-next-line no-restricted-imports
-import type { Result } from '@decipad/language-types';
+import type { Result, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import {
-  Type,
   Value,
   buildType,
   getResultGenerator,
   serializeType,
 } from '@decipad/language-types';
 import type DeciNumber from '@decipad/number';
+import type { PromiseOrType } from '@decipad/utils';
 import type { Evaluator, FullBuiltinSpec, Functor } from '../interfaces';
 import { reverseFunctor } from './reverseFunctor';
 import { reverseEvaluator } from './reverseEvaluator';
 
-export type BinopPrimitive = (
+export type BinopPrimitiveEval = (
   n1: Result.OneResult,
   n2: Result.OneResult,
   types: Type[]
-) => Promise<DeciNumber | boolean | string>;
+) => PromiseOrType<DeciNumber | boolean | string>;
 
 interface BinopNumericBuiltinProps {
-  primitive: BinopPrimitive;
-  scalarType: 'number' | 'string' | 'boolean';
+  primitiveEval: BinopPrimitiveEval;
+  primitiveFunctor: Functor;
 }
 
 export const binopBuiltin = ({
-  primitive,
-  scalarType,
+  primitiveFunctor,
+  primitiveEval,
 }: BinopNumericBuiltinProps): FullBuiltinSpec[] => {
-  const unbalancedFunctor: Functor = async ([a, b]) => {
+  const unbalancedFunctor: Functor = async ([a, b], ...rest) => {
     // here the first arg is a column and the second is a number
-    return (
-      await Type.combine(
-        (
-          await (await (await a.isColumn()).reduced()).isScalar(scalarType)
-        ).sameAs(b),
-        b.isScalar('number')
-      )
-    ).mapType((t) => {
-      return buildType.column(t);
-    });
+    const newTypes = [await (await a.isColumn()).reduced(), b];
+    return (await primitiveFunctor(newTypes, ...rest)).mapType((t) =>
+      buildType.column(t)
+    );
   };
 
   const unbalancedValues: Evaluator = async ([a, b], [aType, bType]) => {
@@ -51,19 +45,16 @@ export const binopBuiltin = ({
     return new Value.FMappedColumn(
       getResultGenerator(await colA.getData()),
       serializedResultType,
-      async (value) => primitive(value, bValue, types)
+      async (value) => primitiveEval(value, bValue, types)
     );
   };
-
-  const binopFunctor = async ([a, b]: Type[]) =>
-    Type.combine(a.isScalar(scalarType), b.sameAs(a));
 
   const applyValues = async (
     [n1, n2]: Value.Value[],
     types: Type[]
   ): Promise<Value.Value> =>
     Value.Scalar.fromValue(
-      await primitive(await n1.getData(), await n2.getData(), types)
+      await primitiveEval(await n1.getData(), await n2.getData(), types)
     );
 
   return [
@@ -85,7 +76,7 @@ export const binopBuiltin = ({
       argCount: 2,
       argCardinalities: [[1, 1]],
       fnValues: applyValues,
-      functor: binopFunctor,
+      functor: primitiveFunctor,
     },
   ];
 };

@@ -8,6 +8,7 @@ import { secondArgIsPercentage } from '../utils/secondArgIsPercentage';
 import { dateOverloads } from '../dateOverloads';
 import type { FullBuiltinSpec } from '../interfaces';
 import { binopBuiltin } from '../utils/binopBuiltin';
+import { binopFunctor } from '../utils/binopFunctor';
 
 const subtractPrimitive = async (
   n1: Result.OneResult,
@@ -26,8 +27,8 @@ export const subtract: FullBuiltinSpec = overloadBuiltin(
   2,
   [
     ...binopBuiltin({
-      primitive: subtractPrimitive,
-      scalarType: 'number',
+      primitiveEval: subtractPrimitive,
+      primitiveFunctor: binopFunctor,
     }),
     ...dateOverloads['-'],
   ],

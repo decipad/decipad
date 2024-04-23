@@ -10,6 +10,7 @@ import { coherceToFraction } from '../utils/coherceToFraction';
 import { secondArgIsPercentage } from '../utils/secondArgIsPercentage';
 import type { FullBuiltinSpec } from '../interfaces';
 import { binopBuiltin } from '../utils/binopBuiltin';
+import { binopFunctor } from '../utils/binopFunctor';
 
 const addPrimitive = async (
   n1: Result.OneResult,
@@ -28,8 +29,8 @@ export const add: FullBuiltinSpec = overloadBuiltin(
   2,
   [
     ...binopBuiltin({
-      primitive: addPrimitive,
-      scalarType: 'number',
+      primitiveEval: addPrimitive,
+      primitiveFunctor: binopFunctor,
     }),
     {
       argCount: 2,
@@ -45,5 +46,3 @@ export const add: FullBuiltinSpec = overloadBuiltin(
   ],
   'infix'
 );
-
-console.log(add);
