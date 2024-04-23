@@ -41,18 +41,27 @@ export const add = overloadBuiltin(
   2,
   [
     {
+      // Optimized version of add to add column to number
       argCount: 2,
       argCardinalities: [2, 1],
       noAutoconvert: true,
-      functor: async ([a, b]) =>
-        (
+      functor: async ([a, b]) => {
+        console.log('Here 2');
+        return (
           await Type.combine(
-            (await (await a.isColumn()).reduced()).isScalar('number'),
+            (
+              await (await (await a.isColumn()).reduced()).isScalar('number')
+            ).sameAs(b),
             b.isScalar('number')
           )
-        ).mapType((t) => buildType.column(t)),
+        ).mapType((t) => {
+          console.log('HERE 1');
+          return buildType.column(t);
+        });
+      },
       fnValues: async ([a, b], [aType, bType]) => {
         const colA = Value.getColumnLike(a);
+        console.log('ColA', colA);
         const types = [await aType.reduced(), bType];
         const serializedResultType = serializeType(bType);
         const bValue = await b.getData();
