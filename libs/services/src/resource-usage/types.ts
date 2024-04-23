@@ -1,4 +1,4 @@
-import { AiSubtypes } from '@decipad/backendtypes';
+import type { AiSubtypes } from '@decipad/backendtypes';
 
 export interface WithReset {
   reset: (workspaceId: string) => Promise<void>;
