@@ -81,7 +81,7 @@ export interface WithScenarios {
   scenarios: {
     [key: string]: {
       name: string;
-      suggestions: { [key: string]: string[] };
+      suggestions: { [key: string]: string };
     };
   };
   createScenario: (id: string, name?: string) => void;

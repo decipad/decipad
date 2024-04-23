@@ -240,7 +240,7 @@ export class EditorController implements RootEditorController {
 
   // TEditor methods
   public get children(): NotebookValue {
-    return [
+    const children: NotebookValue = [
       this.titleEditor.children[0] as TitleElement,
       ...this.tabEditors.map(
         (subEditor): TabElement => ({
@@ -253,6 +253,7 @@ export class EditorController implements RootEditorController {
         })
       ),
     ];
+    return children;
   }
 
   public get selection(): TSelection {

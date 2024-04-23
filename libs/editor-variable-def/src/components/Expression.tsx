@@ -14,6 +14,7 @@ import { formatError } from '@decipad/format';
 import { docs } from '@decipad/routing';
 import { useDelayedTrue } from '@decipad/react-utils';
 import { ClientEventsContext } from '@decipad/client-events';
+import { useVariableEditorContext } from './VariableEditorContext';
 
 const getPlaceHolder = (type: SerializedType | undefined) => {
   if (!type) return '100$';
@@ -109,6 +110,8 @@ export const Expression: PlateComponent = ({
       }
     }
   }, [focused, isReadOnly, nodeText, parent, userEvents]);
+  const { scenarioExpression, setScenarioExpression } =
+    useVariableEditorContext();
 
   return (
     <div {...attributes}>
@@ -116,6 +119,8 @@ export const Expression: PlateComponent = ({
         type={result?.type}
         error={error}
         focused={focused}
+        scenarioExpression={scenarioExpression}
+        setScenarioExpression={setScenarioExpression}
         placeholder={
           getNodeString(element)
             ? ''

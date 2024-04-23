@@ -1,10 +1,15 @@
 import * as Y from 'yjs';
 import {
+  ELEMENT_TAB,
+  ELEMENT_VARIABLE_DEF,
   MinimalRootEditor,
-  MyElement,
+  MyTabEditor,
+  NotebookValue,
+  TabElement,
+  TitleElement,
+  VariableExpressionElement,
   WithScenarios,
 } from '@decipad/editor-types';
-import { findNode, setNodes } from '@udecode/plate-common';
 import { z } from 'zod';
 
 const scenarioSchema = z.object({
@@ -36,11 +41,131 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     },
   });
 
+  const _apply = editor.apply;
+  type Apply = typeof editor.apply;
+
+  editor.apply = ((op) => {
+    const searchParams = new URLSearchParams(window.location.search);
+
+    const scenarioId = searchParams.get('scenario');
+    if (!scenarioId) {
+      return _apply(op);
+    }
+
+    // Use the "scenario" value as needed
+    const scenario = scenarios.get(scenarioId);
+    if (!scenario) {
+      return _apply(op);
+    }
+    if (op.type === 'insert_text' || op.type === 'remove_text') {
+      let defNode: any;
+      let node: any = editor;
+      let path = [...op.path];
+      let relativePath: number[];
+      let offset: number;
+      while (path.length > 0) {
+        offset = path.shift() as number;
+        node = node.children[offset];
+        if (node.type === 'def') {
+          defNode = node;
+          relativePath = [...path];
+        }
+      }
+      if (!defNode) {
+        return _apply(op);
+      }
+      const text = node?.text;
+      if (text === undefined) return _apply(op);
+
+      let newText: string;
+      switch (op.type) {
+        case 'insert_text': {
+          newText = text.slice(0, op.offset) + op.text + text.slice(op.offset);
+          break;
+        }
+        case 'remove_text': {
+          newText =
+            text.slice(0, op.offset) + text.slice(op.offset + op.text.length);
+          break;
+        }
+      }
+
+      while (path.length > 0) {
+        offset = path.shift() as number;
+        node = node.children[offset];
+        if (node.type === 'def') {
+          defNode = node;
+          relativePath = [...path];
+        }
+      }
+
+      scenario.get('suggestions').set(defNode.id, newText);
+
+      setTimeout(() => {
+        console.log('firstScenario', scenarios.toJSON());
+      }, 500);
+    }
+    return _apply(op);
+  }) as Apply;
+
+  // Object.defineProperty(editor, 'children', {
+  //   get() {
+  //     const scenarioId = new URLSearchParams(window.location.search).get(
+  //       'scenario'
+  //     );
+
+  //     const scenarioSuggestions = scenarios
+  //       .get(scenarioId)
+  //       ?.get('suggestions') as Y.Map<string> | undefined;
+
+  //     const children: NotebookValue = [
+  //       this.titleEditor.children[0] as TitleElement,
+  //       ...(this.tabEditors as MyTabEditor[]).map((subEditor): TabElement => {
+  //         const subEditorChildren = subEditor.children.map((el) => {
+  //           if (el.type !== ELEMENT_VARIABLE_DEF) {
+  //             return el;
+  //           }
+  //           if (el.variant !== 'expression') {
+  //             return el;
+  //           }
+  //           const hasSuggestion = scenarioSuggestions?.has(el.id);
+
+  //           const newVal = hasSuggestion
+  //             ? (scenarioSuggestions!.get(el.id) as string)
+  //             : '';
+  //           const newEl: VariableExpressionElement = {
+  //             ...el,
+  //             children: [
+  //               el.children[0],
+  //               {
+  //                 ...el.children[1],
+  //                 children: [{ text: newVal }],
+  //               },
+  //             ],
+  //           };
+
+  //           return newEl;
+  //         });
+  //         return {
+  //           type: ELEMENT_TAB,
+  //           id: subEditor.id,
+  //           children: subEditorChildren,
+  //           name: subEditor.tabName,
+  //           ...(subEditor.icon != null && { icon: subEditor.icon }),
+  //           ...(subEditor.isHidden != null && { isHidden: subEditor.isHidden }),
+  //         };
+  //       }),
+  //     ];
+  //     return children;
+  //   },
+  // });
+
   editor.setSuggestion = function setSuggestion(
     scenarioId: string,
     suggestionId: string,
     value: string
   ) {
+    console.log('setting suggestion', scenarioId, suggestionId, value);
     const scenario = z.instanceof(Y.Map).parse(scenarios.get(scenarioId));
     const suggestion = z.instanceof(Y.Map).parse(scenario.get('suggestions'));
     suggestion.set(suggestionId, value);
@@ -57,23 +182,13 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     editor.onChange();
   };
 
-  editor.applySuggestion = function applySuggestion(
-    id: string,
-    value: string[]
-  ) {
-    const entry = findNode<MyElement>(editor as any, { match: { id } });
-    if (entry) {
-      const [, path] = entry;
-      setNodes(editor as any, { children: value }, { at: path });
-    }
-  };
-
   editor.observeScenarios = function observeScenario(callback: () => void) {
     observeCallback.push(callback);
     scenarios.observeDeep(callback);
   };
 
   editor.createScenario = function createScenario(id: string, name?: string) {
+    console.log('being called');
     const scenario = new Y.Map();
     let _name: string;
     if (name === undefined) {
@@ -93,6 +208,7 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     scenario.set('name', _name);
     scenario.set('suggestions', new Y.Map());
     scenarios.set(id, scenario);
+    console.log('scenarios', scenarios.toJSON());
     editor.onChange();
   };
 

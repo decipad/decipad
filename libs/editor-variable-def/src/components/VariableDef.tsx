@@ -23,15 +23,17 @@ import {
 } from '@decipad/editor-utils';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
+  ControllerProvider,
   useEditorStylesContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { VariableEditor } from '@decipad/ui';
-import { findNodePath, getNodeString } from '@udecode/plate-common';
+import { findNodePath, getNode, getNodeString } from '@udecode/plate-common';
 import type { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { useCallback, useContext } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { useTurnIntoProps } from '../utils/useTurnIntoProps';
 import { VariableEditorContextProvider } from './VariableEditorContext';
+import { useScenarioNavigate } from './Slider';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -39,6 +41,19 @@ export const VariableDef: PlateComponent = ({
   children,
 }) => {
   assertElementType(element, ELEMENT_VARIABLE_DEF);
+  const [scenarioId] = useScenarioNavigate();
+  const controller = useContext(ControllerProvider);
+
+  const [scenario, setScenario] = useState<any>(undefined);
+  useEffect(() => {
+    if (!controller) return;
+
+    setScenario(scenarioId ? controller.scenarios[scenarioId] : undefined);
+    controller.observeScenarios(() => {
+      setScenario(scenarioId ? controller.scenarios[scenarioId] : undefined);
+    });
+  }, [controller, scenarioId, setScenario]);
+  const scenarioExpression = scenario?.suggestions[element.id];
 
   const editor = useMyEditorRef();
   const readOnly = useIsEditorReadOnly();
@@ -126,15 +141,22 @@ export const VariableDef: PlateComponent = ({
   const onChangeValue = useCallback(
     (value: string | undefined) => {
       const textPath = findNodePath(editor, secondChild);
+      console.log(scenario, scenarioId, value != null);
+      if (scenario && scenarioId && value != null) {
+        console.log('setting suggestion');
+        controller?.setSuggestion(scenarioId, element.id, value);
+        return;
+      }
+      console.log('textPath', textPath);
       if (textPath) {
+        console.log(value?.toString() ?? '');
         mutateText(editor, textPath)(value?.toString() ?? '');
       }
-
       if (element.variant === 'date') {
         editor.deselect();
       }
     },
-    [editor, element.variant, secondChild]
+    [editor, element.variant, secondChild, scenario, scenarioId, controller]
   );
 
   const isHorizontal = isDragAndDropHorizontal(false, editor, path);
@@ -166,6 +188,15 @@ export const VariableDef: PlateComponent = ({
       <VariableEditorContextProvider
         value={{
           color: color as AvailableSwatchColor,
+          scenarioExpression: scenarioId
+            ? scenarioExpression ?? getNodeString(element.children[1])
+            : undefined,
+          setScenarioExpression: (value: string) => {
+            if (scenario && scenarioId) {
+              console.log('setting suggestion');
+              controller?.setSuggestion(scenarioId, element.id, value);
+            }
+          },
         }}
       >
         <VariableEditor
@@ -186,7 +217,11 @@ export const VariableDef: PlateComponent = ({
           readOnly={readOnly}
           type={element.coerceToType ?? inferredType}
           onChangeType={onChangeType}
-          value={getNodeString(element.children[1])}
+          value={
+            scenarioId
+              ? scenarioExpression ?? getNodeString(element.children[1])
+              : getNodeString(element.children[1])
+          }
           onChangeValue={onChangeValue}
           smartSelection={
             element.variant === 'dropdown'

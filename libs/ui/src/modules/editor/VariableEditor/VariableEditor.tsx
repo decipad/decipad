@@ -213,7 +213,9 @@ export const VariableEditor = ({
         <div contentEditable={false} css={toggleWrapperStyles}>
           <Toggle
             active={value === 'true'}
-            onChange={(newValue) => onChangeValue(newValue ? 'true' : 'false')}
+            onChange={(newValue) => {
+              onChangeValue(newValue ? 'true' : 'false');
+            }}
           />
 
           <span css={p24Medium}>{value === 'true' ? 'true' : 'false'}</span>
@@ -280,7 +282,6 @@ export const VariableEditor = ({
             )}
           </>
         </div>
-
         {editor}
       </div>
     </div>

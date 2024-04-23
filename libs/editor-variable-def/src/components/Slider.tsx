@@ -15,7 +15,10 @@ import {
   isElementOfType,
   mutateText,
 } from '@decipad/editor-utils';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import {
+  ControllerProvider,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
 import { Slider as UISlider } from '@decipad/ui';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useVariableEditorContext } from './VariableEditorContext';
@@ -23,6 +26,32 @@ import assert from 'assert';
 import { parseNumberWithUnit } from '@decipad/computer';
 import { findNodePath, getNodeString } from '@udecode/plate-common';
 import { useParentNode } from '@decipad/editor-hooks';
+import { useNavigate } from 'react-router-dom';
+import { notebooks, useRouteParams } from '@decipad/routing';
+
+// TODO this is defined elsewhere in the project, find somewhere sensible to put it!
+export const useScenarioNavigate = () => {
+  const routeParams = useRouteParams(notebooks({}).notebook);
+  const selectedScenario = routeParams.scenario;
+  const nav = useNavigate();
+
+  const notebookNav = notebooks({}).notebook;
+  const go = useCallback(
+    (params: Partial<Parameters<typeof notebookNav>[0]>, replace = false) => {
+      nav(`${notebookNav({ ...routeParams, ...params }).$}`, { replace });
+    },
+    [nav, notebookNav, routeParams]
+  );
+
+  const setSelectedScenario = useCallback(
+    (scenarioId: string | undefined) => {
+      go({ scenario: scenarioId });
+    },
+    [go]
+  );
+
+  return [selectedScenario, setSelectedScenario] as const;
+};
 
 /**
  * Grabs the expression element from a slider.
@@ -59,8 +88,17 @@ function useOnSliderChange(
   const editor = useMyEditorRef();
   const path = findNodePath(editor, element);
   assert(path != null, 'path must always be defined');
+  const [scenarioId] = useScenarioNavigate();
+  const controller = useContext(ControllerProvider);
 
-  const expression = useSliderParentExpression(element);
+  const scenario = scenarioId ? controller?.scenarios[scenarioId] : undefined;
+  const scenarioExpression = scenario
+    ? scenario.suggestions[element.id]
+    : undefined;
+  const expressionElement = useSliderParentExpression(element);
+  const expression =
+    scenarioExpression ||
+    (expressionElement ? getNodeString(expressionElement) : undefined);
 
   // We keep an extra state, just so the feedback to the user
   // from dragging the slider is instant.
@@ -69,8 +107,9 @@ function useOnSliderChange(
 
   useEffect(() => {
     if (!syncValues || !expression) return;
-    const [value] = parseNumberWithUnit(getNodeString(expression)) ?? [];
+    const [value] = parseNumberWithUnit(expression) ?? [];
 
+    // TODO update scenario value if we're in a scenario
     if (sliderValue !== value) {
       setSliderValue(value ?? 0);
     }
@@ -85,10 +124,8 @@ function useOnSliderChange(
       const expressionPath = [...path];
       expressionPath[expressionPath.length - 1] = 1;
 
-      const expressionValue = getNodeString(expression);
-
       const values = parseNumberWithUnit(
-        expressionValue.length === 0 ? '0' : expressionValue
+        expression.length === 0 ? '0' : expression
       );
 
       if (values == null) {
@@ -104,10 +141,12 @@ function useOnSliderChange(
 
       setSliderValue(newValue);
 
-      mutateText(
-        editor,
-        expressionPath
-      )(`${prefix}${newValue}${rest ?? expression ?? ''}`);
+      const newText = `${prefix}${newValue}${rest ?? expression ?? ''}`;
+      if (scenario && scenarioId) {
+        controller?.setSuggestion(scenarioId, element.id, newText);
+      } else {
+        mutateText(editor, expressionPath)(newText);
+      }
     },
     [editor, expression, path]
   );
