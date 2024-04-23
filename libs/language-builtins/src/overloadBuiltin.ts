@@ -20,6 +20,13 @@ const selectMostSpecificErrorForTypes = (
     return errorType;
   }
   const selectableErrorTypes = [previousErrorType, errorType];
+  const errorsWithNonGenericErrorType = selectableErrorTypes.filter(
+    (err) =>
+      isErrorType(err) && err.errorCause.spec.errType !== 'expected-but-got'
+  );
+  if (errorsWithNonGenericErrorType.length === 1) {
+    return errorsWithNonGenericErrorType[0];
+  }
   if (argTypes.some(isDateType)) {
     return (
       selectableErrorTypes.find(
@@ -29,12 +36,15 @@ const selectMostSpecificErrorForTypes = (
       ) ?? errorType
     );
   }
+  return errorType;
 };
+
+export type OverloadSpec = Omit<FullBuiltinSpec, 'fn' | 'fnValues'>;
 
 export const overloadBuiltin = (
   fName: string,
   argCount: number | number[],
-  overloads: FullBuiltinSpec[],
+  overloads: OverloadSpec[],
   operatorKind?: 'prefix' | 'infix'
 ): FullBuiltinSpec => {
   const functor: Functor = async (types, values, context) => {
@@ -54,12 +64,11 @@ export const overloadBuiltin = (
       }
       lastError = selectMostSpecificErrorForTypes(lastError, result, types);
     }
-    if (!lastError) {
-      return buildType.impossible(
-        InferError.badOverloadedBuiltinCall(fName, types)
-      );
-    }
-    return lastError;
+    return selectMostSpecificErrorForTypes(
+      lastError,
+      buildType.impossible(InferError.badOverloadedBuiltinCall(fName, types)),
+      types
+    );
   };
 
   const fnValues: Evaluator = async (values, argTypes, utils, valueNodes) => {
