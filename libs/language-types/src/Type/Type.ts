@@ -430,3 +430,7 @@ export const isFunctionType = (t: Type): t is Type & { functionness: true } => {
 export const isPendingType = (t: Type): t is Type & { pending: true } => {
   return t.pending;
 };
+
+export const isNumberType = (t: Type): t is Type & { type: 'number' } => {
+  return t.type === 'number';
+};

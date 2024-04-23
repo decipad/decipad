@@ -7,6 +7,7 @@ import {
   buildType,
   isDateType,
   isErrorType,
+  isNumberType,
   type Type,
 } from '@decipad/language-types';
 import type { FullBuiltinSpec, Functor, Evaluator } from './interfaces';
@@ -33,6 +34,16 @@ const selectMostSpecificErrorForTypes = (
         (err) =>
           isErrorType(err) &&
           err.errorCause.spec.errType === 'mismatched-specificity'
+      ) ?? errorType
+    );
+  }
+  if (argTypes.some(isNumberType)) {
+    return (
+      selectableErrorTypes.find(
+        (err) =>
+          isErrorType(err) &&
+          (err.errorCause.spec.errType === 'cannot-convert-between-units' ||
+            err.errorCause.spec.errType === 'cannot-convert-to-unit')
       ) ?? errorType
     );
   }
