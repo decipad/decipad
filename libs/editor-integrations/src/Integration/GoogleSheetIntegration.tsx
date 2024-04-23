@@ -17,7 +17,6 @@ export const GoogleSheetIntegration: React.FC<
 
   const importResult = useCallback(
     async (rawResult: string | undefined): Promise<void> => {
-      debugger;
       const googleSheetImport = await tryImport(
         {
           provider: 'gsheets',

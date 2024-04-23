@@ -87,7 +87,7 @@ function useBeforeCreateConnection(): UseBeforeCreateConnectionReturn {
         const data = res.data?.createExternalDataLink;
         assertDefined(data);
 
-        const url = `${window.location.origin}/api/externaldatasources/${gsheet.ExternalDataId}/data?externalDataLinkId=${data.id}`;
+        const url = `${window.location.origin}/api/externaldatasources/${gsheet.ExternalDataId}/data`;
 
         gsheet.Set({ ExternalDataLink: url });
       }
