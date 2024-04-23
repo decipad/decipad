@@ -1,12 +1,10 @@
 // eslint-disable-next-line no-restricted-imports
-import {
-  Value,
-  buildType,
-  materializeOneResult,
-} from '@decipad/language-types';
+import type { Result } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { Value, buildType } from '@decipad/language-types';
 import { callBuiltin } from './callBuiltin';
 import { makeContext } from './utils/testUtils';
-import { slice } from '@decipad/generator-utils';
+import { all, slice } from '@decipad/generator-utils';
 import DeciNumber, { N } from '@decipad/number';
 import { getInstanceof } from '@decipad/utils';
 
@@ -29,6 +27,8 @@ describe('callBuiltin performance', () => {
   // eslint-disable-next-line jest/expect-expect
   test('add a number unitless column to a number', async () => {
     const count = 10_000;
+    const pageSize = 20;
+
     const args = [
       Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
         kind: 'number',
@@ -55,8 +55,14 @@ describe('callBuiltin performance', () => {
     );
     console.log('Materializing...');
     expect(typeof resultValue).toBe('function');
+
+    // test speed of partial materialization
+    const from = Math.round(count / 2);
+    const to = from + pageSize;
     start = Date.now();
-    const materializedResult = await materializeOneResult(resultValue);
+    const materializedResult = await all(
+      (resultValue as Result.ResultGenerator)(from, to)
+    );
     end = Date.now();
     const elapsed2 = end - start;
     console.log(
@@ -65,11 +71,11 @@ describe('callBuiltin performance', () => {
       'cells per second'
     );
     expect(materializedResult).toBeInstanceOf(Array);
-    expect(materializedResult).toHaveLength(count);
+    expect(materializedResult).toHaveLength(pageSize);
     const materializedResultArray = getInstanceof(materializedResult, Array);
     materializedResultArray.forEach((value, index) => {
       const numberValue = getInstanceof(value, DeciNumber);
-      expect(numberValue.compare(N(index + 10))).toBe(0);
+      expect(numberValue.compare(N(index + from + 10))).toBe(0);
     });
   });
 });
