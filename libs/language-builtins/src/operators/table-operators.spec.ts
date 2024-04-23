@@ -18,38 +18,40 @@ setupDeciNumberSnapshotSerializer();
 describe('table operators', () => {
   it('concatenates tables', async () => {
     expect(
-      await (
-        await (miscOperators.concat as FullBuiltinSpec).fnValuesNoAutomap?.(
-          [
-            Value.Table.fromNamedColumns(
-              [
-                Value.fromJS([1, 2, 3]),
-                Value.fromJS(['Hello', 'World', 'Sup']),
-              ],
-              ['Numbers', 'Strings']
-            ),
+      await materializeOneResult(
+        await (
+          await (miscOperators.concat as FullBuiltinSpec).fnValuesNoAutomap?.(
+            [
+              Value.Table.fromNamedColumns(
+                [
+                  Value.fromJS([1, 2, 3]),
+                  Value.fromJS(['Hello', 'World', 'Sup']),
+                ],
+                ['Numbers', 'Strings']
+              ),
 
-            Value.Table.fromNamedColumns(
-              [Value.fromJS([4]), Value.fromJS(['Mate'])],
-              ['Numbers', 'Strings']
-            ),
-          ],
-          [
-            t.table({
-              indexName: 'Numbers',
-              columnTypes: [t.number(), t.string()],
-              columnNames: ['Numbers', 'Strings'],
-            }),
-            t.table({
-              indexName: 'Numbers',
-              columnTypes: [t.number(), t.string()],
-              columnNames: ['Numbers', 'Strings'],
-            }),
-          ],
-          makeContext(),
-          []
-        )
-      )?.getData()
+              Value.Table.fromNamedColumns(
+                [Value.fromJS([4]), Value.fromJS(['Mate'])],
+                ['Numbers', 'Strings']
+              ),
+            ],
+            [
+              t.table({
+                indexName: 'Numbers',
+                columnTypes: [t.number(), t.string()],
+                columnNames: ['Numbers', 'Strings'],
+              }),
+              t.table({
+                indexName: 'Numbers',
+                columnTypes: [t.number(), t.string()],
+                columnNames: ['Numbers', 'Strings'],
+              }),
+            ],
+            makeContext(),
+            []
+          )
+        )?.getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
         Array [
@@ -110,16 +112,18 @@ describe('table operators', () => {
       columnNames: ['numbers', 'strings'],
     });
 
-    const result = (
-      await (miscOperators.concat as FullBuiltinSpec).fnValuesNoAutomap?.(
-        [t1, t2],
-        [t1Type, t2Type],
-        makeContext(),
-        []
-      )
-    )?.getData();
+    const result = await materializeOneResult(
+      (
+        await (miscOperators.concat as FullBuiltinSpec).fnValuesNoAutomap?.(
+          [t1, t2],
+          [t1Type, t2Type],
+          makeContext(),
+          []
+        )
+      )?.getData()
+    );
 
-    expect(await result).toMatchInlineSnapshot(`
+    expect(result).toMatchInlineSnapshot(`
       Array [
         Array [
           DeciNumber {

@@ -15,9 +15,9 @@ import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { type BuiltinSpec, type Functor } from '../interfaces';
 import { coherceToFraction } from '../utils/coherceToFraction';
-
-const binopFunctor = async ([a, b]: Type[]) =>
-  Type.combine(a.isScalar('number'), b.sameAs(a));
+import { secondArgIsPercentage } from '../utils/secondArgIsPercentage';
+import { binopFunctor } from '../utils/binopFunctor';
+import { add } from './add';
 
 const removeUnit = produce((t: Type) => {
   if (t.type === 'number') t.unit = null;
@@ -151,9 +151,6 @@ const stddev = async ([value]: Value.Value[]): Promise<Value.Value> => {
   }
   return Value.fromJS(acc.div(N(count)));
 };
-
-const secondArgIsPercentage = (types?: Type[]) =>
-  types?.[0].numberFormat == null && types?.[1].numberFormat === 'percentage';
 
 export const mathOperators: Record<string, BuiltinSpec> = {
   abs: {
@@ -369,46 +366,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     formulaGroup: 'Numbers',
   },
   '+': {
-    ...overloadBuiltin(
-      '+',
-      2,
-      [
-        {
-          argCount: 2,
-          argCardinalities: [1, 1],
-          noAutoconvert: true,
-          fnValues: async ([n1, n2], types) => {
-            if (secondArgIsPercentage(types)) {
-              return Value.Scalar.fromValue(
-                coherceToFraction(await n1.getData()).mul(
-                  coherceToFraction(await n2.getData()).add(ONE)
-                )
-              );
-            }
-
-            return Value.Scalar.fromValue(
-              coherceToFraction(await n1.getData()).add(
-                coherceToFraction(await n2.getData())
-              )
-            );
-          },
-          functor: binopFunctor,
-        },
-        {
-          argCount: 2,
-          argCardinalities: [1, 1],
-          noAutoconvert: true,
-          fnValues: async ([n1, n2]) =>
-            Value.Scalar.fromValue(
-              String(await n1.getData()) + String(await n2.getData())
-            ),
-          functor: async ([a, b]) =>
-            Type.combine(a.isScalar('string'), b.isScalar('string')),
-        },
-        ...dateOverloads['+'],
-      ],
-      'infix'
-    ),
+    ...add,
     toMathML: ([a, b]) => `<mo>(</mo>${a}<mo>+</mo>${b}<mo>)</mo>`,
   },
   '-': {
