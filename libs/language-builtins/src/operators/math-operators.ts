@@ -11,13 +11,11 @@ import {
   compare,
   buildType as t,
 } from '@decipad/language-types';
-import { overloadBuiltin } from '../overloadBuiltin';
-import { dateOverloads } from '../dateOverloads';
 import { type BuiltinSpec, type Functor } from '../interfaces';
 import { coherceToFraction } from '../utils/coherceToFraction';
-import { secondArgIsPercentage } from '../utils/secondArgIsPercentage';
 import { binopFunctor } from '../utils/binopFunctor';
 import { add } from './add';
+import { subtract } from './subtract';
 
 const removeUnit = produce((t: Type) => {
   if (t.type === 'number') t.unit = null;
@@ -370,34 +368,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     toMathML: ([a, b]) => `<mo>(</mo>${a}<mo>+</mo>${b}<mo>)</mo>`,
   },
   '-': {
-    ...overloadBuiltin(
-      '-',
-      2,
-      [
-        {
-          argCount: 2,
-          argCardinalities: [[1, 1]],
-          fnValues: async ([a, b], types) => {
-            if (secondArgIsPercentage(types)) {
-              return Value.Scalar.fromValue(
-                coherceToFraction(await a.getData()).mul(
-                  ONE.sub((await b.getData()) as DeciNumber)
-                )
-              );
-            }
-
-            return Value.Scalar.fromValue(
-              coherceToFraction(await a.getData()).sub(
-                (await b.getData()) as DeciNumber
-              )
-            );
-          },
-          functor: binopFunctor,
-        },
-        ...dateOverloads['-'],
-      ],
-      'infix'
-    ),
+    ...subtract,
     toMathML: ([a, b]) => `<mo>(</mo>${a}<mo>-</mo>${b}<mo>)</mo>`,
   },
   'unary-': {
