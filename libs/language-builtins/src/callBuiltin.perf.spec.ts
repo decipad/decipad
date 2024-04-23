@@ -35,13 +35,20 @@ describe('callBuiltin performance', () => {
     argTypes,
     builtInName,
   }: TestSpec): Promise<TestResult> => {
-    const nilCtx = makeContext();
+    console.log('Running test:', name);
     const returnType = buildType.column(buildType.number());
 
     // test speed ot calling the builtin
     let start = Date.now();
     const resultValue = await (
-      await callBuiltin(nilCtx, builtInName, args, argTypes, returnType, [])
+      await callBuiltin(
+        makeContext(),
+        builtInName,
+        args,
+        argTypes,
+        returnType,
+        []
+      )
     ).getData();
     let end = Date.now();
     const elapsed1 = end - start;
@@ -60,6 +67,8 @@ describe('callBuiltin performance', () => {
     const perf2 = Math.round((cellCount / elapsed2) * 1000);
     expect(materializedResult).toBeInstanceOf(Array);
     expect(materializedResult).toHaveLength(pageSize);
+
+    console.log('Finished test', name);
 
     return {
       name,
@@ -116,6 +125,11 @@ describe('callBuiltin performance', () => {
       expect(resultRange[1] - resultRange[0]).toBe(pageSize);
 
       console.log('+ Call performance:', perfCall, 'cells per second');
+      console.log(
+        '+ Materialize performance:',
+        perfMaterialize,
+        'cells per second'
+      );
       expect(perfCall).toBeGreaterThan(100_000);
       expect(materializedResult).toHaveLength(pageSize);
       materializedResult.forEach((value, index) => {
@@ -125,11 +139,6 @@ describe('callBuiltin performance', () => {
         ).toBe(0);
       });
 
-      console.log(
-        '+ Materialize performance:',
-        perfMaterialize,
-        'cells per second'
-      );
       expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
     });
 
@@ -161,6 +170,11 @@ describe('callBuiltin performance', () => {
       expect(resultRange[1] - resultRange[0]).toBe(pageSize);
 
       console.log('+ Call performance:', perfCall, 'cells per second');
+      console.log(
+        '+ Materialize performance:',
+        perfMaterialize,
+        'cells per second'
+      );
       expect(perfCall).toBeGreaterThan(100_000);
       expect(materializedResult).toHaveLength(pageSize);
       materializedResult.forEach((value, index) => {
@@ -170,11 +184,6 @@ describe('callBuiltin performance', () => {
         ).toBe(0);
       });
 
-      console.log(
-        '+ Materialize performance:',
-        perfMaterialize,
-        'cells per second'
-      );
       expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
     });
   });
@@ -208,6 +217,11 @@ describe('callBuiltin performance', () => {
       expect(resultRange[1] - resultRange[0]).toBe(pageSize);
 
       console.log('- Call performance:', perfCall, 'cells per second');
+      console.log(
+        '- Materialize performance:',
+        perfMaterialize,
+        'cells per second'
+      );
       expect(perfCall).toBeGreaterThan(100_000);
       expect(materializedResult).toHaveLength(pageSize);
       materializedResult.forEach((value, index) => {
@@ -217,11 +231,6 @@ describe('callBuiltin performance', () => {
         ).toBe(0);
       });
 
-      console.log(
-        '- Materialize performance:',
-        perfMaterialize,
-        'cells per second'
-      );
       expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
     });
 
@@ -253,20 +262,20 @@ describe('callBuiltin performance', () => {
       expect(resultRange[1] - resultRange[0]).toBe(pageSize);
 
       console.log('- Call performance:', perfCall, 'cells per second');
-      expect(perfCall).toBeGreaterThan(100_000);
-      expect(materializedResult).toHaveLength(pageSize);
-      materializedResult.forEach((value, index) => {
-        const numberValue = getInstanceof(value, DeciNumber);
-        expect(
-          numberValue.compare(N(index + resultRange[0], 3).sub(N(10)))
-        ).toBe(0);
-      });
-
       console.log(
         '- Materialize performance:',
         perfMaterialize,
         'cells per second'
       );
+      expect(perfCall).toBeGreaterThan(100_000);
+      expect(materializedResult).toHaveLength(pageSize);
+      materializedResult.forEach((value, index) => {
+        const numberValue = getInstanceof(value, DeciNumber);
+        expect(
+          numberValue.compare(N(10).sub(N(index + resultRange[0], 3)))
+        ).toBe(0);
+      });
+
       expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
     });
   });

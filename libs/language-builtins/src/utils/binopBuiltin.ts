@@ -21,22 +21,14 @@ export type BinopPrimitiveEval = (
 
 interface BinopNumericBuiltinProps {
   primitiveEval: BinopPrimitiveEval;
+  primitiveReverseEval: BinopPrimitiveEval;
   primitiveFunctor: Functor;
+  primitiveReverseFunctor: Functor;
 }
 
-export const binopBuiltin = ({
-  primitiveFunctor,
-  primitiveEval,
-}: BinopNumericBuiltinProps): FullBuiltinSpec[] => {
-  const unbalancedFunctor: Functor = async ([a, b], ...rest) => {
-    // here the first arg is a column and the second is a number
-    const newTypes = [await (await a.isColumn()).reduced(), b];
-    return (await primitiveFunctor(newTypes, ...rest)).mapType((t) =>
-      buildType.column(t)
-    );
-  };
-
-  const unbalancedValues: Evaluator = async ([a, b], [aType, bType]) => {
+const unbalancedEval =
+  (primitiveEval: BinopPrimitiveEval): Evaluator =>
+  async ([a, b], [aType, bType]) => {
     // here the first arg is a column and the second is a number
     const colA = Value.getColumnLike(a);
     const types = [await aType.reduced(), bType];
@@ -49,6 +41,22 @@ export const binopBuiltin = ({
     );
   };
 
+const unbalancedFunctor =
+  (primitiveFunctor: Functor): Functor =>
+  async ([a, b], ...rest) => {
+    // here the first arg is a column and the second is a number
+    const newTypes = [await (await a.isColumn()).reduced(), b];
+    return (await primitiveFunctor(newTypes, ...rest)).mapType((t) =>
+      buildType.column(t)
+    );
+  };
+
+export const binopBuiltin = ({
+  primitiveFunctor,
+  primitiveReverseFunctor,
+  primitiveEval,
+  primitiveReverseEval,
+}: BinopNumericBuiltinProps): FullBuiltinSpec[] => {
   const applyValues = async (
     [n1, n2]: Value.Value[],
     types: Type[]
@@ -62,15 +70,15 @@ export const binopBuiltin = ({
       // Optimized version of add to add column to number
       argCount: 2,
       argCardinalities: [[2, 1]],
-      functor: unbalancedFunctor,
-      fnValues: unbalancedValues,
+      functor: unbalancedFunctor(primitiveFunctor),
+      fnValues: unbalancedEval(primitiveEval),
     },
     {
       // Optimized version of add to add column to number
       argCount: 2,
       argCardinalities: [[1, 2]],
-      functor: reverseFunctor(unbalancedFunctor),
-      fnValues: reverseEvaluator(unbalancedValues),
+      functor: reverseFunctor(unbalancedFunctor(primitiveReverseFunctor)),
+      fnValues: reverseEvaluator(unbalancedEval(primitiveReverseEval)),
     },
     {
       argCount: 2,

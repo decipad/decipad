@@ -9,6 +9,7 @@ import { dateOverloads } from '../dateOverloads';
 import type { FullBuiltinSpec } from '../interfaces';
 import { binopBuiltin } from '../utils/binopBuiltin';
 import { binopFunctor } from '../utils/binopFunctor';
+import { reverseBinopPrimitiveEval } from '../utils/reverseBinopPrimitiveEval';
 
 const subtractPrimitive = async (
   n1: Result.OneResult,
@@ -27,8 +28,10 @@ export const subtract: FullBuiltinSpec = overloadBuiltin(
   2,
   [
     ...binopBuiltin({
-      primitiveEval: subtractPrimitive,
       primitiveFunctor: binopFunctor,
+      primitiveReverseFunctor: binopFunctor,
+      primitiveEval: subtractPrimitive,
+      primitiveReverseEval: reverseBinopPrimitiveEval(subtractPrimitive),
     }),
     ...dateOverloads['-'],
   ],
