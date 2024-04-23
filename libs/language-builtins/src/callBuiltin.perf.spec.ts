@@ -6,7 +6,7 @@ import { callBuiltin } from './callBuiltin';
 import { makeContext } from './utils/testUtils';
 import { all, slice } from '@decipad/generator-utils';
 import DeciNumber, { N } from '@decipad/number';
-import { getInstanceof } from '@decipad/utils';
+import { getInstanceof, timeout } from '@decipad/utils';
 
 interface TestSpec {
   name: string;
@@ -71,18 +71,21 @@ describe('callBuiltin performance', () => {
     };
   };
 
+  // TODO: we are also including in the tests the time it takes to generate the numbers, which slows down the results.
   const numberGen =
     (to: number) =>
     (innerFrom = 0, innerTo = Infinity) =>
       slice(
         (async function* numberGenGen() {
           for (let i = 0; i < to; i++) {
-            yield N(i);
+            yield N(i, 3); // divide by 3 to make this harder
           }
         })(),
         innerFrom,
         innerTo
       );
+
+  beforeEach(async () => timeout(1000));
 
   describe('addition', () => {
     test('add a number unitless column to a number', async () => {
@@ -112,16 +115,18 @@ describe('callBuiltin performance', () => {
       expect(resultRange[0]).toBeGreaterThan(0);
       expect(resultRange[1] - resultRange[0]).toBe(pageSize);
 
-      console.log('Call performance:', perfCall, 'cells per second');
+      console.log('+ Call performance:', perfCall, 'cells per second');
       expect(perfCall).toBeGreaterThan(100_000);
       expect(materializedResult).toHaveLength(pageSize);
       materializedResult.forEach((value, index) => {
         const numberValue = getInstanceof(value, DeciNumber);
-        expect(numberValue.compare(N(index + resultRange[0] + 10))).toBe(0);
+        expect(
+          numberValue.compare(N(index + resultRange[0], 3).add(N(10)))
+        ).toBe(0);
       });
 
       console.log(
-        'Materialize performance:',
+        '+ Materialize performance:',
         perfMaterialize,
         'cells per second'
       );
@@ -155,16 +160,18 @@ describe('callBuiltin performance', () => {
       expect(resultRange[0]).toBeGreaterThan(0);
       expect(resultRange[1] - resultRange[0]).toBe(pageSize);
 
-      console.log('Call performance:', perfCall, 'cells per second');
+      console.log('+ Call performance:', perfCall, 'cells per second');
       expect(perfCall).toBeGreaterThan(100_000);
       expect(materializedResult).toHaveLength(pageSize);
       materializedResult.forEach((value, index) => {
         const numberValue = getInstanceof(value, DeciNumber);
-        expect(numberValue.compare(N(index + resultRange[0] + 10))).toBe(0);
+        expect(
+          numberValue.compare(N(index + resultRange[0], 3).add(N(10)))
+        ).toBe(0);
       });
 
       console.log(
-        'Materialize performance:',
+        '+ Materialize performance:',
         perfMaterialize,
         'cells per second'
       );
@@ -200,16 +207,18 @@ describe('callBuiltin performance', () => {
       expect(resultRange[0]).toBeGreaterThan(0);
       expect(resultRange[1] - resultRange[0]).toBe(pageSize);
 
-      console.log('Call performance:', perfCall, 'cells per second');
+      console.log('- Call performance:', perfCall, 'cells per second');
       expect(perfCall).toBeGreaterThan(100_000);
       expect(materializedResult).toHaveLength(pageSize);
       materializedResult.forEach((value, index) => {
         const numberValue = getInstanceof(value, DeciNumber);
-        expect(numberValue.compare(N(index + resultRange[0] - 10))).toBe(0);
+        expect(
+          numberValue.compare(N(index + resultRange[0], 3).sub(N(10)))
+        ).toBe(0);
       });
 
       console.log(
-        'Materialize performance:',
+        '- Materialize performance:',
         perfMaterialize,
         'cells per second'
       );
@@ -243,16 +252,18 @@ describe('callBuiltin performance', () => {
       expect(resultRange[0]).toBeGreaterThan(0);
       expect(resultRange[1] - resultRange[0]).toBe(pageSize);
 
-      console.log('Call performance:', perfCall, 'cells per second');
+      console.log('- Call performance:', perfCall, 'cells per second');
       expect(perfCall).toBeGreaterThan(100_000);
       expect(materializedResult).toHaveLength(pageSize);
       materializedResult.forEach((value, index) => {
         const numberValue = getInstanceof(value, DeciNumber);
-        expect(numberValue.compare(N(index + resultRange[0] - 10))).toBe(0);
+        expect(
+          numberValue.compare(N(index + resultRange[0], 3).sub(N(10)))
+        ).toBe(0);
       });
 
       console.log(
-        'Materialize performance:',
+        '- Materialize performance:',
         perfMaterialize,
         'cells per second'
       );
