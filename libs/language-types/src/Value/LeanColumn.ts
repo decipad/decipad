@@ -59,6 +59,7 @@ export class LeanColumn implements ColumnLikeValue {
   }
 
   async atIndex(i: number): Promise<Value | undefined> {
+    // console.log('atIndex', i);
     if (this.memo && i < this.memo.length) {
       return this.memo[i];
     }

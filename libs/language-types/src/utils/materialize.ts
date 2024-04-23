@@ -1,4 +1,4 @@
-import { empty, from } from '@decipad/generator-utils';
+import { empty, from, slice } from '@decipad/generator-utils';
 import type { PromiseOrType } from '@decipad/utils';
 import { materializeOneResult } from './materializeOneResult';
 import type { Dimension } from '../Dimension';
@@ -14,16 +14,26 @@ const recurse = async (
   const currentCoordinates = [..._currentCoordinates];
   if (dims.length > 0) {
     const [firstDim, ...restDims] = dims;
-    return materializeOneResult(() =>
-      from(
-        Promise.all(
-          Array.from({ length: firstDim.dimensionLength }, async (_, i) => {
-            currentCoordinates[currentDepth] = i;
-            return recurse(restDims, currentDepth + 1, currentCoordinates, hc);
-          })
-        )
-      )
-    );
+    console.log('firstDim', firstDim);
+    return (start = 0, end = Infinity) => {
+      return slice(
+        from(
+          Promise.all(
+            Array.from({ length: firstDim.dimensionLength }, async (_, i) => {
+              currentCoordinates[currentDepth] = i;
+              return recurse(
+                restDims,
+                currentDepth + 1,
+                currentCoordinates,
+                hc
+              );
+            })
+          )
+        ),
+        start,
+        end
+      );
+    };
   } else {
     return materializeOneResult(
       (await hc.lowLevelGet(...currentCoordinates)).getData()
