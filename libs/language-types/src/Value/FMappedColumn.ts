@@ -58,12 +58,10 @@ export class FMappedColumn implements ColumnLikeValue {
   }
 
   async lowLevelGet(...keys: number[]) {
-    console.log('lowLevelGet', keys);
     return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
   }
 
   async atIndex(i: number): Promise<Value | undefined> {
-    console.log('atIndex', i);
     if (this.memo && i < this.memo.length) {
       return this.memo[i];
     }
@@ -81,7 +79,6 @@ export class FMappedColumn implements ColumnLikeValue {
     start = 0,
     end = Infinity
   ): Promise<AsyncGenerator<Value>> {
-    console.log('asyncValues', start, end);
     if (
       this.memo != null &&
       (end < this.memo.length || !getDefined(this.partialMemo))
