@@ -2,7 +2,7 @@ import { map } from '@decipad/generator-utils';
 import type { PromiseOrType } from '@decipad/utils';
 import type { ContextUtils } from '../ContextUtils';
 import type { Type } from '../Type';
-import { buildType as t, typeIsPending } from '../Type';
+import { buildType as t, isPendingType } from '../Type';
 import {
   arrayOfOnes,
   findInvalidCardinality,
@@ -57,7 +57,7 @@ export const automapTypes = async (
 ): Promise<Type> => {
   // pending is contagious
   {
-    const pending = argTypes.find(typeIsPending);
+    const pending = argTypes.find(isPendingType);
     if (pending) {
       return pending;
     }
@@ -78,7 +78,7 @@ export const automapTypes = async (
 
     // pending is contagious
     {
-      const pending = scalarArgs.find(typeIsPending);
+      const pending = scalarArgs.find(isPendingType);
       if (pending) {
         return pending;
       }

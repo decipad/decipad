@@ -3,7 +3,7 @@ import { dequal, produce, zip } from '@decipad/utils';
 import { Unit } from '@decipad/language-units';
 import type { PrimitiveTypeName } from '.';
 import { Type } from '.';
-import { InferError, type Time } from '..';
+import { InferError, isErrorType, type Time } from '..';
 import { setUnit, propagateTypeUnits } from './units';
 import { propagatePercentage } from './percentages';
 import { timeUnits } from '../Time/timeUnits';
@@ -210,8 +210,7 @@ export const sameTablenessAs = checker(async (me: Type, other: Type) => {
       (
         await Promise.all(
           zip(me.columnTypes, other.columnTypes).map(
-            async ([myT, otherT]) =>
-              (await myT.sameAs(otherT)).errorCause == null
+            async ([myT, otherT]) => !isErrorType(await myT.sameAs(otherT))
           )
         )
       ).every(Boolean)

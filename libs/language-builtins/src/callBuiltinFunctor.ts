@@ -7,7 +7,7 @@ import {
   Type,
   serializeType,
   buildType as t,
-  typeIsPending,
+  isPendingType,
 } from '@decipad/language-types';
 import { getOperatorByName } from './operators';
 import type { FullBuiltinSpec, Functor } from './interfaces';
@@ -21,11 +21,6 @@ const internalCallBuiltinFunctor = async (
   givenValues: AST.Expression[],
   op: FullBuiltinSpec | undefined = getOperatorByName(opName) ?? undefined
 ): Promise<Promise<Type> | Type> => {
-  // console.log(
-  //   `builtin functor ${opName}`,
-  //   givenArguments.map((t) => t.unit),
-  //   givenArguments.map((t) => t.cellType?.unit)
-  // );
   const error = givenArguments.find(typeHasError);
   if (error) {
     return error;
@@ -45,7 +40,7 @@ const internalCallBuiltinFunctor = async (
   }
 
   // any pending argument yields a pending type (contagious)
-  const pending = givenArguments.find(typeIsPending);
+  const pending = givenArguments.find(isPendingType);
   if (pending) {
     return pending;
   }

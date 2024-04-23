@@ -2,7 +2,7 @@ import stringify from 'json-stringify-safe';
 // eslint-disable-next-line no-restricted-imports
 import type { AST, Result, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { materializeOneResult } from '@decipad/language-types';
+import { isErrorType, materializeOneResult } from '@decipad/language-types';
 import type { ExternalDataMap, TRealm, TScopedInferContext } from '.';
 import {
   ScopedRealm,
@@ -91,7 +91,7 @@ export const runASTAndGetContext = async (
   const realm = _realm || new ScopedRealm(undefined, ctx);
   const type = await inferBlock(block, realm);
 
-  const erroredType = type.errorCause != null ? type : null;
+  const erroredType = isErrorType(type) ? type : null;
   if (erroredType && throwOnError) {
     throw new TypeError(`Type error: ${stringify(erroredType)}`);
   }

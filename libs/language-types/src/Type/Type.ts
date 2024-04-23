@@ -422,3 +422,11 @@ export const isErrorType = (
 ): t is Type & { errorCause: InferError } => {
   return t.errorCause != null;
 };
+
+export const isFunctionType = (t: Type): t is Type & { functionness: true } => {
+  return t.functionness;
+};
+
+export const isPendingType = (t: Type): t is Type & { pending: true } => {
+  return t.pending;
+};

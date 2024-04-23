@@ -61,7 +61,7 @@ export const overloadBuiltin = (
         overload
       );
       // the first to not have an errorCause is the one we want
-      if (result.errorCause == null) {
+      if (!isErrorType(result)) {
         return result;
       }
       lastError = selectMostSpecificErrorForTypes(lastError, result, types);
@@ -88,7 +88,7 @@ export const overloadBuiltin = (
         valueNodes,
         overload
       );
-      if (returnType.errorCause == null) {
+      if (!isErrorType(returnType)) {
         selectedOverload = overload;
         break;
       }
