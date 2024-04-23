@@ -8,31 +8,34 @@ import { secondArgIsPercentage } from '../utils/secondArgIsPercentage';
 import { dateOverloads } from '../dateOverloads';
 import type { FullBuiltinSpec } from '../interfaces';
 
-export const subtract: FullBuiltinSpec = overloadBuiltin(
-  '-',
-  2,
-  [
-    {
-      argCount: 2,
-      argCardinalities: [[1, 1]],
-      fnValues: async ([a, b], types) => {
-        if (secondArgIsPercentage(types)) {
+export const subtract: FullBuiltinSpec = {
+  ...overloadBuiltin(
+    '-',
+    2,
+    [
+      {
+        argCount: 2,
+        argCardinalities: [[1, 1]],
+        fnValues: async ([a, b], types) => {
+          if (secondArgIsPercentage(types)) {
+            return Value.Scalar.fromValue(
+              coherceToFraction(await a.getData()).mul(
+                ONE.sub(coherceToFraction(await b.getData()))
+              )
+            );
+          }
+
           return Value.Scalar.fromValue(
-            coherceToFraction(await a.getData()).mul(
-              ONE.sub(coherceToFraction(await b.getData()))
+            coherceToFraction(await a.getData()).sub(
+              coherceToFraction(await b.getData())
             )
           );
-        }
-
-        return Value.Scalar.fromValue(
-          coherceToFraction(await a.getData()).sub(
-            coherceToFraction(await b.getData())
-          )
-        );
+        },
+        functor: binopFunctor,
       },
-      functor: binopFunctor,
-    },
-    ...dateOverloads['-'],
-  ],
-  'infix'
-);
+      ...dateOverloads['-'],
+    ],
+    'infix'
+  ),
+  argCardinalities: [[1, 1]],
+};
