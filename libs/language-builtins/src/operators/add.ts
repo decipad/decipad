@@ -17,6 +17,7 @@ import { secondArgIsPercentage } from '../utils/secondArgIsPercentage';
 import { binopFunctor } from '../utils/binopFunctor';
 import type { Evaluator, FullBuiltinSpec, Functor } from '../interfaces';
 import { reverseFunctor } from '../utils/reverseFunctor';
+import { reverseEvaluator } from '../utils/reverseEvaluator';
 
 const addPrimitive = async (
   n1: Result.OneResult,
@@ -38,7 +39,7 @@ const addValues = async (
     await addPrimitive(await n1.getData(), await n2.getData(), types)
   );
 
-const unbalancedSumFunctor: Functor = async ([a, b]) => {
+const unbalancedAddFunctor: Functor = async ([a, b]) => {
   // here the first arg is a column and the second is a number
   return (
     await Type.combine(
@@ -52,7 +53,8 @@ const unbalancedSumFunctor: Functor = async ([a, b]) => {
   });
 };
 
-const unbalancedSumValues: Evaluator = async ([a, b], [aType, bType]) => {
+const unbalancedAddValues: Evaluator = async ([a, b], [aType, bType]) => {
+  // here the first arg is a column and the second is a number
   const colA = Value.getColumnLike(a);
   const types = [await aType.reduced(), bType];
   const serializedResultType = serializeType(bType);
@@ -60,8 +62,7 @@ const unbalancedSumValues: Evaluator = async ([a, b], [aType, bType]) => {
   return new Value.FMappedColumn(
     getResultGenerator(await colA.getData()),
     serializedResultType,
-    async (value) =>
-      addPrimitive(value as DeciNumber, bValue as DeciNumber, types)
+    async (value) => addPrimitive(value, bValue, types)
   );
 };
 
@@ -74,21 +75,15 @@ export const add: FullBuiltinSpec = {
         // Optimized version of add to add column to number
         argCount: 2,
         argCardinalities: [[2, 1]],
-        functor: unbalancedSumFunctor,
-        fnValues: unbalancedSumValues,
+        functor: unbalancedAddFunctor,
+        fnValues: unbalancedAddValues,
       },
       {
         // Optimized version of add to add column to number
         argCount: 2,
         argCardinalities: [[1, 2]],
-        functor: reverseFunctor(unbalancedSumFunctor),
-        fnValues: async (args, argTypes, utils, valueNodes) =>
-          unbalancedSumValues(
-            args.reverse(),
-            argTypes.reverse(),
-            utils,
-            valueNodes.reverse()
-          ),
+        functor: reverseFunctor(unbalancedAddFunctor),
+        fnValues: reverseEvaluator(unbalancedAddValues),
       },
       {
         argCount: 2,
