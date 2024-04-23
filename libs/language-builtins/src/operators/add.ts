@@ -15,7 +15,7 @@ import { dateOverloads } from '../dateOverloads';
 import { coherceToFraction } from '../utils/coherceToFraction';
 import { secondArgIsPercentage } from '../utils/secondArgIsPercentage';
 import { binopFunctor } from '../utils/binopFunctor';
-import type { FullBuiltinSpec } from '../interfaces';
+import type { Evaluator, FullBuiltinSpec, Functor } from '../interfaces';
 
 const sumPrimitive = async (
   n1: Result.OneResult,
@@ -37,6 +37,33 @@ const sumValues = async (
     await sumPrimitive(await n1.getData(), await n2.getData(), types)
   );
 
+const unbalancedSumFunctor: Functor = async ([a, b]) => {
+  // here the first arg is a column and the second is a number
+  return (
+    await Type.combine(
+      (
+        await (await (await a.isColumn()).reduced()).isScalar('number')
+      ).sameAs(b),
+      b.isScalar('number')
+    )
+  ).mapType((t) => {
+    return buildType.column(t);
+  });
+};
+
+const unbalancedSumValues: Evaluator = async ([a, b], [aType, bType]) => {
+  const colA = Value.getColumnLike(a);
+  const types = [await aType.reduced(), bType];
+  const serializedResultType = serializeType(bType);
+  const bValue = await b.getData();
+  return new Value.FMappedColumn(
+    getResultGenerator(await colA.getData()),
+    serializedResultType,
+    async (value) =>
+      sumPrimitive(value as DeciNumber, bValue as DeciNumber, types)
+  );
+};
+
 export const add: FullBuiltinSpec = {
   ...overloadBuiltin(
     '+',
@@ -47,31 +74,8 @@ export const add: FullBuiltinSpec = {
         argCount: 2,
         argCardinalities: [[2, 1]],
         noAutoconvert: true,
-        functor: async ([a, b]) => {
-          // console.log('Here 2');
-          return (
-            await Type.combine(
-              (
-                await (await (await a.isColumn()).reduced()).isScalar('number')
-              ).sameAs(b),
-              b.isScalar('number')
-            )
-          ).mapType((t) => {
-            return buildType.column(t);
-          });
-        },
-        fnValues: async ([a, b], [aType, bType]) => {
-          const colA = Value.getColumnLike(a);
-          const types = [await aType.reduced(), bType];
-          const serializedResultType = serializeType(bType);
-          const bValue = await b.getData();
-          return new Value.FMappedColumn(
-            getResultGenerator(await colA.getData()),
-            serializedResultType,
-            async (value) =>
-              sumPrimitive(value as DeciNumber, bValue as DeciNumber, types)
-          );
-        },
+        functor: unbalancedSumFunctor,
+        fnValues: unbalancedSumValues,
       },
       {
         argCount: 2,

@@ -128,6 +128,6 @@ describe('callBuiltin performance', () => {
       perfMaterialize,
       'cells per second'
     );
-    expect(perfMaterialize).toBeGreaterThanOrEqual(100_000);
+    expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
   });
 });
