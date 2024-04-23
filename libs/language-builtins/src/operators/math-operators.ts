@@ -167,7 +167,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   max: {
     argCount: 1,
-    argCardinalities: [2],
+    argCardinalities: [[2]],
     isReducer: true,
     functor: firstArgumentReducedFunctor,
     fnValues: max,
@@ -178,7 +178,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   min: {
     argCount: 1,
-    argCardinalities: [2],
+    argCardinalities: [[2]],
     isReducer: true,
     functor: firstArgumentReducedFunctor,
     fnValues: min,
@@ -189,7 +189,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   average: {
     argCount: 1,
-    argCardinalities: [2],
+    argCardinalities: [[2]],
     isReducer: true,
     fnValues: average,
     functionSignature: 'column<R> -> R',
@@ -215,7 +215,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   averageif: {
     argCount: 2,
     noAutoconvert: true,
-    argCardinalities: [2, 2],
+    argCardinalities: [[2, 2]],
     fnValues: async ([numbers, bools]: Value.Value[]) => {
       let acc = ZERO;
       if (!Value.isColumnLike(numbers)) {
@@ -252,7 +252,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   meanif: { aliasFor: 'averageif' },
   median: {
     argCount: 1,
-    argCardinalities: [2],
+    argCardinalities: [[2]],
     isReducer: true,
     fnValues: median,
     functionSignature: 'column<R> -> R',
@@ -263,7 +263,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   stddev: {
     argCount: 1,
-    argCardinalities: [2],
+    argCardinalities: [[2]],
     isReducer: true,
     fnValues: stddev,
     functionSignature: 'column<R> -> R',
@@ -376,7 +376,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       [
         {
           argCount: 2,
-          argCardinalities: [1, 1],
+          argCardinalities: [[1, 1]],
           noAutoconvert: true,
           fnValues: async ([a, b], types) => {
             if (secondArgIsPercentage(types)) {

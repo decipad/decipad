@@ -29,7 +29,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
     ...overloadBuiltin('contains', 2, [
       {
         argCount: 2,
-        argCardinalities: [1, 1],
+        argCardinalities: [[1, 1]],
         noAutoconvert: true,
         fnValues: async ([a, b]) => {
           const [aStart, aEnd] = (await a.getData()) as DeciNumber[];

@@ -16,7 +16,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     isReducer: true,
     noAutoconvert: true,
-    argCardinalities: [2],
+    argCardinalities: [[2]],
     fnValues: async ([col]: Value.Value[], [type]: Type[] = []) =>
       Value.fromJS(
         await Value.getColumnLike(col).rowCount(),
@@ -30,7 +30,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
   },
   first: {
     argCount: 1,
-    argCardinalities: [2],
+    argCardinalities: [[2]],
     isReducer: true,
     fnValues: async ([arg]: Value.Value[]) =>
       getDefined(
@@ -45,7 +45,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
   },
   last: {
     argCount: 1,
-    argCardinalities: [2],
+    argCardinalities: [[2]],
     isReducer: true,
     fnValues: async ([arg]: Value.Value[]) => {
       const col = Value.getColumnLike(arg);
@@ -76,7 +76,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
   },
   countif: {
     argCount: 1,
-    argCardinalities: [2],
+    argCardinalities: [[2]],
     isReducer: true,
     fnValues: async ([a]: Value.Value[]) => {
       let count = 0;
@@ -95,7 +95,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
   },
   stepgrowth: {
     argCount: 1,
-    argCardinalities: [2],
+    argCardinalities: [[2]],
     noAutoconvert: true,
     coerceToColumn: true,
     fnValues: ([a]) =>
@@ -117,7 +117,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
   },
   grow: {
     argCount: 3,
-    argCardinalities: [1, 1, 2],
+    argCardinalities: [[1, 1, 2]],
     noAutoconvert: true,
     fnValues: async ([_initial, _growthRate, it]) => {
       const initial = getInstanceof(await _initial.getData(), DeciNumber);
@@ -148,7 +148,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
   },
   transpose: {
     argCount: 1,
-    argCardinalities: [3],
+    argCardinalities: [[3]],
     fnValues: async ([matrix]) =>
       Dimension.createSwappedDimensions(Value.getColumnLike(matrix), 1),
     functor: async ([matrix]) =>
@@ -173,7 +173,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
 
   sort: {
     argCount: 1,
-    argCardinalities: [2],
+    argCardinalities: [[2]],
     fnValues: async ([column]) => sort(Value.getColumnLike(column)),
     functionSignature: 'column<A>:R -> R',
     explanation: 'Sorts a column.',
@@ -184,7 +184,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
 
   unique: {
     argCount: 1,
-    argCardinalities: [2],
+    argCardinalities: [[2]],
     fnValues: async ([column]) => unique(Value.getColumnLike(column)),
     functionSignature: 'column<A> -> column<A>',
     explanation: 'Extracts the unique values of a column.',

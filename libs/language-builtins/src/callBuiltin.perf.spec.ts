@@ -26,7 +26,7 @@ describe('callBuiltin performance', () => {
 
   // eslint-disable-next-line jest/expect-expect
   test('add a number unitless column to a number', async () => {
-    const count = 10_000;
+    const count = 100_000;
     const pageSize = 20;
 
     const args = [
@@ -41,22 +41,20 @@ describe('callBuiltin performance', () => {
     ];
     const returnType = buildType.column(buildType.number());
 
+    // test speed ot calling the builtin
     let start = Date.now();
     const resultValue = await (
       await callBuiltin(nilCtx, '+', args, argsTypes, returnType, [])
     ).getData();
-    console.log('resultValue', resultValue);
     let end = Date.now();
     const elapsed1 = end - start;
-    console.log(
-      'Call performance:',
-      Math.round((count / elapsed1) * 1000),
-      'cells per second'
-    );
-    console.log('Materializing...');
-    expect(typeof resultValue).toBe('function');
+    const perf1 = Math.round((count / elapsed1) * 1000);
+    console.log('Call performance:', perf1, 'cells per second');
+    expect(perf1).toBeGreaterThanOrEqual(100_000);
 
     // test speed of partial materialization
+    console.log('Materializing...');
+    expect(typeof resultValue).toBe('function');
     const from = Math.round(count / 2);
     const to = from + pageSize;
     start = Date.now();
@@ -65,11 +63,8 @@ describe('callBuiltin performance', () => {
     );
     end = Date.now();
     const elapsed2 = end - start;
-    console.log(
-      'Materialize performance:',
-      Math.round((count / elapsed2) * 1000),
-      'cells per second'
-    );
+    const perf2 = Math.round((count / elapsed2) * 1000);
+    console.log('Materialize performance:', perf2, 'cells per second');
     expect(materializedResult).toBeInstanceOf(Array);
     expect(materializedResult).toHaveLength(pageSize);
     const materializedResultArray = getInstanceof(materializedResult, Array);
@@ -77,5 +72,7 @@ describe('callBuiltin performance', () => {
       const numberValue = getInstanceof(value, DeciNumber);
       expect(numberValue.compare(N(index + from + 10))).toBe(0);
     });
+
+    expect(perf2).toBeGreaterThanOrEqual(100_000);
   });
 });

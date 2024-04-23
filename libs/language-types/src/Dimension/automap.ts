@@ -1,11 +1,12 @@
 import { map } from '@decipad/generator-utils';
-import type { PromiseOrType } from '@decipad/utils';
+import { getDefined, type PromiseOrType } from '@decipad/utils';
 import type { ContextUtils } from '../ContextUtils';
 import type { Type } from '../Type';
 import { buildType as t, isPendingType } from '../Type';
 import {
   arrayOfOnes,
-  findInvalidCardinality,
+  findFirstInValidCardinality,
+  findFirstValidCardinality,
   getCardinality,
 } from './cardinality';
 import { deLinearizeType, linearizeType } from './linearizeType';
@@ -33,7 +34,7 @@ const hackilyReduceArgTypes = async (
       // Just satisfying mapFn protocol, nothing to see here
       return t.nothing();
     },
-    expectedCardinalities
+    [expectedCardinalities]
   );
 
   return argTypesLowerDims;
@@ -53,7 +54,7 @@ export const automapTypes = async (
   ctx: ContextUtils,
   argTypes: Type[],
   mapFn: (types: Type[]) => Type | Promise<Type>,
-  expectedCardinalities = arrayOfOnes(argTypes.length)
+  expectedCardinalities = [arrayOfOnes(argTypes.length)]
 ): Promise<Type> => {
   // pending is contagious
   {
@@ -62,16 +63,18 @@ export const automapTypes = async (
       return pending;
     }
   }
-  const invalidCardinality = findInvalidCardinality(
+  const matchedCardinality = findFirstValidCardinality(
     argTypes,
     expectedCardinalities
   );
 
-  if (invalidCardinality) {
-    return invalidCardinality.expected(t.column(t.anything()));
+  if (!matchedCardinality) {
+    return getDefined(
+      findFirstInValidCardinality(argTypes, expectedCardinalities)
+    ).expected(t.column(t.anything()));
   }
 
-  if (expectedCardinalities.every((c) => c === 1)) {
+  if (matchedCardinality.every((c) => c === 1)) {
     // Expand dimensions by returning the union of all arguments' dims
     const linearTypedArgs = argTypes.map((t) => linearizeType(t));
     const scalarArgs = linearTypedArgs.map((types) => types[types.length - 1]);
@@ -94,7 +97,7 @@ export const automapTypes = async (
       await mapFn(scalarArgs),
     ]);
   } else {
-    const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);
+    const whichToReduce = getReductionPlan(argTypes, matchedCardinality);
 
     if (whichToReduce.every((w) => w === false)) {
       // Reduce nothing -- input dimensions are correct
@@ -117,24 +120,29 @@ export const automapValues = async (
     types: Type[],
     ctx: ContextUtils
   ) => PromiseOrType<Value>,
-  expectedCardinalities = arrayOfOnes(argValues.length)
+  expectedCardinalities = [arrayOfOnes(argValues.length)]
 ): Promise<Value> => {
-  if (findInvalidCardinality(argTypes, expectedCardinalities)) {
+  const matchedCardinality = findFirstValidCardinality(
+    argTypes,
+    expectedCardinalities
+  );
+
+  if (!matchedCardinality) {
     throw new Error('panic: one or more cardinalities are too low');
   }
 
-  if (expectedCardinalities.every((c) => c === 1)) {
+  if (matchedCardinality.every((c) => c === 1)) {
     const reducedArgTypes = await hackilyReduceArgTypes(
       ctx,
       argTypes,
-      expectedCardinalities
+      matchedCardinality
     );
     const mapFnAndTypes = async (values: Value[]) =>
       mapFn(values, reducedArgTypes, ctx);
 
     return createLazyOperation(ctx, mapFnAndTypes, argValues, argTypes);
   } else {
-    const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);
+    const whichToReduce = getReductionPlan(argTypes, matchedCardinality);
 
     if (whichToReduce.every((doReduce) => doReduce === false)) {
       // Reduce nothing -- input dimensions are correct
@@ -151,9 +159,11 @@ export const automapTypesForReducer = async (
   argType: Type,
   mapFn: (types: Type[]) => Type | Promise<Type>
 ): Promise<Type> => {
-  const invalidCardinality = findInvalidCardinality([argType], [2]);
-  if (invalidCardinality) {
-    return invalidCardinality.expected(t.column(t.anything()));
+  const matchedCardinality = findFirstValidCardinality([argType], [[2]]);
+  if (!matchedCardinality) {
+    return getDefined(findFirstInValidCardinality([argType], [[2]])).expected(
+      t.column(t.anything())
+    );
   }
 
   if (getCardinality(argType) === 2) {
@@ -178,7 +188,8 @@ export const automapValuesForReducer = async (
     utils: ContextUtils
   ) => PromiseOrType<Value>
 ): Promise<Value> => {
-  if (findInvalidCardinality([argType], [2])) {
+  const matchedCardinality = findFirstValidCardinality([argType], [[2]]);
+  if (!matchedCardinality) {
     throw new Error('panic: cardinality is too low');
   }
 

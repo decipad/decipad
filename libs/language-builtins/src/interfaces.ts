@@ -36,7 +36,7 @@ export interface FullBuiltinSpec extends GenericBuiltinSpec {
    * Use this to indicate desired cardinality per argument (1 for 1D, 2 for 2D, etc.)
    * The cardinality of the corresponding args passed to fn and functor will be raised from the default 1.
    */
-  argCardinalities?: number[];
+  argCardinalities?: Array<number[]>;
   isReducer?: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   fn?: (args: any[], types?: Type[]) => any;

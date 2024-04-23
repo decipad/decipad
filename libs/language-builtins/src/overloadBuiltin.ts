@@ -102,7 +102,6 @@ export const overloadBuiltin = (
       );
       if (!isErrorType(returnType)) {
         selectedOverload = overload;
-        console.log('selectedOverload', selectedOverload);
         break;
       }
     }
