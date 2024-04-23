@@ -2,7 +2,7 @@ import { getAnalytics } from '@decipad/client-events';
 import type { MyEditor } from '@decipad/editor-types';
 import { useMyEditorRef } from '@decipad/editor-types';
 import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
-import { UpgradePlanWarning, p13Regular } from '@decipad/ui';
+import { UpgradePlanWarning } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { getNodeString } from '@udecode/plate-common';
 import { blockSelectionStore } from '@udecode/plate-selection';
@@ -53,8 +53,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
   const [rd, fetch] = useRdFetch('rewrite-paragraph');
 
   const { workspaceInfo } = useCurrentWorkspaceStore();
-  const { promptTokensUsed, tokensQuotaLimit, completionTokensUsed } =
-    useAiUsage();
+  const { tokensQuotaLimit, updateUsage } = useAiUsage();
 
   const editor = useMyEditorRef();
 
@@ -67,6 +66,10 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
       paragraph: getTextFromSelectParagraphs(editor, paragraph),
       workspaceId: workspaceInfo.id,
     });
+
+    if (rd.status === 'success') {
+      updateUsage(rd.result.usage);
+    }
   };
 
   return (
@@ -85,7 +88,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
         prompt={prompt}
         setPrompt={setPrompt}
         status={rd.status}
-        disableSubmitButton={rd.status === 'error'}
+        disableSubmitButton={rd.status === 'error' && rd.code === 402}
       />
       <AIPanelSuggestion
         completionRd={rd}
@@ -93,33 +96,19 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
         makeUseOfSuggestion={updateParagraph}
         regenerate={handleSubmit}
       />
-      {rd.status === 'error' && (
+      {rd.status === 'error' && rd.code === 402 && (
         <div css={upgradePlanWarningWrapper}>
           <UpgradePlanWarning
             workspaceId={workspaceInfo.id ?? ''}
-            showQueryQuotaLimit={true}
+            showQueryQuotaLimit={false}
             maxQueryExecution={true}
             quotaLimit={tokensQuotaLimit ?? 0}
           />
         </div>
       )}
-
-      <p css={queriesLeftStyles} contentEditable={false}>
-        {promptTokensUsed && tokensQuotaLimit && completionTokensUsed
-          ? `${
-              tokensQuotaLimit - (promptTokensUsed + completionTokensUsed)
-            } of ${tokensQuotaLimit} credits left`
-          : ''}
-      </p>
     </AIPanelContainer>
   );
 };
-
-const queriesLeftStyles = css(p13Regular, {
-  marginTop: '10px',
-  paddingLeft: '5px',
-  cursor: 'default',
-});
 
 const upgradePlanWarningWrapper = css({
   marginTop: '10px',

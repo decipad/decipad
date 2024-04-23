@@ -88,6 +88,11 @@ export const handler = handle(async (event) => {
     model: 'gpt-3.5-turbo-instruct',
   });
 
+  const [newPrompt, newCompletion] = await resourceusage.getAiTokens(
+    'workspaces',
+    requestBody.workspaceId ?? ''
+  );
+
   return {
     statusCode: 200,
     headers: {
@@ -95,6 +100,10 @@ export const handler = handle(async (event) => {
     },
     body: JSON.stringify({
       completion: newParagraph.trim(),
+      usage: {
+        promptTokensUsed: newPrompt,
+        completionTokensUsed: newCompletion,
+      },
     }),
   };
 });

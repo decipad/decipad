@@ -17,6 +17,7 @@ export type RemoteData<T> =
   | {
       status: 'error';
       error: string;
+      code?: number;
     };
 
 export type RemoteDataStatus = RemoteData<any>['status'];
@@ -44,6 +45,10 @@ export type Endpoints = {
     };
     response: {
       completion: string;
+      usage: {
+        promptTokensUsed: number;
+        completionTokensUsed: number;
+      };
     };
   };
   'generate-fetch-js': {
@@ -114,7 +119,11 @@ export const useRdFetch = <Name extends keyof Endpoints>(endpoint: Name) => {
       .then(async (res) => {
         if (res.status !== 200) {
           console.error(`Request failed (${res.status})`, res);
-          setRd({ status: 'error', error: 'Request failed.' });
+          setRd({
+            status: 'error',
+            error: 'Request failed.',
+            code: res.status,
+          });
           return;
         }
 
