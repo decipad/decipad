@@ -178,8 +178,12 @@ export const data: Handler = async (event) => {
 
   const externalDataLinkId = event.queryStringParameters?.externalDataLinkId;
 
+  console.log('>>>>>>>');
+  console.log(url);
+
   if (externalDataLinkId != null) {
     const dataLink = await getDataLink(externalDataLinkId);
+    console.log('DataLink: ', dataLink?.url);
 
     if (!dataLink) {
       throw Boom.forbidden('Selected datalink does not exist');

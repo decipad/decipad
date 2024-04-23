@@ -24,7 +24,10 @@ export const GoogleSheetIntegration: React.FC<
           url: new URL(integrationType.spreadsheetUrl),
           proxy: new URL(integrationType.externalDataLink),
         },
-        { useRawResult: rawResult, useProxy: true }
+        {
+          useRawResult: rawResult,
+          externalDataLinkId: integrationType.externalDataLinkId,
+        }
       );
 
       if (googleSheetImport.length !== 1) {
@@ -47,6 +50,7 @@ export const GoogleSheetIntegration: React.FC<
       computer,
       id,
       integrationType.externalDataLink,
+      integrationType.externalDataLinkId,
       integrationType.spreadsheetUrl,
       varName,
     ]

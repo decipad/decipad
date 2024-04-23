@@ -141,7 +141,8 @@ const importOneGsheetFromResponse = async (
   resp: Awaited<ReturnType<typeof request>>,
   title: string,
   params: ImportParams,
-  options: ImportOptions
+  options: ImportOptions,
+  sourceUrl?: URL
 ): Promise<ImportResult[]> => {
   const result = await handleGsheetsResponse(params.computer, resp, options);
 
@@ -154,6 +155,10 @@ const importOneGsheetFromResponse = async (
     loading: false,
     rawResult: resp.body as string,
   };
+
+  if (sourceUrl != null) {
+    importResult.meta!.sourceUrl = sourceUrl;
+  }
   return [importResult];
 };
 
@@ -178,12 +183,13 @@ const importOneGsheet = async (
   const meta = await getSheetMeta(sheetId, params);
   const url = getDataUrlFromSheetMeta(sheetId, gid, meta);
   try {
-    const resp = await request(url, true, params);
+    const resp = await request(url, true, params, options.externalDataLinkId);
     return importOneGsheetFromResponse(
       resp,
       meta.properties.title,
       params,
-      options
+      options,
+      url
     );
   } catch (err) {
     // eslint-disable-next-line no-console

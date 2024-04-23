@@ -301,6 +301,7 @@ interface GSheetConnectionStore {
   SpreadsheetURL: string | undefined;
   ExternalDataId: string | undefined;
   ExternalDataLink: string | undefined;
+  ExternalDataLinkId: string | undefined;
 
   Set: (
     NewState: Prettify<Omit<Partial<GSheetConnectionStore>, 'Set'>>
@@ -311,6 +312,7 @@ export const useGSheetConnectionStore = create<GSheetConnectionStore>(
   (set) => ({
     SpreadsheetURL: undefined,
     ExternalDataId: undefined,
+    ExternalDataLinkId: undefined,
     ExternalDataLink: undefined,
 
     Set(NewState) {

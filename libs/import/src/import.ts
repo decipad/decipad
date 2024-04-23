@@ -23,7 +23,7 @@ export interface ImportOptions {
 
   // Potentially tidy these up.
   useRawResult?: string;
-  useProxy?: boolean;
+  externalDataLinkId?: string;
 
   jsonPath?: string;
   delimiter?: string;

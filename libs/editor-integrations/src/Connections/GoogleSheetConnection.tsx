@@ -3,7 +3,6 @@ import { Button } from '@decipad/ui';
 import type { ConnectionProps } from './types';
 import { useEffect, type FC, useState } from 'react';
 import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
-import { gsheets } from 'libs/import/src/providers';
 import {
   useComputer,
   useConnectionStore,
@@ -87,10 +86,6 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
           return;
         }
 
-        const parsedSheetUrl = gsheets.parseSourceUrl!(picked.docs[0].url);
-
-        gsheetStore.Set({ SpreadsheetURL: parsedSheetUrl.userUrl });
-
         const googleSheetImport = await tryImport(
           {
             provider: 'gsheets',
@@ -117,6 +112,10 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
         ) {
           throw new Error('No result was imported');
         }
+
+        gsheetStore.Set({
+          SpreadsheetURL: importedResult.meta?.sourceUrl?.toString(),
+        });
 
         const result = await materializeResult(importedResult.result);
 
