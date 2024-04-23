@@ -1,6 +1,7 @@
 import { captureException } from '@sentry/browser';
 import { useEffect, useState } from 'react';
 import type { ChatCompletionMessageParam } from 'openai/resources/chat';
+import type { AiSubtypes } from '@decipad/backendtypes';
 
 export type RemoteData<T> =
   | {
@@ -38,6 +39,8 @@ export type Endpoints = {
     body: {
       prompt: string;
       paragraph: string;
+      workspaceId?: string;
+      model?: AiSubtypes;
     };
     response: {
       completion: string;

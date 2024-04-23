@@ -4,6 +4,7 @@ import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import handle from '../handle';
 import type { Completion } from 'openai/resources';
+import { resourceusage } from '@decipad/services';
 
 const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
@@ -12,6 +13,7 @@ const openai = new OpenAI({
 type RequestBody = {
   paragraph: string;
   prompt: string;
+  workspaceId?: string;
 };
 
 const createPrompt = ({ paragraph, prompt }: RequestBody) => {
@@ -23,7 +25,7 @@ Paragraph rewritten ${prompt}:`;
 };
 
 export const handler = handle(async (event) => {
-  await expectAuthenticated(event);
+  const [{ user }] = await expectAuthenticated(event);
 
   const { body: requestBodyRaw } = event;
   let requestBodyString: string;
@@ -49,6 +51,14 @@ export const handler = handle(async (event) => {
     throw Boom.badData('Request body has wrong format');
   }
 
+  const hasReachedLimit = await resourceusage.ai.hasReachedLimit(
+    requestBody.workspaceId ?? ''
+  );
+
+  if (hasReachedLimit) {
+    throw Boom.paymentRequired('You are out of AI credits');
+  }
+
   const prompt = createPrompt(requestBody);
 
   let completion: Completion;
@@ -70,6 +80,13 @@ export const handler = handle(async (event) => {
   if (!newParagraph) {
     throw Boom.internal(`Could not rewrite paragraph`);
   }
+
+  await resourceusage.ai.updateWorkspaceAndUser({
+    userId: user.id,
+    workspaceId: requestBody.workspaceId,
+    usage: completion.usage,
+    model: 'gpt-3.5-turbo-instruct',
+  });
 
   return {
     statusCode: 200,

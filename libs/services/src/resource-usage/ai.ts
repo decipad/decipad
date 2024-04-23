@@ -1,5 +1,6 @@
 import type {
   AiFields,
+  AiSubtypes,
   ResourceConsumer,
   ResourceUsageHistoryRecord,
   ResourceUsageRecord,
@@ -48,20 +49,27 @@ export class AiResourceTracker
       workspaceId
     );
 
-    const [promptTokens, completionTokens] = await getResourceUsageRecords(
-      promptTokensKey,
-      completionTokensKey
+    const promptTokensKeyGPT3 = getKey(
+      'openai/gpt-3.5-turbo-instruct/promptTokensUsed/workspaces',
+      workspaceId
     );
 
-    let storageUsed = 0;
+    const completionTokensKeyGPT3 = getKey(
+      'openai/gpt-3.5-turbo-instruct/completionTokensUsed/workspaces',
+      workspaceId
+    );
 
-    if (promptTokens != null) {
-      storageUsed += promptTokens.consumption;
-    }
+    const resourceUsageRecords = await getResourceUsageRecords(
+      promptTokensKey,
+      completionTokensKey,
+      promptTokensKeyGPT3,
+      completionTokensKeyGPT3
+    );
 
-    if (completionTokens != null) {
-      storageUsed += completionTokens.consumption;
-    }
+    const storageUsed = resourceUsageRecords.reduce(
+      (acc, resource) => (resource?.consumption || 0) + acc,
+      0
+    );
 
     const [subscription, isPremium] = await Promise.all([
       subscriptions.getWsSubscription(workspaceId),
@@ -157,12 +165,10 @@ export class AiResourceTracker
   async upsert(
     workspaceId: string,
     field: AiFields,
-    consumption: number
+    consumption: number,
+    model: AiSubtypes = 'gpt-4-1106-preview'
   ): Promise<void> {
-    const aiKey = getKey(
-      `openai/gpt-4-1106-preview/${field}/workspaces`,
-      workspaceId
-    );
+    const aiKey = getKey(`openai/${model}/${field}/workspaces`, workspaceId);
 
     const [wsLimits, usage, extraCredits] = await Promise.all([
       this.getLimit(workspaceId),
@@ -224,6 +230,18 @@ export class AiResourceTracker
           workspaceId
         ),
       }),
+      data.resourceusages.get({
+        id: getKey(
+          'openai/gpt-3.5-turbo-instruct/promptTokensUsed/workspaces',
+          workspaceId
+        ),
+      }),
+      data.resourceusages.get({
+        id: getKey(
+          'openai/gpt-3.5-turbo-instruct/completionTokensUsed/workspaces',
+          workspaceId
+        ),
+      }),
     ]);
 
     if (prompt != null) {
@@ -271,6 +289,7 @@ export class AiResourceTracker
     workspaceId,
     userId,
     usage,
+    model = 'gpt-4-1106-preview',
   }: Parameters<
     ResourceTrackerInserterWithCreditsAndReset<
       AiFields,
@@ -296,11 +315,11 @@ export class AiResourceTracker
 
     if (userId != null) {
       const promptUserKey = getKey(
-        'openai/gpt-4-1106-preview/promptTokensUsed/users',
+        `openai/${model}/promptTokensUsed/users`,
         userId
       );
       const completionUserKey = getKey(
-        'openai/gpt-4-1106-preview/completionTokensUsed/users',
+        `openai/${model}/completionTokensUsed/users`,
         userId
       );
 
@@ -350,13 +369,27 @@ export async function getAiTokens(
     `openai/gpt-4-1106-preview/completionTokensUsed/${consumer}`,
     consumerId
   );
+  const promptKeyGPT3 = getKey(
+    `openai/gpt-4-1106-preview/promptTokensUsed/${consumer}`,
+    consumerId
+  );
+  const completionKeyGPT3 = getKey(
+    `openai/gpt-4-1106-preview/completionTokensUsed/${consumer}`,
+    consumerId
+  );
 
   // Using `then`, so we dont have to await here, and then await where `getAiTokens` is called
   // Smol improvement, but still.
-  const [prompt, completion] = await getResourceUsageRecords(
-    promptKey,
-    completionKey
-  );
+  const [prompt, completion, prompGPT3, completionGPT3] =
+    await getResourceUsageRecords(
+      promptKey,
+      completionKey,
+      promptKeyGPT3,
+      completionKeyGPT3
+    );
 
-  return [prompt?.consumption ?? 0, completion?.consumption ?? 0];
+  return [
+    (prompt?.consumption ?? 0) + (prompGPT3?.consumption ?? 0),
+    (completion?.consumption ?? 0) + (completionGPT3?.consumption ?? 0),
+  ];
 }
