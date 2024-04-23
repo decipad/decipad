@@ -619,6 +619,9 @@ export interface SetUsernameInput {
 export interface ExternalKeyRecord extends TableRecordBase {
   resource_uri: string;
   access_token: string;
+  createdBy: ID;
+  provider: ExternalDataSourceProvider;
+  createdAt: number;
 
   /**
    * Some OAuth providers don't issue refresh_tokens
@@ -634,10 +637,7 @@ export interface ExternalKeyRecord extends TableRecordBase {
   token_type?: string;
   scope?: string;
   lastError?: string;
-  createdAt: number;
   lastUsedAt?: number;
-  createdBy: ID;
-  provider: ExternalDataSourceProvider;
 }
 
 export interface AnnotationRecord extends TableRecordBase {

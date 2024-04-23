@@ -5,9 +5,7 @@ import type {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyResultV2 as HttpResponse,
 } from 'aws-lambda';
-import { OAuth2 } from 'oauth';
 import { getDefined } from '@decipad/utils';
-import { getOAuthResponse } from './promisify-oauth';
 import { saveExternalKey } from './save-keys';
 import { decodeState } from './state';
 import { checkNotebookOrWorkspaceAccess } from './checkAccess';
@@ -17,7 +15,6 @@ export const callback = async (
   event: APIGatewayProxyEvent
 ): Promise<HttpResponse> => {
   const { code, state: stringState } = getDefined(event.queryStringParameters);
-
   const config = app();
 
   if (!stringState || !code) {
@@ -55,102 +52,24 @@ export const callback = async (
     `no such provider: ${externalDataSource.provider}`
   );
 
-  //
-  // Let's always set `isProcessing` to false here.
-  // To `unlock` it to the user
-  //
   externalDataSource.isProcessing = false;
   await data.externaldatasources.put(externalDataSource);
 
-  const authorizationUrl = new URL(provider.authorizationUrl);
-  const authorizePath = authorizationUrl.pathname;
-  const accessTokenPath = new URL(provider.accessTokenUrl).pathname;
+  const acccessTokenResponse = await provider.getAccessToken(code);
 
-  if (provider.type === 'notion') {
-    const {
-      accessToken,
-      resourceName,
-      workspaceId: notionWorkspaceId,
-    } = await provider.getAccessToken(code);
-
-    const existingExternalData = await data.externaldatasources.query({
-      IndexName: 'byExternalId',
-      KeyConditionExpression:
-        'externalId = :externalId AND workspace_id = :workspace_id',
-      ExpressionAttributeValues: {
-        ':externalId': notionWorkspaceId,
-        ':workspace_id': externalDataSource.workspace_id!,
-      },
-    });
-
-    if (existingExternalData.Items.length > 1) {
-      throw new Error(
-        'Database is in bad state - Multiple external data with same externalId'
-      );
-    }
-
-    //
-    // If true, then external, then we have `updated` connection.
-    // Because the notion workspaceId is the same as the existing
-    // externalData.externalId
-    //
-    // A brand new externalDataSource will have externalId as nanoid.
-    //
-    // So lets:
-    // 1) Update the key to the new access token.
-    //
-    if (existingExternalData.Items.length === 1) {
-      const existingData = existingExternalData.Items[0];
-
-      await saveExternalKey({
-        externalDataSource: existingData,
-        user,
-        tokenType: 'Bearer',
-        accessToken,
-      });
-
-      return {
-        statusCode: 302,
-        headers: {
-          Location: state.completionUrl,
-        },
-      };
-    }
-
-    await saveExternalKey({
-      externalDataSource,
-      user,
-      tokenType: 'Bearer',
-      accessToken,
-    });
-
-    externalDataSource.name = resourceName;
-    externalDataSource.externalId = notionWorkspaceId;
-    await data.externaldatasources.put(externalDataSource);
-
-    return {
-      statusCode: 302,
-      headers: {
-        Location: state.completionUrl,
-      },
-    };
-  }
-
-  const oauth2Client = new OAuth2(
-    provider.clientId,
-    provider.clientSecret,
-    authorizationUrl.origin,
-    authorizePath,
-    accessTokenPath,
-    provider.headers ?? {}
-  );
-
-  return getOAuthResponse(
-    oauth2Client,
-    code,
-    provider,
+  await saveExternalKey({
     externalDataSource,
-    user,
-    state
-  );
+    userId: user.id,
+    tokenType: acccessTokenResponse.tokenType,
+    accessToken: acccessTokenResponse.accessToken,
+    refreshToken: acccessTokenResponse.refreshToken,
+    expiredAt: acccessTokenResponse.expiresAt,
+  });
+
+  return {
+    statusCode: 302,
+    headers: {
+      Location: state.completionUrl,
+    },
+  };
 };

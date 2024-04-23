@@ -2,17 +2,16 @@ import { thirdParty } from '@decipad/backend-config';
 import type {
   ExternalDataSourceRecord,
   ExternalKeyRecord,
-  User,
 } from '@decipad/backendtypes';
 import tables, { timestamp } from '@decipad/tables';
 import { nanoid } from 'nanoid';
 
 type SaveExternalKeyOptions = {
   externalDataSource: ExternalDataSourceRecord;
-  user: User;
-  tokenType: 'Bearer';
+  userId: string;
   accessToken: string;
 
+  tokenType?: string;
   scope?: string;
   refreshToken?: string;
   expiredAt?: string;
@@ -20,7 +19,7 @@ type SaveExternalKeyOptions = {
 
 export async function saveExternalKey({
   externalDataSource,
-  user,
+  userId,
   tokenType,
   scope,
   accessToken,
@@ -37,7 +36,7 @@ export async function saveExternalKey({
 
     provider: externalDataSource.provider,
     token_type: tokenType,
-    createdBy: user.id,
+    createdBy: userId,
     access_token: accessToken,
     refresh_token: refreshToken,
 
