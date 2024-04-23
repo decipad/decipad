@@ -377,7 +377,6 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         {
           argCount: 2,
           argCardinalities: [[1, 1]],
-          noAutoconvert: true,
           fnValues: async ([a, b], types) => {
             if (secondArgIsPercentage(types)) {
               return Value.Scalar.fromValue(

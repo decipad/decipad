@@ -85,7 +85,6 @@ describe('callBuiltin performance', () => {
         innerTo
       );
 
-  // eslint-disable-next-line jest/expect-expect
   test('add a number unitless column to a number', async () => {
     const count = 100_000;
     const pageSize = 20;
@@ -104,6 +103,51 @@ describe('callBuiltin performance', () => {
     const { materializedResult, perfCall, perfMaterialize, resultRange } =
       await runTest({
         name: 'add a number unitless column to a number',
+        cellCount: count,
+        pageSize,
+        args,
+        argTypes: argsTypes,
+        builtInName: '+',
+      });
+    expect(resultRange[0]).toBeGreaterThan(0);
+    expect(resultRange[1] - resultRange[0]).toBe(pageSize);
+
+    console.log('Call performance:', perfCall, 'cells per second');
+    expect(perfCall).toBeGreaterThan(100_000);
+
+    expect(materializedResult).toBeInstanceOf(Array);
+    expect(materializedResult).toHaveLength(pageSize);
+    materializedResult.forEach((value, index) => {
+      const numberValue = getInstanceof(value, DeciNumber);
+      expect(numberValue.compare(N(index + resultRange[0] + 10))).toBe(0);
+    });
+
+    console.log(
+      'Materialize performance:',
+      perfMaterialize,
+      'cells per second'
+    );
+    expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
+  });
+
+  test('add a unitless number to a number column', async () => {
+    const count = 100_000;
+    const pageSize = 20;
+
+    const args = [
+      Value.Scalar.fromValue(N(10)),
+      Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+        kind: 'number',
+      }),
+    ];
+    const argsTypes = [
+      buildType.number(),
+      buildType.column(buildType.number()),
+    ];
+
+    const { materializedResult, perfCall, perfMaterialize, resultRange } =
+      await runTest({
+        name: 'add a unitless number to a number column',
         cellCount: count,
         pageSize,
         args,

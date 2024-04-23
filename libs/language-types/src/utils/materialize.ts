@@ -14,7 +14,6 @@ const recurse = async (
   const currentCoordinates = [..._currentCoordinates];
   if (dims.length > 0) {
     const [firstDim, ...restDims] = dims;
-    console.log('firstDim', firstDim);
     return (start = 0, end = Infinity) => {
       return slice(
         from(

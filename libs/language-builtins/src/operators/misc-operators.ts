@@ -30,7 +30,6 @@ export const miscOperators: Record<string, BuiltinSpec> = {
       {
         argCount: 2,
         argCardinalities: [[1, 1]],
-        noAutoconvert: true,
         fnValues: async ([a, b]) => {
           const [aStart, aEnd] = (await a.getData()) as DeciNumber[];
           const bNumber = getInstanceof(await b.getData(), DeciNumber);
@@ -48,7 +47,6 @@ export const miscOperators: Record<string, BuiltinSpec> = {
       },
       {
         argCount: 2,
-        noAutoconvert: true,
         fnValues: async ([a, b]) => {
           const [[aDate, aEndDate], [bDate, bEndDate]] = await Promise.all(
             [a, b].map(extractDateValues)
@@ -67,7 +65,6 @@ export const miscOperators: Record<string, BuiltinSpec> = {
       },
       {
         argCount: 2,
-        noAutoconvert: true,
         fnValues: async ([rangeV, dateD]) => {
           const { start, end } = getInstanceof(rangeV, Value.Range);
           const [[startDate], [endDate]] = await Promise.all(

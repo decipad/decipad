@@ -9,12 +9,16 @@ describe('round', () => {
   const round = operators.round as FullBuiltinSpec;
   it('rounds a number', async () => {
     expect(
-      await round.functor?.([t.number(U('bananas'))], [], makeContext())
+      await round.functorNoAutomap?.(
+        [t.number(U('bananas'))],
+        [],
+        makeContext()
+      )
     ).toEqual(t.number(U('bananas')));
     expect(
       (
         await (
-          await round.fnValues!(
+          await round.fnValuesNoAutomap!(
             [Value.fromJS(N(1127, 1000)), Value.fromJS(N(2))],
             [t.number(), t.number()],
             makeContext(),
@@ -26,7 +30,7 @@ describe('round', () => {
     expect(
       (
         await (
-          await round.fnValues!(
+          await round.fnValuesNoAutomap!(
             [Value.fromJS(N(1127, 10)), Value.fromJS(N(0))],
             [t.number(), t.number()],
             makeContext(),
@@ -41,7 +45,7 @@ describe('round', () => {
     expect(
       (
         await (
-          await round.fnValues!(
+          await round.fnValuesNoAutomap!(
             [Value.fromJS(N(1127, 10))],
             [t.number()],
             makeContext(),
@@ -56,7 +60,7 @@ describe('round', () => {
     expect(
       (
         await (
-          await round.fnValues!(
+          await round.fnValuesNoAutomap!(
             [Value.fromJS(N(112799, 1000)), Value.fromJS(N(1))],
             [t.number(), t.number()],
             makeContext(),
@@ -71,7 +75,7 @@ describe('round', () => {
     expect(
       (
         await (
-          await round.fnValues!(
+          await round.fnValuesNoAutomap!(
             [Value.fromJS(N(112799, 1000)), Value.fromJS(N(0))],
             [t.number(), t.number()],
             makeContext(),
@@ -86,7 +90,7 @@ describe('round', () => {
     expect(
       (
         await (
-          await round.fnValues!(
+          await round.fnValuesNoAutomap!(
             [Value.fromJS(N(112799, 1000)), Value.fromJS(N(-2))],
             [t.number(), t.number()],
             makeContext(),
@@ -101,7 +105,7 @@ describe('round', () => {
     expect(
       (
         await (
-          await round.fnValues!(
+          await round.fnValuesNoAutomap!(
             [Value.fromJS(N(112799, 1000)), Value.fromJS(N(-5))],
             [t.number(), t.number()],
             makeContext(),

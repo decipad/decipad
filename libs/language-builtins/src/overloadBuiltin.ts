@@ -51,9 +51,7 @@ const selectMostSpecificErrorForTypes = (
   return errorType;
 };
 
-export type OverloadSpec = FullBuiltinSpec & {
-  noAutoconvert: true;
-};
+export type OverloadSpec = FullBuiltinSpec;
 
 export const overloadBuiltin = (
   fName: string,
@@ -61,7 +59,7 @@ export const overloadBuiltin = (
   overloads: OverloadSpec[],
   operatorKind?: 'prefix' | 'infix'
 ): FullBuiltinSpec => {
-  const functor: Functor = async (types, values, context) => {
+  const functorNoAutomap: Functor = async (types, values, context) => {
     let lastError: Type | undefined;
     for (const overload of overloads) {
       // eslint-disable-next-line no-await-in-loop
@@ -85,7 +83,12 @@ export const overloadBuiltin = (
     );
   };
 
-  const fnValues: Evaluator = async (values, argTypes, utils, valueNodes) => {
+  const fnValuesNoAutomap: Evaluator = async (
+    values,
+    argTypes,
+    utils,
+    valueNodes
+  ) => {
     if (values.find(Value.isUnknownValue)) {
       return Value.UnknownValue;
     }
@@ -126,8 +129,9 @@ export const overloadBuiltin = (
 
   return {
     argCount,
-    fnValues,
-    functor,
+    fnValuesNoAutomap,
+    functorNoAutomap,
+    noAutoconvert: true,
     operatorKind,
   };
 };

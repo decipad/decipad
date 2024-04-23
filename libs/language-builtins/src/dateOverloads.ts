@@ -92,7 +92,6 @@ export const dateOverloads: Record<string, OverloadSpec[]> = {
   '+': [
     {
       argCount: 2,
-      noAutoconvert: true,
       fnValues: dateAndNumberFnValues,
       functor: async ([t1, t2]) =>
         Type.combine(t2.isTimeQuantity(), async () =>
@@ -101,7 +100,6 @@ export const dateOverloads: Record<string, OverloadSpec[]> = {
     },
     {
       argCount: 2,
-      noAutoconvert: true,
       fnValues: async (values, types = []) =>
         dateAndNumberFnValues(values.reverse(), types.reverse()),
       functor: async ([t1, t2]) =>
@@ -113,7 +111,6 @@ export const dateOverloads: Record<string, OverloadSpec[]> = {
   '-': [
     {
       argCount: 2,
-      noAutoconvert: true,
       fnValues: async ([v1, v2], [, t2] = []) => {
         const number = getInstanceof(v2, Value.NumberValue);
 
@@ -131,7 +128,6 @@ export const dateOverloads: Record<string, OverloadSpec[]> = {
     },
     {
       argCount: 2,
-      noAutoconvert: true,
       fnValues: async ([v1, v2]) => {
         const d1 = getInstanceof(v1, Value.DateValue);
         const d2 = getInstanceof(v2, Value.DateValue);

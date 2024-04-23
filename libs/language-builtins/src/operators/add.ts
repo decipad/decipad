@@ -16,6 +16,7 @@ import { coherceToFraction } from '../utils/coherceToFraction';
 import { secondArgIsPercentage } from '../utils/secondArgIsPercentage';
 import { binopFunctor } from '../utils/binopFunctor';
 import type { Evaluator, FullBuiltinSpec, Functor } from '../interfaces';
+import { reverseFunctor } from '../utils/reverseFunctor';
 
 const sumPrimitive = async (
   n1: Result.OneResult,
@@ -73,21 +74,31 @@ export const add: FullBuiltinSpec = {
         // Optimized version of add to add column to number
         argCount: 2,
         argCardinalities: [[2, 1]],
-        noAutoconvert: true,
         functor: unbalancedSumFunctor,
         fnValues: unbalancedSumValues,
       },
       {
+        // Optimized version of add to add column to number
+        argCount: 2,
+        argCardinalities: [[1, 2]],
+        functor: reverseFunctor(unbalancedSumFunctor),
+        fnValues: async (args, argTypes, utils, valueNodes) =>
+          unbalancedSumValues(
+            args.reverse(),
+            argTypes.reverse(),
+            utils,
+            valueNodes.reverse()
+          ),
+      },
+      {
         argCount: 2,
         argCardinalities: [[1, 1]],
-        noAutoconvert: true,
         fnValues: sumValues,
         functor: binopFunctor,
       },
       {
         argCount: 2,
         argCardinalities: [[1, 1]],
-        noAutoconvert: true,
         fnValues: async ([n1, n2]) =>
           Value.Scalar.fromValue(
             String(await n1.getData()) + String(await n2.getData())
@@ -101,6 +112,7 @@ export const add: FullBuiltinSpec = {
   ),
   argCardinalities: [
     [2, 1],
+    [1, 2],
     [1, 1],
   ],
 };

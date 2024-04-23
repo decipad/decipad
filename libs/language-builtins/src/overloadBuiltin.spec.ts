@@ -22,14 +22,11 @@ const stringPlus: FullBuiltinSpec = {
     Value.fromJS(String(await a.getData()) + String(await b.getData())),
 };
 
-const plus = overloadBuiltin('+', 2, [
-  { ...numberPlus, noAutoconvert: true },
-  { ...stringPlus, noAutoconvert: true },
-]);
+const plus = overloadBuiltin('+', 2, [numberPlus, stringPlus]);
 
 it('chooses the correct overload for a value', async () => {
   expect(
-    await plus.fnValues!(
+    await plus.fnValuesNoAutomap!(
       [Value.fromJS(1), Value.fromJS(2)],
       [t.number(), t.number()],
       makeContext(),
@@ -37,7 +34,7 @@ it('chooses the correct overload for a value', async () => {
     )
   ).toEqual(Value.fromJS(3));
   expect(
-    await plus.fnValues!(
+    await plus.fnValuesNoAutomap!(
       [Value.fromJS('hello '), Value.fromJS('world')],
       [t.string(), t.string()],
       makeContext(),
@@ -45,7 +42,7 @@ it('chooses the correct overload for a value', async () => {
     )
   ).toEqual(Value.fromJS('hello world'));
   await expect(async () =>
-    plus.fnValues!(
+    plus.fnValuesNoAutomap!(
       [Value.fromJS('notnumberpls'), Value.fromJS(1)],
       [t.string(), t.number()],
       makeContext(),
@@ -56,14 +53,22 @@ it('chooses the correct overload for a value', async () => {
 
 it('chooses the correct overload for a type', async () => {
   expect(
-    await getDefined(plus.functor)([t.number(), t.number()], [], makeContext())
+    await getDefined(plus.functorNoAutomap)(
+      [t.number(), t.number()],
+      [],
+      makeContext()
+    )
   ).toEqual(t.number());
   expect(
-    await getDefined(plus.functor)([t.string(), t.string()], [], makeContext())
+    await getDefined(plus.functorNoAutomap)(
+      [t.string(), t.string()],
+      [],
+      makeContext()
+    )
   ).toEqual(t.string());
   expect(
     (
-      await getDefined(plus.functor)(
+      await getDefined(plus.functorNoAutomap)(
         [t.number(), t.string()],
         [],
         makeContext()

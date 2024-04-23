@@ -45,6 +45,10 @@ const internalCallBuiltinFunctor = async (
     return pending;
   }
 
+  if (op.functorNoAutomap != null) {
+    return op.functorNoAutomap(givenArguments, givenValues, context);
+  }
+
   if (op.isReducer) {
     const lowerDimFunctor = getFunctor(op);
     const onlyArg = getOnly(
@@ -54,10 +58,6 @@ const internalCallBuiltinFunctor = async (
     return Dimension.automapTypesForReducer(onlyArg, async (types: Type[]) =>
       lowerDimFunctor(types, givenValues, context)
     );
-  }
-
-  if (op.functorNoAutomap != null) {
-    return op.functorNoAutomap(givenArguments, givenValues, context);
   }
 
   const resultTypes = await Dimension.automapTypes(

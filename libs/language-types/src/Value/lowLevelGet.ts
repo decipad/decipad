@@ -10,7 +10,6 @@ export function lowLevelGet(
   getDefined(valueHere, 'panic: lowLevelGet called with undefined value');
 
   if (isColumnLike(valueHere)) {
-    console.log('lowLevelGet lowLevelGet', valueHere, keys);
     return valueHere.lowLevelGet(...keys);
   } else if (keys.length) {
     throw new Error('panic: lowLevelGet called with too many coordinates');
