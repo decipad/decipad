@@ -14,9 +14,11 @@ import {
   toDOMNode,
 } from '@udecode/plate-common';
 import type { Path } from 'slate';
+import { partition } from 'lodash';
 
 const blockGap = 24;
 const columnGap = 52;
+const verticalDropLineThreshold = 30;
 
 type BaseDropLine = {
   type: 'horizontal' | 'vertical';
@@ -202,6 +204,49 @@ const getDropLines = (editor: MyEditor): DropLine[] => {
   return [...horizontalDropLines, ...verticalDropLines];
 };
 
+// Diamond implementation:
+// const getNearestDropLine = (
+//   dropLines: DropLine[],
+//   referencePosition: { x: number; y: number }
+// ): DropLine | null => {
+//   const getDropLineDistance = ({
+//     type,
+//     mainAxis,
+//     crossAxis,
+//   }: DropLine): number | null => {
+//     const [referenceMainAxis, referenceCrossAxis] =
+//       type === 'vertical'
+//         ? [referencePosition.x, referencePosition.y]
+//         : [referencePosition.y, referencePosition.x];
+//
+//     const inBounds =
+//       !crossAxis ||
+//       (referenceCrossAxis > crossAxis.start &&
+//         referenceCrossAxis < crossAxis.end);
+//
+//     if (!inBounds) return null;
+//
+//     return Math.abs(mainAxis - referenceMainAxis);
+//   };
+//
+//   const nearestDropLine: [DropLine, number] | null = dropLines.reduce(
+//     (nearest, dropLine) => {
+//       const distance = getDropLineDistance(dropLine);
+//       if (distance === null) return nearest;
+//
+//       if (!nearest || distance < nearest[1]) {
+//         return [dropLine, distance];
+//       }
+//
+//       return nearest;
+//     },
+//     null as [DropLine, number] | null
+//   );
+//
+//   return nearestDropLine && nearestDropLine[0];
+// };
+
+// Rectangle implementation:
 const getNearestDropLine = (
   dropLines: DropLine[],
   referencePosition: { x: number; y: number }
@@ -226,8 +271,25 @@ const getNearestDropLine = (
     return Math.abs(mainAxis - referenceMainAxis);
   };
 
-  const nearestDropLine: [DropLine, number] | null = dropLines.reduce(
-    (nearest, dropLine) => {
+  const [verticalDropLines, horizontalDropLines] = partition(
+    dropLines,
+    (dropLine) => dropLine.type === 'vertical'
+  );
+
+  /**
+   * If any vertical drop line is within verticalDropLineThreshold pixels,
+   * return the first such drop line.
+   */
+  const nearestVerticalDropLine = verticalDropLines.find((dropLine) => {
+    const distance = getDropLineDistance(dropLine);
+    return distance !== null && distance < verticalDropLineThreshold;
+  });
+
+  if (nearestVerticalDropLine) return nearestVerticalDropLine;
+
+  // Return the nearest horizontal drop line
+  const nearestHorizontalDropLine: [DropLine, number] | null =
+    horizontalDropLines.reduce((nearest, dropLine) => {
       const distance = getDropLineDistance(dropLine);
       if (distance === null) return nearest;
 
@@ -236,11 +298,9 @@ const getNearestDropLine = (
       }
 
       return nearest;
-    },
-    null as [DropLine, number] | null
-  );
+    }, null as [DropLine, number] | null);
 
-  return nearestDropLine && nearestDropLine[0];
+  return nearestHorizontalDropLine && nearestHorizontalDropLine[0];
 };
 
 const DebugHorizontalDropLine = ({
