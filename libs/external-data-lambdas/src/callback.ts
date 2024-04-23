@@ -52,10 +52,12 @@ export const callback = async (
     `no such provider: ${externalDataSource.provider}`
   );
 
-  externalDataSource.isProcessing = false;
-  await data.externaldatasources.put(externalDataSource);
-
   const acccessTokenResponse = await provider.getAccessToken(code);
+
+  externalDataSource.isProcessing = false;
+  externalDataSource.externalId = acccessTokenResponse.resourceId;
+  externalDataSource.dataSourceName = acccessTokenResponse.resourceName;
+  await data.externaldatasources.put(externalDataSource);
 
   await saveExternalKey({
     externalDataSource,

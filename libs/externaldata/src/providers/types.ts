@@ -17,6 +17,9 @@ interface BaseProvider {
     accessToken: string;
     tokenType: string;
 
+    resourceName: string;
+    resourceId: string;
+
     scope?: string;
     refreshToken?: string;
     expiresAt?: string;

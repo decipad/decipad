@@ -90,6 +90,8 @@ export const notion = (): NotionProvider => {
       return {
         accessToken: validatedRes.access_token,
         tokenType: 'Bearer',
+        resourceId: validatedRes.workspace_id,
+        resourceName: validatedRes.workspace_name,
 
         refreshToken: undefined,
         scope: undefined,

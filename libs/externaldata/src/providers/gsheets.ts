@@ -4,11 +4,50 @@ import { OAuth2 } from 'oauth';
 import { HttpError } from '../utils/HttpError';
 import { z } from 'zod';
 
-export const resultValidator = z.object({
+const resultValidator = z.object({
   scope: z.string(),
   token_type: z.literal('Bearer'),
   expires_in: z.number(),
 });
+
+const userInfoValidtor = z.object({
+  id: z.string(),
+  email: z.string(),
+  verified_email: z.string(),
+  name: z.string(),
+  given_name: z.string(),
+  family_name: z.string(),
+  picture: z.string(),
+});
+
+async function getUserInfo(
+  client: OAuth2,
+  accessToken: string
+): Promise<{ resourceName: string; resourceId: string }> {
+  return new Promise((resolve, reject) => {
+    client.get(
+      'https://www.googleapis.com/oauth2/v1/userinfo?alt=json',
+      accessToken,
+      (err, result) => {
+        if (err != null) {
+          reject(new Error(JSON.stringify(err)));
+          return;
+        }
+
+        const validatedResult = userInfoValidtor.safeParse(result);
+        if (!validatedResult.success) {
+          reject(validatedResult.error.toString());
+          return;
+        }
+
+        resolve({
+          resourceId: validatedResult.data.id,
+          resourceName: validatedResult.data.email,
+        });
+      }
+    );
+  });
+}
 
 export const gsheets = (): GoogleSheetProvider => {
   const config = thirdParty();
@@ -64,8 +103,10 @@ export const gsheets = (): GoogleSheetProvider => {
             }
 
             const validatedResult = resultValidator.parse(results);
+            const info = await getUserInfo(oauth2Client, accessToken);
 
             resolve({
+              ...info,
               accessToken,
               refreshToken,
               tokenType: validatedResult.token_type,
