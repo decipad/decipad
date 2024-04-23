@@ -6,6 +6,7 @@ export {
   type TRealm,
   ScopedRealm,
   Result,
+  getResultGenerator,
   RuntimeError,
   Time,
   Type,
@@ -76,7 +77,6 @@ export {
   isTable,
   isTableColumn,
   isTableResult,
-  getResultGenerator,
   selectErrorFromResult,
   hydrateResult,
 } from './utils';

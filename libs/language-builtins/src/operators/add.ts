@@ -1,30 +1,40 @@
+import type DeciNumber from '@decipad/number';
 import { ONE } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import { Type, Value, buildType } from '@decipad/language-types';
+import type { Result } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import {
+  Type,
+  Value,
+  buildType,
+  getResultGenerator,
+  serializeType,
+} from '@decipad/language-types';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { coherceToFraction } from '../utils/coherceToFraction';
 import { secondArgIsPercentage } from '../utils/secondArgIsPercentage';
 import { binopFunctor } from '../utils/binopFunctor';
 
+const sumPrimitive = async (
+  n1: Result.OneResult,
+  n2: Result.OneResult,
+  types: Type[]
+): Promise<DeciNumber> => {
+  if (secondArgIsPercentage(types)) {
+    return coherceToFraction(n1).mul(coherceToFraction(n2).add(ONE));
+  }
+
+  return coherceToFraction(n1).add(coherceToFraction(n2));
+};
+
 const sumValues = async (
   [n1, n2]: Value.Value[],
   types: Type[]
-): Promise<Value.Value> => {
-  if (secondArgIsPercentage(types)) {
-    return Value.Scalar.fromValue(
-      coherceToFraction(await n1.getData()).mul(
-        coherceToFraction(await n2.getData()).add(ONE)
-      )
-    );
-  }
-
-  return Value.Scalar.fromValue(
-    coherceToFraction(await n1.getData()).add(
-      coherceToFraction(await n2.getData())
-    )
+): Promise<Value.Value> =>
+  Value.Scalar.fromValue(
+    await sumPrimitive(await n1.getData(), await n2.getData(), types)
   );
-};
 
 export const add = overloadBuiltin(
   '+',
@@ -44,8 +54,13 @@ export const add = overloadBuiltin(
       fnValues: async ([a, b], [aType, bType]) => {
         const colA = Value.getColumnLike(a);
         const types = [await aType.reduced(), bType];
-        return new Value.FMappedColumn(colA, async (value) =>
-          sumValues([value, b], types)
+        const serializedResultType = serializeType(bType);
+        const bValue = await b.getData();
+        return new Value.FMappedColumn(
+          getResultGenerator(await colA.getData()),
+          serializedResultType,
+          async (value) =>
+            sumPrimitive(value as DeciNumber, bValue as DeciNumber, types)
         );
       },
     },

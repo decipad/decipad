@@ -45,12 +45,7 @@ export class GeneratorColumn implements ColumnLikeValue {
   }
 
   async lowLevelGet(...keys: number[]) {
-    return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1)).catch(
-      (err) => {
-        console.error('GeneratorColumn lowLevelGet error', err, this.gen);
-        throw err;
-      }
-    );
+    return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
   }
 
   async atIndex(i: number): Promise<Value | undefined> {

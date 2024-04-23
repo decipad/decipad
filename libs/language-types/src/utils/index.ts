@@ -5,3 +5,5 @@ export * from './valueToResultValue';
 export * from './compare';
 export * from './columnValueToResultValue';
 export * from './resultToValue';
+export * from './isResultGenerator';
+export * from './getResultGenerator';

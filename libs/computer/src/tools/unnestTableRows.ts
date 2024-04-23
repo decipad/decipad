@@ -6,10 +6,10 @@ import {
   serializeType,
   Dimension,
   materializeOneResult,
+  getResultGenerator,
 } from '@decipad/language';
 import { getDefined, last } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
-import { getResultGenerator } from '../utils';
 import type { DimensionExplanation } from '../types';
 
 export type LabelInfo = {
