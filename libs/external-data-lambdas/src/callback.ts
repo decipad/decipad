@@ -29,7 +29,7 @@ export const callback = async (
   const state = decodeState(stringState);
 
   const data = await tables();
-  const externalDataSource = await data.externaldatasources.get({
+  let externalDataSource = await data.externaldatasources.get({
     id: state.externalDataId,
   });
   if (!externalDataSource) {
@@ -53,11 +53,40 @@ export const callback = async (
   );
 
   const acccessTokenResponse = await provider.getAccessToken(code);
+  const existingExternalData = await data.externaldatasources.query({
+    IndexName: 'byExternalId',
+    KeyConditionExpression:
+      'externalId = :externalId AND workspace_id = :workspace_id',
+    ExpressionAttributeValues: {
+      ':externalId': acccessTokenResponse.resourceId,
+      ':workspace_id': externalDataSource.workspace_id!,
+    },
+  });
 
-  externalDataSource.isProcessing = false;
-  externalDataSource.externalId = acccessTokenResponse.resourceId;
-  externalDataSource.name = acccessTokenResponse.resourceName;
-  await data.externaldatasources.put(externalDataSource);
+  if (existingExternalData.Items.length > 1) {
+    throw new Error(
+      'Database is in bad state - Multiple external data with same externalId'
+    );
+  }
+
+  //
+  // If we have an existing external data, that matches the ExternalId and WorkspaceId
+  // This means the user is "Editing" their external data (changing scope, etc...),
+  //
+  // However, we create a new external data everytime, so we must delete.
+  //
+  // Otherwise, if we don't have an existing one, we set some metadata,
+  // and update the database.
+  //
+  if (existingExternalData.Items.length === 1) {
+    await data.externaldatasources.delete({ id: externalDataSource.id });
+    [externalDataSource] = existingExternalData.Items;
+  } else {
+    externalDataSource.isProcessing = false;
+    externalDataSource.externalId = acccessTokenResponse.resourceId;
+    externalDataSource.name = acccessTokenResponse.resourceName;
+    await data.externaldatasources.put(externalDataSource);
+  }
 
   await saveExternalKey({
     externalDataSource,
