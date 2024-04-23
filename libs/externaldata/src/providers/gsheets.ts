@@ -13,7 +13,7 @@ const resultValidator = z.object({
 const userInfoValidtor = z.object({
   id: z.string(),
   email: z.string(),
-  verified_email: z.string(),
+  verified_email: z.boolean(),
   name: z.string(),
   given_name: z.string(),
   family_name: z.string(),
@@ -34,7 +34,12 @@ async function getUserInfo(
           return;
         }
 
-        const validatedResult = userInfoValidtor.safeParse(result);
+        if (typeof result !== 'string') {
+          reject(new Error('Expected result to be of type string'));
+          return;
+        }
+
+        const validatedResult = userInfoValidtor.safeParse(JSON.parse(result));
         if (!validatedResult.success) {
           reject(validatedResult.error.toString());
           return;

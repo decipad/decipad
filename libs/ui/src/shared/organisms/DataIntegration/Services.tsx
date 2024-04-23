@@ -47,7 +47,9 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
 
   const filteredDataSources =
     data?.getExternalDataSourcesWorkspace.filter(
-      (e) => e.name !== 'TEMP_CONNECTION' && e.provider === 'notion'
+      (e) =>
+        e.name !== 'TEMP_CONNECTION' &&
+        (e.provider === 'notion' || e.provider === 'gsheets')
     ) ?? [];
 
   if (filteredDataSources.length === 0) {

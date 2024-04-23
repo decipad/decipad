@@ -56,7 +56,7 @@ export const callback = async (
 
   externalDataSource.isProcessing = false;
   externalDataSource.externalId = acccessTokenResponse.resourceId;
-  externalDataSource.dataSourceName = acccessTokenResponse.resourceName;
+  externalDataSource.name = acccessTokenResponse.resourceName;
   await data.externaldatasources.put(externalDataSource);
 
   await saveExternalKey({
