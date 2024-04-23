@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import type { Result } from '@decipad/language-types';
+import type { Result, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { Value, buildType } from '@decipad/language-types';
 import { callBuiltin } from './callBuiltin';
@@ -8,11 +8,72 @@ import { all, slice } from '@decipad/generator-utils';
 import DeciNumber, { N } from '@decipad/number';
 import { getInstanceof } from '@decipad/utils';
 
+interface TestSpec {
+  name: string;
+  cellCount: number;
+  pageSize: number;
+  args: Value.Value[];
+  argTypes: Type[];
+  builtInName: string;
+}
+
+interface TestResult {
+  name: string;
+  perfCall: number;
+  perfMaterialize: number;
+  returnType: Type;
+  materializedResult: Result.OneResult[];
+  resultRange: [number, number];
+}
+
 describe('callBuiltin performance', () => {
   const nilCtx = makeContext();
 
+  const runTest = async ({
+    name,
+    cellCount,
+    pageSize,
+    args,
+    argTypes,
+    builtInName,
+  }: TestSpec): Promise<TestResult> => {
+    const returnType = buildType.column(buildType.number());
+
+    // test speed ot calling the builtin
+    let start = Date.now();
+    const resultValue = await (
+      await callBuiltin(nilCtx, builtInName, args, argTypes, returnType, [])
+    ).getData();
+    let end = Date.now();
+    const elapsed1 = end - start;
+    const perf1 = Math.round((cellCount / elapsed1) * 1000);
+
+    // test speed of partial materialization
+    expect(typeof resultValue).toBe('function');
+    const from = Math.round(cellCount / 2);
+    const to = from + pageSize;
+    start = Date.now();
+    const materializedResult = await all(
+      (resultValue as Result.ResultGenerator)(from, to)
+    );
+    end = Date.now();
+    const elapsed2 = end - start;
+    const perf2 = Math.round((cellCount / elapsed2) * 1000);
+    expect(materializedResult).toBeInstanceOf(Array);
+    expect(materializedResult).toHaveLength(pageSize);
+
+    return {
+      name,
+      perfCall: perf1,
+      perfMaterialize: perf2,
+      returnType,
+      materializedResult,
+      resultRange: [from, to],
+    };
+  };
+
   const numberGen =
-    (to = 1000) =>
+    (to: number) =>
     (innerFrom = 0, innerTo = Infinity) =>
       slice(
         (async function* numberGenGen() {
@@ -39,40 +100,34 @@ describe('callBuiltin performance', () => {
       buildType.column(buildType.number()),
       buildType.number(),
     ];
-    const returnType = buildType.column(buildType.number());
 
-    // test speed ot calling the builtin
-    let start = Date.now();
-    const resultValue = await (
-      await callBuiltin(nilCtx, '+', args, argsTypes, returnType, [])
-    ).getData();
-    let end = Date.now();
-    const elapsed1 = end - start;
-    const perf1 = Math.round((count / elapsed1) * 1000);
-    console.log('Call performance:', perf1, 'cells per second');
-    expect(perf1).toBeGreaterThanOrEqual(100_000);
+    const { materializedResult, perfCall, perfMaterialize, resultRange } =
+      await runTest({
+        name: 'add a number unitless column to a number',
+        cellCount: count,
+        pageSize,
+        args,
+        argTypes: argsTypes,
+        builtInName: '+',
+      });
+    expect(resultRange[0]).toBeGreaterThan(0);
+    expect(resultRange[1] - resultRange[0]).toBe(pageSize);
 
-    // test speed of partial materialization
-    console.log('Materializing...');
-    expect(typeof resultValue).toBe('function');
-    const from = Math.round(count / 2);
-    const to = from + pageSize;
-    start = Date.now();
-    const materializedResult = await all(
-      (resultValue as Result.ResultGenerator)(from, to)
-    );
-    end = Date.now();
-    const elapsed2 = end - start;
-    const perf2 = Math.round((count / elapsed2) * 1000);
-    console.log('Materialize performance:', perf2, 'cells per second');
+    console.log('Call performance:', perfCall, 'cells per second');
+    expect(perfCall).toBeGreaterThan(100_000);
+
     expect(materializedResult).toBeInstanceOf(Array);
     expect(materializedResult).toHaveLength(pageSize);
-    const materializedResultArray = getInstanceof(materializedResult, Array);
-    materializedResultArray.forEach((value, index) => {
+    materializedResult.forEach((value, index) => {
       const numberValue = getInstanceof(value, DeciNumber);
-      expect(numberValue.compare(N(index + from + 10))).toBe(0);
+      expect(numberValue.compare(N(index + resultRange[0] + 10))).toBe(0);
     });
 
-    expect(perf2).toBeGreaterThanOrEqual(100_000);
+    console.log(
+      'Materialize performance:',
+      perfMaterialize,
+      'cells per second'
+    );
+    expect(perfMaterialize).toBeGreaterThanOrEqual(100_000);
   });
 });
