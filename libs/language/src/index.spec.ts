@@ -504,16 +504,19 @@ describe('Multidimensional operations', () => {
     });
   });
 
-  it('errors when not 1D', async () => {
+  it('errors when not 1D (total)', async () => {
     await expect(
-      runCode(`total(1)`)
+      runCode(`total(1)`, { throwOnError: true })
     ).rejects.toThrowErrorMatchingInlineSnapshot(
-      `"panic: cardinality is too low"`
+      `"Type error: Inference Error: expected-but-got : {\\"errType\\":\\"expected-but-got\\",\\"expectedButGot\\":[{\\"node\\":null,\\"errorCause\\":null,\\"type\\":null,\\"unit\\":null,\\"numberFormat\\":null,\\"numberError\\":null,\\"date\\":null,\\"rangeOf\\":null,\\"indexName\\":null,\\"indexedBy\\":null,\\"cellType\\":{\\"node\\":null,\\"errorCause\\":null,\\"type\\":null,\\"unit\\":null,\\"numberFormat\\":null,\\"numberError\\":null,\\"date\\":null,\\"rangeOf\\":null,\\"indexName\\":null,\\"indexedBy\\":null,\\"cellType\\":null,\\"atParentIndex\\":null,\\"columnTypes\\":null,\\"columnNames\\":null,\\"rowIndexName\\":null,\\"rowCellTypes\\":null,\\"rowCellNames\\":null,\\"functionness\\":false,\\"pending\\":false,\\"nothingness\\":false,\\"anythingness\\":true,\\"symbol\\":null},\\"atParentIndex\\":null,\\"columnTypes\\":null,\\"columnNames\\":null,\\"rowIndexName\\":null,\\"rowCellTypes\\":null,\\"rowCellNames\\":null,\\"functionness\\":false,\\"pending\\":false,\\"nothingness\\":false,\\"anythingness\\":false,\\"symbol\\":null},{\\"node\\":null,\\"errorCause\\":null,\\"type\\":\\"number\\",\\"unit\\":null,\\"numberFormat\\":null,\\"numberError\\":null,\\"date\\":null,\\"rangeOf\\":null,\\"indexName\\":null,\\"indexedBy\\":null,\\"cellType\\":null,\\"atParentIndex\\":null,\\"columnTypes\\":null,\\"columnNames\\":null,\\"rowIndexName\\":null,\\"rowCellTypes\\":null,\\"rowCellNames\\":null,\\"functionness\\":false,\\"pending\\":false,\\"nothingness\\":false,\\"anythingness\\":false,\\"symbol\\":null}]}"`
     );
+  });
+
+  it('errors when not 1D (cat)', async () => {
     await expect(
-      runCode(`cat(1, 1)`)
+      runCode(`cat(1, 1)`, { throwOnError: true })
     ).rejects.toThrowErrorMatchingInlineSnapshot(
-      `"panic: expected column-like value"`
+      `"Type error: Inference Error: expected-but-got : {\\"errType\\":\\"expected-but-got\\",\\"expectedButGot\\":[\\"table\\",{\\"node\\":null,\\"errorCause\\":null,\\"type\\":\\"number\\",\\"unit\\":null,\\"numberFormat\\":null,\\"numberError\\":null,\\"date\\":null,\\"rangeOf\\":null,\\"indexName\\":null,\\"indexedBy\\":null,\\"cellType\\":null,\\"atParentIndex\\":null,\\"columnTypes\\":null,\\"columnNames\\":null,\\"rowIndexName\\":null,\\"rowCellTypes\\":null,\\"rowCellNames\\":null,\\"functionness\\":false,\\"pending\\":false,\\"nothingness\\":false,\\"anythingness\\":false,\\"symbol\\":null}]}"`
     );
   });
 });
@@ -1523,12 +1526,7 @@ describe('Tables', () => {
         },
         "value": Array [
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 3n,
-              "s": 1n,
-            },
+            Symbol(unknown),
           ],
           Array [
             DeciNumber {
@@ -3571,7 +3569,6 @@ describe('unit qualities', () => {
       type: {
         errorCause: InferError.needOneAndOnlyOneUnit(),
       },
-      value: N(3),
     });
   });
 

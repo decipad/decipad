@@ -58,11 +58,10 @@ const internalComputeStatement = async (
   const statement = block.args[0];
 
   realm.interpreterRealm.statementId = getExprRef(blockId);
-  const [_valueType, usedNames] = await inferWhileRetrievingNames(
+  const [valueType, usedNames] = await inferWhileRetrievingNames(
     realm.interpreterRealm,
     block
   );
-  const valueType = _valueType;
 
   const getUsedNames = (): (readonly [string, string])[] | undefined =>
     usedNames?.map(

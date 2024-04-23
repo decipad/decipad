@@ -43,7 +43,8 @@ const selectMostSpecificErrorForTypes = (
         (err) =>
           isErrorType(err) &&
           (err.errorCause.spec.errType === 'cannot-convert-between-units' ||
-            err.errorCause.spec.errType === 'cannot-convert-to-unit')
+            err.errorCause.spec.errType === 'cannot-convert-to-unit' ||
+            err.errorCause.spec.errType === 'expected-unit')
       ) ?? errorType
     );
   }
