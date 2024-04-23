@@ -39,7 +39,9 @@ const selectMostSpecificErrorForTypes = (
   return errorType;
 };
 
-export type OverloadSpec = Omit<FullBuiltinSpec, 'fn' | 'fnValues'>;
+export type OverloadSpec = FullBuiltinSpec & {
+  noAutoconvert: true;
+};
 
 export const overloadBuiltin = (
   fName: string,

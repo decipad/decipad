@@ -87,24 +87,28 @@ export const roundOperators: Record<string, BuiltinSpec> = {
       [
         {
           argCount: 1,
+          noAutoconvert: true,
           argCardinalities: [1],
           functor: roundNumberFunctor,
-          fnValuesNoAutomap: roundWrap(roundNumber),
+          fnValues: roundWrap(roundNumber),
         },
         {
           argCount: 2,
+          noAutoconvert: true,
           argCardinalities: [1, 1],
           functor: roundNumberFunctor,
-          fnValuesNoAutomap: roundWrap(roundNumber),
+          fnValues: roundWrap(roundNumber),
         },
         {
           argCount: 1,
+          noAutoconvert: true,
           argCardinalities: [1],
           functor: roundDateFunctor,
           fnValuesNoAutomap: roundDateFnValues,
         },
         {
           argCount: 2,
+          noAutoconvert: true,
           argCardinalities: [1, 1],
           functor: roundDateFunctor,
           fnValuesNoAutomap: roundDateFnValues,

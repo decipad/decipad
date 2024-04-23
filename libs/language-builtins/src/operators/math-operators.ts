@@ -376,7 +376,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         {
           argCount: 2,
           argCardinalities: [1, 1],
-          fnValuesNoAutomap: async ([n1, n2], types) => {
+          noAutoconvert: true,
+          fnValues: async ([n1, n2], types) => {
             if (secondArgIsPercentage(types)) {
               return Value.Scalar.fromValue(
                 coherceToFraction(await n1.getData()).mul(
@@ -396,7 +397,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         {
           argCount: 2,
           argCardinalities: [1, 1],
-          fnValuesNoAutomap: async ([n1, n2]) =>
+          noAutoconvert: true,
+          fnValues: async ([n1, n2]) =>
             Value.Scalar.fromValue(
               String(await n1.getData()) + String(await n2.getData())
             ),
@@ -417,7 +419,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         {
           argCount: 2,
           argCardinalities: [1, 1],
-          fnValuesNoAutomap: async ([a, b], types) => {
+          noAutoconvert: true,
+          fnValues: async ([a, b], types) => {
             if (secondArgIsPercentage(types)) {
               return Value.Scalar.fromValue(
                 coherceToFraction(await a.getData()).mul(

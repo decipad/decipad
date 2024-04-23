@@ -317,7 +317,7 @@ describe('date overloads', () => {
       DeciNumber {
         "d": 1n,
         "infinite": false,
-        "n": 31n,
+        "n": 2678400n,
         "s": 1n,
       }
     `);
@@ -327,7 +327,7 @@ describe('date overloads', () => {
       DeciNumber {
         "d": 1n,
         "infinite": false,
-        "n": 334n,
+        "n": 28857600n,
         "s": -1n,
       }
     `);
@@ -343,7 +343,7 @@ describe('date overloads', () => {
       DeciNumber {
         "d": 1n,
         "infinite": false,
-        "n": 60000n,
+        "n": 60n,
         "s": -1n,
       }
     `);

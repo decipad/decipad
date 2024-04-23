@@ -22,7 +22,10 @@ const stringPlus: FullBuiltinSpec = {
     Value.fromJS(String(await a.getData()) + String(await b.getData())),
 };
 
-const plus = overloadBuiltin('+', 2, [numberPlus, stringPlus]);
+const plus = overloadBuiltin('+', 2, [
+  { ...numberPlus, noAutoconvert: true },
+  { ...stringPlus, noAutoconvert: true },
+]);
 
 it('chooses the correct overload for a value', async () => {
   expect(
