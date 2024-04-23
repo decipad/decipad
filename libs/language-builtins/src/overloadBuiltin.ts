@@ -1,5 +1,4 @@
-// eslint-disable-next-line no-restricted-imports
-
+import uniqWith from 'lodash.uniqwith';
 // eslint-disable-next-line no-restricted-imports
 import {
   InferError,
@@ -11,6 +10,7 @@ import {
   type Type,
 } from '@decipad/language-types';
 import type { FullBuiltinSpec, Functor, Evaluator } from './interfaces';
+import { dequal } from '@decipad/utils';
 
 const selectMostSpecificErrorForTypes = (
   previousErrorType: Type | undefined,
@@ -50,6 +50,15 @@ const selectMostSpecificErrorForTypes = (
   }
   return errorType;
 };
+
+const gatherOverloadCardinalities = (overloads: OverloadSpec[]): number[][] =>
+  uniqWith(
+    overloads
+      .map((o) => o.argCardinalities)
+      .filter(Boolean)
+      .flat() as number[][],
+    dequal
+  );
 
 export type OverloadSpec = FullBuiltinSpec;
 
@@ -133,6 +142,7 @@ export const overloadBuiltin = (
     functorNoAutomap,
     noAutoconvert: true,
     operatorKind,
+    argCardinalities: gatherOverloadCardinalities(overloads),
   };
 };
 

@@ -13536,6 +13536,13 @@
   dependencies:
     "@types/lodash" "*"
 
+"@types/lodash.uniqwith@^4.5.9":
+  version "4.5.9"
+  resolved "https://registry.yarnpkg.com/@types/lodash.uniqwith/-/lodash.uniqwith-4.5.9.tgz#abeed49ff9cecba4598ac20becc57159385ed91c"
+  integrity sha512-r/L/U1bAHuZF/bKVanxZtPTCr0J47L8Ftpg4BeV1Knv5ZOl9f6bwqVxP5fvvqniHatgcYpp7vwccxbvVGMV8Xw==
+  dependencies:
+    "@types/lodash" "*"
+
 "@types/lodash.unzip@^3.4.7":
   version "3.4.7"
   resolved "https://registry.yarnpkg.com/@types/lodash.unzip/-/lodash.unzip-3.4.7.tgz#8b1d28dc9b4de7d719bfe7d186a2b59fe122e90a"
@@ -26945,6 +26952,11 @@ lodash.uniqby@^4.7.0:
   version "4.7.0"
   resolved "https://registry.yarnpkg.com/lodash.uniqby/-/lodash.uniqby-4.7.0.tgz#d99c07a669e9e6d24e1362dfe266c67616af1302"
   integrity sha512-e/zcLx6CSbmaEgFHCA7BnoQKyCtKMxnuWrJygbwPs/AIn+IMKl66L8/s+wBUn5LRw2pZx3bUHibiV1b6aTWIww==
+
+lodash.uniqwith@^4.5.0:
+  version "4.5.0"
+  resolved "https://registry.yarnpkg.com/lodash.uniqwith/-/lodash.uniqwith-4.5.0.tgz#7a0cbf65f43b5928625a9d4d0dc54b18cadc7ef3"
+  integrity sha512-7lYL8bLopMoy4CTICbxygAUq6CdRJ36vFc80DucPueUee+d5NBRxz3FdT9Pes/HEx5mPoT9jwnsEJWz1N7uq7Q==
 
 lodash.unzip@^3.4.0:
   version "3.4.0"
