@@ -18,7 +18,7 @@ import { binopFunctor } from '../utils/binopFunctor';
 import type { Evaluator, FullBuiltinSpec, Functor } from '../interfaces';
 import { reverseFunctor } from '../utils/reverseFunctor';
 
-const sumPrimitive = async (
+const addPrimitive = async (
   n1: Result.OneResult,
   n2: Result.OneResult,
   types: Type[]
@@ -30,12 +30,12 @@ const sumPrimitive = async (
   return coherceToFraction(n1).add(coherceToFraction(n2));
 };
 
-const sumValues = async (
+const addValues = async (
   [n1, n2]: Value.Value[],
   types: Type[]
 ): Promise<Value.Value> =>
   Value.Scalar.fromValue(
-    await sumPrimitive(await n1.getData(), await n2.getData(), types)
+    await addPrimitive(await n1.getData(), await n2.getData(), types)
   );
 
 const unbalancedSumFunctor: Functor = async ([a, b]) => {
@@ -61,7 +61,7 @@ const unbalancedSumValues: Evaluator = async ([a, b], [aType, bType]) => {
     getResultGenerator(await colA.getData()),
     serializedResultType,
     async (value) =>
-      sumPrimitive(value as DeciNumber, bValue as DeciNumber, types)
+      addPrimitive(value as DeciNumber, bValue as DeciNumber, types)
   );
 };
 
@@ -93,7 +93,7 @@ export const add: FullBuiltinSpec = {
       {
         argCount: 2,
         argCardinalities: [[1, 1]],
-        fnValues: sumValues,
+        fnValues: addValues,
         functor: binopFunctor,
       },
       {
