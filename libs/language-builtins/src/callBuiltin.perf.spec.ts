@@ -1,3 +1,4 @@
+/* eslint-disable jest/expect-expect */
 // eslint-disable-next-line no-restricted-imports
 import type { Result, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
@@ -25,6 +26,14 @@ interface TestResult {
   materializedResult: Result.OneResult[];
   resultRange: [number, number];
 }
+
+type SubTestDesc = [
+  name: string,
+  op: string,
+  args: Value.Value[],
+  argTypes: Type[],
+  expects: (n: DeciNumber) => DeciNumber
+];
 
 describe('callBuiltin performance', () => {
   const runTest = async ({
@@ -94,189 +103,161 @@ describe('callBuiltin performance', () => {
         innerTo
       );
 
+  const count = 100_000;
+  const pageSize = 20;
+
   beforeEach(async () => timeout(1000));
 
+  const testThis = async (
+    name: string,
+    op: string,
+    args: Value.Value[],
+    argTypes: Type[],
+    expects: (n: DeciNumber) => DeciNumber
+  ) => {
+    const { materializedResult, perfCall, perfMaterialize, resultRange } =
+      await runTest({
+        name,
+        cellCount: count,
+        pageSize,
+        args,
+        argTypes,
+        builtInName: op,
+      });
+    expect(resultRange[0]).toBeGreaterThan(0);
+    expect(resultRange[1] - resultRange[0]).toBe(pageSize);
+
+    console.log(`${op} Call performance:`, perfCall, 'cells per second');
+    console.log(
+      `${op} Materialize performance:`,
+      perfMaterialize,
+      'cells per second'
+    );
+    expect(perfCall).toBeGreaterThan(100_000);
+    expect(materializedResult).toHaveLength(pageSize);
+    materializedResult.forEach((value, index) => {
+      const numberValue = getInstanceof(value, DeciNumber);
+      expect(numberValue.compare(expects(N(index + resultRange[0], 3)))).toBe(
+        0
+      );
+    });
+
+    expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
+  };
+
   describe('addition', () => {
-    test('add a number unitless column to a number', async () => {
-      const count = 100_000;
-      const pageSize = 20;
-
-      const args = [
-        Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
-          kind: 'number',
-        }),
-        Value.Scalar.fromValue(N(10)),
-      ];
-      const argsTypes = [
-        buildType.column(buildType.number()),
-        buildType.number(),
-      ];
-
-      const { materializedResult, perfCall, perfMaterialize, resultRange } =
-        await runTest({
-          name: 'add a number unitless column to a number',
-          cellCount: count,
-          pageSize,
-          args,
-          argTypes: argsTypes,
-          builtInName: '+',
-        });
-      expect(resultRange[0]).toBeGreaterThan(0);
-      expect(resultRange[1] - resultRange[0]).toBe(pageSize);
-
-      console.log('+ Call performance:', perfCall, 'cells per second');
-      console.log(
-        '+ Materialize performance:',
-        perfMaterialize,
-        'cells per second'
-      );
-      expect(perfCall).toBeGreaterThan(100_000);
-      expect(materializedResult).toHaveLength(pageSize);
-      materializedResult.forEach((value, index) => {
-        const numberValue = getInstanceof(value, DeciNumber);
-        expect(
-          numberValue.compare(N(index + resultRange[0], 3).add(N(10)))
-        ).toBe(0);
-      });
-
-      expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
-    });
-
-    test('add a unitless number to a number column', async () => {
-      const count = 100_000;
-      const pageSize = 20;
-
-      const args = [
-        Value.Scalar.fromValue(N(10)),
-        Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
-          kind: 'number',
-        }),
-      ];
-      const argsTypes = [
-        buildType.number(),
-        buildType.column(buildType.number()),
-      ];
-
-      const { materializedResult, perfCall, perfMaterialize, resultRange } =
-        await runTest({
-          name: 'add a unitless number to a number column',
-          cellCount: count,
-          pageSize,
-          args,
-          argTypes: argsTypes,
-          builtInName: '+',
-        });
-      expect(resultRange[0]).toBeGreaterThan(0);
-      expect(resultRange[1] - resultRange[0]).toBe(pageSize);
-
-      console.log('+ Call performance:', perfCall, 'cells per second');
-      console.log(
-        '+ Materialize performance:',
-        perfMaterialize,
-        'cells per second'
-      );
-      expect(perfCall).toBeGreaterThan(100_000);
-      expect(materializedResult).toHaveLength(pageSize);
-      materializedResult.forEach((value, index) => {
-        const numberValue = getInstanceof(value, DeciNumber);
-        expect(
-          numberValue.compare(N(index + resultRange[0], 3).add(N(10)))
-        ).toBe(0);
-      });
-
-      expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
-    });
+    test.each([
+      [
+        'add a number unitless column to a number',
+        '+',
+        [
+          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+            kind: 'number',
+          }),
+          Value.Scalar.fromValue(N(10)),
+        ],
+        [buildType.column(buildType.number()), buildType.number()],
+        (n) => n.add(N(10)),
+      ],
+      [
+        'add a unitless number to a number column',
+        '+',
+        [
+          Value.Scalar.fromValue(N(10)),
+          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+            kind: 'number',
+          }),
+        ],
+        [buildType.number(), buildType.column(buildType.number())],
+        (n) => N(10).add(n),
+      ],
+    ] as Array<SubTestDesc>)('%s', testThis);
   });
 
   describe('subtraction', () => {
-    test('subtract a number unitless column to a number', async () => {
-      const count = 100_000;
-      const pageSize = 20;
+    test.each([
+      [
+        'subtract a number unitless column from a number',
+        '-',
+        [
+          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+            kind: 'number',
+          }),
+          Value.Scalar.fromValue(N(10)),
+        ],
+        [buildType.column(buildType.number()), buildType.number()],
+        (n) => n.sub(N(10)),
+      ],
+      [
+        'subtract a unitless number from a number column',
+        '-',
+        [
+          Value.Scalar.fromValue(N(10)),
+          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+            kind: 'number',
+          }),
+        ],
+        [buildType.number(), buildType.column(buildType.number())],
+        (n) => N(10).sub(n),
+      ],
+    ] as Array<SubTestDesc>)('%s', testThis);
+  });
 
-      const args = [
-        Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
-          kind: 'number',
-        }),
-        Value.Scalar.fromValue(N(10)),
-      ];
-      const argsTypes = [
-        buildType.column(buildType.number()),
-        buildType.number(),
-      ];
+  describe('multiplication', () => {
+    test.each([
+      [
+        'multiply a number unitless column to a number',
+        '*',
+        [
+          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+            kind: 'number',
+          }),
+          Value.Scalar.fromValue(N(10)),
+        ],
+        [buildType.column(buildType.number()), buildType.number()],
+        (n) => n.mul(N(10)),
+      ],
+      [
+        'multiply a unitless number to a number column',
+        '*',
+        [
+          Value.Scalar.fromValue(N(10)),
+          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+            kind: 'number',
+          }),
+        ],
+        [buildType.number(), buildType.column(buildType.number())],
+        (n) => N(10).mul(n),
+      ],
+    ] as Array<SubTestDesc>)('%s', testThis);
+  });
 
-      const { materializedResult, perfCall, perfMaterialize, resultRange } =
-        await runTest({
-          name: 'subtract a number unitless column to a number',
-          cellCount: count,
-          pageSize,
-          args,
-          argTypes: argsTypes,
-          builtInName: '-',
-        });
-      expect(resultRange[0]).toBeGreaterThan(0);
-      expect(resultRange[1] - resultRange[0]).toBe(pageSize);
-
-      console.log('- Call performance:', perfCall, 'cells per second');
-      console.log(
-        '- Materialize performance:',
-        perfMaterialize,
-        'cells per second'
-      );
-      expect(perfCall).toBeGreaterThan(100_000);
-      expect(materializedResult).toHaveLength(pageSize);
-      materializedResult.forEach((value, index) => {
-        const numberValue = getInstanceof(value, DeciNumber);
-        expect(
-          numberValue.compare(N(index + resultRange[0], 3).sub(N(10)))
-        ).toBe(0);
-      });
-
-      expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
-    });
-
-    test('subtract a unitless number to a number column', async () => {
-      const count = 100_000;
-      const pageSize = 20;
-
-      const args = [
-        Value.Scalar.fromValue(N(10)),
-        Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
-          kind: 'number',
-        }),
-      ];
-      const argsTypes = [
-        buildType.number(),
-        buildType.column(buildType.number()),
-      ];
-
-      const { materializedResult, perfCall, perfMaterialize, resultRange } =
-        await runTest({
-          name: 'subtract a unitless number to a number column',
-          cellCount: count,
-          pageSize,
-          args,
-          argTypes: argsTypes,
-          builtInName: '-',
-        });
-      expect(resultRange[0]).toBeGreaterThan(0);
-      expect(resultRange[1] - resultRange[0]).toBe(pageSize);
-
-      console.log('- Call performance:', perfCall, 'cells per second');
-      console.log(
-        '- Materialize performance:',
-        perfMaterialize,
-        'cells per second'
-      );
-      expect(perfCall).toBeGreaterThan(100_000);
-      expect(materializedResult).toHaveLength(pageSize);
-      materializedResult.forEach((value, index) => {
-        const numberValue = getInstanceof(value, DeciNumber);
-        expect(
-          numberValue.compare(N(10).sub(N(index + resultRange[0], 3)))
-        ).toBe(0);
-      });
-
-      expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
-    });
+  describe('division', () => {
+    test.each([
+      [
+        'divide a number unitless column to a number',
+        '/',
+        [
+          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+            kind: 'number',
+          }),
+          Value.Scalar.fromValue(N(10)),
+        ],
+        [buildType.column(buildType.number()), buildType.number()],
+        (n) => n.div(N(10)),
+      ],
+      [
+        'divide a unitless number to a number column',
+        '/',
+        [
+          Value.Scalar.fromValue(N(10)),
+          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+            kind: 'number',
+          }),
+        ],
+        [buildType.number(), buildType.column(buildType.number())],
+        (n) => N(10).div(n),
+      ],
+    ] as Array<SubTestDesc>)('%s', testThis);
   });
 });
