@@ -84,7 +84,6 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
   const store = useConnectionStore();
   const gsheetStore = useGSheetConnectionStore();
 
-  const source = wsDatasources?.getExternalDataSourcesWorkspace.at(-1);
   const [isLoaded, setIsLoaded] = useState(false);
   const [open, setOpen] = useState(false);
   const computer = useComputer();
@@ -138,7 +137,7 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
     const googleLib: any = google;
 
     const picker = new googleLib.picker.PickerBuilder()
-      .addView(googleLib.picker.ViewId.DOCS)
+      .addView(googleLib.picker.ViewId.SPREADSHEETS)
       .setOAuthToken(access)
       .setDeveloperKey(API_KEY)
       .setCallback(async (picked: CallbackResponse) => {
@@ -192,10 +191,6 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
       .build();
     picker.setVisible(true);
   };
-
-  if (source == null) {
-    return <>no source :(</>;
-  }
 
   if (!isLoaded) {
     return <>Loading...</>;
