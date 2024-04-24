@@ -36,7 +36,8 @@ type SubTestDesc = [
   op: string,
   args: Value.Value[],
   argTypes: Type[],
-  expects: (n: DeciNumber) => DeciNumber
+  expects: (n: DeciNumber) => DeciNumber,
+  expectedResultColumnCellCount?: number
 ];
 
 const getReturnType = async (
@@ -132,6 +133,10 @@ describe('callBuiltin performance', () => {
   afterAll(() => {
     // present summary table
 
+    if (allResults.length === 0) {
+      console.log('No results');
+      return;
+    }
     console.log(
       toAsciiTable({
         name: 'Performance Summary',
@@ -156,12 +161,13 @@ describe('callBuiltin performance', () => {
     op: string,
     args: Value.Value[],
     argTypes: Type[],
-    expects: (n: DeciNumber) => DeciNumber
+    expects: (n: DeciNumber) => DeciNumber,
+    expectedResultColumnCellCount = count
   ) => {
     const { materializedResult, perfCall, perfMaterialize, resultRange } =
       await runTest({
         name,
-        cellCount: count,
+        cellCount: expectedResultColumnCellCount,
         pageSize,
         args,
         argTypes,
@@ -324,6 +330,31 @@ describe('callBuiltin performance', () => {
               buildType.number(U('pounds')),
             ],
             (n) => n.div(N(28_349_523_125, 1e9).mul(N(16))).add(N(10)),
+          ],
+        ] as Array<SubTestDesc>)('%s', testThis);
+      });
+    });
+  });
+
+  describe.only('column to column', () => {
+    const count = 100;
+    describe('unitless', () => {
+      describe('addition', () => {
+        test.each([
+          [
+            'add a unitless column to a unitless column',
+            '+',
+            [
+              Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+                kind: 'number',
+              }),
+              Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+                kind: 'number',
+              }),
+            ],
+            [buildType.column(buildType.number()), buildType.number()],
+            (n) => n.add(N(10)),
+            count,
           ],
         ] as Array<SubTestDesc>)('%s', testThis);
       });
