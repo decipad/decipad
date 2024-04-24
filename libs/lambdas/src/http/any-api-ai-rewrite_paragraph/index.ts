@@ -3,7 +3,7 @@ import Boom from '@hapi/boom';
 import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import handle from '../handle';
-import type { Completion } from 'openai/resources';
+import type { ChatCompletion } from 'openai/resources';
 import { resourceusage } from '@decipad/services';
 
 const openai = new OpenAI({
@@ -14,14 +14,6 @@ type RequestBody = {
   paragraph: string;
   prompt: string;
   workspaceId?: string;
-};
-
-const createPrompt = ({ paragraph, prompt }: RequestBody) => {
-  return `Original paragraph:
-
-${paragraph}
-
-Paragraph rewritten ${prompt}:`;
 };
 
 export const handler = handle(async (event) => {
@@ -59,14 +51,36 @@ export const handler = handle(async (event) => {
     throw Boom.paymentRequired('You are out of AI credits');
   }
 
-  const prompt = createPrompt(requestBody);
+  //const prompt = createPrompt(requestBody);
 
-  let completion: Completion;
+  let completion: ChatCompletion;
 
   try {
-    completion = await openai.completions.create({
-      model: 'gpt-3.5-turbo-instruct',
-      prompt,
+    completion = await openai.chat.completions.create({
+      model: 'gpt-4-turbo',
+      messages: [
+        {
+          role: 'system',
+          content: `You rewrite paragraphs for the user, taking into account the user's request. For example...
+User message:
+"""
+User prompt: rewrite this paragraph in French
+
+User paragraph: I like chocolate. Especially chocolate from Switzerland!
+"""
+
+Your response:
+"""
+J'aime le chocolat. Surtout le chocolat de Suisse!
+"""`,
+        },
+        {
+          role: 'user',
+          content: `User prompt: ${requestBody.prompt}
+
+User paragraph: ${requestBody.paragraph}`,
+        },
+      ],
       temperature: 0.75,
       max_tokens: 300,
       top_p: 1.0,
@@ -76,7 +90,7 @@ export const handler = handle(async (event) => {
   } catch (e) {
     throw Boom.internal('OpenAI request failed', e);
   }
-  const newParagraph = completion.choices[0].text;
+  const newParagraph = completion.choices[0].message.content;
   if (!newParagraph) {
     throw Boom.internal(`Could not rewrite paragraph`);
   }
@@ -85,13 +99,8 @@ export const handler = handle(async (event) => {
     userId: user.id,
     workspaceId: requestBody.workspaceId,
     usage: completion.usage,
-    model: 'gpt-3.5-turbo-instruct',
+    model: 'gpt-4-turbo',
   });
-
-  const [newPrompt, newCompletion] = await resourceusage.getAiTokens(
-    'workspaces',
-    requestBody.workspaceId ?? ''
-  );
 
   return {
     statusCode: 200,
@@ -100,10 +109,6 @@ export const handler = handle(async (event) => {
     },
     body: JSON.stringify({
       completion: newParagraph.trim(),
-      usage: {
-        promptTokensUsed: newPrompt,
-        completionTokensUsed: newCompletion,
-      },
     }),
   };
 });

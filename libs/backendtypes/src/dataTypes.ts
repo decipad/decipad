@@ -849,7 +849,7 @@ export interface ResourceUsageHistoryRecord extends TableRecordBase {
 
 export type ResourceConsumer = 'users' | 'workspaces' | 'pads';
 export type StorageSubtypes = 'files';
-export type AiSubtypes = 'gpt-4-1106-preview' | 'gpt-3.5-turbo-instruct';
+export type AiSubtypes = 'gpt-4-1106-preview' | 'gpt-4-turbo';
 export type AiFields = 'promptTokensUsed' | 'completionTokensUsed';
 
 export type ResourceTypes = 'openai' | 'storage';

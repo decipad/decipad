@@ -72,7 +72,7 @@ export const handler = handle(async (event) => {
   const prompt = createPrompt(schemaString, requestBody.prompt);
 
   const completion = await openai.completions.create({
-    model: 'gpt-3.5-turbo-instruct',
+    model: 'gpt-4-turbo',
     prompt,
     temperature: 0,
     max_tokens: 150,
