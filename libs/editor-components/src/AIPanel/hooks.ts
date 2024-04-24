@@ -41,7 +41,6 @@ export type Endpoints = {
       prompt: string;
       paragraph: string;
       workspaceId?: string;
-      model?: AiSubtypes;
     };
     response: {
       completion: string;

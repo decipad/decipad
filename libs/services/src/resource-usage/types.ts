@@ -1,5 +1,3 @@
-import type { AiSubtypes } from '@decipad/backendtypes';
-
 export interface WithReset {
   reset: (workspaceId: string) => Promise<void>;
 }
@@ -28,7 +26,6 @@ export interface ResourceTrackerInserter<TFields extends string, TUsage>
     userId?: string;
     padId?: string;
     usage?: TUsage;
-    model?: AiSubtypes;
   }) => Promise<void>;
 }
 

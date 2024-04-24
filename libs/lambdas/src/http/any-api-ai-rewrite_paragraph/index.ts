@@ -51,8 +51,6 @@ export const handler = handle(async (event) => {
     throw Boom.paymentRequired('You are out of AI credits');
   }
 
-  //const prompt = createPrompt(requestBody);
-
   let completion: ChatCompletion;
 
   try {
@@ -99,7 +97,6 @@ User paragraph: ${requestBody.paragraph}`,
     userId: user.id,
     workspaceId: requestBody.workspaceId,
     usage: completion.usage,
-    model: 'gpt-4-turbo',
   });
 
   return {
