@@ -58,6 +58,7 @@
     "tweakable",
     "typecheck",
     "udecode",
+    "unitful",
     "urql",
     "wsconnected",
     "wsconnecting"

@@ -3,12 +3,15 @@ import AsciiTable from 'ascii-table';
 // eslint-disable-next-line no-restricted-imports
 import type { Result, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { Value, buildType } from '@decipad/language-types';
+import { Value, buildType, isErrorType } from '@decipad/language-types';
 import { all, slice } from '@decipad/generator-utils';
 import DeciNumber, { N } from '@decipad/number';
 import { getInstanceof, timeout } from '@decipad/utils';
 import { callBuiltin } from './callBuiltin';
-import { makeContext } from './utils/testUtils';
+import { U, makeContext } from './utils/testUtils';
+import { callBuiltinFunctor } from './callBuiltinFunctor';
+import type { BuiltinContextUtils } from './types';
+import stringify from 'json-stringify-safe';
 
 interface TestSpec {
   name: string;
@@ -36,6 +39,14 @@ type SubTestDesc = [
   expects: (n: DeciNumber) => DeciNumber
 ];
 
+const getReturnType = async (
+  ctx: BuiltinContextUtils,
+  fName: string,
+  argTypes: Type[]
+): Promise<Type> => {
+  return callBuiltinFunctor(ctx, fName, argTypes, []);
+};
+
 describe('callBuiltin performance', () => {
   const allResults: TestResult[] = [];
 
@@ -48,19 +59,22 @@ describe('callBuiltin performance', () => {
     builtInName,
   }: TestSpec): Promise<TestResult> => {
     console.log('Running test:', name);
-    const returnType = buildType.column(buildType.number());
+    const ctx = makeContext();
+    const returnType = await getReturnType(ctx, builtInName, argTypes);
+    if (isErrorType(returnType)) {
+      throw new Error(
+        `Error return type from builtin: ${stringify(
+          returnType.errorCause.spec,
+          null,
+          '\t'
+        )}`
+      );
+    }
 
     // test speed ot calling the builtin
     let start = Date.now();
     const resultValue = await (
-      await callBuiltin(
-        makeContext(),
-        builtInName,
-        args,
-        argTypes,
-        returnType,
-        []
-      )
+      await callBuiltin(ctx, builtInName, args, argTypes, returnType, [])
     ).getData();
     let end = Date.now();
     const elapsed1 = end - start;
@@ -70,6 +84,7 @@ describe('callBuiltin performance', () => {
     expect(typeof resultValue).toBe('function');
     const from = Math.round(cellCount / 2);
     const to = from + pageSize;
+    console.log('Materializing from', from, 'to', to, 'of', cellCount);
     start = Date.now();
     const materializedResult = await all(
       (resultValue as Result.ResultGenerator)(from, to)
@@ -157,127 +172,153 @@ describe('callBuiltin performance', () => {
     expect(materializedResult).toHaveLength(pageSize);
     materializedResult.forEach((value, index) => {
       const numberValue = getInstanceof(value, DeciNumber);
-      expect(numberValue.compare(expects(N(index + resultRange[0], 3)))).toBe(
-        0
+      expect(numberValue.toString()).toEqual(
+        expects(N(index + resultRange[0], 3)).toString()
       );
     });
 
     expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
   };
 
-  describe('addition', () => {
-    test.each([
-      [
-        'add a number unitless column to a number',
-        '+',
-        [
-          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
-            kind: 'number',
-          }),
-          Value.Scalar.fromValue(N(10)),
-        ],
-        [buildType.column(buildType.number()), buildType.number()],
-        (n) => n.add(N(10)),
-      ],
-      [
-        'add a unitless number to a number column',
-        '+',
-        [
-          Value.Scalar.fromValue(N(10)),
-          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
-            kind: 'number',
-          }),
-        ],
-        [buildType.number(), buildType.column(buildType.number())],
-        (n) => N(10).add(n),
-      ],
-    ] as Array<SubTestDesc>)('%s', testThis);
-  });
+  describe('column to scalar', () => {
+    describe('unitless', () => {
+      describe('addition', () => {
+        test.each([
+          [
+            'add a number unitless column to a number',
+            '+',
+            [
+              Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+                kind: 'number',
+              }),
+              Value.Scalar.fromValue(N(10)),
+            ],
+            [buildType.column(buildType.number()), buildType.number()],
+            (n) => n.add(N(10)),
+          ],
+          [
+            'add a unitless number to a number column',
+            '+',
+            [
+              Value.Scalar.fromValue(N(10)),
+              Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+                kind: 'number',
+              }),
+            ],
+            [buildType.number(), buildType.column(buildType.number())],
+            (n) => N(10).add(n),
+          ],
+        ] as Array<SubTestDesc>)('%s', testThis);
+      });
 
-  describe('subtraction', () => {
-    test.each([
-      [
-        'subtract a number unitless column from a number',
-        '-',
-        [
-          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
-            kind: 'number',
-          }),
-          Value.Scalar.fromValue(N(10)),
-        ],
-        [buildType.column(buildType.number()), buildType.number()],
-        (n) => n.sub(N(10)),
-      ],
-      [
-        'subtract a unitless number from a number column',
-        '-',
-        [
-          Value.Scalar.fromValue(N(10)),
-          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
-            kind: 'number',
-          }),
-        ],
-        [buildType.number(), buildType.column(buildType.number())],
-        (n) => N(10).sub(n),
-      ],
-    ] as Array<SubTestDesc>)('%s', testThis);
-  });
+      describe('subtraction', () => {
+        test.each([
+          [
+            'subtract a number unitless column from a number',
+            '-',
+            [
+              Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+                kind: 'number',
+              }),
+              Value.Scalar.fromValue(N(10)),
+            ],
+            [buildType.column(buildType.number()), buildType.number()],
+            (n) => n.sub(N(10)),
+          ],
+          [
+            'subtract a unitless number from a number column',
+            '-',
+            [
+              Value.Scalar.fromValue(N(10)),
+              Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+                kind: 'number',
+              }),
+            ],
+            [buildType.number(), buildType.column(buildType.number())],
+            (n) => N(10).sub(n),
+          ],
+        ] as Array<SubTestDesc>)('%s', testThis);
+      });
 
-  describe('multiplication', () => {
-    test.each([
-      [
-        'multiply a number unitless column to a number',
-        '*',
-        [
-          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
-            kind: 'number',
-          }),
-          Value.Scalar.fromValue(N(10)),
-        ],
-        [buildType.column(buildType.number()), buildType.number()],
-        (n) => n.mul(N(10)),
-      ],
-      [
-        'multiply a unitless number to a number column',
-        '*',
-        [
-          Value.Scalar.fromValue(N(10)),
-          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
-            kind: 'number',
-          }),
-        ],
-        [buildType.number(), buildType.column(buildType.number())],
-        (n) => N(10).mul(n),
-      ],
-    ] as Array<SubTestDesc>)('%s', testThis);
-  });
+      describe('multiplication', () => {
+        test.each([
+          [
+            'multiply a number unitless column to a number',
+            '*',
+            [
+              Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+                kind: 'number',
+              }),
+              Value.Scalar.fromValue(N(10)),
+            ],
+            [buildType.column(buildType.number()), buildType.number()],
+            (n) => n.mul(N(10)),
+          ],
+          [
+            'multiply a unitless number to a number column',
+            '*',
+            [
+              Value.Scalar.fromValue(N(10)),
+              Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+                kind: 'number',
+              }),
+            ],
+            [buildType.number(), buildType.column(buildType.number())],
+            (n) => N(10).mul(n),
+          ],
+        ] as Array<SubTestDesc>)('%s', testThis);
+      });
 
-  describe('division', () => {
-    test.each([
-      [
-        'divide a number unitless column to a number',
-        '/',
-        [
-          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
-            kind: 'number',
-          }),
-          Value.Scalar.fromValue(N(10)),
-        ],
-        [buildType.column(buildType.number()), buildType.number()],
-        (n) => n.div(N(10)),
-      ],
-      [
-        'divide a unitless number to a number column',
-        '/',
-        [
-          Value.Scalar.fromValue(N(10)),
-          Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
-            kind: 'number',
-          }),
-        ],
-        [buildType.number(), buildType.column(buildType.number())],
-        (n) => N(10).div(n),
-      ],
-    ] as Array<SubTestDesc>)('%s', testThis);
+      describe('division', () => {
+        test.each([
+          [
+            'divide a number unitless column to a number',
+            '/',
+            [
+              Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+                kind: 'number',
+              }),
+              Value.Scalar.fromValue(N(10)),
+            ],
+            [buildType.column(buildType.number()), buildType.number()],
+            (n) => n.div(N(10)),
+          ],
+          [
+            'divide a unitless number to a number column',
+            '/',
+            [
+              Value.Scalar.fromValue(N(10)),
+              Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+                kind: 'number',
+              }),
+            ],
+            [buildType.number(), buildType.column(buildType.number())],
+            (n) => N(10).div(n),
+          ],
+        ] as Array<SubTestDesc>)('%s', testThis);
+      });
+    });
+
+    describe('unitful', () => {
+      describe.only('addition', () => {
+        test.each([
+          [
+            'add a unit number column to a unit number',
+            '+',
+            [
+              Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+                kind: 'number',
+              }),
+              Value.Scalar.fromValue(N(10)),
+            ],
+            [
+              buildType.column(buildType.number(U('grams'))),
+              buildType.number(U('pounds')),
+            ],
+            (n) => n.div(N(28_349_523_125, 1e9).mul(N(16))).add(N(10)),
+          ],
+        ] as Array<SubTestDesc>)('%s', testThis);
+      });
+    });
   });
 });
