@@ -1,13 +1,14 @@
 /* eslint-disable jest/expect-expect */
+import AsciiTable from 'ascii-table';
 // eslint-disable-next-line no-restricted-imports
 import type { Result, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { Value, buildType } from '@decipad/language-types';
-import { callBuiltin } from './callBuiltin';
-import { makeContext } from './utils/testUtils';
 import { all, slice } from '@decipad/generator-utils';
 import DeciNumber, { N } from '@decipad/number';
 import { getInstanceof, timeout } from '@decipad/utils';
+import { callBuiltin } from './callBuiltin';
+import { makeContext } from './utils/testUtils';
 
 interface TestSpec {
   name: string;
@@ -36,6 +37,8 @@ type SubTestDesc = [
 ];
 
 describe('callBuiltin performance', () => {
+  const allResults: TestResult[] = [];
+
   const runTest = async ({
     name,
     cellCount,
@@ -79,7 +82,7 @@ describe('callBuiltin performance', () => {
 
     console.log('Finished test', name);
 
-    return {
+    const testResult: TestResult = {
       name,
       perfCall: perf1,
       perfMaterialize: perf2,
@@ -87,6 +90,9 @@ describe('callBuiltin performance', () => {
       materializedResult,
       resultRange: [from, to],
     };
+
+    allResults.push(testResult);
+    return testResult;
   };
 
   // TODO: we are also including in the tests the time it takes to generate the numbers, which slows down the results.
@@ -107,6 +113,20 @@ describe('callBuiltin performance', () => {
   const pageSize = 20;
 
   beforeEach(async () => timeout(1000));
+
+  afterAll(() => {
+    // present summary table
+    const table = new AsciiTable('Performance Summary');
+    table.setHeading('Test', 'Call Perf', 'Materialize Perf');
+    for (const result of allResults) {
+      table.addRow(
+        result.name,
+        `${result.perfCall.toLocaleString()} cells/s`,
+        `${result.perfMaterialize.toLocaleString()} cells/s`
+      );
+    }
+    console.log(table.toString());
+  });
 
   const testThis = async (
     name: string,
