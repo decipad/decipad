@@ -143,13 +143,10 @@ export const VariableDef: PlateComponent = ({
       const textPath = findNodePath(editor, secondChild);
       console.log(scenario, scenarioId, value != null);
       if (scenario && scenarioId && value != null) {
-        console.log('setting suggestion');
         controller?.setSuggestion(scenarioId, element.id, value);
         return;
       }
-      console.log('textPath', textPath);
       if (textPath) {
-        console.log(value?.toString() ?? '');
         mutateText(editor, textPath)(value?.toString() ?? '');
       }
       if (element.variant === 'date') {
@@ -193,7 +190,6 @@ export const VariableDef: PlateComponent = ({
             : undefined,
           setScenarioExpression: (value: string) => {
             if (scenario && scenarioId) {
-              console.log('setting suggestion');
               controller?.setSuggestion(scenarioId, element.id, value);
             }
           },

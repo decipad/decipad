@@ -100,65 +100,9 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
       }
 
       scenario.get('suggestions').set(defNode.id, newText);
-
-      setTimeout(() => {
-        console.log('firstScenario', scenarios.toJSON());
-      }, 500);
     }
     return _apply(op);
   }) as Apply;
-
-  // Object.defineProperty(editor, 'children', {
-  //   get() {
-  //     const scenarioId = new URLSearchParams(window.location.search).get(
-  //       'scenario'
-  //     );
-
-  //     const scenarioSuggestions = scenarios
-  //       .get(scenarioId)
-  //       ?.get('suggestions') as Y.Map<string> | undefined;
-
-  //     const children: NotebookValue = [
-  //       this.titleEditor.children[0] as TitleElement,
-  //       ...(this.tabEditors as MyTabEditor[]).map((subEditor): TabElement => {
-  //         const subEditorChildren = subEditor.children.map((el) => {
-  //           if (el.type !== ELEMENT_VARIABLE_DEF) {
-  //             return el;
-  //           }
-  //           if (el.variant !== 'expression') {
-  //             return el;
-  //           }
-  //           const hasSuggestion = scenarioSuggestions?.has(el.id);
-
-  //           const newVal = hasSuggestion
-  //             ? (scenarioSuggestions!.get(el.id) as string)
-  //             : '';
-  //           const newEl: VariableExpressionElement = {
-  //             ...el,
-  //             children: [
-  //               el.children[0],
-  //               {
-  //                 ...el.children[1],
-  //                 children: [{ text: newVal }],
-  //               },
-  //             ],
-  //           };
-
-  //           return newEl;
-  //         });
-  //         return {
-  //           type: ELEMENT_TAB,
-  //           id: subEditor.id,
-  //           children: subEditorChildren,
-  //           name: subEditor.tabName,
-  //           ...(subEditor.icon != null && { icon: subEditor.icon }),
-  //           ...(subEditor.isHidden != null && { isHidden: subEditor.isHidden }),
-  //         };
-  //       }),
-  //     ];
-  //     return children;
-  //   },
-  // });
 
   editor.setSuggestion = function setSuggestion(
     scenarioId: string,

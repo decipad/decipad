@@ -110,7 +110,7 @@ export const Expression = ({
       >
         <span data-testid="widget-input" css={lineStyles} ref={inputRef}>
           <span
-            key="hello"
+            key="non-scenario-expression"
             css={{
               display: scenarioExpression != null ? 'none' : 'block',
             }}
@@ -118,7 +118,7 @@ export const Expression = ({
             {children}
           </span>
           {scenarioExpression != null && (
-            <span key="goodbye" contentEditable={false}>
+            <span key="scenario-expression" contentEditable={false}>
               <input
                 type="text"
                 value={scenarioExpression}

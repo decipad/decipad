@@ -4,6 +4,7 @@ import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { DropdownMenu, WidgetDisplay } from '@decipad/ui';
 import { useDropdown } from '../hooks/useDropdown';
+import { useVariableEditorContext } from './VariableEditorContext';
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_DROPDOWN);
@@ -19,6 +20,8 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     editOption,
     execute,
   } = useDropdown(element);
+  const { scenarioExpression, setScenarioExpression } =
+    useVariableEditorContext();
   return (
     <div
       {...attributes}
@@ -38,7 +41,14 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         addOption={addOption}
         onRemoveOption={removeOption}
         onEditOption={editOption}
-        onExecute={execute}
+        onExecute={(selected) => {
+          if (scenarioExpression != null) {
+            setScenarioExpression(selected.item);
+            setDropdownOpen(false);
+          } else {
+            execute(selected);
+          }
+        }}
         isEditingAllowed={!readOnly && !element.smartSelection}
       >
         <WidgetDisplay
@@ -47,7 +57,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
           readOnly={readOnly}
           allowOpen
         >
-          {children}
+          {scenarioExpression == null ? children : scenarioExpression}
         </WidgetDisplay>
       </DropdownMenu>
     </div>

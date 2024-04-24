@@ -85,6 +85,8 @@ function useSliderParentExpression(
 function useOnSliderChange(
   element: SliderElement
 ): [number, (newValue: number) => void, (toggleSync: boolean) => void] {
+  const { scenarioExpression, setScenarioExpression } =
+    useVariableEditorContext();
   const editor = useMyEditorRef();
   const path = findNodePath(editor, element);
   assert(path != null, 'path must always be defined');
@@ -92,9 +94,6 @@ function useOnSliderChange(
   const controller = useContext(ControllerProvider);
 
   const scenario = scenarioId ? controller?.scenarios[scenarioId] : undefined;
-  const scenarioExpression = scenario
-    ? scenario.suggestions[element.id]
-    : undefined;
   const expressionElement = useSliderParentExpression(element);
   const expression =
     scenarioExpression ||
@@ -143,7 +142,7 @@ function useOnSliderChange(
 
       const newText = `${prefix}${newValue}${rest ?? expression ?? ''}`;
       if (scenario && scenarioId) {
-        controller?.setSuggestion(scenarioId, element.id, newText);
+        setScenarioExpression(newText);
       } else {
         mutateText(editor, expressionPath)(newText);
       }
@@ -158,6 +157,7 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_SLIDER);
   const [value, onChange, setSyncValues] = useOnSliderChange(element);
 
+  const { color } = useVariableEditorContext();
   // Analytics
   const userEvents = useContext(ClientEventsContext);
   const isReadOnly = useIsEditorReadOnly();
@@ -179,8 +179,6 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
       },
     });
   }, [isReadOnly, userEvents, setSyncValues]);
-
-  const { color } = useVariableEditorContext();
 
   return (
     <div {...attributes} contentEditable={false}>
