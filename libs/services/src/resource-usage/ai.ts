@@ -49,15 +49,20 @@ export class AiResourceTracker
       workspaceId
     );
 
-    const resourceUsageRecords = await getResourceUsageRecords(
+    const [promptTokens, completionTokens] = await getResourceUsageRecords(
       promptTokensKey,
       completionTokensKey
     );
 
-    const storageUsed = resourceUsageRecords.reduce(
-      (acc, resource) => (resource?.consumption || 0) + acc,
-      0
-    );
+    let storageUsed = 0;
+
+    if (promptTokens != null) {
+      storageUsed += promptTokens.consumption;
+    }
+
+    if (completionTokens != null) {
+      storageUsed += completionTokens.consumption;
+    }
 
     const [subscription, isPremium] = await Promise.all([
       subscriptions.getWsSubscription(workspaceId),
@@ -153,10 +158,12 @@ export class AiResourceTracker
   async upsert(
     workspaceId: string,
     field: AiFields,
-    consumption: number,
-    model: AiSubtypes = 'gpt-4-1106-preview'
+    consumption: number
   ): Promise<void> {
-    const aiKey = getKey(`openai/${model}/${field}/workspaces`, workspaceId);
+    const aiKey = getKey(
+      `openai/gpt-4-1106-preview/${field}/workspaces`,
+      workspaceId
+    );
 
     const [wsLimits, usage, extraCredits] = await Promise.all([
       this.getLimit(workspaceId),
