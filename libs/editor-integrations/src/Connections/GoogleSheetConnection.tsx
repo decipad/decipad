@@ -94,11 +94,6 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
       (c) => c.provider === 'gsheets' && c.name !== 'TEMP_CONNECTION'
     ) ?? [];
 
-  console.log(
-    googleSheetConnections,
-    wsDatasources?.getExternalDataSourcesWorkspace
-  );
-
   useCustomScript('https://apis.google.com/js/api.js', () => {
     window.gapi.load('picker', () => {
       setIsLoaded(true);
@@ -119,12 +114,19 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
   };
 
   const selectGSheet = async () => {
-    const access = source?.keys[0].access;
-    if (source == null || access == null) {
-      throw new Error('gr');
+    const externalDataId = gsheetStore.ExternalDataId;
+    if (externalDataId == null) {
+      throw new Error('!!!!');
     }
 
-    gsheetStore.Set({ ExternalDataId: source.id });
+    const externalData = googleSheetConnections.find(
+      (c) => c.id === externalDataId
+    )!;
+
+    const { access } = externalData.keys[0];
+    if (access == null) {
+      throw new Error('gr');
+    }
 
     //
     // We loaded the google library above.
@@ -150,7 +152,7 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
             computer,
             url: new URL(picked.docs[0].url),
             proxy: new URL(
-              `${window.location.origin}/api/externaldatasources/${source.id}/data`
+              `${window.location.origin}/api/externaldatasources/${externalDataId}/data`
             ),
           },
           {}
