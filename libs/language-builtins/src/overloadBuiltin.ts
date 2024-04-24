@@ -125,6 +125,8 @@ export const overloadBuiltin = (
       );
     }
 
+    console.log('selected overload', selectedOverload);
+
     return utils.callBuiltin(
       utils,
       fName,

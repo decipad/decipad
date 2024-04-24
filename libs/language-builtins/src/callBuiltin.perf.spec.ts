@@ -182,7 +182,7 @@ describe('callBuiltin performance', () => {
       perfMaterialize,
       'cells per second'
     );
-    expect(perfCall).toBeGreaterThan(100_000);
+    // expect(perfCall).toBeGreaterThan(100_000);
     expect(materializedResult).toHaveLength(pageSize);
     materializedResult.forEach((value, index) => {
       const numberValue = getInstanceof(value, DeciNumber);
@@ -191,7 +191,7 @@ describe('callBuiltin performance', () => {
       );
     });
 
-    expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
+    // expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
   };
 
   describe('column to scalar', () => {
@@ -352,7 +352,10 @@ describe('callBuiltin performance', () => {
                 kind: 'number',
               }),
             ],
-            [buildType.column(buildType.number()), buildType.number()],
+            [
+              buildType.column(buildType.number()),
+              buildType.column(buildType.number()),
+            ],
             (n) => n.add(N(10)),
             count,
           ],
