@@ -191,7 +191,7 @@ describe('callBuiltin performance', () => {
       perfMaterialize,
       'cells per second'
     );
-    // expect(perfCall).toBeGreaterThan(100_000);
+    expect(perfCall).toBeGreaterThan(100_000);
     expect(materializedResult).toHaveLength(pageSize);
     materializedResult.forEach((value, index) => {
       const numberValue = getInstanceof(value, DeciNumber);
@@ -200,7 +200,8 @@ describe('callBuiltin performance', () => {
       );
     });
 
-    // expect(perfMaterialize).toBeGreaterThanOrEqual(50_000);
+    // very low minimum for shitty CI runtimes
+    expect(perfMaterialize).toBeGreaterThanOrEqual(10_000);
   };
 
   describe('column to scalar', () => {
@@ -346,7 +347,6 @@ describe('callBuiltin performance', () => {
   });
 
   describe('column to column', () => {
-    const count = 100_000;
     describe('unitless', () => {
       describe('addition', () => {
         test.each([
@@ -366,6 +366,31 @@ describe('callBuiltin performance', () => {
               buildType.column(buildType.number()),
             ],
             (n) => n.add(n),
+            count,
+          ],
+        ] as Array<SubTestDesc>)('%s', testThis);
+      });
+    });
+
+    describe('unitful', () => {
+      describe('addition', () => {
+        test.each([
+          [
+            'add a unitful column to a unitful column',
+            '+',
+            [
+              Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+                kind: 'number',
+              }),
+              Value.LeanColumn.fromGeneratorAndType(numberGen(count), {
+                kind: 'number',
+              }),
+            ],
+            [
+              buildType.column(buildType.number(U('grams'))),
+              buildType.column(buildType.number(U('pounds'))),
+            ],
+            (n) => n.div(N(28_349_523_125, 1e9).mul(N(16))).add(n),
             count,
           ],
         ] as Array<SubTestDesc>)('%s', testThis);
