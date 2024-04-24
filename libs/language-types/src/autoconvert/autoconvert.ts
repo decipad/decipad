@@ -10,7 +10,7 @@ import type { ContextUtils } from '../ContextUtils';
 import type { Value } from '../Value';
 import { FMappedColumn, NumberValue } from '../Value';
 import { serializeType, type Type } from '../Type';
-import { automapValues } from '../Dimension';
+import { arrayOfOnes, automapValues } from '../Dimension';
 import { isColumnLike } from '@decipad/column';
 import { getResultGenerator } from '../utils';
 
@@ -121,7 +121,7 @@ export async function autoconvertResult(
   ctx: ContextUtils,
   value: Value,
   type: Type,
-  cardinalities: number[][]
+  cardinalities: number[][] = [arrayOfOnes(1)]
 ): Promise<Value> {
   const typeLowestDims = await type.reducedToLowest();
   if (typeLowestDims.unit) {
@@ -152,7 +152,7 @@ export async function autoconvertArguments(
   ctx: ContextUtils,
   values: Value[],
   types: Type[],
-  expectedCardinalities: number[][]
+  expectedCardinalities: number[][] = [arrayOfOnes(values.length)]
 ): Promise<Value[]> {
   const autoConverted = await Promise.all(
     zip(values, types).map(async ([value, type], index) =>

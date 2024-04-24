@@ -1,5 +1,5 @@
 /* eslint-disable jest/expect-expect */
-import AsciiTable from 'ascii-table';
+import stringify from 'json-stringify-safe';
 // eslint-disable-next-line no-restricted-imports
 import type { Result, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
@@ -11,7 +11,7 @@ import { callBuiltin } from './callBuiltin';
 import { U, makeContext } from './utils/testUtils';
 import { callBuiltinFunctor } from './callBuiltinFunctor';
 import type { BuiltinContextUtils } from './types';
-import stringify from 'json-stringify-safe';
+import { toAsciiTable } from './testUtils/asciiTable';
 
 interface TestSpec {
   name: string;
@@ -131,16 +131,24 @@ describe('callBuiltin performance', () => {
 
   afterAll(() => {
     // present summary table
-    const table = new AsciiTable('Performance Summary');
-    table.setHeading('Test', 'Call Perf', 'Materialize Perf');
-    for (const result of allResults) {
-      table.addRow(
-        result.name,
-        `${result.perfCall.toLocaleString()} cells/s`,
-        `${result.perfMaterialize.toLocaleString()} cells/s`
-      );
-    }
-    console.log(table.toString());
+
+    console.log(
+      toAsciiTable({
+        name: 'Performance Summary',
+        columnHeaders: [
+          { name: 'Test' },
+          { name: 'Call Perf' },
+          { name: 'Materialize Perf' },
+        ],
+        rows: allResults.map((result) => ({
+          cells: [
+            result.name,
+            `${result.perfCall.toLocaleString()} cells/s`,
+            `${result.perfMaterialize.toLocaleString()} cells/s`,
+          ],
+        })),
+      })
+    );
   });
 
   const testThis = async (
@@ -300,7 +308,7 @@ describe('callBuiltin performance', () => {
     });
 
     describe('unitful', () => {
-      describe.only('addition', () => {
+      describe('addition', () => {
         test.each([
           [
             'add a unit number column to a unit number',
