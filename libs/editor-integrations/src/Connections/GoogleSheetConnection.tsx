@@ -2,7 +2,10 @@
 import { Button, MenuItem, MenuList, cssVar, p13Bold } from '@decipad/ui';
 import type { ConnectionProps } from './types';
 import { useEffect, type FC, useState } from 'react';
-import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
+import {
+  useGetExternalDataSourcesWorkspaceQuery,
+  useRefreshKeyMutation,
+} from '@decipad/graphql-client';
 import {
   useComputer,
   useConnectionStore,
@@ -81,6 +84,8 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
     },
   });
 
+  const [, refreshKey] = useRefreshKeyMutation();
+
   const store = useConnectionStore();
   const gsheetStore = useGSheetConnectionStore();
 
@@ -121,9 +126,19 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
       throw new Error('gr');
     }
 
-    const { access } = externalData.keys[0];
-    if (access == null) {
+    const externalDataKey = externalData.keys[0];
+    if (externalDataKey.access == null) {
       throw new Error('gr');
+    }
+
+    if (externalDataKey.expiresAt < new Date().getTime()) {
+      // TODO: probably want to refresh based on the ExternalDataKeys field.
+      // So we get the correct caching.
+      const refreshKeyRes = await refreshKey({ id: externalData.id });
+      if (refreshKeyRes.data == null) {
+        throw new Error('Could not refresh this key.');
+      }
+      externalDataKey.access = refreshKeyRes.data?.refreshExternalDataToken;
     }
 
     //
@@ -137,7 +152,7 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
 
     const picker = new googleLib.picker.PickerBuilder()
       .addView(googleLib.picker.ViewId.SPREADSHEETS)
-      .setOAuthToken(access)
+      .setOAuthToken(externalDataKey.access)
       .setDeveloperKey(API_KEY)
       .setCallback(async (picked: CallbackResponse) => {
         if (picked.action !== 'picked') {
