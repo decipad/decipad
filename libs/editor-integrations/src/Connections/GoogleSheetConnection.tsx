@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import { Button } from '@decipad/ui';
+import { Button, MenuItem, MenuList, cssVar, p13Bold } from '@decipad/ui';
 import type { ConnectionProps } from './types';
 import { useEffect, type FC, useState } from 'react';
 import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
@@ -10,8 +10,42 @@ import {
 } from '@decipad/react-contexts';
 import { materializeResult } from '@decipad/computer';
 import { tryImport } from '@decipad/import';
+import styled from '@emotion/styled';
+import { useNavigate } from 'react-router-dom';
+import { workspaces } from '@decipad/routing';
+import { CaretDown, CaretUp } from 'libs/ui/src/icons';
 
 const API_KEY = 'AIzaSyA4S9o6jdNvlxK6yCE_TQdoa8Zx1bfbZKw';
+
+const Styles = {
+  OuterWrapper: styled.div({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '20px',
+  }),
+
+  Wrapper: styled.div({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+  }),
+
+  Trigger: styled.div({
+    display: 'flex',
+    justifyContent: 'space-between',
+    borderRadius: '6px',
+    height: '32px',
+    border: `1px solid ${cssVar('borderSubdued')}`,
+    padding: '8px',
+    svg: { width: '16px', height: '16px' },
+  }),
+
+  Link: styled.span({
+    ':hover': {
+      textDecoration: 'underline',
+    },
+  }),
+};
 
 const useCustomScript = (url: string, onload: () => void) => {
   useEffect(() => {
@@ -52,13 +86,37 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
 
   const source = wsDatasources?.getExternalDataSourcesWorkspace.at(-1);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [open, setOpen] = useState(false);
   const computer = useComputer();
+
+  const googleSheetConnections =
+    wsDatasources?.getExternalDataSourcesWorkspace.filter(
+      (c) => c.provider === 'gsheets' && c.name !== 'TEMP_CONNECTION'
+    ) ?? [];
+
+  console.log(
+    googleSheetConnections,
+    wsDatasources?.getExternalDataSourcesWorkspace
+  );
 
   useCustomScript('https://apis.google.com/js/api.js', () => {
     window.gapi.load('picker', () => {
       setIsLoaded(true);
     });
   });
+
+  const nav = useNavigate();
+
+  const navigateToIntegrations = () => {
+    setTimeout(() => {
+      nav(
+        workspaces({})
+          .workspace({ workspaceId })
+          .connections({})
+          .integrations({}).$
+      );
+    }, 0);
+  };
 
   const selectGSheet = async () => {
     const access = source?.keys[0].access;
@@ -143,7 +201,49 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
 
   return (
     <div>
-      <Button onClick={selectGSheet}>Click to pick file</Button>
+      <p css={p13Bold}>
+        Connect a Notion Database from a Workspace Connection.
+      </p>
+      <MenuList
+        root
+        dropdown
+        open={open}
+        onChangeOpen={setOpen}
+        trigger={
+          <Styles.Trigger>
+            {gsheetStore.ExternalDataName ?? 'Select Google Connection...'}
+            {open ? <CaretUp /> : <CaretDown />}
+          </Styles.Trigger>
+        }
+      >
+        <MenuItem
+          key="add-new"
+          css={{ minWidth: '240px' }}
+          onSelect={navigateToIntegrations}
+        >
+          + Add new connection
+        </MenuItem>
+        {googleSheetConnections.map((conn) => (
+          <MenuItem
+            css={{ minWidth: '240px' }}
+            key={conn.id}
+            onSelect={() =>
+              gsheetStore.Set({
+                ExternalDataId: conn.id,
+                ExternalDataName: conn.name,
+              })
+            }
+          >
+            {conn.name}
+          </MenuItem>
+        ))}
+      </MenuList>
+      <Button
+        onClick={selectGSheet}
+        disabled={gsheetStore.ExternalDataId == null}
+      >
+        Click to pick file
+      </Button>
     </div>
   );
 };

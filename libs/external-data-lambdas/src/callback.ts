@@ -55,6 +55,11 @@ export const callback = async (
 
   const acccessTokenResponse = await provider.getAccessToken(code);
 
+  if (externalDataSource.name === 'TEMP_CONNECTION') {
+    externalDataSource.name = acccessTokenResponse.resourceName;
+    await data.externaldatasources.put(externalDataSource);
+  }
+
   await saveExternalKey({
     externalDataSource,
     userId: user.id,
