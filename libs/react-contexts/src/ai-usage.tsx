@@ -23,6 +23,7 @@ export const AiUsageProvider: FC<{ children: ReactNode }> = ({ children }) => {
   // TODO: maybe get rid of this completely, and rely purely on graphql.
 
   const updateUsage = useCallback<AiUsageActions['updateUsage']>((usage) => {
+    console.log('usage: ', usage);
     if (usage.promptTokensUsed != null) {
       setPromptTokensUsed(usage.promptTokensUsed);
     }

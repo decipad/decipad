@@ -45,8 +45,8 @@ export type Endpoints = {
     response: {
       completion: string;
       usage: {
-        promptTokensUsed: number;
-        completionTokensUsed: number;
+        promptTokensUsed?: number;
+        completionTokensUsed?: number;
       };
     };
   };

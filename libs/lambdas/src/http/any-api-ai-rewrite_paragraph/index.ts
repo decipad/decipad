@@ -13,7 +13,7 @@ const openai = new OpenAI({
 type RequestBody = {
   paragraph: string;
   prompt: string;
-  workspaceId?: string;
+  workspaceId: string;
 };
 
 export const handler = handle(async (event) => {
@@ -38,14 +38,15 @@ export const handler = handle(async (event) => {
   }
   if (
     typeof requestBody.paragraph !== 'string' ||
-    typeof requestBody.prompt !== 'string'
+    typeof requestBody.prompt !== 'string' ||
+    typeof requestBody.workspaceId !== 'string'
   ) {
     throw Boom.badData('Request body has wrong format');
   }
 
-  const hasReachedLimit = await resourceusage.ai.hasReachedLimit(
-    requestBody.workspaceId ?? ''
-  );
+  const { workspaceId } = requestBody;
+
+  const hasReachedLimit = await resourceusage.ai.hasReachedLimit(workspaceId);
 
   if (hasReachedLimit) {
     throw Boom.paymentRequired('You are out of AI credits');
@@ -95,9 +96,14 @@ User paragraph: ${requestBody.paragraph}`,
 
   await resourceusage.ai.updateWorkspaceAndUser({
     userId: user.id,
-    workspaceId: requestBody.workspaceId,
+    workspaceId,
     usage: completion.usage,
   });
+
+  const [newPrompt, newCompletion] = await resourceusage.getAiTokens(
+    'workspaces',
+    workspaceId
+  );
 
   return {
     statusCode: 200,
@@ -106,7 +112,10 @@ User paragraph: ${requestBody.paragraph}`,
     },
     body: JSON.stringify({
       completion: newParagraph.trim(),
-      usage: completion.usage,
+      usage: {
+        completionTokensUsed: newCompletion,
+        promptTokensUsed: newPrompt,
+      },
     }),
   };
 });
