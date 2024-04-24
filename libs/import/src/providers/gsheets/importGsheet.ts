@@ -181,7 +181,7 @@ const importOneGsheet = async (
 
   const { sheetId, gid } = getSheetRequestDataFromUrl(params.url);
   const meta = await getSheetMeta(sheetId, params);
-  const url = getDataUrlFromSheetMeta(sheetId, gid, meta);
+  const url = getDataUrlFromSheetMeta(sheetId, options.subId ?? gid, meta);
   try {
     const resp = await request(url, true, params, options.externalDataLinkId);
     return importOneGsheetFromResponse(
@@ -197,6 +197,23 @@ const importOneGsheet = async (
     captureException(err as Error);
     return [errorResult((err as Error).message)];
   }
+};
+
+export interface GoogleSheetMeta {
+  sheetId: number;
+  sheetName: string;
+}
+
+export const getGsheetMeta = async (
+  params: ImportParams
+): Promise<Array<GoogleSheetMeta>> => {
+  const { sheetId } = getSheetRequestDataFromUrl(params.url);
+  const meta = await getSheetMeta(sheetId, params);
+
+  return meta.sheets.map((s) => ({
+    sheetId: s.properties.sheetId,
+    sheetName: s.properties.title,
+  }));
 };
 
 export const importGsheet = (

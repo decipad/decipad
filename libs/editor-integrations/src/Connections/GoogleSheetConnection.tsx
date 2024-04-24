@@ -12,11 +12,15 @@ import {
   useGSheetConnectionStore,
 } from '@decipad/react-contexts';
 import { materializeResult } from '@decipad/computer';
-import { tryImport } from '@decipad/import';
+import { type ImportParams, tryImport } from '@decipad/import';
 import styled from '@emotion/styled';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { CaretDown, CaretUp } from 'libs/ui/src/icons';
+import {
+  type GoogleSheetMeta,
+  getGsheetMeta,
+} from 'libs/import/src/providers/gsheets/importGsheet';
 
 const API_KEY = 'AIzaSyA4S9o6jdNvlxK6yCE_TQdoa8Zx1bfbZKw';
 
@@ -91,6 +95,10 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
 
   const [isLoaded, setIsLoaded] = useState(false);
   const [open, setOpen] = useState(false);
+  const [sheetUrl, setSheetUrl] = useState<string | undefined>(undefined);
+  const [openRange, setOpenRange] = useState(false);
+  const [sheetMeta, setSheetMeta] = useState<Array<GoogleSheetMeta>>([]);
+
   const computer = useComputer();
 
   const googleSheetConnections =
@@ -105,7 +113,6 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
   });
 
   const nav = useNavigate();
-
   const navigateToIntegrations = () => {
     setTimeout(() => {
       nav(
@@ -120,6 +127,46 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
   const externalData = googleSheetConnections.find(
     (c) => c.id === gsheetStore.ExternalDataId
   );
+
+  const importSheet = async (sheetId: number) => {
+    if (externalData == null || sheetUrl == null) {
+      throw new Error('gr');
+    }
+
+    const params: ImportParams = {
+      provider: 'gsheets',
+      computer,
+      url: new URL(sheetUrl),
+      proxy: new URL(
+        `${window.location.origin}/api/externaldatasources/${externalData.id}/data`
+      ),
+    };
+
+    const googleSheetImport = await tryImport(params, {
+      subId: sheetId ?? undefined,
+    });
+
+    const importedResult = googleSheetImport.at(0);
+    if (importedResult == null || importedResult.result == null) {
+      throw new Error('gr');
+    }
+
+    gsheetStore.Set({
+      SpreadsheetURL: importedResult.meta?.sourceUrl?.toString(),
+    });
+
+    const result = await materializeResult(importedResult.result);
+
+    const jsonRawResult =
+      typeof importedResult.rawResult === 'string'
+        ? JSON.parse(importedResult.rawResult)
+        : importedResult.rawResult;
+
+    store.Set({
+      rawResult: JSON.stringify({ body: jsonRawResult }),
+      resultPreview: result,
+    });
+  };
 
   const selectGSheet = async () => {
     if (externalData == null) {
@@ -159,48 +206,19 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
           return;
         }
 
-        const googleSheetImport = await tryImport(
-          {
-            provider: 'gsheets',
-            computer,
-            url: new URL(picked.docs[0].url),
-            proxy: new URL(
-              `${window.location.origin}/api/externaldatasources/${externalData.id}/data`
-            ),
-          },
-          {}
-        );
+        const params: ImportParams = {
+          provider: 'gsheets',
+          computer,
+          url: new URL(picked.docs[0].url),
+          proxy: new URL(
+            `${window.location.origin}/api/externaldatasources/${externalData.id}/data`
+          ),
+        };
 
+        const meta = await getGsheetMeta(params);
+        setSheetMeta(meta);
+        setSheetUrl(picked.docs[0].url);
         picker.setVisible(false);
-
-        if (googleSheetImport.length !== 1) {
-          throw new Error('not implemented yet. Multiple imported');
-        }
-
-        const importedResult = googleSheetImport[0];
-        if (
-          importedResult == null ||
-          importedResult.rawResult == null ||
-          importedResult.result == null
-        ) {
-          throw new Error('No result was imported');
-        }
-
-        gsheetStore.Set({
-          SpreadsheetURL: importedResult.meta?.sourceUrl?.toString(),
-        });
-
-        const result = await materializeResult(importedResult.result);
-
-        const jsonRawResult =
-          typeof importedResult.rawResult === 'string'
-            ? JSON.parse(importedResult.rawResult)
-            : importedResult.rawResult;
-
-        store.Set({
-          rawResult: JSON.stringify({ body: jsonRawResult }),
-          resultPreview: result,
-        });
       })
       .build();
     picker.setVisible(true);
@@ -244,6 +262,30 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
             }
           >
             {conn.name}
+          </MenuItem>
+        ))}
+      </MenuList>
+      <MenuList
+        root
+        dropdown
+        open={openRange}
+        onChangeOpen={setOpenRange}
+        trigger={
+          <Styles.Trigger>
+            {'Select ID'}
+            {openRange ? <CaretUp /> : <CaretDown />}
+          </Styles.Trigger>
+        }
+      >
+        {sheetMeta.map((m) => (
+          <MenuItem
+            css={{ minWidth: '240px' }}
+            key={m.sheetId}
+            onSelect={() => {
+              importSheet(m.sheetId);
+            }}
+          >
+            {m.sheetName}
           </MenuItem>
         ))}
       </MenuList>
