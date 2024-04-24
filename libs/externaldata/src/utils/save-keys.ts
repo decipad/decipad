@@ -14,7 +14,7 @@ type SaveExternalKeyOptions = {
   tokenType?: string;
   scope?: string;
   refreshToken?: string;
-  expiredAt?: string;
+  expiresIn?: string;
 };
 
 export async function saveExternalKey({
@@ -24,7 +24,7 @@ export async function saveExternalKey({
   scope,
   accessToken,
   refreshToken,
-  expiredAt,
+  expiresIn,
 }: SaveExternalKeyOptions) {
   const data = await tables();
 
@@ -45,7 +45,7 @@ export async function saveExternalKey({
 
   keyRecord.expiresAt =
     timestamp() +
-    (Number(expiredAt) || thirdParty().defaultTokenExpirationSeconds);
+    (Number(expiresIn) || thirdParty().defaultTokenExpirationSeconds);
 
   await data.externaldatasourcekeys.create(keyRecord);
 }

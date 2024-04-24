@@ -222,6 +222,8 @@ extend type Mutation {
     email: String!
     permissionType: PermissionType!
   ): ExternalDataSource
+
+  refreshExternalDataToken(id: ID!): String!
 }
 type User {
   id: ID!

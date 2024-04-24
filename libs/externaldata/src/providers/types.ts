@@ -22,17 +22,27 @@ interface BaseProvider {
 
     scope?: string;
     refreshToken?: string;
-    expiresAt?: string;
+    expiresIn?: string;
   }>;
 }
 
-export interface NotionProvider extends BaseProvider {
+interface WithRefreshAccessToken {
+  refreshAccessToken: (refreshToken: string) => Promise<{
+    accessToken: string;
+    expiresIn?: string;
+    tokenType: string;
+    scope?: string;
+  }>;
+}
+
+export type NotionProvider = BaseProvider & {
   type: 'notion';
   getAllDatabases: (
     authHeaders: Record<string, string>
   ) => Promise<Array<object>>;
-}
+};
 
-export interface GoogleSheetProvider extends BaseProvider {
-  type: 'gsheets';
-}
+export type GoogleSheetProvider = BaseProvider &
+  WithRefreshAccessToken & {
+    type: 'gsheets';
+  };

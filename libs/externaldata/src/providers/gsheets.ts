@@ -10,6 +10,14 @@ const resultValidator = z.object({
   expires_in: z.number(),
 });
 
+const refreshAccessTokenValidator = z.object({
+  access_token: z.string(),
+  expires_in: z.number(),
+  scope: z.string(),
+  token_type: z.literal('Bearer'),
+  id_token: z.string(),
+});
+
 const userInfoValidtor = z.object({
   id: z.string(),
   email: z.string(),
@@ -116,11 +124,34 @@ export const gsheets = (): GoogleSheetProvider => {
               refreshToken,
               tokenType: validatedResult.token_type,
               scope: validatedResult.scope,
-              expiresAt: validatedResult.expires_in.toString(),
+              expiresIn: validatedResult.expires_in.toString(),
             });
           }
         );
       });
+    },
+
+    async refreshAccessToken(refreshToken) {
+      const res = await fetch(this.accessTokenUrl, {
+        method: 'POST',
+        body: JSON.stringify({
+          client_id: this.clientId,
+          client_secret: this.clientSecret,
+          refresh_token: refreshToken,
+          grant_type: 'refresh_token',
+        }),
+      });
+
+      const refreshAccessTokenRes = refreshAccessTokenValidator.parse(
+        await res.json()
+      );
+
+      return {
+        accessToken: refreshAccessTokenRes.access_token,
+        expiresIn: refreshAccessTokenRes.expires_in.toString(),
+        tokenType: refreshAccessTokenRes.token_type,
+        scope: refreshAccessTokenRes.scope,
+      };
     },
   };
 };

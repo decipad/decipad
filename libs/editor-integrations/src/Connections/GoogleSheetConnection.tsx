@@ -112,15 +112,14 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
     }, 0);
   };
 
-  const selectGSheet = async () => {
-    const externalDataId = gsheetStore.ExternalDataId;
-    if (externalDataId == null) {
-      throw new Error('!!!!');
-    }
+  const externalData = googleSheetConnections.find(
+    (c) => c.id === gsheetStore.ExternalDataId
+  );
 
-    const externalData = googleSheetConnections.find(
-      (c) => c.id === externalDataId
-    )!;
+  const selectGSheet = async () => {
+    if (externalData == null) {
+      throw new Error('gr');
+    }
 
     const { access } = externalData.keys[0];
     if (access == null) {
@@ -151,7 +150,7 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
             computer,
             url: new URL(picked.docs[0].url),
             proxy: new URL(
-              `${window.location.origin}/api/externaldatasources/${externalDataId}/data`
+              `${window.location.origin}/api/externaldatasources/${externalData.id}/data`
             ),
           },
           {}
@@ -198,9 +197,7 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
 
   return (
     <div>
-      <p css={p13Bold}>
-        Connect a Notion Database from a Workspace Connection.
-      </p>
+      <p css={p13Bold}>Connect a Google Sheet to your notebook.</p>
       <MenuList
         root
         dropdown

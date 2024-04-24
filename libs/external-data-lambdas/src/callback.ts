@@ -1,5 +1,8 @@
 /* eslint-disable prefer-destructuring */
-import { provider as externalDataProvider } from '@decipad/externaldata';
+import {
+  provider as externalDataProvider,
+  saveExternalKey,
+} from '@decipad/externaldata';
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 import type {
@@ -7,7 +10,6 @@ import type {
   APIGatewayProxyResultV2 as HttpResponse,
 } from 'aws-lambda';
 import { getDefined } from '@decipad/utils';
-import { saveExternalKey } from './save-keys';
 import { decodeState } from './state';
 import { checkNotebookOrWorkspaceAccess } from './checkAccess';
 import { app } from '@decipad/backend-config';
@@ -66,7 +68,7 @@ export const callback = async (
     tokenType: acccessTokenResponse.tokenType,
     accessToken: acccessTokenResponse.accessToken,
     refreshToken: acccessTokenResponse.refreshToken,
-    expiredAt: acccessTokenResponse.expiresAt,
+    expiresIn: acccessTokenResponse.expiresIn,
   });
 
   return {

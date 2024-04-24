@@ -10,6 +10,10 @@ import { resource } from '@decipad/backend-resources';
 import Boom from '@hapi/boom';
 import { nanoid } from 'nanoid';
 import type { ExternalDataSourceDataLinks } from '@decipad/backendtypes';
+import {
+  provider as externalDataProvider,
+  saveExternalKey,
+} from '@decipad/externaldata';
 
 const notebooks = resource('notebook');
 const workspaces = resource('workspace');
@@ -119,6 +123,56 @@ const resolvers: Resolvers = {
     shareExternalDataSourceWithRole: externalDataResource.shareWithRole,
     unshareExternalDataSourceWithRole: externalDataResource.unshareWithRole,
     shareExternalDataSourceWithEmail: externalDataResource.shareWithEmail,
+
+    async refreshExternalDataToken(_, { id }, context) {
+      const data = await tables();
+      const externalData = await data.externaldatasources.get({ id });
+      if (externalData == null) {
+        throw Boom.badRequest(`External data with ID ${id} does not exist.`);
+      }
+
+      const { Items: keys } = await data.externaldatasourcekeys.query({
+        IndexName: 'byResource',
+        KeyConditionExpression: 'resource_uri = :resource_uri',
+        ExpressionAttributeValues: {
+          ':resource_uri': id,
+        },
+      });
+
+      keys.sort((a, b) => b.createdAt - a.createdAt);
+      const refreshKey = keys.find((k) => k.refresh_token != null);
+
+      if (refreshKey == null) {
+        throw Boom.badRequest('bruh');
+      }
+
+      const provider = externalDataProvider(externalData.provider);
+      if (provider == null) {
+        throw Boom.badRequest(
+          `External data with ID ${id} does not have a provider.`
+        );
+      }
+
+      // TODO: Refactor. Type narrowing should be done another way.
+      if (provider.type !== 'gsheets') {
+        throw Boom.badRequest('cant refresh this.');
+      }
+
+      const { scope, accessToken, expiresIn, tokenType } =
+        await provider.refreshAccessToken(refreshKey.refresh_token!);
+
+      // TODO: Refactor to go into own provider
+      await saveExternalKey({
+        externalDataSource: externalData,
+        userId: context.user!.id,
+        tokenType,
+        scope,
+        accessToken,
+        expiresIn,
+      });
+
+      return accessToken;
+    },
   },
 
   ExternalDataSource: {
@@ -134,7 +188,12 @@ const resolvers: Resolvers = {
             ':resource_uri': externalDataSource.id,
           },
         })
-      ).Items.map((i) => ({ ...i, access: i.access_token }));
+      ).Items.map((i) => ({
+        ...i,
+        access: i.access_token,
+        createdAt: i.createdAt * 1000,
+        expiresAt: i.expiresAt ? i.expiresAt * 1000 : undefined,
+      }));
     },
     dataUrl: (d) => dataUrlFor(d),
     authUrl: (d) => authUrlFor(d),
