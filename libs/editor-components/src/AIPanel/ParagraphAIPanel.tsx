@@ -6,7 +6,7 @@ import { UpgradePlanWarning } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { getNodeString } from '@udecode/plate-common';
 import { blockSelectionStore } from '@udecode/plate-selection';
-import type { FC } from 'react';
+import { FC, useEffect } from 'react';
 import { useState } from 'react';
 import {
   AIPanelContainer,
@@ -66,11 +66,13 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
       paragraph: getTextFromSelectParagraphs(editor, paragraph),
       workspaceId: workspaceInfo.id,
     });
+  };
 
-    if (rd.status === 'success') {
+  useEffect(() => {
+    if (rd.status === 'success' && rd.result.usage) {
       updateUsage(rd.result.usage);
     }
-  };
+  }, [updateUsage, rd]);
 
   return (
     <AIPanelContainer toggle={toggle}>

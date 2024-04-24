@@ -106,6 +106,7 @@ User paragraph: ${requestBody.paragraph}`,
     },
     body: JSON.stringify({
       completion: newParagraph.trim(),
+      usage: completion.usage,
     }),
   };
 });
