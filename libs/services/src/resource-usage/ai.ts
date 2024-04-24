@@ -1,6 +1,5 @@
 import type {
   AiFields,
-  AiSubtypes,
   ResourceConsumer,
   ResourceUsageHistoryRecord,
   ResourceUsageRecord,
