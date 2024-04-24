@@ -754,7 +754,7 @@ describe('automapValues', () => {
     const ctx = makeContext();
     const hc = await automapValues(ctx, [type], [value], mapFn);
 
-    await hc.getData(); // trigger lazy execution
+    await materializeOneResult(hc.getData()); // trigger lazy execution
 
     expect(mapFn).toHaveBeenCalledWith([reducedValue], [reducedType], ctx);
   });

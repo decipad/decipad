@@ -93,7 +93,6 @@ describe('GeneratorTable', () => {
       [buildType.number(), buildType.string()]
     ) as TableValue;
     const column = table.getColumn('A');
-    console.log('column', column);
     expect(isColumnLike(column)).toBe(true);
     expect(await materializeOneResult(column.getData())).toMatchInlineSnapshot(`
       Array [

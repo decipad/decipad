@@ -2,7 +2,7 @@ import { map } from '@decipad/generator-utils';
 import { getDefined, type PromiseOrType } from '@decipad/utils';
 import type { ContextUtils } from '../ContextUtils';
 import type { Type } from '../Type';
-import { buildType as t, isPendingType } from '../Type';
+import { buildType as t } from '../Type';
 import {
   arrayOfOnes,
   findFirstInValidCardinality,
@@ -16,6 +16,7 @@ import { createLazyOperation } from './LazyOperation';
 import { getReductionPlan } from './getReductionPlan';
 import { getColumnLike } from '../Value/ColumnLike';
 import { Column } from '../Value';
+import { isPendingType } from '../Type/checks';
 
 // Minor hack: use the automaptypes function to retrieve the arg types
 // Better solution: Make Hypercube type-aware and pass the types from there.

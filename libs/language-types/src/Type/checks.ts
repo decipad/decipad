@@ -3,7 +3,7 @@ import { dequal, produce, zip } from '@decipad/utils';
 import { Unit } from '@decipad/language-units';
 import type { PrimitiveTypeName } from '.';
 import { Type } from '.';
-import { InferError, isErrorType, type Time } from '..';
+import { InferError, type Time } from '..';
 import { setUnit, propagateTypeUnits } from './units';
 import { propagatePercentage } from './percentages';
 import { timeUnits } from '../Time/timeUnits';
@@ -317,3 +317,26 @@ export const isPrimitive = checker(async (me: Type) => {
     return me;
   }
 });
+
+// Boolean checks
+export const isDateType = (t: Type): t is Type & { date: Time.Specificity } => {
+  return t.date != null;
+};
+
+export const isErrorType = (
+  t: Type
+): t is Type & { errorCause: InferError } => {
+  return t.errorCause != null;
+};
+
+export const isFunctionType = (t: Type): t is Type & { functionness: true } => {
+  return t.functionness;
+};
+
+export const isPendingType = (t: Type): t is Type & { pending: true } => {
+  return t.pending;
+};
+
+export const isNumberType = (t: Type): t is Type & { type: 'number' } => {
+  return t.type === 'number';
+};
