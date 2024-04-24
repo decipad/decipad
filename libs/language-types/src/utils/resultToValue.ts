@@ -83,6 +83,7 @@ export const resultToValue = (result: Result): Value.Value => {
       } else if (Array.isArray(columnValue)) {
         columnGen = () => from(columnValue.slice());
       } else {
+        console.error('got invalid column:', value);
         throw new Error(`panic: got invalid column: ${typeof value}`);
       }
       return Value.LeanColumn.fromGeneratorAndType(
