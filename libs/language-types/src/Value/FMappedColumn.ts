@@ -7,7 +7,7 @@ import {
   memoizing,
   slice,
 } from '@decipad/generator-utils';
-import type { OneResult, ResultGenerator } from '../Result';
+import type { GenericResultGenerator, OneResult } from '../Result';
 import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
 import type { Value } from './Value';
 import type { Dimension } from '../Dimension';
@@ -20,19 +20,22 @@ import { buildResult } from '../utils/buildResult';
 
 const MAX_GENERATOR_MEMO_ELEMENTS = 10_000;
 
-type MapFunction = (value: OneResult, index: number) => Promise<OneResult>;
+type MapFunction<T = OneResult> = (
+  value: T,
+  index: number
+) => Promise<OneResult>;
 
-export class FMappedColumn implements ColumnLikeValue {
-  private gen: PromiseOrType<ResultGenerator>;
-  private map: MapFunction;
+export class FMappedColumn<T = OneResult> implements ColumnLikeValue {
+  private gen: PromiseOrType<GenericResultGenerator<T>>;
+  private map: MapFunction<T>;
   private type: SerializedType;
   private memo: undefined | Array<Value>;
   private partialMemo: undefined | boolean;
 
   constructor(
-    gen: PromiseOrType<ResultGenerator>,
+    gen: PromiseOrType<GenericResultGenerator<T>>,
     type: SerializedType,
-    map: MapFunction
+    map: MapFunction<T>
   ) {
     this.gen = gen;
     this.type = type;
@@ -87,8 +90,8 @@ export class FMappedColumn implements ColumnLikeValue {
     }
     return slice(
       memoizing(
-        map((await this.gen)(), (r) =>
-          resultToValue(buildResult(this.type, r))
+        map((await this.gen)(), async (r, i) =>
+          resultToValue(buildResult(this.type, await this.map(r, i)))
         ),
         (all, partial) => {
           this.memo = all;

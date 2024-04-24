@@ -3,7 +3,12 @@ import stringify from 'json-stringify-safe';
 // eslint-disable-next-line no-restricted-imports
 import type { Result, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { Value, buildType, isErrorType } from '@decipad/language-types';
+import {
+  Value,
+  buildType,
+  isErrorType,
+  serializeType,
+} from '@decipad/language-types';
 import { all, slice } from '@decipad/generator-utils';
 import DeciNumber, { N } from '@decipad/number';
 import { getInstanceof, timeout } from '@decipad/utils';
@@ -71,6 +76,10 @@ describe('callBuiltin performance', () => {
         )}`
       );
     }
+    console.log(
+      'Return type:',
+      stringify(serializeType(returnType), null, '\t')
+    );
 
     // test speed ot calling the builtin
     let start = Date.now();
@@ -336,8 +345,8 @@ describe('callBuiltin performance', () => {
     });
   });
 
-  describe.only('column to column', () => {
-    const count = 100;
+  describe('column to column', () => {
+    const count = 100_000;
     describe('unitless', () => {
       describe('addition', () => {
         test.each([
@@ -356,7 +365,7 @@ describe('callBuiltin performance', () => {
               buildType.column(buildType.number()),
               buildType.column(buildType.number()),
             ],
-            (n) => n.add(N(10)),
+            (n) => n.add(n),
             count,
           ],
         ] as Array<SubTestDesc>)('%s', testThis);

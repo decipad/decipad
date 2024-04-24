@@ -12,6 +12,7 @@ import type { PromiseOrType } from '@decipad/utils';
 import type { Evaluator, FullBuiltinSpec, Functor } from '../interfaces';
 import { reverseFunctor } from './reverseFunctor';
 import { reverseEvaluator } from './reverseEvaluator';
+import { zip } from '@decipad/generator-utils';
 
 export type BinopPrimitiveEval = (
   n1: Result.OneResult,
@@ -26,6 +27,50 @@ interface BinopNumericBuiltinProps {
   primitiveReverseFunctor: Functor;
 }
 
+const balancedFunctor =
+  (primitiveFunctor: Functor): Functor =>
+  async ([a, b], ...rest) => {
+    // here the first arg is a column and the second is a number
+    const newTypes = [
+      await (await a.isColumn()).reduced(),
+      await (await b.isColumn()).reduced(),
+    ];
+    return (await primitiveFunctor(newTypes, ...rest)).mapType((t) =>
+      buildType.column(t)
+    );
+  };
+
+const unbalancedFunctor =
+  (primitiveFunctor: Functor): Functor =>
+  async ([a, b], ...rest) => {
+    // here the first arg is a column and the second is a number
+    const newTypes = [await (await a.isColumn()).reduced(), b];
+    return (await primitiveFunctor(newTypes, ...rest)).mapType((t) =>
+      buildType.column(t)
+    );
+  };
+
+const balancedEval =
+  (primitiveEval: BinopPrimitiveEval): Evaluator =>
+  async ([a, b], [aType, bType]) => {
+    // here the first arg is a column and the second is a number
+    const colA = Value.getColumnLike(a);
+    const genA = getResultGenerator(await colA.getData());
+    const colB = Value.getColumnLike(b);
+    const genB = getResultGenerator(await colB.getData());
+
+    const zipped = (start = 0, end = Infinity) =>
+      zip(genA(start, end), genB(start, end));
+
+    const types = [await aType.reduced(), await bType.reduced()];
+    const serializedResultType = serializeType(bType);
+    return new Value.FMappedColumn(
+      zipped,
+      serializedResultType,
+      async ([aValue, bValue]) => primitiveEval(aValue, bValue, types)
+    );
+  };
+
 const unbalancedEval =
   (primitiveEval: BinopPrimitiveEval): Evaluator =>
   async ([a, b], [aType, bType]) => {
@@ -38,16 +83,6 @@ const unbalancedEval =
       getResultGenerator(await colA.getData()),
       serializedResultType,
       async (value) => primitiveEval(value, bValue, types)
-    );
-  };
-
-const unbalancedFunctor =
-  (primitiveFunctor: Functor): Functor =>
-  async ([a, b], ...rest) => {
-    // here the first arg is a column and the second is a number
-    const newTypes = [await (await a.isColumn()).reduced(), b];
-    return (await primitiveFunctor(newTypes, ...rest)).mapType((t) =>
-      buildType.column(t)
     );
   };
 
@@ -67,20 +102,28 @@ export const binopBuiltin = ({
 
   return [
     {
-      // Optimized version of add to add column to number
+      // op(column<T>, column<T>) -> column<T>
+      argCount: 2,
+      argCardinalities: [[2, 2]],
+      functor: balancedFunctor(primitiveFunctor),
+      fnValues: balancedEval(primitiveEval),
+    },
+    {
+      // op(column<T>, T) -> column<T>
       argCount: 2,
       argCardinalities: [[2, 1]],
       functor: unbalancedFunctor(primitiveFunctor),
       fnValues: unbalancedEval(primitiveEval),
     },
     {
-      // Optimized version of add to add column to number
+      // op(T, column<T>) -> column<T>
       argCount: 2,
       argCardinalities: [[1, 2]],
       functor: reverseFunctor(unbalancedFunctor(primitiveReverseFunctor)),
       fnValues: reverseEvaluator(unbalancedEval(primitiveReverseEval)),
     },
     {
+      // op(T, T) -> T
       argCount: 2,
       argCardinalities: [[1, 1]],
       fnValues: applyValues,
