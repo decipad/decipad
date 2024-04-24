@@ -30,8 +30,14 @@ const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
     }
   )?.permission;
 
+  // another sort of hacky fix, will update all of this in next PR
+  const hasWorkspaceAccess =
+    notebook.data?.getPadById?.workspace?.myPermissionType != null;
+
   const isWriter =
-    currentUserPermission === 'WRITE' || currentUserPermission === 'ADMIN';
+    currentUserPermission === 'WRITE' ||
+    currentUserPermission === 'ADMIN' ||
+    hasWorkspaceAccess;
 
   if (!isWriter) {
     setSidebar('closed');
