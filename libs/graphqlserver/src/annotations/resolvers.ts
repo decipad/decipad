@@ -45,6 +45,7 @@ const resolvers: Resolvers = {
       return annotation;
     },
     deleteAnnotation: async (_, { id }, context) => {
+      // TODO: allow admins to delete annotations
       // check whether user is allowed to delete an annotation
       const { user } = context;
       if (!user) {
@@ -55,6 +56,7 @@ const resolvers: Resolvers = {
       if (!annotation) {
         throw new Error('Annotation not found');
       }
+
       if (annotation.user_id !== user.id) {
         throw new Error('User not allowed to delete annotation');
       }
