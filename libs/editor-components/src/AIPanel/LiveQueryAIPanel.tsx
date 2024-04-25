@@ -51,7 +51,7 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
 
   useEffect(() => {
     setMaxQueryExecution(
-      (tokensQuotaLimit ?? 0) >= completionTokensUsed + promptTokensUsed
+      (tokensQuotaLimit ?? 0) <= completionTokensUsed + promptTokensUsed
     );
   }, [tokensQuotaLimit, completionTokensUsed, promptTokensUsed]);
 

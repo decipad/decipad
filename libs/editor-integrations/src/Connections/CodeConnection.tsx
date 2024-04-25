@@ -222,7 +222,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
 
   useEffect(() => {
     setMaxQueryExecution(
-      (tokensQuotaLimit ?? 0) >= completionTokensUsed + promptTokensUsed
+      (tokensQuotaLimit ?? 0) <= completionTokensUsed + promptTokensUsed
     );
   }, [tokensQuotaLimit, completionTokensUsed, promptTokensUsed]);
 
