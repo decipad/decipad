@@ -24,18 +24,6 @@ import { useCustomScript } from '@decipad/react-utils';
 const API_KEY = 'AIzaSyA4S9o6jdNvlxK6yCE_TQdoa8Zx1bfbZKw';
 
 const Styles = {
-  OuterWrapper: styled.div({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '20px',
-  }),
-
-  Wrapper: styled.div({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-  }),
-
   Trigger: styled.div({
     display: 'flex',
     justifyContent: 'space-between',
@@ -44,12 +32,6 @@ const Styles = {
     border: `1px solid ${cssVar('borderSubdued')}`,
     padding: '8px',
     svg: { width: '16px', height: '16px' },
-  }),
-
-  Link: styled.span({
-    ':hover': {
-      textDecoration: 'underline',
-    },
   }),
 };
 
