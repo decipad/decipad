@@ -293,7 +293,6 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
     }
 
     async function importResult() {
-      debugger;
       if (externalDataId == null || originalUrl == null) {
         throw new Error('Bruh i cannot be null here');
       }
@@ -309,8 +308,12 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
 
       const res = await tryImport(params, { subId: selectedSubsheet });
       const mRes = await materializeResult(res[0].result!);
+      const rawResult =
+        typeof res[0].rawResult === 'string'
+          ? res[0].rawResult
+          : JSON.stringify(res[0].rawResult);
 
-      setter({ resultPreview: mRes });
+      setter({ rawResult, resultPreview: mRes });
     }
 
     importResult();
