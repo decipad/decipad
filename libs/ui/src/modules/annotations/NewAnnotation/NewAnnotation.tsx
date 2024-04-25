@@ -63,6 +63,7 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
 
   const handleSubmit = useCallback(async () => {
     if (isDisabled) {
+      closeAnnotation();
       return;
     }
     setStatus('idle');
@@ -120,7 +121,7 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
 
         handleSubmit();
       }
-      if (event.key === 'Esc') {
+      if (event.key === 'Escape') {
         event.preventDefault();
 
         setAnnotation('');
