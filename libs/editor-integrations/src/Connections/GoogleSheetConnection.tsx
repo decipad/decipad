@@ -154,7 +154,7 @@ const ActualSheetSelector: FC<{
       throw new Error('No access key was found');
     }
 
-    if (externalDataKey.expiresAt < new Date().getTime()) {
+    if (new Date(externalDataKey.expiresAt).getTime() < new Date().getTime()) {
       // TODO: probably want to refresh based on the ExternalDataKeys field.
       // So we get the correct caching.
       const refreshKeyRes = await refreshKey({ id: externalData.id });
