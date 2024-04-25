@@ -23,20 +23,6 @@ const fetchExternalDataSource = async (
   return data.externaldatasources.get({ id });
 };
 
-const createPrompt = (schemaString: string, prompt: string): string => {
-  const commentedSchemaString = schemaString
-    .split('\n')
-    .map((l) => `# ${l}`)
-    .join('\n');
-  return `### MySQL tables, with their properties
-#
-${commentedSchemaString}
-#
-### A query to ${prompt}
-SELECT
-`;
-};
-
 type Body = {
   externalDataSourceId: string;
   prompt: string;
@@ -80,7 +66,32 @@ export const handler = handle(async (event) => {
 
   const completion = await openai.chat.completions.create({
     model: 'gpt-4-turbo',
-    messages: [{}],
+    messages: [
+      {
+        role: 'system',
+        content: `You generate SQL code based on a given schema, taking into account the user's request. Your response is SQL code with the schema commented. For example...
+User message:
+"""
+User prompt: list all dogs from the UK
+
+User schema: mysql
+"""
+
+Your response:
+### MySQL tables, with their properties
+### A query to ${prompt}
+
+SELECT * FROM dogs WHERE dogs.country = "UK"
+`,
+      },
+      {
+        role: 'user',
+        content: `User prompt: ${requestBody.prompt}
+
+User schema: ${schemaString}
+`,
+      },
+    ],
     temperature: 0,
     max_tokens: 150,
     top_p: 1.0,
@@ -94,7 +105,7 @@ export const handler = handle(async (event) => {
   }
 
   await resourceusage.ai.updateWorkspaceAndUser({
-    userId: user.id,
+    userId: user?.id,
     workspaceId,
     usage: completion.usage,
   });

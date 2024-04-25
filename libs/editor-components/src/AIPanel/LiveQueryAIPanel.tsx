@@ -70,7 +70,7 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
     if (rd.status === 'success' && rd.result.usage) {
       updateUsage(rd.result.usage);
     }
-  }, [fetch, prompt, workspaceInfo, id]);
+  }, [fetch, prompt, workspaceInfo, id, updateUsage, rd]);
   const makeUseOfSuggestion = useCallback(
     (s: string) => {
       toggle();
