@@ -1,5 +1,5 @@
 import { timeout } from '@decipad/utils';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { runCode } from '../../../test-utils';
 import { CodeResult } from './CodeResult';
 
@@ -47,7 +47,7 @@ it.each(['block', 'inline'] as const)(
         variant={variant}
       />
     );
-    await timeout(2000);
+    await act(() => timeout(2000));
     expect(container.textContent).toContain('1');
   }
 );
@@ -63,7 +63,7 @@ it.each(['block', 'inline'] as const)(
         variant={variant}
       />
     );
-    await timeout(1000);
+    await act(() => timeout(1000));
     expect(container.textContent).toMatch(/Table|A/);
   }
 );

@@ -74,7 +74,7 @@ describe('dimensions', () => {
     );
 
     // wait for the table to render
-    await timeout(1000);
+    await act(() => timeout(1000));
     const dimensions = getAllDescendantsByRole(
       container.querySelector('table')!,
       'table'
