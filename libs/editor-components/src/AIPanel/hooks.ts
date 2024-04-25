@@ -29,6 +29,10 @@ export type Endpoints = {
     };
     response: {
       completion: string;
+      usage: {
+        promptTokensUsed?: number;
+        completionTokensUsed?: number;
+      };
     };
   };
   chat: {
@@ -39,7 +43,7 @@ export type Endpoints = {
     body: {
       prompt: string;
       paragraph: string;
-      workspaceId?: string;
+      workspaceId: string;
     };
     response: {
       completion: string;
@@ -57,10 +61,15 @@ export type Endpoints = {
     };
     response: {
       completion: string;
+      usage: {
+        promptTokensUsed?: number;
+        completionTokensUsed?: number;
+      };
     };
   };
   'complete-column': {
     body: {
+      workspaceId: string;
       columnName: string;
       columnIndex: number;
       headerArray: string[];
@@ -70,10 +79,16 @@ export type Endpoints = {
       }[];
     };
     response: {
-      id: string;
-      columnIndex: number;
-      suggestion: string;
-    }[];
+      completion: {
+        id: string;
+        columnIndex: number;
+        suggestion: string;
+      }[];
+      usage: {
+        promptTokensUsed?: number;
+        completionTokensUsed?: number;
+      };
+    };
   };
 };
 const notAsked = Symbol('not asked');

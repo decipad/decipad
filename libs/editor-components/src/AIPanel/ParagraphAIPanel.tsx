@@ -63,7 +63,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
     fetch({
       prompt: prompt.prompt,
       paragraph: getTextFromSelectParagraphs(editor, paragraph),
-      workspaceId: workspaceInfo.id,
+      workspaceId: workspaceInfo.id ?? '',
     });
   };
 
