@@ -79,7 +79,7 @@ export type Endpoints = {
       }[];
     };
     response: {
-      completion: {
+      content: {
         id: string;
         columnIndex: number;
         suggestion: string;

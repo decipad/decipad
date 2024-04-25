@@ -440,7 +440,7 @@ export const useTableActions = (
         }
         case 'success': {
           setTableFrozen(false);
-          const suggestions = rd.result.completion;
+          const suggestions = rd.result.content;
 
           const isValid =
             Array.isArray(suggestions) &&
