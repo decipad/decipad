@@ -6,6 +6,7 @@ import {
   type ExternalDataSourceFragmentFragment,
   useGetExternalDataSourcesWorkspaceQuery,
   useRefreshKeyMutation,
+  useCreateExternalDataSourceMutation,
 } from '@decipad/graphql-client';
 import {
   useComputer,
@@ -15,11 +16,10 @@ import {
 import { materializeResult } from '@decipad/computer';
 import { type ImportParams, tryImport } from '@decipad/import';
 import styled from '@emotion/styled';
-import { useNavigate } from 'react-router-dom';
-import { workspaces } from '@decipad/routing';
 import { CaretDown, CaretUp } from 'libs/ui/src/icons';
 import { getGsheetMeta } from 'libs/import/src/providers/gsheets/importGsheet';
 import { useCustomScript } from '@decipad/react-utils';
+import { nanoid } from 'nanoid';
 
 const API_KEY = 'AIzaSyA4S9o6jdNvlxK6yCE_TQdoa8Zx1bfbZKw';
 
@@ -43,24 +43,6 @@ type CallbackResponse =
       action: 'picked';
       docs: Array<{ url: string }>;
     };
-
-type UseNavigateToIntegrationsType = (workspaceId: string) => () => void;
-
-const useNavigateToIntegrations: UseNavigateToIntegrationsType = (
-  workspaceId
-) => {
-  const nav = useNavigate();
-  return () => {
-    setTimeout(() => {
-      nav(
-        workspaces({})
-          .workspace({ workspaceId })
-          .connections({})
-          .integrations({}).$
-      );
-    }, 0);
-  };
-};
 
 const useGSheetConnections = (
   workspaceId: string
@@ -228,6 +210,12 @@ const SheetSelector: FC<ConnectionProps> = ({ workspaceId }) => {
   return <ActualSheetSelector externalData={externalData} />;
 };
 
+function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
+  window.location.replace(
+    `${window.location.origin}/api/externaldatasources/${externalData.id}/auth`
+  );
+}
+
 const Connections: FC<ConnectionProps> = ({ workspaceId }) => {
   const [open, setOpen] = useState(false);
   const [externalDataName, setter] = useGSheetConnectionStore((s) => [
@@ -236,7 +224,28 @@ const Connections: FC<ConnectionProps> = ({ workspaceId }) => {
   ]);
 
   const conn = useGSheetConnections(workspaceId);
-  const navigateToIntegrations = useNavigateToIntegrations(workspaceId);
+
+  const [, createDataSource] = useCreateExternalDataSourceMutation();
+
+  async function OnConnectIntegration() {
+    const res = await createDataSource({
+      dataSource: {
+        externalId: nanoid(),
+        provider: 'gsheets',
+        workspaceId,
+
+        name: 'TEMP_CONNECTION',
+      },
+    });
+
+    const externalData = res.data?.createExternalDataSource;
+
+    if (externalData == null) {
+      throw new Error('External data returned null');
+    }
+
+    OnAuth(externalData);
+  }
 
   return (
     <MenuList
@@ -254,7 +263,7 @@ const Connections: FC<ConnectionProps> = ({ workspaceId }) => {
       <MenuItem
         key="add-new"
         css={{ minWidth: '240px' }}
-        onSelect={navigateToIntegrations}
+        onSelect={OnConnectIntegration}
       >
         + Add new connection
       </MenuItem>
