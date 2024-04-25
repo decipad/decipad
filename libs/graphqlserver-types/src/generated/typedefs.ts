@@ -562,6 +562,8 @@ type RoleInvitation {
 
 type RoleAccess {
   roleId: ID!
+  resourceId: ID
+
   role: Role!
   permission: PermissionType!
   canComment: Boolean!
@@ -772,6 +774,8 @@ input UserInput {
 type UserAccess {
   # Helps with resolvers
   userId: ID
+  resourceId: ID
+
   user: User
   permission: PermissionType!
   canComment: Boolean!
