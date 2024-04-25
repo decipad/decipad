@@ -105,15 +105,6 @@ const SubsheetSelector: FC = () => {
     (s) => [s.SpreeadsheetSubsheets, s.SelectedSubsheet, s.Set]
   );
 
-  if (subsheets.length === 0) {
-    return null;
-  }
-
-  if (subsheets.length === 1) {
-    setter({ SelectedSubsheet: subsheets[0] });
-    return null;
-  }
-
   return (
     <MenuList
       root
@@ -140,6 +131,25 @@ const SubsheetSelector: FC = () => {
       ))}
     </MenuList>
   );
+};
+
+const SubsheetOrSelect: FC = () => {
+  const [subsheets, set] = useGSheetConnectionStore((s) => [
+    s.SpreeadsheetSubsheets,
+    s.Set,
+  ]);
+
+  useEffect(() => {
+    if (subsheets.length === 1) {
+      set({ SelectedSubsheet: subsheets[0] });
+    }
+  }, [set, subsheets]);
+
+  if (subsheets.length <= 1) {
+    return null;
+  }
+
+  return <SubsheetSelector />;
 };
 
 const ActualSheetSelector: FC<{
@@ -332,7 +342,7 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
       <p css={p13Bold}>Connect a Google Sheet to your notebook.</p>
       <Connections {...props} />
       <SheetSelector {...props} />
-      <SubsheetSelector />
+      <SubsheetOrSelect />
     </div>
   );
 };
