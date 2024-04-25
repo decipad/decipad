@@ -18,6 +18,8 @@ interface NotebookPageProps {
   readonly articleRef: React.RefObject<HTMLElement>;
 }
 
+const ALLOWED_READER_SIDEBAR_COMPONENTS: SidebarComponent[] = ['annotations'];
+
 /**
  * Documentation function
  *
@@ -32,7 +34,7 @@ function getShowSidebar(
 
   if (
     (props.isReadOnly == null || props.isReadOnly) &&
-    sidebarComponent !== 'annotations'
+    !ALLOWED_READER_SIDEBAR_COMPONENTS.includes(sidebarComponent)
   )
     return false;
 
