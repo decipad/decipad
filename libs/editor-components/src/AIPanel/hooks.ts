@@ -1,7 +1,6 @@
 import { captureException } from '@sentry/browser';
 import { useEffect, useState } from 'react';
 import type { ChatCompletionMessageParam } from 'openai/resources/chat';
-import type { AiSubtypes } from '@decipad/backendtypes';
 
 export type RemoteData<T> =
   | {

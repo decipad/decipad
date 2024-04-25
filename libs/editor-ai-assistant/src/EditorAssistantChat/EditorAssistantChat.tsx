@@ -41,8 +41,6 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
     (promptTokensUsed + completionTokensUsed) / TOKENS_TO_CREDITS
   );
 
-  console.log('>> completionTokensUsed: ', completionTokensUsed);
-
   // eslint-disable-next-line no-underscore-dangle
   const _insertNodes = useCallback(
     (node: EElementOrText<MyValue> | EElementOrText<MyValue>[]) => {

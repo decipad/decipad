@@ -6,8 +6,7 @@ import { UpgradePlanWarning } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { getNodeString } from '@udecode/plate-common';
 import { blockSelectionStore } from '@udecode/plate-selection';
-import { FC, useEffect } from 'react';
-import { useState } from 'react';
+import { type FC, useEffect, useState } from 'react';
 import {
   AIPanelContainer,
   AIPanelForm,
@@ -70,11 +69,6 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
 
   useEffect(() => {
     if (rd.status === 'success' && rd.result.usage) {
-      // const { completion_tokens, prompt_tokens } = rd.result.usage;
-
-      // promptTokensUsed: prompt_tokens,
-      // completionTokensUsed: completion_tokens,
-      console.log('usage: ', rd.result.usage);
       updateUsage(rd.result.usage);
     }
   }, [updateUsage, rd]);
