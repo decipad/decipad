@@ -136,6 +136,7 @@ export async function _onMessage(
   }
   const permissions = [{ type: parsePermissionType(type) }];
   const canRead = hasMinimumPermission('READ')(permissions);
+  console.log('canRead', canRead);
   if (!canRead) {
     return { statusCode: 401 };
   }
@@ -146,7 +147,8 @@ export async function _onMessage(
   const ops = [
     processMessage(resource, message, conn, conn.versionName, !!canRead),
   ];
-  if (canWrite) {
+  console.log('ops', ops);
+  if (canRead) {
     ops.push(broadcast(resource, Buffer.from(message), conn.id));
     ops.push(maybeStoreMessage(resource, message));
   }

@@ -14,6 +14,13 @@ const CONNECTION_EXPIRATION_TIME_SECONDS = 60 * 60 * 24;
 const authorizedForResource =
   (resource: string) =>
   (auth: AuthResult): Promise<PermissionType | null> => {
+    isAuthorized({
+      resource,
+      user: auth.user,
+      secret: auth.secret,
+      minimumPermissionType: 'READ',
+    });
+
     return isAuthorized({
       resource,
       user: auth.user,

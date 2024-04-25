@@ -61,7 +61,6 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
       let defNode: any;
       let node: any = editor;
       let path = [...op.path];
-      let relativePath: number[];
       let offset: number;
       while (path.length > 0) {
         offset = path.shift() as number;
@@ -109,10 +108,10 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     suggestionId: string,
     value: string
   ) {
-    console.log('setting suggestion', scenarioId, suggestionId, value);
     const scenario = z.instanceof(Y.Map).parse(scenarios.get(scenarioId));
     const suggestion = z.instanceof(Y.Map).parse(scenario.get('suggestions'));
     suggestion.set(suggestionId, value);
+    console.log('suggestions', scenarios.toJSON());
     editor.onChange();
   };
 

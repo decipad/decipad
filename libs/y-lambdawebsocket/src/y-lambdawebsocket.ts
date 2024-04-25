@@ -330,6 +330,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
   }
 
   private _updateHandler(update: Uint8Array, origin: unknown) {
+    console.log('update', update, origin);
     if (origin !== this) {
       this.mux.push(async () => {
         const encoder = encoding.createEncoder();

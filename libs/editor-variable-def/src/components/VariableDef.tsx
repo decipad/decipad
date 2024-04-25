@@ -141,7 +141,6 @@ export const VariableDef: PlateComponent = ({
   const onChangeValue = useCallback(
     (value: string | undefined) => {
       const textPath = findNodePath(editor, secondChild);
-      console.log(scenario, scenarioId, value != null);
       if (scenario && scenarioId && value != null) {
         controller?.setSuggestion(scenarioId, element.id, value);
         return;

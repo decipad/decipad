@@ -146,7 +146,11 @@ const setupWS = async (provider: TWebSocketProvider) => {
       const messageSubscription = message.subscribe((m) => {
         try {
           const encoder = readMessage(provider, m, true);
-          if (!provider.readOnly && encoder && encoding.length(encoder) > 1) {
+          if (
+            // !provider.readOnly &&
+            encoder &&
+            encoding.length(encoder) > 1
+          ) {
             const reply = encoding.toUint8Array(encoder);
             provider.send(reply);
           }
@@ -251,7 +255,10 @@ const setupWS = async (provider: TWebSocketProvider) => {
 };
 
 const broadcastMessage = (provider: WebsocketProvider, buf: Uint8Array) => {
-  if (provider.destroyed || provider.readOnly) {
+  if (
+    provider.destroyed
+    // || provider.readOnly
+  ) {
     return;
   }
   if (provider.wsconnected) {
@@ -342,7 +349,11 @@ class WebsocketProvider
 
     if (resyncInterval > 0) {
       this._resyncInterval = setInterval(() => {
-        if (this.ws && this.wsconnected && !this.readOnly) {
+        if (
+          this.ws &&
+          this.wsconnected
+          // && !this.readOnly
+        ) {
           // resend sync step 1
           const encoder = encoding.createEncoder();
           encoding.writeVarUint(encoder, messageSync);
@@ -370,9 +381,9 @@ class WebsocketProvider
     this._beforeUnloadHandler = this._beforeUnloadHandler.bind(this);
     this._awarenessUpdateHandler = this._awarenessUpdateHandler.bind(this);
 
-    if (!this.readOnly) {
-      this.doc.on('update', this._updateHandler);
-    }
+    // if (!this.readOnly) {
+    this.doc.on('update', this._updateHandler);
+    // }
 
     if (typeof window !== 'undefined') {
       // We must be running in the browser.
@@ -381,9 +392,9 @@ class WebsocketProvider
       // We must be running in node.
       process.on('exit', () => this._beforeUnloadHandler);
     }
-    if (!readOnly) {
-      this.awareness.on('update', this._awarenessUpdateHandler);
-    }
+    // if (!readOnly) {
+    this.awareness.on('update', this._awarenessUpdateHandler);
+    // }
     this._checkInterval = setInterval(() => {
       if (
         this.wsconnected &&
