@@ -8,6 +8,7 @@ import { thirdParty } from '@decipad/backend-config';
 import handle from '../handle';
 import type { ExternalDataSourceRecord } from '../../types';
 import { getSchemaString } from './getSchemaString';
+import { resourceusage } from '@decipad/services';
 
 const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
@@ -36,7 +37,11 @@ SELECT
 `;
 };
 
-type Body = { externalDataSourceId: string; prompt: string };
+type Body = {
+  externalDataSourceId: string;
+  prompt: string;
+  workspaceId: string;
+};
 
 export const handler = handle(async (event) => {
   const rawRequestBody = event.body;
@@ -61,19 +66,21 @@ export const handler = handle(async (event) => {
     );
   }
 
+  const user = await getAuthenticatedUser(event);
+
   await notebook.expectAuthorized({
     minimumPermissionType: 'READ',
     recordId: getDefined(externalDataSource?.padId),
-    user: await getAuthenticatedUser(event),
+    user,
   });
+
+  const { workspaceId } = requestBody;
 
   const schemaString = await getSchemaString(externalDataSource.externalId);
 
-  const prompt = createPrompt(schemaString, requestBody.prompt);
-
-  const completion = await openai.completions.create({
+  const completion = await openai.chat.completions.create({
     model: 'gpt-4-turbo',
-    prompt,
+    messages: [{}],
     temperature: 0,
     max_tokens: 150,
     top_p: 1.0,
@@ -81,10 +88,21 @@ export const handler = handle(async (event) => {
     presence_penalty: 0.0,
     stop: ['#', ';'],
   });
-  const sqlQuery = completion.choices[0].text;
+  const sqlQuery = completion.choices[0].message.content;
   if (!sqlQuery) {
     throw Boom.internal(`Could not complete query`);
   }
+
+  await resourceusage.ai.updateWorkspaceAndUser({
+    userId: user.id,
+    workspaceId,
+    usage: completion.usage,
+  });
+
+  const [newPrompt, newCompletion] = await resourceusage.getAiTokens(
+    'workspaces',
+    workspaceId
+  );
 
   return {
     statusCode: 200,
@@ -93,6 +111,10 @@ export const handler = handle(async (event) => {
     },
     body: JSON.stringify({
       completion: `# ${requestBody}\nSELECT\n${sqlQuery};`,
+      usage: {
+        completionTokensUsed: newCompletion,
+        promptTokensUsed: newPrompt,
+      },
     }),
   };
 });

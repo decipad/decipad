@@ -1,8 +1,6 @@
 import { getAnalytics } from '@decipad/client-events';
-import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
-import { UpgradePlanWarning, p13Regular } from '@decipad/ui';
-import { css } from '@emotion/react';
+import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { UpgradePlanWarning } from '@decipad/ui';
 import type { FC } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -41,58 +39,38 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
 }) => {
   const [prompt, setPrompt] = useState(makePrompt('SELECT * FROM fishes'));
   const [rd, fetch] = useRdFetch(`generate-sql`);
+  const { workspaceInfo } = useCurrentWorkspaceStore();
+
   const {
-    workspaceInfo,
-    setCurrentWorkspaceInfo,
-    isQuotaLimitBeingReached,
-    nrQueriesLeft,
-  } = useCurrentWorkspaceStore();
-  const { quotaLimit, queryCount } = workspaceInfo;
-  const [, updateQueryExecCount] = useIncrementQueryCountMutation();
+    tokensQuotaLimit,
+    promptTokensUsed,
+    completionTokensUsed,
+    updateUsage,
+  } = useAiUsage();
   const [maxQueryExecution, setMaxQueryExecution] = useState(false);
 
   useEffect(() => {
-    if (queryCount && quotaLimit) {
-      setMaxQueryExecution(quotaLimit <= queryCount);
-    }
-  }, [quotaLimit, queryCount]);
-
-  const updateQueryExecutionCount = useCallback(async () => {
-    return updateQueryExecCount({
-      id: workspaceInfo.id || '',
-    });
-  }, [workspaceInfo.id, updateQueryExecCount]);
+    setMaxQueryExecution(
+      (tokensQuotaLimit ?? 0) >= completionTokensUsed + promptTokensUsed
+    );
+  }, [tokensQuotaLimit, completionTokensUsed, promptTokensUsed]);
 
   const handleSubmit = useCallback(async () => {
     const promptText = prompt.prompt;
     getAnalytics().then((analytics) => {
       analytics?.track('submit AI live query', { promptText });
     });
-    const result = await updateQueryExecutionCount();
-    const newExecutedQueryData = result.data?.incrementQueryCount;
-    const errors = result.error?.graphQLErrors;
-    const limitExceededError = errors?.find(
-      (err) => err.extensions.code === 'LIMIT_EXCEEDED'
-    );
 
-    if (newExecutedQueryData) {
-      fetch({ externalDataSourceId: id, prompt: promptText });
-      setCurrentWorkspaceInfo({
-        ...workspaceInfo,
-        queryCount: newExecutedQueryData.queryCount,
-        quotaLimit: newExecutedQueryData.quotaLimit,
-      });
-    } else if (limitExceededError) {
-      setMaxQueryExecution(true);
+    fetch({
+      externalDataSourceId: id,
+      prompt: promptText,
+      workspaceId: workspaceInfo.id ?? '',
+    });
+
+    if (rd.status === 'success' && rd.result.usage) {
+      updateUsage(rd.result.usage);
     }
-  }, [
-    fetch,
-    prompt,
-    setCurrentWorkspaceInfo,
-    updateQueryExecutionCount,
-    workspaceInfo,
-    id,
-  ]);
+  }, [fetch, prompt, workspaceInfo, id]);
   const makeUseOfSuggestion = useCallback(
     (s: string) => {
       toggle();
@@ -119,25 +97,14 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
         makeUseOfSuggestion={makeUseOfSuggestion}
         prompt={prompt}
       />
-      {(maxQueryExecution || isQuotaLimitBeingReached) &&
-        workspaceInfo.id &&
-        quotaLimit && (
-          <UpgradePlanWarning
-            workspaceId={workspaceInfo.id}
-            showQueryQuotaLimit={isQuotaLimitBeingReached}
-            maxQueryExecution={maxQueryExecution}
-            quotaLimit={quotaLimit}
-          />
-        )}
-      {isQuotaLimitBeingReached && (
-        <p css={queriesLeftStyles}>
-          {nrQueriesLeft} of {quotaLimit} credits left
-        </p>
+      {maxQueryExecution && workspaceInfo.id && tokensQuotaLimit && (
+        <UpgradePlanWarning
+          workspaceId={workspaceInfo.id}
+          showQueryQuotaLimit={false}
+          maxQueryExecution={maxQueryExecution}
+          quotaLimit={tokensQuotaLimit}
+        />
       )}
     </AIPanelContainer>
   );
 };
-
-const queriesLeftStyles = css(p13Regular, {
-  paddingLeft: '5px',
-});

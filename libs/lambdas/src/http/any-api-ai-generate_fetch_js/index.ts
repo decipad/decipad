@@ -16,21 +16,6 @@ type RequestBody = {
   workspaceId: string;
 };
 
-// const createPrompt = ({ url, exampleRes, prompt }: RequestBody): string => {
-//   return `Example response from ${url}:
-// \`\`\`
-// ${exampleRes}
-// \`\`\`
-
-// JavaScript:
-// \`\`\`
-// const fetchFn = async () => {
-//   // fetch from ${url}, return an array of objects of the form { property_name: value }[]${
-//     prompt ? `, ${prompt}` : ``
-//   }
-//   `; // Indenting here should force prompt completion to indent code so we can use `\n}` as a terminator
-// };
-
 export const handler = handle(async (event) => {
   const [{ user }] = await expectAuthenticated(event);
 
