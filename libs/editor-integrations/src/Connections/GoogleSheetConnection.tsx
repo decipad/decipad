@@ -1,8 +1,9 @@
 /* eslint-disable no-console */
 import { Button, MenuItem, MenuList, cssVar, p13Bold } from '@decipad/ui';
 import type { ConnectionProps } from './types';
-import { useEffect, type FC, useState } from 'react';
+import { type FC, useState, useMemo, useCallback, useEffect } from 'react';
 import {
+  type ExternalDataSourceFragmentFragment,
   useGetExternalDataSourcesWorkspaceQuery,
   useRefreshKeyMutation,
 } from '@decipad/graphql-client';
@@ -17,10 +18,8 @@ import styled from '@emotion/styled';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { CaretDown, CaretUp } from 'libs/ui/src/icons';
-import {
-  type GoogleSheetMeta,
-  getGsheetMeta,
-} from 'libs/import/src/providers/gsheets/importGsheet';
+import { getGsheetMeta } from 'libs/import/src/providers/gsheets/importGsheet';
+import { useCustomScript } from '@decipad/react-utils';
 
 const API_KEY = 'AIzaSyA4S9o6jdNvlxK6yCE_TQdoa8Zx1bfbZKw';
 
@@ -54,24 +53,6 @@ const Styles = {
   }),
 };
 
-const useCustomScript = (url: string, onload: () => void) => {
-  useEffect(() => {
-    const script = document.createElement('script');
-
-    script.src = url;
-    script.async = true;
-    script.defer = true;
-    script.onload = onload;
-
-    document.body.appendChild(script);
-
-    return () => {
-      document.body.removeChild(script);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [url]);
-};
-
 type CallbackResponse =
   | {
       action: 'loaded';
@@ -81,39 +62,13 @@ type CallbackResponse =
       docs: Array<{ url: string }>;
     };
 
-export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
-  const [{ data: wsDatasources }] = useGetExternalDataSourcesWorkspaceQuery({
-    variables: {
-      workspaceId,
-    },
-  });
+type UseNavigateToIntegrationsType = (workspaceId: string) => () => void;
 
-  const [, refreshKey] = useRefreshKeyMutation();
-
-  const store = useConnectionStore();
-  const gsheetStore = useGSheetConnectionStore();
-
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [sheetUrl, setSheetUrl] = useState<string | undefined>(undefined);
-  const [openRange, setOpenRange] = useState(false);
-  const [sheetMeta, setSheetMeta] = useState<Array<GoogleSheetMeta>>([]);
-
-  const computer = useComputer();
-
-  const googleSheetConnections =
-    wsDatasources?.getExternalDataSourcesWorkspace.filter(
-      (c) => c.provider === 'gsheets' && c.name !== 'TEMP_CONNECTION'
-    ) ?? [];
-
-  useCustomScript('https://apis.google.com/js/api.js', () => {
-    window.gapi.load('picker', () => {
-      setIsLoaded(true);
-    });
-  });
-
+const useNavigateToIntegrations: UseNavigateToIntegrationsType = (
+  workspaceId
+) => {
   const nav = useNavigate();
-  const navigateToIntegrations = () => {
+  return () => {
     setTimeout(() => {
       nav(
         workspaces({})
@@ -123,59 +78,80 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
       );
     }, 0);
   };
+};
 
-  const externalData = googleSheetConnections.find(
-    (c) => c.id === gsheetStore.ExternalDataId
+const useGSheetConnections = (
+  workspaceId: string
+): Array<ExternalDataSourceFragmentFragment> => {
+  const [{ data: wsDatasources }] = useGetExternalDataSourcesWorkspaceQuery({
+    variables: {
+      workspaceId,
+    },
+  });
+
+  return useMemo(
+    () =>
+      wsDatasources?.getExternalDataSourcesWorkspace.filter(
+        (s) => s.provider === 'gsheets' && s.name !== 'TEMP_CONNECTION'
+      ) ?? [],
+    [wsDatasources?.getExternalDataSourcesWorkspace]
   );
+};
 
-  const importSheet = async (sheetId: number) => {
-    if (externalData == null || sheetUrl == null) {
-      throw new Error('gr');
-    }
+const SubsheetSelector: FC = () => {
+  const [open, setOpen] = useState(false);
 
-    const params: ImportParams = {
-      provider: 'gsheets',
-      computer,
-      url: new URL(sheetUrl),
-      proxy: new URL(
-        `${window.location.origin}/api/externaldatasources/${externalData.id}/data`
-      ),
-    };
+  const [subsheets, setter] = useGSheetConnectionStore((s) => [
+    s.SpreeadsheetSubsheets,
+    s.Set,
+  ]);
 
-    const googleSheetImport = await tryImport(params, {
-      subId: sheetId ?? undefined,
+  return (
+    <MenuList
+      root
+      dropdown
+      open={open}
+      onChangeOpen={setOpen}
+      trigger={
+        <Styles.Trigger>
+          {'Select ID'}
+          {open ? <CaretUp /> : <CaretDown />}
+        </Styles.Trigger>
+      }
+    >
+      {subsheets.map((m) => (
+        <MenuItem
+          css={{ minWidth: '240px' }}
+          key={m.sheetId}
+          onSelect={() => {
+            setter({ SelectedSubsheet: m.sheetId });
+          }}
+        >
+          {m.sheetName}
+        </MenuItem>
+      ))}
+    </MenuList>
+  );
+};
+
+const ActualSheetSelector: FC<{
+  externalData: ExternalDataSourceFragmentFragment;
+}> = ({ externalData }) => {
+  const [loaded, setLoaded] = useState(false);
+  const computer = useComputer();
+  const [, refreshKey] = useRefreshKeyMutation();
+  const [setter] = useGSheetConnectionStore((s) => [s.Set]);
+
+  useCustomScript('https://apis.google.com/js/api.js', () => {
+    window.gapi.load('picker', () => {
+      setLoaded(true);
     });
+  });
 
-    const importedResult = googleSheetImport.at(0);
-    if (importedResult == null || importedResult.result == null) {
-      throw new Error('gr');
-    }
-
-    gsheetStore.Set({
-      SpreadsheetURL: importedResult.meta?.sourceUrl?.toString(),
-    });
-
-    const result = await materializeResult(importedResult.result);
-
-    const jsonRawResult =
-      typeof importedResult.rawResult === 'string'
-        ? JSON.parse(importedResult.rawResult)
-        : importedResult.rawResult;
-
-    store.Set({
-      rawResult: JSON.stringify({ body: jsonRawResult }),
-      resultPreview: result,
-    });
-  };
-
-  const selectGSheet = async () => {
-    if (externalData == null) {
-      throw new Error('gr');
-    }
-
+  const selectGSheet = useCallback(async () => {
     const externalDataKey = externalData.keys[0];
     if (externalDataKey.access == null) {
-      throw new Error('gr');
+      throw new Error('No access key was found');
     }
 
     if (externalDataKey.expiresAt < new Date().getTime()) {
@@ -216,85 +192,136 @@ export const GoogleSheetConnection: FC<ConnectionProps> = ({ workspaceId }) => {
         };
 
         const meta = await getGsheetMeta(params);
-        setSheetMeta(meta);
-        setSheetUrl(picked.docs[0].url);
+
+        setter({
+          OriginalUrl: picked.docs[0].url,
+          SpreeadsheetSubsheets: meta,
+        });
+
         picker.setVisible(false);
       })
       .build();
     picker.setVisible(true);
-  };
+  }, [computer, externalData.id, externalData.keys, refreshKey, setter]);
 
-  if (!isLoaded) {
+  if (!loaded) {
     return <>Loading...</>;
   }
+
+  return <Button onClick={selectGSheet}>Select Spreadsheet</Button>;
+};
+
+const SheetSelector: FC<ConnectionProps> = ({ workspaceId }) => {
+  const [externalDataId] = useGSheetConnectionStore((s) => [s.ExternalDataId]);
+
+  const conn = useGSheetConnections(workspaceId);
+
+  const externalData = useMemo(
+    () => conn.find((s) => s.id === externalDataId),
+    [conn, externalDataId]
+  );
+
+  if (externalData == null) {
+    return <>No connection was found.</>;
+  }
+
+  return <ActualSheetSelector externalData={externalData} />;
+};
+
+const Connections: FC<ConnectionProps> = ({ workspaceId }) => {
+  const [open, setOpen] = useState(false);
+  const [externalDataName, setter] = useGSheetConnectionStore((s) => [
+    s.ExternalDataName,
+    s.Set,
+  ]);
+
+  const conn = useGSheetConnections(workspaceId);
+  const navigateToIntegrations = useNavigateToIntegrations(workspaceId);
+
+  return (
+    <MenuList
+      root
+      dropdown
+      open={open}
+      onChangeOpen={setOpen}
+      trigger={
+        <Styles.Trigger>
+          {externalDataName ?? 'Select Google Connection'}
+          {open ? <CaretUp /> : <CaretDown />}
+        </Styles.Trigger>
+      }
+    >
+      <MenuItem
+        key="add-new"
+        css={{ minWidth: '240px' }}
+        onSelect={navigateToIntegrations}
+      >
+        + Add new connection
+      </MenuItem>
+      {conn.map((c) => (
+        <MenuItem
+          css={{ minWidth: '240px' }}
+          key={c.id}
+          onSelect={() =>
+            setter({
+              ExternalDataId: c.id,
+              ExternalDataName: c.name,
+            })
+          }
+        >
+          {c.name}
+        </MenuItem>
+      ))}
+    </MenuList>
+  );
+};
+
+export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
+  const [setter] = useConnectionStore((s) => [s.Set]);
+  const [selectedSubsheet, externalDataId, originalUrl] =
+    useGSheetConnectionStore((s) => [
+      s.SelectedSubsheet,
+      s.ExternalDataId,
+      s.OriginalUrl,
+    ]);
+
+  const computer = useComputer();
+
+  useEffect(() => {
+    if (selectedSubsheet == null) {
+      return;
+    }
+
+    async function importResult() {
+      debugger;
+      if (externalDataId == null || originalUrl == null) {
+        throw new Error('Bruh i cannot be null here');
+      }
+
+      const params: ImportParams = {
+        provider: 'gsheets',
+        computer,
+        url: new URL(originalUrl),
+        proxy: new URL(
+          `${window.location.origin}/api/externaldatasources/${externalDataId}/data`
+        ),
+      };
+
+      const res = await tryImport(params, { subId: selectedSubsheet });
+      const mRes = await materializeResult(res[0].result!);
+
+      setter({ resultPreview: mRes });
+    }
+
+    importResult();
+  }, [computer, externalDataId, originalUrl, selectedSubsheet, setter]);
 
   return (
     <div>
       <p css={p13Bold}>Connect a Google Sheet to your notebook.</p>
-      <MenuList
-        root
-        dropdown
-        open={open}
-        onChangeOpen={setOpen}
-        trigger={
-          <Styles.Trigger>
-            {gsheetStore.ExternalDataName ?? 'Select Google Connection...'}
-            {open ? <CaretUp /> : <CaretDown />}
-          </Styles.Trigger>
-        }
-      >
-        <MenuItem
-          key="add-new"
-          css={{ minWidth: '240px' }}
-          onSelect={navigateToIntegrations}
-        >
-          + Add new connection
-        </MenuItem>
-        {googleSheetConnections.map((conn) => (
-          <MenuItem
-            css={{ minWidth: '240px' }}
-            key={conn.id}
-            onSelect={() =>
-              gsheetStore.Set({
-                ExternalDataId: conn.id,
-                ExternalDataName: conn.name,
-              })
-            }
-          >
-            {conn.name}
-          </MenuItem>
-        ))}
-      </MenuList>
-      <MenuList
-        root
-        dropdown
-        open={openRange}
-        onChangeOpen={setOpenRange}
-        trigger={
-          <Styles.Trigger>
-            {'Select ID'}
-            {openRange ? <CaretUp /> : <CaretDown />}
-          </Styles.Trigger>
-        }
-      >
-        {sheetMeta.map((m) => (
-          <MenuItem
-            css={{ minWidth: '240px' }}
-            key={m.sheetId}
-            onSelect={() => {
-              importSheet(m.sheetId);
-            }}
-          >
-            {m.sheetName}
-          </MenuItem>
-        ))}
-      </MenuList>
-      <Button
-        onClick={selectGSheet}
-        disabled={gsheetStore.ExternalDataId == null}
-      >
-        Click to pick file
-      </Button>
+      <Connections {...props} />
+      <SheetSelector {...props} />
+      <SubsheetSelector />
     </div>
   );
 };
