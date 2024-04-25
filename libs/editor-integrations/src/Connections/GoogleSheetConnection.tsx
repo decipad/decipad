@@ -101,10 +101,18 @@ const useGSheetConnections = (
 const SubsheetSelector: FC = () => {
   const [open, setOpen] = useState(false);
 
-  const [subsheets, setter] = useGSheetConnectionStore((s) => [
-    s.SpreeadsheetSubsheets,
-    s.Set,
-  ]);
+  const [subsheets, selectedSubsheet, setter] = useGSheetConnectionStore(
+    (s) => [s.SpreeadsheetSubsheets, s.SelectedSubsheet, s.Set]
+  );
+
+  if (subsheets.length === 0) {
+    return null;
+  }
+
+  if (subsheets.length === 1) {
+    setter({ SelectedSubsheet: subsheets[0] });
+    return null;
+  }
 
   return (
     <MenuList
@@ -114,7 +122,7 @@ const SubsheetSelector: FC = () => {
       onChangeOpen={setOpen}
       trigger={
         <Styles.Trigger>
-          {'Select ID'}
+          {selectedSubsheet?.sheetName ?? 'Select ID'}
           {open ? <CaretUp /> : <CaretDown />}
         </Styles.Trigger>
       }
@@ -124,7 +132,7 @@ const SubsheetSelector: FC = () => {
           css={{ minWidth: '240px' }}
           key={m.sheetId}
           onSelect={() => {
-            setter({ SelectedSubsheet: m.sheetId });
+            setter({ SelectedSubsheet: m });
           }}
         >
           {m.sheetName}
@@ -306,7 +314,7 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
         ),
       };
 
-      const res = await tryImport(params, { subId: selectedSubsheet });
+      const res = await tryImport(params, { subId: selectedSubsheet?.sheetId });
       const mRes = await materializeResult(res[0].result!);
       const rawResult =
         typeof res[0].rawResult === 'string'

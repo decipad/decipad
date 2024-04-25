@@ -307,7 +307,7 @@ interface GSheetConnectionStore {
   OriginalUrl: string | undefined;
 
   SpreeadsheetSubsheets: Array<{ sheetId: number; sheetName: string }>;
-  SelectedSubsheet: number | undefined;
+  SelectedSubsheet: { sheetId: number; sheetName: string } | undefined;
 
   Set: (
     NewState: Prettify<Omit<Partial<GSheetConnectionStore>, 'Set'>>
