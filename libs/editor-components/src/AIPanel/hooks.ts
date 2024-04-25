@@ -24,6 +24,7 @@ export type RemoteDataStatus = RemoteData<any>['status'];
 export type Endpoints = {
   'generate-sql': {
     body: {
+      workspaceId: string;
       externalDataSourceId: string;
       prompt: string;
     };
@@ -55,6 +56,7 @@ export type Endpoints = {
   };
   'generate-fetch-js': {
     body: {
+      workspaceId: string;
       url: string;
       exampleRes: string;
       prompt: string;
