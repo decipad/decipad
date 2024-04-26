@@ -23,7 +23,7 @@ const MAX_GENERATOR_MEMO_ELEMENTS = 10_000;
 type MapFunction<T = OneResult> = (
   value: T,
   index: number
-) => Promise<OneResult>;
+) => PromiseOrType<OneResult>;
 
 export class FMappedColumn<T = OneResult> implements ColumnLikeValue {
   private gen: PromiseOrType<GenericResultGenerator<T>>;

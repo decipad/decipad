@@ -20,6 +20,7 @@ import {
   runCodeForVariables,
 } from './testUtils';
 import { block, c, n, U, u } from './utils';
+import stringify from 'json-stringify-safe';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -296,15 +297,70 @@ describe('basic code', () => {
 });
 
 describe('Multidimensional operations', () => {
-  it('Can work on multi-d values', async () => {
-    expect(
-      await runCode(`
+  it('Can work on multi-d values (0)', async () => {
+    const result = await runCode(`
+        X = {
+          IndexCol = ["a", "b", "c"]
+          Col = [1, 2, 3]
+        }
+
+        X.Col / 2
+      `);
+
+    console.log('result', stringify(result, null, '\t'));
+
+    await expect(result).toMatchObject({
+      type: makeColumn({
+        tableName: 'X',
+        cellType: t.number(),
+        cellTypeIndexedBy: 'X',
+        atParentIndex: 1,
+      }),
+      value: [N(1, 2), N(1), N(3, 2)],
+    });
+  });
+
+  it('Can work on multi-d values (1)', async () => {
+    const result = await runCode(`
+        X = { Col = [1, 2, 3] }
+        Y = { Col = [100, 200] }
+
+        X.Col + Y.Col
+      `);
+
+    console.log('result', stringify(result, null, '\t'));
+
+    await expect(result).toMatchObject({
+      type: makeColumn({
+        tableName: 'X',
+        cellType: makeColumn({
+          tableName: 'Y',
+          cellType: t.number(),
+          atParentIndex: 0,
+          cellTypeIndexedBy: 'Y', // TODO: correct?
+        }),
+        cellTypeIndexedBy: 'Y',
+        atParentIndex: 0,
+      }),
+      value: [
+        [N(101), N(201)],
+        [N(102), N(202)],
+        [N(103), N(203)],
+      ],
+    });
+  });
+
+  it('Can work on multi-d values (2)', async () => {
+    const result = await runCode(`
         X = { Col = [1, 2, 3] }
         Y = { Col = [100, 200] }
 
         (X.Col + Y.Col) + (X.Col / 10)
-      `)
-    ).toMatchObject({
+      `);
+
+    console.log('result', stringify(result.value, null, '\t'));
+
+    await expect(result).toMatchObject({
       type: makeColumn({
         tableName: 'X',
         cellType: makeColumn({
@@ -516,7 +572,7 @@ describe('Tables', () => {
     });
   });
 
-  it('can call functions with auto-expanded columns as arguments (1)', async () => {
+  it.only('can call functions with auto-expanded columns as arguments (1)', async () => {
     expect(
       await runCode(`
         Growth = {
@@ -572,6 +628,7 @@ describe('Tables', () => {
       `)
     ).toMatchObject({
       type: {
+        errorCause: null,
         columnNames: ['Period', 'Profit', 'MoneyInTheBank'],
         columnTypes: [
           { type: 'number' },

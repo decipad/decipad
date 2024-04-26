@@ -35,8 +35,8 @@ const balancedFunctor =
       await (await a.isColumn()).reduced(),
       await (await b.isColumn()).reduced(),
     ];
-    return (await primitiveFunctor(newTypes, ...rest)).mapType((t) =>
-      buildType.column(t)
+    return (await primitiveFunctor(newTypes, ...rest)).mapType(async () =>
+      a.sameAs(b)
     );
   };
 
@@ -45,8 +45,8 @@ const unbalancedFunctor =
   async ([a, b], ...rest) => {
     // here the first arg is a column and the second is a number
     const newTypes = [await (await a.isColumn()).reduced(), b];
-    return (await primitiveFunctor(newTypes, ...rest)).mapType((t) =>
-      buildType.column(t)
+    return (await primitiveFunctor(newTypes, ...rest)).mapType(async (t) =>
+      a.sameAs(buildType.column(t))
     );
   };
 

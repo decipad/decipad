@@ -7,9 +7,12 @@ import {
   Value,
   Type,
   buildType as t,
+  getResultGenerator,
+  serializeType,
 } from '@decipad/language-types';
 import type { BuiltinSpec } from '../interfaces';
 import { reverse, sort, unique } from '../utils/valueTransforms';
+import { coherceToFraction } from '../utils/coherceToFraction';
 
 export const listOperators: Record<string, BuiltinSpec> = {
   len: {
@@ -98,17 +101,24 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCardinalities: [[2]],
     noAutoconvert: true,
     coerceToColumn: true,
-    fnValues: ([a]) =>
-      Value.Column.fromGenerator(() => {
-        let previous = ZERO;
-        return map(Value.getColumnLike(a).values(), async (item) => {
-          const current = getInstanceof(await item.getData(), DeciNumber);
-          const next = current.sub(previous);
-          previous = current;
-          return Value.Scalar.fromValue(next);
-        });
-      }),
-    functionSignature: 'column<number>:A -> A',
+    fnValues: async ([a], [aType]) => {
+      let previous = ZERO;
+      return Value.FMappedColumn.fromGeneratorAndType(
+        getResultGenerator(await a.getData()),
+        serializeType(aType),
+        (current) => {
+          const next = coherceToFraction(current).sub(previous);
+          previous = next;
+          return next;
+        }
+      );
+    },
+    functor: async ([a]) => {
+      return Type.combine(
+        (await (await a.isColumn()).reduced()).isScalar('number'),
+        a
+      );
+    },
     explanation:
       'Calculates the increments between consecutive values in a column.',
     syntax: 'stepgrowth(Table.Column)',
