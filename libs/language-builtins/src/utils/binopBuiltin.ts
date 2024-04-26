@@ -43,10 +43,11 @@ const balancedFunctor =
 const unbalancedFunctor =
   (primitiveFunctor: Functor): Functor =>
   async ([a, b], ...rest) => {
+    // console.log('unbalanced functor', a, b, rest);
     // here the first arg is a column and the second is a number
     const newTypes = [await (await a.isColumn()).reduced(), b];
     return (await primitiveFunctor(newTypes, ...rest)).mapType(async (t) =>
-      a.sameAs(buildType.column(t))
+      buildType.column(t, a.indexedBy)
     );
   };
 

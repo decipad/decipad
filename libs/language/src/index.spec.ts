@@ -20,7 +20,6 @@ import {
   runCodeForVariables,
 } from './testUtils';
 import { block, c, n, U, u } from './utils';
-import stringify from 'json-stringify-safe';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -307,14 +306,11 @@ describe('Multidimensional operations', () => {
         X.Col / 2
       `);
 
-    console.log('result', stringify(result, null, '\t'));
-
     await expect(result).toMatchObject({
       type: makeColumn({
         tableName: 'X',
         cellType: t.number(),
         cellTypeIndexedBy: 'X',
-        atParentIndex: 1,
       }),
       value: [N(1, 2), N(1), N(3, 2)],
     });
@@ -327,8 +323,6 @@ describe('Multidimensional operations', () => {
 
         X.Col + Y.Col
       `);
-
-    console.log('result', stringify(result, null, '\t'));
 
     await expect(result).toMatchObject({
       type: makeColumn({
@@ -3491,7 +3485,7 @@ describe('unit qualities', () => {
     });
   });
 
-  it.only('applies to multi-dimensional values', async () => {
+  it('applies to multi-dimensional values', async () => {
     expect(await runCode('[1, 2, 3] grams of sugar')).toMatchObject({
       value: [N(1), N(2), N(3)],
       type: t.column(t.number(U('grams', { quality: 'sugar' }))),

@@ -104,10 +104,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
     fnValues: async ([a], [aType]) => {
       return Value.FMappedColumn.fromGeneratorAndType(
         getResultGenerator(await a.getData()),
-        serializeType(aType),
+        serializeType(await aType.reduced()),
         (current, _, previous) => {
           const next = coherceToFraction(current).sub(
-            previous != null ? coherceToFraction(previous) : ZERO
+            coherceToFraction(previous ?? ZERO)
           );
           previous = next;
           return next;
@@ -119,8 +119,6 @@ export const listOperators: Record<string, BuiltinSpec> = {
         (await (await a.isColumn()).reduced()).isScalar('number'),
         a
       );
-
-      console.log('functor result', await result);
 
       return result;
     },
