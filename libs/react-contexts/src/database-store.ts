@@ -316,8 +316,8 @@ interface GSheetConnectionStore {
   OriginalUrl: string | undefined;
 
   SelectedSheetName: string | undefined;
-  SpreeadsheetSubsheets: Array<{ sheetId: number; sheetName: string }>;
-  SelectedSubsheet: { sheetId: number; sheetName: string } | undefined;
+  SpreeadsheetSubsheets: Array<{ id: number; name: string }>;
+  SelectedSubsheet: { id: number; name: string } | undefined;
 
   Stringify: () => string;
 

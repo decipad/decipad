@@ -1,14 +1,13 @@
 /* eslint-disable no-console */
-import { Button, MenuItem, MenuList, cssVar, p13Bold } from '@decipad/ui';
-import type { ConnectionProps } from './types';
 import {
-  type FC,
-  useState,
-  useMemo,
-  useCallback,
-  useEffect,
-  useRef,
-} from 'react';
+  Button,
+  UIGoogleSheetConnection,
+  UISelector,
+  cssVar,
+  p13Bold,
+} from '@decipad/ui';
+import type { ConnectionProps } from './types';
+import { type FC, useState, useMemo, useCallback, useEffect } from 'react';
 import {
   type ExternalDataSourceFragmentFragment,
   useGetExternalDataSourcesWorkspaceQuery,
@@ -23,7 +22,6 @@ import {
 import { materializeResult } from '@decipad/computer';
 import { type ImportParams, tryImport, getGsheetMeta } from '@decipad/import';
 import styled from '@emotion/styled';
-import { CaretDown, CaretUp } from 'libs/ui/src/icons';
 import { useCustomScript } from '@decipad/react-utils';
 import { nanoid } from 'nanoid';
 
@@ -71,8 +69,6 @@ const useGSheetConnections = (
 };
 
 const SubsheetSelector: FC = () => {
-  const [open, setOpen] = useState(false);
-
   const [subsheets, selectedSubsheet, setter] = useGSheetConnectionStore(
     (s) => [s.SpreeadsheetSubsheets, s.SelectedSubsheet, s.Set]
   );
@@ -82,30 +78,11 @@ const SubsheetSelector: FC = () => {
   }
 
   return (
-    <MenuList
-      root
-      dropdown
-      open={open}
-      onChangeOpen={setOpen}
-      trigger={
-        <Styles.Trigger>
-          {selectedSubsheet?.sheetName ?? 'Select ID'}
-          {open ? <CaretUp /> : <CaretDown />}
-        </Styles.Trigger>
-      }
-    >
-      {subsheets.map((m) => (
-        <MenuItem
-          css={{ minWidth: '240px' }}
-          key={m.sheetId}
-          onSelect={() => {
-            setter({ SelectedSubsheet: m });
-          }}
-        >
-          {m.sheetName}
-        </MenuItem>
-      ))}
-    </MenuList>
+    <UISelector
+      name={selectedSubsheet?.name}
+      selections={subsheets}
+      onSelect={(s) => setter({ SelectedSubsheet: s })}
+    />
   );
 };
 
@@ -194,7 +171,10 @@ const ActualSheetSelector: FC<{
           OriginalUrl: picked.docs[0].url,
           // SpreadsheetURL: params.
           SelectedSheetName: picked.docs[0].name,
-          SpreeadsheetSubsheets: meta,
+          SpreeadsheetSubsheets: meta.map((s) => ({
+            id: s.sheetId,
+            name: s.sheetName,
+          })),
         });
 
         picker.setVisible(false);
@@ -249,7 +229,6 @@ function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
 }
 
 const Connections: FC<ConnectionProps> = ({ workspaceId, getConnState }) => {
-  const [open, setOpen] = useState(false);
   const [externalDataName, setter, stringify] = useGSheetConnectionStore(
     (s) => [s.ExternalDataName, s.Set, s.Stringify]
   );
@@ -287,65 +266,18 @@ const Connections: FC<ConnectionProps> = ({ workspaceId, getConnState }) => {
     OnAuth(externalData);
   }
 
-  const sizeRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState<number>(640);
-
-  useEffect(() => {
-    if (sizeRef.current == null) {
-      return;
-    }
-
-    const obs = new ResizeObserver((entries) => {
-      if (entries.length !== 1) {
-        return;
-      }
-
-      setWidth(entries[0].contentRect.width);
-    });
-
-    obs.observe(sizeRef.current);
-
-    return () => {
-      obs.disconnect();
-    };
-  });
-
   return (
-    <MenuList
-      root
-      dropdown
-      open={open}
-      onChangeOpen={setOpen}
-      sideOffset={6}
-      trigger={
-        <Styles.Trigger ref={sizeRef}>
-          {externalDataName ?? 'Select Google Connection'}
-          {open ? <CaretUp /> : <CaretDown />}
-        </Styles.Trigger>
+    <UISelector
+      name={externalDataName}
+      selections={conn}
+      extraOption={{
+        callback: OnConnectIntegration,
+        label: '+ Add New Connection',
+      }}
+      onSelect={(s) =>
+        setter({ ExternalDataId: s.id, ExternalDataName: s.name })
       }
-    >
-      <MenuItem
-        key="add-new"
-        css={{ minWidth: width, marginTop: '6px' }}
-        onSelect={OnConnectIntegration}
-      >
-        + Add new connection
-      </MenuItem>
-      {conn.map((c) => (
-        <MenuItem
-          css={{ minWidth: width }}
-          key={c.id}
-          onSelect={() =>
-            setter({
-              ExternalDataId: c.id,
-              ExternalDataName: c.name,
-            })
-          }
-        >
-          {c.name}
-        </MenuItem>
-      ))}
-    </MenuList>
+    />
   );
 };
 
@@ -380,7 +312,7 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
         ),
       };
 
-      const res = await tryImport(params, { subId: selectedSubsheet?.sheetId });
+      const res = await tryImport(params, { subId: selectedSubsheet?.id });
 
       const mRes = await materializeResult(res[0].result!);
       const rawResult = JSON.stringify({
@@ -405,16 +337,9 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
   ]);
 
   return (
-    <div
-      css={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-      }}
-    >
-      <p css={p13Bold}>Connect a Google Sheet to your notebook</p>
+    <UIGoogleSheetConnection>
       <Connections {...props} />
       <SheetSelector {...props} />
-    </div>
+    </UIGoogleSheetConnection>
   );
 };
