@@ -134,7 +134,6 @@ export const listOperators: Record<string, BuiltinSpec> = {
       );
     },
     functor: async ([initial, growthRate, period]) => {
-      console.log('grow functor', { initial, growthRate, period });
       return (
         await Type.combine(
           initial.isScalar('number'),
