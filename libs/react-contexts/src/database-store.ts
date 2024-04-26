@@ -178,6 +178,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   },
 
   abort: (keepOpen = false) => {
+    console.trace();
     set({
       stage: 'pick-integration',
       open: keepOpen,

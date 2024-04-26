@@ -28,6 +28,8 @@ interface IntegrationProps {
 function useAbortOnMount() {
   const abort = useConnectionStore((store) => store.abort);
 
+  //TODO: TAP INTO HERE AND SET SOME STATE.
+
   useEffect(() => {
     abort();
 
@@ -84,8 +86,6 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   useEffect(() => {
     if (searchParams.has('connection')) {
-      debugger;
-
       const connState = JSON.parse(
         Buffer.from(searchParams.get('connection')!, 'base64').toString('utf8')
       ) as {
@@ -98,10 +98,9 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
         return p;
       });
 
-      setTimeout(() => {
-        store.Set(connState);
-        store.Set({ stage: 'connect' });
-      }, 2000);
+      console.log('setting state');
+      store.Set(connState);
+      store.Set({ stage: 'connect' });
     }
 
     if (searchParams.has('integration')) {
@@ -109,9 +108,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
         Buffer.from(searchParams.get('integration')!, 'base64').toString('utf8')
       ) as Partial<ReturnType<typeof useGSheetConnectionStore['getState']>>;
 
-      setTimeout(() => {
-        useGSheetConnectionStore.getState().Set(integrationState);
-      }, 2000);
+      useGSheetConnectionStore.getState().Set(integrationState);
 
       setSearchParams((p) => {
         p.delete('integration');

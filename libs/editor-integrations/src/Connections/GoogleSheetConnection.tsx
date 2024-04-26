@@ -261,7 +261,6 @@ const Connections: FC<ConnectionProps> = ({ workspaceId, getConnState }) => {
   const [, createDataSource] = useCreateExternalDataSourceMutation();
 
   async function OnConnectIntegration() {
-    debugger;
     const res = await createDataSource({
       dataSource: {
         externalId: nanoid(),
