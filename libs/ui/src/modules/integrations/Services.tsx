@@ -15,7 +15,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { IntegrationActionItem, IntegrationItem } from './IntegrationStyles';
 import { ClientEventsContext } from '@decipad/client-events';
-import { ThumbnailNotion } from '../../../icons/thumbnail-icons';
+import { ThumbnailNotion } from '../../icons/thumbnail-icons';
 
 const Wrapper = css({
   display: 'flex',

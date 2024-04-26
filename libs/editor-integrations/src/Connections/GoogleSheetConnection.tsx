@@ -21,10 +21,9 @@ import {
   useGSheetConnectionStore,
 } from '@decipad/react-contexts';
 import { materializeResult } from '@decipad/computer';
-import { type ImportParams, tryImport } from '@decipad/import';
+import { type ImportParams, tryImport, getGsheetMeta } from '@decipad/import';
 import styled from '@emotion/styled';
 import { CaretDown, CaretUp } from 'libs/ui/src/icons';
-import { getGsheetMeta } from 'libs/import/src/providers/gsheets/importGsheet';
 import { useCustomScript } from '@decipad/react-utils';
 import { nanoid } from 'nanoid';
 
