@@ -72,7 +72,7 @@ const internalCallBuiltinFunctor = async (
     op.argCardinalities
   );
 
-  console.log('automapped result types', resultTypes);
+  // console.log('automapped result types', resultTypes);
 
   return resultTypes;
 };

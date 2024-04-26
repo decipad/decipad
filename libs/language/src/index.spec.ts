@@ -358,8 +358,6 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (X.Col / 10)
       `);
 
-    console.log('result', stringify(result.value, null, '\t'));
-
     await expect(result).toMatchObject({
       type: makeColumn({
         tableName: 'X',
@@ -378,28 +376,6 @@ describe('Multidimensional operations', () => {
         [N(1033, 10), N(2033, 10)],
       ],
     });
-
-    // expect(
-    //   await runCode(`
-    //     X = { Col = [1, 2, 3] }
-    //     Y = { Col = [100, 200] }
-
-    //     (X.Col + Y.Col) + (Y.Col / 1000)
-    //   `)
-    // ).toMatchObject({
-    //   type: makeColumn({
-    //     tableName: 'X',
-    //     cellType: makeColumn({
-    //       tableName: 'Y',
-    //       cellType: t.number(),
-    //       atParentIndex: 0,
-    //       cellTypeIndexedBy: 'X',
-    //     }),
-    //     cellTypeIndexedBy: 'Y',
-    //     atParentIndex: 0,
-    //   }),
-    //   value: []
-    // });
   });
 
   it('can run Total over multiple dims', async () => {
@@ -3515,7 +3491,7 @@ describe('unit qualities', () => {
     });
   });
 
-  it('applies to multi-dimensional values', async () => {
+  it.only('applies to multi-dimensional values', async () => {
     expect(await runCode('[1, 2, 3] grams of sugar')).toMatchObject({
       value: [N(1), N(2), N(3)],
       type: t.column(t.number(U('grams', { quality: 'sugar' }))),

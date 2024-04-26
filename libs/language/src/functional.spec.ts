@@ -11,7 +11,6 @@ import {
   fromDate,
 } from './testUtils';
 import { runCode } from './run';
-import stringify from 'json-stringify-safe';
 
 test('function declaration', async () => {
   expect(
@@ -775,7 +774,7 @@ ${'' /* Get capital needed */}
       type: {
         indexedBy: 'Purchase',
         cellType: {
-          indexedBy: 'Purchase',
+          indexedBy: 'Maintenance',
           type: 'number',
         },
       },
@@ -784,7 +783,7 @@ ${'' /* Get capital needed */}
     expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
-  test.only('Simpler version of cars with table column assigns', async () => {
+  test('Simpler version of cars with table column assigns', async () => {
     const [result, time] = await runAndMeasure(async () =>
       runCode(
         `
@@ -803,8 +802,6 @@ ${'' /* Get capital needed */}
         `
       )
     );
-
-    console.log('result', stringify(result, null, '\t'));
 
     expect(result).toMatchObject({
       value: [

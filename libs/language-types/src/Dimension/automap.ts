@@ -55,7 +55,7 @@ export const automapTypes = async (
   ctx: ContextUtils,
   argTypes: Type[],
   mapFn: (types: Type[]) => Type | Promise<Type>,
-  expectedCardinalities = [arrayOfOnes(argTypes.length)]
+  availableCardinalities = [arrayOfOnes(argTypes.length)]
 ): Promise<Type> => {
   // pending is contagious
   {
@@ -67,12 +67,12 @@ export const automapTypes = async (
 
   const matchedCardinality = findFirstValidCardinality(
     argTypes,
-    expectedCardinalities
+    availableCardinalities
   );
 
   if (!matchedCardinality) {
     return getDefined(
-      findFirstInValidCardinality(argTypes, expectedCardinalities)
+      findFirstInValidCardinality(argTypes, availableCardinalities)
     ).expected(t.column(t.anything()));
   }
 
@@ -111,8 +111,6 @@ export const automapTypes = async (
   } else {
     const whichToReduce = getReductionPlan(argTypes, matchedCardinality);
 
-    console.log('whichToReduce', whichToReduce);
-
     if (whichToReduce.every((w) => w === false)) {
       // Reduce nothing -- input dimensions are correct
       return mapFn(argTypes);
@@ -133,11 +131,11 @@ export const automapValues = async (
     types: Type[],
     ctx: ContextUtils
   ) => PromiseOrType<Value>,
-  expectedCardinalities = [arrayOfOnes(argValues.length)]
+  availableCardinalities = [arrayOfOnes(argValues.length)]
 ): Promise<Value> => {
   const matchedCardinality = findFirstValidCardinality(
     argTypes,
-    expectedCardinalities
+    availableCardinalities
   );
 
   if (!matchedCardinality) {
