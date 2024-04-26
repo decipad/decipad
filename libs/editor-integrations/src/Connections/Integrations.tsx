@@ -66,14 +66,12 @@ function useResetState() {
         p.delete('integration');
         return p;
       });
-
-      return;
     }, 2000);
 
     return () => {
       abort();
     };
-  }, []);
+  }, [abort, searchParams, setSearchParams, setter]);
 }
 
 function useAnalytics() {
@@ -159,7 +157,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
           tabStage={stage}
           connectionTabLabel={getConnectionDisplayLabel(connectionType)}
           showTabs={stage !== 'pick-integration'}
-          onTabClick={(stage) => setter({ stage })}
+          onTabClick={(s) => setter({ stage: s })}
           onBack={back}
           onReset={codeStore.reset}
           onContinue={next}
