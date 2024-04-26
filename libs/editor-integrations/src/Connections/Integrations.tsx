@@ -1,12 +1,10 @@
 import {
-  type TExecution,
-  useGSheetConnectionStore,
-} from '@decipad/react-contexts';
-import {
   ExecutionContext,
   getConnectionDisplayLabel,
   useCodeConnectionStore,
   useConnectionStore,
+  TExecution,
+  useGSheetConnectionStore,
 } from '@decipad/react-contexts';
 import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
 import type { FC } from 'react';

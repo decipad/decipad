@@ -24,8 +24,7 @@ import { type ImportParams, tryImport, getGsheetMeta } from '@decipad/import';
 import styled from '@emotion/styled';
 import { useCustomScript } from '@decipad/react-utils';
 import { nanoid } from 'nanoid';
-
-const API_KEY = 'AIzaSyA4S9o6jdNvlxK6yCE_TQdoa8Zx1bfbZKw';
+import { env } from '@decipad/client-env';
 
 const Styles = {
   Trigger: styled.div({
@@ -151,7 +150,7 @@ const ActualSheetSelector: FC<{
     const picker = new googleLib.picker.PickerBuilder()
       .addView(googleLib.picker.ViewId.SPREADSHEETS)
       .setOAuthToken(externalDataKey.access)
-      .setDeveloperKey(API_KEY)
+      .setDeveloperKey(env.VITE_GOOGLE_SHEETS_KEY)
       .setCallback(async (picked: CallbackResponse) => {
         if (picked.action !== 'picked') {
           return;
