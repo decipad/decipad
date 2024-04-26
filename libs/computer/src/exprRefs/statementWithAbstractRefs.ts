@@ -43,7 +43,6 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
         const definedInBlock =
           varNameToBlockMap.get(originalRef) ?? varNameToBlockMap.get(refName);
         if (definedInBlock && !localIdentifiers.has(refName)) {
-          console.log(`${refName} is defined in block ${definedInBlock.id}`);
           blockDependencies.push(definedInBlock.id);
           if (definedInBlock.definesVariable && !node.previousVarName) {
             node.previousVarName = definedInBlock.definesVariable;
