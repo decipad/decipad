@@ -1,7 +1,14 @@
 /* eslint-disable no-console */
 import { Button, MenuItem, MenuList, cssVar, p13Bold } from '@decipad/ui';
 import type { ConnectionProps } from './types';
-import { type FC, useState, useMemo, useCallback, useEffect } from 'react';
+import {
+  type FC,
+  useState,
+  useMemo,
+  useCallback,
+  useEffect,
+  useRef,
+} from 'react';
 import {
   type ExternalDataSourceFragmentFragment,
   useGetExternalDataSourcesWorkspaceQuery,
@@ -30,7 +37,7 @@ const Styles = {
     borderRadius: '6px',
     height: '32px',
     border: `1px solid ${cssVar('borderSubdued')}`,
-    padding: '8px',
+    padding: '6px',
     svg: { width: '16px', height: '16px' },
   }),
 };
@@ -247,14 +254,38 @@ const Connections: FC<ConnectionProps> = ({ workspaceId }) => {
     OnAuth(externalData);
   }
 
+  const sizeRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState<number>(640);
+
+  useEffect(() => {
+    if (sizeRef.current == null) {
+      return;
+    }
+
+    const obs = new ResizeObserver((entries) => {
+      if (entries.length !== 1) {
+        return;
+      }
+
+      setWidth(entries[0].contentRect.width);
+    });
+
+    obs.observe(sizeRef.current);
+
+    return () => {
+      obs.disconnect();
+    };
+  });
+
   return (
     <MenuList
       root
       dropdown
       open={open}
       onChangeOpen={setOpen}
+      sideOffset={6}
       trigger={
-        <Styles.Trigger>
+        <Styles.Trigger ref={sizeRef}>
           {externalDataName ?? 'Select Google Connection'}
           {open ? <CaretUp /> : <CaretDown />}
         </Styles.Trigger>
@@ -262,14 +293,14 @@ const Connections: FC<ConnectionProps> = ({ workspaceId }) => {
     >
       <MenuItem
         key="add-new"
-        css={{ minWidth: '240px' }}
+        css={{ minWidth: width, marginTop: '6px' }}
         onSelect={OnConnectIntegration}
       >
         + Add new connection
       </MenuItem>
       {conn.map((c) => (
         <MenuItem
-          css={{ minWidth: '240px' }}
+          css={{ minWidth: width }}
           key={c.id}
           onSelect={() =>
             setter({
@@ -329,8 +360,14 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
   }, [computer, externalDataId, originalUrl, selectedSubsheet, setter]);
 
   return (
-    <div>
-      <p css={p13Bold}>Connect a Google Sheet to your notebook.</p>
+    <div
+      css={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+      }}
+    >
+      <p css={p13Bold}>Connect a Google Sheet to your notebook</p>
       <Connections {...props} />
       <SheetSelector {...props} />
       <SubsheetOrSelect />
