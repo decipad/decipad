@@ -749,6 +749,47 @@ ${'' /* Get capital needed */}
     expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
+  test('Simpler version of cars with table column assigns', async () => {
+    const [result, time] = await runAndMeasure(async () =>
+      runCode(
+        `
+          Cars = {}
+          Cars.Type = ["Electric", "Hybrid"]
+
+          Countries = {}
+          Countries.Name = ["Atlantis", "Wakanda"]
+          Countries.Tax = [1, 2]
+
+          Purchase = {}
+          Purchase.CarType = Cars.Type
+          Purchase.Cost = [100, 200]
+
+          Purchase.Cost + Countries.Tax
+        `
+      )
+    );
+
+    console.log('result', result);
+
+    expect(result).toMatchObject({
+      value: [
+        [N(101), N(102)],
+        [N(201), N(202)],
+      ],
+      type: {
+        indexedBy: 'Purchase',
+        cellType: {
+          indexedBy: 'Countries',
+          cellType: {
+            type: 'number',
+          },
+        },
+      },
+    });
+
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
+  });
+
   test('Cars with table column assigns', async () => {
     const [result, time] = await runAndMeasure(async () =>
       runCode(
@@ -772,6 +813,8 @@ ${'' /* Get capital needed */}
         `
       )
     );
+
+    console.log('result', result);
 
     expect(result).toMatchObject({
       value: [
