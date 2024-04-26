@@ -32,6 +32,7 @@ const API_KEY = 'AIzaSyA4S9o6jdNvlxK6yCE_TQdoa8Zx1bfbZKw';
 
 const Styles = {
   Trigger: styled.div({
+    cursor: 'pointer',
     width: '100%',
     display: 'flex',
     justifyContent: 'space-between',
@@ -192,6 +193,7 @@ const ActualSheetSelector: FC<{
 
         setter({
           OriginalUrl: picked.docs[0].url,
+          // SpreadsheetURL: params.
           SelectedSheetName: picked.docs[0].name,
           SpreeadsheetSubsheets: meta,
         });
@@ -349,12 +351,13 @@ const Connections: FC<ConnectionProps> = ({ workspaceId, getConnState }) => {
 };
 
 export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
-  const [setter] = useConnectionStore((s) => [s.Set]);
-  const [selectedSubsheet, externalDataId, originalUrl] =
+  const setter = useConnectionStore((s) => s.Set);
+  const [selectedSubsheet, externalDataId, originalUrl, gsheetSetter] =
     useGSheetConnectionStore((s) => [
       s.SelectedSubsheet,
       s.ExternalDataId,
       s.OriginalUrl,
+      s.Set,
     ]);
 
   const computer = useComputer();
@@ -379,17 +382,28 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
       };
 
       const res = await tryImport(params, { subId: selectedSubsheet?.sheetId });
+
       const mRes = await materializeResult(res[0].result!);
-      const rawResult =
-        typeof res[0].rawResult === 'string'
-          ? res[0].rawResult
-          : JSON.stringify(res[0].rawResult);
+      const rawResult = JSON.stringify({
+        body:
+          typeof res[0].rawResult === 'string'
+            ? JSON.parse(res[0].rawResult)
+            : res[0].rawResult,
+      });
 
       setter({ rawResult, resultPreview: mRes });
+      gsheetSetter({ SpreadsheetURL: res[0].meta?.sourceUrl?.toString() });
     }
 
     importResult();
-  }, [computer, externalDataId, originalUrl, selectedSubsheet, setter]);
+  }, [
+    computer,
+    externalDataId,
+    gsheetSetter,
+    originalUrl,
+    selectedSubsheet,
+    setter,
+  ]);
 
   return (
     <div
