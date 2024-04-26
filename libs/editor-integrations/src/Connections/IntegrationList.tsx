@@ -37,20 +37,16 @@ export const IntegrationList: ComponentProps<
     },
     enabled: true,
   },
-  ...(!isFlagEnabled('NOTION_CONNECTIONS')
-    ? []
-    : [
-        {
-          icon: <ThumbnailNotion />,
-          title: 'Notion',
-          description: 'Connect your notion databases to decipad.',
-          onClick: () => {
-            store.Set({ connectionType: 'notion' });
-            store.Set({ stage: 'connect' });
-          },
-          enabled: isFlagEnabled('NOTION_CONNECTIONS'),
-        },
-      ]),
+  {
+    icon: <ThumbnailNotion />,
+    title: 'Notion',
+    description: 'Connect your notion databases to decipad.',
+    onClick: () => {
+      store.Set({ connectionType: 'notion' });
+      store.Set({ stage: 'connect' });
+    },
+    enabled: isFlagEnabled('NOTION_CONNECTIONS'),
+  },
   {
     icon: <ThumbnailGoogleSheet />,
     title: 'Google sheet',
@@ -58,7 +54,7 @@ export const IntegrationList: ComponentProps<
     onClick: () => {
       store.Set({ connectionType: 'gsheets', stage: 'connect' });
     },
-    enabled: true,
+    enabled: isFlagEnabled('GOOGLE_SHEET_INTEGRATION'),
   },
   {
     icon: <ThumbnailMongoDb />,
