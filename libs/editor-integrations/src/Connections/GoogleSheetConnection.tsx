@@ -1,5 +1,12 @@
 /* eslint-disable no-console */
-import { Button, MenuItem, MenuList, cssVar, p13Bold } from '@decipad/ui';
+import {
+  Button,
+  InputField,
+  MenuItem,
+  MenuList,
+  cssVar,
+  p13Bold,
+} from '@decipad/ui';
 import type { ConnectionProps } from './types';
 import {
   type FC,
@@ -76,6 +83,19 @@ const SubsheetSelector: FC = () => {
     (s) => [s.SpreeadsheetSubsheets, s.SelectedSubsheet, s.Set]
   );
 
+  if (subsheets.length === 1) {
+    return (
+      <MenuList
+        root
+        dropdown
+        open={false}
+        trigger={<Styles.Trigger>{subsheets[0].sheetName}</Styles.Trigger>}
+      >
+        <MenuItem>Not Rendereded</MenuItem>
+      </MenuList>
+    );
+  }
+
   return (
     <MenuList
       root
@@ -116,11 +136,11 @@ const SubsheetOrSelect: FC = () => {
     }
   }, [set, subsheets]);
 
-  if (subsheets.length <= 1) {
-    return null;
-  }
-
-  return <SubsheetSelector />;
+  return (
+    <div>
+      <SubsheetSelector />
+    </div>
+  );
 };
 
 const ActualSheetSelector: FC<{
@@ -194,10 +214,24 @@ const ActualSheetSelector: FC<{
   }, [computer, externalData.id, externalData.keys, refreshKey, setter]);
 
   if (!loaded) {
-    return <>Loading...</>;
+    return null;
   }
 
-  return <Button onClick={selectGSheet}>Select Spreadsheet</Button>;
+  return (
+    <>
+      <p css={p13Bold}>Select Spreadsheet and Sub-Sheet</p>
+      <div css={{ display: 'flex', gap: '6px' }}>
+        <div css={{ width: '100%' }}>
+          <Button onClick={selectGSheet} styles={{ width: '100%' }}>
+            Select Spreadsheet
+          </Button>
+        </div>
+        <div css={{ width: '100%' }}>
+          <SubsheetOrSelect />
+        </div>
+      </div>
+    </>
+  );
 };
 
 const SheetSelector: FC<ConnectionProps> = ({ workspaceId }) => {
@@ -211,7 +245,7 @@ const SheetSelector: FC<ConnectionProps> = ({ workspaceId }) => {
   );
 
   if (externalData == null) {
-    return <>No connection was found.</>;
+    return null;
   }
 
   return <ActualSheetSelector externalData={externalData} />;
@@ -370,7 +404,6 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
       <p css={p13Bold}>Connect a Google Sheet to your notebook</p>
       <Connections {...props} />
       <SheetSelector {...props} />
-      <SubsheetOrSelect />
     </div>
   );
 };
