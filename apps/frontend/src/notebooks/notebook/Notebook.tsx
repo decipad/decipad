@@ -147,6 +147,7 @@ export const Notebook: FC = () => {
                 }
                 isEmbed={isEmbed}
                 isReadOnly={docsync?.isReadOnly}
+                permission={notebookMetadaData?.getPadById?.myPermissionType}
               />
               <Suspense>
                 {isBuyCreditsModalOpen && (

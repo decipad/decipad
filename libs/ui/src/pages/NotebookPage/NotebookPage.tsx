@@ -6,6 +6,7 @@ import {
 } from '../../hooks';
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
+import { PermissionType } from '../../types';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
@@ -15,6 +16,7 @@ interface NotebookPageProps {
   readonly isEmbed: boolean;
   // Undefined means we haven't loaded yet
   readonly isReadOnly: boolean | undefined;
+  readonly permission?: PermissionType | null | undefined;
   readonly articleRef: React.RefObject<HTMLElement>;
 }
 
@@ -29,6 +31,8 @@ function getShowSidebar(
   props: NotebookPageProps,
   sidebarComponent: SidebarComponent
 ) {
+  if (props.permission == null) return false;
+
   if (props.isEmbed) return false;
   if (props.sidebar == null) return false;
 
