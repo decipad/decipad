@@ -1,12 +1,5 @@
 /* eslint-disable no-console */
-import {
-  Button,
-  InputField,
-  MenuItem,
-  MenuList,
-  cssVar,
-  p13Bold,
-} from '@decipad/ui';
+import { Button, MenuItem, MenuList, cssVar, p13Bold } from '@decipad/ui';
 import type { ConnectionProps } from './types';
 import {
   type FC,
@@ -257,18 +250,18 @@ function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
   );
 }
 
-const Connections: FC<ConnectionProps> = ({ workspaceId }) => {
+const Connections: FC<ConnectionProps> = ({ workspaceId, getConnState }) => {
   const [open, setOpen] = useState(false);
-  const [externalDataName, setter] = useGSheetConnectionStore((s) => [
-    s.ExternalDataName,
-    s.Set,
-  ]);
+  const [externalDataName, setter, stringify] = useGSheetConnectionStore(
+    (s) => [s.ExternalDataName, s.Set, s.Stringify]
+  );
 
   const conn = useGSheetConnections(workspaceId);
 
   const [, createDataSource] = useCreateExternalDataSourceMutation();
 
   async function OnConnectIntegration() {
+    debugger;
     const res = await createDataSource({
       dataSource: {
         externalId: nanoid(),
@@ -284,6 +277,15 @@ const Connections: FC<ConnectionProps> = ({ workspaceId }) => {
     if (externalData == null) {
       throw new Error('External data returned null');
     }
+
+    const connState = getConnState();
+    const gsheetState = stringify();
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('connection', connState);
+    url.searchParams.set('integration', gsheetState);
+
+    window.history.pushState(null, '', url.toString());
 
     OnAuth(externalData);
   }

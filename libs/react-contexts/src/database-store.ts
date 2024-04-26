@@ -9,6 +9,8 @@ import type {
 import { type Prettify, generateVarName } from '@decipad/utils';
 import { importFromJSONAndCoercions, importFromNotion } from '@decipad/import';
 import { Subject } from 'rxjs';
+import omit from 'lodash.omit';
+import pick from 'lodash.pick';
 
 const IntegrationSteps = ['pick-integration', 'connect', 'map'] as const;
 export type Stage = typeof IntegrationSteps[number];
@@ -57,6 +59,8 @@ export interface IntegrationStore {
   // 'types' = User tried to select a type that is not compatible.
   warning: 'types' | undefined;
 
+  Stringify: () => string;
+
   Set: (
     state: Partial<
       Pick<
@@ -91,6 +95,11 @@ export type EasyExternalDataProps = {
 export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   Set(state) {
     set(() => state);
+  },
+
+  Stringify() {
+    const selectedState = pick(get(), 'connectionType', 'open');
+    return Buffer.from(JSON.stringify(selectedState)).toString('base64');
   },
 
   open: false,
@@ -309,13 +318,15 @@ interface GSheetConnectionStore {
   SpreeadsheetSubsheets: Array<{ sheetId: number; sheetName: string }>;
   SelectedSubsheet: { sheetId: number; sheetName: string } | undefined;
 
+  Stringify: () => string;
+
   Set: (
     NewState: Prettify<Omit<Partial<GSheetConnectionStore>, 'Set'>>
   ) => void;
 }
 
 export const useGSheetConnectionStore = create<GSheetConnectionStore>(
-  (set) => ({
+  (set, get) => ({
     ExternalDataId: undefined,
     ExternalDataName: undefined,
     ExternalDataLinkId: undefined,
@@ -326,6 +337,11 @@ export const useGSheetConnectionStore = create<GSheetConnectionStore>(
 
     SpreeadsheetSubsheets: [],
     SelectedSubsheet: undefined,
+
+    Stringify() {
+      const state = omit(get(), 'Set', 'Stringify');
+      return Buffer.from(JSON.stringify(state)).toString('base64');
+    },
 
     Set(NewState) {
       set(() => NewState);

@@ -1,4 +1,4 @@
-import type { TExecution } from '@decipad/react-contexts';
+import { TExecution, useGSheetConnectionStore } from '@decipad/react-contexts';
 import {
   ExecutionContext,
   getConnectionDisplayLabel,
@@ -14,6 +14,8 @@ import {
   useIntegrationScreenFactory,
 } from '../hooks';
 import { useClientEvents } from '@decipad/client-events';
+import { useSearchParams } from 'react-router-dom';
+import { ImportElementSource } from '@decipad/editor-types';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
@@ -79,9 +81,47 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   const store = useConnectionStore();
   const codeStore = useCodeConnectionStore();
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    if (searchParams.has('connection')) {
+      debugger;
+
+      const connState = JSON.parse(
+        Buffer.from(searchParams.get('connection')!, 'base64').toString('utf8')
+      ) as {
+        connectionType: ImportElementSource;
+        open: boolean;
+      };
+
+      setSearchParams((p) => {
+        p.delete('connection');
+        return p;
+      });
+
+      setTimeout(() => {
+        store.Set(connState);
+        store.Set({ stage: 'connect' });
+      }, 2000);
+    }
+
+    if (searchParams.has('integration')) {
+      const integrationState = JSON.parse(
+        Buffer.from(searchParams.get('integration')!, 'base64').toString('utf8')
+      ) as Partial<ReturnType<typeof useGSheetConnectionStore['getState']>>;
+
+      setTimeout(() => {
+        useGSheetConnectionStore.getState().Set(integrationState);
+      }, 2000);
+
+      setSearchParams((p) => {
+        p.delete('integration');
+        return p;
+      });
+    }
+  }, []);
+
   useAbortOnMount();
 
-  // TODO: Remove this from here, but for now it works.
   const [info, onExecute] = useState<TExecution<boolean>>({
     status: 'unset',
   });
