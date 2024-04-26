@@ -14783,10 +14783,10 @@
   resolved "https://registry.yarnpkg.com/@vendia/serverless-express/-/serverless-express-4.10.4.tgz#041c04cf47a8053392299dee244283fdfe84766e"
   integrity sha512-OH2cX+LqtrayCIkHAkShiLnvrgqGDvwIQEex5dHc/uJitBQjIz3q7dZtfU7cZ5vcR9Vkide5xJQDBEMbXoWLeA==
 
-"@viselect/vanilla@3.1.0", "@viselect/vanilla@3.2.5":
-  version "3.1.0"
-  resolved "https://registry.yarnpkg.com/@viselect/vanilla/-/vanilla-3.1.0.tgz#66ef6eaa383a053c24bd2f6d8db1691f5b32e6bb"
-  integrity sha512-B0cvgsHandCXXsqp3O09HKR6buJa6kGpzu/Y9gQOiKcE26mbfRlZIGKBcYEdOELmRa+QrzG6ydegjNET/htsGg==
+"@viselect/vanilla@3.2.5", "@viselect/vanilla@3.5.1":
+  version "3.5.1"
+  resolved "https://registry.yarnpkg.com/@viselect/vanilla/-/vanilla-3.5.1.tgz#b6471d1b970a65564fa363f5fc8e8cbcba8782f4"
+  integrity sha512-qsHOoFd97MkSQREAvHHylBq5jVIsUYt+Bt/E2ncUIJLV7izKZVNX+UgNIgmeAyvW9qKLzUDft5bOab1aUXHYdw==
 
 "@vitejs/plugin-react-swc@^3.5.0":
   version "3.5.0"
