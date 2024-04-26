@@ -1,6 +1,6 @@
 import { getDefined, getInstanceof } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
-import DeciNumber, { N, ONE, ZERO } from '@decipad/number';
+import DeciNumber, { N, ZERO, ONE } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import {
   Dimension,
@@ -102,22 +102,27 @@ export const listOperators: Record<string, BuiltinSpec> = {
     noAutoconvert: true,
     coerceToColumn: true,
     fnValues: async ([a], [aType]) => {
-      let previous = ZERO;
       return Value.FMappedColumn.fromGeneratorAndType(
         getResultGenerator(await a.getData()),
         serializeType(aType),
-        (current) => {
-          const next = coherceToFraction(current).sub(previous);
+        (current, _, previous) => {
+          const next = coherceToFraction(current).sub(
+            previous != null ? coherceToFraction(previous) : ZERO
+          );
           previous = next;
           return next;
         }
       );
     },
     functor: async ([a]) => {
-      return Type.combine(
+      const result = Type.combine(
         (await (await a.isColumn()).reduced()).isScalar('number'),
         a
       );
+
+      console.log('functor result', await result);
+
+      return result;
     },
     explanation:
       'Calculates the increments between consecutive values in a column.',

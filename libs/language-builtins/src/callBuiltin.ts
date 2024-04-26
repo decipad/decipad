@@ -7,7 +7,6 @@ import {
   Dimension,
   RuntimeError,
   Unit,
-  Unknown,
   Value,
   autoconvertArguments,
   autoconvertResult,
@@ -37,9 +36,34 @@ async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   return true;
 }
 
+const createLowerDimFn =
+  (builtin: FullBuiltinSpec, argNodes: AST.Expression[]) =>
+  async (
+    argsLowerDims: Value.Value[],
+    typesLowerDims: Type[],
+    context: ContextUtils
+  ): Promise<Value.Value> => {
+    if (
+      !builtin.likesUnknowns &&
+      argsLowerDims.some((d) => d === Value.UnknownValue)
+    ) {
+      return Value.UnknownValue;
+    }
+    if (builtin.fn != null) {
+      const argData = await Promise.all(
+        argsLowerDims.map(async (a) => a.getData())
+      );
+      return Value.fromJS(builtin.fn(argData, typesLowerDims));
+    } else if (builtin.fnValues != null) {
+      return builtin.fnValues(argsLowerDims, typesLowerDims, context, argNodes);
+    } else {
+      /* istanbul ignore next */
+      throw new Error('unreachable');
+    }
+  };
+
 async function callBuiltinAfterAutoconvert(
   context: BuiltinContextUtils,
-  funcName: string,
   builtin: FullBuiltinSpec,
   args: Value.Value[],
   argTypes: Type[],
@@ -49,42 +73,7 @@ async function callBuiltinAfterAutoconvert(
     return builtin.fnValuesNoAutomap(args, argTypes, context, argNodes);
   }
 
-  const lowerDimFn = async (
-    argsLowerDims: Value.Value[],
-    typesLowerDims: Type[],
-    context: ContextUtils
-  ): Promise<Value.Value> => {
-    if (builtin.fn != null) {
-      const argData = await Promise.all(
-        argsLowerDims.map(async (a) => a.getData())
-      );
-      if (argData.some((d) => d === Unknown) && !builtin.likesUnknowns) {
-        return Value.UnknownValue;
-      }
-      try {
-        return Value.fromJS(builtin.fn(argData, typesLowerDims));
-      } catch (err) {
-        if (err instanceof RuntimeError) {
-          throw err;
-        }
-        console.error('Error calling fromJS with ', argData, typesLowerDims);
-        console.error(err);
-        throw new TypeError(
-          `Error calling builtin ${funcName}: ${(err as Error).message}`
-        );
-      }
-    } else if (builtin.fnValues != null) {
-      return builtin.fnValues(
-        argsLowerDims as Value.Value[],
-        typesLowerDims,
-        context,
-        argNodes
-      );
-    } else {
-      /* istanbul ignore next */
-      throw new Error('unreachable');
-    }
-  };
+  const lowerDimFn = createLowerDimFn(builtin, argNodes);
 
   if (builtin.isReducer) {
     const onlyArgType = getOnly(
@@ -104,13 +93,15 @@ async function callBuiltinAfterAutoconvert(
     );
   }
 
-  return Dimension.automapValues(
+  const autoMappedResult = await Dimension.automapValues(
     context,
     argTypes,
     args,
     lowerDimFn,
     builtin.argCardinalities
   );
+
+  return autoMappedResult;
 }
 
 const maybeFixArgs = async (
@@ -169,7 +160,6 @@ export const callBuiltin: CallBuiltin = async (
     stage += 1;
     const resultBeforeConvertingBack = await callBuiltinAfterAutoconvert(
       ctx,
-      funcName,
       op,
       args,
       argTypes,

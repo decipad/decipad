@@ -572,7 +572,7 @@ describe('Tables', () => {
     });
   });
 
-  it.only('can call functions with auto-expanded columns as arguments (1)', async () => {
+  it('can call functions with auto-expanded columns as arguments (1)', async () => {
     expect(
       await runCode(`
         Growth = {

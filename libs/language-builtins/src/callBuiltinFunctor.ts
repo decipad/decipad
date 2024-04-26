@@ -72,11 +72,8 @@ const internalCallBuiltinFunctor = async (
     op.argCardinalities
   );
 
-  // console.log(
-  //   `builtin functor ${opName} result units:`,
-  //   resultTypes.unit,
-  //   resultTypes.cellType?.unit
-  // );
+  console.log('automapped result types', resultTypes);
+
   return resultTypes;
 };
 

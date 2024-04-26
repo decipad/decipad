@@ -76,15 +76,19 @@ export const automapTypes = async (
     ).expected(t.column(t.anything()));
   }
 
-  if (matchedCardinality.every((c) => c === matchedCardinality[0])) {
+  if (matchedCardinality.every((c) => c === 1)) {
     // all cardinalities are the same
     // Expand dimensions by returning the union of all arguments' dims
     const linearTypedArgs = argTypes.map((t) => linearizeType(t));
-    const scalarArgs = linearTypedArgs.map((types) => types[types.length - 1]);
+    const correctlyDimensionedArgs = linearTypedArgs.map((types, typeIndex) => {
+      const targetDimension = matchedCardinality[typeIndex];
+      const targetDimensionIndex = types.length - targetDimension;
+      return types[targetDimensionIndex];
+    });
 
     // pending is contagious
     {
-      const pending = scalarArgs.find(isPendingType);
+      const pending = correctlyDimensionedArgs.find(isPendingType);
       if (pending) {
         return pending;
       }
@@ -92,15 +96,22 @@ export const automapTypes = async (
 
     const allDimensions = groupTypesByDimension(
       ctx,
-      ...linearTypedArgs.map((item) => item.slice(0, -1))
+      ...linearTypedArgs.map((item, typeIndex) => {
+        const targetDimension = matchedCardinality[typeIndex];
+        return item.slice(0, -targetDimension);
+      })
     );
 
-    return deLinearizeType([
+    const composedType = deLinearizeType([
       ...allDimensions.map((t) => t[0]),
-      await mapFn(scalarArgs),
+      await mapFn(correctlyDimensionedArgs),
     ]);
+
+    return composedType;
   } else {
     const whichToReduce = getReductionPlan(argTypes, matchedCardinality);
+
+    console.log('whichToReduce', whichToReduce);
 
     if (whichToReduce.every((w) => w === false)) {
       // Reduce nothing -- input dimensions are correct
@@ -113,7 +124,6 @@ export const automapTypes = async (
   }
 };
 
-// Extremely symmetrical with the above function
 export const automapValues = async (
   ctx: ContextUtils,
   argTypes: Type[],
@@ -140,8 +150,9 @@ export const automapValues = async (
       argTypes,
       matchedCardinality
     );
-    const mapFnAndTypes = async (values: Value[]) =>
-      mapFn(values, reducedArgTypes, ctx);
+    const mapFnAndTypes = async (values: Value[]) => {
+      return mapFn(values, reducedArgTypes, ctx);
+    };
 
     return createLazyOperation(ctx, mapFnAndTypes, argValues, argTypes);
   } else {
@@ -204,6 +215,7 @@ export const automapValuesForReducer = async (
       argValue,
       'reducers always take columnar arguments'
     );
+    // TODO: replace with a more efficient implementation that uses OneResult results
     return Column.fromGenerator((start?: number, end?: number) => {
       return map(argCol.values(start, end), async (v) => {
         return automapValuesForReducer(
