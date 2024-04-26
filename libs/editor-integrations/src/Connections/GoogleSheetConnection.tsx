@@ -1,8 +1,8 @@
 /* eslint-disable no-console */
 import {
   Button,
+  OptionsList,
   UIGoogleSheetConnection,
-  UISelector,
   cssVar,
   p13Bold,
 } from '@decipad/ui';
@@ -78,7 +78,7 @@ const SubsheetSelector: FC = () => {
   }
 
   return (
-    <UISelector
+    <OptionsList
       name={selectedSubsheet?.name}
       selections={subsheets}
       onSelect={(s) => setter({ SelectedSubsheet: s })}
@@ -267,7 +267,7 @@ const Connections: FC<ConnectionProps> = ({ workspaceId, getConnState }) => {
   }
 
   return (
-    <UISelector
+    <OptionsList
       name={externalDataName}
       selections={conn}
       extraOption={{

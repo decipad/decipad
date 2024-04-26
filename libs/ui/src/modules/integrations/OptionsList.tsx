@@ -1,0 +1,75 @@
+import { FC, useState } from 'react';
+import { MenuItem, MenuList } from '../../shared';
+import { CaretDown, CaretUp } from '../../icons';
+import styled from '@emotion/styled';
+import { cssVar } from '../../primitives';
+import { useElementWidth } from '@decipad/react-utils';
+
+type BasicSelector = { id: string | number; name: string };
+
+interface UISelectConnectionProps<T extends BasicSelector> {
+  name: string | undefined;
+  extraOption?: { callback: () => void; label: string };
+
+  selections: Array<T>;
+  onSelect: (source: T) => void;
+}
+
+export const OptionsList = <T extends BasicSelector>({
+  name,
+  selections,
+
+  extraOption,
+  onSelect,
+}: UISelectConnectionProps<T>): ReturnType<FC> => {
+  const [open, setOpen] = useState(false);
+
+  const [sizeRef, width] = useElementWidth<HTMLDivElement>();
+
+  return (
+    <MenuList
+      root
+      dropdown
+      open={open}
+      onChangeOpen={setOpen}
+      sideOffset={6}
+      trigger={
+        <Trigger ref={sizeRef}>
+          {name ?? 'Select Google Connection'}
+          {open ? <CaretUp /> : <CaretDown />}
+        </Trigger>
+      }
+    >
+      {extraOption && (
+        <MenuItem
+          key="add-new"
+          style={{ minWidth: width }}
+          onSelect={extraOption.callback}
+        >
+          {extraOption.label}
+        </MenuItem>
+      )}
+      {selections.map((c) => (
+        <MenuItem
+          style={{ minWidth: width }}
+          key={c.id}
+          onSelect={() => onSelect(c)}
+        >
+          {c.name}
+        </MenuItem>
+      ))}
+    </MenuList>
+  );
+};
+
+const Trigger = styled.div({
+  cursor: 'pointer',
+  width: '100%',
+  display: 'flex',
+  justifyContent: 'space-between',
+  borderRadius: '6px',
+  height: '32px',
+  border: `1px solid ${cssVar('borderSubdued')}`,
+  padding: '6px',
+  svg: { width: '16px', height: '16px' },
+});
