@@ -117,7 +117,25 @@ function useAnalytics() {
 }
 
 export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
-  const store = useConnectionStore();
+  const [
+    open,
+    changeOpen,
+    stage,
+    connectionType,
+    setter,
+    next,
+    back,
+    existingIntegration,
+  ] = useConnectionStore((s) => [
+    s.open,
+    s.changeOpen,
+    s.stage,
+    s.connectionType,
+    s.Set,
+    s.next,
+    s.back,
+    s.existingIntegration,
+  ]);
   const codeStore = useCodeConnectionStore();
 
   useResetState();
@@ -134,22 +152,24 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
 
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>
-      <Dialog open={store.open} setOpen={store.changeOpen}>
+      <Dialog open={open} setOpen={changeOpen}>
         <WrapperIntegrationModalDialog
           title="Connect to your data"
           workspaceId={workspaceId}
-          tabStage={store.stage}
-          connectionTabLabel={getConnectionDisplayLabel(store.connectionType)}
-          showTabs={store.stage !== 'pick-integration'}
-          onTabClick={(stage) => store.Set({ stage })}
-          onBack={store.back}
+          tabStage={stage}
+          connectionTabLabel={getConnectionDisplayLabel(connectionType)}
+          showTabs={stage !== 'pick-integration'}
+          onTabClick={(stage) => setter({ stage })}
+          onBack={back}
           onReset={codeStore.reset}
-          onContinue={store.next}
-          setOpen={store.changeOpen}
-          isEditing={!!store.existingIntegration}
+          onContinue={next}
+          setOpen={changeOpen}
+          isEditing={!!existingIntegration}
           actionMenu={actionMenu}
-          isCode={store.connectionType === 'codeconnection'}
-          hideRunButton={store.connectionType === 'notion'}
+          isCode={connectionType === 'codeconnection'}
+          hideRunButton={
+            connectionType === 'notion' || connectionType === 'gsheets'
+          }
         >
           {screen}
         </WrapperIntegrationModalDialog>
