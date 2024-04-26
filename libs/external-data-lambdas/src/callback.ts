@@ -13,6 +13,35 @@ import { getDefined } from '@decipad/utils';
 import { decodeState } from './state';
 import { checkNotebookOrWorkspaceAccess } from './checkAccess';
 import { app } from '@decipad/backend-config';
+import type { ExternalDataSourceRecord } from '@decipad/backendtypes';
+
+const getExistingExternalData = async (
+  name: string,
+  workspaceId: string
+): Promise<ExternalDataSourceRecord | undefined> => {
+  const data = await tables();
+
+  const { Items } = await data.externaldatasources.query({
+    IndexName: 'byWorkspace',
+    KeyConditionExpression: 'workspace_id = :workspace_id',
+    ExpressionAttributeValues: {
+      ':workspace_id': workspaceId,
+    },
+  });
+
+  const sameNameResources = Items.filter((i) => i.name === name);
+
+  if (sameNameResources.length > 1) {
+    // eslint-disable-next-line no-console
+    console.error('DB is in invalid state, we should only have 1 of each');
+  }
+
+  if (sameNameResources.length === 0) {
+    return undefined;
+  }
+
+  return sameNameResources[0];
+};
 
 export const callback = async (
   event: APIGatewayProxyEvent
@@ -32,7 +61,7 @@ export const callback = async (
   const state = decodeState(stringState);
 
   const data = await tables();
-  const externalDataSource = await data.externaldatasources.get({
+  let externalDataSource = await data.externaldatasources.get({
     id: state.externalDataId,
   });
   if (!externalDataSource) {
@@ -57,7 +86,15 @@ export const callback = async (
 
   const acccessTokenResponse = await provider.getAccessToken(code);
 
-  if (externalDataSource.name === 'TEMP_CONNECTION') {
+  const existentExternalData = await getExistingExternalData(
+    acccessTokenResponse.resourceName,
+    externalDataSource.workspace_id!
+  );
+
+  if (existentExternalData != null) {
+    await data.externaldatasources.delete({ id: externalDataSource.id });
+    externalDataSource = existentExternalData;
+  } else {
     externalDataSource.name = acccessTokenResponse.resourceName;
     await data.externaldatasources.put(externalDataSource);
   }

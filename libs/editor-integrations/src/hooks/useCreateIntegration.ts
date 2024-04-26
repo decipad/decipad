@@ -42,7 +42,9 @@ function useBeforeCreateConnection(): UseBeforeCreateConnectionReturn {
           notionState.DatabaseName == null ||
           notionState.DatabaseId == null
         ) {
-          throw new Error('i probably dont want to throw here');
+          throw new Error(
+            'Unsufficient parameters supplied. Unable to create integration'
+          );
         }
 
         const res = await createDataLink({
@@ -65,8 +67,14 @@ function useBeforeCreateConnection(): UseBeforeCreateConnectionReturn {
       } else if (type === 'gsheets') {
         const gsheet = useGSheetConnectionStore.getState();
 
-        if (gsheet.ExternalDataId == null || gsheet.SpreadsheetURL == null) {
-          throw new Error('i probably dont want to throw here');
+        if (
+          gsheet.ExternalDataId == null ||
+          gsheet.SpreadsheetURL == null ||
+          gsheet.SelectedSheetName == null
+        ) {
+          throw new Error(
+            'Unsufficient parameters supplied. Unable to create integration'
+          );
         }
 
         //
@@ -76,7 +84,7 @@ function useBeforeCreateConnection(): UseBeforeCreateConnectionReturn {
 
         const res = await createDataLink({
           externalDataId: gsheet.ExternalDataId,
-          name: 'testinggg',
+          name: gsheet.SelectedSheetName,
           url: gsheet.SpreadsheetURL,
         });
 

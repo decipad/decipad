@@ -474,11 +474,6 @@ externaldatasources
   workspace_id *String
   name byWorkspace
 
-externaldatasources
-  externalId *String
-  workspace_id **String
-  name byExternalId
-
 externaldatasourcekeys
   resource_uri *String
   name byResource
