@@ -80,6 +80,7 @@ const SubsheetSelector: FC = () => {
   return (
     <OptionsList
       name={selectedSubsheet?.name}
+      label="Select Subsheet"
       selections={subsheets}
       onSelect={(s) => setter({ SelectedSubsheet: s })}
     />
@@ -269,6 +270,7 @@ const Connections: FC<ConnectionProps> = ({ workspaceId, getConnState }) => {
   return (
     <OptionsList
       name={externalDataName}
+      label="Select Google Connection"
       selections={conn}
       extraOption={{
         callback: OnConnectIntegration,

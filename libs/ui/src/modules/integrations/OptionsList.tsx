@@ -9,6 +9,7 @@ type BasicSelector = { id: string | number; name: string };
 
 interface UISelectConnectionProps<T extends BasicSelector> {
   name: string | undefined;
+  label?: string;
   extraOption?: { callback: () => void; label: string };
 
   selections: Array<T>;
@@ -17,6 +18,7 @@ interface UISelectConnectionProps<T extends BasicSelector> {
 
 export const OptionsList = <T extends BasicSelector>({
   name,
+  label,
   selections,
 
   extraOption,
@@ -35,7 +37,7 @@ export const OptionsList = <T extends BasicSelector>({
       sideOffset={6}
       trigger={
         <Trigger ref={sizeRef}>
-          {name ?? 'Select Google Connection'}
+          {name ?? label}
           {open ? <CaretUp /> : <CaretDown />}
         </Trigger>
       }
