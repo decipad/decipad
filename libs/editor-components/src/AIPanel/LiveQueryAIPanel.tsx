@@ -2,7 +2,7 @@ import { getAnalytics } from '@decipad/client-events';
 import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { UpgradePlanWarning } from '@decipad/ui';
 import type { FC } from 'react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   AIPanelContainer,
   AIPanelForm,
@@ -41,19 +41,7 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
   const [rd, fetch] = useRdFetch(`generate-sql`);
   const { workspaceInfo } = useCurrentWorkspaceStore();
 
-  const {
-    tokensQuotaLimit,
-    promptTokensUsed,
-    completionTokensUsed,
-    updateUsage,
-  } = useAiUsage();
-  const [maxQueryExecution, setMaxQueryExecution] = useState(false);
-
-  useEffect(() => {
-    setMaxQueryExecution(
-      (tokensQuotaLimit ?? 0) <= completionTokensUsed + promptTokensUsed
-    );
-  }, [tokensQuotaLimit, completionTokensUsed, promptTokensUsed]);
+  const { tokensQuotaLimit, hasReachedLimit, updateUsage } = useAiUsage();
 
   const handleSubmit = useCallback(async () => {
     const promptText = prompt.prompt;
@@ -90,18 +78,18 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
         handleSubmit={handleSubmit}
         prompt={prompt}
         setPrompt={setPrompt}
-        disableSubmitButton={maxQueryExecution}
+        disableSubmitButton={hasReachedLimit ?? false}
       />
       <AIPanelSuggestion
         completionRd={rd}
         makeUseOfSuggestion={makeUseOfSuggestion}
         prompt={prompt}
       />
-      {maxQueryExecution && workspaceInfo.id && tokensQuotaLimit && (
+      {hasReachedLimit && workspaceInfo.id && tokensQuotaLimit && (
         <UpgradePlanWarning
           workspaceId={workspaceInfo.id}
           showQueryQuotaLimit={false}
-          maxQueryExecution={maxQueryExecution}
+          maxQueryExecution={hasReachedLimit}
           quotaLimit={tokensQuotaLimit}
         />
       )}

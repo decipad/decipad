@@ -205,13 +205,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
   const [log, setLog] = useState<TExecution<boolean>[]>([]);
 
   const { workspaceInfo } = useCurrentWorkspaceStore();
-  const {
-    tokensQuotaLimit,
-    promptTokensUsed,
-    completionTokensUsed,
-    updateUsage,
-  } = useAiUsage();
-  const [maxQueryExecution, setMaxQueryExecution] = useState(false);
+  const { hasReachedLimit, updateUsage } = useAiUsage();
 
   useEffect(() => {
     if (stage === 'connect') {
@@ -219,12 +213,6 @@ export const CodeConnection: FC<ConnectionProps> = ({
       setLog([]);
     }
   }, [onExecute, stage]);
-
-  useEffect(() => {
-    setMaxQueryExecution(
-      (tokensQuotaLimit ?? 0) <= completionTokensUsed + promptTokensUsed
-    );
-  }, [tokensQuotaLimit, completionTokensUsed, promptTokensUsed]);
 
   const deciVariables = useDeciVariables();
 
@@ -379,7 +367,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
           setPrompt={setPrompt}
           onSubmit={onSubmitAi}
           generationRD={rd}
-          maxQueryExecution={maxQueryExecution}
+          maxQueryExecution={hasReachedLimit ?? false}
         />
       ) : (
         <CodeEditor
