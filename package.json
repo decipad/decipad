@@ -398,7 +398,7 @@
     "yarn": "^1.22.21",
     "yjs": "13.6.12",
     "zod": "^3.23.0",
-    "zod-openapi": "^2.16.0",
+    "zod-openapi": "^2.17.0",
     "zustand": "4.5.0"
   },
   "devDependencies": {
@@ -472,7 +472,7 @@
     "@types/react-datepicker": "4.19.0",
     "@types/react-dom": "18.2.5",
     "@types/react-helmet": "^6.1.6",
-    "@types/react-is": "18.2.0",
+    "@types/react-is": "18.3.0",
     "@types/react-portal": "4.0.4",
     "@types/react-router-dom": "5.3.3",
     "@types/react-router-hash-link": "2.4.5",
@@ -523,7 +523,6 @@
     "jest-silent-reporter": "0.5.0",
     "lint-staged": "15.2.0",
     "madge": "^6.0.0",
-    "next": "14.1.0",
     "node-watch": "0.7.3",
     "npm-check": "^6.0.1",
     "npm-run-all2": "6.1.1",
