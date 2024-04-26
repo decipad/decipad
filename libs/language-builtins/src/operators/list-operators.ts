@@ -133,14 +133,16 @@ export const listOperators: Record<string, BuiltinSpec> = {
         })
       );
     },
-    functor: async ([initial, growthRate, period]) =>
-      (
+    functor: async ([initial, growthRate, period]) => {
+      console.log('grow functor', { initial, growthRate, period });
+      return (
         await Type.combine(
           initial.isScalar('number'),
           growthRate.isScalar('number'),
           period.isColumn()
         )
-      ).mapType(() => t.column(initial, period.indexedBy)),
+      ).mapType(() => t.column(initial, period.indexedBy));
+    },
     explanation: 'Compounds a value by a specific rate.',
     syntax: 'grow(Initial, Rate, Table.Column)',
     example: 'grow($10k, 5%, Investment.Years)',

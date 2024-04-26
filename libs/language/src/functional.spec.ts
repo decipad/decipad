@@ -814,8 +814,6 @@ ${'' /* Get capital needed */}
       )
     );
 
-    console.log('result', result);
-
     expect(result).toMatchObject({
       value: [
         [N(111), N(112)],

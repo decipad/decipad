@@ -65,8 +65,6 @@ export const automapTypes = async (
     }
   }
 
-  // console.log('automapTypes', { argTypes, expectedCardinalities });
-
   const matchedCardinality = findFirstValidCardinality(
     argTypes,
     expectedCardinalities
@@ -78,7 +76,8 @@ export const automapTypes = async (
     ).expected(t.column(t.anything()));
   }
 
-  if (matchedCardinality.every((c) => c < 3)) {
+  if (matchedCardinality.every((c) => c === matchedCardinality[0])) {
+    // all cardinalities are the same
     // Expand dimensions by returning the union of all arguments' dims
     const linearTypedArgs = argTypes.map((t) => linearizeType(t));
     const scalarArgs = linearTypedArgs.map((types) => types[types.length - 1]);
@@ -102,8 +101,6 @@ export const automapTypes = async (
     ]);
   } else {
     const whichToReduce = getReductionPlan(argTypes, matchedCardinality);
-
-    console.log('whichToReduce', whichToReduce);
 
     if (whichToReduce.every((w) => w === false)) {
       // Reduce nothing -- input dimensions are correct
