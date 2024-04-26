@@ -32,6 +32,7 @@ const API_KEY = 'AIzaSyA4S9o6jdNvlxK6yCE_TQdoa8Zx1bfbZKw';
 
 const Styles = {
   Trigger: styled.div({
+    width: '100%',
     display: 'flex',
     justifyContent: 'space-between',
     borderRadius: '6px',
@@ -48,7 +49,7 @@ type CallbackResponse =
     }
   | {
       action: 'picked';
-      docs: Array<{ url: string }>;
+      docs: Array<{ url: string; name: string }>;
     };
 
 const useGSheetConnections = (
@@ -77,16 +78,7 @@ const SubsheetSelector: FC = () => {
   );
 
   if (subsheets.length === 1) {
-    return (
-      <MenuList
-        root
-        dropdown
-        open={false}
-        trigger={<Styles.Trigger>{subsheets[0].sheetName}</Styles.Trigger>}
-      >
-        <MenuItem>Not Rendereded</MenuItem>
-      </MenuList>
-    );
+    return null;
   }
 
   return (
@@ -142,7 +134,10 @@ const ActualSheetSelector: FC<{
   const [loaded, setLoaded] = useState(false);
   const computer = useComputer();
   const [, refreshKey] = useRefreshKeyMutation();
-  const [setter] = useGSheetConnectionStore((s) => [s.Set]);
+  const [selectedName, setter] = useGSheetConnectionStore((s) => [
+    s.SelectedSheetName,
+    s.Set,
+  ]);
 
   useCustomScript('https://apis.google.com/js/api.js', () => {
     window.gapi.load('picker', () => {
@@ -197,6 +192,7 @@ const ActualSheetSelector: FC<{
 
         setter({
           OriginalUrl: picked.docs[0].url,
+          SelectedSheetName: picked.docs[0].name,
           SpreeadsheetSubsheets: meta,
         });
 
@@ -212,13 +208,14 @@ const ActualSheetSelector: FC<{
 
   return (
     <>
-      <p css={p13Bold}>Select Spreadsheet and Sub-Sheet</p>
+      <p css={p13Bold}>Select Spreadsheet</p>
       <div css={{ display: 'flex', gap: '6px' }}>
-        <div css={{ width: '100%' }}>
-          <Button onClick={selectGSheet} styles={{ width: '100%' }}>
-            Select Spreadsheet
-          </Button>
-        </div>
+        <Button onClick={selectGSheet} styles={{ whiteSpace: 'nowrap' }}>
+          Select Spreadsheet
+        </Button>
+        {selectedName != null && (
+          <Styles.Trigger>{selectedName}</Styles.Trigger>
+        )}
         <div css={{ width: '100%' }}>
           <SubsheetOrSelect />
         </div>

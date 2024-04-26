@@ -315,6 +315,7 @@ interface GSheetConnectionStore {
   SpreadsheetURL: string | undefined;
   OriginalUrl: string | undefined;
 
+  SelectedSheetName: string | undefined;
   SpreeadsheetSubsheets: Array<{ sheetId: number; sheetName: string }>;
   SelectedSubsheet: { sheetId: number; sheetName: string } | undefined;
 
@@ -332,6 +333,7 @@ export const useGSheetConnectionStore = create<GSheetConnectionStore>(
     ExternalDataLinkId: undefined,
     ExternalDataLink: undefined,
 
+    SelectedSheetName: undefined,
     OriginalUrl: undefined,
     SpreadsheetURL: undefined,
 
