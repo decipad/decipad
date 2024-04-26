@@ -1,4 +1,7 @@
-import { TExecution, useGSheetConnectionStore } from '@decipad/react-contexts';
+import {
+  type TExecution,
+  useGSheetConnectionStore,
+} from '@decipad/react-contexts';
 import {
   ExecutionContext,
   getConnectionDisplayLabel,
@@ -25,18 +28,54 @@ interface IntegrationProps {
  * When you navigate to the workspace, you might `leave` the store open.
  * So we need to clean up after the user.
  */
-function useAbortOnMount() {
-  const abort = useConnectionStore((store) => store.abort);
-
-  //TODO: TAP INTO HERE AND SET SOME STATE.
+function useResetState() {
+  const [abort, setter] = useConnectionStore((store) => [
+    store.abort,
+    store.Set,
+  ]);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     abort();
 
+    if (searchParams.has('connection')) {
+      const connState = JSON.parse(
+        Buffer.from(searchParams.get('connection')!, 'base64').toString('utf8')
+      ) as {
+        connectionType: ImportElementSource;
+        open: boolean;
+      };
+
+      setter({ ...connState, stage: 'connect' });
+    }
+
+    if (searchParams.has('integration')) {
+      const integrationState = JSON.parse(
+        Buffer.from(searchParams.get('integration')!, 'base64').toString('utf8')
+      ) as Partial<ReturnType<typeof useGSheetConnectionStore['getState']>>;
+
+      useGSheetConnectionStore.getState().Set(integrationState);
+    }
+
+    //
+    // React strict mode runs useEffects twice.
+    // So, we would reset the state, clear the query strings,
+    // and then run the effect again (after query string is cleared).
+    //
+    setTimeout(() => {
+      setSearchParams((p) => {
+        p.delete('connection');
+        p.delete('integration');
+        return p;
+      });
+
+      return;
+    }, 2000);
+
     return () => {
       abort();
     };
-  }, [abort]);
+  }, []);
 }
 
 function useAnalytics() {
@@ -83,41 +122,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   const store = useConnectionStore();
   const codeStore = useCodeConnectionStore();
 
-  const [searchParams, setSearchParams] = useSearchParams();
-  useEffect(() => {
-    if (searchParams.has('connection')) {
-      const connState = JSON.parse(
-        Buffer.from(searchParams.get('connection')!, 'base64').toString('utf8')
-      ) as {
-        connectionType: ImportElementSource;
-        open: boolean;
-      };
-
-      setSearchParams((p) => {
-        p.delete('connection');
-        return p;
-      });
-
-      console.log('setting state');
-      store.Set(connState);
-      store.Set({ stage: 'connect' });
-    }
-
-    if (searchParams.has('integration')) {
-      const integrationState = JSON.parse(
-        Buffer.from(searchParams.get('integration')!, 'base64').toString('utf8')
-      ) as Partial<ReturnType<typeof useGSheetConnectionStore['getState']>>;
-
-      useGSheetConnectionStore.getState().Set(integrationState);
-
-      setSearchParams((p) => {
-        p.delete('integration');
-        return p;
-      });
-    }
-  }, []);
-
-  useAbortOnMount();
+  useResetState();
 
   const [info, onExecute] = useState<TExecution<boolean>>({
     status: 'unset',
