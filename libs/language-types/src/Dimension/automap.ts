@@ -79,7 +79,7 @@ export const automapTypes = async (
   if (matchedCardinality.every((c) => c === 1)) {
     // all cardinalities are the same
     // Expand dimensions by returning the union of all arguments' dims
-    const linearTypedArgs = argTypes.map((t) => linearizeType(t));
+    const linearTypedArgs = argTypes.map(linearizeType);
     const correctlyDimensionedArgs = linearTypedArgs.map((types, typeIndex) => {
       const targetDimension = matchedCardinality[typeIndex];
       const targetDimensionIndex = types.length - targetDimension;
@@ -136,6 +136,12 @@ export const automapValues = async (
   const matchedCardinality = findFirstValidCardinality(
     argTypes,
     availableCardinalities
+  );
+
+  console.log(
+    'automapValues: matchedCardinality',
+    argValues,
+    matchedCardinality
   );
 
   if (!matchedCardinality) {
@@ -200,6 +206,7 @@ export const automapValuesForReducer = async (
     utils: ContextUtils
   ) => PromiseOrType<Value>
 ): Promise<Value> => {
+  console.log('automapValuesForReducer');
   const matchedCardinality = findFirstValidCardinality([argType], [[2]]);
   if (!matchedCardinality) {
     throw new Error('panic: cardinality is too low');

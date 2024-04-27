@@ -20,9 +20,10 @@ async function autoconvertArgument(
   ctx: ContextUtils,
   value: Value,
   type: Type,
-  expectedCardinalities: number[][]
+  availableCardinalities: number[][]
 ): Promise<[Type, Value]> {
-  const typeLowestDims = await type.reducedToLowest();
+  console.log('autoconvertArgument', availableCardinalities);
+  const typeLowestDims = await type.reduced();
   const serializedTypeLowestDims = serializeType(typeLowestDims);
   const { unit: typeLowestDimsUnit } = typeLowestDims;
   if (typeLowestDimsUnit) {
@@ -43,7 +44,7 @@ async function autoconvertArgument(
         }
         return value;
       },
-      expectedCardinalities
+      availableCardinalities
     );
     return [type, expandedValues];
   }
@@ -121,9 +122,9 @@ export async function autoconvertResult(
   ctx: ContextUtils,
   value: Value,
   type: Type,
-  cardinalities: number[][] = [arrayOfOnes(1)]
+  availableCardinalities: number[][] = [arrayOfOnes(1)]
 ): Promise<Value> {
-  const typeLowestDims = await type.reducedToLowest();
+  const typeLowestDims = await type.reduced();
   if (typeLowestDims.unit) {
     const [, contractor] = contractUnits(getDefined(typeLowestDims.unit));
     return automapValues(
@@ -142,7 +143,7 @@ export async function autoconvertResult(
         }
         return value;
       },
-      cardinalities
+      availableCardinalities
     );
   }
   return value;
@@ -152,7 +153,7 @@ export async function autoconvertArguments(
   ctx: ContextUtils,
   values: Value[],
   types: Type[],
-  expectedCardinalities: number[][] = [arrayOfOnes(values.length)]
+  availableCardinalities: number[][] = [arrayOfOnes(values.length)]
 ): Promise<Value[]> {
   const autoConverted = await Promise.all(
     zip(values, types).map(async ([value, type], index) =>
@@ -160,7 +161,7 @@ export async function autoconvertArguments(
         ctx,
         value,
         type,
-        expectedCardinalities.map((cardinality) => [cardinality[index]])
+        availableCardinalities.map((cardinality) => [cardinality[index]])
       )
     )
   );

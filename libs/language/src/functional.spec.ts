@@ -1889,3 +1889,25 @@ describe('previous', () => {
     `);
   });
 });
+
+describe('multi-dim ops', () => {
+  it.only('works with multi-dim ops', async () => {
+    const result = await runCode(`
+      Cars = {
+        Type = ["suv", "hybrid", "standard"],
+        FuelConsumption = [ 23 miles/gallon, 45 miles/gallon, 28 miles/gallon]
+      }
+      BaseFuelPrice = 4 USD/gallon
+      Fuel = {
+        Year = [date(2020) .. date(2025) by year],
+        InterestRateFromYear = 1.08 ** (Year - date(2020) as years),
+        Price = round(BaseFuelPrice * InterestRateFromYear, 2)
+      }
+      EstimatedUsage = 100000 miles
+      GallonsSpent = (1 / Cars.FuelConsumption) * EstimatedUsage
+      DollarsSpentPerYear = Fuel.Price * GallonsSpent
+      `);
+
+    expect(result).toMatchInlineSnapshot();
+  });
+});

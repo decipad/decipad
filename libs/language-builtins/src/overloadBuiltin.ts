@@ -113,6 +113,7 @@ export const overloadBuiltin = (
         overload
       );
       if (!isErrorType(returnType)) {
+        console.log('fnValuesNoAutomap: selected overload', overload);
         selectedOverload = overload;
         break;
       }

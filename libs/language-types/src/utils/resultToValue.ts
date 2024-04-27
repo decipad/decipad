@@ -1,5 +1,5 @@
 import { N } from '@decipad/number';
-import { from } from '@decipad/generator-utils';
+import { from, slice } from '@decipad/generator-utils';
 import { getInstanceof } from '@decipad/utils';
 import type {
   Result,
@@ -79,10 +79,13 @@ export const resultToValue = (result: Result): Value.Value => {
       const columnType = type as SerializedTypes.Column;
       let columnGen: ResultGenerator;
       if (typeof columnValue === 'function') {
-        columnGen = (start?: number, end?: number) => columnValue(start, end);
+        columnGen = (start = 0, end = Infinity) => columnValue(start, end);
       } else if (Array.isArray(columnValue)) {
-        columnGen = () => from(columnValue.slice());
+        columnGen = (start = 0, end = Infinity) =>
+          slice(from(columnValue.slice()), start, end);
       } else {
+        // columnGen = (start = 0, end = Infinity) =>
+        //   slice(from([columnValue]), start, end);
         console.error('got invalid column:', value);
         throw new Error(`panic: got invalid column: ${typeof value}`);
       }

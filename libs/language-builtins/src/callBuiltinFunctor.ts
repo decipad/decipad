@@ -123,6 +123,7 @@ export const callBuiltinFunctor: CallBuiltinFunctor = async (
   if (typeHasError(returnType)) {
     return enrichErrorType(funcName, argTypes, returnType);
   }
+  // console.log(`callBuiltinFunctor: result for "${funcName}"`, returnType);
   return returnType;
 };
 

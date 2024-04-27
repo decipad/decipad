@@ -89,10 +89,11 @@ export class FMappedColumn<T = OneResult> implements ColumnLikeValue {
     ) {
       return slice(from(this.memo), start, end);
     }
+    console.log('asyncValuesL map', this.map);
     return slice(
       memoizing(
-        map((await this.gen)(), async (r, i) =>
-          resultToValue(buildResult(this.type, await this.map(r, i)))
+        map((await this.gen)(), async (r, i, previous) =>
+          resultToValue(buildResult(this.type, await this.map(r, i, previous)))
         ),
         (all, partial) => {
           this.memo = all;

@@ -535,7 +535,7 @@ describe('abstract refs', () => {
     `);
   });
 
-  it('over works', async () => {
+  it.only('over works', async () => {
     const computer = new Computer();
     const program = getIdentifiedBlocks(
       `Cars = {
@@ -555,10 +555,14 @@ describe('abstract refs', () => {
     );
 
     const results = getDefined(await computer.computeRequest({ program }));
-    const result = await materializeResult(
+    const preTotalResult = await materializeResult(
+      getDefined(results.blockResults['block-4']?.result)
+    );
+    console.log('preTotalResult', preTotalResult);
+    const totalResult = await materializeResult(
       getDefined(results.blockResults['block-6']?.result)
     );
-    expect(result).toMatchInlineSnapshot(`
+    expect(totalResult).toMatchInlineSnapshot(`
       Object {
         "type": Object {
           "cellType": Object {
