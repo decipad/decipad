@@ -555,10 +555,6 @@ describe('abstract refs', () => {
     );
 
     const results = getDefined(await computer.computeRequest({ program }));
-    const preTotalResult = await materializeResult(
-      getDefined(results.blockResults['block-4']?.result)
-    );
-    console.log('preTotalResult', preTotalResult);
     const totalResult = await materializeResult(
       getDefined(results.blockResults['block-6']?.result)
     );

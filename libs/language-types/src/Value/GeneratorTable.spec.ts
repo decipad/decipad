@@ -127,7 +127,6 @@ describe('GeneratorTable', () => {
     for (const col of columns) {
       expect(isColumnLike(col)).toBe(true);
     }
-    console.log('columns', columns);
     expect(
       await Promise.all(
         columns.map(async (col) => materializeOneResult(await col.getData()))
