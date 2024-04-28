@@ -60,9 +60,7 @@ const LazyOperation = implementColumnLike(
           if (isColumnLike(arg)) {
             // Key indices match dimensions indices
             const keysForThisArg = argDimIds.map((argDim) => {
-              const whichKey = this.dimensionIds.findIndex(
-                (myDim) => myDim === argDim
-              );
+              const whichKey = this.dimensionIds.indexOf(argDim);
 
               return getDefined(
                 keys[whichKey],
