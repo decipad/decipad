@@ -17,8 +17,9 @@ import { getReductionPlan } from './getReductionPlan';
 import { getColumnLike, isColumnLike } from '../Value/ColumnLike';
 import { Column, FMappedColumn } from '../Value';
 import { isPendingType } from '../Type/checks';
-import { getResultGenerator, resultToValue } from '..';
 import { buildResult } from '../utils/buildResult';
+import { getResultGenerator } from '../utils/getResultGenerator';
+import { resultToValue } from '../utils/resultToValue';
 
 // Minor hack: use the automaptypes function to retrieve the arg types
 // Better solution: Make Hypercube type-aware and pass the types from there.
