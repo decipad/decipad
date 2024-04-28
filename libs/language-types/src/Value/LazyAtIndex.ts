@@ -4,6 +4,10 @@ import type { ColumnLikeValue } from './ColumnLike';
 import { values } from '../utils/values';
 import type { Value } from './Value';
 import type { OneResult } from '../Result';
+import type { LowLevelMinimalTensor } from './LowLevelMinimalTensor';
+import { isLowLevelMinimalTensor } from '../utils/isLowLevelMinimalTensor';
+
+type TLazyAtIndex = ColumnLikeValue & LowLevelMinimalTensor;
 
 /**
  * Used to lazily lookup into a hypercube
@@ -15,7 +19,7 @@ import type { OneResult } from '../Result';
  *
  * new LazyAtIndex(hc, 1) // -> [69, 420]
  */
-class LazyAtIndex implements ColumnLikeValue {
+class LazyAtIndex implements TLazyAtIndex {
   index: number;
   innerHC: ColumnLikeValue;
 
@@ -34,6 +38,12 @@ class LazyAtIndex implements ColumnLikeValue {
 
   async lowLevelGet(...indices: number[]) {
     return this.innerHC.lowLevelGet(this.index, ...indices);
+  }
+
+  async lowLowLevelGet(...indices: number[]): Promise<OneResult> {
+    return isLowLevelMinimalTensor(this.innerHC)
+      ? this.innerHC.lowLowLevelGet(this.index, ...indices)
+      : (await this.innerHC.lowLevelGet(this.index, ...indices)).getData();
   }
 
   values(start = 0, end = Infinity): AsyncGenerator<Value> {

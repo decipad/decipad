@@ -1,5 +1,6 @@
 import {
   count,
+  first,
   firstOrUndefined,
   from,
   fromGeneratorPromise,
@@ -18,10 +19,14 @@ import { getDefined } from '@decipad/utils';
 import { resultToValue } from '../utils';
 import type { SerializedType } from '../SerializedType';
 import { buildResult } from '../utils/buildResult';
+import type { LowLevelMinimalTensor } from './LowLevelMinimalTensor';
+import { lowLowLevelGet } from './lowLowLevelGet';
+
+type TLeanColumn = ColumnLikeValue & LowLevelMinimalTensor;
 
 const MAX_GENERATOR_MEMO_ELEMENTS = 10_000;
 
-export class LeanColumn implements ColumnLikeValue {
+export class LeanColumn implements TLeanColumn {
   private gen: PromiseOrType<ResultGenerator>;
   private type: SerializedType;
   private memo: undefined | Array<Value>;
@@ -37,7 +42,6 @@ export class LeanColumn implements ColumnLikeValue {
     this.type = type;
     this.desc = desc;
   }
-  indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;
   async dimensions(): Promise<Dimension[]> {
     const contents = await firstOrUndefined((await this.gen)());
 
@@ -55,8 +59,15 @@ export class LeanColumn implements ColumnLikeValue {
     return this.gen;
   }
 
+  async lowLowLevelGet(...keys: number[]): Promise<OneResult> {
+    return lowLowLevelGet(await this.at(keys[0]), keys.slice(1));
+  }
+
+  private async at(index: number): Promise<OneResult | undefined> {
+    return first((await this.gen)(index, index + 1));
+  }
+
   async lowLevelGet(...keys: number[]) {
-    // console.log('lowLevelGet', keys);
     return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
   }
 

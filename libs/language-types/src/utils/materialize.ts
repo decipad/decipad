@@ -4,6 +4,7 @@ import { materializeOneResult } from './materializeOneResult';
 import type { Dimension } from '../Dimension';
 import type { MinimalTensor } from '../Value/MinimalTensor';
 import type { OneResult } from '../Result';
+import { isLowLevelMinimalTensor } from './isLowLevelMinimalTensor';
 
 const recurse = async (
   dims: Dimension[],
@@ -35,7 +36,9 @@ const recurse = async (
     };
   } else {
     return materializeOneResult(
-      (await hc.lowLevelGet(...currentCoordinates)).getData()
+      isLowLevelMinimalTensor(hc)
+        ? hc.lowLowLevelGet(...currentCoordinates)
+        : (await hc.lowLevelGet(...currentCoordinates)).getData()
     );
   }
 };
