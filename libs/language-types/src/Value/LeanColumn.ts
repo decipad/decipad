@@ -6,6 +6,7 @@ import {
   map,
   memoizing,
   slice,
+  trace,
 } from '@decipad/generator-utils';
 import type { OneResult, ResultGenerator } from '../Result';
 import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
@@ -25,10 +26,16 @@ export class LeanColumn implements ColumnLikeValue {
   private type: SerializedType;
   private memo: undefined | Array<Value>;
   private partialMemo: undefined | boolean;
+  private desc: string;
 
-  constructor(gen: PromiseOrType<ResultGenerator>, type: SerializedType) {
+  constructor(
+    gen: PromiseOrType<ResultGenerator>,
+    type: SerializedType,
+    desc: string
+  ) {
     this.gen = gen;
     this.type = type;
+    this.desc = desc;
   }
   indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;
   async dimensions(): Promise<Dimension[]> {
@@ -76,28 +83,32 @@ export class LeanColumn implements ColumnLikeValue {
       this.memo != null &&
       (end < this.memo.length || !getDefined(this.partialMemo))
     ) {
-      return slice(from(this.memo), start, end);
+      return trace(slice(from(this.memo), start, end), this.desc);
     }
-    return slice(
-      memoizing(
-        map((await this.gen)(), (r) =>
-          resultToValue(buildResult(this.type, r))
+    return trace(
+      slice(
+        memoizing(
+          map((await this.gen)(), (r) =>
+            resultToValue(buildResult(this.type, r))
+          ),
+          (all, partial) => {
+            this.memo = all;
+            this.partialMemo = partial;
+          },
+          MAX_GENERATOR_MEMO_ELEMENTS
         ),
-        (all, partial) => {
-          this.memo = all;
-          this.partialMemo = partial;
-        },
-        MAX_GENERATOR_MEMO_ELEMENTS
+        start,
+        end
       ),
-      start,
-      end
+      this.desc
     );
   }
 
   static fromGeneratorAndType(
     gen: (start?: number, end?: number) => AsyncGenerator<OneResult>,
-    type: SerializedType
+    type: SerializedType,
+    desc = `LeanColumn.fromGeneratorAndType(${gen.name}, ${type.kind})`
   ) {
-    return new LeanColumn(gen, type);
+    return new LeanColumn(gen, type, desc);
   }
 }

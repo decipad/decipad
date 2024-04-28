@@ -91,7 +91,8 @@ export const resultToValue = (result: Result): Value.Value => {
       }
       return Value.LeanColumn.fromGeneratorAndType(
         columnGen,
-        columnType.cellType
+        columnType.cellType,
+        `resultToValue<column<${columnType.cellType}>>`
       );
     }
 

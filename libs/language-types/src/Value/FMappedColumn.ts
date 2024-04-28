@@ -6,6 +6,7 @@ import {
   map,
   memoizing,
   slice,
+  trace,
 } from '@decipad/generator-utils';
 import type { GenericResultGenerator, OneResult } from '../Result';
 import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
@@ -32,15 +33,18 @@ export class FMappedColumn<T = OneResult> implements ColumnLikeValue {
   private type: SerializedType;
   private memo: undefined | Array<Value>;
   private partialMemo: undefined | boolean;
+  private desc: string;
 
   constructor(
     gen: PromiseOrType<GenericResultGenerator<T>>,
     type: SerializedType,
-    map: MapFunction<T>
+    map: MapFunction<T>,
+    desc: string
   ) {
     this.gen = gen;
     this.type = type;
     this.map = map;
+    this.desc = desc;
   }
   indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;
   async dimensions(): Promise<Dimension[]> {
@@ -58,7 +62,8 @@ export class FMappedColumn<T = OneResult> implements ColumnLikeValue {
 
   async getData(): Promise<OneResult> {
     const gen = await this.gen;
-    return (start = 0, end = Infinity) => map(gen(start, end), this.map);
+    return (start = 0, end = Infinity) =>
+      trace(map(gen(start, end), this.map), this.desc);
   }
 
   async lowLevelGet(...keys: number[]) {
@@ -87,30 +92,35 @@ export class FMappedColumn<T = OneResult> implements ColumnLikeValue {
       this.memo != null &&
       (end < this.memo.length || !getDefined(this.partialMemo))
     ) {
-      return slice(from(this.memo), start, end);
+      return trace(slice(from(this.memo), start, end), this.desc);
     }
-    console.log('asyncValuesL map', this.map);
-    return slice(
-      memoizing(
-        map((await this.gen)(), async (r, i, previous) =>
-          resultToValue(buildResult(this.type, await this.map(r, i, previous)))
+    return trace(
+      slice(
+        memoizing(
+          map((await this.gen)(), async (r, i, previous) =>
+            resultToValue(
+              buildResult(this.type, await this.map(r, i, previous))
+            )
+          ),
+          (all, partial) => {
+            this.memo = all;
+            this.partialMemo = partial;
+          },
+          MAX_GENERATOR_MEMO_ELEMENTS
         ),
-        (all, partial) => {
-          this.memo = all;
-          this.partialMemo = partial;
-        },
-        MAX_GENERATOR_MEMO_ELEMENTS
+        start,
+        end
       ),
-      start,
-      end
+      this.desc
     );
   }
 
   static fromGeneratorAndType(
     gen: (start?: number, end?: number) => AsyncGenerator<OneResult>,
     type: SerializedType,
-    mapFn: MapFunction
+    mapFn: MapFunction,
+    desc: string
   ) {
-    return new FMappedColumn(gen, type, mapFn);
+    return new FMappedColumn(gen, type, mapFn, desc);
   }
 }

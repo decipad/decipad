@@ -111,7 +111,8 @@ export const listOperators: Record<string, BuiltinSpec> = {
           );
           previous = next;
           return next;
-        }
+        },
+        `stepgrowth fnValues<${serializeType(aType).kind}>`
       );
     },
     functor: async ([a]) => {
@@ -138,12 +139,14 @@ export const listOperators: Record<string, BuiltinSpec> = {
         await _growthRate.getData(),
         DeciNumber
       ).add(ONE);
-      return Value.Column.fromGenerator(() =>
-        map(Value.getColumnLike(it).values(), (_v, i) => {
-          const growth = growthRate.pow(N(i));
-          const grown = initial.mul(growth);
-          return Value.Scalar.fromValue(grown);
-        })
+      return Value.Column.fromGenerator(
+        () =>
+          map(Value.getColumnLike(it).values(), (_v, i) => {
+            const growth = growthRate.pow(N(i));
+            const grown = initial.mul(growth);
+            return Value.Scalar.fromValue(grown);
+          }),
+        `grow fnValues`
       );
     },
     functor: async ([initial, growthRate, period]) => {

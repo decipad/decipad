@@ -13,6 +13,7 @@ import { serializeType, type Type } from '../Type';
 import { arrayOfOnes, automapValues } from '../Dimension';
 import { isColumnLike } from '@decipad/column';
 import { getResultGenerator } from '../utils';
+import stringify from 'json-stringify-safe';
 
 type TypeAndValue = [Type, Value];
 
@@ -22,7 +23,6 @@ async function autoconvertArgument(
   type: Type,
   availableCardinalities: number[][]
 ): Promise<[Type, Value]> {
-  console.log('autoconvertArgument', availableCardinalities);
   const typeLowestDims = await type.reduced();
   const serializedTypeLowestDims = serializeType(typeLowestDims);
   const { unit: typeLowestDimsUnit } = typeLowestDims;
@@ -37,7 +37,8 @@ async function autoconvertArgument(
           return FMappedColumn.fromGeneratorAndType(
             getResultGenerator(await value.getData()),
             serializedTypeLowestDims,
-            async (value) => expander(getInstanceof(value, DeciNumber))
+            async (value) => expander(getInstanceof(value, DeciNumber)),
+            `autoconvertArgument<${stringify(serializeType(type))}>`
           );
         } else if (value instanceof NumberValue) {
           return NumberValue.fromValue(expander(value.value));
@@ -122,6 +123,7 @@ export async function autoconvertResult(
   ctx: ContextUtils,
   value: Value,
   type: Type,
+  fName: string,
   availableCardinalities: number[][] = [arrayOfOnes(1)]
 ): Promise<Value> {
   const typeLowestDims = await type.reduced();
@@ -135,8 +137,11 @@ export async function autoconvertResult(
         if (isColumnLike(value)) {
           return FMappedColumn.fromGeneratorAndType(
             getResultGenerator(await value.getData()),
-            serializeType(type),
-            async (value) => contractor(getInstanceof(value, DeciNumber))
+            serializeType(await type.reduced()),
+            async (value) => contractor(getInstanceof(value, DeciNumber)),
+            `autoconvertResult<${fName}(type: ${stringify(
+              serializeType(type)
+            )}, value: ${stringify(value)})>`
           );
         } else if (value instanceof NumberValue) {
           return NumberValue.fromValue(contractor(value.value));

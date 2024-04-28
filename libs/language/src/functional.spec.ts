@@ -1891,7 +1891,7 @@ describe('previous', () => {
 });
 
 describe('multi-dim ops', () => {
-  it.only('works with multi-dim ops', async () => {
+  it('works with multi-dim ops', async () => {
     const result = await runCode(`
       Cars = {
         Type = ["suv", "hybrid", "standard"],
@@ -1908,6 +1908,244 @@ describe('multi-dim ops', () => {
       DollarsSpentPerYear = Fuel.Price * GallonsSpent
       `);
 
-    expect(result).toMatchInlineSnapshot();
+    expect(result).toMatchInlineSnapshot(`
+      Object {
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": 2,
+          "cellType": Type {
+            "anythingness": false,
+            "atParentIndex": null,
+            "cellType": Type {
+              "anythingness": false,
+              "atParentIndex": null,
+              "cellType": null,
+              "columnNames": null,
+              "columnTypes": null,
+              "date": null,
+              "delegatesIndexTo": undefined,
+              "errorCause": null,
+              "functionArgNames": undefined,
+              "functionBody": undefined,
+              "functionName": undefined,
+              "functionScopeDepth": undefined,
+              "functionness": false,
+              "indexName": null,
+              "indexedBy": "Fuel",
+              "node": null,
+              "nothingness": false,
+              "numberError": null,
+              "numberFormat": null,
+              "pending": false,
+              "rangeOf": null,
+              "rowCellNames": null,
+              "rowCellTypes": null,
+              "rowCount": undefined,
+              "rowIndexName": null,
+              "symbol": null,
+              "tree": undefined,
+              "type": "number",
+              "unit": Array [
+                Object {
+                  "baseQuantity": "USD",
+                  "baseSuperQuantity": "currency",
+                  "exp": DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 1n,
+                    "s": 1n,
+                  },
+                  "known": true,
+                  "multiplier": DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 1n,
+                    "s": 1n,
+                  },
+                  "unit": "USD",
+                },
+              ],
+              Symbol(immer-draftable): true,
+            },
+            "columnNames": null,
+            "columnTypes": null,
+            "date": null,
+            "delegatesIndexTo": undefined,
+            "errorCause": null,
+            "functionArgNames": undefined,
+            "functionBody": undefined,
+            "functionName": undefined,
+            "functionScopeDepth": undefined,
+            "functionness": false,
+            "indexName": null,
+            "indexedBy": "Cars",
+            "node": null,
+            "nothingness": false,
+            "numberError": null,
+            "numberFormat": null,
+            "pending": false,
+            "rangeOf": null,
+            "rowCellNames": null,
+            "rowCellTypes": null,
+            "rowCount": undefined,
+            "rowIndexName": null,
+            "symbol": null,
+            "tree": undefined,
+            "type": null,
+            "unit": null,
+            Symbol(immer-draftable): true,
+          },
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgNames": undefined,
+          "functionBody": undefined,
+          "functionName": undefined,
+          "functionScopeDepth": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": "Fuel",
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "tree": undefined,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": Array [
+          Array [
+            DeciNumber {
+              "d": 289179n,
+              "infinite": false,
+              "n": 3125000n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 113157n,
+              "infinite": false,
+              "n": 625000n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 88011n,
+              "infinite": false,
+              "n": 781250n,
+              "s": 1n,
+            },
+          ],
+          Array [
+            DeciNumber {
+              "d": 32131n,
+              "infinite": false,
+              "n": 375000n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 4191n,
+              "infinite": false,
+              "n": 25000n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 9779n,
+              "infinite": false,
+              "n": 93750n,
+              "s": 1n,
+            },
+          ],
+          Array [
+            DeciNumber {
+              "d": 578358n,
+              "infinite": false,
+              "n": 7296875n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 226314n,
+              "infinite": false,
+              "n": 1459375n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 704088n,
+              "infinite": false,
+              "n": 7296875n,
+              "s": 1n,
+            },
+          ],
+          Array [
+            DeciNumber {
+              "d": 32131n,
+              "infinite": false,
+              "n": 437500n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 12573n,
+              "infinite": false,
+              "n": 87500n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1397n,
+              "infinite": false,
+              "n": 15625n,
+              "s": 1n,
+            },
+          ],
+          Array [
+            DeciNumber {
+              "d": 289179n,
+              "infinite": false,
+              "n": 4250000n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 113157n,
+              "infinite": false,
+              "n": 850000n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 88011n,
+              "infinite": false,
+              "n": 1062500n,
+              "s": 1n,
+            },
+          ],
+          Array [
+            DeciNumber {
+              "d": 96393n,
+              "infinite": false,
+              "n": 1531250n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 37719n,
+              "infinite": false,
+              "n": 306250n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 8382n,
+              "infinite": false,
+              "n": 109375n,
+              "s": 1n,
+            },
+          ],
+        ],
+      }
+    `);
   });
 });

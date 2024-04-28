@@ -52,7 +52,7 @@ const unbalancedFunctor =
   };
 
 const balancedEval =
-  (primitiveEval: BinopPrimitiveEval): Evaluator =>
+  (primitiveEval: BinopPrimitiveEval, fName: string): Evaluator =>
   async ([a, b], [aType, bType]) => {
     // here the first arg is a column and the second is a number
     const colA = Value.getColumnLike(a);
@@ -68,12 +68,16 @@ const balancedEval =
     return new Value.FMappedColumn(
       zipped,
       serializedResultType,
-      async ([aValue, bValue]) => primitiveEval(aValue, bValue, types)
+      async ([aValue, bValue]) => primitiveEval(aValue, bValue, types),
+      `balancedEval<${fName}(${[aType, bType]
+        .map(serializeType)
+        .map((t) => t.kind)
+        .join(', ')})>`
     );
   };
 
 const unbalancedEval =
-  (primitiveEval: BinopPrimitiveEval): Evaluator =>
+  (primitiveEval: BinopPrimitiveEval, fName: string): Evaluator =>
   async ([a, b], [aType, bType]) => {
     // here the first arg is a column and the second is a number
     const colA = Value.getColumnLike(a);
@@ -83,16 +87,23 @@ const unbalancedEval =
     return new Value.FMappedColumn(
       getResultGenerator(await colA.getData()),
       serializedResultType,
-      async (value) => primitiveEval(value, bValue, types)
+      async (value) => primitiveEval(value, bValue, types),
+      `unbalancedEval<${fName}(${[aType, bType]
+        .map(serializeType)
+        .map((t) => t.kind)
+        .join(', ')})>`
     );
   };
 
-export const binopBuiltin = ({
-  primitiveFunctor,
-  primitiveReverseFunctor,
-  primitiveEval,
-  primitiveReverseEval,
-}: BinopNumericBuiltinProps): FullBuiltinSpec[] => {
+export const binopBuiltin = (
+  fName: string,
+  {
+    primitiveFunctor,
+    primitiveReverseFunctor,
+    primitiveEval,
+    primitiveReverseEval,
+  }: BinopNumericBuiltinProps
+): FullBuiltinSpec[] => {
   const applyValues = async (
     [n1, n2]: Value.Value[],
     types: Type[]
@@ -107,21 +118,21 @@ export const binopBuiltin = ({
       argCount: 2,
       argCardinalities: [[2, 2]],
       functor: balancedFunctor(primitiveFunctor),
-      fnValues: balancedEval(primitiveEval),
+      fnValues: balancedEval(primitiveEval, fName),
     },
     {
       // op(column<T>, T) -> column<T>
       argCount: 2,
       argCardinalities: [[2, 1]],
       functor: unbalancedFunctor(primitiveFunctor),
-      fnValues: unbalancedEval(primitiveEval),
+      fnValues: unbalancedEval(primitiveEval, fName),
     },
     {
       // op(T, column<T>) -> column<T>
       argCount: 2,
       argCardinalities: [[1, 2]],
       functor: reverseFunctor(unbalancedFunctor(primitiveReverseFunctor)),
-      fnValues: reverseEvaluator(unbalancedEval(primitiveReverseEval)),
+      fnValues: reverseEvaluator(unbalancedEval(primitiveReverseEval, fName)),
     },
     {
       // op(T, T) -> T

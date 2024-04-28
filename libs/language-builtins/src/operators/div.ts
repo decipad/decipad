@@ -15,7 +15,7 @@ const divFunctor: Functor = async ([a, b]) =>
 export const div = overloadBuiltin(
   '/',
   2,
-  binopBuiltin({
+  binopBuiltin('/', {
     primitiveEval: (n1, n2) => coherceToFraction(n1).div(coherceToFraction(n2)),
     primitiveReverseEval: (n1, n2) =>
       coherceToFraction(n2).div(coherceToFraction(n1)),

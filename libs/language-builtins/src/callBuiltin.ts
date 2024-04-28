@@ -14,7 +14,10 @@ import {
 import { getOperatorByName } from './operators';
 import { type FullBuiltinSpec } from './interfaces';
 import { type BuiltinContextUtils, type CallBuiltin } from './types';
-import { arrayOfOnes } from '../../language-types/src/Dimension/cardinality';
+import {
+  arrayOfOnes,
+  getCardinality,
+} from '../../language-types/src/Dimension/cardinality';
 
 async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   // console.log(
@@ -70,7 +73,6 @@ async function callBuiltinAfterAutoconvert(
   argNodes: AST.Expression[]
 ): Promise<Value.Value> {
   if (builtin.fnValuesNoAutomap) {
-    console.log('fnValuesNoAutomap');
     return builtin.fnValuesNoAutomap(args, argTypes, context, argNodes);
   }
 
@@ -86,7 +88,6 @@ async function callBuiltinAfterAutoconvert(
       'panic: isReducer used in a function with multiple arguments'
     );
 
-    console.log('callBuiltinAfterAutoconvert: will automapValuesForReducer');
     return Dimension.automapValuesForReducer(
       onlyArgType,
       onlyArg,
@@ -95,7 +96,6 @@ async function callBuiltinAfterAutoconvert(
     );
   }
 
-  console.log('callBuiltinAfterAutoconvert: will call automapValues', args);
   const autoMappedResult = await Dimension.automapValues(
     context,
     argTypes,
@@ -140,7 +140,6 @@ export const callBuiltin: CallBuiltin = async (
   argNodes,
   _op: FullBuiltinSpec | undefined = getOperatorByName(funcName) ?? undefined
 ) => {
-  console.log('callBuiltin', argsBeforeConvert);
   const op = getDefined(_op, `panic: builtin not found: ${funcName}`);
 
   let stage = 0;
@@ -161,7 +160,6 @@ export const callBuiltin: CallBuiltin = async (
       args = await maybeFixArgs(args, argTypes);
     }
 
-    console.log(`callBuiltin: will call Builtin for "${funcName}"`, args);
     stage += 1;
     const resultBeforeConvertingBack = await callBuiltinAfterAutoconvert(
       ctx,
@@ -177,7 +175,8 @@ export const callBuiltin: CallBuiltin = async (
           ctx,
           resultBeforeConvertingBack,
           returnType,
-          op.argCardinalities ?? [arrayOfOnes(argTypes.length)]
+          funcName,
+          [[getCardinality(returnType)]]
         )
       : resultBeforeConvertingBack;
   } catch (err) {

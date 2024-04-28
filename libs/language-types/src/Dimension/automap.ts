@@ -2,7 +2,7 @@ import { map } from '@decipad/generator-utils';
 import { getDefined, type PromiseOrType } from '@decipad/utils';
 import type { ContextUtils } from '../ContextUtils';
 import type { Type } from '../Type';
-import { buildType as t } from '../Type';
+import { serializeType, buildType as t } from '../Type';
 import {
   arrayOfOnes,
   findFirstInValidCardinality,
@@ -138,12 +138,6 @@ export const automapValues = async (
     availableCardinalities
   );
 
-  console.log(
-    'automapValues: matchedCardinality',
-    argValues,
-    matchedCardinality
-  );
-
   if (!matchedCardinality) {
     throw new Error('panic: one or more cardinalities are too low');
   }
@@ -206,7 +200,6 @@ export const automapValuesForReducer = async (
     utils: ContextUtils
   ) => PromiseOrType<Value>
 ): Promise<Value> => {
-  console.log('automapValuesForReducer');
   const matchedCardinality = findFirstValidCardinality([argType], [[2]]);
   if (!matchedCardinality) {
     throw new Error('panic: cardinality is too low');
@@ -230,6 +223,6 @@ export const automapValuesForReducer = async (
           mapFn
         );
       });
-    });
+    }, `automapValuesForReducer<${serializeType(argType).kind}>`);
   }
 };

@@ -55,8 +55,11 @@ export class Column implements ColumnLikeValue {
     return new Column(values, defaultValue);
   }
 
-  static fromGenerator(gen: ValueGeneratorFunction): ColumnLikeValue {
-    return GeneratorColumn.fromGenerator(gen);
+  static fromGenerator(
+    gen: ValueGeneratorFunction,
+    desc = `Column.fromGenerator(${gen.name})`
+  ): ColumnLikeValue {
+    return GeneratorColumn.fromGenerator(gen, desc);
   }
 
   values(start = 0, end = Infinity) {

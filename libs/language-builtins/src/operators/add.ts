@@ -28,7 +28,7 @@ export const add: FullBuiltinSpec = overloadBuiltin(
   '+',
   2,
   [
-    ...binopBuiltin({
+    ...binopBuiltin('+', {
       primitiveFunctor: binopFunctor,
       primitiveReverseFunctor: binopFunctor,
       primitiveEval: addPrimitive,

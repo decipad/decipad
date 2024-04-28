@@ -45,7 +45,10 @@ export class MappedColumn
     map: number[]
   ): MappedColumn {
     return new MappedColumn(
-      Column.fromGenerator(columnValueToValueGeneratorFunction(column)),
+      Column.fromGenerator(
+        columnValueToValueGeneratorFunction(column),
+        `MappedColumn`
+      ),
       map
     );
   }

@@ -5,6 +5,7 @@ import {
   fromGeneratorPromise,
   memoizing,
   slice,
+  trace,
 } from '@decipad/generator-utils';
 import type { OneResult } from '../Result';
 import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
@@ -22,9 +23,11 @@ export class GeneratorColumn implements ColumnLikeValue {
   private gen: PromiseOrType<ValueGeneratorFunction>;
   private memo: undefined | Array<Value>;
   private partialMemo: undefined | boolean;
+  private desc: string;
 
-  constructor(gen: PromiseOrType<ValueGeneratorFunction>) {
+  constructor(gen: PromiseOrType<ValueGeneratorFunction>, desc: string) {
     this.gen = gen;
+    this.desc = desc;
   }
   indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;
   async dimensions(): Promise<Dimension[]> {
@@ -67,25 +70,29 @@ export class GeneratorColumn implements ColumnLikeValue {
       this.memo != null &&
       (end < this.memo.length || !getDefined(this.partialMemo))
     ) {
-      return slice(from(this.memo), start, end);
+      return trace(slice(from(this.memo), start, end), this.desc);
     }
-    return slice(
-      memoizing(
-        (await this.gen)(),
-        (all, partial) => {
-          this.memo = all;
-          this.partialMemo = partial;
-        },
-        MAX_GENERATOR_MEMO_ELEMENTS
+    return trace(
+      slice(
+        memoizing(
+          (await this.gen)(),
+          (all, partial) => {
+            this.memo = all;
+            this.partialMemo = partial;
+          },
+          MAX_GENERATOR_MEMO_ELEMENTS
+        ),
+        start,
+        end
       ),
-      start,
-      end
+      this.desc
     );
   }
 
   static fromGenerator(
-    gen: (start?: number, end?: number) => AsyncGenerator<Value>
+    gen: (start?: number, end?: number) => AsyncGenerator<Value>,
+    desc: string
   ) {
-    return new GeneratorColumn(gen);
+    return new GeneratorColumn(gen, desc);
   }
 }

@@ -21,7 +21,7 @@ const multFunctor: Functor = async ([a, b]) =>
 export const mult = overloadBuiltin(
   '*',
   2,
-  binopBuiltin({
+  binopBuiltin('*', {
     primitiveEval: multEval,
     primitiveReverseEval: multEval,
     primitiveFunctor: multFunctor,
