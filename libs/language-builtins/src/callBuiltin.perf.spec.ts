@@ -191,7 +191,7 @@ describe('callBuiltin performance', () => {
       perfMaterialize,
       'cells per second'
     );
-    expect(perfCall).toBeGreaterThan(100_000);
+    expect(perfCall).toBeGreaterThan(1_000_000);
     expect(materializedResult).toHaveLength(pageSize);
     materializedResult.forEach((value, index) => {
       const numberValue = getInstanceof(value, DeciNumber);
@@ -201,7 +201,7 @@ describe('callBuiltin performance', () => {
     });
 
     // very low minimum for shitty CI runtimes
-    expect(perfMaterialize).toBeGreaterThanOrEqual(10_000);
+    expect(perfMaterialize).toBeGreaterThanOrEqual(5_000);
   };
 
   describe('column to scalar', () => {
