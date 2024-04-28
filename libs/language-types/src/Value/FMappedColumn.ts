@@ -15,11 +15,15 @@ import type { Dimension } from '../Dimension';
 import { lowLevelGet } from './lowLevelGet';
 import type { PromiseOrType } from '@decipad/utils';
 import { getDefined } from '@decipad/utils';
-import { resultToValue } from '../utils';
+import { getResultGenerator, resultToValue } from '../utils';
 import type { SerializedType } from '../SerializedType';
 import { buildResult } from '../utils/buildResult';
+import type { LowLevelMinimalTensor } from './LowLevelMinimalTensor';
+import { lowLowLevelGet } from './lowLowLevelGet';
 
 const MAX_GENERATOR_MEMO_ELEMENTS = 10_000;
+
+type TFMappedColumn = ColumnLikeValue & LowLevelMinimalTensor;
 
 type MapFunction<T = OneResult> = (
   value: T,
@@ -27,7 +31,7 @@ type MapFunction<T = OneResult> = (
   previous?: T
 ) => PromiseOrType<OneResult>;
 
-export class FMappedColumn<T = OneResult> implements ColumnLikeValue {
+export class FMappedColumn<T = OneResult> implements TFMappedColumn {
   private gen: PromiseOrType<GenericResultGenerator<T>>;
   private map: MapFunction<T>;
   private type: SerializedType;
@@ -64,6 +68,16 @@ export class FMappedColumn<T = OneResult> implements ColumnLikeValue {
     const gen = await this.gen;
     return (start = 0, end = Infinity) =>
       trace(map(gen(start, end), this.map), this.desc);
+  }
+
+  private async at(index: number): Promise<OneResult | undefined> {
+    return firstOrUndefined(
+      getResultGenerator(await this.getData())(index, index + 1)
+    );
+  }
+
+  async lowLowLevelGet(...keys: number[]) {
+    return lowLowLevelGet(await this.at(keys[0]), keys.slice(1));
   }
 
   async lowLevelGet(...keys: number[]) {

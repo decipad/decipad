@@ -1,16 +1,18 @@
 import { getDefined } from '@decipad/utils';
-import { isColumnLike } from './ColumnLike';
 import type { OneResult } from '../Result';
-import { isLowLevelMinimalTensor } from '../utils/isLowLevelMinimalTensor';
+import { isResultGenerator } from '../utils';
+import { firstOrUndefined } from '@decipad/generator-utils';
 
 export async function lowLowLevelGet(
   valueHere: OneResult | undefined,
   keys: number[]
 ): Promise<OneResult> {
-  if (isColumnLike(valueHere)) {
-    return isLowLevelMinimalTensor(valueHere)
-      ? valueHere.lowLowLevelGet(...keys)
-      : (await valueHere.lowLevelGet(...keys)).getData();
+  if (isResultGenerator(valueHere)) {
+    const [index, ...rest] = keys;
+    return lowLowLevelGet(
+      await firstOrUndefined(await valueHere(index, index + 1)),
+      rest
+    );
   } else if (keys.length) {
     throw new Error('panic: lowLevelGet called with too many coordinates');
   } else {

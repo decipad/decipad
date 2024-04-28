@@ -16,10 +16,15 @@ import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 import { lowLevelGet } from './lowLevelGet';
 import type { PromiseOrType } from '@decipad/utils';
 import { getDefined } from '@decipad/utils';
+import type { LowLevelMinimalTensor } from './LowLevelMinimalTensor';
+import { getResultGenerator } from '../utils/getResultGenerator';
+import { lowLowLevelGet } from './lowLowLevelGet';
+
+type TGeneratorColumn = ColumnLikeValue & LowLevelMinimalTensor;
 
 const MAX_GENERATOR_MEMO_ELEMENTS = 10_000;
 
-export class GeneratorColumn implements ColumnLikeValue {
+export class GeneratorColumn implements TGeneratorColumn {
   private gen: PromiseOrType<ValueGeneratorFunction>;
   private memo: undefined | Array<Value>;
   private partialMemo: undefined | boolean;
@@ -45,6 +50,16 @@ export class GeneratorColumn implements ColumnLikeValue {
 
   async getData(): Promise<OneResult> {
     return columnValueToResultValue(this);
+  }
+
+  private async at(index: number): Promise<OneResult | undefined> {
+    return firstOrUndefined(
+      getResultGenerator(await this.getData())(index, index + 1)
+    );
+  }
+
+  async lowLowLevelGet(...keys: number[]) {
+    return lowLowLevelGet(await this.at(keys[0]), keys.slice(1));
   }
 
   async lowLevelGet(...keys: number[]) {

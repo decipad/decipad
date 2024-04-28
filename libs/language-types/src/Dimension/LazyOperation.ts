@@ -16,6 +16,8 @@ export type HypercubeArgLoose = [
   dimensionLike: DimensionId[] | Type
 ];
 
+type TLazyOperation = MinimalTensor;
+
 /**
  * Represents an operation and X amount of arguments. It's used to represent
  * operations without using RAM to represent results.
@@ -23,7 +25,7 @@ export type HypercubeArgLoose = [
  * Instead, getData() is used to materialize the data.
  */
 const LazyOperation = implementColumnLike(
-  class LazyOperation implements MinimalTensor {
+  class LazyOperation implements TLazyOperation {
     readonly op: OperationFunction;
     readonly args: HypercubeArg[];
 
