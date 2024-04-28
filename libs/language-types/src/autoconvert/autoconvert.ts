@@ -10,7 +10,7 @@ import type { ContextUtils } from '../ContextUtils';
 import type { Value } from '../Value';
 import { FMappedColumn, NumberValue } from '../Value';
 import { serializeType, type Type } from '../Type';
-import { automapValues, getCardinality } from '../Dimension';
+import { automapValues } from '../Dimension';
 import { isColumnLike } from '@decipad/column';
 import { getResultGenerator } from '../utils';
 import stringify from 'json-stringify-safe';
@@ -22,7 +22,7 @@ async function autoconvertArgument(
   value: Value,
   type: Type
 ): Promise<[Type, Value]> {
-  const typeLowestDims = await type.reduced();
+  const typeLowestDims = await type.reducedToLowest();
   const serializedTypeLowestDims = serializeType(typeLowestDims);
   const { unit: typeLowestDimsUnit } = typeLowestDims;
   if (typeLowestDimsUnit) {
@@ -42,9 +42,10 @@ async function autoconvertArgument(
         } else if (value instanceof NumberValue) {
           return NumberValue.fromValue(expander(value.value));
         }
-        return value;
+        throw new Error('panic: unreachable');
+        // return value;
       },
-      [[getCardinality(type)]]
+      [[1]]
     );
     return [type, expandedValues];
   }
@@ -124,7 +125,7 @@ export async function autoconvertResult(
   type: Type,
   fName: string
 ): Promise<Value> {
-  const typeLowestDims = await type.reduced();
+  const typeLowestDims = await type.reducedToLowest();
   if (typeLowestDims.unit) {
     const [, contractor] = contractUnits(getDefined(typeLowestDims.unit));
     return automapValues(
@@ -144,9 +145,9 @@ export async function autoconvertResult(
         } else if (value instanceof NumberValue) {
           return NumberValue.fromValue(contractor(value.value));
         }
-        return value;
+        throw new Error('panic: unreachable');
       },
-      [[getCardinality(type)]]
+      [[1]]
     );
   }
   return value;
