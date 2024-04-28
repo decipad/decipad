@@ -10,7 +10,7 @@ import type { ContextUtils } from '../ContextUtils';
 import type { Value } from '../Value';
 import { FMappedColumn, NumberValue } from '../Value';
 import { serializeType, type Type } from '../Type';
-import { arrayOfOnes, automapValues } from '../Dimension';
+import { automapValues, getCardinality } from '../Dimension';
 import { isColumnLike } from '@decipad/column';
 import { getResultGenerator } from '../utils';
 import stringify from 'json-stringify-safe';
@@ -20,8 +20,7 @@ type TypeAndValue = [Type, Value];
 async function autoconvertArgument(
   ctx: ContextUtils,
   value: Value,
-  type: Type,
-  availableCardinalities: number[][]
+  type: Type
 ): Promise<[Type, Value]> {
   const typeLowestDims = await type.reduced();
   const serializedTypeLowestDims = serializeType(typeLowestDims);
@@ -45,7 +44,7 @@ async function autoconvertArgument(
         }
         return value;
       },
-      availableCardinalities
+      [[getCardinality(type)]]
     );
     return [type, expandedValues];
   }
@@ -123,8 +122,7 @@ export async function autoconvertResult(
   ctx: ContextUtils,
   value: Value,
   type: Type,
-  fName: string,
-  availableCardinalities: number[][] = [arrayOfOnes(1)]
+  fName: string
 ): Promise<Value> {
   const typeLowestDims = await type.reduced();
   if (typeLowestDims.unit) {
@@ -148,7 +146,7 @@ export async function autoconvertResult(
         }
         return value;
       },
-      availableCardinalities
+      [[getCardinality(type)]]
     );
   }
   return value;
@@ -157,17 +155,11 @@ export async function autoconvertResult(
 export async function autoconvertArguments(
   ctx: ContextUtils,
   values: Value[],
-  types: Type[],
-  availableCardinalities: number[][] = [arrayOfOnes(values.length)]
+  types: Type[]
 ): Promise<Value[]> {
   const autoConverted = await Promise.all(
-    zip(values, types).map(async ([value, type], index) =>
-      autoconvertArgument(
-        ctx,
-        value,
-        type,
-        availableCardinalities.map((cardinality) => [cardinality[index]])
-      )
+    zip(values, types).map(async ([value, type]) =>
+      autoconvertArgument(ctx, value, type)
     )
   );
 

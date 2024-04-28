@@ -14,10 +14,6 @@ import {
 import { getOperatorByName } from './operators';
 import { type FullBuiltinSpec } from './interfaces';
 import { type BuiltinContextUtils, type CallBuiltin } from './types';
-import {
-  arrayOfOnes,
-  getCardinality,
-} from '../../language-types/src/Dimension/cardinality';
 
 async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   // console.log(
@@ -148,12 +144,7 @@ export const callBuiltin: CallBuiltin = async (
       !!op.autoConvertArgs ||
       (!op.noAutoconvert && (await shouldAutoconvert(argTypes)));
     let args = autoConvert
-      ? await autoconvertArguments(
-          ctx,
-          argsBeforeConvert,
-          argTypes,
-          op.argCardinalities ?? [arrayOfOnes(argTypes.length)]
-        )
+      ? await autoconvertArguments(ctx, argsBeforeConvert, argTypes)
       : argsBeforeConvert;
 
     if (op.absoluteNumberInput && !returnType.unit) {
@@ -171,13 +162,7 @@ export const callBuiltin: CallBuiltin = async (
 
     stage += 1;
     return autoConvert
-      ? autoconvertResult(
-          ctx,
-          resultBeforeConvertingBack,
-          returnType,
-          funcName,
-          [[getCardinality(returnType)]]
-        )
+      ? autoconvertResult(ctx, resultBeforeConvertingBack, returnType, funcName)
       : resultBeforeConvertingBack;
   } catch (err) {
     if (
