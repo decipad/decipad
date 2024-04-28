@@ -72,8 +72,6 @@ const internalCallBuiltinFunctor = async (
     op.argCardinalities
   );
 
-  // console.log('automapped result types', resultTypes);
-
   return resultTypes;
 };
 
@@ -123,7 +121,6 @@ export const callBuiltinFunctor: CallBuiltinFunctor = async (
   if (typeHasError(returnType)) {
     return enrichErrorType(funcName, argTypes, returnType);
   }
-  // console.log(`callBuiltinFunctor: result for "${funcName}"`, returnType);
   return returnType;
 };
 
