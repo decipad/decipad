@@ -1,6 +1,6 @@
 import { dequal } from '@decipad/utils';
 import type { Type } from '../Type/Type';
-import { uniq } from 'lodash';
+import uniq from 'lodash.uniq';
 
 export type IndexNames = (string | null)[];
 

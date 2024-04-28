@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { Type } from '@decipad/language-types';
 import { coherceToFraction } from '../utils/coherceToFraction';
 import { binopBuiltin } from '../utils/binopBuiltin';

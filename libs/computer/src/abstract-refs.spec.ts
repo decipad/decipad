@@ -535,7 +535,7 @@ describe('abstract refs', () => {
     `);
   });
 
-  it.only('over works', async () => {
+  it('over works', async () => {
     const computer = new Computer();
     const program = getIdentifiedBlocks(
       `Cars = {
