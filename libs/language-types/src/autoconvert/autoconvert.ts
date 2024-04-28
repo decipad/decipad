@@ -46,7 +46,7 @@ async function autoconvertArgument(
         throw new Error('panic: unreachable');
         // return value;
       },
-      [[2], [1]]
+      [[1]]
     );
     return [type, expandedValues];
   }
@@ -148,7 +148,7 @@ export async function autoconvertResult(
         }
         throw new Error('panic: unreachable');
       },
-      [[2], [1]]
+      [[1]]
     );
   }
   return value;

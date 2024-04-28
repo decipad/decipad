@@ -52,24 +52,36 @@ const unbalancedFunctor =
   };
 
 const balancedEval =
-  (primitiveEval: BinopPrimitiveEval, fName: string): Evaluator =>
-  async ([a, b], [aType, bType]) => {
+  (
+    fName: string,
+    primitiveEval: BinopPrimitiveEval,
+    primitiveFunctor: Functor
+  ): Evaluator =>
+  async ([a, b], types, utils, valueNodes) => {
     // here the first arg is a column and the second is a number
     const colA = Value.getColumnLike(a);
     const genA = getResultGenerator(await colA.getData());
     const colB = Value.getColumnLike(b);
     const genB = getResultGenerator(await colB.getData());
 
+    const resultType = await balancedFunctor(primitiveFunctor)(
+      types,
+      valueNodes,
+      utils
+    );
+
     const zipped = (start = 0, end = Infinity) =>
       zip(genA(start, end), genB(start, end));
 
-    const types = [await aType.reduced(), await bType.reduced()];
-    const serializedResultType = serializeType(bType);
+    const argTypes = await Promise.all(
+      types.map(async (type) => type.reduced())
+    );
+    const serializedResultType = serializeType(await resultType.reduced());
     return new Value.FMappedColumn(
       zipped,
       serializedResultType,
       async ([aValue, bValue]) => primitiveEval(aValue, bValue, types),
-      `balancedEval<${fName}(${[aType, bType]
+      `balancedEval<${fName}(${argTypes
         .map(serializeType)
         .map((t) => t.kind)
         .join(', ')})>`
@@ -118,7 +130,7 @@ export const binopBuiltin = (
       argCount: 2,
       argCardinalities: [[2, 2]],
       functor: balancedFunctor(primitiveFunctor),
-      fnValues: balancedEval(primitiveEval, fName),
+      fnValues: balancedEval(fName, primitiveEval, primitiveFunctor),
     },
     {
       // op(column<T>, T) -> column<T>
