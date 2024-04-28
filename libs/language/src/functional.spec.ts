@@ -1891,7 +1891,138 @@ describe('previous', () => {
 });
 
 describe('multi-dim ops', () => {
-  it('works with multi-dim ops', async () => {
+  it('works with multi-dim ops (1)', async () => {
+    const result = await runCode(`
+      Table = {
+        A = [1, 2, 3] bananas
+        B = [4, 5, 6] oranges
+      }
+      
+      Table.A / Table.B`);
+
+    expect(result).toMatchInlineSnapshot(`
+      Object {
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": Type {
+            "anythingness": false,
+            "atParentIndex": null,
+            "cellType": null,
+            "columnNames": null,
+            "columnTypes": null,
+            "date": null,
+            "delegatesIndexTo": undefined,
+            "errorCause": null,
+            "functionArgNames": undefined,
+            "functionBody": undefined,
+            "functionName": undefined,
+            "functionScopeDepth": undefined,
+            "functionness": false,
+            "indexName": null,
+            "indexedBy": "Table",
+            "node": null,
+            "nothingness": false,
+            "numberError": null,
+            "numberFormat": null,
+            "pending": false,
+            "rangeOf": null,
+            "rowCellNames": null,
+            "rowCellTypes": null,
+            "rowCount": undefined,
+            "rowIndexName": null,
+            "symbol": null,
+            "tree": undefined,
+            "type": "number",
+            "unit": Array [
+              Object {
+                "exp": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 1n,
+                  "s": 1n,
+                },
+                "known": false,
+                "multiplier": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 1n,
+                  "s": 1n,
+                },
+                "unit": "bananas",
+              },
+              Object {
+                "exp": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 1n,
+                  "s": -1n,
+                },
+                "known": false,
+                "multiplier": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 1n,
+                  "s": 1n,
+                },
+                "unit": "oranges",
+              },
+            ],
+            Symbol(immer-draftable): true,
+          },
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgNames": undefined,
+          "functionBody": undefined,
+          "functionName": undefined,
+          "functionScopeDepth": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": "Table",
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "tree": undefined,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": Array [
+          DeciNumber {
+            "d": 4n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 5n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 2n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
+        ],
+      }
+    `);
+  });
+
+  it('works with multi-dim ops (2)', async () => {
     const result = await runCode(`
       Cars = {
         Type = ["suv", "hybrid", "standard"],

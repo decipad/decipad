@@ -23,7 +23,6 @@ async function autoconvertArgument(
   type: Type
 ): Promise<[Type, Value]> {
   const typeLowestDims = await type.reducedToLowest();
-  const serializedTypeLowestDims = serializeType(typeLowestDims);
   const { unit: typeLowestDimsUnit } = typeLowestDims;
   if (typeLowestDimsUnit) {
     const [, expander] = expandUnits(typeLowestDimsUnit);
@@ -31,21 +30,23 @@ async function autoconvertArgument(
       ctx,
       [type],
       [value],
-      async ([value]) => {
+      async ([value], [type]) => {
         if (isColumnLike(value)) {
           return FMappedColumn.fromGeneratorAndType(
             getResultGenerator(await value.getData()),
-            serializedTypeLowestDims,
+            serializeType(await type.reduced()),
             async (value) => expander(getInstanceof(value, DeciNumber)),
             `autoconvertArgument<${stringify(serializeType(type))}>`
           );
         } else if (value instanceof NumberValue) {
-          return NumberValue.fromValue(expander(value.value));
+          const n = value.value;
+          const expanded = expander(n);
+          return NumberValue.fromValue(expanded);
         }
         throw new Error('panic: unreachable');
         // return value;
       },
-      [[1]]
+      [[2], [1]]
     );
     return [type, expandedValues];
   }
@@ -132,7 +133,7 @@ export async function autoconvertResult(
       ctx,
       [type],
       [value],
-      async ([value]) => {
+      async ([value], [type]) => {
         if (isColumnLike(value)) {
           return FMappedColumn.fromGeneratorAndType(
             getResultGenerator(await value.getData()),
@@ -147,7 +148,7 @@ export async function autoconvertResult(
         }
         throw new Error('panic: unreachable');
       },
-      [[1]]
+      [[2], [1]]
     );
   }
   return value;

@@ -14,9 +14,11 @@ import { groupTypesByDimension } from './groupTypesByDimension';
 import type { Value } from '../Value/Value';
 import { createLazyOperation } from './LazyOperation';
 import { getReductionPlan } from './getReductionPlan';
-import { getColumnLike } from '../Value/ColumnLike';
-import { Column } from '../Value';
+import { getColumnLike, isColumnLike } from '../Value/ColumnLike';
+import { Column, FMappedColumn } from '../Value';
 import { isPendingType } from '../Type/checks';
+import { getResultGenerator, resultToValue } from '..';
+import { buildResult } from '../utils/buildResult';
 
 // Minor hack: use the automaptypes function to retrieve the arg types
 // Better solution: Make Hypercube type-aware and pass the types from there.
@@ -80,15 +82,11 @@ export const automapTypes = async (
     // all cardinalities are the same
     // Expand dimensions by returning the union of all arguments' dims
     const linearTypedArgs = argTypes.map(linearizeType);
-    const correctlyDimensionedArgs = linearTypedArgs.map((types, typeIndex) => {
-      const targetDimension = matchedCardinality[typeIndex];
-      const targetDimensionIndex = types.length - targetDimension;
-      return types[targetDimensionIndex];
-    });
+    const scalarArgs = linearTypedArgs.map((types) => types[types.length - 1]);
 
     // pending is contagious
     {
-      const pending = correctlyDimensionedArgs.find(isPendingType);
+      const pending = scalarArgs.find(isPendingType);
       if (pending) {
         return pending;
       }
@@ -96,15 +94,12 @@ export const automapTypes = async (
 
     const allDimensions = groupTypesByDimension(
       ctx,
-      ...linearTypedArgs.map((item, typeIndex) => {
-        const targetDimension = matchedCardinality[typeIndex];
-        return item.slice(0, -targetDimension);
-      })
+      ...linearTypedArgs.map((item) => item.slice(0, -1))
     );
 
     const composedType = deLinearizeType([
       ...allDimensions.map((t) => t[0]),
-      await mapFn(correctlyDimensionedArgs),
+      await mapFn(scalarArgs),
     ]);
 
     return composedType;
@@ -160,6 +155,30 @@ export const automapValues = async (
       // Reduce nothing -- input dimensions are correct
       return mapFn(argValues, argTypes, ctx);
     } else {
+      const [argValue] = argValues;
+      if (argTypes.length === 1 && isColumnLike(argValue)) {
+        const [argType] = argTypes;
+        const reducedArgType = await argType.reduced();
+        const serializedReducedArgType = serializeType(reducedArgType);
+        return FMappedColumn.fromGeneratorAndType(
+          getResultGenerator(await argValue.getData()),
+          serializedReducedArgType,
+          async (value) =>
+            (
+              await automapValues(
+                ctx,
+                [reducedArgType],
+                [resultToValue(buildResult(serializedReducedArgType, value))],
+                mapFn
+              )
+            ).getData(),
+          `automapValues`
+        );
+      }
+      console.error(
+        'Operating upon multiple dimensional values is not supported yet',
+        argTypes
+      );
       throw new Error(
         'panic: Operating upon multiple dimensional values is not supported yet'
       );
