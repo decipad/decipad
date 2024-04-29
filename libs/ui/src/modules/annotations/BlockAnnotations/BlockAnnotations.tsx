@@ -43,7 +43,10 @@ export const BlockAnnotations = ({
   const notbeookId = useNotebookId();
 
   const [, deleteAnnotation] = useDeleteAnnotationMutation();
-  const containerRef = useActiveElement(() => setCollapsed(true));
+  const containerRef = useActiveElement(() => {
+    setCollapsed(true);
+    setShowNewAnnotation(false);
+  });
 
   const offset = useVerticalOffset(articleRef, blockRef);
 

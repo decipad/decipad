@@ -33,6 +33,7 @@ import {
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
   BlockAnnotations,
+  BlockCommentButton,
 } from '@decipad/ui';
 import { generateVarName, noop } from '@decipad/utils';
 import styled from '@emotion/styled';
@@ -337,7 +338,11 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           suppressContentEditableWarning
           annotationsHovered={blockHighlighted}
         >
-          <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
+          <BlockCommentButton canComment={true} onComment={handleAnnotation}>
+            <BlockErrorBoundary element={element}>
+              {children}
+            </BlockErrorBoundary>
+          </BlockCommentButton>
 
           {document.getElementById('annotations-container') &&
             createPortal(
@@ -386,9 +391,11 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           data-testid="draggable-block"
         >
           <BlockSelectable element={element}>
-            <BlockErrorBoundary element={element}>
-              {children}
-            </BlockErrorBoundary>
+            <BlockCommentButton canComment={true} onComment={handleAnnotation}>
+              <BlockErrorBoundary element={element}>
+                {children}
+              </BlockErrorBoundary>
+            </BlockCommentButton>
           </BlockSelectable>
         </DraggableBlockStyled>
 
