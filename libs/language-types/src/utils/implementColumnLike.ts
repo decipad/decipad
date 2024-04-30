@@ -7,6 +7,7 @@ import { createLazyAtIndex } from '../Value/LazyAtIndex';
 import type { OneResult } from '../Result';
 import { materialize } from './materialize';
 import { values } from './values';
+import { getDimensionLength } from './getDimensionLength';
 
 /**
  * Extend hypercube-like class `Cls` such that it implements the `ColumnLike` interface
@@ -23,7 +24,7 @@ export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
         (await this.dimensions())[0],
         'panic: getting row count from non-dimensional value'
       );
-      return firstDim.dimensionLength;
+      return getDimensionLength(firstDim.dimensionLength);
     }
 
     async atIndex(i: number): Promise<Value> {

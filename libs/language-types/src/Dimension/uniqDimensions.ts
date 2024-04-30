@@ -22,11 +22,15 @@ export const uniqDimensions = async (
         }
       }
     } catch (e) {
-      getInstanceof(e, Error).message += `: at ${stringify({
-        // eslint-disable-next-line no-await-in-loop
-        argDimensions: await arg.dimensions(),
-        argDimIds,
-      })}`;
+      try {
+        getInstanceof(e, Error).message += `: at ${stringify({
+          // eslint-disable-next-line no-await-in-loop
+          argDimensions: await arg.dimensions(),
+          argDimIds,
+        })}`;
+      } catch (e2) {
+        // ignore
+      }
       throw e;
     }
   }

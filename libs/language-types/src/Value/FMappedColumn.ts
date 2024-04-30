@@ -50,18 +50,13 @@ export class FMappedColumn<T = OneResult> implements TFMappedColumn {
     this.map = map;
     this.desc = desc;
   }
-  indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;
   async dimensions(): Promise<Dimension[]> {
     const contents = await firstOrUndefined((await this.gen)());
 
-    if (isColumnLike(contents)) {
-      return [
-        { dimensionLength: await this.rowCount() },
-        ...(await contents.dimensions()),
-      ];
-    } else {
-      return [{ dimensionLength: await this.rowCount() }];
-    }
+    return [
+      { dimensionLength: async () => this.rowCount() },
+      ...(isColumnLike(contents) ? await contents.dimensions() : []),
+    ];
   }
 
   async getData(): Promise<OneResult> {
@@ -90,7 +85,8 @@ export class FMappedColumn<T = OneResult> implements TFMappedColumn {
     }
     return firstOrUndefined(this.values(i, i + 1));
   }
-  async rowCount(): Promise<number> {
+
+  async rowCount() {
     return count(this.values());
   }
 

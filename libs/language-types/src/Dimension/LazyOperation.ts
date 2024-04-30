@@ -5,10 +5,10 @@ import { isColumnLike } from '../Value';
 import type { Type } from '../Type';
 import { implementColumnLike } from '../utils/implementColumnLike';
 import type { DimensionId, OperationFunction } from './types';
-import type { Dimension } from './Dimension';
 import { uniqDimensions } from './uniqDimensions';
-import { getHypercubeArg } from './getHypercubeArg';
+import type { Dimension } from './Dimension';
 import type { ContextUtils } from '../ContextUtils';
+import { getHypercubeArg } from './getHypercubeArg';
 
 export type HypercubeArg = [arg: Value, argDimensionIds: DimensionId[]];
 export type HypercubeArgLoose = [
@@ -28,24 +28,44 @@ const LazyOperation = implementColumnLike(
   class LazyOperation implements TLazyOperation {
     readonly op: OperationFunction;
     readonly args: HypercubeArg[];
+    private _uniqDimensions: [DimensionId[], Dimension[]] | undefined;
 
-    private _dimensions: Dimension[];
-    readonly dimensionIds: DimensionId[];
-
-    constructor(
-      op: OperationFunction,
-      args: HypercubeArg[],
-      dimensionIds: DimensionId[],
-      dimensions: Dimension[]
-    ) {
+    constructor(op: OperationFunction, args: HypercubeArg[]) {
       this.op = op;
       this.args = args;
-      this.dimensionIds = dimensionIds;
-      this._dimensions = dimensions;
+    }
+
+    async uniqDimensions(): Promise<[DimensionId[], Dimension[]]> {
+      if (!this._uniqDimensions) {
+        this._uniqDimensions = await uniqDimensions(this.args);
+      }
+
+      return this._uniqDimensions;
+    }
+
+    async dimensionIds(): Promise<DimensionId[]> {
+      return (await this.uniqDimensions())[0];
     }
 
     async dimensions() {
-      return Promise.resolve(this._dimensions);
+      const retDimensions: Dimension[] = [];
+      const seenDimensionIds = new Set<DimensionId>();
+
+      for (const [arg, argDimIds] of this.args) {
+        if (!isColumnLike(arg)) continue;
+
+        for (const [argDim, dimId] of zip(
+          // eslint-disable-next-line no-await-in-loop
+          await arg.dimensions(),
+          argDimIds
+        )) {
+          if (!seenDimensionIds.has(dimId)) {
+            retDimensions.push(argDim);
+          }
+        }
+      }
+
+      return retDimensions;
     }
 
     setDimensions() {
@@ -61,14 +81,16 @@ const LazyOperation = implementColumnLike(
         this.args.map(async ([arg, argDimIds]): Promise<Value> => {
           if (isColumnLike(arg)) {
             // Key indices match dimensions indices
-            const keysForThisArg = argDimIds.map((argDim) => {
-              const whichKey = this.dimensionIds.indexOf(argDim);
+            const keysForThisArg = await Promise.all(
+              argDimIds.map(async (argDim) => {
+                const whichKey = (await this.dimensionIds()).indexOf(argDim);
 
-              return getDefined(
-                keys[whichKey],
-                'index out of bounds in core lazy operation'
-              );
-            });
+                return getDefined(
+                  keys[whichKey],
+                  'index out of bounds in core lazy operation'
+                );
+              })
+            );
 
             return arg.lowLevelGet(...keysForThisArg);
           } else {
@@ -91,9 +113,7 @@ export const createLazyOperationBase = async (
   op: OperationFunction,
   args: HypercubeArg[]
 ): Promise<Value> => {
-  const [dimensionIds, dimensions] = await uniqDimensions(args);
-
-  const lazyOperation = new LazyOperation(op, args, dimensionIds, dimensions);
+  const lazyOperation = new LazyOperation(op, args);
   const dimensionCount = (await lazyOperation.dimensions()).length;
   if (dimensionCount > 0) {
     return lazyOperation;

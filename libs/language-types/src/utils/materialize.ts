@@ -1,10 +1,11 @@
-import { empty, from } from '@decipad/generator-utils';
+import { empty } from '@decipad/generator-utils';
 import type { PromiseOrType } from '@decipad/utils';
 import { materializeOneResult } from './materializeOneResult';
 import type { Dimension } from '../Dimension';
 import type { MinimalTensor } from '../Value/MinimalTensor';
 import type { OneResult } from '../Result';
 import { isLowLevelMinimalTensor } from './isLowLevelMinimalTensor';
+import { getDimensionLength } from './getDimensionLength';
 
 const recurse = async (
   dims: Dimension[],
@@ -15,23 +16,17 @@ const recurse = async (
   const currentCoordinates = [..._currentCoordinates];
   if (dims.length > 0) {
     const [firstDim, ...restDims] = dims;
-    return (start = 0, end = Infinity) => {
-      return from(
-        Promise.all(
-          Array.from(
-            { length: Math.min(firstDim.dimensionLength, end) - start },
-            async (_, i) => {
-              currentCoordinates[currentDepth] = i + start;
-              return recurse(
-                restDims,
-                currentDepth + 1,
-                currentCoordinates,
-                hc
-              );
-            }
-          )
-        )
-      );
+    return async function* materializeGen(
+      start = 0,
+      _end = Infinity
+    ): AsyncGenerator<OneResult> {
+      const end =
+        Math.min(await getDimensionLength(firstDim.dimensionLength), _end) -
+        start;
+      for (let i = start; i < end; i++) {
+        currentCoordinates[currentDepth] = i + start;
+        yield recurse(restDims, currentDepth + 1, currentCoordinates, hc);
+      }
     };
   } else {
     return materializeOneResult(

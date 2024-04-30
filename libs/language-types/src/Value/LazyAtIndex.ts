@@ -6,6 +6,7 @@ import type { Value } from './Value';
 import type { OneResult } from '../Result';
 import type { LowLevelMinimalTensor } from './LowLevelMinimalTensor';
 import { isLowLevelMinimalTensor } from '../utils/isLowLevelMinimalTensor';
+import { getDimensionLength } from '../utils/getDimensionLength';
 
 type TLazyAtIndex = ColumnLikeValue & LowLevelMinimalTensor;
 
@@ -55,7 +56,7 @@ class LazyAtIndex implements TLazyAtIndex {
       (await this.dimensions())[0],
       'panic: getting row count from non-dimensional value'
     );
-    return firstDim.dimensionLength;
+    return getDimensionLength(firstDim.dimensionLength);
   }
 
   async atIndex(i: number): Promise<Value> {
