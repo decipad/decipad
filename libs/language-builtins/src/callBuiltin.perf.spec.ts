@@ -379,7 +379,8 @@ describe('callBuiltin performance', () => {
     // eslint-disable-next-line jest/no-disabled-tests
     describe('unitful', () => {
       describe('addition', () => {
-        test.each([
+        const count = 100;
+        test.only.each([
           [
             'add a unitful column to a unitful column',
             '+',

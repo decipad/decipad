@@ -23,14 +23,10 @@ export class Column implements ColumnLikeValue {
   async dimensions() {
     const contents = this._values[0];
 
-    if (isColumnLike(contents)) {
-      return [
-        { dimensionLength: await this.rowCount() },
-        ...(await contents.dimensions()),
-      ];
-    } else {
-      return [{ dimensionLength: await this.rowCount() }];
-    }
+    return [
+      { dimensionLength: async () => this.rowCount() },
+      ...(isColumnLike(contents) ? await contents.dimensions() : []),
+    ];
   }
 
   async lowLevelGet(...keys: number[]) {

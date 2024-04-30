@@ -34,18 +34,14 @@ export class GeneratorColumn implements TGeneratorColumn {
     this.gen = gen;
     this.desc = desc;
   }
-  indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;
+
   async dimensions(): Promise<Dimension[]> {
     const contents = await firstOrUndefined((await this.gen)());
 
-    if (isColumnLike(contents)) {
-      return [
-        { dimensionLength: await this.rowCount() },
-        ...(await contents.dimensions()),
-      ];
-    } else {
-      return [{ dimensionLength: await this.rowCount() }];
-    }
+    return [
+      { dimensionLength: await this.rowCount() },
+      ...(isColumnLike(contents) ? await contents.dimensions() : []),
+    ];
   }
 
   async getData(): Promise<OneResult> {

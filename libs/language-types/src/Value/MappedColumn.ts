@@ -30,14 +30,10 @@ export class MappedColumn
   async dimensions() {
     const contents = first(this.values());
 
-    if (isColumnLike(contents)) {
-      return [
-        { dimensionLength: await this.rowCount() },
-        ...(await contents.dimensions()),
-      ];
-    } else {
-      return [{ dimensionLength: await this.rowCount() }];
-    }
+    return [
+      { dimensionLength: async () => this.rowCount() },
+      ...(isColumnLike(contents) ? await contents.dimensions() : []),
+    ];
   }
 
   static fromColumnValueAndMap(
