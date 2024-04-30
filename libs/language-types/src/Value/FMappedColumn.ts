@@ -4,6 +4,7 @@ import {
   from,
   fromGeneratorPromise,
   map,
+  memoizing,
   slice,
   trace,
 } from '@decipad/generator-utils';
@@ -27,6 +28,8 @@ type MapFunction<T = OneResult> = (
   index: number,
   previous?: T
 ) => PromiseOrType<OneResult>;
+
+const MAX_GENERATOR_MEMO_ELEMENTS = Infinity;
 
 export class FMappedColumn<T = OneResult> implements TFMappedColumn {
   private gen: PromiseOrType<GenericResultGenerator<T>>;
@@ -105,10 +108,23 @@ export class FMappedColumn<T = OneResult> implements TFMappedColumn {
       return trace(slice(from(this.memo), start, end), this.desc);
     }
     return trace(
-      map((await this.gen)(start, end), async (r, i, previous) =>
-        resultToValue(buildResult(this.type, await this.map(r, i, previous)))
+      slice(
+        memoizing(
+          map((await this.gen)(), async (r, i, previous) =>
+            resultToValue(
+              buildResult(this.type, await this.map(r, i, previous))
+            )
+          ),
+          (all, partial) => {
+            this.memo = all;
+            this.partialMemo = partial;
+          },
+          MAX_GENERATOR_MEMO_ELEMENTS
+        ),
+        start,
+        end
       ),
-      'FmappedResult.asyncValues'
+      this.desc
     );
   }
 

@@ -3,6 +3,7 @@ import {
   firstOrUndefined,
   from,
   fromGeneratorPromise,
+  memoizing,
   slice,
   trace,
 } from '@decipad/generator-utils';
@@ -20,6 +21,8 @@ import { getResultGenerator } from '../utils/getResultGenerator';
 import { lowLowLevelGet } from './lowLowLevelGet';
 
 type TGeneratorColumn = ColumnLikeValue & LowLevelMinimalTensor;
+
+const MAX_GENERATOR_MEMO_ELEMENTS = Infinity;
 
 export class GeneratorColumn implements TGeneratorColumn {
   private gen: PromiseOrType<ValueGeneratorFunction>;
@@ -80,7 +83,21 @@ export class GeneratorColumn implements TGeneratorColumn {
     ) {
       return trace(slice(from(this.memo), start, end), this.desc);
     }
-    return trace((await this.gen)(start, end), this.desc);
+    return trace(
+      slice(
+        memoizing(
+          (await this.gen)(),
+          (all, partial) => {
+            this.memo = all;
+            this.partialMemo = partial;
+          },
+          MAX_GENERATOR_MEMO_ELEMENTS
+        ),
+        start,
+        end
+      ),
+      this.desc
+    );
   }
 
   static fromGenerator(

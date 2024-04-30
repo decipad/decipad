@@ -5,6 +5,7 @@ import {
   from,
   fromGeneratorPromise,
   map,
+  memoizing,
   slice,
   trace,
 } from '@decipad/generator-utils';
@@ -22,6 +23,8 @@ import type { LowLevelMinimalTensor } from './LowLevelMinimalTensor';
 import { lowLowLevelGet } from './lowLowLevelGet';
 
 type TLeanColumn = ColumnLikeValue & LowLevelMinimalTensor;
+
+const MAX_GENERATOR_MEMO_ELEMENTS = Infinity;
 
 export class LeanColumn implements TLeanColumn {
   private gen: PromiseOrType<ResultGenerator>;
@@ -44,11 +47,11 @@ export class LeanColumn implements TLeanColumn {
 
     if (isColumnLike(contents)) {
       return [
-        { dimensionLength: async () => this.rowCount() },
+        { dimensionLength: await this.rowCount() },
         ...(await contents.dimensions()),
       ];
     } else {
-      return [{ dimensionLength: async () => this.rowCount() }];
+      return [{ dimensionLength: await this.rowCount() }];
     }
   }
 
@@ -94,8 +97,19 @@ export class LeanColumn implements TLeanColumn {
       return trace(slice(from(this.memo), start, end), this.desc);
     }
     return trace(
-      map((await this.gen)(start, end), (r) =>
-        resultToValue(buildResult(this.type, r))
+      slice(
+        memoizing(
+          map((await this.gen)(), (r) =>
+            resultToValue(buildResult(this.type, r))
+          ),
+          (all, partial) => {
+            this.memo = all;
+            this.partialMemo = partial;
+          },
+          MAX_GENERATOR_MEMO_ELEMENTS
+        ),
+        start,
+        end
       ),
       this.desc
     );
