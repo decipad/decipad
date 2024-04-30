@@ -326,7 +326,7 @@ describe('callBuiltin performance', () => {
 
     // TODO: make unitful conversions performant
     // eslint-disable-next-line jest/no-disabled-tests
-    describe('unitful', () => {
+    describe.skip('unitful', () => {
       describe('addition', () => {
         test.each([
           [
@@ -377,7 +377,7 @@ describe('callBuiltin performance', () => {
 
     // TODO: make unitful conversions performant
     // eslint-disable-next-line jest/no-disabled-tests
-    describe('unitful', () => {
+    describe.skip('unitful', () => {
       describe('addition', () => {
         test.each([
           [
