@@ -13,7 +13,6 @@ const recurse = async (
   _currentCoordinates: number[],
   hc: MinimalTensor
 ): Promise<OneResult> => {
-  const currentCoordinates = [..._currentCoordinates];
   if (dims.length > 0) {
     const [firstDim, ...restDims] = dims;
     return async function* materializeGen(
@@ -24,6 +23,7 @@ const recurse = async (
         Math.min(await getDimensionLength(firstDim.dimensionLength), _end) -
         start;
       for (let i = start; i < end; i++) {
+        const currentCoordinates = [..._currentCoordinates];
         currentCoordinates[currentDepth] = i + start;
         yield recurse(restDims, currentDepth + 1, currentCoordinates, hc);
       }
@@ -31,8 +31,8 @@ const recurse = async (
   } else {
     return materializeOneResult(
       isLowLevelMinimalTensor(hc)
-        ? hc.lowLowLevelGet(...currentCoordinates)
-        : (await hc.lowLevelGet(...currentCoordinates)).getData()
+        ? hc.lowLowLevelGet(..._currentCoordinates)
+        : (await hc.lowLevelGet(..._currentCoordinates)).getData()
     );
   }
 };

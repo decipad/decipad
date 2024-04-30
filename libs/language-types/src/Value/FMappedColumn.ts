@@ -4,7 +4,6 @@ import {
   from,
   fromGeneratorPromise,
   map,
-  memoizing,
   slice,
   trace,
 } from '@decipad/generator-utils';
@@ -20,8 +19,6 @@ import type { SerializedType } from '../SerializedType';
 import { buildResult } from '../utils/buildResult';
 import type { LowLevelMinimalTensor } from './LowLevelMinimalTensor';
 import { lowLowLevelGet } from './lowLowLevelGet';
-
-const MAX_GENERATOR_MEMO_ELEMENTS = 10_000;
 
 type TFMappedColumn = ColumnLikeValue & LowLevelMinimalTensor;
 
@@ -51,6 +48,9 @@ export class FMappedColumn<T = OneResult> implements TFMappedColumn {
     this.desc = desc;
   }
   async dimensions(): Promise<Dimension[]> {
+    if (this.type.kind !== 'column') {
+      return [{ dimensionLength: async () => this.rowCount() }];
+    }
     const contents = await firstOrUndefined((await this.gen)());
 
     return [
@@ -105,23 +105,10 @@ export class FMappedColumn<T = OneResult> implements TFMappedColumn {
       return trace(slice(from(this.memo), start, end), this.desc);
     }
     return trace(
-      slice(
-        memoizing(
-          map((await this.gen)(), async (r, i, previous) =>
-            resultToValue(
-              buildResult(this.type, await this.map(r, i, previous))
-            )
-          ),
-          (all, partial) => {
-            this.memo = all;
-            this.partialMemo = partial;
-          },
-          MAX_GENERATOR_MEMO_ELEMENTS
-        ),
-        start,
-        end
+      map((await this.gen)(start, end), async (r, i, previous) =>
+        resultToValue(buildResult(this.type, await this.map(r, i, previous)))
       ),
-      this.desc
+      'FmappedResult.asyncValues'
     );
   }
 

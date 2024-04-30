@@ -77,8 +77,6 @@ const LazyOperation = implementColumnLike(
         throw new Error('panic: mismatched dimensions in core lazy operation');
       }
 
-      console.trace('LazyOperation.lowLevelGet', keys);
-
       const operationArgs = await Promise.all(
         this.args.map(async ([arg, argDimIds]): Promise<Value> => {
           if (isColumnLike(arg)) {
@@ -117,7 +115,6 @@ export const createLazyOperationBase = async (
 ): Promise<Value> => {
   const lazyOperation = new LazyOperation(op, args);
   const dimensionCount = (await lazyOperation.dimensions()).length;
-  console.log('createLazyOperationBase', dimensionCount);
   if (dimensionCount > 0) {
     return lazyOperation;
   } else {
