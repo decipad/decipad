@@ -288,7 +288,7 @@ process.on('unhandledRejection', (err) => {
           options: [
             {
               name: 'url',
-              description: 'The url of the notebook to ban',
+              description: 'The url of the notebook to copy',
               required: true,
               type: 3, // string
             },
