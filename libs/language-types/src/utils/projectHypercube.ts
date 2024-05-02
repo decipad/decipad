@@ -19,12 +19,11 @@ const recurseProjection = async (
       start = 0,
       _end = Infinity
     ): AsyncGenerator<OneResult> {
-      const end =
-        Math.min(await getDimensionLength(firstDim.dimensionLength), _end) -
-        start;
+      const dimLength = await getDimensionLength(firstDim.dimensionLength);
+      const end = Math.min(dimLength, _end);
       for (let i = start; i < end; i++) {
         const currentCoordinates = [..._currentCoordinates];
-        currentCoordinates[currentDepth] = i + start;
+        currentCoordinates[currentDepth] = i;
         yield recurseProjection(
           restDims,
           currentDepth + 1,
