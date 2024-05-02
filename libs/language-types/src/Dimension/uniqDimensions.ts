@@ -1,7 +1,6 @@
 import { getInstanceof, zip } from '@decipad/utils';
 import { isColumnLike } from '../Value/ColumnLike';
-import type { HypercubeArg } from './LazyOperation';
-import type { DimensionId } from './types';
+import type { DimensionId, HypercubeArg } from './types';
 import stringify from 'json-stringify-safe';
 
 export const uniqDimensions = async (

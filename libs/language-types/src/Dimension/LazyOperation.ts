@@ -4,17 +4,11 @@ import type { MinimalTensor, Value } from '../Value';
 import { isColumnLike } from '../Value';
 import type { Type } from '../Type';
 import { implementColumnLike } from '../utils/implementColumnLike';
-import type { DimensionId, OperationFunction } from './types';
+import type { DimensionId, HypercubeArg, OperationFunction } from './types';
 import { uniqDimensions } from './uniqDimensions';
 import type { Dimension } from './Dimension';
 import type { ContextUtils } from '../ContextUtils';
 import { getHypercubeArg } from './getHypercubeArg';
-
-export type HypercubeArg = [arg: Value, argDimensionIds: DimensionId[]];
-export type HypercubeArgLoose = [
-  arg: Value,
-  dimensionLike: DimensionId[] | Type
-];
 
 type TLazyOperation = MinimalTensor;
 

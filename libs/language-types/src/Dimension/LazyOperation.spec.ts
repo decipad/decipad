@@ -1,6 +1,5 @@
 import type DeciNumber from '@decipad/number';
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
-import type { HypercubeArg } from './LazyOperation';
 import { createLazyOperationBase } from './LazyOperation';
 import { uniqDimensions } from './uniqDimensions';
 import { materializeOneResult } from '../utils/materializeOneResult';
@@ -8,6 +7,7 @@ import type { Value } from '../Value';
 import { NumberValue, fromJS, getColumnLike } from '../Value';
 import { getInstanceof } from '@decipad/utils';
 import { hcArg } from './testUtils';
+import type { HypercubeArg } from './types';
 
 setupDeciNumberSnapshotSerializer();
 
