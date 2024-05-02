@@ -7,7 +7,7 @@ import type { OneResult } from '../Result';
 import { isLowLevelMinimalTensor } from './isLowLevelMinimalTensor';
 import { getDimensionLength } from './getDimensionLength';
 
-const recurse = async (
+const recurseProjection = async (
   dims: Dimension[],
   currentDepth: number,
   _currentCoordinates: number[],
@@ -25,7 +25,12 @@ const recurse = async (
       for (let i = start; i < end; i++) {
         const currentCoordinates = [..._currentCoordinates];
         currentCoordinates[currentDepth] = i + start;
-        yield recurse(restDims, currentDepth + 1, currentCoordinates, hc);
+        yield recurseProjection(
+          restDims,
+          currentDepth + 1,
+          currentCoordinates,
+          hc
+        );
       }
     };
   } else {
@@ -43,7 +48,7 @@ export const EMPTY: OneResult = () => empty();
  * Come up with all possible .lowLevelGet arg combinations and call
  * it while building a nested array
  * */
-export const materialize = async (
+export const projectHypercube = async (
   _hc: PromiseOrType<MinimalTensor>
 ): Promise<OneResult> => {
   const hc = await _hc;
@@ -54,5 +59,5 @@ export const materialize = async (
 
   /** args for lowLevelGet(). We'll be mutating this as we go */
   const currentCoordinates = dimensions.map(() => 0);
-  return recurse(dimensions, 0, currentCoordinates, hc);
+  return recurseProjection(dimensions, 0, currentCoordinates, hc);
 };

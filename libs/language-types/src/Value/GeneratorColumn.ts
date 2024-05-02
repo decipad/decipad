@@ -39,7 +39,7 @@ export class GeneratorColumn implements TGeneratorColumn {
     const contents = await firstOrUndefined((await this.gen)());
 
     return [
-      { dimensionLength: await this.rowCount() },
+      { dimensionLength: async () => this.rowCount() },
       ...(isColumnLike(contents) ? await contents.dimensions() : []),
     ];
   }

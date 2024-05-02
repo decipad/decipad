@@ -47,7 +47,7 @@ export class LeanColumn implements TLeanColumn {
 
     if (isColumnLike(contents)) {
       return [
-        { dimensionLength: await this.rowCount() },
+        { dimensionLength: async () => this.rowCount() },
         ...(await contents.dimensions()),
       ];
     } else {

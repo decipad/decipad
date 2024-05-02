@@ -1,8 +1,9 @@
+import type { PromiseOrType } from '@decipad/utils';
 import type { Dimension } from '../Dimension/Dimension';
 
-export const getDimensionLength = async (
+export const getDimensionLength = (
   d: Dimension['dimensionLength']
-): Promise<number> => {
+): PromiseOrType<number> => {
   if (typeof d === 'number') {
     return d;
   }

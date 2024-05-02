@@ -28,23 +28,19 @@ const LazyOperation = implementColumnLike(
   class LazyOperation implements TLazyOperation {
     readonly op: OperationFunction;
     readonly args: HypercubeArg[];
-    private _uniqDimensions: [DimensionId[], Dimension[]] | undefined;
+    private _uniqDimensions: DimensionId[] | undefined;
 
     constructor(op: OperationFunction, args: HypercubeArg[]) {
       this.op = op;
       this.args = args;
     }
 
-    async uniqDimensions(): Promise<[DimensionId[], Dimension[]]> {
+    async dimensionIds(): Promise<DimensionId[]> {
       if (!this._uniqDimensions) {
         this._uniqDimensions = await uniqDimensions(this.args);
       }
 
       return this._uniqDimensions;
-    }
-
-    async dimensionIds(): Promise<DimensionId[]> {
-      return (await this.uniqDimensions())[0];
     }
 
     async dimensions() {
@@ -73,9 +69,11 @@ const LazyOperation = implementColumnLike(
     }
 
     async lowLevelGet(...keys: number[]): Promise<Value> {
-      if ((await this.dimensions()).length !== keys.length) {
-        throw new Error('panic: mismatched dimensions in core lazy operation');
-      }
+      // if ((await this.dimensions()).length !== keys.length) {
+      //   throw new Error('panic: mismatched dimensions in core lazy operation');
+      // }
+
+      const dimensionIds = await this.dimensionIds();
 
       const operationArgs = await Promise.all(
         this.args.map(async ([arg, argDimIds]): Promise<Value> => {
@@ -83,7 +81,7 @@ const LazyOperation = implementColumnLike(
             // Key indices match dimensions indices
             const keysForThisArg = await Promise.all(
               argDimIds.map(async (argDim) => {
-                const whichKey = (await this.dimensionIds()).indexOf(argDim);
+                const whichKey = dimensionIds.indexOf(argDim);
 
                 return getDefined(
                   keys[whichKey],

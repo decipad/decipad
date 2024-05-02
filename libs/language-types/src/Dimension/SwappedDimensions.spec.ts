@@ -1,6 +1,6 @@
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { createSwappedDimensions } from './SwappedDimensions';
-import { materialize } from '../utils/materialize';
+import { projectHypercube } from '../utils/projectHypercube';
 import { jsCol } from './testUtils';
 import { materializeOneResult } from '../utils';
 
@@ -20,7 +20,7 @@ const threeAnonDims = jsCol([
 it('can swap dimensions of a hypercube', async () => {
   expect(
     await materializeOneResult(
-      materialize(createSwappedDimensions(twoAnonDims, 1))
+      projectHypercube(createSwappedDimensions(twoAnonDims, 1))
     )
   ).toMatchInlineSnapshot(`
     Array [
@@ -45,7 +45,7 @@ it('can swap dimensions of a hypercube', async () => {
 it('or left alone', async () => {
   expect(
     await materializeOneResult(
-      materialize(createSwappedDimensions(twoAnonDims, 0))
+      projectHypercube(createSwappedDimensions(twoAnonDims, 0))
     )
   ).toMatchInlineSnapshot(`
     Array [
@@ -72,7 +72,7 @@ it('or left alone', async () => {
 it('can swap nothing if the dimension is 1D', async () => {
   expect(
     await materializeOneResult(
-      materialize(createSwappedDimensions(multiDimX, 0))
+      projectHypercube(createSwappedDimensions(multiDimX, 0))
     )
   ).toMatchInlineSnapshot(`
     Array [
@@ -101,7 +101,7 @@ it('can swap nothing if the dimension is 1D', async () => {
 it('can work with 3d', async () => {
   expect(
     await materializeOneResult(
-      materialize(createSwappedDimensions(threeAnonDims, 0))
+      projectHypercube(createSwappedDimensions(threeAnonDims, 0))
     )
   ).toMatchInlineSnapshot(`
     Array [
@@ -152,7 +152,7 @@ it('can work with 3d', async () => {
 
   expect(
     await materializeOneResult(
-      materialize(createSwappedDimensions(threeAnonDims, 1))
+      projectHypercube(createSwappedDimensions(threeAnonDims, 1))
     )
   ).toMatchInlineSnapshot(`
     Array [
@@ -205,7 +205,7 @@ it('can work with 3d', async () => {
 
   expect(
     await materializeOneResult(
-      materialize(createSwappedDimensions(threeAnonDims, 2))
+      projectHypercube(createSwappedDimensions(threeAnonDims, 2))
     )
   ).toMatchInlineSnapshot(`
     Array [

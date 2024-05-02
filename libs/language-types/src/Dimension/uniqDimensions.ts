@@ -1,14 +1,14 @@
 import { getInstanceof, zip } from '@decipad/utils';
 import { isColumnLike } from '../Value/ColumnLike';
-import type { Dimension } from './Dimension';
 import type { HypercubeArg } from './LazyOperation';
 import type { DimensionId } from './types';
 import stringify from 'json-stringify-safe';
 
 export const uniqDimensions = async (
   args: HypercubeArg[]
-): Promise<[DimensionId[], Dimension[]]> => {
-  const retDimensions = new Map<DimensionId, Dimension>();
+): Promise<DimensionId[]> => {
+  const retDimensions: DimensionId[] = [];
+  const observedDimensionIds = new Set<DimensionId>();
 
   for (const [arg, argDimIds] of args) {
     if (!isColumnLike(arg)) continue;
@@ -16,9 +16,10 @@ export const uniqDimensions = async (
     try {
       // console.log('zipping dimensions', await arg.dimensions(), argDimIds);
       // eslint-disable-next-line no-await-in-loop
-      for (const [argDim, dimId] of zip(await arg.dimensions(), argDimIds)) {
-        if (!retDimensions.has(dimId)) {
-          retDimensions.set(dimId, argDim);
+      for (const [, dimId] of zip(await arg.dimensions(), argDimIds)) {
+        if (!observedDimensionIds.has(dimId)) {
+          observedDimensionIds.add(dimId);
+          retDimensions.push(dimId);
         }
       }
     } catch (e) {
@@ -35,5 +36,5 @@ export const uniqDimensions = async (
     }
   }
 
-  return [[...retDimensions.keys()], [...retDimensions.values()]];
+  return retDimensions;
 };

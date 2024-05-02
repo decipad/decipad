@@ -1,5 +1,4 @@
 import { getDefined } from '@decipad/utils';
-import { materialize } from '../utils/materialize';
 import type { ColumnLikeValue } from './ColumnLike';
 import { values } from '../utils/values';
 import type { Value } from './Value';
@@ -7,6 +6,7 @@ import type { OneResult } from '../Result';
 import type { LowLevelMinimalTensor } from './LowLevelMinimalTensor';
 import { isLowLevelMinimalTensor } from '../utils/isLowLevelMinimalTensor';
 import { getDimensionLength } from '../utils/getDimensionLength';
+import { projectHypercube } from '../utils/projectHypercube';
 
 type TLazyAtIndex = ColumnLikeValue & LowLevelMinimalTensor;
 
@@ -68,7 +68,7 @@ class LazyAtIndex implements TLazyAtIndex {
   }
 
   async getData(): Promise<OneResult> {
-    return materialize(this);
+    return projectHypercube(this);
   }
 }
 
