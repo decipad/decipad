@@ -56,7 +56,7 @@ export const projectHypercube = async (
     return EMPTY;
   }
 
-  /** args for lowLevelGet(). We'll be mutating this as we go */
+  // args for lowLevelGet(). We'll be mutating this as we go
   const currentCoordinates = dimensions.map(() => 0);
   return recurseProjection(dimensions, 0, currentCoordinates, hc);
 };
