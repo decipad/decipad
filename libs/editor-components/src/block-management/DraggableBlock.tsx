@@ -217,17 +217,17 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const { setSidebar } = useNotebookMetaData((state) => ({
       setSidebar: state.setSidebar,
     }));
-    const [showNewAnnotation, setShowNewAnnotation] = useState<boolean>(false);
+
     const handleAnnotation = useCallback(() => {
       setSidebar('annotations');
 
       // TODO: reveal the relevant block!
       setExpandedBlockId(element.id);
 
-      // TODO if I don't do this, then creating a new annotation with the sidebar closed never brings up new annotation. Come back and fix this properly.
-      setTimeout(() => {
-        setShowNewAnnotation(true);
-      }, 250);
+      // // TODO if I don't do this, then creating a new annotation with the sidebar closed never brings up new annotation. Come back and fix this properly.
+      // setTimeout(() => {
+      //   setShowNewAnnotation(true);
+      // }, 250);
     }, [element.id, setExpandedBlockId, setSidebar]);
 
     const handleDuplicate = useCallback(() => {
@@ -349,8 +349,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
               <BlockAnnotations
                 blockId={element.id}
                 blockRef={blockRef}
-                showNewAnnotation={showNewAnnotation}
-                setShowNewAnnotation={setShowNewAnnotation}
                 setBlockHighlighted={setBlockHighlighted}
               />,
               document.getElementById('annotations-container')!
@@ -404,8 +402,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
             <BlockAnnotations
               blockId={element.id}
               blockRef={blockRef}
-              showNewAnnotation={showNewAnnotation}
-              setShowNewAnnotation={setShowNewAnnotation}
               setBlockHighlighted={setBlockHighlighted}
             />,
             document.getElementById('annotations-container')!

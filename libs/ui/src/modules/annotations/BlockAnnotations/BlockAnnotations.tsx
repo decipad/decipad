@@ -23,14 +23,10 @@ export type Annotation = NonNullable<AnnotationArray[number]>;
 export const BlockAnnotations = ({
   blockId,
   blockRef,
-  showNewAnnotation,
-  setShowNewAnnotation,
   setBlockHighlighted,
 }: {
   blockId: string;
   blockRef: React.RefObject<HTMLElement>;
-  showNewAnnotation: boolean;
-  setShowNewAnnotation: (value: boolean) => void;
   setBlockHighlighted: (value: boolean) => void;
 }) => {
   const {
@@ -45,7 +41,6 @@ export const BlockAnnotations = ({
   const [, deleteAnnotation] = useDeleteAnnotationMutation();
   const containerRef = useActiveElement(() => {
     setCollapsed(true);
-    setShowNewAnnotation(false);
   });
 
   const offset = useVerticalOffset(articleRef, blockRef);
@@ -85,7 +80,7 @@ export const BlockAnnotations = ({
     (annotation): annotation is Annotation => annotation?.block_id === blockId
   );
 
-  if (blockAnnotations.length === 0 && showNewAnnotation) {
+  if (blockAnnotations.length === 0 && expandedBlockId === blockId) {
     return (
       <AnimatePresence>
         <Styled.Annotation
@@ -130,8 +125,7 @@ export const BlockAnnotations = ({
   if (
     blockAnnotations.every(
       (annotation) => annotation.scenario_id !== scenarioId
-    ) &&
-    !showNewAnnotation
+    )
   ) {
     return null;
   }
