@@ -43,7 +43,8 @@ type SubTestDesc = [
   args: Value.Value[],
   argTypes: Type[],
   expects: (n: DeciNumber) => DeciNumber,
-  expectedResultColumnCellCount?: number
+  expectedResultColumnCellCount?: number,
+  slow?: boolean
 ];
 
 const getReturnType = async (
@@ -172,7 +173,8 @@ describe('callBuiltin performance', () => {
     args: Value.Value[],
     argTypes: Type[],
     expects: (n: DeciNumber) => DeciNumber,
-    expectedResultColumnCellCount = count
+    expectedResultColumnCellCount = count,
+    slow = false
   ) => {
     const { materializedResult, perfCall, perfMaterialize, resultRange } =
       await runTest({
@@ -192,7 +194,7 @@ describe('callBuiltin performance', () => {
       perfMaterialize,
       'cells per second'
     );
-    // expect(perfCall).toBeGreaterThan(1_000_000);
+    expect(perfCall).toBeGreaterThan(1_000_000);
     expect(materializedResult).toHaveLength(pageSize);
     materializedResult.forEach((value, index) => {
       const numberValue = getInstanceof(value, DeciNumber);
@@ -202,7 +204,7 @@ describe('callBuiltin performance', () => {
     });
 
     // very low minimum for shitty CI runtimes
-    // expect(perfMaterialize).toBeGreaterThanOrEqual(5_000);
+    expect(perfMaterialize).toBeGreaterThanOrEqual(slow ? 1000 : 15_000);
   };
 
   describe('column to scalar', () => {
@@ -343,6 +345,8 @@ describe('callBuiltin performance', () => {
               buildType.number(U('pounds')),
             ],
             (n) => n.div(N(28_349_523_125, 1e9).mul(N(16))).add(N(10)),
+            count,
+            true, // TODO: make it not slow
           ],
         ] as Array<SubTestDesc>)('%s', testThis);
       });
@@ -397,6 +401,7 @@ describe('callBuiltin performance', () => {
             ],
             (n) => n.div(N(28_349_523_125, 1e9).mul(N(16))).add(n),
             count,
+            true, // TODO: make this now slow
           ],
         ] as Array<SubTestDesc>)('%s', testThis);
       });

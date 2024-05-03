@@ -8,6 +8,7 @@ import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 import { getLabelIndex } from '../Dimension/getLabelIndex';
 import { columnValueToValueGeneratorFunction } from './columnValueToValueGeneratorFunction';
 import { lowLevelGet } from './lowLevelGet';
+import { once } from '@decipad/utils';
 
 export class MappedColumn
   extends MappedColumnBase<Value>
@@ -31,7 +32,7 @@ export class MappedColumn
     const contents = first(this.values());
 
     return [
-      { dimensionLength: async () => this.rowCount() },
+      { dimensionLength: once(async () => this.rowCount()) },
       ...(isColumnLike(contents) ? await contents.dimensions() : []),
     ];
   }

@@ -6,6 +6,7 @@ import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 import { getLabelIndex } from '../Dimension/getLabelIndex';
 import { lowLevelGet } from './lowLevelGet';
 import type { OneResult } from '../Result';
+import { once } from '@decipad/utils';
 
 export class FilteredColumn
   extends FilteredColumnBase<Value>
@@ -30,7 +31,7 @@ export class FilteredColumn
     const contents = first(this.values());
 
     return [
-      { dimensionLength: async () => this.rowCount() },
+      { dimensionLength: once(async () => this.rowCount()) },
       ...(isColumnLike(contents) ? await contents.dimensions() : []),
     ];
   }

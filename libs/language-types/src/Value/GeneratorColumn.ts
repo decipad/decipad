@@ -15,7 +15,7 @@ import type { Dimension } from '../Dimension';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 import { lowLevelGet } from './lowLevelGet';
 import type { PromiseOrType } from '@decipad/utils';
-import { getDefined } from '@decipad/utils';
+import { getDefined, once } from '@decipad/utils';
 import type { LowLevelMinimalTensor } from './LowLevelMinimalTensor';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import { lowLowLevelGet } from './lowLowLevelGet';
@@ -39,7 +39,7 @@ export class GeneratorColumn implements TGeneratorColumn {
     const contents = await firstOrUndefined((await this.gen)());
 
     return [
-      { dimensionLength: async () => this.rowCount() },
+      { dimensionLength: once(async () => this.rowCount()) },
       ...(isColumnLike(contents) ? await contents.dimensions() : []),
     ];
   }

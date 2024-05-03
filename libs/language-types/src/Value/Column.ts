@@ -10,6 +10,7 @@ import { lowLevelGet } from './lowLevelGet';
 import { UnknownValue } from './Unknown';
 import type { OneResult } from '../Result';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
+import { once } from '@decipad/utils';
 
 export class Column implements ColumnLikeValue {
   readonly _values: ReadonlyArray<Value>;
@@ -24,7 +25,7 @@ export class Column implements ColumnLikeValue {
     const contents = this._values[0];
 
     return [
-      { dimensionLength: async () => this.rowCount() },
+      { dimensionLength: once(async () => this.rowCount()) },
       ...(isColumnLike(contents) ? await contents.dimensions() : []),
     ];
   }

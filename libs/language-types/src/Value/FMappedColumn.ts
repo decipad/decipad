@@ -14,7 +14,7 @@ import type { Value } from './Value';
 import type { Dimension } from '../Dimension';
 import { lowLevelGet } from './lowLevelGet';
 import type { PromiseOrType } from '@decipad/utils';
-import { getDefined } from '@decipad/utils';
+import { getDefined, once } from '@decipad/utils';
 import { getResultGenerator, resultToValue } from '../utils';
 import type { SerializedType } from '../SerializedType';
 import { buildResult } from '../utils/buildResult';
@@ -57,7 +57,7 @@ export class FMappedColumn<T = OneResult> implements TFMappedColumn {
     const contents = await firstOrUndefined((await this.gen)());
 
     return [
-      { dimensionLength: async () => this.rowCount() },
+      { dimensionLength: once(async () => this.rowCount()) },
       ...(isColumnLike(contents) ? await contents.dimensions() : []),
     ];
   }

@@ -15,7 +15,7 @@ import type { Value } from './Value';
 import type { Dimension } from '../Dimension';
 import { lowLevelGet } from './lowLevelGet';
 import type { PromiseOrType } from '@decipad/utils';
-import { getDefined } from '@decipad/utils';
+import { getDefined, once } from '@decipad/utils';
 import { resultToValue } from '../utils';
 import type { SerializedType } from '../SerializedType';
 import { buildResult } from '../utils/buildResult';
@@ -47,11 +47,11 @@ export class LeanColumn implements TLeanColumn {
 
     if (isColumnLike(contents)) {
       return [
-        { dimensionLength: async () => this.rowCount() },
+        { dimensionLength: once(async () => this.rowCount()) },
         ...(await contents.dimensions()),
       ];
     } else {
-      return [{ dimensionLength: await this.rowCount() }];
+      return [{ dimensionLength: once(async () => this.rowCount()) }];
     }
   }
 
