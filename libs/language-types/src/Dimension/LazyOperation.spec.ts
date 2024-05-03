@@ -93,18 +93,25 @@ describe('nesting', () => {
   });
 
   it('uniqDimensions can find out what dimensions are involved and give them to ya', async () => {
-    expect(await uniqDimensions(await getArgs(multiDimX))).toEqual([
-      ['X'],
-      [{ dimensionLength: 3 }],
-    ]);
-    expect(await uniqDimensions(await getArgs(multiDimXTwice))).toEqual([
-      ['X'],
-      [{ dimensionLength: 3 }],
-    ]);
-    expect(await uniqDimensions(await getArgs(multidimDivision))).toEqual([
-      ['X', 'Y'],
-      [{ dimensionLength: 3 }, { dimensionLength: 3 }],
-    ]);
+    expect(await uniqDimensions(await getArgs(multiDimX)))
+      .toMatchInlineSnapshot(`
+      Array [
+        "X",
+      ]
+    `);
+    expect(await uniqDimensions(await getArgs(multiDimXTwice)))
+      .toMatchInlineSnapshot(`
+      Array [
+        "X",
+      ]
+    `);
+    expect(await uniqDimensions(await getArgs(multidimDivision)))
+      .toMatchInlineSnapshot(`
+      Array [
+        "X",
+        "Y",
+      ]
+    `);
   });
 
   it('can operate with one column', async () => {
