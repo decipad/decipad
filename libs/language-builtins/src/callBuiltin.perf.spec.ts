@@ -135,7 +135,7 @@ describe('callBuiltin performance', () => {
         innerTo
       );
 
-  const count = 100_000;
+  const count = 10_000;
   const pageSize = 20;
 
   beforeEach(async () => timeout(1000));

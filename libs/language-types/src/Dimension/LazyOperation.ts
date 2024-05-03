@@ -64,9 +64,9 @@ const LazyOperation = implementColumnLike(
     }
 
     async lowLevelGet(...keys: number[]): Promise<Value> {
-      // if ((await this.dimensions()).length !== keys.length) {
-      //   throw new Error('panic: mismatched dimensions in core lazy operation');
-      // }
+      if ((await this.dimensions()).length !== keys.length) {
+        throw new Error('panic: mismatched dimensions in core lazy operation');
+      }
 
       const dimensionIds = await this.dimensionIds();
 
