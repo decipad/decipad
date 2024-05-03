@@ -204,7 +204,7 @@ describe('callBuiltin performance', () => {
     });
 
     // very low minimum for shitty CI runtimes
-    expect(perfMaterialize).toBeGreaterThanOrEqual(slow ? 1000 : 15_000);
+    expect(perfMaterialize).toBeGreaterThanOrEqual(slow ? 500 : 5_000);
   };
 
   describe('column to scalar', () => {
