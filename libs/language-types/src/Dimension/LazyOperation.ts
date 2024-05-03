@@ -50,6 +50,7 @@ const LazyOperation = implementColumnLike(
           argDimIds
         )) {
           if (!seenDimensionIds.has(dimId)) {
+            seenDimensionIds.add(dimId);
             retDimensions.push(argDim);
           }
         }
