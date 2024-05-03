@@ -13,7 +13,6 @@ export const uniqDimensions = async (
     if (!isColumnLike(arg)) continue;
 
     try {
-      // console.log('zipping dimensions', await arg.dimensions(), argDimIds);
       // eslint-disable-next-line no-await-in-loop
       for (const [, dimId] of zip(await arg.dimensions(), argDimIds)) {
         if (!observedDimensionIds.has(dimId)) {

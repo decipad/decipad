@@ -92,9 +92,7 @@ const LazyOperation = implementColumnLike(
         })
       );
 
-      const result = await this.op(operationArgs);
-      // console.log(`LazyOperation.lowLevelGet(${keys})`, result);
-      return result;
+      return this.op(operationArgs);
     }
   }
 );
