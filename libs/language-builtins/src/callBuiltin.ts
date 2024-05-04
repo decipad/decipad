@@ -166,8 +166,8 @@ export const callBuiltin: CallBuiltin = async (
       : resultBeforeConvertingBack;
   } catch (err) {
     if (
-      // process.env.NODE_ENV !== 'test' &&
-      // typeof jest === 'undefined' &&
+      process.env.NODE_ENV !== 'test' &&
+      typeof jest === 'undefined' &&
       !(err instanceof RuntimeError)
     ) {
       console.error(
