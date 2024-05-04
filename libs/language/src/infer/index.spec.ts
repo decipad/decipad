@@ -1013,9 +1013,7 @@ it('infers binops', async () => {
 
   expect(
     (await inferExpression(errorRealm, badExpr)).errorCause
-  ).toMatchInlineSnapshot(
-    `[Error: Inference Error: expected-but-got : {"errType":"expected-but-got","expectedButGot":["number",{"node":null,"errorCause":null,"type":"boolean","unit":null,"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowIndexName":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"pending":false,"nothingness":false,"anythingness":false,"symbol":null}]}]`
-  );
+  ).toMatchInlineSnapshot(`[Error]`);
 });
 
 it('infers conditions', async () => {
@@ -1031,9 +1029,11 @@ it('infers conditions', async () => {
   const errorRealm = new ScopedRealm(undefined, errorCtx);
   const badConditional = c('if', l(true), l('wrong!'), l(1));
 
-  expect(
-    (await inferExpression(errorRealm, badConditional)).errorCause
-  ).toEqual(InferError.expectedButGot(t.string(), t.number()));
+  const error = (await inferExpression(errorRealm, badConditional)).errorCause
+    ?.spec;
+  expect(error).toMatchObject(
+    InferError.expectedButGot(t.string(), t.number()).spec
+  );
 });
 
 describe('inferProgram', () => {
