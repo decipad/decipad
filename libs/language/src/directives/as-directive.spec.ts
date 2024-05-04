@@ -395,13 +395,18 @@ describe('getValue', () => {
                 },
               },
             ],
+            "dataCache": undefined,
             "defaultValue": ColumnLikeMixin {
               "_dimensions": Array [
                 Object {
                   "dimensionLength": 0,
                 },
               ],
+              "dataCache": undefined,
+              "rowCountCache": undefined,
             },
+            "dimensionsCache": undefined,
+            "rowCountCache": undefined,
           },
         ],
       }
@@ -443,13 +448,18 @@ describe('getValue', () => {
                 "value": "c",
               },
             ],
+            "dataCache": Promise {},
             "defaultValue": ColumnLikeMixin {
               "_dimensions": Array [
                 Object {
                   "dimensionLength": 0,
                 },
               ],
+              "dataCache": undefined,
+              "rowCountCache": undefined,
             },
+            "dimensionsCache": undefined,
+            "rowCountCache": 3,
           },
           Column {
             "_values": Array [
@@ -478,13 +488,18 @@ describe('getValue', () => {
                 },
               },
             ],
+            "dataCache": Promise {},
             "defaultValue": ColumnLikeMixin {
               "_dimensions": Array [
                 Object {
                   "dimensionLength": 0,
                 },
               ],
+              "dataCache": undefined,
+              "rowCountCache": undefined,
             },
+            "dimensionsCache": undefined,
+            "rowCountCache": 3,
           },
         ],
       }
