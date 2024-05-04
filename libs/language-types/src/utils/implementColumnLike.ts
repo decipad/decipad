@@ -1,3 +1,4 @@
+import type { PromiseOrType } from '@decipad/utils';
 import { getDefined } from '@decipad/utils';
 import type { Class } from 'utility-types';
 import type { ColumnLikeValue } from '../Value/ColumnLike';
@@ -14,16 +15,21 @@ import { projectHypercube } from './projectHypercube';
  */
 export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
   return class ColumnLikeMixin extends Cls implements ColumnLikeValue {
+    rowCountCache: undefined | PromiseOrType<number>;
+    dataCache: undefined | Promise<OneResult>;
     values(start = 0, end = Infinity): AsyncGenerator<Value> {
       return values(this, start, end);
     }
 
     async rowCount() {
-      const firstDim = getDefined(
-        (await this.dimensions())[0],
-        'panic: getting row count from non-dimensional value'
-      );
-      return getDimensionLength(firstDim.dimensionLength);
+      if (!this.rowCountCache) {
+        const firstDim = getDefined(
+          (await this.dimensions())[0],
+          'panic: getting row count from non-dimensional value'
+        );
+        this.rowCountCache = getDimensionLength(firstDim.dimensionLength);
+      }
+      return this.rowCountCache;
     }
 
     async atIndex(i: number): Promise<Value> {
@@ -35,7 +41,10 @@ export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
     }
 
     async getData(): Promise<OneResult> {
-      return projectHypercube(this);
+      if (!this.dataCache) {
+        this.dataCache = projectHypercube(this);
+      }
+      return this.dataCache;
     }
   };
 }

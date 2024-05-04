@@ -21,12 +21,13 @@ import type { SerializedType } from '../SerializedType';
 import { buildResult } from '../utils/buildResult';
 import type { LowLevelMinimalTensor } from './LowLevelMinimalTensor';
 import { lowLowLevelGet } from './lowLowLevelGet';
+import { ColumnBase } from './ColumnBase';
 
 type TLeanColumn = ColumnLikeValue & LowLevelMinimalTensor;
 
 const MAX_GENERATOR_MEMO_ELEMENTS = Infinity;
 
-export class LeanColumn implements TLeanColumn {
+export class LeanColumn extends ColumnBase implements TLeanColumn {
   private gen: PromiseOrType<ResultGenerator>;
   private type: SerializedType;
   private memo: undefined | Array<Value>;
@@ -38,11 +39,12 @@ export class LeanColumn implements TLeanColumn {
     type: SerializedType,
     desc: string
   ) {
+    super();
     this.gen = gen;
     this.type = type;
     this.desc = desc;
   }
-  async dimensions(): Promise<Dimension[]> {
+  async getDimensions(): Promise<Dimension[]> {
     const contents = await firstOrUndefined((await this.gen)());
 
     if (isColumnLike(contents)) {
@@ -55,7 +57,7 @@ export class LeanColumn implements TLeanColumn {
     }
   }
 
-  async getData(): Promise<OneResult> {
+  async getGetData(): Promise<OneResult> {
     return this.gen;
   }
 
@@ -78,7 +80,7 @@ export class LeanColumn implements TLeanColumn {
     }
     return firstOrUndefined(this.values(i, i + 1));
   }
-  async rowCount(): Promise<number> {
+  async getRowCount(): Promise<number> {
     return count(this.values());
   }
 

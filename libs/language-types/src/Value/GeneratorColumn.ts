@@ -19,23 +19,25 @@ import { getDefined, once } from '@decipad/utils';
 import type { LowLevelMinimalTensor } from './LowLevelMinimalTensor';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import { lowLowLevelGet } from './lowLowLevelGet';
+import { ColumnBase } from './ColumnBase';
 
 type TGeneratorColumn = ColumnLikeValue & LowLevelMinimalTensor;
 
 const MAX_GENERATOR_MEMO_ELEMENTS = Infinity;
 
-export class GeneratorColumn implements TGeneratorColumn {
+export class GeneratorColumn extends ColumnBase implements TGeneratorColumn {
   private gen: PromiseOrType<ValueGeneratorFunction>;
   private memo: undefined | Array<Value>;
   private partialMemo: undefined | boolean;
   private desc: string;
 
   constructor(gen: PromiseOrType<ValueGeneratorFunction>, desc: string) {
+    super();
     this.gen = gen;
     this.desc = desc;
   }
 
-  async dimensions(): Promise<Dimension[]> {
+  async getDimensions(): Promise<Dimension[]> {
     const contents = await firstOrUndefined((await this.gen)());
 
     return [
@@ -44,7 +46,7 @@ export class GeneratorColumn implements TGeneratorColumn {
     ];
   }
 
-  async getData(): Promise<OneResult> {
+  async getGetData(): Promise<OneResult> {
     return columnValueToResultValue(this);
   }
 
@@ -68,7 +70,7 @@ export class GeneratorColumn implements TGeneratorColumn {
     }
     return firstOrUndefined(this.values(i, i + 1));
   }
-  async rowCount(): Promise<number> {
+  async getRowCount(): Promise<number> {
     return count(this.values());
   }
 

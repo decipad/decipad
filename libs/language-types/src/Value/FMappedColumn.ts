@@ -20,6 +20,7 @@ import type { SerializedType } from '../SerializedType';
 import { buildResult } from '../utils/buildResult';
 import type { LowLevelMinimalTensor } from './LowLevelMinimalTensor';
 import { lowLowLevelGet } from './lowLowLevelGet';
+import { ColumnBase } from './ColumnBase';
 
 type TFMappedColumn = ColumnLikeValue & LowLevelMinimalTensor;
 
@@ -31,7 +32,10 @@ type MapFunction<T = OneResult> = (
 
 const MAX_GENERATOR_MEMO_ELEMENTS = Infinity;
 
-export class FMappedColumn<T = OneResult> implements TFMappedColumn {
+export class FMappedColumn<T = OneResult>
+  extends ColumnBase
+  implements TFMappedColumn
+{
   private gen: PromiseOrType<GenericResultGenerator<T>>;
   private map: MapFunction<T>;
   private type: SerializedType;
@@ -45,12 +49,13 @@ export class FMappedColumn<T = OneResult> implements TFMappedColumn {
     map: MapFunction<T>,
     desc: string
   ) {
+    super();
     this.gen = gen;
     this.type = type;
     this.map = map;
     this.desc = desc;
   }
-  async dimensions(): Promise<Dimension[]> {
+  async getDimensions(): Promise<Dimension[]> {
     if (this.type.kind !== 'column') {
       return [{ dimensionLength: async () => this.rowCount() }];
     }
@@ -62,7 +67,7 @@ export class FMappedColumn<T = OneResult> implements TFMappedColumn {
     ];
   }
 
-  async getData(): Promise<OneResult> {
+  async getGetData(): Promise<OneResult> {
     const gen = await this.gen;
     return (start = 0, end = Infinity) =>
       trace(map(gen(start, end), this.map), this.desc);
@@ -89,7 +94,7 @@ export class FMappedColumn<T = OneResult> implements TFMappedColumn {
     return firstOrUndefined(this.values(i, i + 1));
   }
 
-  async rowCount() {
+  async getRowCount() {
     return count(this.values());
   }
 

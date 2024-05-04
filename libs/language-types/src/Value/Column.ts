@@ -11,17 +11,19 @@ import { UnknownValue } from './Unknown';
 import type { OneResult } from '../Result';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 import { once } from '@decipad/utils';
+import { ColumnBase } from './ColumnBase';
 
-export class Column implements ColumnLikeValue {
+export class Column extends ColumnBase {
   readonly _values: ReadonlyArray<Value>;
   private defaultValue?: Value;
 
   constructor(values: ReadonlyArray<Value>, defaultValue?: Value) {
+    super();
     this._values = values;
     this.defaultValue = defaultValue;
   }
 
-  async dimensions() {
+  async getDimensions() {
     const contents = this._values[0];
 
     return [
@@ -63,7 +65,7 @@ export class Column implements ColumnLikeValue {
     return from(this._values.slice(start, end));
   }
 
-  async rowCount() {
+  async getRowCount() {
     return Promise.resolve(this._values.length);
   }
 
@@ -71,7 +73,7 @@ export class Column implements ColumnLikeValue {
     return this._values[i] ?? this.defaultValue ?? UnknownValue;
   }
 
-  async getData(): Promise<OneResult> {
+  async getGetData(): Promise<OneResult> {
     return Promise.resolve(columnValueToResultValue(this));
   }
 }
