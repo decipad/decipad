@@ -103,8 +103,8 @@ export const BlockAnnotations = ({
           <NewAnnotation
             isReply={true}
             blockId={blockId}
+            closeAnnotation={() => setExpandedBlockId(null)}
             notebookId={notbeookId}
-            closeAnnotation={() => setShowNewAnnotation(false)}
             scenarioId={scenarioId}
           />
         </Styled.Annotation>

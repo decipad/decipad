@@ -1,19 +1,33 @@
 import styled from '@emotion/styled';
+import { motion } from 'framer-motion';
+import { cssVar } from 'libs/ui/src/primitives';
 
 export const Wrapper = styled.div({
   position: 'relative',
 
-  '&:hover button': {
-    opacity: 1,
+  '&::before': {
+    content: '""',
+    position: 'absolute',
+    width: 32,
+    height: '100%',
+    right: -36,
   },
 });
 
-export const Button = styled.button({
+export const Button = styled(motion.button)({
   position: 'absolute',
-  top: 0,
-  right: -48,
-  border: '1px solid red',
-  height: 24,
-  width: 24,
+  top: 4,
+  right: -28,
+  height: 20,
+  width: 20,
   opacity: 0,
+  color: cssVar('textDisabled'),
+
+  '&:hover, &:focus': {
+    color: cssVar('textSubdued'),
+  },
+
+  '&:active': {
+    color: cssVar('textDefault'),
+  },
 });
