@@ -1,6 +1,5 @@
 import type { DeepNonNullable } from 'utility-types';
 import type { OneResult } from '../Result';
-import type { SerializedType } from '../SerializedType';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import type { ColumnLikeValue } from './ColumnLike';
 
@@ -27,18 +26,15 @@ export type WriteSerializedColumnEncoder<T extends OneResult> = (
 export class WriteSerializedColumn<T extends OneResult>
   implements ColumnLikeValue
 {
-  private type: SerializedType;
   private encoder: WriteSerializedColumnEncoder<T>;
   private source: ColumnLikeValue;
   private options: AllWriteSerializedColumnOptions;
 
   constructor(
-    type: SerializedType,
     encoder: WriteSerializedColumnEncoder<T>,
     source: ColumnLikeValue,
     options: WriteSerializedColumnOptions = {}
   ) {
-    this.type = type;
     this.encoder = encoder;
     this.source = source;
     this.options = { ...defaults, ...options };

@@ -17,7 +17,6 @@ describe('WriteSerializedColumn', () => {
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => N(n)).map(Scalar.fromValue)
     );
     const column = new WriteSerializedColumn(
-      { kind: 'number' },
       encoder,
       source,
       { pageSize: 1 } // purposefully small page size
