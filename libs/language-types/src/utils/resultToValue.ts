@@ -84,8 +84,6 @@ export const resultToValue = (result: Result): Value.Value => {
         columnGen = (start = 0, end = Infinity) =>
           slice(from(columnValue.slice()), start, end);
       } else {
-        // columnGen = (start = 0, end = Infinity) =>
-        //   slice(from([columnValue]), start, end);
         console.error('got invalid column:', value);
         throw new Error(`panic: got invalid column: ${typeof value}`);
       }
