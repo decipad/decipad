@@ -29,5 +29,16 @@ describe('ColumnGenerator', () => {
         expect(values[i * 10 + j]).toEqual(N(j + 1).mul(N(i + 1)));
       }
     }
+
+    const valueValues = await all(gen.values());
+
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 10; j++) {
+        // eslint-disable-next-line no-await-in-loop
+        expect(await valueValues[i * 10 + j].getData()).toEqual(
+          N(j + 1).mul(N(i + 1))
+        );
+      }
+    }
   });
 });
