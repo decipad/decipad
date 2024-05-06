@@ -9,43 +9,34 @@ import {
   slice,
 } from '@decipad/generator-utils';
 import type { Dimension } from '../Dimension';
-import type {
-  GenericResultGenerator,
-  OneResult,
-  ResultGenerator,
-} from '../Result';
+import type { GenericResultGenerator, OneResult } from '../Result';
 import type { ColumnLikeValue } from './ColumnLike';
 import type { Value } from './Value';
 import type { SerializedType } from '../SerializedType';
 import { typedResultToValue } from '../utils/typedResultToValue';
 import { deserializeType } from '../Type';
 import { lowLevelGet } from './lowLevelGet';
+import { getResultGenerator } from '../utils/getResultGenerator';
 
-export interface SerializedColumnCodec<T extends OneResult> {
-  decode(buffer: DataView): [T, number]; // returns the decoded value and the number of bytes read
-  encode(data: DataView, value: T): number; // returns the number of bytes written
-}
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const getResultGenerator = (_data: OneResult): ResultGenerator => {
-  throw new Error('Method not implemented.');
-};
+export type SerializedColumnDecoder<T extends OneResult> = (
+  buffer: DataView
+) => [T, number]; // returns the decoded value and the number of bytes read
 
 export class SerializedColumn<T extends OneResult> implements ColumnLikeValue {
   private typedResultToValue: Promise<(result: OneResult) => Value>;
-  private codec: SerializedColumnCodec<T>;
+  private decode: SerializedColumnDecoder<T>;
   private buffer: ArrayBuffer;
   private _dimensions: Dimension[];
   private _allData: T[] | undefined;
 
   constructor(
     type: SerializedType,
-    codec: SerializedColumnCodec<T>,
+    decode: SerializedColumnDecoder<T>,
     buffer: ArrayBuffer,
     dimensions: Dimension[]
   ) {
     this.typedResultToValue = typedResultToValue(deserializeType(type));
-    this.codec = codec;
+    this.decode = decode;
     this.buffer = buffer;
     this._dimensions = dimensions;
   }
@@ -56,8 +47,7 @@ export class SerializedColumn<T extends OneResult> implements ColumnLikeValue {
   }
 
   private allDataNow(): AsyncGenerator<T> {
-    const { buffer } = this;
-    const { codec } = this;
+    const { buffer, decode } = this;
     if (this._allData) {
       return from(this._allData);
     }
@@ -65,7 +55,7 @@ export class SerializedColumn<T extends OneResult> implements ColumnLikeValue {
       (async function* serializedColumnAllData() {
         let offset = 0;
         while (offset < buffer.byteLength) {
-          const [value, bytesRead] = codec.decode(new DataView(buffer, offset));
+          const [value, bytesRead] = decode(new DataView(buffer, offset));
           offset += bytesRead;
           yield value;
         }
