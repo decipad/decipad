@@ -134,7 +134,6 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
         userId: message.user.id,
         properties: {
           new_account: message.isNewUser,
-          user_email: message.session?.user?.email,
           analytics_source: 'backend',
         },
       });
@@ -143,7 +142,6 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
     signOut: async (message) => {
       await track(event, {
         event: 'Signed Out',
-        userId: message.user.id,
         properties: {
           email: message.session?.user?.email,
           analytics_source: 'backend',
