@@ -227,8 +227,8 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
               type: 'action',
               action: 'Templates Button Clicked',
               props: {
-                analytics_souce: 'frontend',
-              }
+                analytics_source: 'frontend',
+              },
             },
           });
         },

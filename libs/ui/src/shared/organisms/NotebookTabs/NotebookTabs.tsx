@@ -270,8 +270,8 @@ export const NotebookTabs: FC<TabsProps> = ({
           type: 'action',
           action: 'Tab Created',
           props: {
-            analytics_souce: 'frontend'
-          }
+            analytics_source: 'frontend',
+          },
         },
       });
       const id = onCreateTab();
