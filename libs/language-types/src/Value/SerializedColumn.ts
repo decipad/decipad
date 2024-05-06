@@ -19,6 +19,7 @@ import type { Value } from './Value';
 import type { SerializedType } from '../SerializedType';
 import { typedResultToValue } from '../utils/typedResultToValue';
 import { deserializeType } from '../Type';
+import { lowLevelGet } from './lowLevelGet';
 
 export interface SerializedColumnCodec<T extends OneResult> {
   decode(buffer: DataView): [T, number]; // returns the decoded value and the number of bytes read
@@ -31,7 +32,6 @@ const getResultGenerator = (_data: OneResult): ResultGenerator => {
 };
 
 export class SerializedColumn<T extends OneResult> implements ColumnLikeValue {
-  private type: SerializedType;
   private typedResultToValue: Promise<(result: OneResult) => Value>;
   private codec: SerializedColumnCodec<T>;
   private buffer: ArrayBuffer;
@@ -44,7 +44,6 @@ export class SerializedColumn<T extends OneResult> implements ColumnLikeValue {
     buffer: ArrayBuffer,
     dimensions: Dimension[]
   ) {
-    this.type = type;
     this.typedResultToValue = typedResultToValue(deserializeType(type));
     this.codec = codec;
     this.buffer = buffer;
@@ -78,7 +77,7 @@ export class SerializedColumn<T extends OneResult> implements ColumnLikeValue {
   }
 
   async lowLevelGet(...keys: number[]): Promise<Value> {
-    throw new Error('Method not implemented.');
+    return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
   }
 
   async dimensions(): Promise<Dimension[]> {
