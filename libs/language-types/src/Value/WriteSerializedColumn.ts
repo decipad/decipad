@@ -38,6 +38,9 @@ export class WriteSerializedColumn<T extends OneResult>
     this.encoder = encoder;
     this.source = source;
     this.options = { ...defaults, ...options };
+    if (this.options.pageSize < 1) {
+      throw new TypeError('pageSize must be at least 1');
+    }
   }
   values(start?: number, end?: number) {
     return this.source.values(start, end);
