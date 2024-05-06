@@ -52,6 +52,12 @@ type Action =
         analytics_source: 'frontend' | 'backend';
       };
     }
+  | {
+      action: 'Notebook Embed Link Copied';
+      props: {
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
 
   // OLD TRACKER MIGHT GET DEPRECATED IN THE FUTURE
   // Notebook operations
@@ -66,7 +72,6 @@ type Action =
   | { action: 'try decipad'; props?: undefined }
   // Editor actions
   | { action: 'number field updated'; props: { isReadOnly: boolean } }
-  | { action: 'notebook embed link copied'; props?: undefined }
   | { action: 'notebook code error docs link clicked'; props?: undefined }
   | { action: 'slash command'; props: { command: string } }
   | { action: 'block duplicated'; props: { blockType: string } }
