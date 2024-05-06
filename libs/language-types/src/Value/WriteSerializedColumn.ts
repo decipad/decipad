@@ -45,7 +45,7 @@ export class WriteSerializedColumn<T extends OneResult>
   values(start?: number, end?: number) {
     return this.source.values(start, end);
   }
-  async atIndex(i) {
+  async atIndex(i: number) {
     return this.source.atIndex(i);
   }
   async rowCount() {
