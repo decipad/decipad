@@ -18,20 +18,22 @@ import { deserializeType } from '../Type';
 import { lowLevelGet } from './lowLevelGet';
 import { getResultGenerator } from '../utils/getResultGenerator';
 
-export type SerializedColumnDecoder<T extends OneResult> = (
+export type ReadSerializedColumnDecoder<T extends OneResult> = (
   buffer: DataView
 ) => [T, number]; // returns the decoded value and the number of bytes read
 
-export class SerializedColumn<T extends OneResult> implements ColumnLikeValue {
+export class ReadSerializedColumn<T extends OneResult>
+  implements ColumnLikeValue
+{
   private typedResultToValue: Promise<(result: OneResult) => Value>;
-  private decode: SerializedColumnDecoder<T>;
+  private decode: ReadSerializedColumnDecoder<T>;
   private buffer: ArrayBuffer;
   private _dimensions: Dimension[];
   private _allData: T[] | undefined;
 
   constructor(
     type: SerializedType,
-    decode: SerializedColumnDecoder<T>,
+    decode: ReadSerializedColumnDecoder<T>,
     buffer: ArrayBuffer,
     dimensions: Dimension[]
   ) {

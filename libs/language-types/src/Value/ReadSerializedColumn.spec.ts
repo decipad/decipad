@@ -1,13 +1,11 @@
 import { all } from '@decipad/generator-utils';
-import {
-  SerializedColumn,
-  type SerializedColumnDecoder,
-} from './SerializedColumn';
+import type { ReadSerializedColumnDecoder } from './ReadSerializedColumn';
+import { ReadSerializedColumn } from './ReadSerializedColumn';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import { N } from '@decipad/number';
 
 describe('SerializedColumn', () => {
-  const decoder: SerializedColumnDecoder<bigint> = (buffer) => [
+  const decoder: ReadSerializedColumnDecoder<bigint> = (buffer) => [
     buffer.getBigInt64(0),
     8,
   ];
@@ -19,7 +17,7 @@ describe('SerializedColumn', () => {
     for (let i = 0; i < count; i++) {
       buffer.setBigInt64(i * 8, BigInt(i));
     }
-    const column = new SerializedColumn(
+    const column = new ReadSerializedColumn(
       { kind: 'number' },
       decoder,
       underlyingBuffer,
@@ -45,7 +43,7 @@ describe('SerializedColumn', () => {
     for (let i = 0; i < count; i++) {
       buffer.setBigInt64(i * 8, BigInt(i));
     }
-    const column = new SerializedColumn(
+    const column = new ReadSerializedColumn(
       { kind: 'number' },
       decoder,
       underlyingBuffer,
