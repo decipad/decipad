@@ -137,7 +137,6 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
           user_email: message.session?.user?.email,
           analytics_source: 'backend',
         },
-
       });
     },
 

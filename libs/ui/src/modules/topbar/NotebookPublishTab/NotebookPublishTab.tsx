@@ -211,7 +211,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                                 type: 'action',
                                 action: 'Notebook Share Link Copied',
                                 props: {
-                                  analytics_source: 'frontend'
+                                  analytics_source: 'frontend',
                                 },
                               },
                             });

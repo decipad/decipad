@@ -6,53 +6,52 @@ type TrackedIntegrations = 'notion' | 'codeconnection' | 'mysql';
 type Action =
   // NEW TRACKERS
   | {
-    action: 'Pricing Modal Viewed';
-    props: { 
-      url: string; 
-      analytics_source: 'frontend' | 'backend';
-    };
-  }
+      action: 'Pricing Modal Viewed';
+      props: {
+        url: string;
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
   | {
-    action: 'Comment Submitted';
-    props: {
-      notebook_id: string;
-      permissions_type: PermissionType | null | undefined;
-      analytics_source: 'frontend' | 'backend';
-    };
-  }
-  | { 
-    action: 'Tab Created';  
-    props: {
-      notebook_id?: string;
-      analytics_source: 'frontend' | 'backend';
-    };
-  }
-  | { 
-    action: 'Notebook Share Link Copied'; 
-    props: {
-      notebook_id?: string;
-      analytics_source: 'frontend' | 'backend';
-    };
-  }
-  | { 
-    action: 'Feedback Button Clicked';
-    props: { 
-      analytics_source: 'frontend' | 'backend' ;
-    }; 
-  }
-  | { 
-    action: 'Templates Button Clicked'; 
-    props: {
-      analytics_source: 'frontend' | 'backend';
-    };
-  }
-  | { 
-    action: 'Documentation Button Clicked'; 
-    props?: { 
-      source: string;
-      analytics_source: 'frontend' | 'backend' ;
-    };
-  }
+      action: 'Comment Submitted';
+      props: {
+        notebook_id: string;
+        permissions_type: PermissionType | null | undefined;
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Tab Created';
+      props: {
+        notebook_id?: string;
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Notebook Share Link Copied';
+      props: {
+        notebook_id?: string;
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Feedback Button Clicked';
+      props: {
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Templates Button Clicked';
+      props: {
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Documentation Button Clicked';
+      props: {
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
 
   // OLD TRACKER MIGHT GET DEPRECATED IN THE FUTURE
   // Notebook operations

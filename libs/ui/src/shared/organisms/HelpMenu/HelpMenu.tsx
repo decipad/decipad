@@ -295,7 +295,7 @@ export const HelpMenu = ({
               type: 'action',
               action: 'Documentation Button Clicked',
               props: {
-                analytics_source: 'frontend'
+                analytics_source: 'frontend',
               },
             },
           })
@@ -312,7 +312,7 @@ export const HelpMenu = ({
               type: 'action',
               action: 'Feedback Button Clicked',
               props: {
-                analytics_source: 'frontend'
+                analytics_source: 'frontend',
               },
             },
           });

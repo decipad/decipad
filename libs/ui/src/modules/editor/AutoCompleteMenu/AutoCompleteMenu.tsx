@@ -131,7 +131,7 @@ export const AutoCompleteMenu = ({
         type: 'action',
         action: 'Documentation Button Clicked',
         props: {
-          analytics_source: 'frontend'
+          analytics_source: 'frontend',
         },
       },
     });
