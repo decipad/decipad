@@ -68,7 +68,9 @@ export class WriteSerializedColumn<T extends OneResult>
       maxByteLength: maxTotalByteLength,
     });
     if (!result.resizable) {
-      throw new Error('You have an outdated browser, please update');
+      throw new Error(
+        "You have an outdated browser, please update. If you're using Firefox, please use another browser"
+      );
     }
 
     let offset = 0;
