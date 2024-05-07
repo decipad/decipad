@@ -13,7 +13,7 @@ export const encodeTable = async (
   _offset: number,
   encoders: Record<SerializedType['kind'], RecursiveEncoder>
 ): Promise<number> => {
-  if (type.kind !== 'table') {
+  if (type.kind !== 'table' && type.kind !== 'materialized-table') {
     throw new TypeError('Table: Expected table type');
   }
   const table = Value.getTableValue(value);
