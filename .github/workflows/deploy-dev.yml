@@ -89,6 +89,7 @@ jobs:
           DECI_MAX_QUERIES_FREE: '${{vars.DECI_MAX_QUERIES_FREE}}'
           DECI_MAX_QUERIES_PRO: '${{vars.DECI_MAX_QUERIES_PRO}}'
           DECI_MAX_COLLAB_READERS_FREE_PLAN: '${{vars.DECI_MAX_COLLAB_READERS_FREE_PLAN}}'
+          DECI_TOKENS_TO_CREDITS: '${{vars.DECI_TOKENS_TO_CREDITS}}'
           DISCORD_PUBLIC_KEY: '${{secrets.DEV_DISCORD_PUBLIC_KEY}}'
           DISCORD_APP_ID: '${{secrets.DEV_DISCORD_APP_ID}}'
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=32768'
