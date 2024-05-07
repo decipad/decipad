@@ -21,13 +21,13 @@ export const Button = styled(motion.button)({
   height: 20,
   width: 20,
   opacity: 0,
-  color: cssVar('textDisabled'),
+  color: cssVar('textSubdued'),
 
   '&:hover, &:focus': {
-    color: cssVar('textSubdued'),
+    color: cssVar('textDefault'),
   },
 
   '&:active': {
-    color: cssVar('textDefault'),
+    color: cssVar('textHeavy'),
   },
 });

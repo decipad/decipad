@@ -24,6 +24,7 @@ import {
   useAnnotations,
   useComputer,
   useIsEditorReadOnly,
+  useNotebookId,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import type { RemoteComputer } from '@decipad/remote-computer';
@@ -66,6 +67,7 @@ import type { UseDndNodeOptions } from '../utils/useDnd';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
+import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   '> div': {
@@ -128,6 +130,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       hasPreviousSibling,
       isCentered,
       dependencyId,
+      disableDrag,
       ...props
     },
     forwardedRef
@@ -138,6 +141,14 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const readOnly = useIsEditorReadOnly();
     const computer = useComputer();
     const tabs = useFilteredTabs();
+
+    const notebookId = useNotebookId();
+    const [meta] = useGetNotebookMetaQuery({
+      variables: { id: notebookId },
+      requestPolicy: 'cache-only',
+    });
+
+    const permission = meta.data?.getPadById?.myPermissionType;
 
     const event = useContext(ClientEventsContext);
 
@@ -221,13 +232,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const handleAnnotation = useCallback(() => {
       setSidebar('annotations');
 
-      // TODO: reveal the relevant block!
       setExpandedBlockId(element.id);
-
-      // // TODO if I don't do this, then creating a new annotation with the sidebar closed never brings up new annotation. Come back and fix this properly.
-      // setTimeout(() => {
-      //   setShowNewAnnotation(true);
-      // }, 250);
     }, [element.id, setExpandedBlockId, setSidebar]);
 
     const handleDuplicate = useCallback(() => {
@@ -338,7 +343,10 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           suppressContentEditableWarning
           annotationsHovered={blockHighlighted}
         >
-          <BlockCommentButton canComment={true} onComment={handleAnnotation}>
+          <BlockCommentButton
+            canComment={!!permission && !disableDrag}
+            onComment={handleAnnotation}
+          >
             <BlockErrorBoundary element={element}>
               {children}
             </BlockErrorBoundary>
@@ -383,13 +391,17 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         isCentered={isCentered}
         hasPreviousSibling={hasPreviousSibling}
         path={path}
+        disableDrag={disableDrag}
       >
         <DraggableBlockStyled
           blockHighlighted={blockHighlighted}
           data-testid="draggable-block"
         >
           <BlockSelectable element={element}>
-            <BlockCommentButton canComment={true} onComment={handleAnnotation}>
+            <BlockCommentButton
+              canComment={!!permission && !disableDrag}
+              onComment={handleAnnotation}
+            >
               <BlockErrorBoundary element={element}>
                 {children}
               </BlockErrorBoundary>
