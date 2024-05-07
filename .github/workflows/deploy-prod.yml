@@ -102,7 +102,7 @@ jobs:
           GIT_COMMIT_HASH: '${{github.sha}}'
           NOTION_CLIENT_ID: '${{secrets.NOTION_CLIENT_ID}}'
           NOTION_CLIENT_SECRET: '${{secrets.NOTION_CLIENT_SECRET}}'
-          WORKSPACE_PRO_PLAN: '${{secrets.WORKSPACE_PRO_PLAN}}'
+          WORKSPACE_PRO_PLAN: '${{vars.WORKSPACE_PRO_PLAN}}'
           WORKSPACE_FREE_PLAN: '${{vars.WORKSPACE_FREE_PLAN}}'
           WORKSPACE_FREE_PLAN_NAME: '${{secrets.WORKSPACE_FREE_PLAN_NAME}}'
           DISCORD_FEEDBACK_CHANNEL_TOKEN: '${{secrets.DISCORD_FEEDBACK_CHANNEL_TOKEN}}'
