@@ -18,7 +18,7 @@ import { Send } from 'libs/ui/src/icons';
 type NewAnnotationProps = {
   blockId: string;
   notebookId: string;
-  closeAnnotation: () => void;
+
   scenarioId: string | null;
   isReply: boolean;
 };
@@ -26,7 +26,7 @@ type NewAnnotationProps = {
 export const NewAnnotation: React.FC<NewAnnotationProps> = ({
   blockId,
   notebookId,
-  closeAnnotation,
+
   isReply,
 }) => {
   const toast = useToast();
@@ -63,7 +63,7 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
 
   const handleSubmit = useCallback(async () => {
     if (isDisabled) {
-      closeAnnotation();
+      // closeAnnotation();
       return;
     }
     setStatus('idle');
@@ -92,7 +92,7 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
       },
     });
 
-    closeAnnotation();
+    // closeAnnotation();
   }, [
     isDisabled,
     createAnnotation,
@@ -101,7 +101,6 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
     notebookId,
     userEvents,
     data?.myPermissionType,
-    closeAnnotation,
     toast,
   ]);
 
@@ -125,10 +124,10 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
         event.preventDefault();
 
         setAnnotation('');
-        closeAnnotation();
+        // closeAnnotation();
       }
     },
-    [handleSubmit, closeAnnotation]
+    [handleSubmit]
   );
 
   return (

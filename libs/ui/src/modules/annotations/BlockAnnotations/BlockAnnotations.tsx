@@ -177,7 +177,6 @@ export const BlockAnnotations = ({
               isReply={false}
               blockId={blockId}
               notebookId={notbeookId}
-              closeAnnotation={() => setShowNewAnnotation(false)}
               scenarioId={scenarioId}
             />
           </>
