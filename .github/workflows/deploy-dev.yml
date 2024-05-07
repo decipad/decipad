@@ -110,7 +110,7 @@ jobs:
           NOTION_CLIENT_SECRET: '${{secrets.NOTION_CLIENT_SECRET}}'
           WORKSPACE_PRO_PLAN: '${{vars.WORKSPACE_PRO_PLAN}}'
           WORKSPACE_FREE_PLAN: '${{vars.WORKSPACE_FREE_PLAN}}'
-          WORKSPACE_FREE_PLAN_NAME: '${{secrets.WORKSPACE_FREE_PLAN_NAME}}'
+          WORKSPACE_FREE_PLAN_NAME: '${{vars.WORKSPACE_FREE_PLAN_NAME}}'
           DISCORD_FEEDBACK_CHANNEL_TOKEN: '${{secrets.DISCORD_FEEDBACK_CHANNEL_TOKEN}}'
           DISCORD_FEEDBACK_CHANNEL_ID: '${{secrets.DISCORD_FEEDBACK_CHANNEL_ID}}'
           DEBUG: '@decipad/backend-notebook-assistant,@decipad/backend-notebook-assistant,@decipad/backend-code-assistant'
