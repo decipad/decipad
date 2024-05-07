@@ -1,46 +1,26 @@
-import type { DeepNonNullable } from 'utility-types';
+import type { PromiseOrType } from '@decipad/utils';
 import type { OneResult } from '../Result';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import type { ColumnLikeValue } from './ColumnLike';
 
-export interface WriteSerializedColumnOptions {
-  pageSize?: number;
-  maxElementSize?: number;
-  maxTotalByteLength?: number;
-}
-
-export type AllWriteSerializedColumnOptions =
-  DeepNonNullable<WriteSerializedColumnOptions>;
-
-const defaults: AllWriteSerializedColumnOptions = {
-  pageSize: 1024 * 10,
-  maxElementSize: 1024,
-  maxTotalByteLength: 1_073_741_824,
-};
-
-export type WriteSerializedColumnEncoder<T extends OneResult> = (
+export type WriteSerializedColumnEncoder<T extends OneResult = OneResult> = (
   buffer: DataView,
+  offset: number,
   value: T
-) => number; // returns the number of bytes written
+) => PromiseOrType<number>; // returns the number of bytes written
 
 export class WriteSerializedColumn<T extends OneResult>
   implements ColumnLikeValue
 {
   private encoder: WriteSerializedColumnEncoder<T>;
   private source: ColumnLikeValue;
-  private options: AllWriteSerializedColumnOptions;
 
   constructor(
     encoder: WriteSerializedColumnEncoder<T>,
-    source: ColumnLikeValue,
-    options: WriteSerializedColumnOptions = {}
+    source: ColumnLikeValue
   ) {
     this.encoder = encoder;
     this.source = source;
-    this.options = { ...defaults, ...options };
-    if (this.options.pageSize < 1) {
-      throw new TypeError('pageSize must be at least 1');
-    }
   }
   values(start?: number, end?: number) {
     return this.source.values(start, end);
@@ -60,26 +40,14 @@ export class WriteSerializedColumn<T extends OneResult>
   async dimensions() {
     return this.source.dimensions();
   }
-  async serialize(): Promise<ArrayBuffer> {
-    const { maxElementSize, pageSize, maxTotalByteLength } = this.options;
+  async serialize(buffer: DataView, initialOffset = 0): Promise<number> {
     const data = getResultGenerator(await this.source.getData());
-    const result = new ArrayBuffer(this.options.pageSize, {
-      maxByteLength: maxTotalByteLength,
-    });
-    if (!result.resizable) {
-      throw new Error(
-        "You have an outdated browser, please update. If you're using Firefox, please use another browser"
-      );
+
+    let offset = initialOffset;
+    for await (const value of data()) {
+      offset = await this.encoder(buffer, offset, value as T);
     }
 
-    let offset = 0;
-    for await (const value of data()) {
-      while (offset + maxElementSize > result.byteLength) {
-        result.resize(result.byteLength + pageSize);
-      }
-      const buffer = new DataView(result, offset);
-      offset += this.encoder(buffer, value as T);
-    }
-    return result.slice(0, offset);
+    return offset;
   }
 }

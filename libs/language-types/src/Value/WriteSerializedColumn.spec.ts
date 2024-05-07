@@ -4,31 +4,40 @@ import { Column } from './Column';
 import { Scalar } from './Scalar';
 import type { WriteSerializedColumnEncoder } from './WriteSerializedColumn';
 import { WriteSerializedColumn } from './WriteSerializedColumn';
+import { GrowableDataView } from './GrowableDataView';
 
 describe('WriteSerializedColumn', () => {
-  const encoder: WriteSerializedColumnEncoder<DeciNumber> = (buffer, value) => {
-    buffer.setBigInt64(0, value.s! * value.n!);
-    buffer.setBigInt64(8, value.d!);
-    return 16; // 2 * 64 bits
+  const encoder: WriteSerializedColumnEncoder<DeciNumber> = (
+    buffer,
+    _offset,
+    value
+  ) => {
+    let offset = _offset;
+    buffer.setBigInt64(offset, value.s! * value.n!);
+    offset += 8;
+    buffer.setBigInt64(offset, value.d!);
+    offset += 8;
+    return offset;
   };
 
   it('can be serialized', async () => {
     const source = Column.fromValues(
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => N(n)).map(Scalar.fromValue)
     );
-    const column = new WriteSerializedColumn(
-      encoder,
-      source,
-      { pageSize: 1 } // purposefully small page size
+    const column = new WriteSerializedColumn(encoder, source);
+    const buffer = new GrowableDataView(
+      new SharedArrayBuffer(2, { maxByteLength: 1000000000 })
     );
 
-    const serialized = await column.serialize();
-    const buffer = new DataView(serialized);
+    const offset = await column.serialize(buffer);
+    expect(offset).toBe(160); // 10 * 16
+    const result = new DataView(buffer.seal(offset));
+    expect(result.byteLength).toBe(160);
 
     for (let i = 0; i < 10; i++) {
       const startOffset = i * 16;
-      expect(buffer.getBigInt64(startOffset)).toBe(BigInt(i + 1)); // numerator
-      expect(buffer.getBigInt64(startOffset + 8)).toBe(BigInt(1)); // denominator
+      expect(result.getBigInt64(startOffset)).toBe(BigInt(i + 1)); // numerator
+      expect(result.getBigInt64(startOffset + 8)).toBe(BigInt(1)); // denominator
     }
   });
 });

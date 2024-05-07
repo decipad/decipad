@@ -7,6 +7,7 @@ export * from './Date';
 export * from './EmptyColumn';
 export * from './FilteredColumn';
 export * from './GeneratorTable';
+export * from './GrowableDataView';
 export * from './fromJS';
 export * from './MappedColumn';
 export * from './MinimalTensor';
@@ -21,5 +22,7 @@ export * from './Tree';
 export * from './Function';
 export * from './Unknown';
 export * from './ValueGenerator';
+export * from './WriteSerializedColumn';
+
 export * from './defaultValue';
 export * from './sortValue';

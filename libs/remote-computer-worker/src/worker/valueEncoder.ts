@@ -1,0 +1,217 @@
+// eslint-disable-next-line no-restricted-imports
+import {
+  Value,
+  type Result,
+  type SerializedType,
+} from '@decipad/language-types';
+import { N } from '@decipad/number';
+import stringify from 'json-stringify-safe';
+import type { PromiseOrType } from '@decipad/utils';
+import { zip } from '@decipad/utils';
+import { encodeString } from './encodeString';
+import { encodeNumber } from './encodeNumber';
+import { encodeTable } from './encodeTable';
+
+const recNoop = (
+  _: SerializedType,
+  __: DataView,
+  ___: Result.OneResult,
+  offset: number
+) => offset;
+
+export type RecursiveEncoder = (
+  type: SerializedType,
+  buffer: DataView,
+  value: Result.OneResult,
+  offset: number,
+  encoders
+) => PromiseOrType<number>;
+
+const recursiveEncoders: Record<SerializedType['kind'], RecursiveEncoder> = {
+  anything: recNoop,
+  nothing: recNoop,
+  pending: recNoop,
+  'type-error': recNoop,
+  boolean: (_, buffer, value, offset) => {
+    buffer.setUint8(offset, value ? 1 : 0);
+    return offset + 1;
+  },
+  date: (_, buffer, value, _offset) => {
+    let offset = _offset;
+    if (value == null) {
+      buffer.setUint8(offset, 0);
+      offset += 1;
+      buffer.setBigInt64(offset, 0n);
+      offset += 8;
+    } else {
+      if (typeof value !== 'bigint') {
+        throw new TypeError('Expected bigint for date');
+      }
+      buffer.setUint8(offset, 1);
+      offset += 1;
+      buffer.setBigInt64(offset, 0n);
+      offset += 8;
+    }
+    return offset;
+  },
+  function: (_, buffer, value, _offset) => {
+    if (!Value.isFunctionValue(value)) {
+      throw new TypeError('Expected function value');
+    }
+    let offset = _offset;
+    // print value.argumentNames
+    buffer.setUint8(offset, value.argumentNames.length);
+    offset += 1;
+    for (const argName of value.argumentNames) {
+      offset = encodeString(buffer, offset, argName);
+    }
+    // print function body
+    const bodyAsString = stringify(value.body);
+    return encodeString(buffer, offset, bodyAsString);
+  },
+  number: (_, buffer, value, offset) => encodeNumber(buffer, offset, N(value)),
+  range: (_, buffer, value, _offset) => {
+    let offset = _offset;
+    if (!Array.isArray(value)) {
+      throw new TypeError('Range: Expected array for range');
+    }
+    const [from, to] = value.map((v) => N(v));
+    if (from == null || to == null) {
+      throw new TypeError('Range: Expected both from and to to be defined');
+    }
+    offset = encodeNumber(buffer, offset, from);
+    return encodeNumber(buffer, offset, to);
+  },
+  row: async (type, buffer, value, _offset) => {
+    if (!Array.isArray(value)) {
+      throw new TypeError('Row: Expected array for row');
+    }
+    if (type.kind !== 'row') {
+      throw new TypeError('Row: Expected row type');
+    }
+    let offset = _offset;
+    buffer.setUint8(offset, value.length);
+    for (const [v, subType] of zip(value, type.rowCellTypes)) {
+      // eslint-disable-next-line no-await-in-loop
+      offset = await recursiveEncoders[subType.kind](
+        subType,
+        buffer,
+        v,
+        offset + 1
+      );
+    }
+    return offset;
+  },
+  'materialized-column': async (type, buffer, value, _offset) => {
+    if (!Array.isArray(value)) {
+      throw new TypeError('Column: Expected array for column');
+    }
+    if (type.kind !== 'column') {
+      throw new TypeError('Column: Expected column type');
+    }
+    let offset = _offset;
+    buffer.setUint8(offset, value.length);
+    offset += 1;
+    for (const v of value) {
+      // eslint-disable-next-line no-await-in-loop
+      offset = await recursiveEncoders[type.cellType.kind](
+        type.cellType,
+        buffer,
+        v,
+        offset,
+        recursiveEncoders
+      );
+    }
+    return offset;
+  },
+  column: (type, buffer, value, offset) => {
+    if (type.kind !== 'column') {
+      throw new TypeError('Column: Expected column type');
+    }
+    if (!Value.isColumnLike(value)) {
+      throw new TypeError('Column: Expected column value');
+    }
+    // eslint-disable-next-line no-use-before-define
+    const encoder = recursiveEncoders[type.cellType.kind];
+    const cellEncoder: Value.WriteSerializedColumnEncoder = (
+      subBuffer,
+      subOffset,
+      subValue
+    ) => {
+      return encoder(
+        type.cellType,
+        subBuffer,
+        subValue,
+        subOffset,
+        recursiveEncoders
+      );
+    };
+    const col = new Value.WriteSerializedColumn(cellEncoder, value);
+    return col.serialize(buffer, offset);
+  },
+  string: (_, buffer, value, offset) => {
+    if (typeof value !== 'string') {
+      throw new TypeError('Expected string');
+    }
+    return encodeString(buffer, offset, value);
+  },
+  table: async (type, buffer, value, _offset) =>
+    encodeTable(type, buffer, value, _offset, recursiveEncoders),
+  tree: (type, buffer, value, _offset) => {
+    if (type.kind !== 'tree') {
+      throw new TypeError('Tree: Expected tree type');
+    }
+    if (!Value.isTreeValue(value)) {
+      throw new TypeError('Tree: Expected tree value');
+    }
+    let offset = _offset;
+    for (const columnName of type.columnNames) {
+      offset = encodeString(buffer, offset, columnName);
+    }
+
+    // save value
+    // root: OneResult,
+
+    // rootAggregation: Result.Result | undefined,
+    // children: Tree[],
+    // columns: TreeColumn[],
+    // originalCardinality: number = 1
+
+    return offset;
+  },
+};
+
+const noop = () => 0;
+
+const encoders: Record<
+  SerializedType['kind'],
+  (
+    type: SerializedType,
+    buffer: DataView,
+    value: Result.OneResult
+  ) => PromiseOrType<number>
+> = {
+  anything: noop,
+  nothing: noop,
+  pending: noop,
+  boolean: (type, buffer, value) =>
+    recursiveEncoders.boolean(type, buffer, value, 0),
+  date: (type, buffer, value) => recursiveEncoders.date(type, buffer, value, 0),
+  function: (type, buffer, value) =>
+    recursiveEncoders.function(type, buffer, value, 0),
+  number: (type, buffer, value) =>
+    recursiveEncoders.number(type, buffer, value, 0),
+  range: (type, buffer, value) =>
+    recursiveEncoders.range(type, buffer, value, 0),
+  row: (type, buffer, value) => recursiveEncoders.row(type, buffer, value, 0),
+  column: (type, buffer, value) =>
+    recursiveEncoders.row(type, buffer, value, 0),
+  'materialized-column': (type, buffer, value) =>
+    recursiveEncoders.row(type, buffer, value, 0),
+};
+
+export const valueEncoder = (type: SerializedType) => {
+  const encoder = encoders[type.kind];
+  return (buffer: DataView, value: Result.OneResult) =>
+    encoder(type, buffer, value);
+};
