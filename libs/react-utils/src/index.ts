@@ -15,6 +15,7 @@ export * from './useIntercom';
 export * from './useIsHovering';
 export * from './useLocalStorage';
 export * from './useMemoPath';
+export * from './usePagination';
 export * from './useResolved';
 export * from './lazyLoad';
 export * from './width-listener';
