@@ -16,6 +16,13 @@ import {
 const notebooks = resource('notebook');
 const workspaces = resource('workspace');
 
+/**
+ * Use this when you are creating a connection but don't yet know the name
+ * We do this when using OAuth, because we must create the external data before.
+ * And only then update the name
+ */
+const TEMP_CONNECTION_NAME = 'TEMP_CONNECTION';
+
 const resolvers: Resolvers = {
   Query: {
     async getExternalDataSource(pad, input, context) {
@@ -39,7 +46,9 @@ const resolvers: Resolvers = {
         },
       });
 
-      return Items.map(externalDataResource.toGraphql);
+      return Items.filter((i) => i.name === TEMP_CONNECTION_NAME).map(
+        externalDataResource.toGraphql
+      );
     },
     getExternalDataSourcesWorkspace: async (_, { workspaceId }, context) => {
       await workspaces.expectAuthorizedForGraphql({
@@ -58,7 +67,9 @@ const resolvers: Resolvers = {
         },
       });
 
-      return Items.map(externalDataResource.toGraphql);
+      return Items.filter((i) => i.name === TEMP_CONNECTION_NAME).map(
+        externalDataResource.toGraphql
+      );
     },
   },
 
