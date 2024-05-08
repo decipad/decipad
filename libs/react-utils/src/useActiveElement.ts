@@ -10,10 +10,6 @@ export function useActiveElement(onClickOutside: () => void) {
   const handleClickOutside = useCallback(
     function handleClickOutside(event: Event) {
       if (ref.current && !ref.current.contains(event.target as Node)) {
-        console.log('clicked outside start');
-        console.log(event.target);
-        console.log(ref.current);
-        console.log('clicked outside end');
         onClickOutside();
       }
     },
