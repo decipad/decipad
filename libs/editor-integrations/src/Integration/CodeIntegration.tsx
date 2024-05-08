@@ -118,9 +118,6 @@ export const CodeIntegration: FC<
         }
       );
     },
-    onDelete() {
-      pushResultToComputer(computer, id, varName, undefined);
-    },
   });
 
   return null;

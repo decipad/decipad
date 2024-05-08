@@ -58,10 +58,6 @@ export const GoogleSheetIntegration: React.FC<
 
   useEffect(() => {
     importResult(latestResult);
-
-    return () => {
-      pushResultToComputer(computer, id, varName, undefined);
-    };
   }, [computer, id, importResult, latestResult, varName]);
 
   useIntegrationOptions({
@@ -70,9 +66,6 @@ export const GoogleSheetIntegration: React.FC<
     },
     onShowSource() {
       // todo
-    },
-    onDelete() {
-      pushResultToComputer(computer, id, varName, undefined);
     },
   });
 

@@ -99,9 +99,6 @@ export const SQLIntegration: FC<
         });
       });
     },
-    onDelete() {
-      pushResultToComputer(computer, id, varName, undefined);
-    },
   });
 
   return null;
