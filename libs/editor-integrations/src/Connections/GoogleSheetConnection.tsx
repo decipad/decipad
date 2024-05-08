@@ -25,6 +25,7 @@ import styled from '@emotion/styled';
 import { useCustomScript } from '@decipad/react-utils';
 import { nanoid } from 'nanoid';
 import { env } from '@decipad/client-env';
+import { getExternalDataAuthUrl, getExternalDataUrl } from '../utils';
 
 const Styles = {
   Trigger: styled.div({
@@ -160,16 +161,13 @@ const ActualSheetSelector: FC<{
           provider: 'gsheets',
           computer,
           url: new URL(picked.docs[0].url),
-          proxy: new URL(
-            `${window.location.origin}/api/externaldatasources/${externalData.id}/data`
-          ),
+          proxy: new URL(getExternalDataUrl(externalData.id)),
         };
 
         const meta = await getGsheetMeta(params);
 
         setter({
           OriginalUrl: picked.docs[0].url,
-          // SpreadsheetURL: params.
           SelectedSheetName: picked.docs[0].name,
           SpreeadsheetSubsheets: meta.map((s) => ({
             id: s.sheetId,
@@ -222,10 +220,8 @@ const SheetSelector: FC<ConnectionProps> = ({ workspaceId }) => {
   return <ActualSheetSelector externalData={externalData} />;
 };
 
-function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
-  window.location.replace(
-    `${window.location.origin}/api/externaldatasources/${externalData.id}/auth`
-  );
+function OnAuth(externalDataId: string) {
+  window.location.replace(getExternalDataAuthUrl(externalDataId));
 }
 
 const Connections: FC<ConnectionProps> = ({ workspaceId, getConnState }) => {
@@ -263,7 +259,7 @@ const Connections: FC<ConnectionProps> = ({ workspaceId, getConnState }) => {
 
     window.history.pushState(null, '', url.toString());
 
-    OnAuth(externalData);
+    OnAuth(externalData.id);
   }
 
   return (
@@ -308,9 +304,7 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
         provider: 'gsheets',
         computer,
         url: new URL(originalUrl),
-        proxy: new URL(
-          `${window.location.origin}/api/externaldatasources/${externalDataId}/data`
-        ),
+        proxy: new URL(getExternalDataUrl(externalDataId)),
       };
 
       const res = await tryImport(params, { subId: selectedSubsheet?.id });

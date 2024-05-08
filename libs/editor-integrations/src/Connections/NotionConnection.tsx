@@ -24,6 +24,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { CaretDown, CaretUp } from 'libs/ui/src/icons';
 import { merge } from '@decipad/utils';
+import { getExternalDataReqUrl, getExternalDataUrl } from '../utils';
 
 const Styles = {
   OuterWrapper: styled.div({
@@ -174,8 +175,13 @@ const NotionPrivateDatabases: FC<ConnectionProps & { onRun: () => void }> = ({
     async function getDatabases() {
       setIsFetching(true);
 
+      if (externalDataId == null) {
+        // TODO
+        return;
+      }
+
       const myFetch = await fetch(
-        `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=getAllDatabases`
+        getExternalDataReqUrl(externalDataId, 'getNotionDatabases')
       );
 
       const jsonRes = await myFetch.json();
@@ -185,10 +191,6 @@ const NotionPrivateDatabases: FC<ConnectionProps & { onRun: () => void }> = ({
       });
 
       setIsFetching(false);
-    }
-
-    if (externalDataId == null) {
-      return;
     }
 
     const hasFetchedForExternalData =
@@ -286,9 +288,10 @@ async function runPrivateIntegration(props: ConnectionProps) {
   }
 
   const notionQuery = await fetch(
-    `${window.location.origin}/api/externaldatasources/${
-      state.ExternalDataId
-    }/data?url=${getNotionQueryDbLink(state.DatabaseId)}&method=POST`
+    getExternalDataUrl(state.ExternalDataId, {
+      url: getNotionQueryDbLink(state.DatabaseId),
+      method: 'POST',
+    })
   );
 
   notionResponseToDeciResult(notionQuery, props);

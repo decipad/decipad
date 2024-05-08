@@ -19,7 +19,7 @@ import {
 } from '@udecode/plate-common';
 import { useCallback, useEffect } from 'react';
 import { assertDefined, getDefined } from '@decipad/utils';
-import { getNewIntegration } from '../utils';
+import { getExternalDataUrlWithDataLink, getNewIntegration } from '../utils';
 import { useCreateExternalDataLinkMutation } from '@decipad/graphql-client';
 
 const getNotionQueryDbLink = (databaseId: string) =>
@@ -61,9 +61,12 @@ function useBeforeCreateConnection(): UseBeforeCreateConnectionReturn {
         const data = res.data?.createExternalDataLink;
         assertDefined(data);
 
-        const url = `${window.location.origin}/api/externaldatasources/${notionState.ExternalDataId}/data?externalDataLinkId=${data.id}`;
-
-        notionState.Set({ NotionDatabaseUrl: url });
+        notionState.Set({
+          NotionDatabaseUrl: getExternalDataUrlWithDataLink(
+            notionState.ExternalDataId,
+            data.id
+          ),
+        });
       } else if (type === 'gsheets') {
         const gsheet = useGSheetConnectionStore.getState();
 
