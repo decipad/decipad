@@ -6,6 +6,7 @@ import type {
 import {Result, SerializedType} from '@decipad/language-types';
 import {nanoid} from 'nanoid';
 import {encodeString} from '../worker/encodeString';
+import { decodeString } from './decodeString';
 
 export type SubscriptionId = string;
 
