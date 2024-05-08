@@ -39,9 +39,7 @@ const resolvers: Resolvers = {
         },
       });
 
-      return Items.filter((d) => !d.isProcessing).map(
-        externalDataResource.toGraphql
-      );
+      return Items.map(externalDataResource.toGraphql);
     },
     getExternalDataSourcesWorkspace: async (_, { workspaceId }, context) => {
       await workspaces.expectAuthorizedForGraphql({
@@ -60,9 +58,7 @@ const resolvers: Resolvers = {
         },
       });
 
-      return Items.filter((d) => !d.isProcessing).map(
-        externalDataResource.toGraphql
-      );
+      return Items.map(externalDataResource.toGraphql);
     },
   },
 
@@ -85,11 +81,7 @@ const resolvers: Resolvers = {
         );
       }
 
-      return externalDataResource.create(
-        _,
-        { ...dataSource, isProcessing: true },
-        context
-      );
+      return externalDataResource.create(_, dataSource, context);
     },
 
     updateExternalDataSource: externalDataResource.update,

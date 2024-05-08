@@ -38,7 +38,7 @@ export function authUrlFor(externalDataSource: ExternalDataSource): string {
 export const externalDataResource = Resource<
   ExternalDataSourceRecord,
   ExternalDataSource,
-  ExternalDataSourceCreateInput & { isProcessing?: boolean },
+  ExternalDataSourceCreateInput,
   { dataSource: ExternalDataSourceUpdateInput }
 >({
   resourceTypeName: 'externaldatasources',
