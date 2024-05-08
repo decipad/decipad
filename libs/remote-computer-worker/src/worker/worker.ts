@@ -83,13 +83,13 @@ const serializeColumn = async (
   return targetBuffer.seal(finalSize);
 };
 
-rpc.expose('getValue', async (id: string) => {
-  const value = remoteValueStore.get(id) ?? unknownRemoteValue;
+rpc.expose('getValue', async ({ valueId }: { valueId: string }) => {
+  const value = remoteValueStore.get(valueId) ?? unknownRemoteValue;
   return serializeColumn(value.type, value.value);
 });
 
-rpc.expose('releaseValue', async (id: string) => {
-  remoteValueStore.delete(id);
+rpc.expose('releaseValue', ({ valueId }: { valueId: string }) => {
+  remoteValueStore.delete(valueId);
 });
 
 const recursiveSerializeRemoteValue = async (
@@ -154,7 +154,10 @@ const serializeNotification = async <TMeta extends object>(
   result:
     notification.result == null
       ? notification.result
-      : await serializeRemoteValue(notification.result),
+      : {
+          type: notification.result.type,
+          value: await serializeRemoteValue(notification.result),
+        },
 });
 
 export const notify = <TMeta extends object>(
