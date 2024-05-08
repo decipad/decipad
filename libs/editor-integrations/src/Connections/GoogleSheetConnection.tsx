@@ -61,7 +61,7 @@ const useGSheetConnections = (
   return useMemo(
     () =>
       wsDatasources?.getExternalDataSourcesWorkspace.filter(
-        (s) => s.provider === 'gsheets' && s.name !== 'TEMP_CONNECTION'
+        (s) => s.provider === 'gsheets'
       ) ?? [],
     [wsDatasources?.getExternalDataSourcesWorkspace]
   );

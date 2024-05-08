@@ -131,22 +131,20 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
         >
           + Add new connection
         </MenuItem>
-        {notionConnections
-          .filter((c) => c.name !== 'TEMP_CONNECTION')
-          .map((conn) => (
-            <MenuItem
-              css={{ minWidth: '240px' }}
-              key={conn.id}
-              onSelect={() =>
-                setter({
-                  ExternalDataId: conn.id,
-                  ExternalDataName: conn.name,
-                })
-              }
-            >
-              {conn.name}
-            </MenuItem>
-          ))}
+        {notionConnections.map((conn) => (
+          <MenuItem
+            css={{ minWidth: '240px' }}
+            key={conn.id}
+            onSelect={() =>
+              setter({
+                ExternalDataId: conn.id,
+                ExternalDataName: conn.name,
+              })
+            }
+          >
+            {conn.name}
+          </MenuItem>
+        ))}
       </MenuList>
     </>
   );
