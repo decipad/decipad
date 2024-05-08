@@ -1,6 +1,10 @@
 // eslint-disable-next-line no-restricted-imports
 import {
+  Unknown,
   Value,
+  buildType,
+  deserializeType,
+  serializeType,
   type Result,
   type SerializedType,
 } from '@decipad/language-types';
@@ -26,6 +30,11 @@ export type RecursiveEncoder = (
   offset: number,
   encoders: Record<SerializedType['kind'], RecursiveEncoder>
 ) => PromiseOrType<number>;
+
+const undefinedResult: Result.Result = {
+  type: { kind: 'nothing' },
+  value: Unknown,
+};
 
 const recursiveEncoders: Record<SerializedType['kind'], RecursiveEncoder> = {
   anything: recNoop,
@@ -160,26 +169,78 @@ const recursiveEncoders: Record<SerializedType['kind'], RecursiveEncoder> = {
     encodeTable(type, buffer, value, _offset, recursiveEncoders),
   'materialized-table': async (type, buffer, value, _offset) =>
     encodeTable(type, buffer, value, _offset, recursiveEncoders),
-  tree: (type, buffer, value, _offset) => {
-    if (type.kind !== 'tree') {
-      throw new TypeError('Tree: Expected tree type');
-    }
-    if (!Value.isTreeValue(value)) {
-      throw new TypeError('Tree: Expected tree value');
-    }
+  tree: async (rootType, buffer, rootValue, _offset) => {
     let offset = _offset;
-    for (const columnName of type.columnNames) {
-      offset = encodeString(buffer, offset, columnName);
-    }
+    const recursiveTreeEncode = async (
+      currentRootType: SerializedType,
+      type: SerializedType,
+      value: Result.OneResult
+    ) => {
+      if (type.kind !== 'tree') {
+        throw new TypeError('Tree: Expected tree type');
+      }
+      if (!Value.isTreeValue(value)) {
+        throw new TypeError('Tree: Expected tree value');
+      }
+      for (const columnName of type.columnNames) {
+        offset = encodeString(buffer, offset, columnName);
+      }
 
-    // save value
-    // root: OneResult,
+      // root: OneResult
+      offset = await recursiveEncoders[currentRootType.kind](
+        currentRootType,
+        buffer,
+        value.root,
+        offset,
+        recursiveEncoders
+      );
 
-    // rootAggregation: Result.Result | undefined,
-    // children: Tree[],
-    // columns: TreeColumn[],
-    // originalCardinality: number = 1
+      // rootAggregation: Result.Result | undefined,
+      const { rootAggregation = undefinedResult } = value;
+      offset = await recursiveEncoders[rootAggregation.type.kind](
+        rootAggregation.type,
+        buffer,
+        rootAggregation.value ?? Unknown,
+        offset,
+        recursiveEncoders
+      );
 
+      // originalCardinality: number = 1
+      buffer.setUint8(offset, value.originalCardinality);
+      offset += 1;
+
+      // columns: TreeColumn[],
+      buffer.setUint8(offset, value.columns.length);
+      offset += 1;
+      for (const column of value.columns) {
+        offset = encodeString(buffer, offset, column.name);
+        const aggregation = column.aggregation ?? undefinedResult;
+        // eslint-disable-next-line no-await-in-loop
+        offset = await recursiveEncoders[aggregation.type.kind](
+          aggregation.type,
+          buffer,
+          aggregation.value ?? Unknown,
+          offset,
+          recursiveEncoders
+        );
+      }
+
+      // children: Tree[]
+      buffer.setUint8(offset, value.children.length);
+      const childRootType = type.columnTypes[0];
+      for (const child of value.children) {
+        const childTreeType = serializeType(
+          buildType.tree({
+            columnNames: type.columnNames.slice(1),
+            columnTypes: type.columnTypes.slice(1).map(deserializeType),
+          })
+        );
+        // eslint-disable-next-line no-await-in-loop
+        await recursiveTreeEncode(childRootType, childTreeType, child);
+      }
+    };
+
+    await recursiveTreeEncode(undefinedResult.type, rootType, rootValue);
     return offset;
   },
 };
