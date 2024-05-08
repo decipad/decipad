@@ -41,6 +41,16 @@ export type AnnotationUser = {
   username: Scalars['String']['output'];
 };
 
+export type AnonUser = {
+  __typename?: 'AnonUser';
+  createdAt: Scalars['DateTime']['output'];
+  first_login?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  image?: Maybe<Scalars['String']['output']>;
+  last_login?: Maybe<Scalars['DateTime']['output']>;
+  name: Scalars['String']['output'];
+};
+
 export type Attachment = {
   __typename?: 'Attachment';
   createdAt?: Maybe<Scalars['DateTime']['output']>;
@@ -219,6 +229,7 @@ export type Mutation = {
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
   getCreateAttachmentForm: CreateAttachmentForm;
+  getOrCreateAnonUser?: Maybe<AnonUser>;
   importPad: Pad;
   incrementQueryCount: WorkspaceExecutedQuery;
   inviteUserToRole: Array<RoleInvitation>;
@@ -370,6 +381,11 @@ export type MutationGetCreateAttachmentFormArgs = {
   fileName: Scalars['String']['input'];
   fileType: Scalars['String']['input'];
   padId: Scalars['ID']['input'];
+};
+
+
+export type MutationGetOrCreateAnonUserArgs = {
+  padId: Scalars['String']['input'];
 };
 
 
@@ -1359,6 +1375,13 @@ export type GetCreateAttachmentFormMutationVariables = Exact<{
 
 export type GetCreateAttachmentFormMutation = { __typename?: 'Mutation', getCreateAttachmentForm: { __typename?: 'CreateAttachmentForm', url: string, handle: string, fields: Array<{ __typename?: 'KeyValue', key: string, value: string }> } };
 
+export type GetOrCreateAnonUserMutationVariables = Exact<{
+  padId: Scalars['String']['input'];
+}>;
+
+
+export type GetOrCreateAnonUserMutation = { __typename?: 'Mutation', getOrCreateAnonUser?: { __typename?: 'AnonUser', id: string, createdAt: any, name: string, image?: string | null, last_login?: any | null, first_login?: any | null } | null };
+
 export type ImportNotebookMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
   source: Scalars['String']['input'];
@@ -2220,6 +2243,22 @@ export const GetCreateAttachmentFormDocument = gql`
 export function useGetCreateAttachmentFormMutation() {
   return Urql.useMutation<GetCreateAttachmentFormMutation, GetCreateAttachmentFormMutationVariables>(GetCreateAttachmentFormDocument);
 };
+export const GetOrCreateAnonUserDocument = gql`
+    mutation GetOrCreateAnonUser($padId: String!) {
+  getOrCreateAnonUser(padId: $padId) {
+    id
+    createdAt
+    name
+    image
+    last_login
+    first_login
+  }
+}
+    `;
+
+export function useGetOrCreateAnonUserMutation() {
+  return Urql.useMutation<GetOrCreateAnonUserMutation, GetOrCreateAnonUserMutationVariables>(GetOrCreateAnonUserDocument);
+};
 export const ImportNotebookDocument = gql`
     mutation ImportNotebook($workspaceId: ID!, $source: String!) {
   importPad(workspaceId: $workspaceId, source: $source) {
@@ -2788,6 +2827,7 @@ export type WithTypename<T extends { __typename?: any }> = Partial<T> & { __type
 export type GraphCacheKeysConfig = {
   Annotation?: (data: WithTypename<Annotation>) => null | string,
   AnnotationUser?: (data: WithTypename<AnnotationUser>) => null | string,
+  AnonUser?: (data: WithTypename<AnonUser>) => null | string,
   Attachment?: (data: WithTypename<Attachment>) => null | string,
   CheckoutSessionInfo?: (data: WithTypename<CheckoutSessionInfo>) => null | string,
   CreateAttachmentForm?: (data: WithTypename<CreateAttachmentForm>) => null | string,
@@ -2880,6 +2920,14 @@ export type GraphCacheResolvers = {
     avatar?: GraphCacheResolver<WithTypename<AnnotationUser>, Record<string, never>, Scalars['String'] | string>,
     id?: GraphCacheResolver<WithTypename<AnnotationUser>, Record<string, never>, Scalars['ID'] | string>,
     username?: GraphCacheResolver<WithTypename<AnnotationUser>, Record<string, never>, Scalars['String'] | string>
+  },
+  AnonUser?: {
+    createdAt?: GraphCacheResolver<WithTypename<AnonUser>, Record<string, never>, Scalars['DateTime'] | string>,
+    first_login?: GraphCacheResolver<WithTypename<AnonUser>, Record<string, never>, Scalars['DateTime'] | string>,
+    id?: GraphCacheResolver<WithTypename<AnonUser>, Record<string, never>, Scalars['ID'] | string>,
+    image?: GraphCacheResolver<WithTypename<AnonUser>, Record<string, never>, Scalars['String'] | string>,
+    last_login?: GraphCacheResolver<WithTypename<AnonUser>, Record<string, never>, Scalars['DateTime'] | string>,
+    name?: GraphCacheResolver<WithTypename<AnonUser>, Record<string, never>, Scalars['String'] | string>
   },
   Attachment?: {
     createdAt?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['DateTime'] | string>,
@@ -3242,6 +3290,7 @@ export type GraphCacheOptimisticUpdaters = {
   doNothing?: GraphCacheOptimisticMutationResolver<Record<string, never>, Maybe<Scalars['Boolean']>>,
   duplicatePad?: GraphCacheOptimisticMutationResolver<MutationDuplicatePadArgs, WithTypename<Pad>>,
   getCreateAttachmentForm?: GraphCacheOptimisticMutationResolver<MutationGetCreateAttachmentFormArgs, WithTypename<CreateAttachmentForm>>,
+  getOrCreateAnonUser?: GraphCacheOptimisticMutationResolver<MutationGetOrCreateAnonUserArgs, Maybe<WithTypename<AnonUser>>>,
   importPad?: GraphCacheOptimisticMutationResolver<MutationImportPadArgs, WithTypename<Pad>>,
   incrementQueryCount?: GraphCacheOptimisticMutationResolver<MutationIncrementQueryCountArgs, WithTypename<WorkspaceExecutedQuery>>,
   inviteUserToRole?: GraphCacheOptimisticMutationResolver<MutationInviteUserToRoleArgs, Array<WithTypename<RoleInvitation>>>,
@@ -3330,6 +3379,7 @@ export type GraphCacheUpdaters = {
     doNothing?: GraphCacheUpdateResolver<{ doNothing: Maybe<Scalars['Boolean']> }, Record<string, never>>,
     duplicatePad?: GraphCacheUpdateResolver<{ duplicatePad: WithTypename<Pad> }, MutationDuplicatePadArgs>,
     getCreateAttachmentForm?: GraphCacheUpdateResolver<{ getCreateAttachmentForm: WithTypename<CreateAttachmentForm> }, MutationGetCreateAttachmentFormArgs>,
+    getOrCreateAnonUser?: GraphCacheUpdateResolver<{ getOrCreateAnonUser: Maybe<WithTypename<AnonUser>> }, MutationGetOrCreateAnonUserArgs>,
     importPad?: GraphCacheUpdateResolver<{ importPad: WithTypename<Pad> }, MutationImportPadArgs>,
     incrementQueryCount?: GraphCacheUpdateResolver<{ incrementQueryCount: WithTypename<WorkspaceExecutedQuery> }, MutationIncrementQueryCountArgs>,
     inviteUserToRole?: GraphCacheUpdateResolver<{ inviteUserToRole: Array<WithTypename<RoleInvitation>> }, MutationInviteUserToRoleArgs>,
@@ -3394,6 +3444,14 @@ export type GraphCacheUpdaters = {
     avatar?: GraphCacheUpdateResolver<Maybe<WithTypename<AnnotationUser>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<AnnotationUser>>, Record<string, never>>,
     username?: GraphCacheUpdateResolver<Maybe<WithTypename<AnnotationUser>>, Record<string, never>>
+  },
+  AnonUser?: {
+    createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<AnonUser>>, Record<string, never>>,
+    first_login?: GraphCacheUpdateResolver<Maybe<WithTypename<AnonUser>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<AnonUser>>, Record<string, never>>,
+    image?: GraphCacheUpdateResolver<Maybe<WithTypename<AnonUser>>, Record<string, never>>,
+    last_login?: GraphCacheUpdateResolver<Maybe<WithTypename<AnonUser>>, Record<string, never>>,
+    name?: GraphCacheUpdateResolver<Maybe<WithTypename<AnonUser>>, Record<string, never>>
   },
   Attachment?: {
     createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,

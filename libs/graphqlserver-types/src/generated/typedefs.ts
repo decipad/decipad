@@ -41,6 +41,18 @@ extend type Mutation {
   updateAnnotation(id: String!, content: String!): Annotation
   deleteAnnotation(id: String!): Annotation
 }
+type AnonUser {
+  id: ID!
+  createdAt: DateTime!
+  name: String!
+  image: String
+  last_login: DateTime
+  first_login: DateTime
+}
+
+extend type Mutation {
+  getOrCreateAnonUser(padId: String!): AnonUser
+}
 type KeyValue {
   key: String!
   value: String!

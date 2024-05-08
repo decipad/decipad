@@ -8,6 +8,7 @@ import {
   useFinishOnboarding,
   useGetNotebookAnnotationsQuery,
   useGetNotebookMetaQuery,
+  useGetOrCreateAnonUserMutation,
 } from '@decipad/graphql-client';
 import {
   ComputerContextProvider,
@@ -26,7 +27,7 @@ import {
   useSetCssVarWidth,
 } from '@decipad/ui';
 import type { FC } from 'react';
-import { Suspense, createContext, useState, useEffect, useRef } from 'react';
+import { Suspense, useState, useEffect, useRef } from 'react';
 import { Subject } from 'rxjs';
 import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
@@ -58,6 +59,18 @@ export const Notebook: FC = () => {
   const [{ data: notebookMetadaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+
+  const [anonUser, getAnonUser] = useGetOrCreateAnonUserMutation();
+
+  useEffect(() => {
+    if (!anonUser.data) {
+      getAnonUser({ padId: notebookId });
+    }
+  }, [getAnonUser]);
+
+  useEffect(() => {
+    console.log('anonUser', anonUser);
+  }, [anonUser]);
 
   useEffect(() => {
     setWorkspacePlan(notebookMetadaData?.getPadById?.workspace?.plan || 'free');

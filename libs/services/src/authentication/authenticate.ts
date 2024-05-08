@@ -73,6 +73,7 @@ export async function authenticateOneToken({
   }
 
   let user: User | undefined;
+  let anonUser: AnonUser | undefined;
   let secret: string | undefined;
   if (token) {
     try {
@@ -98,7 +99,7 @@ export async function authenticateOneToken({
           const { secret: _secret, ...anonUserWithoutSecret } =
             anonUserWithSecret;
           secret = _secret;
-          user = anonUserWithoutSecret;
+          anonUser = anonUserWithoutSecret;
         }
       }
     } catch (err) {
@@ -107,7 +108,7 @@ export async function authenticateOneToken({
     }
   }
 
-  return { user, token, secret, gotFromSecProtocolHeader };
+  return { user, anonUser, token, secret, gotFromSecProtocolHeader };
 }
 
 function authenticatedAuthResultFromAuthResult(

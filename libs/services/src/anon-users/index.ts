@@ -17,6 +17,7 @@ export async function create({
     secret: nanoid(),
     name: createAnonUsername(),
     pad_id: padId,
+    createdAt: new Date().getTime(),
   };
 
   await data.anonusers.create(newAnonUser);

@@ -34,7 +34,7 @@ export type AnonUser = {
   id: ID;
   createdAt: number;
   name: string;
-  image?: string | null;
+  image?: string;
   last_login?: number;
   first_login?: number;
 };

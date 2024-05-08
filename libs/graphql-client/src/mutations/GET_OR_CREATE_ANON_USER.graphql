@@ -1,0 +1,10 @@
+mutation GetOrCreateAnonUser($padId: String!) {
+  getOrCreateAnonUser(padId: $padId) {
+    id
+    createdAt
+    name
+    image
+    last_login
+    first_login
+  }
+}

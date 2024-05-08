@@ -236,7 +236,7 @@ const NewAnnotation = ({
       content: annotation,
       blockId,
       padId: notebookId,
-      scenarioId,
+      scenarioId: scenarioId || undefined, // coerce to undefined as it fails if null
     });
     console.log('scenarioId', scenarioId);
     if (res.error) {

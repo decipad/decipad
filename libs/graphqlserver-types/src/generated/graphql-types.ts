@@ -40,6 +40,16 @@ export type AnnotationUser = {
   username: Scalars['String']['output'];
 };
 
+export type AnonUser = {
+  __typename?: 'AnonUser';
+  createdAt: Scalars['DateTime']['output'];
+  first_login?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  image?: Maybe<Scalars['String']['output']>;
+  last_login?: Maybe<Scalars['DateTime']['output']>;
+  name: Scalars['String']['output'];
+};
+
 export type Attachment = {
   __typename?: 'Attachment';
   createdAt?: Maybe<Scalars['DateTime']['output']>;
@@ -218,6 +228,7 @@ export type Mutation = {
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
   getCreateAttachmentForm: CreateAttachmentForm;
+  getOrCreateAnonUser?: Maybe<AnonUser>;
   importPad: Pad;
   incrementQueryCount: WorkspaceExecutedQuery;
   inviteUserToRole: Array<RoleInvitation>;
@@ -369,6 +380,11 @@ export type MutationGetCreateAttachmentFormArgs = {
   fileName: Scalars['String']['input'];
   fileType: Scalars['String']['input'];
   padId: Scalars['ID']['input'];
+};
+
+
+export type MutationGetOrCreateAnonUserArgs = {
+  padId: Scalars['String']['input'];
 };
 
 
@@ -1267,6 +1283,7 @@ export type ResolversUnionTypes<RefType extends Record<string, unknown>> = {
 export type ResolversTypes = {
   Annotation: ResolverTypeWrapper<Annotation>;
   AnnotationUser: ResolverTypeWrapper<AnnotationUser>;
+  AnonUser: ResolverTypeWrapper<AnonUser>;
   Attachment: ResolverTypeWrapper<Attachment>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
   CheckoutSessionInfo: ResolverTypeWrapper<CheckoutSessionInfo>;
@@ -1357,6 +1374,7 @@ export type ResolversTypes = {
 export type ResolversParentTypes = {
   Annotation: Annotation;
   AnnotationUser: AnnotationUser;
+  AnonUser: AnonUser;
   Attachment: Attachment;
   Boolean: Scalars['Boolean']['output'];
   CheckoutSessionInfo: CheckoutSessionInfo;
@@ -1450,6 +1468,16 @@ export type AnnotationUserResolvers<ContextType = GraphqlContext, ParentType ext
   avatar?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   username?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type AnonUserResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['AnonUser'] = ResolversParentTypes['AnonUser']> = {
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  first_login?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  image?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  last_login?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1564,6 +1592,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   doNothing?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   duplicatePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationDuplicatePadArgs, 'id' | 'targetWorkspace'>>;
   getCreateAttachmentForm?: Resolver<ResolversTypes['CreateAttachmentForm'], ParentType, ContextType, RequireFields<MutationGetCreateAttachmentFormArgs, 'fileName' | 'fileType' | 'padId'>>;
+  getOrCreateAnonUser?: Resolver<Maybe<ResolversTypes['AnonUser']>, ParentType, ContextType, RequireFields<MutationGetOrCreateAnonUserArgs, 'padId'>>;
   importPad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationImportPadArgs, 'source' | 'workspaceId'>>;
   incrementQueryCount?: Resolver<ResolversTypes['WorkspaceExecutedQuery'], ParentType, ContextType, RequireFields<MutationIncrementQueryCountArgs, 'id'>>;
   inviteUserToRole?: Resolver<Array<ResolversTypes['RoleInvitation']>, ParentType, ContextType, RequireFields<MutationInviteUserToRoleArgs, 'permission' | 'roleId' | 'userId'>>;
@@ -1999,6 +2028,7 @@ export type WorkspacesChangesResolvers<ContextType = GraphqlContext, ParentType 
 export type Resolvers<ContextType = GraphqlContext> = {
   Annotation?: AnnotationResolvers<ContextType>;
   AnnotationUser?: AnnotationUserResolvers<ContextType>;
+  AnonUser?: AnonUserResolvers<ContextType>;
   Attachment?: AttachmentResolvers<ContextType>;
   CheckoutSessionInfo?: CheckoutSessionInfoResolvers<ContextType>;
   CreateAttachmentForm?: CreateAttachmentFormResolvers<ContextType>;

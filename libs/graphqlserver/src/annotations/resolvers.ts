@@ -72,16 +72,14 @@ const resolvers: Resolvers = {
       const data = await tables();
       const { user, anonUser } = context;
 
-      // We don't want to allow anonymous user comments until scenarios have been enabled
-
-      let id: string;
+      let userId: string;
       if (user) {
-        id = user.id;
+        userId = user.id;
       } else if (anonUser) {
-        id = anonUser.id;
+        userId = anonUser.id;
       } else {
         const anonUser = await createAnonUser({ padId });
-        id = anonUser.id;
+        userId = anonUser.id;
         // TODO set secret in context?
         // code from libs/graphqlserver/src/auth/resolvers.ts
         assert(anonUser.secret, 'User does not have secret');
@@ -93,19 +91,17 @@ const resolvers: Resolvers = {
         const token = await generateToken(anonUser.secret, options);
 
         context.additionalHeaders.set(
-
           'Set-Cookie',
-
           tokenizeCookies([{ name: 'next-auth.session-token', value: token }])
-
         );
+      }
 
       const annotation: AnnotationRecord = {
         id: nanoid(),
         pad_id: padId,
         content,
         block_id: blockId,
-        user_id: user.id,
+        user_id: userId,
         scenario_id: scenarioId,
         dateCreated: new Date().getTime(),
       };

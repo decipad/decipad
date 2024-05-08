@@ -16,6 +16,8 @@ export default () =>
     const credentials = await authenticate(context.event);
     const userCred = credentials.find(hasUser);
     const anonUserCred = credentials.find(hasAnonUser);
+    console.log('userCred', userCred);
+    console.log('anonUserCred', anonUserCred);
     if (userCred) {
       context.user = userCred.user;
       debug('user', context.user);

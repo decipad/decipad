@@ -1,0 +1,12 @@
+type AnonUser {
+  id: ID!
+  createdAt: DateTime!
+  name: String!
+  image: String
+  last_login: DateTime
+  first_login: DateTime
+}
+
+extend type Mutation {
+  getOrCreateAnonUser(padId: String!): AnonUser
+}
