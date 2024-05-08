@@ -33,12 +33,13 @@ export const processSessionComplete = async (
     });
 
   await track(req, {
-    event: 'Stripe subscription created',
+    event: 'Workspace Upgraded',
+    userId: 'pass userID here',
     properties: {
-      id: subscriptionId,
-      workspaceId,
-      billingEmail: customer_details?.email || '',
-      plan: metadata?.title,
+      subscription_id: subscriptionId,
+      workspace_id: workspaceId,
+      billing_email: customer_details?.email || '',
+      workspace_plan: metadata?.title,
     },
   });
 
