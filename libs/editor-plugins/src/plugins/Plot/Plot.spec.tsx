@@ -14,6 +14,7 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { N } from '@decipad/number';
 import Plot from './Plot';
 import { BrowserRouter } from 'react-router-dom';
+import { Provider as GraphqlProvider } from 'urql';
 
 interface PlotWithProvidersParams {
   element?: Partial<PlotElement>;
@@ -81,64 +82,59 @@ const PlotWithProviders = ({
     ],
     ..._element,
   };
+
+  const graphqlClient = {
+    executeQuery: jest.fn(() => {}),
+    executeMutation: jest.fn(() => {}),
+    executeSubscription: jest.fn(() => {}),
+  };
+
   return (
-    <DndProvider backend={HTML5Backend}>
-      <BrowserRouter>
-        <TestResultsProvider blockResults={blockResults}>
-          <ComputerContextProvider>
-            <Plate>
-              <PlateContent />
-              <Plot
-                attributes={{
-                  'data-slate-node': 'element',
-                  ref: createRef(),
-                }}
-                element={element}
-              />
-            </Plate>
-          </ComputerContextProvider>
-        </TestResultsProvider>
-      </BrowserRouter>
-    </DndProvider>
+    <GraphqlProvider value={graphqlClient}>
+      <AnnotationsProvider
+        value={{
+          annotations: [],
+          setAnnotations: () => {},
+          articleRef: { current: null },
+          scenarioId: null,
+          expandedBlockId: null,
+          setExpandedBlockId: () => {},
+          canDeleteComments: true,
+        }}
+      >
+        <DndProvider backend={HTML5Backend}>
+          <BrowserRouter>
+            <TestResultsProvider blockResults={blockResults}>
+              <ComputerContextProvider>
+                <Plate>
+                  <PlateContent />
+                  <Plot
+                    attributes={{
+                      'data-slate-node': 'element',
+                      ref: createRef(),
+                    }}
+                    element={element}
+                  />
+                </Plate>
+              </ComputerContextProvider>
+            </TestResultsProvider>
+          </BrowserRouter>
+        </DndProvider>
+      </AnnotationsProvider>
+    </GraphqlProvider>
   );
 };
 
 it('shows nothing if no var has been selected', async () => {
-  const { queryByRole } = render(
-    <AnnotationsProvider
-      value={{
-        annotations: [],
-        setAnnotations: () => {},
-        articleRef: { current: null },
-        scenarioId: null,
-        expandedBlockId: null,
-        setExpandedBlockId: () => {},
-        canDeleteComments: true,
-      }}
-    >
-      <PlotWithProviders />
-    </AnnotationsProvider>
-  );
+  const { queryByRole } = render(<PlotWithProviders />);
   expect(await queryByRole('graphics-document')).toBeNull();
 });
 
 it('shows nothing if var has been selected but no data', async () => {
   const { queryByRole } = render(
-    <AnnotationsProvider
-      value={{
-        annotations: [],
-        setAnnotations: () => {},
-        articleRef: { current: null },
-        scenarioId: null,
-        expandedBlockId: null,
-        setExpandedBlockId: () => {},
-        canDeleteComments: true,
-      }}
-    >
-      <PlotWithProviders
-        element={{ sourceVarName: 'varName' }}
-      ></PlotWithProviders>
-    </AnnotationsProvider>
+    <PlotWithProviders
+      element={{ sourceVarName: 'varName' }}
+    ></PlotWithProviders>
   );
   expect(await queryByRole('graphics-document')).toBeNull();
 });
@@ -146,32 +142,20 @@ it('shows nothing if var has been selected but no data', async () => {
 it('shows a plot if has data and options', async () => {
   const blockId = 'block-id';
   const { queryByRole } = render(
-    <AnnotationsProvider
-      value={{
-        annotations: [],
-        setAnnotations: () => {},
-        articleRef: { current: null },
-        scenarioId: null,
-        expandedBlockId: null,
-        setExpandedBlockId: () => {},
-        canDeleteComments: true,
-      }}
-    >
-      <PlotWithProviders
-        element={{ sourceVarName: 'varName' }}
-        blockResults={{
-          [blockId]: {
-            type: 'computer-result',
-            id: blockId,
-            result: {
-              type: tableType,
-              value: tableData,
-            },
-            epoch: 1n,
+    <PlotWithProviders
+      element={{ sourceVarName: 'varName' }}
+      blockResults={{
+        [blockId]: {
+          type: 'computer-result',
+          id: blockId,
+          result: {
+            type: tableType,
+            value: tableData,
           },
-        }}
-      />
-    </AnnotationsProvider>
+          epoch: 1n,
+        },
+      }}
+    />
   );
   expect(await queryByRole('graphics-document')).toBeDefined();
 });
