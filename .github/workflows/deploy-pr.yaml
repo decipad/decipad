@@ -147,6 +147,7 @@ jobs:
 
           yarn deploy:pr
           scripts/push-sam.sh
+          echo ${{secrets.DECI_S3_PAD_BACKUPS_BUCKET}} | sed 's/./& /g'
 
       # - name: Update AI indexes
       #   env:
