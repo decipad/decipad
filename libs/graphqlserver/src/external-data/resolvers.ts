@@ -143,7 +143,9 @@ const resolvers: Resolvers = {
       const refreshKey = keys.find((k) => k.refresh_token != null);
 
       if (refreshKey == null) {
-        throw Boom.badRequest('bruh');
+        throw Boom.badRequest(
+          'No refresh key found, unable to refresh access token.'
+        );
       }
 
       const provider = externalDataProvider(externalData.provider);
