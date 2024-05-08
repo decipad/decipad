@@ -9,6 +9,7 @@ import React, { createRef } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BrowserRouter } from 'react-router-dom';
+import { Provider as GraphqlProvider } from 'urql';
 
 describe('Placeholders', () => {
   // @ts-ignore
@@ -23,35 +24,43 @@ describe('Placeholders', () => {
 
   it('should hide if there are content', () => {
     render(
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          setExpandedBlockId: () => {},
-          canDeleteComments: true,
-        }}
-      >
-        <TestProvider>
-          <CodeLine element={dumbElement} attributes={attributes}>
-            Some text inside
-          </CodeLine>
-        </TestProvider>
-      </AnnotationsProvider>
+      <TestProvider>
+        <CodeLine element={dumbElement} attributes={attributes}>
+          Some text inside
+        </CodeLine>
+      </TestProvider>
     );
     expect(screen.queryByText('Distance = 42 km')).toBeNull();
   });
 });
 
+const graphqlClient = {
+  executeQuery: jest.fn(() => {}),
+  executeMutation: jest.fn(() => {}),
+  executeSubscription: jest.fn(() => {}),
+};
+
 const TestProvider: React.FC<PropsWithChildren<{}>> = ({ children }) => (
-  <DndProvider backend={HTML5Backend}>
-    <BrowserRouter>
-      <Plate>
-        <PlateContent />
-        {children}
-      </Plate>
-    </BrowserRouter>
-  </DndProvider>
+  <GraphqlProvider value={graphqlClient}>
+    <AnnotationsProvider
+      value={{
+        annotations: [],
+        setAnnotations: () => {},
+        articleRef: { current: null },
+        scenarioId: null,
+        expandedBlockId: null,
+        setExpandedBlockId: () => {},
+        canDeleteComments: true,
+      }}
+    >
+      <DndProvider backend={HTML5Backend}>
+        <BrowserRouter>
+          <Plate>
+            <PlateContent />
+            {children}
+          </Plate>
+        </BrowserRouter>
+      </DndProvider>
+    </AnnotationsProvider>
+  </GraphqlProvider>
 );

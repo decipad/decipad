@@ -19,27 +19,11 @@ import { timeout } from '@decipad/utils';
 import { Paragraph } from './Paragraph';
 import { BrowserRouter } from 'react-router-dom';
 import { AnnotationsProvider } from '@decipad/react-contexts';
-
-const wrapper: React.FC<PropsWithChildren<unknown>> = ({ children }) => (
-  <AnnotationsProvider
-    value={{
-      annotations: [],
-      setAnnotations: () => {},
-      articleRef: { current: null },
-      scenarioId: null,
-      expandedBlockId: null,
-      setExpandedBlockId: () => {},
-      canDeleteComments: true,
-    }}
-  >
-    <DndProvider backend={HTML5Backend}>
-      <BrowserRouter>{children}</BrowserRouter>
-    </DndProvider>
-  </AnnotationsProvider>
-);
+import { Provider as GraphqlProvider } from 'urql';
 
 let plateProps: Omit<PlateProps, 'children'>;
 let editor: PlateEditor;
+let wrapper: React.FC<PropsWithChildren<unknown>>;
 beforeEach(() => {
   const plugins = createPlugins([createParagraphPlugin()], {
     components: {
@@ -51,6 +35,32 @@ beforeEach(() => {
     plugins,
   };
   editor = createPlateEditor({ plugins });
+
+  const graphqlClient = {
+    executeQuery: jest.fn(() => {}),
+    executeMutation: jest.fn(() => {}),
+    executeSubscription: jest.fn(() => {}),
+  };
+
+  wrapper = ({ children }) => (
+    <GraphqlProvider value={graphqlClient}>
+      <AnnotationsProvider
+        value={{
+          annotations: [],
+          setAnnotations: () => {},
+          articleRef: { current: null },
+          scenarioId: null,
+          expandedBlockId: null,
+          setExpandedBlockId: () => {},
+          canDeleteComments: true,
+        }}
+      >
+        <DndProvider backend={HTML5Backend}>
+          <BrowserRouter>{children}</BrowserRouter>
+        </DndProvider>
+      </AnnotationsProvider>
+    </GraphqlProvider>
+  );
 });
 
 it('shows a placeholder when notebook empty and not selected', async () => {
