@@ -43,30 +43,21 @@ const getExistingExternalData = async (
   return sameNameResources[0];
 };
 
-export const callback = async (
-  event: APIGatewayProxyEvent
-): Promise<HttpResponse> => {
-  const { code, state: stringState } = getDefined(event.queryStringParameters);
-  const config = app();
-
-  if (!stringState || !code) {
-    return {
-      statusCode: 302,
-      headers: {
-        Location: config.urlBase,
-      },
-    };
-  }
-
-  const state = decodeState(stringState);
-
+const deleteExternalData = async (externalDataId: string) => {
   const data = await tables();
-  let externalDataSource = await data.externaldatasources.get({
-    id: state.externalDataId,
-  });
-  if (!externalDataSource) {
-    throw Boom.notFound();
-  }
+
+  return data.externaldatasources.delete({ id: externalDataId });
+};
+
+const callbackWithThrows = async (
+  event: APIGatewayProxyEvent,
+  _externalDataSource: ExternalDataSourceRecord,
+  state: ReturnType<typeof decodeState>,
+  code: string
+): Promise<HttpResponse> => {
+  const data = await tables();
+
+  let externalDataSource = _externalDataSource;
 
   const user = await checkNotebookOrWorkspaceAccess({
     workspaceId: externalDataSource.workspace_id,
@@ -76,13 +67,16 @@ export const callback = async (
   });
 
   if (!user) {
+    await deleteExternalData(externalDataSource.id);
     throw Boom.forbidden();
   }
 
-  const provider = getDefined(
-    externalDataProvider(externalDataSource.provider),
-    `no such provider: ${externalDataSource.provider}`
-  );
+  const provider = externalDataProvider(externalDataSource.provider);
+
+  if (provider == null) {
+    await deleteExternalData(externalDataSource.id);
+    throw Boom.badRequest(`no such provider: ${externalDataSource.provider}`);
+  }
 
   const acccessTokenResponse = await provider.getAccessToken(code);
 
@@ -114,4 +108,38 @@ export const callback = async (
       Location: state.completionUrl,
     },
   };
+};
+
+const errorReturn = {
+  statusCode: 302,
+  headers: {
+    Location: app().urlBase,
+  },
+};
+
+export const callback = async (
+  event: APIGatewayProxyEvent
+): Promise<HttpResponse> => {
+  const { code, state: stringState } = getDefined(event.queryStringParameters);
+
+  if (!stringState || !code) {
+    return errorReturn;
+  }
+
+  const state = decodeState(stringState);
+
+  const data = await tables();
+  const externalDataSource = await data.externaldatasources.get({
+    id: state.externalDataId,
+  });
+  if (!externalDataSource) {
+    throw Boom.notFound();
+  }
+
+  try {
+    return await callbackWithThrows(event, externalDataSource, state, code);
+  } catch (e) {
+    await deleteExternalData(externalDataSource.id);
+    return errorReturn;
+  }
 };

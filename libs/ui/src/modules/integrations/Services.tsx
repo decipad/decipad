@@ -16,6 +16,7 @@ import { useRouteParams } from 'typesafe-routes/react-router';
 import { IntegrationActionItem, IntegrationItem } from './IntegrationStyles';
 import { ClientEventsContext } from '@decipad/client-events';
 import { ThumbnailNotion } from '../../icons/thumbnail-icons';
+import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 
 const Wrapper = css({
   display: 'flex',
@@ -103,7 +104,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
         workspaceId,
         provider,
 
-        name: 'TEMP_CONNECTION',
+        name: TEMP_CONNECTION_NAME,
       },
     });
 

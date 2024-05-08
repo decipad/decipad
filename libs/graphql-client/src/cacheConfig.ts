@@ -35,6 +35,7 @@ import { nanoid } from 'nanoid';
 import { PublishedVersionName } from './PublishedStates';
 import { gql } from 'urql';
 import type { Session } from 'next-auth';
+import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 
 const PUBLISHED_SNAPSHOT = PublishedVersionName.Published;
 
@@ -271,6 +272,8 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
       },
       createExternalDataSource: (_result, args, cache) => {
         if (typeof args.dataSource.workspaceId !== 'string') return;
+        if (args.dataSource.name === TEMP_CONNECTION_NAME) return;
+
         cache.updateQuery<GetExternalDataSourcesWorkspaceQuery>(
           {
             query: GetExternalDataSourcesWorkspaceDocument,

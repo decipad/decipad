@@ -26,6 +26,7 @@ import { useCustomScript } from '@decipad/react-utils';
 import { nanoid } from 'nanoid';
 import { env } from '@decipad/client-env';
 import { getExternalDataAuthUrl, getExternalDataUrl } from '../utils';
+import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 
 const Styles = {
   Trigger: styled.div({
@@ -240,7 +241,7 @@ const Connections: FC<ConnectionProps> = ({ workspaceId, getConnState }) => {
         provider: 'gsheets',
         workspaceId,
 
-        name: 'TEMP_CONNECTION',
+        name: TEMP_CONNECTION_NAME,
       },
     });
 
