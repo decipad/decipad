@@ -6,7 +6,7 @@ import { z } from 'zod';
 const notionAccessTokenResValidator = z.object({
   access_token: z.string(),
   bot_id: z.string(),
-  workspace_icon: z.string(),
+  workspace_icon: z.string().or(z.null()),
   workspace_id: z.string(),
   workspace_name: z.string(),
 });

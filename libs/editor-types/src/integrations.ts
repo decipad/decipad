@@ -30,8 +30,6 @@ export interface GoogleSheetIntegration {
   type: 'gsheets';
   spreadsheetUrl: string;
   externalDataId: string;
-  externalDataLinkId: string;
-  externalDataLink: string;
 }
 
 type IntegrationTypes =

@@ -6,6 +6,7 @@ import { useComputer, useConnectionStore } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate-common';
 import { useEffect, useCallback, useRef } from 'react';
 import { useIntegrationOptions } from '../hooks';
+import { getExternalDataUrl } from '../utils';
 
 export const GoogleSheetIntegration: React.FC<
   IntegrationTypes.IntegrationBlock<'gsheets'> & {
@@ -30,11 +31,10 @@ export const GoogleSheetIntegration: React.FC<
           provider: 'gsheets',
           computer,
           url: new URL(integrationType.spreadsheetUrl),
-          proxy: new URL(integrationType.externalDataLink),
+          proxy: new URL(getExternalDataUrl(integrationType.externalDataId)),
         },
         {
           useRawResult: rawResult,
-          externalDataLinkId: integrationType.externalDataLinkId,
         }
       );
 
@@ -62,8 +62,7 @@ export const GoogleSheetIntegration: React.FC<
     [
       computer,
       id,
-      integrationType.externalDataLink,
-      integrationType.externalDataLinkId,
+      integrationType.externalDataId,
       integrationType.spreadsheetUrl,
       varName,
     ]

@@ -53,9 +53,11 @@ export const NotionIntegration: FC<
       const fetchResponse = await fetch(integrationType.notionUrl);
       const res = await fetchResponse.json();
 
-      const notionImported = importFromNotion(res);
+      const [notionImported, cohersions] = importFromNotion(res);
+      const mergedTypeMappings = merge(typeMappings, cohersions);
+
       const result = await importFromUnknownJson(notionImported, {
-        columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
+        columnTypeCoercions: columnTypeCoercionsToRec(mergedTypeMappings),
       });
 
       pushResultToComputer(computer, id, varName, result);

@@ -117,8 +117,6 @@ export function getNewIntegration(
           type: 'gsheets',
           externalDataId: gsheetStore.ExternalDataId!,
           spreadsheetUrl: gsheetStore.SpreadsheetURL!,
-          externalDataLinkId: gsheetStore.ExternalDataLinkId!,
-          externalDataLink: gsheetStore.ExternalDataLink!,
         },
       };
 

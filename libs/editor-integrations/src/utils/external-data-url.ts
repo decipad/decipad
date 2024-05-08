@@ -7,12 +7,12 @@ export function getExternalDataUrl(
 ): string {
   let baseUrl = `${window.location.origin}/api/externaldatasources/${id}/data`;
 
-  if (specialParam.url != null) {
-    baseUrl += `?url=${specialParam.url}`;
-  }
-
   if (specialParam.method != null) {
     baseUrl += `?method=${specialParam.method}`;
+  }
+
+  if (specialParam.url != null) {
+    baseUrl += `&url=${specialParam.url}`;
   }
 
   return baseUrl;
@@ -37,7 +37,7 @@ export function getNotionQueryDbLink(databaseId: string) {
  */
 export function getExternalDataReqUrl(
   id: string,
-  req: 'getNotionDatabases'
+  req: 'getAllDatabases'
 ): string {
   return getExternalDataUrl(id, { url: req });
 }

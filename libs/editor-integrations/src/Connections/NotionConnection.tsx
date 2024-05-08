@@ -151,14 +151,26 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
   );
 };
 
-const NotionPrivateDatabases: FC<ConnectionProps & { onRun: () => void }> = ({
-  onRun,
-}) => {
+const NotionPrivateDatabases: FC<ConnectionProps & { onRun: () => void }> = (
+  props
+) => {
+  const externalDataId = useNotionConnectionStore((s) => s.ExternalDataId);
+
+  if (externalDataId == null) {
+    return null;
+  }
+
+  return <NotionPrivateDatabasesSelector {...props} />;
+};
+
+const NotionPrivateDatabasesSelector: FC<
+  ConnectionProps & { onRun: () => void }
+> = ({ onRun }) => {
   const [open, setOpen] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
 
   const [
-    externalDataId,
+    _externalDataId,
     databaseName,
     availableDatabases,
     lastFetched,
@@ -171,22 +183,23 @@ const NotionPrivateDatabases: FC<ConnectionProps & { onRun: () => void }> = ({
     s.Set,
   ]);
 
+  if (_externalDataId == null) {
+    throw new Error('Should be checked in parent component');
+  }
+
+  const externalDataId = _externalDataId;
+
   useEffect(() => {
     async function getDatabases() {
       setIsFetching(true);
 
-      if (externalDataId == null) {
-        // TODO
-        return;
-      }
-
-      const myFetch = await fetch(
-        getExternalDataReqUrl(externalDataId, 'getNotionDatabases')
+      const notionDatabaseResponse = await fetch(
+        getExternalDataReqUrl(externalDataId, 'getAllDatabases')
       );
 
-      const jsonRes = await myFetch.json();
+      const notionDatabases = await notionDatabaseResponse.json();
       setter({
-        AvailableDatabases: importDatabases(jsonRes),
+        AvailableDatabases: importDatabases(notionDatabases),
         lastFetchedDatabasesFor: externalDataId,
       });
 
@@ -201,7 +214,7 @@ const NotionPrivateDatabases: FC<ConnectionProps & { onRun: () => void }> = ({
     }
   }, [setter, externalDataId, lastFetched, isFetching]);
 
-  function getTriggerChildren() {
+  const getTriggerChildren = () => {
     if (isFetching) {
       return <LoadingIndicator />;
     }
@@ -215,11 +228,7 @@ const NotionPrivateDatabases: FC<ConnectionProps & { onRun: () => void }> = ({
     }
 
     return databaseName;
-  }
-
-  if (externalDataId == null) {
-    return null;
-  }
+  };
 
   if (availableDatabases.length === 0 && !isFetching) {
     return <p>No databases found.</p>;
@@ -250,6 +259,10 @@ const NotionPrivateDatabases: FC<ConnectionProps & { onRun: () => void }> = ({
             setter({
               DatabaseId: db.id,
               DatabaseName: db.name,
+              NotionDatabaseUrl: getExternalDataUrl(externalDataId, {
+                url: encodeURI(getNotionQueryDbLink(db.id)),
+                method: 'POST',
+              }),
             });
             onRun();
           }}
@@ -281,18 +294,12 @@ async function notionResponseToDeciResult(
 }
 
 async function runPrivateIntegration(props: ConnectionProps) {
-  const state = useNotionConnectionStore.getState();
-
-  if (state.ExternalDataId == null || state.DatabaseId == null) {
-    throw new Error('You must select a data source and a database');
+  const url = useNotionConnectionStore.getState().NotionDatabaseUrl;
+  if (url == null) {
+    throw new Error('Cannot run private integration if DB URL is not set');
   }
 
-  const notionQuery = await fetch(
-    getExternalDataUrl(state.ExternalDataId, {
-      url: getNotionQueryDbLink(state.DatabaseId),
-      method: 'POST',
-    })
-  );
+  const notionQuery = await fetch(url);
 
   notionResponseToDeciResult(notionQuery, props);
 }
