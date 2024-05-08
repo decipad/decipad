@@ -22,6 +22,7 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { VariableDef } from './VariableDef';
 import { BrowserRouter } from 'react-router-dom';
 import { AnnotationsProvider } from '@decipad/react-contexts';
+import { Provider as GraphqlProvider } from 'urql';
 
 describe('Variable def expression element', () => {
   let plateProps: Omit<PlateProps, 'children'>;
@@ -63,22 +64,29 @@ describe('Variable def expression element', () => {
       plugins,
     });
 
+    const graphqlClient = {
+      executeQuery: jest.fn(() => {}),
+      executeMutation: jest.fn(() => {}),
+      executeSubscription: jest.fn(() => {}),
+    };
     wrapper = ({ children }) => (
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          setExpandedBlockId: () => {},
-          canDeleteComments: true,
-        }}
-      >
-        <DndProvider backend={HTML5Backend}>
-          <BrowserRouter>{children}</BrowserRouter>
-        </DndProvider>
-      </AnnotationsProvider>
+      <GraphqlProvider value={graphqlClient}>
+        <AnnotationsProvider
+          value={{
+            annotations: [],
+            setAnnotations: () => {},
+            articleRef: { current: null },
+            scenarioId: null,
+            expandedBlockId: null,
+            setExpandedBlockId: () => {},
+            canDeleteComments: true,
+          }}
+        >
+          <DndProvider backend={HTML5Backend}>
+            <BrowserRouter>{children}</BrowserRouter>
+          </DndProvider>
+        </AnnotationsProvider>
+      </GraphqlProvider>
     );
   });
 
@@ -141,22 +149,30 @@ describe('Variable def slider element', () => {
       plugins,
     });
 
+    const graphqlClient = {
+      executeQuery: jest.fn(() => {}),
+      executeMutation: jest.fn(() => {}),
+      executeSubscription: jest.fn(() => {}),
+    };
+
     wrapper = ({ children }) => (
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          setExpandedBlockId: () => {},
-          canDeleteComments: true,
-        }}
-      >
-        <DndProvider backend={HTML5Backend}>
-          <BrowserRouter>{children}</BrowserRouter>
-        </DndProvider>
-      </AnnotationsProvider>
+      <GraphqlProvider value={graphqlClient}>
+        <AnnotationsProvider
+          value={{
+            annotations: [],
+            setAnnotations: () => {},
+            articleRef: { current: null },
+            scenarioId: null,
+            expandedBlockId: null,
+            setExpandedBlockId: () => {},
+            canDeleteComments: true,
+          }}
+        >
+          <DndProvider backend={HTML5Backend}>
+            <BrowserRouter>{children}</BrowserRouter>
+          </DndProvider>
+        </AnnotationsProvider>
+      </GraphqlProvider>
     );
   });
 
