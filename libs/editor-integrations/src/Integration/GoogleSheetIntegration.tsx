@@ -72,7 +72,7 @@ export const GoogleSheetIntegration: React.FC<
       // todo
     },
     onDelete() {
-      // todo
+      pushResultToComputer(computer, id, varName, undefined);
     },
   });
 
