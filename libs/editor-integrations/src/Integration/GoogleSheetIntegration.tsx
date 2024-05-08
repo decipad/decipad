@@ -1,19 +1,27 @@
 import type { IntegrationTypes } from '@decipad/editor-types';
-import { materializeResult } from '@decipad/computer';
+import { Result, materializeResult } from '@decipad/computer';
 import { tryImport } from '@decipad/import';
 import { pushResultToComputer } from '@decipad/live-connect';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useConnectionStore } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate-common';
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { useIntegrationOptions } from '../hooks';
 
 export const GoogleSheetIntegration: React.FC<
   IntegrationTypes.IntegrationBlock<'gsheets'> & {
     element: IntegrationTypes.IntegrationBlock;
   }
-> = ({ integrationType, id, children, latestResult, element }) => {
+> = ({
+  integrationType,
+  id,
+  children,
+  latestResult,
+  element,
+  typeMappings,
+}) => {
   const computer = useComputer();
   const varName = getNodeString(children[0]);
+  const currentResult = useRef<Result.Result | undefined>(undefined);
 
   const importResult = useCallback(
     async (rawResult: string | undefined): Promise<string> => {
@@ -45,6 +53,7 @@ export const GoogleSheetIntegration: React.FC<
 
       const result = await materializeResult(importedResult.result);
       pushResultToComputer(computer, id, varName, result);
+      currentResult.current = result;
 
       return typeof importedResult.rawResult === 'object'
         ? JSON.stringify(importedResult.rawResult)
@@ -69,7 +78,21 @@ export const GoogleSheetIntegration: React.FC<
       return importResult(undefined);
     },
     onShowSource() {
-      // todo
+      const store = useConnectionStore.getState();
+
+      store.abort();
+
+      store.Set({
+        connectionType: 'gsheets',
+        stage: 'connect',
+        existingIntegration: id,
+        rawResult: latestResult,
+        resultPreview: currentResult.current,
+        varName,
+      });
+
+      store.setAllTypeMapping(typeMappings);
+      store.changeOpen(true);
     },
   });
 
