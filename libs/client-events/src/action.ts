@@ -92,6 +92,13 @@ type Action =
         analytics_source: 'frontend' | 'backend';
       };
     }
+  | {
+      action: 'Integration Set Up';
+      props: {
+        integration_type: TrackedIntegrations;
+        analytics_source: 'backend' | 'frontend';
+      };
+    }
 
   // OLD TRACKER MIGHT GET DEPRECATED IN THE FUTURE
   // Notebook operations
@@ -164,10 +171,6 @@ type Action =
   | { action: 'ai chat send message'; props: { isSuggested: boolean } }
   | {
       action: 'Integration: Notebook viewed';
-      props: { type: TrackedIntegrations };
-    }
-  | {
-      action: 'Integration: Workspace Integration connection added';
       props: { type: TrackedIntegrations };
     }
   | {
