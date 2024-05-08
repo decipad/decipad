@@ -39,12 +39,9 @@ export interface ImportResultMeta {
   sourceMeta?: SheetMeta;
 }
 
-type JSON = Record<string, unknown>;
-
 export interface ImportResult {
   meta?: ImportResultMeta;
   result?: Result.AnyResult;
-  rawResult?: string | JSON;
   loading: boolean;
 }
 
