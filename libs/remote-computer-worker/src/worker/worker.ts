@@ -3,11 +3,15 @@ import '../utils/workerPolyfills';
 import { RPC } from '@mixer/postmessage-rpc';
 import { nanoid } from 'nanoid';
 // eslint-disable-next-line no-restricted-imports
-import type { SerializedType } from '@decipad/language-types';
+import type { Result, SerializedType } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
-import { shouldCreateRemoteValueReference } from './shouldCreateRemoteValueReference';
-import { serializeRemoteValue } from './serializeRemoteValue';
+import { Unknown, Value } from '@decipad/language-types';
+import type {
+  TBaseNotificationParams,
+  TSerializedNotificationParams,
+} from '../types';
+import { valueEncoder } from './valueEncoder';
+import { encodeString } from './encodeString';
 
 export interface RemoteValueReference {
   type: 'remote-value-ref';
@@ -21,7 +25,7 @@ export interface InlineValueReference {
 
 export interface RemoteValue {
   type: SerializedType;
-  value: Value.Value;
+  value: Result.OneResult;
 }
 
 export type ValueReference = RemoteValueReference | InlineValueReference;
@@ -46,37 +50,115 @@ const rpc = new RPC({
 
 const unknownRemoteValue: RemoteValue = {
   type: { kind: 'anything' },
-  value: Value.UnknownValue,
+  value: Unknown,
 };
 
 const remoteValueStore: Map<string, RemoteValue> = new Map();
 
+const initialBufferSize = 1024 * 10;
+const pageSize = 1024;
+const maxBufferSize = 1024 * 1024 * 10; // 10MB
+
+const serializeColumn = async (
+  type: Result.Result['type'],
+  value: Result.Result['value']
+): Promise<SharedArrayBuffer> => {
+  if (type.kind !== 'column' && type.kind !== 'materialized-column') {
+    throw new TypeError('Expected column-like value');
+  }
+  const colValue: Value.ColumnLikeValue = Value.LeanColumn.fromGenerator(
+    getResultGenerator(value)
+  );
+  const col = new Value.WriteSerializedColumn(
+    valueEncoder(type.cellType),
+    colValue
+  );
+  const targetBuffer = new Value.GrowableDataView(
+    new SharedArrayBuffer(initialBufferSize, {
+      maxByteLength: maxBufferSize,
+    }),
+    { pageSize }
+  );
+  const finalSize = await col.serialize(targetBuffer);
+  return targetBuffer.seal(finalSize);
+};
+
 rpc.expose('getValue', async (id: string) => {
   const value = remoteValueStore.get(id) ?? unknownRemoteValue;
-  return serializeRemoteValue(value.type, value.value);
+  return serializeColumn(value.type, value.value);
 });
 
 rpc.expose('releaseValue', async (id: string) => {
   remoteValueStore.delete(id);
 });
 
-export const createValueReference = async (
-  type: SerializedType,
-  value: Value.Value
-): Promise<ValueReference> => {
-  if (shouldCreateRemoteValueReference(value)) {
-    const id = nanoid();
-    remoteValueStore.set(id, { type, value });
-    return { type: 'remote-value-ref', id };
+const recursiveSerializeRemoteValue = async (
+  buffer: DataView,
+  offset: number,
+  result: Result.Result
+): Promise<number> => {
+  let { type, value } = result;
+  if (value == null) {
+    value = Unknown;
+    type = { kind: 'anything' };
   }
-  return {
-    type: 'inline-value-ref',
-    serialized: await serializeRemoteValue(type, value),
-  };
+  switch (type.kind) {
+    case 'anything':
+    case 'pending':
+    case 'nothing':
+    case 'type-error':
+    case 'boolean':
+    case 'function':
+    case 'number':
+    case 'row':
+    case 'tree':
+    case 'range':
+    case 'string':
+    case 'date':
+      return valueEncoder(type)(buffer, offset, value);
+    // these following types are held in the remoteValueStore
+    case 'table':
+    case 'materialized-table':
+    case 'materialized-column':
+    case 'column': {
+      const valueId = nanoid();
+      remoteValueStore.set(valueId, { type, value });
+      // just send the id of the value so that it can be streamed later
+      return encodeString(buffer, offset, valueId);
+    }
+  }
 };
 
-export const notify = <TNotification extends object>(
-  notification: TNotification
+const serializeRemoteValue = async (
+  result: Result.Result
+): Promise<SharedArrayBuffer> => {
+  const targetBuffer = new Value.GrowableDataView(
+    new SharedArrayBuffer(initialBufferSize, {
+      maxByteLength: maxBufferSize,
+    }),
+    { pageSize }
+  );
+  const finalOffset = await recursiveSerializeRemoteValue(
+    targetBuffer,
+    0,
+    result
+  );
+
+  return targetBuffer.seal(finalOffset);
+};
+
+const serializeNotification = async <TMeta extends object>(
+  notification: TBaseNotificationParams<TMeta>
+): Promise<TSerializedNotificationParams<TMeta>> => ({
+  ...notification,
+  result:
+    notification.result == null
+      ? notification.result
+      : await serializeRemoteValue(notification.result),
+});
+
+export const notify = <TMeta extends object>(
+  notification: TBaseNotificationParams<TMeta>
 ) => {
-  rpc.call('notify', notification);
+  rpc.call('notify', serializeNotification(notification));
 };

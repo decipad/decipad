@@ -1,5 +1,5 @@
-import type { Result } from '@decipad/language-types';
 import { RPC } from '@mixer/postmessage-rpc';
+import type { TBaseNotificationParams } from '../types';
 
 export type SubscriptionId = string;
 
@@ -43,13 +43,6 @@ const createRPCWorker = async (worker: Worker): Promise<RPC> => {
 
   return rpc;
 };
-
-export interface TBaseNotificationParams<TMeta extends object> {
-  meta?: TMeta;
-  error?: string;
-  loading?: boolean;
-  result?: Result.AnyResult;
-}
 
 export const createWorker = async <
   TSubscriptionParams extends object,
