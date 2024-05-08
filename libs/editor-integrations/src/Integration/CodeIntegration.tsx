@@ -87,9 +87,15 @@ export const CodeIntegration: FC<
     notebookId
   );
 
-  useIntegrationOptions({
-    onRefresh() {
-      worker?.execute(integrationType.code, deciVars);
+  useIntegrationOptions(element, {
+    async onRefresh() {
+      const res = await worker?.execute(integrationType.code, deciVars);
+
+      if (res == null || res instanceof Error) {
+        return;
+      }
+
+      return res;
     },
     onShowSource() {
       const store = useConnectionStore.getState();

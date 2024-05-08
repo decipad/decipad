@@ -11,12 +11,12 @@ export const GoogleSheetIntegration: React.FC<
   IntegrationTypes.IntegrationBlock<'gsheets'> & {
     element: IntegrationTypes.IntegrationBlock;
   }
-> = ({ integrationType, id, children, latestResult }) => {
+> = ({ integrationType, id, children, latestResult, element }) => {
   const computer = useComputer();
   const varName = getNodeString(children[0]);
 
   const importResult = useCallback(
-    async (rawResult: string | undefined): Promise<void> => {
+    async (rawResult: string | undefined): Promise<string> => {
       const googleSheetImport = await tryImport(
         {
           provider: 'gsheets',
@@ -45,6 +45,10 @@ export const GoogleSheetIntegration: React.FC<
 
       const result = await materializeResult(importedResult.result);
       pushResultToComputer(computer, id, varName, result);
+
+      return typeof importedResult.rawResult === 'object'
+        ? JSON.stringify(importedResult.rawResult)
+        : importedResult.rawResult;
     },
     [
       computer,
@@ -60,9 +64,9 @@ export const GoogleSheetIntegration: React.FC<
     importResult(latestResult);
   }, [computer, id, importResult, latestResult, varName]);
 
-  useIntegrationOptions({
+  useIntegrationOptions(element, {
     onRefresh() {
-      importResult(undefined);
+      return importResult(undefined);
     },
     onShowSource() {
       // todo
