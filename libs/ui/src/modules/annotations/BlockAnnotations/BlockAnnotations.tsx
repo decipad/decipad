@@ -39,9 +39,21 @@ export const BlockAnnotations = ({
   } = useAnnotations();
   const notbeookId = useNotebookId();
 
+  const collapseAnnotation = useCallback(() => {
+    if (blockId === expandedBlockId) {
+      setExpandedBlockId(null);
+    }
+  }, [setExpandedBlockId, blockId, expandedBlockId]);
+
+  const expandAnnotation = useCallback(() => {
+    if (blockId !== expandedBlockId) {
+      setExpandedBlockId(blockId);
+    }
+  }, [setExpandedBlockId, blockId, expandedBlockId]);
+
   const [, deleteAnnotation] = useDeleteAnnotationMutation();
   const containerRef = useActiveElement(() => {
-    setCollapsed(true);
+    collapseAnnotation();
   });
 
   const offset = useVerticalOffset(articleRef, blockRef);
@@ -84,10 +96,6 @@ export const BlockAnnotations = ({
 
   const collapsed = expandedBlockId !== blockId;
 
-  const setCollapsed = (isCollapsed: boolean) => {
-    setExpandedBlockId(isCollapsed ? null : blockId);
-  };
-
   if (annotations === undefined) {
     return null;
   }
@@ -116,6 +124,7 @@ export const BlockAnnotations = ({
           collapsed={false}
           offset={offset}
           scroll={scrollY}
+          ref={containerRef}
         >
           <NewAnnotation
             isReply={true}
@@ -149,7 +158,6 @@ export const BlockAnnotations = ({
   return (
     <AnimatePresence>
       <Styled.Annotation
-        layoutScroll
         scroll={scrollY}
         collapsed={collapsed}
         offset={offset}
@@ -173,7 +181,7 @@ export const BlockAnnotations = ({
         {collapsed ? (
           <CollapsedAnnotation
             collapsed={collapsed}
-            setCollapsed={setCollapsed}
+            expandAnnotation={expandAnnotation}
             annotations={blockAnnotations}
           />
         ) : (
