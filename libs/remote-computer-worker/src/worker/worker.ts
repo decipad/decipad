@@ -7,7 +7,6 @@ import type { SerializedType } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import { shouldCreateRemoteValueReference } from './shouldCreateRemoteValueReference';
-import { serializeInlineValue } from './serializeInlineValue';
 import { serializeRemoteValue } from './serializeRemoteValue';
 
 export interface RemoteValueReference {
@@ -72,7 +71,7 @@ export const createValueReference = async (
   }
   return {
     type: 'inline-value-ref',
-    serialized: await serializeInlineValue(value),
+    serialized: await serializeRemoteValue(type, value),
   };
 };
 

@@ -252,6 +252,7 @@ const encoders: Record<
   (
     type: SerializedType,
     buffer: DataView,
+    offset: number,
     value: Result.OneResult
   ) => PromiseOrType<number>
 > = {
@@ -259,40 +260,40 @@ const encoders: Record<
   nothing: noop,
   pending: noop,
   'type-error': noop,
-  boolean: (type, buffer, value) =>
-    recursiveEncoders.boolean(type, buffer, value, 0, recursiveEncoders),
-  date: (type, buffer, value) =>
-    recursiveEncoders.date(type, buffer, value, 0, recursiveEncoders),
-  function: (type, buffer, value) =>
-    recursiveEncoders.function(type, buffer, value, 0, recursiveEncoders),
-  number: (type, buffer, value) =>
-    recursiveEncoders.number(type, buffer, value, 0, recursiveEncoders),
-  string: (type, buffer, value) =>
-    recursiveEncoders.string(type, buffer, value, 0, recursiveEncoders),
-  range: (type, buffer, value) =>
-    recursiveEncoders.range(type, buffer, value, 0, recursiveEncoders),
-  row: (type, buffer, value) =>
-    recursiveEncoders.row(type, buffer, value, 0, recursiveEncoders),
-  column: (type, buffer, value) =>
-    recursiveEncoders.row(type, buffer, value, 0, recursiveEncoders),
-  'materialized-column': (type, buffer, value) =>
-    recursiveEncoders.row(type, buffer, value, 0, recursiveEncoders),
-  table: (type, buffer, value) =>
-    recursiveEncoders.table(type, buffer, value, 0, recursiveEncoders),
-  'materialized-table': (type, buffer, value) =>
+  boolean: (type, buffer, offset, value) =>
+    recursiveEncoders.boolean(type, buffer, value, offset, recursiveEncoders),
+  date: (type, buffer, offset, value) =>
+    recursiveEncoders.date(type, buffer, value, offset, recursiveEncoders),
+  function: (type, buffer, offset, value) =>
+    recursiveEncoders.function(type, buffer, value, offset, recursiveEncoders),
+  number: (type, buffer, offset, value) =>
+    recursiveEncoders.number(type, buffer, value, offset, recursiveEncoders),
+  string: (type, buffer, offset, value) =>
+    recursiveEncoders.string(type, buffer, value, offset, recursiveEncoders),
+  range: (type, buffer, offset, value) =>
+    recursiveEncoders.range(type, buffer, value, offset, recursiveEncoders),
+  row: (type, buffer, offset, value) =>
+    recursiveEncoders.row(type, buffer, value, offset, recursiveEncoders),
+  column: (type, buffer, offset, value) =>
+    recursiveEncoders.row(type, buffer, value, offset, recursiveEncoders),
+  'materialized-column': (type, buffer, offset, value) =>
+    recursiveEncoders.row(type, buffer, value, offset, recursiveEncoders),
+  table: (type, buffer, offset, value) =>
+    recursiveEncoders.table(type, buffer, value, offset, recursiveEncoders),
+  'materialized-table': (type, buffer, offset, value) =>
     recursiveEncoders['materialized-table'](
       type,
       buffer,
       value,
-      0,
+      offset,
       recursiveEncoders
     ),
-  tree: (type, buffer, value) =>
-    recursiveEncoders.tree(type, buffer, value, 0, recursiveEncoders),
+  tree: (type, buffer, offset, value) =>
+    recursiveEncoders.tree(type, buffer, value, offset, recursiveEncoders),
 };
 
 export const valueEncoder = (type: SerializedType) => {
   const encoder = encoders[type.kind];
-  return (buffer: DataView, value: Result.OneResult) =>
-    encoder(type, buffer, value);
+  return (buffer: DataView, offset: number, value: Result.OneResult) =>
+    encoder(type, buffer, offset, value);
 };

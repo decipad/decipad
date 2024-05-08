@@ -2,8 +2,6 @@ import type { DeepNonNullable } from 'utility-types';
 
 export interface WriteSerializedColumnOptions {
   pageSize?: number;
-  maxElementSize?: number;
-  maxTotalByteLength?: number;
 }
 
 export type AllWriteSerializedColumnOptions =
@@ -11,19 +9,19 @@ export type AllWriteSerializedColumnOptions =
 
 const defaults: AllWriteSerializedColumnOptions = {
   pageSize: 1024 * 10,
-  maxElementSize: 1024,
-  maxTotalByteLength: 1_073_741_824,
 };
 
-export class GrowableDataView implements DataView {
-  private buf: SharedArrayBuffer | ArrayBuffer;
+export class GrowableDataView<TBuffer extends SharedArrayBuffer | ArrayBuffer>
+  implements DataView
+{
+  private buf: TBuffer;
   private inner: DataView;
   private options: AllWriteSerializedColumnOptions;
 
   public byteOffset = 0;
 
   constructor(
-    buffer: SharedArrayBuffer | ArrayBuffer,
+    buffer: TBuffer,
     options: WriteSerializedColumnOptions = defaults
   ) {
     this.buf = buffer;
@@ -55,8 +53,8 @@ export class GrowableDataView implements DataView {
     }
   }
 
-  public seal(size: number): SharedArrayBuffer | ArrayBuffer {
-    return this.buf.slice(0, size);
+  public seal(size: number): TBuffer {
+    return this.buf.slice(0, size) as TBuffer;
   }
 
   get [Symbol.toStringTag](): string {
