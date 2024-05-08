@@ -22,6 +22,7 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { createCodeLinePlugin, createCodeVariableHighlightPlugin } from '..';
 import { BrowserRouter } from 'react-router-dom';
+import { Provider as GraphqlProvider } from 'urql';
 
 let cleanup: undefined | (() => void);
 afterEach(() => cleanup?.());
@@ -71,20 +72,28 @@ describe('variable highlights', () => {
       } as CodeLineElement,
     ];
 
+    const graphqlClient = {
+      executeQuery: jest.fn(() => {}),
+      executeMutation: jest.fn(() => {}),
+      executeSubscription: jest.fn(() => {}),
+    };
+
     const { getByText, getAllByText } = render(
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          setExpandedBlockId: () => {},
-          canDeleteComments: true,
-        }}
-      >
-        <PlateWrapper children={children} computer={computer} />
-      </AnnotationsProvider>
+      <GraphqlProvider value={graphqlClient}>
+        <AnnotationsProvider
+          value={{
+            annotations: [],
+            setAnnotations: () => {},
+            articleRef: { current: null },
+            scenarioId: null,
+            expandedBlockId: null,
+            setExpandedBlockId: () => {},
+            canDeleteComments: true,
+          }}
+        >
+          <PlateWrapper children={children} computer={computer} />
+        </AnnotationsProvider>
+      </GraphqlProvider>
     );
     cleanup = await applyCssVars();
     const bubbleBackgroundColor = findParentWithStyle(
@@ -123,20 +132,28 @@ describe('variable highlights', () => {
       } as CodeLineElement,
     ];
 
+    const graphqlClient = {
+      executeQuery: jest.fn(() => {}),
+      executeMutation: jest.fn(() => {}),
+      executeSubscription: jest.fn(() => {}),
+    };
+
     const { getAllByText } = render(
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          setExpandedBlockId: () => {},
-          canDeleteComments: true,
-        }}
-      >
-        <PlateWrapper children={children} computer={computer} />
-      </AnnotationsProvider>
+      <GraphqlProvider value={graphqlClient}>
+        <AnnotationsProvider
+          value={{
+            annotations: [],
+            setAnnotations: () => {},
+            articleRef: { current: null },
+            scenarioId: null,
+            expandedBlockId: null,
+            setExpandedBlockId: () => {},
+            canDeleteComments: true,
+          }}
+        >
+          <PlateWrapper children={children} computer={computer} />
+        </AnnotationsProvider>
+      </GraphqlProvider>
     );
 
     const [xDecl, xUsage] = getAllByText(/x/);
@@ -182,20 +199,28 @@ describe('variable highlights', () => {
       } as CodeLineElement,
     ];
 
+    const graphqlClient = {
+      executeQuery: jest.fn(() => {}),
+      executeMutation: jest.fn(() => {}),
+      executeSubscription: jest.fn(() => {}),
+    };
+
     const { getByText, getAllByText } = render(
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          setExpandedBlockId: () => {},
-          canDeleteComments: true,
-        }}
-      >
-        <PlateWrapper children={children} computer={computer} />
-      </AnnotationsProvider>
+      <GraphqlProvider value={graphqlClient}>
+        <AnnotationsProvider
+          value={{
+            annotations: [],
+            setAnnotations: () => {},
+            articleRef: { current: null },
+            scenarioId: null,
+            expandedBlockId: null,
+            setExpandedBlockId: () => {},
+            canDeleteComments: true,
+          }}
+        >
+          <PlateWrapper children={children} computer={computer} />
+        </AnnotationsProvider>
+      </GraphqlProvider>
     );
 
     cleanup = await applyCssVars();
@@ -236,20 +261,28 @@ describe('variable highlights', () => {
       } as CodeLineElement,
     ];
 
+    const graphqlClient = {
+      executeQuery: jest.fn(() => {}),
+      executeMutation: jest.fn(() => {}),
+      executeSubscription: jest.fn(() => {}),
+    };
+
     const { getAllByText } = render(
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          setExpandedBlockId: () => {},
-          canDeleteComments: true,
-        }}
-      >
-        <PlateWrapper children={children} computer={computer} />
-      </AnnotationsProvider>
+      <GraphqlProvider value={graphqlClient}>
+        <AnnotationsProvider
+          value={{
+            annotations: [],
+            setAnnotations: () => {},
+            articleRef: { current: null },
+            scenarioId: null,
+            expandedBlockId: null,
+            setExpandedBlockId: () => {},
+            canDeleteComments: true,
+          }}
+        >
+          <PlateWrapper children={children} computer={computer} />
+        </AnnotationsProvider>
+      </GraphqlProvider>
     );
 
     // first element resolves to <Add /> icon
@@ -284,20 +317,28 @@ describe('variable highlights', () => {
       } as CodeLineElement,
     ];
 
+    const graphqlClient = {
+      executeQuery: jest.fn(() => {}),
+      executeMutation: jest.fn(() => {}),
+      executeSubscription: jest.fn(() => {}),
+    };
+
     const { getAllByText } = render(
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          setExpandedBlockId: () => {},
-          canDeleteComments: true,
-        }}
-      >
-        <PlateWrapper children={children} computer={computer} />
-      </AnnotationsProvider>
+      <GraphqlProvider value={graphqlClient}>
+        <AnnotationsProvider
+          value={{
+            annotations: [],
+            setAnnotations: () => {},
+            articleRef: { current: null },
+            scenarioId: null,
+            expandedBlockId: null,
+            setExpandedBlockId: () => {},
+            canDeleteComments: true,
+          }}
+        >
+          <PlateWrapper children={children} computer={computer} />
+        </AnnotationsProvider>
+      </GraphqlProvider>
     );
 
     const [colDecl, colUsage] = getAllByText(/A/);
@@ -381,20 +422,28 @@ describe('variable highlights', () => {
       } as CodeLineElement,
     ];
 
+    const graphqlClient = {
+      executeQuery: jest.fn(() => {}),
+      executeMutation: jest.fn(() => {}),
+      executeSubscription: jest.fn(() => {}),
+    };
+
     const { getAllByText } = render(
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          setExpandedBlockId: () => {},
-          canDeleteComments: true,
-        }}
-      >
-        <PlateWrapper children={children} computer={computer} />
-      </AnnotationsProvider>
+      <GraphqlProvider value={graphqlClient}>
+        <AnnotationsProvider
+          value={{
+            annotations: [],
+            setAnnotations: () => {},
+            articleRef: { current: null },
+            scenarioId: null,
+            expandedBlockId: null,
+            setExpandedBlockId: () => {},
+            canDeleteComments: true,
+          }}
+        >
+          <PlateWrapper children={children} computer={computer} />
+        </AnnotationsProvider>
+      </GraphqlProvider>
     );
 
     const [xDecl, xUsage] = getAllByText(/X/);
