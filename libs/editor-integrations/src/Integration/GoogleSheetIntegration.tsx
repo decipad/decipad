@@ -2,7 +2,11 @@ import type { IntegrationTypes } from '@decipad/editor-types';
 import { Result, materializeResult } from '@decipad/computer';
 import { tryImport } from '@decipad/import';
 import { pushResultToComputer } from '@decipad/live-connect';
-import { useComputer, useConnectionStore } from '@decipad/react-contexts';
+import {
+  useComputer,
+  useConnectionStore,
+  useGSheetConnectionStore,
+} from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate-common';
 import { useEffect, useCallback, useRef } from 'react';
 import { useIntegrationOptions } from '../hooks';
@@ -78,6 +82,7 @@ export const GoogleSheetIntegration: React.FC<
     },
     onShowSource() {
       const store = useConnectionStore.getState();
+      const gsheetStore = useGSheetConnectionStore.getState();
 
       store.abort();
 
@@ -92,6 +97,13 @@ export const GoogleSheetIntegration: React.FC<
 
       store.setAllTypeMapping(typeMappings);
       store.changeOpen(true);
+
+      gsheetStore.Set({
+        SpreadsheetURL: integrationType.spreadsheetUrl,
+        ExternalDataId: integrationType.externalDataId,
+        ExternalDataName: integrationType.externalDataName,
+        SelectedSubsheet: integrationType.selectedSubsheet,
+      });
     },
   });
 

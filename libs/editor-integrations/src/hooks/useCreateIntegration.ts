@@ -4,6 +4,7 @@ import { setSelection } from '@decipad/editor-utils';
 import {
   useCodeConnectionStore,
   useConnectionStore,
+  useGSheetConnectionStore,
   useNotionConnectionStore,
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
@@ -99,6 +100,26 @@ export const useCreateIntegration = () => {
                 externalDataId: notionStore.ExternalDataId!,
                 externalDataName: notionStore.ExternalDataName!,
                 databaseName: notionStore.DatabaseName!,
+              } satisfies IntegrationTypes.IntegrationBlock['integrationType'],
+            },
+            { at: path }
+          );
+        } else if (node.integrationType.type === 'gsheets') {
+          const gsheetStore = useGSheetConnectionStore.getState();
+
+          setNodes(
+            editor,
+            {
+              ...node,
+              typeMappings: store.resultTypeMapping,
+              latestResult: store.rawResult,
+              timeOfLastRun: store.timeOfLastRun,
+              integrationType: {
+                type: 'gsheets',
+                externalDataId: gsheetStore.ExternalDataId!,
+                externalDataName: gsheetStore.ExternalDataName!,
+                spreadsheetUrl: gsheetStore.SpreadsheetURL!,
+                selectedSubsheet: gsheetStore.SelectedSubsheet,
               } satisfies IntegrationTypes.IntegrationBlock['integrationType'],
             },
             { at: path }

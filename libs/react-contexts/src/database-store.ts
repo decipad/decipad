@@ -309,8 +309,6 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
 interface GSheetConnectionStore {
   ExternalDataId: string | undefined;
   ExternalDataName: string | undefined;
-  ExternalDataLink: string | undefined;
-  ExternalDataLinkId: string | undefined;
 
   SpreadsheetURL: string | undefined;
   OriginalUrl: string | undefined;

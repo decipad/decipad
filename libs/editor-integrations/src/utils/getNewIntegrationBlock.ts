@@ -116,7 +116,9 @@ export function getNewIntegration(
         integrationType: {
           type: 'gsheets',
           externalDataId: gsheetStore.ExternalDataId!,
+          externalDataName: gsheetStore.ExternalDataName!,
           spreadsheetUrl: gsheetStore.SpreadsheetURL!,
+          selectedSubsheet: gsheetStore.SelectedSubsheet,
         },
       };
 
