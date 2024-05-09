@@ -4,7 +4,6 @@ import {
   useCodeConnectionStore,
   useConnectionStore,
   TExecution,
-  useGSheetConnectionStore,
 } from '@decipad/react-contexts';
 import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
 import type { FC } from 'react';
@@ -15,8 +14,6 @@ import {
   useIntegrationScreenFactory,
 } from '../hooks';
 import { useClientEvents } from '@decipad/client-events';
-import { useSearchParams } from 'react-router-dom';
-import { ImportElementSource } from '@decipad/editor-types';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
@@ -27,51 +24,15 @@ interface IntegrationProps {
  * So we need to clean up after the user.
  */
 function useResetState() {
-  const [abort, setter] = useConnectionStore((store) => [
-    store.abort,
-    store.Set,
-  ]);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [abort] = useConnectionStore((store) => [store.abort]);
 
   useEffect(() => {
     abort();
 
-    if (searchParams.has('connection')) {
-      const connState = JSON.parse(
-        Buffer.from(searchParams.get('connection')!, 'base64').toString('utf8')
-      ) as {
-        connectionType: ImportElementSource;
-        open: boolean;
-      };
-
-      setter({ ...connState, stage: 'connect' });
-    }
-
-    if (searchParams.has('integration')) {
-      const integrationState = JSON.parse(
-        Buffer.from(searchParams.get('integration')!, 'base64').toString('utf8')
-      ) as Partial<ReturnType<typeof useGSheetConnectionStore['getState']>>;
-
-      useGSheetConnectionStore.getState().Set(integrationState);
-    }
-
-    //
-    // React strict mode runs useEffects twice.
-    // So, we would reset the state, clear the query strings,
-    // and then run the effect again (after query string is cleared).
-    //
-    setTimeout(() => {
-      setSearchParams((p) => {
-        p.delete('connection');
-        p.delete('integration');
-        return p;
-      });
-    }, 2000);
-
     return () => {
       abort();
     };
-  }, [abort, searchParams, setSearchParams, setter]);
+  }, [abort]);
 }
 
 function useAnalytics() {
@@ -136,7 +97,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   ]);
   const codeStore = useCodeConnectionStore();
 
-  // useResetState();
+  useResetState();
 
   const [info, onExecute] = useState<TExecution<boolean>>({
     status: 'unset',
