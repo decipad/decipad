@@ -37,7 +37,7 @@ const Playground: React.FC = () => {
         scenarioId: null,
         expandedBlockId: null,
         handleExpandedBlockId: () => {},
-        canDeleteComments: true,
+        permission: 'WRITE',
       }}
     >
       <NotebookPage

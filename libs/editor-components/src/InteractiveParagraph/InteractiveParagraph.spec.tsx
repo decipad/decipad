@@ -71,7 +71,7 @@ beforeEach(() => {
             scenarioId: null,
             expandedBlockId: null,
             handleExpandedBlockId: () => {},
-            canDeleteComments: true,
+            permission: 'WRITE',
           }}
         >
           <ToastDisplay>

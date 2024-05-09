@@ -1,4 +1,4 @@
-import { type GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
+import { PermissionType, type GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
 import { createContext, useContext } from 'react';
 
 export type AnnotationArray = NonNullable<
@@ -11,7 +11,7 @@ type AnnotationsContextValue = {
   scenarioId: string | null;
   expandedBlockId: string | null;
   handleExpandedBlockId: (id: string | null) => void;
-  canDeleteComments: boolean;
+  permission: PermissionType | null;
 };
 
 const AnnotationsContext = createContext<AnnotationsContextValue | null>(null);

@@ -88,7 +88,7 @@ describe('variable highlights', () => {
             scenarioId: null,
             expandedBlockId: null,
             handleExpandedBlockId: () => {},
-            canDeleteComments: true,
+            permission: 'WRITE',
           }}
         >
           <PlateWrapper children={children} computer={computer} />
@@ -148,7 +148,7 @@ describe('variable highlights', () => {
             scenarioId: null,
             expandedBlockId: null,
             handleExpandedBlockId: () => {},
-            canDeleteComments: true,
+            permission: 'WRITE',
           }}
         >
           <PlateWrapper children={children} computer={computer} />
@@ -215,7 +215,7 @@ describe('variable highlights', () => {
             scenarioId: null,
             expandedBlockId: null,
             handleExpandedBlockId: () => {},
-            canDeleteComments: true,
+            permission: 'WRITE',
           }}
         >
           <PlateWrapper children={children} computer={computer} />
@@ -277,7 +277,7 @@ describe('variable highlights', () => {
             scenarioId: null,
             expandedBlockId: null,
             handleExpandedBlockId: () => {},
-            canDeleteComments: true,
+            permission: 'WRITE',
           }}
         >
           <PlateWrapper children={children} computer={computer} />
@@ -333,7 +333,7 @@ describe('variable highlights', () => {
             scenarioId: null,
             expandedBlockId: null,
             handleExpandedBlockId: () => {},
-            canDeleteComments: true,
+            permission: 'WRITE',
           }}
         >
           <PlateWrapper children={children} computer={computer} />
@@ -438,7 +438,7 @@ describe('variable highlights', () => {
             scenarioId: null,
             expandedBlockId: null,
             handleExpandedBlockId: () => {},
-            canDeleteComments: true,
+            permission: 'WRITE',
           }}
         >
           <PlateWrapper children={children} computer={computer} />

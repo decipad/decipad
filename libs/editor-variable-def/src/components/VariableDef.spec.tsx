@@ -79,7 +79,7 @@ describe('Variable def expression element', () => {
             scenarioId: null,
             expandedBlockId: null,
             handleExpandedBlockId: () => {},
-            canDeleteComments: true,
+            permission: 'WRITE',
           }}
         >
           <DndProvider backend={HTML5Backend}>
@@ -165,7 +165,7 @@ describe('Variable def slider element', () => {
             scenarioId: null,
             expandedBlockId: null,
             handleExpandedBlockId: () => {},
-            canDeleteComments: true,
+            permission: 'WRITE',
           }}
         >
           <DndProvider backend={HTML5Backend}>

@@ -26,7 +26,7 @@ import {
   useSetCssVarWidth,
 } from '@decipad/ui';
 import type { FC } from 'react';
-import { Suspense, useState, useEffect, useMemo, useCallback } from 'react';
+import { Suspense, useState, useEffect, useCallback } from 'react';
 import { Subject } from 'rxjs';
 import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
@@ -82,10 +82,6 @@ export const Notebook: FC = () => {
     docsync,
   };
 
-  const canDeleteComments = useMemo(() => {
-    return notebookMetadaData?.getPadById?.myPermissionType === 'ADMIN';
-  }, [notebookMetadaData?.getPadById?.myPermissionType]);
-
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
 
   const { setSidebar, sidebar } = useNotebookMetaData((state) => ({
@@ -126,7 +122,8 @@ export const Notebook: FC = () => {
                 scenarioId: scenarioId || null,
                 expandedBlockId,
                 handleExpandedBlockId,
-                canDeleteComments,
+                permission:
+                  notebookMetadaData?.getPadById?.myPermissionType ?? null,
               }}
             >
               <NotebookPage

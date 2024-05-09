@@ -50,7 +50,7 @@ const TestProvider: React.FC<PropsWithChildren<{}>> = ({ children }) => (
         scenarioId: null,
         expandedBlockId: null,
         handleExpandedBlockId: () => {},
-        canDeleteComments: true,
+        permission: 'WRITE',
       }}
     >
       <DndProvider backend={HTML5Backend}>

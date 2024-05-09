@@ -24,7 +24,6 @@ import {
   useAnnotations,
   useComputer,
   useIsEditorReadOnly,
-  useNotebookId,
 } from '@decipad/react-contexts';
 import type { RemoteComputer } from '@decipad/remote-computer';
 import { parseSimpleValue } from '@decipad/remote-computer';
@@ -66,7 +65,6 @@ import type { UseDndNodeOptions } from '../utils/useDnd';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
-import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   '> div': {
@@ -141,17 +139,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const computer = useComputer();
     const tabs = useFilteredTabs();
 
-    const notebookId = useNotebookId();
-    const [meta] = useGetNotebookMetaQuery({
-      variables: { id: notebookId },
-      requestPolicy: 'cache-only',
-    });
-
-    const permission = meta.data?.getPadById?.myPermissionType;
-
     const event = useContext(ClientEventsContext);
 
-    const { handleExpandedBlockId } = useAnnotations();
+    const { handleExpandedBlockId, permission } = useAnnotations();
 
     const dependencyArray = Array.isArray(dependencyId)
       ? dependencyId
