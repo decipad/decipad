@@ -11,6 +11,7 @@ import { zip } from '@decipad/utils';
 import { encodeString } from './encodeString';
 import { encodeNumber } from './encodeNumber';
 import { encodeTable } from './encodeTable';
+import { encodeTree } from './encodeTree';
 
 const recNoop = (
   _: SerializedType,
