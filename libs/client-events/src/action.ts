@@ -35,6 +35,20 @@ type Action =
       };
     }
   | {
+      action: 'Show Table Formulas Button Clicked';
+      props: {
+        notebook_id?: string;
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Hide Table Formulas Button Clicked';
+      props: {
+        notebook_id?: string;
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
       action: 'Tab Deleted';
       props: {
         notebook_id?: string;
@@ -76,6 +90,20 @@ type Action =
       action: 'Notebook Embed Link Copied';
       props: {
         analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'AI Chat Message Submitted';
+      props: {
+        ai_message: string;
+        analytics_source: 'frontend';
+      };
+    }
+  | {
+      action: 'AI Chat Suggestion Clicked';
+      props: {
+        picked_suggestion: string;
+        analytics_source: 'frontend';
       };
     }
 
@@ -147,7 +175,6 @@ type Action =
       props: { variant: ElementVariants };
     }
   // AI chat assistant actions
-  | { action: 'ai chat send message'; props: { isSuggested: boolean } }
   | {
       action: 'Integration: Notebook viewed';
       props: { type: TrackedIntegrations };
