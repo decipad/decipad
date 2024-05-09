@@ -35,7 +35,7 @@ describe('encodes and decodes functions', () => {
         },
       ],
     });
-    encodeFunction(view, 0, fn);
+    await encodeFunction(view, 0, fn);
     const [decoded] = await decodeFunction(view, 0);
     expect(decoded).toMatchObject(fn);
   });
