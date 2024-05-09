@@ -116,11 +116,7 @@ export const NotebookCollaborateTab = ({
   const [permission, setPermission] = useState<PermissionType>('WRITE');
 
   useEffect(() => {
-    if (
-      !canInviteEditors &&
-      permission === 'WRITE' &&
-      isFlagEnabled('NEW_PAYMENTS')
-    ) {
+    if (!canInviteEditors && permission === 'WRITE') {
       setPermission('READ');
     }
   }, [canInviteEditors, permission]);
@@ -182,7 +178,7 @@ export const NotebookCollaborateTab = ({
     [loading, notebookId, onChange]
   );
 
-  if (hasPaywall && isFlagEnabled('NEW_PAYMENTS')) {
+  if (hasPaywall) {
     return (
       <div css={innerPopUpStyles}>
         <div css={titleStyles}>

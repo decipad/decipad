@@ -37,11 +37,7 @@ export const useStripePlans = (): Array<UseStripePlansReturn> => {
   const availablePlans = useMemo(
     () =>
       plans.filter((plan) => {
-        return (
-          (isFlagEnabled('NEW_PAYMENTS')
-            ? !plan?.isDefault
-            : plan?.isDefault) || plan?.key === 'free'
-        );
+        return plan?.isDefault || plan?.key === 'free';
       }),
     [plans]
   );
@@ -89,42 +85,21 @@ export const useStripeCollaborationRules = (
     (user) => user.permission === 'READ'
   );
 
-  if (isFlagEnabled('NEW_PAYMENTS')) {
-    let canInviteReaders = true;
-    let canInviteEditors = true;
+  let canInviteReaders = true;
+  let canInviteEditors = true;
 
-    // According to requirements, the admin is also considered an editor
-    if (editorsWithAccess.length >= maxCollabEditors - 1) {
-      canInviteEditors = false;
-    }
-
-    if (readersWithAccess.length >= maxCollabReaders) {
-      canInviteReaders = false;
-    }
-
-    return {
-      canInviteReaders,
-      canInviteEditors,
-      canRemove: true,
-    };
+  // According to requirements, the admin is also considered an editor
+  if (editorsWithAccess.length >= maxCollabEditors - 1) {
+    canInviteEditors = false;
   }
 
-  if (teamExcludingAdmins.length > 0) {
-    return {
-      canInvite: true,
-      canRemove: true,
-    };
-  }
-
-  if (usersWithAccess.length >= MAX_NOTEBOOK_COLLABORATORS) {
-    return {
-      canInvite: false,
-      canRemove: true,
-    };
+  if (readersWithAccess.length >= maxCollabReaders) {
+    canInviteReaders = false;
   }
 
   return {
-    canInvite: true,
+    canInviteReaders,
+    canInviteEditors,
     canRemove: true,
   };
 };

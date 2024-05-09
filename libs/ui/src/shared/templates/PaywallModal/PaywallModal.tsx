@@ -39,9 +39,7 @@ type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   onClose: () => void;
 };
 
-const DEFAULT_SELECTED_PLAN = isFlagEnabled('NEW_PAYMENTS')
-  ? 'personal'
-  : 'pro';
+const DEFAULT_SELECTED_PLAN = 'personal';
 
 export const PaywallModal: React.FC<PaywallModalProps> = ({
   onClose,
