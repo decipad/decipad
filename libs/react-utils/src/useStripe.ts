@@ -30,17 +30,8 @@ export const useStripePlans = (): Array<UseStripePlansReturn> => {
     return subscriptionPlans.data?.getSubscriptionsPlans ?? [];
   }, [subscriptionPlans]);
 
-  // return only free + correct plan based on feature flag
-  const availablePlans = useMemo(
-    () =>
-      plans.filter((plan) => {
-        return plan?.isDefault || plan?.key === 'free';
-      }),
-    [plans]
-  );
-
   const linkedPlans = useMemo(() => {
-    return availablePlans.map((plan) => {
+    return plans.map((plan) => {
       if (plan) {
         return {
           ...plan,
@@ -51,7 +42,7 @@ export const useStripePlans = (): Array<UseStripePlansReturn> => {
       }
       return null;
     });
-  }, [availablePlans]);
+  }, [plans]);
 
   const sortedPlans = useMemo(() => {
     return linkedPlans
