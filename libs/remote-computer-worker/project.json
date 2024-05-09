@@ -20,6 +20,13 @@
         "command": "yarn tsc -b libs/remote-computer-worker"
       }
     },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/libs/remote-computer-worker"],
+      "options": {
+        "jestConfig": "libs/remote-computer-worker/jest.config.js"
+      }
+    },
     "depcheck": {
       "executor": "nx:run-commands",
       "options": {
