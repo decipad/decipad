@@ -18,7 +18,7 @@ export type ValueDecoder = (
   offset: number
 ) => PromiseOrType<[Result.OneResult, number]>;
 
-const decodeNothing: RecursiveDecoder = () => [Unknown, 0];
+const decodeNothing: RecursiveDecoder = (_, __, offset) => [Unknown, offset];
 
 const refuse: RecursiveDecoder = (type) => {
   throw new Error(`Should not try to decode value of type ${type.kind}`);

@@ -44,7 +44,6 @@ export const encodeTree: RecursiveEncoder = async (
       offset = encodeString(buffer, offset, columnName);
     }
 
-    // root: OneResult
     offset = await recursiveEncoders[currentRootType.kind](
       currentRootType,
       buffer,
@@ -52,8 +51,6 @@ export const encodeTree: RecursiveEncoder = async (
       offset,
       recursiveEncoders
     );
-
-    // rootAggregation: Result.Result | undefined,
 
     const { rootAggregation = undefinedResult } = value;
     offset = encodeType(buffer, offset, rootAggregation.type);
@@ -66,13 +63,11 @@ export const encodeTree: RecursiveEncoder = async (
       recursiveEncoders
     );
 
-    // originalCardinality: number = 1
     buffer.setUint32(offset, value.originalCardinality);
-    offset += 1;
+    offset += 4;
 
-    // columns: TreeColumn[],
     buffer.setUint32(offset, value.columns.length);
-    offset += 1;
+    offset += 4;
     for (const column of value.columns) {
       offset = encodeString(buffer, offset, column.name);
       const aggregation = column.aggregation ?? undefinedResult;
@@ -89,8 +84,8 @@ export const encodeTree: RecursiveEncoder = async (
       );
     }
 
-    // children: Tree[]
     buffer.setUint32(offset, value.children.length);
+    offset += 4;
     const childRootType = type.columnTypes[0];
     for (const child of value.children) {
       const childTreeType = serializeType(

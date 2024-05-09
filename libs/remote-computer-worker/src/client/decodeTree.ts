@@ -97,7 +97,6 @@ export const decodeTree: RecursiveDecoder = async (
     const childCount = buffer.getUint32(offset);
     offset += 4;
     const childRootType = type.columnTypes[0];
-
     const children: Value.Tree[] = [];
     for (let childIndex = 0; childIndex < childCount; childIndex += 1) {
       const childTreeType: SerializedType = {

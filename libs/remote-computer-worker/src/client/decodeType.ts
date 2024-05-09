@@ -10,5 +10,11 @@ export const decodeType = (
   let typeAsString: string;
   // eslint-disable-next-line prefer-const
   [typeAsString, offset] = decodeString(buffer, offset);
-  return [JSON.parse(typeAsString) as SerializedType, offset];
+  try {
+    return [JSON.parse(typeAsString) as SerializedType, offset];
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('Error while parsing type: "%s"', typeAsString);
+    throw err;
+  }
 };
