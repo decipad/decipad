@@ -83,7 +83,7 @@ const recursiveDeserializeRemoteValue = (
     case 'column': {
       const [valueId, newOffset] = decodeString(buffer, offset);
       offset = newOffset;
-      const value = streamingValue(ctx, valueId);
+      const value = streamingValue(ctx, type, valueId);
       ctx.finalizationRegistry.register(value, valueId);
       return value;
     }

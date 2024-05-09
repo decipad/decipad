@@ -19,6 +19,10 @@ export type ValueDecoder = (
 
 const decodeNothing: RecursiveDecoder = () => [Unknown, 0];
 
+const refuse: RecursiveDecoder = (type) => {
+  throw new Error(`Should not try to decode value of type ${type.kind}`);
+};
+
 const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
   anything: decodeNothing,
   nothing: decodeNothing,
@@ -101,6 +105,10 @@ const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
     }
     return [row, offset];
   },
+  table: refuse,
+  'materialized-table': refuse,
+  'materialized-column': refuse,
+  column: refuse,
 };
 
 export const valueDecoder = (type: SerializedType): ValueDecoder => {

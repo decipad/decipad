@@ -18,8 +18,8 @@ export const encodeTable = async (
     throw new TypeError('Table: Expected array');
   }
 
-  buffer.setUint8(offset, value.length);
-  offset += 1;
+  buffer.setUint32(offset, value.length);
+  offset += 4;
 
   let colIndex = -1;
   for (const col of value) {
