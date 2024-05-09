@@ -39,4 +39,25 @@ describe('encodes and decodes bigints', () => {
     const [decoded] = decodeBigInt(view, 0);
     expect(decoded).toEqual(bigInt);
   });
+
+  it('encodes and decodes many bigints', () => {
+    const bigInts = [
+      0n,
+      11n,
+      1234567890123456789012345678901234567890n,
+      -1234567890123456789012345678901234567890n,
+    ];
+
+    let offset = 0;
+    for (const bigInt of bigInts) {
+      offset = encodeBigInt(view, offset, bigInt);
+    }
+
+    offset = 0;
+    for (const bigInt of bigInts) {
+      const [decoded, newOffset] = decodeBigInt(view, offset);
+      expect(decoded).toEqual(bigInt);
+      offset = newOffset;
+    }
+  });
 });
