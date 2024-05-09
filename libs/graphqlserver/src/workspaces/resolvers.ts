@@ -38,7 +38,11 @@ import type { PermissionRecord, WorkspaceRecord } from '@decipad/backendtypes';
 import by from 'libs/graphqlresource/src/utils/by';
 import { padResource } from '../pads/padResource';
 import Boom from '@hapi/boom';
-import { getPlanInfoFromStripe, maybeThrowForbidden } from './helpers';
+import {
+  createTestWorkspaceSubscription,
+  getPlanInfoFromStripe,
+  maybeThrowForbidden,
+} from './helpers';
 
 const workspaces = resource('workspace');
 
@@ -265,6 +269,15 @@ const resolvers: Resolvers = {
       maybeThrowForbidden({ isInternal, hasFreeWorkspace });
 
       const dbRecord = await createWorkspace2(workspace, user);
+
+      if (isLocalOrDev() && workspace.name.includes('@n1n.co')) {
+        if (workspace.name.includes('plus')) {
+          await createTestWorkspaceSubscription(user, dbRecord.id, 'personal');
+        } else if (workspace.name.includes('business')) {
+          await createTestWorkspaceSubscription(user, dbRecord.id, 'team');
+        }
+      }
+
       return WorkspaceRecordToWorkspace(dbRecord);
     },
 
