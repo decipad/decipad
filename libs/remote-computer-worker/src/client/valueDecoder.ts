@@ -89,8 +89,6 @@ const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
     }
     const row: Array<Result.OneResult> = [];
     for (const subType of type.rowCellTypes) {
-      console.log('A offset', offset);
-      console.log('decode row', subType);
       let cell: Result.OneResult;
       // eslint-disable-next-line no-await-in-loop, @typescript-eslint/no-unused-vars
       [cell, offset] = await decoders[subType.kind](
@@ -99,10 +97,8 @@ const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
         offset,
         decoders
       );
-      console.log('B offset', offset);
       row.push(cell);
     }
-    console.log('C offset', offset);
     return [row, offset];
   },
 };
