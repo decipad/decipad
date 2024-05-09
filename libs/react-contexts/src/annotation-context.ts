@@ -10,7 +10,7 @@ type AnnotationsContextValue = {
   articleRef: React.RefObject<HTMLElement>;
   scenarioId: string | null;
   expandedBlockId: string | null;
-  setExpandedBlockId: (id: string | null) => void;
+  handleExpandedBlockId: (id: string | null) => void;
   canDeleteComments: boolean;
 };
 

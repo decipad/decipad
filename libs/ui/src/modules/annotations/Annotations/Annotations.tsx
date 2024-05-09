@@ -21,10 +21,14 @@ type AnnotationsProps = {
 };
 
 export const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
-  const { annotations, setAnnotations, expandedBlockId, setExpandedBlockId } =
-    useAnnotations();
+  const {
+    annotations,
+    setAnnotations,
+    expandedBlockId,
+    handleExpandedBlockId,
+  } = useAnnotations();
 
-  const containerRef = useActiveElement(() => setExpandedBlockId(null));
+  const containerRef = useActiveElement(() => handleExpandedBlockId(null));
 
   const [annotationData] = useGetNotebookAnnotationsQuery({
     variables: {

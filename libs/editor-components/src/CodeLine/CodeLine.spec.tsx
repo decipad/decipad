@@ -49,7 +49,7 @@ const TestProvider: React.FC<PropsWithChildren<{}>> = ({ children }) => (
         articleRef: { current: null },
         scenarioId: null,
         expandedBlockId: null,
-        setExpandedBlockId: () => {},
+        handleExpandedBlockId: () => {},
         canDeleteComments: true,
       }}
     >

@@ -78,7 +78,7 @@ describe('Variable def expression element', () => {
             articleRef: { current: null },
             scenarioId: null,
             expandedBlockId: null,
-            setExpandedBlockId: () => {},
+            handleExpandedBlockId: () => {},
             canDeleteComments: true,
           }}
         >
@@ -164,7 +164,7 @@ describe('Variable def slider element', () => {
             articleRef: { current: null },
             scenarioId: null,
             expandedBlockId: null,
-            setExpandedBlockId: () => {},
+            handleExpandedBlockId: () => {},
             canDeleteComments: true,
           }}
         >

@@ -25,7 +25,6 @@ import {
   useComputer,
   useIsEditorReadOnly,
   useNotebookId,
-  useNotebookMetaData,
 } from '@decipad/react-contexts';
 import type { RemoteComputer } from '@decipad/remote-computer';
 import { parseSimpleValue } from '@decipad/remote-computer';
@@ -152,7 +151,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const event = useContext(ClientEventsContext);
 
-    const { setExpandedBlockId } = useAnnotations();
+    const { handleExpandedBlockId } = useAnnotations();
 
     const dependencyArray = Array.isArray(dependencyId)
       ? dependencyId
@@ -225,15 +224,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       onceDeleted();
     }, [parentOnDelete, event, element, onDelete, onceDeleted]);
 
-    const { setSidebar } = useNotebookMetaData((state) => ({
-      setSidebar: state.setSidebar,
-    }));
-
     const handleAnnotation = useCallback(() => {
-      setSidebar('annotations');
-
-      setExpandedBlockId(element.id);
-    }, [element.id, setExpandedBlockId, setSidebar]);
+      handleExpandedBlockId(element.id);
+    }, [element.id, handleExpandedBlockId]);
 
     const handleDuplicate = useCallback(() => {
       event({

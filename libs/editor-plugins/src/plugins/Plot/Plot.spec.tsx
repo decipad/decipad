@@ -98,7 +98,7 @@ const PlotWithProviders = ({
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
-          setExpandedBlockId: () => {},
+          handleExpandedBlockId: () => {},
           canDeleteComments: true,
         }}
       >

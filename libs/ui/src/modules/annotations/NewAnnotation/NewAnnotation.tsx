@@ -36,6 +36,7 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
 
   const userEvents = useContext(ClientEventsContext);
 
+  // TODO: use context here
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
@@ -63,7 +64,6 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
 
   const handleSubmit = useCallback(async () => {
     if (isDisabled) {
-      // closeAnnotation();
       return;
     }
     setStatus('idle');
@@ -91,8 +91,6 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
         },
       },
     });
-
-    // closeAnnotation();
   }, [
     isDisabled,
     createAnnotation,
@@ -124,7 +122,6 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
         event.preventDefault();
 
         setAnnotation('');
-        // closeAnnotation();
       }
     },
     [handleSubmit]

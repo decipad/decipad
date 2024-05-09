@@ -34,22 +34,22 @@ export const BlockAnnotations = ({
     annotations,
     articleRef,
     expandedBlockId,
-    setExpandedBlockId,
+    handleExpandedBlockId,
     scenarioId,
   } = useAnnotations();
   const notbeookId = useNotebookId();
 
   const collapseAnnotation = useCallback(() => {
     if (blockId === expandedBlockId) {
-      setExpandedBlockId(null);
+      handleExpandedBlockId(null);
     }
-  }, [setExpandedBlockId, blockId, expandedBlockId]);
+  }, [handleExpandedBlockId, blockId, expandedBlockId]);
 
   const expandAnnotation = useCallback(() => {
     if (blockId !== expandedBlockId) {
-      setExpandedBlockId(blockId);
+      handleExpandedBlockId(blockId);
     }
-  }, [setExpandedBlockId, blockId, expandedBlockId]);
+  }, [handleExpandedBlockId, blockId, expandedBlockId]);
 
   const [, deleteAnnotation] = useDeleteAnnotationMutation();
   const containerRef = useActiveElement(() => {
