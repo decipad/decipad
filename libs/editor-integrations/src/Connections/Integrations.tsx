@@ -136,7 +136,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   ]);
   const codeStore = useCodeConnectionStore();
 
-  useResetState();
+  // useResetState();
 
   const [info, onExecute] = useState<TExecution<boolean>>({
     status: 'unset',
