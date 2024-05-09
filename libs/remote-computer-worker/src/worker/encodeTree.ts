@@ -10,7 +10,7 @@ import {
 } from '@decipad/language-types';
 import { encodeString } from './encodeString';
 import type { RecursiveEncoder } from './valueEncoder';
-import stringify from 'json-stringify-safe';
+import { encodeType } from './encodeType';
 
 const undefinedResult: Result.Result = {
   type: { kind: 'nothing' },
@@ -56,7 +56,7 @@ export const encodeTree: RecursiveEncoder = async (
     // rootAggregation: Result.Result | undefined,
 
     const { rootAggregation = undefinedResult } = value;
-    offset = encodeString(buffer, offset, stringify(rootAggregation.type));
+    offset = encodeType(buffer, offset, rootAggregation.type);
 
     offset = await recursiveEncoders[rootAggregation.type.kind](
       rootAggregation.type,
@@ -77,7 +77,7 @@ export const encodeTree: RecursiveEncoder = async (
       offset = encodeString(buffer, offset, column.name);
       const aggregation = column.aggregation ?? undefinedResult;
 
-      offset = encodeString(buffer, offset, stringify(aggregation.type));
+      offset = encodeType(buffer, offset, aggregation.type);
 
       // eslint-disable-next-line no-await-in-loop
       offset = await recursiveEncoders[aggregation.type.kind](

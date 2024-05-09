@@ -1,0 +1,14 @@
+// eslint-disable-next-line no-restricted-imports
+import type { SerializedType } from '@decipad/language-types';
+import { decodeString } from './decodeString';
+
+export const decodeType = (
+  buffer: DataView,
+  _offset: number
+): [SerializedType, number] => {
+  let offset = _offset;
+  let typeAsString: string;
+  // eslint-disable-next-line prefer-const
+  [typeAsString, offset] = decodeString(buffer, offset);
+  return [JSON.parse(typeAsString) as SerializedType, offset];
+};

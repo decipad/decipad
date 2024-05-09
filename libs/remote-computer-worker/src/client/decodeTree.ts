@@ -4,11 +4,11 @@ import type {
   SerializedType,
   SerializedTypes,
 } from '@decipad/language-types';
-import { Value } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { Unknown } from '@decipad/language-types';
+import { Value, Unknown } from '@decipad/language-types';
 import type { RecursiveDecoder } from './valueDecoder';
 import { decodeString } from './decodeString';
+import { decodeType } from './decodeType';
 
 const undefinedResult: Result.Result = {
   type: { kind: 'nothing' },
@@ -25,7 +25,7 @@ export const decodeTree: RecursiveDecoder = async (
   const recursiveTreeDecode = async (
     currentRootType: SerializedType,
     type: SerializedTypes.Tree
-  ): Value.Tree => {
+  ): Promise<Value.Tree> => {
     if (type.kind !== 'tree') {
       throw new TypeError('Tree: Expected tree type');
     }
@@ -49,11 +49,8 @@ export const decodeTree: RecursiveDecoder = async (
       recursiveDecoders
     );
 
-    let rootAggregationTypeAsString: string;
-    [rootAggregationTypeAsString, offset] = decodeString(buffer, offset);
-    const rootAggregationType = JSON.parse(
-      rootAggregationTypeAsString
-    ) as SerializedType;
+    let rootAggregationType: SerializedType;
+    [rootAggregationType, offset] = decodeType(buffer, offset);
     let rootAggregationValue: Result.OneResult;
     [rootAggregationValue, offset] = await recursiveDecoders[
       rootAggregationType.kind
@@ -80,11 +77,8 @@ export const decodeTree: RecursiveDecoder = async (
       [columnName, offset] = decodeString(buffer, offset);
       columnAggregationNames.push(columnName);
 
-      let aggregationTypeAsString: string;
-      [aggregationTypeAsString, offset] = decodeString(buffer, offset);
-      const aggregationType = JSON.parse(
-        aggregationTypeAsString
-      ) as SerializedType;
+      let aggregationType: SerializedType;
+      [aggregationType, offset] = decodeType(buffer, offset);
 
       let columnAggregation: Result.OneResult;
       // eslint-disable-next-line no-await-in-loop
