@@ -6,7 +6,7 @@ import type { Result, Type } from '@decipad/language-types';
 import { Value, buildType, serializeType } from '@decipad/language-types';
 import { all, slice } from '@decipad/generator-utils';
 import DeciNumber, { N } from '@decipad/number';
-import { getInstanceof, timeout } from '@decipad/utils';
+import { getInstanceof } from '@decipad/utils';
 import { callBuiltin } from './callBuiltin';
 import { U, makeContext } from './utils/testUtils';
 import { callBuiltinFunctor } from './callBuiltinFunctor';
@@ -133,8 +133,6 @@ describe('callBuiltin performance', () => {
 
   const count = 10_000;
   const pageSize = 20;
-
-  beforeEach(async () => timeout(1000));
 
   afterAll(() => {
     // present summary table
