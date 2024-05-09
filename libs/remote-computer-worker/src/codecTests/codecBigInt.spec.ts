@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import { encodeBigInt } from '../worker/encodeBigInt';
 import { decodeBigInt } from '../client/decodeBigInt';

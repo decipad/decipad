@@ -61,4 +61,28 @@ describe('encodes and decodes DeciNumber', () => {
     const [decoded] = decodeNumber(view, 0);
     expect(decoded).toEqual(n);
   });
+
+  it('encodes and decodes many numbers', () => {
+    const numbers = [
+      N(0),
+      N(11),
+      N(1234567890123456789012345678901234567890n),
+      N(-1234567890123456789012345678901234567890n),
+      DeciNumber.infinite(1),
+      DeciNumber.infinite(-1),
+      DeciNumber.undefined(),
+    ];
+    let offset = 0;
+    numbers.forEach((n) => {
+      offset = encodeNumber(view, offset, n);
+    });
+
+    offset = 0;
+    const decoded = numbers.map(() => {
+      let n: DeciNumber;
+      [n, offset] = decodeNumber(view, offset);
+      return n;
+    });
+    expect(decoded).toMatchObject(numbers);
+  });
 });

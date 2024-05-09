@@ -102,6 +102,7 @@ const recursiveEncoders: Record<SerializedType['kind'], RecursiveEncoder> = {
     let offset = _offset;
     buffer.setUint8(offset, value.length);
     for (const [v, subType] of zip(value, type.rowCellTypes)) {
+      console.log('encode row', v, subType, offset);
       // eslint-disable-next-line no-await-in-loop
       offset = await recursiveEncoders[subType.kind](
         subType,
@@ -111,6 +112,7 @@ const recursiveEncoders: Record<SerializedType['kind'], RecursiveEncoder> = {
         recursiveEncoders
       );
     }
+    console.log('encode row offset', offset);
     return offset;
   },
   'materialized-column': async (type, buffer, value, _offset) => {
