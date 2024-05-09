@@ -1,6 +1,5 @@
 import type { SubPlansFragment } from '@decipad/graphql-client';
 import { useGetSubscriptionsPlansQuery } from '@decipad/graphql-client';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { useMemo } from 'react';
 
 /* istanbul ignore file */
@@ -18,8 +17,6 @@ type WorkspaceData = {
     users?: NotebookAvatarTrait[] | null;
   } | null;
 };
-
-const MAX_NOTEBOOK_COLLABORATORS = 3;
 
 export type UseStripePlansReturn = SubPlansFragment & {
   price: number;
@@ -69,11 +66,6 @@ export const useStripeCollaborationRules = (
   workspace?: WorkspaceData | null,
   usersWithAccess: NotebookAvatarTrait[] = []
 ) => {
-  const usersFromTeam: NotebookAvatarTrait[] = workspace?.access?.users || [];
-  const teamExcludingAdmins = usersFromTeam.filter(
-    (member) => member.permission !== 'ADMIN'
-  );
-
   const maxCollabReaders = workspace?.workspaceSubscription?.readers || 0;
   const maxCollabEditors = workspace?.workspaceSubscription?.editors || 0;
 

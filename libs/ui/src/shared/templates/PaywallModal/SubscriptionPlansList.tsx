@@ -1,4 +1,3 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import { FC, useEffect, useRef, useState } from 'react';
 import * as Styled from './styles';

@@ -1,6 +1,5 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable camelcase */
-import { isFlagEnabled } from '@decipad/feature-flags';
 import type {
   NotebookMetaDataFragment,
   Publish_State,

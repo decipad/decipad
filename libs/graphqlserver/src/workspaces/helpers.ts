@@ -3,7 +3,7 @@ import { limits, thirdParty } from '@decipad/backend-config';
 import Boom from '@hapi/boom';
 import { subscriptions } from '@decipad/services';
 import { nanoid } from 'nanoid';
-import { User } from '@decipad/backendtypes';
+import type { User } from '@decipad/backendtypes';
 
 interface MaybeThrowProps {
   isInternal: boolean;

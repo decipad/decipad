@@ -9,7 +9,6 @@ import {
 } from 'react';
 import { useStripePlans } from '@decipad/react-utils';
 import * as Styled from './styles';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { workspaces } from '@decipad/routing';
 import { SubscriptionPlansList } from './SubscriptionPlansList';

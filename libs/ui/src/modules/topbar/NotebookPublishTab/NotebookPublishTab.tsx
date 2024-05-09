@@ -9,7 +9,6 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { Publish_State } from '@decipad/graphql-client';
 import * as Popover from '@radix-ui/react-popover';
 import * as S from './styles';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { PublishControls } from './PublishControls';
 
 const PublishingTextMap: Record<Publish_State, string> = {
