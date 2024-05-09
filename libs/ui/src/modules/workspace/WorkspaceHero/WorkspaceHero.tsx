@@ -75,7 +75,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
       <DeciLogo children={<Deci />} />
       <div data-testid="workspace-hero-title">
         <Title>
-          Welcome to the glorious
+          Welcome to
           <br />
           {name}
         </Title>
