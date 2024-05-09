@@ -1,4 +1,5 @@
-import { limits, plans, thirdParty } from '@decipad/backend-config';
+import { BucketAccelerateStatus } from '@aws-sdk/client-s3';
+import { limits, plans, s3, thirdParty } from '@decipad/backend-config';
 import type {
   CheckoutSessionInfo,
   SubscriptionPlan,
@@ -179,7 +180,7 @@ export const getStripeCheckoutSession: QueryResolvers['getStripeCheckoutSessionI
       });
 
     return {
-      id: checkoutSession.id,
+      id: checkoutSession.id + ' // ' + s3().buckets.pads,
       clientSecret: checkoutSession.client_secret,
     } as CheckoutSessionInfo;
   };
