@@ -27,7 +27,6 @@ import {
 } from '../../../primitives';
 import { PermissionType } from '../../../types';
 import { CollabMembershipDropdown } from '../../topbar/CollabMembershipDropdown/CollabMembershipDropdown';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 export type WorkspaceMembersProps = {
   workspaceId: string;
