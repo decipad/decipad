@@ -24,7 +24,6 @@ import {
 } from '@decipad/react-contexts';
 import { DraggableBlock } from './DraggableBlock';
 import { BrowserRouter } from 'react-router-dom';
-import { Provider as GraphqlProvider } from 'urql';
 
 const DraggableParagraph: PlateComponent = ({ element, children }) => (
   <DraggableBlock blockKind="paragraph" element={element!}>
@@ -52,30 +51,22 @@ beforeEach(() => {
   };
   editor = createPlateEditor({ plugins });
 
-  const graphqlClient = {
-    executeQuery: jest.fn(() => {}),
-    executeMutation: jest.fn(() => {}),
-    executeSubscription: jest.fn(() => {}),
-  };
-
   wrapper = ({ children }) => (
-    <GraphqlProvider value={graphqlClient}>
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          handleExpandedBlockId: () => {},
-          permission: 'WRITE',
-        }}
-      >
-        <DndProvider backend={HTML5Backend}>
-          <BrowserRouter>{children}</BrowserRouter>
-        </DndProvider>
-      </AnnotationsProvider>
-    </GraphqlProvider>
+    <AnnotationsProvider
+      value={{
+        annotations: [],
+        setAnnotations: () => {},
+        articleRef: { current: null },
+        scenarioId: null,
+        expandedBlockId: null,
+        handleExpandedBlockId: () => {},
+        permission: 'WRITE',
+      }}
+    >
+      <DndProvider backend={HTML5Backend}>
+        <BrowserRouter>{children}</BrowserRouter>
+      </DndProvider>
+    </AnnotationsProvider>
   );
 });
 

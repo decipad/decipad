@@ -26,7 +26,6 @@ import { InteractiveParagraph } from './InteractiveParagraph';
 import { ToastDisplay } from '@decipad/ui';
 import { BrowserRouter } from 'react-router-dom';
 import { AnnotationsProvider } from '@decipad/react-contexts';
-import { Provider as GraphqlProvider } from 'urql';
 
 let editor: PlateEditor;
 let plateProps: Omit<PlateProps, 'children'>;
@@ -46,42 +45,34 @@ beforeEach(() => {
 
   editor = createPlateEditor({ plugins });
 
-  const graphqlClient = {
-    executeQuery: jest.fn(() => {}),
-    executeMutation: jest.fn(() => {}),
-    executeSubscription: jest.fn(() => {}),
-  };
-
   wrapper = ({ children }) => (
-    <GraphqlProvider value={graphqlClient}>
-      <SessionProvider
-        session={{
-          expires: new Date(Date.now() + 1000000).toISOString(),
-          user: {
-            name: 'userName',
-            id: 'userid',
-          },
+    <SessionProvider
+      session={{
+        expires: new Date(Date.now() + 1000000).toISOString(),
+        user: {
+          name: 'userName',
+          id: 'userid',
+        },
+      }}
+    >
+      <AnnotationsProvider
+        value={{
+          annotations: [],
+          setAnnotations: () => {},
+          articleRef: { current: null },
+          scenarioId: null,
+          expandedBlockId: null,
+          handleExpandedBlockId: () => {},
+          permission: 'WRITE',
         }}
       >
-        <AnnotationsProvider
-          value={{
-            annotations: [],
-            setAnnotations: () => {},
-            articleRef: { current: null },
-            scenarioId: null,
-            expandedBlockId: null,
-            handleExpandedBlockId: () => {},
-            permission: 'WRITE',
-          }}
-        >
-          <ToastDisplay>
-            <BrowserRouter>
-              <DndProvider backend={HTML5Backend}>{children}</DndProvider>
-            </BrowserRouter>
-          </ToastDisplay>
-        </AnnotationsProvider>
-      </SessionProvider>
-    </GraphqlProvider>
+        <ToastDisplay>
+          <BrowserRouter>
+            <DndProvider backend={HTML5Backend}>{children}</DndProvider>
+          </BrowserRouter>
+        </ToastDisplay>
+      </AnnotationsProvider>
+    </SessionProvider>
   );
 });
 

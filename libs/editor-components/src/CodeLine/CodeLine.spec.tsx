@@ -9,7 +9,6 @@ import React, { createRef } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BrowserRouter } from 'react-router-dom';
-import { Provider as GraphqlProvider } from 'urql';
 
 describe('Placeholders', () => {
   // @ts-ignore
@@ -34,33 +33,25 @@ describe('Placeholders', () => {
   });
 });
 
-const graphqlClient = {
-  executeQuery: jest.fn(() => {}),
-  executeMutation: jest.fn(() => {}),
-  executeSubscription: jest.fn(() => {}),
-};
-
 const TestProvider: React.FC<PropsWithChildren<{}>> = ({ children }) => (
-  <GraphqlProvider value={graphqlClient}>
-    <AnnotationsProvider
-      value={{
-        annotations: [],
-        setAnnotations: () => {},
-        articleRef: { current: null },
-        scenarioId: null,
-        expandedBlockId: null,
-        handleExpandedBlockId: () => {},
-        permission: 'WRITE',
-      }}
-    >
-      <DndProvider backend={HTML5Backend}>
-        <BrowserRouter>
-          <Plate>
-            <PlateContent />
-            {children}
-          </Plate>
-        </BrowserRouter>
-      </DndProvider>
-    </AnnotationsProvider>
-  </GraphqlProvider>
+  <AnnotationsProvider
+    value={{
+      annotations: [],
+      setAnnotations: () => {},
+      articleRef: { current: null },
+      scenarioId: null,
+      expandedBlockId: null,
+      handleExpandedBlockId: () => {},
+      permission: 'WRITE',
+    }}
+  >
+    <DndProvider backend={HTML5Backend}>
+      <BrowserRouter>
+        <Plate>
+          <PlateContent />
+          {children}
+        </Plate>
+      </BrowserRouter>
+    </DndProvider>
+  </AnnotationsProvider>
 );

@@ -14,7 +14,6 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { N } from '@decipad/number';
 import Plot from './Plot';
 import { BrowserRouter } from 'react-router-dom';
-import { Provider as GraphqlProvider } from 'urql';
 
 interface PlotWithProvidersParams {
   element?: Partial<PlotElement>;
@@ -83,45 +82,37 @@ const PlotWithProviders = ({
     ..._element,
   };
 
-  const graphqlClient = {
-    executeQuery: jest.fn(() => {}),
-    executeMutation: jest.fn(() => {}),
-    executeSubscription: jest.fn(() => {}),
-  };
-
   return (
-    <GraphqlProvider value={graphqlClient}>
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          handleExpandedBlockId: () => {},
-          permission: 'WRITE',
-        }}
-      >
-        <DndProvider backend={HTML5Backend}>
-          <BrowserRouter>
-            <TestResultsProvider blockResults={blockResults}>
-              <ComputerContextProvider>
-                <Plate>
-                  <PlateContent />
-                  <Plot
-                    attributes={{
-                      'data-slate-node': 'element',
-                      ref: createRef(),
-                    }}
-                    element={element}
-                  />
-                </Plate>
-              </ComputerContextProvider>
-            </TestResultsProvider>
-          </BrowserRouter>
-        </DndProvider>
-      </AnnotationsProvider>
-    </GraphqlProvider>
+    <AnnotationsProvider
+      value={{
+        annotations: [],
+        setAnnotations: () => {},
+        articleRef: { current: null },
+        scenarioId: null,
+        expandedBlockId: null,
+        handleExpandedBlockId: () => {},
+        permission: 'WRITE',
+      }}
+    >
+      <DndProvider backend={HTML5Backend}>
+        <BrowserRouter>
+          <TestResultsProvider blockResults={blockResults}>
+            <ComputerContextProvider>
+              <Plate>
+                <PlateContent />
+                <Plot
+                  attributes={{
+                    'data-slate-node': 'element',
+                    ref: createRef(),
+                  }}
+                  element={element}
+                />
+              </Plate>
+            </ComputerContextProvider>
+          </TestResultsProvider>
+        </BrowserRouter>
+      </DndProvider>
+    </AnnotationsProvider>
   );
 };
 
