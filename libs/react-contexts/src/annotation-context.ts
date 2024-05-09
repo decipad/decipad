@@ -1,4 +1,7 @@
-import { PermissionType, type GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
+import {
+  type PermissionType,
+  type GetNotebookAnnotationsQuery,
+} from '@decipad/graphql-client';
 import { createContext, useContext } from 'react';
 
 export type AnnotationArray = NonNullable<
