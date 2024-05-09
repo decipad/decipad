@@ -4,6 +4,7 @@
 // values into the builkd targets.
 const defaultEnvValues = {
   VITE_SENTRY_DSN: '',
+  VITE_GOOGLESHEETS_API_KEY: '',
 };
 
 export type SupportedEnvKey = keyof typeof defaultEnvValues;

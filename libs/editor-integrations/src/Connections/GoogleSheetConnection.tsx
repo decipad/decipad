@@ -152,7 +152,7 @@ const ActualSheetSelector: FC<{
     const picker = new googleLib.picker.PickerBuilder()
       .addView(googleLib.picker.ViewId.SPREADSHEETS)
       .setOAuthToken(externalDataKey.access)
-      .setDeveloperKey(env.VITE_GOOGLE_SHEETS_API_KEY)
+      .setDeveloperKey(env.VITE_GOOGLESHEETS_API_KEY)
       .setCallback(async (picked: CallbackResponse) => {
         if (picked.action !== 'picked') {
           return;
