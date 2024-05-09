@@ -19,6 +19,7 @@ export const encodeNumber = (
       offset,
       getDefined(value.s) * getDefined(value.n)
     );
+    offset = encodeBigInt(buffer, offset, getDefined(value.d));
   }
   return offset;
 };

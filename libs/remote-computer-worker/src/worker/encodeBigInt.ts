@@ -1,16 +1,34 @@
-const max64BitBigInt = 2n ** (64n - 1n) - 1n;
+/* eslint-disable no-bitwise */
+const SIGNIFICANT_BITS = 7n;
+const CONTINUE = 1n << SIGNIFICANT_BITS;
+const REST_MASK = CONTINUE - 1n;
 
 const preciselyEncodeBigint = (
   buffer: DataView,
   _offset: number,
-  value: bigint
+  _value: bigint
 ): number => {
   let offset = _offset;
-  if (value > max64BitBigInt) {
-    offset += preciselyEncodeBigint(buffer, offset, value - max64BitBigInt);
+  let value = _value;
+  if (value < 0) {
+    value = -value;
+    --value;
+    value <<= 1n;
+    value |= 1n;
+  } else {
+    value <<= 1n;
   }
-  buffer.setBigInt64(offset, value);
-  offset += 8;
+
+  while (value >= CONTINUE) {
+    buffer.setUint8(offset, Number((value & REST_MASK) | CONTINUE));
+    value >>= SIGNIFICANT_BITS;
+    value -= 1n;
+    offset += 1;
+  }
+
+  buffer.setUint8(offset, Number(value));
+  offset += 1;
+
   return offset;
 };
 
