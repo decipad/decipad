@@ -4,7 +4,6 @@ import { Unknown, Value } from '@decipad/language-types';
 import { decodeString } from './decodeString';
 import { decodeNumber } from './decodeNumber';
 import type { PromiseOrType } from '@decipad/utils';
-import type DeciNumber from '@decipad/number';
 
 export type RecursiveDecoder = (
   type: SerializedType,
@@ -57,14 +56,23 @@ const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
   },
   string: (_, buffer, offset) => decodeString(buffer, offset),
   number: (_, buffer, offset) => decodeNumber(buffer, offset),
-  range: (_, buffer, _offset) => {
+  range: async (type, buffer, _offset) => {
+    if (type.kind !== 'range') {
+      throw new TypeError('Range: Expected range type');
+    }
     let offset = _offset;
-    let from: DeciNumber;
+
+    const ofType = type.rangeOf;
+    const decode = decoders[ofType.kind];
+
     // eslint-disable-next-line prefer-const
-    [from, offset] = decodeNumber(buffer, offset);
-    let to: DeciNumber;
+    let from: Result.OneResult;
     // eslint-disable-next-line prefer-const
-    [to, offset] = decodeNumber(buffer, offset);
+    [from, offset] = await decode(type, buffer, offset, decoders);
+
+    let to: Result.OneResult;
+    // eslint-disable-next-line prefer-const
+    [to, offset] = await decode(type, buffer, offset, decoders);
     return [[from, to], offset];
   },
   row: async (type, buffer, _offset) => {

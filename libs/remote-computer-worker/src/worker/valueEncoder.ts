@@ -77,17 +77,20 @@ const recursiveEncoders: Record<SerializedType['kind'], RecursiveEncoder> = {
     return encodeString(buffer, offset, bodyAsString);
   },
   number: (_, buffer, value, offset) => encodeNumber(buffer, offset, N(value)),
-  range: (_, buffer, value, _offset) => {
+  range: async (type, buffer, value, _offset) => {
     let offset = _offset;
     if (!Array.isArray(value)) {
       throw new TypeError('Range: Expected array for range');
     }
-    const [from, to] = value.map((v) => N(v));
-    if (from == null || to == null) {
-      throw new TypeError('Range: Expected both from and to to be defined');
+    if (type.kind !== 'range') {
+      throw new TypeError('Range: Expected range type');
     }
-    offset = encodeNumber(buffer, offset, from);
-    return encodeNumber(buffer, offset, to);
+    const [from, to] = value;
+    const ofType = type.rangeOf;
+    const encode = recursiveEncoders[ofType.kind];
+    offset = await encode(ofType, buffer, from, offset, recursiveEncoders);
+    offset = await encode(ofType, buffer, to, offset, recursiveEncoders);
+    return offset;
   },
   row: async (type, buffer, value, _offset) => {
     if (!Array.isArray(value)) {
