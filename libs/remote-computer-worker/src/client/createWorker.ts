@@ -1,12 +1,13 @@
 import { RPC } from '@mixer/postmessage-rpc';
+// eslint-disable-next-line no-restricted-imports
+import type { Result, SerializedType } from '@decipad/language-types';
+import type { PromiseOrType } from '@decipad/utils';
 import type {
   TBaseNotificationParams,
   TSerializedNotificationParams,
 } from '../types';
-import {Result, SerializedType} from '@decipad/language-types';
-import {nanoid} from 'nanoid';
-import {encodeString} from '../worker/encodeString';
 import { decodeString } from './decodeString';
+import { valueDecoder } from './valueDecoder';
 
 export type SubscriptionId = string;
 
@@ -55,7 +56,12 @@ interface ClientWorkerContext {
   finalizationRegistry: FinalizationRegistry<string>;
 }
 
-const recursiveDeserializeRemoteValue = (ctx: ClientWorkerContext, buffer: DataView, offset: number, type: SerializedType): Result.OneResult => {
+const recursiveDeserializeRemoteValue = (
+  ctx: ClientWorkerContext,
+  buffer: DataView,
+  offset: number,
+  type: SerializedType
+): PromiseOrType<[Result.OneResult, number]> => {
   switch (type.kind) {
     case 'anything':
     case 'pending':
@@ -82,20 +88,29 @@ const recursiveDeserializeRemoteValue = (ctx: ClientWorkerContext, buffer: DataV
       return value;
     }
   }
-}
+};
 
-const deserializeNotification = <TMeta extends object>(
+const deserializeNotification = async <TMeta extends object>(
   ctx: ClientWorkerContext,
   notification: TSerializedNotificationParams<TMeta>
-): TBaseNotificationParams<TMeta> => {
+): Promise<TBaseNotificationParams<TMeta>> => {
   return {
     ...notification,
-    result: notification.result == null ? undefined : {
-      type: notification.result.type,
-      value: recursiveDeserializeRemoteValue(ctx, new DataView(notification.result.value), 0, notification.result.type)
-    },
+    result:
+      notification.result == null
+        ? undefined
+        : {
+            type: notification.result.type,
+            value: (
+              await recursiveDeserializeRemoteValue(
+                ctx,
+                new DataView(notification.result.value),
+                0,
+                notification.result.type
+              )
+            )[0],
+          },
   };
-  }
 };
 
 export const createWorker = async <
@@ -112,11 +127,11 @@ export const createWorker = async <
   >();
   const rpc = await createRPCWorker(worker);
 
-  const ctx = {
+  const ctx: ClientWorkerContext = {
     rpc,
-    FinalizationRegistry: new FinalizationRegistry((valueId: string) => {
+    finalizationRegistry: new FinalizationRegistry((valueId: string) => {
       rpc.call('releaseValue', { valueId });
-    })
+    }),
   };
 
   rpc.expose<
@@ -124,13 +139,16 @@ export const createWorker = async <
       error?: string;
       subscriptionId: string;
     }
-  >('notify', ({ error, subscriptionId, ...restParams }) => {
+  >('notify', async ({ error, subscriptionId, ...restParams }) => {
     const listener = listeners.get(subscriptionId);
     if (listener) {
       try {
         listener(
           (error != null && new Error(error)) || undefined,
-          deserializeNotification(ctx, restParams as TSerializedNotificationParams<TMeta>)
+          await deserializeNotification(
+            ctx,
+            restParams as TSerializedNotificationParams<TMeta>
+          )
         );
       } catch (err) {
         // eslint-disable-next-line no-console

@@ -1,9 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
 import type { Result, SerializedType } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
-import { getDefined } from '@decipad/utils';
-import { encodeString } from './encodeString';
 import type { RecursiveEncoder } from './valueEncoder';
 
 export const encodeTable = async (
@@ -16,27 +13,26 @@ export const encodeTable = async (
   if (type.kind !== 'table' && type.kind !== 'materialized-table') {
     throw new TypeError('Table: Expected table type');
   }
-  const table = Value.getTableValue(value);
   let offset = _offset;
-  buffer.setUint8(offset, table.columns.length);
-  for (const col of table.columnNames) {
-    offset = encodeString(buffer, offset, col);
+  if (!Array.isArray(value)) {
+    throw new TypeError('Table: Expected array');
   }
 
+  buffer.setUint8(offset, value.length);
+  offset += 1;
+
   let colIndex = -1;
-  for (const col of table.columns) {
+  for (const col of value) {
     colIndex += 1;
-    const colTypeIndex = type.columnNames.indexOf(table.columnNames[colIndex]);
-    const colType = getDefined(
-      type.columnTypes[colTypeIndex],
-      `Could not find column named ${table.columnNames[colIndex]}`
-    );
+    const encoderType =
+      typeof col === 'function' ? 'column' : 'materialized-column';
+    const encoder = encoders[encoderType];
+    const colType = type.columnTypes[colIndex];
     // eslint-disable-next-line no-await-in-loop
-    offset = await encoders.column(
-      colType,
+    offset = await encoder(
+      { kind: 'column', cellType: colType, indexedBy: null },
       buffer,
-      // eslint-disable-next-line no-await-in-loop
-      await col.getData(),
+      col,
       offset,
       encoders
     );

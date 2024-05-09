@@ -1,17 +1,101 @@
 // eslint-disable-next-line no-restricted-imports
 import type { Result, SerializedType } from '@decipad/language-types';
+import { Unknown, Value } from '@decipad/language-types';
 import { decodeString } from './decodeString';
 import { decodeNumber } from './decodeNumber';
+import type { PromiseOrType } from '@decipad/utils';
+import type DeciNumber from '@decipad/number';
+
+export type RecursiveDecoder = (
+  type: SerializedType,
+  buffer: DataView,
+  offset: number,
+  decoders: Record<SerializedType['kind'], RecursiveDecoder>
+) => PromiseOrType<[Result.OneResult, number]>;
 
 export type ValueDecoder = (
   buffer: DataView,
   offset: number
-) => [Result.OneResult, number];
+) => PromiseOrType<[Result.OneResult, number]>;
 
-const decoders: Record<SerializedType['kind'], ValueDecoder> = {
-  string: decodeString,
-  number: decodeNumber,
+const decodeNothing: RecursiveDecoder = () => [Unknown, 0];
+
+const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
+  anything: decodeNothing,
+  nothing: decodeNothing,
+  pending: decodeNothing,
+  'type-error': decodeNothing,
+  boolean: (_, buffer, offset) => [buffer.getUint8(offset) > 0, offset + 1],
+  date: (_, buffer, _offset) => {
+    let offset = _offset;
+    const isDefined = buffer.getUint8(offset);
+    offset += 1;
+    if (isDefined === 0) {
+      return [Unknown, offset];
+    }
+    const dateValue = buffer.getBigInt64(offset);
+    offset += 8;
+
+    return [dateValue, offset];
+  },
+  function: (_, buffer, _offset) => {
+    let offset = _offset;
+    // print value.argumentNames
+    const argCount = buffer.getUint8(offset);
+    offset += 1;
+    const argumentNames: string[] = [];
+    for (let argIndex = 0; argIndex < argCount; argIndex += 1) {
+      let argName: string;
+      [argName, offset] = decodeString(buffer, offset);
+      argumentNames.push(argName);
+    }
+    // print function body
+    let body: string;
+    // eslint-disable-next-line prefer-const
+    [body, offset] = decodeString(buffer, offset);
+    return [Value.FunctionValue.from(argumentNames, JSON.parse(body)), offset];
+  },
+  string: (_, buffer, offset) => decodeString(buffer, offset),
+  number: (_, buffer, offset) => decodeNumber(buffer, offset),
+  range: (_, buffer, _offset) => {
+    let offset = _offset;
+    let from: DeciNumber;
+    // eslint-disable-next-line prefer-const
+    [from, offset] = decodeNumber(buffer, offset);
+    let to: DeciNumber;
+    // eslint-disable-next-line prefer-const
+    [to, offset] = decodeNumber(buffer, offset);
+    return [[from, to], offset];
+  },
+  row: async (type, buffer, _offset) => {
+    if (type.kind !== 'row') {
+      throw new TypeError('Row: Expected row type');
+    }
+
+    let offset = _offset;
+
+    const cellCount = buffer.getUint8(offset);
+    offset += 1;
+    if (cellCount !== type.rowCellTypes.length) {
+      throw new TypeError('Row: Expected cell count to match type');
+    }
+    const row: Array<Result.OneResult> = [];
+    for (const subType of type.rowCellTypes) {
+      let cell: Result.OneResult;
+      // eslint-disable-next-line no-await-in-loop, @typescript-eslint/no-unused-vars
+      [cell, offset] = await decoders[subType.kind](
+        subType,
+        buffer,
+        offset + 1,
+        decoders
+      );
+      row.push(cell);
+    }
+    return [row, offset];
+  },
 };
 
-export const valueDecoder = (type: SerializedType): ValueDecoder =>
-  decoders[type.kind];
+export const valueDecoder = (type: SerializedType): ValueDecoder => {
+  const decoder = decoders[type.kind];
+  return (buffer, offset) => decoder(type, buffer, offset, decoders);
+};

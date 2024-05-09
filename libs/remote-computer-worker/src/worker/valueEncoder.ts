@@ -50,15 +50,13 @@ const recursiveEncoders: Record<SerializedType['kind'], RecursiveEncoder> = {
     if (value == null) {
       buffer.setUint8(offset, 0);
       offset += 1;
-      buffer.setBigInt64(offset, 0n);
-      offset += 8;
     } else {
       if (typeof value !== 'bigint') {
         throw new TypeError('Expected bigint for date');
       }
       buffer.setUint8(offset, 1);
       offset += 1;
-      buffer.setBigInt64(offset, 0n);
+      buffer.setBigInt64(offset, value);
       offset += 8;
     }
     return offset;
