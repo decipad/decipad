@@ -12,4 +12,25 @@ describe('encode and decode string', () => {
     const [result] = decodeString(view, 0);
     expect(result).toBe(string);
   });
+
+  it('encodes and decodes a lot of strings in the same buffer', () => {
+    const strings = [
+      'some string',
+      'some other string',
+      'now some string with emojis 🎉',
+      'now some string with foreign characters éèà',
+    ];
+    const buffer = new ArrayBuffer(2, { maxByteLength: 10000000 });
+    const view = new Value.GrowableDataView(buffer);
+    let offset = 0;
+    for (const string of strings) {
+      offset = encodeString(view, offset, string);
+    }
+    let currentOffset = 0;
+    for (const string of strings) {
+      const [result, newOffset] = decodeString(view, currentOffset);
+      expect(result).toBe(string);
+      currentOffset = newOffset;
+    }
+  });
 });
