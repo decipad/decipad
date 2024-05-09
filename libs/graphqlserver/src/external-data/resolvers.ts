@@ -46,7 +46,7 @@ const resolvers: Resolvers = {
         },
       });
 
-      return Items.filter((i) => i.name === TEMP_CONNECTION_NAME).map(
+      return Items.filter((i) => i.name !== TEMP_CONNECTION_NAME).map(
         externalDataResource.toGraphql
       );
     },
@@ -67,7 +67,7 @@ const resolvers: Resolvers = {
         },
       });
 
-      return Items.filter((i) => i.name === TEMP_CONNECTION_NAME).map(
+      return Items.filter((i) => i.name !== TEMP_CONNECTION_NAME).map(
         externalDataResource.toGraphql
       );
     },

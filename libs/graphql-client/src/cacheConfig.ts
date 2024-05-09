@@ -3,7 +3,6 @@
 /* eslint-disable no-param-reassign */
 import type { Cache } from '@urql/exchange-graphcache';
 import type {
-  ExternalDataSource,
   GetExternalDataSourcesWorkspaceQuery,
   GetExternalDataSourcesWorkspaceQueryVariables,
   GetNotebookAnnotationsQuery,
@@ -20,6 +19,7 @@ import type {
   WorkspaceNotebookFragment,
   GetNotebookByIdQuery,
   GetNotebookByIdQueryVariables,
+  ExternalDataSourceFragmentFragment,
 } from './generated';
 import {
   GetExternalDataSourcesWorkspaceDocument,
@@ -284,9 +284,14 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
           (data) => {
             if (!data?.getExternalDataSourcesWorkspace) return data;
 
-            data.getExternalDataSourcesWorkspace.push(
-              args.dataSource as ExternalDataSource
-            );
+            data.getExternalDataSourcesWorkspace.push({
+              ...args.dataSource,
+              __typename: 'ExternalDataSource',
+              ownerId: args.dataSource.workspaceId!,
+              owner: 'WORKSPACE',
+              id: nanoid(),
+              keys: [],
+            } satisfies ExternalDataSourceFragmentFragment);
 
             return data;
           }
