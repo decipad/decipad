@@ -8,12 +8,21 @@ export const encodeNumber = (
   value: DeciNumber
 ): number => {
   let offset = _offset;
-  buffer.setUint8(offset, value.infinite ? 1 : 0);
-  offset += 1;
   if (value.infinite) {
-    buffer.setUint8(offset, Number(value.s ?? 0));
+    const sign = Number(getDefined(value.s)) >= 0 ? 1 : -1;
+    buffer.setInt8(offset, sign);
     offset += 1;
   } else {
+    buffer.setUint8(offset, 0);
+    offset += 1;
+
+    if (value.s == null && value.d == null) {
+      buffer.setUint8(offset, 0); // number is undefined
+      offset += 1;
+      return offset;
+    }
+    buffer.setUint8(offset, 1); // number is defined
+    offset += 1;
     offset = encodeBigInt(
       buffer,
       offset,
