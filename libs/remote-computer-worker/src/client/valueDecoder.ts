@@ -4,6 +4,7 @@ import { Unknown, Value } from '@decipad/language-types';
 import { decodeString } from './decodeString';
 import { decodeNumber } from './decodeNumber';
 import type { PromiseOrType } from '@decipad/utils';
+import { decodeTree } from './decodeTree';
 
 export type RecursiveDecoder = (
   type: SerializedType,
@@ -105,6 +106,7 @@ const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
     }
     return [row, offset];
   },
+  tree: decodeTree,
   table: refuse,
   'materialized-table': refuse,
   'materialized-column': refuse,
