@@ -133,7 +133,8 @@ export const processSubscriptionUpdated = async (
   req: APIGatewayProxyEventV2,
   event: Stripe.Event
 ) => {
-  const { id, status, cancel_at_period_end, customer } = event.data
+  // Simão, uncomment this if you need to pass the userId to the analytics event
+  const { id, status, cancel_at_period_end /*customer*/ } = event.data
     .object as Stripe.Subscription;
   const data = await tables();
   let isPremium = false;
