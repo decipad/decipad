@@ -8,7 +8,7 @@ import type {
 import { Value, Unknown } from '@decipad/language-types';
 import type { RecursiveDecoder } from './valueDecoder';
 import { decodeString } from './decodeString';
-import { decodeType } from './decodeType';
+import { decodeResult } from './decodeResult';
 
 const undefinedResult: Result.Result = {
   type: { kind: 'nothing' },
@@ -49,25 +49,23 @@ export const decodeTree: RecursiveDecoder = async (
       recursiveDecoders
     );
 
-    let rootAggregationType: SerializedType;
-    [rootAggregationType, offset] = decodeType(buffer, offset);
-    let rootAggregationValue: Result.OneResult;
-    [rootAggregationValue, offset] = await recursiveDecoders[
-      rootAggregationType.kind
-    ](rootAggregationType, buffer, offset, recursiveDecoders);
-
-    const rootAggregation: Result.Result = {
-      type: rootAggregationType,
-      value: rootAggregationValue,
-    };
+    // rootAggregation: Result
+    let rootAggregation: Result.Result;
+    [rootAggregation, offset] = await decodeResult(
+      buffer,
+      offset,
+      recursiveDecoders
+    );
 
     const originalCardinality = buffer.getUint32(offset);
     offset += 4;
 
     const columnAggregationCount = buffer.getUint32(offset);
     offset += 4;
-    const columnAggregationNames: string[] = [];
-    const columnAggregationResults: Result.OneResult[] = [];
+    const columnAggregations: Array<{
+      name: string;
+      aggregation: Result.Result;
+    }> = [];
     for (
       let columnIndex = 0;
       columnIndex < columnAggregationCount;
@@ -75,24 +73,19 @@ export const decodeTree: RecursiveDecoder = async (
     ) {
       let columnName: string;
       [columnName, offset] = decodeString(buffer, offset);
-      columnAggregationNames.push(columnName);
 
-      let aggregationType: SerializedType;
-      [aggregationType, offset] = decodeType(buffer, offset);
-
-      let columnAggregation: Result.OneResult;
+      let columnAggregation: Result.Result;
       // eslint-disable-next-line no-await-in-loop
-      [columnAggregation, offset] = await recursiveDecoders[
-        aggregationType.kind
-      ](aggregationType, buffer, offset, recursiveDecoders);
-
-      columnAggregationResults.push(columnAggregation);
+      [columnAggregation, offset] = await decodeResult(
+        buffer,
+        offset,
+        recursiveDecoders
+      );
+      columnAggregations.push({
+        name: columnName,
+        aggregation: columnAggregation,
+      });
     }
-
-    const columnAggregations = columnAggregationNames.map((name, index) => ({
-      name,
-      result: columnAggregationResults[index],
-    }));
 
     const childCount = buffer.getUint32(offset);
     offset += 4;
