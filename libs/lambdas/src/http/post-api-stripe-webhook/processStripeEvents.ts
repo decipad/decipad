@@ -81,7 +81,8 @@ export const processSubscriptionDeleted = async (
   req: APIGatewayProxyEventV2,
   event: Stripe.Event
 ) => {
-  const { id, status } = event.data.object as Stripe.Subscription;
+  // Simão, uncomment this if you need to pass the userId to the analytics event
+  const { id, status /*customer*/ } = event.data.object as Stripe.Subscription;
   const data = await tables();
 
   const wsSubscription = await data.workspacesubscriptions.get({
@@ -112,6 +113,14 @@ export const processSubscriptionDeleted = async (
       workspace.id,
       limits().maxQueries.free
     );
+
+    /**
+   * Simão, uncomment this if you need to pass the userId to the analytics event
+  // in fact customer is a string so toString() doesn't hurt and fixes typescript
+  const userId = (
+    (await stripe.customers.retrieve(customer.toString())) as Stripe.Customer
+  ).metadata?.userId;
+  **/
 
     await track(req, {
       event: 'Stripe subscription immediately cancelled',
