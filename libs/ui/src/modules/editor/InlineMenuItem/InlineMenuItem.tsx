@@ -50,6 +50,7 @@ const titleStyles = css(p14Medium, { color: cssVar('textTitle') });
 const descriptionStyles = css(p12Regular);
 
 const PLAN_MAP: Record<string, string> = {
+  pro: 'plus',
   personal: 'plus',
   team: 'business',
 };
@@ -147,8 +148,12 @@ export const InlineMenuItem = ({
         <p css={toolTipTitle}>Unlock submit form</p>
         <p css={tooltipContent}>
           Upgrade your current plan to{' '}
-          {(restrictToPlans.map((r) => PLAN_MAP[r]) ?? []).join(' or ')} to use
-          this feature
+          {(
+            restrictToPlans
+              .filter((r) => r !== 'pro')
+              .map((r) => PLAN_MAP[r]) ?? []
+          ).join(' or ')}{' '}
+          to use this feature
         </p>
       </div>
     </Tooltip>
