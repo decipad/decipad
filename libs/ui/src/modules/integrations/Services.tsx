@@ -17,6 +17,7 @@ import { IntegrationActionItem, IntegrationItem } from './IntegrationStyles';
 import { ClientEventsContext } from '@decipad/client-events';
 import { ThumbnailNotion } from '../../icons/thumbnail-icons';
 import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const Wrapper = css({
   display: 'flex',
@@ -141,14 +142,16 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
           OnConnectIntegration('notion');
         }}
       />
-      <IntegrationItem
-        icon={<ThumbnailNotion />}
-        title="Google Sheets"
-        description="Import your spreadsheet and use it yay?!"
-        onClick={() => {
-          OnConnectIntegration('gsheets');
-        }}
-      />
+      {isFlagEnabled('GOOGLE_SHEET_INTEGRATION') && (
+        <IntegrationItem
+          icon={<ThumbnailNotion />}
+          title="Google Sheets"
+          description="Import your spreadsheet and use it yay?!"
+          onClick={() => {
+            OnConnectIntegration('gsheets');
+          }}
+        />
+      )}
     </div>
   );
 };
