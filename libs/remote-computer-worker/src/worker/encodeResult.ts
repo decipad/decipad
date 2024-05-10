@@ -1,4 +1,6 @@
+// eslint-disable-next-line no-restricted-imports
 import type { Result, SerializedType } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import { Unknown } from '@decipad/language-types';
 import { encodeType } from './encodeType';
 import type { RecursiveEncoder } from './valueEncoder';
@@ -21,12 +23,11 @@ export const encodeResult = async (
   let offset = _offset;
   offset = encodeType(buffer, offset, result.type);
 
-  offset = await encoders[result.type.kind](
+  return encoders[result.type.kind](
     result.type,
     buffer,
     result.value ?? Unknown,
     offset,
     encoders
   );
-  return offset;
 };

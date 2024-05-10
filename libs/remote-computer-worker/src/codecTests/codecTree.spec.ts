@@ -119,15 +119,15 @@ describe('encode and decode tree', () => {
         },
       ]
     );
-    const buffer = new DataView(
+    const buffer = new Value.GrowableDataView(
       new ArrayBuffer(1024, { maxByteLength: 1000000000 })
     );
-    treeEncoder(buffer, 0, tree);
+    await treeEncoder(buffer, 0, tree);
     const [decodedTree] = await treeDecoder(buffer, 0);
     expect(decodedTree).toMatchObject(tree);
   });
 
-  it.only('can encode and decode a tree with some columns (2)', async () => {
+  it('can encode and decode a tree with some columns (2)', async () => {
     const treeType: SerializedType = {
       kind: 'tree',
       columnTypes: [
@@ -390,10 +390,10 @@ describe('encode and decode tree', () => {
         },
       ]
     );
-    const buffer = new DataView(
+    const buffer = new Value.GrowableDataView(
       new ArrayBuffer(1024, { maxByteLength: 1000000000 })
     );
-    treeEncoder(buffer, 0, tree);
+    await treeEncoder(buffer, 0, tree);
     const [decodedTree] = await treeDecoder(buffer, 0);
     expect(decodedTree).toMatchObject(tree);
   });

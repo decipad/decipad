@@ -11,7 +11,7 @@ describe('encodes and decodes booleans', () => {
     const buffer = new ArrayBuffer(2, { maxByteLength: 10000000 });
     const view = new Value.GrowableDataView(buffer);
     const bool = true;
-    encodeBoolean(view, 0, bool);
+    await encodeBoolean(view, 0, bool);
     const [decoded] = await decodeBoolean(view, 0);
     expect(decoded).toStrictEqual(bool);
   });

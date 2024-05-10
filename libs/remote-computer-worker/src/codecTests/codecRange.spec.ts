@@ -36,7 +36,7 @@ describe('encodes and decodes ranges', () => {
     const buffer = new ArrayBuffer(2, { maxByteLength: 10000000 });
     const view = new Value.GrowableDataView(buffer);
     const range = [N(32, 44), N(21, 3)];
-    encodeNumberRange(view, 0, range);
+    await encodeNumberRange(view, 0, range);
     const [decoded] = await decodeNumberRange(view, 0);
     expect(decoded).toMatchObject(range);
   });
