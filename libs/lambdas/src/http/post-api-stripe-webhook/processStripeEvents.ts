@@ -1,15 +1,20 @@
 /* eslint-disable camelcase */
 // eslint-disable-next-line import/no-extraneous-dependencies
-import type { Stripe } from 'stripe';
+import { Stripe } from 'stripe';
 import Boom from '@hapi/boom';
 import { track } from '@decipad/backend-analytics';
 import { tables } from '@decipad/tables';
 import type { APIGatewayProxyEventV2 } from 'aws-lambda';
 import type { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
 import { resourceusage, subscriptions } from '@decipad/services';
-import { limits } from '@decipad/backend-config';
+import { limits, thirdParty } from '@decipad/backend-config';
+import { getDefined } from '@decipad/utils';
 
 const VALID_SUBSCRIPTION_STATES = ['trialing', 'active'];
+const { secretKey, apiVersion } = thirdParty().stripe;
+const stripe = new Stripe(secretKey, {
+  apiVersion,
+});
 
 export const processSessionComplete = async (
   req: APIGatewayProxyEventV2,
@@ -22,6 +27,7 @@ export const processSessionComplete = async (
     subscription,
     metadata,
   } = event.data.object as Stripe.Checkout.Session;
+  const data = await tables();
 
   const { subscriptionId, workspaceId } =
     await subscriptions.createWorkspaceSubscription({
@@ -32,9 +38,31 @@ export const processSessionComplete = async (
       metadata,
     });
 
+  const customerList = (
+    await stripe.customers.list({ email: getDefined(customer_details?.email) })
+  ).data;
+  const [firstCustomer] = customerList;
+
+  let userId = firstCustomer.metadata?.userId;
+
+  // to handle existing users without userId, maybe we can get rid of this in the future
+  if (!userId && customer_details?.email) {
+    const users = (
+      await data.users.query({
+        IndexName: 'byEmail',
+        KeyConditionExpression: 'email = :email',
+        ExpressionAttributeValues: {
+          ':email': customer_details?.email,
+        },
+      })
+    ).Items;
+
+    userId = users[0].id;
+  }
+
   await track(req, {
     event: 'Workspace Upgraded',
-    userId: 'pass userID here',
+    userId,
     properties: {
       subscription_id: subscriptionId,
       workspace_id: workspaceId,
