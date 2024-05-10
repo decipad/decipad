@@ -11,6 +11,7 @@ import type {
   UndoManager,
 } from 'yjs';
 import type { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '../../editor-types/src/nodes';
+import { TScenarioEditor } from './withScenarios';
 
 export type Doc = YArray<RootElement>;
 
@@ -37,6 +38,7 @@ type TCursorEditor = GTCursorEditor<MinimalRootEditor>;
 
 export type DocSyncEditor = TYjsEditor &
   TCursorEditor &
+  TScenarioEditor &
   MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor &
   UndoEditor & {
     // BIG TODO: this should live somewhere else

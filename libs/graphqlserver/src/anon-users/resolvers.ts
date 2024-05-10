@@ -29,9 +29,6 @@ const resolvers: Resolvers = {
       { padId },
       context
     ): Promise<AnonUser | undefined> => {
-      console.log(
-        '========================= getOrCreateAnonUser ========================='
-      );
       const { user, anonUser } = context;
       console.log('user', user);
       console.log('anonUser', anonUser);

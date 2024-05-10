@@ -780,6 +780,7 @@ export type Query = {
 
 export type QueryGetAnnotationsByPadIdArgs = {
   padId: Scalars['String']['input'];
+  scenarios?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
 
@@ -1603,6 +1604,7 @@ export type GetExternalDataSourcesWorkspaceQuery = { __typename?: 'Query', getEx
 
 export type GetNotebookAnnotationsQueryVariables = Exact<{
   notebookId: Scalars['String']['input'];
+  scenarios?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
 }>;
 
 
@@ -2642,8 +2644,8 @@ export function useGetExternalDataSourcesWorkspaceQuery(options: Omit<Urql.UseQu
   return Urql.useQuery<GetExternalDataSourcesWorkspaceQuery, GetExternalDataSourcesWorkspaceQueryVariables>({ query: GetExternalDataSourcesWorkspaceDocument, ...options });
 };
 export const GetNotebookAnnotationsDocument = gql`
-    query GetNotebookAnnotations($notebookId: String!) {
-  getAnnotationsByPadId(padId: $notebookId) {
+    query GetNotebookAnnotations($notebookId: String!, $scenarios: [String!]) {
+  getAnnotationsByPadId(padId: $notebookId, scenarios: $scenarios) {
     id
     content
     pad_id

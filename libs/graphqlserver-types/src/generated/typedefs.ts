@@ -28,7 +28,7 @@ type Annotation {
 
 extend type Query {
   # Needed for polling
-  getAnnotationsByPadId(padId: String!): [Annotation]
+  getAnnotationsByPadId(padId: String!, scenarios: [String!]): [Annotation]
 }
 
 extend type Mutation {

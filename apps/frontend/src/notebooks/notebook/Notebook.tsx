@@ -33,6 +33,7 @@ import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
 import { useScenarioNavigate } from './hooks/useScenarioNavigate';
+import { nanoid } from 'nanoid';
 
 /**
  * Entire Application Wrapper.
@@ -63,14 +64,30 @@ export const Notebook: FC = () => {
   const [anonUser, getAnonUser] = useGetOrCreateAnonUserMutation();
 
   useEffect(() => {
-    if (!anonUser.data) {
-      getAnonUser({ padId: notebookId });
-    }
+    getAnonUser({ padId: notebookId });
   }, [getAnonUser]);
 
+  const [scenarioId, setSelectedScenario] = useScenarioNavigate();
+
   useEffect(() => {
-    console.log('anonUser', anonUser);
-  }, [anonUser]);
+    if (!anonUser.data?.getOrCreateAnonUser) {
+      return;
+    }
+    if (scenarioId) {
+      return;
+    }
+    if (!docsync) {
+      return;
+    }
+    // TODO check for existing/visible scenarios before creating a new one
+    const newScenarioId = nanoid();
+    docsync.createScenario(
+      newScenarioId,
+      `${anonUser.data.getOrCreateAnonUser.name}'s Scenario`
+    );
+
+    setSelectedScenario(newScenarioId);
+  }, [anonUser, scenarioId, docsync]);
 
   useEffect(() => {
     setWorkspacePlan(notebookMetadaData?.getPadById?.workspace?.plan || 'free');
@@ -87,7 +104,6 @@ export const Notebook: FC = () => {
     useAiCreditsStore();
 
   const articleRef = useSetCssVarWidth('editorWidth');
-  const [scenarioId] = useScenarioNavigate();
   const props = {
     notebookId,
     docsync,
@@ -95,13 +111,14 @@ export const Notebook: FC = () => {
   const [annotations, refetch] = useGetNotebookAnnotationsQuery({
     variables: {
       notebookId,
+      scenarios: [],
     },
   });
 
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    if (!docsync || docsync.isReadOnly) {
+    if (!docsync) {
       return;
     }
     refetch({

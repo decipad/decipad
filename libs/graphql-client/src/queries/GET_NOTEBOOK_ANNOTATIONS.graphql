@@ -1,5 +1,5 @@
-query GetNotebookAnnotations($notebookId: String!) {
-  getAnnotationsByPadId(padId: $notebookId) {
+query GetNotebookAnnotations($notebookId: String!, $scenarios: [String!]) {
+  getAnnotationsByPadId(padId: $notebookId, scenarios: $scenarios) {
     id
     content
     pad_id

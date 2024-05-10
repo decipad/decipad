@@ -1,4 +1,4 @@
-import type { AnnotationRecord } from '@decipad/backendtypes';
+import type { AnnotationRecord, DynamoDbQuery } from '@decipad/backendtypes';
 import type { Resolvers } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
@@ -6,6 +6,7 @@ import { encode, JWTEncodeParams } from 'next-auth/jwt';
 import { jwt as jwtConf } from '@decipad/services/authentication';
 import { tokenize as tokenizeCookies } from 'simple-cookie';
 import { anonUsers } from '@decipad/services';
+import { resource } from '@decipad/backend-resources';
 import assert from 'assert';
 
 const { create: createAnonUser } = anonUsers;
@@ -22,28 +23,48 @@ async function generateToken(
   });
 }
 
+const notebooks = resource('notebook');
+
 const resolvers: Resolvers = {
   Query: {
-    getAnnotationsByPadId: async (_, { padId }, context) => {
-      if (!context.user) {
+    getAnnotationsByPadId: async (_, { padId, scenarios }, context) => {
+      // TODO make sure user has access to pad before returning annotations
+      if (!context.user && !scenarios) {
         return [];
       }
       const data = await tables();
 
-      const query = {
+      const { permissionType } = await notebooks.expectAuthorizedForGraphql({
+        context,
+        minimumPermissionType: 'READ',
+        recordId: padId,
+      });
+
+      let query = {
         IndexName: 'byPadId',
         KeyConditionExpression: 'pad_id = :padId',
         ExpressionAttributeValues: {
           ':padId': padId,
         },
       };
-      const res = await data.annotations.query(query);
 
-      const usersIds = res.Items.map((item) => item.user_id);
+      const res = await data.annotations.query(query);
+      console.log('===============================');
+      console.log('annotaions', res.Items);
+
+      // filter out annotations that are not part of scenarios if scenarios are provided
+      const filteredItems =
+        scenarios && permissionType === 'READ'
+          ? res.Items.filter((item) => {
+              return item.scenario_id && scenarios.includes(item.scenario_id);
+            })
+          : res.Items;
+
+      const usersIds = filteredItems.map((item) => item.user_id);
       const users = await data.users.batchGet(usersIds);
       const anonUsers = await data.anonusers.batchGet(usersIds);
 
-      const annotations = res.Items.map((annotation) => {
+      const annotations = filteredItems.map((annotation) => {
         const user =
           users.find(({ id }) => id === annotation.user_id) ||
           anonUsers.find(({ id }) => id === annotation.user_id);

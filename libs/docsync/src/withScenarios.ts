@@ -23,15 +23,14 @@ const scenariosSchema = z.map(z.string(), scenarioSchema);
 
 export type Scenarios = z.infer<typeof scenariosSchema>;
 
-export type TScenarioEditor<TEditor extends MinimalRootEditor> = TEditor &
-  WithScenarios;
+export type TScenarioEditor = MinimalRootEditor & WithScenarios;
 
 export function withScenarios<TEditor extends MinimalRootEditor>(
   _editor: TEditor,
   doc: Y.Doc
-): TScenarioEditor<TEditor> {
+): TScenarioEditor {
   const scenarios = doc.getMap<Y.Map<unknown>>('scenarios');
-  const editor = _editor as TScenarioEditor<TEditor>;
+  const editor = _editor as TScenarioEditor;
   // HACK will break if observeScenarios called from multiple places
   const observeCallback: (() => void)[] = [];
 

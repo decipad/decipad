@@ -779,6 +779,7 @@ export type Query = {
 
 export type QueryGetAnnotationsByPadIdArgs = {
   padId: Scalars['String']['input'];
+  scenarios?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 
