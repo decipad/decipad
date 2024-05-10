@@ -275,11 +275,13 @@ const resolvers: Resolvers = {
           workspace.name.includes('plus') ||
           workspace.name.includes('personal')
         ) {
+          dbRecord.isPremium = true;
           await createTestWorkspaceSubscription(user, dbRecord.id, 'personal');
         } else if (
           workspace.name.includes('business') ||
           workspace.name.includes('team')
         ) {
+          dbRecord.isPremium = true;
           await createTestWorkspaceSubscription(user, dbRecord.id, 'team');
         }
       }
