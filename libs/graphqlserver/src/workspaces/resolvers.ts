@@ -271,9 +271,15 @@ const resolvers: Resolvers = {
       const dbRecord = await createWorkspace2(workspace, user);
 
       if (isLocalOrDev() && workspace.name.includes('@n1n.co')) {
-        if (workspace.name.includes('plus')) {
+        if (
+          workspace.name.includes('plus') ||
+          workspace.name.includes('personal')
+        ) {
           await createTestWorkspaceSubscription(user, dbRecord.id, 'personal');
-        } else if (workspace.name.includes('business')) {
+        } else if (
+          workspace.name.includes('business') ||
+          workspace.name.includes('team')
+        ) {
           await createTestWorkspaceSubscription(user, dbRecord.id, 'team');
         }
       }
