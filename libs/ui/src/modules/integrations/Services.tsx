@@ -15,7 +15,10 @@ import { useSearchParams } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { IntegrationActionItem, IntegrationItem } from './IntegrationStyles';
 import { ClientEventsContext } from '@decipad/client-events';
-import { ThumbnailNotion } from '../../icons/thumbnail-icons';
+import {
+  ThumbnailGoogleSheet,
+  ThumbnailNotion,
+} from '../../icons/thumbnail-icons';
 import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
@@ -144,9 +147,9 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
       />
       {isFlagEnabled('GOOGLE_SHEET_INTEGRATION') && (
         <IntegrationItem
-          icon={<ThumbnailNotion />}
+          icon={<ThumbnailGoogleSheet />}
           title="Google Sheets"
-          description="Import your spreadsheet and use it yay?!"
+          description="Effortlessly use your spreadsheet inside Decipad!"
           onClick={() => {
             OnConnectIntegration('gsheets');
           }}
