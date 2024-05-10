@@ -1,13 +1,14 @@
 import { RPC } from '@mixer/postmessage-rpc';
 // eslint-disable-next-line no-restricted-imports
 import type { Result, SerializedType } from '@decipad/language-types';
-import type { PromiseOrType } from '@decipad/utils';
 import type {
   TBaseNotificationParams,
   TSerializedNotificationParams,
 } from '../types';
 import { decodeString } from './decodeString';
 import { valueDecoder } from './valueDecoder';
+import type { ClientWorkerContext } from './types';
+import { streamingValue } from './streamingValue';
 
 export type SubscriptionId = string;
 
@@ -51,17 +52,12 @@ const createRPCWorker = async (worker: Worker): Promise<RPC> => {
   return rpc;
 };
 
-interface ClientWorkerContext {
-  rpc: RPC;
-  finalizationRegistry: FinalizationRegistry<string>;
-}
-
-const recursiveDeserializeRemoteValue = (
+const recursiveDeserializeRemoteValue = async (
   ctx: ClientWorkerContext,
   buffer: DataView,
   offset: number,
   type: SerializedType
-): PromiseOrType<[Result.OneResult, number]> => {
+): Promise<[Result.OneResult, number]> => {
   switch (type.kind) {
     case 'anything':
     case 'pending':
@@ -82,10 +78,9 @@ const recursiveDeserializeRemoteValue = (
     case 'materialized-column':
     case 'column': {
       const [valueId, newOffset] = decodeString(buffer, offset);
-      offset = newOffset;
-      const value = streamingValue(ctx, type, valueId);
+      const value = await streamingValue(ctx, type, valueId);
       ctx.finalizationRegistry.register(value, valueId);
-      return value;
+      return [value, newOffset];
     }
   }
 };

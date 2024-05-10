@@ -13,6 +13,7 @@ export * from './MappedColumn';
 export * from './MinimalTensor';
 export * from './Number';
 export * from './Range';
+export * from './ReadSerializedColumn';
 export * from './Row';
 export * from './Scalar';
 export * from './String';
