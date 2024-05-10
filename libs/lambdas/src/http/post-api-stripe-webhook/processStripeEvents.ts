@@ -133,7 +133,7 @@ export const processSubscriptionUpdated = async (
   req: APIGatewayProxyEventV2,
   event: Stripe.Event
 ) => {
-  const { id, status, cancel_at_period_end } = event.data
+  const { id, status, cancel_at_period_end, customer } = event.data
     .object as Stripe.Subscription;
   const data = await tables();
   let isPremium = false;
@@ -161,6 +161,14 @@ export const processSubscriptionUpdated = async (
     isPremium = true;
     plan = workspace.plan ?? 'pro';
   }
+
+  /**
+   * Simão, uncomment this if you need to pass the userId to the analytics event
+  // in fact customer is a string so toString() doesn't hurt and fixes typescript
+  const userId = (
+    (await stripe.customers.retrieve(customer.toString())) as Stripe.Customer
+  ).metadata?.userId;
+  **/
 
   if (cancel_at_period_end) {
     await track(req, {

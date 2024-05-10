@@ -97,6 +97,9 @@ type Action =
       props: {
         integration_type: TrackedIntegrations;
         analytics_source: 'backend' | 'frontend';
+      };
+    }
+  | {
       action: 'AI Chat Message Submitted';
       props: {
         ai_message: string;

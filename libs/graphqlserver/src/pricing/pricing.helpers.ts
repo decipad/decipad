@@ -164,7 +164,6 @@ export const getStripeCheckoutSession: QueryResolvers['getStripeCheckoutSessionI
       customer = firstCustomer;
 
       if (!customer.metadata.id) {
-        customer.metadata.id = id || '';
         await stripe.customers.update(firstCustomer.id, {
           metadata: { ...firstCustomer.metadata, userId: id || '' },
         });
