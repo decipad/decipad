@@ -316,7 +316,10 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
         proxy: new URL(getExternalDataUrl(externalDataId)),
       };
 
-      const res = await tryImport(params, { subId: selectedSubsheet?.id });
+      const res = await tryImport(params, {
+        subId: selectedSubsheet?.id,
+        useFirstRowAsHeader: true,
+      });
 
       const mRes = await materializeResult(res[0].result!);
       const rawResult = JSON.stringify({

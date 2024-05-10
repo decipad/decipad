@@ -79,7 +79,10 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   }
 
   const shouldDisplayPreview = !foundError && result;
-  const isVariableResult = result && result.type.kind !== 'materialized-table';
+  const isVariableResult =
+    result &&
+    result.type.kind !== 'materialized-table' &&
+    result.type.kind !== 'table';
 
   return (
     <div css={resultPreviewWrapperStyles(!!isVariableResult)}>

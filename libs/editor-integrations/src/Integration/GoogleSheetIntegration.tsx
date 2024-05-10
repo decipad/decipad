@@ -39,6 +39,7 @@ export const GoogleSheetIntegration: React.FC<
         },
         {
           useRawResult: rawResult,
+          useFirstRowAsHeader: true,
         }
       );
 
