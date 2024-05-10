@@ -125,20 +125,28 @@ const ActualSheetSelector: FC<{
   });
 
   const selectGSheet = useCallback(async () => {
-    const externalDataKey = externalData.keys[0];
-    if (externalDataKey.access == null) {
-      throw new Error('No access key was found');
-    }
+    async function getAccessKey(): Promise<string> {
+      const externalDataKey = externalData.keys.find(
+        (k) =>
+          new Date(k.expiresAt).getTime() > new Date().getTime() &&
+          k.access != null
+      );
 
-    if (new Date(externalDataKey.expiresAt).getTime() < new Date().getTime()) {
+      if (externalDataKey != null) {
+        return externalDataKey.access!;
+      }
+
       // TODO: probably want to refresh based on the ExternalDataKeys field.
       // So we get the correct caching.
       const refreshKeyRes = await refreshKey({ id: externalData.id });
       if (refreshKeyRes.data == null) {
         throw new Error('Could not refresh this key.');
       }
-      externalDataKey.access = refreshKeyRes.data?.refreshExternalDataToken;
+
+      return refreshKeyRes.data?.refreshExternalDataToken;
     }
+
+    const accessKey = await getAccessKey();
 
     //
     // We loaded the google library above.
@@ -151,7 +159,7 @@ const ActualSheetSelector: FC<{
 
     const picker = new googleLib.picker.PickerBuilder()
       .addView(googleLib.picker.ViewId.SPREADSHEETS)
-      .setOAuthToken(externalDataKey.access)
+      .setOAuthToken(accessKey)
       .setDeveloperKey(env.VITE_GOOGLESHEETS_API_KEY)
       .setCallback(async (picked: CallbackResponse) => {
         if (picked.action !== 'picked') {
