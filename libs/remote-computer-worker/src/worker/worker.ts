@@ -66,7 +66,7 @@ const serializeColumn = async (
   end: number
 ): Promise<SharedArrayBuffer> => {
   if (type.kind !== 'column' && type.kind !== 'materialized-column') {
-    throw new TypeError('Expected column-like value');
+    throw new TypeError(`Expected column-like type and got ${type.kind}`);
   }
   const colValue: Value.ColumnLikeValue = Value.LeanColumn.fromGeneratorAndType(
     getResultGenerator(value ?? Unknown),
@@ -86,6 +86,47 @@ const serializeColumn = async (
   return targetBuffer.seal(finalSize);
 };
 
+const serializeTable = async (
+  type: Result.Result['type'],
+  value: Result.Result['value']
+): Promise<SharedArrayBuffer> => {
+  if (type.kind !== 'table' && type.kind !== 'materialized-table') {
+    throw new TypeError(`Expected table-like type and got ${type.kind}`);
+  }
+  let offset = 0;
+  if (!Array.isArray(value)) {
+    throw new TypeError('Table: Expected array');
+  }
+
+  const targetBuffer = new Value.GrowableDataView(
+    new SharedArrayBuffer(initialBufferSize, {
+      maxByteLength: maxBufferSize,
+    }),
+    { pageSize }
+  );
+
+  targetBuffer.setUint32(offset, value.length);
+  offset += 4;
+
+  let colIndex = -1;
+  for (const col of value) {
+    colIndex += 1;
+    const encoderType =
+      typeof col === 'function' ? 'column' : 'materialized-column';
+    const encoderSType: SerializedType = {
+      kind: encoderType,
+      cellType: type.columnTypes[colIndex],
+      indexedBy: type.indexName,
+    };
+    const valueId = nanoid();
+    remoteValueStore.set(valueId, { type: encoderSType, value: col });
+    // just send the id of the value so that it can be streamed later
+    offset = encodeString(targetBuffer, offset, valueId);
+  }
+
+  return targetBuffer.seal(offset);
+};
+
 rpc.expose(
   'getValue',
   async ({
@@ -96,9 +137,18 @@ rpc.expose(
     valueId: string;
     start: number;
     end: number;
-  }) => {
+  }): Promise<SharedArrayBuffer> => {
     const value = remoteValueStore.get(valueId) ?? unknownRemoteValue;
-    return serializeColumn(value.type, value.value, start, end);
+    if (
+      value.type.kind === 'column' ||
+      value.type.kind === 'materialized-column'
+    ) {
+      // serialize column
+      return serializeColumn(value.type, value.value, start, end);
+    }
+
+    // serialize table
+    return serializeTable(value.type, value.value);
   }
 );
 

@@ -6,7 +6,7 @@ import type {
   TSerializedNotificationParams,
 } from '../types';
 import { decodeString } from './decodeString';
-import { valueDecoder } from './valueDecoder';
+import { decoders, valueDecoder } from './valueDecoder';
 import type { ClientWorkerContext } from './types';
 import { streamingValue } from './streamingValue';
 
@@ -55,9 +55,10 @@ const createRPCWorker = async (worker: Worker): Promise<RPC> => {
 const recursiveDeserializeRemoteValue = async (
   ctx: ClientWorkerContext,
   buffer: DataView,
-  offset: number,
+  _offset: number,
   type: SerializedType
 ): Promise<[Result.OneResult, number]> => {
+  let offset = _offset;
   switch (type.kind) {
     case 'anything':
     case 'pending':
@@ -77,10 +78,19 @@ const recursiveDeserializeRemoteValue = async (
     case 'materialized-table':
     case 'materialized-column':
     case 'column': {
-      const [valueId, newOffset] = decodeString(buffer, offset);
-      const value = await streamingValue(ctx, type, valueId);
+      let valueId;
+      [valueId, offset] = decodeString(buffer, offset);
+      let value;
+      [value, offset] = await streamingValue(
+        ctx,
+        type,
+        valueId,
+        decoders,
+        buffer,
+        offset
+      );
       ctx.finalizationRegistry.register(value, valueId);
-      return [value, newOffset];
+      return [value, offset];
     }
   }
 };

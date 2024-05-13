@@ -1,5 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
 import type { Result, SerializedType } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import { Unknown, Value } from '@decipad/language-types';
 import { decodeString } from './decodeString';
 import { decodeNumber } from './decodeNumber';
@@ -24,7 +25,7 @@ const refuse: RecursiveDecoder = (type) => {
   throw new Error(`Should not try to decode value of type ${type.kind}`);
 };
 
-const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
+export const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
   anything: decodeNothing,
   nothing: decodeNothing,
   pending: decodeNothing,
