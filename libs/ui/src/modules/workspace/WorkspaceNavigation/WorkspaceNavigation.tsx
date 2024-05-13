@@ -299,27 +299,30 @@ export const WorkspaceNavigation = ({
         <NavigationItem
           href={'http://www.decipad.com/templates'}
           key="templates"
-          onClick={() => {
-            clientEvent({
-              segmentEvent: {
-                type: 'action',
-                action: 'Templates Button Clicked',
-                props: {
-                  analytics_source: 'frontend',
-                },
-              },
-            });
-            onShowFeedback();
-          }}
         >
-          <Styled.ItemWrapper>
-            <Styled.IconWrapper>
-              <Templates />
-            </Styled.IconWrapper>
-            <Styled.TextWrapper>
-              Templates <ArrowDiagonalTopRight />
-            </Styled.TextWrapper>
-          </Styled.ItemWrapper>
+          <span
+            onClick={() => {
+              clientEvent({
+                segmentEvent: {
+                  type: 'action',
+                  action: 'Templates Button Clicked',
+                  props: {
+                    analytics_source: 'frontend',
+                  },
+                },
+              });
+            }}
+          >
+            <Styled.ItemWrapper>
+              <Styled.IconWrapper>
+                <Templates />
+              </Styled.IconWrapper>
+              <Styled.TextWrapper>
+                Templates
+                <ArrowDiagonalTopRight />
+              </Styled.TextWrapper>
+            </Styled.ItemWrapper>
+          </span>
         </NavigationItem>
 
         <NavigationItem href={docs({}).$} key="docs-and-examples">
