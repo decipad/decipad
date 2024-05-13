@@ -82,6 +82,7 @@ const SubsheetSelector: FC = () => {
     <OptionsList
       name={selectedSubsheet?.name}
       label="Select Subsheet"
+      disabled={selectedSubsheet == null}
       selections={subsheets}
       onSelect={(s) => setter({ SelectedSubsheet: s })}
     />
