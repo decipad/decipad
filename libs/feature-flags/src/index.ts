@@ -4,7 +4,6 @@ export const availableFlags = [
   'POPULATED_NEW_NOTEBOOK',
   // show computer stats when clicking Alt-Shift-s
   'COMPUTER_STATS',
-  'SILLY_NAMES',
   // Notion Connections in-notebook
   'NOTION_CONNECTIONS',
   // Count the number of times TableCell renders
@@ -62,7 +61,6 @@ export const getQueryStringOverrides = (): Flags => {
 // Overrides will always have the highest priority
 let overrides: Flags = {
   POPULATED_NEW_NOTEBOOK: false,
-  SILLY_NAMES: false,
   ENABLE_COMMENTS: true,
   NOTION_CONNECTIONS: true,
 };
