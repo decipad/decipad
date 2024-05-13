@@ -40,11 +40,16 @@ export class WriteSerializedColumn<T extends OneResult>
   async dimensions() {
     return this.source.dimensions();
   }
-  async serialize(buffer: DataView, initialOffset = 0): Promise<number> {
+  async serialize(
+    buffer: DataView,
+    initialOffset = 0,
+    start = 0,
+    end = Infinity
+  ): Promise<number> {
     const data = getResultGenerator(await this.source.getData());
 
     let offset = initialOffset;
-    for await (const value of data()) {
+    for await (const value of data(start, end)) {
       offset = await this.encoder(buffer, offset, value as T);
     }
 

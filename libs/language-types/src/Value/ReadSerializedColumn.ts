@@ -17,24 +17,25 @@ import { typedResultToValue } from '../utils/typedResultToValue';
 import { deserializeType } from '../Type';
 import { lowLevelGet } from './lowLevelGet';
 import { getResultGenerator } from '../utils/getResultGenerator';
+import type { PromiseOrType } from '@decipad/utils';
 
-export type ReadSerializedColumnDecoder<T extends OneResult> = (
+export type ReadSerializedColumnDecoder<T extends OneResult = OneResult> = (
   buffer: DataView
-) => [T, number]; // returns the decoded value and the number of bytes read
+) => PromiseOrType<[T, number]>; // returns the decoded value and the number of bytes read
 
 export class ReadSerializedColumn<T extends OneResult>
   implements ColumnLikeValue
 {
   private typedResultToValue: Promise<(result: OneResult) => Value>;
   private decode: ReadSerializedColumnDecoder<T>;
-  private buffer: ArrayBuffer;
+  private buffer: ArrayBuffer | SharedArrayBuffer;
   private _dimensions: Dimension[];
   private _allData: T[] | undefined;
 
   constructor(
     type: SerializedType,
     decode: ReadSerializedColumnDecoder<T>,
-    buffer: ArrayBuffer,
+    buffer: ArrayBuffer | SharedArrayBuffer,
     dimensions: Dimension[]
   ) {
     this.typedResultToValue = typedResultToValue(deserializeType(type));
@@ -57,7 +58,8 @@ export class ReadSerializedColumn<T extends OneResult>
       (async function* serializedColumnAllData() {
         let offset = 0;
         while (offset < buffer.byteLength) {
-          const [value, bytesRead] = decode(new DataView(buffer, offset));
+          // eslint-disable-next-line no-await-in-loop
+          const [value, bytesRead] = await decode(new DataView(buffer, offset));
           offset += bytesRead;
           yield value;
         }

@@ -5,7 +5,7 @@ import { nanoid } from 'nanoid';
 // eslint-disable-next-line no-restricted-imports
 import type { Result, SerializedType } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { Unknown, Value } from '@decipad/language-types';
+import { Unknown, Value, getResultGenerator } from '@decipad/language-types';
 import type {
   TBaseNotificationParams,
   TSerializedNotificationParams,
@@ -61,13 +61,16 @@ const maxBufferSize = 1024 * 1024 * 10; // 10MB
 
 const serializeColumn = async (
   type: Result.Result['type'],
-  value: Result.Result['value']
+  value: Result.Result['value'],
+  start: number,
+  end: number
 ): Promise<SharedArrayBuffer> => {
   if (type.kind !== 'column' && type.kind !== 'materialized-column') {
     throw new TypeError('Expected column-like value');
   }
-  const colValue: Value.ColumnLikeValue = Value.LeanColumn.fromGenerator(
-    getResultGenerator(value)
+  const colValue: Value.ColumnLikeValue = Value.LeanColumn.fromGeneratorAndType(
+    getResultGenerator(value ?? Unknown),
+    type
   );
   const col = new Value.WriteSerializedColumn(
     valueEncoder(type.cellType),
@@ -79,14 +82,25 @@ const serializeColumn = async (
     }),
     { pageSize }
   );
-  const finalSize = await col.serialize(targetBuffer);
+  const finalSize = await col.serialize(targetBuffer, 0, start, end);
   return targetBuffer.seal(finalSize);
 };
 
-rpc.expose('getValue', async ({ valueId }: { valueId: string }) => {
-  const value = remoteValueStore.get(valueId) ?? unknownRemoteValue;
-  return serializeColumn(value.type, value.value);
-});
+rpc.expose(
+  'getValue',
+  async ({
+    valueId,
+    start = 0,
+    end = Infinity,
+  }: {
+    valueId: string;
+    start: number;
+    end: number;
+  }) => {
+    const value = remoteValueStore.get(valueId) ?? unknownRemoteValue;
+    return serializeColumn(value.type, value.value, start, end);
+  }
+);
 
 rpc.expose('releaseValue', ({ valueId }: { valueId: string }) => {
   remoteValueStore.delete(valueId);
