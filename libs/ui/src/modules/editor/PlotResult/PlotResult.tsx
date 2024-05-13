@@ -1,4 +1,3 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useRef } from 'react';
@@ -50,13 +49,11 @@ export const PlotResult = ({
           actions={false}
           config={usePlotTheme()}
         />
-        {isFlagEnabled('DOWNLOAD_CHART') && (
-          <button css={hideOnPrint} onClick={handleExportPNG}>
-            <TextAndIconButton text="Download chart" iconPosition="left">
-              <Download />
-            </TextAndIconButton>
-          </button>
-        )}
+        <button css={hideOnPrint} onClick={handleExportPNG}>
+          <TextAndIconButton text="Download chart" iconPosition="left">
+            <Download />
+          </TextAndIconButton>
+        </button>
       </div>
     </>
   );
