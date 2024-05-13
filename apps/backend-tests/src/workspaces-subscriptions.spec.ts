@@ -18,13 +18,14 @@ test('workspaces', (ctx) => {
   const { test: it } = ctx;
   let workspace: Workspace;
   let stripeEvent: Stripe.Event;
+  let customer: Stripe.Customer;
   const customerCreated = subMonths(Date.now(), 1).getMilliseconds();
 
   beforeAll(async () => {
     const auth = await ctx.auth();
     const client = ctx.graphql.withAuth(auth);
 
-    const customer: Stripe.Customer = {
+    customer = {
       id: '456',
       object: 'customer',
       email: auth.user?.email ?? null,
@@ -44,13 +45,6 @@ test('workspaces', (ctx) => {
         userId: auth.user?.id ?? '',
       },
     };
-
-    jest.spyOn(stripe.customers, 'list').mockResolvedValue({
-      object: 'list',
-      data: [customer],
-      has_more: false,
-      url: '/v1/customers',
-    });
 
     workspace = (
       await ensureGraphqlResponseIsErrorFree(
@@ -192,6 +186,21 @@ test('workspaces', (ctx) => {
 
   it('can subscribe a paid plan', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
+
+    jest.spyOn(stripe.customers, 'list').mockResolvedValue({
+      object: 'list',
+      data: [customer],
+      has_more: false,
+      url: '/v1/customers',
+      lastResponse: {
+        headers: {},
+        requestId: 'req_test',
+        statusCode: 200,
+        apiVersion: stripeApiVersion,
+        idempotencyKey: undefined,
+        stripeAccount: undefined,
+      },
+    });
 
     const response = await ctx.http.fetch('/api/stripe/webhook', {
       method: 'POST',
