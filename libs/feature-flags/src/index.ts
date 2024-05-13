@@ -1,11 +1,14 @@
 export const availableFlags = [
+  //
+  // Dev feature flags
+  //
+
+  // Bottom bar showing FPS, feature flags, css, etc...
   'DEVELOPER_TOOLBAR',
-  'ENABLE_SCENARIOS',
-  'POPULATED_NEW_NOTEBOOK',
+
   // show computer stats when clicking Alt-Shift-s
   'COMPUTER_STATS',
-  // Notion Connections in-notebook
-  'NOTION_CONNECTIONS',
+
   // Count the number of times TableCell renders
   'COUNT_TABLE_CELL_RENDERS',
 
@@ -13,6 +16,14 @@ export const availableFlags = [
   // This will not be enabled in production but must remain a feature flag
   // because we need it easily test stuff by creating workspaces.
   'ALLOW_CREATE_NEW_WORKSPACE',
+
+  //
+  // Feature feature flags
+  //
+
+  'ENABLE_SCENARIOS',
+  'POPULATED_NEW_NOTEBOOK',
+  'NOTION_CONNECTIONS',
   'ENABLE_COMMENTS',
 ] as const;
 
