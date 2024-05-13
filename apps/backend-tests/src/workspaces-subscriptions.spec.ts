@@ -18,35 +18,34 @@ test('workspaces', (ctx) => {
   const { test: it } = ctx;
   let workspace: Workspace;
   let stripeEvent: Stripe.Event;
-  let customer: Stripe.Customer;
-  const customerCreated = subMonths(Date.now(), 1).getMilliseconds();
 
   beforeAll(async () => {
+    const customerCreated = subMonths(Date.now(), 1).getMilliseconds();
     const auth = await ctx.auth();
     const client = ctx.graphql.withAuth(auth);
 
-    customer = {
-      id: '456',
-      object: 'customer',
-      email: 'test@decipad.com',
-      balance: 0,
-      created: customerCreated,
-      default_source: null,
-      invoice_settings: {
-        custom_fields: null,
-        default_payment_method: null,
-        footer: null,
-        rendering_options: null,
-      },
-      livemode: false,
-      description: null,
-      shipping: null,
-      metadata: {
-        userId: auth.user?.id ?? '',
-      },
-    };
-
     jest.mock('stripe', () => {
+      const customer = {
+        id: '456',
+        object: 'customer',
+        email: 'test@decipad.com',
+        balance: 0,
+        created: customerCreated,
+        default_source: null,
+        invoice_settings: {
+          custom_fields: null,
+          default_payment_method: null,
+          footer: null,
+          rendering_options: null,
+        },
+        livemode: false,
+        description: null,
+        shipping: null,
+        metadata: {
+          userId: auth.user?.id ?? '',
+        },
+      };
+
       const stripe = jest.requireActual('stripe');
       const mockList = jest.fn().mockImplementation(() => ({
         data: [customer],
