@@ -35,6 +35,7 @@ interface ServicesProps {
 
 const IconMap: Partial<Record<ExternalProvider, ReactNode>> = {
   notion: <ThumbnailNotion />,
+  gsheets: <ThumbnailGoogleSheet />,
 };
 
 function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
