@@ -6,7 +6,7 @@ import type {
   ImportElementSource,
   SimpleTableCellType,
 } from '@decipad/editor-types';
-import { generateVarName } from '@decipad/utils';
+import { generatedNames, type Prettify } from '@decipad/utils';
 import { importFromJSONAndCoercions, importFromNotion } from '@decipad/import';
 import { Subject } from 'rxjs';
 
@@ -102,7 +102,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
 
   connectionType: undefined,
   stage: 'pick-integration',
-  varName: generateVarName(true),
+  varName: generatedNames(),
   rawResult: undefined,
   resultPreview: undefined,
   resultTypeMapping: [],
@@ -172,7 +172,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       open: keepOpen,
       connectionType: undefined,
       createIntegration: false,
-      varName: generateVarName(true),
+      varName: generatedNames(),
       resultPreview: undefined,
       existingIntegration: undefined,
       resultTypeMapping: [],
