@@ -43,7 +43,7 @@ export const processSessionComplete = async (
   ).data;
   const [firstCustomer] = customerList;
 
-  let userId = firstCustomer.metadata?.userId;
+  let userId = firstCustomer?.metadata?.userId;
 
   // to handle existing users without userId, maybe we can get rid of this in the future
   if (!userId && customer_details?.email) {
