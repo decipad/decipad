@@ -2,7 +2,7 @@ import { FC, useState } from 'react';
 import { MenuItem, MenuList } from '../../shared';
 import { CaretDown, CaretUp } from '../../icons';
 import styled from '@emotion/styled';
-import { cssVar } from '../../primitives';
+import { cssVar, p14Regular } from '../../primitives';
 import { useElementWidth } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 
@@ -69,7 +69,8 @@ export const OptionsList = <T extends BasicSelector>({
   );
 };
 
-const Trigger = styled.div({
+const Trigger = styled.div(p14Regular, {
+  color: cssVar('textDisabled'),
   cursor: 'pointer',
   width: '100%',
   display: 'flex',
@@ -77,6 +78,6 @@ const Trigger = styled.div({
   borderRadius: '6px',
   height: '32px',
   border: `1px solid ${cssVar('borderSubdued')}`,
-  padding: '6px',
+  padding: '8px 12px',
   svg: { width: '16px', height: '16px' },
 });
