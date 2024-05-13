@@ -1,6 +1,6 @@
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import Stripe from 'stripe';
-import { addMonths } from 'date-fns';
+import { addMonths, subMonths } from 'date-fns';
 import type { Workspace } from '@decipad/backendtypes';
 import { ensureGraphqlResponseIsErrorFree } from './utils/ensureGraphqlResponseIsErrorFree';
 // eslint-disable-next-line import/no-relative-packages
@@ -18,10 +18,39 @@ test('workspaces', (ctx) => {
   const { test: it } = ctx;
   let workspace: Workspace;
   let stripeEvent: Stripe.Event;
+  const customerCreated = subMonths(Date.now(), 1).getMilliseconds();
 
   beforeAll(async () => {
     const auth = await ctx.auth();
     const client = ctx.graphql.withAuth(auth);
+
+    const customer: Stripe.Customer = {
+      id: '456',
+      object: 'customer',
+      email: auth.user?.email ?? null,
+      balance: 0,
+      created: customerCreated,
+      default_source: null,
+      invoice_settings: {
+        custom_fields: null,
+        default_payment_method: null,
+        footer: null,
+        rendering_options: null,
+      },
+      livemode: false,
+      description: null,
+      shipping: null,
+      metadata: {
+        userId: auth.user?.id ?? '',
+      },
+    };
+
+    jest.spyOn(stripe.customers, 'list').mockResolvedValue({
+      object: 'list',
+      data: [customer],
+      has_more: false,
+      url: '/v1/customers',
+    });
 
     workspace = (
       await ensureGraphqlResponseIsErrorFree(
