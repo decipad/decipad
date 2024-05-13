@@ -96,7 +96,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
     s.back,
     s.existingIntegration,
   ]);
-  const codeStore = useCodeConnectionStore();
+  const codeStoreReset = useCodeConnectionStore((s) => s.reset);
 
   useResetState();
 
@@ -121,7 +121,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
           showTabs={stage !== 'pick-integration'}
           onTabClick={(s) => setter({ stage: s })}
           onBack={back}
-          onReset={codeStore.reset}
+          onReset={codeStoreReset}
           onContinue={next}
           setOpen={changeOpen}
           isEditing={!!existingIntegration}
