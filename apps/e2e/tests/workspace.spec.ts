@@ -477,7 +477,7 @@ test('workspace editor checks @workspace @roles', async ({
   });
 
   await test.step('editor can duplicate notebook', async () => {
-    await randomFreeUser.workspace.duplicatePad(0, '@n1n.co team');
+    await randomFreeUser.workspace.duplicatePad(0, '@n1n.co plus');
 
     await expect(async () => {
       const pads = await randomFreeUser.workspace.getPadList();
