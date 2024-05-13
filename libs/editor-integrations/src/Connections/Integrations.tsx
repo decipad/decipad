@@ -48,7 +48,8 @@ function useAnalytics() {
     if (
       connectionType !== 'notion' &&
       connectionType !== 'codeconnection' &&
-      connectionType !== 'mysql'
+      connectionType !== 'mysql' &&
+      connectionType !== 'gsheets'
     ) {
       return;
     }
@@ -68,7 +69,7 @@ function useAnalytics() {
         segmentEvent: {
           type: 'action',
           action: 'Integration: Notebook Integration added',
-          props: { type: 'notion' },
+          props: { type: connectionType },
         },
       });
     }
