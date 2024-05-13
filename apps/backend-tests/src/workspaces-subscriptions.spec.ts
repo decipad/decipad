@@ -46,20 +46,34 @@ test('workspaces', (ctx) => {
       },
     };
 
-    jest.spyOn(stripe.customers, 'list').mockResolvedValue({
-      object: 'list',
-      data: [customer],
-      has_more: false,
-      url: '/v1/customers',
-      lastResponse: {
-        headers: {},
-        requestId: 'req_test',
-        statusCode: 200,
-        apiVersion: stripeApiVersion,
-        idempotencyKey: undefined,
-        stripeAccount: undefined,
-      },
+    jest.mock('stripe', () => {
+      const stripe = jest.requireActual('stripe');
+      const mockList = jest.fn().mockImplementation(() => ({
+        data: [customer],
+      }));
+
+      return jest.fn().mockImplementation(() => ({
+        ...stripe,
+        customers: {
+          list: mockList,
+        },
+      }));
     });
+
+    // jest.spyOn(stripe.customers, 'list').mockResolvedValue({
+    //   object: 'list',
+    //   data: [customer],
+    //   has_more: false,
+    //   url: '/v1/customers',
+    //   lastResponse: {
+    //     headers: {},
+    //     requestId: 'req_test',
+    //     statusCode: 200,
+    //     apiVersion: stripeApiVersion,
+    //     idempotencyKey: undefined,
+    //     stripeAccount: undefined,
+    //   },
+    // });
 
     workspace = (
       await ensureGraphqlResponseIsErrorFree(
@@ -134,9 +148,9 @@ test('workspaces', (ctx) => {
               line2: null,
               postal_code: '123',
               state: null,
-              email: 'test@decipad.com',
+              email: 'test@n1n.co',
             },
-            email: 'test@decipad.com',
+            email: 'test@n1n.co',
             name: 'test user',
             phone: null,
             tax_exempt: 'none',
