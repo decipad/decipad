@@ -118,7 +118,7 @@ const deserializeNotification = async <TMeta extends object>(
   };
 };
 
-export const createWorker = async <
+export const createWorkerClient = async <
   TSubscriptionParams extends object,
   TMeta extends object
 >(
