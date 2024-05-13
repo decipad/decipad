@@ -1,4 +1,4 @@
-import tables from '@decipad/tables';
+import tables, { timestamp } from '@decipad/tables';
 import type { Resolvers } from '@decipad/graphqlserver-types';
 import { getDefined } from '@decipad/utils';
 import {
@@ -22,6 +22,8 @@ const workspaces = resource('workspace');
  * And only then update the name
  */
 const TEMP_CONNECTION_NAME = 'TEMP_CONNECTION';
+
+const FIVE_MINUTES = 5 * 60;
 
 const resolvers: Resolvers = {
   Query: {
@@ -89,6 +91,14 @@ const resolvers: Resolvers = {
       if (dataSource.padId != null && dataSource.workspaceId != null) {
         throw Boom.badRequest(
           'You must only provide a padId OR a workspaceID, not both'
+        );
+      }
+
+      if (dataSource.name === TEMP_CONNECTION_NAME) {
+        return externalDataResource.create(
+          _,
+          { ...dataSource, expires_at: timestamp() + FIVE_MINUTES },
+          context
         );
       }
 

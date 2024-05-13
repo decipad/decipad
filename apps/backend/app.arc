@@ -234,6 +234,7 @@ fileattachments
 
 externaldatasources
   id *String
+  expires_at TTL
   encrypt true
 
 externaldatasourcekeys

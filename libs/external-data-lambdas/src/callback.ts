@@ -90,6 +90,8 @@ const callbackWithThrows = async (
     externalDataSource = existentExternalData;
   } else {
     externalDataSource.name = acccessTokenResponse.resourceName;
+    externalDataSource.expires_at = undefined;
+
     await data.externaldatasources.put(externalDataSource);
   }
 

@@ -560,6 +560,7 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   provider: ExternalDataSourceProvider;
   externalId: string;
   dataSourceName?: string;
+  expires_at?: number;
 }
 
 export interface SecretRecord extends TableRecordBase {
