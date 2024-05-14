@@ -8,10 +8,6 @@ export const availableFlags = [
 
   // show computer stats when clicking Alt-Shift-s
   'COMPUTER_STATS',
-  'SILLY_NAMES',
-  // Notion Connections in-notebook
-  'NOTION_CONNECTIONS',
-  'GOOGLE_SHEET_INTEGRATION',
   // Count the number of times TableCell renders
   'COUNT_TABLE_CELL_RENDERS',
 
@@ -28,6 +24,8 @@ export const availableFlags = [
   'POPULATED_NEW_NOTEBOOK',
   'NOTION_CONNECTIONS',
   'ENABLE_COMMENTS',
+  'SILLY_NAMES',
+  'GOOGLE_SHEET_INTEGRATION',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
