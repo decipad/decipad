@@ -6,7 +6,7 @@ import { createMockWorkerPair } from './createMockWorkerPair';
 import { createWorkerWorker } from '../worker/createWorkerWorker';
 import { createWorkerClient } from '../client/createWorkerClient';
 import { N } from '@decipad/number';
-import { all } from '@decipad/generator-utils';
+import { all, from, slice } from '@decipad/generator-utils';
 
 interface RunTestParams {
   subscribe: (
@@ -97,11 +97,102 @@ describe('remote computer worker integration tests', () => {
           expect(options).toEqual({ a: 1 });
           const result: Result.Result = {
             type: {
-              kind: 'column',
+              kind: 'materialized-column',
               cellType: { kind: 'number' },
               indexedBy: null,
             },
             value: [N(10), N(11), N(12)],
+          };
+          setTimeout(() => {
+            notify({ result });
+          }, 0);
+
+          return noop;
+        },
+        subscribeParams: { a: 1 },
+        notify: async (err, notificationParams) => {
+          try {
+            expect(err).toBeUndefined();
+            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+            // @ts-ignore
+            const { result } = notificationParams;
+            const { type, value } = result;
+            expect(type).toEqual({
+              kind: 'materialized-column',
+              cellType: { kind: 'number' },
+              indexedBy: null,
+            });
+            expect(typeof value).toEqual('function');
+            const resultValue = await all(value());
+            expect(resultValue).toMatchObject([N(10), N(11), N(12)]);
+            resolve();
+          } catch (error) {
+            reject(error);
+          }
+        },
+      });
+    });
+  });
+
+  it('can send and receive partial materialized columnar results', () => {
+    // eslint-disable-next-line no-async-promise-executor
+    return new Promise<void>(async (resolve, reject) => {
+      runTest({
+        subscribe: (options, notify) => {
+          expect(options).toEqual({ a: 1 });
+          const result: Result.Result = {
+            type: {
+              kind: 'materialized-column',
+              cellType: { kind: 'number' },
+              indexedBy: null,
+            },
+            value: [N(10), N(11), N(12), N(13), N(14)],
+          };
+          setTimeout(() => {
+            notify({ result });
+          }, 0);
+
+          return noop;
+        },
+        subscribeParams: { a: 1 },
+        notify: async (err, notificationParams) => {
+          try {
+            expect(err).toBeUndefined();
+            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+            // @ts-ignore
+            const { result } = notificationParams;
+            const { type, value } = result;
+            expect(type).toEqual({
+              kind: 'materialized-column',
+              cellType: { kind: 'number' },
+              indexedBy: null,
+            });
+            expect(typeof value).toEqual('function');
+            const resultValue = await all(value(1, 3));
+            expect(resultValue).toMatchObject([N(11), N(12)]);
+            resolve();
+          } catch (error) {
+            reject(error);
+          }
+        },
+      });
+    });
+  });
+
+  it('can send and receive streaming columnar results', () => {
+    // eslint-disable-next-line no-async-promise-executor
+    return new Promise<void>(async (resolve, reject) => {
+      runTest({
+        subscribe: (options, notify) => {
+          expect(options).toEqual({ a: 1 });
+          const result: Result.Result = {
+            type: {
+              kind: 'column',
+              cellType: { kind: 'number' },
+              indexedBy: null,
+            },
+            value: (start = 0, end = Infinity) =>
+              slice(from([N(10), N(11), N(12)]), start, end),
           };
           setTimeout(() => {
             notify({ result });
@@ -134,7 +225,7 @@ describe('remote computer worker integration tests', () => {
     });
   });
 
-  it('can send and receive partial materialized columnar results', () => {
+  it('can send and receive partial streaming columnar results', () => {
     // eslint-disable-next-line no-async-promise-executor
     return new Promise<void>(async (resolve, reject) => {
       runTest({
@@ -146,7 +237,8 @@ describe('remote computer worker integration tests', () => {
               cellType: { kind: 'number' },
               indexedBy: null,
             },
-            value: [N(10), N(11), N(12), N(13), N(14)],
+            value: (start = 0, end = Infinity) =>
+              slice(from([N(10), N(11), N(12), N(13), N(14)]), start, end),
           };
           setTimeout(() => {
             notify({ result });
@@ -169,7 +261,6 @@ describe('remote computer worker integration tests', () => {
             });
             expect(typeof value).toEqual('function');
             const resultValue = await all(value(1, 3));
-            console.log(resultValue);
             expect(resultValue).toMatchObject([N(11), N(12)]);
             resolve();
           } catch (error) {

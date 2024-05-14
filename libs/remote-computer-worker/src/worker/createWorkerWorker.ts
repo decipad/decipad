@@ -226,7 +226,6 @@ export const createWorkerWorker = <
       start: number;
       end: number;
     }): Promise<SharedArrayBuffer> => {
-      console.log('worker . getValue', valueId, start, end);
       const value = remoteValueStore.get(valueId) ?? unknownRemoteValue;
       if (
         value.type.kind === 'column' ||
