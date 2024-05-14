@@ -297,15 +297,27 @@ export const WorkspaceNavigation = ({
       </NavigationList>
       <NavigationList>
         <NavigationItem
-          href={'http://www.decipad.com/templates'}
           key="templates"
+          onClick={() => {
+            clientEvent({
+              segmentEvent: {
+                type: 'action',
+                action: 'Templates Button Clicked',
+                props: {
+                  analytics_source: 'frontend',
+                },
+              },
+            });
+            window.open('http://www.decipad.com/templates', '_blank');
+          }}
         >
           <Styled.ItemWrapper>
             <Styled.IconWrapper>
               <Templates />
             </Styled.IconWrapper>
             <Styled.TextWrapper>
-              Templates <ArrowDiagonalTopRight />
+              Templates
+              <ArrowDiagonalTopRight />
             </Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
