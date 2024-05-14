@@ -5,7 +5,6 @@ import {
   Unknown,
   buildResult,
   getRemoteComputer,
-  hydrateResult,
 } from '@decipad/remote-computer';
 import type { ColIndex, TableCellType } from '@decipad/editor-types';
 import {

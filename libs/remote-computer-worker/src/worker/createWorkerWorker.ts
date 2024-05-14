@@ -253,10 +253,12 @@ export const createWorkerWorker = <
     const unsubscribe = await subscribe(params, async (notification) => {
       if (subscriptions.has(subscriptionId)) {
         try {
-          await rpc.call(
-            'notify',
-            await serializeNotification({ subscriptionId, ...notification })
-          );
+          const serializedNotification = await serializeNotification({
+            subscriptionId,
+            ...notification,
+          });
+          console.log('serializedNotification', serializedNotification);
+          await rpc.call('notify', serializedNotification);
         } catch (err) {
           console.error(err);
           throw err;

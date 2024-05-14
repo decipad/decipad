@@ -67,7 +67,7 @@ const importFromUnknownResponse = async (
   return [
     {
       meta: {
-        sourceUrl: url,
+        sourceUrl: url?.toString(),
       },
       result: unnestOneColumnOneCellIfNecessary(result),
       loading: false,

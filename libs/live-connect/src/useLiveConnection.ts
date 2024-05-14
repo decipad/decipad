@@ -7,7 +7,6 @@ import {
   materializeResult,
   serializeType,
   isTableResult,
-  hydrateResult,
   Unknown,
 } from '@decipad/remote-computer';
 import type {
@@ -125,14 +124,6 @@ export const useLiveConnection = (
           ...importRes,
           result:
             importRes.result && (await materializeResult(importRes.result)),
-        },
-      []
-    ),
-    deserialize: useCallback(
-      (importRes: ImportResult | undefined) =>
-        importRes && {
-          ...importRes,
-          result: hydrateResult(importRes.result),
         },
       []
     ),

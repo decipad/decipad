@@ -10,7 +10,6 @@ import type { ImportResult } from '@decipad/import';
 import type { Unsubscribe } from './types';
 import { useLiveConnectionWorker } from './useLiveConnectionWorker';
 import { isFatalError } from './utils/isFatalError';
-import { hydrateResult } from '@decipad/remote-computer';
 
 export interface LiveConnectionResponseResult {
   error?: Error;
@@ -82,10 +81,7 @@ export const useLiveConnectionResponse = ({
                       )
                     );
                   } else if (res.result) {
-                    setResult({
-                      ...res,
-                      result: hydrateResult(res.result),
-                    });
+                    setResult(res);
                   }
                   if (res.loading != null) {
                     setLoading(res.loading);

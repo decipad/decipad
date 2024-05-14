@@ -5,7 +5,20 @@ export const decodeString = (
   let offset = _offset;
   const length = buffer.getUint8(offset);
   offset += 1;
-  const bytes = new Uint8Array(buffer.buffer, offset, length);
+  let parent: SharedArraybuffer | ArrayBuffer = buffer.buffer;
+  let bytes: Uint8Array;
+  if (parent instanceof SharedArrayBuffer) {
+    // copy the string in the shared array buffer of length length into a new ArrayBuffer
+    // This is because the TextDecoder can only decode from an ArrayBuffer
+    const oldParentBytes = new Uint8Array(parent, offset, length);
+    const newParent = new ArrayBuffer(length);
+    // copy all bytes from bytes into newParent
+    new Uint8Array(newParent).set(oldParentBytes);
+    parent = newParent;
+    bytes = new Uint8Array(parent);
+  } else {
+    bytes = new Uint8Array(parent, offset, length);
+  }
   offset += length;
   const decoder = new TextDecoder();
   const result = decoder.decode(bytes);

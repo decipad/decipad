@@ -32,7 +32,7 @@ export interface Sheet {
 
 export interface ImportResultMeta {
   title?: string;
-  sourceUrl?: URL;
+  sourceUrl?: string;
   importedAt?: Date;
   sheetId?: string | number;
   gid?: number | string;
