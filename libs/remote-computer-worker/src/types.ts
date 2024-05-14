@@ -6,6 +6,7 @@ export interface TBaseNotificationParams<TMeta extends object> {
   error?: string;
   loading?: boolean;
   result?: Result.AnyResult;
+  [key: string]: unknown;
 }
 
 export type TSerializedNotificationParams<TMeta extends object> = Omit<

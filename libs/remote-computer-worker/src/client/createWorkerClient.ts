@@ -31,8 +31,8 @@ export interface RemoteWorker<
   worker: Worker;
 }
 
-const createRPCWorker = async (worker: Worker): Promise<RPC> => {
-  const rpc = new RPC({
+const createRPCWorker = (worker: Worker): RPC => {
+  return new RPC({
     target: {
       postMessage: (data) => {
         worker.postMessage(data);
@@ -47,9 +47,6 @@ const createRPCWorker = async (worker: Worker): Promise<RPC> => {
     },
     serviceId: 'remote-computer-worker',
   });
-
-  await rpc.isReady;
-  return rpc;
 };
 
 const recursiveDeserializeRemoteValue = async (
@@ -118,19 +115,17 @@ const deserializeNotification = async <TMeta extends object>(
   };
 };
 
-export const createWorkerClient = async <
+export const createWorkerClient = <
   TSubscriptionParams extends object,
   TMeta extends object
 >(
   worker: Worker
-): Promise<
-  RemoteWorker<TSubscriptionParams, TBaseNotificationParams<TMeta>>
-> => {
+): RemoteWorker<TSubscriptionParams, TBaseNotificationParams<TMeta>> => {
   const listeners = new Map<
     SubscriptionId,
     SubscriptionListener<TBaseNotificationParams<TMeta>>
   >();
-  const rpc = await createRPCWorker(worker);
+  const rpc = createRPCWorker(worker);
 
   const ctx: ClientWorkerContext = {
     rpc,
@@ -164,6 +159,7 @@ export const createWorkerClient = async <
 
   return {
     subscribe: async (params, listener) => {
+      await rpc.isReady;
       const subscriptionId = await rpc.call<string>('subscribe', params);
       listeners.set(subscriptionId, listener);
       return async () => {

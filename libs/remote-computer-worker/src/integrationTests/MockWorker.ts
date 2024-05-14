@@ -1,38 +1,42 @@
-import type { TUnsubscribe } from '../worker/createWorkerWorker';
-import { createWorkerWorker } from '../worker/createWorkerWorker';
+import type { Observable } from 'rxjs';
 /* eslint-disable no-console */
 
-interface MockWorkerOptions<
-  TSubscriptionParams extends object,
-  TNotificationParams extends object
-> {
-  subscribe: (
-    params: TSubscriptionParams,
-    listener: (notificationParams: TNotificationParams) => unknown
-  ) => TUnsubscribe;
-}
+// interface MockWorkerOptions<
+//   TSubscriptionParams extends object,
+//   TNotificationParams extends object
+// > {
+//   subscribe: (
+//     params: TSubscriptionParams,
+//     listener: (notificationParams: TNotificationParams) => unknown
+//   ) => TUnsubscribe;
+// }
 
-export class MockWorker<
-  TSubscriptionParams extends object,
-  TNotificationParams extends object
-> implements Worker
-{
+let nextId = 0;
+
+export class MockWorker implements Worker {
   private eventListeners = new Map<string, Array<unknown>>();
+
+  private send: (message: unknown) => void;
 
   onmessage = null;
   onmessageerror = null;
   onerror = null;
 
-  constructor({
-    subscribe,
-  }: MockWorkerOptions<TSubscriptionParams, TNotificationParams>) {
-    createWorkerWorker({
-      postMessage: this.postMessage.bind(this),
-      readMessages: (cb) => {
-        this.addEventListener('message', cb);
-        return () => this.removeEventListener('message', cb);
-      },
-      subscribe,
+  id = ++nextId;
+
+  constructor(send: (message: unknown) => void, receive: Observable<unknown>) {
+    this.send = send;
+    receive.subscribe((message) => {
+      const eventListeners = this.eventListeners.get('message');
+      if (eventListeners?.length) {
+        eventListeners.forEach((listener) => {
+          (listener as (ev: unknown) => void)({
+            data: message,
+          });
+        });
+      } else {
+        throw new Error('No message event listeners');
+      }
     });
   }
 
@@ -42,15 +46,7 @@ export class MockWorker<
   //   options?: StructuredSerializeOptions | undefined
   // ): void;
   postMessage(message: unknown): void {
-    const eventType = 'message';
-    const eventListeners = this.eventListeners.get(eventType);
-    if (eventListeners) {
-      eventListeners.forEach((listener) => {
-        if (typeof listener === 'function') {
-          listener({ data: message });
-        }
-      });
-    }
+    this.send(message);
   }
   // addEventListener<K extends keyof WorkerEventMap>(
   //   type: K,
@@ -62,8 +58,18 @@ export class MockWorker<
   //   listener: EventListenerOrEventListenerObject,
   //   options?: boolean | AddEventListenerOptions | undefined
   // ): void;
-  addEventListener(type: string, listener: unknown): void {
+  addEventListener<K extends keyof WorkerEventMap>(
+    type: string,
+    _listener:
+      | EventListenerOrEventListenerObject
+      | ((this: Worker, ev: WorkerEventMap[K]) => unknown)
+  ): void {
+    let listener = _listener;
     const eventListeners = this.eventListeners.get(type) || [];
+
+    if (typeof listener !== 'function') {
+      listener = listener.handleEvent;
+    }
     eventListeners.push(listener);
     this.eventListeners.set(type, eventListeners);
   }

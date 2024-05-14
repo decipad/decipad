@@ -55,8 +55,8 @@ export interface CreateWorkerWorkerOptions<
 }
 
 export const createWorkerWorker = <
-  TSubscriptionParams extends object,
-  TNotifyParams extends object
+  TSubscriptionParams extends object = object,
+  TNotifyParams extends object = object
 >({
   postMessage,
   readMessages,
@@ -246,13 +246,22 @@ export const createWorkerWorker = <
 
   const subscriptions = new Map<string, TUnsubscribe>();
 
-  rpc.expose('subscribe', ({ params }: { params: TSubscriptionParams }) => {
+  rpc.expose('subscribe', async (params: TSubscriptionParams) => {
+    await rpc.isReady;
     const subscriptionId = nanoid();
     const unsubscribe = subscribe(params, async (notification) => {
       if (subscriptions.has(subscriptionId)) {
-        rpc.call('notify', serializeNotification(notification));
+        try {
+          await rpc.call(
+            'notify',
+            await serializeNotification({ subscriptionId, ...notification })
+          );
+        } catch (err) {
+          console.error(err);
+          throw err;
+        }
       } else {
-        throw new Error('Subscription not found');
+        console.warn(`Subscription id ${subscriptionId} not found`);
       }
     });
     subscriptions.set(subscriptionId, unsubscribe);
@@ -262,6 +271,7 @@ export const createWorkerWorker = <
   rpc.expose(
     'unsubscribe',
     ({ subscriptionId }: { subscriptionId: string }) => {
+      console.log('worker . unsubscribe', subscriptionId);
       const unsubscribe = subscriptions.get(subscriptionId);
       if (unsubscribe) {
         unsubscribe();

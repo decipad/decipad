@@ -1,47 +1,45 @@
 /* eslint-disable no-console */
-import { MockWorker } from './MockWorker';
+import { createMockWorkerPair } from './createMockWorkerPair';
+import { createWorkerWorker } from '../worker/createWorkerWorker';
 import { createWorkerClient } from '../client/createWorkerClient';
 
 describe('remote computer worker integration tests', () => {
   it('can send and receive simple results', () => {
+    const [w1, w2, connect] = createMockWorkerPair();
     // eslint-disable-next-line no-async-promise-executor
-    return new Promise(async (_resolve, reject) => {
+    return new Promise<void>(async (resolve, reject) => {
       try {
         // worker
-        let w: MockWorker<{ a: number }, { b: number }>;
-        const workerUnsubscribe = () => {
-          console.debug('unsubscribe');
-        };
-        const workerSubscribe = (
-          params: { a: number },
-          notify: (notifyParams: { b: number }) => unknown
-        ) => {
-          console.debug('workerSubscribe', params);
-          setTimeout(() => {
-            notify({ b: 2 });
-          }, 100);
-          return workerUnsubscribe;
-        };
+        createWorkerWorker({
+          postMessage: (message) => w1.postMessage(message),
+          readMessages: (cb) => {
+            const listener: EventListener = (ev: Event) => {
+              cb(ev as MessageEvent);
+            };
+            w1.addEventListener('message', listener);
+            return () => w1.removeEventListener('message', listener);
+          },
+          subscribe: (options, notify) => {
+            expect(options).toEqual({ a: 1 });
+            setTimeout(() => {
+              notify({ b: 2 });
+            }, 0);
 
-        w = new MockWorker({
-          subscribe: workerSubscribe,
+            return () => {
+              console.log('worker unsubscribed');
+            };
+          },
         });
 
         // client
-        const worker = await createWorkerClient(w);
+        const client = createWorkerClient(w2);
+        connect();
 
-        const payload = { a: 1 };
-        const clientUnsubscribe = await worker.subscribe(
-          payload,
-          (error, response) => {
-            if (error) {
-              console.error(error);
-              throw error;
-            }
-            console.log('response', response);
-            clientUnsubscribe();
-          }
-        );
+        await client.subscribe({ a: 1 }, (err, notificationParams) => {
+          expect(err).toBeUndefined();
+          expect(notificationParams).toEqual({ b: 2 });
+          resolve();
+        });
       } catch (err) {
         reject(err);
       }
