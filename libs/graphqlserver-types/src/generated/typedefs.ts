@@ -120,6 +120,7 @@ enum HTTPMethods {
 
 type ExternalKey {
   id: ID!
+  access: String
   lastError: String
   createdAt: DateTime!
   expiresAt: DateTime
@@ -142,14 +143,6 @@ input ExternalDataSourceUpdateInput {
   externalId: String
 }
 
-type ExternalDataSourceDataLink {
-  id: ID!
-  name: String!
-  url: String!
-
-  method: HTTPMethods
-}
-
 enum ExternalDataSourceOwnership {
   PAD
   WORKSPACE
@@ -169,8 +162,6 @@ type ExternalDataSource {
 
   access: ResourceAccess!
   keys: [ExternalKey!]!
-
-  dataLinks: [ExternalDataSourceDataLink!]!
 }
 
 extend type Query {
@@ -184,13 +175,6 @@ extend type Mutation {
   createExternalDataSource(
     dataSource: ExternalDataSourceCreateInput!
   ): ExternalDataSource
-
-  createExternalDataLink(
-    externalDataId: String!
-    name: String!
-    url: String!
-    method: HTTPMethods
-  ): ExternalDataSourceDataLink
 
   # WorkspaceID used for caching on frontend, not used in backend.
   removeExternalDataSource(id: ID!, workspaceId: ID): Boolean
@@ -221,6 +205,8 @@ extend type Mutation {
     email: String!
     permissionType: PermissionType!
   ): ExternalDataSource
+
+  refreshExternalDataToken(id: ID!): String!
 }
 type User {
   id: ID!
@@ -812,6 +798,53 @@ extend type Mutation {
 extend type Workspace {
   workspaceExecutedQuery: WorkspaceExecutedQuery
 }
+enum SubscriptionStatus {
+  active
+  canceled
+  unpaid
+  trialing
+  incomplete
+  incomplete_expired
+  past_due
+  paused
+}
+
+enum SubscriptionPlansNames {
+  free
+  # Pro and personal are basically the same
+  # Only that pro is legacy
+  pro
+  personal
+  team
+  enterprise
+}
+
+enum SubscriptionPaymentStatus {
+  paid
+  unpaid
+  no_payment_required
+}
+
+type WorkspaceSubscription {
+  id: String!
+  paymentStatus: SubscriptionPaymentStatus!
+  status: SubscriptionStatus
+  workspace: Workspace
+  seats: Int
+  editors: Int
+  readers: Int
+  credits: Int
+  queries: Int
+  storage: Int
+}
+
+extend type Mutation {
+  syncWorkspaceSeats(id: ID!): WorkspaceSubscription!
+}
+
+extend type Workspace {
+  workspaceSubscription: WorkspaceSubscription
+}
 input WorkspaceInput {
   name: String!
 }
@@ -864,52 +897,5 @@ extend type Mutation {
 
 extend type Subscription {
   workspacesChanged: WorkspacesChanges!
-}
-enum SubscriptionStatus {
-  active
-  canceled
-  unpaid
-  trialing
-  incomplete
-  incomplete_expired
-  past_due
-  paused
-}
-
-enum SubscriptionPlansNames {
-  free
-  # Pro and personal are basically the same
-  # Only that pro is legacy
-  pro
-  personal
-  team
-  enterprise
-}
-
-enum SubscriptionPaymentStatus {
-  paid
-  unpaid
-  no_payment_required
-}
-
-type WorkspaceSubscription {
-  id: String!
-  paymentStatus: SubscriptionPaymentStatus!
-  status: SubscriptionStatus
-  workspace: Workspace
-  seats: Int
-  editors: Int
-  readers: Int
-  credits: Int
-  queries: Int
-  storage: Int
-}
-
-extend type Mutation {
-  syncWorkspaceSeats(id: ID!): WorkspaceSubscription!
-}
-
-extend type Workspace {
-  workspaceSubscription: WorkspaceSubscription
 }
 `;
