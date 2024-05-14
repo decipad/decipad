@@ -157,7 +157,7 @@ const importOneGsheetFromResponse = async (
   };
 
   if (sourceUrl != null) {
-    importResult.meta!.sourceUrl = sourceUrl;
+    importResult.meta!.sourceUrl = sourceUrl.toString();
   }
   return [importResult];
 };
