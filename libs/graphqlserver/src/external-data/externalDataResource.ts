@@ -76,7 +76,13 @@ export const externalDataResource = Resource<
     throw new Error('Impossible branch');
   },
   newRecordFrom: (record) => {
-    const { name, provider, externalId, dataSourceName, expires_at } = record;
+    const {
+      name,
+      provider,
+      externalId,
+      dataSourceName,
+      expires_at: expiresAt,
+    } = record;
 
     const eds: ExternalDataSourceRecord = {
       id: nanoid(),
@@ -86,7 +92,7 @@ export const externalDataResource = Resource<
       provider: provider as ExternalDataSourceRecord['provider'],
       externalId,
       dataSourceName,
-      expires_at,
+      expires_at: expiresAt,
     };
 
     //
