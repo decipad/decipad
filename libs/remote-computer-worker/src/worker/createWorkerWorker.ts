@@ -13,6 +13,7 @@ import type {
 import { valueEncoder } from './valueEncoder';
 import { encodeString } from './encodeString';
 import { SharedRPC } from '../utils/SharedRPC';
+import type { PromiseOrType } from '@decipad/utils';
 
 export interface RemoteValueReference {
   type: 'remote-value-ref';
@@ -51,7 +52,7 @@ export interface CreateWorkerWorkerOptions<
   subscribe: (
     options: TSubscriptionParams,
     listener: (notificationParams: TNotifyParams) => unknown
-  ) => TUnsubscribe;
+  ) => PromiseOrType<TUnsubscribe>;
 }
 
 export const createWorkerWorker = <
@@ -249,7 +250,7 @@ export const createWorkerWorker = <
   rpc.expose('subscribe', async (params: TSubscriptionParams) => {
     await rpc.isReady;
     const subscriptionId = nanoid();
-    const unsubscribe = subscribe(params, async (notification) => {
+    const unsubscribe = await subscribe(params, async (notification) => {
       if (subscriptions.has(subscriptionId)) {
         try {
           await rpc.call(

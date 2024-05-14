@@ -42,7 +42,7 @@ export interface ImportResultMeta {
 export interface ImportResult {
   meta?: ImportResultMeta;
   result?: Result.AnyResult;
-  loading: boolean;
+  loading?: boolean;
 }
 
 export type ImportResultWithMandatoryResult = ImportResult & {

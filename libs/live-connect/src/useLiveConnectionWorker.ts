@@ -16,7 +16,7 @@ export const useLiveConnectionWorker = (
     if (!workerRef.current) {
       (async () => {
         const { createWorker } = await import('./createWorker');
-        const w = await createWorker();
+        const w = createWorker();
         workerRef.current = w;
         if (cancelled) return;
         setWorker(w);

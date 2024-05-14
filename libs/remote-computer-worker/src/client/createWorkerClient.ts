@@ -84,7 +84,7 @@ const recursiveDeserializeRemoteValue = async (
   }
 };
 
-const deserializeNotification = async <TMeta extends object>(
+const deserializeNotification = async <TMeta extends object = object>(
   ctx: ClientWorkerContext,
   notification: TSerializedNotificationParams<TMeta>
 ): Promise<TBaseNotificationParams<TMeta>> => {
@@ -109,7 +109,7 @@ const deserializeNotification = async <TMeta extends object>(
 
 export const createWorkerClient = <
   TSubscriptionParams extends object,
-  TMeta extends object
+  TMeta extends object = object
 >(
   worker: Worker
 ): RemoteWorker<TSubscriptionParams, TBaseNotificationParams<TMeta>> => {
