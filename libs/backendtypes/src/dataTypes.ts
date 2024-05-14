@@ -616,6 +616,7 @@ export interface ExternalKeyRecord extends TableRecordBase {
 
   /**
    * Optional, because some access_tokens don't expire
+   * This is also a TTL record, so be careful.
    */
   expiresAt?: number;
 

@@ -1,4 +1,3 @@
-import { thirdParty } from '@decipad/backend-config';
 import type {
   ExternalDataSourceRecord,
   ExternalKeyRecord,
@@ -24,7 +23,6 @@ export async function saveExternalKey({
   scope,
   accessToken,
   refreshToken,
-  expiresIn,
 }: SaveExternalKeyOptions) {
   const data = await tables();
 
@@ -42,10 +40,6 @@ export async function saveExternalKey({
 
     scope,
   };
-
-  keyRecord.expiresAt =
-    timestamp() +
-    (Number(expiresIn) || thirdParty().defaultTokenExpirationSeconds);
 
   await data.externaldatasourcekeys.create(keyRecord);
 }
