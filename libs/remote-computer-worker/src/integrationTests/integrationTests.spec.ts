@@ -270,4 +270,110 @@ describe('remote computer worker integration tests', () => {
       });
     });
   });
+
+  it('can send and receive tabular results', () => {
+    // eslint-disable-next-line no-async-promise-executor
+    return new Promise<void>(async (resolve, reject) => {
+      runTest({
+        subscribe: (options, notify) => {
+          expect(options).toEqual({ a: 1 });
+          const result: Result.Result = {
+            type: {
+              kind: 'table',
+              columnTypes: [{ kind: 'number' }, { kind: 'number' }],
+              columnNames: ['a', 'b'],
+              indexName: null,
+            },
+            value: [
+              [N(10), N(11), N(12)],
+              [N(13), N(14), N(15)],
+            ],
+          };
+          setTimeout(() => {
+            notify({ result });
+          }, 0);
+
+          return noop;
+        },
+        subscribeParams: { a: 1 },
+        notify: async (err, notificationParams) => {
+          try {
+            expect(err).toBeUndefined();
+            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+            // @ts-ignore
+            const { result } = notificationParams;
+            const { type, value } = result;
+            expect(type).toEqual({
+              kind: 'table',
+              columnTypes: [{ kind: 'number' }, { kind: 'number' }],
+              columnNames: ['a', 'b'],
+              indexName: null,
+            });
+            expect(value).toHaveLength(2);
+            const [col1, col2] = value;
+            const col1ResultValue = await all(col1());
+            expect(col1ResultValue).toMatchObject([N(10), N(11), N(12)]);
+            const col2ResultValue = await all(col2());
+            expect(col2ResultValue).toMatchObject([N(13), N(14), N(15)]);
+            resolve();
+          } catch (error) {
+            reject(error);
+          }
+        },
+      });
+    });
+  });
+
+  it('can send and receive partial tabular results', () => {
+    // eslint-disable-next-line no-async-promise-executor
+    return new Promise<void>(async (resolve, reject) => {
+      runTest({
+        subscribe: (options, notify) => {
+          expect(options).toEqual({ a: 1 });
+          const result: Result.Result = {
+            type: {
+              kind: 'table',
+              columnTypes: [{ kind: 'number' }, { kind: 'number' }],
+              columnNames: ['a', 'b'],
+              indexName: null,
+            },
+            value: [
+              [N(10), N(11), N(12), N(13), N(14), N(15)],
+              [N(16), N(17), N(18), N(19), N(20), N(21)],
+            ],
+          };
+          setTimeout(() => {
+            notify({ result });
+          }, 0);
+
+          return noop;
+        },
+        subscribeParams: { a: 1 },
+        notify: async (err, notificationParams) => {
+          try {
+            expect(err).toBeUndefined();
+            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+            // @ts-ignore
+            const { result } = notificationParams;
+            const { type, value } = result;
+            expect(type).toEqual({
+              kind: 'table',
+              columnTypes: [{ kind: 'number' }, { kind: 'number' }],
+              columnNames: ['a', 'b'],
+              indexName: null,
+            });
+            expect(value).toHaveLength(2);
+            const [col1, col2] = value;
+            const col1ResultValue = await all(col1(1, 3));
+            expect(col1ResultValue).toMatchObject([N(11), N(12)]);
+            const col2ResultValue = await all(col2(1, 3));
+            expect(col2ResultValue).toMatchObject([N(17), N(18)]);
+            resolve();
+          } catch (error) {
+            reject(error);
+          }
+        },
+      });
+    });
+  });
 });

@@ -77,15 +77,7 @@ const recursiveDeserializeRemoteValue = async (
     case 'column': {
       let valueId;
       [valueId, offset] = decodeString(buffer, offset);
-      let value;
-      [value, offset] = await streamingValue(
-        ctx,
-        type,
-        valueId,
-        decoders,
-        buffer,
-        offset
-      );
+      const value = await streamingValue(ctx, type, valueId, decoders);
       ctx.finalizationRegistry.register(value, valueId);
       return [value, offset];
     }
