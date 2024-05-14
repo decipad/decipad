@@ -9,7 +9,7 @@ interface RunTestParams {
     notifyFn: (notifyParams: object) => void
   ) => () => void;
   subscribeParams: object;
-  notify: (err: Error | undefined, params: unknown) => unknown;
+  notify: (err: Error | undefined, params?: object) => unknown;
 }
 
 describe('remote computer worker integration tests', () => {
