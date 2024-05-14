@@ -2,7 +2,6 @@ import DeciNumber from '@decipad/number';
 import type { Result } from '.';
 import { serializeType } from '.';
 import { runCodeForVariables } from './testUtils';
-import stringify from 'json-stringify-safe';
 
 describe('tree builtin', () => {
   it('works with aggregations', async () => {
@@ -33,8 +32,6 @@ describe('tree builtin', () => {
     expect(treeResultType.kind).toBe('tree');
     expect(treeResultType.columnNames).toHaveLength(3);
     expect(treeResultType.columnTypes).toHaveLength(3);
-
-    console.log('valu', stringify(treeResultValue, null, '\t'));
     expect(treeResultValue.root).toMatchInlineSnapshot(`Symbol(unknown)`);
     expect(treeResultValue.rootAggregation).toBe(undefined);
     expect(treeResultValue.columns).toHaveLength(3);

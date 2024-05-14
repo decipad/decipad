@@ -43,6 +43,7 @@ export interface ImportResult {
   meta?: ImportResultMeta;
   result?: Result.AnyResult;
   loading?: boolean;
+  rawResult?: string | JSON;
 }
 
 export type ImportResultWithMandatoryResult = ImportResult & {
