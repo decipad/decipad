@@ -5,7 +5,7 @@ export const decodeString = (
   let offset = _offset;
   const length = buffer.getUint8(offset);
   offset += 1;
-  let parent: SharedArraybuffer | ArrayBuffer = buffer.buffer;
+  let parent: SharedArrayBuffer | ArrayBuffer = buffer.buffer;
   let bytes: Uint8Array;
   if (parent instanceof SharedArrayBuffer) {
     // copy the string in the shared array buffer of length length into a new ArrayBuffer

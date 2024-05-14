@@ -257,7 +257,6 @@ export const createWorkerWorker = <
             subscriptionId,
             ...notification,
           });
-          console.log('serializedNotification', serializedNotification);
           await rpc.call('notify', serializedNotification);
         } catch (err) {
           console.error(err);
