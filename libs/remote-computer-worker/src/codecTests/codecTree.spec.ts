@@ -1,4 +1,6 @@
+// eslint-disable-next-line no-restricted-imports
 import type { SerializedType, Result } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import { Unknown, Value } from '@decipad/language-types';
 import { valueEncoder } from '../worker/valueEncoder';
 import { valueDecoder } from '../client/valueDecoder';

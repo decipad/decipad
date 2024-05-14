@@ -154,10 +154,7 @@ const recursiveEncoders: Record<SerializedType['kind'], RecursiveEncoder> = {
     return col.serialize(buffer, offset);
   },
   string: (_, buffer, value, offset) => {
-    if (typeof value !== 'string') {
-      throw new TypeError('Expected string');
-    }
-    return encodeString(buffer, offset, value);
+    return encodeString(buffer, offset, value?.toString() ?? '');
   },
   table: async (type, buffer, value, _offset) =>
     encodeTable(type, buffer, value, _offset, recursiveEncoders),

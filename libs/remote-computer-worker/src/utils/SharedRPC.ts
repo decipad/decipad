@@ -13,6 +13,7 @@ export class SharedRPC extends RPC {
       // @ts-ignore
       this.options.target.postMessage(data);
     } catch (err) {
+      // eslint-disable-next-line no-console
       console.error('Error posting message', err);
       throw err;
     }
