@@ -1,4 +1,3 @@
-import { RPC } from '@mixer/postmessage-rpc';
 // eslint-disable-next-line no-restricted-imports
 import type { Result, SerializedType } from '@decipad/language-types';
 import type {
@@ -9,6 +8,7 @@ import { decodeString } from './decodeString';
 import { decoders, valueDecoder } from './valueDecoder';
 import type { ClientWorkerContext } from './types';
 import { streamingValue } from './streamingValue';
+import { SharedRPC } from '../utils/SharedRPC';
 
 export type SubscriptionId = string;
 
@@ -32,7 +32,7 @@ export interface RemoteWorker<
 }
 
 const createRPCWorker = (worker: Worker): RPC => {
-  return new RPC({
+  return new SharedRPC({
     target: {
       postMessage: (data) => {
         worker.postMessage(data);

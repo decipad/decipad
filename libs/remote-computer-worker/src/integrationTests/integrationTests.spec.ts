@@ -1,7 +1,9 @@
 /* eslint-disable no-console */
+import { noop } from '@decipad/utils';
 import { createMockWorkerPair } from './createMockWorkerPair';
 import { createWorkerWorker } from '../worker/createWorkerWorker';
 import { createWorkerClient } from '../client/createWorkerClient';
+import { N } from '@decipad/number';
 
 interface RunTestParams {
   subscribe: (
@@ -38,7 +40,7 @@ describe('remote computer worker integration tests', () => {
     await client.subscribe(subscribeParams, notify);
   };
 
-  it('can send and receive simple results', () => {
+  it('can send and receive simple objects', () => {
     // eslint-disable-next-line no-async-promise-executor
     return new Promise<void>(async (resolve) => {
       runTest({
@@ -48,14 +50,36 @@ describe('remote computer worker integration tests', () => {
             notify({ b: 2 });
           }, 0);
 
-          return () => {
-            console.log('worker unsubscribed');
-          };
+          return noop;
         },
         subscribeParams: { a: 1 },
         notify: (err, notificationParams) => {
           expect(err).toBeUndefined();
           expect(notificationParams).toEqual({ b: 2 });
+          resolve();
+        },
+      });
+    });
+  });
+
+  it('can send and receive simple results', () => {
+    // eslint-disable-next-line no-async-promise-executor
+    return new Promise<void>(async (resolve) => {
+      runTest({
+        subscribe: (options, notify) => {
+          expect(options).toEqual({ a: 1 });
+          setTimeout(() => {
+            notify({ result: { type: { kind: 'number' }, value: N(10) } });
+          }, 0);
+
+          return noop;
+        },
+        subscribeParams: { a: 1 },
+        notify: (err, notificationParams) => {
+          expect(err).toBeUndefined();
+          expect(notificationParams).toMatchObject({
+            result: { type: { kind: 'number' }, value: N(10) },
+          });
           resolve();
         },
       });

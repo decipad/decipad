@@ -1,6 +1,6 @@
-import type { RPC } from '@mixer/postmessage-rpc';
+import type { SharedRPC } from '../utils/SharedRPC';
 
 export interface ClientWorkerContext {
-  rpc: RPC;
+  rpc: SharedRPC;
   finalizationRegistry: FinalizationRegistry<string>;
 }

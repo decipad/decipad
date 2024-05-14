@@ -1,7 +1,6 @@
 /* eslint-disable no-console */
 /* eslint-disable no-restricted-globals */
 import '../utils/workerPolyfills';
-import { RPC } from '@mixer/postmessage-rpc';
 import { nanoid } from 'nanoid';
 // eslint-disable-next-line no-restricted-imports
 import type { Result, SerializedType } from '@decipad/language-types';
@@ -13,6 +12,7 @@ import type {
 } from '../types';
 import { valueEncoder } from './valueEncoder';
 import { encodeString } from './encodeString';
+import { SharedRPC } from '../utils/SharedRPC';
 
 export interface RemoteValueReference {
   type: 'remote-value-ref';
@@ -201,7 +201,7 @@ export const createWorkerWorker = <
           },
   });
 
-  const rpc = new RPC({
+  const rpc = new SharedRPC({
     target: {
       postMessage,
     },
