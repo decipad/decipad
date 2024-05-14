@@ -20,11 +20,11 @@ test('workspaces', (ctx) => {
   let stripeEvent: Stripe.Event;
 
   beforeAll(async () => {
-    const customerCreated = subMonths(Date.now(), 1).getMilliseconds();
     const auth = await ctx.auth();
     const client = ctx.graphql.withAuth(auth);
 
     jest.mock('stripe', () => {
+      const customerCreated = subMonths(Date.now(), 1).getMilliseconds();
       const customer = {
         id: '456',
         object: 'customer',
