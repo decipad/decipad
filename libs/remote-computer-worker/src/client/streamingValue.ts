@@ -43,9 +43,10 @@ export const streamingValue = async (
           );
         }
 
-        const decode = decoders[type.kind];
+        const { cellType } = type;
+        const decode = decoders[cellType.kind];
         const column = new Value.ReadSerializedColumn(
-          type,
+          cellType,
           recursiveDecoderToReadSerializedColumnDecoder(decode, type, decoders),
           value,
           []

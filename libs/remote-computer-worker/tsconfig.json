@@ -4,6 +4,7 @@
   "references": [
     { "path": "../language-types" },
     { "path": "../utils" },
-    { "path": "../number" }
+    { "path": "../number" },
+    { "path": "../generator-utils" }
   ]
 }
