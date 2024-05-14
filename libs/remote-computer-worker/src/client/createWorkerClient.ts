@@ -31,7 +31,7 @@ export interface RemoteWorker<
   worker: Worker;
 }
 
-const createRPCWorker = (worker: Worker): SharedRPC => {
+const createRPCWorker = (worker: Worker) => {
   return new SharedRPC({
     target: {
       postMessage: (data) => {

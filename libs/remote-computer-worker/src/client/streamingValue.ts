@@ -51,7 +51,7 @@ export const streamingValue = async (
           value,
           []
         );
-        yield* getResultGenerator(await column.getData())(start, end);
+        yield* getResultGenerator(await column.getData())();
       },
       _offset,
     ];
