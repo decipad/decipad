@@ -307,7 +307,7 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
 
     async function importResult() {
       if (externalDataId == null || originalUrl == null) {
-        throw new Error('Bruh i cannot be null here');
+        throw new Error('Cannot be null here');
       }
 
       const params: ImportParams = {
