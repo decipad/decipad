@@ -1,5 +1,4 @@
 import type { Observable } from 'rxjs';
-/* eslint-disable no-console */
 
 export class MockWorker implements Worker {
   private eventListeners = new Map<string, Array<unknown>>();
@@ -13,18 +12,14 @@ export class MockWorker implements Worker {
   constructor(send: (message: unknown) => void, receive: Observable<unknown>) {
     this.send = send;
     receive.subscribe((message) => {
-      console.log('MockWorker: received message', message);
       const eventListeners = this.eventListeners.get('message');
       if (eventListeners?.length) {
-        setTimeout(() => {
-          eventListeners.forEach((listener) => {
-            const event = {
-              data: message,
-              origin: '*',
-            };
-            console.log('MockWorker: calling listener', event);
-            (listener as (ev: unknown) => void)(event);
-          }, 0);
+        eventListeners.forEach((listener) => {
+          const event = {
+            data: message,
+            origin: '*',
+          };
+          (listener as (ev: unknown) => void)(event);
         });
       } else {
         throw new Error('No message event listeners');
@@ -76,6 +71,7 @@ export class MockWorker implements Worker {
   }
 
   terminate() {
+    // eslint-disable-next-line no-console
     console.debug('Worker terminated');
   }
 }

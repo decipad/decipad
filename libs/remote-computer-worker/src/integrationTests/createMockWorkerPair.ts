@@ -19,12 +19,9 @@ export const createMockWorkerPair = (): [
 
   const w1 = new MockWorker(
     cloning((data) => {
-      console.log('w1', data);
       if (connected) {
-        console.log('w1 connected');
         a.next(data);
       } else {
-        console.log('w1 NOT connected');
         aReceiveQueue.push(data);
       }
     }),
@@ -32,12 +29,9 @@ export const createMockWorkerPair = (): [
   );
   const w2 = new MockWorker(
     cloning((data) => {
-      console.log('w2', data);
       if (connected) {
-        console.log('w2 connected');
         b.next(data);
       } else {
-        console.log('w2 NOT connected');
         bReceiveQueue.push(data);
       }
     }),
@@ -46,12 +40,10 @@ export const createMockWorkerPair = (): [
 
   const connect = () => {
     for (const m of aReceiveQueue) {
-      console.log('aReceiveQueue', m);
       a.next(m);
     }
     aReceiveQueue = [];
     for (const m of bReceiveQueue) {
-      console.log('bReceiveQueue', m);
       b.next(m);
     }
     bReceiveQueue = [];

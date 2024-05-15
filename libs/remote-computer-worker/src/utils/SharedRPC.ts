@@ -8,8 +8,6 @@ export class SharedRPC extends RPC {
   // This is important so that we preserve the SharedArrayBuffers we might be embedding in the message.
 
   post(data: object): void {
-    // eslint-disable-next-line no-console
-    console.log('SharedRPC.post', data);
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     // eslint-disable-next-line no-param-reassign
