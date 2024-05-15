@@ -38,6 +38,21 @@ const ResourceUsageContext = createContext<ResourceUsageActions>({
   incrementQueryUsageWithBackend: () => {},
 });
 
+function getMergedUsage(
+  original: ResourceUsage,
+  update: Partial<ResourceUsage>
+) {
+  const updatedUsage = { ...original, ...update };
+
+  updatedUsage.hasReachedQueryLimit =
+    updatedUsage.queries >= updatedUsage.queriesQuotaLimit;
+
+  updatedUsage.isNearQueryLimit =
+    updatedUsage.queries / updatedUsage.queriesQuotaLimit > NEAR_THRESHHOLD;
+
+  return updatedUsage;
+}
+
 export const ResourceUsageProvider: FC<{
   children: ReactNode;
 }> = ({ children }) => {
@@ -55,14 +70,9 @@ export const ResourceUsageProvider: FC<{
 
   const [, incrementBackendQueryCount] = useIncrementQueryCountMutation();
 
-  /**
-   * @deprecated
-   *
-   * too low level
-   */
   const updateUsage = useCallback<ResourceUsageActions['updateUsage']>(
     (usage) => {
-      setResourceUsage((currentUsage) => ({ ...currentUsage, ...usage }));
+      setResourceUsage((currentUsage) => getMergedUsage(currentUsage, usage));
     },
     []
   );
@@ -79,18 +89,11 @@ export const ResourceUsageProvider: FC<{
   const incrementQueryUsage = useCallback<
     ResourceUsageActions['incrementQueryUsage']
   >(() => {
-    setResourceUsage((currentUsage) => {
-      const updatedUsage = { ...currentUsage };
-
-      updatedUsage.queries++;
-      updatedUsage.hasReachedQueryLimit =
-        updatedUsage.queries >= updatedUsage.queriesQuotaLimit;
-
-      updatedUsage.isNearQueryLimit =
-        updatedUsage.queries / updatedUsage.queriesQuotaLimit > NEAR_THRESHHOLD;
-
-      return updatedUsage;
-    });
+    setResourceUsage((currentUsage) =>
+      getMergedUsage(currentUsage, {
+        queries: currentUsage.queries + 1,
+      })
+    );
   }, []);
 
   const incrementQueryUsageWithBackend = useCallback<
@@ -98,7 +101,7 @@ export const ResourceUsageProvider: FC<{
   >(
     (workspaceId) => {
       incrementQueryUsage();
-      incrementBackendQueryCount({ id: workspaceId });
+      incrementBackendQueryCount({ id: workspaceId }).catch(console.error);
     },
     [incrementBackendQueryCount, incrementQueryUsage]
   );

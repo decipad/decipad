@@ -50,8 +50,8 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   const screen = useIntegrationScreenFactory(workspaceId);
   const actionMenu = useConnectionActionMenu(workspaceId, onExecute);
 
-  const { queries, queriesQuotaLimit, updateUsage } = useResourceUsage();
-  const hasReachedLimit = queries >= queriesQuotaLimit;
+  const { hasReachedQueryLimit, incrementQueryUsageWithBackend } =
+    useResourceUsage();
 
   useCreateIntegration();
   useAnalytics();
@@ -69,12 +69,12 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
           onBack={back}
           onReset={codeStoreReset}
           onRun={() => {
-            if (hasReachedLimit) return;
+            if (hasReachedQueryLimit) return;
 
             onExecute({ status: 'run' });
-            updateUsage({ queries: queries + 1 });
+            incrementQueryUsageWithBackend(workspaceId);
           }}
-          disableRunButton={info.status === 'run' || hasReachedLimit}
+          disableRunButton={info.status === 'run' || hasReachedQueryLimit}
           infoPanel={null}
           onContinue={next}
           setOpen={changeOpen}

@@ -174,10 +174,34 @@ const Workspace: FC = () => {
     completionTokensUsed,
   } = useResourceUsage();
 
+  useEffect(() => {
+    if (
+      currentWorkspace == null ||
+      currentWorkspace.workspaceSubscription == null
+    ) {
+      // TODO: Free users.
+      return;
+    }
+
+    // TODO: is this correct? getDefined will crash the app, might affect some users.
+    const queryLimit = getDefined(
+      currentWorkspace.workspaceSubscription.queries
+    );
+
+    const queryUsage =
+      currentWorkspace.resourceUsages?.find(
+        (r) => r?.resourceType === 'queries'
+      )?.consumption ?? 0;
+
+    updateUsage({ queries: queryUsage, queriesQuotaLimit: queryLimit });
+  }, [currentWorkspace, updateUsage]);
+
   // hack to check if the workspace Id has changed
   const [prevWorkspaceId, setPrevWorkspaceId] = useState(currentWorkspace?.id);
 
   useEffect(() => {
+    // TODO: RESOURCE USAGE, purge this
+
     let quotaLimit = currentWorkspace?.workspaceSubscription?.credits || 0;
     let pTokens = 0;
     let cTokens = 0;
