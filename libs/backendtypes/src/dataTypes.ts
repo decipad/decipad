@@ -836,8 +836,9 @@ export type ResourceConsumer = 'users' | 'workspaces' | 'pads';
 export type StorageSubtypes = 'files';
 export type AiSubtypes = 'gpt-4-1106-preview';
 export type AiFields = 'promptTokensUsed' | 'completionTokensUsed';
+export type QuerySubtypes = 'queries';
 
-export type ResourceTypes = 'openai' | 'storage';
+export type ResourceTypes = 'openai' | 'storage' | 'queries';
 
 type AiExtraCreditsKeyWithoutID = `openai/extra-credits/null/workspaces`;
 
@@ -853,7 +854,16 @@ export type StorageResourceUsageKeyWithoutID =
 export type StorageResourceUsageKey =
   `${StorageResourceUsageKeyWithoutID}/${string}`;
 
-export type ResourceUsageKeys = AiResourceUsageKey | StorageResourceUsageKey;
+export type QueryResourceUsageKeyWithoutId =
+  `queries/${QuerySubtypes}/null/${ResourceConsumer}`;
+
+export type QueryResourceUsageKey =
+  `${QueryResourceUsageKeyWithoutId}/${string}`;
+
+export type ResourceUsageKeys =
+  | AiResourceUsageKey
+  | StorageResourceUsageKey
+  | QueryResourceUsageKey;
 
 // =============== END RESOURCE USAGE =====================
 
