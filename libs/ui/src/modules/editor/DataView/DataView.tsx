@@ -5,16 +5,22 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import type { AutocompleteName } from '@decipad/remote-computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Invisible, SegmentButtons, Spinner } from 'libs/ui/src/shared';
+import {
+  Invisible,
+  MenuItem,
+  SegmentButtons,
+  Spinner,
+} from 'libs/ui/src/shared';
 import { Children, FC, ReactNode } from 'react';
-import { Move, Transpose } from '../../../icons';
+import { Add, Move, Transpose } from '../../../icons';
 import { p14Regular, smallScreenQuery } from '../../../primitives';
-import { IconPopover, TableToolbar } from '../../../shared/molecules';
+import { IconPopover, MenuList, TableToolbar } from '../../../shared/molecules';
 import * as userIcons from '../../../icons/user-icons';
 import { editorLayout, scrollbars } from '../../../styles';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { tableCaptionWrapperStyles } from '../EditorTable/EditorTable';
 import { VariableNameSelector } from '../VariableNameSelector/VariableNameSelector';
+import { Column } from '../DataViewMenu/DataViewMenu';
 
 const dataViewWrapperStyles = css({
   display: 'flex',
@@ -78,6 +84,7 @@ const dataViewTableOverflowStyles = css({
 });
 
 interface DataViewProps {
+  readonly availableColumns: Column[] | undefined;
   readonly availableVariableNames: AutocompleteName[];
   readonly variableName: string;
   readonly icon: UserIconKey;
@@ -95,6 +102,7 @@ interface DataViewProps {
 }
 
 export const DataView: FC<DataViewProps> = ({
+  availableColumns = [],
   availableVariableNames,
   variableName,
   icon,
@@ -191,6 +199,22 @@ export const DataView: FC<DataViewProps> = ({
           color={color}
           caption={caption}
         />
+
+        <div css={{ height: '24px' }} contentEditable={false}>
+          <MenuList
+            root
+            dropdown
+            trigger={
+              <div css={{ width: '24px' }}>
+                <Add />
+              </div>
+            }
+          >
+            {availableColumns.map((c) => (
+              <MenuItem key={c.blockId}>{c.name}</MenuItem>
+            ))}
+          </MenuList>
+        </div>
 
         <div css={dataViewTableWrapperStyles} contentEditable={false}>
           <div css={dataViewTableOverflowStyles} contentEditable={false} />

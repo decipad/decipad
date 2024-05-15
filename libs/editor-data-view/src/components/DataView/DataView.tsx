@@ -138,6 +138,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     >
       <DataViewContextProvider columns={availableColumns}>
         <UIDataView
+          availableColumns={availableColumns}
           availableVariableNames={variableNames}
           variableName={element.varName || ''}
           onChangeVariableName={onVariableNameChange}
