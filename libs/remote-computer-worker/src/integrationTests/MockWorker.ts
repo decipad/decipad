@@ -16,7 +16,7 @@ export class MockWorker implements Worker {
       const eventListeners = this.eventListeners.get('message');
       if (eventListeners?.length) {
         eventListeners.forEach((listener) => {
-          (listener as (ev: unknown) => void)({ data: message, origin: '' });
+          (listener as (ev: unknown) => void)({ data: message, origin: '*' });
         });
       } else {
         throw new Error('No message event listeners');
