@@ -27,12 +27,11 @@ export class MockWorker implements Worker {
   constructor(send: (message: unknown) => void, receive: Observable<unknown>) {
     this.send = send;
     receive.subscribe((message) => {
+      console.log('received message', message);
       const eventListeners = this.eventListeners.get('message');
       if (eventListeners?.length) {
         eventListeners.forEach((listener) => {
-          (listener as (ev: unknown) => void)({
-            data: message,
-          });
+          (listener as (ev: unknown) => void)({ data: message, origin: '' });
         });
       } else {
         throw new Error('No message event listeners');
@@ -40,30 +39,17 @@ export class MockWorker implements Worker {
     });
   }
 
-  // postMessage(message: unknown, transfer: Transferable[]): void;
-  // postMessage(
-  //   message: unknown,
-  //   options?: StructuredSerializeOptions | undefined
-  // ): void;
-  postMessage(message: unknown): void {
+  postMessage(message: unknown) {
+    console.log('postMessage', message);
     this.send(message);
   }
-  // addEventListener<K extends keyof WorkerEventMap>(
-  //   type: K,
-  //   listener: (this: Worker, ev: WorkerEventMap[K]) => any,
-  //   options?: boolean | AddEventListenerOptions | undefined
-  // ): void;
-  // addEventListener(
-  //   type: string,
-  //   listener: EventListenerOrEventListenerObject,
-  //   options?: boolean | AddEventListenerOptions | undefined
-  // ): void;
+
   addEventListener<K extends keyof WorkerEventMap>(
     type: string,
     _listener:
       | EventListenerOrEventListenerObject
       | ((this: Worker, ev: WorkerEventMap[K]) => unknown)
-  ): void {
+  ) {
     let listener = _listener;
     const eventListeners = this.eventListeners.get(type) || [];
 
@@ -74,19 +60,18 @@ export class MockWorker implements Worker {
     this.eventListeners.set(type, eventListeners);
   }
 
-  // removeEventListener<K extends keyof WorkerEventMap>(
-  //   type: K,
-  //   listener: (this: Worker, ev: WorkerEventMap[K]) => any,
-  //   options?: boolean | EventListenerOptions | undefined
-  // ): void;
-  // removeEventListener(
-  //   type: string,
-  //   listener: EventListenerOrEventListenerObject,
-  //   options?: boolean | EventListenerOptions | undefined
-  // ): void;
-  removeEventListener(type: string, listener: unknown): void {
+  removeEventListener<K extends keyof WorkerEventMap>(
+    type: string,
+    _listener:
+      | EventListenerOrEventListenerObject
+      | ((this: Worker, ev: WorkerEventMap[K]) => unknown)
+  ) {
+    let listener = _listener;
     const eventListeners = this.eventListeners.get(type);
     if (eventListeners) {
+      if (typeof listener !== 'function') {
+        listener = listener.handleEvent;
+      }
       this.eventListeners.set(
         type,
         eventListeners.filter((l) => l !== listener)
@@ -98,7 +83,7 @@ export class MockWorker implements Worker {
     throw new Error('Method not implemented.');
   }
 
-  terminate(): void {
+  terminate() {
     console.debug('Worker terminated');
   }
 }

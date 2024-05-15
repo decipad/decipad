@@ -26,13 +26,10 @@ describe('remote computer worker integration tests', () => {
     const [w1, w2, connect] = createMockWorkerPair();
     // worker
     createWorkerWorker({
-      postMessage: (message) => w1.postMessage(message),
+      postMessage: w1.postMessage.bind(w1),
       readMessages: (cb) => {
-        const listener: EventListener = (ev: Event) => {
-          cb(ev as MessageEvent);
-        };
-        w1.addEventListener('message', listener);
-        return () => w1.removeEventListener('message', listener);
+        w1.addEventListener('message', cb as EventListener);
+        return () => w1.removeEventListener('message', cb as EventListener);
       },
       subscribe,
     });
@@ -48,6 +45,7 @@ describe('remote computer worker integration tests', () => {
     return new Promise<void>(async (resolve) => {
       runTest({
         subscribe: (options, notify) => {
+          console.log('worker subscribe', options);
           expect(options).toEqual({ a: 1 });
           setTimeout(() => {
             notify({ b: 2 });

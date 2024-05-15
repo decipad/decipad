@@ -2,6 +2,9 @@ import { Subject } from 'rxjs';
 import { MockWorker } from './MockWorker';
 import cloneDeep from 'lodash.clonedeep';
 
+const cloning = (handle: (data: unknown) => void) => (data: unknown) =>
+  handle(cloneDeep(data));
+
 export const createMockWorkerPair = (): [
   MockWorker,
   MockWorker,
@@ -13,20 +16,26 @@ export const createMockWorkerPair = (): [
   const b = new Subject<unknown>();
   let bReceiveQueue: Array<unknown> = [];
 
-  const w1 = new MockWorker((data) => {
-    if (connected) {
-      a.next(cloneDeep(data));
-    } else {
-      aReceiveQueue.push(data);
-    }
-  }, b);
-  const w2 = new MockWorker((data) => {
-    if (connected) {
-      b.next(cloneDeep(data));
-    } else {
-      bReceiveQueue.push(data);
-    }
-  }, a);
+  const w1 = new MockWorker(
+    cloning((data) => {
+      if (connected) {
+        a.next(data);
+      } else {
+        aReceiveQueue.push(data);
+      }
+    }),
+    b
+  );
+  const w2 = new MockWorker(
+    cloning((data) => {
+      if (connected) {
+        b.next(data);
+      } else {
+        bReceiveQueue.push(data);
+      }
+    }),
+    a
+  );
 
   const connect = () => {
     for (const m of aReceiveQueue) {

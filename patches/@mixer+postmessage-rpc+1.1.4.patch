@@ -1,0 +1,22 @@
+diff --git a/node_modules/@mixer/postmessage-rpc/dist/rpc.js b/node_modules/@mixer/postmessage-rpc/dist/rpc.js
+index 4b452f8..05a0f05 100644
+--- a/node_modules/@mixer/postmessage-rpc/dist/rpc.js
++++ b/node_modules/@mixer/postmessage-rpc/dist/rpc.js
+@@ -50,15 +50,10 @@ var RPC = /** @class */ (function (_super) {
+             // If we got data that wasn't a string or could not be parsed, or was
+             // from a different remote, it's not for us.
+             if (_this.options.origin && _this.options.origin !== '*' && ev.origin !== _this.options.origin) {
++                console.warn('rejected because of origin')
+                 return;
+             }
+-            var packet;
+-            try {
+-                packet = JSON.parse(ev.data);
+-            }
+-            catch (e) {
+-                return;
+-            }
++            var packet = ev.data;
+             if (!types_1.isRPCMessage(packet) || packet.serviceID !== _this.options.serviceId) {
+                 return;
+             }
