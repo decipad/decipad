@@ -10,7 +10,10 @@ import {
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
 } from '@decipad/graphql-client';
-import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import {
+  useResourceUsage,
+  useCurrentWorkspaceStore,
+} from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
@@ -169,7 +172,7 @@ const Workspace: FC = () => {
     promptTokensUsed,
     tokensQuotaLimit,
     completionTokensUsed,
-  } = useAiUsage();
+  } = useResourceUsage();
 
   // hack to check if the workspace Id has changed
   const [prevWorkspaceId, setPrevWorkspaceId] = useState(currentWorkspace?.id);

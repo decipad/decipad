@@ -1,7 +1,7 @@
 import { getAnalytics } from '@decipad/client-events';
 import type { MyEditor } from '@decipad/editor-types';
 import { useMyEditorRef } from '@decipad/editor-types';
-import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { useResourceUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { UpgradePlanWarning } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { getNodeString } from '@udecode/plate-common';
@@ -52,7 +52,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
   const [rd, fetch] = useRdFetch('rewrite-paragraph');
 
   const { workspaceInfo } = useCurrentWorkspaceStore();
-  const { tokensQuotaLimit, updateUsage } = useAiUsage();
+  const { tokensQuotaLimit, updateUsage } = useResourceUsage();
 
   const editor = useMyEditorRef();
 

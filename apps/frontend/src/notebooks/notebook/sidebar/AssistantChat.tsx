@@ -2,7 +2,7 @@ import type { FC } from 'react';
 import { useEffect } from 'react';
 import { EditorAssistantChat } from '@decipad/editor-ai-assistant';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
-import { useAiUsage } from '@decipad/react-contexts';
+import { useResourceUsage } from '@decipad/react-contexts';
 import { useNotebookStateAndActions } from '../hooks';
 import type { SidebarComponentProps } from './types';
 
@@ -25,7 +25,7 @@ const AssistantChat: FC<SidebarComponentProps> = ({
     promptTokensUsed,
     completionTokensUsed,
     tokensQuotaLimit,
-  } = useAiUsage();
+  } = useResourceUsage();
 
   const quotaLimitFromPlan =
     actions.notebook?.workspace?.workspaceSubscription?.credits ?? 0;

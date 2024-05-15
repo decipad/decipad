@@ -1,6 +1,6 @@
 import type { AnyElement, UserIconKey } from '@decipad/editor-types';
 import { userIconKeys } from '@decipad/editor-types';
-import { useAiUsage, useNotebookId } from '@decipad/react-contexts';
+import { useResourceUsage, useNotebookId } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useCallback, useRef } from 'react';
 
@@ -24,7 +24,7 @@ export const useGeneratedName = ({
   const toast = useToast();
   const abortController = useRef(new AbortController());
 
-  const { updateUsage } = useAiUsage();
+  const { updateUsage } = useResourceUsage();
 
   const generate = useCallback(async () => {
     const body = {

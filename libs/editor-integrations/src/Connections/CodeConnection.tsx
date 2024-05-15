@@ -9,7 +9,7 @@ import {
   useConnectionStore,
   useCurrentWorkspaceStore,
   useNotebookId,
-  useAiUsage,
+  useResourceUsage,
   type TExecution,
 } from '@decipad/react-contexts';
 import type { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
@@ -205,7 +205,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
   const [log, setLog] = useState<TExecution<boolean>[]>([]);
 
   const { workspaceInfo } = useCurrentWorkspaceStore();
-  const { hasReachedLimit, updateUsage } = useAiUsage();
+  const { hasReachedLimit, updateUsage } = useResourceUsage();
 
   useEffect(() => {
     if (stage === 'connect') {

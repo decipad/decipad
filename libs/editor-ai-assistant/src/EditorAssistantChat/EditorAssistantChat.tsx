@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 import { AssistantChat } from '@decipad/ui';
 import { useAssistantChat } from './useAssistantChat';
-import { useAiUsage } from '@decipad/react-contexts';
+import { useResourceUsage } from '@decipad/react-contexts';
 import type { MyEditor, MyValue } from '@decipad/editor-types';
 import { useCallback } from 'react';
 import type { EElementOrText } from '@udecode/plate-common';
@@ -34,7 +34,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   } = useAssistantChat(notebookId);
 
   const { promptTokensUsed, completionTokensUsed, tokensQuotaLimit } =
-    useAiUsage();
+    useResourceUsage();
 
   const limit = tokensQuotaLimit ?? limitPerPlan;
   const creditsUsed = Math.floor(

@@ -7,7 +7,7 @@ type AiUsageActions = AiUsage & {
   increaseQuotaLimit: (quotaLimit: number) => void;
 };
 
-const AiUsageContext = createContext<AiUsageActions>({
+const ResourceUsageContext = createContext<AiUsageActions>({
   promptTokensUsed: 0,
   completionTokensUsed: 0,
   tokensQuotaLimit: 0,
@@ -16,7 +16,9 @@ const AiUsageContext = createContext<AiUsageActions>({
   increaseQuotaLimit: () => {},
 });
 
-export const AiUsageProvider: FC<{ children: ReactNode }> = ({ children }) => {
+export const ResourceUsageProvider: FC<{ children: ReactNode }> = ({
+  children,
+}) => {
   const [promptTokensUsed, setPromptTokensUsed] = useState(0);
   const [completionTokensUsed, setCompletionTokensUsed] = useState(0);
   const [quotaLimit, setQuotaLimit] = useState(0);
@@ -53,7 +55,7 @@ export const AiUsageProvider: FC<{ children: ReactNode }> = ({ children }) => {
   );
 
   return (
-    <AiUsageContext.Provider
+    <ResourceUsageContext.Provider
       value={{
         promptTokensUsed,
         completionTokensUsed,
@@ -64,8 +66,8 @@ export const AiUsageProvider: FC<{ children: ReactNode }> = ({ children }) => {
       }}
     >
       {children}
-    </AiUsageContext.Provider>
+    </ResourceUsageContext.Provider>
   );
 };
 
-export const useAiUsage = () => useContext(AiUsageContext);
+export const useResourceUsage = () => useContext(ResourceUsageContext);

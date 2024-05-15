@@ -7,7 +7,7 @@ import type {
 import {
   ControllerProvider,
   useAIChatHistory,
-  useAiUsage,
+  useResourceUsage,
   useComputer,
 } from '@decipad/react-contexts';
 import * as Sentry from '@sentry/react';
@@ -50,7 +50,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
 
   const subEditor = useActiveEditor(controller);
 
-  const { updateUsage } = useAiUsage();
+  const { updateUsage } = useResourceUsage();
 
   const abortController = useRef(new AbortController());
 

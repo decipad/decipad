@@ -25,7 +25,7 @@ import {
   withPath,
 } from '@decipad/editor-utils';
 import {
-  useAiUsage,
+  useResourceUsage,
   useComputer,
   useCurrentWorkspaceStore,
   useEditorTableContext,
@@ -423,7 +423,7 @@ export const useTableActions = (
   const [rd, fetchRd] = useRdFetch('complete-column');
   const toast = useToast();
   const { workspaceInfo } = useCurrentWorkspaceStore();
-  const { updateUsage } = useAiUsage();
+  const { updateUsage } = useResourceUsage();
 
   const { setTableFrozen } = useEditorTableContext();
   // populate column

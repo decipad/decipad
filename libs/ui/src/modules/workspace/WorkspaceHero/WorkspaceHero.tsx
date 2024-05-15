@@ -1,4 +1,4 @@
-import { useAiUsage } from '@decipad/react-contexts';
+import { useResourceUsage } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useNavigate } from 'react-router-dom';
@@ -38,7 +38,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   const members = <MembersCounter number={membersCount} />;
   const navigate = useNavigate();
   const { promptTokensUsed, completionTokensUsed, tokensQuotaLimit } =
-    useAiUsage();
+    useResourceUsage();
 
   const limit = tokensQuotaLimit ?? creditsPlan;
   const creditsUsed = Math.floor(

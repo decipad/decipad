@@ -1,5 +1,5 @@
 import { getAnalytics } from '@decipad/client-events';
-import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { useResourceUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { UpgradePlanWarning } from '@decipad/ui';
 import type { FC } from 'react';
 import { useCallback, useState } from 'react';
@@ -41,7 +41,7 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
   const [rd, fetch] = useRdFetch(`generate-sql`);
   const { workspaceInfo } = useCurrentWorkspaceStore();
 
-  const { tokensQuotaLimit, hasReachedLimit, updateUsage } = useAiUsage();
+  const { tokensQuotaLimit, hasReachedLimit, updateUsage } = useResourceUsage();
 
   const handleSubmit = useCallback(async () => {
     const promptText = prompt.prompt;
