@@ -27,7 +27,6 @@ export class MockWorker implements Worker {
   constructor(send: (message: unknown) => void, receive: Observable<unknown>) {
     this.send = send;
     receive.subscribe((message) => {
-      console.log('received message', message);
       const eventListeners = this.eventListeners.get('message');
       if (eventListeners?.length) {
         eventListeners.forEach((listener) => {
@@ -40,7 +39,6 @@ export class MockWorker implements Worker {
   }
 
   postMessage(message: unknown) {
-    console.log('postMessage', message);
     this.send(message);
   }
 

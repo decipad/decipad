@@ -45,7 +45,6 @@ describe('remote computer worker integration tests', () => {
     return new Promise<void>(async (resolve) => {
       runTest({
         subscribe: (options, notify) => {
-          console.log('worker subscribe', options);
           expect(options).toEqual({ a: 1 });
           setTimeout(() => {
             notify({ b: 2 });
