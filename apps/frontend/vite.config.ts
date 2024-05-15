@@ -38,7 +38,7 @@ const serverOptions: UserConfig['server'] = {
   hmr: !isForTests,
   headers: {
     'cross-origin-opener-policy': 'same-origin',
-    'cross-origin-embedder-policy': 'require-corp',
+    'cross-origin-embedder-policy': 'credentialless',
   },
 };
 

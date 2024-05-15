@@ -13,7 +13,7 @@ let devServer = {
     'Access-Control-Allow-Headers': '*',
     'Access-Control-Allow-Credentials': 'true',
     'Cross-Origin-Opener-Policy': 'same-origin',
-    'Cross-Origin-Embedder-Policy': 'require-corp',
+    'Cross-Origin-Embedder-Policy': 'credentialless',
   },
 };
 if (shouldOpen) {
