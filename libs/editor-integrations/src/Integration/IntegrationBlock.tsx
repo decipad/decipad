@@ -18,6 +18,7 @@ import {
 import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
 import {
   useComputer,
+  useCurrentWorkspaceStore,
   useIsEditorReadOnly,
   useResourceUsage,
 } from '@decipad/react-contexts';
@@ -112,6 +113,8 @@ export const IntegrationBlock: PlateComponent = ({
 
   const [observable] = useState(() => new Subject<ContextActions>());
   const [animated, setAnimated] = useState(false);
+
+  const workspaceId = useCurrentWorkspaceStore((w) => w.workspaceInfo.id);
 
   const editor = useMyEditorRef();
   const path = useNodePath(element);
@@ -231,7 +234,13 @@ export const IntegrationBlock: PlateComponent = ({
   const handleClick = async () => {
     if (hasReachedQueryLimit) return;
 
-    incrementQueryUsageWithBackend();
+    if (workspaceId) {
+      //
+      // Potentially undefined because we could be in the Playground
+      // And there we don't want to increment usage.
+      //
+      incrementQueryUsageWithBackend(workspaceId);
+    }
 
     setAnimated(true);
     setTimeout(() => {

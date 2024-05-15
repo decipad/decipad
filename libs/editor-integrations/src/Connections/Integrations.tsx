@@ -18,10 +18,10 @@ import {
 } from '../hooks';
 
 interface IntegrationProps {
-  readonly workspaceId: string;
+  readonly workspaceId?: string;
 }
 
-export const Integrations: FC<IntegrationProps> = ({ workspaceId }) => {
+export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   const [
     open,
     changeOpen,

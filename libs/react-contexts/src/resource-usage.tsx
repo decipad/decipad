@@ -14,7 +14,7 @@ type ResourceUsage = AiUsage & {
 type ResourceUsageActions = ResourceUsage & {
   updateUsage: (usage: Partial<ResourceUsage>) => void;
   incrementQueryUsage: () => void;
-  incrementQueryUsageWithBackend: () => void;
+  incrementQueryUsageWithBackend: (workspaceId: string) => void;
 
   increaseQuotaLimit: (quotaLimit: number) => void;
 };
@@ -40,8 +40,7 @@ const ResourceUsageContext = createContext<ResourceUsageActions>({
 
 export const ResourceUsageProvider: FC<{
   children: ReactNode;
-  workspaceId: string;
-}> = ({ children, workspaceId }) => {
+}> = ({ children }) => {
   const [resourceUsage, setResourceUsage] = useState<ResourceUsage>({
     queries: 0,
     queriesQuotaLimit: 0,
@@ -96,10 +95,13 @@ export const ResourceUsageProvider: FC<{
 
   const incrementQueryUsageWithBackend = useCallback<
     ResourceUsageActions['incrementQueryUsageWithBackend']
-  >(() => {
-    incrementQueryUsage();
-    incrementBackendQueryCount({ id: workspaceId });
-  }, [incrementBackendQueryCount, incrementQueryUsage, workspaceId]);
+  >(
+    (workspaceId) => {
+      incrementQueryUsage();
+      incrementBackendQueryCount({ id: workspaceId });
+    },
+    [incrementBackendQueryCount, incrementQueryUsage]
+  );
 
   return (
     <ResourceUsageContext.Provider

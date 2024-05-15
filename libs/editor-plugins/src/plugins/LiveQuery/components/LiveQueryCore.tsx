@@ -159,13 +159,15 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
     </button>
   );
 
+  // TODO: RESOURCE USAGE. We're not actually using this component, should probably delete it.
+
   return (
     <div contentEditable={false}>
       {maxQueryExecution || isQuotaLimitBeingReached ? (
         <Tooltip trigger={runQueryButton} side="top">
           <UpgradePlanWarningTooltip
             workspaceId={workspaceInfo.id}
-            quotaLimit={quotaLimit}
+            quotaLimit={undefined}
             maxQueryExecution={maxQueryExecution}
             showQueryQuotaLimit={isQuotaLimitBeingReached}
             featureCustomText="Unlock this feature"
