@@ -1,4 +1,5 @@
 import { createWorkerClient } from '@decipad/remote-computer-worker/client';
+import { captureException } from '@sentry/browser';
 import type { SubscribeParams } from './types';
 
 export const createWorker = () => {
@@ -6,5 +7,6 @@ export const createWorker = () => {
     new URL('./LiveConnect.worker.bundle.js', import.meta.url),
     { type: 'module' }
   );
+  worker.onerror = captureException;
   return createWorkerClient<SubscribeParams>(worker);
 };
