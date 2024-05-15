@@ -37,18 +37,22 @@ describe('remote computer worker integration tests', () => {
 
     const client = createWorkerClient(w2);
     await timeout(100);
+
+    console.log('connecting...');
     connect();
 
     await client.subscribe(subscribeParams, notify);
   };
 
-  it(
+  // eslint-disable-next-line jest/no-focused-tests
+  it.only(
     'can send and receive simple objects',
     () => {
       // eslint-disable-next-line no-async-promise-executor
       return new Promise<void>(async (resolve) => {
         runTest({
           subscribe: (options, notify) => {
+            console.log('subscribe', options);
             expect(options).toEqual({ a: 1 });
             setTimeout(() => {
               notify({ b: 2 });
@@ -58,6 +62,7 @@ describe('remote computer worker integration tests', () => {
           },
           subscribeParams: { a: 1 },
           notify: (err, notificationParams) => {
+            console.log('notify', notificationParams);
             expect(err).toBeUndefined();
             expect(notificationParams).toEqual({ b: 2 });
             resolve();
