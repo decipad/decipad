@@ -123,7 +123,7 @@ export const createWorkerClient = <
   const ctx: ClientWorkerContext = {
     rpc,
     finalizationRegistry: new FinalizationRegistry((valueId: string) => {
-      const newRefCount = (ctx.refCounter.get(valueId) || 0) - 1;
+      const newRefCount = (ctx.refCounter.get(valueId) ?? 0) - 1;
       if (newRefCount <= 0) {
         ctx.refCounter.delete(valueId);
         rpc.call('releaseValue', { valueId }, false);
