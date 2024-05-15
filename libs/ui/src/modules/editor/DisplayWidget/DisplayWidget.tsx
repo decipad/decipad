@@ -10,8 +10,7 @@ import { noop } from '@decipad/utils';
 import { CaretDown, CaretUp } from '../../../icons';
 import * as userIcons from '../../../icons/user-icons';
 import { cssVar, p14Regular, p24Medium } from '../../../primitives';
-import { ResultFormatting } from '../../../types';
-import { UserIconKey } from '@decipad/editor-types';
+import { DisplayElement, UserIconKey } from '@decipad/editor-types';
 import { AvailableSwatchColor } from '../../../utils';
 
 import {
@@ -78,7 +77,7 @@ interface DisplayWidgetDropdownProps {
   readonly openMenu: boolean;
   readonly onChangeOpen: (arg0: boolean) => void;
   readonly lineResult?: IdentifiedResult | IdentifiedError;
-  readonly formatting?: ResultFormatting;
+  readonly formatting?: DisplayElement['formatting'];
   readonly result?: string;
   readonly readOnly: boolean;
   readonly children: ReactNode;

@@ -203,13 +203,13 @@ export interface ExpressionElement extends BaseElement {
  */
 export interface DisplayElement extends BaseElement {
   type: typeof ELEMENT_DISPLAY;
-  /** blockId of the calculation/widget it is displaying */
   blockId: string;
-  /**
-    varName the last known variable name of the result, this is here
-    because calculating it is expensive, so we need to cache it.
-  */
+
+  // Last varname that display element knows about.
   varName?: string;
+
+  formatting: 'automatic' | 'precise' | 'financial' | 'scientific';
+
   children: [EmptyText];
 }
 

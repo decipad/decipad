@@ -1,10 +1,10 @@
+import { DisplayElement } from '@decipad/editor-types';
 import { DeciNumberRep } from '@decipad/format';
-import { ResultFormatting } from '../types';
 import { useCallback, useMemo } from 'react';
 
 export const useFormattedResultString = (
   value: DeciNumberRep,
-  formatting: ResultFormatting
+  formatting: DisplayElement['formatting']
 ) => {
   const unit = useMemo(
     () => value.partsOf.find((part) => part.type === 'unit')?.value || '',

@@ -3,7 +3,6 @@ import {
   DraggableBlock,
   useDragAndDropGetAxis,
   useDragAndDropOnDrop,
-  useUnnamedResults,
 } from '@decipad/editor-components';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import type {
@@ -28,9 +27,8 @@ import {
 } from '@decipad/react-contexts';
 import type { SelectItems, AvailableSwatchColor } from '@decipad/ui';
 import { DisplayWidget, VariableEditor } from '@decipad/ui';
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { Number } from 'libs/ui/src/icons';
-import type { ResultFormatting } from 'libs/ui/src/types';
 
 const displayDebounceNamesDefinedMs = 500;
 
@@ -121,24 +119,6 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     .filter((n): n is SelectItems => n !== undefined)
     .map((name) => ({ ...name, icon: <Number /> }));
 
-  // Decilang codelines do not need to have a name defining them.
-  // But we still want to add them.
-  const unnamedResults = useUnnamedResults();
-
-  const allResults = useMemo(
-    (): SelectItems[] => [
-      ...namesDefined,
-      ...unnamedResults.map((r, i) => ({
-        index: i + namesDefined.length,
-        item: r.sourceCode,
-        blockId: r.blockId,
-        group: 'Calculations',
-        icon: <Number />,
-      })),
-    ],
-    [namesDefined, unnamedResults]
-  );
-
   const isHorizontal = isDragAndDropHorizontal(false, editor, path);
   const getAxis = useDragAndDropGetAxis({ isHorizontal });
   const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
@@ -148,7 +128,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   // need to store a bit more information about it.
   const changeResult = useCallback(
     (blockId: string) => {
-      const newRes = allResults.find((i) => i.blockId === blockId);
+      const newRes = namesDefined.find((i) => i.blockId === blockId);
       changeVarName(newRes?.item || '');
       changeBlockId(blockId);
       setOpenMenu(false);
@@ -170,7 +150,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         },
       });
     },
-    [changeBlockId, changeVarName, allResults, readOnly, userEvents]
+    [namesDefined, changeVarName, changeBlockId, userEvents, readOnly]
   );
 
   const onExecute = useCallback(
@@ -183,11 +163,11 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   // When the component is mounted, and the result has not yet been loaded,
   // we set the result name and value, this only happens once.
   useEffect(() => {
-    if (allResults.length > 0 && !loaded) {
+    if (namesDefined.length > 0 && !loaded) {
       changeResult(element.blockId);
       setLoaded(true);
     }
-  }, [changeResult, element.blockId, allResults.length, loaded]);
+  }, [changeResult, element.blockId, namesDefined.length, loaded]);
 
   const { color: defaultColor } = useEditorStylesContext();
   const { color = defaultColor } = element;
@@ -206,14 +186,14 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           readOnly={readOnly}
           color={color as AvailableSwatchColor}
           lineResult={res}
-          formatting={element.formatting as ResultFormatting}
+          formatting={element.formatting}
         >
           <DisplayWidget
             openMenu={openMenu}
             onChangeOpen={setOpenMenu}
             onExecute={onExecute}
-            allResults={allResults}
-            formatting={element.formatting as ResultFormatting}
+            allResults={namesDefined}
+            formatting={element.formatting}
             lineResult={res}
             result={element.varName}
             readOnly={readOnly}
