@@ -8,7 +8,7 @@ import type {
 import { formatUnit } from '@decipad/format';
 import { commonCurrencies } from '@decipad/language-units';
 import { N, ONE } from '@decipad/number';
-import { useComputer, useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { Unit, UnitOfMeasure, currencyUnits } from '@decipad/remote-computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -131,12 +131,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
     () => onChangeOpen?.(true),
     [onChangeOpen]
   );
-  const {
-    workspaceInfo: { queryCount, quotaLimit },
-  } = useCurrentWorkspaceStore();
-  const shouldDisableAI = useMemo(() => {
-    return !!quotaLimit && !!queryCount && queryCount >= quotaLimit;
-  }, [quotaLimit, queryCount]);
+
   return (
     <div contentEditable={false} css={tableColumnMenuStyles}>
       {open ? (
@@ -380,8 +375,9 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                 key="populate-column"
                 icon={<Sparkles />}
                 onSelect={onPopulateColumn}
-                disabled={shouldDisableAI}
+                disabled={false}
               >
+                {/* TODO: RESOURCE USAGE. Check this from above? */}
                 Populate with AI
               </MenuItem>
               <MenuItem

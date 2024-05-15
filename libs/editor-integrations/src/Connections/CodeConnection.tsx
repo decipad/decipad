@@ -201,7 +201,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
   const { setCode, code, showAi, toggleShowAi, onReset } =
     useCodeConnectionStore();
 
-  const { onExecute, info } = useContext(ExecutionContext);
+  const { info, onExecute } = useContext(ExecutionContext);
   const [log, setLog] = useState<TExecution<boolean>[]>([]);
 
   const { workspaceInfo } = useCurrentWorkspaceStore();

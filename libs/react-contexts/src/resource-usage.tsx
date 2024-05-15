@@ -2,16 +2,28 @@ import type { AiUsage } from '@decipad/interfaces';
 import type { FC, ReactNode } from 'react';
 import { createContext, useCallback, useContext, useState } from 'react';
 
-type ResourceUsage = AiUsage & { queries: number; queriesQuotaLimit: number };
+type ResourceUsage = AiUsage & {
+  // TODO: These should be behind a record, one for AI one for this.
+  queries: number;
+  queriesQuotaLimit: number;
+  hasReachedQueryLimit: boolean;
+  isNearQueryLimit: boolean;
+};
 
-type AiUsageActions = ResourceUsage & {
+type ResourceUsageActions = ResourceUsage & {
   updateUsage: (usage: Partial<ResourceUsage>) => void;
+  incrementQueryUsage: () => void;
+
   increaseQuotaLimit: (quotaLimit: number) => void;
 };
 
-const ResourceUsageContext = createContext<AiUsageActions>({
+const NEAR_THRESHHOLD = 0.75;
+
+const ResourceUsageContext = createContext<ResourceUsageActions>({
   queries: 0,
   queriesQuotaLimit: 0,
+  hasReachedQueryLimit: false,
+  isNearQueryLimit: false,
 
   promptTokensUsed: 0,
   completionTokensUsed: 0,
@@ -19,6 +31,7 @@ const ResourceUsageContext = createContext<AiUsageActions>({
   hasReachedLimit: false,
   updateUsage: () => {},
   increaseQuotaLimit: () => {},
+  incrementQueryUsage: () => {},
 });
 
 export const ResourceUsageProvider: FC<{ children: ReactNode }> = ({
@@ -27,6 +40,8 @@ export const ResourceUsageProvider: FC<{ children: ReactNode }> = ({
   const [resourceUsage, setResourceUsage] = useState<ResourceUsage>({
     queries: 0,
     queriesQuotaLimit: 0,
+    hasReachedQueryLimit: false,
+    isNearQueryLimit: false,
 
     promptTokensUsed: 0,
     completionTokensUsed: 0,
@@ -34,19 +49,43 @@ export const ResourceUsageProvider: FC<{ children: ReactNode }> = ({
     hasReachedLimit: false,
   });
 
-  const updateUsage = useCallback<AiUsageActions['updateUsage']>((usage) => {
-    setResourceUsage((currentUsage) => ({ ...currentUsage, ...usage }));
-  }, []);
-
-  const increaseQuotaLimit = useCallback<AiUsageActions['increaseQuotaLimit']>(
-    (limit) => {
-      setResourceUsage((currentUsage) => ({
-        ...currentUsage,
-        quotaLimit: currentUsage.tokensQuotaLimit ?? 0 + limit,
-      }));
+  /**
+   * @deprecated
+   *
+   * too low level
+   */
+  const updateUsage = useCallback<ResourceUsageActions['updateUsage']>(
+    (usage) => {
+      setResourceUsage((currentUsage) => ({ ...currentUsage, ...usage }));
     },
     []
   );
+
+  const increaseQuotaLimit = useCallback<
+    ResourceUsageActions['increaseQuotaLimit']
+  >((limit) => {
+    setResourceUsage((currentUsage) => ({
+      ...currentUsage,
+      quotaLimit: currentUsage.tokensQuotaLimit ?? 0 + limit,
+    }));
+  }, []);
+
+  const incrementQueryUsage = useCallback<
+    ResourceUsageActions['incrementQueryUsage']
+  >(() => {
+    setResourceUsage((currentUsage) => {
+      const updatedUsage = { ...currentUsage };
+
+      updatedUsage.queries++;
+      updatedUsage.hasReachedQueryLimit =
+        updatedUsage.queries >= updatedUsage.queriesQuotaLimit;
+
+      updatedUsage.isNearQueryLimit =
+        updatedUsage.queries / updatedUsage.queriesQuotaLimit > NEAR_THRESHHOLD;
+
+      return updatedUsage;
+    });
+  }, []);
 
   return (
     <ResourceUsageContext.Provider
@@ -54,6 +93,7 @@ export const ResourceUsageProvider: FC<{ children: ReactNode }> = ({
         ...resourceUsage,
         updateUsage,
         increaseQuotaLimit,
+        incrementQueryUsage,
       }}
     >
       {children}

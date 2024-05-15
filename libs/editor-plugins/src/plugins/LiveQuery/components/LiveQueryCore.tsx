@@ -86,9 +86,9 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   );
 
   const [, setVersion] = useState(0);
-  const { workspaceInfo, setCurrentWorkspaceInfo, isQuotaLimitBeingReached } =
+  const { workspaceInfo, isQuotaLimitBeingReached } =
     useCurrentWorkspaceStore();
-  const { quotaLimit, queryCount } = workspaceInfo;
+
   const [, updateQueryExecCount] = useIncrementQueryCountMutation();
   const [maxQueryExecution, setMaxQueryExecution] = useState(false);
 
@@ -97,12 +97,6 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
       id: workspaceInfo.id || '',
     });
   }, [workspaceInfo.id, updateQueryExecCount]);
-
-  useEffect(() => {
-    if (quotaLimit && queryCount) {
-      setMaxQueryExecution(quotaLimit <= queryCount);
-    }
-  }, [queryCount, quotaLimit]);
 
   useEffect(() => {
     const { error, result } = liveQuery;
@@ -150,11 +144,6 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
 
     if (newExecutedQueryData) {
       runQuery();
-      setCurrentWorkspaceInfo({
-        ...workspaceInfo,
-        queryCount: newExecutedQueryData.queryCount,
-        quotaLimit: newExecutedQueryData.quotaLimit,
-      });
     } else if (limitExceededError) {
       setMaxQueryExecution(true);
     }
@@ -180,7 +169,7 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
             maxQueryExecution={maxQueryExecution}
             showQueryQuotaLimit={isQuotaLimitBeingReached}
             featureCustomText="Unlock this feature"
-          ></UpgradePlanWarningTooltip>
+          />
         </Tooltip>
       ) : (
         runQueryButton
