@@ -925,7 +925,7 @@ const authMagiclinkFirst: EmailGenerator<{ url: string }> = ({ url }) => ({
                                               <a
                                                 class="h2b-button"
                                                 target="_blank"
-                                                href="${url}"
+                                                href="https://savvycal.com/dscape/decipad?return_to=https%3A%2F%2Fsavvycal.com%2Fdscape"
                                                 style="
                                                   color: #161f2c;
                                                   text-decoration: none;
