@@ -241,6 +241,7 @@ export const createWorkerWorker = <
     }
   );
 
+  // This is called by the client to garbage-collect a value
   rpc.expose('releaseValue', ({ valueId }: { valueId: string }) => {
     remoteValueStore.delete(valueId);
   });
@@ -273,7 +274,6 @@ export const createWorkerWorker = <
   rpc.expose(
     'unsubscribe',
     ({ subscriptionId }: { subscriptionId: string }) => {
-      console.log('worker . unsubscribe', subscriptionId);
       const unsubscribe = subscriptions.get(subscriptionId);
       if (unsubscribe) {
         unsubscribe();
