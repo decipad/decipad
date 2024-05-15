@@ -21,7 +21,7 @@ await build({
   bundle: true,
   outfile: '../../libs/live-connect/src/LiveConnect.worker.bundle.js',
   treeShaking: true,
-  minify: false,
+  minify: true,
   metafile: true,
   format: 'esm',
   logLevel: 'info',
