@@ -16,13 +16,15 @@ export class MockWorker implements Worker {
       console.log('MockWorker: received message', message);
       const eventListeners = this.eventListeners.get('message');
       if (eventListeners?.length) {
-        const event: MessageEvent = new MessageEvent('message', {
-          data: message,
-          origin: '*',
-        });
-        eventListeners.forEach((listener) => {
-          console.log('MockWorker: calling listener', event);
-          (listener as (ev: unknown) => void)(event);
+        setTimeout(() => {
+          eventListeners.forEach((listener) => {
+            const event = {
+              data: message,
+              origin: '*',
+            };
+            console.log('MockWorker: calling listener', event);
+            (listener as (ev: unknown) => void)(event);
+          }, 0);
         });
       } else {
         throw new Error('No message event listeners');
