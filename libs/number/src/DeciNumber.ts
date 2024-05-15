@@ -238,8 +238,7 @@ export class DeciNumber {
     return Fraction.prototype.round.call(roundResult, 0).div(powPart);
   }
 
-  private internalPow(_b: DeciNumber): Fraction {
-    const b = N(_b);
+  private internalPow(b: DeciNumber): Fraction {
     let result: Fraction | undefined;
     if (b.compare(ZERO) < 0) {
       return this.internalPow(b.neg()).inverse();
