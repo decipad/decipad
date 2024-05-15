@@ -40,7 +40,11 @@ const createRPCWorker = (worker: Worker) => {
     },
     receiver: {
       readMessages: (cb) => {
-        worker.addEventListener('message', cb);
+        worker.addEventListener('message', (ev) => {
+          // eslint-disable-next-line no-console
+          console.log('received message from worker', ev.data);
+          cb(ev);
+        });
 
         return () => worker.removeEventListener('message', cb);
       },

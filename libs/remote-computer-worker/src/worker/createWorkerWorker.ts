@@ -41,7 +41,7 @@ const unknownRemoteValue: RemoteValue = {
 
 const initialBufferSize = 1024 * 10;
 const pageSize = 1024;
-const maxBufferSize = 1024 * 1024 * 10; // 10MB
+const maxBufferSize = 1024 * 1024 * 50; // 50MB
 
 export interface CreateWorkerWorkerOptions<
   TSubscriptionParams extends object,
