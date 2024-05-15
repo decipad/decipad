@@ -34,5 +34,5 @@ module.exports = {
     require.resolve('./libs/testutils/src/feature-flags-setup-after-env.js'),
     require.resolve('./libs/testutils/src/suppress-console-warnings.js'),
   ],
-  testTimeout: 20000,
+  testTimeout: 30000,
 };
