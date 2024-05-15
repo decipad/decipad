@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import type { SerializedType } from '@decipad/language-types';
+import { hydrateType, type SerializedType } from '@decipad/language-types';
 import { decodeString } from './decodeString';
 
 export const decodeType = (
@@ -11,7 +11,7 @@ export const decodeType = (
   // eslint-disable-next-line prefer-const
   [typeAsString, offset] = decodeString(buffer, offset);
   try {
-    return [JSON.parse(typeAsString) as SerializedType, offset];
+    return [hydrateType(JSON.parse(typeAsString) as SerializedType), offset];
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error('Error while parsing type: "%s"', typeAsString);
