@@ -1,3 +1,5 @@
+const hasSharedArrayBuffer = typeof SharedArrayBuffer !== 'undefined';
+
 export const decodeString = (
   buffer: DataView,
   _offset: number
@@ -7,7 +9,7 @@ export const decodeString = (
   offset += 1;
   let parent: SharedArrayBuffer | ArrayBuffer = buffer.buffer;
   let bytes: Uint8Array;
-  if (parent instanceof SharedArrayBuffer) {
+  if (hasSharedArrayBuffer && parent instanceof SharedArrayBuffer) {
     // copy the string in the shared array buffer of length length into a new ArrayBuffer
     // This is because the TextDecoder can only decode from an ArrayBuffer
     const oldParentBytes = new Uint8Array(parent, offset, length);

@@ -5,7 +5,7 @@ import { RPC } from '@mixer/postmessage-rpc';
 export class SharedRPC extends RPC {
   // RPC implementation that does not use `JSON.serialize`.
   // Instead, we post the data object directly and then let the worker figure it out.
-  // This is important so that we preserve the SharedArrayBuffers we might be embedding in the message.
+  // This is important so that we preserve the ArrayBuffers we might be embedding in the message.
 
   post(data: object): void {
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment

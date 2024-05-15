@@ -5,11 +5,11 @@ export const getRemoteValue = async (
   valueId: string,
   start = 0,
   end = Infinity
-): Promise<SharedArrayBuffer> => {
+): Promise<ArrayBuffer> => {
   const value = await ctx.rpc.call('getValue', { valueId, start, end });
-  if (!(value instanceof SharedArrayBuffer)) {
+  if (!(value instanceof ArrayBuffer)) {
     throw new TypeError(
-      'Expected SharedArrayBuffer as remote `getValue()` return type'
+      'Expected ArrayBuffer as remote `getValue()` return type'
     );
   }
   return value;

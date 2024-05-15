@@ -60,8 +60,6 @@ export const handler = handle(async (event): Promise<HttpResponse> => {
       'Access-Control-Allow-Methods': 'HEAD, GET',
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Credentials': 'True',
-      'Cross-Origin-Opener-Policy': 'same-origin',
-      'Cross-Origin-Embedder-Policy': 'credentialless',
     },
   };
 });

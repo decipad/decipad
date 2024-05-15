@@ -26,7 +26,7 @@ describe('WriteSerializedColumn', () => {
     );
     const column = new WriteSerializedColumn(encoder, source);
     const buffer = new GrowableDataView(
-      new SharedArrayBuffer(2, { maxByteLength: 1000000000 })
+      new ArrayBuffer(2, { maxByteLength: 1000000000 })
     );
 
     const offset = await column.serialize(buffer);

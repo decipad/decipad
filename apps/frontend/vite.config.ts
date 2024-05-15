@@ -36,10 +36,6 @@ const serverOptions: UserConfig['server'] = {
     },
   },
   hmr: !isForTests,
-  headers: {
-    'cross-origin-opener-policy': 'same-origin',
-    'cross-origin-embedder-policy': 'credentialless',
-  },
 };
 
 const plugins = [

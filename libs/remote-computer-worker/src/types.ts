@@ -15,6 +15,6 @@ export type TSerializedNotificationParams<TMeta extends object> = Omit<
 > & {
   result?: {
     type: SerializedType;
-    value: SharedArrayBuffer;
+    value: ArrayBuffer;
   };
 };

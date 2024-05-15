@@ -212,7 +212,14 @@ const subscribe = async (
 };
 
 createWorkerWorker({
-  postMessage: self.postMessage.bind(self),
+  postMessage: (message) => {
+    try {
+      self.postMessage(message);
+    } catch (err) {
+      console.error('Error posting message', message);
+      throw err;
+    }
+  },
   readMessages: (cb) => {
     self.addEventListener('message', cb);
     return () => self.removeEventListener('message', cb);

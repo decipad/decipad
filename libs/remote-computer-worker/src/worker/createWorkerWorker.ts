@@ -22,7 +22,7 @@ export interface RemoteValueReference {
 
 export interface InlineValueReference {
   type: 'inline-value-ref';
-  serialized: SharedArrayBuffer;
+  serialized: ArrayBuffer;
 }
 
 export interface RemoteValue {
@@ -68,7 +68,7 @@ export const createWorkerWorker = <
   const serializeTable = async (
     type: Result.Result['type'],
     value: Result.Result['value']
-  ): Promise<SharedArrayBuffer> => {
+  ): Promise<ArrayBuffer> => {
     if (type.kind !== 'table' && type.kind !== 'materialized-table') {
       throw new TypeError(`Expected table-like type and got ${type.kind}`);
     }
@@ -78,7 +78,7 @@ export const createWorkerWorker = <
     }
 
     const targetBuffer = new Value.GrowableDataView(
-      new SharedArrayBuffer(initialBufferSize, {
+      new ArrayBuffer(initialBufferSize, {
         maxByteLength: maxBufferSize,
       }),
       { pageSize }
@@ -145,9 +145,9 @@ export const createWorkerWorker = <
 
   const serializeRemoteValue = async (
     result: Result.Result
-  ): Promise<SharedArrayBuffer> => {
+  ): Promise<ArrayBuffer> => {
     const targetBuffer = new Value.GrowableDataView(
-      new SharedArrayBuffer(initialBufferSize, {
+      new ArrayBuffer(initialBufferSize, {
         maxByteLength: maxBufferSize,
       }),
       { pageSize }
@@ -166,7 +166,7 @@ export const createWorkerWorker = <
     value: Result.Result['value'],
     start: number,
     end: number
-  ): Promise<SharedArrayBuffer> => {
+  ): Promise<ArrayBuffer> => {
     if (type.kind !== 'column' && type.kind !== 'materialized-column') {
       throw new TypeError(`Expected column-like type and got ${type.kind}`);
     }
@@ -180,7 +180,7 @@ export const createWorkerWorker = <
       colValue
     );
     const targetBuffer = new Value.GrowableDataView(
-      new SharedArrayBuffer(initialBufferSize, {
+      new ArrayBuffer(initialBufferSize, {
         maxByteLength: maxBufferSize,
       }),
       { pageSize }
@@ -226,7 +226,7 @@ export const createWorkerWorker = <
       valueId: string;
       start: number;
       end: number;
-    }): Promise<SharedArrayBuffer> => {
+    }): Promise<ArrayBuffer> => {
       const value = remoteValueStore.get(valueId) ?? unknownRemoteValue;
       if (
         value.type.kind === 'column' ||
