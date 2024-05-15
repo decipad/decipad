@@ -889,7 +889,7 @@ const authMagiclinkFirst: EmailGenerator<{ url: string }> = ({ url }) => ({
                                                   margin-left: 0px;
                                                 "
                                               >
-                                                Book a 20 min onboarding call with
+                                                Book a 30 min onboarding call with
                                                 our co-founder Nuno to learn how
                                                 to make the most out of Decipad
                                                 and start exploring on your own.
