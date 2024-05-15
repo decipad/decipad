@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import { noop } from '@decipad/utils';
+import { noop, timeout } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import type { Result } from '@decipad/language-types';
 import { createMockWorkerPair } from './createMockWorkerPair';
@@ -36,6 +36,7 @@ describe('remote computer worker integration tests', () => {
     });
 
     const client = createWorkerClient(w2);
+    await timeout(100);
     connect();
 
     await client.subscribe(subscribeParams, notify);
