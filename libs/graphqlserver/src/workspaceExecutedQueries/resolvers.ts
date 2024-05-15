@@ -15,6 +15,9 @@ function workspaceExecutedQueryRecordToGraphql(
   return record as WorkspaceExecutedQuery;
 }
 
+/**
+ * @deprecated in favour of the 'resource-usage'.
+ */
 const resolvers: Resolvers = {
   Workspace: {
     async workspaceExecutedQuery(workspace) {
@@ -25,7 +28,7 @@ const resolvers: Resolvers = {
   },
 
   Mutation: {
-    incrementQueryCount: async (_, { id }, context) => {
+    async incrementQueryCount(_, { id }, context) {
       return incrementQueryCount(context.event, id);
     },
   },

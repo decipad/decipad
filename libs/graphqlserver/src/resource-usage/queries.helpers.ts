@@ -15,7 +15,6 @@ export type FrontendResourceUsageRecord = ResourceUsageRecord & {
 //
 // TODO: Frontend doesnt need raw UsageRecords, nor does it need individual tokens.
 //
-
 export const getAiUsage = async (
   consumer: ResourceConsumer,
   consumerId: string
@@ -50,6 +49,20 @@ export const getStorageUsage = async (
       id: `storage-${workspaceId}`,
       consumption: usage,
       resourceType: 'storage',
+    },
+  ];
+};
+
+export const getQueryUsage = async (
+  workspaceId: string
+): Promise<Array<FrontendResourceUsageRecord>> => {
+  const usage = await resourceusage.queries.getUsage(workspaceId);
+
+  return [
+    {
+      id: `queries-${workspaceId}`,
+      consumption: usage,
+      resourceType: 'queries',
     },
   ];
 };

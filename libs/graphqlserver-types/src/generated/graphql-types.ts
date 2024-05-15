@@ -846,6 +846,7 @@ export type ResourceAccess = {
 
 export type ResourceTypes =
   | 'openai'
+  | 'queries'
   | 'storage';
 
 export type ResourceUsage = {

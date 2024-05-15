@@ -1,5 +1,6 @@
 import {
   getAiUsage,
+  getQueryUsage,
   getStorageUsage,
   updateExtraAiAllowance,
 } from './queries.helpers';
@@ -39,6 +40,7 @@ const resolvers: Resolvers = {
       const usages = await Promise.all([
         getAiUsage('workspaces', workspace.id),
         getStorageUsage(workspace.id),
+        getQueryUsage(workspace.id),
       ]);
 
       return usages.flat();

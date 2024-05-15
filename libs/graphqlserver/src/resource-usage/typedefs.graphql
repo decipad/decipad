@@ -1,6 +1,7 @@
 enum ResourceTypes {
   openai
   storage
+  queries
 }
 
 type ResourceUsage {
