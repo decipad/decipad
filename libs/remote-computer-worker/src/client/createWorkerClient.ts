@@ -142,18 +142,13 @@ export const createWorkerClient = <
   >('notify', async ({ error, subscriptionId, ...restParams }) => {
     const listener = listeners.get(subscriptionId);
     if (listener) {
-      try {
-        listener(
-          (error != null && new Error(error)) || undefined,
-          await deserializeNotification(
-            ctx,
-            restParams as TSerializedNotificationParams<TMeta>
-          )
-        );
-      } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error('Error caught while notifying subscriber', err);
-      }
+      listener(
+        (error != null && new Error(error)) || undefined,
+        await deserializeNotification(
+          ctx,
+          restParams as TSerializedNotificationParams<TMeta>
+        )
+      );
     }
   });
 
