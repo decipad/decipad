@@ -70,6 +70,7 @@ const importFromUnknownResponse = async (
         sourceUrl: url?.toString(),
       },
       result: unnestOneColumnOneCellIfNecessary(result),
+      rawResult,
       loading: false,
     },
   ];
