@@ -1,18 +1,6 @@
 import type { Observable } from 'rxjs';
 /* eslint-disable no-console */
 
-// interface MockWorkerOptions<
-//   TSubscriptionParams extends object,
-//   TNotificationParams extends object
-// > {
-//   subscribe: (
-//     params: TSubscriptionParams,
-//     listener: (notificationParams: TNotificationParams) => unknown
-//   ) => TUnsubscribe;
-// }
-
-let nextId = 0;
-
 export class MockWorker implements Worker {
   private eventListeners = new Map<string, Array<unknown>>();
 
@@ -21,8 +9,6 @@ export class MockWorker implements Worker {
   onmessage = null;
   onmessageerror = null;
   onerror = null;
-
-  id = ++nextId;
 
   constructor(send: (message: unknown) => void, receive: Observable<unknown>) {
     this.send = send;
