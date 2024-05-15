@@ -126,7 +126,7 @@ export const createWorkerClient = <
       const newRefCount = (ctx.refCounter.get(valueId) || 0) - 1;
       if (newRefCount <= 0) {
         ctx.refCounter.delete(valueId);
-        rpc.call('releaseValue', { valueId });
+        rpc.call('releaseValue', { valueId }, false);
       } else {
         ctx.refCounter.set(valueId, newRefCount);
       }
