@@ -225,10 +225,13 @@ export const IntegrationBlock: PlateComponent = ({
   };
 
   const track = useClientEvents();
-  const { hasReachedQueryLimit } = useResourceUsage();
+  const { hasReachedQueryLimit, incrementQueryUsageWithBackend } =
+    useResourceUsage();
 
   const handleClick = async () => {
     if (hasReachedQueryLimit) return;
+
+    incrementQueryUsageWithBackend();
 
     setAnimated(true);
     setTimeout(() => {

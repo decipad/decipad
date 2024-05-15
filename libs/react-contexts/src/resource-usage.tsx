@@ -1,3 +1,4 @@
+import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 import type { AiUsage } from '@decipad/interfaces';
 import type { FC, ReactNode } from 'react';
 import { createContext, useCallback, useContext, useState } from 'react';
@@ -13,6 +14,7 @@ type ResourceUsage = AiUsage & {
 type ResourceUsageActions = ResourceUsage & {
   updateUsage: (usage: Partial<ResourceUsage>) => void;
   incrementQueryUsage: () => void;
+  incrementQueryUsageWithBackend: () => void;
 
   increaseQuotaLimit: (quotaLimit: number) => void;
 };
@@ -29,14 +31,17 @@ const ResourceUsageContext = createContext<ResourceUsageActions>({
   completionTokensUsed: 0,
   tokensQuotaLimit: 0,
   hasReachedLimit: false,
+
   updateUsage: () => {},
   increaseQuotaLimit: () => {},
   incrementQueryUsage: () => {},
+  incrementQueryUsageWithBackend: () => {},
 });
 
-export const ResourceUsageProvider: FC<{ children: ReactNode }> = ({
-  children,
-}) => {
+export const ResourceUsageProvider: FC<{
+  children: ReactNode;
+  workspaceId: string;
+}> = ({ children, workspaceId }) => {
   const [resourceUsage, setResourceUsage] = useState<ResourceUsage>({
     queries: 0,
     queriesQuotaLimit: 0,
@@ -48,6 +53,8 @@ export const ResourceUsageProvider: FC<{ children: ReactNode }> = ({
     tokensQuotaLimit: 0,
     hasReachedLimit: false,
   });
+
+  const [, incrementBackendQueryCount] = useIncrementQueryCountMutation();
 
   /**
    * @deprecated
@@ -87,6 +94,13 @@ export const ResourceUsageProvider: FC<{ children: ReactNode }> = ({
     });
   }, []);
 
+  const incrementQueryUsageWithBackend = useCallback<
+    ResourceUsageActions['incrementQueryUsageWithBackend']
+  >(() => {
+    incrementQueryUsage();
+    incrementBackendQueryCount({ id: workspaceId });
+  }, [incrementBackendQueryCount, incrementQueryUsage, workspaceId]);
+
   return (
     <ResourceUsageContext.Provider
       value={{
@@ -94,6 +108,7 @@ export const ResourceUsageProvider: FC<{ children: ReactNode }> = ({
         updateUsage,
         increaseQuotaLimit,
         incrementQueryUsage,
+        incrementQueryUsageWithBackend,
       }}
     >
       {children}
