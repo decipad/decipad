@@ -79,6 +79,7 @@ const recursiveDeserializeRemoteValue = async (
       [valueId, offset] = decodeString(buffer, offset);
       const value = await streamingValue(ctx, type, valueId, decoders);
       ctx.finalizationRegistry.register(value, valueId);
+      ctx.refCounter.set(valueId, (ctx.refCounter.get(valueId) || 0) + 1);
       return [value, offset];
     }
   }
@@ -122,8 +123,15 @@ export const createWorkerClient = <
   const ctx: ClientWorkerContext = {
     rpc,
     finalizationRegistry: new FinalizationRegistry((valueId: string) => {
-      rpc.call('releaseValue', { valueId });
+      const newRefCount = (ctx.refCounter.get(valueId) || 0) - 1;
+      if (newRefCount <= 0) {
+        ctx.refCounter.delete(valueId);
+        rpc.call('releaseValue', { valueId });
+      } else {
+        ctx.refCounter.set(valueId, newRefCount);
+      }
     }),
+    refCounter: new Map(),
   };
 
   rpc.expose<

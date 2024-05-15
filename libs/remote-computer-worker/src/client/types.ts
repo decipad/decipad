@@ -10,6 +10,7 @@ import type { RecursiveDecoder } from './valueDecoder';
 export interface ClientWorkerContext {
   rpc: SharedRPC;
   finalizationRegistry: FinalizationRegistry<string>;
+  refCounter: Map<string, number>;
 }
 
 export type StreamingValue = (
