@@ -16,6 +16,7 @@ import {
   useIntegrationScreenFactory,
   useResetState,
 } from '../hooks';
+import { UpgradeWarningBlock } from '../common';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
@@ -75,7 +76,13 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
             incrementQueryUsageWithBackend(workspaceId);
           }}
           disableRunButton={info.status === 'run' || hasReachedQueryLimit}
-          infoPanel={null}
+          infoPanel={
+            <UpgradeWarningBlock
+              type="queries"
+              variant="block"
+              workspaceId={workspaceId}
+            />
+          }
           onContinue={next}
           setOpen={changeOpen}
           isEditing={!!existingIntegration}

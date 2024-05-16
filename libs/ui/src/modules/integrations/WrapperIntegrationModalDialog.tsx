@@ -184,7 +184,7 @@ export const WrapperIntegrationModalDialog: FC<
         </div>
       </div>
       <div css={allChildrenStyles(tabStage)}>{children}</div>
-      {infoPanel}
+      <section>{infoPanel}</section>
       {showTabs && (
         <div css={bottomBarStyles}>
           {isEditing ? (
@@ -274,6 +274,10 @@ const intWrapperStyles = css({
 
   backgroundColor: cssVar('backgroundMain'),
   [mobileQuery]: { width: smallestMobile.landscape.width },
+
+  section: {
+    width: '100%',
+  },
 });
 
 const titleWrapperStyles = css(p15Medium, {
