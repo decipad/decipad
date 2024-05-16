@@ -1,6 +1,6 @@
 import {
   DraggableBlock,
-  UpgradeWarningTooltip,
+  UpgradeWarningBlock,
   insertDataViewBelow,
   insertPlotBelow,
 } from '@decipad/editor-components';
@@ -281,10 +281,11 @@ export const IntegrationBlock: PlateComponent = ({
               ),
               onClick: handleClick,
               tooltip: (
-                <UpgradeWarningTooltip
+                <UpgradeWarningBlock
                   type="queries"
                   variant="tooltip"
                   fallback="Refresh Data"
+                  featureText="Unlock Refresh Data"
                 />
               ),
               visible: !readOnly,

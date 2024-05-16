@@ -13,15 +13,11 @@ const AssistantChat: FC<SidebarComponentProps> = ({
     docsync,
   });
 
-  const quotaLimitFromPlan =
-    actions.notebook?.workspace?.workspaceSubscription?.credits ?? 0;
-
   return (
     <EditorAssistantChat
       notebookId={notebookId}
       workspaceId={actions.notebook?.workspace?.id ?? ''}
       editor={editor}
-      limitPerPlan={quotaLimitFromPlan}
     />
   );
 };

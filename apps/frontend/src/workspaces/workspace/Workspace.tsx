@@ -10,10 +10,6 @@ import {
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
 } from '@decipad/graphql-client';
-import {
-  useResourceUsage,
-  useCurrentWorkspaceStore,
-} from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
@@ -33,7 +29,7 @@ import {
 import { useIntercom } from '@decipad/react-utils';
 import { signOut, useSession } from 'next-auth/react';
 import type { FC } from 'react';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
   Outlet,
   Route,
@@ -53,14 +49,12 @@ import {
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
 import { initNewDocument } from '@decipad/docsync';
-import { getDefined } from '@decipad/utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { NotebookList } from './NotebookList';
 import { useInitializeResourceUsage } from '../../hooks';
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
-  const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
 
   const showFeedback = useCallback(() => {
     show();
@@ -269,7 +263,6 @@ const Workspace: FC = () => {
                     name={currentWorkspace.name}
                     isPremium={!!currentWorkspace.isPremium}
                     planName={currentSubscriptionPlan?.title ?? ''}
-                    creditsPlan={currentSubscriptionPlan?.credits ?? 0}
                     membersCount={currentWorkspace.membersCount ?? 1}
                     onCreateNotebook={handleCreateNotebook}
                     membersHref={currentWorkspaceRoute.members({}).$}
