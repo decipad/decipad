@@ -5,8 +5,8 @@ export const decodeString = (
   _offset: number
 ): [string, number] => {
   let offset = _offset;
-  const length = buffer.getUint8(offset);
-  offset += 1;
+  const length = buffer.getUint32(offset);
+  offset += 4;
   let parent: SharedArrayBuffer | ArrayBuffer = buffer.buffer;
   let bytes: Uint8Array;
   if (hasSharedArrayBuffer && parent instanceof SharedArrayBuffer) {

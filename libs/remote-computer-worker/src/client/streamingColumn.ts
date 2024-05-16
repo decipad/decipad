@@ -17,8 +17,8 @@ const recursiveDecoderToReadSerializedColumnDecoder =
     type: SerializedType,
     decoders: Record<SerializedType['kind'], RecursiveDecoder>
   ): ReadSerializedColumnDecoder =>
-  async (buffer) =>
-    decoder(type, buffer, 0, decoders);
+  async (buffer, offset) =>
+    decoder(type, buffer, offset, decoders);
 
 export const streamingColumn = (
   ctx: ClientWorkerContext,
@@ -34,7 +34,7 @@ export const streamingColumn = (
     const column = new Value.ReadSerializedColumn(
       cellType,
       recursiveDecoderToReadSerializedColumnDecoder(decode, type, decoders),
-      value,
+      new DataView(value),
       []
     );
     yield* getResultGenerator(await column.getData())();

@@ -5,8 +5,8 @@ import { getResultGenerator } from '../utils/getResultGenerator';
 import { N } from '@decipad/number';
 
 describe('SerializedColumn', () => {
-  const decoder: ReadSerializedColumnDecoder<bigint> = (buffer) => [
-    buffer.getBigInt64(0),
+  const decoder: ReadSerializedColumnDecoder<bigint> = (buffer, offset) => [
+    buffer.getBigInt64(offset),
     8,
   ];
 
@@ -20,7 +20,7 @@ describe('SerializedColumn', () => {
     const column = new ReadSerializedColumn(
       { kind: 'number' },
       decoder,
-      underlyingBuffer,
+      buffer,
       []
     );
 
@@ -46,7 +46,7 @@ describe('SerializedColumn', () => {
     const column = new ReadSerializedColumn(
       { kind: 'number' },
       decoder,
-      underlyingBuffer,
+      buffer,
       []
     );
 

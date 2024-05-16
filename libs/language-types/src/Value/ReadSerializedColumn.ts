@@ -20,22 +20,23 @@ import { getResultGenerator } from '../utils/getResultGenerator';
 import type { PromiseOrType } from '@decipad/utils';
 
 export type ReadSerializedColumnDecoder<T extends OneResult = OneResult> = (
-  buffer: DataView
-) => PromiseOrType<[T, number]>; // returns the decoded value and the number of bytes read
+  buffer: DataView,
+  offset: number
+) => PromiseOrType<[T, number]>; // returns the decoded value and the next offset
 
 export class ReadSerializedColumn<T extends OneResult>
   implements ColumnLikeValue
 {
   private typedResultToValue: Promise<(result: OneResult) => Value>;
   private decode: ReadSerializedColumnDecoder<T>;
-  private buffer: ArrayBuffer | SharedArrayBuffer;
+  private buffer: DataView;
   private _dimensions: Dimension[];
   private _allData: T[] | undefined;
 
   constructor(
     type: SerializedType,
     decode: ReadSerializedColumnDecoder<T>,
-    buffer: ArrayBuffer | SharedArrayBuffer,
+    buffer: DataView,
     dimensions: Dimension[]
   ) {
     this.typedResultToValue = typedResultToValue(deserializeType(type));
@@ -59,8 +60,8 @@ export class ReadSerializedColumn<T extends OneResult>
         let offset = 0;
         while (offset < buffer.byteLength) {
           // eslint-disable-next-line no-await-in-loop
-          const [value, bytesRead] = await decode(new DataView(buffer, offset));
-          offset += bytesRead;
+          const [value, bytesRead] = await decode(buffer, offset);
+          offset = bytesRead;
           yield value;
         }
       })(),
