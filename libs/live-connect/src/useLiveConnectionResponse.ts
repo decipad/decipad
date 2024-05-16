@@ -7,10 +7,10 @@ import type {
 } from '@decipad/editor-types';
 import { formatError } from '@decipad/format';
 import type { ImportResult } from '@decipad/import';
+import { hydrateType } from '@decipad/remote-computer';
 import type { Unsubscribe } from './types';
 import { useLiveConnectionWorker } from './useLiveConnectionWorker';
 import { isFatalError } from './utils/isFatalError';
-import { hydrateType } from '@decipad/language-types';
 
 export interface LiveConnectionResponseResult {
   error?: Error;

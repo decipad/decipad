@@ -44,7 +44,7 @@ export class GrowableDataView<TBuffer extends SharedArrayBuffer | ArrayBuffer>
           );
         }
         this.buf.grow(this.buf.byteLength + this.options.pageSize);
-      } else {
+      } else if (this.buf instanceof ArrayBuffer) {
         if (!this.buf.resizable) {
           throw new Error(
             "You have an outdated browser, please update. If you're using Firefox, please use another browser"
