@@ -1,5 +1,6 @@
 import {
   DraggableBlock,
+  UpgradeWarningTooltip,
   insertDataViewBelow,
   insertPlotBelow,
 } from '@decipad/editor-components';
@@ -46,7 +47,6 @@ import { SQLIntegration } from './SQLIntegration';
 import { useClientEvents } from '@decipad/client-events';
 import { GoogleSheetIntegration } from './GoogleSheetIntegration';
 import { pushResultToComputer } from '@decipad/live-connect';
-import { UpgradeWarningTooltip } from '../common';
 
 function getIntegrationComponent(
   element: IntegrationTypes.IntegrationBlock
@@ -282,7 +282,11 @@ export const IntegrationBlock: PlateComponent = ({
               ),
               onClick: handleClick,
               tooltip: (
-                <UpgradeWarningTooltip type="queries" fallback="Refresh Data" />
+                <UpgradeWarningTooltip
+                  type="queries"
+                  variant="tooltip"
+                  fallback="Refresh Data"
+                />
               ),
               visible: !readOnly,
               disabled: hasReachedQueryLimit,

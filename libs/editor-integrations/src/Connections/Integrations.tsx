@@ -16,7 +16,7 @@ import {
   useIntegrationScreenFactory,
   useResetState,
 } from '../hooks';
-import { UpgradeWarningBlock } from '../common';
+import { UpgradeWarningBlock } from '@decipad/editor-components';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
