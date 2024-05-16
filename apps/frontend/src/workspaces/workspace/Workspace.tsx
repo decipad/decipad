@@ -166,7 +166,6 @@ const Workspace: FC = () => {
   useInitializeResourceUsage(currentWorkspace);
 
   const { ai } = useResourceUsage();
-  console.log(ai);
 
   const pageInfo = useMemo(() => {
     if (isArchivePage) return 'archived';
