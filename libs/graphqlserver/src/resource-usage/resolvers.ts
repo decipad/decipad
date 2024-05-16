@@ -1,9 +1,4 @@
-import {
-  getAiUsage,
-  getQueryUsage,
-  getStorageUsage,
-  updateExtraAiAllowance,
-} from './queries.helpers';
+import { getResourceUsage, updateExtraAiAllowance } from './queries.helpers';
 import type { Resolvers } from '@decipad/graphqlserver-types';
 
 const resolvers: Resolvers = {
@@ -30,20 +25,13 @@ const resolvers: Resolvers = {
       );
     },
   },
-  User: {
-    async resourceUsages(user) {
-      return getAiUsage('users', user.id);
-    },
-  },
   Workspace: {
     async resourceUsages(workspace) {
-      const usages = await Promise.all([
-        getAiUsage('workspaces', workspace.id),
-        getStorageUsage(workspace.id),
-        getQueryUsage(workspace.id),
+      return Promise.all([
+        getResourceUsage('openai', workspace.id),
+        getResourceUsage('storage', workspace.id),
+        getResourceUsage('queries', workspace.id),
       ]);
-
-      return usages.flat();
     },
   },
 };
