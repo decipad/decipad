@@ -152,12 +152,14 @@ export const DataView: FC<DataViewProps> = ({
                   padding="skinny"
                   buttons={[
                     {
+                      experimentalTooltip: true,
+                      tooltip: 'Flip',
                       children: <Transpose />,
-                      tooltip: `Flip`,
                       onClick: () => onRotated(!rotate),
                       testId: 'formula',
                     },
                     {
+                      experimentalTooltip: true,
                       children: <Move />,
                       tooltip: `Drilldown`,
                       onClick: () =>

@@ -24,7 +24,6 @@ export const availableFlags = [
   'POPULATED_NEW_NOTEBOOK',
   'NOTION_CONNECTIONS',
   'ENABLE_COMMENTS',
-  'SILLY_NAMES',
   'GOOGLE_SHEET_INTEGRATION',
 ] as const;
 
