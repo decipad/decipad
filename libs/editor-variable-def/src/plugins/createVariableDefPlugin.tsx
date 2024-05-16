@@ -25,9 +25,11 @@ import { Dropdown } from '../components/Dropdown';
 import { createNormalizeCaptionPlugin } from './createNormalizeCaptionPlugin';
 import { createNormalizeExpressionPlugin } from './createNormalizeExpressionPlugin';
 import type { RemoteComputer } from '@decipad/remote-computer';
+import { createUpdateSuggestionPlugin } from './createUpdateSuggestionsPlugin';
 
 export const createVariableDefPlugin = (
-  computer: RemoteComputer
+  computer: RemoteComputer,
+  onUpdateSuggestion: (params: { blockId: string; value: string }) => void
 ): MyPlatePlugin => ({
   key: ELEMENT_VARIABLE_DEF,
   isElement: true,
@@ -68,6 +70,7 @@ export const createVariableDefPlugin = (
     createNormalizeVariableDefPlugin(),
     createNormalizeCaptionPlugin(computer)(),
     createNormalizeExpressionPlugin(),
+    createUpdateSuggestionPlugin(onUpdateSuggestion)(),
     // createEnterOnExpressionPlugin(),
     {
       key: ELEMENT_CAPTION,

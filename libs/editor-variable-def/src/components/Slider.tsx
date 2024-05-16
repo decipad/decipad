@@ -85,8 +85,6 @@ function useSliderParentExpression(
 function useOnSliderChange(
   element: SliderElement
 ): [number, (newValue: number) => void, (toggleSync: boolean) => void] {
-  const { scenarioExpression, setScenarioExpression } =
-    useVariableEditorContext();
   const editor = useMyEditorRef();
   const path = findNodePath(editor, element);
   assert(path != null, 'path must always be defined');
@@ -95,9 +93,9 @@ function useOnSliderChange(
 
   const scenario = scenarioId ? controller?.scenarios[scenarioId] : undefined;
   const expressionElement = useSliderParentExpression(element);
-  const expression =
-    scenarioExpression ||
-    (expressionElement ? getNodeString(expressionElement) : undefined);
+  const expression = expressionElement
+    ? getNodeString(expressionElement)
+    : undefined;
 
   // We keep an extra state, just so the feedback to the user
   // from dragging the slider is instant.
@@ -141,11 +139,7 @@ function useOnSliderChange(
       setSliderValue(newValue);
 
       const newText = `${prefix}${newValue}${rest ?? expression ?? ''}`;
-      if (scenario && scenarioId) {
-        setScenarioExpression(newText);
-      } else {
-        mutateText(editor, expressionPath)(newText);
-      }
+      mutateText(editor, expressionPath)(newText);
     },
     [editor, expression, path]
   );

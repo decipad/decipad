@@ -296,12 +296,19 @@ secrets
 annotations
   id *String
   comment String
-  suggestion String
   scenario_id String
   user_id String
   pad_id String
   block_id String
   dateUpdated Number
+
+suggestions
+  id *String
+  value String
+  scenario_id String
+  block_id String
+  user_id String
+  date_created Number
 
 anonusers
   id *String
@@ -505,6 +512,10 @@ annotations
   name byPadId
 
 annotations
+  scenario_id *String
+  name byScenarioId
+
+suggestions
   scenario_id *String
   name byScenarioId
 

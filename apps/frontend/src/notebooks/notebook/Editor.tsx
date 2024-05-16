@@ -13,6 +13,8 @@ import {
 } from '@decipad/react-contexts';
 import { EditorIcon, GlobalThemeStyles } from '@decipad/ui';
 import { Frame } from '../../meta';
+import { useCreateSuggestionMutation } from '@decipad/graphql-client';
+import { useScenarioNavigate } from './hooks/useScenarioNavigate';
 
 export interface EditorProps {
   readonly notebookId: string;
@@ -55,6 +57,24 @@ const AppEditor: FC<EditorProps> = ({
 
   const pageTitle = useMemo(() => actions.notebook?.name, [actions.notebook]);
 
+  const [scenario, updateScenario] = useScenarioNavigate();
+  const [, updateSuggestion] = useCreateSuggestionMutation();
+
+  const onUpdateSuggestion = ({
+    blockId,
+    value,
+  }: {
+    blockId: string;
+    value: string;
+  }) => {
+    if (!scenario) return;
+    updateSuggestion({
+      value,
+      blockId,
+      scenarioId: scenario,
+    });
+  };
+
   return (
     <Frame
       Heading="h1"
@@ -76,6 +96,7 @@ const AppEditor: FC<EditorProps> = ({
           <NotebookEditor
             secret={undefined}
             notebookId={notebookId}
+            onUpdateSuggestion={onUpdateSuggestion}
             onNotebookTitleChange={onNotebookTitleChange}
             onDocsync={setDocsync}
             onComputer={setComputer}

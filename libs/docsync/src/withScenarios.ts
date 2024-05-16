@@ -11,6 +11,10 @@ import {
   WithScenarios,
 } from '@decipad/editor-types';
 import { z } from 'zod';
+import {
+  CreateSuggestionDocument,
+  useCreateSuggestionMutation,
+} from '@decipad/graphql-client';
 
 const scenarioSchema = z.object({
   name: z.string(),
@@ -51,13 +55,13 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
       return _apply(op);
     }
 
-    // Use the "scenario" value as needed
+    //   // Use the "scenario" value as needed
     const scenario = scenarios.get(scenarioId);
     if (!scenario) {
       return _apply(op);
     }
     if (op.type === 'insert_text' || op.type === 'remove_text') {
-      let defNode: any;
+      let isDefNode = false;
       let node: any = editor;
       let path = [...op.path];
       let offset: number;
@@ -65,11 +69,10 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
         offset = path.shift() as number;
         node = node.children[offset];
         if (node.type === 'def') {
-          defNode = node;
-          relativePath = [...path];
+          isDefNode = true;
         }
       }
-      if (!defNode) {
+      if (!isDefNode) {
         return _apply(op);
       }
       const text = node?.text;
@@ -87,17 +90,7 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
           break;
         }
       }
-
-      while (path.length > 0) {
-        offset = path.shift() as number;
-        node = node.children[offset];
-        if (node.type === 'def') {
-          defNode = node;
-          relativePath = [...path];
-        }
-      }
-
-      scenario.get('suggestions').set(defNode.id, newText);
+      // TODO send text to server
     }
     return _apply(op);
   }) as Apply;
@@ -150,7 +143,6 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     scenario.set('name', _name);
     scenario.set('suggestions', new Y.Map());
     scenarios.set(id, scenario);
-    console.log('scenarios', scenarios.toJSON());
     editor.onChange();
   };
 

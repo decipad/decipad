@@ -34,6 +34,10 @@ import { useCallback, useContext, useEffect, useState } from 'react';
 import { useTurnIntoProps } from '../utils/useTurnIntoProps';
 import { VariableEditorContextProvider } from './VariableEditorContext';
 import { useScenarioNavigate } from './Slider';
+import {
+  useCreateSuggestionMutation,
+  useGetSuggestionsByScenarioIdQuery,
+} from '@decipad/graphql-client';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -45,15 +49,6 @@ export const VariableDef: PlateComponent = ({
   const controller = useContext(ControllerProvider);
 
   const [scenario, setScenario] = useState<any>(undefined);
-  useEffect(() => {
-    if (!controller) return;
-
-    setScenario(scenarioId ? controller.scenarios[scenarioId] : undefined);
-    controller.observeScenarios(() => {
-      setScenario(scenarioId ? controller.scenarios[scenarioId] : undefined);
-    });
-  }, [controller, scenarioId, setScenario]);
-  const scenarioExpression = scenario?.suggestions[element.id];
 
   const editor = useMyEditorRef();
   const readOnly = useIsEditorReadOnly();
@@ -136,23 +131,45 @@ export const VariableDef: PlateComponent = ({
     [onChangeTypeMutator, onChangeSmartSelection, element, userEvents, readOnly]
   );
 
+  const [, createSuggestion] = useCreateSuggestionMutation();
+  const [suggestions, getSuggestions] = useGetSuggestionsByScenarioIdQuery({
+    variables: {
+      scenarioId: scenarioId!, // We can use ! because this pauses if scenarioId isn't present
+    },
+    pause: !scenarioId,
+  });
+
+  useEffect(() => {
+    setInterval(() => {
+      getSuggestions();
+    }, 1000);
+  }, []);
+
+  useEffect(() => {
+    // console.log(suggestions.data);
+  }, [suggestions]);
+
   const secondChild = element.children[1];
 
   const onChangeValue = useCallback(
     (value: string | undefined) => {
       const textPath = findNodePath(editor, secondChild);
-      if (scenario && scenarioId && value != null) {
-        controller?.setSuggestion(scenarioId, element.id, value);
-        return;
+      if (scenarioId && value) {
+        createSuggestion({
+          value: value.toString(),
+          blockId: element.id,
+          scenarioId,
+        });
       }
       if (textPath) {
         mutateText(editor, textPath)(value?.toString() ?? '');
       }
+
       if (element.variant === 'date') {
         editor.deselect();
       }
     },
-    [editor, element.variant, secondChild, scenario, scenarioId, controller]
+    [editor, element.variant, secondChild, createSuggestion, scenarioId]
   );
 
   const isHorizontal = isDragAndDropHorizontal(false, editor, path);
@@ -182,17 +199,7 @@ export const VariableDef: PlateComponent = ({
       {...attributes}
     >
       <VariableEditorContextProvider
-        value={{
-          color: color as AvailableSwatchColor,
-          scenarioExpression: scenarioId
-            ? scenarioExpression ?? getNodeString(element.children[1])
-            : undefined,
-          setScenarioExpression: (value: string) => {
-            if (scenario && scenarioId) {
-              controller?.setSuggestion(scenarioId, element.id, value);
-            }
-          },
-        }}
+        value={{ color: color as AvailableSwatchColor }}
       >
         <VariableEditor
           variant={element.variant}
@@ -212,11 +219,7 @@ export const VariableDef: PlateComponent = ({
           readOnly={readOnly}
           type={element.coerceToType ?? inferredType}
           onChangeType={onChangeType}
-          value={
-            scenarioId
-              ? scenarioExpression ?? getNodeString(element.children[1])
-              : getNodeString(element.children[1])
-          }
+          value={getNodeString(element.children[1])}
           onChangeValue={onChangeValue}
           smartSelection={
             element.variant === 'dropdown'

@@ -67,8 +67,6 @@ interface VariableEditorProps {
   focused?: boolean;
   placeholder?: string;
   children?: ReactNode;
-  scenarioExpression?: string;
-  setScenarioExpression: (expression: string) => void;
 }
 
 export const Expression = ({
@@ -77,8 +75,6 @@ export const Expression = ({
   focused = false,
   placeholder = '',
   children,
-  scenarioExpression,
-  setScenarioExpression,
 }: VariableEditorProps): ReturnType<FC> => {
   const inputRef = useRef<HTMLSpanElement | null>(null);
   useEffect(() => {
@@ -112,25 +108,11 @@ export const Expression = ({
           <span
             key="non-scenario-expression"
             css={{
-              display: scenarioExpression != null ? 'none' : 'block',
+              display: 'block',
             }}
           >
             {children}
           </span>
-          {scenarioExpression != null && (
-            <span key="scenario-expression" contentEditable={false}>
-              <input
-                type="text"
-                value={scenarioExpression}
-                onChange={(e) => setScenarioExpression(e.target.value)}
-                css={{
-                  background: 'transparent',
-                  border: 'none',
-                  width: '100%',
-                }}
-              />
-            </span>
-          )}
         </span>
       </div>
       {error && (

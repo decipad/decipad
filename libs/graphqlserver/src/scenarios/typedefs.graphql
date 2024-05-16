@@ -1,0 +1,13 @@
+type Scenario {
+  id: ID!
+  name: String!
+  user_id: String!
+}
+
+extend type Query {
+  getScenariosByPadId(padId: String!, scenarios: [String]): [Scenario]
+}
+
+extend type Mutation {
+  createScenario(name: String!, padId: String!): Scenario
+}

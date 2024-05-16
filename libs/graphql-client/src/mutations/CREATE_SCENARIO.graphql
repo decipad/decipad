@@ -1,0 +1,7 @@
+mutation CreateScenario($name: String!, $padId: String!) {
+  createScenario(name: $name, padId: $padId) {
+    id
+    name
+    user_id
+  }
+}

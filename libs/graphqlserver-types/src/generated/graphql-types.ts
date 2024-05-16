@@ -220,8 +220,10 @@ export type Mutation = {
   createOrUpdateSnapshot: Scalars['Boolean']['output'];
   createPad: Pad;
   createRole: Role;
+  createScenario?: Maybe<Scenario>;
   createSecret: Secret;
   createSnapshot: Scalars['Boolean']['output'];
+  createSuggestion?: Maybe<Suggestion>;
   createUserViaMagicLink: User;
   createWorkspace: Workspace;
   deleteAnnotation?: Maybe<Annotation>;
@@ -343,6 +345,12 @@ export type MutationCreateRoleArgs = {
 };
 
 
+export type MutationCreateScenarioArgs = {
+  name: Scalars['String']['input'];
+  padId: Scalars['String']['input'];
+};
+
+
 export type MutationCreateSecretArgs = {
   secret: SecretInput;
   workspaceId: Scalars['ID']['input'];
@@ -351,6 +359,13 @@ export type MutationCreateSecretArgs = {
 
 export type MutationCreateSnapshotArgs = {
   notebookId: Scalars['ID']['input'];
+};
+
+
+export type MutationCreateSuggestionArgs = {
+  blockId: Scalars['String']['input'];
+  scenarioId: Scalars['String']['input'];
+  value: Scalars['String']['input'];
 };
 
 
@@ -759,8 +774,10 @@ export type Query = {
   getExternalDataSources: Array<ExternalDataSource>;
   getExternalDataSourcesWorkspace: Array<ExternalDataSource>;
   getPadById?: Maybe<Pad>;
+  getScenariosByPadId?: Maybe<Array<Maybe<Scenario>>>;
   getStripeCheckoutSessionInfo?: Maybe<CheckoutSessionInfo>;
   getSubscriptionsPlans?: Maybe<Array<Maybe<SubscriptionPlan>>>;
+  getSuggestionsByScenarioId?: Maybe<Array<Maybe<Suggestion>>>;
   getWorkspaceById?: Maybe<Workspace>;
   getWorkspaceSecrets: Array<Secret>;
   me?: Maybe<User>;
@@ -804,9 +821,20 @@ export type QueryGetPadByIdArgs = {
 };
 
 
+export type QueryGetScenariosByPadIdArgs = {
+  padId: Scalars['String']['input'];
+  scenarios?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+
 export type QueryGetStripeCheckoutSessionInfoArgs = {
   priceId: Scalars['ID']['input'];
   workspaceId: Scalars['ID']['input'];
+};
+
+
+export type QueryGetSuggestionsByScenarioIdArgs = {
+  scenarioId: Scalars['String']['input'];
 };
 
 
@@ -907,6 +935,13 @@ export type RoleInvitation = {
   id: Scalars['ID']['output'];
   role: Role;
   user: User;
+};
+
+export type Scenario = {
+  __typename?: 'Scenario';
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  user_id: Scalars['String']['output'];
 };
 
 export type Secret = {
@@ -1072,6 +1107,16 @@ export type SubscriptionStatus =
   | 'paused'
   | 'trialing'
   | 'unpaid';
+
+export type Suggestion = {
+  __typename?: 'Suggestion';
+  block_id: Scalars['String']['output'];
+  date_created?: Maybe<Scalars['Float']['output']>;
+  id: Scalars['ID']['output'];
+  scenario_id?: Maybe<Scalars['String']['output']>;
+  user_id: Scalars['String']['output'];
+  value: Scalars['String']['output'];
+};
 
 export type TagChanges = {
   __typename?: 'TagChanges';
@@ -1332,6 +1377,7 @@ export type ResolversTypes = {
   RoleAccess: ResolverTypeWrapper<RoleAccess>;
   RoleInput: RoleInput;
   RoleInvitation: ResolverTypeWrapper<RoleInvitation>;
+  Scenario: ResolverTypeWrapper<Scenario>;
   Secret: ResolverTypeWrapper<Secret>;
   SecretAccess: ResolverTypeWrapper<SecretAccess>;
   SecretInput: SecretInput;
@@ -1353,6 +1399,7 @@ export type ResolversTypes = {
   SubscriptionPlan: ResolverTypeWrapper<SubscriptionPlan>;
   SubscriptionPlansNames: SubscriptionPlansNames;
   SubscriptionStatus: SubscriptionStatus;
+  Suggestion: ResolverTypeWrapper<Suggestion>;
   TagChanges: ResolverTypeWrapper<TagChanges>;
   TagRecord: ResolverTypeWrapper<TagRecord>;
   TemplateSearchResult: ResolverTypeWrapper<TemplateSearchResult>;
@@ -1416,6 +1463,7 @@ export type ResolversParentTypes = {
   RoleAccess: RoleAccess;
   RoleInput: RoleInput;
   RoleInvitation: RoleInvitation;
+  Scenario: Scenario;
   Secret: Secret;
   SecretAccess: SecretAccess;
   SecretInput: SecretInput;
@@ -1434,6 +1482,7 @@ export type ResolversParentTypes = {
   String: Scalars['String']['output'];
   Subscription: {};
   SubscriptionPlan: SubscriptionPlan;
+  Suggestion: Suggestion;
   TagChanges: TagChanges;
   TagRecord: TagRecord;
   TemplateSearchResult: TemplateSearchResult;
@@ -1585,8 +1634,10 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   createOrUpdateSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateOrUpdateSnapshotArgs, 'params'>>;
   createPad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationCreatePadArgs, 'pad' | 'workspaceId'>>;
   createRole?: Resolver<ResolversTypes['Role'], ParentType, ContextType, RequireFields<MutationCreateRoleArgs, 'role'>>;
+  createScenario?: Resolver<Maybe<ResolversTypes['Scenario']>, ParentType, ContextType, RequireFields<MutationCreateScenarioArgs, 'name' | 'padId'>>;
   createSecret?: Resolver<ResolversTypes['Secret'], ParentType, ContextType, RequireFields<MutationCreateSecretArgs, 'secret' | 'workspaceId'>>;
   createSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateSnapshotArgs, 'notebookId'>>;
+  createSuggestion?: Resolver<Maybe<ResolversTypes['Suggestion']>, ParentType, ContextType, RequireFields<MutationCreateSuggestionArgs, 'blockId' | 'scenarioId' | 'value'>>;
   createUserViaMagicLink?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationCreateUserViaMagicLinkArgs, 'email'>>;
   createWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationCreateWorkspaceArgs, 'workspace'>>;
   deleteAnnotation?: Resolver<Maybe<ResolversTypes['Annotation']>, ParentType, ContextType, RequireFields<MutationDeleteAnnotationArgs, 'id'>>;
@@ -1738,8 +1789,10 @@ export type QueryResolvers<ContextType = GraphqlContext, ParentType extends Reso
   getExternalDataSources?: Resolver<Array<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<QueryGetExternalDataSourcesArgs, 'notebookId'>>;
   getExternalDataSourcesWorkspace?: Resolver<Array<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<QueryGetExternalDataSourcesWorkspaceArgs, 'workspaceId'>>;
   getPadById?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<QueryGetPadByIdArgs, 'id'>>;
+  getScenariosByPadId?: Resolver<Maybe<Array<Maybe<ResolversTypes['Scenario']>>>, ParentType, ContextType, RequireFields<QueryGetScenariosByPadIdArgs, 'padId'>>;
   getStripeCheckoutSessionInfo?: Resolver<Maybe<ResolversTypes['CheckoutSessionInfo']>, ParentType, ContextType, RequireFields<QueryGetStripeCheckoutSessionInfoArgs, 'priceId' | 'workspaceId'>>;
   getSubscriptionsPlans?: Resolver<Maybe<Array<Maybe<ResolversTypes['SubscriptionPlan']>>>, ParentType, ContextType>;
+  getSuggestionsByScenarioId?: Resolver<Maybe<Array<Maybe<ResolversTypes['Suggestion']>>>, ParentType, ContextType, RequireFields<QueryGetSuggestionsByScenarioIdArgs, 'scenarioId'>>;
   getWorkspaceById?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceByIdArgs, 'id'>>;
   getWorkspaceSecrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceSecretsArgs, 'workspaceId'>>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
@@ -1793,6 +1846,13 @@ export type RoleInvitationResolvers<ContextType = GraphqlContext, ParentType ext
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   role?: Resolver<ResolversTypes['Role'], ParentType, ContextType>;
   user?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type ScenarioResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Scenario'] = ResolversParentTypes['Scenario']> = {
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  user_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1909,6 +1969,16 @@ export type SubscriptionPlanResolvers<ContextType = GraphqlContext, ParentType e
   seats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   storage?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   title?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type SuggestionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Suggestion'] = ResolversParentTypes['Suggestion']> = {
+  block_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  date_created?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  scenario_id?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  user_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  value?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -2057,6 +2127,7 @@ export type Resolvers<ContextType = GraphqlContext> = {
   Role?: RoleResolvers<ContextType>;
   RoleAccess?: RoleAccessResolvers<ContextType>;
   RoleInvitation?: RoleInvitationResolvers<ContextType>;
+  Scenario?: ScenarioResolvers<ContextType>;
   Secret?: SecretResolvers<ContextType>;
   SecretAccess?: SecretAccessResolvers<ContextType>;
   Section?: SectionResolvers<ContextType>;
@@ -2072,6 +2143,7 @@ export type Resolvers<ContextType = GraphqlContext> = {
   SharedWithUser?: SharedWithUserResolvers<ContextType>;
   Subscription?: SubscriptionResolvers<ContextType>;
   SubscriptionPlan?: SubscriptionPlanResolvers<ContextType>;
+  Suggestion?: SuggestionResolvers<ContextType>;
   TagChanges?: TagChangesResolvers<ContextType>;
   TagRecord?: TagRecordResolvers<ContextType>;
   TemplateSearchResult?: TemplateSearchResultResolvers<ContextType>;

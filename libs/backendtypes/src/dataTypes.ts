@@ -646,9 +646,18 @@ export interface AnnotationRecord extends TableRecordBase {
   dateUpdated?: number;
 }
 
+export interface SuggestionRecord extends TableRecordBase {
+  id: string;
+  value: string;
+  user_id: string;
+  block_id: string;
+  scenario_id: string;
+  date_created: number;
+}
+
 export interface ScenarioRecord extends TableRecordBase {
   pad_id: string;
-  scenario_name?: string;
+  name: string;
   user_id: string;
 }
 
@@ -721,6 +730,7 @@ export interface EnhancedDataTables {
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
   annotations: EnhancedDataTable<AnnotationRecord>;
+  suggestions: EnhancedDataTable<SuggestionRecord>;
   scenarios: EnhancedDataTable<ScenarioRecord>;
   resourceusagehistory: EnhancedDataTable<ResourceUsageHistoryRecord>;
 }

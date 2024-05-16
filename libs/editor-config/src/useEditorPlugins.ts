@@ -10,12 +10,14 @@ export interface CreateEditorProps {
   readOnly: boolean;
   computer?: RemoteComputer;
   interactions: Subject<UserInteraction>;
+  onUpdateSuggestion: (params: { blockId: string; value: string }) => void;
 }
 
 export const useEditorPlugins = ({
   readOnly = false,
   computer,
   interactions,
+  onUpdateSuggestion,
 }: CreateEditorProps): MyPlatePlugin[] | undefined => {
   const events = useContext(ClientEventsContext);
 
@@ -28,6 +30,7 @@ export const useEditorPlugins = ({
             computer,
             events,
             interactions,
+            onUpdateSuggestion,
           }),
     [computer, events, interactions, readOnly]
   );

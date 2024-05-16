@@ -110,8 +110,6 @@ export const Expression: PlateComponent = ({
       }
     }
   }, [focused, isReadOnly, nodeText, parent, userEvents]);
-  const { scenarioExpression, setScenarioExpression } =
-    useVariableEditorContext();
 
   return (
     <div {...attributes}>
@@ -119,8 +117,6 @@ export const Expression: PlateComponent = ({
         type={result?.type}
         error={error}
         focused={focused}
-        scenarioExpression={scenarioExpression}
-        setScenarioExpression={setScenarioExpression}
         placeholder={
           getNodeString(element)
             ? ''

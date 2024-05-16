@@ -49,8 +49,6 @@ const resolvers: Resolvers = {
       };
 
       const res = await data.annotations.query(query);
-      console.log('===============================');
-      console.log('annotaions', res.Items);
 
       // filter out annotations that are not part of scenarios if scenarios are provided
       const filteredItems =

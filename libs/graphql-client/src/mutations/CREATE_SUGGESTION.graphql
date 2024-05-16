@@ -1,0 +1,13 @@
+mutation CreateSuggestion(
+  $value: String!
+  $blockId: String!
+  $scenarioId: String!
+) {
+  createSuggestion(value: $value, blockId: $blockId, scenarioId: $scenarioId) {
+    id
+    value
+    block_id
+    scenario_id
+    date_created
+  }
+}

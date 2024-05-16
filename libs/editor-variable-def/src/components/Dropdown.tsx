@@ -20,8 +20,6 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     editOption,
     execute,
   } = useDropdown(element);
-  const { scenarioExpression, setScenarioExpression } =
-    useVariableEditorContext();
   return (
     <div
       {...attributes}
@@ -42,12 +40,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         onRemoveOption={removeOption}
         onEditOption={editOption}
         onExecute={(selected) => {
-          if (scenarioExpression != null) {
-            setScenarioExpression(selected.item);
-            setDropdownOpen(false);
-          } else {
-            execute(selected);
-          }
+          execute(selected);
         }}
         isEditingAllowed={!readOnly && !element.smartSelection}
       >
@@ -57,7 +50,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
           readOnly={readOnly}
           allowOpen
         >
-          {scenarioExpression == null ? children : scenarioExpression}
+          {children}
         </WidgetDisplay>
       </DropdownMenu>
     </div>

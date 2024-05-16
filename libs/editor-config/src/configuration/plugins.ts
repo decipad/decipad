@@ -96,6 +96,7 @@ interface PluginOptions {
   events?: ClientEventContextType;
   readOnly: boolean;
   interactions?: Subject<UserInteraction>;
+  onUpdateSuggestion: (params: { blockId: string; value: string }) => void;
 }
 
 export const plugins = ({
@@ -103,6 +104,7 @@ export const plugins = ({
   events = noopPromise,
   readOnly,
   interactions,
+  onUpdateSuggestion,
 }: PluginOptions) =>
   createMyPlugins(
     [
@@ -194,8 +196,10 @@ export const plugins = ({
       // language
       createCodeLinePlugin(computer),
       createCodeLineV2Plugin(computer),
-      createVariableDefPlugin(computer),
+      createVariableDefPlugin(computer, onUpdateSuggestion),
       createPotentialFormulaHighlightPlugin(readOnly),
+
+      //
 
       // tables
       createTablePlugin(computer),

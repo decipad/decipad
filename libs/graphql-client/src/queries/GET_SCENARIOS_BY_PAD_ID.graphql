@@ -1,0 +1,7 @@
+query GetScenariosByPadId($padId: String!, $scenarios: [String]) {
+  getScenariosByPadId(padId: $padId, scenarios: $scenarios) {
+    id
+    name
+    user_id
+  }
+}

@@ -9,8 +9,9 @@ import {
 import { Button, cssVar, cssVarHex, tabletScreenQuery } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { nanoid } from 'nanoid';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useScenarioNavigate } from '../hooks/useScenarioNavigate';
+import { useCreateScenarioMutation } from '@decipad/graphql-client';
 
 const containerStyles = css({
   width: '100%',
@@ -30,13 +31,30 @@ const noCommentsStyles = css({
 
 const ScenarioPicker = ({
   controller,
+  padId,
 }: {
   controller: MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios;
+  padId: string;
 }) => {
   const [scenarios, setScenarios] = useState<WithScenarios['scenarios']>(
     controller.scenarios
   );
   const [activeScenario, setActiveScenario] = useScenarioNavigate();
+  const prevScenario = useRef(activeScenario);
+  const [newScenario, createScenario] = useCreateScenarioMutation();
+
+  useEffect(() => {
+    const newScenarioId = newScenario.data?.createScenario?.id;
+    if (!newScenarioId) {
+      return;
+    }
+    if (activeScenario === newScenarioId) {
+      return;
+    }
+    prevScenario.current = newScenarioId;
+
+    setActiveScenario(newScenarioId);
+  }, [newScenario]);
 
   useEffect(() => {
     setScenarios(controller.scenarios);
@@ -102,9 +120,11 @@ const ScenarioPicker = ({
 
       <Button
         onClick={() => {
-          const scenarioId = nanoid();
-          controller.createScenario(scenarioId);
-          setActiveScenario(scenarioId);
+          // Replace with call to create scenario
+          createScenario({
+            name: 'New Scenario',
+            padId,
+          });
         }}
         type="primary"
       >
@@ -114,7 +134,7 @@ const ScenarioPicker = ({
   );
 };
 
-const Annotations = () => {
+const Annotations = ({ notebookId }: { notebookId: string }) => {
   const ctx = useContext(AnnotationsContext);
   const docsync = useContext(ControllerProvider);
   if (ctx?.annotations === undefined) {
@@ -129,7 +149,7 @@ const Annotations = () => {
         ctx?.setExpandedBlockId(null);
       }}
     >
-      {docsync && <ScenarioPicker controller={docsync} />}
+      {docsync && <ScenarioPicker controller={docsync} padId={notebookId} />}
       {(!ctx || ctx.annotations.length === 0) &&
         // Hide message if user is in the process of creating the first comment.
         ctx?.expandedBlockId === null && (

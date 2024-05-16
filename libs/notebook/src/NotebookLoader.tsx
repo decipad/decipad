@@ -34,6 +34,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   onDocsync,
   onComputer,
   onNotebookTitleChange,
+  onUpdateSuggestion,
 }) => {
   const { data: session } = useSession();
 
@@ -55,6 +56,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     computer,
     readOnly,
     interactions,
+    onUpdateSuggestion,
   });
 
   const init = useCallback(() => {

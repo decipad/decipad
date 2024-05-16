@@ -1,0 +1,9 @@
+query GetSuggestionsByScenarioId($scenarioId: String!) {
+  getSuggestionsByScenarioId(scenarioId: $scenarioId) {
+    id
+    value
+    block_id
+    scenario_id
+    date_created
+  }
+}

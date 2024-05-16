@@ -591,6 +591,19 @@ extend type Mutation {
 
   removeSelfFromRole(roleId: ID!): Boolean
 }
+type Scenario {
+  id: ID!
+  name: String!
+  user_id: String!
+}
+
+extend type Query {
+  getScenariosByPadId(padId: String!, scenarios: [String]): [Scenario]
+}
+
+extend type Mutation {
+  createScenario(name: String!, padId: String!): Scenario
+}
 input SecretInput {
   name: String!
   secret: String!
@@ -718,6 +731,26 @@ type UnshareWithRoleInput {
 type UnshareWithUserInput {
   id: ID!
   userId: ID!
+}
+type Suggestion {
+  id: ID!
+  value: String!
+  scenario_id: String
+  block_id: String!
+  user_id: String!
+  date_created: Float
+}
+
+extend type Query {
+  getSuggestionsByScenarioId(scenarioId: String!): [Suggestion]
+}
+
+extend type Mutation {
+  createSuggestion(
+    value: String!
+    scenarioId: String!
+    blockId: String!
+  ): Suggestion
 }
 type TagRecord {
   tag: String!

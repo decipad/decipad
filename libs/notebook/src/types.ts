@@ -11,6 +11,7 @@ export interface NotebookProps {
   workspaceId?: string;
   notebookMetaLoaded: boolean;
   onNotebookTitleChange: (title: string) => void;
+  onUpdateSuggestion: (params: { blockId: string; value: string }) => void;
   readOnly: boolean;
   secret?: string;
   connectionParams: NotebookConnectionParams | undefined;
