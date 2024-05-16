@@ -15,7 +15,7 @@ export const useInitializeResourceUsage = (
 
   useEffect(() => {
     if (workspace == null || workspace.workspaceSubscription == null) {
-      // TODO: Free users.
+      // Shouldn't happen. Because even free users have `workspaceSubscription`
       return;
     }
 

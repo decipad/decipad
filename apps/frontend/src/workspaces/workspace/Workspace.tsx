@@ -52,6 +52,7 @@ import { initNewDocument } from '@decipad/docsync';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { NotebookList } from './NotebookList';
 import { useInitializeResourceUsage } from '../../hooks';
+import { useResourceUsage } from '@decipad/react-contexts';
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
@@ -164,6 +165,9 @@ const Workspace: FC = () => {
 
   useInitializeResourceUsage(currentWorkspace);
 
+  const { ai } = useResourceUsage();
+  console.log(ai);
+
   const pageInfo = useMemo(() => {
     if (isArchivePage) return 'archived';
     if (isSharedPage) return 'shared';
@@ -265,6 +269,8 @@ const Workspace: FC = () => {
                     planName={currentSubscriptionPlan?.title ?? ''}
                     membersCount={currentWorkspace.membersCount ?? 1}
                     onCreateNotebook={handleCreateNotebook}
+                    aiCreditsLeft={ai.quotaLimit - ai.usage}
+                    hasReachedAiLimit={ai.hasReachedLimit}
                     membersHref={currentWorkspaceRoute.members({}).$}
                     creditsHref={currentWorkspaceRoute.addcredits({}).$}
                   />

@@ -1,4 +1,3 @@
-import { useResourceUsage } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useNavigate } from 'react-router-dom';
@@ -21,6 +20,9 @@ type WorkspaceHeroProps = {
   membersHref?: string;
   creditsHref?: string;
   onCreateNotebook?: () => void;
+
+  hasReachedAiLimit: boolean;
+  aiCreditsLeft: number;
 };
 
 export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
@@ -31,12 +33,13 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   membersHref,
   creditsHref,
   onCreateNotebook,
+
+  hasReachedAiLimit,
+  aiCreditsLeft,
 }) => {
   const plan = isPremium ? <span css={RainbowText}>{planName}</span> : planName;
   const members = <MembersCounter number={membersCount} />;
   const navigate = useNavigate();
-  const { ai } = useResourceUsage();
-  const creditsLeft = ai.quotaLimit - ai.usage;
 
   const credits = (
     <>
@@ -44,8 +47,8 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
       •{' '}
       <span>
         <CreditsLabel>Credits</CreditsLabel>
-        <CreditsLeft noCreditsLeft={ai.hasReachedLimit}>
-          {isNaN(creditsLeft) ? '∞' : creditsLeft}
+        <CreditsLeft noCreditsLeft={hasReachedAiLimit}>
+          {isNaN(aiCreditsLeft) ? '∞' : aiCreditsLeft}
         </CreditsLeft>
         <Button
           type="secondary"

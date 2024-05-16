@@ -3,6 +3,7 @@ import {
   type ResourceTypes,
   useIncrementResourceUsageMutation,
 } from '@decipad/graphql-client';
+import { dequal } from '@decipad/utils';
 import type { FC, ReactNode } from 'react';
 import {
   createContext,
@@ -77,14 +78,25 @@ function getMergedUsage(
   original: ResourceUsages,
   update: Partial<SingleResourceUsage>
 ) {
-  const updatedUsage = { ...original };
-  const resourceToUpdate = { ...updatedUsage[resource], update };
+  const updatedUsage: ResourceUsages = { ...original };
+  const resourceToUpdate: SingleResourceUsage = {
+    ...updatedUsage[resource],
+    ...update,
+  };
 
   resourceToUpdate.hasReachedLimit =
     resourceToUpdate.usage >= resourceToUpdate.quotaLimit;
 
   resourceToUpdate.isNearLimit =
     resourceToUpdate.usage / resourceToUpdate.quotaLimit > NEAR_THRESHHOLD;
+
+  updatedUsage[resource] = resourceToUpdate;
+
+  if (dequal(original, updatedUsage)) {
+    // if the state is the same,
+    // We return the original value (same reference), so react doesn't update
+    return original;
+  }
 
   return updatedUsage;
 }
