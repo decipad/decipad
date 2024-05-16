@@ -7,7 +7,7 @@ import { N } from '@decipad/number';
 describe('SerializedColumn', () => {
   const decoder: ReadSerializedColumnDecoder<bigint> = (buffer, offset) => [
     buffer.getBigInt64(offset),
-    8,
+    offset + 8,
   ];
 
   it('decodes on generator from .getData()', async () => {
