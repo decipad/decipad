@@ -1,5 +1,8 @@
 /* eslint-disable no-param-reassign */
-import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
+import {
+  type ResourceTypes,
+  useIncrementResourceUsageMutation,
+} from '@decipad/graphql-client';
 import type { FC, ReactNode } from 'react';
 import {
   createContext,
@@ -25,6 +28,11 @@ export type SingleResourceUsage = {
 };
 
 type TrackedResources = 'ai' | 'queries';
+
+const GraphqlTypeMap: Record<TrackedResources, ResourceTypes> = {
+  ai: 'openai',
+  queries: 'queries',
+};
 
 type ResourceUsages = Record<TrackedResources, SingleResourceUsage>;
 
@@ -87,7 +95,7 @@ export const ResourceUsageProvider: FC<{
   const [resourceUsage, setResourceUsage] =
     useState<ResourceUsages>(defaultContextValue);
 
-  const [, incrementBackendQueryCount] = useIncrementQueryCountMutation();
+  const [, incrementBackendResourceUsage] = useIncrementResourceUsageMutation();
 
   const updateUsage = useCallback<
     (_: TrackedResources) => ResourceUsageActions['updateUsage']
@@ -116,9 +124,13 @@ export const ResourceUsageProvider: FC<{
   >(
     (resource) => (workspaceId) => {
       increaseUsage(resource)();
-      incrementBackendQueryCount({ id: workspaceId }).catch(console.error);
+      incrementBackendResourceUsage({
+        workspaceId,
+        resourceType: GraphqlTypeMap[resource],
+        amount: 1,
+      }).catch(console.error);
     },
-    [increaseUsage, incrementBackendQueryCount]
+    [increaseUsage, incrementBackendResourceUsage]
   );
 
   const increaseQuotaLimit = useCallback<

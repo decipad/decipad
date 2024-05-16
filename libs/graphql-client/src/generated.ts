@@ -212,6 +212,7 @@ export type Mutation = {
   getCreateAttachmentForm: CreateAttachmentForm;
   importPad: Pad;
   incrementQueryCount: WorkspaceExecutedQuery;
+  incrementResourceUsage?: Maybe<ResourceUsage>;
   inviteUserToRole: Array<RoleInvitation>;
   movePad: Pad;
   refreshExternalDataToken: Scalars['String']['output'];
@@ -366,6 +367,13 @@ export type MutationImportPadArgs = {
 
 export type MutationIncrementQueryCountArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationIncrementResourceUsageArgs = {
+  amount: Scalars['Int']['input'];
+  resourceType: ResourceTypes;
+  workspaceId: Scalars['String']['input'];
 };
 
 
@@ -1562,12 +1570,14 @@ export type UpdateUserMutationVariables = Exact<{
 
 export type UpdateUserMutation = { __typename?: 'Mutation', updateSelf: { __typename?: 'User', name: string, description?: string | null, onboarded?: boolean | null } };
 
-export type IncrementQueryCountMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
+export type IncrementResourceUsageMutationVariables = Exact<{
+  resourceType: ResourceTypes;
+  workspaceId: Scalars['String']['input'];
+  amount: Scalars['Int']['input'];
 }>;
 
 
-export type IncrementQueryCountMutation = { __typename?: 'Mutation', incrementQueryCount: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } };
+export type IncrementResourceUsageMutation = { __typename?: 'Mutation', incrementResourceUsage?: { __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number } | null };
 
 export type GetCreditsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2559,17 +2569,22 @@ export const UpdateUserDocument = gql`
 export function useUpdateUserMutation() {
   return Urql.useMutation<UpdateUserMutation, UpdateUserMutationVariables>(UpdateUserDocument);
 };
-export const IncrementQueryCountDocument = gql`
-    mutation IncrementQueryCount($id: ID!) {
-  incrementQueryCount(id: $id) {
-    queryCount
-    quotaLimit
+export const IncrementResourceUsageDocument = gql`
+    mutation IncrementResourceUsage($resourceType: ResourceTypes!, $workspaceId: String!, $amount: Int!) {
+  incrementResourceUsage(
+    resourceType: $resourceType
+    workspaceId: $workspaceId
+    amount: $amount
+  ) {
+    id
+    resourceType
+    consumption
   }
 }
     `;
 
-export function useIncrementQueryCountMutation() {
-  return Urql.useMutation<IncrementQueryCountMutation, IncrementQueryCountMutationVariables>(IncrementQueryCountDocument);
+export function useIncrementResourceUsageMutation() {
+  return Urql.useMutation<IncrementResourceUsageMutation, IncrementResourceUsageMutationVariables>(IncrementResourceUsageDocument);
 };
 export const GetCreditsPlansDocument = gql`
     query GetCreditsPlans {
@@ -3252,6 +3267,7 @@ export type GraphCacheOptimisticUpdaters = {
   getCreateAttachmentForm?: GraphCacheOptimisticMutationResolver<MutationGetCreateAttachmentFormArgs, WithTypename<CreateAttachmentForm>>,
   importPad?: GraphCacheOptimisticMutationResolver<MutationImportPadArgs, WithTypename<Pad>>,
   incrementQueryCount?: GraphCacheOptimisticMutationResolver<MutationIncrementQueryCountArgs, WithTypename<WorkspaceExecutedQuery>>,
+  incrementResourceUsage?: GraphCacheOptimisticMutationResolver<MutationIncrementResourceUsageArgs, Maybe<WithTypename<ResourceUsage>>>,
   inviteUserToRole?: GraphCacheOptimisticMutationResolver<MutationInviteUserToRoleArgs, Array<WithTypename<RoleInvitation>>>,
   movePad?: GraphCacheOptimisticMutationResolver<MutationMovePadArgs, WithTypename<Pad>>,
   refreshExternalDataToken?: GraphCacheOptimisticMutationResolver<MutationRefreshExternalDataTokenArgs, Scalars['String']>,
@@ -3341,6 +3357,7 @@ export type GraphCacheUpdaters = {
     getCreateAttachmentForm?: GraphCacheUpdateResolver<{ getCreateAttachmentForm: WithTypename<CreateAttachmentForm> }, MutationGetCreateAttachmentFormArgs>,
     importPad?: GraphCacheUpdateResolver<{ importPad: WithTypename<Pad> }, MutationImportPadArgs>,
     incrementQueryCount?: GraphCacheUpdateResolver<{ incrementQueryCount: WithTypename<WorkspaceExecutedQuery> }, MutationIncrementQueryCountArgs>,
+    incrementResourceUsage?: GraphCacheUpdateResolver<{ incrementResourceUsage: Maybe<WithTypename<ResourceUsage>> }, MutationIncrementResourceUsageArgs>,
     inviteUserToRole?: GraphCacheUpdateResolver<{ inviteUserToRole: Array<WithTypename<RoleInvitation>> }, MutationInviteUserToRoleArgs>,
     movePad?: GraphCacheUpdateResolver<{ movePad: WithTypename<Pad> }, MutationMovePadArgs>,
     refreshExternalDataToken?: GraphCacheUpdateResolver<{ refreshExternalDataToken: Scalars['String'] }, MutationRefreshExternalDataTokenArgs>,

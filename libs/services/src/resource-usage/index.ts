@@ -1,5 +1,5 @@
 import { AiResourceTracker, getPreviousAiUsageRecord, getAiTokens } from './ai';
-import { getUsageRecord, resetQueryCount } from './common';
+import { getUsageRecord } from './common';
 import { QueriesResourceTracker } from './queries';
 import { StorageTracker } from './storage';
 import type { ResourceTracker } from './types';
@@ -15,6 +15,5 @@ export {
   ai,
   storage,
   queries,
-  resetQueryCount,
   type ResourceTracker,
 };

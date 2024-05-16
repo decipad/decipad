@@ -582,12 +582,6 @@ export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   readers?: number;
 }
 
-export interface WorkspaceExecutedQueryRecord extends TableRecordBase {
-  queryCount: number;
-  query_reset_date?: number;
-  quotaLimit: number;
-}
-
 export interface SecretInput {
   name: string;
   secret: string;
@@ -707,7 +701,6 @@ export interface EnhancedDataTables {
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
-  workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
   annotations: EnhancedDataTable<AnnotationRecord>;
   scenarios: EnhancedDataTable<ScenarioRecord>;
@@ -754,7 +747,6 @@ export type ConcreteRecord =
   | LogRecord
   | SecretRecord
   | WorkspaceSubscriptionRecord
-  | WorkspaceExecutedQueryRecord
   | ResourceUsageRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;

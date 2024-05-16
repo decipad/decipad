@@ -514,6 +514,12 @@ extend type Mutation {
     resourceId: String!
     paymentMethodId: String!
   ): NewResourceQuotaLimit
+
+  incrementResourceUsage(
+    resourceType: ResourceTypes!
+    workspaceId: String!
+    amount: Int!
+  ): ResourceUsage
 }
 
 extend type User {
