@@ -2,6 +2,7 @@ mutation CreateScenario($name: String!, $padId: String!) {
   createScenario(name: $name, padId: $padId) {
     id
     name
+    pad_id
     user_id
   }
 }

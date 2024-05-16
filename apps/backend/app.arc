@@ -318,7 +318,7 @@ anonusers
 
 scenarios
   id *String
-  scenario_name String
+  name String
   pad_id String
   user_id String
 
@@ -527,6 +527,7 @@ scenarios
   pad_id *String
   scenario_name **String
   name byPadIdAndName
+  
 resourceusagehistory
   resource_uri *String
   name byResource

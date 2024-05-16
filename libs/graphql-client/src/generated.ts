@@ -942,6 +942,7 @@ export type Scenario = {
   __typename?: 'Scenario';
   id: Scalars['ID']['output'];
   name: Scalars['String']['output'];
+  pad_id: Scalars['String']['output'];
   user_id: Scalars['String']['output'];
 };
 
@@ -1327,7 +1328,7 @@ export type CreateScenarioMutationVariables = Exact<{
 }>;
 
 
-export type CreateScenarioMutation = { __typename?: 'Mutation', createScenario?: { __typename?: 'Scenario', id: string, name: string, user_id: string } | null };
+export type CreateScenarioMutation = { __typename?: 'Mutation', createScenario?: { __typename?: 'Scenario', id: string, name: string, pad_id: string, user_id: string } | null };
 
 export type CreateSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -2175,6 +2176,7 @@ export const CreateScenarioDocument = gql`
   createScenario(name: $name, padId: $padId) {
     id
     name
+    pad_id
     user_id
   }
 }
@@ -3242,6 +3244,7 @@ export type GraphCacheResolvers = {
   Scenario?: {
     id?: GraphCacheResolver<WithTypename<Scenario>, Record<string, never>, Scalars['ID'] | string>,
     name?: GraphCacheResolver<WithTypename<Scenario>, Record<string, never>, Scalars['String'] | string>,
+    pad_id?: GraphCacheResolver<WithTypename<Scenario>, Record<string, never>, Scalars['String'] | string>,
     user_id?: GraphCacheResolver<WithTypename<Scenario>, Record<string, never>, Scalars['String'] | string>
   },
   Secret?: {
@@ -3785,6 +3788,7 @@ export type GraphCacheUpdaters = {
   Scenario?: {
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<Scenario>>, Record<string, never>>,
     name?: GraphCacheUpdateResolver<Maybe<WithTypename<Scenario>>, Record<string, never>>,
+    pad_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Scenario>>, Record<string, never>>,
     user_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Scenario>>, Record<string, never>>
   },
   Secret?: {

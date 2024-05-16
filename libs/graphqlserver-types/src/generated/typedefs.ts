@@ -594,6 +594,7 @@ extend type Mutation {
 type Scenario {
   id: ID!
   name: String!
+  pad_id: String!
   user_id: String!
 }
 

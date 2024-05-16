@@ -14,6 +14,7 @@ import sections from './sections';
 import tags from './tags';
 import users from './users';
 import workspaces from './workspaces';
+import scenarios from './scenarios';
 import logs from './logs-module';
 import secrets from './secrets';
 import workspaceSubscriptions from './workspaceSubscriptions';
@@ -48,6 +49,7 @@ const modules: GraphqlModule[] = [
   annotations,
   anonUsers,
   templates,
+  scenarios,
 ];
 
 if (process.env.NODE_ENV !== 'production') {

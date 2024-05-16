@@ -941,6 +941,7 @@ export type Scenario = {
   __typename?: 'Scenario';
   id: Scalars['ID']['output'];
   name: Scalars['String']['output'];
+  pad_id: Scalars['String']['output'];
   user_id: Scalars['String']['output'];
 };
 
@@ -1852,6 +1853,7 @@ export type RoleInvitationResolvers<ContextType = GraphqlContext, ParentType ext
 export type ScenarioResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Scenario'] = ResolversParentTypes['Scenario']> = {
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  pad_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   user_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };

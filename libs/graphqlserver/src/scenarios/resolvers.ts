@@ -1,5 +1,5 @@
-import { notAcceptable, notFound } from '@hapi/boom';
-import type { ScenarioRecord, SuggestionRecord } from '@decipad/backendtypes';
+import { notAcceptable, notFound, unauthorized } from '@hapi/boom';
+import type { ScenarioRecord } from '@decipad/backendtypes';
 import type { Resolvers } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
@@ -7,9 +7,7 @@ import { encode, JWTEncodeParams } from 'next-auth/jwt';
 import { jwt as jwtConf } from '@decipad/services/authentication';
 import { tokenize as tokenizeCookies } from 'simple-cookie';
 import { anonUsers } from '@decipad/services';
-import { resource } from '@decipad/backend-resources';
 import assert from 'assert';
-import { unauthorized } from 'boom';
 
 const { create: createAnonUser } = anonUsers;
 
@@ -92,7 +90,7 @@ const resolvers: Resolvers = {
       console.log('got the tables');
       const { user, anonUser } = context;
 
-      const pad = data.pads.get({ padId });
+      const pad = data.pads.get({ id: padId });
       console.log('pad', pad);
       if (!pad) {
         throw notFound('Pad not found.');
@@ -134,9 +132,16 @@ const resolvers: Resolvers = {
         pad_id: padId,
         user_id: userId,
       };
-      await data.scenarios.put(scenario);
-
       console.log('scenario', scenario);
+      await data.scenarios.put(scenario);
+      console.log('returning');
+      // const scenario: ScenarioRecord = {
+      //   id: nanoid(),
+      //   name,
+      //   pad_id: padId,
+      //   user_id: 'user_id',
+      // };
+
       return scenario;
     },
   },
