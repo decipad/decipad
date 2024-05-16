@@ -1,54 +1,82 @@
+/* eslint-disable no-param-reassign */
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
-import type { AiUsage } from '@decipad/interfaces';
 import type { FC, ReactNode } from 'react';
-import { createContext, useCallback, useContext, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from 'react';
 
-type ResourceUsage = AiUsage & {
-  // TODO: These should be behind a record, one for AI one for this.
-  queries: number;
-  queriesQuotaLimit: number;
-  hasReachedQueryLimit: boolean;
-  isNearQueryLimit: boolean;
-};
-
-type ResourceUsageActions = ResourceUsage & {
-  updateUsage: (usage: Partial<ResourceUsage>) => void;
-  incrementQueryUsage: () => void;
-  incrementQueryUsageWithBackend: (workspaceId: string) => void;
-
+type ResourceUsageActions = {
+  updateUsage: (usage: Partial<SingleResourceUsage>) => void;
+  incrementUsage: () => void;
+  incrementUsageWithBackend: (workspaceId: string) => void;
   increaseQuotaLimit: (quotaLimit: number) => void;
 };
 
+type SingleResourceUsage = {
+  usage: number;
+  quotaLimit: number;
+
+  hasReachedLimit: boolean;
+  isNearLimit: boolean;
+};
+
+type TrackedResources = 'ai' | 'queries';
+
+type ResourceUsages = Record<TrackedResources, SingleResourceUsage>;
+
+type ResourceUsagesWithActions = Record<
+  TrackedResources,
+  SingleResourceUsage & ResourceUsageActions
+>;
+
 const NEAR_THRESHHOLD = 0.75;
 
-const ResourceUsageContext = createContext<ResourceUsageActions>({
-  queries: 0,
-  queriesQuotaLimit: 0,
-  hasReachedQueryLimit: false,
-  isNearQueryLimit: false,
+const defaultContextValue: ResourceUsagesWithActions = {
+  queries: {
+    usage: 0,
+    quotaLimit: 0,
+    hasReachedLimit: false,
+    isNearLimit: false,
 
-  promptTokensUsed: 0,
-  completionTokensUsed: 0,
-  tokensQuotaLimit: 0,
-  hasReachedLimit: false,
+    updateUsage: () => {},
+    incrementUsage: () => {},
+    incrementUsageWithBackend: () => {},
+    increaseQuotaLimit: () => {},
+  },
 
-  updateUsage: () => {},
-  increaseQuotaLimit: () => {},
-  incrementQueryUsage: () => {},
-  incrementQueryUsageWithBackend: () => {},
-});
+  ai: {
+    usage: 0,
+    quotaLimit: 0,
+    hasReachedLimit: false,
+    isNearLimit: false,
+
+    updateUsage: () => {},
+    incrementUsage: () => {},
+    incrementUsageWithBackend: () => {},
+    increaseQuotaLimit: () => {},
+  },
+};
+
+const ResourceUsageContext =
+  createContext<ResourceUsagesWithActions>(defaultContextValue);
 
 function getMergedUsage(
-  original: ResourceUsage,
-  update: Partial<ResourceUsage>
+  resource: TrackedResources,
+  original: ResourceUsages,
+  update: Partial<SingleResourceUsage>
 ) {
-  const updatedUsage = { ...original, ...update };
+  const updatedUsage = { ...original };
+  const resourceToUpdate = { ...updatedUsage[resource], update };
 
-  updatedUsage.hasReachedQueryLimit =
-    updatedUsage.queries >= updatedUsage.queriesQuotaLimit;
+  resourceToUpdate.hasReachedLimit =
+    resourceToUpdate.usage >= resourceToUpdate.quotaLimit;
 
-  updatedUsage.isNearQueryLimit =
-    updatedUsage.queries / updatedUsage.queriesQuotaLimit > NEAR_THRESHHOLD;
+  resourceToUpdate.isNearLimit =
+    resourceToUpdate.usage / resourceToUpdate.quotaLimit > NEAR_THRESHHOLD;
 
   return updatedUsage;
 }
@@ -56,66 +84,81 @@ function getMergedUsage(
 export const ResourceUsageProvider: FC<{
   children: ReactNode;
 }> = ({ children }) => {
-  const [resourceUsage, setResourceUsage] = useState<ResourceUsage>({
-    queries: 0,
-    queriesQuotaLimit: 0,
-    hasReachedQueryLimit: false,
-    isNearQueryLimit: false,
-
-    promptTokensUsed: 0,
-    completionTokensUsed: 0,
-    tokensQuotaLimit: 0,
-    hasReachedLimit: false,
-  });
+  const [resourceUsage, setResourceUsage] =
+    useState<ResourceUsages>(defaultContextValue);
 
   const [, incrementBackendQueryCount] = useIncrementQueryCountMutation();
 
-  const updateUsage = useCallback<ResourceUsageActions['updateUsage']>(
-    (usage) => {
-      setResourceUsage((currentUsage) => getMergedUsage(currentUsage, usage));
-    },
+  const updateUsage = useCallback<
+    (_: TrackedResources) => ResourceUsageActions['updateUsage']
+  >(
+    (resource) => (usage) =>
+      setResourceUsage((currentUsage) =>
+        getMergedUsage(resource, currentUsage, usage)
+      ),
     []
   );
 
-  const increaseQuotaLimit = useCallback<
-    ResourceUsageActions['increaseQuotaLimit']
-  >((limit) => {
-    setResourceUsage((currentUsage) => ({
-      ...currentUsage,
-      quotaLimit: currentUsage.tokensQuotaLimit ?? 0 + limit,
-    }));
-  }, []);
-
-  const incrementQueryUsage = useCallback<
-    ResourceUsageActions['incrementQueryUsage']
-  >(() => {
-    setResourceUsage((currentUsage) =>
-      getMergedUsage(currentUsage, {
-        queries: currentUsage.queries + 1,
-      })
-    );
-  }, []);
-
-  const incrementQueryUsageWithBackend = useCallback<
-    ResourceUsageActions['incrementQueryUsageWithBackend']
+  const increaseUsage = useCallback<
+    (_: TrackedResources) => ResourceUsageActions['incrementUsage']
   >(
-    (workspaceId) => {
-      incrementQueryUsage();
+    (resource) => () =>
+      setResourceUsage((currentUsage) =>
+        getMergedUsage(resource, currentUsage, {
+          usage: currentUsage[resource].usage + 1,
+        })
+      ),
+    []
+  );
+
+  const increaseUsageWithBackend = useCallback<
+    (_: TrackedResources) => ResourceUsageActions['incrementUsageWithBackend']
+  >(
+    (resource) => (workspaceId) => {
+      increaseUsage(resource)();
       incrementBackendQueryCount({ id: workspaceId }).catch(console.error);
     },
-    [incrementBackendQueryCount, incrementQueryUsage]
+    [increaseUsage, incrementBackendQueryCount]
+  );
+
+  const increaseQuotaLimit = useCallback<
+    (_: TrackedResources) => ResourceUsageActions['increaseQuotaLimit']
+  >(
+    (resource) => (newQuotaLimit) =>
+      setResourceUsage((currentUsage) =>
+        getMergedUsage(resource, currentUsage, {
+          quotaLimit: currentUsage[resource].quotaLimit + newQuotaLimit,
+        })
+      ),
+    []
+  );
+
+  const resourceUsageWithActions = useMemo<ResourceUsagesWithActions>(
+    () =>
+      Object.entries(resourceUsage).reduce((p, [key, value]) => {
+        const resource = key as TrackedResources;
+        p[resource] = {
+          ...value,
+
+          updateUsage: updateUsage(resource),
+          incrementUsage: increaseUsage(resource),
+          incrementUsageWithBackend: increaseUsageWithBackend(resource),
+          increaseQuotaLimit: increaseQuotaLimit(resource),
+        };
+
+        return p;
+      }, {} as ResourceUsagesWithActions),
+    [
+      increaseQuotaLimit,
+      increaseUsage,
+      increaseUsageWithBackend,
+      resourceUsage,
+      updateUsage,
+    ]
   );
 
   return (
-    <ResourceUsageContext.Provider
-      value={{
-        ...resourceUsage,
-        updateUsage,
-        increaseQuotaLimit,
-        incrementQueryUsage,
-        incrementQueryUsageWithBackend,
-      }}
-    >
+    <ResourceUsageContext.Provider value={resourceUsageWithActions}>
       {children}
     </ResourceUsageContext.Provider>
   );
