@@ -16,7 +16,7 @@ type ResourceUsageActions = {
   increaseQuotaLimit: (quotaLimit: number) => void;
 };
 
-type SingleResourceUsage = {
+export type SingleResourceUsage = {
   usage: number;
   quotaLimit: number;
 

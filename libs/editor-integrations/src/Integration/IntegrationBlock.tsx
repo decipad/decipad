@@ -228,18 +228,17 @@ export const IntegrationBlock: PlateComponent = ({
   };
 
   const track = useClientEvents();
-  const { hasReachedQueryLimit, incrementQueryUsageWithBackend } =
-    useResourceUsage();
+  const { queries } = useResourceUsage();
 
   const handleClick = async () => {
-    if (hasReachedQueryLimit) return;
+    if (queries.hasReachedLimit) return;
 
     if (workspaceId) {
       //
       // Potentially undefined because we could be in the Playground
       // And there we don't want to increment usage.
       //
-      incrementQueryUsageWithBackend(workspaceId);
+      queries.incrementUsageWithBackend(workspaceId);
     }
 
     setAnimated(true);
@@ -289,7 +288,7 @@ export const IntegrationBlock: PlateComponent = ({
                 />
               ),
               visible: !readOnly,
-              disabled: hasReachedQueryLimit,
+              disabled: queries.hasReachedLimit,
             },
             {
               children: showData ? <icons.Hide /> : <icons.Show />,

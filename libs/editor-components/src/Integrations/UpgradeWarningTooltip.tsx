@@ -1,35 +1,40 @@
-import { useResourceUsage } from '@decipad/react-contexts';
+import {
+  type SingleResourceUsage,
+  useResourceUsage,
+} from '@decipad/react-contexts';
 import { UpgradePlanWarning, UpgradePlanWarningTooltip } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
 
 type VariantUpgradeTypes =
   | {
       variant: 'tooltip';
+      featureText: string;
     }
   | {
       variant: 'block';
       workspaceId: string;
     };
 
-type UpgradeWarningTooltipProps =
+type UpgradeWarningProps =
   | {
       fallback?: ReactNode;
     } & VariantUpgradeTypes;
 
-type UpgradeWarningProps = UpgradeWarningTooltipProps & {
-  type: 'queries';
+type UpgradeWarningFullProps = UpgradeWarningProps & {
+  resourceTracker: SingleResourceUsage;
 };
 
-const UpgradeQueryWarningTooltip: FC<UpgradeWarningTooltipProps> = (props) => {
-  const { queriesQuotaLimit, hasReachedQueryLimit, isNearQueryLimit } =
-    useResourceUsage();
+type GeneralUpgradeWarningProps = UpgradeWarningProps & {
+  type: 'queries' | 'ai';
+};
 
-  if (hasReachedQueryLimit) {
+const ConcreteUpgradeWarning: FC<UpgradeWarningFullProps> = (props) => {
+  if (props.resourceTracker.hasReachedLimit) {
     if (props.variant === 'tooltip') {
       return (
         <UpgradePlanWarningTooltip
-          featureCustomText="Unlock Refresh Data"
-          quotaLimit={queriesQuotaLimit}
+          featureCustomText={props.featureText}
+          quotaLimit={props.resourceTracker.quotaLimit}
           maxQueryExecution
           showUpgradeProButton
         />
@@ -39,18 +44,18 @@ const UpgradeQueryWarningTooltip: FC<UpgradeWarningTooltipProps> = (props) => {
     return (
       <UpgradePlanWarning
         workspaceId={props.workspaceId}
-        quotaLimit={queriesQuotaLimit}
+        quotaLimit={props.resourceTracker.quotaLimit}
         maxQueryExecution
       />
     );
   }
 
-  if (isNearQueryLimit) {
+  if (props.resourceTracker.isNearLimit) {
     if (props.variant === 'tooltip') {
       return (
         <UpgradePlanWarningTooltip
-          featureCustomText="Unlock Refresh Data"
-          quotaLimit={queriesQuotaLimit}
+          featureCustomText={props.featureText}
+          quotaLimit={props.resourceTracker.quotaLimit}
           showQueryQuotaLimit
         />
       );
@@ -59,7 +64,7 @@ const UpgradeQueryWarningTooltip: FC<UpgradeWarningTooltipProps> = (props) => {
     return (
       <UpgradePlanWarning
         workspaceId={props.workspaceId}
-        quotaLimit={queriesQuotaLimit}
+        quotaLimit={props.resourceTracker.quotaLimit}
         showQueryQuotaLimit
       />
     );
@@ -72,24 +77,26 @@ const UpgradeQueryWarningTooltip: FC<UpgradeWarningTooltipProps> = (props) => {
   return <>{props.fallback}</>;
 };
 
-export const UpgradeWarningTooltip: FC<UpgradeWarningProps> = ({
-  type,
-  ...rest
-}) => {
-  if (type === 'queries') {
-    return <UpgradeQueryWarningTooltip {...rest} />;
-  }
+const UpgradeWarningQueries: FC<UpgradeWarningProps> = (props) => {
+  const { queries } = useResourceUsage();
 
-  return null;
+  return <ConcreteUpgradeWarning {...props} resourceTracker={queries} />;
 };
 
-export const UpgradeWarningBlock: FC<UpgradeWarningProps> = ({
+const UpgradeWarningAi: FC<UpgradeWarningProps> = (props) => {
+  const { ai } = useResourceUsage();
+
+  return <ConcreteUpgradeWarning {...props} resourceTracker={ai} />;
+};
+
+export const UpgradeWarningBlock: FC<GeneralUpgradeWarningProps> = ({
   type,
   ...rest
 }) => {
-  if (type === 'queries') {
-    return <UpgradeQueryWarningTooltip {...rest} />;
+  switch (type) {
+    case 'queries':
+      return <UpgradeWarningQueries {...rest} />;
+    case 'ai':
+      return <UpgradeWarningAi {...rest} />;
   }
-
-  return null;
 };

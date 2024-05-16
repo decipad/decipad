@@ -24,7 +24,7 @@ export const useGeneratedName = ({
   const toast = useToast();
   const abortController = useRef(new AbortController());
 
-  const { updateUsage } = useResourceUsage();
+  const { ai } = useResourceUsage();
 
   const generate = useCallback(async () => {
     const body = {
@@ -49,7 +49,7 @@ export const useGeneratedName = ({
 
     const { content } = message;
 
-    updateUsage(usage);
+    ai.updateUsage(usage);
 
     try {
       const generated: GeneratedName = JSON.parse(content);
@@ -61,7 +61,7 @@ export const useGeneratedName = ({
     } catch (e) {
       toast.error('Failed to generate a name');
     }
-  }, [notebookId, element.children, setIcon, setLabel, toast, updateUsage]);
+  }, [element.children, notebookId, ai, toast, setLabel, setIcon]);
 
   const cancel = useCallback(() => {
     abortController.current.abort();

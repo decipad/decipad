@@ -1,0 +1,37 @@
+import { Workspace } from '@decipad/graphql-client';
+import { useResourceUsage } from '@decipad/react-contexts';
+import { getDefined } from '@decipad/utils';
+import { useEffect } from 'react';
+
+type WorkspaceWithSubscriptionAndResource = Pick<
+  Workspace,
+  'workspaceSubscription' | 'resourceUsages'
+>;
+
+export const useInitializeResourceUsage = (
+  workspace: WorkspaceWithSubscriptionAndResource | undefined | null
+): void => {
+  const { ai, queries } = useResourceUsage();
+
+  useEffect(() => {
+    if (workspace == null || workspace.workspaceSubscription == null) {
+      // TODO: Free users.
+      return;
+    }
+
+    // TODO: is this correct? getDefined will crash the app, might affect some users.
+    const queryLimit = getDefined(workspace.workspaceSubscription.queries);
+    const queryUsage =
+      workspace.resourceUsages?.find((r) => r?.resourceType === 'queries')
+        ?.consumption ?? 0;
+
+    queries.updateUsage({ usage: queryUsage, quotaLimit: queryLimit });
+
+    const aiLimit = getDefined(workspace.workspaceSubscription.credits);
+    const aiUsage =
+      workspace.resourceUsages?.find((r) => r?.resourceType === 'openai')
+        ?.consumption ?? 0;
+
+    ai.updateUsage({ usage: aiUsage, quotaLimit: aiLimit });
+  }, [ai, workspace, queries]);
+};

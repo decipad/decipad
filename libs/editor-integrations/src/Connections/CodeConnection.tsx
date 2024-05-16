@@ -205,7 +205,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
   const [log, setLog] = useState<TExecution<boolean>[]>([]);
 
   const { workspaceInfo } = useCurrentWorkspaceStore();
-  const { hasReachedLimit, updateUsage } = useResourceUsage();
+  const { ai } = useResourceUsage();
 
   useEffect(() => {
     if (stage === 'connect') {
@@ -338,12 +338,12 @@ export const CodeConnection: FC<ConnectionProps> = ({
         toggleShowAi(false);
         setCode(rd.result?.completion?.replace(/\n {2}/g, '\n'));
 
-        if (rd.result.usage) {
-          updateUsage(rd.result.usage);
+        if (rd.result.usage != null) {
+          ai.updateUsage({ usage: rd.result.usage });
         }
       }
     }
-  }, [rd, setCode, toggleShowAi, updateUsage]);
+  }, [ai, rd, setCode, toggleShowAi]);
 
   const onSubmitAi = async () => {
     fetchRd({
@@ -366,7 +366,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
           setPrompt={setPrompt}
           onSubmit={onSubmitAi}
           generationRD={rd}
-          maxQueryExecution={hasReachedLimit ?? false}
+          maxQueryExecution={ai.hasReachedLimit}
         />
       ) : (
         <CodeEditor

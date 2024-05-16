@@ -17,7 +17,6 @@ type WorkspaceHeroProps = {
   name: string;
   isPremium: boolean;
   planName: string;
-  creditsPlan: number;
   membersCount: number;
   membersHref?: string;
   creditsHref?: string;
@@ -29,7 +28,6 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   isPremium,
   membersCount,
   planName,
-  creditsPlan,
   membersHref,
   creditsHref,
   onCreateNotebook,
@@ -37,14 +35,8 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   const plan = isPremium ? <span css={RainbowText}>{planName}</span> : planName;
   const members = <MembersCounter number={membersCount} />;
   const navigate = useNavigate();
-  const { promptTokensUsed, completionTokensUsed, tokensQuotaLimit } =
-    useResourceUsage();
-
-  const limit = tokensQuotaLimit ?? creditsPlan;
-  const creditsUsed = Math.floor(
-    (promptTokensUsed + completionTokensUsed) / 2_000
-  );
-  const creditsLeft = Math.max(0, limit - creditsUsed);
+  const { ai } = useResourceUsage();
+  const creditsLeft = ai.quotaLimit - ai.usage;
 
   const credits = (
     <>
@@ -52,7 +44,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
       •{' '}
       <span>
         <CreditsLabel>Credits</CreditsLabel>
-        <CreditsLeft noCreditsLeft={creditsLeft === 0}>
+        <CreditsLeft noCreditsLeft={ai.hasReachedLimit}>
           {isNaN(creditsLeft) ? '∞' : creditsLeft}
         </CreditsLeft>
         <Button

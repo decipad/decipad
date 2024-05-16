@@ -121,19 +121,18 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
     runQuery();
   }, [element, runQuery, store]);
 
-  const { hasReachedQueryLimit, incrementQueryUsageWithBackend } =
-    useResourceUsage();
+  const { queries } = useResourceUsage();
   const { workspaceInfo } = useCurrentWorkspaceStore();
 
   const onRunQuery = async () => {
-    if (hasReachedQueryLimit) return;
+    if (queries.hasReachedLimit) return;
 
     getAnalytics().then((analytics) =>
       analytics?.track('run live query', { prompt })
     );
 
     if (workspaceInfo.id) {
-      incrementQueryUsageWithBackend(workspaceInfo.id);
+      queries.incrementUsageWithBackend(workspaceInfo.id);
     }
   };
 
@@ -142,11 +141,12 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
       <UpgradeWarningBlock
         type="queries"
         variant="tooltip"
+        featureText="Unlock Refresh Data"
         fallback={
           <button
             onClick={onRunQuery}
             css={buttonStyles}
-            disabled={hasReachedQueryLimit}
+            disabled={queries.hasReachedLimit}
           >
             Run Query
           </button>

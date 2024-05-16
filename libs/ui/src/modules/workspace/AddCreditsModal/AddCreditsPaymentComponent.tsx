@@ -39,7 +39,7 @@ export const AddCreditsPaymentComponent: React.FC<
     [resourceId, UpdateResourceQuotaLimit]
   );
 
-  const { increaseQuotaLimit } = useResourceUsage();
+  const { ai } = useResourceUsage();
   const [loading, setLoadingState] = useState(false);
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = async (event) => {
@@ -94,7 +94,7 @@ export const AddCreditsPaymentComponent: React.FC<
           const newLimit =
             newCreditsLimitResult.data.updateExtraAiAllowance?.newQuotaLimit ??
             0;
-          increaseQuotaLimit(newLimit);
+          ai.increaseQuotaLimit(newLimit);
           setLoadingState(false);
           closeAction();
         }

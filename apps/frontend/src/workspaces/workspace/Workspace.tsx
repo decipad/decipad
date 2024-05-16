@@ -33,7 +33,7 @@ import {
 import { useIntercom } from '@decipad/react-utils';
 import { signOut, useSession } from 'next-auth/react';
 import type { FC } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import {
   Outlet,
   Route,
@@ -56,6 +56,7 @@ import { initNewDocument } from '@decipad/docsync';
 import { getDefined } from '@decipad/utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { NotebookList } from './NotebookList';
+import { useInitializeResourceUsage } from '../../hooks';
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
@@ -167,97 +168,7 @@ const Workspace: FC = () => {
     [allWorkspaces]
   );
 
-  const {
-    updateUsage,
-    promptTokensUsed,
-    tokensQuotaLimit,
-    completionTokensUsed,
-  } = useResourceUsage();
-
-  useEffect(() => {
-    if (
-      currentWorkspace == null ||
-      currentWorkspace.workspaceSubscription == null
-    ) {
-      // TODO: Free users.
-      return;
-    }
-
-    // TODO: is this correct? getDefined will crash the app, might affect some users.
-    const queryLimit = getDefined(
-      currentWorkspace.workspaceSubscription.queries
-    );
-
-    const queryUsage =
-      currentWorkspace.resourceUsages?.find(
-        (r) => r?.resourceType === 'queries'
-      )?.consumption ?? 0;
-
-    updateUsage({ queries: queryUsage, queriesQuotaLimit: queryLimit });
-  }, [currentWorkspace, updateUsage]);
-
-  // hack to check if the workspace Id has changed
-  const [prevWorkspaceId, setPrevWorkspaceId] = useState(currentWorkspace?.id);
-
-  useEffect(() => {
-    // TODO: RESOURCE USAGE, purge this
-
-    let quotaLimit = currentWorkspace?.workspaceSubscription?.credits || 0;
-    let pTokens = 0;
-    let cTokens = 0;
-
-    (currentWorkspace?.resourceUsages || [])
-      .filter((u) => u?.resourceType === 'openai')
-      .forEach((u) => {
-        if (u?.id.includes('prompt')) {
-          pTokens = u.consumption;
-        }
-
-        if (u?.id.includes('completion')) {
-          cTokens = u.consumption;
-        }
-
-        if (u?.id.includes('extra-credits')) {
-          quotaLimit += getDefined(
-            u.originalAmount,
-            'extra credit records always have `originalAmount`'
-          );
-        }
-      });
-
-    /* we only want to update the usage with the DB values when the user refreshes the page OR
-     * if the workspace Id has changed
-     */
-    if (
-      (!promptTokensUsed && !completionTokensUsed && !tokensQuotaLimit) ||
-      prevWorkspaceId !== currentWorkspace?.id
-    ) {
-      updateUsage({
-        promptTokensUsed: pTokens,
-        completionTokensUsed: cTokens,
-        tokensQuotaLimit: quotaLimit,
-      });
-      setPrevWorkspaceId(currentWorkspace?.id);
-    }
-  }, [
-    updateUsage,
-    currentWorkspace?.isPremium,
-    currentWorkspace?.resourceUsages,
-    promptTokensUsed,
-    completionTokensUsed,
-    tokensQuotaLimit,
-    currentWorkspace?.id,
-    prevWorkspaceId,
-    currentWorkspace?.workspaceSubscription?.credits,
-  ]);
-
-  useEffect(() => {
-    setCurrentWorkspaceInfo({
-      id: currentWorkspace?.id,
-      isPremium: !!currentWorkspace?.isPremium,
-      plan: currentWorkspace?.plan || undefined,
-    });
-  }, [currentWorkspace, setCurrentWorkspaceInfo]);
+  useInitializeResourceUsage(currentWorkspace);
 
   const pageInfo = useMemo(() => {
     if (isArchivePage) return 'archived';
