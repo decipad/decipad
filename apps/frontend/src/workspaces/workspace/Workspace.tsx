@@ -267,7 +267,6 @@ const Workspace: FC = () => {
         notebooks({}).notebook({
           notebook: initResult,
           tab: initResult.tabId,
-          openAiPanel: true,
         }).$
       );
     } catch (e) {
