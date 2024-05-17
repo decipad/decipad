@@ -227,6 +227,7 @@ export type Mutation = {
   createUserViaMagicLink: User;
   createWorkspace: Workspace;
   deleteAnnotation?: Maybe<Annotation>;
+  deleteScenario?: Maybe<Scalars['Boolean']['output']>;
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
   getCreateAttachmentForm: CreateAttachmentForm;
@@ -381,6 +382,11 @@ export type MutationCreateWorkspaceArgs = {
 
 export type MutationDeleteAnnotationArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type MutationDeleteScenarioArgs = {
+  scenarioId: Scalars['String']['input'];
 };
 
 
@@ -1642,6 +1648,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   createUserViaMagicLink?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationCreateUserViaMagicLinkArgs, 'email'>>;
   createWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationCreateWorkspaceArgs, 'workspace'>>;
   deleteAnnotation?: Resolver<Maybe<ResolversTypes['Annotation']>, ParentType, ContextType, RequireFields<MutationDeleteAnnotationArgs, 'id'>>;
+  deleteScenario?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationDeleteScenarioArgs, 'scenarioId'>>;
   doNothing?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   duplicatePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationDuplicatePadArgs, 'id' | 'targetWorkspace'>>;
   getCreateAttachmentForm?: Resolver<ResolversTypes['CreateAttachmentForm'], ParentType, ContextType, RequireFields<MutationGetCreateAttachmentFormArgs, 'fileName' | 'fileType' | 'padId'>>;

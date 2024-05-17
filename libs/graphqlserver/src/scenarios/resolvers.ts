@@ -85,13 +85,10 @@ const resolvers: Resolvers = {
       { name, padId },
       context
     ): Promise<ScenarioRecord> => {
-      console.log('calling createScenario');
       const data = await tables();
-      console.log('got the tables');
       const { user, anonUser } = context;
 
       const pad = data.pads.get({ id: padId });
-      console.log('pad', pad);
       if (!pad) {
         throw notFound('Pad not found.');
       }
@@ -124,7 +121,6 @@ const resolvers: Resolvers = {
           tokenizeCookies([{ name: 'next-auth.session-token', value: token }])
         );
       }
-      console.log('userId', userId);
 
       const scenario: ScenarioRecord = {
         id: nanoid(),
@@ -132,17 +128,30 @@ const resolvers: Resolvers = {
         pad_id: padId,
         user_id: userId,
       };
-      console.log('scenario', scenario);
       await data.scenarios.put(scenario);
-      console.log('returning');
-      // const scenario: ScenarioRecord = {
-      //   id: nanoid(),
-      //   name,
-      //   pad_id: padId,
-      //   user_id: 'user_id',
-      // };
 
       return scenario;
+    },
+    deleteScenario: async (_, { scenarioId }, context): Promise<boolean> => {
+      const data = await tables();
+      const { user, anonUser } = context;
+
+      const scenario = await data.scenarios.get({ id: scenarioId });
+      if (!scenario) {
+        throw notFound('Scenario not found.');
+      }
+
+      if (user && scenario.user_id !== user.id) {
+        throw unauthorized('User does not have permission to delete scenario.');
+      }
+
+      if (anonUser && scenario.user_id !== anonUser.id) {
+        throw unauthorized('User does not have permission to delete scenario.');
+      }
+
+      await data.scenarios.delete({ id: scenarioId });
+
+      return true;
     },
   },
 };

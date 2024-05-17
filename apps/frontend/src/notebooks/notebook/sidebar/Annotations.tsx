@@ -1,17 +1,16 @@
 import {
-  MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios,
-  WithScenarios,
-} from '@decipad/editor-types';
-import {
   AnnotationsContext,
   ControllerProvider,
+  ScenariosArray,
 } from '@decipad/react-contexts';
-import { Button, cssVar, cssVarHex, tabletScreenQuery } from '@decipad/ui';
+import { Button, cssVarHex, tabletScreenQuery } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { nanoid } from 'nanoid';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import { useScenarioNavigate } from '../hooks/useScenarioNavigate';
-import { useCreateScenarioMutation } from '@decipad/graphql-client';
+import {
+  useCreateScenarioMutation,
+  useDeleteScenarioMutation,
+} from '@decipad/graphql-client';
 
 const containerStyles = css({
   width: '100%',
@@ -30,18 +29,20 @@ const noCommentsStyles = css({
 });
 
 const ScenarioPicker = ({
-  controller,
   padId,
+  scenarios,
 }: {
-  controller: MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios;
   padId: string;
+  scenarios: ScenariosArray;
 }) => {
-  const [scenarios, setScenarios] = useState<WithScenarios['scenarios']>(
-    controller.scenarios
-  );
   const [activeScenario, setActiveScenario] = useScenarioNavigate();
   const prevScenario = useRef(activeScenario);
   const [newScenario, createScenario] = useCreateScenarioMutation();
+  const [deleted, deleteScenario] = useDeleteScenarioMutation();
+
+  useEffect(() => {
+    setActiveScenario(undefined);
+  }, [deleted]);
 
   useEffect(() => {
     const newScenarioId = newScenario.data?.createScenario?.id;
@@ -55,13 +56,6 @@ const ScenarioPicker = ({
 
     setActiveScenario(newScenarioId);
   }, [newScenario]);
-
-  useEffect(() => {
-    setScenarios(controller.scenarios);
-    controller.observeScenarios(() => {
-      setScenarios(controller.scenarios);
-    });
-  }, [controller, setScenarios]);
 
   return (
     <div
@@ -98,18 +92,22 @@ const ScenarioPicker = ({
           }}
         >
           <option value="none">Select a scenario</option>
-          {Object.entries(scenarios).map(([scenarioId, scenario]) => (
-            <option key={scenarioId} value={scenarioId}>
-              {scenario.name || 'Unnamed scenario'}
-            </option>
-          ))}
+          {scenarios.map((scenario) => {
+            if (!scenario) {
+              return null;
+            }
+            return (
+              <option key={scenario.id} value={scenario.id}>
+                {scenario.name || 'Unnamed scenario'}
+              </option>
+            );
+          })}
         </select>
 
         {activeScenario && (
           <Button
             onClick={() => {
-              setActiveScenario(undefined);
-              controller.deleteScenario(activeScenario);
+              deleteScenario({ scenarioId: activeScenario });
             }}
             type="primary"
           >
@@ -149,7 +147,9 @@ const Annotations = ({ notebookId }: { notebookId: string }) => {
         ctx?.setExpandedBlockId(null);
       }}
     >
-      {docsync && <ScenarioPicker controller={docsync} padId={notebookId} />}
+      {docsync && (
+        <ScenarioPicker padId={notebookId} scenarios={ctx.scenarios} />
+      )}
       {(!ctx || ctx.annotations.length === 0) &&
         // Hide message if user is in the process of creating the first comment.
         ctx?.expandedBlockId === null && (

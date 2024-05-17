@@ -228,6 +228,7 @@ export type Mutation = {
   createUserViaMagicLink: User;
   createWorkspace: Workspace;
   deleteAnnotation?: Maybe<Annotation>;
+  deleteScenario?: Maybe<Scalars['Boolean']['output']>;
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
   getCreateAttachmentForm: CreateAttachmentForm;
@@ -382,6 +383,11 @@ export type MutationCreateWorkspaceArgs = {
 
 export type MutationDeleteAnnotationArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type MutationDeleteScenarioArgs = {
+  scenarioId: Scalars['String']['input'];
 };
 
 
@@ -1391,6 +1397,13 @@ export type DeleteNotebookMutationVariables = Exact<{
 
 export type DeleteNotebookMutation = { __typename?: 'Mutation', removePad?: boolean | null };
 
+export type DeleteScenarioMutationVariables = Exact<{
+  scenarioId: Scalars['String']['input'];
+}>;
+
+
+export type DeleteScenarioMutation = { __typename?: 'Mutation', deleteScenario?: boolean | null };
+
 export type DeleteSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
   sectionId: Scalars['ID']['input'];
@@ -2282,6 +2295,15 @@ export const DeleteNotebookDocument = gql`
 
 export function useDeleteNotebookMutation() {
   return Urql.useMutation<DeleteNotebookMutation, DeleteNotebookMutationVariables>(DeleteNotebookDocument);
+};
+export const DeleteScenarioDocument = gql`
+    mutation DeleteScenario($scenarioId: String!) {
+  deleteScenario(scenarioId: $scenarioId)
+}
+    `;
+
+export function useDeleteScenarioMutation() {
+  return Urql.useMutation<DeleteScenarioMutation, DeleteScenarioMutationVariables>(DeleteScenarioDocument);
 };
 export const DeleteSectionDocument = gql`
     mutation DeleteSection($workspaceId: ID!, $sectionId: ID!) {
@@ -3444,6 +3466,7 @@ export type GraphCacheOptimisticUpdaters = {
   createUserViaMagicLink?: GraphCacheOptimisticMutationResolver<MutationCreateUserViaMagicLinkArgs, WithTypename<User>>,
   createWorkspace?: GraphCacheOptimisticMutationResolver<MutationCreateWorkspaceArgs, WithTypename<Workspace>>,
   deleteAnnotation?: GraphCacheOptimisticMutationResolver<MutationDeleteAnnotationArgs, Maybe<WithTypename<Annotation>>>,
+  deleteScenario?: GraphCacheOptimisticMutationResolver<MutationDeleteScenarioArgs, Maybe<Scalars['Boolean']>>,
   doNothing?: GraphCacheOptimisticMutationResolver<Record<string, never>, Maybe<Scalars['Boolean']>>,
   duplicatePad?: GraphCacheOptimisticMutationResolver<MutationDuplicatePadArgs, WithTypename<Pad>>,
   getCreateAttachmentForm?: GraphCacheOptimisticMutationResolver<MutationGetCreateAttachmentFormArgs, WithTypename<CreateAttachmentForm>>,
@@ -3537,6 +3560,7 @@ export type GraphCacheUpdaters = {
     createUserViaMagicLink?: GraphCacheUpdateResolver<{ createUserViaMagicLink: WithTypename<User> }, MutationCreateUserViaMagicLinkArgs>,
     createWorkspace?: GraphCacheUpdateResolver<{ createWorkspace: WithTypename<Workspace> }, MutationCreateWorkspaceArgs>,
     deleteAnnotation?: GraphCacheUpdateResolver<{ deleteAnnotation: Maybe<WithTypename<Annotation>> }, MutationDeleteAnnotationArgs>,
+    deleteScenario?: GraphCacheUpdateResolver<{ deleteScenario: Maybe<Scalars['Boolean']> }, MutationDeleteScenarioArgs>,
     doNothing?: GraphCacheUpdateResolver<{ doNothing: Maybe<Scalars['Boolean']> }, Record<string, never>>,
     duplicatePad?: GraphCacheUpdateResolver<{ duplicatePad: WithTypename<Pad> }, MutationDuplicatePadArgs>,
     getCreateAttachmentForm?: GraphCacheUpdateResolver<{ getCreateAttachmentForm: WithTypename<CreateAttachmentForm> }, MutationGetCreateAttachmentFormArgs>,

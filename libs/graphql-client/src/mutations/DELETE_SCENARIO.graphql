@@ -1,0 +1,3 @@
+mutation DeleteScenario($scenarioId: String!) {
+  deleteScenario(scenarioId: $scenarioId)
+}

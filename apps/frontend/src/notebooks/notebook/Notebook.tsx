@@ -9,6 +9,7 @@ import {
   useGetNotebookAnnotationsQuery,
   useGetNotebookMetaQuery,
   useGetOrCreateAnonUserMutation,
+  useGetScenariosByPadIdQuery,
 } from '@decipad/graphql-client';
 import {
   ComputerContextProvider,
@@ -108,7 +109,14 @@ export const Notebook: FC = () => {
     notebookId,
     docsync,
   };
-  const [annotations, refetch] = useGetNotebookAnnotationsQuery({
+
+  const [scenarios, refetchScenarios] = useGetScenariosByPadIdQuery({
+    variables: {
+      padId: notebookId,
+    },
+  });
+
+  const [annotations, refetchAnnotations] = useGetNotebookAnnotationsQuery({
     variables: {
       notebookId,
       scenarios: [],
@@ -118,10 +126,7 @@ export const Notebook: FC = () => {
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    if (!docsync) {
-      return;
-    }
-    refetch({
+    refetchAnnotations({
       requestPolicy: 'network-only',
       variables: {
         notebookId,
@@ -129,7 +134,13 @@ export const Notebook: FC = () => {
     });
     clearInterval(intervalRef.current ?? undefined);
     intervalRef.current = setInterval(() => {
-      refetch({
+      refetchScenarios({
+        requestPolicy: 'network-only',
+        variables: {
+          padId: notebookId,
+        },
+      });
+      refetchAnnotations({
         requestPolicy: 'network-only',
         variables: {
           notebookId,
@@ -141,7 +152,7 @@ export const Notebook: FC = () => {
         clearInterval(intervalRef.current);
       }
     };
-  }, [refetch, notebookId, docsync]);
+  }, [refetchAnnotations, notebookId, docsync]);
 
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
 
@@ -158,6 +169,7 @@ export const Notebook: FC = () => {
               annotations: annotations.data?.getAnnotationsByPadId || undefined,
               articleRef,
               scenarioId: scenarioId || null,
+              scenarios: scenarios.data?.getScenariosByPadId || [],
               expandedBlockId,
               setExpandedBlockId,
             }}
