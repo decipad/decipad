@@ -10,7 +10,8 @@ export type SidebarComponentsWithoutClosed =
   | 'default-sidebar'
   | 'ai'
   | 'publishing'
-  | 'annotations';
+  | 'annotations'
+  | 'integrations';
 
 export type SidebarPublishingTab = 'collaborators' | 'publishing' | 'embed';
 

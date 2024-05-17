@@ -1,5 +1,4 @@
-import type { IntegrationTypes } from '@decipad/editor-types';
-import { useMyEditorRef } from '@decipad/editor-types';
+import type { IntegrationTypes, MyEditor } from '@decipad/editor-types';
 import { setSelection } from '@decipad/editor-utils';
 import {
   useCodeConnectionStore,
@@ -21,8 +20,7 @@ import { getNewIntegration } from '../utils';
 /**
  * Used to create an integration with all its state in the editor
  */
-export const useCreateIntegration = () => {
-  const editor = useMyEditorRef();
+export const useCreateIntegration = (editor: MyEditor) => {
   const [createIntegration] = useConnectionStore((state) => [
     state.createIntegration,
   ]);

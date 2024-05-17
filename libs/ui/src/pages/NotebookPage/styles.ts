@@ -91,6 +91,7 @@ const ComponentWidths: Record<
   ai: { default: ASSISTANT_WIDTH },
   closed: { default: '0px' },
   annotations: { default: SIDEBAR_WIDTH, tablet: '0px' },
+  integrations: { default: ASSISTANT_WIDTH },
 };
 
 export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({

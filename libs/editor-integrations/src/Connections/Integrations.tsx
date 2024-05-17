@@ -14,9 +14,11 @@ import {
   useIntegrationScreenFactory,
 } from '../hooks';
 import { useClientEvents } from '@decipad/client-events';
+import { MyEditor } from '@decipad/editor-types';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
+  readonly editor: MyEditor;
 }
 
 /**
@@ -76,7 +78,10 @@ function useAnalytics() {
   }, [connectionType, stage, track, createIntegration]);
 }
 
-export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
+export const Integrations: FC<IntegrationProps> = ({
+  workspaceId = '',
+  editor,
+}) => {
   const [
     open,
     changeOpen,
@@ -107,33 +112,31 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   const screen = useIntegrationScreenFactory(workspaceId);
   const actionMenu = useConnectionActionMenu(workspaceId, onExecute);
 
-  useCreateIntegration();
+  useCreateIntegration(editor);
   useAnalytics();
 
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>
-      <Dialog open={open} setOpen={changeOpen}>
-        <WrapperIntegrationModalDialog
-          title="Connect to your data"
-          workspaceId={workspaceId}
-          tabStage={stage}
-          connectionTabLabel={getConnectionDisplayLabel(connectionType)}
-          showTabs={stage !== 'pick-integration'}
-          onTabClick={(s) => setter({ stage: s })}
-          onBack={back}
-          onReset={codeStoreReset}
-          onContinue={next}
-          setOpen={changeOpen}
-          isEditing={!!existingIntegration}
-          actionMenu={actionMenu}
-          isCode={connectionType === 'codeconnection'}
-          hideRunButton={
-            connectionType === 'notion' || connectionType === 'gsheets'
-          }
-        >
-          {screen}
-        </WrapperIntegrationModalDialog>
-      </Dialog>
+      <WrapperIntegrationModalDialog
+        title="Connect to your data"
+        workspaceId={workspaceId}
+        tabStage={stage}
+        connectionTabLabel={getConnectionDisplayLabel(connectionType)}
+        showTabs={stage !== 'pick-integration'}
+        onTabClick={(s) => setter({ stage: s })}
+        onBack={back}
+        onReset={codeStoreReset}
+        onContinue={next}
+        setOpen={changeOpen}
+        isEditing={!!existingIntegration}
+        actionMenu={actionMenu}
+        isCode={connectionType === 'codeconnection'}
+        hideRunButton={
+          connectionType === 'notion' || connectionType === 'gsheets'
+        }
+      >
+        {screen}
+      </WrapperIntegrationModalDialog>
     </ExecutionContext.Provider>
   );
 };
