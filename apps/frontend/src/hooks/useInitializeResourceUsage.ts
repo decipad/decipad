@@ -1,19 +1,26 @@
 import { Workspace } from '@decipad/graphql-client';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { getDefined } from '@decipad/utils';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 type WorkspaceWithSubscriptionAndResource = Pick<
   Workspace,
   'workspaceSubscription' | 'resourceUsages'
 >;
 
+/**
+ * Research into hooks similar to zustand, where you can choose the reactivity you want.
+ */
 export const useInitializeResourceUsage = (
   workspace: WorkspaceWithSubscriptionAndResource | undefined | null
 ): void => {
   const { ai, queries } = useResourceUsage();
 
+  const hasInitialized = useRef(false);
+
   useEffect(() => {
+    if (hasInitialized.current) return;
+
     if (workspace == null || workspace.workspaceSubscription == null) {
       // Shouldn't happen. Because even free users have `workspaceSubscription`
       return;
