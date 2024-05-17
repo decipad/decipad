@@ -75,7 +75,7 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
       css={integrationBlockStyles}
       data-testid={'integration-block'}
     >
-      <div css={css({ display: 'flex', alignItems: 'center' })}>
+      <div css={css(hideOnPrint, { display: 'flex', alignItems: 'center' })}>
         <LiveCode
           meta={meta}
           error={typeof error === 'string' ? new Error(error) : undefined}

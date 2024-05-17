@@ -33,6 +33,7 @@ export interface PlotParams {
   colorColumnName: string;
   thetaColumnName: string;
   y2ColumnName: string;
+  otherColumnNames: string[];
 }
 
 export type AllNotebookElementsDescriptionResult = Array<{

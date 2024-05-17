@@ -1,17 +1,17 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
+import { Checkbox } from 'libs/ui/src/shared/atoms/Checkbox/Checkbox';
 import { FC, ReactNode, useCallback, useEffect, useState } from 'react';
-import { MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
 import {
   AreaChart,
   BarChart,
   Brush,
-  Shapes,
   LineChart,
   List,
   PieChart,
   PointChart,
   Settings,
+  Shapes,
   TableSmall,
 } from '../../../icons';
 import {
@@ -21,6 +21,7 @@ import {
   monochromeColorSchemes,
   multicolorColorSchemes,
 } from '../../../primitives';
+import { MenuItem, MenuList, TriggerMenuItem } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
 
 type StringSetter<T extends string | undefined = string> = (str: T) => void;
@@ -90,6 +91,8 @@ export interface PlotParamsProps {
   readonly setShape: StringSetter;
   readonly y2ColumnName: string;
   readonly setY2ColumnName: StringSetter;
+  readonly otherYColumnNames: string[];
+  readonly setOtherYColumnNames: (columnNames: string[]) => void;
 }
 
 const wrapperContainerStyles = css({
@@ -126,6 +129,7 @@ type SubMenuKey =
   | 'point-size'
   | 'color-scheme_monochrome'
   | 'color-scheme_multicolor'
+  | 'addvalue'
   | 'value2';
 
 type ColorSchemeUniqueName = keyof typeof colorSchemes;
@@ -161,6 +165,8 @@ export const PlotParams = ({
   setShape,
   y2ColumnName,
   setY2ColumnName,
+  setOtherYColumnNames,
+  otherYColumnNames = [],
 }: PlotParamsProps): ReturnType<FC> => {
   const [open, setOpen] = useState<SubMenuKey | null>(null);
 
@@ -252,6 +258,18 @@ export const PlotParams = ({
     y2ColumnName,
   ]);
 
+  const onToggleValue = (columnName: string) => {
+    if (otherYColumnNames.includes(columnName)) {
+      console.log(`${columnName} is removed`);
+      setOtherYColumnNames(
+        otherYColumnNames.filter((name) => name !== columnName)
+      );
+    } else {
+      console.log(`${columnName} is added`);
+      setOtherYColumnNames([...otherYColumnNames, columnName]);
+    }
+  };
+
   return (
     <div css={[wrapperContainerStyles, hideOnPrint]}>
       <MenuList
@@ -293,6 +311,7 @@ export const PlotParams = ({
                   setXColumnName('');
                   setYColumnName('');
                   setY2ColumnName('');
+                  setOtherYColumnNames([]);
                   setSourceVarName(sourceExprRefOptions?.[index] ?? svn);
                 }}
               >
@@ -410,79 +429,79 @@ export const PlotParams = ({
           </MenuList>
         )}
 
-        {(comparableChartTypes.includes(markType) || markType === 'arc') &&
-          colorColumnName && (
+        {(comparableChartTypes.includes(markType) || markType === 'arc') && (
+          // review question: why was this here?
+          <MenuList
+            key="color-scheme"
+            open={open?.startsWith('color-scheme')}
+            onChangeOpen={onChangeOpen('color-scheme')}
+            itemTrigger={
+              <TriggerMenuItem
+                icon={<Brush />}
+                selectedPreview={getColorSchemePrettyName(
+                  colorScheme as keyof typeof colorSchemes
+                )}
+              >
+                Color scheme
+              </TriggerMenuItem>
+            }
+          >
             <MenuList
-              key="color-scheme"
-              open={open?.startsWith('color-scheme')}
-              onChangeOpen={onChangeOpen('color-scheme')}
+              key="monochrome-color-scheme"
+              open={open === 'color-scheme_monochrome'}
+              onChangeOpen={onChangeOpen('color-scheme_monochrome')}
               itemTrigger={
-                <TriggerMenuItem
-                  icon={<Brush />}
-                  selectedPreview={getColorSchemePrettyName(
-                    colorScheme as keyof typeof colorSchemes
-                  )}
-                >
-                  Color scheme
-                </TriggerMenuItem>
+                <TriggerMenuItem icon={<Brush />}>Monochrome</TriggerMenuItem>
               }
             >
-              <MenuList
-                key="monochrome-color-scheme"
-                open={open === 'color-scheme_monochrome'}
-                onChangeOpen={onChangeOpen('color-scheme_monochrome')}
-                itemTrigger={
-                  <TriggerMenuItem icon={<Brush />}>Monochrome</TriggerMenuItem>
-                }
-              >
-                {monochromeColorSchemes.map(([uniqueName, cs]) => (
-                  <MenuItem
-                    key={uniqueName}
-                    selected={uniqueName === colorScheme}
-                    onSelect={() => {
-                      setColorScheme(uniqueName);
-                      setCachedColorScheme(uniqueName);
-                    }}
-                    onMouseEnter={() => {
-                      setTempColorScheme(uniqueName);
-                    }}
-                    onMouseLeave={() => {
-                      setTempColorScheme(undefined);
-                    }}
-                  >
-                    <div css={{ minWidth: '160px' }}>{cs.name}</div>
-                  </MenuItem>
-                ))}
-              </MenuList>
-              <MenuList
-                key="multicolor-color-scheme"
-                open={open === 'color-scheme_multicolor'}
-                onChangeOpen={onChangeOpen('color-scheme_multicolor')}
-                itemTrigger={
-                  <TriggerMenuItem icon={<Brush />}>Multicolor</TriggerMenuItem>
-                }
-              >
-                {multicolorColorSchemes.map(([uniqueName, cs]) => (
-                  <MenuItem
-                    key={uniqueName}
-                    selected={uniqueName === colorScheme}
-                    onSelect={() => {
-                      setColorScheme(uniqueName);
-                      setCachedColorScheme(uniqueName);
-                    }}
-                    onMouseEnter={() => {
-                      setTempColorScheme(uniqueName);
-                    }}
-                    onMouseLeave={() => {
-                      setTempColorScheme(undefined);
-                    }}
-                  >
-                    <div css={{ minWidth: '160px' }}>{cs.name}</div>
-                  </MenuItem>
-                ))}
-              </MenuList>
+              {monochromeColorSchemes.map(([uniqueName, cs]) => (
+                <MenuItem
+                  key={uniqueName}
+                  selected={uniqueName === colorScheme}
+                  onSelect={() => {
+                    setColorScheme(uniqueName);
+                    setCachedColorScheme(uniqueName);
+                  }}
+                  onMouseEnter={() => {
+                    setTempColorScheme(uniqueName);
+                  }}
+                  onMouseLeave={() => {
+                    setTempColorScheme(undefined);
+                  }}
+                >
+                  <div css={{ minWidth: '160px' }}>{cs.name}</div>
+                </MenuItem>
+              ))}
             </MenuList>
-          )}
+            <MenuList
+              key="multicolor-color-scheme"
+              open={open === 'color-scheme_multicolor'}
+              onChangeOpen={onChangeOpen('color-scheme_multicolor')}
+              itemTrigger={
+                <TriggerMenuItem icon={<Brush />}>Multicolor</TriggerMenuItem>
+              }
+            >
+              {multicolorColorSchemes.map(([uniqueName, cs]) => (
+                <MenuItem
+                  key={uniqueName}
+                  selected={uniqueName === colorScheme}
+                  onSelect={() => {
+                    setColorScheme(uniqueName);
+                    setCachedColorScheme(uniqueName);
+                  }}
+                  onMouseEnter={() => {
+                    setTempColorScheme(uniqueName);
+                  }}
+                  onMouseLeave={() => {
+                    setTempColorScheme(undefined);
+                  }}
+                >
+                  <div css={{ minWidth: '160px' }}>{cs.name}</div>
+                </MenuItem>
+              ))}
+            </MenuList>
+          </MenuList>
+        )}
         {markType !== 'arc' && (
           <>
             <MenuList
@@ -526,37 +545,73 @@ export const PlotParams = ({
               ))}
             </MenuList>
             {comparableChartTypes.includes(markType) && (
-              <MenuList
-                key="value2"
-                open={open === 'value2'}
-                onChangeOpen={onChangeOpen('value2')}
-                itemTrigger={
-                  <TriggerMenuItem
-                    icon={<List />}
-                    selectedPreview={
-                      y2ColumnName === yColumnName ? 'None' : y2ColumnName
-                    }
-                  >
-                    Value 2
-                  </TriggerMenuItem>
-                }
-              >
-                {sortArrayWithNoneFirst(
-                  columnNameOptions.map((columnNameOption) =>
-                    columnNameOption === yColumnName ? 'None' : columnNameOption
-                  )
-                ).map((columnNameOption) => (
-                  <MenuItem
-                    key={columnNameOption}
-                    onSelect={() => {
-                      setY2ColumnName(columnNameOption);
-                    }}
-                    data-testid={`chart__settings__group_by__${columnNameOption}`}
-                  >
-                    <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                  </MenuItem>
-                ))}
-              </MenuList>
+              <>
+                <MenuList
+                  key="value2"
+                  open={open === 'value2'}
+                  onChangeOpen={onChangeOpen('value2')}
+                  itemTrigger={
+                    <TriggerMenuItem
+                      icon={<List />}
+                      selectedPreview={
+                        y2ColumnName === yColumnName ? 'None' : y2ColumnName
+                      }
+                    >
+                      Value 2
+                    </TriggerMenuItem>
+                  }
+                >
+                  {sortArrayWithNoneFirst(
+                    columnNameOptions.map((columnNameOption) =>
+                      columnNameOption === yColumnName
+                        ? 'None'
+                        : columnNameOption
+                    )
+                  ).map((columnNameOption) => (
+                    <MenuItem
+                      key={columnNameOption}
+                      onSelect={() => {
+                        setY2ColumnName(columnNameOption);
+                      }}
+                      data-testid={`chart__settings__group_by__${columnNameOption}`}
+                    >
+                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+
+                <MenuList
+                  key="addvalue"
+                  open={open === 'addvalue'}
+                  onChangeOpen={onChangeOpen('addvalue')}
+                  itemTrigger={
+                    <TriggerMenuItem icon={<List />}>
+                      More Values
+                    </TriggerMenuItem>
+                  }
+                >
+                  {sortArrayWithNoneFirst(
+                    columnNameOptions.filter(
+                      (columnNameOption) => columnNameOption !== yColumnName
+                    )
+                  ).map((columnNameOption) => (
+                    <MenuItem
+                      key={columnNameOption}
+                      icon={
+                        <Checkbox
+                          checked={otherYColumnNames.includes(columnNameOption)}
+                        />
+                      }
+                      onSelect={() => {
+                        onToggleValue(columnNameOption);
+                      }}
+                      data-testid={`chart__settings__set_by__${columnNameOption}`}
+                    >
+                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+              </>
             )}
           </>
         )}

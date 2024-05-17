@@ -7,10 +7,10 @@ import type {
 } from '@decipad/editor-types';
 import {
   DEPRECATED_ELEMENT_INPUT,
+  DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_FETCH,
   ELEMENT_IMPORT,
   ELEMENT_PLOT,
-  DEPRECATED_ELEMENT_TABLE_INPUT,
 } from '@decipad/editor-types';
 import {
   deleteText,
@@ -49,6 +49,7 @@ const VOID_TYPE_PROPERTIES = {
     'colorColumnName',
     'thetaColumnName',
     'y2ColumnName',
+    'otherColumnNames',
   ],
   [DEPRECATED_ELEMENT_INPUT]: ['value', 'variableName'],
   [ELEMENT_IMPORT]: ['url', 'source', 'createdByUserId'],
@@ -80,6 +81,7 @@ const MISSING_ATTRIBUTE_GENERATOR = {
     colorColumnName: emptyString,
     thetaColumnName: emptyString,
     y2ColumnName: emptyString,
+    otherColumnNames: () => [],
   },
   [DEPRECATED_ELEMENT_INPUT]: {
     value: emptyString,

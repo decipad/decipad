@@ -2,11 +2,11 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useMemo } from 'react';
+import { cssVar, p14Regular } from '../../../primitives';
 import { CellInput } from '../CellInput/CellInput';
 import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
 import { initializeVega } from './initializeVega';
-import { cssVar, p14Regular } from '../../../primitives';
 
 const plotTitleStyles = css({
   position: 'absolute',
@@ -58,6 +58,7 @@ export const PlotBlock = ({
   return (
     <section
       data-testid="chart-styles"
+      aria-label="column-content"
       className={'block-p'}
       css={plotBlockStyles}
       contentEditable={false}

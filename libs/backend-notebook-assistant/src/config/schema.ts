@@ -1,5 +1,5 @@
-import toposort from 'toposort';
 import { unique } from '@decipad/utils';
+import toposort from 'toposort';
 
 const schemaByElementType: Record<string, string> = {
   a: `interface LinkElement {
@@ -263,6 +263,7 @@ type VariableSliderElement = VariableBaseElement<
     thetaColumnName: string;
     children: [EmptyText];
     y2ColumnName: string;
+    otherColumnNames: string;
   }`,
 } as const;
 

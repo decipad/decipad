@@ -1,22 +1,23 @@
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
+  useMyEditorRef,
+  type MyNode,
+  type PlotElement,
+} from '@decipad/editor-types';
+import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
+import { useResolved } from '@decipad/react-utils';
+import {
+  getExprRef,
+  isTable as isComputerTable,
   type AutocompleteName,
   type RemoteComputer,
   type SerializedType,
-  getExprRef,
-  isTable as isComputerTable,
 } from '@decipad/remote-computer';
-import {
-  type PlotElement,
-  useMyEditorRef,
-  type MyNode,
-} from '@decipad/editor-types';
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
-import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes } from '@decipad/ui';
 import uniq from 'lodash.uniq';
 import { useEffect, useMemo } from 'react';
-import { useResolved } from '@decipad/react-utils';
 import { defaultPlotSpec } from './defaultPlotSpec';
+import { fixColorScheme } from './fixColorScheme';
 import { normalizePlotSpec } from './normalizePlotSpec';
 import {
   enhanceSpecFromWideData,
@@ -24,7 +25,6 @@ import {
   specFromType,
 } from './plotUtils';
 import type { PlotData, PlotSpec } from './plotUtils.interface';
-import { fixColorScheme } from './fixColorScheme';
 
 type StringSetter = (value: string) => void;
 
@@ -41,6 +41,7 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   setThetaColumnName: StringSetter;
   setColorScheme: StringSetter;
   setY2ColumnName: StringSetter;
+  setOtherYColumnNames: (columnNames: string[]) => void;
 };
 
 type UsePlotReturn = {
@@ -165,6 +166,12 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'y2ColumnName',
     'usePlot'
   );
+  const setOtherYColumnNames = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'otherColumnNames',
+    'usePlot'
+  );
   const setColorScheme = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -197,6 +204,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setThetaColumnName,
       setColorScheme,
       setY2ColumnName,
+      setOtherYColumnNames,
       ...element,
       setShape: setMarkType,
       shape,
@@ -213,6 +221,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setThetaColumnName,
       setColorScheme,
       setY2ColumnName,
+      setOtherYColumnNames,
       element,
       shape,
     ]

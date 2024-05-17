@@ -1,15 +1,23 @@
-import { DraggableBlock } from '@decipad/editor-components';
+import {
+  DraggableBlock,
+  useDragAndDropGetAxis,
+  useDragAndDropOnDrop,
+} from '@decipad/editor-components';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
+  COLUMN_KINDS,
   ELEMENT_PLOT,
+  useMyEditorRef,
   type PlateComponent,
   type PlotElement,
-  useMyEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  isDragAndDropHorizontal,
+} from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { PlotBlock } from '@decipad/ui';
-import { type ComponentProps, useMemo } from 'react';
+import { useMemo, type ComponentProps } from 'react';
 import { usePlot } from './utils/usePlot';
 
 type PlotBlockProps = ComponentProps<typeof PlotBlock>;
@@ -21,6 +29,10 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   const readOnly = useIsEditorReadOnly();
   const plot = usePlot(element);
   const path = useNodePath(element);
+  const isHorizontal = isDragAndDropHorizontal(false, editor, path);
+  const getAxis = useDragAndDropGetAxis({ isHorizontal });
+  const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
+
   const onTitleChange = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -35,10 +47,11 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
         ({
           spec: plot.spec,
           data: plot.data,
+          element,
           repeatedColumns: plot.repeatedColumns,
         } as PlotBlockProps['result'])) ||
       undefined,
-    [plot]
+    [element, plot]
   );
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
@@ -52,6 +65,9 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
       element={element}
       blockKind="plot"
       contentEditable={false}
+      accept={isHorizontal ? COLUMN_KINDS : undefined}
+      getAxis={getAxis}
+      onDrop={onDrop}
       {...attributes}
     >
       {plot != null && (

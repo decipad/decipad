@@ -21,6 +21,7 @@ const getPlotElement = (
   sizeColumnName: '',
   colorColumnName: '',
   y2ColumnName: '',
+  otherColumnNames: [],
   children: [{ text: '' }],
 });
 

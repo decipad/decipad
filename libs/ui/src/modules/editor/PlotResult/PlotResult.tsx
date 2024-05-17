@@ -3,17 +3,19 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useRef } from 'react';
 import { VegaLite } from 'react-vega';
-import { TextAndIconButton } from '../../../shared';
+import { Download } from '../../../icons';
 import { mobileQuery } from '../../../primitives';
+import { TextAndIconButton } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
+import { LineChart } from './Charts';
 import { PlotResultProps } from './PlotResult.types';
 import { serializeVisualisationSpec } from './serializeVisualisationSpec';
 import { usePlotTheme } from './usePlotTheme';
-import { Download } from '../../../icons';
 
 export const PlotResult = ({
   spec,
   data,
+  element,
   repeatedColumns,
   onError = noop,
 }: PlotResultProps): ReturnType<FC> => {
@@ -38,9 +40,39 @@ export const PlotResult = ({
       }
     }
   };
+  const {
+    colorColumnName,
+    colorScheme,
+    markType,
+    sizeColumnName,
+    thetaColumnName,
+    title,
+    xColumnName,
+    yColumnName,
+    y2ColumnName,
+    otherColumnNames,
+  } = element;
+
+  let chart;
+  switch (markType) {
+    case 'line':
+      chart = (
+        <LineChart
+          table={data.table}
+          xColumnName={xColumnName}
+          yColumnName={yColumnName}
+          otherYColumnNames={
+            y2ColumnName && y2ColumnName !== 'None' ? [y2ColumnName] : [] //otherColumnNames
+          }
+          colorScheme={colorScheme}
+        />
+      );
+  }
+
   return (
     <>
       <div ref={chartRef}>
+        {chart}
         <VegaLite
           css={styles}
           renderer="canvas"
