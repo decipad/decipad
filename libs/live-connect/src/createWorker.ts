@@ -4,7 +4,7 @@ import type { SubscribeParams } from './types';
 
 export const createWorker = () => {
   const worker = new Worker(
-    new URL('./LiveConnect.worker.bundle.js', import.meta.url),
+    new URL('./LiveConnect-2.worker.bundle.js', import.meta.url),
     { type: 'module' }
   );
   worker.onerror = captureException;
