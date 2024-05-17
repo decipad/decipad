@@ -285,7 +285,8 @@ export class AiAssistant {
   async closePannel() {
     // Check if the ai-switch component is disabled
     const aiSwitch = this.page.getByTestId('ai-switch');
-    const isAiSwitchChecked = await aiSwitch.getAttribute('aria-checked');
+    const isAiSwitchChecked =
+      (await aiSwitch.getAttribute('data-state')) === 'checked';
 
     if (!isAiSwitchChecked) {
       return;
