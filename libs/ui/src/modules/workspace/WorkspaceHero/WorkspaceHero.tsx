@@ -48,7 +48,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
       <span>
         <CreditsLabel>Credits</CreditsLabel>
         <CreditsLeft noCreditsLeft={hasReachedAiLimit}>
-          {isNaN(aiCreditsLeft) ? '∞' : aiCreditsLeft}
+          {isNaN(aiCreditsLeft) ? '∞' : Math.ceil(aiCreditsLeft)}
         </CreditsLeft>
         <Button
           type="secondary"
