@@ -91,7 +91,7 @@ export interface PlotParamsProps {
   readonly setShape: StringSetter;
   readonly y2ColumnName: string;
   readonly setY2ColumnName: StringSetter;
-  readonly otherYColumnNames: string[];
+  readonly otherColumnNames: string[];
   readonly setOtherYColumnNames: (columnNames: string[]) => void;
 }
 
@@ -166,7 +166,7 @@ export const PlotParams = ({
   y2ColumnName,
   setY2ColumnName,
   setOtherYColumnNames,
-  otherYColumnNames = [],
+  otherColumnNames,
 }: PlotParamsProps): ReturnType<FC> => {
   const [open, setOpen] = useState<SubMenuKey | null>(null);
 
@@ -259,14 +259,12 @@ export const PlotParams = ({
   ]);
 
   const onToggleValue = (columnName: string) => {
-    if (otherYColumnNames.includes(columnName)) {
-      console.log(`${columnName} is removed`);
+    if (otherColumnNames.includes(columnName)) {
       setOtherYColumnNames(
-        otherYColumnNames.filter((name) => name !== columnName)
+        otherColumnNames.filter((name) => name !== columnName)
       );
     } else {
-      console.log(`${columnName} is added`);
-      setOtherYColumnNames([...otherYColumnNames, columnName]);
+      setOtherYColumnNames([...otherColumnNames, columnName]);
     }
   };
 
@@ -599,7 +597,7 @@ export const PlotParams = ({
                       key={columnNameOption}
                       icon={
                         <Checkbox
-                          checked={otherYColumnNames.includes(columnNameOption)}
+                          checked={otherColumnNames.includes(columnNameOption)}
                         />
                       }
                       onSelect={() => {

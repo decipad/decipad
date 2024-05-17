@@ -226,7 +226,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       shape,
     ]
   );
-
   // Notebooks with charts that do not have a current color scheme need to be updated or they won't render.
   useEffect(() => {
     const colorScheme = plotParams.colorScheme as string;
