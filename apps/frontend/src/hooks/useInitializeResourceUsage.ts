@@ -20,6 +20,7 @@ export const useInitializeResourceUsage = (
 
   useEffect(() => {
     if (hasInitialized.current) return;
+    hasInitialized.current = true;
 
     if (workspace == null || workspace.workspaceSubscription == null) {
       // Shouldn't happen. Because even free users have `workspaceSubscription`
