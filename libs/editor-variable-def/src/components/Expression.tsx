@@ -14,7 +14,6 @@ import { formatError } from '@decipad/format';
 import { docs } from '@decipad/routing';
 import { useDelayedTrue } from '@decipad/react-utils';
 import { ClientEventsContext } from '@decipad/client-events';
-import { useVariableEditorContext } from './VariableEditorContext';
 
 const getPlaceHolder = (type: SerializedType | undefined) => {
   if (!type) return '100$';

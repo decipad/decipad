@@ -15,10 +15,7 @@ import {
   isElementOfType,
   mutateText,
 } from '@decipad/editor-utils';
-import {
-  ControllerProvider,
-  useIsEditorReadOnly,
-} from '@decipad/react-contexts';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { Slider as UISlider } from '@decipad/ui';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useVariableEditorContext } from './VariableEditorContext';
@@ -88,10 +85,7 @@ function useOnSliderChange(
   const editor = useMyEditorRef();
   const path = findNodePath(editor, element);
   assert(path != null, 'path must always be defined');
-  const [scenarioId] = useScenarioNavigate();
-  const controller = useContext(ControllerProvider);
 
-  const scenario = scenarioId ? controller?.scenarios[scenarioId] : undefined;
   const expressionElement = useSliderParentExpression(element);
   const expression = expressionElement
     ? getNodeString(expressionElement)

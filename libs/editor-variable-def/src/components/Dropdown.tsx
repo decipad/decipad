@@ -4,7 +4,6 @@ import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { DropdownMenu, WidgetDisplay } from '@decipad/ui';
 import { useDropdown } from '../hooks/useDropdown';
-import { useVariableEditorContext } from './VariableEditorContext';
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_DROPDOWN);

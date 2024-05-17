@@ -141,7 +141,7 @@ export async function _onMessage(
     return { statusCode: 401 };
   }
 
-  const canWrite = hasMinimumPermission('WRITE')(permissions);
+  // const canWrite = hasMinimumPermission('WRITE')(permissions);
 
   const resource = getDefined(conn.room, 'no room in connection');
   const ops = [

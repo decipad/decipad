@@ -16,7 +16,7 @@ type User = {
   onboarded?: boolean;
 };
 
-export type AnonUser = {
+type AnonUser = {
   id: ID;
   createdAt: number;
   name: string;

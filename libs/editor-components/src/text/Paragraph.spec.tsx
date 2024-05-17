@@ -26,6 +26,7 @@ const wrapper: React.FC<PropsWithChildren<unknown>> = ({ children }) => (
       annotations: [],
       articleRef: { current: null },
       scenarioId: null,
+      scenarios: [],
       expandedBlockId: null,
       setExpandedBlockId: () => {},
     }}

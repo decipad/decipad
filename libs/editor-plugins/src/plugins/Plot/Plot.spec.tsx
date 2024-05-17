@@ -110,6 +110,7 @@ it('shows nothing if no var has been selected', async () => {
         annotations: [],
         articleRef: { current: null },
         scenarioId: null,
+        scenarios: [],
         expandedBlockId: null,
         setExpandedBlockId: () => {},
       }}
@@ -127,6 +128,7 @@ it('shows nothing if var has been selected but no data', async () => {
         annotations: [],
         articleRef: { current: null },
         scenarioId: null,
+        scenarios: [],
         expandedBlockId: null,
         setExpandedBlockId: () => {},
       }}
@@ -147,6 +149,7 @@ it('shows a plot if has data and options', async () => {
         annotations: [],
         articleRef: { current: null },
         scenarioId: null,
+        scenarios: [],
         expandedBlockId: null,
         setExpandedBlockId: () => {},
       }}

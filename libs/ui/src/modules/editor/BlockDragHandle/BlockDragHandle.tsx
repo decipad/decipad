@@ -49,7 +49,6 @@ import {
 import { editorLayout } from '../../../styles';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { Path } from 'slate';
 import { getNode } from '@udecode/plate-common';
 

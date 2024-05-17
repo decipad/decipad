@@ -3,12 +3,10 @@ import {
   createMyPlateEditor,
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
-  ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { createUpdateSuggestionPlugin } from './createUpdateSuggestionsPlugin';
-import { block } from 'libs/language/src/utils';
 
 const expVarDef = (
   id = '',

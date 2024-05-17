@@ -35,8 +35,8 @@ export class BlockProcessor {
 
   constructor(
     rootEditor: RootEditorController,
-    computer: RemoteComputer
-    // debounceEditorChangesMs: number
+    computer: RemoteComputer,
+    debounceEditorChangesMs: number
   ) {
     this.isFirst = true;
     this.rootEditor = rootEditor;
@@ -48,7 +48,7 @@ export class BlockProcessor {
     this.Computing = undefined;
     this.Next = undefined;
 
-    this.MaybeCompute = debounce(this.PushCompute, 50);
+    this.MaybeCompute = debounce(this.PushCompute, debounceEditorChangesMs);
 
     const { apply, onChange } = rootEditor;
 

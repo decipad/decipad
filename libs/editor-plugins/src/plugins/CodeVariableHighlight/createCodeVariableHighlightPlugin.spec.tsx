@@ -77,6 +77,7 @@ describe('variable highlights', () => {
           annotations: [],
           articleRef: { current: null },
           scenarioId: null,
+          scenarios: [],
           expandedBlockId: null,
           setExpandedBlockId: () => {},
         }}
@@ -127,6 +128,7 @@ describe('variable highlights', () => {
           annotations: [],
           articleRef: { current: null },
           scenarioId: null,
+          scenarios: [],
           expandedBlockId: null,
           setExpandedBlockId: () => {},
         }}
@@ -184,6 +186,7 @@ describe('variable highlights', () => {
           annotations: [],
           articleRef: { current: null },
           scenarioId: null,
+          scenarios: [],
           expandedBlockId: null,
           setExpandedBlockId: () => {},
         }}
@@ -236,6 +239,7 @@ describe('variable highlights', () => {
           annotations: [],
           articleRef: { current: null },
           scenarioId: null,
+          scenarios: [],
           expandedBlockId: null,
           setExpandedBlockId: () => {},
         }}
@@ -281,6 +285,7 @@ describe('variable highlights', () => {
           annotations: [],
           articleRef: { current: null },
           scenarioId: null,
+          scenarios: [],
           expandedBlockId: null,
           setExpandedBlockId: () => {},
         }}
@@ -376,6 +381,7 @@ describe('variable highlights', () => {
           annotations: [],
           articleRef: { current: null },
           scenarioId: null,
+          scenarios: [],
           expandedBlockId: null,
           setExpandedBlockId: () => {},
         }}

@@ -77,25 +77,6 @@ export interface WithTitleEditor {
   getTitleEditor: () => BaseEditor;
 }
 
-export interface WithScenarios {
-  scenarios: {
-    [key: string]: {
-      name: string;
-      suggestions: { [key: string]: string };
-    };
-  };
-  createScenario: (id: string, name?: string) => void;
-  deleteScenario: (id: string) => void;
-  setScenarioName: (id: string, name: string) => void;
-  setSuggestion: (
-    scenarioId: string,
-    suggestionId: string,
-    value: string
-  ) => void;
-  deleteSuggestion: (scenarioId: string, suggestionId: string) => void;
-  applySuggestion: (scenarioId: string, suggestionId: string[]) => void;
-  observeScenarios: (callback: () => void) => void;
-}
 export interface WithTabs {
   insertTab: (tabId?: string, skipParagraph?: boolean) => string;
   renameTab: (tabId: string, name: string) => void;
@@ -157,8 +138,6 @@ export type MinimalRootEditorWithEventsAndTabsAndUndo =
 export type MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor =
   MinimalRootEditorWithEventsAndTabsAndUndo & WithTitleEditor;
 
-export type MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios =
-  MinimalRootEditorWithEventsAndTabsAndUndo & WithTitleEditor & WithScenarios;
 /**
  * Element
  */

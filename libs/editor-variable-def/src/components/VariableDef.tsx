@@ -23,14 +23,13 @@ import {
 } from '@decipad/editor-utils';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
-  ControllerProvider,
   useEditorStylesContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { VariableEditor } from '@decipad/ui';
-import { findNodePath, getNode, getNodeString } from '@udecode/plate-common';
+import { findNodePath, getNodeString } from '@udecode/plate-common';
 import type { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect } from 'react';
 import { useTurnIntoProps } from '../utils/useTurnIntoProps';
 import { VariableEditorContextProvider } from './VariableEditorContext';
 import { useScenarioNavigate } from './Slider';
@@ -46,9 +45,6 @@ export const VariableDef: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_VARIABLE_DEF);
   const [scenarioId] = useScenarioNavigate();
-  const controller = useContext(ControllerProvider);
-
-  const [scenario, setScenario] = useState<any>(undefined);
 
   const editor = useMyEditorRef();
   const readOnly = useIsEditorReadOnly();

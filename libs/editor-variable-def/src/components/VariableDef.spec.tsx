@@ -69,6 +69,7 @@ describe('Variable def expression element', () => {
           annotations: [],
           articleRef: { current: null },
           scenarioId: null,
+          scenarios: [],
           expandedBlockId: null,
           setExpandedBlockId: () => {},
         }}
@@ -145,6 +146,7 @@ describe('Variable def slider element', () => {
           annotations: [],
           articleRef: { current: null },
           scenarioId: null,
+          scenarios: [],
           expandedBlockId: null,
           setExpandedBlockId: () => {},
         }}

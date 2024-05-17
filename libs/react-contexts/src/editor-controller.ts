@@ -1,9 +1,8 @@
-import { type MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios } from '@decipad/editor-types';
+import { type MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
 import { createContext, useContext } from 'react';
 
 export const ControllerProvider = createContext<
-  | MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios
-  | undefined
+  MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor | undefined
 >(undefined);
 
 export const useEditorController = () => {

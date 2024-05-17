@@ -1,36 +1,7 @@
-import { nanoid } from 'nanoid';
-import type {
-  CaptionElement,
-  DropdownElement,
-  ExpressionElement,
-  MyEditor,
-  MyNode,
-  MyNodeEntry,
-  SliderElement,
-} from '@decipad/editor-types';
-import {
-  ELEMENT_CAPTION,
-  ELEMENT_DROPDOWN,
-  ELEMENT_EXPRESSION,
-  ELEMENT_SLIDER,
-  ELEMENT_VARIABLE_DEF,
-} from '@decipad/editor-types';
-import type { NormalizerReturnValue } from '@decipad/editor-plugins';
+import { ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
-import { getNodeString, removeNodes, setNodes } from '@udecode/plate-common';
-import {
-  assertElementType,
-  insertNodes,
-  isElementOfType,
-} from '@decipad/editor-utils';
-
-const allowableVariant = new Set([
-  'expression',
-  'slider',
-  'toggle',
-  'date',
-  'dropdown',
-]);
+import { getNodeString } from '@udecode/plate-common';
+import { assertElementType } from '@decipad/editor-utils';
 
 type CallbackParams = {
   blockId: string;
