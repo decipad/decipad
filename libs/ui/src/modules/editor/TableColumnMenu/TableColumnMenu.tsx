@@ -68,6 +68,7 @@ interface TableColumnMenuProps
   readonly type: CellValueType;
   readonly isForImportedColumn?: boolean;
   readonly isLiveResult?: boolean;
+  readonly isAiEnabled?: boolean;
   readonly dropdownNames?: ColumnMenuDropdown[];
   readonly onRemoveColumn?: () => void;
   readonly onAddColRight?: () => void;
@@ -106,6 +107,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   type,
   isForImportedColumn = false,
   isLiveResult = false,
+  isAiEnabled = true,
   dropdownNames = [],
   onAddColLeft,
   onAddColRight,
@@ -375,9 +377,8 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                 key="populate-column"
                 icon={<Sparkles />}
                 onSelect={onPopulateColumn}
-                disabled={false}
+                disabled={isAiEnabled}
               >
-                {/* TODO: RESOURCE USAGE. Check this from above? */}
                 Populate with AI
               </MenuItem>
               <MenuItem
