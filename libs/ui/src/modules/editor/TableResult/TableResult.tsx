@@ -75,6 +75,7 @@ const isMaterializedTableValue = (
 ): value is Result.ResultTable =>
   Array.isArray(value) && value.every((column) => Array.isArray(column));
 
+// this component is cursed
 export const TableResult: FC<TableResultProps> = ({
   parentType,
   type,
@@ -152,13 +153,15 @@ export const TableResult: FC<TableResultProps> = ({
         ]
       }
     >
-      <div
-        css={[
-          isLiveResult && tableOverflowStyles,
-          isLiveResult && liveTableOverflowStyles,
-        ]}
-        contentEditable={false}
-      />
+      {!isResultPreview && (
+        <div
+          css={[
+            isLiveResult && tableOverflowStyles,
+            isLiveResult && liveTableOverflowStyles,
+          ]}
+          contentEditable={false}
+        />
+      )}
       <Table
         border={isNested ? 'inner' : 'all'}
         isReadOnly={!isLiveResult}

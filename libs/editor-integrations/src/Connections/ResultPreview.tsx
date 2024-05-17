@@ -78,7 +78,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
     });
   }
 
-  const shouldDisplayPreview = !foundError && result;
+  const shouldDisplayPreview = !foundError && result != null;
   const isVariableResult =
     result &&
     result.type.kind !== 'materialized-table' &&
