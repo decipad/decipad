@@ -377,7 +377,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                 key="populate-column"
                 icon={<Sparkles />}
                 onSelect={onPopulateColumn}
-                disabled={isAiEnabled}
+                disabled={!isAiEnabled}
               >
                 Populate with AI
               </MenuItem>
