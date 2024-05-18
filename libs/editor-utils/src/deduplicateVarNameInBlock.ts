@@ -78,28 +78,28 @@ async function deduplicateIntegrationVarName(
   e.children[0].text = await computer.getAvailableIdentifier(`${varName}Copy`);
 }
 
-export const deduplicateVarNameInBlock = <T extends AnyElement>(
+export const deduplicateVarNameInBlock = async <T extends AnyElement>(
   computer: RemoteComputer,
   el: T
-): T => {
+): Promise<T> => {
   switch (el.type) {
     case ELEMENT_VARIABLE_DEF:
-      deduplicateVarNameInDef(computer, el);
+      await deduplicateVarNameInDef(computer, el);
       break;
     case ELEMENT_CODE_LINE:
-      deduplicateAssignmentVarName(computer, el);
+      await deduplicateAssignmentVarName(computer, el);
       break;
     case ELEMENT_CODE_LINE_V2:
-      deduplicateVarNameInCodeLineV2(computer, el);
+      await deduplicateVarNameInCodeLineV2(computer, el);
       break;
     case ELEMENT_STRUCTURED_IN:
-      deduplicateVarNameInStructuredIn(computer, el);
+      await deduplicateVarNameInStructuredIn(computer, el);
       break;
     case ELEMENT_TABLE:
-      deduplicateTableVarName(computer, el);
+      await deduplicateTableVarName(computer, el);
       break;
     case ELEMENT_INTEGRATION:
-      deduplicateIntegrationVarName(computer, el);
+      await deduplicateIntegrationVarName(computer, el);
       break;
   }
   return el;
