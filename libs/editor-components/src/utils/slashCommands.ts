@@ -24,6 +24,8 @@ import {
   withoutNormalizing,
 } from '@udecode/plate-common';
 import type { Location, Path } from 'slate';
+import type { RemoteComputer } from '@decipad/remote-computer';
+import type { PromiseOrType } from '@decipad/utils';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
 import {
@@ -35,9 +37,12 @@ import {
 import { insertLiveQueryBelow } from './live-query';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
-import type { RemoteComputer } from '@decipad/remote-computer';
 
-export type GetAvailableIdentifier = (prefix: string, start?: number) => string;
+export type GetAvailableIdentifier = (
+  prefix: string,
+  start?: number
+) => PromiseOrType<string>;
+
 export interface ExecuteProps {
   editor: MyEditor;
   computer: RemoteComputer;
@@ -48,7 +53,7 @@ export interface ExecuteProps {
   getAvailableIdentifier: GetAvailableIdentifier;
 }
 
-export const execute = ({
+export const execute = async ({
   command,
   computer,
   editor,
@@ -56,7 +61,7 @@ export const execute = ({
   getAvailableIdentifier,
   deleteFragment,
   deleteBlock = true,
-}: ExecuteProps): void => {
+}: ExecuteProps): Promise<void> => {
   const { changeOpen } = useConnectionStore.getState();
   const { setDialogOpen, setFileType } = useFileUploadStore.getState();
 

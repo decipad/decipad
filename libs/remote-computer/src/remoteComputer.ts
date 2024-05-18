@@ -95,10 +95,10 @@ export class RemoteComputer implements IRemoteComputer {
     this.getSymbolOrTableDotColumn$ = computer.getSymbolOrTableDotColumn$;
     this.blockToMathML$ = computer.blockToMathML$;
   }
-  async getBlockIdResult(
+  getBlockIdResult(
     blockId: string
-  ): Promise<Readonly<IdentifiedError | IdentifiedResult> | undefined> {
-    return this.computer.getBlockIdResult(blockId);
+  ): Readonly<IdentifiedError | IdentifiedResult> | undefined {
+    return this.results.value.blockResults[blockId];
   }
   async expressionResult(expression: AST.Expression) {
     return this.computer.expressionResult(expression);
@@ -106,13 +106,13 @@ export class RemoteComputer implements IRemoteComputer {
   async getStatement(blockId: string) {
     return this.computer.getStatement(blockId);
   }
-  async getSymbolDefinedInBlock(blockId: string) {
+  getSymbolDefinedInBlock(blockId: string) {
     return this.computer.getSymbolDefinedInBlock(blockId);
   }
   async variableExists(name: string, inBlockIds?: string[] | undefined) {
     return this.computer.variableExists(name, inBlockIds);
   }
-  async getAvailableIdentifier(
+  getAvailableIdentifier(
     prefix: string,
     start?: number | undefined,
     attemptNumberless?: boolean | undefined
@@ -124,7 +124,7 @@ export class RemoteComputer implements IRemoteComputer {
     );
   }
 
-  async getVarBlockId(varName: string) {
+  getVarBlockId(varName: string) {
     return this.computer.getVarBlockId(varName);
   }
   expressionType(expression: AST.Expression) {

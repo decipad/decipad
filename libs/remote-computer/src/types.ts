@@ -96,23 +96,23 @@ export interface IRemoteComputer {
   results: NotebookResultStream;
   getBlockIdResult(
     blockId: string
-  ): Promise<Readonly<IdentifiedError | IdentifiedResult> | undefined>;
+  ): Readonly<IdentifiedError | IdentifiedResult> | undefined;
   expressionResult(_expression: AST.Expression): Promise<Result.Result>;
 
   // --------------- symbols --------------//
   getStatement(blockId: string): Promise<AST.Statement | undefined>;
-  getSymbolDefinedInBlock(blockId: string): Promise<string | undefined>;
+  getSymbolDefinedInBlock(blockId: string): string | undefined;
   variableExists(name: string, inBlockIds?: string[]): Promise<boolean>;
   getAvailableIdentifier(
     prefix: string,
     start?: number,
     attemptNumberless?: boolean
-  ): Promise<string>;
+  ): string;
   getParseableTypeInBlock$: ListenerHelper<
     [blockId: string],
     Parseable | ParseableDate | null | undefined
   >;
-  getVarBlockId(varName: string): Promise<string | undefined>;
+  getVarBlockId(varName: string): string | undefined;
 
   // --------------- types --------------//
   expressionType(expression: AST.Expression): Promise<SerializedType>;
