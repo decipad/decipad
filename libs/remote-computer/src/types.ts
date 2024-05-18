@@ -187,4 +187,11 @@ export interface IRemoteComputer {
 
   // flush
   flush(): Promise<void>;
+
+  // --------------- weird stuff for tests --------------//
+  getExternalData(): Promise<
+    Map<string, [id: string, injectedResult: Result.Result][]>
+  >;
+
+  getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>>;
 }

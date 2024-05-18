@@ -172,6 +172,16 @@ export class RemoteComputer implements IRemoteComputer {
   flush(): Promise<void> {
     return this.computer.flush();
   }
+
+  async getExternalData(): Promise<
+    Map<string, [id: string, injectedResult: Result.Result][]>
+  > {
+    return this.computer.externalData.value;
+  }
+
+  async getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>> {
+    return this.computer.extraProgramBlocks.value;
+  }
 }
 
 export const getRemoteComputer = (
