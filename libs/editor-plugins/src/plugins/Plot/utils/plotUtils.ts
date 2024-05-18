@@ -37,6 +37,8 @@ export type DisplayProps = {
   otherColumnNames?: string[];
   orientation: string;
   colorScheme?: string;
+  grid: boolean;
+  startFromZero: boolean;
 };
 
 const displayPropsToEncoding: Record<string, EncodingKey> = {
@@ -87,6 +89,8 @@ function relevantColumnNames(displayProps: DisplayProps): string[] {
     displayProps.thetaColumnName ?? '',
     displayProps.y2ColumnName ?? '',
     displayProps.orientation ?? '',
+    displayProps.startFromZero ? 'startFromZero' : '',
+    displayProps.grid ? 'grid' : '',
     ...(displayProps.otherColumnNames ?? []),
   ].filter(Boolean);
 }

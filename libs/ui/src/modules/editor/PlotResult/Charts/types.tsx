@@ -5,4 +5,6 @@ export interface ChartProps {
   colorScheme: string;
   orientation: 'horizontal' | 'vertical';
   otherColumnNames?: string[];
+  startFromZero: boolean;
+  grid: boolean;
 }

@@ -51,6 +51,8 @@ const VOID_TYPE_PROPERTIES = {
     'y2ColumnName',
     'otherColumnNames',
     'orientation',
+    'grid',
+    'startFromZero',
   ],
   [DEPRECATED_ELEMENT_INPUT]: ['value', 'variableName'],
   [ELEMENT_IMPORT]: ['url', 'source', 'createdByUserId'],
@@ -84,6 +86,8 @@ const MISSING_ATTRIBUTE_GENERATOR = {
     y2ColumnName: emptyString,
     orientation: emptyString,
     otherColumnNames: () => [],
+    startFromZero: () => false,
+    grid: () => true,
   },
   [DEPRECATED_ELEMENT_INPUT]: {
     value: emptyString,

@@ -23,6 +23,8 @@ const getPlotElement = (
   y2ColumnName: '',
   otherColumnNames: [],
   orientation: 'horizontal',
+  startFromZero: false,
+  grid: true,
   children: [{ text: '' }],
 });
 

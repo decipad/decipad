@@ -20,4 +20,6 @@ export const plotParams = () =>
     y2ColumnName: z.string().optional(),
     orientation: z.string().optional(),
     otherColumnNames: z.array(z.string()).optional(),
+    grid: z.boolean().optional(),
+    startFromZero: z.boolean().optional(),
   });

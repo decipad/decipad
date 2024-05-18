@@ -44,6 +44,10 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   setOtherYColumnNames: (columnNames: string[]) => void;
   orientation: 'vertical' | 'horizontal';
   setOrientation: (orientation: 'vertical' | 'horizontal') => void;
+  grid: boolean;
+  setGrid: (grid: boolean) => void;
+  startFromZero: boolean;
+  setStartFromZero: (grid: boolean) => void;
 };
 
 type UsePlotReturn = {
@@ -174,6 +178,18 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'orientation',
     'usePlot'
   );
+  const setGrid = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'grid',
+    'usePlot'
+  );
+  const setStartFromZero = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'startFromZero',
+    'usePlot'
+  );
   const setOtherYColumnNames = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -214,6 +230,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setY2ColumnName,
       setOtherYColumnNames,
       setOrientation,
+      setStartFromZero,
+      setGrid,
       ...element,
       setShape: setMarkType,
       shape,
@@ -232,6 +250,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setY2ColumnName,
       setOtherYColumnNames,
       setOrientation,
+      setStartFromZero,
+      setGrid,
       element,
       shape,
     ]

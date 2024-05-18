@@ -265,6 +265,8 @@ type VariableSliderElement = VariableBaseElement<
     y2ColumnName: string;
     otherColumnNames: string[];
     orientation: string;
+    startFromZero: boolean;
+    grid: boolean;
   }`,
 } as const;
 

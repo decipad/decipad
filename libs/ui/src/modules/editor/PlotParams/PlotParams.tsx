@@ -21,7 +21,13 @@ import {
   monochromeColorSchemes,
   multicolorColorSchemes,
 } from '../../../primitives';
-import { MenuItem, MenuList, Toggle, TriggerMenuItem } from '../../../shared';
+import {
+  Divider,
+  MenuItem,
+  MenuList,
+  Toggle,
+  TriggerMenuItem,
+} from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
 
 type StringSetter<T extends string | undefined = string> = (str: T) => void;
@@ -95,6 +101,10 @@ export interface PlotParamsProps {
   readonly setOtherYColumnNames: (columnNames: string[]) => void;
   readonly orientation: 'vertical' | 'horizontal';
   readonly setOrientation: (orientation: 'vertical' | 'horizontal') => void;
+  readonly grid: boolean;
+  readonly setGrid: (grid: boolean) => void;
+  readonly startFromZero: boolean;
+  readonly setStartFromZero: (startFromZero: boolean) => void;
 }
 
 const wrapperContainerStyles = css({
@@ -171,6 +181,10 @@ export const PlotParams = ({
   otherColumnNames,
   orientation,
   setOrientation,
+  grid,
+  setGrid,
+  startFromZero,
+  setStartFromZero,
 }: PlotParamsProps): ReturnType<FC> => {
   const [open, setOpen] = useState<SubMenuKey | null>(null);
 
@@ -274,6 +288,14 @@ export const PlotParams = ({
 
   const onToggleOrientation = () => {
     setOrientation(orientation === 'horizontal' ? 'vertical' : 'horizontal');
+  };
+
+  const onToggleGrid = () => {
+    setGrid(!grid);
+  };
+
+  const onToggleStartFromZero = () => {
+    setStartFromZero(!startFromZero);
   };
 
   return (
@@ -381,29 +403,7 @@ export const PlotParams = ({
             })}
           </MenuList>
         )}
-        <MenuItem
-          key={'flip-chart'}
-          icon={<BarChart transform="rotate(90)" />}
-          onSelect={(e) => e.preventDefault()}
-          data-testid={`chart__settings__transpose`}
-        >
-          <div
-            css={css({
-              display: 'flex',
-              gap: 10,
-              justifyContent: 'space-between',
-            })}
-          >
-            <div css={{ minWidth: '160px' }}>Vertical</div>
-            <div>
-              <Toggle
-                variant="small-toggle"
-                active={orientation === 'vertical'}
-                onChange={onToggleOrientation}
-              />
-            </div>
-          </div>
-        </MenuItem>
+
         {(markType === 'bar' || markType === 'arc') && (
           <MenuList
             key="colors"
@@ -640,6 +640,76 @@ export const PlotParams = ({
             ))}
           </MenuList>
         )}
+        <Divider />
+        <MenuItem
+          key={'flip-chart'}
+          icon={<Settings />}
+          onSelect={(e) => e.preventDefault()}
+          data-testid={`chart__settings__transpose`}
+        >
+          <div
+            css={css({
+              display: 'flex',
+              gap: 10,
+              justifyContent: 'space-between',
+            })}
+          >
+            <div css={{ minWidth: '160px' }}>Vertical</div>
+            <div>
+              <Toggle
+                variant="small-toggle"
+                active={orientation === 'vertical'}
+                onChange={onToggleOrientation}
+              />
+            </div>
+          </div>
+        </MenuItem>
+        <MenuItem
+          key={'start-from-zero'}
+          icon={<Settings />}
+          onSelect={(e) => e.preventDefault()}
+          data-testid={`chart__settings__startfromzero`}
+        >
+          <div
+            css={css({
+              display: 'flex',
+              gap: 10,
+              justifyContent: 'space-between',
+            })}
+          >
+            <div css={{ minWidth: '160px' }}>Start from zero</div>
+            <div>
+              <Toggle
+                variant="small-toggle"
+                active={startFromZero}
+                onChange={onToggleStartFromZero}
+              />
+            </div>
+          </div>
+        </MenuItem>
+        <MenuItem
+          key={'grid-option'}
+          icon={<Settings />}
+          onSelect={(e) => e.preventDefault()}
+          data-testid={`chart__settings__grid`}
+        >
+          <div
+            css={css({
+              display: 'flex',
+              gap: 10,
+              justifyContent: 'space-between',
+            })}
+          >
+            <div css={{ minWidth: '160px' }}>Grid lines</div>
+            <div>
+              <Toggle
+                variant="small-toggle"
+                active={grid}
+                onChange={onToggleGrid}
+              />
+            </div>
+          </div>
+        </MenuItem>
       </MenuList>
     </div>
   );

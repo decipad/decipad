@@ -1019,6 +1019,10 @@ components:
                     type: string
                   orientation:
                     type: string
+                  startFromZero:
+                    type: boolean
+                  grid:
+                    type: boolean
                   otherColumnNames:
                     type: array
                     items:

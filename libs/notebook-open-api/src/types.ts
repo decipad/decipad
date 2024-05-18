@@ -35,6 +35,8 @@ export interface PlotParams {
   y2ColumnName: string;
   orientation: string;
   otherColumnNames: string[];
+  grid: boolean;
+  startFromZero: boolean;
 }
 
 export type AllNotebookElementsDescriptionResult = Array<{

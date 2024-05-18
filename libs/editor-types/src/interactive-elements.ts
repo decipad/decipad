@@ -176,6 +176,8 @@ export interface PlotElement extends BaseElement {
   children: [EmptyText];
   y2ColumnName?: string;
   orientation: string;
+  grid: boolean;
+  startFromZero: boolean;
   otherColumnNames: string[];
 }
 export interface DeprecatedInputElement extends BaseElement {

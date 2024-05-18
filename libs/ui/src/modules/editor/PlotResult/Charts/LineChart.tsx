@@ -25,20 +25,25 @@ export const LineChart = ({
   otherColumnNames,
   orientation,
   colorScheme,
+  grid,
+  startFromZero,
 }: ChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
+  console.log(grid, startFromZero);
   return (
     <ResponsiveContainer width={'100%'} height={300}>
       <ReLineChart data={table} margin={{ left: -20 }} layout={orientation}>
-        <CartesianGrid
-          stroke={cssVar('borderSubdued')}
-          horizontal={true}
-          vertical={false}
-        />
+        {grid && (
+          <CartesianGrid
+            stroke={cssVar('borderSubdued')}
+            horizontal={true}
+            vertical={false}
+          />
+        )}
         <Line
           legendType="circle"
           type="monotone"
@@ -78,7 +83,11 @@ export const LineChart = ({
               style={p10Bold}
               type={'number'}
               tickFormatter={formatNumbersForCharts}
-              domain={([dataMin, dataMax]) => domainPadded([dataMin, dataMax])}
+              domain={
+                startFromZero
+                  ? [0, 'auto']
+                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
+              }
             />
           </>
         ) : (
@@ -86,7 +95,11 @@ export const LineChart = ({
             <XAxis
               style={p10Bold}
               type={'number'}
-              domain={([dataMin, dataMax]) => domainPadded([dataMin, dataMax])}
+              domain={
+                startFromZero
+                  ? [0, 'auto']
+                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
+              }
               tickFormatter={formatNumbersForCharts}
             />
             <YAxis style={p10Bold} type={'category'} dataKey={xColumnName} />
