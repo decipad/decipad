@@ -1,5 +1,11 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { colorSchemes, cssVar, p10Bold } from 'libs/ui/src/primitives';
+import {
+  colorSchemes,
+  cssVar,
+  offWhite,
+  p10Bold,
+  transparency,
+} from 'libs/ui/src/primitives';
 import {
   CartesianGrid,
   Line,
@@ -33,7 +39,6 @@ export const LineChart = ({
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
-  console.log(grid, startFromZero);
   return (
     <ResponsiveContainer width={'100%'} height={300}>
       <ReLineChart data={table} margin={{ left: -20 }} layout={orientation}>
@@ -44,6 +49,14 @@ export const LineChart = ({
             vertical={false}
           />
         )}
+        <Tooltip
+          content={<CustomTooltip />}
+          cursor={{
+            stroke: transparency(offWhite, 0.2).rgba,
+            strokeWidth: 2,
+            strokeDasharray: '4 4',
+          }}
+        />
         <Line
           legendType="circle"
           type="monotone"
@@ -106,7 +119,6 @@ export const LineChart = ({
           </>
         )}
 
-        <Tooltip content={<CustomTooltip />} />
         {otherColumnNames && otherColumnNames.length > 0 && (
           <ReLegend
             wrapperStyle={{ left: 50 }}

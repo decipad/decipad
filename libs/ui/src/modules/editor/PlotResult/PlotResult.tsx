@@ -8,6 +8,7 @@ import { mobileQuery } from '../../../primitives';
 import { TextAndIconButton } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { LineChart } from './Charts';
+import { BarChart } from './Charts/BarChart';
 import { PlotResultProps } from './PlotResult.types';
 import { serializeVisualisationSpec } from './serializeVisualisationSpec';
 import { usePlotTheme } from './usePlotTheme';
@@ -73,7 +74,19 @@ export const PlotResult = ({
       );
       break;
     case 'bar':
-      chart = <p>hello</p>;
+      chart = (
+        <BarChart
+          table={data.table}
+          xColumnName={xColumnName}
+          yColumnName={yColumnName}
+          orientation={orientation}
+          otherColumnNames={otherColumnNames}
+          colorScheme={colorScheme}
+          grid={grid}
+          startFromZero={startFromZero}
+        />
+      );
+      break;
   }
 
   return (
