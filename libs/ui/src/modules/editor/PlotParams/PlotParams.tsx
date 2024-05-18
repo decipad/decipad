@@ -600,7 +600,8 @@ export const PlotParams = ({
                           checked={otherColumnNames.includes(columnNameOption)}
                         />
                       }
-                      onSelect={() => {
+                      onSelect={(e) => {
+                        e.preventDefault();
                         onToggleValue(columnNameOption);
                       }}
                       data-testid={`chart__settings__set_by__${columnNameOption}`}

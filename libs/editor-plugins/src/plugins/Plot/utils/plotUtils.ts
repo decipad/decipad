@@ -1,3 +1,6 @@
+import type { PlotElement } from '@decipad/editor-types';
+import { formatResult } from '@decipad/format';
+import type DeciNumber from '@decipad/number';
 import type {
   RemoteComputer,
   Result,
@@ -8,9 +11,6 @@ import {
   materializeResult,
   safeNumberForPrecision,
 } from '@decipad/remote-computer';
-import type { PlotElement } from '@decipad/editor-types';
-import { formatResult } from '@decipad/format';
-import type DeciNumber from '@decipad/number';
 import { componentCssVarHex, cssVarHex } from '@decipad/ui';
 import type {
   AllowedPlotValue,
@@ -34,6 +34,7 @@ export type DisplayProps = {
   colorColumnName?: string;
   thetaColumnName?: string;
   y2ColumnName?: string;
+  otherColumnNames?: string[];
   colorScheme?: string;
 };
 
@@ -84,6 +85,7 @@ function relevantColumnNames(displayProps: DisplayProps): string[] {
     displayProps.colorColumnName ?? '',
     displayProps.thetaColumnName ?? '',
     displayProps.y2ColumnName ?? '',
+    ...(displayProps.otherColumnNames ?? []),
   ].filter(Boolean);
 }
 

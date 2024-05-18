@@ -23,7 +23,7 @@ export interface LineChartProps {
   xColumnName: string;
   yColumnName: string;
   colorScheme: string;
-  otherYColumnNames?: string[];
+  otherColumnNames?: string[];
 }
 
 // notes
@@ -41,7 +41,7 @@ export const LineChart = ({
   table,
   xColumnName,
   yColumnName,
-  otherYColumnNames,
+  otherColumnNames,
   colorScheme,
 }: LineChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
@@ -70,11 +70,11 @@ export const LineChart = ({
           }}
           dot={false}
         />
-        {otherYColumnNames?.map((columnName, i) => {
+        {otherColumnNames?.map((columnName, i) => {
           const currentColor = colors[(i + 1) % colors.length].hex;
           return (
             <Line
-              key={i}
+              key={`${columnName}-${i}`}
               legendType="circle"
               type="monotone"
               dataKey={columnName}
@@ -99,7 +99,7 @@ export const LineChart = ({
             borderRadius: '8px',
           }}
         />
-        {otherYColumnNames && otherYColumnNames.length > 0 && (
+        {otherColumnNames && otherColumnNames.length > 0 && (
           <Legend
             wrapperStyle={{ left: 50 }}
             align="left"

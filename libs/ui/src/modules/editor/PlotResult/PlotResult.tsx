@@ -61,9 +61,7 @@ export const PlotResult = ({
           table={data.table}
           xColumnName={xColumnName}
           yColumnName={yColumnName}
-          otherYColumnNames={
-            y2ColumnName && y2ColumnName !== 'None' ? [y2ColumnName] : [] //otherColumnNames
-          }
+          otherColumnNames={otherColumnNames}
           colorScheme={colorScheme}
         />
       );
