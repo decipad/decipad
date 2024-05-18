@@ -50,6 +50,7 @@ export const PlotResult = ({
     xColumnName,
     yColumnName,
     y2ColumnName,
+    orientation,
     otherColumnNames,
   } = element;
 
@@ -61,10 +62,14 @@ export const PlotResult = ({
           table={data.table}
           xColumnName={xColumnName}
           yColumnName={yColumnName}
+          orientation={orientation}
           otherColumnNames={otherColumnNames}
           colorScheme={colorScheme}
         />
       );
+      break;
+    case 'bar':
+      chart = <p>hello</p>;
   }
 
   return (

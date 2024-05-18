@@ -175,6 +175,7 @@ export interface PlotElement extends BaseElement {
   thetaColumnName?: string;
   children: [EmptyText];
   y2ColumnName?: string;
+  orientation: string;
   otherColumnNames: string[];
 }
 export interface DeprecatedInputElement extends BaseElement {

@@ -33,6 +33,7 @@ export interface PlotParams {
   colorColumnName: string;
   thetaColumnName: string;
   y2ColumnName: string;
+  orientation: string;
   otherColumnNames: string[];
 }
 

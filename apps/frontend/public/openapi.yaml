@@ -1017,8 +1017,13 @@ components:
                     type: string
                   y2ColumnName:
                     type: string
-                  otherColumnNames:
+                  orientation:
                     type: string
+                  otherColumnNames:
+                    type: array
+                    items:
+                      type: string
+                      description: other column names in the chart
                 required:
                   - plotType
                 description: parameters for the plot

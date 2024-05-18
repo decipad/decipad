@@ -13,6 +13,7 @@ import {
   Settings,
   Shapes,
   TableSmall,
+  Transpose,
 } from '../../../icons';
 import {
   colorSchemes,
@@ -21,7 +22,7 @@ import {
   monochromeColorSchemes,
   multicolorColorSchemes,
 } from '../../../primitives';
-import { MenuItem, MenuList, TriggerMenuItem } from '../../../shared';
+import { MenuItem, MenuList, Toggle, TriggerMenuItem } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
 
 type StringSetter<T extends string | undefined = string> = (str: T) => void;
@@ -93,6 +94,8 @@ export interface PlotParamsProps {
   readonly setY2ColumnName: StringSetter;
   readonly otherColumnNames: string[];
   readonly setOtherYColumnNames: (columnNames: string[]) => void;
+  readonly orientation: 'vertical' | 'horizontal';
+  readonly setOrientation: (orientation: 'vertical' | 'horizontal') => void;
 }
 
 const wrapperContainerStyles = css({
@@ -167,6 +170,8 @@ export const PlotParams = ({
   setY2ColumnName,
   setOtherYColumnNames,
   otherColumnNames,
+  orientation,
+  setOrientation,
 }: PlotParamsProps): ReturnType<FC> => {
   const [open, setOpen] = useState<SubMenuKey | null>(null);
 
@@ -266,6 +271,10 @@ export const PlotParams = ({
     } else {
       setOtherYColumnNames([...otherColumnNames, columnName]);
     }
+  };
+
+  const onToggleOrientation = () => {
+    setOrientation(orientation === 'horizontal' ? 'vertical' : 'horizontal');
   };
 
   return (
@@ -580,6 +589,21 @@ export const PlotParams = ({
             )}
           </>
         )}
+        <MenuItem
+          key={'flip-chart'}
+          icon={<Transpose />}
+          onSelect={(e) => e.preventDefault()}
+          data-testid={`chart__settings__transpose`}
+        >
+          <div css={{ minWidth: '160px' }}>Vertical</div>
+          <div>
+            <Toggle
+              variant="small-toggle"
+              active={orientation === 'vertical'}
+              onChange={onToggleOrientation}
+            />
+          </div>
+        </MenuItem>
         {(shapes.includes(markType) || markType === 'area') && (
           <MenuList
             key="point-size"

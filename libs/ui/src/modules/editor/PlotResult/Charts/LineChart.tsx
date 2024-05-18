@@ -1,40 +1,21 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { css } from '@emotion/react';
-import {
-  colorSchemes,
-  cssVar,
-  grey500,
-  p10Bold,
-  transparency,
-} from 'libs/ui/src/primitives';
+import { colorSchemes, cssVar, p10Bold } from 'libs/ui/src/primitives';
 import {
   CartesianGrid,
-  Legend,
   Line,
+  Legend as ReLegend,
   LineChart as ReLineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
-
-export interface LineChartProps {
-  readonly table: any[];
-  xColumnName: string;
-  yColumnName: string;
-  colorScheme: string;
-  otherColumnNames?: string[];
-}
-
-// notes
-// zooming in
-// charts side by side with columns
-const shadow1 = transparency(grey500, 0.02).rgba;
-const shadow2 = transparency(grey500, 0.08).rgba;
-const lineChartLegendStyle = css(p10Bold, { color: cssVar('textDefault') });
+import { Legend } from '../Components';
+import { chartToolTipStyle } from './styles';
+import { ChartProps } from './types';
 
 const renderLegend = (value: string) => {
-  return <span css={lineChartLegendStyle}>{value}</span>;
+  return <Legend value={value} />;
 };
 
 export const LineChart = ({
@@ -42,8 +23,9 @@ export const LineChart = ({
   xColumnName,
   yColumnName,
   otherColumnNames,
+  orientation,
   colorScheme,
-}: LineChartProps) => {
+}: ChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
@@ -51,7 +33,7 @@ export const LineChart = ({
     : scheme.light_mode_colors;
   return (
     <ResponsiveContainer width={'100%'} height={300}>
-      <ReLineChart data={table} margin={{ left: -20 }}>
+      <ReLineChart data={table} margin={{ left: -20 }} layout={orientation}>
         <CartesianGrid
           stroke={cssVar('borderSubdued')}
           horizontal={true}
@@ -89,18 +71,25 @@ export const LineChart = ({
             />
           );
         })}
-        <XAxis style={p10Bold} dataKey={xColumnName} allowDecimals={true} />
-        <YAxis style={p10Bold} />
-        <Tooltip
-          contentStyle={{
-            backgroundColor: cssVar('backgroundMain'),
-            boxShadow: `0px 1px 2px ${shadow1}, 0px 2px 12px ${shadow2}`,
-            border: `1px solid ${cssVar('borderSubdued')}`,
-            borderRadius: '8px',
-          }}
-        />
+        {orientation === 'horizontal' ? (
+          <>
+            <XAxis style={p10Bold} dataKey={xColumnName} allowDecimals={true} />
+            <YAxis style={p10Bold} />
+          </>
+        ) : (
+          <>
+            <XAxis
+              style={p10Bold}
+              type={'number'}
+              domain={['dataMin', 'dataMax']}
+            />
+            <YAxis style={p10Bold} type={'category'} dataKey={xColumnName} />
+          </>
+        )}
+
+        <Tooltip contentStyle={chartToolTipStyle} />
         {otherColumnNames && otherColumnNames.length > 0 && (
-          <Legend
+          <ReLegend
             wrapperStyle={{ left: 50 }}
             align="left"
             iconSize={10}

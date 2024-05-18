@@ -35,6 +35,7 @@ export type DisplayProps = {
   thetaColumnName?: string;
   y2ColumnName?: string;
   otherColumnNames?: string[];
+  orientation: string;
   colorScheme?: string;
 };
 
@@ -85,6 +86,7 @@ function relevantColumnNames(displayProps: DisplayProps): string[] {
     displayProps.colorColumnName ?? '',
     displayProps.thetaColumnName ?? '',
     displayProps.y2ColumnName ?? '',
+    displayProps.orientation ?? '',
     ...(displayProps.otherColumnNames ?? []),
   ].filter(Boolean);
 }

@@ -263,7 +263,8 @@ type VariableSliderElement = VariableBaseElement<
     thetaColumnName: string;
     children: [EmptyText];
     y2ColumnName: string;
-    otherColumnNames: string;
+    otherColumnNames: string[];
+    orientation: string;
   }`,
 } as const;
 

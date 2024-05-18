@@ -18,5 +18,6 @@ export const plotParams = () =>
     colorColumnName: z.string().optional(),
     thetaColumnName: z.string().optional(),
     y2ColumnName: z.string().optional(),
+    orientation: z.string().optional(),
     otherColumnNames: z.array(z.string()).optional(),
   });

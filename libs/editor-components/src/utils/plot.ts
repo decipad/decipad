@@ -22,6 +22,7 @@ const getPlotElement = (
   colorColumnName: '',
   y2ColumnName: '',
   otherColumnNames: [],
+  orientation: 'horizontal',
   children: [{ text: '' }],
 });
 

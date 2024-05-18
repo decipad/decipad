@@ -42,6 +42,8 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   setColorScheme: StringSetter;
   setY2ColumnName: StringSetter;
   setOtherYColumnNames: (columnNames: string[]) => void;
+  orientation: 'vertical' | 'horizontal';
+  setOrientation: (orientation: 'vertical' | 'horizontal') => void;
 };
 
 type UsePlotReturn = {
@@ -166,6 +168,12 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'y2ColumnName',
     'usePlot'
   );
+  const setOrientation = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'orientation',
+    'usePlot'
+  );
   const setOtherYColumnNames = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -205,6 +213,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setColorScheme,
       setY2ColumnName,
       setOtherYColumnNames,
+      setOrientation,
       ...element,
       setShape: setMarkType,
       shape,
@@ -222,6 +231,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setColorScheme,
       setY2ColumnName,
       setOtherYColumnNames,
+      setOrientation,
       element,
       shape,
     ]

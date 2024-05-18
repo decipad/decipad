@@ -50,6 +50,7 @@ const VOID_TYPE_PROPERTIES = {
     'thetaColumnName',
     'y2ColumnName',
     'otherColumnNames',
+    'orientation',
   ],
   [DEPRECATED_ELEMENT_INPUT]: ['value', 'variableName'],
   [ELEMENT_IMPORT]: ['url', 'source', 'createdByUserId'],
@@ -81,6 +82,7 @@ const MISSING_ATTRIBUTE_GENERATOR = {
     colorColumnName: emptyString,
     thetaColumnName: emptyString,
     y2ColumnName: emptyString,
+    orientation: emptyString,
     otherColumnNames: () => [],
   },
   [DEPRECATED_ELEMENT_INPUT]: {
