@@ -13,7 +13,6 @@ import {
   Settings,
   Shapes,
   TableSmall,
-  Transpose,
 } from '../../../icons';
 import {
   colorSchemes,
@@ -382,6 +381,29 @@ export const PlotParams = ({
             })}
           </MenuList>
         )}
+        <MenuItem
+          key={'flip-chart'}
+          icon={<BarChart transform="rotate(90)" />}
+          onSelect={(e) => e.preventDefault()}
+          data-testid={`chart__settings__transpose`}
+        >
+          <div
+            css={css({
+              display: 'flex',
+              gap: 10,
+              justifyContent: 'space-between',
+            })}
+          >
+            <div css={{ minWidth: '160px' }}>Vertical</div>
+            <div>
+              <Toggle
+                variant="small-toggle"
+                active={orientation === 'vertical'}
+                onChange={onToggleOrientation}
+              />
+            </div>
+          </div>
+        </MenuItem>
         {(markType === 'bar' || markType === 'arc') && (
           <MenuList
             key="colors"
@@ -589,21 +611,7 @@ export const PlotParams = ({
             )}
           </>
         )}
-        <MenuItem
-          key={'flip-chart'}
-          icon={<Transpose />}
-          onSelect={(e) => e.preventDefault()}
-          data-testid={`chart__settings__transpose`}
-        >
-          <div css={{ minWidth: '160px' }}>Vertical</div>
-          <div>
-            <Toggle
-              variant="small-toggle"
-              active={orientation === 'vertical'}
-              onChange={onToggleOrientation}
-            />
-          </div>
-        </MenuItem>
+
         {(shapes.includes(markType) || markType === 'area') && (
           <MenuList
             key="point-size"

@@ -10,8 +10,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Legend } from '../Components';
-import { chartToolTipStyle } from './styles';
+import { CustomTooltip, Legend } from '../Components';
+import { domainPadded, formatNumbersForCharts } from '../helpers';
 import { ChartProps } from './types';
 
 const renderLegend = (value: string) => {
@@ -73,21 +73,27 @@ export const LineChart = ({
         })}
         {orientation === 'horizontal' ? (
           <>
-            <XAxis style={p10Bold} dataKey={xColumnName} allowDecimals={true} />
-            <YAxis style={p10Bold} />
+            <XAxis style={p10Bold} type={'category'} dataKey={xColumnName} />
+            <YAxis
+              style={p10Bold}
+              type={'number'}
+              tickFormatter={formatNumbersForCharts}
+              domain={([dataMin, dataMax]) => domainPadded([dataMin, dataMax])}
+            />
           </>
         ) : (
           <>
             <XAxis
               style={p10Bold}
               type={'number'}
-              domain={['dataMin', 'dataMax']}
+              domain={([dataMin, dataMax]) => domainPadded([dataMin, dataMax])}
+              tickFormatter={formatNumbersForCharts}
             />
             <YAxis style={p10Bold} type={'category'} dataKey={xColumnName} />
           </>
         )}
 
-        <Tooltip contentStyle={chartToolTipStyle} />
+        <Tooltip content={<CustomTooltip />} />
         {otherColumnNames && otherColumnNames.length > 0 && (
           <ReLegend
             wrapperStyle={{ left: 50 }}

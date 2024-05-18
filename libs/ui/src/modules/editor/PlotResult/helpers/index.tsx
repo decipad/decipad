@@ -1,0 +1,17 @@
+export const domainPadded = ([dataMin, dataMax]: [number, number]): [
+  number,
+  number
+] => {
+  const padding = (dataMax - dataMin) * 0.05;
+  return [dataMin - padding, dataMax + padding];
+};
+
+export const formatNumbersForCharts = (value: number) => {
+  if (typeof value === 'number' && Math.abs(value) > 10000) {
+    return new Intl.NumberFormat('en-US', {
+      notation: 'compact',
+      compactDisplay: 'short',
+    }).format(value);
+  }
+  return value.toString();
+};
