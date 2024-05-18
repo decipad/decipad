@@ -545,40 +545,6 @@ export const PlotParams = ({
             {comparableChartTypes.includes(markType) && (
               <>
                 <MenuList
-                  key="value2"
-                  open={open === 'value2'}
-                  onChangeOpen={onChangeOpen('value2')}
-                  itemTrigger={
-                    <TriggerMenuItem
-                      icon={<List />}
-                      selectedPreview={
-                        y2ColumnName === yColumnName ? 'None' : y2ColumnName
-                      }
-                    >
-                      Value 2
-                    </TriggerMenuItem>
-                  }
-                >
-                  {sortArrayWithNoneFirst(
-                    columnNameOptions.map((columnNameOption) =>
-                      columnNameOption === yColumnName
-                        ? 'None'
-                        : columnNameOption
-                    )
-                  ).map((columnNameOption) => (
-                    <MenuItem
-                      key={columnNameOption}
-                      onSelect={() => {
-                        setY2ColumnName(columnNameOption);
-                      }}
-                      data-testid={`chart__settings__group_by__${columnNameOption}`}
-                    >
-                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                    </MenuItem>
-                  ))}
-                </MenuList>
-
-                <MenuList
                   key="addvalue"
                   open={open === 'addvalue'}
                   onChangeOpen={onChangeOpen('addvalue')}
