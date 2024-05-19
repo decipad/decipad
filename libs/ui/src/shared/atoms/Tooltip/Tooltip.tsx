@@ -155,14 +155,12 @@ export const Tooltip = ({
             onChangeOpen?.(false);
           }
         }}
-        onMouseOut={(e) => {
-          console.log(e);
+        onMouseOut={() => {
           if (hoverOnly) {
             onChangeOpen?.(false);
           }
         }}
-        onMouseOver={(e) => {
-          console.log(e);
+        onMouseOver={() => {
           if (hoverOnly) {
             onChangeOpen?.(true);
           }

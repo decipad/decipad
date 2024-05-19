@@ -1,19 +1,10 @@
-import {
-  Divider,
-  MenuItem,
-  TriggerMenuItem,
-  MenuList,
-  ExperimentalTooltip,
-} from '../../../../shared';
-import { Graph } from '../../../../icons';
+import { Divider, MenuItem } from '../../../../shared';
 import { CodeResult } from '../../CodeResult/CodeResult';
-import { FC, useMemo } from 'react';
-import { Column, SubMenu } from '../common';
-import { DataViewFilter, TableCellType } from '@decipad/editor-types';
+import { type FC, useMemo } from 'react';
+import type { Column } from '../common';
+import type { DataViewFilter, TableCellType } from '@decipad/editor-types';
 
 type StringFilterProps = {
-  subMenuOpened: SubMenu | false;
-  setSubMenuOpened: (subMenu: SubMenu | false) => void;
   selectedFilter?: DataViewFilter;
   type: TableCellType;
   columns: Column[] | undefined;
@@ -22,8 +13,6 @@ type StringFilterProps = {
 };
 
 export const StringFilter: FC<StringFilterProps> = ({
-  subMenuOpened,
-  setSubMenuOpened,
   selectedFilter,
   columns,
   columnIndex,
@@ -65,56 +54,34 @@ export const StringFilter: FC<StringFilterProps> = ({
   }, [columnIndex, columns, selectedFilter]);
 
   return (
-    <ExperimentalTooltip
-      side="left"
-      trigger={
-        <div>
-          <MenuList
-            key="filter"
-            open={subMenuOpened === 'filter'}
-            onChangeOpen={(open) => {
-              if (open) {
-                setSubMenuOpened('filter');
-              }
-            }}
-            itemTrigger={
-              <TriggerMenuItem icon={<Graph />}>
-                <span>Filter</span>
-              </TriggerMenuItem>
-            }
-          >
-            <MenuItem
-              onSelect={(e) => {
-                e.preventDefault();
-                setFilter(undefined);
-              }}
-              selected={selectedFilter == null}
-            >
-              No Filter
-            </MenuItem>
-            <Divider />
-            {filterValues.map((value, index) => (
-              <MenuItem
-                key={`filter-${index}`}
-                onSelect={(e) => {
-                  e.preventDefault();
-                  setFilter(value?.toString()!);
-                }}
-                selected={
-                  (selectedFilter == null ||
-                    selectedFilter.operation === 'in') &&
-                  selectedFilter?.valueOrValues.some(
-                    (v) => v.toString() === value?.toString()
-                  )
-                }
-              >
-                <CodeResult value={value} type={type as any} />
-              </MenuItem>
-            ))}
-          </MenuList>
-        </div>
-      }
-      title="Filter Text"
-    />
+    <>
+      <MenuItem
+        onSelect={(e) => {
+          e.preventDefault();
+          setFilter(undefined);
+        }}
+        selected={selectedFilter == null}
+      >
+        No Filter
+      </MenuItem>
+      <Divider />
+      {filterValues.map((value, index) => (
+        <MenuItem
+          key={`filter-${index}`}
+          onSelect={(e) => {
+            e.preventDefault();
+            setFilter(value?.toString()!);
+          }}
+          selected={
+            (selectedFilter == null || selectedFilter.operation === 'in') &&
+            selectedFilter?.valueOrValues.some(
+              (v) => v.toString() === value?.toString()
+            )
+          }
+        >
+          <CodeResult value={value} type={type as any} />
+        </MenuItem>
+      ))}
+    </>
   );
 };

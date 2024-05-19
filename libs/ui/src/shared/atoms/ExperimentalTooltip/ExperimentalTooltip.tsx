@@ -1,4 +1,10 @@
-import { ComponentProps, RefObject, useCallback, useState } from 'react';
+import {
+  ComponentProps,
+  RefObject,
+  useCallback,
+  useRef,
+  useState,
+} from 'react';
 import { Button } from '../Button/Button';
 import { Tooltip } from '../Tooltip/Tooltip';
 
@@ -14,7 +20,7 @@ type ExperimentalTooltipProps = ComponentProps<typeof Tooltip> & {
 export const ExperimentalTooltip: React.FC<ExperimentalTooltipProps> = (
   props
 ) => {
-  const { title, side, ...rest } = props;
+  const { title, ...rest } = props;
 
   const { data: session } = useSession();
   const user = session?.user;
@@ -25,6 +31,8 @@ export const ExperimentalTooltip: React.FC<ExperimentalTooltipProps> = (
   const formRef = useActiveElement(() => {
     setOpen(false);
   });
+
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const toast = useToast();
 
@@ -83,8 +91,7 @@ export const ExperimentalTooltip: React.FC<ExperimentalTooltipProps> = (
   );
 
   return (
-    // i'm so sorry, but i've spent too much time to make it work
-    <Tooltip {...rest} side={side} offset={side === 'left' ? -16 : 0}>
+    <Tooltip {...rest} usePortal={true}>
       <Styled.Content>
         <Styled.Title>{title} (Experimental)</Styled.Title>
         <Styled.Body>
@@ -97,7 +104,13 @@ export const ExperimentalTooltip: React.FC<ExperimentalTooltipProps> = (
             ref={formRef as unknown as RefObject<HTMLFormElement>}
           >
             <Styled.Textarea
+              ref={textareaRef}
               onKeyDown={handleEnterKey}
+              onClick={(e) => e.stopPropagation()}
+              onMouseMove={(e) => {
+                e.stopPropagation();
+                textareaRef.current?.focus();
+              }}
               placeholder="Type your feedback here..."
               rows={3}
               id="message"
