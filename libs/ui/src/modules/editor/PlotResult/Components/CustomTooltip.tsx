@@ -39,22 +39,24 @@ export const CustomTooltip = ({ active, payload, label }) => {
     const valueStyle = [p14Bold, { marginLeft: 50 }];
     return (
       <div css={chartToolTipStyle}>
-        {payload.map((entry, index) => {
-          const iconStyle = circleStyle(entry.color);
-          return (
-            <div key={`item-${index}`} css={seriesContainerStyle}>
-              <div css={seriesLabelStyle}>
-                <div css={nameValueContainerStyle}>
-                  <span css={iconStyle} />
-                  <span css={nameStyle}>{entry.name}</span>
+        {payload
+          .filter((p) => /^#[0-9A-F]{6}$/i.test(p.color))
+          .map((entry, index) => {
+            const iconStyle = circleStyle(entry.color);
+            return (
+              <div key={`item-${index}`} css={seriesContainerStyle}>
+                <div css={seriesLabelStyle}>
+                  <div css={nameValueContainerStyle}>
+                    <span css={iconStyle} />
+                    <span css={nameStyle}>{entry.name}</span>
+                  </div>
+                  <span css={valueStyle}>
+                    {formatNumbersForCharts(entry.value)}
+                  </span>
                 </div>
-                <span css={valueStyle}>
-                  {formatNumbersForCharts(entry.value)}
-                </span>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
         <MenuSeparator />
         <div css={p24Medium}>{label}</div>
       </div>

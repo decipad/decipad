@@ -35,10 +35,12 @@ export type DisplayProps = {
   thetaColumnName?: string;
   y2ColumnName?: string;
   otherColumnNames?: string[];
-  orientation: string;
+  orientation: 'vertical' | 'horizontal';
   colorScheme?: string;
   grid: boolean;
   startFromZero: boolean;
+  barVariant: 'grouped' | 'stacked' | 'stacked100';
+  lineVariant: 'simple' | 'area' | 'area100';
 };
 
 const displayPropsToEncoding: Record<string, EncodingKey> = {
@@ -91,6 +93,8 @@ function relevantColumnNames(displayProps: DisplayProps): string[] {
     displayProps.orientation ?? '',
     displayProps.startFromZero ? 'startFromZero' : '',
     displayProps.grid ? 'grid' : '',
+    displayProps.barVariant ?? '',
+    displayProps.lineVariant ?? '',
     ...(displayProps.otherColumnNames ?? []),
   ].filter(Boolean);
 }

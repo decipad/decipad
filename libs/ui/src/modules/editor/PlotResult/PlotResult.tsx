@@ -55,23 +55,33 @@ export const PlotResult = ({
     grid,
     startFromZero,
     otherColumnNames,
+    barVariant,
+    lineVariant,
   } = element;
 
   let chart;
   switch (markType) {
     case 'line':
-      chart = (
-        <LineChart
-          table={data.table}
-          xColumnName={xColumnName}
-          yColumnName={yColumnName}
-          orientation={orientation}
-          otherColumnNames={otherColumnNames}
-          colorScheme={colorScheme}
-          grid={grid}
-          startFromZero={startFromZero}
-        />
-      );
+      if (lineVariant === 'simple') {
+        chart = (
+          <LineChart
+            table={data.table}
+            xColumnName={xColumnName}
+            yColumnName={yColumnName}
+            orientation={orientation}
+            otherColumnNames={otherColumnNames}
+            colorScheme={colorScheme}
+            grid={grid}
+            startFromZero={startFromZero}
+            lineVariant={lineVariant}
+          />
+        );
+      } else if (lineVariant === '') {
+        chart = <p>not yet</p>;
+      } else {
+        chart = <p>not yet</p>;
+      }
+
       break;
     case 'bar':
       chart = (
@@ -84,6 +94,7 @@ export const PlotResult = ({
           colorScheme={colorScheme}
           grid={grid}
           startFromZero={startFromZero}
+          barVariant={barVariant}
         />
       );
       break;

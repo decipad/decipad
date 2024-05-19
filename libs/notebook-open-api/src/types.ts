@@ -33,7 +33,9 @@ export interface PlotParams {
   colorColumnName: string;
   thetaColumnName: string;
   y2ColumnName: string;
-  orientation: string;
+  orientation: 'horizontal' | 'vertical';
+  barVariant: 'grouped' | 'stacked' | 'stacked100';
+  lineVariant: 'simple' | 'area' | 'area100';
   otherColumnNames: string[];
   grid: boolean;
   startFromZero: boolean;

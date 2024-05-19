@@ -7,10 +7,11 @@ import {
   transparency,
 } from 'libs/ui/src/primitives';
 import {
+  Area,
   CartesianGrid,
+  ComposedChart,
   Line,
   Legend as ReLegend,
-  LineChart as ReLineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -41,7 +42,22 @@ export const LineChart = ({
     : scheme.light_mode_colors;
   return (
     <ResponsiveContainer width={'100%'} height={300}>
-      <ReLineChart data={table} margin={{ left: -20 }} layout={orientation}>
+      <ComposedChart data={table} margin={{ left: -20 }} layout={orientation}>
+        <defs>
+          <linearGradient id="colorGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop
+              offset="5%"
+              stopColor={colors[0].hex}
+              stopOpacity="0.1"
+            ></stop>
+            <stop
+              offset="95%"
+              stopColor={cssVar('backgroundSubdued')}
+              stopOpacity="0.1"
+            ></stop>
+          </linearGradient>
+        </defs>
+
         {grid && (
           <CartesianGrid
             stroke={cssVar('borderSubdued')}
@@ -70,6 +86,16 @@ export const LineChart = ({
           }}
           dot={false}
         />
+        {otherColumnNames?.length === 0 && (
+          <Area
+            type="monotone"
+            dataKey={yColumnName}
+            stroke={'none'}
+            strokeWidth={2}
+            fillOpacity={1}
+            fill="url(#colorGradient)"
+          />
+        )}
         {otherColumnNames?.map((columnName, i) => {
           const currentColor = colors[(i + 1) % colors.length].hex;
           return (
@@ -127,7 +153,7 @@ export const LineChart = ({
             formatter={renderLegend}
           />
         )}
-      </ReLineChart>
+      </ComposedChart>
     </ResponsiveContainer>
   );
 };

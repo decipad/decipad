@@ -1,10 +1,12 @@
 export interface ChartProps {
   readonly table: any[];
-  xColumnName: string;
-  yColumnName: string;
-  colorScheme: string;
-  orientation: 'horizontal' | 'vertical';
-  otherColumnNames?: string[];
-  startFromZero: boolean;
-  grid: boolean;
+  readonly xColumnName: string;
+  readonly yColumnName: string;
+  readonly colorScheme: string;
+  readonly orientation: 'horizontal' | 'vertical';
+  readonly barVariant: 'grouped' | 'stacked' | 'stacked100';
+  readonly lineVariant: 'simple' | 'area' | 'area100';
+  readonly otherColumnNames?: string[];
+  readonly startFromZero: boolean;
+  readonly grid: boolean;
 }

@@ -19,6 +19,8 @@ export const plotParams = () =>
     thetaColumnName: z.string().optional(),
     y2ColumnName: z.string().optional(),
     orientation: z.string().optional(),
+    barVariant: z.string().optional(),
+    lineVariant: z.string().optional(),
     otherColumnNames: z.array(z.string()).optional(),
     grid: z.boolean().optional(),
     startFromZero: z.boolean().optional(),

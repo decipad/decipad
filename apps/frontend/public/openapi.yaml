@@ -1023,6 +1023,10 @@ components:
                     type: boolean
                   grid:
                     type: boolean
+                  lineVariant:
+                    type: string
+                  barVariant:
+                    type: string
                   otherColumnNames:
                     type: array
                     items:

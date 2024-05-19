@@ -1,7 +1,14 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { Checkbox } from 'libs/ui/src/shared/atoms/Checkbox/Checkbox';
-import { FC, ReactNode, useCallback, useEffect, useState } from 'react';
+import {
+  FC,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {
   AreaChart,
   BarChart,
@@ -101,11 +108,37 @@ export interface PlotParamsProps {
   readonly setOtherYColumnNames: (columnNames: string[]) => void;
   readonly orientation: 'vertical' | 'horizontal';
   readonly setOrientation: (orientation: 'vertical' | 'horizontal') => void;
+  readonly barVariant: 'grouped' | 'stacked' | 'stacked100';
+  readonly setBarVariant: (
+    variant: 'grouped' | 'stacked' | 'stacked100'
+  ) => void;
+  readonly lineVariant: 'simple' | 'area' | 'area100';
+  readonly setLineVariant: (variant: 'simple' | 'area' | 'area100') => void;
   readonly grid: boolean;
   readonly setGrid: (grid: boolean) => void;
   readonly startFromZero: boolean;
   readonly setStartFromZero: (startFromZero: boolean) => void;
 }
+
+const optionsForChartStyle = (type: 'bar' | 'line') => {
+  return type === 'line'
+    ? [
+        {
+          key: 'simple',
+          label: 'Simple',
+        },
+        {
+          key: 'area',
+          label: 'Area',
+        },
+        { key: 'area100', label: 'Area 100%' },
+      ]
+    : [
+        { key: 'grouped', label: 'Grouped' },
+        { key: 'stacked', label: 'Stacked' },
+        { key: 'stacked100', label: 'Stacked 100%' },
+      ];
+};
 
 const wrapperContainerStyles = css({
   marginBottom: '20px',
@@ -142,6 +175,7 @@ type SubMenuKey =
   | 'color-scheme_monochrome'
   | 'color-scheme_multicolor'
   | 'addvalue'
+  | 'chart-variant'
   | 'value2';
 
 type ColorSchemeUniqueName = keyof typeof colorSchemes;
@@ -185,8 +219,16 @@ export const PlotParams = ({
   setGrid,
   startFromZero,
   setStartFromZero,
+  lineVariant = 'simple',
+  setLineVariant,
+  barVariant = 'grouped',
+  setBarVariant,
 }: PlotParamsProps): ReturnType<FC> => {
   const [open, setOpen] = useState<SubMenuKey | null>(null);
+
+  const currentVariant = useMemo(() => {
+    return markType === 'line' ? lineVariant : barVariant;
+  }, [barVariant, lineVariant, markType]);
 
   const onChangeOpen = useCallback(
     (key: SubMenuKey) => (isOpen: boolean) => {
@@ -274,6 +316,10 @@ export const PlotParams = ({
     yColumnName,
     setY2ColumnName,
     y2ColumnName,
+    barVariant,
+    setBarVariant,
+    lineVariant,
+    setLineVariant,
   ]);
 
   const onToggleValue = (columnName: string) => {
@@ -340,6 +386,11 @@ export const PlotParams = ({
                   setYColumnName('');
                   setY2ColumnName('');
                   setOtherYColumnNames([]);
+                  setBarVariant('grouped');
+                  setLineVariant('simple');
+                  setOrientation('horizontal');
+                  setGrid(true);
+                  setStartFromZero(false);
                   setSourceVarName(sourceExprRefOptions?.[index] ?? svn);
                 }}
               >
@@ -404,7 +455,7 @@ export const PlotParams = ({
           </MenuList>
         )}
 
-        {(markType === 'bar' || markType === 'arc') && (
+        {markType === 'arc' && (
           <MenuList
             key="colors"
             open={open === 'colors'}
@@ -641,6 +692,38 @@ export const PlotParams = ({
           </MenuList>
         )}
         <Divider />
+        {(markType === 'line' || markType === 'bar') && (
+          <MenuList
+            key="chart-variant"
+            open={open === 'chart-variant'}
+            onChangeOpen={onChangeOpen('chart-variant')}
+            itemTrigger={
+              <TriggerMenuItem
+                icon={markType === 'line' ? <LineChart /> : <BarChart />}
+              >
+                Chart Style
+              </TriggerMenuItem>
+            }
+          >
+            {optionsForChartStyle(markType).map((opts, i) => (
+              <MenuItem
+                key={`chart-${opts.key}-${i}`}
+                icon={<Checkbox checked={currentVariant === opts.key} />}
+                onSelect={(e) => {
+                  if (markType === 'line') {
+                    setLineVariant(opts.key);
+                  } else {
+                    setBarVariant(opts.key);
+                  }
+                  e.preventDefault();
+                }}
+                data-testid={`chart__settings__set_by__${opts.key}`}
+              >
+                <div css={{ minWidth: '160px' }}>{opts.label}</div>
+              </MenuItem>
+            ))}
+          </MenuList>
+        )}
         <MenuItem
           key={'flip-chart'}
           icon={<Settings />}

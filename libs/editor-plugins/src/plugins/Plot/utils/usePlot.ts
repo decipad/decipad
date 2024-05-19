@@ -44,6 +44,10 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   setOtherYColumnNames: (columnNames: string[]) => void;
   orientation: 'vertical' | 'horizontal';
   setOrientation: (orientation: 'vertical' | 'horizontal') => void;
+  barVariant: 'grouped' | 'stacked' | 'stacked100';
+  setBarVariant: (variant: 'grouped' | 'stacked' | 'stacked100') => void;
+  lineVariant: 'simple' | 'area' | 'area100';
+  setLineVariant: (variant: 'simple' | 'area' | 'area100') => void;
   grid: boolean;
   setGrid: (grid: boolean) => void;
   startFromZero: boolean;
@@ -178,6 +182,18 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'orientation',
     'usePlot'
   );
+  const setBarVariant = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'barVariant',
+    'usePlot'
+  );
+  const setLineVariant = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'lineVariant',
+    'usePlot'
+  );
   const setGrid = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -232,6 +248,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setOrientation,
       setStartFromZero,
       setGrid,
+      setLineVariant,
+      setBarVariant,
       ...element,
       setShape: setMarkType,
       shape,
@@ -243,6 +261,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setMarkType,
       setXColumnName,
       setYColumnName,
+      setLineVariant,
+      setBarVariant,
       setSizeColumnName,
       setColorColumnName,
       setThetaColumnName,

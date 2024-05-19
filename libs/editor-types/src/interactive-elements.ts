@@ -175,7 +175,9 @@ export interface PlotElement extends BaseElement {
   thetaColumnName?: string;
   children: [EmptyText];
   y2ColumnName?: string;
-  orientation: string;
+  orientation: 'horizontal' | 'vertical';
+  barVariant: 'grouped' | 'stacked' | 'stacked100';
+  lineVariant: 'simple' | 'area' | 'area100';
   grid: boolean;
   startFromZero: boolean;
   otherColumnNames: string[];
