@@ -12,6 +12,8 @@ export const withoutNormalizingAsync = async (
     await fn();
   } finally {
     Editor.setNormalizing(editor as BaseEditor, before);
-    Editor.normalize(editor as BaseEditor);
+    if (before) {
+      Editor.normalize(editor as BaseEditor);
+    }
   }
 };
