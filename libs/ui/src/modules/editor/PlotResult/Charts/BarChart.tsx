@@ -24,6 +24,23 @@ const renderLegend = (value: string) => {
   return <Legend value={value} />;
 };
 
+const RoundedRectangle = (props) => {
+  const { fill, x, y, width, height, stroke } = props;
+  return (
+    <rect
+      x={x}
+      y={y}
+      width={width}
+      height={height}
+      rx="4"
+      ry="4"
+      style={{
+        fill,
+      }}
+    />
+  );
+};
+
 export const BarChart = ({
   table,
   xColumnName,
@@ -55,7 +72,12 @@ export const BarChart = ({
             fill: transparency(offWhite, 0.2).rgba,
           }}
         />
-        <Bar legendType="circle" dataKey={yColumnName} fill={colors[0].hex} />
+        <Bar
+          legendType="circle"
+          dataKey={yColumnName}
+          shape={<RoundedRectangle />}
+          fill={colors[0].hex}
+        />
         {otherColumnNames?.map((columnName, i) => {
           const currentColor = colors[(i + 1) % colors.length].hex;
           return (
@@ -64,6 +86,7 @@ export const BarChart = ({
               legendType="circle"
               dataKey={columnName}
               fill={currentColor}
+              shape={<RoundedRectangle />}
             />
           );
         })}
