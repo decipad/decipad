@@ -130,7 +130,7 @@ export const parseCell = async (
     const exp = parseExpressionOrThrow(text);
     let allRefsExist = true;
 
-    walkAstAsync(exp, async (node) => {
+    await walkAstAsync(exp, async (node) => {
       if (node.type !== 'ref') {
         return;
       }
