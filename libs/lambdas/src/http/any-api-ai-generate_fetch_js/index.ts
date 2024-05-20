@@ -108,7 +108,7 @@ User response example: ${requestBody.exampleRes}
     usage: completion.usage,
   });
 
-  const usage = resourceusage.ai.getUsage(workspaceId);
+  const usage = await resourceusage.ai.getUsage(workspaceId);
 
   return {
     statusCode: 200,
