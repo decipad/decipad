@@ -20,17 +20,17 @@ import {
   useState,
 } from 'react';
 import {
-  Comments,
-  Delete,
+  Chat,
+  Trash,
   Download,
   DragHandle,
   Duplicate,
   Hide,
   Link,
-  Magic,
-  Plus,
+  Sparkles,
+  Add,
   Show,
-  Switch,
+  Move,
 } from '../../../icons';
 import * as userIcons from '../../../icons/user-icons';
 import {
@@ -55,10 +55,17 @@ import { getNode } from '@udecode/plate-common';
 const gridStyles = once(() =>
   css({
     display: 'grid',
-    gridTemplate: `
-      ".                          plus handle                             " ${editorLayout.gutterHandleHeight()}
-      "menu                       .    .                                  " auto
-      /minmax(max-content, 144px) ${editorLayout.gutterHandleWidth()}
+    gridTemplateAreas: `
+      ". plus handle"
+      "menu . ."
+    `,
+    gridTemplateRows: `
+      ${editorLayout.gutterHandleHeight()}
+      auto
+    `,
+    gridTemplateColumns: `
+      minmax(max-content, 144px)
+      ${editorLayout.gutterHandleWidth()}
     `,
     justifyContent: 'end',
   })
@@ -90,7 +97,13 @@ const handleStyle = css(handleButtonStyle, {
   cursor: 'grab',
   height: '20px',
   width: '20px',
+  padding: '1px',
+  color: cssVar('iconColorHeavy'),
   marginLeft: '2px',
+
+  '> svg': {
+    height: '100%',
+  },
 });
 
 const plusStyle = css(handleButtonStyle, {
@@ -98,7 +111,12 @@ const plusStyle = css(handleButtonStyle, {
   cursor: 'pointer',
   color: cssVar('iconColorHeavy'),
   height: '20px',
+  padding: '1px',
   width: '20px',
+
+  '> svg': {
+    height: '100%',
+  },
 });
 
 interface BlockDragHandleProps {
@@ -181,7 +199,7 @@ export const BlockDragHandle = ({
       onMouseEnter={setHovered}
       onMouseLeave={setNotHovered}
       onClick={onClick}
-      css={[handleStyle, !showHidden && css({ padding: '5px' })]}
+      css={[handleStyle, !showHidden]}
       tabIndex={-1}
     >
       {showHidden ? <EyeLabel /> : <DragHandle />}
@@ -205,14 +223,14 @@ export const BlockDragHandle = ({
       css={plusStyle}
       data-testid="plus-block-button"
     >
-      <Plus />
+      <Add />
     </button>
   );
 
   const downloadMenuItem = <p>Download as CSV</p>;
 
   const aiButton = aiPanel ? (
-    <MenuItem icon={<Magic />} onSelect={aiPanel.toggle} isNew>
+    <MenuItem icon={<Sparkles />} onSelect={aiPanel.toggle} isNew>
       AI
     </MenuItem>
   ) : null;
@@ -249,7 +267,11 @@ export const BlockDragHandle = ({
           side="left"
         >
           {showHideButton}
-          <MenuItem icon={<Duplicate />} onSelect={onDuplicate}>
+          <MenuItem
+            data-testid="duplicate-block"
+            icon={<Duplicate />}
+            onSelect={onDuplicate}
+          >
             Duplicate
           </MenuItem>
           {showCopyHref && !isMultipleSelection && (
@@ -274,7 +296,7 @@ export const BlockDragHandle = ({
           {onMoveToTab && tabs.length > 0 && (
             <MenuList
               itemTrigger={
-                <TriggerMenuItem icon={<Switch />}>Move to tab</TriggerMenuItem>
+                <TriggerMenuItem icon={<Move />}>Move to tab</TriggerMenuItem>
               }
             >
               {tabs.map((t, i) => {
@@ -313,7 +335,7 @@ export const BlockDragHandle = ({
           )}
           {children}
           {!isMultipleSelection ? aiButton : null}
-          <MenuItem icon={<Comments />} onSelect={onAnnotation}>
+          <MenuItem icon={<Chat />} onSelect={onAnnotation}>
             Comment
           </MenuItem>
           <MenuItem disabled>
@@ -326,7 +348,7 @@ export const BlockDragHandle = ({
               onSelect={typeof onDelete === 'function' ? onDelete : noop}
             />
           ) : typeof onDelete === 'function' ? ( // dependency graph
-            <MenuItem icon={<Delete />} onSelect={onDelete}>
+            <MenuItem icon={<Trash />} onSelect={onDelete}>
               Delete
             </MenuItem>
           ) : null}
@@ -360,6 +382,7 @@ const toolTipTitle = css(p12Medium, {
   textAlign: 'center',
   color: componentCssVars('TooltipText'),
 });
+
 const tooltipContent = css(p12Regular, {
   marginTop: '6px',
   color: componentCssVars('TooltipTextSecondary'),

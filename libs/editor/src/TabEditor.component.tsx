@@ -11,7 +11,7 @@ import {
 } from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
 import { useUndo } from './hooks/useUndo';
-import type { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios } from '@decipad/editor-types';
+import type { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
 import { useTabs } from '@decipad/editor-hooks';
 import { useRecoverNotebook } from './hooks';
 import {
@@ -32,7 +32,7 @@ type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
   'editor' | 'tabIndex' | 'titleEditor'
 > & {
-  controller: MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios;
+  controller: MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor;
 };
 
 /**
@@ -42,7 +42,7 @@ type TabEditorComponentProps = Omit<
 
 export const TabEditorComponent: FC<
   PropsWithChildren<TabEditorComponentProps>
-> = ({ children, controller, readOnly, notebookId, workspaceId, loaded }) => {
+> = ({ controller, readOnly, notebookId, workspaceId, loaded }) => {
   const x = useRouteParams(notebooks({}).notebook);
   x.scenario;
   const { tab: tabId } = useRouteParams(notebooks({}).notebook);

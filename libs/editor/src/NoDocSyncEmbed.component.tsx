@@ -35,6 +35,7 @@ export const NoDocSyncEmbedInternal: FC = () => {
     () =>
       plugins({
         computer,
+        onUpdateSuggestion: () => {},
         readOnly: true,
         events,
         interactions,

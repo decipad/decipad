@@ -3,7 +3,6 @@
 /* eslint-disable no-param-reassign */
 import type { Cache } from '@urql/exchange-graphcache';
 import type {
-  ExternalDataSource,
   GetExternalDataSourcesWorkspaceQuery,
   GetExternalDataSourcesWorkspaceQueryVariables,
   GetNotebookAnnotationsQuery,
@@ -18,6 +17,9 @@ import type {
   GetWorkspaceNotebooksQuery,
   GetWorkspaceNotebooksQueryVariables,
   WorkspaceNotebookFragment,
+  GetNotebookByIdQuery,
+  GetNotebookByIdQueryVariables,
+  ExternalDataSourceFragmentFragment,
 } from './generated';
 import {
   GetExternalDataSourcesWorkspaceDocument,
@@ -26,12 +28,14 @@ import {
   GetWorkspacesWithSharedNotebooksDocument,
   UserDocument,
   GetWorkspaceNotebooksDocument,
+  GetNotebookByIdDocument,
 } from './generated';
 import * as schema from './schema.generated.json';
 import { nanoid } from 'nanoid';
 import { PublishedVersionName } from './PublishedStates';
 import { gql } from 'urql';
 import type { Session } from 'next-auth';
+import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 
 const PUBLISHED_SNAPSHOT = PublishedVersionName.Published;
 
@@ -68,13 +72,29 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
   schema: schema as GraphCacheConfig['schema'],
   keys: {
     UserAccess(data) {
-      return data.user?.id ?? null;
+      // Needs to be composite of userId + padId
+      //
+      // Because UserAccess needs to be uniquely identified,
+      // And userId is not enough, because the same user
+      // can be on multiple notebooks (think shared notebooks).
+      //
+      // So we must include both userId and the parent resourceId.
+      if (data.userId == null || data.resourceId == null) {
+        return null;
+      }
+
+      return `${data.userId}-${data.resourceId}`;
+    },
+    RoleAccess(data) {
+      // Same comment as the UserAccess
+      if (data.roleId == null || data.resourceId == null) {
+        return null;
+      }
+
+      return `${data.roleId}-${data.resourceId}`;
     },
     PadConnectionParams(data) {
       return data.url ?? null;
-    },
-    RoleAccess(data) {
-      return data.role?.id ?? null;
     },
     PadSnapshot(data) {
       return data.snapshotName ?? null;
@@ -143,10 +163,12 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
       },
       createAnnotation: (result, args, cache) => {
         // result.createAnnotation?.user is never defined, so we're stealing the user from the session
+
         const user = session?.user;
         if (!result.createAnnotation || !user) {
           return;
         }
+
         cache.updateQuery<
           GetNotebookAnnotationsQuery,
           GetNotebookAnnotationsQueryVariables
@@ -250,6 +272,8 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
       },
       createExternalDataSource: (_result, args, cache) => {
         if (typeof args.dataSource.workspaceId !== 'string') return;
+        if (args.dataSource.name === TEMP_CONNECTION_NAME) return;
+
         cache.updateQuery<GetExternalDataSourcesWorkspaceQuery>(
           {
             query: GetExternalDataSourcesWorkspaceDocument,
@@ -260,9 +284,14 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
           (data) => {
             if (!data?.getExternalDataSourcesWorkspace) return data;
 
-            data.getExternalDataSourcesWorkspace.push(
-              args.dataSource as ExternalDataSource
-            );
+            data.getExternalDataSourcesWorkspace.push({
+              ...args.dataSource,
+              __typename: 'ExternalDataSource',
+              ownerId: args.dataSource.workspaceId!,
+              owner: 'WORKSPACE',
+              id: nanoid(),
+              keys: [],
+            } satisfies ExternalDataSourceFragmentFragment);
 
             return data;
           }
@@ -432,6 +461,34 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             }
           `,
           { id: args.notebookId, sectionId: args.sectionId }
+        );
+      },
+      attachFileToPad(result, _args, cache) {
+        const attachment = result.attachFileToPad!;
+        if (attachment == null || attachment.padId == null) {
+          return;
+        }
+
+        cache.updateQuery<GetNotebookByIdQuery, GetNotebookByIdQueryVariables>(
+          {
+            query: GetNotebookByIdDocument,
+            variables: { id: attachment.padId },
+          },
+          (data) => {
+            if (data?.getPadById == null) {
+              throw new Error('GetPadById query is missing');
+            }
+
+            data.getPadById.attachments.push({
+              id: attachment.id!,
+              fileName: attachment.fileName!,
+              fileType: attachment.fileType!,
+              fileSize: attachment.fileSize!,
+              url: attachment.url!,
+            });
+
+            return data;
+          }
         );
       },
       removeSectionFromWorkspace: (_result, args, cache) => {

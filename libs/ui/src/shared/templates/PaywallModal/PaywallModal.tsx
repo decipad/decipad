@@ -9,7 +9,6 @@ import {
 } from 'react';
 import { useStripePlans } from '@decipad/react-utils';
 import * as Styled from './styles';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { workspaces } from '@decipad/routing';
 import { SubscriptionPlansList } from './SubscriptionPlansList';
@@ -39,9 +38,7 @@ type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   onClose: () => void;
 };
 
-const DEFAULT_SELECTED_PLAN = isFlagEnabled('NEW_PAYMENTS')
-  ? 'personal'
-  : 'pro';
+const DEFAULT_SELECTED_PLAN = 'personal';
 
 export const PaywallModal: React.FC<PaywallModalProps> = ({
   onClose,
@@ -58,7 +55,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   let modalContent: JSX.Element;
   let paywallTitle: string;
 
-  const plans = useStripePlans();
+  // this is needed while we still have active subscription on the old Pro plan
+  const plans = useStripePlans().filter((plan) => !plan.isDefault);
 
   const filteredPlans = useMemo(() => {
     return hideFreePlan ? plans.filter((plan) => plan?.key !== 'free') : plans;
@@ -84,8 +82,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const trackAnalytics = useCallback(
     ({ planName, planKey }: PaymentAnalyticsProps) => {
       if (paymentStatus === 'success') {
-        getAnalytics().then(({ track }) =>
-          track('Purchase', {
+        getAnalytics().then((analytics) =>
+          analytics?.track('Purchase', {
             category: 'Subscription',
             subCategory: 'Plan',
             resource: {
@@ -96,8 +94,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
           })
         );
       } else {
-        getAnalytics().then(({ track }) =>
-          track('Purchase', {
+        getAnalytics().then((analytics) =>
+          analytics?.track('Purchase', {
             category: 'Subscription',
             subCategory: 'Plan',
             resource: {
@@ -287,7 +285,9 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
           workspaceId={workspaceId}
         />
       );
-      paywallTitle = 'Choose a plan';
+      paywallTitle = `Choose a plan ${
+        isCreatingNewWorkspace ? 'for your new workspace' : ''
+      }`;
       break;
     }
     case 'make-payment': {

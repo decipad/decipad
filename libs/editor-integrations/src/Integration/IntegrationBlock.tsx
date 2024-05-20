@@ -37,7 +37,6 @@ import {
   getPreviousNode,
   setNodes,
 } from '@udecode/plate-common';
-import { Hide, Refresh, Show } from 'libs/ui/src/icons';
 import type { ComponentProps, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -46,39 +45,54 @@ import { IntegrationBlockContext } from '../hooks';
 import { CodeIntegration } from './CodeIntegration';
 import { NotionIntegration } from './NotionIntegration';
 import { SQLIntegration } from './SQLIntegration';
+import { useClientEvents } from '@decipad/client-events';
+import { GoogleSheetIntegration } from './GoogleSheetIntegration';
+import { pushResultToComputer } from '@decipad/live-connect';
 
 function getIntegrationComponent(
-  id: string,
-  varName: string,
-  typeMappings: IntegrationTypes.IntegrationBlock['typeMappings'],
-  blockOptions: IntegrationTypes.IntegrationBlock['integrationType']
+  element: IntegrationTypes.IntegrationBlock
 ): ReactNode {
-  switch (blockOptions.type) {
+  //
+  // Ok, its a little big cursed.
+  //
+  // We can spread the element as long as we specify `integrationType`,
+  // but we also want access to the `raw` element. This is just a way to
+  // prevent type casting.
+  //
+  // TypeScript cannot narrow unions based on children type unfortuntely :(
+  //
+
+  switch (element.integrationType.type) {
     case 'codeconnection':
       return (
         <CodeIntegration
-          id={id}
-          varName={varName}
-          typeMappings={typeMappings}
-          blockOptions={blockOptions}
+          {...element}
+          element={element}
+          integrationType={element.integrationType}
         />
       );
     case 'mysql':
       return (
         <SQLIntegration
-          id={id}
-          varName={varName}
-          typeMappings={typeMappings}
-          blockOptions={blockOptions}
+          {...element}
+          element={element}
+          integrationType={element.integrationType}
         />
       );
     case 'notion':
       return (
         <NotionIntegration
-          id={id}
-          varName={varName}
-          typeMappings={typeMappings}
-          blockOptions={blockOptions}
+          {...element}
+          element={element}
+          integrationType={element.integrationType}
+        />
+      );
+    case 'gsheets':
+      return (
+        <GoogleSheetIntegration
+          {...element}
+          element={element}
+          integrationType={element.integrationType}
         />
       );
     default:
@@ -110,6 +124,15 @@ export const IntegrationBlock: PlateComponent = ({
   const [, updateQueryExecCount] = useIncrementQueryCountMutation();
   const [maxQueryExecution, setMaxQueryExecution] = useState(false);
   const { setAllTypeMapping } = useConnectionStore();
+  const computer = useComputer();
+
+  useEffect(() => {
+    return () => {
+      const varName = getNodeString(element.children[0]);
+
+      pushResultToComputer(computer, element.id, varName, undefined);
+    };
+  }, [computer, element.children, element.id]);
 
   useEffect(() => {
     setAllTypeMapping(element.typeMappings);
@@ -126,28 +149,12 @@ export const IntegrationBlock: PlateComponent = ({
     });
   }, [id, updateQueryExecCount]);
 
-  const specificIntegration = useMemo(
-    () =>
-      getIntegrationComponent(
-        element.id,
-        element.children[0].text,
-        element.typeMappings,
-        element.integrationType
-      ),
-    [
-      element.children,
-      element.id,
-      element.integrationType,
-      element.typeMappings,
-    ]
-  );
-
-  const computer = useComputer();
+  const specificIntegration = getIntegrationComponent(element);
   const blockResult = computer.getBlockIdResult$.use(element.id);
 
   const readOnly = useIsEditorReadOnly();
 
-  const { timeOfLastRun } = element.integrationType;
+  const { timeOfLastRun } = element;
 
   const [showData, setShowData] = useState(false);
 
@@ -229,7 +236,7 @@ export const IntegrationBlock: PlateComponent = ({
             type: 'button',
             text: 'Pivot view',
             onClick: onAddDataViewButtonPress,
-            icon: <icons.TableRows />,
+            icon: <icons.TableSmall />,
           },
           {
             type: 'chart',
@@ -238,6 +245,8 @@ export const IntegrationBlock: PlateComponent = ({
         ]
       : [editButton],
   };
+
+  const track = useClientEvents();
 
   const handleClick = async () => {
     setAnimated(true);
@@ -254,6 +263,15 @@ export const IntegrationBlock: PlateComponent = ({
 
     if (newExecutedQueryData) {
       observable.current.next('refresh');
+
+      track({
+        segmentEvent: {
+          type: 'action',
+          action: 'Integration: Query sent',
+          props: { type: element.integrationType.type },
+        },
+      });
+
       setCurrentWorkspaceInfo({
         ...workspaceInfo,
         queryCount: newExecutedQueryData.queryCount,
@@ -300,14 +318,16 @@ export const IntegrationBlock: PlateComponent = ({
           actionButtons={actionButtons}
           buttons={[
             {
-              children: <AnimatedIcon icon={<Refresh />} animated={animated} />,
+              children: (
+                <AnimatedIcon icon={<icons.Refresh />} animated={animated} />
+              ),
               onClick: handleClick,
               tooltip: tooltipContent,
               visible: !readOnly,
               disabled: maxQueryExecution,
             },
             {
-              children: showData ? <Hide /> : <Show />,
+              children: showData ? <icons.Hide /> : <icons.Show />,
               onClick: () => {
                 setShowData(!showData);
                 removeFocusFromAllBecauseSlate();

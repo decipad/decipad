@@ -2,7 +2,7 @@ import type { PlotElement } from '@decipad/editor-types';
 import { ELEMENT_PLOT } from '@decipad/editor-types';
 import type { NotebookResults, SerializedType } from '@decipad/remote-computer';
 import {
-  AnnotationsContext,
+  AnnotationsProvider,
   ComputerContextProvider,
   TestResultsProvider,
 } from '@decipad/react-contexts';
@@ -81,62 +81,52 @@ const PlotWithProviders = ({
     ],
     ..._element,
   };
+
   return (
-    <DndProvider backend={HTML5Backend}>
-      <BrowserRouter>
-        <TestResultsProvider blockResults={blockResults}>
-          <ComputerContextProvider>
-            <Plate>
-              <PlateContent />
-              <Plot
-                attributes={{
-                  'data-slate-node': 'element',
-                  ref: createRef(),
-                }}
-                element={element}
-              />
-            </Plate>
-          </ComputerContextProvider>
-        </TestResultsProvider>
-      </BrowserRouter>
-    </DndProvider>
+    <AnnotationsProvider
+      value={{
+        scenarios: [],
+        annotations: [],
+        setAnnotations: () => {},
+        articleRef: { current: null },
+        scenarioId: null,
+        expandedBlockId: null,
+        handleExpandedBlockId: () => {},
+        permission: 'WRITE',
+      }}
+    >
+      <DndProvider backend={HTML5Backend}>
+        <BrowserRouter>
+          <TestResultsProvider blockResults={blockResults}>
+            <ComputerContextProvider>
+              <Plate>
+                <PlateContent />
+                <Plot
+                  attributes={{
+                    'data-slate-node': 'element',
+                    ref: createRef(),
+                  }}
+                  element={element}
+                />
+              </Plate>
+            </ComputerContextProvider>
+          </TestResultsProvider>
+        </BrowserRouter>
+      </DndProvider>
+    </AnnotationsProvider>
   );
 };
 
 it('shows nothing if no var has been selected', async () => {
-  const { queryByRole } = render(
-    <AnnotationsContext.Provider
-      value={{
-        annotations: [],
-        articleRef: { current: null },
-        scenarioId: null,
-        scenarios: [],
-        expandedBlockId: null,
-        setExpandedBlockId: () => {},
-      }}
-    >
-      <PlotWithProviders />
-    </AnnotationsContext.Provider>
-  );
+  const { queryByRole } = render(<PlotWithProviders />);
   expect(await queryByRole('graphics-document')).toBeNull();
 });
 
 it('shows nothing if var has been selected but no data', async () => {
   const { queryByRole } = render(
-    <AnnotationsContext.Provider
-      value={{
-        annotations: [],
-        articleRef: { current: null },
-        scenarioId: null,
-        scenarios: [],
-        expandedBlockId: null,
-        setExpandedBlockId: () => {},
-      }}
-    >
-      <PlotWithProviders
-        element={{ sourceVarName: 'varName' }}
-      ></PlotWithProviders>
-    </AnnotationsContext.Provider>
+    <PlotWithProviders
+      element={{ sourceVarName: 'varName' }}
+    ></PlotWithProviders>
   );
   expect(await queryByRole('graphics-document')).toBeNull();
 });
@@ -144,31 +134,20 @@ it('shows nothing if var has been selected but no data', async () => {
 it('shows a plot if has data and options', async () => {
   const blockId = 'block-id';
   const { queryByRole } = render(
-    <AnnotationsContext.Provider
-      value={{
-        annotations: [],
-        articleRef: { current: null },
-        scenarioId: null,
-        scenarios: [],
-        expandedBlockId: null,
-        setExpandedBlockId: () => {},
-      }}
-    >
-      <PlotWithProviders
-        element={{ sourceVarName: 'varName' }}
-        blockResults={{
-          [blockId]: {
-            type: 'computer-result',
-            id: blockId,
-            result: {
-              type: tableType,
-              value: tableData,
-            },
-            epoch: 1n,
+    <PlotWithProviders
+      element={{ sourceVarName: 'varName' }}
+      blockResults={{
+        [blockId]: {
+          type: 'computer-result',
+          id: blockId,
+          result: {
+            type: tableType,
+            value: tableData,
           },
-        }}
-      />
-    </AnnotationsContext.Provider>
+          epoch: 1n,
+        },
+      }}
+    />
   );
   expect(await queryByRole('graphics-document')).toBeDefined();
 });

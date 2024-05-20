@@ -7,6 +7,7 @@ import {
   snapshot,
   getStoredSnapshot,
   canPublicDuplicatePad,
+  getPadAttachmentSize,
 } from '@decipad/services/notebooks';
 import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
@@ -24,6 +25,8 @@ import type {
 } from '@decipad/graphqlserver-types';
 import { padResource } from './padResource';
 import { PublishedVersionName } from '@decipad/interfaces';
+import { resourceusage } from '@decipad/services';
+import { track } from '@decipad/backend-analytics';
 
 const notebooks = resource('notebook');
 const PUBLISHED_SNAPSHOT_NAME = PublishedVersionName.Published;
@@ -37,35 +40,10 @@ const PUBLISHED_SNAPSHOT_NAME = PublishedVersionName.Published;
  * the published snapshot is, including title.
  */
 async function getNotebookContent(
-  userId: string,
-  notebookId: string
+  notebookId: string,
+  content: 'snapshot' | 'content'
 ): Promise<[RootDocument, string]> {
-  const data = await tables();
-
-  /**
-   * Lets check the user actually has permissions for this notebook
-   * Or if the notebook is just published.
-   */
-  const notebookPermission = (
-    await data.permissions.query({
-      IndexName: 'byUserId',
-      KeyConditionExpression:
-        'user_id = :user_id and resource_type = :resource_type',
-      FilterExpression: 'resource_id = :resource_id',
-      ExpressionAttributeValues: {
-        ':user_id': userId,
-        ':resource_type': 'pads',
-        ':resource_id': notebookId,
-      },
-    })
-  ).Items;
-
-  // Can the user duplicate the original notebook
-  // Or should they just be able to duplicate the
-  // published version.
-  const isUserPermitted = notebookPermission.length > 0;
-
-  if (isUserPermitted) {
+  if (content === 'content') {
     const doc = (await snapshot(notebookId)).value;
     if (!doc.children[0]) {
       doc.children[0] = {
@@ -75,6 +53,17 @@ async function getNotebookContent(
       };
     }
     return [doc, getNodeString(doc.children[0])];
+  }
+
+  const data = await tables();
+
+  const notebook = await data.pads.get({ id: notebookId });
+  if (notebook == null) {
+    throw Boom.notAcceptable('Could not find this notebook.');
+  }
+
+  if (!notebook.isPublic) {
+    throw Boom.forbidden('You do not have permission to duplica this notebook');
   }
 
   const publishedDoc = await getStoredSnapshot(
@@ -103,18 +92,31 @@ async function getNotebookContent(
 async function canUserDuplicate(
   padId: string,
   context: GraphqlContext
-): Promise<boolean> {
+): Promise<'snapshot' | 'content' | 'none'> {
   try {
     await notebooks.expectAuthorizedForGraphql({
       context,
       recordId: padId,
-      minimumPermissionType: 'READ',
+      minimumPermissionType: 'WRITE',
       ignorePadPublic: true,
     });
-
-    return true;
+    return 'content';
   } catch (e) {
-    return canPublicDuplicatePad(padId);
+    try {
+      // We cannot write to the notebook.
+      // So we should be able to at least read it.
+
+      await notebooks.expectAuthorizedForGraphql({
+        context,
+        recordId: padId,
+        minimumPermissionType: 'READ',
+        ignorePadPublic: true,
+      });
+
+      return 'snapshot';
+    } catch (otherE) {
+      return (await canPublicDuplicatePad(padId)) ? 'snapshot' : 'none';
+    }
   }
 }
 
@@ -193,11 +195,23 @@ export const duplicatePad: MutationResolvers['duplicatePad'] = async (
 
   const isUserAllowedToDuplicate = await canUserDuplicate(id, context);
 
-  if (!isUserAllowedToDuplicate) {
+  if (isUserAllowedToDuplicate === 'none') {
     throw Boom.forbidden('You cannot duplicate this pad');
   }
 
-  const [doc, name] = await getNotebookContent(user.id, id);
+  const padStorage = await getPadAttachmentSize(previousPad.id);
+  const [usage, limit] = await Promise.all([
+    resourceusage.storage.getUsage(workspaceId),
+    resourceusage.storage.getLimit(workspaceId),
+  ]);
+
+  if (usage + padStorage > limit) {
+    throw Boom.forbidden(
+      'The attachments are too big to duplicate, free up some storage.'
+    );
+  }
+
+  const [doc, name] = await getNotebookContent(id, isUserAllowedToDuplicate);
 
   const newName = `Copy of ${name}`;
   previousPad.name = newName;
@@ -210,10 +224,15 @@ export const duplicatePad: MutationResolvers['duplicatePad'] = async (
 
   // TODO: If duplicating a published notebook, we shouldn't duplicate
   // ALL attachments, only the ones saved before the time of publishing.
-  const replaceList = await duplicateNotebookAttachments(
+  const [replaceList, storageUsed] = await duplicateNotebookAttachments(
     previousPad.id,
     clonedPad.id
   );
+
+  await resourceusage.storage.updateWorkspaceAndUser({
+    workspaceId,
+    usage: { consumption: storageUsed, type: 'files' },
+  });
 
   const document = _document != null ? _document : stringify(doc);
 
@@ -224,6 +243,20 @@ export const duplicatePad: MutationResolvers['duplicatePad'] = async (
     pad: clonedPad,
     replaceList,
   });
+
+  await track(
+    context.event,
+    {
+      userId: user.id,
+      event: 'Notebook Duplicated',
+      properties: {
+        notebook_id: importedNotebook.id,
+        original_notebookId: previousPad.id,
+        analytics_source: 'backend',
+      },
+    },
+    context
+  );
 
   // Graphql types mismatch the DB types here.
   // But the mismatch happens because of nested properties

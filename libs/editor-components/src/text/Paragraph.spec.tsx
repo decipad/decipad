@@ -18,27 +18,11 @@ import type { PropsWithChildren } from 'react';
 import { timeout } from '@decipad/utils';
 import { Paragraph } from './Paragraph';
 import { BrowserRouter } from 'react-router-dom';
-import { AnnotationsContext } from '@decipad/react-contexts';
-
-const wrapper: React.FC<PropsWithChildren<unknown>> = ({ children }) => (
-  <AnnotationsContext.Provider
-    value={{
-      annotations: [],
-      articleRef: { current: null },
-      scenarioId: null,
-      scenarios: [],
-      expandedBlockId: null,
-      setExpandedBlockId: () => {},
-    }}
-  >
-    <DndProvider backend={HTML5Backend}>
-      <BrowserRouter>{children}</BrowserRouter>
-    </DndProvider>
-  </AnnotationsContext.Provider>
-);
+import { AnnotationsProvider } from '@decipad/react-contexts';
 
 let plateProps: Omit<PlateProps, 'children'>;
 let editor: PlateEditor;
+let wrapper: React.FC<PropsWithChildren<unknown>>;
 beforeEach(() => {
   const plugins = createPlugins([createParagraphPlugin()], {
     components: {
@@ -50,6 +34,25 @@ beforeEach(() => {
     plugins,
   };
   editor = createPlateEditor({ plugins });
+
+  wrapper = ({ children }) => (
+    <AnnotationsProvider
+      value={{
+        scenarios: [],
+        annotations: [],
+        setAnnotations: () => {},
+        articleRef: { current: null },
+        scenarioId: null,
+        expandedBlockId: null,
+        handleExpandedBlockId: () => {},
+        permission: 'WRITE',
+      }}
+    >
+      <DndProvider backend={HTML5Backend}>
+        <BrowserRouter>{children}</BrowserRouter>
+      </DndProvider>
+    </AnnotationsProvider>
+  );
 });
 
 it('shows a placeholder when notebook empty and not selected', async () => {

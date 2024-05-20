@@ -1,9 +1,10 @@
+/* eslint-disable playwright/no-skipped-test */
 import { expect, test } from './manager/decipad-tests';
 
 let teamWorkspaceURL: string;
 test.beforeAll(async ({ testUser }) => {
   await testUser.goToWorkspace();
-  await testUser.workspace.newWorkspaceWithPlan('team');
+  await testUser.workspace.newWorkspaceWithPlan('plus');
   teamWorkspaceURL = testUser.page.url();
 });
 
@@ -51,7 +52,7 @@ test('check inviting readers stay in reading mode', async ({
     // check test user two has read permissions only
     await anotherTestUser.page.goto(notebookURL);
     await expect(
-      anotherTestUser.page.getByText('You are in reading mode')
+      anotherTestUser.page.getByText('You have view-only access')
     ).toBeVisible();
 
     const titleElementPage1 = testUser.page.getByTestId('editor-title');

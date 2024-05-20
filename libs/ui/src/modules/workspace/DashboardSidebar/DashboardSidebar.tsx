@@ -18,7 +18,7 @@ import { useLocalStorage, useStripePlans } from '@decipad/react-utils';
 import { WorkspaceNavigation } from '../WorkspaceNavigation/WorkspaceNavigation';
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
 import { useLocation } from 'react-router-dom';
-import { SidebarOpen } from 'libs/ui/src/icons';
+import { Sidebar } from 'libs/ui/src/icons';
 import { SectionRecord } from 'libs/ui/src/types/workspaces';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { workspaces as workspaceRouting } from '@decipad/routing';
@@ -27,7 +27,6 @@ type DashboardSidebarProps = {
   readonly name: string | undefined;
   readonly email: string | undefined;
   readonly workspaces: Array<ShallowWorkspaceFragment>;
-  readonly hasFreeWorkspaceSlot: boolean;
   readonly onCreateWorkspace: () => void;
   readonly onNavigateWorkspace: (id: string) => void;
   readonly onDeleteSection: (sectionId: string) => void;
@@ -46,18 +45,14 @@ const getPlanTitle =
   (workspace: ShallowWorkspaceFragment): string => {
     const title = stripePlans.find((p) => p?.key === workspace.plan);
 
-    return title?.title ?? 'Free';
+    // small hack to support the old plan name
+    return title?.title ?? (workspace.isPremium ? 'Pro' : 'Free');
   };
 
 export const DashboardSidebar = ({
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
-  const {
-    workspaces,
-    hasFreeWorkspaceSlot,
-    onNavigateWorkspace,
-    onCreateWorkspace,
-  } = props;
+  const { workspaces, onNavigateWorkspace, onCreateWorkspace } = props;
 
   const { workspaceId } = useRouteParams(workspaceRouting({}).workspace);
 
@@ -119,7 +114,7 @@ export const DashboardSidebar = ({
       >
         <Drawer.Trigger asChild>
           <Styled.ToggleButton>
-            <SidebarOpen />
+            <Sidebar />
           </Styled.ToggleButton>
         </Drawer.Trigger>
         <Drawer.Portal>
@@ -136,7 +131,6 @@ export const DashboardSidebar = ({
               <Styled.SidebarWrapper>
                 <WorkspaceMenu
                   workspaces={workspaces}
-                  hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
                   onCreateWorkspace={withCloseDrawer(onCreateWorkspace)}
                   onSelectWorkspace={withCloseDrawer(handleSelectWorkspace)}
                   getPlanTitle={getPlanCurried}
@@ -169,7 +163,6 @@ export const DashboardSidebar = ({
         MenuComponent={
           <WorkspaceMenu
             workspaces={workspaces}
-            hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
             onCreateWorkspace={onCreateWorkspace}
             onSelectWorkspace={handleSelectWorkspace}
             getPlanTitle={getPlanCurried}

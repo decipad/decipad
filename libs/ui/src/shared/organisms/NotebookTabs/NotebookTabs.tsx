@@ -15,17 +15,18 @@ import {
   type MouseEventHandler,
 } from 'react';
 import {
+  Add,
   AlignArrowLeftAlt,
   AlignArrowRightAlt,
-  ArrowLeft,
+  ArrowBack,
   ArrowRight,
   Brush,
-  Caret,
+  CaretDown,
+  CaretUp,
   Edit,
   Hide,
-  Plus,
   Show,
-  Switch,
+  Move,
   Trash,
 } from '../../../icons';
 import { cssVar, p13Bold, p13Medium } from '../../../primitives';
@@ -267,7 +268,10 @@ export const NotebookTabs: FC<TabsProps> = ({
       clientEvent({
         segmentEvent: {
           type: 'action',
-          action: 'create new tab',
+          action: 'Tab Created',
+          props: {
+            analytics_source: 'frontend',
+          },
         },
       });
       const id = onCreateTab();
@@ -366,7 +370,7 @@ export const NotebookTabs: FC<TabsProps> = ({
             onClick={handleAddTab}
             data-testid="add-tab-button"
           >
-            <Plus />
+            <Add />
             Add tab
           </NewTabButton>
         </TabsContainer>
@@ -412,6 +416,7 @@ const Tab: FC<TabProps> = ({
   const iconRef = useRef<HTMLDivElement>(null);
 
   const Icon = userIcons[icon];
+  const clientEvent = useContext(ClientEventsContext);
 
   const handleClickRename: MouseEventHandler<HTMLButtonElement> =
     useCancelingEvent<MouseEvent<HTMLButtonElement>>(
@@ -450,7 +455,7 @@ const Tab: FC<TabProps> = ({
       <TabContent>
         {isReadOnly ? (
           <TabIcon data-testid="tab-icon">
-            <Icon title={icon} />
+            <Icon />
           </TabIcon>
         ) : isHidden ? (
           <TabIcon data-testid="tab-hidden">
@@ -462,7 +467,7 @@ const Tab: FC<TabProps> = ({
             color="Catskill"
             trigger={
               <TabIcon data-testid="tab-icon" ref={iconRef}>
-                <Icon title={icon} />
+                <Icon />
               </TabIcon>
             }
             onChangeIcon={onChangeIcon}
@@ -477,7 +482,7 @@ const Tab: FC<TabProps> = ({
           dropdown
           trigger={
             <IconWrapper data-testid="tab-options-button">
-              <Caret variant={open ? 'up' : 'down'} />
+              {open ? <CaretUp /> : <CaretDown />}
             </IconWrapper>
           }
           open={open}
@@ -492,25 +497,25 @@ const Tab: FC<TabProps> = ({
             itemTrigger={
               <TriggerMenuItem
                 disabled={!(canMove('left') || canMove('right'))}
-                icon={<Switch />}
+                icon={<Move />}
               >
                 Move tab
               </TriggerMenuItem>
             }
           >
             <MenuItem
-              icon={<ArrowLeft />}
+              icon={<ArrowBack />}
               onSelect={() => onMove('left')}
               disabled={!canMove('left')}
             >
-              <div css={{ minWidth: '64px' }}>Left</div>
+              <div css={{ minWidth: '64px' }}>To the left</div>
             </MenuItem>
             <MenuItem
               icon={<ArrowRight />}
               onSelect={() => onMove('right')}
               disabled={!canMove('right')}
             >
-              <div css={{ minWidth: '64px' }}>Right</div>
+              <div css={{ minWidth: '64px' }}>To the right</div>
             </MenuItem>
             <MenuItem
               icon={<AlignArrowLeftAlt />}
@@ -540,6 +545,19 @@ const Tab: FC<TabProps> = ({
             icon={isHidden ? <Show /> : <Hide />}
             onSelect={onToggleShowHide}
             disabled={!canHideDelete}
+            onClick={() => {
+              if (!isHidden) {
+                clientEvent({
+                  segmentEvent: {
+                    type: 'action',
+                    action: 'Tab Hidden',
+                    props: {
+                      analytics_source: 'frontend',
+                    },
+                  },
+                });
+              }
+            }}
           >
             {isHidden ? 'Show to reader' : 'Hide from reader'}
           </MenuItem>
@@ -550,7 +568,18 @@ const Tab: FC<TabProps> = ({
             icon={<Trash />}
             onSelect={onDelete}
             disabled={!canHideDelete}
-            onClick={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation();
+              clientEvent({
+                segmentEvent: {
+                  type: 'action',
+                  action: 'Tab Deleted',
+                  props: {
+                    analytics_source: 'frontend',
+                  },
+                },
+              });
+            }}
           >
             Delete Tab
           </MenuItem>
@@ -796,26 +825,17 @@ const NewTabButton = styled.button({
   color: cssVar('textSubdued'),
   whiteSpace: 'nowrap',
   cursor: 'pointer',
+  gap: '2px',
   boxShadow: `inset 0px 0px 0px 1px ${cssVar('backgroundHeavy')}`,
 
   svg: {
-    width: '18px',
-    height: '18px',
-    marginBottom: '2px',
-
-    path: {
-      stroke: cssVar('textSubdued'),
-    },
+    width: '16px',
+    height: '16px',
+    marginBottom: '1px',
   },
 
   '&:hover': {
     backgroundColor: cssVar('backgroundDefault'),
     color: cssVar('textHeavy'),
-
-    svg: {
-      path: {
-        stroke: cssVar('textHeavy'),
-      },
-    },
   },
 });

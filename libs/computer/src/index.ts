@@ -3,8 +3,10 @@ export {
   AST,
   CurrencyUnits,
   InferError,
-  Realm,
+  type TRealm,
+  ScopedRealm,
   Result,
+  getResultGenerator,
   RuntimeError,
   Time,
   Type,
@@ -35,6 +37,7 @@ export {
   parseSimpleValueUnit,
   parseUnit,
   runCode,
+  type RunAstOptions,
   STATEMENT_SEP_TOKEN_TYPE,
   prettyPrintAST,
   serializeResult,
@@ -42,13 +45,14 @@ export {
   decilang,
   inferBlock,
   isStatement,
-  makeContext,
+  makeInferContext,
   runBlock,
   simpleValueUnitToString,
   simpleValueToString,
   materializeResult,
   tokenRules,
   walkAst,
+  isResultGenerator,
   type AutocompleteName,
   type BracketError,
   type Constant,
@@ -75,12 +79,11 @@ export {
   isTable,
   isTableColumn,
   isTableResult,
-  getResultGenerator,
   selectErrorFromResult,
   hydrateResult,
 } from './utils';
 
-export { unnestTableRows } from './tools';
+export { unnestTableRows, type ResultAndLabelInfo } from './tools';
 
 export * from './computer';
 

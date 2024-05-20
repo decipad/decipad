@@ -23,7 +23,10 @@ describe('updateTableCell', () => {
 
   beforeEach(() => {
     computer = getRemoteComputer();
-    editor = new EditorController('id', plugins({ computer, readOnly: false }));
+    editor = new EditorController(
+      'id',
+      plugins({ computer, onUpdateSuggestion: () => {}, readOnly: false })
+    );
     editor.forceNormalize();
     subEditor = editor.getTabEditorAt(0);
   });

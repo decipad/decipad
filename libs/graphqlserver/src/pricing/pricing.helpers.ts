@@ -78,6 +78,8 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
         const { id, metadata, unit_amount, currency } = p;
         const {
           seats,
+          readers,
+          editors,
           credits,
           queries,
           description,
@@ -94,6 +96,8 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
           // eslint-disable-next-line camelcase
           price: unit_amount ?? 0,
           seats: Number(seats) || 0,
+          editors: Number(editors) || 0,
+          readers: Number(readers) || 0,
           credits: Number(credits) || 0,
           queries: Number(queries) || 0,
           description,
@@ -113,7 +117,7 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
         seats: 1,
         queries: limits().maxQueries.free,
         description:
-          'The perfect starting point. All the good data modeling stuff, no fluff.',
+          'The perfect starting point. All our unique modeling features, free forever.',
       });
 
       return allPlans;
@@ -124,7 +128,7 @@ export const getPlansForSubscriptions: QueryResolvers['getSubscriptionsPlans'] =
 
 export const getStripeCheckoutSession: QueryResolvers['getStripeCheckoutSessionInfo'] =
   async (_, { priceId, workspaceId }, ctx) => {
-    const { email, name } = ctx.user ?? {};
+    const { email, name, id } = ctx.user ?? {};
     const priceObject = await stripe.prices.retrieve(priceId);
     let customer: Stripe.Customer;
 
@@ -149,12 +153,21 @@ export const getStripeCheckoutSession: QueryResolvers['getStripeCheckoutSessionI
       customer = await stripe.customers.create({
         email: getDefined(email),
         name,
+        metadata: {
+          userId: id || '',
+        },
       });
     } else {
       // if there is more than one customer with the same email,
       // we retrieve the most recent one - check https://docs.stripe.com/api/customers/list
       const [firstCustomer] = customerListPerEmail;
       customer = firstCustomer;
+
+      if (!customer.metadata.id) {
+        await stripe.customers.update(firstCustomer.id, {
+          metadata: { ...firstCustomer.metadata, userId: id || '' },
+        });
+      }
     }
 
     const checkoutSession: Stripe.Checkout.Session =

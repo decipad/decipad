@@ -2,10 +2,7 @@ import type { PromiseOrType } from '@decipad/utils';
 import type { APIGatewayProxyEventV2 } from 'aws-lambda';
 import type { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
 import type { OBSERVED } from './constants';
-import type {
-  HttpMethods,
-  SubscriptionPlansNames,
-} from '@decipad/graphqlserver-types';
+import type { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
 import type { ArcTable } from '@architect/functions/types/tables';
 import type { DynamoDB } from 'aws-sdk';
 
@@ -230,13 +227,6 @@ export interface ExternalDataSourceCreateInput
 export interface ExternalDataSource extends ExternalDataSourceCreateInput {
   dataUrl: string;
   authUrl: string;
-}
-
-export interface ExternalDataSourceDataLinks extends TableRecordIdentifier {
-  resource_uri: string;
-  name: string;
-  url: string;
-  method?: HttpMethods;
 }
 
 export type ExternalDataSourceProvider =
@@ -526,6 +516,8 @@ interface FutureFileAttachmentRecord extends TableRecordBase {
 
 export interface FileAttachmentRecord extends FutureFileAttachmentRecord {
   filesize: number;
+  // When are we going to delete this attachment?
+  toBeDeleted?: number;
 }
 
 export interface VerificationRequestRecord extends TableRecordBase {
@@ -568,12 +560,7 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   provider: ExternalDataSourceProvider;
   externalId: string;
   dataSourceName?: string;
-
-  //
-  // We create the external data source before finishing its completion
-  // So, we must keep track of whether it is currently being processed or not.
-  //
-  isProcessing?: boolean;
+  expires_at?: number;
 }
 
 export interface SecretRecord extends TableRecordBase {
@@ -591,6 +578,8 @@ export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   queries?: number;
   storage?: number;
   seats?: number;
+  editors?: number;
+  readers?: number;
 }
 
 export interface WorkspaceExecutedQueryRecord extends TableRecordBase {
@@ -615,6 +604,9 @@ export interface SetUsernameInput {
 export interface ExternalKeyRecord extends TableRecordBase {
   resource_uri: string;
   access_token: string;
+  createdBy: ID;
+  provider: ExternalDataSourceProvider;
+  createdAt: number;
 
   /**
    * Some OAuth providers don't issue refresh_tokens
@@ -624,16 +616,14 @@ export interface ExternalKeyRecord extends TableRecordBase {
 
   /**
    * Optional, because some access_tokens don't expire
+   * This is also a TTL record, so be careful.
    */
   expiresAt?: number;
 
   token_type?: string;
   scope?: string;
   lastError?: string;
-  createdAt: number;
   lastUsedAt?: number;
-  createdBy: ID;
-  provider: ExternalDataSourceProvider;
 }
 
 export interface AnnotationRecord extends TableRecordBase {
@@ -724,7 +714,6 @@ export interface EnhancedDataTables {
   fileattachments: EnhancedDataTable<FileAttachmentRecord>;
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
-  externaldatasourcedatalinks: DataTable<ExternalDataSourceDataLinks>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
@@ -853,8 +842,8 @@ export interface ResourceUsageHistoryRecord extends TableRecordBase {
 
 // =================    RESOURCE USAGE    =================
 
-export type ResourceConsumer = 'users' | 'workspaces';
-export type StorageSubtypes = 'images' | 'files';
+export type ResourceConsumer = 'users' | 'workspaces' | 'pads';
+export type StorageSubtypes = 'files';
 export type AiSubtypes = 'gpt-4-1106-preview';
 export type AiFields = 'promptTokensUsed' | 'completionTokensUsed';
 

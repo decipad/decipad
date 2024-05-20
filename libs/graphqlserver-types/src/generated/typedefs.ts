@@ -85,6 +85,7 @@ extend type Mutation {
   ): CreateAttachmentForm!
   attachFileToPad(handle: ID!): Attachment
   removeAttachmentFromPad(attachmentId: ID!): Boolean
+  undeleteAttachment(attachmentId: ID!): Boolean
 }
 
 extend type Pad {
@@ -131,6 +132,7 @@ enum HTTPMethods {
 
 type ExternalKey {
   id: ID!
+  access: String
   lastError: String
   createdAt: DateTime!
   expiresAt: DateTime
@@ -153,14 +155,6 @@ input ExternalDataSourceUpdateInput {
   externalId: String
 }
 
-type ExternalDataSourceDataLink {
-  id: ID!
-  name: String!
-  url: String!
-
-  method: HTTPMethods
-}
-
 enum ExternalDataSourceOwnership {
   PAD
   WORKSPACE
@@ -180,8 +174,6 @@ type ExternalDataSource {
 
   access: ResourceAccess!
   keys: [ExternalKey!]!
-
-  dataLinks: [ExternalDataSourceDataLink!]!
 }
 
 extend type Query {
@@ -195,13 +187,6 @@ extend type Mutation {
   createExternalDataSource(
     dataSource: ExternalDataSourceCreateInput!
   ): ExternalDataSource
-
-  createExternalDataLink(
-    externalDataId: String!
-    name: String!
-    url: String!
-    method: HTTPMethods
-  ): ExternalDataSourceDataLink
 
   # WorkspaceID used for caching on frontend, not used in backend.
   removeExternalDataSource(id: ID!, workspaceId: ID): Boolean
@@ -232,6 +217,8 @@ extend type Mutation {
     email: String!
     permissionType: PermissionType!
   ): ExternalDataSource
+
+  refreshExternalDataToken(id: ID!): String!
 }
 type User {
   id: ID!
@@ -487,6 +474,8 @@ type SubscriptionPlan {
   credits: Int
   queries: Int
   seats: Int
+  editors: Int
+  readers: Int
   storage: Int
   description: String
   price: Int
@@ -571,6 +560,8 @@ type RoleInvitation {
 
 type RoleAccess {
   roleId: ID!
+  resourceId: ID
+
   role: Role!
   permission: PermissionType!
   canComment: Boolean!
@@ -816,6 +807,8 @@ input UserInput {
 type UserAccess {
   # Helps with resolvers
   userId: ID
+  resourceId: ID
+
   user: User
   permission: PermissionType!
   canComment: Boolean!
@@ -885,6 +878,8 @@ type WorkspaceSubscription {
   status: SubscriptionStatus
   workspace: Workspace
   seats: Int
+  editors: Int
+  readers: Int
   credits: Int
   queries: Int
   storage: Int

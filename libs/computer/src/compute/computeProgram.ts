@@ -1,5 +1,10 @@
 // eslint-disable-next-line no-restricted-imports
-import type { AST, Type, Context, Realm } from '@decipad/language';
+import type {
+  AST,
+  TScopedInferContext,
+  TScopedRealm,
+  Type,
+} from '@decipad/language';
 // eslint-disable-next-line no-restricted-imports
 import {
   buildType as t,
@@ -10,6 +15,8 @@ import {
   inferBlock,
   serializeResult,
   validateResult,
+  isErrorType,
+  isFunctionType,
 } from '@decipad/language';
 import { getDefined, zip } from '@decipad/utils';
 import { captureException } from '../reporting';
@@ -50,12 +57,11 @@ const internalComputeStatement = async (
 
   const statement = block.args[0];
 
-  realm.inferContext.statementId = getExprRef(blockId);
-  const [_valueType, usedNames] = await inferWhileRetrievingNames(
+  realm.interpreterRealm.statementId = getExprRef(blockId);
+  const [valueType, usedNames] = await inferWhileRetrievingNames(
     realm.interpreterRealm,
     block
   );
-  const valueType = _valueType;
 
   const getUsedNames = (): (readonly [string, string])[] | undefined =>
     usedNames?.map(
@@ -67,7 +73,7 @@ const internalComputeStatement = async (
 
   if (valueType.pending) {
     value = Value.UnknownValue;
-  } else if (valueType.errorCause == null || valueType.functionness) {
+  } else if (!isErrorType(valueType) || isFunctionType(valueType)) {
     realm.interpreterRealm.statementId = getExprRef(blockId);
     try {
       value = await evaluateStatement(realm.interpreterRealm, statement);
@@ -176,8 +182,6 @@ export const computeProgram = async (
   computer: Computer
 ): Promise<IdentifiedResult[]> => {
   const realm = computer.computationRealm;
-  realm.inferContext.previousStatement = undefined;
-  realm.interpreterRealm.previousStatementValue = undefined;
 
   let resultsToCache: CacheContents[] = [];
   for (const block of program.asSequence) {
@@ -189,17 +193,12 @@ export const computeProgram = async (
         computer
       );
 
-      realm.inferContext.previousStatement = result.result.type;
-      realm.interpreterRealm.previousStatementValue = value;
-
       resultsToCache.push({ result, value });
     } catch (err) {
       console.error(err);
       resultsToCache.push({
         result: resultFromError(err as Error, block.id, realm),
       });
-      realm.inferContext.previousStatement = undefined;
-      realm.interpreterRealm.previousStatementValue = undefined;
     }
   }
 
@@ -219,9 +218,9 @@ export const computeProgram = async (
 };
 
 const inferWhileRetrievingNames = async (
-  realm: Realm,
+  realm: TScopedRealm,
   block: AST.Block
-): Promise<[Type, Context['usedNames']]> => {
+): Promise<[Type, TScopedInferContext['usedNames']]> => {
   const { inferContext: ctx } = realm;
   try {
     ctx.usedNames = [];
@@ -229,6 +228,6 @@ const inferWhileRetrievingNames = async (
     const { usedNames } = ctx;
     return [valueType, usedNames];
   } finally {
-    ctx.usedNames = undefined;
+    ctx.usedNames = [];
   }
 };

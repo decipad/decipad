@@ -7,7 +7,7 @@ export type CallBuiltinFunctor = (
   ctx: ContextUtils,
   funcName: string,
   argTypes: Type[],
-  node?: Expression[]
+  node: Expression[]
 ) => Promise<Type>;
 
 export type CallBuiltin = (
@@ -15,7 +15,8 @@ export type CallBuiltin = (
   funcName: string,
   argsBeforeConvert: Value[],
   argTypes: Type[],
-  returnType: Type
+  returnType: Type,
+  node: AST.Expression[]
 ) => Promise<Value>;
 
 export type CallFunctor = (
@@ -34,6 +35,7 @@ export interface ContextUtils {
   retrieveIndexByName: (indexName: string) => Type | null;
   retrieveVariableTypeByGlobalVariableName: (varName: string) => Type | null;
   retrieveVariableValueByGlobalVariableName: (varName: string) => Value | null;
+  retrieveHumanVariableNameByGlobalVariableName: (varName: string) => string;
   simpleExpressionEvaluate: (s: Statement) => Promise<Value>;
   callBuiltinFunctor: CallBuiltinFunctor;
   callBuiltin: CallBuiltin;

@@ -2,7 +2,6 @@
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
 import { Tooltip } from 'libs/ui/src/shared';
 import { FC, ReactNode, useCallback, useRef } from 'react';
@@ -49,6 +48,12 @@ const inlineStyles = css({
 
 const titleStyles = css(p14Medium, { color: cssVar('textTitle') });
 const descriptionStyles = css(p12Regular);
+
+const PLAN_MAP: Record<string, string> = {
+  pro: 'plus',
+  personal: 'plus',
+  team: 'business',
+};
 
 interface InlineMenuItemProps {
   readonly icon: ReactNode;
@@ -99,12 +104,11 @@ export const InlineMenuItem = ({
 
   const { workspacePlan } = useNotebookMetaData();
 
-  const isFeatureAvailableForCurrentPlan = !isFlagEnabled('NEW_PAYMENTS')
-    ? true
-    : !restrictToPlans ||
-      (workspacePlan &&
-        restrictToPlans &&
-        restrictToPlans.includes(workspacePlan));
+  const isFeatureAvailableForCurrentPlan =
+    !restrictToPlans ||
+    (workspacePlan &&
+      restrictToPlans &&
+      restrictToPlans.includes(workspacePlan));
 
   const menuItem = (
     <button
@@ -143,8 +147,13 @@ export const InlineMenuItem = ({
       <div css={{ width: '140px' }}>
         <p css={toolTipTitle}>Unlock submit form</p>
         <p css={tooltipContent}>
-          Upgrade your current plan to {(restrictToPlans ?? []).join(', ')} to
-          use this feature
+          Upgrade your current plan to{' '}
+          {(
+            restrictToPlans
+              .filter((r) => r !== 'pro')
+              .map((r) => PLAN_MAP[r]) ?? []
+          ).join(' or ')}{' '}
+          to use this feature
         </p>
       </div>
     </Tooltip>

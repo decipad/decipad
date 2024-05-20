@@ -20,11 +20,10 @@ import {
 } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
-  AnnotationsContext,
   dndPreviewActions,
+  useAnnotations,
   useComputer,
   useIsEditorReadOnly,
-  useNotebookMetaData,
 } from '@decipad/react-contexts';
 import type { RemoteComputer } from '@decipad/remote-computer';
 import { parseSimpleValue } from '@decipad/remote-computer';
@@ -32,6 +31,8 @@ import {
   EditorBlock,
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
+  BlockAnnotations,
+  BlockCommentButton,
 } from '@decipad/ui';
 import { generateVarName, noop } from '@decipad/utils';
 import styled from '@emotion/styled';
@@ -64,27 +65,26 @@ import type { UseDndNodeOptions } from '../utils/useDnd';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
-import { BlockAnnotations } from 'libs/ui/src/modules/editor/BlockAnnotations/BlockAnnotations';
 
-const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(
-  ({ blockHighlighted }) => ({
-    '> div': {
-      borderRadius: 8,
-      ...(blockHighlighted
-        ? {
-            '&:before': {
-              content: '""',
-              position: 'absolute',
-              width: 5,
-              height: '100%',
-              background: '#FFD700',
-              left: -5,
-            },
-          }
-        : {}),
-    },
-  })
-);
+const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
+  '> div': {
+    position: 'relative',
+    borderRadius: 8,
+    // comment this out for now, because it's causing issues
+    // ...(blockHighlighted
+    //   ? {
+    //       '&:before': {
+    //         content: '""',
+    //         position: 'absolute',
+    //         width: 4,
+    //         height: '100%',
+    //         left: -16,
+    //         background: componentCssVars('ButtonPrimaryDefaultBackground'),
+    //       },
+    //     }
+    //   : {}),
+  },
+}));
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -127,6 +127,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       hasPreviousSibling,
       isCentered,
       dependencyId,
+      disableDrag,
       ...props
     },
     forwardedRef
@@ -139,12 +140,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const tabs = useFilteredTabs();
 
     const event = useContext(ClientEventsContext);
-    const annotationsContext = useContext(AnnotationsContext);
-    if (!annotationsContext) {
-      throw new Error('AnnotationsContext is not defined');
-    }
 
-    const { setExpandedBlockId } = annotationsContext;
+    const { handleExpandedBlockId, permission } = useAnnotations();
 
     const dependencyArray = Array.isArray(dependencyId)
       ? dependencyId
@@ -217,21 +214,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       onceDeleted();
     }, [parentOnDelete, event, element, onDelete, onceDeleted]);
 
-    const { setSidebar } = useNotebookMetaData((state) => ({
-      setSidebar: state.setSidebar,
-    }));
-    const [showNewAnnotation, setShowNewAnnotation] = useState<boolean>(false);
     const handleAnnotation = useCallback(() => {
-      setSidebar('annotations');
-
-      // TODO: reveal the relevant block!
-      setExpandedBlockId(element.id);
-
-      // TODO if I don't do this, then creating a new annotation with the sidebar closed never brings up new annotation. Come back and fix this properly.
-      setTimeout(() => {
-        setShowNewAnnotation(true);
-      }, 250);
-    }, [element.id, setExpandedBlockId, setSidebar]);
+      handleExpandedBlockId(element.id);
+    }, [element.id, handleExpandedBlockId]);
 
     const handleDuplicate = useCallback(() => {
       event({
@@ -341,15 +326,20 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           suppressContentEditableWarning
           annotationsHovered={blockHighlighted}
         >
-          <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
+          <BlockCommentButton
+            canComment={!!permission && !disableDrag}
+            onComment={handleAnnotation}
+          >
+            <BlockErrorBoundary element={element}>
+              {children}
+            </BlockErrorBoundary>
+          </BlockCommentButton>
 
           {document.getElementById('annotations-container') &&
             createPortal(
               <BlockAnnotations
                 blockId={element.id}
                 blockRef={blockRef}
-                showNewAnnotation={showNewAnnotation}
-                setShowNewAnnotation={setShowNewAnnotation}
                 setBlockHighlighted={setBlockHighlighted}
               />,
               document.getElementById('annotations-container')!
@@ -384,15 +374,21 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         isCentered={isCentered}
         hasPreviousSibling={hasPreviousSibling}
         path={path}
+        disableDrag={disableDrag}
       >
         <DraggableBlockStyled
           blockHighlighted={blockHighlighted}
           data-testid="draggable-block"
         >
           <BlockSelectable element={element}>
-            <BlockErrorBoundary element={element}>
-              {children}
-            </BlockErrorBoundary>
+            <BlockCommentButton
+              canComment={!!permission && !disableDrag}
+              onComment={handleAnnotation}
+            >
+              <BlockErrorBoundary element={element}>
+                {children}
+              </BlockErrorBoundary>
+            </BlockCommentButton>
           </BlockSelectable>
         </DraggableBlockStyled>
 
@@ -401,8 +397,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
             <BlockAnnotations
               blockId={element.id}
               blockRef={blockRef}
-              showNewAnnotation={showNewAnnotation}
-              setShowNewAnnotation={setShowNewAnnotation}
               setBlockHighlighted={setBlockHighlighted}
             />,
             document.getElementById('annotations-container')!

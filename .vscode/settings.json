@@ -5,6 +5,8 @@
   "cSpell.userWords": ["decipad"],
   "explorer.compactFolders": false,
   "cSpell.words": [
+    "Autoconvert",
+    "automap",
     "backendtypes",
     "boomify",
     "Buildable",
@@ -32,6 +34,7 @@
     "graphqlresource",
     "graphqlserver",
     "groupable",
+    "immat",
     "indexeddb",
     "jsonify",
     "jsurl",
@@ -46,6 +49,7 @@
     "rowspan",
     "smartrow",
     "spammy",
+    "subgen",
     "Superadmins",
     "Swappable",
     "testutils",
@@ -54,6 +58,7 @@
     "tweakable",
     "typecheck",
     "udecode",
+    "unitful",
     "urql",
     "wsconnected",
     "wsconnecting"

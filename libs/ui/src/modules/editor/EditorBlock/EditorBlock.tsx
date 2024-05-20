@@ -134,7 +134,7 @@ export const EditorBlock: React.FC<EditorBlockProps> = forwardRef<
             position: 'relative',
             marginLeft: -editorBlockOffset,
             paddingLeft: editorBlockOffset,
-            border: annotationsHovered ? 'solid 1px red' : 'none',
+            transition: 'all 0.2s ease-out',
           },
           spacingStyles,
         ]}

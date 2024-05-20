@@ -1,7 +1,5 @@
 import type { AnonUser } from '@decipad/backendtypes';
 import type { Resolvers } from '@decipad/graphqlserver-types';
-import tables from '@decipad/tables';
-import { nanoid } from 'nanoid';
 import { encode, JWTEncodeParams } from 'next-auth/jwt';
 import { jwt as jwtConf } from '@decipad/services/authentication';
 import { tokenize as tokenizeCookies } from 'simple-cookie';

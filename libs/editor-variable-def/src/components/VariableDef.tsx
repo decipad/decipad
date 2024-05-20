@@ -32,7 +32,7 @@ import type { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { useCallback, useContext, useEffect } from 'react';
 import { useTurnIntoProps } from '../utils/useTurnIntoProps';
 import { VariableEditorContextProvider } from './VariableEditorContext';
-import { useScenarioNavigate } from './Slider';
+import { useScenarioNavigate } from '@decipad/ui';
 import {
   useCreateSuggestionMutation,
   useGetSuggestionsByScenarioIdQuery,

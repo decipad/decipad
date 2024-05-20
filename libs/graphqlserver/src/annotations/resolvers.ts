@@ -1,4 +1,5 @@
-import type { AnnotationRecord, DynamoDbQuery } from '@decipad/backendtypes';
+import type { AnnotationRecord } from '@decipad/backendtypes';
+import { resource } from '@decipad/backend-resources';
 import type { Resolvers } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
@@ -6,7 +7,6 @@ import { encode, JWTEncodeParams } from 'next-auth/jwt';
 import { jwt as jwtConf } from '@decipad/services/authentication';
 import { tokenize as tokenizeCookies } from 'simple-cookie';
 import { anonUsers } from '@decipad/services';
-import { resource } from '@decipad/backend-resources';
 import assert from 'assert';
 
 const { create: createAnonUser } = anonUsers;
@@ -128,22 +128,46 @@ const resolvers: Resolvers = {
       await data.annotations.put(annotation);
       return annotation;
     },
-    deleteAnnotation: async (_, { id }, context): Promise<AnnotationRecord> => {
-      // check whether user is allowed to delete an annotation
+    deleteAnnotation: async (_, { id }, context) => {
       const { user } = context;
       if (!user) {
         throw new Error('User not authenticated');
       }
       const data = await tables();
       const annotation = await data.annotations.get({ id });
+
       if (!annotation) {
         throw new Error('Annotation not found');
       }
+
       if (annotation.user_id !== user.id) {
-        throw new Error('User not allowed to delete annotation');
+        const padId = annotation.pad_id;
+
+        // only allow admins to delete annotations from other users
+        await notebooks.expectAuthorizedForGraphql({
+          context,
+          recordId: padId,
+          minimumPermissionType: 'ADMIN',
+        });
       }
+
       await data.annotations.delete({ id });
+
       return annotation;
+    },
+  },
+  Annotation: {
+    user: async (annotation) => {
+      const data = await tables();
+      const user = await data.users.get({ id: annotation.user_id });
+      if (!user) {
+        return null;
+      }
+      return {
+        id: user.id,
+        username: user.name,
+        avatar: user.image || undefined,
+      };
     },
   },
 };

@@ -1,5 +1,6 @@
 /* eslint-disable playwright/valid-describe-callback */
 /* eslint-disable playwright/no-conditional-expect */
+/* eslint-disable playwright/no-skipped-test */
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
 import { Timeouts, snapshot } from '../utils/src';
@@ -252,7 +253,7 @@ test('workspace permissions @workspace', async ({
   await test.step('premium user is premium', async () => {
     await testUser.goToWorkspace();
     premiumWorkspaceId = (
-      await testUser.workspace.newWorkspace('Premium Workspace@n1n.co team')
+      await testUser.workspace.newWorkspace('Premium Workspace@n1n.co business')
     )
       .split('/')
       .at(-1)!;
@@ -333,7 +334,7 @@ test('notebook reader and editor permissions', async ({
 
   await test.step('invite reader and editor to notebook', async () => {
     await testUser.goToWorkspace();
-    await testUser.workspace.newWorkspaceWithPlan('team');
+    await testUser.workspace.newWorkspaceWithPlan('plus');
 
     await testUser.workspace.newNotebook.click();
     await testUser.notebook.inviteUser(randomFreeUser.email, 'reader');
@@ -345,7 +346,7 @@ test('notebook reader and editor permissions', async ({
     await randomFreeUser.page.goto(notebook);
     await randomFreeUser.notebook.waitForEditorToLoad();
     await expect(
-      randomFreeUser.page.getByText('You are in reading mode')
+      randomFreeUser.page.getByText('You have view-only access')
     ).toBeVisible();
 
     expect(
@@ -366,14 +367,12 @@ test('notebook reader and editor permissions', async ({
     await anotherRandomFreeUser.notebook.waitForEditorToLoad();
 
     await expect(
-      anotherRandomFreeUser.page.getByText('You are in reading mode')
+      anotherRandomFreeUser.page.getByText('You have view-only access')
     ).toBeHidden();
 
     await anotherRandomFreeUser.page.getByTestId('publish-button').click();
     await expect(
-      anotherRandomFreeUser.page.getByText(
-        'To invite users to the notebook you must have a team or enterprise plan'
-      )
+      anotherRandomFreeUser.page.getByText('Request access to have more')
     ).toBeVisible();
     await anotherRandomFreeUser.notebook.focusOnBody();
     await anotherRandomFreeUser.notebook.addParagraph('I am editing');
@@ -389,12 +388,13 @@ test('notebook reader and editor permissions', async ({
   });
 });
 
-test('workspace reader checks @workspace @roles', async ({
+// workspace readers don't exist right now
+test.skip('workspace reader checks @workspace @roles', async ({
   testUser,
   randomFreeUser,
 }) => {
   await testUser.goToWorkspace();
-  await testUser.workspace.newWorkspaceWithPlan('team');
+  await testUser.workspace.newWorkspaceWithPlan('plus');
   const teamWorkspaceURL = testUser.page.url();
 
   await testUser.workspace.checkWorkspaceMember(testUser.email);
@@ -458,7 +458,7 @@ test('workspace editor checks @workspace @roles', async ({
   randomFreeUser,
 }) => {
   await testUser.goToWorkspace();
-  await testUser.workspace.newWorkspaceWithPlan('team');
+  await testUser.workspace.newWorkspaceWithPlan('plus');
   const teamWorkspaceURL = testUser.page.url();
 
   await testUser.workspace.checkWorkspaceMember(testUser.email);
@@ -474,5 +474,18 @@ test('workspace editor checks @workspace @roles', async ({
       randomFreeUser.workspace.settingsSection,
       'workspace editors shoudnt be able to access workspace settings'
     ).toBeHidden();
+  });
+
+  await test.step('editor can duplicate notebook', async () => {
+    await randomFreeUser.workspace.duplicatePad(0, '@n1n.co plus');
+
+    await expect(async () => {
+      const pads = await randomFreeUser.workspace.getPadList();
+      await expect(pads).toHaveLength(2);
+      const copyIndex = pads.findIndex((pad) =>
+        pad.name?.startsWith('Copy of')
+      );
+      expect(copyIndex).toBeGreaterThanOrEqual(0);
+    }, "Workspace editor wasn't able to duplicate unpublished notebook").toPass();
   });
 });

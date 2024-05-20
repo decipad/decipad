@@ -285,12 +285,8 @@ const Workspace: FC = () => {
         name={session?.user?.name}
         email={session.user?.email}
         workspaces={allWorkspaces}
-        hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
         onCreateWorkspace={() => {
-          if (
-            isFlagEnabled('NEW_PAYMENTS') &&
-            !isFlagEnabled('ALLOW_CREATE_NEW_WORKSPACE')
-          ) {
+          if (!isFlagEnabled('ALLOW_CREATE_NEW_WORKSPACE')) {
             navigate(
               currentWorkspaceRoute.upgrade({ newWorkspace: 'newWorkspace' }).$
             );
@@ -446,6 +442,7 @@ const Workspace: FC = () => {
                   <EditMembersModal
                     onClose={() => navigate(currentWorkspaceRoute.$)}
                     currentWorkspace={currentWorkspace}
+                    currentSubscriptionPlan={currentSubscriptionPlan}
                   />
                 </LazyRoute>
               </RequirePaidPlanRoute>

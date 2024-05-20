@@ -1,11 +1,10 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
-import { FC, useState } from 'react';
+import { FC, useEffect, useRef, useState } from 'react';
 import * as Styled from './styles';
-import { Button, Link } from '../../atoms';
-import { useNavigate } from 'react-router-dom';
+import { Button, Link, Loading } from '../../atoms';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
-import { Loading } from 'libs/ui/src/icons/Loading/Loading';
+import { useClientEvents } from '@decipad/client-events';
 
 interface SubscriptionPlansListProps {
   plans: (SubscriptionPlan | null)[];
@@ -50,11 +49,27 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
   workspaceId,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const track = useClientEvents();
 
   const [isStripeInfoLoading, setStripeInfoLoading] = useState(false);
   const [billingButtonTitle, setBillingButtonTitle] = useState(
     'Continue to billing'
   );
+  const hasFiredRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasFiredRef.current) {
+      track({
+        segmentEvent: {
+          type: 'action',
+          action: 'Pricing Modal Viewed',
+          props: { url: location.pathname, analytics_source: 'frontend' },
+        },
+      });
+      hasFiredRef.current = true;
+    }
+  }, [location.pathname, track]);
 
   return (
     <>
@@ -105,18 +120,16 @@ export const SubscriptionPlansList: FC<SubscriptionPlansListProps> = ({
           )}
         </Styled.PlanContainer>
       </ToggleGroup.Root>
-      {isFlagEnabled('NEW_PAYMENTS') && (
-        <Styled.FakePlanItem>
-          <Styled.PlanTitle>{'Enterprise'}</Styled.PlanTitle>
-          <Styled.PlanDescription>
-            <p>Need more credits? More control? More everything? </p>
-            <Link href="mailto:info@decipad.com" color="plain">
-              Get in touch
-            </Link>{' '}
-            and we'll figure it out!
-          </Styled.PlanDescription>
-        </Styled.FakePlanItem>
-      )}
+      <Styled.FakePlanItem>
+        <Styled.PlanTitle>{'Enterprise'}</Styled.PlanTitle>
+        <Styled.PlanDescription>
+          <p>Need more credits? More control? More everything? </p>
+          <Link href="mailto:info@decipad.com" color="plain">
+            Get in touch
+          </Link>{' '}
+          and we'll figure it out!
+        </Styled.PlanDescription>
+      </Styled.FakePlanItem>
       <Styled.PaywallText>
         You can compare all the details on our{' '}
         <Link color="plain" href="https://www.decipad.com/pricing">

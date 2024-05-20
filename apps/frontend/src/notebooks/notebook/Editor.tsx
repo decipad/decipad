@@ -14,7 +14,7 @@ import {
 import { EditorIcon, GlobalThemeStyles } from '@decipad/ui';
 import { Frame } from '../../meta';
 import { useCreateSuggestionMutation } from '@decipad/graphql-client';
-import { useScenarioNavigate } from './hooks/useScenarioNavigate';
+import { useScenarioNavigate } from '@decipad/ui';
 
 export interface EditorProps {
   readonly notebookId: string;

@@ -47,6 +47,7 @@ export const NoDocSyncEditorInternal: FC = () => {
         computer,
         readOnly: false,
         events,
+        onUpdateSuggestion: () => {},
         interactions,
       }),
       createUpdateComputerPlugin(computer),

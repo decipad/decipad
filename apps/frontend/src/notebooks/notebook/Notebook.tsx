@@ -11,12 +11,13 @@ import {
   useGetOrCreateAnonUserMutation,
   useGetScenariosByPadIdQuery,
 } from '@decipad/graphql-client';
+import type { AnnotationArray } from '@decipad/react-contexts';
 import {
   ComputerContextProvider,
   ControllerProvider,
   EditorChangeContextProvider,
   useAiCreditsStore,
-  AnnotationsContext,
+  AnnotationsProvider,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
@@ -28,13 +29,15 @@ import {
   useSetCssVarWidth,
 } from '@decipad/ui';
 import type { FC } from 'react';
-import { Suspense, useState, useEffect, useRef } from 'react';
+import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { Subject } from 'rxjs';
 import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
-import { useScenarioNavigate } from './hooks/useScenarioNavigate';
+import { useScenarioNavigate } from '@decipad/ui';
 import { nanoid } from 'nanoid';
+import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
+import { ClientEventsContext } from '@decipad/client-events';
 
 /**
  * Entire Application Wrapper.
@@ -82,10 +85,6 @@ export const Notebook: FC = () => {
     }
     // TODO check for existing/visible scenarios before creating a new one
     const newScenarioId = nanoid();
-    docsync.createScenario(
-      newScenarioId,
-      `${anonUser.data.getOrCreateAnonUser.name}'s Scenario`
-    );
 
     setSelectedScenario(newScenarioId);
   }, [anonUser, scenarioId, docsync]);
@@ -116,22 +115,22 @@ export const Notebook: FC = () => {
     },
   });
 
-  const [annotations, refetchAnnotations] = useGetNotebookAnnotationsQuery({
-    variables: {
-      notebookId,
-      scenarios: [],
-    },
-  });
+  // const [annotations, refetchAnnotations] = useGetNotebookAnnotationsQuery({
+  //   variables: {
+  //     notebookId,
+  //     scenarios: [],
+  //   },
+  // });
 
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    refetchAnnotations({
-      requestPolicy: 'network-only',
-      variables: {
-        notebookId,
-      },
-    });
+    // refetchAnnotations({
+    //   requestPolicy: 'network-only',
+    //   variables: {
+    //     notebookId,
+    //   },
+    // });
     clearInterval(intervalRef.current ?? undefined);
     intervalRef.current = setInterval(() => {
       refetchScenarios({
@@ -140,21 +139,46 @@ export const Notebook: FC = () => {
           padId: notebookId,
         },
       });
-      refetchAnnotations({
-        requestPolicy: 'network-only',
-        variables: {
-          notebookId,
-        },
-      });
+      // refetchAnnotations({
+      //   requestPolicy: 'network-only',
+      //   variables: {
+      //     notebookId,
+      //   },
+      // });
     }, 5000);
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
     };
-  }, [refetchAnnotations, notebookId, docsync]);
+  }, [
+    // refetchAnnotations,
+    notebookId,
+    docsync,
+  ]);
 
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
+
+  const { setSidebar, sidebar } = useNotebookMetaData((state) => ({
+    setSidebar: state.setSidebar,
+    sidebar: state.sidebarComponent,
+  }));
+
+  const handleExpandedBlockId = useCallback(
+    (blockId: string | null) => {
+      if (sidebar !== 'annotations') {
+        setSidebar('annotations');
+      }
+      setExpandedBlockId(blockId);
+    },
+    [setExpandedBlockId, setSidebar, sidebar]
+  );
+
+  const [annotations, setAnnotations] = useState<AnnotationArray | undefined>(
+    undefined
+  );
+
+  const editorClientEvents = useEditorClientEvents(notebookId);
 
   if (error) {
     return getNotebookError(error);
@@ -163,61 +187,69 @@ export const Notebook: FC = () => {
   return (
     <EditorChangeContextProvider changeSubject={changeSubject}>
       <ControllerProvider.Provider value={docsync}>
-        <ComputerContextProvider computer={computer}>
-          <AnnotationsContext.Provider
-            value={{
-              annotations: annotations.data?.getAnnotationsByPadId || undefined,
-              articleRef,
-              scenarioId: scenarioId || null,
-              scenarios: scenarios.data?.getScenariosByPadId || [],
-              expandedBlockId,
-              setExpandedBlockId,
-            }}
-          >
-            <NotebookPage
-              notebook={
-                <Suspense fallback={<EditorPlaceholder />}>
-                  <Editor
-                    notebookId={notebookId}
-                    docsync={docsync}
-                    setDocsync={setDocsync}
-                    setComputer={setComputer}
-                    setError={setError}
+        <ClientEventsContext.Provider value={editorClientEvents}>
+          <ComputerContextProvider computer={computer}>
+            <AnnotationsProvider
+              value={{
+                annotations: annotations,
+                // annotations.data?.getAnnotationsByPadId || undefined,
+                articleRef,
+                scenarioId: scenarioId || null,
+                scenarios: scenarios.data?.getScenariosByPadId || [],
+                expandedBlockId,
+                // setExpandedBlockId,
+                setAnnotations,
+                handleExpandedBlockId,
+                permission:
+                  notebookMetadaData?.getPadById?.myPermissionType ?? null,
+              }}
+            >
+              <NotebookPage
+                notebook={
+                  <Suspense fallback={<EditorPlaceholder />}>
+                    <Editor
+                      notebookId={notebookId}
+                      docsync={docsync}
+                      setDocsync={setDocsync}
+                      setComputer={setComputer}
+                      setError={setError}
+                    />
+                  </Suspense>
+                }
+                topbar={
+                  <Suspense fallback={<TopbarPlaceholder />}>
+                    <Topbar {...props} />
+                  </Suspense>
+                }
+                articleRef={articleRef}
+                sidebar={
+                  <Suspense>
+                    <Sidebar {...props} />
+                  </Suspense>
+                }
+                tabs={
+                  !isEmbed && docsync ? (
+                    <Tabs
+                      notebookId={notebookId}
+                      controller={docsync}
+                      docsync={docsync}
+                    />
+                  ) : null
+                }
+                isEmbed={isEmbed}
+                isReadOnly={docsync?.isReadOnly}
+                permission={notebookMetadaData?.getPadById?.myPermissionType}
+              />
+              <Suspense>
+                {isBuyCreditsModalOpen && (
+                  <AddCreditsModal
+                    closeAction={() => setIsBuyCreditsModalOpen(false)}
                   />
-                </Suspense>
-              }
-              topbar={
-                <Suspense fallback={<TopbarPlaceholder />}>
-                  <Topbar {...props} />
-                </Suspense>
-              }
-              articleRef={articleRef}
-              sidebar={
-                <Suspense>
-                  <Sidebar {...props} />
-                </Suspense>
-              }
-              tabs={
-                !isEmbed && docsync ? (
-                  <Tabs
-                    notebookId={notebookId}
-                    controller={docsync}
-                    docsync={docsync}
-                  />
-                ) : null
-              }
-              isEmbed={isEmbed}
-              isReadOnly={docsync?.isReadOnly}
-            />
-            <Suspense>
-              {isBuyCreditsModalOpen && (
-                <AddCreditsModal
-                  closeAction={() => setIsBuyCreditsModalOpen(false)}
-                />
-              )}
-            </Suspense>
-          </AnnotationsContext.Provider>
-        </ComputerContextProvider>
+                )}
+              </Suspense>
+            </AnnotationsProvider>
+          </ComputerContextProvider>
+        </ClientEventsContext.Provider>
       </ControllerProvider.Provider>
     </EditorChangeContextProvider>
   );

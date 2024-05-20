@@ -1,5 +1,5 @@
-import { badRequest, unauthorized, internal, notFound } from '@hapi/boom';
-import type { SuggestionRecord, DynamoDbQuery } from '@decipad/backendtypes';
+import { notFound } from '@hapi/boom';
+import type { SuggestionRecord } from '@decipad/backendtypes';
 import type { Resolvers } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
@@ -7,7 +7,6 @@ import { encode, JWTEncodeParams } from 'next-auth/jwt';
 import { jwt as jwtConf } from '@decipad/services/authentication';
 import { tokenize as tokenizeCookies } from 'simple-cookie';
 import { anonUsers } from '@decipad/services';
-import { resource } from '@decipad/backend-resources';
 import assert from 'assert';
 
 const { create: createAnonUser } = anonUsers;
@@ -23,8 +22,6 @@ async function generateToken(
     ...options,
   });
 }
-
-const notebooks = resource('notebook');
 
 const resolvers: Resolvers = {
   Query: {

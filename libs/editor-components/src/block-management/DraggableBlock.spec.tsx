@@ -19,8 +19,8 @@ import React from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import {
-  AnnotationsContext,
   EditorReadOnlyContext,
+  AnnotationsProvider,
 } from '@decipad/react-contexts';
 import { DraggableBlock } from './DraggableBlock';
 import { BrowserRouter } from 'react-router-dom';
@@ -50,21 +50,24 @@ beforeEach(() => {
     plugins,
   };
   editor = createPlateEditor({ plugins });
+
   wrapper = ({ children }) => (
-    <AnnotationsContext.Provider
+    <AnnotationsProvider
       value={{
         annotations: [],
+        setAnnotations: () => {},
         articleRef: { current: null },
         scenarioId: null,
         scenarios: [],
         expandedBlockId: null,
-        setExpandedBlockId: () => {},
+        handleExpandedBlockId: () => {},
+        permission: 'WRITE',
       }}
     >
       <DndProvider backend={HTML5Backend}>
         <BrowserRouter>{children}</BrowserRouter>
       </DndProvider>
-    </AnnotationsContext.Provider>
+    </AnnotationsProvider>
   );
 });
 
@@ -139,7 +142,7 @@ it('can delete the block', async () => {
   await userEvent.click(secondDragHandle);
 
   expect(editor.children).toHaveChildrenText(['first', 'second']);
-  await userEvent.click(getByTitle(/delete/i));
+  await userEvent.click(getByTitle(/trash/i));
   expect(editor.children).toHaveChildrenText(['first']);
 });
 
