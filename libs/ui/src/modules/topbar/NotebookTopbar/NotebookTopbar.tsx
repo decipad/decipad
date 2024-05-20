@@ -60,9 +60,7 @@ const Help: FC = () => (
 
 const SidebarToggle: FC<TopbarActions> = ({
   onToggleSidebar,
-  onToggleIntegrations,
   isSidebarOpen,
-  isIntegrationsOpen,
 }) => (
   <Styled.HiddenFromSmallScreens>
     <SegmentButtons
@@ -78,17 +76,6 @@ const SidebarToggle: FC<TopbarActions> = ({
           selected: isSidebarOpen,
           tooltip: 'Open the sidebar',
           testId: 'top-bar-sidebar',
-        },
-        {
-          children: (
-            <Styled.SidebarToggleTrigger>
-              <Sidebar />
-            </Styled.SidebarToggleTrigger>
-          ),
-          onClick: onToggleIntegrations,
-          selected: isIntegrationsOpen,
-          tooltip: 'Integrations',
-          testId: 'top-bar-integrations',
         },
       ]}
     />

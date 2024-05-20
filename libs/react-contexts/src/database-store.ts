@@ -27,9 +27,6 @@ export function getConnectionDisplayLabel(
 }
 
 export interface IntegrationStore {
-  open: boolean;
-  changeOpen: (v: boolean) => void;
-
   stage: Stage;
 
   connectionType: ImportElementSource | undefined;
@@ -102,14 +99,6 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     return Buffer.from(JSON.stringify(selectedState)).toString('base64');
   },
 
-  open: false,
-  changeOpen(v) {
-    set(() => ({ open: v }));
-    if (!v) {
-      get().abort();
-    }
-  },
-
   timeOfLastRun: null,
   connectionType: undefined,
   stage: 'pick-integration',
@@ -177,10 +166,9 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     }
   },
 
-  abort: (keepOpen = false) => {
+  abort: () => {
     set({
       stage: 'pick-integration',
-      open: keepOpen,
       connectionType: undefined,
       createIntegration: false,
       varName: generatedNames(),

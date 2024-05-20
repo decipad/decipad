@@ -119,9 +119,7 @@ const args: ComponentProps<typeof NotebookTopbar> = {
     onClaimNotebook: () => {},
     onDuplicateNotebook: () => {},
     onToggleAnnotations: () => {},
-    onToggleIntegrations: () => {},
     isSidebarOpen: false,
-    isIntegrationsOpen: false,
   },
   authors: {
     adminName: 'Me',

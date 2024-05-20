@@ -15,8 +15,8 @@ import {
   insertStructuredCodeLineBelow,
 } from '@decipad/editor-utils';
 import {
-  useConnectionStore,
   useFileUploadStore,
+  useNotebookMetaData,
 } from '@decipad/react-contexts';
 import {
   deleteText,
@@ -57,8 +57,8 @@ export const execute = ({
   deleteFragment,
   deleteBlock = true,
 }: ExecuteProps): void => {
-  const { changeOpen } = useConnectionStore.getState();
   const { setDialogOpen, setFileType } = useFileUploadStore.getState();
+  const { setSidebar } = useNotebookMetaData.getState();
 
   // eslint-disable-next-line complexity
   withoutNormalizing(editor, () => {
@@ -107,7 +107,7 @@ export const execute = ({
         insertDataViewBelow(editor, path, computer);
         break;
       case 'open-integration':
-        changeOpen(true);
+        setSidebar('integrations');
         break;
       case 'live-query':
         insertLiveQueryBelow(editor, path, getAvailableIdentifier);
