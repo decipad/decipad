@@ -20,7 +20,6 @@ export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
   permissionType,
 }) => {
   const { status: sessionStatus } = useSession();
-
   const canUseDom = useCanUseDom();
   const clientEvent = useContext(ClientEventsContext);
   return (
