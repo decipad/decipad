@@ -1,5 +1,4 @@
-// eslint-disable-next-line no-restricted-imports
-import type { AST, SerializedType } from '@decipad/language';
+import type { AST, SerializedType } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Time, getDateFromAstForm } from '@decipad/language';
 

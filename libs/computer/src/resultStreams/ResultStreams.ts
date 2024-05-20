@@ -1,6 +1,7 @@
 import { BehaviorSubject, distinctUntilChanged } from 'rxjs';
+import { Unknown } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { InferError, Unknown } from '@decipad/language';
+import { InferError } from '@decipad/language';
 import type { Computer } from '..';
 import { defaultComputerResults } from '../computer/defaultComputerResults';
 import type {

@@ -8,17 +8,16 @@ import {
   switchMap,
 } from 'rxjs/operators';
 import { fnQueue } from '@decipad/fnqueue';
-
-// eslint-disable-next-line no-restricted-imports
 import type {
-  AutocompleteName,
-  ExternalDataMap,
+  AST,
   Result,
   SerializedType,
   SerializedTypes,
   Unit,
-  AST,
-} from '@decipad/language';
+} from '@decipad/language-interfaces';
+import { Unknown } from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
+import type { AutocompleteName, ExternalDataMap } from '@decipad/language';
 // eslint-disable-next-line no-restricted-imports
 import {
   getOfType,
@@ -31,7 +30,6 @@ import {
   deserializeType,
   serializeType,
   buildResult,
-  Unknown,
   isResultGenerator,
 } from '@decipad/language';
 import {

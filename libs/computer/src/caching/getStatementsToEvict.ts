@@ -1,5 +1,6 @@
+import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { type ExternalDataMap, type AST } from '@decipad/language';
+import { type ExternalDataMap } from '@decipad/language';
 import { dequal } from '@decipad/utils';
 import { getDependents } from './dependents';
 import {

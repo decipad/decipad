@@ -1,3 +1,4 @@
+import type { Value as ValueTypes } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import type * as language from '@decipad/language';
 // eslint-disable-next-line no-restricted-imports
@@ -18,7 +19,7 @@ import type { ReadOnlyVarNameToBlockMap } from '../internalTypes';
 
 export type CacheContents = {
   result: IdentifiedResult;
-  value?: Value.Value;
+  value?: ValueTypes.Value;
 };
 
 export class ComputationRealm {

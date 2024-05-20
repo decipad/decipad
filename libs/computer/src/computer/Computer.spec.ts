@@ -1,6 +1,5 @@
 import { all } from '@decipad/generator-utils';
-// eslint-disable-next-line no-restricted-imports
-import type { Result } from '@decipad/language';
+import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import {
   serializeType,

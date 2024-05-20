@@ -1,5 +1,4 @@
-// eslint-disable-next-line no-restricted-imports
-import type { Result, Unit, ErrSpec } from '@decipad/language';
+import type { Result, Unit, ErrSpec } from '@decipad/language-interfaces';
 import type { Computer, IdentifiedResult } from '..';
 
 const translateIdentifier = (

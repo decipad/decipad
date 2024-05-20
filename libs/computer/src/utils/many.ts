@@ -3,9 +3,9 @@ import {
   walkAst,
   type SyntaxError,
   type BracketError,
-  type AST,
 } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
+import type { AST } from '@decipad/language-interfaces';
 import type {
   ComputerProgram,
   IdentifiedBlock,
