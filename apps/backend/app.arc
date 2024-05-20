@@ -58,6 +58,9 @@ any /api/ai/complete-column
 post /api/ai/feedback
 post /api/ai/names/:padid
 
+# Feature Feedback
+post /api/feature/feedback
+
 # Image endpoints
 any /api/image/generate
 any /api/image/gif
@@ -79,9 +82,6 @@ spa true
 @tables
 workspacesubscriptions
   id *String # Stripe's subscription id
-
-workspacexecutedqueries
-  id *String
 
 users
   id *String
@@ -323,9 +323,6 @@ resourceusagehistory
 workspacesubscriptions
   workspace_id *String
   name byWorkspace
-
-workspacexecutedqueries
-  id *String
 
 users
   secret *String
