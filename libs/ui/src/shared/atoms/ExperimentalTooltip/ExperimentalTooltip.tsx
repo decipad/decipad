@@ -107,6 +107,7 @@ export const ExperimentalTooltip: React.FC<ExperimentalTooltipProps> = (
               ref={textareaRef}
               onKeyDown={handleEnterKey}
               onClick={(e) => e.stopPropagation()}
+              // this is needed to prevent a very odd bug
               onMouseMove={(e) => {
                 e.stopPropagation();
                 textareaRef.current?.focus();

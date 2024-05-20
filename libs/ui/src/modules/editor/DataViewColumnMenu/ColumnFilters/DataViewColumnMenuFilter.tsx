@@ -11,7 +11,7 @@ import {
   MenuList,
   TriggerMenuItem,
 } from 'libs/ui/src/shared';
-import { Filter, Pyramid } from 'libs/ui/src/icons';
+import { ChemicalTube, Filter } from 'libs/ui/src/icons';
 import { componentCssVars } from 'libs/ui/src/primitives';
 import { css } from '@emotion/react';
 
@@ -42,7 +42,7 @@ const experimentalTriggerStyles = css({
   height: 16,
   width: 16,
   padding: 2,
-  borderRadius: 6,
+  borderRadius: 4,
   display: 'grid',
   backgroundColor: componentCssVars('RequiresPremium'),
   color: componentCssVars('RequiresPremiumText'),
@@ -75,7 +75,7 @@ const FilterList: React.FC<FilterListProps> = ({
               side="left"
               trigger={
                 <span css={experimentalTriggerStyles}>
-                  <Pyramid />
+                  <ChemicalTube />
                 </span>
               }
               title="Filter Column"
