@@ -8,26 +8,24 @@ import {
   memoizing,
   slice,
 } from '@decipad/generator-utils';
+import type { PromiseOrType } from '@decipad/utils';
+import type { Result } from '@decipad/language-interfaces';
 import type { Dimension } from '../Dimension';
-import type { GenericResultGenerator, OneResult } from '../Result';
 import type { ColumnLikeValue } from './ColumnLike';
 import type { Value } from './Value';
-import type { SerializedType } from '../SerializedType';
 import { typedResultToValue } from '../utils/typedResultToValue';
 import { deserializeType } from '../Type';
 import { lowLevelGet } from './lowLevelGet';
 import { getResultGenerator } from '../utils/getResultGenerator';
-import type { PromiseOrType } from '@decipad/utils';
 
-export type ReadSerializedColumnDecoder<T extends OneResult = OneResult> = (
-  buffer: DataView,
-  offset: number
-) => PromiseOrType<[T, number]>; // returns the decoded value and the next offset
+export type ReadSerializedColumnDecoder<
+  T extends Result.OneResult = Result.OneResult
+> = (buffer: DataView, offset: number) => PromiseOrType<[T, number]>; // returns the decoded value and the next offset
 
-export class ReadSerializedColumn<T extends OneResult>
+export class ReadSerializedColumn<T extends Result.OneResult>
   implements ColumnLikeValue
 {
-  private typedResultToValue: Promise<(result: OneResult) => Value>;
+  private typedResultToValue: Promise<(result: Result.OneResult) => Value>;
   private decode: ReadSerializedColumnDecoder<T>;
   private buffer: DataView;
   private _dimensions: Dimension[];
@@ -44,7 +42,7 @@ export class ReadSerializedColumn<T extends OneResult>
     this.buffer = buffer;
     this._dimensions = dimensions;
   }
-  async getData(): Promise<GenericResultGenerator<T>> {
+  async getData(): Promise<Result.GenericResultGenerator<T>> {
     return (start = 0, end = Infinity) => {
       return slice(this.allDataNow(), start, end);
     };
