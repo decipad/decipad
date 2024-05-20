@@ -18,15 +18,13 @@ import {
 } from '@decipad/editor-types';
 import type { GetAvailableIdentifier } from '@decipad/editor-utils';
 import {
+  generateDropdownName,
+  generateInputName,
+  generateSliderName,
   insertNodes,
   requirePathBelowBlock,
   setSelection,
 } from '@decipad/editor-utils';
-import {
-  generateDropdownName,
-  generateInputName,
-  generateSliderName,
-} from '@decipad/utils';
 import { getEndPoint, getStartPoint } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import type { Path } from 'slate';

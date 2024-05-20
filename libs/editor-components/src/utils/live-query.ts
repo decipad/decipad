@@ -5,8 +5,11 @@ import {
   ELEMENT_LIVE_QUERY_VARIABLE_NAME,
 } from '@decipad/editor-types';
 import type { GetAvailableIdentifier } from '@decipad/editor-utils';
-import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
-import { generateVarName } from '@decipad/utils';
+import {
+  insertNodes,
+  requirePathBelowBlock,
+  generateVarName,
+} from '@decipad/editor-utils';
 import type { TEditor } from '@udecode/plate-common';
 import { findNode, focusEditor, nanoid } from '@udecode/plate-common';
 import clone from 'lodash.clonedeep';
@@ -44,7 +47,7 @@ export const insertLiveQueryBelow = async (
   connectionBlockId?: string,
   query?: string
 ): Promise<void> => {
-  const varName = await getAvailableIdentifier(generateVarName(true));
+  const varName = await getAvailableIdentifier(generateVarName());
   const liveQuery = clone(
     getInitialLiveQueryElement(connectionBlockId, varName)
   );
