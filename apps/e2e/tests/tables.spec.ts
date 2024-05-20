@@ -79,9 +79,7 @@ test('Count how many times table cells render', async ({ testUser }) => {
      * If this fails with a number less than what's currently expected, reduce
      * the expected count. Congratulations, you've made tables more efficient!
      */
-    const cellCount = 9;
-    const expectedPerCell = 3;
-    expect(renderCount).toBe(cellCount * expectedPerCell);
+    expect(renderCount).toBe(21);
   });
 });
 
