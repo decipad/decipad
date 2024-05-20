@@ -15,10 +15,10 @@ import {
 } from '@decipad/editor-types';
 import {
   createStructuredCodeLine,
+  generateVarName,
   getCodeLineSource,
   insertNodes,
 } from '@decipad/editor-utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   dndPreviewActions,
   useAnnotations,
@@ -34,7 +34,7 @@ import {
   BlockAnnotations,
   BlockCommentButton,
 } from '@decipad/ui';
-import { generateVarName, noop } from '@decipad/utils';
+import { noop } from '@decipad/utils';
 import styled from '@emotion/styled';
 import {
   findNodePath,
@@ -417,7 +417,7 @@ const insertSameNodeType = async (
       const prevNodeText = getCodeLineSource(prevNode.children[1]);
       const isSimpleValue = !!parseSimpleValue(prevNodeText);
       const autoVarName = await computer.getAvailableIdentifier(
-        generateVarName(isFlagEnabled('SILLY_NAMES'))
+        generateVarName()
       );
       return createStructuredCodeLine({
         id,

@@ -17,16 +17,22 @@ import {
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
 import type { GetAvailableIdentifier } from '@decipad/editor-utils';
+<<<<<<< HEAD
 import {
   insertNodes,
   requirePathBelowBlock,
   setSelection,
 } from '@decipad/editor-utils';
+=======
+>>>>>>> feat/remote-computer-async
 import {
   generateDropdownName,
   generateInputName,
   generateSliderName,
-} from '@decipad/utils';
+  insertNodes,
+  requirePathBelowBlock,
+  setSelection,
+} from '@decipad/editor-utils';
 import { getEndPoint, getStartPoint } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import type { Path } from 'slate';

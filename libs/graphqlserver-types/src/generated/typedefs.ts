@@ -494,6 +494,7 @@ extend type Mutation {
 enum ResourceTypes {
   openai
   storage
+  queries
 }
 
 type ResourceUsage {
@@ -513,6 +514,12 @@ extend type Mutation {
     resourceId: String!
     paymentMethodId: String!
   ): NewResourceQuotaLimit
+
+  incrementResourceUsage(
+    resourceType: ResourceTypes!
+    workspaceId: String!
+    amount: Int!
+  ): ResourceUsage
 }
 
 extend type User {
@@ -833,9 +840,9 @@ type WorkspaceSubscription {
   seats: Int
   editors: Int
   readers: Int
-  credits: Int
-  queries: Int
-  storage: Int
+  credits: Int!
+  queries: Int!
+  storage: Int!
 }
 
 extend type Mutation {
