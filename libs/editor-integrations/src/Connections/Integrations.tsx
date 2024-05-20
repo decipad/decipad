@@ -4,17 +4,21 @@ import {
   useCodeConnectionStore,
   useConnectionStore,
   TExecution,
+  useResourceUsage,
 } from '@decipad/react-contexts';
 import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
 import type { FC } from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
+  useAnalytics,
   useConnectionActionMenu,
   useCreateIntegration,
   useIntegrationScreenFactory,
+  useResetState,
 } from '../hooks';
 import { useClientEvents } from '@decipad/client-events';
 import { MyEditor } from '@decipad/editor-types';
+import { UpgradeWarningBlock } from '@decipad/editor-components';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
@@ -103,8 +107,6 @@ export const Integrations: FC<IntegrationProps> = ({
   ]);
   const codeStoreReset = useCodeConnectionStore((s) => s.reset);
 
-  useResetState();
-
   const [info, onExecute] = useState<TExecution<boolean>>({
     status: 'unset',
   });
@@ -112,8 +114,11 @@ export const Integrations: FC<IntegrationProps> = ({
   const screen = useIntegrationScreenFactory(workspaceId);
   const actionMenu = useConnectionActionMenu(workspaceId, onExecute);
 
-  useCreateIntegration(editor);
+  const { queries } = useResourceUsage();
+
+  useCreateIntegration();
   useAnalytics();
+  useResetState();
 
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>
