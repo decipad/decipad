@@ -8,6 +8,7 @@ import {
 } from '@decipad/react-contexts';
 import { IntegrationList, Connection, ResultPreview } from '../Connections';
 import { useToast } from '@decipad/toast';
+import { notebooks, useRouteParams } from '@decipad/routing';
 
 /**
  * Factory method to return different integrations based on state.
@@ -16,6 +17,11 @@ import { useToast } from '@decipad/toast';
 export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
   const { warning, Set, Stringify, ...store } = useConnectionStore();
   const toast = useToast();
+
+  const {
+    notebook: { id: notebookId },
+    embed: _embed,
+  } = useRouteParams(notebooks({}).notebook);
 
   useEffect(() => {
     if (warning) {
@@ -30,6 +36,7 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
       connect: (
         <Connection
           workspaceId={workspaceId}
+          notebookId={notebookId}
           type={store.connectionType}
           typeMapping={store.resultTypeMapping}
           setResultPreview={(r) => Set({ resultPreview: r })}
@@ -50,6 +57,7 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
     [
       Set,
       Stringify,
+      notebookId,
       store.connectionType,
       store.rawResult,
       store.resultPreview,

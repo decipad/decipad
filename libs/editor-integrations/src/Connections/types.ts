@@ -3,6 +3,7 @@ import type { ImportElementSource, TableCellType } from '@decipad/editor-types';
 
 export interface ConnectionProps {
   workspaceId: string;
+  notebookId: string;
   type?: ImportElementSource;
   typeMapping: Array<TableCellType | undefined>;
 

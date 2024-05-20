@@ -71,6 +71,7 @@ export const Integrations: FC<IntegrationProps> = ({
           if (queries.hasReachedLimit) return;
 
           queries.incrementUsageWithBackend(workspaceId);
+          onExecute({ status: 'run' });
         }}
         tabStage={stage}
         connectionTabLabel={getConnectionDisplayLabel(connectionType)}

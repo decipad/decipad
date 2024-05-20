@@ -8,7 +8,6 @@ import {
   useCodeConnectionStore,
   useConnectionStore,
   useCurrentWorkspaceStore,
-  useNotebookId,
   useResourceUsage,
   type TExecution,
 } from '@decipad/react-contexts';
@@ -195,6 +194,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
   setResultPreview,
   setRawResult,
   typeMapping,
+  notebookId,
 }) => {
   const { stage } = useConnectionStore();
 
@@ -284,7 +284,6 @@ export const CodeConnection: FC<ConnectionProps> = ({
     [onExecute, setResultPreview]
   );
 
-  const notebookId = useNotebookId();
   const [worker, resetWorker] = useWorker(msgStream, errorStream, notebookId);
 
   useEffect(() => {
