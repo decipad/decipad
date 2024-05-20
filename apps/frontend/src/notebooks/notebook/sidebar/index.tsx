@@ -28,18 +28,14 @@ const SidebarComponents: Record<
  * Deciding which one to show to the user.
  */
 const Sidebar: FC<SidebarPropsWithoutEditor> = (props) => {
-  const [component, isNewNotebook] = useNotebookMetaData((s) => [
-    s.sidebarComponent,
-    s.isNewNotebook,
-  ]);
+  const component = useNotebookMetaData((s) => s.sidebarComponent);
 
   const editor = useActiveEditor(props.docsync);
   if (component === 'closed' || editor == null) {
     return null;
   }
 
-  const SidebarComp =
-    SidebarComponents[isNewNotebook ? 'default-sidebar' : component];
+  const SidebarComp = SidebarComponents[component];
 
   return (
     <>

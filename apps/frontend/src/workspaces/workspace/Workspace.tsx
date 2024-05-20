@@ -268,7 +268,11 @@ const Workspace: FC = () => {
         createdNotebookData.createPad.id
       );
 
-      useNotebookMetaData.getState().setIsNewNotebook(true);
+      const { sidebarComponent, toggleSidebar } =
+        useNotebookMetaData.getState();
+      if (sidebarComponent !== 'default-sidebar') {
+        toggleSidebar('default-sidebar');
+      }
 
       navigate(
         notebooks({}).notebook({

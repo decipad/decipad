@@ -57,10 +57,9 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
     articleRef,
   } = props;
 
-  const [sidebarComponent, isNewNotebook] = useNotebookMetaData((state) => [
-    state.sidebarComponent,
-    state.isNewNotebook,
-  ]);
+  const sidebarComponent = useNotebookMetaData(
+    (state) => state.sidebarComponent
+  );
 
   const scrollToRef = useScrollToHash();
   const {
@@ -69,7 +68,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
     onDragOver,
   } = useDraggingScroll<HTMLDivElement>();
 
-  const showSidebar = getShowSidebar(props, sidebarComponent) || isNewNotebook;
+  const showSidebar = getShowSidebar(props, sidebarComponent);
   const articleContentRect = useArticleContentRect();
 
   return (
