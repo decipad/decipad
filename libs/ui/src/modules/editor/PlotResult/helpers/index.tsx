@@ -1,3 +1,5 @@
+import { offBlack, offWhite, transparency, weakOpacity } from "libs/ui/src/primitives";
+
 export const domainPadded = ([dataMin, dataMax]: [number, number]): [
   number,
   number
@@ -22,3 +24,6 @@ export const defaultChartMargins = {
   bottom: -10,
   left: -20,
 };
+
+export const tooltipLineColor = (isDarkTheme: boolean) =>
+  transparency(isDarkTheme ? offWhite : offBlack, weakOpacity).rgba;

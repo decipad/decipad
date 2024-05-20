@@ -1,11 +1,5 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
-import {
-  colorSchemes,
-  cssVar,
-  offWhite,
-  p10Bold,
-  transparency,
-} from 'libs/ui/src/primitives';
+import { colorSchemes, cssVar, p10Bold } from 'libs/ui/src/primitives';
 import {
   Area,
   CartesianGrid,
@@ -22,6 +16,7 @@ import {
   defaultChartMargins,
   domainPadded,
   formatNumbersForCharts,
+  tooltipLineColor,
 } from '../helpers';
 import { ChartProps } from './types';
 
@@ -76,8 +71,8 @@ export const LineChart = ({
         <Tooltip
           content={<CustomTooltip />}
           cursor={{
-            stroke: transparency(offWhite, 0.2).rgba,
-            strokeWidth: 2,
+            stroke: tooltipLineColor(isDarkTheme),
+            strokeWidth: 1,
             strokeDasharray: '4 4',
           }}
         />

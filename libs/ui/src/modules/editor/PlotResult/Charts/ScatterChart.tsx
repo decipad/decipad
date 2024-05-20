@@ -1,11 +1,5 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
-import {
-  colorSchemes,
-  cssVar,
-  offWhite,
-  p10Bold,
-  transparency,
-} from 'libs/ui/src/primitives';
+import { colorSchemes, cssVar, p10Bold } from 'libs/ui/src/primitives';
 import {
   CartesianGrid,
   ScatterChart as ReScatterChart,
@@ -20,6 +14,7 @@ import {
   defaultChartMargins,
   domainPadded,
   formatNumbersForCharts,
+  tooltipLineColor,
 } from '../helpers';
 import { ChartProps } from './types';
 
@@ -38,11 +33,7 @@ export const ScatterChart = ({
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
-  console.log('Table Data:', table);
-  console.log('xColumnName:', xColumnName);
-  console.log('yColumnName:', yColumnName);
-  console.log('Orientation:', orientation);
-  console.log('Is Dark Theme:', isDarkTheme);
+  const dotColor = colors[0].hex;
   return (
     <ResponsiveContainer width={'100%'} height={300}>
       <ReScatterChart margin={defaultChartMargins} layout={orientation}>
@@ -54,10 +45,15 @@ export const ScatterChart = ({
           />
         )}
         <Tooltip
-          content={<CustomTooltip />}
+          content={
+            <CustomTooltip
+              labelColumnName={labelColumnName}
+              customColor={dotColor}
+            />
+          }
           cursor={{
-            stroke: transparency(offWhite, 0.2).rgba,
-            strokeWidth: 2,
+            stroke: tooltipLineColor(isDarkTheme),
+            strokeWidth: 1,
             strokeDasharray: '4 4',
           }}
         />
@@ -66,7 +62,7 @@ export const ScatterChart = ({
             <XAxis
               style={p10Bold}
               dataKey={xColumnName}
-              name={'xColumnName'}
+              name={xColumnName}
               type={'number'}
               tickFormatter={formatNumbersForCharts}
               domain={
@@ -79,7 +75,7 @@ export const ScatterChart = ({
               style={p10Bold}
               type={'number'}
               dataKey={yColumnName}
-              name={'yColumnName'}
+              name={yColumnName}
               tickFormatter={formatNumbersForCharts}
               domain={
                 startFromZero
@@ -116,7 +112,16 @@ export const ScatterChart = ({
             />
           </>
         )}
-        <Scatter name={`scatter`} data={table} fill={colors[0].hex} />
+
+        <Scatter
+          name={`scatter`}
+          data={table}
+          fill={dotColor}
+          stroke={dotColor}
+          strokeWidth={2}
+          shape="circle"
+          legendType="circle"
+        />
       </ReScatterChart>
     </ResponsiveContainer>
   );

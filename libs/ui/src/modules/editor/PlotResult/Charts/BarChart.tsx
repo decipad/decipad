@@ -2,9 +2,11 @@ import { useThemeFromStore } from '@decipad/react-contexts';
 import {
   colorSchemes,
   cssVar,
+  offBlack,
   offWhite,
   p10Bold,
   transparency,
+  weakOpacity,
 } from 'libs/ui/src/primitives';
 import {
   Bar,
@@ -21,6 +23,7 @@ import {
   defaultChartMargins,
   domainPadded,
   formatNumbersForCharts,
+  tooltipLineColor,
 } from '../helpers';
 import { ChartProps } from './types';
 
@@ -77,7 +80,7 @@ export const BarChart = ({
         <Tooltip
           content={<CustomTooltip />}
           cursor={{
-            fill: transparency(offWhite, 0.2).rgba,
+            fill: tooltipLineColor(isDarkTheme),
           }}
         />
         <Bar

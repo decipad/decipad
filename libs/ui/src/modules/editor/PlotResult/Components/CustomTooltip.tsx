@@ -35,19 +35,19 @@ const circleStyle = (color: string) => css`
 `;
 
 export const CustomTooltip = (opts) => {
-  const { active, payload, label, labelColumnName } = opts;
-  if (active && payload?.lenght > 0) {
-    console.log(opts);
-  }
-  const cuteLabel = payload.find((item) => item.name === labelColumnName);
+  const { active, payload, label, labelColumnName, customColor } = opts;
   if (active && payload && payload.length) {
+    const cuteLabel = payload[0]?.payload?.[labelColumnName];
+    const theLabel = cuteLabel || label;
+
     const valueStyle = [p14Bold, { marginLeft: 50 }];
     return (
       <div css={chartToolTipStyle}>
         {payload
-          .filter((p) => /^#[0-9A-F]{6}$/i.test(p.color))
+          // because this only exists in scatter charts
+          .filter((p) => customColor || /^#[0-9A-F]{6}$/i.test(p.color))
           .map((entry, index) => {
-            const iconStyle = circleStyle(entry.color);
+            const iconStyle = circleStyle(customColor || entry.color);
             return (
               <div key={`item-${index}`} css={seriesContainerStyle}>
                 <div css={seriesLabelStyle}>
@@ -62,8 +62,12 @@ export const CustomTooltip = (opts) => {
               </div>
             );
           })}
-        <MenuSeparator />
-        <div css={p24Medium}>{cuteLabel?.value || label}</div>
+        {theLabel && (
+          <>
+            <MenuSeparator />
+            <div css={p24Medium}>{theLabel}</div>
+          </>
+        )}
       </div>
     );
   }
