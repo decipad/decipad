@@ -14,6 +14,7 @@ export const plotParams = () =>
     ]),
     xColumnName: z.string().optional(),
     yColumnName: z.string().optional(),
+    labelColumnName: z.string().optional(),
     sizeColumnName: z.string().optional(),
     colorColumnName: z.string().optional(),
     thetaColumnName: z.string().optional(),

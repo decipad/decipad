@@ -16,6 +16,7 @@ const getPlotElement = (
   sourceVarName,
   xColumnName: '',
   yColumnName: '',
+  labelColumnName: '',
   markType,
   thetaColumnName: '',
   sizeColumnName: '',

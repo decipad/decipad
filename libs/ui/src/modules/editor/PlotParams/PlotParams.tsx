@@ -51,16 +51,6 @@ export const markTypeNames: Record<MarkType, string> = {
   arc: 'Pie',
 };
 
-const comparableChartTypes = [
-  'bar',
-  'line',
-  'point',
-  'area',
-  'circle',
-  'square',
-  'tick',
-];
-
 export const markTypeIcons: Record<MarkType, ReactNode> = {
   bar: <BarChart />,
   line: <LineChart />,
@@ -91,6 +81,8 @@ export interface PlotParamsProps {
   readonly xColumnName?: string;
   readonly setXColumnName: StringSetter;
   readonly yColumnName?: string;
+  readonly labelColumnName?: string;
+  readonly setLabelColumnName: StringSetter;
   readonly setYColumnName: StringSetter;
   readonly sizeColumnName: string;
   readonly setSizeColumnName: StringSetter;
@@ -171,6 +163,7 @@ type SubMenuKey =
   | 'slice-size'
   | 'label'
   | 'value'
+  | 'scatterlabel'
   | 'point-size'
   | 'color-scheme_monochrome'
   | 'color-scheme_multicolor'
@@ -219,10 +212,12 @@ export const PlotParams = ({
   setGrid,
   startFromZero,
   setStartFromZero,
-  lineVariant = 'simple',
+  lineVariant,
   setLineVariant,
-  barVariant = 'grouped',
+  barVariant,
   setBarVariant,
+  labelColumnName,
+  setLabelColumnName,
 }: PlotParamsProps): ReturnType<FC> => {
   const [open, setOpen] = useState<SubMenuKey | null>(null);
 
@@ -385,6 +380,7 @@ export const PlotParams = ({
                   setXColumnName('');
                   setYColumnName('');
                   setY2ColumnName('');
+                  setLabelColumnName('');
                   setOtherYColumnNames([]);
                   setBarVariant('grouped');
                   setLineVariant('simple');
@@ -428,134 +424,131 @@ export const PlotParams = ({
             );
           })}
         </MenuList>
-        {markType === 'arc' && (
-          <MenuList
-            key="colors"
-            open={open === 'colors'}
-            onChangeOpen={onChangeOpen('colors')}
-            itemTrigger={
-              <TriggerMenuItem
-                icon={<List />}
-                selectedPreview={colorColumnName}
-              >
-                Colors
-              </TriggerMenuItem>
-            }
-          >
-            {columnNameOptions.map((columnNameOption) => {
-              return (
-                <MenuItem
-                  key={columnNameOption}
-                  selected={colorColumnName === columnNameOption}
-                  onSelect={() => setColorColumnName(columnNameOption)}
-                >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                </MenuItem>
-              );
-            })}
-          </MenuList>
-        )}
 
-        {markType === 'arc' && (
+        <MenuList
+          key="color-scheme"
+          open={open?.startsWith('color-scheme')}
+          onChangeOpen={onChangeOpen('color-scheme')}
+          itemTrigger={
+            <TriggerMenuItem
+              icon={<Brush />}
+              selectedPreview={getColorSchemePrettyName(
+                colorScheme as keyof typeof colorSchemes
+              )}
+            >
+              Color scheme
+            </TriggerMenuItem>
+          }
+        >
           <MenuList
-            key="slice-size"
-            open={open === 'slice-size'}
-            onChangeOpen={onChangeOpen('slice-size')}
+            key="monochrome-color-scheme"
+            open={open === 'color-scheme_monochrome'}
+            onChangeOpen={onChangeOpen('color-scheme_monochrome')}
             itemTrigger={
-              <TriggerMenuItem
-                icon={<List />}
-                selectedPreview={thetaColumnName}
-              >
-                Slice size
-              </TriggerMenuItem>
+              <TriggerMenuItem icon={<Brush />}>Monochrome</TriggerMenuItem>
             }
           >
-            {columnNameOptions.map((columnNameOption) => (
+            {monochromeColorSchemes.map(([uniqueName, cs]) => (
               <MenuItem
-                key={columnNameOption}
-                selected={thetaColumnName === columnNameOption}
-                onSelect={() => setThetaColumnName(columnNameOption)}
+                key={uniqueName}
+                selected={uniqueName === colorScheme}
+                onSelect={() => {
+                  setColorScheme(uniqueName);
+                  setCachedColorScheme(uniqueName);
+                }}
+                onMouseEnter={() => {
+                  setTempColorScheme(uniqueName);
+                }}
+                onMouseLeave={() => {
+                  setTempColorScheme(undefined);
+                }}
               >
-                <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                <div css={{ minWidth: '160px' }}>{cs.name}</div>
               </MenuItem>
             ))}
           </MenuList>
-        )}
-
-        {(comparableChartTypes.includes(markType) || markType === 'arc') && (
-          // review question: why was this here?
           <MenuList
-            key="color-scheme"
-            open={open?.startsWith('color-scheme')}
-            onChangeOpen={onChangeOpen('color-scheme')}
+            key="multicolor-color-scheme"
+            open={open === 'color-scheme_multicolor'}
+            onChangeOpen={onChangeOpen('color-scheme_multicolor')}
             itemTrigger={
-              <TriggerMenuItem
-                icon={<Brush />}
-                selectedPreview={getColorSchemePrettyName(
-                  colorScheme as keyof typeof colorSchemes
-                )}
-              >
-                Color scheme
-              </TriggerMenuItem>
+              <TriggerMenuItem icon={<Brush />}>Multicolor</TriggerMenuItem>
             }
           >
-            <MenuList
-              key="monochrome-color-scheme"
-              open={open === 'color-scheme_monochrome'}
-              onChangeOpen={onChangeOpen('color-scheme_monochrome')}
-              itemTrigger={
-                <TriggerMenuItem icon={<Brush />}>Monochrome</TriggerMenuItem>
-              }
-            >
-              {monochromeColorSchemes.map(([uniqueName, cs]) => (
-                <MenuItem
-                  key={uniqueName}
-                  selected={uniqueName === colorScheme}
-                  onSelect={() => {
-                    setColorScheme(uniqueName);
-                    setCachedColorScheme(uniqueName);
-                  }}
-                  onMouseEnter={() => {
-                    setTempColorScheme(uniqueName);
-                  }}
-                  onMouseLeave={() => {
-                    setTempColorScheme(undefined);
-                  }}
-                >
-                  <div css={{ minWidth: '160px' }}>{cs.name}</div>
-                </MenuItem>
-              ))}
-            </MenuList>
-            <MenuList
-              key="multicolor-color-scheme"
-              open={open === 'color-scheme_multicolor'}
-              onChangeOpen={onChangeOpen('color-scheme_multicolor')}
-              itemTrigger={
-                <TriggerMenuItem icon={<Brush />}>Multicolor</TriggerMenuItem>
-              }
-            >
-              {multicolorColorSchemes.map(([uniqueName, cs]) => (
-                <MenuItem
-                  key={uniqueName}
-                  selected={uniqueName === colorScheme}
-                  onSelect={() => {
-                    setColorScheme(uniqueName);
-                    setCachedColorScheme(uniqueName);
-                  }}
-                  onMouseEnter={() => {
-                    setTempColorScheme(uniqueName);
-                  }}
-                  onMouseLeave={() => {
-                    setTempColorScheme(undefined);
-                  }}
-                >
-                  <div css={{ minWidth: '160px' }}>{cs.name}</div>
-                </MenuItem>
-              ))}
-            </MenuList>
+            {multicolorColorSchemes.map(([uniqueName, cs]) => (
+              <MenuItem
+                key={uniqueName}
+                selected={uniqueName === colorScheme}
+                onSelect={() => {
+                  setColorScheme(uniqueName);
+                  setCachedColorScheme(uniqueName);
+                }}
+                onMouseEnter={() => {
+                  setTempColorScheme(uniqueName);
+                }}
+                onMouseLeave={() => {
+                  setTempColorScheme(undefined);
+                }}
+              >
+                <div css={{ minWidth: '160px' }}>{cs.name}</div>
+              </MenuItem>
+            ))}
           </MenuList>
+        </MenuList>
+
+        {markType === 'arc' && (
+          <>
+            <MenuList
+              key="colors"
+              open={open === 'colors'}
+              onChangeOpen={onChangeOpen('colors')}
+              itemTrigger={
+                <TriggerMenuItem
+                  icon={<List />}
+                  selectedPreview={colorColumnName}
+                >
+                  Colors
+                </TriggerMenuItem>
+              }
+            >
+              {columnNameOptions.map((columnNameOption) => {
+                return (
+                  <MenuItem
+                    key={columnNameOption}
+                    selected={colorColumnName === columnNameOption}
+                    onSelect={() => setColorColumnName(columnNameOption)}
+                  >
+                    <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                  </MenuItem>
+                );
+              })}
+            </MenuList>
+            <MenuList
+              key="slice-size"
+              open={open === 'slice-size'}
+              onChangeOpen={onChangeOpen('slice-size')}
+              itemTrigger={
+                <TriggerMenuItem
+                  icon={<List />}
+                  selectedPreview={thetaColumnName}
+                >
+                  Slice size
+                </TriggerMenuItem>
+              }
+            >
+              {columnNameOptions.map((columnNameOption) => (
+                <MenuItem
+                  key={columnNameOption}
+                  selected={thetaColumnName === columnNameOption}
+                  onSelect={() => setThetaColumnName(columnNameOption)}
+                >
+                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                </MenuItem>
+              ))}
+            </MenuList>
+          </>
         )}
-        {markType !== 'arc' && (
+        {(markType === 'line' || markType === 'bar' || markType === 'area') && (
           <>
             <MenuList
               key="label"
@@ -597,42 +590,135 @@ export const PlotParams = ({
                 </MenuItem>
               ))}
             </MenuList>
-            {comparableChartTypes.includes(markType) && (
-              <>
-                <MenuList
-                  key="addvalue"
-                  open={open === 'addvalue'}
-                  onChangeOpen={onChangeOpen('addvalue')}
-                  itemTrigger={
-                    <TriggerMenuItem icon={<List />}>
-                      More Values
-                    </TriggerMenuItem>
+
+            <MenuList
+              key="addvalue"
+              open={open === 'addvalue'}
+              onChangeOpen={onChangeOpen('addvalue')}
+              itemTrigger={
+                <TriggerMenuItem icon={<List />}>More Values</TriggerMenuItem>
+              }
+            >
+              {sortArrayWithNoneFirst(
+                columnNameOptions.filter(
+                  (columnNameOption) => columnNameOption !== yColumnName
+                )
+              ).map((columnNameOption) => (
+                <MenuItem
+                  key={columnNameOption}
+                  icon={
+                    <Checkbox
+                      checked={otherColumnNames.includes(columnNameOption)}
+                    />
                   }
+                  onSelect={(e) => {
+                    e.preventDefault();
+                    onToggleValue(columnNameOption);
+                  }}
+                  data-testid={`chart__settings__set_by__${columnNameOption}`}
                 >
-                  {sortArrayWithNoneFirst(
-                    columnNameOptions.filter(
-                      (columnNameOption) => columnNameOption !== yColumnName
-                    )
-                  ).map((columnNameOption) => (
-                    <MenuItem
-                      key={columnNameOption}
-                      icon={
-                        <Checkbox
-                          checked={otherColumnNames.includes(columnNameOption)}
-                        />
-                      }
-                      onSelect={(e) => {
-                        e.preventDefault();
-                        onToggleValue(columnNameOption);
-                      }}
-                      data-testid={`chart__settings__set_by__${columnNameOption}`}
-                    >
-                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                    </MenuItem>
-                  ))}
-                </MenuList>
-              </>
-            )}
+                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                </MenuItem>
+              ))}
+            </MenuList>
+          </>
+        )}
+        {shapes.includes(markType) && (
+          <>
+            <MenuList
+              key="scatterlabel"
+              open={open === 'scatterlabel'}
+              onChangeOpen={onChangeOpen('scatterlabel')}
+              itemTrigger={
+                <TriggerMenuItem
+                  icon={<List />}
+                  selectedPreview={labelColumnName}
+                >
+                  Label
+                </TriggerMenuItem>
+              }
+            >
+              {columnNameOptions.map((columnNameOption) => (
+                <MenuItem
+                  key={columnNameOption}
+                  onSelect={() => setXColumnName(columnNameOption)}
+                  data-testid={`chart__settings__label__${columnNameOption}`}
+                >
+                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                </MenuItem>
+              ))}
+            </MenuList>
+            <MenuList
+              key="label"
+              open={open === 'label'}
+              onChangeOpen={onChangeOpen('label')}
+              itemTrigger={
+                <TriggerMenuItem icon={<List />} selectedPreview={xColumnName}>
+                  Value 𝑥
+                </TriggerMenuItem>
+              }
+            >
+              {columnNameOptions.map((columnNameOption) => (
+                <MenuItem
+                  key={columnNameOption}
+                  onSelect={() => setXColumnName(columnNameOption)}
+                  data-testid={`chart__settings__label__${columnNameOption}`}
+                >
+                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                </MenuItem>
+              ))}
+            </MenuList>
+            <MenuList
+              key="value"
+              open={open === 'value'}
+              onChangeOpen={onChangeOpen('value')}
+              itemTrigger={
+                <TriggerMenuItem icon={<List />} selectedPreview={yColumnName}>
+                  Value 𝑦
+                </TriggerMenuItem>
+              }
+            >
+              {columnNameOptions.map((columnNameOption) => (
+                <MenuItem
+                  key={columnNameOption}
+                  onSelect={() => setYColumnName(columnNameOption)}
+                  data-testid={`chart__settings__value__${columnNameOption}`}
+                >
+                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                </MenuItem>
+              ))}
+            </MenuList>
+
+            <MenuList
+              key="addvalue"
+              open={open === 'addvalue'}
+              onChangeOpen={onChangeOpen('addvalue')}
+              itemTrigger={
+                <TriggerMenuItem icon={<List />}>More Values</TriggerMenuItem>
+              }
+            >
+              {sortArrayWithNoneFirst(
+                columnNameOptions.filter(
+                  (columnNameOption) => columnNameOption !== yColumnName
+                )
+              ).map((columnNameOption) => (
+                <MenuItem
+                  key={columnNameOption}
+                  icon={
+                    <Checkbox
+                      checked={otherColumnNames.includes(columnNameOption)}
+                    />
+                  }
+                  onSelect={(e) => {
+                    e.preventDefault();
+                    onToggleValue(columnNameOption);
+                  }}
+                  data-testid={`chart__settings__set_by__${columnNameOption}`}
+                >
+                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                </MenuItem>
+              ))}
+            </MenuList>
           </>
         )}
 

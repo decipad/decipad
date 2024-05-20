@@ -52,6 +52,8 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   setGrid: (grid: boolean) => void;
   startFromZero: boolean;
   setStartFromZero: (grid: boolean) => void;
+  labelColumnName: string;
+  setLabelColumnName: StringSetter;
 };
 
 type UsePlotReturn = {
@@ -176,6 +178,12 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'y2ColumnName',
     'usePlot'
   );
+  const setLabelColumnName = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'labelColumnName',
+    'usePlot'
+  );
   const setOrientation = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -250,6 +258,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setGrid,
       setLineVariant,
       setBarVariant,
+      setLabelColumnName,
       ...element,
       setShape: setMarkType,
       shape,
@@ -271,6 +280,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setOtherYColumnNames,
       setOrientation,
       setStartFromZero,
+      setLabelColumnName,
       setGrid,
       element,
       shape,

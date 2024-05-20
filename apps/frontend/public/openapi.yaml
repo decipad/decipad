@@ -1009,6 +1009,8 @@ components:
                     type: string
                   yColumnName:
                     type: string
+                  labelColumnName:
+                    type: string
                   sizeColumnName:
                     type: string
                   colorColumnName:

@@ -30,6 +30,7 @@ export type DisplayProps = {
   markType: PlotElement['markType'];
   xColumnName?: string;
   yColumnName?: string;
+  labelColumnName?: string;
   sizeColumnName?: string;
   colorColumnName?: string;
   thetaColumnName?: string;
@@ -94,6 +95,7 @@ function relevantColumnNames(displayProps: DisplayProps): string[] {
     displayProps.startFromZero ? 'startFromZero' : '',
     displayProps.grid ? 'grid' : '',
     displayProps.barVariant ?? '',
+    displayProps.labelColumnName ?? '',
     displayProps.lineVariant ?? '',
     ...(displayProps.otherColumnNames ?? []),
   ].filter(Boolean);

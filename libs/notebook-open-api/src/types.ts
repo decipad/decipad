@@ -29,6 +29,7 @@ export interface PlotParams {
     | 'arc';
   xColumnName: string;
   yColumnName: string;
+  labelColumnName: string;
   sizeColumnName: string;
   colorColumnName: string;
   thetaColumnName: string;
