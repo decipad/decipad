@@ -10,7 +10,11 @@ import {
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
 } from '@decipad/graphql-client';
-import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import {
+  useAiUsage,
+  useCurrentWorkspaceStore,
+  useNotebookMetaData,
+} from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
@@ -263,6 +267,9 @@ const Workspace: FC = () => {
       const initResult = await initNewDocument(
         createdNotebookData.createPad.id
       );
+
+      useNotebookMetaData.getState().setIsNewNotebook(true);
+
       navigate(
         notebooks({}).notebook({
           notebook: initResult,

@@ -21,6 +21,9 @@ export interface NotebookMetaDataType {
 
   readonly isSidebarOpen: () => boolean;
 
+  readonly isNewNotebook: boolean;
+  readonly setIsNewNotebook: (_: boolean) => void;
+
   // Should the user be able to alter their notebook?
   // Used for preventing errored notebooks from being editable.
   readonly canEdit: boolean;
@@ -39,6 +42,18 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
       return {
         sidebarTab: 'block',
 
+        // hahahahah try and remove `as boolean`.
+        isNewNotebook: false as boolean,
+
+        setIsNewNotebook(isNewNotebook) {
+          set(() => ({ isNewNotebook }));
+
+          const { sidebarComponent, toggleSidebar } = get();
+          if (sidebarComponent !== 'default-sidebar') {
+            toggleSidebar('default-sidebar');
+          }
+        },
+
         sidebarComponent: isE2E() ? 'closed' : 'default-sidebar',
 
         isSidebarOpen() {
@@ -47,8 +62,8 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
         },
 
         toggleSidebar(sidebarComponent) {
-          const { sidebarComponent: currentComponent } = get();
-          if (sidebarComponent === currentComponent) {
+          const { sidebarComponent: currentComponent, isNewNotebook } = get();
+          if (sidebarComponent === currentComponent || isNewNotebook) {
             set(() => ({ sidebarComponent: 'closed' }));
           } else {
             set(() => ({ sidebarComponent }));
@@ -83,7 +98,13 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
       partialize(state) {
         return Object.fromEntries(
           Object.entries(state).filter(
-            ([key]) => !['hasPublished', 'canEdit', 'setCanEdit'].includes(key)
+            ([key]) =>
+              ![
+                'hasPublished',
+                'canEdit',
+                'setCanEdit',
+                'isNewNotebook',
+              ].includes(key)
           )
         );
       },
