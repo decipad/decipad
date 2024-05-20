@@ -17,6 +17,7 @@ export const test = base.extend<DecipadFixtures>({
     const userPage = new User(context, await context.newPage());
     userPage.email = genericTestEmail();
     await userPage.createAndNavNewNotebook();
+    await userPage.notebook.closeSidebar();
     await use(userPage);
     await context.close();
   },
@@ -24,6 +25,7 @@ export const test = base.extend<DecipadFixtures>({
     const context = await browser.newContext({ storageState: STORAGE_STATE2 });
     const userPage = new User(context, await context.newPage());
     userPage.email = genericTestEmail2();
+    await userPage.notebook.closeSidebar();
     await use(userPage);
     await context.close();
   },
@@ -31,6 +33,7 @@ export const test = base.extend<DecipadFixtures>({
     const context = await browser.newContext();
     const userPage = new User(context, await context.newPage());
     await userPage.setupRandomFreeUser();
+    await userPage.notebook.closeSidebar();
     await use(userPage);
     await context.close();
   },
@@ -38,6 +41,7 @@ export const test = base.extend<DecipadFixtures>({
     const context = await browser.newContext();
     const userPage = new User(context, await context.newPage());
     await userPage.setupRandomFreeUser();
+    await userPage.notebook.closeSidebar();
     await use(userPage);
     await context.close();
   },
