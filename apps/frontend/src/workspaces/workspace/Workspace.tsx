@@ -10,11 +10,7 @@ import {
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
 } from '@decipad/graphql-client';
-import {
-  useAiUsage,
-  useCurrentWorkspaceStore,
-  useNotebookMetaData,
-} from '@decipad/react-contexts';
+import { useNotebookMetaData, useResourceUsage } from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
@@ -57,7 +53,6 @@ import { initNewDocument } from '@decipad/docsync';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { NotebookList } from './NotebookList';
 import { useInitializeResourceUsage } from '../../hooks';
-import { useResourceUsage } from '@decipad/react-contexts';
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
