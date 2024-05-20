@@ -4,7 +4,7 @@ import omit from 'lodash.omit';
 import type { PromiseOrType } from '@decipad/utils';
 import { produce, getDefined } from '@decipad/utils';
 import type { Unit } from '@decipad/language-units';
-import type { AST, Time } from '..';
+import type { AST, Time } from '@decipad/language-interfaces';
 import {
   divideUnit,
   getRangeOf,

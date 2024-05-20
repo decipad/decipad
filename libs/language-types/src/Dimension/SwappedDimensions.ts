@@ -1,10 +1,10 @@
 /* eslint-disable no-underscore-dangle */
 import { getDefined } from '@decipad/utils';
+import type { Value } from '@decipad/language-interfaces';
 import { implementColumnLike } from '../utils';
 import type { ColumnLikeValue, MinimalTensor } from '../Value';
 import type { Dimension } from './Dimension';
 import { chooseFirst, undoChooseFirst } from './chooseFirst';
-import type { LowLevelMinimalTensor } from '../Value/LowLevelMinimalTensor';
 import { isLowLevelMinimalTensor } from '../utils/isLowLevelMinimalTensor';
 
 /**
@@ -25,7 +25,7 @@ import { isLowLevelMinimalTensor } from '../utils/isLowLevelMinimalTensor';
  * ]
  */
 const SwappedDimensions = implementColumnLike(
-  class SwappedDimensions implements LowLevelMinimalTensor {
+  class SwappedDimensions implements Value.LowLevelMinimalTensor {
     unswappedHC: ColumnLikeValue;
 
     _dimensions: Dimension[] | undefined;

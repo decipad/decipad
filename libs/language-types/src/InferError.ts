@@ -1,9 +1,10 @@
 // eslint-disable-next-line no-restricted-imports
 import { immerable } from 'immer';
+import stringify from 'json-stringify-safe';
 import type { Unit } from '@decipad/language-units';
+import type { ErrSpec, IInferError } from '@decipad/language-interfaces';
 import type * as Time from './Time';
 import type { Type } from './Type';
-import stringify from 'json-stringify-safe';
 
 // exhaustive switch
 export class InferError extends Error implements IInferError {

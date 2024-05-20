@@ -1,15 +1,14 @@
 import { first } from '@decipad/generator-utils';
 import { FilteredColumn as FilteredColumnBase } from '@decipad/column';
+import { once } from '@decipad/utils';
+import type { Result, Value } from '@decipad/language-interfaces';
 import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
-import type { Value } from './Value';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 import { getLabelIndex } from '../Dimension/getLabelIndex';
 import { lowLevelGet } from './lowLevelGet';
-import type { OneResult } from '../Result';
-import { once } from '@decipad/utils';
 
 export class FilteredColumn
-  extends FilteredColumnBase<Value>
+  extends FilteredColumnBase<Value.Value>
   implements ColumnLikeValue
 {
   private sourceColumn2: ColumnLikeValue;
@@ -19,7 +18,7 @@ export class FilteredColumn
     this.sourceColumn2 = column;
   }
 
-  async getData(): Promise<OneResult> {
+  async getData(): Promise<Result.OneResult> {
     return columnValueToResultValue(this);
   }
 

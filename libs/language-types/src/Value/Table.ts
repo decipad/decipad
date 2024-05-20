@@ -1,6 +1,5 @@
 import type { ColumnLikeValue } from './ColumnLike';
 import { isColumnLike } from './ColumnLike';
-import type { Value } from './Value';
 import { EmptyColumn } from './EmptyColumn';
 import type { AnyMapping } from '@decipad/utils';
 import {
@@ -9,8 +8,8 @@ import {
   getInstanceof,
   unzip,
 } from '@decipad/utils';
+import type { Result, Value } from '@decipad/language-interfaces';
 import { RuntimeError } from '../RuntimeError';
-import type { OneResult } from '../Result';
 import type { TableValue } from './TableValue';
 import { GeneratorTable } from './GeneratorTable';
 
@@ -23,7 +22,10 @@ export class Table implements TableValue {
     this.columnNames = columnNames;
   }
 
-  static fromNamedColumns(columns: Value[] = [], columnNames: string[] = []) {
+  static fromNamedColumns(
+    columns: Value.Value[] = [],
+    columnNames: string[] = []
+  ) {
     return new Table(
       columns.map((c) => (isColumnLike(c) ? c : new EmptyColumn([]))),
       columnNames
@@ -47,7 +49,7 @@ export class Table implements TableValue {
     return this.columns[index];
   }
 
-  async getData(): Promise<OneResult> {
+  async getData(): Promise<Result.OneResult> {
     return Promise.all(this.columns.map(async (column) => column.getData()));
   }
 
@@ -71,7 +73,7 @@ export class Table implements TableValue {
 }
 
 export const isTableValue = (
-  v: Value | undefined | null
+  v: Value.Value | undefined | null
 ): v is Table | GeneratorTable =>
   (v instanceof Table || v instanceof GeneratorTable) &&
   v.columnNames != null &&

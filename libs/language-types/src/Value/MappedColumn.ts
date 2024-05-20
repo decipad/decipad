@@ -1,17 +1,16 @@
 import { first } from '@decipad/generator-utils';
 import { MappedColumn as MappedColumnBase } from '@decipad/column';
+import { once } from '@decipad/utils';
+import type { Result, Value } from '@decipad/language-interfaces';
 import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
-import type { Value } from './Value';
 import { Column } from './Column';
-import type { OneResult } from '../Result';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 import { getLabelIndex } from '../Dimension/getLabelIndex';
 import { columnValueToValueGeneratorFunction } from './columnValueToValueGeneratorFunction';
 import { lowLevelGet } from './lowLevelGet';
-import { once } from '@decipad/utils';
 
 export class MappedColumn
-  extends MappedColumnBase<Value>
+  extends MappedColumnBase<Value.Value>
   implements ColumnLikeValue
 {
   private sourceColumn: ColumnLikeValue;
@@ -20,7 +19,7 @@ export class MappedColumn
     super(source, map);
     this.sourceColumn = source;
   }
-  async getData(): Promise<OneResult> {
+  async getData(): Promise<Result.OneResult> {
     return columnValueToResultValue(this);
   }
 

@@ -9,10 +9,13 @@ import {
   slice,
 } from '@decipad/generator-utils';
 import type { PromiseOrType } from '@decipad/utils';
-import type { Result } from '@decipad/language-interfaces';
+import type {
+  Result,
+  SerializedType,
+  Value,
+} from '@decipad/language-interfaces';
 import type { Dimension } from '../Dimension';
 import type { ColumnLikeValue } from './ColumnLike';
-import type { Value } from './Value';
 import { typedResultToValue } from '../utils/typedResultToValue';
 import { deserializeType } from '../Type';
 import { lowLevelGet } from './lowLevelGet';
@@ -25,7 +28,9 @@ export type ReadSerializedColumnDecoder<
 export class ReadSerializedColumn<T extends Result.OneResult>
   implements ColumnLikeValue
 {
-  private typedResultToValue: Promise<(result: Result.OneResult) => Value>;
+  private typedResultToValue: Promise<
+    (result: Result.OneResult) => Value.Value
+  >;
   private decode: ReadSerializedColumnDecoder<T>;
   private buffer: DataView;
   private _dimensions: Dimension[];
@@ -69,7 +74,7 @@ export class ReadSerializedColumn<T extends Result.OneResult>
     );
   }
 
-  async lowLevelGet(...keys: number[]): Promise<Value> {
+  async lowLevelGet(...keys: number[]): Promise<Value.Value> {
     return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
   }
 
@@ -80,7 +85,7 @@ export class ReadSerializedColumn<T extends Result.OneResult>
   values(
     start?: number | undefined,
     end?: number | undefined
-  ): AsyncGenerator<Value> {
+  ): AsyncGenerator<Value.Value> {
     return fromGeneratorPromise(
       (async () =>
         map(
@@ -90,7 +95,7 @@ export class ReadSerializedColumn<T extends Result.OneResult>
     );
   }
 
-  async atIndex(i: number): Promise<Value | undefined> {
+  async atIndex(i: number): Promise<Value.Value | undefined> {
     const v = await firstOrUndefined(slice(this.allDataNow(), i, i + 1));
     if (v != null) {
       return (await this.typedResultToValue)(v);

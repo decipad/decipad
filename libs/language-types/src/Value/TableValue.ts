@@ -1,7 +1,7 @@
+import type { Value } from '@decipad/language-interfaces';
 import type { ColumnLikeValue } from './ColumnLike';
-import type { Value } from './Value';
 
-export interface TableValue extends Value {
+export interface TableValue extends Value.Value {
   columns: ColumnLikeValue[];
   columnNames: string[];
   tableRowCount(): Promise<number | undefined>;
