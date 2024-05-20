@@ -33,7 +33,7 @@ const getColumnDimensionTypes = (
 const getColumnDimensions = (
   realm: TRealm,
   columnType: Type
-): Array<[string, Value.ColumnLikeValue]> => {
+): Array<[string, ValueTypes.ColumnLikeValue]> => {
   const { indexedBy } = columnType;
   if (!indexedBy) {
     return [];

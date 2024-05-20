@@ -39,10 +39,10 @@ export const coerceTableColumnTypeIndices = async (
 
 export const coerceTableColumnIndices = async (
   type: Type,
-  value: Value.ColumnLikeValue | ValueTypes.Value,
+  value: ValueTypes.ColumnLikeValue | ValueTypes.Value,
   indexName: string,
   tableLength?: number
-): Promise<Value.ColumnLikeValue> => {
+): Promise<ValueTypes.ColumnLikeValue> => {
   if (!Value.isColumnLike(value)) {
     return Value.Column.fromValues(
       repeat(value, tableLength ?? 1),

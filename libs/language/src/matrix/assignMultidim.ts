@@ -9,7 +9,11 @@ import {
   Value,
   buildType as t,
 } from '@decipad/language-types';
-import type { AST, Value as ValueType } from '@decipad/language-interfaces';
+import type {
+  AST,
+  Value as ValueType,
+  Value as ValueTypes,
+} from '@decipad/language-interfaces';
 import { evaluate } from '../interpreter';
 import { getIndexName } from './getVariable';
 import { matchTargets } from './matcher';
@@ -32,8 +36,8 @@ export async function inferMultidimAssignment(
 export async function evaluateMultidimAssignment(
   realm: TRealm,
   node: AST.MatrixAssign,
-  dimension: Value.ColumnLikeValue
-): Promise<Value.ColumnLikeValue> {
+  dimension: ValueTypes.ColumnLikeValue
+): Promise<ValueTypes.ColumnLikeValue> {
   const [, matchers, assigneeExp] = node.args;
   const [matchCount, matches] = await matchTargets(realm, matchers);
 

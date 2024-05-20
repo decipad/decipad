@@ -118,7 +118,7 @@ const tableItemsToTable: StackNamespaceJoiner<ValueTypes.Value> = (
     if (!Value.isColumnLike(v)) throw new Error('expected column-like');
   }
   return Value.Table.fromMapping(
-    tableItems as Map<string, Value.ColumnLikeValue>
+    tableItems as Map<string, ValueTypes.ColumnLikeValue>
   );
 };
 

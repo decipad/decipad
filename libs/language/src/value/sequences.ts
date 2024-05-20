@@ -54,7 +54,7 @@ export async function columnFromDateSequence(
   startD: Value.DateValue,
   endD: Value.DateValue,
   by: Time.TimeUnit
-): Promise<Value.ColumnLikeValue | undefined> {
+): Promise<ValueTypes.ColumnLikeValue | undefined> {
   let start = await startD.getData();
   let end = await endD.getData();
   if (start == null || end == null) {

@@ -37,7 +37,6 @@ export {
   parseBlock,
   parseStatement,
   parseExpression,
-  Parser,
   getOfType,
   SyntaxError,
 } from './parser';
