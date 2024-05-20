@@ -1,7 +1,8 @@
 // eslint-disable-next-line no-restricted-imports
-import type { AST, Type } from '@decipad/language-types';
+import type { Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { InferError, Value, buildType as t } from '@decipad/language-types';
+import type { AST } from '@decipad/language-interfaces';
 import { inferExpression } from '../infer';
 import { evaluate } from '../interpreter';
 import { getIdentifierString } from '../utils';

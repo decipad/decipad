@@ -1,6 +1,5 @@
 import { getDefined, getInstanceof } from '@decipad/utils';
-// eslint-disable-next-line no-restricted-imports
-import type { AST } from '@decipad/language-types';
+import type { AST, Value as ValueTypes } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { RuntimeError, Value } from '@decipad/language-types';
 import { refersToOtherColumnsByName } from './inference';
@@ -162,9 +161,9 @@ export const evaluateTable = async (
 };
 
 export const getProperty = (
-  object: Value.Value,
+  object: ValueTypes.Value,
   property: string
-): Value.Value => {
+): ValueTypes.Value => {
   if (object instanceof Value.Row) {
     return object.getCell(property);
   } else {

@@ -2,13 +2,9 @@
 
 // eslint-disable-next-line no-restricted-imports
 import { operators } from '@decipad/language-builtins';
+import type { Result, SerializedType } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import {
-  serializeType,
-  type Result,
-  type SerializedType,
-  buildType as t,
-} from '@decipad/language-types';
+import { serializeType, buildType as t } from '@decipad/language-types';
 
 export { Time, getDateFromAstForm } from './date';
 export {

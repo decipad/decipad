@@ -1,45 +1,46 @@
 // eslint-disable-next-line no-restricted-imports
-import { immerable } from 'immer';
+import type { immerable } from 'immer';
+// eslint-disable-next-line no-restricted-imports
 import type { Unit } from '@decipad/language-units';
 import type { AST, IInferError, Time } from '.';
+import type { PromiseOrType } from '@decipad/utils';
 
 export type PrimitiveTypeName = 'number' | 'string' | 'boolean';
 
-export class Type {
-  [immerable] = true;
+export interface Type {
+  [immerable]: boolean;
+  node: AST.Node | null;
+  errorCause: IInferError | null;
 
-  node: AST.Node | null = null;
-  errorCause: IInferError | null = null;
+  type: PrimitiveTypeName | null;
+  unit: Unit.Unit[] | null;
+  numberFormat: AST.NumberFormat | null;
+  numberError: 'month-day-conversion' | null;
 
-  type: PrimitiveTypeName | null = null;
-  unit: Unit.Unit[] | null = null;
-  numberFormat: AST.NumberFormat | null = null;
-  numberError: 'month-day-conversion' | null = null;
+  date: Time.Specificity | null;
 
-  date: Time.Specificity | null = null;
-
-  rangeOf: Type | null = null;
+  rangeOf: Type | null;
 
   // Indices (columns, tables, imported tables)
-  indexName: string | null = null;
-  indexedBy: string | null = null;
+  indexName: string | null;
+  indexedBy: string | null;
 
   // Column
-  cellType: Type | null = null;
-  atParentIndex: number | null = null;
+  cellType: Type | null;
+  atParentIndex: number | null;
 
   // Table
-  columnTypes: Type[] | null = null;
-  columnNames: string[] | null = null;
+  columnTypes: Type[] | null;
+  columnNames: string[] | null;
   rowCount?: number;
   delegatesIndexTo?: string | null;
 
-  rowIndexName: string | null = null;
-  rowCellTypes: Type[] | null = null;
-  rowCellNames: string[] | null = null;
+  rowIndexName: string | null;
+  rowCellTypes: Type[] | null;
+  rowCellNames: string[] | null;
 
   // Functions are impossible types with functionness = true
-  functionness = false;
+  functionness: boolean;
   functionName: string | undefined;
   functionArgNames: string[] | undefined;
   functionBody: AST.Block | undefined;
@@ -48,14 +49,43 @@ export class Type {
   tree: Type[] | undefined;
 
   // Set to true when the type is still pending inference
-  pending = false;
+  pending: boolean;
 
   // Set to true when no data will be present. Used for empty blocks
-  nothingness = false;
+  nothingness: boolean;
 
   // Set to true when it can be anything. Used for narrowing when you don't care about the insides of composite types
-  anythingness = false;
+  anythingness: boolean;
 
   // Associates the type to a symbol
-  symbol: string | null = null;
+  symbol: string | null;
+
+  mapType(fn: (t: Type) => PromiseOrType<Type>): Promise<Type>;
+
+  inNode(node: AST.Node): Type;
+  withErrorCause(error: IInferError | string): Type;
+  expected(expected: Type | string): Promise<Type>;
+
+  // Type assertions -- these return a new type possibly with an error
+  sameAs(other: Type | Promise<Type>): Promise<Type>;
+
+  isNothing(): Promise<Type>;
+  isScalar(type: PrimitiveTypeName): Promise<Type>;
+  isColumn(): Promise<Type>;
+  isTree(): Promise<Type>;
+  isFunction(): Promise<Type>;
+  isTable(): Promise<Type>;
+  isTableOrRow(): Promise<Type>;
+  reduced(): Promise<Type>;
+  reducedToLowest(): Promise<Type>;
+  withAtParentIndex(): Promise<Type>;
+  withMinimumColumnCount(colCount?: number): Promise<Type>;
+  isPrimitive(): Promise<Type>;
+  isRange(): Promise<Type>;
+  getRangeOf(): Promise<Type>;
+  isTimeQuantity(): Promise<Type>;
+  isDate(specificity?: Time.Specificity): Promise<Type>;
+  multiplyUnit(withUnits: Unit.Unit[] | null): Promise<Type>;
+  divideUnit(divideBy: Unit.Unit[] | number | null): Promise<Type>;
+  sharePercentage(other: Type): Promise<Type>;
 }
