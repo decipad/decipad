@@ -6,7 +6,7 @@ import {
   TExecution,
   useResourceUsage,
 } from '@decipad/react-contexts';
-import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
+import { WrapperIntegrationModalDialog } from '@decipad/ui';
 import type { FC } from 'react';
 import { useState } from 'react';
 import {
@@ -16,7 +16,6 @@ import {
   useIntegrationScreenFactory,
   useResetState,
 } from '../hooks';
-import { useClientEvents } from '@decipad/client-events';
 import { MyEditor } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 
@@ -25,69 +24,11 @@ interface IntegrationProps {
   readonly editor: MyEditor;
 }
 
-/**
- * When you navigate to the workspace, you might `leave` the store open.
- * So we need to clean up after the user.
- */
-function useResetState() {
-  const [abort] = useConnectionStore((store) => [store.abort]);
-
-  useEffect(() => {
-    abort();
-
-    return () => {
-      abort();
-    };
-  }, [abort]);
-}
-
-function useAnalytics() {
-  const [stage, connectionType, createIntegration] = useConnectionStore((s) => [
-    s.stage,
-    s.connectionType,
-    s.createIntegration,
-  ]);
-
-  const track = useClientEvents();
-
-  useEffect(() => {
-    if (
-      connectionType !== 'notion' &&
-      connectionType !== 'codeconnection' &&
-      connectionType !== 'mysql' &&
-      connectionType !== 'gsheets'
-    ) {
-      return;
-    }
-
-    if (stage === 'connect') {
-      track({
-        segmentEvent: {
-          type: 'action',
-          action: 'Integration: Notebook viewed',
-          props: { type: connectionType },
-        },
-      });
-    }
-
-    if (createIntegration) {
-      track({
-        segmentEvent: {
-          type: 'action',
-          action: 'Integration: Notebook Integration added',
-          props: { type: connectionType },
-        },
-      });
-    }
-  }, [connectionType, stage, track, createIntegration]);
-}
-
 export const Integrations: FC<IntegrationProps> = ({
   workspaceId = '',
   editor,
 }) => {
   const [
-    open,
     changeOpen,
     stage,
     connectionType,
@@ -96,7 +37,6 @@ export const Integrations: FC<IntegrationProps> = ({
     back,
     existingIntegration,
   ] = useConnectionStore((s) => [
-    s.open,
     s.changeOpen,
     s.stage,
     s.connectionType,
@@ -116,7 +56,7 @@ export const Integrations: FC<IntegrationProps> = ({
 
   const { queries } = useResourceUsage();
 
-  useCreateIntegration();
+  useCreateIntegration(editor);
   useAnalytics();
   useResetState();
 
@@ -124,7 +64,18 @@ export const Integrations: FC<IntegrationProps> = ({
     <ExecutionContext.Provider value={{ info, onExecute }}>
       <WrapperIntegrationModalDialog
         title="Connect to your data"
-        workspaceId={workspaceId}
+        infoPanel={
+          <UpgradeWarningBlock
+            type="queries"
+            variant="block"
+            workspaceId={workspaceId}
+          />
+        }
+        onRun={() => {
+          if (queries.hasReachedLimit) return;
+
+          queries.incrementUsageWithBackend(workspaceId);
+        }}
         tabStage={stage}
         connectionTabLabel={getConnectionDisplayLabel(connectionType)}
         showTabs={stage !== 'pick-integration'}
