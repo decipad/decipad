@@ -11,6 +11,7 @@ import {
 } from '../../../primitives';
 import { RainbowText } from '../../../styles/card';
 import { WorkspaceHeroHeader } from './WorkspaceHeroHeader.private';
+import { PermissionType } from 'libs/ui/src/types';
 
 type WorkspaceHeroProps = {
   name: string;
@@ -19,7 +20,7 @@ type WorkspaceHeroProps = {
   membersCount: number;
   membersHref?: string;
   creditsHref?: string;
-  permissionType?: string | null;
+  permissionType?: PermissionType | null;
   onCreateNotebook?: () => void;
 
   hasReachedAiLimit: boolean;

@@ -7,11 +7,12 @@ import { Button, SearchBar, HelpMenu } from '../../../shared';
 import { Add, Users } from '../../../icons';
 import { ClientEventsContext } from '@decipad/client-events';
 import { cssVar } from '../../../primitives';
+import { PermissionType } from 'libs/ui/src/types';
 
 type WorkspaceHeroHeaderProps = {
   membersHref?: string;
   onCreateNotebook?: () => void;
-  permissionType?: string | null;
+  permissionType?: PermissionType | null;
 };
 
 export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
