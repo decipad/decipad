@@ -2,6 +2,7 @@ export interface ChartProps {
   readonly table: any[];
   readonly xColumnName: string;
   readonly yColumnName: string;
+  readonly labelColumnName: string;
   readonly colorScheme: string;
   readonly orientation: 'horizontal' | 'vertical';
   readonly barVariant: 'grouped' | 'stacked' | 'stacked100';

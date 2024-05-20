@@ -34,7 +34,12 @@ const circleStyle = (color: string) => css`
   border-radius: 50%;
 `;
 
-export const CustomTooltip = ({ active, payload, label }) => {
+export const CustomTooltip = (opts) => {
+  const { active, payload, label, labelColumnName } = opts;
+  if (active && payload?.lenght > 0) {
+    console.log(opts);
+  }
+  const cuteLabel = payload.find((item) => item.name === labelColumnName);
   if (active && payload && payload.length) {
     const valueStyle = [p14Bold, { marginLeft: 50 }];
     return (
@@ -58,7 +63,7 @@ export const CustomTooltip = ({ active, payload, label }) => {
             );
           })}
         <MenuSeparator />
-        <div css={p24Medium}>{label}</div>
+        <div css={p24Medium}>{cuteLabel?.value || label}</div>
       </div>
     );
   }

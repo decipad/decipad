@@ -17,7 +17,11 @@ import {
   YAxis,
 } from 'recharts';
 import { CustomTooltip, Legend } from '../Components';
-import { domainPadded, formatNumbersForCharts } from '../helpers';
+import {
+  defaultChartMargins,
+  domainPadded,
+  formatNumbersForCharts,
+} from '../helpers';
 import { ChartProps } from './types';
 
 const renderLegend = (value: string) => {
@@ -58,7 +62,11 @@ export const BarChart = ({
     : scheme.light_mode_colors;
   return (
     <ResponsiveContainer width={'100%'} height={300}>
-      <ReBarChart data={table} margin={{ left: -20 }} layout={orientation}>
+      <ReBarChart
+        data={table}
+        margin={defaultChartMargins}
+        layout={orientation}
+      >
         {grid && (
           <CartesianGrid
             stroke={cssVar('borderSubdued')}

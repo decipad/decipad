@@ -17,7 +17,11 @@ import {
   YAxis,
 } from 'recharts';
 import { CustomTooltip, Legend } from '../Components';
-import { domainPadded, formatNumbersForCharts } from '../helpers';
+import {
+  defaultChartMargins,
+  domainPadded,
+  formatNumbersForCharts,
+} from '../helpers';
 import { ChartProps } from './types';
 
 const renderLegend = (value: string) => {
@@ -47,7 +51,7 @@ export const AreaChart = ({
       <ReAreaChart
         stackOffset={stackOffset}
         data={table}
-        margin={{ left: -20 }}
+        margin={defaultChartMargins}
         layout={orientation}
       >
         <defs>

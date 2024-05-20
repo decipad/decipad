@@ -18,7 +18,11 @@ import {
   YAxis,
 } from 'recharts';
 import { CustomTooltip, Legend } from '../Components';
-import { domainPadded, formatNumbersForCharts } from '../helpers';
+import {
+  defaultChartMargins,
+  domainPadded,
+  formatNumbersForCharts,
+} from '../helpers';
 import { ChartProps } from './types';
 
 const renderLegend = (value: string) => {
@@ -42,7 +46,11 @@ export const LineChart = ({
     : scheme.light_mode_colors;
   return (
     <ResponsiveContainer width={'100%'} height={300}>
-      <ComposedChart data={table} margin={{ left: -20 }} layout={orientation}>
+      <ComposedChart
+        data={table}
+        margin={defaultChartMargins}
+        layout={orientation}
+      >
         <defs>
           <linearGradient id="colorGradient" x1="0" y1="0" x2="0" y2="1">
             <stop

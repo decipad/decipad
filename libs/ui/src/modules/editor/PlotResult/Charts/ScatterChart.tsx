@@ -8,40 +8,44 @@ import {
 } from 'libs/ui/src/primitives';
 import {
   CartesianGrid,
-  ComposedChart,
-  Legend as ReLegend,
+  ScatterChart as ReScatterChart,
   ResponsiveContainer,
   Scatter,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
-import { CustomTooltip, Legend } from '../Components';
-import { domainPadded, formatNumbersForCharts } from '../helpers';
+import { CustomTooltip } from '../Components';
+import {
+  defaultChartMargins,
+  domainPadded,
+  formatNumbersForCharts,
+} from '../helpers';
 import { ChartProps } from './types';
-
-const renderLegend = (value: string) => {
-  return <Legend value={value} />;
-};
 
 export const ScatterChart = ({
   table,
   xColumnName,
   yColumnName,
-  otherColumnNames,
   orientation,
   colorScheme,
   grid,
   startFromZero,
+  labelColumnName,
 }: ChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
+  console.log('Table Data:', table);
+  console.log('xColumnName:', xColumnName);
+  console.log('yColumnName:', yColumnName);
+  console.log('Orientation:', orientation);
+  console.log('Is Dark Theme:', isDarkTheme);
   return (
     <ResponsiveContainer width={'100%'} height={300}>
-      <ComposedChart data={table} margin={{ left: -20 }} layout={orientation}>
+      <ReScatterChart margin={defaultChartMargins} layout={orientation}>
         {grid && (
           <CartesianGrid
             stroke={cssVar('borderSubdued')}
@@ -57,27 +61,12 @@ export const ScatterChart = ({
             strokeDasharray: '4 4',
           }}
         />
-        <Scatter
-          name={yColumnName}
-          dataKey={yColumnName}
-          fill={colors[0].hex}
-        />
-        {otherColumnNames?.map((columnName, i) => {
-          const currentColor = colors[(i + 1) % colors.length].hex;
-          return (
-            <Scatter
-              key={`${columnName}-${i}`}
-              name={columnName}
-              dataKey={columnName}
-              fill={currentColor}
-            />
-          );
-        })}
         {orientation === 'horizontal' ? (
           <>
             <XAxis
               style={p10Bold}
               dataKey={xColumnName}
+              name={'xColumnName'}
               type={'number'}
               tickFormatter={formatNumbersForCharts}
               domain={
@@ -89,6 +78,8 @@ export const ScatterChart = ({
             <YAxis
               style={p10Bold}
               type={'number'}
+              dataKey={yColumnName}
+              name={'yColumnName'}
               tickFormatter={formatNumbersForCharts}
               domain={
                 startFromZero
@@ -99,19 +90,10 @@ export const ScatterChart = ({
           </>
         ) : (
           <>
-            <XAxis
-              style={p10Bold}
-              type={'number'}
-              domain={
-                startFromZero
-                  ? [0, 'auto']
-                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
-              }
-              tickFormatter={formatNumbersForCharts}
-            />
             <YAxis
               style={p10Bold}
               dataKey={xColumnName}
+              name={'xColumnName'}
               type={'number'}
               tickFormatter={formatNumbersForCharts}
               domain={
@@ -120,18 +102,22 @@ export const ScatterChart = ({
                   : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
               }
             />
+            <XAxis
+              style={p10Bold}
+              type={'number'}
+              dataKey={yColumnName}
+              name={'yColumnName'}
+              domain={
+                startFromZero
+                  ? [0, 'auto']
+                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
+              }
+              tickFormatter={formatNumbersForCharts}
+            />
           </>
         )}
-
-        {otherColumnNames && otherColumnNames.length > 0 && (
-          <ReLegend
-            wrapperStyle={{ left: 50 }}
-            align="left"
-            iconSize={10}
-            formatter={renderLegend}
-          />
-        )}
-      </ComposedChart>
+        <Scatter name={`scatter`} data={table} fill={colors[0].hex} />
+      </ReScatterChart>
     </ResponsiveContainer>
   );
 };

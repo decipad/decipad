@@ -15,3 +15,10 @@ export const formatNumbersForCharts = (value: number) => {
   }
   return value.toString();
 };
+
+export const defaultChartMargins = {
+  top: 10,
+  right: 10,
+  bottom: -10,
+  left: -20,
+};

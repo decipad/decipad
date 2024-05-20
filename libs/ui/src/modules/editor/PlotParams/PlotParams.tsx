@@ -59,7 +59,7 @@ export const markTypeIcons: Record<MarkType, ReactNode> = {
   area: <AreaChart />,
 };
 
-export const shapes = ['point', 'circle', 'square', 'tick'];
+export const scatterCharts = ['point', 'circle', 'square', 'tick'];
 
 function sortArrayWithNoneFirst(arr: string[]) {
   arr.sort();
@@ -409,7 +409,7 @@ export const PlotParams = ({
           }
         >
           {markTypes.map((mark) => {
-            const type = shapes.includes(mark) ? 'point' : mark;
+            const type = scatterCharts.includes(mark) ? 'point' : mark;
 
             return (
               <MenuItem
@@ -623,7 +623,7 @@ export const PlotParams = ({
             </MenuList>
           </>
         )}
-        {shapes.includes(markType) && (
+        {scatterCharts.includes(markType) && (
           <>
             <MenuList
               key="scatterlabel"
@@ -641,8 +641,8 @@ export const PlotParams = ({
               {columnNameOptions.map((columnNameOption) => (
                 <MenuItem
                   key={columnNameOption}
-                  onSelect={() => setXColumnName(columnNameOption)}
-                  data-testid={`chart__settings__label__${columnNameOption}`}
+                  onSelect={() => setLabelColumnName(columnNameOption)}
+                  data-testid={`chart__settings__scatter_label__${columnNameOption}`}
                 >
                   <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
                 </MenuItem>
@@ -688,42 +688,11 @@ export const PlotParams = ({
                 </MenuItem>
               ))}
             </MenuList>
-
-            <MenuList
-              key="addvalue"
-              open={open === 'addvalue'}
-              onChangeOpen={onChangeOpen('addvalue')}
-              itemTrigger={
-                <TriggerMenuItem icon={<List />}>More Values</TriggerMenuItem>
-              }
-            >
-              {sortArrayWithNoneFirst(
-                columnNameOptions.filter(
-                  (columnNameOption) => columnNameOption !== yColumnName
-                )
-              ).map((columnNameOption) => (
-                <MenuItem
-                  key={columnNameOption}
-                  icon={
-                    <Checkbox
-                      checked={otherColumnNames.includes(columnNameOption)}
-                    />
-                  }
-                  onSelect={(e) => {
-                    e.preventDefault();
-                    onToggleValue(columnNameOption);
-                  }}
-                  data-testid={`chart__settings__set_by__${columnNameOption}`}
-                >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                </MenuItem>
-              ))}
-            </MenuList>
           </>
         )}
 
         <Divider />
-        {shapes.includes(markType) && (
+        {scatterCharts.includes(markType) && (
           <>
             <MenuList
               key="shape"
@@ -735,7 +704,7 @@ export const PlotParams = ({
                 </TriggerMenuItem>
               }
             >
-              {shapes.map((s) => {
+              {scatterCharts.map((s) => {
                 return (
                   <MenuItem
                     key={s}

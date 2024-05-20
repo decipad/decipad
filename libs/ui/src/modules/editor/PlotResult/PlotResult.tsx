@@ -51,6 +51,7 @@ export const PlotResult = ({
     xColumnName,
     yColumnName,
     y2ColumnName,
+    labelColumnName,
     orientation,
     grid,
     startFromZero,
@@ -119,11 +120,10 @@ export const PlotResult = ({
           xColumnName={xColumnName}
           yColumnName={yColumnName}
           orientation={orientation}
-          otherColumnNames={otherColumnNames}
           colorScheme={colorScheme}
           grid={grid}
           startFromZero={startFromZero}
-          lineVariant={lineVariant}
+          labelColumnName={labelColumnName}
         />
       );
       break;
