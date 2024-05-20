@@ -338,6 +338,7 @@ const Workspace: FC = () => {
                     onCreateNotebook={handleCreateNotebook}
                     membersHref={currentWorkspaceRoute.members({}).$}
                     creditsHref={currentWorkspaceRoute.addcredits({}).$}
+                    currentPermissionType={currentWorkspace.myPermissionType}
                   />
                   <Frame
                     Heading="h1"

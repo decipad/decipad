@@ -21,6 +21,7 @@ type WorkspaceHeroProps = {
   membersCount: number;
   membersHref?: string;
   creditsHref?: string;
+  currentPermissionType: string;
   onCreateNotebook?: () => void;
 };
 
@@ -33,6 +34,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   membersHref,
   creditsHref,
   onCreateNotebook,
+  currentPermissionType,
 }) => {
   const plan = isPremium ? <span css={RainbowText}>{planName}</span> : planName;
   const members = <MembersCounter number={membersCount} />;
@@ -71,6 +73,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
       <WorkspaceHeroHeader
         membersHref={membersHref}
         onCreateNotebook={onCreateNotebook}
+        currentPermissionType={currentPermissionType}
       />
       <DeciLogo children={<Deci />} />
       <div data-testid="workspace-hero-title">

@@ -11,13 +11,16 @@ import { cssVar } from '../../../primitives';
 type WorkspaceHeroHeaderProps = {
   membersHref?: string;
   onCreateNotebook?: () => void;
+  currentPermissionType: string;
 };
 
 export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
   membersHref,
   onCreateNotebook,
+  currentPermissionType,
 }) => {
   const { status: sessionStatus } = useSession();
+
   const canUseDom = useCanUseDom();
   const clientEvent = useContext(ClientEventsContext);
   return (
@@ -36,26 +39,28 @@ export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
             />
           </div>
         )}
-        <Button
-          href={membersHref}
-          type="tertiaryAlt"
-          onClick={() => {
-            clientEvent({
-              segmentEvent: {
-                type: 'action',
-                action: 'Invite Team Button Clicked',
-                props: {
-                  analytics_source: 'frontend',
+        {currentPermissionType === 'ADMIN' && (
+          <Button
+            href={membersHref}
+            type="tertiaryAlt"
+            onClick={() => {
+              clientEvent({
+                segmentEvent: {
+                  type: 'action',
+                  action: 'Invite Team Button Clicked',
+                  props: {
+                    analytics_source: 'frontend',
+                  },
                 },
-              },
-            });
-          }}
-        >
-          <TextWithIcon>
-            <Users />
-            <span>Invite team</span>
-          </TextWithIcon>
-        </Button>
+              });
+            }}
+          >
+            <TextWithIcon>
+              <Users />
+              <span>Invite team</span>
+            </TextWithIcon>
+          </Button>
+        )}
 
         <Button
           type="primaryBrand"
