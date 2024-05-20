@@ -1,7 +1,10 @@
 import type { BehaviorSubject } from 'rxjs';
-import type { AST, Result, SerializedType } from '@decipad/language-interfaces';
-// eslint-disable-next-line no-restricted-imports
-import type { Parser } from '@decipad/language';
+import type {
+  AST,
+  Result,
+  SerializedType,
+  Parser,
+} from '@decipad/language-interfaces';
 import type { AnyMapping } from '@decipad/utils';
 
 export type IdentifiedBlock = {

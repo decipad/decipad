@@ -1,8 +1,7 @@
 import { empty } from '@decipad/generator-utils';
 import type { PromiseOrType } from '@decipad/utils';
-import type { Result } from '@decipad/language-interfaces';
+import type { Dimension, Result } from '@decipad/language-interfaces';
 import { materializeOneResult } from './materializeOneResult';
-import type { Dimension } from '../Dimension';
 import type { MinimalTensor } from '../Value/MinimalTensor';
 import { isLowLevelMinimalTensor } from './isLowLevelMinimalTensor';
 import { getDimensionLength } from './getDimensionLength';

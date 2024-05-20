@@ -1,8 +1,6 @@
 /* eslint-disable no-underscore-dangle */
-
-import type { Result, Value } from '@decipad/language-interfaces';
+import type { Result, Value, Dimension } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
-import type { Dimension } from '../Dimension';
 import { UnknownValue } from './Unknown';
 import { implementColumnLike } from '../utils/implementColumnLike';
 

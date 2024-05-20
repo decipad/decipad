@@ -1,28 +1,26 @@
 /* eslint-disable no-underscore-dangle */
-import type { Dimension } from '../Dimension';
-import { getResultGenerator } from '../utils/getResultGenerator';
-import type { ColumnLikeValue } from './ColumnLike';
 import {
   count,
   firstOrUndefined,
   fromGeneratorPromise,
   map,
 } from '@decipad/generator-utils';
+import type { Dimension, Result, Value } from '@decipad/language-interfaces';
+import { getResultGenerator } from '../utils/getResultGenerator';
 import { lowLevelGet } from './lowLevelGet';
 import { typedResultToValue } from '../utils/typedResultToValue';
 import type { Type } from '../Type/Type';
-import type { Result, Value } from '@decipad/language-interfaces';
 
-export class ColumnGenerator implements ColumnLikeValue {
+export class ColumnGenerator implements Value.ColumnLikeValue {
   private _typedResultToValue: Promise<
     (result: Result.OneResult) => Value.Value
   >;
-  private gen: () => AsyncGenerator<ColumnLikeValue>;
+  private gen: () => AsyncGenerator<Value.ColumnLikeValue>;
   private _dimensions: Dimension[];
 
   constructor(
     type: Type,
-    gen: () => AsyncGenerator<ColumnLikeValue>,
+    gen: () => AsyncGenerator<Value.ColumnLikeValue>,
     dimensions: Dimension[]
   ) {
     this._typedResultToValue = typedResultToValue(type);

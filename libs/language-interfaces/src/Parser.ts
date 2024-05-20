@@ -1,6 +1,5 @@
 import type moo from 'moo';
-import type { AST, SerializedType } from '.';
-import type { Time } from '@decipad/language';
+import type { AST, SerializedType, Time } from '.';
 
 export type BracketError =
   | { type: 'never-opened'; close: moo.Token }

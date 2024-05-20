@@ -1,4 +1,3 @@
-import type { ColumnLikeValue } from './ColumnLike';
 import { isColumnLike } from './ColumnLike';
 import { EmptyColumn } from './EmptyColumn';
 import type { AnyMapping } from '@decipad/utils';
@@ -14,10 +13,10 @@ import type { TableValue } from './TableValue';
 import { GeneratorTable } from './GeneratorTable';
 
 export class Table implements TableValue {
-  columns: ColumnLikeValue[];
+  columns: Value.ColumnLikeValue[];
   columnNames: string[];
 
-  constructor(columns: ColumnLikeValue[], columnNames: string[]) {
+  constructor(columns: Value.ColumnLikeValue[], columnNames: string[]) {
     this.columns = columns;
     this.columnNames = columnNames;
   }
@@ -32,7 +31,7 @@ export class Table implements TableValue {
     );
   }
 
-  static fromMapping(mapping: AnyMapping<ColumnLikeValue>) {
+  static fromMapping(mapping: AnyMapping<Value.ColumnLikeValue>) {
     const [columnNames, columns] = unzip(anyMappingToMap(mapping).entries());
     return new Table(columns, columnNames);
   }
@@ -55,9 +54,9 @@ export class Table implements TableValue {
 
   async mapColumns(
     mapFn: (
-      col: ColumnLikeValue,
+      col: Value.ColumnLikeValue,
       index: number
-    ) => Promise<ColumnLikeValue> | ColumnLikeValue
+    ) => Promise<Value.ColumnLikeValue> | Value.ColumnLikeValue
   ): Promise<Table> {
     return Table.fromNamedColumns(
       await Promise.all(this.columns.map(mapFn)),
@@ -65,7 +64,9 @@ export class Table implements TableValue {
     );
   }
 
-  filterColumns(fn: (colName: string, col: ColumnLikeValue) => boolean): Table {
+  filterColumns(
+    fn: (colName: string, col: Value.ColumnLikeValue) => boolean
+  ): Table {
     const [names, columns] = filterUnzipped(this.columnNames, this.columns, fn);
 
     return Table.fromNamedColumns(columns, names);

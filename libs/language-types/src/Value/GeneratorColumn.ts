@@ -7,9 +7,8 @@ import {
   slice,
   trace,
 } from '@decipad/generator-utils';
-import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
+import { isColumnLike } from './ColumnLike';
 import type { ValueGeneratorFunction } from './ValueGenerator';
-import type { Dimension } from '../Dimension';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 import { lowLevelGet } from './lowLevelGet';
 import type { PromiseOrType } from '@decipad/utils';
@@ -17,9 +16,9 @@ import { getDefined, once } from '@decipad/utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import { lowLowLevelGet } from './lowLowLevelGet';
 import { ColumnBase } from './ColumnBase';
-import type { Result, Value } from '@decipad/language-interfaces';
+import type { Dimension, Result, Value } from '@decipad/language-interfaces';
 
-type TGeneratorColumn = ColumnLikeValue & Value.LowLevelMinimalTensor;
+type TGeneratorColumn = Value.ColumnLikeValue & Value.LowLevelMinimalTensor;
 
 const MAX_GENERATOR_MEMO_ELEMENTS = Infinity;
 

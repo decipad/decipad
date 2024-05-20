@@ -2,18 +2,18 @@ import { first } from '@decipad/generator-utils';
 import { FilteredColumn as FilteredColumnBase } from '@decipad/column';
 import { once } from '@decipad/utils';
 import type { Result, Value } from '@decipad/language-interfaces';
-import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
+import { isColumnLike } from './ColumnLike';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 import { getLabelIndex } from '../Dimension/getLabelIndex';
 import { lowLevelGet } from './lowLevelGet';
 
 export class FilteredColumn
   extends FilteredColumnBase<Value.Value>
-  implements ColumnLikeValue
+  implements Value.ColumnLikeValue
 {
-  private sourceColumn2: ColumnLikeValue;
+  private sourceColumn2: Value.ColumnLikeValue;
 
-  constructor(column: ColumnLikeValue, map: boolean[]) {
+  constructor(column: Value.ColumnLikeValue, map: boolean[]) {
     super(column, map);
     this.sourceColumn2 = column;
   }
@@ -41,7 +41,7 @@ export class FilteredColumn
   }
 
   static fromColumnValueAndMap(
-    column: ColumnLikeValue,
+    column: Value.ColumnLikeValue,
     map: boolean[]
   ): FilteredColumn {
     return new FilteredColumn(column, map);

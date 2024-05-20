@@ -1,8 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 import { from } from '@decipad/generator-utils';
-import type { Result, Value } from '@decipad/language-interfaces';
-import type { Dimension } from '../Dimension';
-import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
+import type { Dimension, Result, Value } from '@decipad/language-interfaces';
+import { isColumnLike } from './ColumnLike';
 import { EmptyColumn } from './EmptyColumn';
 import { GeneratorColumn } from './GeneratorColumn';
 import type { ValueGeneratorFunction } from './ValueGenerator';
@@ -42,7 +41,7 @@ export class Column extends ColumnBase {
     values: ReadonlyArray<Value.Value>,
     defaultValue?: Value.Value,
     innerDimensions?: Dimension[]
-  ): ColumnLikeValue {
+  ): Value.ColumnLikeValue {
     if (values.length === 0) {
       if (innerDimensions) {
         // We can create a column with no values
@@ -56,7 +55,7 @@ export class Column extends ColumnBase {
   static fromGenerator(
     gen: ValueGeneratorFunction,
     desc = `Column.fromGenerator(${gen.name})`
-  ): ColumnLikeValue {
+  ): Value.ColumnLikeValue {
     return GeneratorColumn.fromGenerator(gen, desc);
   }
 

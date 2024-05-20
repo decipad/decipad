@@ -1,8 +1,6 @@
-import type { Result, Value } from '@decipad/language-interfaces';
-import type { Dimension } from '../Dimension/Dimension';
-import type { ColumnLikeValue } from './ColumnLike';
+import type { Result, Value, Dimension } from '@decipad/language-interfaces';
 
-export abstract class ColumnBase implements ColumnLikeValue {
+export abstract class ColumnBase implements Value.ColumnLikeValue {
   private dimensionsCache: undefined | Dimension[];
   private dataCache: undefined | Promise<Result.OneResult>;
   private rowCountCache: undefined | number;

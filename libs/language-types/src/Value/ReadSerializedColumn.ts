@@ -10,12 +10,11 @@ import {
 } from '@decipad/generator-utils';
 import type { PromiseOrType } from '@decipad/utils';
 import type {
+  Dimension,
   Result,
   SerializedType,
   Value,
 } from '@decipad/language-interfaces';
-import type { Dimension } from '../Dimension';
-import type { ColumnLikeValue } from './ColumnLike';
 import { typedResultToValue } from '../utils/typedResultToValue';
 import { deserializeType } from '../Type';
 import { lowLevelGet } from './lowLevelGet';
@@ -26,7 +25,7 @@ export type ReadSerializedColumnDecoder<
 > = (buffer: DataView, offset: number) => PromiseOrType<[T, number]>; // returns the decoded value and the next offset
 
 export class ReadSerializedColumn<T extends Result.OneResult>
-  implements ColumnLikeValue
+  implements Value.ColumnLikeValue
 {
   private typedResultToValue: Promise<
     (result: Result.OneResult) => Value.Value

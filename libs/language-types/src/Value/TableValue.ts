@@ -1,9 +1,8 @@
 import type { Value } from '@decipad/language-interfaces';
-import type { ColumnLikeValue } from './ColumnLike';
 
 export interface TableValue extends Value.Value {
-  columns: ColumnLikeValue[];
+  columns: Value.ColumnLikeValue[];
   columnNames: string[];
   tableRowCount(): Promise<number | undefined>;
-  getColumn(name: string): ColumnLikeValue;
+  getColumn(name: string): Value.ColumnLikeValue;
 }

@@ -1,6 +1,5 @@
 import { getDefined } from '@decipad/utils';
 import type { Result, Value } from '@decipad/language-interfaces';
-import type { ColumnLikeValue } from './ColumnLike';
 import { values } from '../utils/values';
 import { isLowLevelMinimalTensor } from '../utils/isLowLevelMinimalTensor';
 import { getDimensionLength } from '../utils/getDimensionLength';
@@ -22,7 +21,7 @@ class LazyAtIndex implements TLazyAtIndex {
   index: number;
   innerHC: Value.ColumnLikeValue;
 
-  constructor(innerHC: ColumnLikeValue, index: number) {
+  constructor(innerHC: Value.ColumnLikeValue, index: number) {
     this.innerHC = innerHC;
     this.index = index;
   }
@@ -71,11 +70,11 @@ class LazyAtIndex implements TLazyAtIndex {
 }
 
 export const createLazyAtIndex = async (
-  innerHC: ColumnLikeValue,
+  innerHC: Value.ColumnLikeValue,
   index: number
-): Promise<ColumnLikeValue> => {
+): Promise<Value.ColumnLikeValue> => {
   const { dimensionLength } = (await innerHC.dimensions())[0];
-  if (index < 0 || index >= dimensionLength) {
+  if (index < 0 || index >= (await getDimensionLength(dimensionLength))) {
     throw new Error(`panic: index ${index} out of bounds`);
   }
   return new LazyAtIndex(innerHC, index);

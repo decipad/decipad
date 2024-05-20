@@ -2,7 +2,7 @@ import { first } from '@decipad/generator-utils';
 import { MappedColumn as MappedColumnBase } from '@decipad/column';
 import { once } from '@decipad/utils';
 import type { Result, Value } from '@decipad/language-interfaces';
-import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
+import { isColumnLike } from './ColumnLike';
 import { Column } from './Column';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 import { getLabelIndex } from '../Dimension/getLabelIndex';
@@ -11,11 +11,11 @@ import { lowLevelGet } from './lowLevelGet';
 
 export class MappedColumn
   extends MappedColumnBase<Value.Value>
-  implements ColumnLikeValue
+  implements Value.ColumnLikeValue
 {
-  private sourceColumn: ColumnLikeValue;
+  private sourceColumn: Value.ColumnLikeValue;
 
-  constructor(source: ColumnLikeValue, map: number[]) {
+  constructor(source: Value.ColumnLikeValue, map: number[]) {
     super(source, map);
     this.sourceColumn = source;
   }
@@ -37,7 +37,7 @@ export class MappedColumn
   }
 
   static fromColumnValueAndMap(
-    column: ColumnLikeValue,
+    column: Value.ColumnLikeValue,
     map: number[]
   ): MappedColumn {
     return new MappedColumn(

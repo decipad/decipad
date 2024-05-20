@@ -10,12 +10,12 @@ import {
   trace,
 } from '@decipad/generator-utils';
 import type {
+  Dimension,
   Result,
   SerializedType,
   Value,
 } from '@decipad/language-interfaces';
-import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
-import type { Dimension } from '../Dimension';
+import { isColumnLike } from './ColumnLike';
 import { lowLevelGet } from './lowLevelGet';
 import type { PromiseOrType } from '@decipad/utils';
 import { getDefined, once } from '@decipad/utils';
@@ -24,7 +24,7 @@ import { buildResult } from '../utils/buildResult';
 import { lowLowLevelGet } from './lowLowLevelGet';
 import { ColumnBase } from './ColumnBase';
 
-type TLeanColumn = ColumnLikeValue & Value.LowLevelMinimalTensor;
+type TLeanColumn = Value.ColumnLikeValue & Value.LowLevelMinimalTensor;
 
 const MAX_GENERATOR_MEMO_ELEMENTS = Infinity;
 

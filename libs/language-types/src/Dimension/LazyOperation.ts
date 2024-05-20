@@ -1,4 +1,5 @@
 /* eslint-disable no-underscore-dangle */
+import type { Dimension, Value } from '@decipad/language-interfaces';
 import { getDefined, zip } from '@decipad/utils';
 import type { MinimalTensor } from '../Value';
 import { isColumnLike } from '../Value';
@@ -6,10 +7,8 @@ import type { Type } from '../Type';
 import { implementColumnLike } from '../utils/implementColumnLike';
 import type { DimensionId, HypercubeArg, OperationFunction } from './types';
 import { uniqDimensions } from './uniqDimensions';
-import type { Dimension } from './Dimension';
 import type { ContextUtils } from '../ContextUtils';
 import { getHypercubeArg } from './getHypercubeArg';
-import type { Value } from '@decipad/language-interfaces';
 
 type TLazyOperation = MinimalTensor;
 

@@ -1,6 +1,5 @@
 import type { Type } from '../Type';
 import { Table, isTableValue } from './Table';
-import type { ColumnLikeValue } from './ColumnLike';
 import zip from 'lodash.zip';
 import unzip from 'lodash.unzip';
 import { produce } from '@decipad/utils';
@@ -15,7 +14,7 @@ const sortTableByType = (table: TableValue, type: Type): Table => {
   );
   const [columnNames, columnValues] = unzip(sorted);
   return Table.fromNamedColumns(
-    columnValues as ColumnLikeValue[],
+    columnValues as Value.ColumnLikeValue[],
     columnNames as string[]
   );
 };
@@ -39,14 +38,14 @@ export const sortValue = <V extends Value.Value>(
   const tableValue = sortTableByType(value, type);
 
   const namesAndTypes: Array<
-    [string | undefined, Type | undefined, ColumnLikeValue | undefined]
+    [string | undefined, Type | undefined, Value.ColumnLikeValue | undefined]
   > = zip(columnNames, columnTypes).map(([name, type]) => {
     const index = name != null ? tableValue.columnNames.indexOf(name) : -1;
     return [name, type, tableValue.columns[index]];
   });
 
   const sorted: Array<
-    [string | undefined, Type | undefined, ColumnLikeValue | undefined]
+    [string | undefined, Type | undefined, Value.ColumnLikeValue | undefined]
   > = namesAndTypes.sort(
     ([, type1], [, type2]) =>
       (type1?.atParentIndex ?? 0) - (type2?.atParentIndex ?? 0)
@@ -62,7 +61,7 @@ export const sortValue = <V extends Value.Value>(
   return [
     columnType,
     Table.fromNamedColumns(
-      columns as ColumnLikeValue[],
+      columns as Value.ColumnLikeValue[],
       newColumnNames as string[]
     ) as unknown as V,
   ];
