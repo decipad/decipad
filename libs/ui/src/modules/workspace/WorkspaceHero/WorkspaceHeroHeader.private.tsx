@@ -11,7 +11,7 @@ import { cssVar } from '../../../primitives';
 type WorkspaceHeroHeaderProps = {
   membersHref?: string;
   onCreateNotebook?: () => void;
-  currentPermissionType: string;
+  currentPermissionType?: string | null;
 };
 
 export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({

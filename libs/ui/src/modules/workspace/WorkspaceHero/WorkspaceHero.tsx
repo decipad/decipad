@@ -19,7 +19,7 @@ type WorkspaceHeroProps = {
   membersCount: number;
   membersHref?: string;
   creditsHref?: string;
-  currentPermissionType: string;
+  currentPermissionType?: string | null;
   onCreateNotebook?: () => void;
 
   hasReachedAiLimit: boolean;
