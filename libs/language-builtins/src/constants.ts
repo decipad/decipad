@@ -4,11 +4,12 @@ import type { Type } from '@decipad/language-types';
 import { Value, buildType as t } from '@decipad/language-types';
 import { N } from '@decipad/number';
 import { once } from '@decipad/utils';
+import type { Value as ValueTypes } from '@decipad/language-interfaces';
 
 export interface Constant {
   name: string;
   type: Type;
-  value: Value.Value;
+  value: ValueTypes.Value;
 }
 
 const builtinConstants = once((): Record<string, Constant> => {

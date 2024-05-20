@@ -1,12 +1,12 @@
 // eslint-disable-next-line no-restricted-imports
 import {
-  type Result,
   type Type,
   type Value,
   buildType,
   serializeType,
 } from '@decipad/language-types';
 import { getDefined } from '@decipad/utils';
+import type { Result } from '@decipad/language-interfaces';
 import { type BuiltinContextUtils } from '../../types';
 
 export const maybeAggregateColumn = async (
