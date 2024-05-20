@@ -7,8 +7,8 @@ import { Download } from '../../../icons';
 import { mobileQuery } from '../../../primitives';
 import { TextAndIconButton } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
-import { AreaChart, BarChart, LineChart } from './Charts';
-import {} from './Charts/BarChart';
+import { AreaChart, BarChart, LineChart, ScatterChart } from './Charts';
+
 import { PlotResultProps } from './PlotResult.types';
 import { serializeVisualisationSpec } from './serializeVisualisationSpec';
 import { usePlotTheme } from './usePlotTheme';
@@ -61,7 +61,6 @@ export const PlotResult = ({
 
   let chart;
 
-  console.log(markType, lineVariant);
   switch (markType) {
     case 'line':
       if (lineVariant === 'area') {
@@ -109,6 +108,24 @@ export const PlotResult = ({
         );
       }
 
+      break;
+    case 'point':
+    case 'circle':
+    case 'tick':
+    case 'square':
+      chart = (
+        <ScatterChart
+          table={data.table}
+          xColumnName={xColumnName}
+          yColumnName={yColumnName}
+          orientation={orientation}
+          otherColumnNames={otherColumnNames}
+          colorScheme={colorScheme}
+          grid={grid}
+          startFromZero={startFromZero}
+          lineVariant={lineVariant}
+        />
+      );
       break;
     case 'area':
       chart = (
