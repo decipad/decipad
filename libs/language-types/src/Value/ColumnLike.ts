@@ -1,11 +1,9 @@
 import type { ColumnLike } from '@decipad/column';
-import type { Value } from './Value';
-import type { OneResult } from '../Result';
-import type { Dimension } from '../Dimension';
+import type { Value, Result, Dimension } from '@decipad/language-interfaces';
 
-export interface ColumnLikeValue extends Value, ColumnLike<Value> {
-  getData(): Promise<OneResult>;
-  lowLevelGet(...keys: number[]): Promise<Value>;
+export interface ColumnLikeValue extends Value.Value, ColumnLike<Value.Value> {
+  getData(): Promise<Result.OneResult>;
+  lowLevelGet(...keys: number[]): Promise<Value.Value>;
 
   /** Useful when filtering or sorting.
    * By default the identity function is used and no index changes are assumed to exist */
@@ -20,7 +18,7 @@ export const isColumnLike = (thing: any): thing is ColumnLikeValue => {
 };
 
 export const getColumnLike = (
-  thing: Value | undefined,
+  thing: Value.Value | undefined,
   message = 'panic: expected column-like value'
 ): ColumnLikeValue => {
   if (!isColumnLike(thing)) {

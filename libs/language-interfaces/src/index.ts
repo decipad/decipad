@@ -19,4 +19,4 @@ export {
 } from '@decipad/language-units';
 export * from './InferError';
 export * from './Unknown';
-export * as Dimension from './Dimension';
+export * from './Dimension';
