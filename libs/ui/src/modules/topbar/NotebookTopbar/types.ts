@@ -25,7 +25,6 @@ export interface TopbarActions {
   readonly onBack: () => void;
   readonly onGalleryClick: () => void;
   readonly onToggleSidebar: () => void;
-  readonly onToggleIntegrations: () => void;
   readonly onTryDecipadClick: () => void;
   readonly onClaimNotebook: () => void;
   readonly onDuplicateNotebook: () => void;
@@ -33,7 +32,6 @@ export interface TopbarActions {
 
   // info
   readonly isSidebarOpen: boolean;
-  readonly isIntegrationsOpen: boolean;
 }
 
 export type TopbarGenericProps = {

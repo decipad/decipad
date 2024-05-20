@@ -215,7 +215,6 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           });
         },
         onToggleSidebar: () => sidebarData.toggleSidebar('default-sidebar'),
-        onToggleIntegrations: () => sidebarData.toggleSidebar('integrations'),
         onTryDecipadClick: () => {
           clientEvent({
             segmentEvent: {
@@ -240,7 +239,6 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
         },
 
         isSidebarOpen: sidebarData.component !== 'closed',
-        isIntegrationsOpen: sidebarData.component === 'integrations',
       }}
       authors={{
         adminName: data?.access.users.find((u) => u.permission === 'ADMIN')
