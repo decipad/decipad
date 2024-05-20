@@ -58,6 +58,7 @@
       "@decipad/client-env": ["libs/client-env/src/index.ts"],
       "@decipad/column": ["libs/column/src/index.ts"],
       "@decipad/computer": ["libs/computer/src/index.ts"],
+      "@decipad/computer-interfaces": ["libs/computer-interfaces/src/index.ts"],
       "@decipad/discord-customerservice-lambda": [
         "libs/discord-customerservice-lambda/src/index.ts"
       ],

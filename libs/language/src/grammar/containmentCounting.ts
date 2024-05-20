@@ -19,11 +19,6 @@ const closersToTypes: Record<string, ParenType> = {
   'else keyword': 'PartialIf',
 };
 
-export type BracketError =
-  | { type: 'never-opened'; close: moo.Token }
-  | { type: 'mismatched-brackets'; open: moo.Token; close: moo.Token }
-  | { type: 'never-closed'; open: moo.Token };
-
 /**
  * Keeps track of open ([{}])
  * Helps implement https://xkcd.com/859/

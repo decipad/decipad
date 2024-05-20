@@ -1,4 +1,6 @@
+export * from './Autocomplete';
 export * as AST from './AST';
+export * as Parser from './Parser';
 export * as Result from './Result';
 export * as Value from './Value';
 export * from './SerializedType';

@@ -2,7 +2,7 @@
 
 // eslint-disable-next-line no-restricted-imports
 import { operators } from '@decipad/language-builtins';
-import type { Result, SerializedType } from '@decipad/language-interfaces';
+import type { AutocompleteName, Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { serializeType, buildType as t } from '@decipad/language-types';
 
@@ -60,20 +60,6 @@ export { materializeResult } from './utils/materializeResult';
 export * from './simpleValues';
 
 export type ExternalDataMap = ReadonlyMap<string, Result.Result>;
-
-export interface AutocompleteName {
-  kind: 'function' | 'variable' | 'column';
-  syntax?: string;
-  example?: string;
-  formulaGroup?: string;
-  type: SerializedType;
-  name: string;
-  inTable?: string;
-  explanation?: string;
-  blockId?: string;
-  columnId?: string;
-  isLocal?: boolean;
-}
 
 let cachedBuiltins: AutocompleteName[] | null = null;
 /* Always returns the same array. It's a function, so as to avoid an import cycle */

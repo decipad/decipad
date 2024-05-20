@@ -14,10 +14,11 @@ import type {
   SerializedType,
   SerializedTypes,
   Unit,
+  AutocompleteName,
 } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import type { AutocompleteName, ExternalDataMap } from '@decipad/language';
+import type { ExternalDataMap } from '@decipad/language';
 // eslint-disable-next-line no-restricted-imports
 import {
   getOfType,
