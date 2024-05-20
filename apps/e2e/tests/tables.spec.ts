@@ -843,7 +843,7 @@ test('table categories', async ({ testUser }) => {
   // check new table with categories was added
   await page.reload();
   await notebook.waitForEditorToLoad();
-  await testUser.aiAssistant.closePannel();
+  await testUser.notebook.closeSidebar();
 
   // check both tables still have categories
   for (const option of dropdownOptions) {
