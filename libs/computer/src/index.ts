@@ -54,6 +54,7 @@ export {
   walkAst,
   walkAstAsync,
   isResultGenerator,
+  hydrateType,
   type AutocompleteName,
   type BracketError,
   type Constant,

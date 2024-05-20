@@ -61,6 +61,7 @@ export {
   walkAst,
   walkAstAsync,
   hydrateResult,
+  hydrateType,
   CurrencyUnits,
   type AutocompleteName,
   type BlockDependents,
