@@ -1,6 +1,5 @@
 import { Workspace } from '@decipad/graphql-client';
 import { useResourceUsage } from '@decipad/react-contexts';
-import { getDefined } from '@decipad/utils';
 import { useCallback, useEffect } from 'react';
 
 type WorkspaceWithSubscriptionAndResource = Pick<
@@ -24,14 +23,14 @@ export const useInitializeResourceUsage = (
         return;
       }
 
-      const queryLimit = getDefined(_workspace.workspaceSubscription.queries);
+      const queryLimit = _workspace.workspaceSubscription.queries;
       const queryUsage =
         _workspace.resourceUsages?.find((r) => r?.resourceType === 'queries')
           ?.consumption ?? 0;
 
       queries.updateUsage({ usage: queryUsage, quotaLimit: queryLimit });
 
-      const aiLimit = getDefined(_workspace.workspaceSubscription.credits);
+      const aiLimit = _workspace.workspaceSubscription.credits;
       const aiUsage =
         _workspace.resourceUsages?.find((r) => r?.resourceType === 'openai')
           ?.consumption ?? 0;
