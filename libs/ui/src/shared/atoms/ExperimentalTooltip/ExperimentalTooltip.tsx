@@ -101,13 +101,14 @@ export const ExperimentalTooltip: React.FC<ExperimentalTooltipProps> = (
         {open ? (
           <Styled.Form
             onSubmit={handleSubmit}
+            onClick={(e) => e.stopPropagation()}
             ref={formRef as unknown as RefObject<HTMLFormElement>}
           >
             <Styled.Textarea
               ref={textareaRef}
               onKeyDown={handleEnterKey}
               onClick={(e) => e.stopPropagation()}
-              // this is needed to prevent a very odd bug
+              // this is needed to prevent a very odd
               onMouseMove={(e) => {
                 e.stopPropagation();
                 textareaRef.current?.focus();
@@ -120,6 +121,7 @@ export const ExperimentalTooltip: React.FC<ExperimentalTooltipProps> = (
               autoFocus
               onChange={(event) => setFeedback(event.target.value)}
             />
+
             <Button submit disabled={feedback.trim() === ''}>
               Submit
             </Button>
