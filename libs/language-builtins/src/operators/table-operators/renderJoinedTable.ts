@@ -121,7 +121,7 @@ export const joinedTable = async (
   sourceTables: ValueTypes.Value[],
   sourceTableTypes: Type[],
   targetColumnType: Type,
-  condition: Value.ColumnLikeValue
+  condition: ValueTypes.ColumnLikeValue
 ): Promise<Value.TableValue> => {
   validateRenderJoinedTableParams(sourceTables, sourceTableTypes);
 
