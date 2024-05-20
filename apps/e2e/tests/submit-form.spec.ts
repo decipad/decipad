@@ -96,6 +96,8 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
   await notebook.focusOnBody();
   const notebookURL = page.url();
 
+  await randomFreeUser.notebook.closeSidebar();
+
   await test.step('adds submit form to a notebook', async () => {
     await createSliderBelow(page, sliderName, originalSliderValue);
     await notebook.addBlock('submit-form');

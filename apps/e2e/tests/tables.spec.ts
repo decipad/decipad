@@ -574,6 +574,7 @@ test('Paste table from Wikipedia', async ({ randomFreeUser }) => {
     await randomFreeUser.aiAssistant.closePannel();
     await notebook.waitForEditorToLoad();
     await notebook.focusOnBody();
+    await randomFreeUser.notebook.closeSidebar();
 
     await page.keyboard.press(
       os.platform() === 'darwin' ? 'Meta+v' : 'Control+v'

@@ -117,6 +117,7 @@ test('dropdown widget', async ({ randomFreeUser }) => {
     await randomFreeUser.aiAssistant.closePannel();
     await notebook.waitForEditorToLoad();
     await notebook.focusOnBody();
+    await randomFreeUser.notebook.closeSidebar();
     await createDropdownBelow(page, 'Dropdown');
     expect(await page.getByText('Dropdown').count()).toBe(1);
   });
