@@ -45,7 +45,7 @@ interface WrapperIntegrationModalDialogProps {
   readonly onContinue: () => void;
   readonly onRun: () => void;
 
-  readonly setOpen: (open: boolean) => void;
+  readonly onClose: () => void;
 
   readonly isEditing?: boolean;
 
@@ -78,7 +78,7 @@ export const WrapperIntegrationModalDialog: FC<
   showTabs = false,
   tabStage = 'pick-source' as Stages,
   onTabClick = noop,
-  setOpen = noop,
+  onClose,
   onRun,
   isEditing = false,
   children,
@@ -146,11 +146,7 @@ export const WrapperIntegrationModalDialog: FC<
       <div css={titleWrapperStyles}>
         <div css={titleStyles}>{title}</div>
         <div css={iconStyles}>
-          <div
-            role="button"
-            css={closeButtonStyles}
-            onClick={() => setOpen(false)}
-          >
+          <div role="button" css={closeButtonStyles} onClick={onClose}>
             <Close />
           </div>
         </div>

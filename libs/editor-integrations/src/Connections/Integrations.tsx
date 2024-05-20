@@ -5,6 +5,7 @@ import {
   useConnectionStore,
   TExecution,
   useResourceUsage,
+  useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { WrapperIntegrationModalDialog } from '@decipad/ui';
 import type { FC } from 'react';
@@ -28,23 +29,18 @@ export const Integrations: FC<IntegrationProps> = ({
   workspaceId = '',
   editor,
 }) => {
-  const [
-    changeOpen,
-    stage,
-    connectionType,
-    setter,
-    next,
-    back,
-    existingIntegration,
-  ] = useConnectionStore((s) => [
-    s.changeOpen,
-    s.stage,
-    s.connectionType,
-    s.Set,
-    s.next,
-    s.back,
-    s.existingIntegration,
-  ]);
+  const [stage, connectionType, setter, next, back, existingIntegration] =
+    useConnectionStore((s) => [
+      s.stage,
+      s.connectionType,
+      s.Set,
+      s.next,
+      s.back,
+      s.existingIntegration,
+    ]);
+
+  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
+
   const codeStoreReset = useCodeConnectionStore((s) => s.reset);
 
   const [info, onExecute] = useState<TExecution<boolean>>({
@@ -83,7 +79,7 @@ export const Integrations: FC<IntegrationProps> = ({
         onBack={back}
         onReset={codeStoreReset}
         onContinue={next}
-        setOpen={changeOpen}
+        onClose={() => setSidebar('closed')}
         isEditing={!!existingIntegration}
         actionMenu={actionMenu}
         isCode={connectionType === 'codeconnection'}
