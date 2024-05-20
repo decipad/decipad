@@ -1,6 +1,4 @@
-import type { AST } from '@decipad/language-interfaces';
-// eslint-disable-next-line no-restricted-imports
-import type { AutocompleteName } from '@decipad/language';
+import type { AST, AutocompleteName } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { serializeType } from '@decipad/language';
 import { getDefinedSymbol, getIdentifierString } from '../utils';

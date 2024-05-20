@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import type { AutocompleteName } from '@decipad/language';
+import type { AutocompleteName } from '@decipad/language-interfaces';
 import type { Computer, Program } from '../computer';
 
 export type FindNames = (

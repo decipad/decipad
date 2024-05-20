@@ -1,9 +1,13 @@
 import type { BehaviorSubject } from 'rxjs';
-import type { AST, Result, SerializedType } from '@decipad/language-interfaces';
+import type {
+  AST,
+  Parser,
+  Result,
+  SerializedType,
+} from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import type { Parser } from '@decipad/language';
 import type { AnyMapping } from '@decipad/utils';
-import type { VisibleVariables } from './computer/getVisibleVariables';
+import type { VisibleVariables } from '@decipad/computer-interfaces';
 
 export type IdentifiedBlock = {
   type: 'identified-block';

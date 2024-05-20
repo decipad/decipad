@@ -85,7 +85,7 @@ export class ComputationRealm {
 
     const addLabels = async (
       _name: string,
-      column?: Value.ColumnLikeValue,
+      column?: ValueTypes.ColumnLikeValue,
       cellType?: language.Type
     ) => {
       if (!column || !cellType) {
