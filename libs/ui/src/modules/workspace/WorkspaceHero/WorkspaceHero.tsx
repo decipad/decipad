@@ -19,7 +19,7 @@ type WorkspaceHeroProps = {
   membersCount: number;
   membersHref?: string;
   creditsHref?: string;
-  currentPermissionType?: string | null;
+  permissionType?: string | null;
   onCreateNotebook?: () => void;
 
   hasReachedAiLimit: boolean;
@@ -34,7 +34,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   membersHref,
   creditsHref,
   onCreateNotebook,
-  currentPermissionType,
+  permissionType,
 
   hasReachedAiLimit,
   aiCreditsLeft,
@@ -68,7 +68,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
       <WorkspaceHeroHeader
         membersHref={membersHref}
         onCreateNotebook={onCreateNotebook}
-        currentPermissionType={currentPermissionType}
+        permissionType={permissionType}
       />
       <DeciLogo children={<Deci />} />
       <div data-testid="workspace-hero-title">

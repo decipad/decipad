@@ -11,13 +11,13 @@ import { cssVar } from '../../../primitives';
 type WorkspaceHeroHeaderProps = {
   membersHref?: string;
   onCreateNotebook?: () => void;
-  currentPermissionType?: string | null;
+  permissionType?: string | null;
 };
 
 export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
   membersHref,
   onCreateNotebook,
-  currentPermissionType,
+  permissionType,
 }) => {
   const { status: sessionStatus } = useSession();
 
@@ -39,7 +39,7 @@ export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
             />
           </div>
         )}
-        {currentPermissionType === 'ADMIN' && (
+        {permissionType === 'ADMIN' && (
           <Button
             href={membersHref}
             type="tertiaryAlt"

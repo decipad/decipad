@@ -272,7 +272,7 @@ const Workspace: FC = () => {
                     hasReachedAiLimit={ai.hasReachedLimit}
                     membersHref={currentWorkspaceRoute.members({}).$}
                     creditsHref={currentWorkspaceRoute.addcredits({}).$}
-                    currentPermissionType={currentWorkspace.myPermissionType}
+                    permissionType={currentWorkspace.myPermissionType}
                   />
                   <Frame
                     Heading="h1"
