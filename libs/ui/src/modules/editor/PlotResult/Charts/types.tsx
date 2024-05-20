@@ -6,6 +6,7 @@ export interface ChartProps {
   readonly orientation: 'horizontal' | 'vertical';
   readonly barVariant: 'grouped' | 'stacked' | 'stacked100';
   readonly lineVariant: 'simple' | 'area' | 'area100';
+  readonly stackOffset?: 'expand' | 'none' | 'wiggle' | 'silhouette';
   readonly otherColumnNames?: string[];
   readonly startFromZero: boolean;
   readonly grid: boolean;

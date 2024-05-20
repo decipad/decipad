@@ -7,8 +7,8 @@ import { Download } from '../../../icons';
 import { mobileQuery } from '../../../primitives';
 import { TextAndIconButton } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
-import { LineChart } from './Charts';
-import { BarChart } from './Charts/BarChart';
+import { AreaChart, BarChart, LineChart } from './Charts';
+import {} from './Charts/BarChart';
 import { PlotResultProps } from './PlotResult.types';
 import { serializeVisualisationSpec } from './serializeVisualisationSpec';
 import { usePlotTheme } from './usePlotTheme';
@@ -60,9 +60,40 @@ export const PlotResult = ({
   } = element;
 
   let chart;
+
+  console.log(markType, lineVariant);
   switch (markType) {
     case 'line':
-      if (lineVariant === 'simple') {
+      if (lineVariant === 'area') {
+        chart = (
+          <AreaChart
+            table={data.table}
+            xColumnName={xColumnName}
+            yColumnName={yColumnName}
+            orientation={orientation}
+            otherColumnNames={otherColumnNames}
+            colorScheme={colorScheme}
+            grid={grid}
+            startFromZero={startFromZero}
+            lineVariant={lineVariant}
+          />
+        );
+      } else if (lineVariant === 'area100') {
+        chart = (
+          <AreaChart
+            table={data.table}
+            xColumnName={xColumnName}
+            yColumnName={yColumnName}
+            orientation={orientation}
+            otherColumnNames={otherColumnNames}
+            colorScheme={colorScheme}
+            grid={grid}
+            startFromZero={startFromZero}
+            lineVariant={lineVariant}
+            stackOffset="expand"
+          />
+        );
+      } else {
         chart = (
           <LineChart
             table={data.table}
@@ -76,12 +107,23 @@ export const PlotResult = ({
             lineVariant={lineVariant}
           />
         );
-      } else if (lineVariant === '') {
-        chart = <p>not yet</p>;
-      } else {
-        chart = <p>not yet</p>;
       }
 
+      break;
+    case 'area':
+      chart = (
+        <AreaChart
+          table={data.table}
+          xColumnName={xColumnName}
+          yColumnName={yColumnName}
+          orientation={orientation}
+          otherColumnNames={otherColumnNames}
+          colorScheme={colorScheme}
+          grid={grid}
+          startFromZero={startFromZero}
+          lineVariant={lineVariant}
+        />
+      );
       break;
     case 'bar':
       chart = (

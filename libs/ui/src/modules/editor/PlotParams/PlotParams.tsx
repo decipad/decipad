@@ -663,7 +663,7 @@ export const PlotParams = ({
           </>
         )}
 
-        {(shapes.includes(markType) || markType === 'area') && (
+        {shapes.includes(markType) && (
           <MenuList
             key="point-size"
             open={open === 'point-size'}
