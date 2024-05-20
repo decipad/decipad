@@ -24,7 +24,6 @@ export const useInitializeResourceUsage = (
         return;
       }
 
-      // TODO: is this correct? getDefined will crash the app, might affect some users.
       const queryLimit = getDefined(_workspace.workspaceSubscription.queries);
       const queryUsage =
         _workspace.resourceUsages?.find((r) => r?.resourceType === 'queries')

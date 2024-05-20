@@ -91,8 +91,6 @@ export const WrapperIntegrationModalDialog: FC<
   actionMenu,
   infoPanel,
 }) => {
-  // TODO: RESOURCE USAGE purge this
-
   const { resultPreview, stage, connectionType } = useConnectionStore();
   const codeStore = useCodeConnectionStore();
   const hasDataPreview = !!resultPreview;
@@ -101,8 +99,6 @@ export const WrapperIntegrationModalDialog: FC<
     stage === 'connect' &&
     connectionType === 'codeconnection' &&
     !codeStore.showAi;
-
-  // up to here.
 
   const insertIntoNotebook = () => {
     onConnect();
@@ -162,7 +158,6 @@ export const WrapperIntegrationModalDialog: FC<
       <div css={tabsBarStyles}>
         <div>{showTabs && tabs}</div>
         <div css={rightButtonsContainerStyles}>
-          {/* TODO: what is this */}
           {tabStage === 'connect' && (
             <>
               {showAiButton && (
