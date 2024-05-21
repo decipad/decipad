@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { ChangeEvent, type FC } from 'react';
 import { ConnectionProps } from './types';
 import {
@@ -5,10 +6,22 @@ import {
   useGetCreateAttachmentFormMutation,
 } from '@decipad/graphql-client';
 import axios from 'axios';
+import { ImportParams, tryImport } from '@decipad/import';
+import { useComputer } from '@decipad/react-contexts';
+
+function getString(value: string | JSON): string {
+  if (typeof value === 'string') {
+    return value;
+  }
+
+  return JSON.stringify(value);
+}
 
 export const CSVConnection: FC<ConnectionProps> = (props) => {
   const [, getCreateAttachmentForm] = useGetCreateAttachmentFormMutation();
   const [, attachFileToNotebook] = useAttachFileToNotebookMutation();
+
+  const computer = useComputer();
 
   async function attachFile(file: File) {
     const form = await getCreateAttachmentForm({
@@ -27,6 +40,7 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
     for (const { key, value } of attachForm.fields) {
       formData.set(key, value);
     }
+    formData.set('file', file);
 
     const res = await axios.post(attachForm.url, formData, {
       onUploadProgress: (bruh) => {
@@ -38,11 +52,30 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
       throw new Error('Bruh');
     }
 
-    await attachFileToNotebook({ handle: attachForm.handle });
+    const attachRes = await attachFileToNotebook({ handle: attachForm.handle });
+    if (attachRes.data?.attachFileToPad == null) {
+      throw new Error('Bruh');
+    }
+
+    const params: ImportParams = {
+      provider: 'csv',
+      computer,
+      url: new URL(attachRes.data.attachFileToPad.url),
+    };
+
+    const imported = await tryImport(params, { useFirstRowAsHeader: true });
+
+    const csvResult = imported[0].result;
+    const csvRawResult = imported[0].rawResult;
+    if (csvResult == null || csvRawResult == null) {
+      throw new Error('Bruh');
+    }
+
+    props.setResultPreview(csvResult);
+    props.setRawResult(getString(csvRawResult));
   }
 
   async function onChangeAttach(e: ChangeEvent<HTMLInputElement>) {
-    debugger;
     if (e.target.files == null || e.target.files.length === 0) {
       throw new Error('no files???');
     }

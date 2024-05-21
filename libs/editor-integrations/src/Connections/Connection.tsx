@@ -4,6 +4,7 @@ import type { ConnectionProps } from './types';
 import { SQLConnection } from './SQLConnection';
 import { NotionConnection } from './NotionConnection';
 import { GoogleSheetConnection } from './GoogleSheetConnection';
+import { CSVConnection } from './CSVConnection';
 
 // Component used for different types of connection. A bridge.
 export const Connection: FC<ConnectionProps> = (props) => {
@@ -18,6 +19,8 @@ export const Connection: FC<ConnectionProps> = (props) => {
       return <NotionConnection {...props} />;
     case 'gsheets':
       return <GoogleSheetConnection {...props} />;
+    case 'csv':
+      return <CSVConnection {...props} />;
     default:
       return null;
   }
