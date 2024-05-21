@@ -99,13 +99,13 @@ export type {
   NotebookResults,
   Program,
   ProgramBlock,
+  BlockDependents,
+  ColumnDesc,
+  ResultAndLabelInfo,
 } from '@decipad/computer-interfaces';
 
 // eslint-disable-next-line no-restricted-imports
 export type {
-  BlockDependents,
-  ColumnDesc,
-  ResultAndLabelInfo,
   RunAstOptions,
   SimpleValue,
   SimpleValueAST,

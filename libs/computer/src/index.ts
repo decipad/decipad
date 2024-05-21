@@ -52,16 +52,6 @@ export type {
   SimpleValueAST,
   Token,
 } from '@decipad/language';
-export type {
-  BlockDependents,
-  ColumnDesc,
-  DimensionExplanation,
-  IdentifiedBlock,
-  IdentifiedResult,
-  MaterializedColumnDesc,
-  NotebookResults,
-  ResultAndLabelInfo,
-} from '@decipad/computer-interfaces';
 export * as Format from './format';
 export { materializeColumnDesc, memoizedColumnResultGenerator } from './result';
 export { getExprRef, isExprRef, shadowExprRef } from './exprRefs';
