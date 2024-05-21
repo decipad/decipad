@@ -23,12 +23,19 @@ export {
   serializeType,
   serializeResult,
   Time,
+  tokenize,
   Unit,
   walkAstAsync,
 } from '@decipad/language';
 export * as Format from './format';
 export { memoizedColumnResultGenerator } from './result';
 export { getExprRef } from './exprRefs';
-export { hydrateResult, isColumn, isTable } from './utils';
+export {
+  hasBracketError,
+  hydrateResult,
+  isColumn,
+  isTable,
+  isSyntaxError,
+} from './utils';
 
 export type { IdentifiedResult, NotebookResults } from './types';

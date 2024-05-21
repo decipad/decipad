@@ -5,8 +5,10 @@ export * from './isRemoteComputer';
 export type {
   AST,
   Constant,
+  Parser,
   SerializedTypes,
   SerializedType,
+  SerializedTypeKind,
   Result,
   Type,
 } from '@decipad/language-interfaces';
@@ -21,11 +23,14 @@ export {
   defaultComputerResults,
   Format,
   getExprRef,
+  getUsedIdentifiers,
+  hasBracketError,
   hydrateResult,
   identifierRegExpGlobal,
   inferBlock,
   isColumn,
   isExpression,
+  isSyntaxError,
   isTable,
   makeInferContext,
   materializeResult,
@@ -44,6 +49,7 @@ export {
   serializeType,
   serializeResult,
   Time,
+  tokenize,
   Unit,
   walkAstAsync,
 } from '@decipad/computer';
