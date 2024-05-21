@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { CustomTooltip, Legend } from '../Components';
 import {
+  chartHeight,
   defaultChartMargins,
   domainPadded,
   formatNumbersForCharts,
@@ -40,7 +41,7 @@ export const LineChart = ({
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
   return (
-    <ResponsiveContainer width={'100%'} height={300}>
+    <ResponsiveContainer width={'100%'} height={chartHeight}>
       <ComposedChart
         data={table}
         margin={defaultChartMargins}

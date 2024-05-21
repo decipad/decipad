@@ -7,8 +7,13 @@ import { Download } from '../../../icons';
 import { mobileQuery } from '../../../primitives';
 import { TextAndIconButton } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
-import { AreaChart, BarChart, LineChart, ScatterChart } from './Charts';
-
+import {
+  AreaChart,
+  BarChart,
+  LineChart,
+  PieChart,
+  ScatterChart,
+} from './Charts';
 import { PlotResultProps } from './PlotResult.types';
 import { serializeVisualisationSpec } from './serializeVisualisationSpec';
 import { usePlotTheme } from './usePlotTheme';
@@ -61,8 +66,35 @@ export const PlotResult = ({
   } = element;
 
   let chart;
-
+  console.log({
+    colorColumnName,
+    colorScheme,
+    markType,
+    sizeColumnName,
+    thetaColumnName,
+    title,
+    xColumnName,
+    yColumnName,
+    y2ColumnName,
+    labelColumnName,
+    orientation,
+    grid,
+    startFromZero,
+    otherColumnNames,
+    barVariant,
+    lineVariant,
+  });
   switch (markType) {
+    case 'arc':
+      chart = (
+        <PieChart
+          table={data.table}
+          xColumnName={colorColumnName}
+          yColumnName={thetaColumnName}
+          colorScheme={colorScheme}
+        />
+      );
+      break;
     case 'line':
       if (lineVariant === 'area') {
         chart = (

@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 import { CustomTooltip } from '../Components';
 import {
+  chartHeight,
   defaultChartMargins,
   domainPadded,
   formatNumbersForCharts,
@@ -51,7 +52,7 @@ export const ScatterChart = ({
   const dotColor = colors[0].hex;
   const symbol = symbolForMarkType(markType);
   return (
-    <ResponsiveContainer width={'100%'} height={300}>
+    <ResponsiveContainer width={'100%'} height={chartHeight}>
       <ReScatterChart margin={defaultChartMargins} layout={orientation}>
         {grid && (
           <CartesianGrid
@@ -65,6 +66,7 @@ export const ScatterChart = ({
             <CustomTooltip
               labelColumnName={labelColumnName}
               customColor={dotColor}
+              type="Scatter"
             />
           }
           cursor={{

@@ -32,3 +32,5 @@ export const defaultChartMargins = {
 
 export const tooltipLineColor = (isDarkTheme: boolean) =>
   transparency(isDarkTheme ? offWhite : offBlack, weakOpacity).rgba;
+
+export const chartHeight = 300;
