@@ -89,10 +89,7 @@ export {
   walkAstAsync,
 } from '@decipad/computer';
 
-// eslint-disable-next-line no-restricted-imports
 export type {
-  BlockDependents,
-  ColumnDesc,
   ComputeRequest,
   DimensionExplanation,
   IdentifiedBlock,
@@ -102,6 +99,12 @@ export type {
   NotebookResults,
   Program,
   ProgramBlock,
+} from '@decipad/computer-interfaces';
+
+// eslint-disable-next-line no-restricted-imports
+export type {
+  BlockDependents,
+  ColumnDesc,
   ResultAndLabelInfo,
   RunAstOptions,
   SimpleValue,

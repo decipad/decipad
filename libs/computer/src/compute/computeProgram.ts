@@ -19,8 +19,11 @@ import {
   isFunctionType,
 } from '@decipad/language';
 import { getDefined, zip } from '@decipad/utils';
+import type {
+  ComputerProgram,
+  IdentifiedResult,
+} from '@decipad/computer-interfaces';
 import { captureException } from '../reporting';
-import type { ComputerProgram, IdentifiedResult } from '../types';
 import { getBlockFromProgram } from '../utils';
 import type {
   CacheContents,

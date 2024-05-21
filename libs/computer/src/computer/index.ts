@@ -1,14 +1,5 @@
 import { safeNumberForPrecision } from '@decipad/number';
 
-export type {
-  ComputeRequest,
-  IdentifiedError,
-  IdentifiedResult,
-  NotebookResults,
-  Program,
-  ProgramBlock,
-} from '../types';
-
 export { Computer, getUsedIdentifiers } from './Computer';
 export type { TokenPos } from './getUsedIdentifiers';
 

@@ -12,8 +12,6 @@ import {
 import DeciNumber, { N } from '@decipad/number';
 import { getOnly, timeout } from '@decipad/utils';
 import { all } from '@decipad/generator-utils';
-import type { Program } from '.';
-import { Computer } from '.';
 import type {
   ComputerProgram,
   IdentifiedBlock,
@@ -21,7 +19,9 @@ import type {
   IdentifiedResult,
   NotebookResults,
   ProgramBlock,
-} from './types';
+  Program,
+} from '@decipad/computer-interfaces';
+import { Computer } from '.';
 import { getDefinedSymbol, getIdentifierString } from './utils';
 import { programToComputerProgram } from './utils/programToComputerProgram';
 import type { Unit } from '@decipad/language-units';

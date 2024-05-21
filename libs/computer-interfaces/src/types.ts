@@ -128,3 +128,17 @@ export interface VisibleVariables {
   global: ReadonlySet<string>;
   local: ReadonlySet<string>;
 }
+
+export type LabelInfo = {
+  indexName?: string;
+  label?: string;
+  indexAtThisDimension: number;
+  lengthAtThisDimension: number;
+  productOfRemainingLengths?: number;
+  indexesOfRemainingLengthsAreZero?: boolean;
+};
+
+export type ResultAndLabelInfo = {
+  result: Result.Result;
+  labelInfo: LabelInfo[];
+};

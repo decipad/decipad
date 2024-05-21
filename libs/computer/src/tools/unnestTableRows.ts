@@ -12,7 +12,7 @@ import type {
   DimensionExplanation,
   LabelInfo,
   ResultAndLabelInfo,
-} from '../types';
+} from '@decipad/computer-interfaces';
 
 /**
  * Un-nests the rows table structure, while providing labels to use in each row.

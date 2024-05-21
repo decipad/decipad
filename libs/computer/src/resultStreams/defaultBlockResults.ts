@@ -1,5 +1,5 @@
 import { Unknown } from '@decipad/language-interfaces';
-import type { IdentifiedResult } from '../types';
+import type { IdentifiedResult } from '@decipad/computer-interfaces';
 
 export const defaultBlockResults = (
   blockId: string,

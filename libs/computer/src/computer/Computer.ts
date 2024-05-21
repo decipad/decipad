@@ -40,18 +40,6 @@ import {
   identity,
   zip,
 } from '@decipad/utils';
-import { findNames } from '../autocomplete';
-import { computeProgram } from '../compute/computeProgram';
-import { blocksInUse, isInUse, programDependencies } from '../dependencies';
-import {
-  getExprRef,
-  programWithAbstractNamesAndReferences,
-  statementWithAbstractRefs,
-} from '../exprRefs';
-import { listenerHelper } from '../hooks';
-import { captureException } from '../reporting';
-import { ResultStreams } from '../resultStreams';
-import { dropWhileComputing } from '../tools/dropWhileComputing';
 import type {
   BlockResult,
   ComputeRequest,
@@ -66,7 +54,19 @@ import type {
   ColumnDesc,
   DimensionExplanation,
   TableDesc,
-} from '../types';
+} from '@decipad/computer-interfaces';
+import { findNames } from '../autocomplete';
+import { computeProgram } from '../compute/computeProgram';
+import { blocksInUse, isInUse, programDependencies } from '../dependencies';
+import {
+  getExprRef,
+  programWithAbstractNamesAndReferences,
+  statementWithAbstractRefs,
+} from '../exprRefs';
+import { listenerHelper } from '../hooks';
+import { captureException } from '../reporting';
+import { ResultStreams } from '../resultStreams';
+import { dropWhileComputing } from '../tools/dropWhileComputing';
 import {
   getDefinedSymbol,
   getGoodBlocks,

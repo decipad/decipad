@@ -1,3 +1,4 @@
+import { filter, firstValueFrom } from 'rxjs';
 import { all } from '@decipad/generator-utils';
 import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
@@ -8,10 +9,13 @@ import {
   parseBlockOrThrow,
   getResultGenerator,
 } from '@decipad/language';
+import type {
+  ColumnDesc,
+  ComputeRequestWithExternalData,
+} from '@decipad/computer-interfaces';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import type { AnyMapping } from '@decipad/utils';
 import { produce, timeout } from '@decipad/utils';
-import { filter, firstValueFrom } from 'rxjs';
 import { getExprRef } from '../exprRefs';
 import {
   getIdentifiedBlock,
@@ -19,7 +23,6 @@ import {
   testProgram as makeTestProgram,
   simplifyComputeResponse,
 } from '../testUtils';
-import type { ColumnDesc, ComputeRequestWithExternalData } from '../types';
 import { Computer } from './Computer';
 
 setupDeciNumberSnapshotSerializer();

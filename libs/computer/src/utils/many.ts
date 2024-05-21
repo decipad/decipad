@@ -8,7 +8,7 @@ import type {
   IdentifiedError,
   IdentifiedResult,
   Program,
-} from '../types';
+} from '@decipad/computer-interfaces';
 
 export const getBlockFromProgram = (
   program: ComputerProgram,
