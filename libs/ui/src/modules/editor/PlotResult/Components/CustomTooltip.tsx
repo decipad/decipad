@@ -51,9 +51,13 @@ type CustomToolTripProps = RechartTooltipProps &
         readonly customColor: string;
       }
     | {
-        type: 'Pie' | 'Line' | 'Area';
+        readonly type: 'Pie' | 'Line' | 'Area';
       }
   );
+
+type CustomToolTripPropsWithPayload = CustomToolTripProps & {
+  readonly payload: NonNullable<RechartTooltipProps['payload']>;
+};
 
 type TooltipAtomProps = {
   iconStyle: SerializedStyles;
@@ -77,15 +81,19 @@ const TooltipAtom: FC<TooltipAtomProps> = ({ iconStyle, name, value }) => {
   );
 };
 
-const ScatterTooltip: FC<ScatterTooltipProps> = ({ customColor, payload }) => {
+const filterSeenNames = (payload: any[]) => {
   const seenNames = new Set();
-  const filteredPayload = payload.filter((entry) => {
+  return payload.filter((entry) => {
     if (seenNames.has(entry.name)) {
       return false;
     }
     seenNames.add(entry.name);
     return true;
   });
+};
+
+const ScatterTooltip: FC<ScatterTooltipProps> = ({ customColor, payload }) => {
+  const filteredPayload = filterSeenNames(payload);
 
   return (
     <>
@@ -106,7 +114,11 @@ const ScatterTooltip: FC<ScatterTooltipProps> = ({ customColor, payload }) => {
   );
 };
 
-const DefaultTooltip: FC<{ payload: any[] }> = ({ payload }) => {
+const PieTooltip: FC<CustomToolTripPropsWithPayload> = ({ payload }) => {
+  return <div>ff</div>;
+};
+
+const DefaultTooltip: FC<CustomToolTripPropsWithPayload> = ({ payload }) => {
   const filteredPayload = payload.filter(
     (p) => p.color && /^#[0-9A-F]{6}$/i.test(p.color)
   );
@@ -130,31 +142,50 @@ const DefaultTooltip: FC<{ payload: any[] }> = ({ payload }) => {
   );
 };
 
+const ScatterLabel: FC<ScatterTooltipProps> = ({
+  payload,
+  labelColumnName,
+}) => {
+  const cuteLabel = payload[0]?.payload?.[labelColumnName];
+  return (
+    cuteLabel && (
+      <>
+        <MenuSeparator />
+        <div css={p24Medium}>{cuteLabel}</div>
+      </>
+    )
+  );
+};
+
 export const CustomTooltip = (props: CustomToolTripProps) => {
   const { active, payload, label, type } = props;
   if (!active || !payload || !payload.length) {
     return null;
   }
 
-  const cuteLabel =
-    type === 'Scatter' ? payload[0]?.payload?.[props.labelColumnName] : '';
-  const theLabel = cuteLabel || label;
-
   return (
     <div css={chartToolTipStyle}>
       {type === 'Scatter' ? (
-        <ScatterTooltip
-          labelColumnName={props.labelColumnName}
-          customColor={props.customColor}
-          payload={payload}
-        />
+        <>
+          <ScatterTooltip
+            labelColumnName={props.labelColumnName}
+            customColor={props.customColor}
+            payload={payload}
+          />
+          <ScatterLabel
+            payload={payload}
+            labelColumnName={props.labelColumnName}
+          />
+        </>
+      ) : type === 'Pie' ? (
+        <PieTooltip payload={payload} />
       ) : (
         <DefaultTooltip payload={payload} />
       )}
-      {theLabel && (
+      {label && type !== 'Scatter' && (
         <>
           <MenuSeparator />
-          <div css={p24Medium}>{theLabel}</div>
+          <div css={p24Medium}>{label}</div>
         </>
       )}
     </div>
