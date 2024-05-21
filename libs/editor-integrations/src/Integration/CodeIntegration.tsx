@@ -29,6 +29,7 @@ export const CodeIntegration: FC<
   latestResult,
   integrationType,
   children,
+  columnsToHide,
   element,
 }) => {
   const computer = useComputer();
@@ -40,7 +41,10 @@ export const CodeIntegration: FC<
     async function getResult() {
       const result = await importFromJSONAndCoercions(
         latestResult,
-        typeMappings
+        typeMappings,
+        {
+          columnsToIgnore: new Set(columnsToHide),
+        }
       );
 
       if (!result) return;
@@ -49,7 +53,15 @@ export const CodeIntegration: FC<
     }
 
     getResult();
-  }, [computer, id, varName, typeMappings, latestResult, children]);
+  }, [
+    computer,
+    id,
+    varName,
+    typeMappings,
+    latestResult,
+    children,
+    columnsToHide,
+  ]);
 
   const notebookId = useNotebookId();
   const [worker] = useWorker(
@@ -58,7 +70,10 @@ export const CodeIntegration: FC<
         async function getResult() {
           const result = await importFromJSONAndCoercions(
             msg.result,
-            typeMappings
+            typeMappings,
+            {
+              columnsToIgnore: new Set(columnsToHide),
+            }
           );
 
           if (!result) return;
@@ -81,7 +96,7 @@ export const CodeIntegration: FC<
 
         getResult();
       },
-      [typeMappings, computer, id, varName, editor, element]
+      [typeMappings, columnsToHide, computer, id, varName, editor, element]
     ),
     useCallback((e) => console.error(e), []),
     notebookId

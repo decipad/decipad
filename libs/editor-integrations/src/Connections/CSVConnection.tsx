@@ -66,7 +66,9 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
     };
 
     // TODO: use the worker to import the CSV
-    const imported = await tryImport(params, { useFirstRowAsHeader: true });
+    const imported = await tryImport(params, {
+      useFirstRowAsHeader: true,
+    });
 
     const csvResult = imported[0].result;
     const csvRawResult = imported[0].rawResult;

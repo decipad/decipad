@@ -25,6 +25,9 @@ interface ResultPreviewProps {
   setName: (n: string) => void;
   setTypeMapping: IntegrationStore['setResultTypeMapping'];
   timeOfLastRun: IntegrationStore['timeOfLastRun'];
+
+  columnsToHide: Set<string>;
+  setColumnsToHide: (newColumnsToHide: Set<string>) => void;
 }
 
 export const ResultPreview: FC<ResultPreviewProps> = ({
@@ -33,8 +36,10 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   setName,
   setTypeMapping,
   timeOfLastRun,
+
+  columnsToHide,
+  setColumnsToHide,
 }) => {
-  console.log(result);
   const [foundError, setFoundError] = useState<ErrSpec | null>(null);
   const foundErrorOnce = useCallback(
     (newFound: ErrSpec) => {
@@ -112,6 +117,17 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
               isResultPreview
               isLiveResult
               onChangeColumnType={onChangeColumnType}
+              onHideColumn={(colName) => {
+                const newColsToHide = new Set<string>(columnsToHide);
+
+                if (newColsToHide.has(colName)) {
+                  newColsToHide.delete(colName);
+                } else {
+                  newColsToHide.add(colName);
+                }
+
+                setColumnsToHide(newColsToHide);
+              }}
             />
             {isVariableResult && (
               <TableColumnMenu
@@ -132,7 +148,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
                 open={open}
                 onChangeOpen={setOpen}
                 onChangeColumnType={onChangeType}
-                isForImportedColumn={true}
+                isForImportedColumn
                 type={result.type || getStringType()}
               />
             )}

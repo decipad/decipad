@@ -53,6 +53,7 @@ export function getNewIntegration(
         typeMappings: store.resultTypeMapping,
         latestResult: store.rawResult!,
         timeOfLastRun: store.timeOfLastRun,
+        columnsToHide: Array.from(store.columnsToHide.values()),
 
         integrationType: {
           type: 'codeconnection',
@@ -71,6 +72,7 @@ export function getNewIntegration(
         typeMappings: store.resultTypeMapping,
         latestResult: store.rawResult!,
         timeOfLastRun: store.timeOfLastRun,
+        columnsToHide: Array.from(store.columnsToHide.values()),
         integrationType: {
           type: 'mysql',
           query: sqlStore.Query,
@@ -91,6 +93,7 @@ export function getNewIntegration(
         typeMappings: store.resultTypeMapping,
         latestResult: store.rawResult!,
         timeOfLastRun: store.timeOfLastRun,
+        columnsToHide: Array.from(store.columnsToHide.values()),
         integrationType: {
           type: 'notion',
           notionUrl: notionStore.NotionDatabaseUrl!,
@@ -114,6 +117,7 @@ export function getNewIntegration(
         typeMappings: store.resultTypeMapping,
         latestResult: store.rawResult!,
         timeOfLastRun: store.timeOfLastRun,
+        columnsToHide: Array.from(store.columnsToHide.values()),
         integrationType: {
           type: 'gsheets',
           externalDataId: gsheetStore.ExternalDataId!,
@@ -137,6 +141,7 @@ export function getNewIntegration(
         typeMappings: store.resultTypeMapping,
         latestResult: store.rawResult!,
         timeOfLastRun: store.timeOfLastRun,
+        columnsToHide: Array.from(store.columnsToHide.values()),
         integrationType: {
           type: 'csv',
           csvUrl: csvStore.CsvUrl!,

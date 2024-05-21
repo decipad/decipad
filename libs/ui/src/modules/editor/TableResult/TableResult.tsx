@@ -69,11 +69,6 @@ const isTableValue = (
     (column) => Array.isArray(column) || isResultGenerator(column)
   );
 
-const isMaterializedTableValue = (
-  value: Result.OneResult
-): value is Result.ResultTable =>
-  Array.isArray(value) && value.every((column) => Array.isArray(column));
-
 // this component is cursed
 export const TableResult: FC<TableResultProps> = ({
   parentType,
@@ -81,6 +76,7 @@ export const TableResult: FC<TableResultProps> = ({
   value: _value,
   onDragStartCell,
   onDragEnd,
+  onHideColumn,
   tooltip = true,
   isLiveResult = false,
   firstTableRowControls,
@@ -165,6 +161,11 @@ export const TableResult: FC<TableResultProps> = ({
                   isFirst={index === 0}
                   isLiveResult
                   isForImportedColumn={isLiveResult}
+                  onHideColumn={
+                    onHideColumn == null
+                      ? undefined
+                      : () => onHideColumn(columnName)
+                  }
                   onChangeColumnType={(columnType) =>
                     onChangeColumnType?.(
                       index,

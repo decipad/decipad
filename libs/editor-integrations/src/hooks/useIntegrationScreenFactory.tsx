@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useEffect, useMemo } from 'react';
 import { ConnectionsMenu, SecretsMenu, SelectIntegration } from '@decipad/ui';
-import type { IntegrationStore, TExecution } from '@decipad/react-contexts';
+import type { TExecution } from '@decipad/react-contexts';
 import {
   useConnectionStore,
   useSQLConnectionStore,
@@ -30,46 +30,52 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
     }
   }, [Set, warning, toast]);
 
-  const componentMap: Record<IntegrationStore['stage'], ReactNode> = useMemo(
-    () => ({
-      'pick-integration': <SelectIntegration integrations={IntegrationList} />,
-      connect: (
-        <Connection
-          workspaceId={workspaceId}
-          notebookId={notebookId}
-          type={store.connectionType}
-          typeMapping={store.resultTypeMapping}
-          setResultPreview={(r) => Set({ resultPreview: r })}
-          setRawResult={(r) => Set({ rawResult: r })}
-          getConnState={Stringify}
-        />
-      ),
-      map: (
-        <ResultPreview
-          result={store.rawResult != null ? store.resultPreview : undefined}
-          name={store.varName || ''}
-          setName={(name) => Set({ varName: name })}
-          setTypeMapping={store.setResultTypeMapping}
-          timeOfLastRun={store.timeOfLastRun}
-        />
-      ),
-    }),
-    [
-      Set,
-      Stringify,
-      notebookId,
-      store.connectionType,
-      store.rawResult,
-      store.resultPreview,
-      store.resultTypeMapping,
-      store.setResultTypeMapping,
-      store.timeOfLastRun,
-      store.varName,
-      workspaceId,
-    ]
-  );
+  const screen = useMemo(() => {
+    switch (store.stage) {
+      case 'pick-integration':
+        return <SelectIntegration integrations={IntegrationList} />;
+      case 'connect':
+        return (
+          <Connection
+            workspaceId={workspaceId}
+            notebookId={notebookId}
+            type={store.connectionType}
+            typeMapping={store.resultTypeMapping}
+            setResultPreview={(r) => Set({ resultPreview: r })}
+            setRawResult={(r) => Set({ rawResult: r })}
+            getConnState={Stringify}
+          />
+        );
+      case 'map':
+        return (
+          <ResultPreview
+            result={store.rawResult != null ? store.resultPreview : undefined}
+            name={store.varName || ''}
+            setName={(name) => Set({ varName: name })}
+            setTypeMapping={store.setResultTypeMapping}
+            timeOfLastRun={store.timeOfLastRun}
+            columnsToHide={store.columnsToHide}
+            setColumnsToHide={(c) => Set({ columnsToHide: c })}
+          />
+        );
+    }
+  }, [
+    Set,
+    Stringify,
+    notebookId,
+    store.columnsToHide,
+    store.connectionType,
+    store.rawResult,
+    store.resultPreview,
+    store.resultTypeMapping,
+    store.setResultTypeMapping,
+    store.stage,
+    store.timeOfLastRun,
+    store.varName,
+    workspaceId,
+  ]);
 
-  return useMemo(() => componentMap[store.stage], [componentMap, store.stage]);
+  return screen;
 };
 
 export function useConnectionActionMenu(

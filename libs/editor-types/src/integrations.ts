@@ -58,6 +58,9 @@ export interface IntegrationBlock<
   // Keeps the users desired result mappings.
   typeMappings: Array<SimpleTableCellType | undefined>;
 
+  // TODO: ADD MIGRATION TO EXISTING INTEGRATIONS, OTHERWISE KABOOM.
+  columnsToHide: Array<string>;
+
   latestResult: string;
   timeOfLastRun: string | null;
 

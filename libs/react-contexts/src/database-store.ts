@@ -40,6 +40,8 @@ export interface IntegrationStore {
   setResultTypeMapping: (index: number, type: SimpleTableCellType) => void;
   setAllTypeMapping: (v: Array<SimpleTableCellType | undefined>) => void;
 
+  columnsToHide: Set<string>;
+
   /** Method to move to the next stage (This changes depending on the type of integration) */
   next: () => void;
   /** Same as above, but to go back */
@@ -71,6 +73,7 @@ export interface IntegrationStore {
         | 'warning'
         | 'createIntegration'
         | 'existingIntegration'
+        | 'columnsToHide'
       >
     >
   ) => void;
@@ -106,6 +109,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   rawResult: undefined,
   resultPreview: undefined,
   resultTypeMapping: [],
+  columnsToHide: new Set(),
 
   setResultTypeMapping(index, type) {
     const { resultTypeMapping, rawResult, connectionType } = get();
@@ -175,6 +179,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       resultPreview: undefined,
       existingIntegration: undefined,
       resultTypeMapping: [],
+      columnsToHide: new Set(),
     });
 
     // Reset dependent stores.

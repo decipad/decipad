@@ -74,6 +74,7 @@ interface TableColumnMenuProps
   readonly onAddColRight?: () => void;
   readonly onPopulateColumn?: () => void;
   readonly onAddColLeft?: () => void;
+  readonly onHideColumn?: () => void;
 }
 
 const sameUnits = (
@@ -113,6 +114,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   onAddColRight,
   onRemoveColumn,
   onPopulateColumn,
+  onHideColumn,
 }) => {
   const computer = useComputer();
   const parseUnit = useMemo(
@@ -370,7 +372,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             }}
             parseUnit={parseUnit}
           />
-          {!isLiveResult && (
+          {!isLiveResult && !isForImportedColumn && (
             <>
               <h3 css={dividerLabel}>Column Actions</h3>
               <MenuItem
@@ -403,6 +405,15 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                 Remove column
               </MenuItem>
             </>
+          )}
+          {isForImportedColumn && onHideColumn && (
+            <MenuItem
+              key="hide-column"
+              icon={<Trash />}
+              onSelect={() => onHideColumn()}
+            >
+              Hide Columns
+            </MenuItem>
           )}
         </MenuList>
       ) : (
