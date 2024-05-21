@@ -40,6 +40,7 @@ export {
   identifierRegExpGlobal,
   inferBlock,
   InferError,
+  isBracketError,
   isColumn,
   isExpression,
   isResultGenerator,
@@ -69,6 +70,7 @@ export {
   serializeResult,
   setErrorReporter,
   shadowExprRef,
+  simpleValueToString,
   statementToIdentifiedBlock,
   Time,
   tokenize,
@@ -90,5 +92,6 @@ export type {
   ProgramBlock,
   ResultAndLabelInfo,
   RunAstOptions,
+  SimpleValue,
   SimpleValueAST,
 } from '@decipad/computer';

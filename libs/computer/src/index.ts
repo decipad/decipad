@@ -35,6 +35,7 @@ export {
   ScopedRealm,
   serializeType,
   serializeResult,
+  simpleValueToString,
   Time,
   tokenize,
   tokenRules,
@@ -42,7 +43,11 @@ export {
   walkAstAsync,
 } from '@decipad/language';
 // eslint-disable-next-line no-restricted-imports
-export type { RunAstOptions, SimpleValueAST } from '@decipad/language';
+export type {
+  RunAstOptions,
+  SimpleValue,
+  SimpleValueAST,
+} from '@decipad/language';
 export * as Format from './format';
 export { memoizedColumnResultGenerator } from './result';
 export { getExprRef, shadowExprRef } from './exprRefs';
@@ -51,6 +56,7 @@ export {
   hydrateResult,
   isColumn,
   identifiedErrorToMessage,
+  isBracketError,
   isTable,
   isTableColumn,
   isTableResult,
