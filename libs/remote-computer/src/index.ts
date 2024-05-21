@@ -20,9 +20,14 @@ export {
   convertBetweenUnits,
   Format,
   getExprRef,
+  hydrateResult,
+  identifierRegExpGlobal,
   inferBlock,
+  isColumn,
   isExpression,
+  isTable,
   makeInferContext,
+  materializeResult,
   memoizedColumnResultGenerator,
   parseBlock,
   parseBlockOrThrow,
@@ -33,9 +38,14 @@ export {
   parseUnit,
   prettyPrintAST,
   runBlock,
+  runCode,
   ScopedRealm,
   serializeType,
+  serializeResult,
   Time,
   Unit,
   walkAstAsync,
 } from '@decipad/computer';
+
+// eslint-disable-next-line no-restricted-imports
+export type { IdentifiedResult, NotebookResults } from '@decipad/computer';
