@@ -9,8 +9,10 @@ export {
   convertBetweenUnits,
   decilang,
   deserializeType,
+  getBuiltinsForAutocomplete,
   getConstantByName,
   getResultGenerator,
+  getUnitByName,
   hydrateType,
   identifierRegExpGlobal,
   inferBlock,
@@ -36,6 +38,7 @@ export {
   serializeType,
   serializeResult,
   simpleValueToString,
+  STATEMENT_SEP_TOKEN_TYPE,
   Time,
   tokenize,
   tokenRules,
@@ -47,10 +50,11 @@ export type {
   RunAstOptions,
   SimpleValue,
   SimpleValueAST,
+  Token,
 } from '@decipad/language';
 export * as Format from './format';
-export { memoizedColumnResultGenerator } from './result';
-export { getExprRef, shadowExprRef } from './exprRefs';
+export { materializeColumnDesc, memoizedColumnResultGenerator } from './result';
+export { getExprRef, isExprRef, shadowExprRef } from './exprRefs';
 export {
   hasBracketError,
   hydrateResult,
@@ -61,16 +65,19 @@ export {
   isTableColumn,
   isTableResult,
   isSyntaxError,
+  selectErrorFromResult,
   statementToIdentifiedBlock,
 } from './utils';
 export { unnestTableRows } from './tools/unnestTableRows';
-export { setErrorReporter } from './reporting';
+export { captureException, setErrorReporter } from './reporting';
 
 export type {
   BlockDependents,
+  ColumnDesc,
   DimensionExplanation,
   IdentifiedBlock,
   IdentifiedResult,
+  MaterializedColumnDesc,
   NotebookResults,
   ResultAndLabelInfo,
 } from './types';
