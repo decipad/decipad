@@ -87,7 +87,6 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
 // eslint-disable-next-line no-restricted-imports
 export {
   getConstantByName,
-  type Constant,
   type BuiltinSpec,
   type FullBuiltinSpec,
 } from '@decipad/language-builtins';
