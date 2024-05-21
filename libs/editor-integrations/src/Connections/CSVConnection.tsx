@@ -7,7 +7,7 @@ import {
 } from '@decipad/graphql-client';
 import axios from 'axios';
 import { ImportParams, tryImport } from '@decipad/import';
-import { useComputer } from '@decipad/react-contexts';
+import { useCSVConnectionStore, useComputer } from '@decipad/react-contexts';
 
 function getString(value: string | JSON): string {
   if (typeof value === 'string') {
@@ -22,6 +22,7 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
   const [, attachFileToNotebook] = useAttachFileToNotebookMutation();
 
   const computer = useComputer();
+  const setter = useCSVConnectionStore((s) => s.Set);
 
   async function attachFile(file: File) {
     const form = await getCreateAttachmentForm({
@@ -56,13 +57,15 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
     if (attachRes.data?.attachFileToPad == null) {
       throw new Error('Bruh');
     }
+    const { url } = attachRes.data.attachFileToPad;
 
     const params: ImportParams = {
       provider: 'csv',
       computer,
-      url: new URL(attachRes.data.attachFileToPad.url),
+      url: new URL(url),
     };
 
+    // TODO: use the worker to import the CSV
     const imported = await tryImport(params, { useFirstRowAsHeader: true });
 
     const csvResult = imported[0].result;
@@ -73,6 +76,8 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
 
     props.setResultPreview(csvResult);
     props.setRawResult(getString(csvRawResult));
+
+    setter({ CsvUrl: url });
   }
 
   async function onChangeAttach(e: ChangeEvent<HTMLInputElement>) {

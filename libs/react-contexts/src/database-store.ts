@@ -338,15 +338,13 @@ export const useGSheetConnectionStore = create<GSheetConnectionStore>(
 );
 
 interface CSVConnectionStore {
-  ExternalDataId: string | undefined;
-  ExternalDataName: string | undefined;
+  CsvUrl: string | undefined;
 
   Set: (NewState: Prettify<Omit<Partial<CSVConnectionStore>, 'Set'>>) => void;
 }
 
 export const useCSVConnectionStore = create<CSVConnectionStore>((set) => ({
-  ExternalDataId: undefined,
-  ExternalDataName: undefined,
+  CsvUrl: undefined,
 
   Set(newState) {
     set(() => newState);

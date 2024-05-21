@@ -47,6 +47,7 @@ import { SQLIntegration } from './SQLIntegration';
 import { useClientEvents } from '@decipad/client-events';
 import { GoogleSheetIntegration } from './GoogleSheetIntegration';
 import { pushResultToComputer } from '@decipad/live-connect';
+import { CSVIntegration } from './CSVIntegration';
 
 function getIntegrationComponent(
   element: IntegrationTypes.IntegrationBlock
@@ -89,6 +90,14 @@ function getIntegrationComponent(
     case 'gsheets':
       return (
         <GoogleSheetIntegration
+          {...element}
+          element={element}
+          integrationType={element.integrationType}
+        />
+      );
+    case 'csv':
+      return (
+        <CSVIntegration
           {...element}
           element={element}
           integrationType={element.integrationType}

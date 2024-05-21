@@ -4,6 +4,7 @@ import type {
 } from '@decipad/editor-types';
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import {
+  useCSVConnectionStore,
   useCodeConnectionStore,
   useConnectionStore,
   useGSheetConnectionStore,
@@ -123,6 +124,26 @@ export function getNewIntegration(
       };
 
       return gsheetIntegration;
+    }
+
+    case 'csv': {
+      const csvStore = useCSVConnectionStore.getState();
+      const store = useConnectionStore.getState();
+
+      const csvIntegration: IntegrationTypes.IntegrationBlock = {
+        id: nanoid(),
+        type: ELEMENT_INTEGRATION,
+        children: [{ text: varName }],
+        typeMappings: store.resultTypeMapping,
+        latestResult: store.rawResult!,
+        timeOfLastRun: store.timeOfLastRun,
+        integrationType: {
+          type: 'csv',
+          csvUrl: csvStore.CsvUrl!,
+        },
+      };
+
+      return csvIntegration;
     }
 
     default: {

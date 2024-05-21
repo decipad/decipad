@@ -36,11 +36,18 @@ export interface GoogleSheetIntegration {
   selectedSubsheet: { id: number; name: string } | undefined;
 }
 
+export interface CSVIntegration {
+  type: 'csv';
+
+  csvUrl: string;
+}
+
 type IntegrationTypes =
   | CodeBlockIntegration
   | SQLBlockIntegration
   | NotionBlockIntegration
-  | GoogleSheetIntegration;
+  | GoogleSheetIntegration
+  | CSVIntegration;
 
 export interface IntegrationBlock<
   T extends IntegrationTypes['type'] = IntegrationTypes['type']
