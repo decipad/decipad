@@ -719,7 +719,17 @@ export const PlotParams = ({
                       setShape(s);
                     }}
                   >
-                    <div css={{ minWidth: '160px' }}>{s}</div>
+                    <div css={{ minWidth: '160px' }}>
+                      {s === 'point'
+                        ? 'Cross'
+                        : s === 'circle'
+                        ? 'Circle'
+                        : s === 'square'
+                        ? 'Square'
+                        : s === 'tick'
+                        ? 'Wye'
+                        : 'error'}
+                    </div>
                   </MenuItem>
                 );
               })}
