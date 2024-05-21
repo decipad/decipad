@@ -5,6 +5,7 @@ import { importFromCsv } from './importFromCsv';
 import { importFromUnknownJson } from './importFromUnknownJson';
 import type { ImportResult } from './types';
 import { sanitizeRawResult } from './utils/sanitizeRawResult';
+import { filterImportResult } from './filterTableResult';
 
 const unnestOneColumnOneCellIfNecessary = (
   result: Result.Result
@@ -90,7 +91,7 @@ const importFromUnknownUrl = async (
   }
 };
 
-export const importFromUnknown = async (
+const importFromUnknownInternal = async (
   computer: RemoteComputer,
   source: URL | Response,
   options: ImportOptions = {}
@@ -100,4 +101,14 @@ export const importFromUnknown = async (
     return res;
   }
   return importFromUnknownResponse(computer, source as Response, options);
+};
+
+export const importFromUnknown = async (
+  computer: RemoteComputer,
+  source: URL | Response,
+  options: ImportOptions = {}
+): Promise<ImportResult[]> => {
+  const imported = await importFromUnknownInternal(computer, source, options);
+
+  return filterImportResult(imported, options);
 };

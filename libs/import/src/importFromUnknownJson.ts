@@ -23,6 +23,7 @@ import { sameType } from './utils/sameType';
 import { selectUsingJsonPath } from './utils/selectUsingJsonPath';
 import omit from 'lodash.omit';
 import { isValid, parseISO } from 'date-fns';
+import { filterTableResult } from './filterTableResult';
 
 const importTableFromArray = async (
   arr: Array<unknown>,
@@ -59,7 +60,7 @@ const importFromArray = async (
   }
 
   const results = await Promise.all(
-    arr.map((cell) => importFromUnknownJson(cell, options, cohersion))
+    arr.map((cell) => importFromUnknownJsonInternal(cell, options, cohersion))
   );
 
   if (!sameType(results.map(({ type }) => type))) {
@@ -100,7 +101,7 @@ const importTableFromObject = async (
     values
       .map((value, index) => [index, value])
       .map(([index, value]) =>
-        importFromUnknownJson(
+        importFromUnknownJsonInternal(
           value,
           options,
           options.columnTypeCoercions?.[index as ColIndex]
@@ -350,7 +351,7 @@ const internalImportFromUnknownJson = async (
   throw new Error('Shouldnt reach end of function');
 };
 
-export const importFromUnknownJson = async (
+const importFromUnknownJsonInternal = async (
   json: unknown,
   options: ImportOptions,
   cohersion?: TableCellType
@@ -364,4 +365,18 @@ export const importFromUnknownJson = async (
   }
 
   return hydratedResult;
+};
+
+export const importFromUnknownJson = async (
+  json: unknown,
+  options: ImportOptions,
+  cohersion?: TableCellType
+): Promise<Result.Result> => {
+  const imported = await importFromUnknownJsonInternal(
+    json,
+    options,
+    cohersion
+  );
+
+  return filterTableResult(imported, options);
 };

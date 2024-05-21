@@ -22,6 +22,8 @@ export interface ImportOptions {
   maxCellCount?: number;
   subId?: number | string;
 
+  columnsToIgnore?: Set<string>;
+
   // Potentially tidy these up.
   useRawResult?: string;
   externalDataLinkId?: string;

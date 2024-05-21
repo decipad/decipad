@@ -27,12 +27,8 @@ export const CSVIntegration: React.FC<
   // TODO: error handling
 
   useEffect(() => {
-    if (result == null || result.loading) {
+    if (result == null || result.loading || result.result == null) {
       return;
-    }
-
-    if (result?.result) {
-      throw new Error('Bruh');
     }
 
     pushResultToComputer(computer, props.id, varName, result.result);

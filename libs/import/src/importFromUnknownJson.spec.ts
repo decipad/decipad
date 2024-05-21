@@ -303,3 +303,31 @@ describe('Infers dates', () => {
     `);
   });
 });
+
+describe('ignore columns specified in options', () => {
+  it('ignores specific columns', async () => {
+    const toIgnore = new Set<string>(['col1', 'col3']);
+
+    const object = {
+      col1: [1, 2, 3],
+      col2: ['hello', 'world', '!'],
+      col3: [true, false, false],
+    };
+
+    await expect(
+      importFromUnknownJson(object, { columnsToIgnore: toIgnore })
+    ).resolves.toMatchObject({
+      type: {
+        columnNames: ['col2'],
+        columnTypes: [
+          {
+            kind: 'string',
+          },
+        ],
+        indexName: 'col2',
+        kind: 'materialized-table',
+      },
+      value: [['hello', 'world', '!']],
+    });
+  });
+});
