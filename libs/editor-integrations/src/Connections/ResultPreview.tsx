@@ -1,13 +1,11 @@
-import type { ErrSpec, Result } from '@decipad/remote-computer';
+import type { Result } from '@decipad/remote-computer';
 import type { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
-import { formatError } from '@decipad/format';
 import type { IntegrationStore } from '@decipad/react-contexts';
 import {
   CodeResult,
   ContentEditableInput,
-  ErrorMessage,
   LiveCode,
-  TableColumnMenu,
+  VariableTypeMenu,
   cssVar,
   getStringType,
   p12Medium,
@@ -17,7 +15,7 @@ import { Settings } from 'libs/ui/src/icons';
 import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
 import { deciOverflowStyles } from 'libs/ui/src/styles/scrollbars';
 import type { FC } from 'react';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 interface ResultPreviewProps {
   result?: Result.Result;
@@ -40,16 +38,6 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   columnsToHide,
   setColumnsToHide,
 }) => {
-  const [foundError, setFoundError] = useState<ErrSpec | null>(null);
-  const foundErrorOnce = useCallback(
-    (newFound: ErrSpec) => {
-      if (foundError) {
-        return;
-      }
-      return setFoundError(newFound);
-    },
-    [foundError]
-  );
   const onChangeColumnType = useCallback(
     (index: number, type: TableCellType | undefined) => {
       if (!type) return;
@@ -66,25 +54,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
     [onChangeColumnType]
   );
 
-  const [open, setOpen] = useState(false);
-
-  // happens when you return a list of different deci results
-  // into a table
-  //
-  // e.g. Banana = 1
-  //      Apple = "1"
-  //      (now they are bound to `this` in the block)
-  //      return {col1: this}
-  if (result?.type.kind === 'materialized-table') {
-    const { columnTypes } = result.type;
-    columnTypes.forEach((ct) => {
-      if (ct.kind === 'type-error') {
-        foundErrorOnce(ct.errorCause);
-      }
-    });
-  }
-
-  const shouldDisplayPreview = !foundError && result != null;
+  const shouldDisplayPreview = result != null;
   const isVariableResult =
     result &&
     result.type.kind !== 'materialized-table' &&
@@ -130,7 +100,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
               }}
             />
             {isVariableResult && (
-              <TableColumnMenu
+              <VariableTypeMenu
                 trigger={
                   <button css={categoryAndCaretIntegrationStyles}>
                     <span
@@ -145,21 +115,11 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
                     <span>Settings</span>
                   </button>
                 }
-                open={open}
-                onChangeOpen={setOpen}
-                onChangeColumnType={onChangeType}
-                isForImportedColumn
+                onChangeType={onChangeType}
                 type={result.type || getStringType()}
               />
             )}
           </>
-        ) : foundError != null ? (
-          <ErrorMessage
-            error={`We found an error while executing: ${formatError(
-              'en-US',
-              foundError
-            )}`}
-          />
         ) : (
           'No results to preview. Did you forget to run?'
         )}

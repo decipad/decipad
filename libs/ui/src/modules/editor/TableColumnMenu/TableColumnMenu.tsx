@@ -93,7 +93,7 @@ const sameUnits = (
   );
 };
 
-const dividerLabel = css({
+const dividerLabel = css(p12Medium, {
   ...p12Medium,
   color: cssVar('textSubdued'),
   padding: '6px',
