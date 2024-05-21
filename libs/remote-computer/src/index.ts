@@ -18,6 +18,7 @@ export {
   buildResult,
   buildType,
   convertBetweenUnits,
+  defaultComputerResults,
   Format,
   getExprRef,
   hydrateResult,
