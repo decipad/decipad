@@ -265,6 +265,21 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
     setIsPollingData(true);
   };
 
+  // to avoid analytics events being triggered multiple times
+  useEffect(() => {
+    if (currentStage === 'make-payment') {
+      clientEvent({
+        segmentEvent: {
+          type: 'action',
+          action: 'Checkout Modal Viewed',
+          props: {
+            analytics_source: 'frontend',
+          },
+        },
+      });
+    }
+  }, [currentStage]);
+
   switch (currentStage) {
     case 'choose-plan': {
       modalContent = (
@@ -303,15 +318,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
         <></>
       );
       paywallTitle = `Upgrade to ${selectPlanInfo?.title}`;
-      clientEvent({
-        segmentEvent: {
-          type: 'action',
-          action: 'Checkout Modal Viewed',
-          props: {
-            analytics_source: 'frontend',
-          },
-        },
-      });
       break;
     }
     default: {
