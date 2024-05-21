@@ -337,6 +337,22 @@ export const useGSheetConnectionStore = create<GSheetConnectionStore>(
   })
 );
 
+interface CSVConnectionStore {
+  ExternalDataId: string | undefined;
+  ExternalDataName: string | undefined;
+
+  Set: (NewState: Prettify<Omit<Partial<CSVConnectionStore>, 'Set'>>) => void;
+}
+
+export const useCSVConnectionStore = create<CSVConnectionStore>((set) => ({
+  ExternalDataId: undefined,
+  ExternalDataName: undefined,
+
+  Set(newState) {
+    set(() => newState);
+  },
+}));
+
 /**
  * Small helper function to do any pre processing of the raw result.
  * Should deprecate this.

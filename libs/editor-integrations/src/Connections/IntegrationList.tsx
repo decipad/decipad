@@ -57,10 +57,12 @@ export const IntegrationList: ComponentProps<
     enabled: isFlagEnabled('GOOGLE_SHEET_INTEGRATION'),
   },
   {
-    icon: <ThumbnailMongoDb />,
-    title: 'MongoDB',
-    description: 'Easily retrieve your documents by connecting to MongoDB.',
-    onClick: noop,
-    enabled: false,
+    icon: <ThumbnailGoogleSheet />,
+    title: 'CSV',
+    description: 'Easily retrieve your CSV and use it in Deci.',
+    onClick: () => {
+      store.Set({ connectionType: 'csv', stage: 'connect' });
+    },
+    enabled: true,
   },
 ];
