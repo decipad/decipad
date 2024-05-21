@@ -278,7 +278,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
         },
       });
     }
-  }, [currentStage]);
+  }, [clientEvent, currentStage]);
 
   switch (currentStage) {
     case 'choose-plan': {
