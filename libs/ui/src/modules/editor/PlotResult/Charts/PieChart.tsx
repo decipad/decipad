@@ -24,13 +24,13 @@ export const PieChart = ({
 }: ChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const scheme = colorSchemes[colorScheme];
-  const colors = (isDarkTheme
+  const colors = isDarkTheme
     ? scheme?.dark_mode_colors
-    : scheme?.light_mode_colors) || ['red'];
+    : scheme?.light_mode_colors;
   return (
     <ResponsiveContainer width={'100%'} height={chartHeight}>
       <RePieChart>
-        <Tooltip content={<CustomTooltip />} />
+        <Tooltip content={<CustomTooltip type="Pie" />} />
         <Pie
           legendType="circle"
           data={table}

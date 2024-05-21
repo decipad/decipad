@@ -115,11 +115,29 @@ const ScatterTooltip: FC<ScatterTooltipProps> = ({ customColor, payload }) => {
 };
 
 const PieTooltip: FC<CustomToolTripPropsWithPayload> = ({ payload }) => {
-  return <div>ff</div>;
+  return (
+    <>
+      {payload.map((entry, index) => {
+        const { value, name, color } = entry;
+
+        const iconStyle = circleStyle(color ?? '#CCC');
+        if (name && value)
+          return (
+            <TooltipAtom
+              key={`item-${name}-tooltip-${index}`}
+              name={name}
+              value={value}
+              iconStyle={iconStyle}
+            />
+          );
+        return null;
+      })}
+    </>
+  );
 };
 
 const DefaultTooltip: FC<CustomToolTripPropsWithPayload> = ({ payload }) => {
-  const filteredPayload = payload.filter(
+  const filteredPayload = filterSeenNames(payload).filter(
     (p) => p.color && /^#[0-9A-F]{6}$/i.test(p.color)
   );
 
