@@ -125,3 +125,17 @@ export interface DimensionExplanation {
   labels: readonly string[] | undefined;
   dimensionLength: number;
 }
+
+export type LabelInfo = {
+  indexName?: string;
+  label?: string;
+  indexAtThisDimension: number;
+  lengthAtThisDimension: number;
+  productOfRemainingLengths?: number;
+  indexesOfRemainingLengthsAreZero?: boolean;
+};
+
+export type ResultAndLabelInfo = {
+  result: Result.Result;
+  labelInfo: LabelInfo[];
+};

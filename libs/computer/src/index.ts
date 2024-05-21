@@ -2,40 +2,69 @@ export * from './computer';
 // eslint-disable-next-line no-restricted-imports
 export {
   areUnitsConvertible,
+  astNode,
   buildResult,
   buildType,
+  currencyUnits,
   convertBetweenUnits,
+  decilang,
+  deserializeType,
+  getConstantByName,
+  getResultGenerator,
+  hydrateType,
   identifierRegExpGlobal,
   inferBlock,
+  InferError,
   isExpression,
+  isResultGenerator,
   makeInferContext,
+  materializeOneResult,
   materializeResult,
   parseBlock,
   parseBlockOrThrow,
+  parseExpression,
   parseExpressionOrThrow,
   parseSimpleValue,
+  parseSimpleValueUnit,
   parseStatement,
   parseUnit,
   prettyPrintAST,
   runBlock,
   runCode,
+  RuntimeError,
   ScopedRealm,
   serializeType,
   serializeResult,
   Time,
   tokenize,
+  tokenRules,
   Unit,
   walkAstAsync,
 } from '@decipad/language';
+// eslint-disable-next-line no-restricted-imports
+export type { RunAstOptions, SimpleValueAST } from '@decipad/language';
 export * as Format from './format';
 export { memoizedColumnResultGenerator } from './result';
-export { getExprRef } from './exprRefs';
+export { getExprRef, shadowExprRef } from './exprRefs';
 export {
   hasBracketError,
   hydrateResult,
   isColumn,
+  identifiedErrorToMessage,
   isTable,
+  isTableColumn,
+  isTableResult,
   isSyntaxError,
+  statementToIdentifiedBlock,
 } from './utils';
+export { unnestTableRows } from './tools/unnestTableRows';
+export { setErrorReporter } from './reporting';
 
-export type { IdentifiedResult, NotebookResults } from './types';
+export type {
+  BlockDependents,
+  DimensionExplanation,
+  IdentifiedBlock,
+  IdentifiedResult,
+  NotebookResults,
+  ResultAndLabelInfo,
+} from './types';

@@ -8,21 +8,11 @@ import {
 } from '@decipad/language';
 import { getDefined, last } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
-import type { DimensionExplanation } from '../types';
-
-export type LabelInfo = {
-  indexName?: string;
-  label?: string;
-  indexAtThisDimension: number;
-  lengthAtThisDimension: number;
-  productOfRemainingLengths?: number;
-  indexesOfRemainingLengthsAreZero?: boolean;
-};
-
-export type ResultAndLabelInfo = {
-  result: Result.Result;
-  labelInfo: LabelInfo[];
-};
+import type {
+  DimensionExplanation,
+  LabelInfo,
+  ResultAndLabelInfo,
+} from '../types';
 
 /**
  * Un-nests the rows table structure, while providing labels to use in each row.
