@@ -118,7 +118,6 @@ export const CodeIntegration: FC<
           });
 
           store.setAllTypeMapping(typeMappings);
-          store.changeOpen(true);
 
           codeStore.setCode(integrationType.code);
         }

@@ -78,7 +78,6 @@ export const SQLIntegration: FC<
         });
 
         store.setAllTypeMapping(typeMappings);
-        store.changeOpen(true);
 
         sqlStore.Set({
           Query: integrationType.query,

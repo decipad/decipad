@@ -82,7 +82,6 @@ export const NotionIntegration: FC<
         });
 
         store.setAllTypeMapping(typeMappings);
-        store.changeOpen(true);
 
         notionStore.Set({
           NotionDatabaseUrl: integrationType.notionUrl,

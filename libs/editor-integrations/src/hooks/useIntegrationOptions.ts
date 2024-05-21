@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useIntegrationContext } from '.';
 import { IntegrationTypes, useMyEditorRef } from '@decipad/editor-types';
 import { findNodePath, setNodes } from '@udecode/plate-common';
+import { useNotebookMetaData } from '@decipad/react-contexts';
 
 interface IntegrationOptionActions {
   onRefresh: () => Promise<string | undefined>;
@@ -14,6 +15,7 @@ export function useIntegrationOptions(
 ): void {
   const observable = useIntegrationContext();
   const editor = useMyEditorRef();
+  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
   useEffect(() => {
     const sub = observable?.subscribe((action) => {
@@ -41,6 +43,7 @@ export function useIntegrationOptions(
           break;
         case 'show-source': {
           onShowSource();
+          setSidebar('integrations');
           break;
         }
       }
@@ -48,5 +51,5 @@ export function useIntegrationOptions(
     return () => {
       sub?.unsubscribe();
     };
-  }, [editor, element, observable, onRefresh, onShowSource]);
+  }, [editor, element, observable, onRefresh, onShowSource, setSidebar]);
 }

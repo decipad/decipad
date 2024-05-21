@@ -1,9 +1,12 @@
 import { IntegrationTypes } from '@decipad/editor-types';
-import { ImportParams, tryImport } from '@decipad/import';
 import { pushResultToComputer } from '@decipad/live-connect';
 import { useComputer } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate-common';
-import { useCallback, useEffect } from 'react';
+import { useLiveConnectionResponse } from 'libs/live-connect/src/useLiveConnectionResponse';
+import { useEffect } from 'react';
+import { useIntegrationOptions } from '../hooks';
+
+const EMPTY_OBJECT = {};
 
 export const CSVIntegration: React.FC<
   IntegrationTypes.IntegrationBlock<'csv'> & {
@@ -13,27 +16,36 @@ export const CSVIntegration: React.FC<
   const computer = useComputer();
   const varName = getNodeString(props.children[0]);
 
-  const importResult = useCallback(async () => {
-    const params: ImportParams = {
-      provider: 'csv',
-      computer,
-      url: new URL(props.integrationType.csvUrl),
-    };
+  const { result } = useLiveConnectionResponse({
+    url: props.integrationType.csvUrl,
+    source: 'csv',
+    useFirstRowAsHeader: true, // safe to assume first row of CSV is header.
+    columnTypeCoercions: EMPTY_OBJECT,
+    maxCellCount: 10_000,
+  });
 
-    // TODO: use the worker to import the CSV
-    const imported = await tryImport(params, { useFirstRowAsHeader: true });
+  // TODO: error handling
 
-    const csvResult = imported[0].result;
-    if (csvResult == null) {
+  useEffect(() => {
+    if (result == null || result.loading) {
+      return;
+    }
+
+    if (result?.result) {
       throw new Error('Bruh');
     }
 
-    pushResultToComputer(computer, props.id, varName, csvResult);
-  }, [computer, props.id, props.integrationType.csvUrl, varName]);
+    pushResultToComputer(computer, props.id, varName, result.result);
+  }, [computer, props.id, result, varName]);
 
-  useEffect(() => {
-    importResult();
-  }, [importResult]);
+  useIntegrationOptions(props.element, {
+    async onRefresh() {
+      // to nothing, can't really fresh csv.
+      return undefined;
+    },
+
+    onShowSource() {},
+  });
 
   return null;
 };

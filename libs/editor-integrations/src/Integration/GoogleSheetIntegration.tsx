@@ -98,9 +98,6 @@ export const GoogleSheetIntegration: React.FC<
 
       store.setAllTypeMapping(typeMappings);
 
-      // TODO: change this
-      store.changeOpen(true);
-
       gsheetStore.Set({
         SpreadsheetURL: integrationType.spreadsheetUrl,
         ExternalDataId: integrationType.externalDataId,
