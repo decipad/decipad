@@ -127,6 +127,7 @@ const resolvers: Resolvers = {
         scenario_id: scenarioId,
         date_created: new Date().getTime(),
       };
+      console.log('putting suggestion');
       await data.suggestions.put(suggestion);
       return suggestion;
     },

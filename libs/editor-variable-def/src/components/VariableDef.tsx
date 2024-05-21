@@ -33,10 +33,7 @@ import { useCallback, useContext, useEffect } from 'react';
 import { useTurnIntoProps } from '../utils/useTurnIntoProps';
 import { VariableEditorContextProvider } from './VariableEditorContext';
 import { useScenarioNavigate } from '@decipad/ui';
-import {
-  useCreateSuggestionMutation,
-  useGetSuggestionsByScenarioIdQuery,
-} from '@decipad/graphql-client';
+import { useGetSuggestionsByScenarioIdQuery } from '@decipad/graphql-client';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -127,36 +124,11 @@ export const VariableDef: PlateComponent = ({
     [onChangeTypeMutator, onChangeSmartSelection, element, userEvents, readOnly]
   );
 
-  const [, createSuggestion] = useCreateSuggestionMutation();
-  const [suggestions, getSuggestions] = useGetSuggestionsByScenarioIdQuery({
-    variables: {
-      scenarioId: scenarioId!, // We can use ! because this pauses if scenarioId isn't present
-    },
-    pause: !scenarioId,
-  });
-
-  useEffect(() => {
-    setInterval(() => {
-      getSuggestions();
-    }, 1000);
-  }, []);
-
-  useEffect(() => {
-    // console.log(suggestions.data);
-  }, [suggestions]);
-
   const secondChild = element.children[1];
 
   const onChangeValue = useCallback(
     (value: string | undefined) => {
       const textPath = findNodePath(editor, secondChild);
-      if (scenarioId && value) {
-        createSuggestion({
-          value: value.toString(),
-          blockId: element.id,
-          scenarioId,
-        });
-      }
       if (textPath) {
         mutateText(editor, textPath)(value?.toString() ?? '');
       }
@@ -165,7 +137,7 @@ export const VariableDef: PlateComponent = ({
         editor.deselect();
       }
     },
-    [editor, element.variant, secondChild, createSuggestion, scenarioId]
+    [editor, element.variant, secondChild, scenarioId]
   );
 
   const isHorizontal = isDragAndDropHorizontal(false, editor, path);

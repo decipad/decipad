@@ -2,6 +2,7 @@ import type {
   PermissionType,
   GetScenariosByPadIdQuery,
   GetNotebookAnnotationsQuery,
+  GetSuggestionsByScenarioIdQuery,
 } from '@decipad/graphql-client';
 import { createContext, useContext } from 'react';
 
@@ -13,10 +14,15 @@ export type ScenariosArray = NonNullable<
   GetScenariosByPadIdQuery['getScenariosByPadId']
 >;
 
+export type SuggestionsArray = NonNullable<
+  GetSuggestionsByScenarioIdQuery['getSuggestionsByScenarioId']
+>;
+
 type AnnotationsContextValue = {
   setAnnotations: (annotations: AnnotationArray) => void;
   annotations: AnnotationArray | undefined;
   articleRef: React.RefObject<HTMLElement>;
+  suggestions: SuggestionsArray | null;
   scenarioId: string | null;
   scenarios: ScenariosArray;
   expandedBlockId: string | null;

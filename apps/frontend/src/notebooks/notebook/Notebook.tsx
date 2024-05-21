@@ -10,6 +10,7 @@ import {
   useGetNotebookMetaQuery,
   useGetOrCreateAnonUserMutation,
   useGetScenariosByPadIdQuery,
+  useGetSuggestionsByScenarioIdQuery,
 } from '@decipad/graphql-client';
 import type { AnnotationArray } from '@decipad/react-contexts';
 import {
@@ -115,47 +116,63 @@ export const Notebook: FC = () => {
     },
   });
 
-  // const [annotations, refetchAnnotations] = useGetNotebookAnnotationsQuery({
-  //   variables: {
-  //     notebookId,
-  //     scenarios: [],
-  //   },
-  // });
+  const [suggestions, getSuggestions] = useGetSuggestionsByScenarioIdQuery({
+    variables: {
+      scenarioId: scenarioId!, // We can use ! because this pauses if scenarioId isn't present
+    },
+    pause: !scenarioId,
+  });
 
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const fetchedScenarioId = useRef<string | undefined>(undefined);
+  const suggestionsIntervalId = useRef<NodeJS.Timer | undefined>(undefined);
 
   useEffect(() => {
-    // refetchAnnotations({
-    //   requestPolicy: 'network-only',
-    //   variables: {
-    //     notebookId,
-    //   },
-    // });
-    clearInterval(intervalRef.current ?? undefined);
-    intervalRef.current = setInterval(() => {
+    console.log('scenarioId', scenarioId, fetchedScenarioId.current);
+    if (
+      fetchedScenarioId.current === scenarioId ||
+      typeof scenarioId !== 'string'
+    ) {
+      return;
+    }
+    fetchedScenarioId.current = scenarioId;
+    if (suggestionsIntervalId.current) {
+      clearInterval(suggestionsIntervalId.current);
+    }
+    getSuggestions({
+      requestPolicy: 'network-only',
+      variables: {
+        scenarioId: scenarioId!,
+      },
+    });
+
+    suggestionsIntervalId.current = setInterval(() => {
+      getSuggestions({
+        requestPolicy: 'network-only',
+        variables: {
+          scenarioId: scenarioId!,
+        },
+      });
+    }, 5000);
+  }, [scenarioId]);
+
+  const scenariosIntervalId = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    clearInterval(scenariosIntervalId.current ?? undefined);
+    scenariosIntervalId.current = setInterval(() => {
       refetchScenarios({
         requestPolicy: 'network-only',
         variables: {
           padId: notebookId,
         },
       });
-      // refetchAnnotations({
-      //   requestPolicy: 'network-only',
-      //   variables: {
-      //     notebookId,
-      //   },
-      // });
     }, 5000);
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
+      if (scenariosIntervalId.current) {
+        clearInterval(scenariosIntervalId.current);
       }
     };
-  }, [
-    // refetchAnnotations,
-    notebookId,
-    docsync,
-  ]);
+  }, [notebookId, docsync]);
 
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
 
@@ -192,13 +209,13 @@ export const Notebook: FC = () => {
             <AnnotationsProvider
               value={{
                 annotations: annotations,
-                // annotations.data?.getAnnotationsByPadId || undefined,
                 articleRef,
                 scenarioId: scenarioId || null,
                 scenarios: scenarios.data?.getScenariosByPadId || [],
                 expandedBlockId,
-                // setExpandedBlockId,
                 setAnnotations,
+                suggestions:
+                  suggestions.data?.getSuggestionsByScenarioId || null,
                 handleExpandedBlockId,
                 permission:
                   notebookMetadaData?.getPadById?.myPermissionType ?? null,
