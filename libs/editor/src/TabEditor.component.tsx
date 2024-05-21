@@ -64,6 +64,13 @@ export const TabEditorComponent: FC<
     [controller]
   );
 
+  const subEditor = useMemo(
+    () => controller.getTabEditor(tab?.id),
+    [controller, tab?.id]
+  );
+
+  console.log(subEditor.selection);
+
   const tabEditorContextValue: TabEditorContextValue = useMemo(
     () => ({
       tabIndex: tab ? tabs.findIndex((t) => t.id === tab.id) : -1,
@@ -82,8 +89,6 @@ export const TabEditorComponent: FC<
   }
 
   unsetTimer();
-
-  const subEditor = controller.getTabEditor(tab.id);
 
   return (
     <EditorIdContext.Provider value={notebookId}>
