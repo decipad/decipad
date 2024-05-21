@@ -100,6 +100,27 @@ type Action =
       };
     }
   | {
+      action: 'Notebook Integrations Modal Viewed'; // 'Integration: Notebook viewed';
+      props: {
+        integration_type: TrackedIntegrations;
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Notebook Integration Created';
+      props: {
+        integration_type: TrackedIntegrations;
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Notebook Integration Query Submitted'; // 'Integration: Query sent';
+      props: {
+        integration_type: TrackedIntegrations;
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
       action: 'AI Chat Message Submitted';
       props: {
         ai_message: string;
@@ -194,17 +215,7 @@ type Action =
   | {
       action: 'widget renamed';
       props: { variant: ElementVariants };
-    }
-  // AI chat assistant actions
-  | {
-      action: 'Integration: Notebook viewed';
-      props: { type: TrackedIntegrations };
-    }
-  | {
-      action: 'Integration: Notebook Integration added';
-      props: { type: TrackedIntegrations };
-    }
-  | { action: 'Integration: Query sent'; props: { type: TrackedIntegrations } };
+    };
 
 export type ActionEvent = {
   type: 'action';

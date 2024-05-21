@@ -25,8 +25,11 @@ export function useAnalytics() {
       track({
         segmentEvent: {
           type: 'action',
-          action: 'Integration: Notebook viewed',
-          props: { type: connectionType },
+          action: 'Notebook Integrations Modal Viewed',
+          props: {
+            integration_type: connectionType,
+            analytics_source: 'backend',
+          },
         },
       });
     }
@@ -35,8 +38,11 @@ export function useAnalytics() {
       track({
         segmentEvent: {
           type: 'action',
-          action: 'Integration: Notebook Integration added',
-          props: { type: connectionType },
+          action: 'Notebook Integration Created',
+          props: {
+            integration_type: connectionType,
+            analytics_source: 'backend',
+          },
         },
       });
     }
