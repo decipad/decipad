@@ -39,6 +39,7 @@ export const CustomTooltip = (opts) => {
   if (active && payload && payload.length) {
     const cuteLabel = payload[0]?.payload?.[labelColumnName];
     const theLabel = cuteLabel || label;
+    const seenNames = new Set();
 
     const valueStyle = [p14Bold, { marginLeft: 50 }];
     return (
@@ -46,6 +47,13 @@ export const CustomTooltip = (opts) => {
         {payload
           // because this only exists in scatter charts
           .filter((p) => customColor || /^#[0-9A-F]{6}$/i.test(p.color))
+          .filter((entry) => {
+            if (seenNames.has(entry.name)) {
+              return false;
+            }
+            seenNames.add(entry.name);
+            return true;
+          })
           .map((entry, index) => {
             const iconStyle = circleStyle(customColor || entry.color);
             return (

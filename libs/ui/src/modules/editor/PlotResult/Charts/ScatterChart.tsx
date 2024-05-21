@@ -8,6 +8,7 @@ import {
   Tooltip,
   XAxis,
   YAxis,
+  ZAxis,
 } from 'recharts';
 import { CustomTooltip } from '../Components';
 import {
@@ -16,7 +17,19 @@ import {
   formatNumbersForCharts,
   tooltipLineColor,
 } from '../helpers';
-import { ChartProps } from './types';
+import { ChartProps, MarkType } from './types';
+
+export const symbolForMarkType = (markType?: MarkType) => {
+  switch (markType) {
+    case 'point':
+      return 'cross';
+    case 'square':
+      return 'square';
+    case 'tick':
+      return 'wye';
+  }
+  return 'circle';
+};
 
 export const ScatterChart = ({
   table,
@@ -27,6 +40,8 @@ export const ScatterChart = ({
   grid,
   startFromZero,
   labelColumnName,
+  sizeColumnName,
+  markType,
 }: ChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const scheme = colorSchemes[colorScheme];
@@ -34,6 +49,7 @@ export const ScatterChart = ({
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
   const dotColor = colors[0].hex;
+  const symbol = symbolForMarkType(markType);
   return (
     <ResponsiveContainer width={'100%'} height={300}>
       <ReScatterChart margin={defaultChartMargins} layout={orientation}>
@@ -112,15 +128,20 @@ export const ScatterChart = ({
             />
           </>
         )}
-
+        {sizeColumnName && (
+          <ZAxis
+            type="number"
+            dataKey={sizeColumnName}
+            domain={[0, 500]}
+            range={[0, 150]}
+          />
+        )}
         <Scatter
           name={`scatter`}
           data={table}
           fill={dotColor}
-          stroke={dotColor}
-          strokeWidth={2}
-          shape="circle"
-          legendType="circle"
+          shape={symbol}
+          legendType={symbol}
         />
       </ReScatterChart>
     </ResponsiveContainer>

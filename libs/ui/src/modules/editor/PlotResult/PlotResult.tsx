@@ -124,6 +124,8 @@ export const PlotResult = ({
           grid={grid}
           startFromZero={startFromZero}
           labelColumnName={labelColumnName}
+          markType={markType}
+          sizeColumnName={sizeColumnName}
         />
       );
       break;

@@ -24,7 +24,6 @@ import {
 import {
   colorSchemes,
   cssVar,
-  grey400,
   monochromeColorSchemes,
   multicolorColorSchemes,
 } from '../../../primitives';
@@ -626,29 +625,6 @@ export const PlotParams = ({
         {scatterCharts.includes(markType) && (
           <>
             <MenuList
-              key="scatterlabel"
-              open={open === 'scatterlabel'}
-              onChangeOpen={onChangeOpen('scatterlabel')}
-              itemTrigger={
-                <TriggerMenuItem
-                  icon={<List />}
-                  selectedPreview={labelColumnName}
-                >
-                  Label
-                </TriggerMenuItem>
-              }
-            >
-              {columnNameOptions.map((columnNameOption) => (
-                <MenuItem
-                  key={columnNameOption}
-                  onSelect={() => setLabelColumnName(columnNameOption)}
-                  data-testid={`chart__settings__scatter_label__${columnNameOption}`}
-                >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                </MenuItem>
-              ))}
-            </MenuList>
-            <MenuList
               key="label"
               open={open === 'label'}
               onChangeOpen={onChangeOpen('label')}
@@ -683,6 +659,36 @@ export const PlotParams = ({
                   key={columnNameOption}
                   onSelect={() => setYColumnName(columnNameOption)}
                   data-testid={`chart__settings__value__${columnNameOption}`}
+                >
+                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                </MenuItem>
+              ))}
+            </MenuList>
+            <MenuList
+              key="scatterlabel"
+              open={open === 'scatterlabel'}
+              onChangeOpen={onChangeOpen('scatterlabel')}
+              itemTrigger={
+                <TriggerMenuItem
+                  icon={<List />}
+                  selectedPreview={labelColumnName}
+                >
+                  Tooltip Label
+                </TriggerMenuItem>
+              }
+            >
+              <MenuItem
+                key={'label-none'}
+                onSelect={() => setLabelColumnName('')}
+                data-testid={`chart__settings__scatter_label__set_none`}
+              >
+                <div css={{ minWidth: '160px' }}>None</div>
+              </MenuItem>
+              {columnNameOptions.map((columnNameOption) => (
+                <MenuItem
+                  key={columnNameOption}
+                  onSelect={() => setLabelColumnName(columnNameOption)}
+                  data-testid={`chart__settings__scatter_label__${columnNameOption}`}
                 >
                   <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
                 </MenuItem>
@@ -735,8 +741,6 @@ export const PlotParams = ({
                 <div
                   css={{
                     minWidth: '160px',
-                    height: '19px',
-                    color: grey400.rgb,
                   }}
                 >
                   None

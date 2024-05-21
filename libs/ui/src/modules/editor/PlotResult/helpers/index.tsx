@@ -1,11 +1,16 @@
-import { offBlack, offWhite, transparency, weakOpacity } from "libs/ui/src/primitives";
+import {
+  offBlack,
+  offWhite,
+  transparency,
+  weakOpacity,
+} from 'libs/ui/src/primitives';
 
 export const domainPadded = ([dataMin, dataMax]: [number, number]): [
   number,
   number
 ] => {
-  const padding = (dataMax - dataMin) * 0.05;
-  return [dataMin - padding, dataMax + padding];
+  const padding = (+dataMax - +dataMin) * 0.05;
+  return [Math.floor(+dataMin - padding), Math.ceil(+dataMax + padding)];
 };
 
 export const formatNumbersForCharts = (value: number) => {
