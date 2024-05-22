@@ -89,6 +89,7 @@ import { linearizeType } from 'libs/language-types/src/Dimension';
 import { statementToML } from '../mathML/statementToML';
 import { count, first } from '@decipad/generator-utils';
 import { updateProgram } from './updateProgram';
+import omit from 'lodash.omit';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -118,10 +119,10 @@ export class Computer {
   // streams
   private readonly computeRequests =
     new Subject<ComputeDeltaRequestWithResults>();
-  readonly extraProgramBlockChanges = new Subject<{
+  readonly extraProgramBlockChanges = new BehaviorSubject<{
     upsert?: Map<string, ProgramBlock[]>;
     remove?: string[];
-  }>();
+  }>({});
   private resultStreams = new ResultStreams(this);
   public results = this.resultStreams.global;
 
@@ -213,14 +214,18 @@ export class Computer {
           })
         ),
         // Make sure the new request is actually different
-        distinctUntilChanged(
-          (prevReq, req) =>
-            req.extraBlockChanges.remove != null ||
-            req.extraBlockChanges.upsert != null ||
-            req.remove != null ||
-            req.upsert != null ||
-            !dequal(prevReq.externalData, req.externalData)
-        ),
+        distinctUntilChanged((prevReq, req) => {
+          const isSameAsLast = dequal(
+            omit(prevReq, ['done']),
+            omit(req, ['done'])
+          );
+
+          if (isSameAsLast) {
+            req.done();
+          }
+
+          return isSameAsLast;
+        }),
         // Compute me some computes!
         dropWhileComputing(
           async (req) => {

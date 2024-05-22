@@ -354,7 +354,7 @@ it('can accept program bits', async () => {
     }
   `);
 
-  computer.pushExtraProgramBlocksDelete(['new-stuff']);
+  computer.pushExtraProgramBlocksDelete(['new-stuff-id']);
   await timeout(0); // give time to compute
 
   expect(
@@ -375,7 +375,7 @@ describe('It can resolve promise on `pushCompute`', () => {
           },
         ],
       })
-    ).resolves.toBeDefined();
+    ).resolves.toBe(undefined);
   });
 
   it('can resolve various `pushCompute` calls', async () => {
@@ -389,7 +389,7 @@ describe('It can resolve promise on `pushCompute`', () => {
           },
         ],
       })
-    ).resolves.toBeDefined();
+    ).resolves.toBe(undefined);
 
     await expect(
       computer.pushComputeDelta({
@@ -401,7 +401,7 @@ describe('It can resolve promise on `pushCompute`', () => {
           },
         ],
       })
-    ).resolves.toBeDefined();
+    ).resolves.toBe(undefined);
   });
 
   it('can resolve for the same program, if not waited', async () => {
