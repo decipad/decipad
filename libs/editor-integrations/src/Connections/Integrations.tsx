@@ -9,7 +9,7 @@ import {
 } from '@decipad/react-contexts';
 import { WrapperIntegrationModalDialog } from '@decipad/ui';
 import type { FC } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   useAnalytics,
   useConnectionActionMenu,
@@ -19,6 +19,7 @@ import {
 } from '../hooks';
 import { MyEditor } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
+import { CSVRunner } from '../runners';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
@@ -47,14 +48,34 @@ export const Integrations: FC<IntegrationProps> = ({
     status: 'unset',
   });
 
-  const screen = useIntegrationScreenFactory(workspaceId);
   const actionMenu = useConnectionActionMenu(workspaceId, onExecute);
 
   const { queries } = useResourceUsage();
 
-  useCreateIntegration(editor);
   useAnalytics();
   useResetState();
+
+  const [runner] = useState(new CSVRunner());
+
+  useCreateIntegration(editor, runner);
+
+  const screen = useIntegrationScreenFactory(workspaceId, runner, () =>
+    onExecute({ status: 'run' })
+  );
+
+  useEffect(() => {
+    async function run() {
+      if (info.status === 'run' && connectionType === 'csv') {
+        const res = await runner.import();
+
+        setter({ rawResult: '' /* TODO */, resultPreview: res });
+
+        onExecute({ status: 'unset' });
+      }
+    }
+
+    run();
+  }, [connectionType, info.status, runner, setter]);
 
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>

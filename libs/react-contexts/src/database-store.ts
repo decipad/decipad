@@ -2,15 +2,10 @@
 import { create } from 'zustand';
 import type { Result } from '@decipad/remote-computer';
 import { codePlaceholder } from '@decipad/frontend-config';
-import type {
-  ImportElementSource,
-  SimpleTableCellType,
-} from '@decipad/editor-types';
+import type { ImportElementSource } from '@decipad/editor-types';
 import { type Prettify, generatedNames } from '@decipad/utils';
-import { importFromJSONAndCoercions, importFromNotion } from '@decipad/import';
 import { Subject } from 'rxjs';
 import omit from 'lodash.omit';
-import pick from 'lodash.pick';
 
 const IntegrationSteps = ['pick-integration', 'connect', 'map'] as const;
 export type Stage = typeof IntegrationSteps[number];
@@ -32,13 +27,9 @@ export interface IntegrationStore {
   connectionType: ImportElementSource | undefined;
   varName: string | undefined;
   rawResult: string | undefined;
-  resultPreview: Result.Result | undefined;
-  resultTypeMapping: Array<SimpleTableCellType | undefined>;
-  timeOfLastRun: string | null;
 
-  // Index is the index of the column (or if not a column, then defaults to 0)
-  setResultTypeMapping: (index: number, type: SimpleTableCellType) => void;
-  setAllTypeMapping: (v: Array<SimpleTableCellType | undefined>) => void;
+  resultPreview: Result.Result | undefined;
+  timeOfLastRun: string | null;
 
   columnsToHide: Set<string>;
 
@@ -54,12 +45,6 @@ export interface IntegrationStore {
   createIntegration: boolean;
   existingIntegration: string | undefined;
 
-  // Send warnings to components about various things that can go wrong
-  // 'types' = User tried to select a type that is not compatible.
-  warning: 'types' | undefined;
-
-  Stringify: () => string;
-
   Set: (
     state: Partial<
       Pick<
@@ -69,8 +54,6 @@ export interface IntegrationStore {
         | 'varName'
         | 'rawResult'
         | 'resultPreview'
-        | 'resultTypeMapping'
-        | 'warning'
         | 'createIntegration'
         | 'existingIntegration'
         | 'columnsToHide'
@@ -97,11 +80,6 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     set(() => state);
   },
 
-  Stringify() {
-    const selectedState = pick(get(), 'connectionType', 'open');
-    return Buffer.from(JSON.stringify(selectedState)).toString('base64');
-  },
-
   timeOfLastRun: null,
   connectionType: undefined,
   stage: 'pick-integration',
@@ -110,33 +88,6 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   resultPreview: undefined,
   resultTypeMapping: [],
   columnsToHide: new Set(),
-
-  setResultTypeMapping(index, type) {
-    const { resultTypeMapping, rawResult, connectionType } = get();
-
-    const clonedTypeMappings = [...resultTypeMapping];
-    clonedTypeMappings[index] = type;
-
-    if (rawResult == null || connectionType == null) {
-      console.error('values should not be undefined');
-      return;
-    }
-
-    const processedResult = getProcessedResult(rawResult, connectionType);
-    importFromJSONAndCoercions(processedResult, clonedTypeMappings).then(
-      (res) => {
-        if (res == null) {
-          // This means our new type mappings cannot be used for the table.
-          set({ warning: 'types' });
-        } else {
-          set({ resultTypeMapping: clonedTypeMappings, resultPreview: res });
-        }
-      }
-    );
-  },
-  setAllTypeMapping(types) {
-    set({ resultTypeMapping: types });
-  },
 
   next() {
     const { stage } = get();
@@ -181,7 +132,6 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       varName: generatedNames(),
       resultPreview: undefined,
       existingIntegration: undefined,
-      resultTypeMapping: [],
       columnsToHide: new Set(),
     });
 
@@ -193,8 +143,6 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
 
   createIntegration: false,
   existingIntegration: undefined,
-
-  warning: undefined,
 }));
 
 // ------ CODE ------
@@ -344,34 +292,3 @@ export const useGSheetConnectionStore = create<GSheetConnectionStore>(
     },
   })
 );
-
-interface CSVConnectionStore {
-  CsvUrl: string | undefined;
-
-  Set: (NewState: Prettify<Omit<Partial<CSVConnectionStore>, 'Set'>>) => void;
-}
-
-export const useCSVConnectionStore = create<CSVConnectionStore>((set) => ({
-  CsvUrl: undefined,
-
-  Set(newState) {
-    set(() => newState);
-  },
-}));
-
-/**
- * Small helper function to do any pre processing of the raw result.
- * Should deprecate this.
- */
-function getProcessedResult(
-  rawResult: string,
-  type: ImportElementSource
-): string {
-  switch (type) {
-    case 'notion':
-      const [res] = importFromNotion(JSON.parse(rawResult));
-      return JSON.stringify(res);
-    default:
-      return rawResult;
-  }
-}

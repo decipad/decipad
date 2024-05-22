@@ -3,8 +3,9 @@ import { pushResultToComputer } from '@decipad/live-connect';
 import { useComputer } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate-common';
 import { useLiveConnectionResponse } from 'libs/live-connect/src/useLiveConnectionResponse';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useIntegrationOptions } from '../hooks';
+import { CSVRunner } from '../runners';
 
 const EMPTY_OBJECT = {};
 
@@ -26,13 +27,20 @@ export const CSVIntegration: React.FC<
 
   // TODO: error handling
 
+  const [runner] = useState(new CSVRunner(props.integrationType.csvUrl));
+
   useEffect(() => {
-    if (result == null || result.loading || result.result == null) {
-      return;
+    async function run() {
+      const res = await runner.import();
+      if (res == null) {
+        throw new Error('NULL');
+      }
+
+      pushResultToComputer(computer, props.id, varName, res);
     }
 
-    pushResultToComputer(computer, props.id, varName, result.result);
-  }, [computer, props.id, result, varName]);
+    run();
+  }, [computer, props.id, result, runner, varName]);
 
   useIntegrationOptions(props.element, {
     async onRefresh() {

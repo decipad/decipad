@@ -9,12 +9,18 @@ export class CSVRunner {
 
   // Generic to any runner
   private types: Array<SimpleTableCellType | undefined>;
-
   private worker: LiveConnectionWorker | undefined;
 
-  constructor(url: string) {
-    this.url = url;
+  private rawResult: string;
+
+  private init: Promise<void>;
+
+  constructor(url?: string) {
+    this.url = url ?? '';
     this.types = [];
+    this.rawResult = '';
+
+    this.init = this.initWorker();
   }
 
   public async initWorker(): Promise<void> {
@@ -32,11 +38,36 @@ export class CSVRunner {
     this.worker.terminate();
   }
 
-  private getWorker(): LiveConnectionWorker {
+  public setUrl(url: string): void {
+    this.url = url;
+  }
+
+  public getUrl(): string {
+    return this.url;
+  }
+
+  public getRawResult(): string {
+    return this.rawResult;
+  }
+
+  public setTypes(types: Array<SimpleTableCellType | undefined>): void {
+    this.types = types;
+  }
+
+  public setTypeIndex(
+    index: number,
+    type: SimpleTableCellType | undefined
+  ): void {
+    this.types[index] = type;
+  }
+
+  private async getWorker(): Promise<LiveConnectionWorker> {
     const worker = this.worker;
     if (worker == null) {
       throw new Error('Worker is not initialized');
     }
+
+    await this.init;
 
     return worker;
   }
@@ -56,7 +87,7 @@ export class CSVRunner {
   }
 
   public async import(): Promise<Result.Result | undefined> {
-    const worker = this.getWorker();
+    const worker = await this.getWorker();
 
     let resolveProm: (_: Result.Result | undefined) => void = () => {};
 

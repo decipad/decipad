@@ -16,11 +16,12 @@ import {
 import { useEffect } from 'react';
 import { getDefined } from '@decipad/utils';
 import { getNewIntegration } from '../utils';
+import { CSVRunner } from '../runners';
 
 /**
  * Used to create an integration with all its state in the editor
  */
-export const useCreateIntegration = (editor: MyEditor) => {
+export const useCreateIntegration = (editor: MyEditor, runner: CSVRunner) => {
   const [createIntegration] = useConnectionStore((state) => [
     state.createIntegration,
   ]);
@@ -54,7 +55,7 @@ export const useCreateIntegration = (editor: MyEditor) => {
             editor,
             {
               ...node,
-              typeMappings: store.resultTypeMapping,
+              typeMappings: [],
               latestResult: store.rawResult,
               timeOfLastRun: store.timeOfLastRun,
               integrationType: {
@@ -70,7 +71,7 @@ export const useCreateIntegration = (editor: MyEditor) => {
             editor,
             {
               ...node,
-              typeMappings: store.resultTypeMapping,
+              typeMappings: [],
               latestResult: store.rawResult,
               timeOfLastRun: store.timeOfLastRun,
               integrationType: {
@@ -89,7 +90,7 @@ export const useCreateIntegration = (editor: MyEditor) => {
             editor,
             {
               ...node,
-              typeMappings: store.resultTypeMapping,
+              typeMappings: [],
               latestResult: store.rawResult,
               timeOfLastRun: store.timeOfLastRun,
               integrationType: {
@@ -109,7 +110,7 @@ export const useCreateIntegration = (editor: MyEditor) => {
             editor,
             {
               ...node,
-              typeMappings: store.resultTypeMapping,
+              typeMappings: [],
               latestResult: store.rawResult,
               timeOfLastRun: store.timeOfLastRun,
               integrationType: {
@@ -133,10 +134,7 @@ export const useCreateIntegration = (editor: MyEditor) => {
         return;
       }
 
-      const newIntegration = getNewIntegration(
-        store.connectionType,
-        store.varName
-      );
+      const newIntegration = getNewIntegration(store.connectionType, runner);
 
       // 1 is the first thing after h1, shouldn't happen but
       const path = editor.selection?.anchor.path[0] || 1;
@@ -148,5 +146,5 @@ export const useCreateIntegration = (editor: MyEditor) => {
       setTimeout(() => setSelection(editor, { anchor, focus: anchor }), 0);
       store.abort();
     }
-  }, [editor, createIntegration]);
+  }, [editor, createIntegration, runner]);
 };

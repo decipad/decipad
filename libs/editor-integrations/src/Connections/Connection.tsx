@@ -9,8 +9,6 @@ import { CSVConnection } from './CSVConnection';
 // Component used for different types of connection. A bridge.
 export const Connection: FC<ConnectionProps> = (props) => {
   switch (props.type) {
-    case undefined:
-      return null;
     case 'codeconnection':
       return <CodeConnection {...props} />;
     case 'mysql':

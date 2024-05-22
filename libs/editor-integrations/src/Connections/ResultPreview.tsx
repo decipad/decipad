@@ -21,7 +21,7 @@ interface ResultPreviewProps {
   result?: Result.Result;
   name: string;
   setName: (n: string) => void;
-  setTypeMapping: IntegrationStore['setResultTypeMapping'];
+  setTypeMapping: (index: number, type: SimpleTableCellType) => void;
   timeOfLastRun: IntegrationStore['timeOfLastRun'];
 
   columnsToHide: Set<string>;

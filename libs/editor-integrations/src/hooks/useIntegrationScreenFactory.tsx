@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { ConnectionsMenu, SecretsMenu, SelectIntegration } from '@decipad/ui';
 import type { TExecution } from '@decipad/react-contexts';
 import {
@@ -7,28 +7,24 @@ import {
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
 import { IntegrationList, Connection, ResultPreview } from '../Connections';
-import { useToast } from '@decipad/toast';
 import { notebooks, useRouteParams } from '@decipad/routing';
+import { CSVRunner } from '../runners';
 
 /**
  * Factory method to return different integrations based on state.
  * Used to abstract away the selection of integration screens.
  */
-export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
-  const { warning, Set, Stringify, ...store } = useConnectionStore();
-  const toast = useToast();
+export const useIntegrationScreenFactory = (
+  workspaceId: string,
+  runner: CSVRunner,
+  onRun: () => void
+): ReactNode => {
+  const { Set, ...store } = useConnectionStore();
 
   const {
     notebook: { id: notebookId },
     embed: _embed,
   } = useRouteParams(notebooks({}).notebook);
-
-  useEffect(() => {
-    if (warning) {
-      toast('This type cannot be used for this value', 'warning');
-      Set({ warning: undefined });
-    }
-  }, [Set, warning, toast]);
 
   const screen = useMemo(() => {
     switch (store.stage) {
@@ -37,13 +33,11 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
       case 'connect':
         return (
           <Connection
+            type={store.connectionType!}
             workspaceId={workspaceId}
             notebookId={notebookId}
-            type={store.connectionType}
-            typeMapping={store.resultTypeMapping}
-            setResultPreview={(r) => Set({ resultPreview: r })}
-            setRawResult={(r) => Set({ rawResult: r })}
-            getConnState={Stringify}
+            runner={runner}
+            onRun={onRun}
           />
         );
       case 'map':
@@ -52,28 +46,17 @@ export const useIntegrationScreenFactory = (workspaceId: string): ReactNode => {
             result={store.rawResult != null ? store.resultPreview : undefined}
             name={store.varName || ''}
             setName={(name) => Set({ varName: name })}
-            setTypeMapping={store.setResultTypeMapping}
+            setTypeMapping={(index, type) => {
+              runner.setTypeIndex(index, type);
+              onRun();
+            }}
             timeOfLastRun={store.timeOfLastRun}
             columnsToHide={store.columnsToHide}
             setColumnsToHide={(c) => Set({ columnsToHide: c })}
           />
         );
     }
-  }, [
-    Set,
-    Stringify,
-    notebookId,
-    store.columnsToHide,
-    store.connectionType,
-    store.rawResult,
-    store.resultPreview,
-    store.resultTypeMapping,
-    store.setResultTypeMapping,
-    store.stage,
-    store.timeOfLastRun,
-    store.varName,
-    workspaceId,
-  ]);
+  }, [Set, notebookId, onRun, runner, store, workspaceId]);
 
   return screen;
 };

@@ -6,24 +6,10 @@ import {
   useGetCreateAttachmentFormMutation,
 } from '@decipad/graphql-client';
 import axios from 'axios';
-import { ImportParams, tryImport } from '@decipad/import';
-import { useCSVConnectionStore, useComputer } from '@decipad/react-contexts';
-import { CSVRunner } from '../runners/types';
-
-function getString(value: string | JSON): string {
-  if (typeof value === 'string') {
-    return value;
-  }
-
-  return JSON.stringify(value);
-}
 
 export const CSVConnection: FC<ConnectionProps> = (props) => {
   const [, getCreateAttachmentForm] = useGetCreateAttachmentFormMutation();
   const [, attachFileToNotebook] = useAttachFileToNotebookMutation();
-
-  const computer = useComputer();
-  const setter = useCSVConnectionStore((s) => s.Set);
 
   async function attachFile(file: File) {
     const form = await getCreateAttachmentForm({
@@ -58,21 +44,11 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
     if (attachRes.data?.attachFileToPad == null) {
       throw new Error('Bruh');
     }
+
     const { url } = attachRes.data.attachFileToPad;
 
-    debugger;
-    const runner = new CSVRunner(url);
-    await runner.initWorker();
-
-    const result = await runner.import();
-    if (result == null) {
-      throw new Error('Bruh');
-    }
-
-    props.setResultPreview(result);
-    props.setRawResult('');
-
-    setter({ CsvUrl: url });
+    props.runner.setUrl(url);
+    props.onRun();
   }
 
   async function onChangeAttach(e: ChangeEvent<HTMLInputElement>) {

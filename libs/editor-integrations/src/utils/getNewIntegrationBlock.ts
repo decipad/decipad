@@ -4,7 +4,6 @@ import type {
 } from '@decipad/editor-types';
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import {
-  useCSVConnectionStore,
   useCodeConnectionStore,
   useConnectionStore,
   useGSheetConnectionStore,
@@ -13,6 +12,7 @@ import {
 } from '@decipad/react-contexts';
 import { getDefined } from '@decipad/utils';
 import { nanoid } from 'nanoid';
+import { CSVRunner } from '../runners';
 
 export function getNotionDbLink(url: string): string | undefined {
   const parsedUrl = url.match(/notion.so\/.*\?v=/);
@@ -30,6 +30,21 @@ export function getNotionDataLink(notionDatabaseId: string): string {
   return `${window.location.origin}/api/externaldatasources/notion/${notionDatabaseId}/data`;
 }
 
+function getDefaultBlock(): IntegrationTypes.IntegrationBlock {
+  const store = useConnectionStore.getState();
+
+  return {
+    id: nanoid(),
+    type: ELEMENT_INTEGRATION,
+    children: [{ text: store.varName ?? '' }],
+    typeMappings: [], // TODO GR
+    latestResult: store.rawResult!,
+    timeOfLastRun: store.timeOfLastRun,
+    columnsToHide: Array.from(store.columnsToHide.values()),
+    integrationType: {} as any, // we can do this because we are about to override this.
+  };
+}
+
 /**
  * Helper function to return the correct new integration,
  * with the correct state.
@@ -39,116 +54,69 @@ export function getNotionDataLink(notionDatabaseId: string): string {
  */
 export function getNewIntegration(
   type: ImportElementSource,
-  varName: string
+  runner: CSVRunner
 ): IntegrationTypes.IntegrationBlock {
+  const defaultBlock = getDefaultBlock();
+
   switch (type) {
     case 'codeconnection': {
       const codeStore = useCodeConnectionStore.getState();
-      const store = useConnectionStore.getState();
 
-      return {
-        id: nanoid(),
-        type: ELEMENT_INTEGRATION,
-        children: [{ text: varName }],
-        typeMappings: store.resultTypeMapping,
-        latestResult: store.rawResult!,
-        timeOfLastRun: store.timeOfLastRun,
-        columnsToHide: Array.from(store.columnsToHide.values()),
-
-        integrationType: {
-          type: 'codeconnection',
-          code: codeStore.code,
-        },
+      defaultBlock.integrationType = {
+        type: 'codeconnection',
+        code: codeStore.code,
       };
+
+      return defaultBlock;
     }
     case 'mysql': {
       const sqlStore = useSQLConnectionStore.getState();
-      const store = useConnectionStore.getState();
 
-      return {
-        id: nanoid(),
-        type: ELEMENT_INTEGRATION,
-        children: [{ text: varName }],
-        typeMappings: store.resultTypeMapping,
-        latestResult: store.rawResult!,
-        timeOfLastRun: store.timeOfLastRun,
-        columnsToHide: Array.from(store.columnsToHide.values()),
-        integrationType: {
-          type: 'mysql',
-          query: sqlStore.Query,
-          externalDataUrl: getDefined(sqlStore.ExternalDataId),
-          externalDataName: getDefined(sqlStore.ExternalDataName),
-        },
+      defaultBlock.integrationType = {
+        type: 'mysql',
+        query: sqlStore.Query,
+        externalDataUrl: getDefined(sqlStore.ExternalDataId),
+        externalDataName: getDefined(sqlStore.ExternalDataName),
       };
+
+      return defaultBlock;
     }
 
     case 'notion': {
       const notionStore = useNotionConnectionStore.getState();
-      const store = useConnectionStore.getState();
 
-      const notionIntegration: IntegrationTypes.IntegrationBlock = {
-        id: nanoid(),
-        type: ELEMENT_INTEGRATION,
-        children: [{ text: varName }],
-        typeMappings: store.resultTypeMapping,
-        latestResult: store.rawResult!,
-        timeOfLastRun: store.timeOfLastRun,
-        columnsToHide: Array.from(store.columnsToHide.values()),
-        integrationType: {
-          type: 'notion',
-          notionUrl: notionStore.NotionDatabaseUrl!,
-          externalDataId: notionStore.ExternalDataId!,
-          externalDataName: notionStore.ExternalDataName!,
-          databaseName: notionStore.DatabaseName!,
-        },
+      defaultBlock.integrationType = {
+        type: 'notion',
+        notionUrl: notionStore.NotionDatabaseUrl!,
+        externalDataId: notionStore.ExternalDataId!,
+        externalDataName: notionStore.ExternalDataName!,
+        databaseName: notionStore.DatabaseName!,
       };
 
-      return notionIntegration;
+      return defaultBlock;
     }
 
     case 'gsheets': {
       const gsheetStore = useGSheetConnectionStore.getState();
-      const store = useConnectionStore.getState();
 
-      const gsheetIntegration: IntegrationTypes.IntegrationBlock = {
-        id: nanoid(),
-        type: ELEMENT_INTEGRATION,
-        children: [{ text: varName }],
-        typeMappings: store.resultTypeMapping,
-        latestResult: store.rawResult!,
-        timeOfLastRun: store.timeOfLastRun,
-        columnsToHide: Array.from(store.columnsToHide.values()),
-        integrationType: {
-          type: 'gsheets',
-          externalDataId: gsheetStore.ExternalDataId!,
-          externalDataName: gsheetStore.ExternalDataName!,
-          spreadsheetUrl: gsheetStore.SpreadsheetURL!,
-          selectedSubsheet: gsheetStore.SelectedSubsheet,
-        },
+      defaultBlock.integrationType = {
+        type: 'gsheets',
+        externalDataId: gsheetStore.ExternalDataId!,
+        externalDataName: gsheetStore.ExternalDataName!,
+        spreadsheetUrl: gsheetStore.SpreadsheetURL!,
+        selectedSubsheet: gsheetStore.SelectedSubsheet,
       };
 
-      return gsheetIntegration;
+      return defaultBlock;
     }
 
     case 'csv': {
-      const csvStore = useCSVConnectionStore.getState();
-      const store = useConnectionStore.getState();
-
-      const csvIntegration: IntegrationTypes.IntegrationBlock = {
-        id: nanoid(),
-        type: ELEMENT_INTEGRATION,
-        children: [{ text: varName }],
-        typeMappings: store.resultTypeMapping,
-        latestResult: store.rawResult!,
-        timeOfLastRun: store.timeOfLastRun,
-        columnsToHide: Array.from(store.columnsToHide.values()),
-        integrationType: {
-          type: 'csv',
-          csvUrl: csvStore.CsvUrl!,
-        },
+      defaultBlock.integrationType = {
+        type: 'csv',
+        csvUrl: runner.getUrl(),
       };
 
-      return csvIntegration;
+      return defaultBlock;
     }
 
     default: {
