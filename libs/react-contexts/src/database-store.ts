@@ -117,19 +117,22 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     const clonedTypeMappings = [...resultTypeMapping];
     clonedTypeMappings[index] = type;
 
-    if (rawResult && connectionType) {
-      const processedResult = getProcessedResult(rawResult, connectionType);
-      importFromJSONAndCoercions(processedResult, clonedTypeMappings).then(
-        (res) => {
-          if (res == null) {
-            // This means our new type mappings cannot be used for the table.
-            set({ warning: 'types' });
-          } else {
-            set({ resultTypeMapping: clonedTypeMappings, resultPreview: res });
-          }
-        }
-      );
+    if (rawResult == null || connectionType == null) {
+      console.error('values should not be undefined');
+      return;
     }
+
+    const processedResult = getProcessedResult(rawResult, connectionType);
+    importFromJSONAndCoercions(processedResult, clonedTypeMappings).then(
+      (res) => {
+        if (res == null) {
+          // This means our new type mappings cannot be used for the table.
+          set({ warning: 'types' });
+        } else {
+          set({ resultTypeMapping: clonedTypeMappings, resultPreview: res });
+        }
+      }
+    );
   },
   setAllTypeMapping(types) {
     set({ resultTypeMapping: types });

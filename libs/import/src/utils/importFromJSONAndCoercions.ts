@@ -25,6 +25,10 @@ export const importFromJSONAndCoercions = async (
       parsedMsg = tableFlip(parsedMsg);
     }
 
+    if (typeof parsedMsg !== 'object') {
+      return importFromUnknownJson(parsedMsg, {}, columnTypeCoercions[0]);
+    }
+
     return importFromUnknownJson(parsedMsg, {
       ...importOptions,
       columnTypeCoercions: columnTypeCoercionsToRec(columnTypeCoercions),
