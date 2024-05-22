@@ -1,3 +1,5 @@
+import { Worker as NodeWorker } from 'node:worker_threads';
+// eslint-disable-next-line no-restricted-imports
 import type { Result, SerializedType } from '@decipad/language-interfaces';
 import type {
   TBaseNotificationParams,
@@ -27,10 +29,11 @@ export interface RemoteWorker<
     listener: SubscriptionListener<TNotificationParams>
   ) => Promise<Unsubscribe>;
   terminate: () => void;
-  worker: Worker;
+  call: <T>(method: string, params: object) => Promise<T>;
+  worker: Worker | NodeWorker;
 }
 
-const createRPCWorker = (worker: Worker) => {
+const createRPCWorker = (worker: Worker | NodeWorker) => {
   return new SharedRPC({
     target: {
       postMessage: (data) => {
@@ -39,9 +42,19 @@ const createRPCWorker = (worker: Worker) => {
     },
     receiver: {
       readMessages: (cb) => {
-        worker.addEventListener('message', cb);
+        if (worker instanceof NodeWorker) {
+          worker.on('message', cb);
+        } else {
+          worker.addEventListener('message', cb);
+        }
 
-        return () => worker.removeEventListener('message', cb);
+        return () => {
+          if (worker instanceof NodeWorker) {
+            worker.off('message', cb);
+          } else {
+            worker.removeEventListener('message', cb);
+          }
+        };
       },
     },
     serviceId: 'remote-computer-worker',
@@ -111,7 +124,7 @@ export const createWorkerClient = <
   TSubscriptionParams extends object,
   TMeta extends object = object
 >(
-  worker: Worker
+  worker: Worker | NodeWorker
 ): RemoteWorker<TSubscriptionParams, TBaseNotificationParams<TMeta>> => {
   const listeners = new Map<
     SubscriptionId,
@@ -164,6 +177,9 @@ export const createWorkerClient = <
     terminate: () => {
       listeners.clear();
       worker.terminate();
+    },
+    call: async (method: string, params: object) => {
+      return rpc.call(method, params);
     },
     worker,
   };

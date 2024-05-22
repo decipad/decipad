@@ -137,7 +137,7 @@ export class RemoteComputer implements IRemoteComputer {
   async pushExternalDataDelete(key: string): Promise<void> {
     return this.computer.pushExternalDataDelete(key);
   }
-  pushCompute(req: ComputeRequest): Promise<NotebookResults> {
+  pushCompute(req: ComputeRequest): Promise<void> {
     return this.computer.pushCompute(req);
   }
   async pushExtraProgramBlocks(

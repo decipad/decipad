@@ -56,7 +56,9 @@ export const withUpdateComputerOverride =
       for (const update of programUpdates) {
         programCache.set(update.id, update);
       }
-      computer.pushCompute({ program: Array.from(programCache.values()) });
+      await computer.pushCompute({
+        program: Array.from(programCache.values()),
+      });
     };
 
     let computing: Promise<void> | undefined;

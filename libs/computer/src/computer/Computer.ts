@@ -141,11 +141,11 @@ export class Computer {
    *
    * @see `BlockProcessor.ts`.
    */
-  public async pushCompute(req: ComputeRequest): Promise<NotebookResults> {
-    return new Promise<NotebookResults>((resolve) => {
+  public async pushCompute(req: ComputeRequest): Promise<void> {
+    return new Promise<void>((resolve) => {
       this.computeRequests.next({
         ...req,
-        results: resolve,
+        done: resolve,
       });
     });
   }
@@ -177,15 +177,11 @@ export class Computer {
       .pipe(
         combineLatestWith(this.externalData, this.extraProgramBlocks),
         map(
-          ([
-            { program, results, ...computeReq },
-            externalData,
-            extraBlocks,
-          ]) => ({
+          ([{ program, done, ...computeReq }, externalData, extraBlocks]) => ({
             ...computeReq,
             program: [...program, ...[...extraBlocks.values()].flat()],
             externalData: [...externalData.values()].flat(),
-            results,
+            done,
           })
         ),
         // Make sure the new request is actually different
@@ -203,7 +199,7 @@ export class Computer {
           // Otherwise it will never resolve.
           //
           if (isSameAsLast) {
-            req.results(this.results.getValue());
+            req.done();
           }
 
           return isSameAsLast;
@@ -212,20 +208,20 @@ export class Computer {
         dropWhileComputing(
           async (req) => {
             const result = await this.computeRequest(req);
-            return { ...result, results: req.results };
+            return { ...result, done: req.done };
           },
           (pendingCount) => this.flushedSubject.next(pendingCount === 0)
         ),
         switchMap((item) => (item == null ? [] : [item])),
         shareReplay(1)
       )
-      .subscribe(({ results, ...rest }) => {
+      .subscribe(({ done, ...rest }) => {
         // Typescript cant figure out `blockResults` cannot be null.
         // see `switchMap` above.
         const notebookResults = getDefined(rest) as NotebookResults;
 
         this.resultStreams.pushResults(notebookResults);
-        results(notebookResults);
+        done();
       });
   }
 

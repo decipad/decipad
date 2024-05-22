@@ -76,7 +76,7 @@ function baseQuantityUnits(
 export function areUnitsConvertible(
   unitsA: Unit[],
   unitsB: Unit[],
-  { tolerateImprecision }: ImprecisionOpts = {}
+  options: ImprecisionOpts = {}
 ): boolean {
   const [sourceUnits] = expandUnits(unitsA);
   const [targetUnits] = expandUnits(unitsB);
@@ -98,9 +98,11 @@ export function areUnitsConvertible(
   for (const baseQuantitySourceUnit of baseQuantitySourceUnits ?? []) {
     for (const pendingMatchUnit of pendingMatchUnits) {
       if (
-        areQuantityUnitsCompatible(baseQuantitySourceUnit, pendingMatchUnit, {
-          tolerateImprecision,
-        })
+        areQuantityUnitsCompatible(
+          baseQuantitySourceUnit,
+          pendingMatchUnit,
+          options
+        )
       ) {
         pendingMatchUnits.delete(pendingMatchUnit);
         break;

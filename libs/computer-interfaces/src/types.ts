@@ -65,7 +65,7 @@ export interface ComputeRequest {
 }
 
 export type ComputeRequestWithResults = ComputeRequest & {
-  results: (res: NotebookResults) => unknown;
+  done: () => unknown;
 };
 
 export interface ComputerProgram {

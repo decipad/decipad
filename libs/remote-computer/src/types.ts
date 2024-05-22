@@ -125,7 +125,7 @@ export interface IRemoteComputer {
     values: [string, Result.Result][]
   ): Promise<void>;
   pushExternalDataDelete(key: string): Promise<void>;
-  pushCompute(req: ComputeRequest): Promise<NotebookResults>;
+  pushCompute(req: ComputeRequest): Promise<void>;
   pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): Promise<void>;
   pushExtraProgramBlocksDelete(id: string): Promise<void>;
 
