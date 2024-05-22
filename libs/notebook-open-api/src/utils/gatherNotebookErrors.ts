@@ -38,7 +38,7 @@ export const gatherNotebookErrors = async (
   computer: RemoteComputer
 ): Promise<Array<NotebookError>> => {
   const program = await fullRootEditorToProgram(editor, computer);
-  computer.pushCompute({
+  await computer.pushCompute({
     program,
   });
   await computer.flush();

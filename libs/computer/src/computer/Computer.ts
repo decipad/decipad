@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 import type { Observable } from 'rxjs';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
@@ -42,6 +43,7 @@ import {
 } from '@decipad/utils';
 import type {
   BlockResult,
+  Computer as ComputerInterface,
   ComputeRequest,
   ComputeRequestWithExternalData,
   ComputeRequestWithResults,
@@ -100,7 +102,7 @@ export interface IngestComputeRequestResponse {
   program: ComputerProgram;
 }
 
-export class Computer {
+export class Computer implements ComputerInterface {
   private latestProgram: ComputerProgram = emptyComputerProgram();
   private latestExternalData: ExternalDataMap = new Map();
   computationRealm = new ComputationRealm({
@@ -150,7 +152,10 @@ export class Computer {
     });
   }
 
-  public pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): void {
+  public async pushExtraProgramBlocks(
+    id: string,
+    blocks: ProgramBlock[]
+  ): Promise<void> {
     const newValue = new Map(this.extraProgramBlocks.value);
 
     if (!dequal(blocks, this.extraProgramBlocks.value.get(id))) {
@@ -159,7 +164,7 @@ export class Computer {
     }
   }
 
-  public pushExtraProgramBlocksDelete(id: string): void {
+  public async pushExtraProgramBlocksDelete(id: string): Promise<void> {
     const newValue = new Map(this.extraProgramBlocks.value);
     const deleted = newValue.delete(id);
 
@@ -385,17 +390,21 @@ export class Computer {
     (_, blockId: string) => this.getParseableTypeInBlock(blockId)
   );
 
-  /**
-   * Get names for the autocomplete, and information about them
-   */
-  getNamesDefined(inBlockId?: string): AutocompleteName[] {
+  private _getNamesDefined(inBlockId?: string): AutocompleteName[] {
     const program = getGoodBlocks(this.latestProgram.asSequence);
     const toIgnore = new Set(this.automaticallyGeneratedNames);
     return Array.from(findNames(this, program, toIgnore, inBlockId));
   }
 
+  /**
+   * Get names for the autocomplete, and information about them
+   */
+  async getNamesDefined(inBlockId?: string): Promise<AutocompleteName[]> {
+    return this._getNamesDefined(inBlockId);
+  }
+
   getNamesDefined$ = listenerHelper(this.results, (_, inBlockId?: string) =>
-    this.getNamesDefined(inBlockId)
+    this._getNamesDefined(inBlockId)
   );
 
   getFunctionDefinition(_funcName: string): AST.FunctionDefinition | undefined {
@@ -411,8 +420,7 @@ export class Computer {
     this.getFunctionDefinition(funcName)
   );
 
-  /** Does `name` exist? Ignores a block ID if you pass the second argument */
-  variableExists(name: string, inBlockIds?: string[]) {
+  private _variableExists(name: string, inBlockIds?: string[]) {
     return this.latestProgram.asSequence.some((p) => {
       // Skip own block
       if (inBlockIds?.includes(p.id)) {
@@ -429,6 +437,14 @@ export class Computer {
         return false;
       }
     });
+  }
+
+  /** Does `name` exist? Ignores a block ID if you pass the second argument */
+  async variableExists(
+    name: string,
+    inBlockIds?: string[] | undefined
+  ): Promise<boolean> {
+    return this._variableExists(name, inBlockIds);
   }
 
   /**
@@ -863,7 +879,7 @@ export class Computer {
     }, true);
   }
 
-  public pushExternalDataUpdate(
+  private _pushExternalDataUpdate(
     key: string,
     values: [string, Result.Result][]
   ): void {
@@ -872,10 +888,21 @@ export class Computer {
     this.externalData.next(newValue);
   }
 
-  public pushExternalDataDelete(key: string): void {
+  async pushExternalDataUpdate(
+    key: string,
+    values: [string, Result.Result][]
+  ): Promise<void> {
+    this._pushExternalDataUpdate(key, values);
+  }
+
+  private _pushExternalDataDelete(key: string): void {
     const newValue = new Map(this.externalData.getValue());
     newValue.delete(key);
     this.externalData.next(newValue);
+  }
+
+  async pushExternalDataDelete(key: string): Promise<void> {
+    this._pushExternalDataDelete(key);
   }
 
   /**
@@ -890,10 +917,14 @@ export class Computer {
     this.wireRequestsToResults();
   }
 
-  getStatement(blockId: string): AST.Statement | undefined {
+  _getStatement(blockId: string): AST.Statement | undefined {
     const block = this.latestProgram.asBlockIdMap.get(blockId)?.block;
 
     return block?.args[0];
+  }
+
+  async getStatement(blockId: string): Promise<AST.Statement | undefined> {
+    return this._getStatement(blockId);
   }
 
   /**
@@ -967,3 +998,5 @@ export class Computer {
     });
   }
 }
+
+export const getComputer = (options?: ComputerOpts) => new Computer(options);

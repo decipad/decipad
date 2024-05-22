@@ -1,4 +1,4 @@
-import type { BehaviorSubject } from 'rxjs';
+import type { BehaviorSubject, Observable } from 'rxjs';
 import type {
   AST,
   Result,
@@ -62,6 +62,12 @@ export type Program = ProgramBlock[];
 
 export interface ComputeRequest {
   program: Program;
+}
+
+export interface ComputeDeltaRequest {
+  add: Program;
+  remove: string[];
+  update: Program;
 }
 
 export type ComputeRequestWithResults = ComputeRequest & {
@@ -142,3 +148,42 @@ export type ResultAndLabelInfo = {
   result: Result.Result;
   labelInfo: LabelInfo[];
 };
+
+export type ResultType = Result.Result<
+  | 'string'
+  | 'number'
+  | 'boolean'
+  | 'function'
+  | 'column'
+  | 'materialized-column'
+  | 'table'
+  | 'materialized-table'
+  | 'tree'
+  | 'row'
+  | 'date'
+  | 'range'
+  | 'pending'
+  | 'nothing'
+  | 'anything'
+  | 'type-error'
+>;
+
+/**
+ * Multipurpose listener helper.
+ *
+ * - .observe() is an rxjs Observable
+ * - .use() and .useWithSelector() are react hooks
+ * - .get() just gets the value once
+ */
+export interface ListenerHelper<Args extends unknown[], Ret> {
+  observe(...a: Args): Observable<Ret>;
+  observeWithSelector<T>(selector: (item: Ret) => T, ...a: Args): Observable<T>;
+  use(...a: Args): Ret;
+  useWithSelector<T>(selector: (item: Ret) => T, ...a: Args): T;
+  useWithSelectorDebounced<T>(
+    debounceTimeMs: number,
+    selector: (item: Ret) => T,
+    ...a: Args
+  ): T;
+  get(...a: Args): Ret;
+}

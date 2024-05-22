@@ -70,7 +70,7 @@ export const appendDataView: Action<'appendDataView'> = {
     const [table] = getTableById(editor, tableId);
     const computer = getRemoteComputer();
     const program = await editorToProgram(editor, editor.children, computer);
-    computer.pushCompute({
+    await computer.pushCompute({
       program,
     });
 

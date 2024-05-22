@@ -1,11 +1,13 @@
 import type { Worker as NodeWorker } from 'node:worker_threads';
 import type { RemoteWorker } from '@decipad/remote-computer-worker/client';
 import { createWorkerClient } from '@decipad/remote-computer-worker/client';
-import type { ComputeRequest } from '@decipad/computer-interfaces';
-import type { IRemoteComputer } from './types';
+import type {
+  Computer,
+  ComputeDeltaRequest,
+} from '@decipad/computer-interfaces';
 
 export class RemoteComputerClient
-  implements Pick<IRemoteComputer, 'pushCompute'>
+  implements Pick<Computer, 'pushComputeDelta'>
 {
   private worker: RemoteWorker<object, object>;
   constructor(worker: Worker | NodeWorker) {
@@ -16,10 +18,10 @@ export class RemoteComputerClient
     return this.worker.call<T>(method, params);
   }
 
-  pushCompute(req: ComputeRequest): Promise<void> {
-    return this.call('pushCompute', req);
+  pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
+    return this.call('pushComputeDelta', req);
   }
 }
 
-export const createRemoteComputerClient = (worker: NodeWorker) =>
+export const createRemoteComputerClient = (worker: Worker | NodeWorker) =>
   new RemoteComputerClient(worker);

@@ -1,5 +1,4 @@
 export * from './types';
-export * from './remoteComputer';
 export * from './isRemoteComputer';
 
 export type {
@@ -111,3 +110,5 @@ export type {
   SimpleValueAST,
   Token,
 } from '@decipad/computer';
+
+export * from './RemoteComputerClient';

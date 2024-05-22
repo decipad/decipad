@@ -1,27 +1,8 @@
 import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
-import { dequal, identity } from '@decipad/utils';
 import type { BehaviorSubject, Observable } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
-
-/**
- * Multipurpose listener helper.
- *
- * - .observe() is an rxjs Observable
- * - .use() and .useWithSelector() are react hooks
- * - .get() just gets the value once
- */
-export interface ListenerHelper<Args extends unknown[], Ret> {
-  observe(...a: Args): Observable<Ret>;
-  observeWithSelector<T>(selector: (item: Ret) => T, ...a: Args): Observable<T>;
-  use(...a: Args): Ret;
-  useWithSelector<T>(selector: (item: Ret) => T, ...a: Args): T;
-  useWithSelectorDebounced<T>(
-    debounceTimeMs: number,
-    selector: (item: Ret) => T,
-    ...a: Args
-  ): T;
-  get(...a: Args): Ret;
-}
+import { dequal, identity } from '@decipad/utils';
+import type { ListenerHelper } from '@decipad/computer-interfaces';
 
 type ListenerHelperSubject<SubjectContents, MoreArgs extends unknown[]> =
   | BehaviorSubject<SubjectContents>
