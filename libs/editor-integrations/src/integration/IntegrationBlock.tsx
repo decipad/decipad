@@ -5,11 +5,7 @@ import {
   insertPlotBelow,
 } from '@decipad/editor-components';
 import { useNodePath } from '@decipad/editor-hooks';
-import type {
-  MyElement,
-  PlateComponent,
-  SimpleTableCellType,
-} from '@decipad/editor-types';
+import type { MyElement, PlateComponent } from '@decipad/editor-types';
 import {
   ELEMENT_INTEGRATION,
   ImportElementSourcePretty,
@@ -23,20 +19,16 @@ import {
   useResourceUsage,
 } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
-import { getExprRef } from '@decipad/remote-computer';
+import { Result, getExprRef } from '@decipad/remote-computer';
 import type { MarkType } from '@decipad/ui';
 import {
   AnimatedIcon,
   IntegrationBlock as UIIntegrationBlock,
   icons,
 } from '@decipad/ui';
-import {
-  getNodeString,
-  getPreviousNode,
-  setNodes,
-} from '@udecode/plate-common';
+import { getNodeString, getPreviousNode } from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useClientEvents } from '@decipad/client-events';
 import { useIntegration } from '../hooks/useIntegration';
 
@@ -45,6 +37,15 @@ type IntegrationButtons = Pick<
   'actionButtons'
 >;
 
+function canBePlotted(result: Result.Result | undefined): boolean {
+  return (
+    result?.type.kind === 'materialized-column' ||
+    result?.type.kind === 'column' ||
+    result?.type.kind === 'table' ||
+    result?.type.kind === 'materialized-table'
+  );
+}
+
 export const IntegrationBlock: PlateComponent = ({
   attributes,
   element,
@@ -52,27 +53,19 @@ export const IntegrationBlock: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
 
+  const [showData, setShowData] = useState(false);
   const [animated, setAnimated] = useState(false);
 
-  const { onRefresh, onEdit } = useIntegration(element);
+  const { onRefresh, onEdit, result } = useIntegration(element);
 
   const workspaceId = useCurrentWorkspaceStore((w) => w.workspaceInfo.id);
 
   const editor = useMyEditorRef();
   const path = useNodePath(element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
-
   const computer = useComputer();
-
-  const blockResult = computer.getBlockIdResult$.use(element.id);
-
   const readOnly = useIsEditorReadOnly();
 
-  const { timeOfLastRun } = element;
-
-  const [showData, setShowData] = useState(false);
-
-  const resultType = blockResult?.result?.type;
   // @ts-ignore - it does exist
   const err = resultType?.errorCause;
 
@@ -80,31 +73,6 @@ export const IntegrationBlock: PlateComponent = ({
     err?.errType === 'duplicated-name'
       ? 'Variable name is duplicated. Change it.'
       : 'An error has occured';
-
-  const blockType = useMemo(
-    () => blockResult?.result?.type.kind,
-    [blockResult?.result?.type.kind]
-  );
-
-  const liveText = useMemo(
-    () => ImportElementSourcePretty[element.integrationType.type],
-    [element.integrationType.type]
-  );
-
-  const onChangeColumnType = useCallback(
-    (columnIndex: number, colType?: SimpleTableCellType) => {
-      const typeMappings = element.typeMappings.slice(0);
-      typeMappings[columnIndex] = colType;
-      setNodes(
-        editor,
-        {
-          typeMappings,
-        },
-        { at: path }
-      );
-    },
-    [editor, element.typeMappings, path]
-  );
 
   const onAddDataViewButtonPress = useCallback(() => {
     return (
@@ -128,12 +96,6 @@ export const IntegrationBlock: PlateComponent = ({
     [editor, element.id, path]
   );
 
-  const canBePlotted =
-    resultType?.kind === 'materialized-column' ||
-    resultType?.kind === 'column' ||
-    resultType?.kind === 'table' ||
-    resultType?.kind === 'materialized-table';
-
   const editButton = {
     type: 'button' as 'button',
     text: 'Edit source',
@@ -142,7 +104,7 @@ export const IntegrationBlock: PlateComponent = ({
   };
 
   const { actionButtons }: IntegrationButtons = {
-    actionButtons: canBePlotted
+    actionButtons: canBePlotted(result)
       ? [
           editButton,
           {
@@ -198,12 +160,12 @@ export const IntegrationBlock: PlateComponent = ({
     >
       <UIIntegrationBlock
         meta={
-          timeOfLastRun ? [{ label: 'Last run', value: timeOfLastRun }] : []
+          element.timeOfLastRun
+            ? [{ label: 'Last run', value: element.timeOfLastRun }]
+            : []
         }
         error={err && new Error(errCause)}
-        type={blockType}
-        text={liveText}
-        onChangeColumnType={onChangeColumnType}
+        text={ImportElementSourcePretty[element.integrationType.type]}
         actionButtons={actionButtons}
         buttons={[
           {
@@ -232,7 +194,7 @@ export const IntegrationBlock: PlateComponent = ({
           },
         ]}
         displayResults={showData}
-        result={blockResult?.result}
+        result={result}
       >
         {children}
       </UIIntegrationBlock>

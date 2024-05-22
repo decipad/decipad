@@ -5,6 +5,7 @@ import { pushResultToComputer } from '@decipad/live-connect';
 import { getNodeString } from '@udecode/plate-common';
 import { useComputer, useConnectionStore } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
+import { Result } from '@decipad/language-interfaces';
 
 function getRunner(options: {
   integration: IntegrationTypes.IntegrationBlock['integrationType'];
@@ -24,6 +25,8 @@ function getRunner(options: {
 type UseIntegraionReturn = {
   onRefresh: () => void;
   onEdit: () => void;
+
+  result: Result.Result | undefined;
 };
 
 export const useIntegration = (
@@ -88,5 +91,11 @@ export const useIntegration = (
     };
   }, [computer, element.children, element.id, runIntegration]);
 
-  return { onRefresh: runIntegration, onEdit: showView };
+  const result = computer.getBlockIdResult$.use(element.id);
+
+  return {
+    onRefresh: runIntegration,
+    onEdit: showView,
+    result: result?.result,
+  };
 };
