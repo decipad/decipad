@@ -11,7 +11,7 @@ import {
 } from '@decipad/language';
 import type {
   ColumnDesc,
-  ComputeRequestWithExternalData,
+  ComputeDeltaRequestWithExternalData,
 } from '@decipad/computer-interfaces';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import type { AnyMapping } from '@decipad/utils';
@@ -39,14 +39,14 @@ beforeEach(() => {
 });
 
 const computeOnTestComputer = async (
-  req: ComputeRequestWithExternalData
+  req: ComputeDeltaRequestWithExternalData
 ): Promise<string[]> => {
   const res = await computer.computeRequest(req);
   return simplifyComputeResponse(res);
 };
 
 it('computes a thing', async () => {
-  const res = await computeOnTestComputer({ program: testProgram });
+  const res = await computeOnTestComputer({ upsert: testProgram });
 
   expect(res).toMatchInlineSnapshot(`
     Array [

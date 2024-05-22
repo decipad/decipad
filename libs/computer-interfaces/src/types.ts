@@ -60,12 +60,13 @@ export interface IdentifiedResult {
 export type ProgramBlock = IdentifiedBlock | IdentifiedError;
 export type Program = ProgramBlock[];
 
-export interface ComputeRequest {
-  program: Program;
+export interface ComputeDeltaRequest {
+  upsert?: Program;
+  remove?: string[];
 }
 
-export type ComputeRequestWithResults = ComputeRequest & {
-  results: (res: NotebookResults) => unknown;
+export type ComputeDeltaRequestWithResults = ComputeDeltaRequest & {
+  done: () => unknown;
 };
 
 export interface ComputerProgram {
@@ -79,7 +80,7 @@ export interface BlockDependents {
   inBlockId?: string;
 }
 
-export type ComputeRequestWithExternalData = ComputeRequest & {
+export type ComputeDeltaRequestWithExternalData = ComputeDeltaRequest & {
   externalData?: AnyMapping<Result.Result>;
 };
 

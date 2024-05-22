@@ -42,9 +42,8 @@ import {
 } from '@decipad/utils';
 import type {
   BlockResult,
-  ComputeRequest,
-  ComputeRequestWithExternalData,
-  ComputeRequestWithResults,
+  ComputeDeltaRequestWithExternalData,
+  ComputeDeltaRequestWithResults,
   ComputerProgram,
   IdentifiedError,
   IdentifiedResult,
@@ -54,6 +53,7 @@ import type {
   ColumnDesc,
   DimensionExplanation,
   TableDesc,
+  ComputeDeltaRequest,
 } from '@decipad/computer-interfaces';
 import { findNames } from '../autocomplete';
 import { computeProgram } from '../compute/computeProgram';
@@ -89,6 +89,7 @@ import { linearizeType } from 'libs/language-types/src/Dimension';
 import { statementToML } from '../mathML/statementToML';
 import omit from 'lodash.omit';
 import { count, first } from '@decipad/generator-utils';
+import { updateProgram } from './updateProgram';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -116,7 +117,8 @@ export class Computer {
   public latestBlockDependents = new Map<string, string[]>();
 
   // streams
-  private readonly computeRequests = new Subject<ComputeRequestWithResults>();
+  private readonly computeRequests =
+    new Subject<ComputeDeltaRequestWithResults>();
   readonly extraProgramBlocks = new BehaviorSubject<
     Map<string, ProgramBlock[]>
   >(new Map());
@@ -128,10 +130,41 @@ export class Computer {
   constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
     if (initialProgram) {
-      void this.pushCompute({ program: initialProgram });
+      void this.pushComputeDelta({ upsert: initialProgram });
     }
   }
 
+  async getExternalData(): Promise<
+    Map<
+      string,
+      [
+        id: string,
+        injectedResult: Result.Result<
+          | 'string'
+          | 'number'
+          | 'boolean'
+          | 'function'
+          | 'column'
+          | 'materialized-column'
+          | 'table'
+          | 'tree'
+          | 'materialized-table'
+          | 'row'
+          | 'date'
+          | 'range'
+          | 'pending'
+          | 'nothing'
+          | 'anything'
+          | 'type-error'
+        >
+      ][]
+    >
+  > {
+    throw new Error('Method not implemented.');
+  }
+  async getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>> {
+    throw new Error('Method not implemented.');
+  }
   /**
    * Push the entire program (all blocks), to the computer.
    *
@@ -141,11 +174,11 @@ export class Computer {
    *
    * @see `BlockProcessor.ts`.
    */
-  public async pushCompute(req: ComputeRequest): Promise<NotebookResults> {
-    return new Promise<NotebookResults>((resolve) => {
+  public async pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
+    return new Promise<void>((resolve) => {
       this.computeRequests.next({
         ...req,
-        results: resolve,
+        done: resolve,
       });
     });
   }
@@ -178,21 +211,21 @@ export class Computer {
         combineLatestWith(this.externalData, this.extraProgramBlocks),
         map(
           ([
-            { program, results, ...computeReq },
+            { upsert = [], done, ...computeReq },
             externalData,
             extraBlocks,
           ]) => ({
             ...computeReq,
-            program: [...program, ...[...extraBlocks.values()].flat()],
+            upsert: [...upsert, ...[...extraBlocks.values()].flat()],
             externalData: [...externalData.values()].flat(),
-            results,
+            done,
           })
         ),
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => {
           const isSameAsLast = dequal(
-            omit(prevReq, ['results']),
-            omit(req, ['results'])
+            omit(prevReq, ['done']),
+            omit(req, ['done'])
           );
 
           //
@@ -203,7 +236,7 @@ export class Computer {
           // Otherwise it will never resolve.
           //
           if (isSameAsLast) {
-            req.results(this.results.getValue());
+            req.done();
           }
 
           return isSameAsLast;
@@ -212,20 +245,20 @@ export class Computer {
         dropWhileComputing(
           async (req) => {
             const result = await this.computeRequest(req);
-            return { ...result, results: req.results };
+            return { ...result, done: req.done };
           },
           (pendingCount) => this.flushedSubject.next(pendingCount === 0)
         ),
         switchMap((item) => (item == null ? [] : [item])),
         shareReplay(1)
       )
-      .subscribe(({ results, ...rest }) => {
+      .subscribe(({ done, ...rest }) => {
         // Typescript cant figure out `blockResults` cannot be null.
         // see `switchMap` above.
         const notebookResults = getDefined(rest) as NotebookResults;
 
         this.resultStreams.pushResults(notebookResults);
-        results(notebookResults);
+        done();
       });
   }
 
@@ -773,9 +806,10 @@ export class Computer {
 
   /** Take stock of new program (came from editorToProgram) and update caching */
   private ingestComputeRequest({
-    program,
     externalData,
-  }: ComputeRequestWithExternalData): IngestComputeRequestResponse {
+    ...delta
+  }: ComputeDeltaRequestWithExternalData): IngestComputeRequestResponse {
+    const program = updateProgram(this.latestProgram, delta);
     const {
       program: newProgram,
       varNameToBlockMap,
@@ -826,7 +860,7 @@ export class Computer {
   }
 
   public async computeRequest(
-    req: ComputeRequestWithExternalData
+    req: ComputeDeltaRequestWithExternalData
   ): Promise<NotebookResults | null> {
     return this.enqueueComputation(async () => {
       this.computationRealm.epoch += 1n;
