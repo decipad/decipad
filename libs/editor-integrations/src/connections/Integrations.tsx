@@ -28,18 +28,33 @@ interface IntegrationProps {
 }
 
 const useRunner = (notebookId: string): GenericContainerRunner => {
-  const connectionType = useConnectionStore((s) => s.connectionType);
+  const [connectionType, typeMapping, setter] = useConnectionStore((s) => [
+    s.connectionType,
+    s.typeMapping,
+    s.Set,
+  ]);
 
-  return useMemo(() => {
+  const runner = useMemo(() => {
     switch (connectionType) {
       case 'csv':
-        return new URLRunner();
+        return new URLRunner(undefined);
       case 'codeconnection':
         return new CodeRunner(notebookId);
       default:
-        return new URLRunner();
+        throw new Error('NOT IMPLEMENTED');
     }
   }, [connectionType, notebookId]);
+
+  useEffect(() => {
+    if (typeMapping == null) {
+      return;
+    }
+
+    runner.setTypes(typeMapping);
+    setter({ typeMapping: undefined });
+  }, [runner, setter, typeMapping]);
+
+  return runner;
 };
 
 export const Integrations: FC<IntegrationProps> = ({
@@ -88,7 +103,6 @@ export const Integrations: FC<IntegrationProps> = ({
     // TODO, move this into useCallback
     async function run() {
       if (info.status === 'run') {
-        debugger;
         const res = await runner.import();
 
         setter({ rawResult: '' /* TODO */, resultPreview: res });

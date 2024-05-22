@@ -2,7 +2,10 @@
 import { create } from 'zustand';
 import type { Result } from '@decipad/remote-computer';
 import { codePlaceholder } from '@decipad/frontend-config';
-import type { ImportElementSource } from '@decipad/editor-types';
+import type {
+  ImportElementSource,
+  SimpleTableCellType,
+} from '@decipad/editor-types';
 import { type Prettify, generatedNames } from '@decipad/utils';
 import { Subject } from 'rxjs';
 import omit from 'lodash.omit';
@@ -23,27 +26,25 @@ export function getConnectionDisplayLabel(
 
 export interface IntegrationStore {
   stage: Stage;
-
   connectionType: ImportElementSource | undefined;
+
   varName: string | undefined;
   rawResult: string | undefined;
-
   resultPreview: Result.Result | undefined;
-  timeOfLastRun: string | null;
 
-  columnsToHide: Set<string>;
+  timeOfLastRun: string | undefined;
 
-  /** Method to move to the next stage (This changes depending on the type of integration) */
+  columnsToHide: Array<string>;
+
   next: () => void;
-  /** Same as above, but to go back */
   back: () => void;
-
-  /** Partially reset the store */
   abort: (keepOpen?: boolean) => void;
 
   // Used when the user has confirmed they want to create integration
   createIntegration: boolean;
   existingIntegration: string | undefined;
+
+  typeMapping: Array<SimpleTableCellType | undefined> | undefined;
 
   Set: (
     state: Partial<
@@ -57,6 +58,7 @@ export interface IntegrationStore {
         | 'createIntegration'
         | 'existingIntegration'
         | 'columnsToHide'
+        | 'typeMapping'
       >
     >
   ) => void;
@@ -80,14 +82,17 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     set(() => state);
   },
 
-  timeOfLastRun: null,
-  connectionType: undefined,
   stage: 'pick-integration',
+  connectionType: undefined,
+
+  timeOfLastRun: undefined,
+
   varName: generatedNames(),
   rawResult: undefined,
   resultPreview: undefined,
-  resultTypeMapping: [],
-  columnsToHide: new Set(),
+
+  typeMapping: undefined,
+  columnsToHide: [],
 
   next() {
     const { stage } = get();
@@ -132,7 +137,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       varName: generatedNames(),
       resultPreview: undefined,
       existingIntegration: undefined,
-      columnsToHide: new Set(),
+      columnsToHide: [],
     });
 
     // Reset dependent stores.

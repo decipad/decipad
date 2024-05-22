@@ -8,11 +8,15 @@ import { LiveConnectionWorker } from 'libs/live-connect/src/types';
 
 export interface GenericRunner {
   import: () => Promise<Result.Result | undefined>;
+
+  getRawResult: () => string;
+  getLatestResult: () => Result.Result | undefined;
 }
 
 export abstract class GenericContainerRunner implements GenericRunner {
   private types: Array<SimpleTableCellType | undefined>;
   private rawResult: string;
+  private latestResult: Result.Result | undefined;
 
   constructor(types?: Array<SimpleTableCellType | undefined>) {
     this.types = types ?? [];
@@ -21,6 +25,10 @@ export abstract class GenericContainerRunner implements GenericRunner {
 
   public getRawResult(): string {
     return this.rawResult;
+  }
+
+  public getLatestResult(): Result.Result | undefined {
+    return this.latestResult;
   }
 
   public setTypes(types: Array<SimpleTableCellType | undefined>): void {
@@ -149,8 +157,15 @@ export class CodeRunner
 
   public code: string;
 
-  constructor(notebookId: string) {
+  constructor(
+    notebookId: string,
+    types?: Array<SimpleTableCellType | undefined>
+  ) {
     super();
+
+    if (types != null) {
+      this.setTypes(types);
+    }
 
     this.code = '';
     this.vars = {};

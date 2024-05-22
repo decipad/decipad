@@ -81,8 +81,6 @@ export const NotionIntegration: FC<
           varName,
         });
 
-        store.setAllTypeMapping(typeMappings);
-
         notionStore.Set({
           NotionDatabaseUrl: integrationType.notionUrl,
           ExternalDataId: integrationType.externalDataId,

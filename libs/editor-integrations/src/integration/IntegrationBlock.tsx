@@ -37,9 +37,6 @@ import {
 } from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
 import { useCallback, useMemo, useState } from 'react';
-import { Subject } from 'rxjs';
-import type { ContextActions } from '../hooks';
-import { IntegrationBlockContext } from '../hooks';
 import { useClientEvents } from '@decipad/client-events';
 import { useIntegration } from '../hooks/useIntegration';
 
@@ -55,10 +52,9 @@ export const IntegrationBlock: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
 
-  const [observable] = useState(() => new Subject<ContextActions>());
   const [animated, setAnimated] = useState(false);
 
-  useIntegration(element);
+  const { onRefresh, onEdit } = useIntegration(element);
 
   const workspaceId = useCurrentWorkspaceStore((w) => w.workspaceInfo.id);
 
@@ -137,15 +133,14 @@ export const IntegrationBlock: PlateComponent = ({
     resultType?.kind === 'column' ||
     resultType?.kind === 'table' ||
     resultType?.kind === 'materialized-table';
+
   const editButton = {
     type: 'button' as 'button',
     text: 'Edit source',
-    onClick: () => {
-      observable.next('show-source');
-      removeFocusFromAllBecauseSlate();
-    },
+    onClick: onEdit,
     icon: <icons.Source />,
   };
+
   const { actionButtons }: IntegrationButtons = {
     actionButtons: canBePlotted
       ? [
@@ -178,12 +173,12 @@ export const IntegrationBlock: PlateComponent = ({
       queries.incrementUsageWithBackend(workspaceId);
     }
 
+    onRefresh();
+
     setAnimated(true);
     setTimeout(() => {
       setAnimated(false);
     }, 1000);
-
-    observable.next('refresh');
 
     track({
       segmentEvent: {
@@ -195,54 +190,52 @@ export const IntegrationBlock: PlateComponent = ({
   };
 
   return (
-    <IntegrationBlockContext.Provider value={observable}>
-      <DraggableBlock
-        {...attributes}
-        element={element}
-        blockKind="live"
-        hasPreviousSibling={isStructuredElement(prevElement?.[0])}
+    <DraggableBlock
+      {...attributes}
+      element={element}
+      blockKind="live"
+      hasPreviousSibling={isStructuredElement(prevElement?.[0])}
+    >
+      <UIIntegrationBlock
+        meta={
+          timeOfLastRun ? [{ label: 'Last run', value: timeOfLastRun }] : []
+        }
+        error={err && new Error(errCause)}
+        type={blockType}
+        text={liveText}
+        onChangeColumnType={onChangeColumnType}
+        actionButtons={actionButtons}
+        buttons={[
+          {
+            children: (
+              <AnimatedIcon icon={<icons.Refresh />} animated={animated} />
+            ),
+            onClick: handleClick,
+            tooltip: (
+              <UpgradeWarningBlock
+                type="queries"
+                variant="tooltip"
+                fallback="Refresh Data"
+                featureText="Unlock Refresh Data"
+              />
+            ),
+            visible: !readOnly,
+            disabled: queries.hasReachedLimit,
+          },
+          {
+            children: showData ? <icons.Hide /> : <icons.Show />,
+            onClick: () => {
+              setShowData(!showData);
+              removeFocusFromAllBecauseSlate();
+            },
+            tooltip: `${showData ? 'Hide' : 'Show'} table`,
+          },
+        ]}
+        displayResults={showData}
+        result={blockResult?.result}
       >
-        <UIIntegrationBlock
-          meta={
-            timeOfLastRun ? [{ label: 'Last run', value: timeOfLastRun }] : []
-          }
-          error={err && new Error(errCause)}
-          type={blockType}
-          text={liveText}
-          onChangeColumnType={onChangeColumnType}
-          actionButtons={actionButtons}
-          buttons={[
-            {
-              children: (
-                <AnimatedIcon icon={<icons.Refresh />} animated={animated} />
-              ),
-              onClick: handleClick,
-              tooltip: (
-                <UpgradeWarningBlock
-                  type="queries"
-                  variant="tooltip"
-                  fallback="Refresh Data"
-                  featureText="Unlock Refresh Data"
-                />
-              ),
-              visible: !readOnly,
-              disabled: queries.hasReachedLimit,
-            },
-            {
-              children: showData ? <icons.Hide /> : <icons.Show />,
-              onClick: () => {
-                setShowData(!showData);
-                removeFocusFromAllBecauseSlate();
-              },
-              tooltip: `${showData ? 'Hide' : 'Show'} table`,
-            },
-          ]}
-          displayResults={showData}
-          result={blockResult?.result}
-        >
-          {children}
-        </UIIntegrationBlock>
-      </DraggableBlock>
-    </IntegrationBlockContext.Provider>
+        {children}
+      </UIIntegrationBlock>
+    </DraggableBlock>
   );
 };

@@ -1,16 +1,16 @@
 import { IntegrationTypes } from '@decipad/editor-types';
-import { CodeRunner, GenericRunner, URLRunner } from '../runners';
-import { useEffect } from 'react';
+import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
+import { useCallback, useEffect, useMemo } from 'react';
 import { pushResultToComputer } from '@decipad/live-connect';
 import { getNodeString } from '@udecode/plate-common';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useConnectionStore } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 
 function getRunner(options: {
   integration: IntegrationTypes.IntegrationBlock['integrationType'];
   types: IntegrationTypes.IntegrationBlock['typeMappings'];
   notebookId: string;
-}): GenericRunner {
+}): GenericContainerRunner {
   switch (options.integration.type) {
     case 'csv':
       return new URLRunner(options.integration.csvUrl, options.types);
@@ -21,44 +21,72 @@ function getRunner(options: {
   }
 }
 
+type UseIntegraionReturn = {
+  onRefresh: () => void;
+  onEdit: () => void;
+};
+
 export const useIntegration = (
   element: IntegrationTypes.IntegrationBlock
-): void => {
+): UseIntegraionReturn => {
   const computer = useComputer();
 
   const {
     notebook: { id: notebookId },
   } = useRouteParams(notebooks({}).notebook);
 
-  useEffect(() => {
+  const runner = useMemo(
+    () =>
+      getRunner({
+        integration: element.integrationType,
+        types: element.typeMappings,
+        notebookId,
+      }),
+    [element.integrationType, element.typeMappings, notebookId]
+  );
+
+  const runIntegration = useCallback(async () => {
     const varName = getNodeString(element.children[0]);
-    const runner = getRunner({
-      integration: element.integrationType,
-      types: element.typeMappings,
-      notebookId,
-    });
 
-    async function run() {
-      const res = await runner.import();
-      if (res == null) {
-        // TODO: Error handling
-        return;
-      }
-
-      pushResultToComputer(computer, element.id, varName, res);
+    const res = await runner.import();
+    if (res == null) {
+      // TODO: Error handling
+      return;
     }
 
-    run();
+    pushResultToComputer(computer, element.id, varName, res);
+  }, [computer, element.children, element.id, runner]);
+
+  const showView = useCallback(() => {
+    const store = useConnectionStore.getState();
+    const varName = getNodeString(element.children[0]);
+
+    store.Set({
+      varName,
+      stage: 'connect',
+      rawResult: runner.getRawResult(),
+      resultPreview: runner.getLatestResult(),
+      connectionType: element.integrationType.type,
+      existingIntegration: element.id,
+      typeMapping: element.typeMappings,
+    });
+  }, [
+    element.children,
+    element.id,
+    element.integrationType.type,
+    element.typeMappings,
+    runner,
+  ]);
+
+  useEffect(() => {
+    const varName = getNodeString(element.children[0]);
+
+    runIntegration();
 
     return () => {
       pushResultToComputer(computer, element.id, varName, undefined);
     };
-  }, [
-    computer,
-    element.children,
-    element.id,
-    element.integrationType,
-    element.typeMappings,
-    notebookId,
-  ]);
+  }, [computer, element.children, element.id, runIntegration]);
+
+  return { onRefresh: runIntegration, onEdit: showView };
 };
