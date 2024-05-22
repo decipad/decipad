@@ -76,8 +76,8 @@ export const startNotebook: StartNotebook = (
       syncEditor.children.filter(Boolean),
       computer
     );
-    computer.pushCompute({
-      program,
+    computer.pushComputeDelta({
+      upsert: program,
     });
   }, debounceGetValueMs);
 

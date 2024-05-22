@@ -16,10 +16,10 @@ import type {
   BlockDependents,
   ColumnDesc,
   NotebookResults,
-  ComputeRequest,
+  ComputeDeltaRequest,
   DimensionExplanation,
   ProgramBlock,
-  ComputeRequestWithExternalData,
+  ComputeDeltaRequestWithExternalData,
 } from '@decipad/computer-interfaces';
 
 export type { ErrSpec };
@@ -125,9 +125,9 @@ export interface IRemoteComputer {
     values: [string, Result.Result][]
   ): Promise<void>;
   pushExternalDataDelete(key: string): Promise<void>;
-  pushCompute(req: ComputeRequest): Promise<NotebookResults>;
+  pushComputeDelta(req: ComputeDeltaRequest): Promise<void>;
   pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): Promise<void>;
-  pushExtraProgramBlocksDelete(id: string): Promise<void>;
+  pushExtraProgramBlocksDelete(id: string[]): Promise<void>;
 
   // --------------- streams --------------//
   // --- results
@@ -181,8 +181,8 @@ export interface IRemoteComputer {
   blockToMathML$: (blockId: string) => Observable<string>;
 
   // immediate compute
-  computeRequest(
-    req: ComputeRequestWithExternalData
+  computeDeltaRequest(
+    req: ComputeDeltaRequestWithExternalData
   ): Promise<NotebookResults | null>;
 
   getUnitFromText(text: string): Promise<Unit.Unit[] | null>;

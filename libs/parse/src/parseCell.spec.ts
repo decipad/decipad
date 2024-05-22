@@ -22,8 +22,8 @@ const testParseCell = async (
 
 it('can parse cells with exprRefs', async () => {
   const computer = getRemoteComputer();
-  await computer.pushCompute({
-    program: [
+  await computer.pushComputeDelta({
+    upsert: [
       {
         type: 'identified-block',
         id: '1',

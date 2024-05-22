@@ -58,8 +58,8 @@ describe('layoutPowerData', () => {
 
   it('works with one column one group tree', async () => {
     const computer = getRemoteComputer();
-    const results = await computer.computeRequest({
-      program: toProgram([
+    const results = await computer.computeDeltaRequest({
+      upsert: toProgram([
         decilang`DataTable = {
           Column1 = ["A"]
         }`,
@@ -144,8 +144,8 @@ describe('layoutPowerData', () => {
 
   it('works with one column one group tree and aggregation', async () => {
     const computer = getRemoteComputer();
-    const results = await computer.computeRequest({
-      program: toProgram([
+    const results = await computer.computeDeltaRequest({
+      upsert: toProgram([
         decilang`DataTable = {
           Column1 = ["A"]
         }`,
@@ -254,8 +254,8 @@ describe('layoutPowerData', () => {
 
   it('works with two column two groups tree and aggregation', async () => {
     const computer = getRemoteComputer();
-    const results = await computer.computeRequest({
-      program: toProgram([
+    const results = await computer.computeDeltaRequest({
+      upsert: toProgram([
         decilang`DataTable = {
           Column1 = ["A", "B", "A"]
           Column2 = [3, 2, 1]

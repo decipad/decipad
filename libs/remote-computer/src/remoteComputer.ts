@@ -9,8 +9,8 @@ import type {
 import type {
   BlockDependents,
   ColumnDesc,
-  ComputeRequest,
-  ComputeRequestWithExternalData,
+  ComputeDeltaRequest,
+  ComputeDeltaRequestWithExternalData,
   DimensionExplanation,
   IdentifiedError,
   IdentifiedResult,
@@ -96,6 +96,9 @@ export class RemoteComputer implements IRemoteComputer {
     this.getSymbolOrTableDotColumn$ = computer.getSymbolOrTableDotColumn$;
     this.blockToMathML$ = computer.blockToMathML$;
   }
+  getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>> {
+    throw new Error('Method not implemented.');
+  }
   getBlockIdResult(
     blockId: string
   ): Readonly<IdentifiedError | IdentifiedResult> | undefined {
@@ -137,8 +140,8 @@ export class RemoteComputer implements IRemoteComputer {
   async pushExternalDataDelete(key: string): Promise<void> {
     return this.computer.pushExternalDataDelete(key);
   }
-  pushCompute(req: ComputeRequest): Promise<NotebookResults> {
-    return this.computer.pushCompute(req);
+  pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
+    return this.computer.pushComputeDelta(req);
   }
   async pushExtraProgramBlocks(
     id: string,
@@ -146,8 +149,8 @@ export class RemoteComputer implements IRemoteComputer {
   ): Promise<void> {
     return this.computer.pushExtraProgramBlocks(id, blocks);
   }
-  async pushExtraProgramBlocksDelete(id: string): Promise<void> {
-    return this.computer.pushExtraProgramBlocksDelete(id);
+  async pushExtraProgramBlocksDelete(ids: string[]): Promise<void> {
+    return this.computer.pushExtraProgramBlocksDelete(ids);
   }
   expressionResultFromText$(decilang: string): Observable<ResultType> {
     return this.computer.expressionResultFromText$(decilang);
@@ -162,10 +165,10 @@ export class RemoteComputer implements IRemoteComputer {
     return this.computer.getNamesDefined(inBlockId);
   }
 
-  computeRequest(
-    req: ComputeRequestWithExternalData
+  computeDeltaRequest(
+    req: ComputeDeltaRequestWithExternalData
   ): Promise<NotebookResults | null> {
-    return this.computer.computeRequest(req);
+    return this.computer.computeDeltaRequest(req);
   }
   getUnitFromText(text: string): Promise<Unit.Unit[] | null> {
     return this.computer.getUnitFromText(text);
@@ -178,10 +181,6 @@ export class RemoteComputer implements IRemoteComputer {
     Map<string, [id: string, injectedResult: Result.Result][]>
   > {
     return this.computer.externalData.value;
-  }
-
-  async getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>> {
-    return this.computer.extraProgramBlocks.value;
   }
 }
 

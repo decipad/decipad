@@ -63,6 +63,10 @@ export type Program = ProgramBlock[];
 export interface ComputeDeltaRequest {
   upsert?: Program;
   remove?: string[];
+  extraBlockChanges?: {
+    upsert?: Map<string, ProgramBlock[]>;
+    remove?: string[];
+  };
 }
 
 export type ComputeDeltaRequestWithResults = ComputeDeltaRequest & {

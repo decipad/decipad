@@ -305,6 +305,6 @@ export function pushResultToComputer(
     }
   } else {
     computer.pushExternalDataDelete(blockId);
-    computer.pushExtraProgramBlocksDelete(blockId);
+    computer.pushExtraProgramBlocksDelete([blockId]);
   }
 }

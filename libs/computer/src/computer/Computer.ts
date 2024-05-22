@@ -87,7 +87,6 @@ import { programToComputerProgram } from '../utils/programToComputerProgram';
 import { emptyComputerProgram } from '../utils/emptyComputerProgram';
 import { linearizeType } from 'libs/language-types/src/Dimension';
 import { statementToML } from '../mathML/statementToML';
-import omit from 'lodash.omit';
 import { count, first } from '@decipad/generator-utils';
 import { updateProgram } from './updateProgram';
 
@@ -119,9 +118,10 @@ export class Computer {
   // streams
   private readonly computeRequests =
     new Subject<ComputeDeltaRequestWithResults>();
-  readonly extraProgramBlocks = new BehaviorSubject<
-    Map<string, ProgramBlock[]>
-  >(new Map());
+  readonly extraProgramBlockChanges = new Subject<{
+    upsert?: Map<string, ProgramBlock[]>;
+    remove?: string[];
+  }>();
   private resultStreams = new ResultStreams(this);
   public results = this.resultStreams.global;
 
@@ -184,21 +184,11 @@ export class Computer {
   }
 
   public pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): void {
-    const newValue = new Map(this.extraProgramBlocks.value);
-
-    if (!dequal(blocks, this.extraProgramBlocks.value.get(id))) {
-      newValue.set(id, blocks);
-      this.extraProgramBlocks.next(newValue);
-    }
+    this.extraProgramBlockChanges.next({ upsert: new Map([[id, blocks]]) });
   }
 
-  public pushExtraProgramBlocksDelete(id: string): void {
-    const newValue = new Map(this.extraProgramBlocks.value);
-    const deleted = newValue.delete(id);
-
-    if (deleted) {
-      this.extraProgramBlocks.next(newValue);
-    }
+  public pushExtraProgramBlocksDelete(ids: string[]): void {
+    this.extraProgramBlockChanges.next({ remove: ids });
   }
 
   /**
@@ -208,43 +198,34 @@ export class Computer {
   private wireRequestsToResults() {
     this.computeRequests
       .pipe(
-        combineLatestWith(this.externalData, this.extraProgramBlocks),
+        combineLatestWith(this.externalData, this.extraProgramBlockChanges),
         map(
           ([
-            { upsert = [], done, ...computeReq },
+            { upsert, done, ...computeReq },
             externalData,
-            extraBlocks,
+            extraBlockChanges,
           ]) => ({
             ...computeReq,
-            upsert: [...upsert, ...[...extraBlocks.values()].flat()],
+            upsert,
+            extraBlockChanges,
             externalData: [...externalData.values()].flat(),
             done,
           })
         ),
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => {
-          const isSameAsLast = dequal(
-            omit(prevReq, ['done']),
-            omit(req, ['done'])
+          return (
+            !!req.extraBlockChanges.remove ||
+            !!req.extraBlockChanges.upsert ||
+            !req.remove ||
+            !!req.upsert ||
+            !dequal(prevReq.externalData, req.externalData)
           );
-
-          //
-          // Side-Effect
-          //
-          // If the current program is the same as the last one,
-          // we must still resolve the promise.
-          // Otherwise it will never resolve.
-          //
-          if (isSameAsLast) {
-            req.done();
-          }
-
-          return isSameAsLast;
         }),
         // Compute me some computes!
         dropWhileComputing(
           async (req) => {
-            const result = await this.computeRequest(req);
+            const result = await this.computeDeltaRequest(req);
             return { ...result, done: req.done };
           },
           (pendingCount) => this.flushedSubject.next(pendingCount === 0)
@@ -859,7 +840,7 @@ export class Computer {
     };
   }
 
-  public async computeRequest(
+  public async computeDeltaRequest(
     req: ComputeDeltaRequestWithExternalData
   ): Promise<NotebookResults | null> {
     return this.enqueueComputation(async () => {
@@ -1005,3 +986,6 @@ export class Computer {
     });
   }
 }
+
+export const getComputer = (options?: ComputerOpts): Computer =>
+  new Computer(options);
