@@ -1,6 +1,7 @@
 import { useClientEvents } from '@decipad/client-events';
+import { ImportElementSource } from '@decipad/editor-types';
 import { useConnectionStore } from '@decipad/react-contexts';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 
 export function useAnalytics() {
   const [stage, connectionType, createIntegration] = useConnectionStore((s) => [
@@ -47,4 +48,35 @@ export function useAnalytics() {
       });
     }
   }, [connectionType, stage, track, createIntegration]);
+}
+
+export function useTrackIntegrationRun(): (_: ImportElementSource) => void {
+  const track = useClientEvents();
+
+  const onRun = useCallback(
+    (integrationType: ImportElementSource) => {
+      if (
+        integrationType !== 'codeconnection' &&
+        integrationType !== 'gsheets' &&
+        integrationType !== 'mysql' &&
+        integrationType !== 'notion'
+      ) {
+        return;
+      }
+
+      track({
+        segmentEvent: {
+          type: 'action',
+          action: 'Notebook Integration Query Submitted',
+          props: {
+            integration_type: integrationType,
+            analytics_source: 'frontend',
+          },
+        },
+      });
+    },
+    [track]
+  );
+
+  return onRun;
 }
