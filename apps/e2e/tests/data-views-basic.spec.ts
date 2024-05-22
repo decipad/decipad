@@ -48,8 +48,7 @@ test('Data Views', async ({ testUser: { page, notebook } }) => {
 
     await expect(page.getByText('TableData')).toBeVisible();
 
-    // should fail now
-    // await notebook.checkCalculationErrors();
+    await notebook.checkCalculationErrors();
   });
 
   await test.step('show data on the data view', async () => {
@@ -66,7 +65,6 @@ test('Data Views', async ({ testUser: { page, notebook } }) => {
     await page.getByRole('menuitem', { name: 'Aggregate' }).click();
     await page.getByRole('menuitem', { name: 'Time span' }).click();
 
-    // should fail now
     await notebook.checkCalculationErrors();
   });
 
@@ -83,7 +81,6 @@ test('Data Views', async ({ testUser: { page, notebook } }) => {
   await test.step('adds column to a table', async () => {
     await addColumn(page, 'Table');
 
-    // should fail now
     await notebook.checkCalculationErrors();
   });
 });
