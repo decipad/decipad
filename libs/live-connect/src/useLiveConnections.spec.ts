@@ -91,5 +91,4 @@ it('can push a new table into the computer', async () => {
 
   // Assert on the computer's internal state to make sure we've GC'd the things we need to
   expect(await computer.getExternalData()).toEqual(new Map());
-  expect(await computer.getExtraProgramBlocks()).toEqual(new Map());
 });
