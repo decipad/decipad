@@ -6,11 +6,11 @@ import { SafeJs } from '@decipad/safejs';
 import { BackendUrl } from '@decipad/utils';
 import { LiveConnectionWorker } from 'libs/live-connect/src/types';
 
-interface GenericRunner {
+export interface GenericRunner {
   import: () => Promise<Result.Result | undefined>;
 }
 
-abstract class GenericContainerRunner {
+export abstract class GenericContainerRunner implements GenericRunner {
   private types: Array<SimpleTableCellType | undefined>;
   private rawResult: string;
 
@@ -50,6 +50,10 @@ abstract class GenericContainerRunner {
 
   public getTypes(): Array<SimpleTableCellType | undefined> {
     return this.types;
+  }
+
+  public async import(): Promise<Result.Result | undefined> {
+    return undefined;
   }
 }
 
@@ -145,11 +149,11 @@ export class CodeRunner
 
   public code: string;
 
-  constructor(notebookId: string, vars: Record<string, string>) {
+  constructor(notebookId: string) {
     super();
 
     this.code = '';
-    this.vars = vars;
+    this.vars = {};
 
     this.worker = new SafeJs(
       () => {},

@@ -6,12 +6,18 @@ import {
   useGetCreateAttachmentFormMutation,
 } from '@decipad/graphql-client';
 import axios from 'axios';
+import { URLRunner } from '../runners';
 
 export const CSVConnection: FC<ConnectionProps> = (props) => {
   const [, getCreateAttachmentForm] = useGetCreateAttachmentFormMutation();
   const [, attachFileToNotebook] = useAttachFileToNotebookMutation();
 
   async function attachFile(file: File) {
+    const { runner } = props;
+    if (!(runner instanceof URLRunner)) {
+      throw new Error('Need url runner');
+    }
+
     const form = await getCreateAttachmentForm({
       notebookId: props.notebookId,
       fileName: file.name,
@@ -47,7 +53,7 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
 
     const { url } = attachRes.data.attachFileToPad;
 
-    props.runner.setUrl(url);
+    runner.setUrl(url);
     props.onRun();
   }
 

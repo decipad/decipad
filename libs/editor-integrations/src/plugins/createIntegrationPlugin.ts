@@ -3,7 +3,7 @@ import {
   ELEMENT_INTEGRATION,
 } from '@decipad/editor-types';
 import { createEventInterceptorPluginFactory } from '@decipad/editor-plugins';
-import { IntegrationBlock } from '../Integration/IntegrationBlock';
+import { IntegrationBlock } from '../integration';
 import { createNormalizeIntegrationBlock } from './createIntegrationBlockNormalizer';
 
 export const createIntegrationPlugin = createMyPluginFactory({

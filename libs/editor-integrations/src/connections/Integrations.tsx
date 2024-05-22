@@ -9,7 +9,7 @@ import {
 } from '@decipad/react-contexts';
 import { WrapperIntegrationModalDialog } from '@decipad/ui';
 import type { FC } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   useAnalytics,
   useConnectionActionMenu,
@@ -19,12 +19,28 @@ import {
 } from '../hooks';
 import { MyEditor } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
-import { URLRunner } from '../runners';
+import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
+import { notebooks, useRouteParams } from '@decipad/routing';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
   readonly editor: MyEditor;
 }
+
+const useRunner = (notebookId: string): GenericContainerRunner => {
+  const connectionType = useConnectionStore((s) => s.connectionType);
+
+  return useMemo(() => {
+    switch (connectionType) {
+      case 'csv':
+        return new URLRunner();
+      case 'codeconnection':
+        return new CodeRunner(notebookId);
+      default:
+        return new URLRunner();
+    }
+  }, [connectionType, notebookId]);
+};
 
 export const Integrations: FC<IntegrationProps> = ({
   workspaceId = '',
@@ -55,7 +71,12 @@ export const Integrations: FC<IntegrationProps> = ({
   useAnalytics();
   useResetState();
 
-  const [runner] = useState(new URLRunner());
+  const {
+    notebook: { id: notebookId },
+    embed: _embed,
+  } = useRouteParams(notebooks({}).notebook);
+
+  const runner = useRunner(notebookId);
 
   useCreateIntegration(editor, runner);
 
@@ -64,8 +85,10 @@ export const Integrations: FC<IntegrationProps> = ({
   );
 
   useEffect(() => {
+    // TODO, move this into useCallback
     async function run() {
-      if (info.status === 'run' && connectionType === 'csv') {
+      if (info.status === 'run') {
+        debugger;
         const res = await runner.import();
 
         setter({ rawResult: '' /* TODO */, resultPreview: res });

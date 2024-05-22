@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import { useResourceUsage, type TExecution } from '@decipad/react-contexts';
 import type { FC } from 'react';
 import { useCallback, useEffect, useState } from 'react';
@@ -13,9 +14,8 @@ import {
 import { css } from '@emotion/react';
 import type { RemoteData } from 'libs/editor-components/src/AIPanel/hooks';
 import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
-import { useDeciVariables } from '../hooks';
 import type { ConnectionProps } from './types';
-import { useCodeRunner } from '../runners';
+import { CodeRunner } from '../runners';
 
 const fieldsetStyles = css({
   display: 'grid',
@@ -178,17 +178,17 @@ const AiPanel = ({
 };
 
 export const CodeConnection: FC<ConnectionProps> = ({
-  notebookId,
   workspaceId,
+  runner,
 }) => {
   const [code, setCode] = useState('');
   const [showAi, setShowAi] = useState(false);
 
-  const deciVariables = useDeciVariables();
-  // TODO, vars wont update;
-  const runner = useCodeRunner(notebookId, deciVariables);
-
   useEffect(() => {
+    if (!(runner instanceof CodeRunner)) {
+      throw new Error('Needed CodeRunner');
+    }
+
     runner.code = code;
   }, [code, runner]);
 

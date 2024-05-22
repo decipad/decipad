@@ -1,5 +1,5 @@
 import type { ImportElementSource } from '@decipad/editor-types';
-import { URLRunner } from '../runners';
+import { GenericContainerRunner } from '../runners';
 
 export interface ConnectionProps {
   workspaceId: string;
@@ -7,6 +7,6 @@ export interface ConnectionProps {
 
   type: ImportElementSource;
 
-  runner: URLRunner;
+  runner: GenericContainerRunner;
   onRun: () => void;
 }

@@ -16,12 +16,15 @@ import {
 import { useEffect } from 'react';
 import { getDefined } from '@decipad/utils';
 import { getNewIntegration } from '../utils';
-import { URLRunner } from '../runners';
+import { GenericContainerRunner } from '../runners';
 
 /**
  * Used to create an integration with all its state in the editor
  */
-export const useCreateIntegration = (editor: MyEditor, runner: URLRunner) => {
+export const useCreateIntegration = (
+  editor: MyEditor,
+  runner: GenericContainerRunner
+) => {
   const [createIntegration] = useConnectionStore((state) => [
     state.createIntegration,
   ]);

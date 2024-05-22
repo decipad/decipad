@@ -6,9 +6,9 @@ import {
   useConnectionStore,
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
-import { IntegrationList, Connection, ResultPreview } from '../Connections';
+import { IntegrationList, Connection, ResultPreview } from '../connections';
 import { notebooks, useRouteParams } from '@decipad/routing';
-import { URLRunner } from '../runners';
+import { GenericContainerRunner } from '../runners';
 
 /**
  * Factory method to return different integrations based on state.
@@ -16,7 +16,7 @@ import { URLRunner } from '../runners';
  */
 export const useIntegrationScreenFactory = (
   workspaceId: string,
-  runner: URLRunner,
+  runner: GenericContainerRunner,
   onRun: () => void
 ): ReactNode => {
   const { Set, ...store } = useConnectionStore();
