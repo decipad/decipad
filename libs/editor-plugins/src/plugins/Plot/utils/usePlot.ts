@@ -4,7 +4,7 @@ import {
   type MyNode,
   type PlotElement,
 } from '@decipad/editor-types';
-import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { useResolved } from '@decipad/react-utils';
 import {
   getExprRef,
@@ -16,15 +16,8 @@ import {
 import { colorSchemes } from '@decipad/ui';
 import uniq from 'lodash.uniq';
 import { useEffect, useMemo } from 'react';
-import { defaultPlotSpec } from './defaultPlotSpec';
-import { fixColorScheme } from './fixColorScheme';
-import { normalizePlotSpec } from './normalizePlotSpec';
-import {
-  enhanceSpecFromWideData,
-  resultToPlotResultData,
-  specFromType,
-} from './plotUtils';
-import type { PlotData, PlotSpec } from './plotUtils.interface';
+import { resultToPlotResultData } from './plotUtils';
+import type { PlotData } from './plotUtils.interface';
 
 type StringSetter = (value: string) => void;
 
@@ -40,6 +33,7 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   setColorColumnName: StringSetter;
   setThetaColumnName: StringSetter;
   setColorScheme: StringSetter;
+  // deprecated: used in old charts
   setY2ColumnName: StringSetter;
   setOtherYColumnNames: (columnNames: string[]) => void;
   orientation: 'vertical' | 'horizontal';
@@ -57,7 +51,6 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
 };
 
 type UsePlotReturn = {
-  spec?: PlotSpec;
   data?: PlotData;
   plotParams: PlotParams;
   repeatedColumns: string[];
@@ -85,7 +78,6 @@ const shapes = ['point', 'circle', 'square', 'tick'] as const;
 export type Shape = typeof shapes[number];
 
 export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
-  const [isDarkMode] = useThemeFromStore();
   const editor = useMyEditorRef();
   const computer = useComputer();
   const path = useNodePath(element);
@@ -99,27 +91,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
 
   const data = useResolved<PlotData | undefined>(
     useMemo(() => resultToPlotResultData(source, element), [element, source])
-  );
-
-  const spec = useMemo(
-    () =>
-      fixColorScheme(
-        (() => {
-          const normalizedSpec = normalizePlotSpec(
-            defaultPlotSpec(
-              computer,
-              source?.type,
-              specFromType(computer, source?.type, element)
-            )
-          );
-          if (normalizedSpec && data) {
-            return enhanceSpecFromWideData(normalizedSpec, data);
-          }
-          return normalizedSpec;
-        })(),
-        isDarkMode
-      ),
-    [computer, data, element, isDarkMode, source?.type]
   );
 
   const setMarkType = usePathMutatorCallback(
@@ -295,7 +266,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
   }, [plotParams]);
 
   return useMemo(
-    () => ({ spec, data, plotParams, repeatedColumns }),
-    [data, plotParams, repeatedColumns, spec]
+    () => ({ data, plotParams, repeatedColumns }),
+    [data, plotParams, repeatedColumns]
   );
 };

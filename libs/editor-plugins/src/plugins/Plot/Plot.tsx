@@ -42,10 +42,8 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   const result = useMemo(
     () =>
       (plot != null &&
-        plot.spec &&
         plot.data &&
         ({
-          spec: plot.spec,
           data: plot.data,
           element,
           repeatedColumns: plot.repeatedColumns,

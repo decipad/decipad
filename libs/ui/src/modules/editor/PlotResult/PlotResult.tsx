@@ -1,10 +1,6 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { noop } from '@decipad/utils';
-import { css } from '@emotion/react';
 import { FC, useRef } from 'react';
-import { VegaLite } from 'react-vega';
 import { Download } from '../../../icons';
-import { mobileQuery } from '../../../primitives';
 import { TextAndIconButton } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import {
@@ -15,24 +11,12 @@ import {
   ScatterChart,
 } from './Charts';
 import { PlotResultProps } from './PlotResult.types';
-import { serializeVisualisationSpec } from './serializeVisualisationSpec';
-import { usePlotTheme } from './usePlotTheme';
 
 export const PlotResult = ({
-  spec,
   data,
   element,
-  repeatedColumns,
-  onError = noop,
 }: PlotResultProps): ReturnType<FC> => {
   const chartRef = useRef<HTMLDivElement>(null);
-
-  // For some reason, react-vega seems to add 10px to the width.
-  const specObject = serializeVisualisationSpec({
-    spec,
-    data,
-    repeatedColumns,
-  });
 
   const handleExportPNG = () => {
     if (chartRef.current) {
@@ -66,24 +50,6 @@ export const PlotResult = ({
   } = element;
 
   let chart;
-  console.log({
-    colorColumnName,
-    colorScheme,
-    markType,
-    sizeColumnName,
-    thetaColumnName,
-    title,
-    xColumnName,
-    yColumnName,
-    y2ColumnName,
-    labelColumnName,
-    orientation,
-    grid,
-    startFromZero,
-    otherColumnNames,
-    barVariant,
-    lineVariant,
-  });
   switch (markType) {
     case 'arc':
       chart = (
@@ -197,15 +163,7 @@ export const PlotResult = ({
     <>
       <div ref={chartRef}>
         {chart}
-        <VegaLite
-          css={styles}
-          renderer="canvas"
-          downloadFileName={'DecipadChart'}
-          spec={specObject}
-          onError={onError}
-          actions={false}
-          config={usePlotTheme()}
-        />
+
         {isFlagEnabled('DOWNLOAD_CHART') && (
           <button css={hideOnPrint} onClick={handleExportPNG}>
             <TextAndIconButton text="Download chart" iconPosition="left">
@@ -217,15 +175,3 @@ export const PlotResult = ({
     </>
   );
 };
-
-const styles = css({
-  width: '100%',
-  height: 365,
-  // Couldn't find another way to attach styles to the underlying SVG for responsiveness.
-  '& > canvas': {
-    maxWidth: '100%',
-  },
-  [mobileQuery]: {
-    height: 225,
-  },
-});

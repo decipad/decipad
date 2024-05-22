@@ -10,27 +10,6 @@ beforeEach(() => {
 
 const firstDataLabel = 'label 1';
 const result: ComponentProps<typeof PlotBlock>['result'] = {
-  onError: (err: Error) => {
-    throw err;
-  },
-  spec: {
-    $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
-    data: { name: 'table' },
-    encoding: {
-      x: { field: 'aa', type: 'nominal' },
-      y: { field: 'bb', type: 'quantitative', scale: { domain: [2, 26] } },
-      size: { field: 'bb', type: 'quantitative', scale: { domain: [2, 26] } },
-      color: { field: 'aa', type: 'nominal' },
-    },
-    mark: { type: 'circle', tooltip: true },
-    config: {
-      encoding: {
-        color: {
-          scheme: 'monochrome_purple_light',
-        },
-      },
-    },
-  },
   data: {
     table: [
       { aa: firstDataLabel, bb: 2 },
@@ -45,6 +24,8 @@ const result: ComponentProps<typeof PlotBlock>['result'] = {
 const setter = (prop: string) => (value: string) => {
   props[prop] = value;
 };
+
+const setArray = () => {};
 
 const plotParams: (
   markType: MarkType,
@@ -72,6 +53,14 @@ const plotParams: (
   colorColumnName: 'color column name',
   thetaColumnName: 'color column name',
   colorScheme: 'color scheme',
+  shape: '',
+  orientation: 'horizontal',
+  otherColumnNames: [],
+  yColumnNames: [],
+  barVariant: 'grouped',
+  lineVariant: 'area100',
+  startFromZero: true,
+  grid: true,
   setSourceVarName: setter('sourceVarName'),
   setMarkType: setter('markType'),
   setXColumnName: setter('xColumnName'),
@@ -81,8 +70,19 @@ const plotParams: (
   setColorColumnName: setter('colorColumnName'),
   setThetaColumnName: setter('thetaColumnName'),
   setColorScheme: setter('colorScheme'),
-  shape: '',
   setShape: setter('shape'),
+  setLabelColumnName: setter('labelColumnName'),
+  setOtherYColumnNames: setArray,
+  setOrientation: setter('orientation'),
+  setYColumnNames: setArray,
+  setBarVariant: setter('barVariant'),
+  setLineVariant: setter('lineVariant'),
+  setGrid: (value: boolean) => {
+    props.grid = value ? 'true' : 'false';
+  },
+  setStartFromZero: (value: boolean) => {
+    props.startFromZero = value ? 'true' : 'false';
+  },
 });
 
 const plotProps: (

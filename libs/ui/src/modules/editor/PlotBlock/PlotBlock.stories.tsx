@@ -1,3 +1,4 @@
+import { noop } from '@decipad/utils';
 import { Meta, StoryFn } from '@storybook/react';
 import { ComponentProps } from 'react';
 import { PlotBlock } from './PlotBlock';
@@ -9,27 +10,6 @@ const setter = (prop: string) => (value: string) => {
 };
 
 const plotResult: ComponentProps<typeof PlotBlock>['result'] = {
-  onError: (err: Error) => {
-    throw err;
-  },
-  spec: {
-    $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
-    data: { name: 'table' },
-    config: {
-      encoding: {
-        color: {
-          scheme: 'monochrome_purple_light',
-        },
-      },
-    },
-    encoding: {
-      x: { field: 'aa', type: 'nominal' },
-      y: { field: 'bb', type: 'quantitative' },
-      size: { field: 'bb', type: 'quantitative' },
-      color: { field: 'aa', type: 'nominal' },
-    },
-    mark: { type: 'circle', tooltip: true },
-  },
   data: {
     table: [
       { aa: 'label 1', bb: 2 },
@@ -68,7 +48,20 @@ const props: ComponentProps<typeof PlotBlock> = {
     setThetaColumnName: setter('thetaColumnName'),
     setColorScheme: setter('colorScheme'),
     shape: '',
-    setShape: setter('shape'),
+    setShape: noop,
+    otherColumnNames: [],
+    setOtherYColumnNames: noop,
+    orientation: 'vertical',
+    setOrientation: noop,
+    barVariant: 'grouped',
+    setBarVariant: noop,
+    lineVariant: 'area',
+    setLineVariant: noop,
+    grid: false,
+    setGrid: noop,
+    startFromZero: false,
+    setStartFromZero: noop,
+    setLabelColumnName: noop,
   },
   result: plotResult,
 };

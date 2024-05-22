@@ -1,6 +1,6 @@
+import { N } from '@decipad/number';
 import type { SerializedType } from '@decipad/remote-computer';
 import { getRemoteComputer } from '@decipad/remote-computer';
-import { N } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 import type { DisplayProps } from './plotUtils';
 import {
@@ -17,7 +17,12 @@ const defaultDisplayProps: DisplayProps = {
   sizeColumnName: '',
   colorColumnName: '',
   thetaColumnName: '',
-  markType: 'bar',
+  markType: 'line',
+  orientation: 'horizontal',
+  grid: true,
+  startFromZero: false,
+  barVariant: 'grouped',
+  lineVariant: 'simple',
 };
 
 const displayProps = (props: Partial<DisplayProps> = {}): DisplayProps => {
