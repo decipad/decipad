@@ -8,7 +8,7 @@ import {
 } from '@decipad/react-contexts';
 import { IntegrationList, Connection, ResultPreview } from '../Connections';
 import { notebooks, useRouteParams } from '@decipad/routing';
-import { CSVRunner } from '../runners';
+import { URLRunner } from '../runners';
 
 /**
  * Factory method to return different integrations based on state.
@@ -16,7 +16,7 @@ import { CSVRunner } from '../runners';
  */
 export const useIntegrationScreenFactory = (
   workspaceId: string,
-  runner: CSVRunner,
+  runner: URLRunner,
   onRun: () => void
 ): ReactNode => {
   const { Set, ...store } = useConnectionStore();

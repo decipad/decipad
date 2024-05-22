@@ -1,25 +1,71 @@
 /* eslint-disable prefer-destructuring */
 import { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
+import { importFromJSONAndCoercions } from '@decipad/import';
 import { Result } from '@decipad/language-types';
+import { SafeJs } from '@decipad/safejs';
+import { BackendUrl } from '@decipad/utils';
 import { LiveConnectionWorker } from 'libs/live-connect/src/types';
 
-export class CSVRunner {
+interface GenericRunner {
+  import: () => Promise<Result.Result | undefined>;
+}
+
+abstract class GenericContainerRunner {
+  private types: Array<SimpleTableCellType | undefined>;
+  private rawResult: string;
+
+  constructor(types?: Array<SimpleTableCellType | undefined>) {
+    this.types = types ?? [];
+    this.rawResult = '';
+  }
+
+  public getRawResult(): string {
+    return this.rawResult;
+  }
+
+  public setTypes(types: Array<SimpleTableCellType | undefined>): void {
+    this.types = types;
+  }
+
+  public setTypeIndex(
+    index: number,
+    type: SimpleTableCellType | undefined
+  ): void {
+    this.types[index] = type;
+  }
+
+  public getSubscribeTypes(): Record<number, TableCellType> {
+    const typeRecord: Record<number, TableCellType> = {};
+
+    for (const [index, t] of this.types.entries()) {
+      if (t == null) {
+        continue;
+      }
+
+      typeRecord[index] = t;
+    }
+
+    return typeRecord;
+  }
+
+  public getTypes(): Array<SimpleTableCellType | undefined> {
+    return this.types;
+  }
+}
+
+export class URLRunner extends GenericContainerRunner implements GenericRunner {
   // Specific to CSV
   private url: string;
 
   // Generic to any runner
-  private types: Array<SimpleTableCellType | undefined>;
   private worker: LiveConnectionWorker | undefined;
-
-  private rawResult: string;
 
   private init: Promise<void>;
 
-  constructor(url?: string) {
-    this.url = url ?? '';
-    this.types = [];
-    this.rawResult = '';
+  constructor(url?: string, types?: Array<SimpleTableCellType | undefined>) {
+    super(types);
 
+    this.url = url ?? '';
     this.init = this.initWorker();
   }
 
@@ -46,44 +92,15 @@ export class CSVRunner {
     return this.url;
   }
 
-  public getRawResult(): string {
-    return this.rawResult;
-  }
-
-  public setTypes(types: Array<SimpleTableCellType | undefined>): void {
-    this.types = types;
-  }
-
-  public setTypeIndex(
-    index: number,
-    type: SimpleTableCellType | undefined
-  ): void {
-    this.types[index] = type;
-  }
-
   private async getWorker(): Promise<LiveConnectionWorker> {
+    await this.init;
+
     const worker = this.worker;
     if (worker == null) {
       throw new Error('Worker is not initialized');
     }
 
-    await this.init;
-
     return worker;
-  }
-
-  private getSubscribeTypes(): Record<number, TableCellType> {
-    const typeRecord: Record<number, TableCellType> = {};
-
-    for (const [index, t] of this.types.entries()) {
-      if (t == null) {
-        continue;
-      }
-
-      typeRecord[index] = t;
-    }
-
-    return typeRecord;
   }
 
   public async import(): Promise<Result.Result | undefined> {
@@ -116,5 +133,42 @@ export class CSVRunner {
     );
 
     return resultPromise;
+  }
+}
+
+export class CodeRunner
+  extends GenericContainerRunner
+  implements GenericRunner
+{
+  private worker: SafeJs;
+  private vars: Record<string, string>;
+
+  public code: string;
+
+  constructor(notebookId: string, vars: Record<string, string>) {
+    super();
+
+    this.code = '';
+    this.vars = vars;
+
+    this.worker = new SafeJs(
+      () => {},
+      () => {},
+      { fetchProxyUrl: BackendUrl.fetchProxy(notebookId).toString() }
+    );
+  }
+
+  public async import(): Promise<Result.Result | undefined> {
+    const value = await this.worker.execute(this.code, this.vars);
+
+    if (value instanceof Error || value == null) {
+      return undefined;
+    }
+
+    return importFromJSONAndCoercions(value, this.getTypes());
+  }
+
+  public deinit(): void {
+    this.worker.kill();
   }
 }

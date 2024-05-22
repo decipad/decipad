@@ -2,12 +2,9 @@ import { IntegrationTypes } from '@decipad/editor-types';
 import { pushResultToComputer } from '@decipad/live-connect';
 import { useComputer } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate-common';
-import { useLiveConnectionResponse } from 'libs/live-connect/src/useLiveConnectionResponse';
 import { useEffect, useState } from 'react';
 import { useIntegrationOptions } from '../hooks';
-import { CSVRunner } from '../runners';
-
-const EMPTY_OBJECT = {};
+import { URLRunner } from '../runners';
 
 export const CSVIntegration: React.FC<
   IntegrationTypes.IntegrationBlock<'csv'> & {
@@ -17,17 +14,9 @@ export const CSVIntegration: React.FC<
   const computer = useComputer();
   const varName = getNodeString(props.children[0]);
 
-  const { result } = useLiveConnectionResponse({
-    url: props.integrationType.csvUrl,
-    source: 'csv',
-    useFirstRowAsHeader: true, // safe to assume first row of CSV is header.
-    columnTypeCoercions: EMPTY_OBJECT,
-    maxCellCount: 10_000,
-  });
-
-  // TODO: error handling
-
-  const [runner] = useState(new CSVRunner(props.integrationType.csvUrl));
+  const [runner] = useState(
+    new URLRunner(props.integrationType.csvUrl, props.typeMappings)
+  );
 
   useEffect(() => {
     async function run() {
@@ -40,7 +29,7 @@ export const CSVIntegration: React.FC<
     }
 
     run();
-  }, [computer, props.id, result, runner, varName]);
+  }, [computer, props.id, runner, varName]);
 
   useIntegrationOptions(props.element, {
     async onRefresh() {

@@ -12,7 +12,7 @@ import {
 } from '@decipad/react-contexts';
 import { getDefined } from '@decipad/utils';
 import { nanoid } from 'nanoid';
-import { CSVRunner } from '../runners';
+import { URLRunner } from '../runners';
 
 export function getNotionDbLink(url: string): string | undefined {
   const parsedUrl = url.match(/notion.so\/.*\?v=/);
@@ -54,7 +54,7 @@ function getDefaultBlock(): IntegrationTypes.IntegrationBlock {
  */
 export function getNewIntegration(
   type: ImportElementSource,
-  runner: CSVRunner
+  runner: URLRunner
 ): IntegrationTypes.IntegrationBlock {
   const defaultBlock = getDefaultBlock();
 
@@ -111,6 +111,7 @@ export function getNewIntegration(
     }
 
     case 'csv': {
+      defaultBlock.typeMappings = runner.getTypes();
       defaultBlock.integrationType = {
         type: 'csv',
         csvUrl: runner.getUrl(),

@@ -19,7 +19,7 @@ import {
 } from '../hooks';
 import { MyEditor } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
-import { CSVRunner } from '../runners';
+import { URLRunner } from '../runners';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
@@ -55,7 +55,7 @@ export const Integrations: FC<IntegrationProps> = ({
   useAnalytics();
   useResetState();
 
-  const [runner] = useState(new CSVRunner());
+  const [runner] = useState(new URLRunner());
 
   useCreateIntegration(editor, runner);
 
