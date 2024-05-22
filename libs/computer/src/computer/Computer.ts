@@ -213,15 +213,14 @@ export class Computer {
           })
         ),
         // Make sure the new request is actually different
-        distinctUntilChanged((prevReq, req) => {
-          return (
-            !!req.extraBlockChanges.remove ||
-            !!req.extraBlockChanges.upsert ||
-            !req.remove ||
-            !!req.upsert ||
+        distinctUntilChanged(
+          (prevReq, req) =>
+            req.extraBlockChanges.remove != null ||
+            req.extraBlockChanges.upsert != null ||
+            req.remove != null ||
+            req.upsert != null ||
             !dequal(prevReq.externalData, req.externalData)
-          );
-        }),
+        ),
         // Compute me some computes!
         dropWhileComputing(
           async (req) => {
