@@ -67,7 +67,7 @@ test('Data Views', async ({ testUser: { page, notebook } }) => {
     await page.getByRole('menuitem', { name: 'Time span' }).click();
 
     // should fail now
-    // await notebook.checkCalculationErrors();
+    await notebook.checkCalculationErrors();
   });
 
   await test.step('check data view values are correct', async () => {
@@ -84,6 +84,6 @@ test('Data Views', async ({ testUser: { page, notebook } }) => {
     await addColumn(page, 'Table');
 
     // should fail now
-    // await notebook.checkCalculationErrors();
+    await notebook.checkCalculationErrors();
   });
 });
