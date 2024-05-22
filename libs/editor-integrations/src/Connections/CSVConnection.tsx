@@ -8,6 +8,7 @@ import {
 import axios from 'axios';
 import { ImportParams, tryImport } from '@decipad/import';
 import { useCSVConnectionStore, useComputer } from '@decipad/react-contexts';
+import { CSVRunner } from '../runners/types';
 
 function getString(value: string | JSON): string {
   if (typeof value === 'string') {
@@ -59,25 +60,17 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
     }
     const { url } = attachRes.data.attachFileToPad;
 
-    const params: ImportParams = {
-      provider: 'csv',
-      computer,
-      url: new URL(url),
-    };
+    debugger;
+    const runner = new CSVRunner(url);
+    await runner.initWorker();
 
-    // TODO: use the worker to import the CSV
-    const imported = await tryImport(params, {
-      useFirstRowAsHeader: true,
-    });
-
-    const csvResult = imported[0].result;
-    const csvRawResult = imported[0].rawResult;
-    if (csvResult == null || csvRawResult == null) {
+    const result = await runner.import();
+    if (result == null) {
       throw new Error('Bruh');
     }
 
-    props.setResultPreview(csvResult);
-    props.setRawResult(getString(csvRawResult));
+    props.setResultPreview(result);
+    props.setRawResult('');
 
     setter({ CsvUrl: url });
   }
