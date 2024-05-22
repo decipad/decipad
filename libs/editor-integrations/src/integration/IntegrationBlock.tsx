@@ -6,7 +6,6 @@ import {
 } from '@decipad/editor-components';
 import { useNodePath } from '@decipad/editor-hooks';
 import type {
-  IntegrationTypes,
   MyElement,
   PlateComponent,
   SimpleTableCellType,
@@ -36,77 +35,13 @@ import {
   getPreviousNode,
   setNodes,
 } from '@udecode/plate-common';
-import type { ComponentProps, ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { ComponentProps } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Subject } from 'rxjs';
 import type { ContextActions } from '../hooks';
 import { IntegrationBlockContext } from '../hooks';
-import { CodeIntegration } from './CodeIntegration';
-import { NotionIntegration } from './NotionIntegration';
-import { SQLIntegration } from './SQLIntegration';
 import { useClientEvents } from '@decipad/client-events';
-import { GoogleSheetIntegration } from './GoogleSheetIntegration';
-import { pushResultToComputer } from '@decipad/live-connect';
-import { CSVIntegration } from './CSVIntegration';
-
-function getIntegrationComponent(
-  element: IntegrationTypes.IntegrationBlock
-): ReactNode {
-  //
-  // Ok, its a little big cursed.
-  //
-  // We can spread the element as long as we specify `integrationType`,
-  // but we also want access to the `raw` element. This is just a way to
-  // prevent type casting.
-  //
-  // TypeScript cannot narrow unions based on children type unfortuntely :(
-  //
-
-  switch (element.integrationType.type) {
-    case 'codeconnection':
-      return (
-        <CodeIntegration
-          {...element}
-          element={element}
-          integrationType={element.integrationType}
-        />
-      );
-    case 'mysql':
-      return (
-        <SQLIntegration
-          {...element}
-          element={element}
-          integrationType={element.integrationType}
-        />
-      );
-    case 'notion':
-      return (
-        <NotionIntegration
-          {...element}
-          element={element}
-          integrationType={element.integrationType}
-        />
-      );
-    case 'gsheets':
-      return (
-        <GoogleSheetIntegration
-          {...element}
-          element={element}
-          integrationType={element.integrationType}
-        />
-      );
-    case 'csv':
-      return (
-        <CSVIntegration
-          {...element}
-          element={element}
-          integrationType={element.integrationType}
-        />
-      );
-    default:
-      return null;
-  }
-}
+import { useIntegration } from '../hooks/useIntegration';
 
 type IntegrationButtons = Pick<
   ComponentProps<typeof UIIntegrationBlock>,
@@ -123,6 +58,8 @@ export const IntegrationBlock: PlateComponent = ({
   const [observable] = useState(() => new Subject<ContextActions>());
   const [animated, setAnimated] = useState(false);
 
+  useIntegration(element);
+
   const workspaceId = useCurrentWorkspaceStore((w) => w.workspaceInfo.id);
 
   const editor = useMyEditorRef();
@@ -131,15 +68,6 @@ export const IntegrationBlock: PlateComponent = ({
 
   const computer = useComputer();
 
-  useEffect(() => {
-    return () => {
-      const varName = getNodeString(element.children[0]);
-
-      pushResultToComputer(computer, element.id, varName, undefined);
-    };
-  }, [computer, element.children, element.id]);
-
-  const specificIntegration = getIntegrationComponent(element);
   const blockResult = computer.getBlockIdResult$.use(element.id);
 
   const readOnly = useIsEditorReadOnly();
@@ -313,7 +241,6 @@ export const IntegrationBlock: PlateComponent = ({
           result={blockResult?.result}
         >
           {children}
-          {specificIntegration}
         </UIIntegrationBlock>
       </DraggableBlock>
     </IntegrationBlockContext.Provider>

@@ -1,7 +1,7 @@
 /* eslint-disable prefer-destructuring */
 import { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
 import { importFromJSONAndCoercions } from '@decipad/import';
-import { Result } from '@decipad/language-types';
+import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
 import { BackendUrl } from '@decipad/utils';
 import { LiveConnectionWorker } from 'libs/live-connect/src/types';

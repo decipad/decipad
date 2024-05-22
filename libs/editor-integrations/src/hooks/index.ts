@@ -8,6 +8,7 @@ export * from './useDeciVariables';
 export * from './useIntegrationOptions';
 export * from './useAnalytics';
 export * from './useResetState';
+export * from './useIntegration';
 
 export type ContextActions = 'refresh' | 'show-source' | 'delete-block';
 
