@@ -33,6 +33,10 @@ export abstract class GenericContainerRunner implements GenericRunner {
     return this.latestResult;
   }
 
+  public setLatestResult(res: Result.Result | undefined): void {
+    this.latestResult = res;
+  }
+
   public setTypes(types: TypeArray): void {
     this.types = types;
   }
@@ -41,7 +45,10 @@ export abstract class GenericContainerRunner implements GenericRunner {
     index: number,
     type: SimpleTableCellType | undefined
   ): void {
-    this.types[index] = type;
+    const typeCopy = [...this.types];
+    typeCopy[index] = type;
+
+    this.setTypes(typeCopy);
   }
 
   public getSubscribeTypes(): Record<number, TableCellType> {
@@ -141,6 +148,7 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
         }
         const unsubValue = await unsubPromise;
 
+        this.setLatestResult(res.result);
         resolveProm(res.result);
         unsubValue();
       }
@@ -179,7 +187,10 @@ export class CodeRunner
       return undefined;
     }
 
-    return importFromJSONAndCoercions(value, this.getTypes());
+    const result = await importFromJSONAndCoercions(value, this.getTypes());
+    this.setLatestResult(result);
+
+    return result;
   }
 
   public deinit(): void {

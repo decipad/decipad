@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import type { Result } from '@decipad/remote-computer';
 import type {
   ImportElementSource,
+  IntegrationTypes,
   SimpleTableCellType,
 } from '@decipad/editor-types';
 import { type Prettify, generatedNames } from '@decipad/utils';
@@ -42,6 +43,8 @@ export interface IntegrationStore {
   createIntegration: boolean;
   existingIntegration: string | undefined;
 
+  existingIntegrationOptions: IntegrationTypes.IntegrationBlock | undefined;
+
   typeMapping: Array<SimpleTableCellType | undefined> | undefined;
 
   Set: (
@@ -57,6 +60,7 @@ export interface IntegrationStore {
         | 'existingIntegration'
         | 'columnsToHide'
         | 'typeMapping'
+        | 'existingIntegrationOptions'
       >
     >
   ) => void;
@@ -84,6 +88,8 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   connectionType: undefined,
 
   timeOfLastRun: undefined,
+
+  existingIntegrationOptions: undefined,
 
   varName: generatedNames(),
   rawResult: undefined,

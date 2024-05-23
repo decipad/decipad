@@ -3,7 +3,11 @@ import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
 import { useCallback, useEffect, useMemo } from 'react';
 import { pushResultToComputer } from '@decipad/live-connect';
 import { getNodeString } from '@udecode/plate-common';
-import { useComputer, useConnectionStore } from '@decipad/react-contexts';
+import {
+  useComputer,
+  useConnectionStore,
+  useNotebookMetaData,
+} from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { Result } from '@decipad/language-interfaces';
 
@@ -42,6 +46,8 @@ export const useIntegration = (
     notebook: { id: notebookId },
   } = useRouteParams(notebooks({}).notebook);
 
+  const showSidebar = useNotebookMetaData((s) => s.setSidebar);
+
   const runner = useMemo(
     () =>
       getRunner({
@@ -70,20 +76,16 @@ export const useIntegration = (
 
     store.Set({
       varName,
-      stage: 'connect',
+      stage: 'map',
       rawResult: runner.getRawResult(),
       resultPreview: runner.getLatestResult(),
       connectionType: element.integrationType.type,
       existingIntegration: element.id,
-      typeMapping: element.typeMappings,
+      existingIntegrationOptions: element,
     });
-  }, [
-    element.children,
-    element.id,
-    element.integrationType.type,
-    element.typeMappings,
-    runner,
-  ]);
+
+    showSidebar('integrations');
+  }, [element, runner, showSidebar]);
 
   useEffect(() => {
     const varName = getNodeString(element.children[0]);

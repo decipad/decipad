@@ -14,7 +14,6 @@ import {
   useConnectionActionMenu,
   useCreateIntegration,
   useIntegrationScreenFactory,
-  useResetState,
 } from '../hooks';
 import { MyEditor } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
@@ -28,31 +27,47 @@ interface IntegrationProps {
 }
 
 const useRunner = (notebookId: string): GenericContainerRunner => {
-  const [connectionType, typeMapping, setter] = useConnectionStore((s) => [
+  const [connectionType, existingIntegration] = useConnectionStore((s) => [
     s.connectionType,
-    s.typeMapping,
-    s.Set,
+    s.existingIntegrationOptions,
   ]);
 
   const runner = useMemo(() => {
     switch (connectionType) {
       case 'csv':
-        return new URLRunner(undefined);
+        const r = new URLRunner(undefined, existingIntegration?.typeMappings);
+
+        if (existingIntegration != null) {
+          if (existingIntegration.integrationType.type !== 'csv') {
+            throw new Error('CSV runner but no csv integraion type');
+          }
+
+          r.setUrl(existingIntegration.integrationType.csvUrl);
+        }
+
+        return r;
       case 'codeconnection':
-        return new CodeRunner(notebookId);
+        return new CodeRunner(
+          notebookId,
+          undefined,
+          existingIntegration?.typeMappings
+        );
       default:
         throw new Error('NOT IMPLEMENTED');
     }
-  }, [connectionType, notebookId]);
+  }, [connectionType, existingIntegration, notebookId]);
 
   useEffect(() => {
-    if (typeMapping == null) {
-      return;
+    if (runner instanceof URLRunner) {
+      runner.initWorker();
     }
 
-    runner.setTypes(typeMapping);
-    setter({ typeMapping: undefined });
-  }, [runner, setter, typeMapping]);
+    return () => {
+      if (runner instanceof URLRunner) {
+        runner.deinitWorker();
+      }
+    };
+  }, [runner]);
 
   return runner;
 };
@@ -130,7 +145,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
         }}
         tabStage={stage}
         connectionTabLabel={getConnectionDisplayLabel(connectionType)}
-        showTabs={stage !== 'pick-integration'}
+        showTabs={existingIntegration == null}
         onTabClick={(s) => setter({ stage: s })}
         onBack={back}
         onReset={() => {}}
@@ -152,7 +167,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
 export const Integrations: FC<IntegrationProps> = (props) => {
   const stage = useConnectionStore((s) => s.stage);
 
-  useResetState();
+  // useResetState();
 
   if (stage === 'pick-integration') {
     return <SelectIntegration integrations={IntegrationList} />;
