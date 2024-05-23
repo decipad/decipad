@@ -134,8 +134,8 @@ export const ScatterChart = ({
           <ZAxis
             type="number"
             dataKey={sizeColumnName}
-            domain={[0, 500]}
-            range={[0, 150]}
+            //  domain={[0, 500]}
+            // range={[0, 150]}
           />
         )}
         <Scatter
