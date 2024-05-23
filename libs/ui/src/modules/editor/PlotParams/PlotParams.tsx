@@ -75,6 +75,53 @@ const getColorSchemePrettyName = (uniqueName: ColorSchemeUniqueName) => {
   return cs ? `${cs.category} ${cs.name}` : '';
 };
 
+type TablePickerProps = { resetChart: () => void } & Pick<
+  PlotParamsProps,
+  'sourceVarNameOptions' | 'sourceExprRefOptions' | 'setSourceVarName'
+>;
+
+const TablePicker = ({
+  sourceVarNameOptions,
+  sourceExprRefOptions,
+  setSourceVarName,
+  resetChart,
+}: TablePickerProps) => {
+  const hasOptsToRender =
+    sourceVarNameOptions && sourceVarNameOptions.length > 0;
+  return (
+    <>
+      <MenuItem
+        key={'pick-a-table'}
+        icon={<TableSmall />}
+        onSelect={(ev) => {
+          ev.preventDefault();
+        }}
+      >
+        <div css={{ minWidth: '160px' }}>Pick a table</div>
+      </MenuItem>
+      <Divider />
+      {!hasOptsToRender && (
+        <MenuItem key={'no-options'} disabled>
+          <div css={{ minWidth: '160px' }}>No available tables</div>
+        </MenuItem>
+      )}
+      {sourceVarNameOptions.map((svn, index) => {
+        return (
+          <MenuItem
+            key={svn}
+            onSelect={() => {
+              resetChart();
+              setSourceVarName(sourceExprRefOptions?.[index] ?? svn);
+            }}
+          >
+            <div css={{ minWidth: '160px' }}>{svn}</div>
+          </MenuItem>
+        );
+      })}
+    </>
+  );
+};
+
 export const PlotParams = ({
   sourceVarName,
   sourceVarNameOptions,
@@ -234,6 +281,30 @@ export const PlotParams = ({
     setStartFromZero(!startFromZero);
   };
 
+  const resetChart = useCallback(() => {
+    setXColumnName('');
+    setYColumnName('');
+    setY2ColumnName('');
+    setLabelColumnName('');
+    setOtherYColumnNames([]);
+    setBarVariant('grouped');
+    setLineVariant('simple');
+    setOrientation('horizontal');
+    setGrid(true);
+    setStartFromZero(false);
+  }, [
+    setBarVariant,
+    setGrid,
+    setLabelColumnName,
+    setLineVariant,
+    setOrientation,
+    setOtherYColumnNames,
+    setStartFromZero,
+    setXColumnName,
+    setY2ColumnName,
+    setYColumnName,
+  ]);
+
   return (
     <div css={[wrapperContainerStyles, hideOnPrint]}>
       <MenuList
@@ -244,7 +315,6 @@ export const PlotParams = ({
             setOpen(null);
           }
         }}
-        // Width hard coded to deal with "Monochrome Yellow", the longest color name :(
         styles={css({ width: '290px' })}
         dataTestid="chart-settings-menu"
         trigger={
@@ -253,517 +323,537 @@ export const PlotParams = ({
           </button>
         }
       >
-        <MenuList
-          key="source-table"
-          open={open === 'source-table'}
-          onChangeOpen={onChangeOpen('source-table')}
-          itemTrigger={
-            <TriggerMenuItem
-              icon={<TableSmall />}
-              selectedPreview={tableVarName?.toString()}
-            >
-              Source table
-            </TriggerMenuItem>
-          }
-        >
-          {sourceVarNameOptions.map((svn, index) => {
-            return (
-              <MenuItem
-                key={svn}
-                selected={sourceExprRefOptions?.[index] === sourceVarName}
-                onSelect={() => {
-                  setXColumnName('');
-                  setYColumnName('');
-                  setY2ColumnName('');
-                  setLabelColumnName('');
-                  setOtherYColumnNames([]);
-                  setBarVariant('grouped');
-                  setLineVariant('simple');
-                  setOrientation('horizontal');
-                  setGrid(true);
-                  setStartFromZero(false);
-                  setSourceVarName(sourceExprRefOptions?.[index] ?? svn);
-                }}
-              >
-                <div css={{ minWidth: '160px' }}>{svn}</div>
-              </MenuItem>
-            );
-          })}
-        </MenuList>
-        <MenuList
-          key="chart-type"
-          open={open === 'chart-type'}
-          onChangeOpen={onChangeOpen('chart-type')}
-          itemTrigger={
-            <TriggerMenuItem
-              icon={<BarChart />}
-              selectedPreview={markTypeNames[markType]}
-            >
-              Chart type
-            </TriggerMenuItem>
-          }
-        >
-          {markTypes.map((mark) => {
-            const type = scatterCharts.includes(mark) ? 'point' : mark;
-
-            return (
-              <MenuItem
-                key={type}
-                selected={markType === mark}
-                onSelect={() => setMarkType(type)}
-                icon={markTypeIcons[mark]}
-                data-testid={`chart__settings__chart-type__${mark}`}
-              >
-                <div css={{ minWidth: '160px' }}>{markTypeNames[mark]}</div>
-              </MenuItem>
-            );
-          })}
-        </MenuList>
-
-        <MenuList
-          key="color-scheme"
-          open={open?.startsWith('color-scheme')}
-          onChangeOpen={onChangeOpen('color-scheme')}
-          itemTrigger={
-            <TriggerMenuItem
-              icon={<Brush />}
-              selectedPreview={getColorSchemePrettyName(
-                colorScheme as keyof typeof colorSchemes
-              )}
-            >
-              Color scheme
-            </TriggerMenuItem>
-          }
-        >
-          <MenuList
-            key="monochrome-color-scheme"
-            open={open === 'color-scheme_monochrome'}
-            onChangeOpen={onChangeOpen('color-scheme_monochrome')}
-            itemTrigger={
-              <TriggerMenuItem icon={<Brush />}>Monochrome</TriggerMenuItem>
-            }
-          >
-            {monochromeColorSchemes.map(([uniqueName, cs]) => (
-              <MenuItem
-                key={uniqueName}
-                selected={uniqueName === colorScheme}
-                onSelect={() => {
-                  setColorScheme(uniqueName);
-                  setCachedColorScheme(uniqueName);
-                }}
-                onMouseEnter={() => {
-                  setTempColorScheme(uniqueName);
-                }}
-                onMouseLeave={() => {
-                  setTempColorScheme(undefined);
-                }}
-              >
-                <div css={{ minWidth: '160px' }}>{cs.name}</div>
-              </MenuItem>
-            ))}
-          </MenuList>
-          <MenuList
-            key="multicolor-color-scheme"
-            open={open === 'color-scheme_multicolor'}
-            onChangeOpen={onChangeOpen('color-scheme_multicolor')}
-            itemTrigger={
-              <TriggerMenuItem icon={<Brush />}>Multicolor</TriggerMenuItem>
-            }
-          >
-            {multicolorColorSchemes.map(([uniqueName, cs]) => (
-              <MenuItem
-                key={uniqueName}
-                selected={uniqueName === colorScheme}
-                onSelect={() => {
-                  setColorScheme(uniqueName);
-                  setCachedColorScheme(uniqueName);
-                }}
-                onMouseEnter={() => {
-                  setTempColorScheme(uniqueName);
-                }}
-                onMouseLeave={() => {
-                  setTempColorScheme(undefined);
-                }}
-              >
-                <div css={{ minWidth: '160px' }}>{cs.name}</div>
-              </MenuItem>
-            ))}
-          </MenuList>
-        </MenuList>
-
-        {markType === 'arc' && (
+        {!tableVarName ? (
+          <TablePicker
+            sourceVarNameOptions={sourceVarNameOptions}
+            sourceExprRefOptions={sourceExprRefOptions}
+            setSourceVarName={setSourceVarName}
+            resetChart={resetChart}
+          />
+        ) : (
           <>
             <MenuList
-              key="colors"
-              open={open === 'colors'}
-              onChangeOpen={onChangeOpen('colors')}
+              key="source-table"
+              open={open === 'source-table'}
+              onChangeOpen={onChangeOpen('source-table')}
               itemTrigger={
                 <TriggerMenuItem
-                  icon={<List />}
-                  selectedPreview={colorColumnName}
+                  icon={<TableSmall />}
+                  selectedPreview={tableVarName?.toString()}
                 >
-                  Colors
+                  Source table
                 </TriggerMenuItem>
               }
             >
-              {columnNameOptions.map((columnNameOption) => {
+              {sourceVarNameOptions.map((svn, index) => {
                 return (
                   <MenuItem
-                    key={columnNameOption}
-                    selected={colorColumnName === columnNameOption}
-                    onSelect={() => setColorColumnName(columnNameOption)}
-                  >
-                    <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                  </MenuItem>
-                );
-              })}
-            </MenuList>
-            <MenuList
-              key="slice-size"
-              open={open === 'slice-size'}
-              onChangeOpen={onChangeOpen('slice-size')}
-              itemTrigger={
-                <TriggerMenuItem
-                  icon={<List />}
-                  selectedPreview={thetaColumnName}
-                >
-                  Slice size
-                </TriggerMenuItem>
-              }
-            >
-              {columnNameOptions.map((columnNameOption) => (
-                <MenuItem
-                  key={columnNameOption}
-                  selected={thetaColumnName === columnNameOption}
-                  onSelect={() => setThetaColumnName(columnNameOption)}
-                >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                </MenuItem>
-              ))}
-            </MenuList>
-          </>
-        )}
-        {(markType === 'line' || markType === 'bar' || markType === 'area') && (
-          <>
-            <MenuList
-              key="label"
-              open={open === 'label'}
-              onChangeOpen={onChangeOpen('label')}
-              itemTrigger={
-                <TriggerMenuItem icon={<List />} selectedPreview={xColumnName}>
-                  Label
-                </TriggerMenuItem>
-              }
-            >
-              {columnNameOptions.map((columnNameOption) => (
-                <MenuItem
-                  key={columnNameOption}
-                  onSelect={() => setXColumnName(columnNameOption)}
-                  data-testid={`chart__settings__label__${columnNameOption}`}
-                >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                </MenuItem>
-              ))}
-            </MenuList>
-            <MenuList
-              key="value"
-              open={open === 'value'}
-              onChangeOpen={onChangeOpen('value')}
-              itemTrigger={
-                <TriggerMenuItem icon={<List />} selectedPreview={yColumnName}>
-                  Value
-                </TriggerMenuItem>
-              }
-            >
-              {columnNameOptions.map((columnNameOption) => (
-                <MenuItem
-                  key={columnNameOption}
-                  onSelect={() => setYColumnName(columnNameOption)}
-                  data-testid={`chart__settings__value__${columnNameOption}`}
-                >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                </MenuItem>
-              ))}
-            </MenuList>
-
-            <MenuList
-              key="addvalue"
-              open={open === 'addvalue'}
-              onChangeOpen={onChangeOpen('addvalue')}
-              itemTrigger={
-                <TriggerMenuItem icon={<List />}>More Values</TriggerMenuItem>
-              }
-            >
-              {sortArrayWithNoneFirst(
-                columnNameOptions.filter(
-                  (columnNameOption) => columnNameOption !== yColumnName
-                )
-              ).map((columnNameOption) => (
-                <MenuItem
-                  key={columnNameOption}
-                  icon={
-                    <Checkbox
-                      checked={otherColumnNames.includes(columnNameOption)}
-                    />
-                  }
-                  onSelect={(e) => {
-                    e.preventDefault();
-                    onToggleValue(columnNameOption);
-                  }}
-                  data-testid={`chart__settings__set_by__${columnNameOption}`}
-                >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                </MenuItem>
-              ))}
-            </MenuList>
-          </>
-        )}
-        {scatterCharts.includes(markType) && (
-          <>
-            <MenuList
-              key="label"
-              open={open === 'label'}
-              onChangeOpen={onChangeOpen('label')}
-              itemTrigger={
-                <TriggerMenuItem icon={<List />} selectedPreview={xColumnName}>
-                  Value 𝑥
-                </TriggerMenuItem>
-              }
-            >
-              {columnNameOptions.map((columnNameOption) => (
-                <MenuItem
-                  key={columnNameOption}
-                  onSelect={() => setXColumnName(columnNameOption)}
-                  data-testid={`chart__settings__label__${columnNameOption}`}
-                >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                </MenuItem>
-              ))}
-            </MenuList>
-            <MenuList
-              key="value"
-              open={open === 'value'}
-              onChangeOpen={onChangeOpen('value')}
-              itemTrigger={
-                <TriggerMenuItem icon={<List />} selectedPreview={yColumnName}>
-                  Value 𝑦
-                </TriggerMenuItem>
-              }
-            >
-              {columnNameOptions.map((columnNameOption) => (
-                <MenuItem
-                  key={columnNameOption}
-                  onSelect={() => setYColumnName(columnNameOption)}
-                  data-testid={`chart__settings__value__${columnNameOption}`}
-                >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                </MenuItem>
-              ))}
-            </MenuList>
-            <MenuList
-              key="scatterlabel"
-              open={open === 'scatterlabel'}
-              onChangeOpen={onChangeOpen('scatterlabel')}
-              itemTrigger={
-                <TriggerMenuItem
-                  icon={<List />}
-                  selectedPreview={labelColumnName}
-                >
-                  Tooltip Label
-                </TriggerMenuItem>
-              }
-            >
-              <MenuItem
-                key={'label-none'}
-                onSelect={() => setLabelColumnName('')}
-                data-testid={`chart__settings__scatter_label__set_none`}
-              >
-                <div css={{ minWidth: '160px' }}>None</div>
-              </MenuItem>
-              {columnNameOptions.map((columnNameOption) => (
-                <MenuItem
-                  key={columnNameOption}
-                  onSelect={() => setLabelColumnName(columnNameOption)}
-                  data-testid={`chart__settings__scatter_label__${columnNameOption}`}
-                >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                </MenuItem>
-              ))}
-            </MenuList>
-          </>
-        )}
-
-        <Divider />
-        {scatterCharts.includes(markType) && (
-          <>
-            <MenuList
-              key="shape"
-              open={open === 'shape'}
-              onChangeOpen={onChangeOpen('shape')}
-              itemTrigger={
-                <TriggerMenuItem icon={<Shapes />} selectedPreview={shape}>
-                  Shape
-                </TriggerMenuItem>
-              }
-            >
-              {scatterCharts.map((s) => {
-                return (
-                  <MenuItem
-                    key={s}
-                    selected={shape === s}
+                    key={svn}
+                    selected={sourceExprRefOptions?.[index] === sourceVarName}
                     onSelect={() => {
-                      setShape(s);
+                      resetChart();
+                      setSourceVarName(sourceExprRefOptions?.[index] ?? svn);
                     }}
                   >
-                    <div css={{ minWidth: '160px' }}>
-                      {s === 'point'
-                        ? 'Cross'
-                        : s === 'circle'
-                        ? 'Circle'
-                        : s === 'square'
-                        ? 'Square'
-                        : s === 'tick'
-                        ? 'Wye'
-                        : 'error'}
-                    </div>
+                    <div css={{ minWidth: '160px' }}>{svn}</div>
                   </MenuItem>
                 );
               })}
             </MenuList>
             <MenuList
-              key="point-size"
-              open={open === 'point-size'}
-              onChangeOpen={onChangeOpen('point-size')}
+              key="chart-type"
+              open={open === 'chart-type'}
+              onChangeOpen={onChangeOpen('chart-type')}
               itemTrigger={
                 <TriggerMenuItem
-                  icon={<List />}
-                  selectedPreview={sizeColumnName}
+                  icon={<BarChart />}
+                  selectedPreview={markTypeNames[markType]}
                 >
-                  Point size
+                  Chart type
                 </TriggerMenuItem>
               }
             >
-              <MenuItem key="" onSelect={() => setSizeColumnName('')}>
-                <div
-                  css={{
-                    minWidth: '160px',
-                  }}
-                >
-                  None
-                </div>
-              </MenuItem>
-              {columnNameOptions.map((columnNameOption) => (
-                <MenuItem
-                  key={columnNameOption}
-                  onSelect={() => setSizeColumnName(columnNameOption)}
-                >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                </MenuItem>
-              ))}
+              {markTypes.map((mark) => {
+                const type = scatterCharts.includes(mark) ? 'point' : mark;
+
+                return (
+                  <MenuItem
+                    key={type}
+                    selected={markType === mark}
+                    onSelect={() => setMarkType(type)}
+                    icon={markTypeIcons[mark]}
+                    data-testid={`chart__settings__chart-type__${mark}`}
+                  >
+                    <div css={{ minWidth: '160px' }}>{markTypeNames[mark]}</div>
+                  </MenuItem>
+                );
+              })}
             </MenuList>
+
+            <MenuList
+              key="color-scheme"
+              open={open?.startsWith('color-scheme')}
+              onChangeOpen={onChangeOpen('color-scheme')}
+              itemTrigger={
+                <TriggerMenuItem
+                  icon={<Brush />}
+                  selectedPreview={getColorSchemePrettyName(
+                    colorScheme as keyof typeof colorSchemes
+                  )}
+                >
+                  Color scheme
+                </TriggerMenuItem>
+              }
+            >
+              <MenuList
+                key="monochrome-color-scheme"
+                open={open === 'color-scheme_monochrome'}
+                onChangeOpen={onChangeOpen('color-scheme_monochrome')}
+                itemTrigger={
+                  <TriggerMenuItem icon={<Brush />}>Monochrome</TriggerMenuItem>
+                }
+              >
+                {monochromeColorSchemes.map(([uniqueName, cs]) => (
+                  <MenuItem
+                    key={uniqueName}
+                    selected={uniqueName === colorScheme}
+                    onSelect={() => {
+                      setColorScheme(uniqueName);
+                      setCachedColorScheme(uniqueName);
+                    }}
+                    onMouseEnter={() => {
+                      setTempColorScheme(uniqueName);
+                    }}
+                    onMouseLeave={() => {
+                      setTempColorScheme(undefined);
+                    }}
+                  >
+                    <div css={{ minWidth: '160px' }}>{cs.name}</div>
+                  </MenuItem>
+                ))}
+              </MenuList>
+              <MenuList
+                key="multicolor-color-scheme"
+                open={open === 'color-scheme_multicolor'}
+                onChangeOpen={onChangeOpen('color-scheme_multicolor')}
+                itemTrigger={
+                  <TriggerMenuItem icon={<Brush />}>Multicolor</TriggerMenuItem>
+                }
+              >
+                {multicolorColorSchemes.map(([uniqueName, cs]) => (
+                  <MenuItem
+                    key={uniqueName}
+                    selected={uniqueName === colorScheme}
+                    onSelect={() => {
+                      setColorScheme(uniqueName);
+                      setCachedColorScheme(uniqueName);
+                    }}
+                    onMouseEnter={() => {
+                      setTempColorScheme(uniqueName);
+                    }}
+                    onMouseLeave={() => {
+                      setTempColorScheme(undefined);
+                    }}
+                  >
+                    <div css={{ minWidth: '160px' }}>{cs.name}</div>
+                  </MenuItem>
+                ))}
+              </MenuList>
+            </MenuList>
+
+            {markType === 'arc' && (
+              <>
+                <MenuList
+                  key="colors"
+                  open={open === 'colors'}
+                  onChangeOpen={onChangeOpen('colors')}
+                  itemTrigger={
+                    <TriggerMenuItem
+                      icon={<List />}
+                      selectedPreview={colorColumnName}
+                    >
+                      Colors
+                    </TriggerMenuItem>
+                  }
+                >
+                  {columnNameOptions.map((columnNameOption) => {
+                    return (
+                      <MenuItem
+                        key={columnNameOption}
+                        selected={colorColumnName === columnNameOption}
+                        onSelect={() => setColorColumnName(columnNameOption)}
+                      >
+                        <div css={{ minWidth: '160px' }}>
+                          {columnNameOption}
+                        </div>
+                      </MenuItem>
+                    );
+                  })}
+                </MenuList>
+                <MenuList
+                  key="slice-size"
+                  open={open === 'slice-size'}
+                  onChangeOpen={onChangeOpen('slice-size')}
+                  itemTrigger={
+                    <TriggerMenuItem
+                      icon={<List />}
+                      selectedPreview={thetaColumnName}
+                    >
+                      Slice size
+                    </TriggerMenuItem>
+                  }
+                >
+                  {columnNameOptions.map((columnNameOption) => (
+                    <MenuItem
+                      key={columnNameOption}
+                      selected={thetaColumnName === columnNameOption}
+                      onSelect={() => setThetaColumnName(columnNameOption)}
+                    >
+                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+              </>
+            )}
+            {(markType === 'line' ||
+              markType === 'bar' ||
+              markType === 'area') && (
+              <>
+                <MenuList
+                  key="label"
+                  open={open === 'label'}
+                  onChangeOpen={onChangeOpen('label')}
+                  itemTrigger={
+                    <TriggerMenuItem
+                      icon={<List />}
+                      selectedPreview={xColumnName}
+                    >
+                      Label
+                    </TriggerMenuItem>
+                  }
+                >
+                  {columnNameOptions.map((columnNameOption) => (
+                    <MenuItem
+                      key={columnNameOption}
+                      onSelect={() => setXColumnName(columnNameOption)}
+                      data-testid={`chart__settings__label__${columnNameOption}`}
+                    >
+                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+                <MenuList
+                  key="value"
+                  open={open === 'value'}
+                  onChangeOpen={onChangeOpen('value')}
+                  itemTrigger={
+                    <TriggerMenuItem
+                      icon={<List />}
+                      selectedPreview={yColumnName}
+                    >
+                      Value
+                    </TriggerMenuItem>
+                  }
+                >
+                  {columnNameOptions.map((columnNameOption) => (
+                    <MenuItem
+                      key={columnNameOption}
+                      onSelect={() => setYColumnName(columnNameOption)}
+                      data-testid={`chart__settings__value__${columnNameOption}`}
+                    >
+                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+
+                <MenuList
+                  key="addvalue"
+                  open={open === 'addvalue'}
+                  onChangeOpen={onChangeOpen('addvalue')}
+                  itemTrigger={
+                    <TriggerMenuItem icon={<List />}>
+                      More Values
+                    </TriggerMenuItem>
+                  }
+                >
+                  {sortArrayWithNoneFirst(
+                    columnNameOptions.filter(
+                      (columnNameOption) => columnNameOption !== yColumnName
+                    )
+                  ).map((columnNameOption) => (
+                    <MenuItem
+                      key={columnNameOption}
+                      icon={
+                        <Checkbox
+                          checked={otherColumnNames.includes(columnNameOption)}
+                        />
+                      }
+                      onSelect={(e) => {
+                        e.preventDefault();
+                        onToggleValue(columnNameOption);
+                      }}
+                      data-testid={`chart__settings__set_by__${columnNameOption}`}
+                    >
+                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+              </>
+            )}
+            {scatterCharts.includes(markType) && (
+              <>
+                <MenuList
+                  key="label"
+                  open={open === 'label'}
+                  onChangeOpen={onChangeOpen('label')}
+                  itemTrigger={
+                    <TriggerMenuItem
+                      icon={<List />}
+                      selectedPreview={xColumnName}
+                    >
+                      Value 𝑥
+                    </TriggerMenuItem>
+                  }
+                >
+                  {columnNameOptions.map((columnNameOption) => (
+                    <MenuItem
+                      key={columnNameOption}
+                      onSelect={() => setXColumnName(columnNameOption)}
+                      data-testid={`chart__settings__label__${columnNameOption}`}
+                    >
+                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+                <MenuList
+                  key="value"
+                  open={open === 'value'}
+                  onChangeOpen={onChangeOpen('value')}
+                  itemTrigger={
+                    <TriggerMenuItem
+                      icon={<List />}
+                      selectedPreview={yColumnName}
+                    >
+                      Value 𝑦
+                    </TriggerMenuItem>
+                  }
+                >
+                  {columnNameOptions.map((columnNameOption) => (
+                    <MenuItem
+                      key={columnNameOption}
+                      onSelect={() => setYColumnName(columnNameOption)}
+                      data-testid={`chart__settings__value__${columnNameOption}`}
+                    >
+                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+                <MenuList
+                  key="scatterlabel"
+                  open={open === 'scatterlabel'}
+                  onChangeOpen={onChangeOpen('scatterlabel')}
+                  itemTrigger={
+                    <TriggerMenuItem
+                      icon={<List />}
+                      selectedPreview={labelColumnName}
+                    >
+                      Tooltip Label
+                    </TriggerMenuItem>
+                  }
+                >
+                  <MenuItem
+                    key={'label-none'}
+                    onSelect={() => setLabelColumnName('')}
+                    data-testid={`chart__settings__scatter_label__set_none`}
+                  >
+                    <div css={{ minWidth: '160px' }}>None</div>
+                  </MenuItem>
+                  {columnNameOptions.map((columnNameOption) => (
+                    <MenuItem
+                      key={columnNameOption}
+                      onSelect={() => setLabelColumnName(columnNameOption)}
+                      data-testid={`chart__settings__scatter_label__${columnNameOption}`}
+                    >
+                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+              </>
+            )}
+
+            <Divider />
+            {scatterCharts.includes(markType) && (
+              <>
+                <MenuList
+                  key="shape"
+                  open={open === 'shape'}
+                  onChangeOpen={onChangeOpen('shape')}
+                  itemTrigger={
+                    <TriggerMenuItem icon={<Shapes />} selectedPreview={shape}>
+                      Shape
+                    </TriggerMenuItem>
+                  }
+                >
+                  {scatterCharts.map((s) => {
+                    return (
+                      <MenuItem
+                        key={s}
+                        selected={shape === s}
+                        onSelect={() => {
+                          setShape(s);
+                        }}
+                      >
+                        <div css={{ minWidth: '160px' }}>
+                          {s === 'point'
+                            ? 'Cross'
+                            : s === 'circle'
+                            ? 'Circle'
+                            : s === 'square'
+                            ? 'Square'
+                            : s === 'tick'
+                            ? 'Wye'
+                            : 'error'}
+                        </div>
+                      </MenuItem>
+                    );
+                  })}
+                </MenuList>
+                <MenuList
+                  key="point-size"
+                  open={open === 'point-size'}
+                  onChangeOpen={onChangeOpen('point-size')}
+                  itemTrigger={
+                    <TriggerMenuItem
+                      icon={<List />}
+                      selectedPreview={sizeColumnName}
+                    >
+                      Point size
+                    </TriggerMenuItem>
+                  }
+                >
+                  <MenuItem key="" onSelect={() => setSizeColumnName('')}>
+                    <div
+                      css={{
+                        minWidth: '160px',
+                      }}
+                    >
+                      None
+                    </div>
+                  </MenuItem>
+                  {columnNameOptions.map((columnNameOption) => (
+                    <MenuItem
+                      key={columnNameOption}
+                      onSelect={() => setSizeColumnName(columnNameOption)}
+                    >
+                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+              </>
+            )}
+            {(markType === 'line' || markType === 'bar') && (
+              <MenuList
+                key="chart-variant"
+                open={open === 'chart-variant'}
+                onChangeOpen={onChangeOpen('chart-variant')}
+                itemTrigger={
+                  <TriggerMenuItem
+                    icon={markType === 'line' ? <LineChart /> : <BarChart />}
+                  >
+                    Chart Style
+                  </TriggerMenuItem>
+                }
+              >
+                {optionsForChartStyle(markType).map((opts, i) => (
+                  <MenuItem
+                    key={`chart-${opts.key}-${i}`}
+                    icon={<Checkbox checked={currentVariant === opts.key} />}
+                    onSelect={(e) => {
+                      if (markType === 'line' && opts.type === 'line') {
+                        setLineVariant(opts.key);
+                      } else if (markType === 'bar' && opts.type === 'bar') {
+                        setBarVariant(opts.key);
+                      }
+                      e.preventDefault();
+                    }}
+                    data-testid={`chart__settings__set_by__${opts.key}`}
+                  >
+                    <div css={{ minWidth: '160px' }}>{opts.label}</div>
+                  </MenuItem>
+                ))}
+              </MenuList>
+            )}
+            <MenuItem
+              key={'flip-chart'}
+              icon={<Settings />}
+              onSelect={(e) => e.preventDefault()}
+              data-testid={`chart__settings__transpose`}
+            >
+              <div
+                css={css({
+                  display: 'flex',
+                  gap: 10,
+                  justifyContent: 'space-between',
+                })}
+              >
+                <div css={{ minWidth: '160px' }}>Vertical</div>
+                <div>
+                  <Toggle
+                    variant="small-toggle"
+                    active={orientation === 'vertical'}
+                    onChange={onToggleOrientation}
+                  />
+                </div>
+              </div>
+            </MenuItem>
+            <MenuItem
+              key={'start-from-zero'}
+              icon={<Settings />}
+              onSelect={(e) => e.preventDefault()}
+              data-testid={`chart__settings__startfromzero`}
+            >
+              <div
+                css={css({
+                  display: 'flex',
+                  gap: 10,
+                  justifyContent: 'space-between',
+                })}
+              >
+                <div css={{ minWidth: '160px' }}>Start from zero</div>
+                <div>
+                  <Toggle
+                    variant="small-toggle"
+                    active={startFromZero}
+                    onChange={onToggleStartFromZero}
+                  />
+                </div>
+              </div>
+            </MenuItem>
+            <MenuItem
+              key={'grid-option'}
+              icon={<Settings />}
+              onSelect={(e) => e.preventDefault()}
+              data-testid={`chart__settings__grid`}
+            >
+              <div
+                css={css({
+                  display: 'flex',
+                  gap: 10,
+                  justifyContent: 'space-between',
+                })}
+              >
+                <div css={{ minWidth: '160px' }}>Grid lines</div>
+                <div>
+                  <Toggle
+                    variant="small-toggle"
+                    active={grid}
+                    onChange={onToggleGrid}
+                  />
+                </div>
+              </div>
+            </MenuItem>
           </>
         )}
-        {(markType === 'line' || markType === 'bar') && (
-          <MenuList
-            key="chart-variant"
-            open={open === 'chart-variant'}
-            onChangeOpen={onChangeOpen('chart-variant')}
-            itemTrigger={
-              <TriggerMenuItem
-                icon={markType === 'line' ? <LineChart /> : <BarChart />}
-              >
-                Chart Style
-              </TriggerMenuItem>
-            }
-          >
-            {optionsForChartStyle(markType).map((opts, i) => (
-              <MenuItem
-                key={`chart-${opts.key}-${i}`}
-                icon={<Checkbox checked={currentVariant === opts.key} />}
-                onSelect={(e) => {
-                  if (markType === 'line' && opts.type === 'line') {
-                    setLineVariant(opts.key);
-                  } else if (markType === 'bar' && opts.type === 'bar') {
-                    setBarVariant(opts.key);
-                  }
-                  e.preventDefault();
-                }}
-                data-testid={`chart__settings__set_by__${opts.key}`}
-              >
-                <div css={{ minWidth: '160px' }}>{opts.label}</div>
-              </MenuItem>
-            ))}
-          </MenuList>
-        )}
-        <MenuItem
-          key={'flip-chart'}
-          icon={<Settings />}
-          onSelect={(e) => e.preventDefault()}
-          data-testid={`chart__settings__transpose`}
-        >
-          <div
-            css={css({
-              display: 'flex',
-              gap: 10,
-              justifyContent: 'space-between',
-            })}
-          >
-            <div css={{ minWidth: '160px' }}>Vertical</div>
-            <div>
-              <Toggle
-                variant="small-toggle"
-                active={orientation === 'vertical'}
-                onChange={onToggleOrientation}
-              />
-            </div>
-          </div>
-        </MenuItem>
-        <MenuItem
-          key={'start-from-zero'}
-          icon={<Settings />}
-          onSelect={(e) => e.preventDefault()}
-          data-testid={`chart__settings__startfromzero`}
-        >
-          <div
-            css={css({
-              display: 'flex',
-              gap: 10,
-              justifyContent: 'space-between',
-            })}
-          >
-            <div css={{ minWidth: '160px' }}>Start from zero</div>
-            <div>
-              <Toggle
-                variant="small-toggle"
-                active={startFromZero}
-                onChange={onToggleStartFromZero}
-              />
-            </div>
-          </div>
-        </MenuItem>
-        <MenuItem
-          key={'grid-option'}
-          icon={<Settings />}
-          onSelect={(e) => e.preventDefault()}
-          data-testid={`chart__settings__grid`}
-        >
-          <div
-            css={css({
-              display: 'flex',
-              gap: 10,
-              justifyContent: 'space-between',
-            })}
-          >
-            <div css={{ minWidth: '160px' }}>Grid lines</div>
-            <div>
-              <Toggle
-                variant="small-toggle"
-                active={grid}
-                onChange={onToggleGrid}
-              />
-            </div>
-          </div>
-        </MenuItem>
       </MenuList>
     </div>
   );

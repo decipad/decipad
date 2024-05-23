@@ -11,19 +11,12 @@ import {
   plotTitleStyles,
   positionRelative,
 } from './styles';
-import { ChartWarningProps, PlotBlockProps } from './types';
+import { PlotBlockProps } from './types';
 
-const ChartWarning: FC<ChartWarningProps> = ({ hasOptions }) => {
+const ChartWarning = () => {
   return (
     <div css={emptyChartStyles}>
-      {hasOptions ? (
-        <span>Please select a table to base this chart on.</span>
-      ) : (
-        <span>
-          It seems you don't have any tables to base this chart on. Create some
-          tables and try again.
-        </span>
-      )}
+      <span>Configure this chart</span>
     </div>
   );
 };
@@ -36,7 +29,6 @@ export const PlotBlock = ({
   onTitleChange = noop,
 }: PlotBlockProps): ReturnType<FC> => {
   const caption = useMemo(() => title || '', [title]);
-  const hasOptions = plotParams.sourceVarNameOptions.length > 0;
 
   return (
     <section
@@ -59,9 +51,7 @@ export const PlotBlock = ({
         )}
       </div>
 
-      {(!plotParams.sourceVarName || !result) && (
-        <ChartWarning hasOptions={hasOptions} />
-      )}
+      {(!plotParams.sourceVarName || !result) && <ChartWarning />}
 
       <div css={cellInputStyles}>
         {(readOnly && caption === '') ||

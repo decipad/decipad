@@ -9,7 +9,3 @@ export interface PlotBlockProps {
   readonly title?: string;
   readonly onTitleChange?: (newValue: string) => void;
 }
-
-export interface ChartWarningProps {
-  hasOptions: boolean;
-}
