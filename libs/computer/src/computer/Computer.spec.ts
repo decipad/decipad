@@ -430,39 +430,27 @@ describe('It can resolve promise on `pushCompute`', () => {
 
   it('can resolve for the same program, if not waited', async () => {
     const all = await Promise.all([
-      computer.pushComputeDelta({
-        program: {
-          upsert: [
-            {
-              type: 'identified-block',
-              id: 'id2',
-              block: parseBlockOrThrow('Var2 = 10', 'id2'),
-            },
-          ],
+      computer.pushProgramBlocks([
+        {
+          type: 'identified-block',
+          id: 'id2',
+          block: parseBlockOrThrow('Var2 = 10', 'id2'),
         },
-      }),
-      computer.pushComputeDelta({
-        program: {
-          upsert: [
-            {
-              type: 'identified-block',
-              id: 'id2',
-              block: parseBlockOrThrow('Var2 = 10', 'id2'),
-            },
-          ],
+      ]),
+      computer.pushProgramBlocks([
+        {
+          type: 'identified-block',
+          id: 'id2',
+          block: parseBlockOrThrow('Var2 = 10', 'id2'),
         },
-      }),
-      computer.pushComputeDelta({
-        program: {
-          upsert: [
-            {
-              type: 'identified-block',
-              id: 'id2',
-              block: parseBlockOrThrow('Var2 = 10', 'id2'),
-            },
-          ],
+      ]),
+      computer.pushProgramBlocks([
+        {
+          type: 'identified-block',
+          id: 'id2',
+          block: parseBlockOrThrow('Var2 = 10', 'id2'),
         },
-      }),
+      ]),
     ]);
 
     expect(all).toBeDefined();
