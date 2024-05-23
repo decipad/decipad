@@ -2,6 +2,7 @@ import type { SerializedType } from '@decipad/remote-computer';
 import type {
   BaseElement,
   BlockElement,
+  ChartColorSchemeKeys,
   DEPRECATED_ELEMENT_INPUT,
   ELEMENT_FETCH,
   ELEMENT_PLOT,
@@ -157,7 +158,7 @@ export interface FetchElement extends BaseElement {
 export interface PlotElement extends BaseElement {
   type: typeof ELEMENT_PLOT;
   title?: string;
-  colorScheme?: string;
+  colorScheme: ChartColorSchemeKeys;
   sourceVarName: string;
   markType:
     | 'bar'

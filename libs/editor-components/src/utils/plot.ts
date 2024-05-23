@@ -28,6 +28,7 @@ const getPlotElement = (
   barVariant: 'grouped',
   startFromZero: false,
   grid: true,
+  colorScheme: 'multicolor_orange',
   children: [{ text: '' }],
 });
 
