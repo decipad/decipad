@@ -1,6 +1,5 @@
 import { FC, useRef } from 'react';
-import ReactDOMServer from 'react-dom/server';
-import { Deci, Download } from '../../../icons';
+import { Download } from '../../../icons';
 import { TextAndIconButton } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import {
@@ -11,6 +10,7 @@ import {
   ScatterChart,
 } from './Charts';
 import { PlotResultProps } from './PlotResult.types';
+import { poweredBy } from 'libs/ui/src/images';
 
 export const PlotResult = ({
   data,
@@ -56,10 +56,6 @@ export const PlotResult = ({
 
           context.drawImage(image, 0, 0);
 
-          const deciSvgString = ReactDOMServer.renderToStaticMarkup(<Deci />);
-
-          const encodedDeciSvgString =
-            Buffer.from(deciSvgString).toString('base64');
           const logo = new Image();
 
           logo.onload = () => {
@@ -79,7 +75,7 @@ export const PlotResult = ({
             URL.revokeObjectURL(url);
           };
 
-          logo.src = `data:image/svg+xml;base64, ${encodedDeciSvgString}`;
+          logo.src = poweredBy;
         };
         image.src = url;
       }
