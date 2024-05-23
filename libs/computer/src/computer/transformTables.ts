@@ -2,7 +2,10 @@ import groupBy from 'lodash.groupby';
 import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { decilang } from '@decipad/language';
-import type { ProgramBlock } from '@decipad/computer-interfaces';
+import type {
+  IdentifiedBlock,
+  ProgramBlock,
+} from '@decipad/computer-interfaces';
 import { statementToIdentifiedBlock } from '../utils';
 
 /** Takes a list of programs, finds columns defined inside tables, pulls them out and inlines them.
@@ -36,10 +39,13 @@ export const flattenTableDeclarations = (programs: ProgramBlock[]) => {
 
     const [tableName] = tableDef.args;
 
-    const tableItself = statementToIdentifiedBlock(
-      block.id,
-      decilang`${{ name: tableName }} = {}`
-    );
+    const tableItself: IdentifiedBlock = {
+      ...statementToIdentifiedBlock(
+        block.id,
+        decilang`${{ name: tableName }} = {}`
+      ),
+      definesVariable: program.definesVariable,
+    };
 
     const assigns = [tableItself];
 
