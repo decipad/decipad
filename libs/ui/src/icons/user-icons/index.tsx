@@ -58,6 +58,7 @@ export { PinOnMap } from './PinOnMap';
 export { Pin } from './Pin';
 export { Plane } from './Plane';
 export { Polaroids } from './Polaroids';
+export { PoweredBy } from './PoweredBy';
 export { Receipt } from './Receipt';
 export { Rocket } from './Rocket';
 export { Route } from './Route';
