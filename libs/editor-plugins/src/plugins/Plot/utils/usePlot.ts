@@ -21,33 +21,36 @@ import type { PlotData } from './plotUtils.interface';
 
 type StringSetter = (value: string) => void;
 
+type Orientation = 'vertical' | 'horizontal';
+type BarVariant = 'grouped' | 'stacked' | 'stacked100';
+type LineVariant = 'simple' | 'area' | 'area100';
+
 export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
-  sourceVarNameOptions: string[];
-  sourceExprRefOptions: string[];
-  columnNameOptions: string[];
-  setSourceVarName: StringSetter;
-  setMarkType: StringSetter;
-  setXColumnName: StringSetter;
-  setYColumnName: StringSetter;
-  setSizeColumnName: StringSetter;
-  setColorColumnName: StringSetter;
-  setThetaColumnName: StringSetter;
-  setColorScheme: StringSetter;
-  // deprecated: used in old charts
-  setY2ColumnName: StringSetter;
-  setOtherYColumnNames: (columnNames: string[]) => void;
-  orientation: 'vertical' | 'horizontal';
-  setOrientation: (orientation: 'vertical' | 'horizontal') => void;
-  barVariant: 'grouped' | 'stacked' | 'stacked100';
-  setBarVariant: (variant: 'grouped' | 'stacked' | 'stacked100') => void;
-  lineVariant: 'simple' | 'area' | 'area100';
-  setLineVariant: (variant: 'simple' | 'area' | 'area100') => void;
-  grid: boolean;
-  setGrid: (grid: boolean) => void;
-  startFromZero: boolean;
-  setStartFromZero: (grid: boolean) => void;
-  labelColumnName: string;
-  setLabelColumnName: StringSetter;
+  readonly sourceVarNameOptions: string[];
+  readonly sourceExprRefOptions: string[];
+  readonly columnNameOptions: string[];
+  readonly setSourceVarName: StringSetter;
+  readonly setMarkType: StringSetter;
+  readonly setXColumnName: StringSetter;
+  readonly setYColumnName: StringSetter;
+  readonly setSizeColumnName: StringSetter;
+  readonly setColorColumnName: StringSetter;
+  readonly setThetaColumnName: StringSetter;
+  readonly setColorScheme: StringSetter;
+  readonly setY2ColumnName: StringSetter;
+  readonly setOtherYColumnNames: (columnNames: string[]) => void;
+  readonly orientation: Orientation;
+  readonly setOrientation: (orientation: Orientation) => void;
+  readonly barVariant: BarVariant;
+  readonly setBarVariant: (variant: BarVariant) => void;
+  readonly lineVariant: LineVariant;
+  readonly setLineVariant: (variant: LineVariant) => void;
+  readonly grid: boolean;
+  readonly setGrid: (grid: boolean) => void;
+  readonly startFromZero: boolean;
+  readonly setStartFromZero: (grid: boolean) => void;
+  readonly labelColumnName?: string;
+  readonly setLabelColumnName: StringSetter;
 };
 
 type UsePlotReturn = {
@@ -74,7 +77,13 @@ const isTable = (name: AutocompleteName) =>
   !name.name.includes('.') && isComputerTable(name.type);
 
 const shapes = ['point', 'circle', 'square', 'tick'] as const;
-
+const defaultValues: Partial<PlotParams> = {
+  barVariant: 'grouped' as BarVariant,
+  lineVariant: 'simple' as LineVariant,
+  orientation: 'horizontal' as Orientation,
+  grid: true,
+  startFromZero: true,
+};
 export type Shape = typeof shapes[number];
 
 export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
@@ -207,6 +216,11 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       .filter(Boolean) as string[];
   }, [element]);
 
+  const mergedElement = useMemo(
+    () => ({ ...defaultValues, ...element }),
+    [element]
+  );
+
   const plotParams: PlotParams = useMemo(
     () => ({
       sourceVarNameOptions: names.map((name) => name.name),
@@ -230,7 +244,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setLineVariant,
       setBarVariant,
       setLabelColumnName,
-      ...element,
+      ...mergedElement,
       setShape: setMarkType,
       shape,
     }),
@@ -253,7 +267,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setStartFromZero,
       setLabelColumnName,
       setGrid,
-      element,
+      mergedElement,
       shape,
     ]
   );

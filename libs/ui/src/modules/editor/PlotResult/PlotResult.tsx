@@ -1,5 +1,6 @@
 import { FC, useRef } from 'react';
-import { Download } from '../../../icons';
+import ReactDOMServer from 'react-dom/server';
+import { Deci, Download } from '../../../icons';
 import { TextAndIconButton } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import {
@@ -49,17 +50,36 @@ export const PlotResult = ({
           canvas.height = svg.clientHeight;
           const context = canvas.getContext('2d');
 
-          if (context) {
-            context.drawImage(image, 0, 0);
+          if (!context) {
+            return;
+          }
+
+          context.drawImage(image, 0, 0);
+
+          const deciSvgString = ReactDOMServer.renderToStaticMarkup(<Deci />);
+
+          const encodedDeciSvgString =
+            Buffer.from(deciSvgString).toString('base64');
+          const logo = new Image();
+
+          logo.onload = () => {
+            const logoWidth = canvas.width / 9;
+            const logoHeight = (logo.height / logo.width) * logoWidth;
+            const logoX = canvas.width - logoWidth - 20;
+            const logoY = canvas.height - logoHeight - 30;
+
+            context.drawImage(logo, logoX, logoY, logoWidth, logoHeight);
 
             const pngImage = canvas.toDataURL('image/png');
             const a = document.createElement('a');
             a.download = 'DecipadChart.png';
             a.href = pngImage;
             a.click();
-          }
 
-          URL.revokeObjectURL(url);
+            URL.revokeObjectURL(url);
+          };
+
+          logo.src = `data:image/svg+xml;base64, ${encodedDeciSvgString}`;
         };
         image.src = url;
       }
