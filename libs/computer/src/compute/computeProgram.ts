@@ -66,6 +66,8 @@ const internalComputeStatement = async (
     block
   );
 
+  console.log('valueType', valueType);
+
   const getUsedNames = (): (readonly [string, string])[] | undefined =>
     usedNames?.map(
       (names): readonly [string, string] =>
