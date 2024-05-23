@@ -1,4 +1,3 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { FC, useRef } from 'react';
 import { Download } from '../../../icons';
 import { TextAndIconButton } from '../../../shared';
@@ -14,40 +13,58 @@ import { PlotResultProps } from './PlotResult.types';
 
 export const PlotResult = ({
   data,
-  element,
+  colorColumnName,
+  colorScheme,
+  markType,
+  sizeColumnName,
+  thetaColumnName,
+  xColumnName,
+  yColumnName,
+  labelColumnName,
+  orientation,
+  grid,
+  startFromZero,
+  otherColumnNames,
+  barVariant,
+  lineVariant,
 }: PlotResultProps): ReturnType<FC> => {
   const chartRef = useRef<HTMLDivElement>(null);
 
-  const handleExportPNG = () => {
+  const handleExportSVG = () => {
     if (chartRef.current) {
-      const canvas = chartRef.current.querySelector('canvas');
-      if (canvas) {
-        const image = canvas.toDataURL('image/png');
-        const a = document.createElement('a');
-        a.download = 'DecipadChart.png';
-        a.href = image;
-        a.click();
+      const svg = chartRef.current.querySelector('svg');
+      if (svg) {
+        const serializer = new XMLSerializer();
+        const svgString = serializer.serializeToString(svg);
+
+        const svgBlob = new Blob([svgString], {
+          type: 'image/svg+xml;charset=utf-8',
+        });
+        const url = URL.createObjectURL(svgBlob);
+
+        const image = new Image();
+        image.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = svg.clientWidth;
+          canvas.height = svg.clientHeight;
+          const context = canvas.getContext('2d');
+
+          if (context) {
+            context.drawImage(image, 0, 0);
+
+            const pngImage = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.download = 'DecipadChart.png';
+            a.href = pngImage;
+            a.click();
+          }
+
+          URL.revokeObjectURL(url);
+        };
+        image.src = url;
       }
     }
   };
-  const {
-    colorColumnName,
-    colorScheme,
-    markType,
-    sizeColumnName,
-    thetaColumnName,
-    title,
-    xColumnName,
-    yColumnName,
-    y2ColumnName,
-    labelColumnName,
-    orientation,
-    grid,
-    startFromZero,
-    otherColumnNames,
-    barVariant,
-    lineVariant,
-  } = element;
 
   let chart;
   switch (markType) {
@@ -163,14 +180,11 @@ export const PlotResult = ({
     <>
       <div ref={chartRef}>
         {chart}
-
-        {isFlagEnabled('DOWNLOAD_CHART') && (
-          <button css={hideOnPrint} onClick={handleExportPNG}>
-            <TextAndIconButton text="Download chart" iconPosition="left">
-              <Download />
-            </TextAndIconButton>
-          </button>
-        )}
+        <button css={hideOnPrint} onClick={handleExportSVG}>
+          <TextAndIconButton text="Download chart" iconPosition="left">
+            <Download />
+          </TextAndIconButton>
+        </button>
       </div>
     </>
   );

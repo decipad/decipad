@@ -1,8 +1,12 @@
+import { PlotParamsVariables } from '../PlotParams/types';
+
 export type PlainObject = {
-  [key: string]: unknown;
+  readonly table: any[];
 };
 
-export interface PlotResultProps {
+export interface PlotResultNewProps {
   readonly data: PlainObject;
   readonly repeatedColumns?: string[];
 }
+
+export type PlotResultProps = PlotResultNewProps & Partial<PlotParamsVariables>;

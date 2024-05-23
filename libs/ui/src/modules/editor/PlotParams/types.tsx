@@ -51,45 +51,50 @@ export interface BarChartStyleOption {
 
 export type ChartStyleOption = LineChartStyleOption | BarChartStyleOption;
 
-export interface PlotParamsProps {
+interface PlotParamsFunctions {
+  readonly setSourceVarName: StringSetter;
+  readonly setMarkType: StringSetter;
+  readonly setXColumnName: StringSetter;
+  readonly setYColumnName: StringSetter;
+  readonly setLabelColumnName: StringSetter;
+  readonly setSizeColumnName: StringSetter;
+  readonly setColorColumnName: StringSetter;
+  readonly setThetaColumnName: StringSetter;
+  readonly setColorScheme: StringSetter;
+  readonly setShape: StringSetter;
+  readonly setY2ColumnName: StringSetter;
+  readonly setOtherYColumnNames: (columnNames: string[]) => void;
+  readonly setOrientation: (orientation: 'vertical' | 'horizontal') => void;
+  readonly setBarVariant: (variant: BarChartVariant) => void;
+  readonly setLineVariant: (variant: LineChartVariant) => void;
+  readonly setGrid: (grid: boolean) => void;
+  readonly setStartFromZero: (startFromZero: boolean) => void;
+}
+
+export interface PlotParamsVariables {
   readonly sourceVarName: string;
   readonly sourceVarNameOptions: ReadonlyArray<string>;
   readonly sourceExprRefOptions?: ReadonlyArray<string>;
-  readonly setSourceVarName: StringSetter;
   readonly markType: MarkType;
-  readonly setMarkType: StringSetter;
   readonly columnNameOptions: ReadonlyArray<string>;
   readonly xColumnName?: string;
-  readonly setXColumnName: StringSetter;
   readonly yColumnName?: string;
   readonly labelColumnName?: string;
-  readonly setLabelColumnName: StringSetter;
-  readonly setYColumnName: StringSetter;
   readonly sizeColumnName: string;
-  readonly setSizeColumnName: StringSetter;
   readonly colorColumnName: string;
-  readonly setColorColumnName: StringSetter;
   readonly thetaColumnName: string;
-  readonly setThetaColumnName: StringSetter;
   readonly colorScheme?: string;
-  readonly setColorScheme: StringSetter;
   readonly shape: string;
-  readonly setShape: StringSetter;
   readonly y2ColumnName: string;
-  readonly setY2ColumnName: StringSetter;
   readonly otherColumnNames: string[];
-  readonly setOtherYColumnNames: (columnNames: string[]) => void;
   readonly orientation: 'vertical' | 'horizontal';
-  readonly setOrientation: (orientation: 'vertical' | 'horizontal') => void;
   readonly barVariant: BarChartVariant;
-  readonly setBarVariant: (variant: BarChartVariant) => void;
   readonly lineVariant: LineChartVariant;
-  readonly setLineVariant: (variant: LineChartVariant) => void;
   readonly grid: boolean;
-  readonly setGrid: (grid: boolean) => void;
   readonly startFromZero: boolean;
-  readonly setStartFromZero: (startFromZero: boolean) => void;
 }
+
+export type PlotParamsProps = PlotParamsFunctions & PlotParamsVariables;
 
 export type SubMenuKey =
   | 'source-table'

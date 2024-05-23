@@ -43,7 +43,7 @@ export const PieChart = ({
           stroke={cssVar('backgroundSubdued')}
           strokeWidth="3"
         >
-          {table.map((entry, index) => (
+          {table.map((_, index) => (
             <Cell
               key={`cell-${index}`}
               fill={colors[index % colors.length].hex}

@@ -15,4 +15,11 @@ export interface ChartProps {
   readonly grid: boolean;
 }
 
-export type MarkType = 'circle' | 'square' | 'tick' | 'point';
+export type MarkType =
+  | 'circle'
+  | 'square'
+  | 'tick'
+  | 'point'
+  | 'circle'
+  | 'tick'
+  | 'square';
