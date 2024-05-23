@@ -1,5 +1,4 @@
-import { poweredBy } from 'libs/ui/src/images';
-import { FC, useRef } from 'react';
+import { FC, useCallback, useRef } from 'react';
 import { Download } from '../../../icons';
 import { TextAndIconButton } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
@@ -11,6 +10,7 @@ import {
   ScatterChart,
 } from './Charts';
 import { PlotResultProps } from './PlotResult.types';
+import { handleExportSVG } from './helpers';
 
 export const PlotResult = ({
   data,
@@ -30,58 +30,7 @@ export const PlotResult = ({
   lineVariant,
 }: PlotResultProps): ReturnType<FC> => {
   const chartRef = useRef<HTMLDivElement>(null);
-
-  const handleExportSVG = () => {
-    if (chartRef.current) {
-      const svg = chartRef.current.querySelector('svg');
-      if (svg) {
-        const serializer = new XMLSerializer();
-        const svgString = serializer.serializeToString(svg);
-
-        const svgBlob = new Blob([svgString], {
-          type: 'image/svg+xml;charset=utf-8',
-        });
-        const url = URL.createObjectURL(svgBlob);
-
-        const image = new Image();
-        image.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = svg.clientWidth * 2;
-          canvas.height = svg.clientHeight * 2;
-          const context = canvas.getContext('2d');
-
-          if (!context) {
-            return;
-          }
-
-          context.scale(2, 2);
-          context.drawImage(image, 0, 0);
-
-          const logo = new Image();
-
-          logo.onload = () => {
-            const logoWidth = canvas.width / 4;
-            const logoHeight = (logo.height / logo.width) * logoWidth;
-            const logoX = 0;
-            const logoY = 0;
-
-            context.drawImage(logo, logoX, logoY, logoWidth, logoHeight);
-
-            const pngImage = canvas.toDataURL('image/png');
-            const a = document.createElement('a');
-            a.download = 'DecipadChart.png';
-            a.href = pngImage;
-            a.click();
-
-            URL.revokeObjectURL(url);
-          };
-
-          logo.src = poweredBy;
-        };
-        image.src = url;
-      }
-    }
-  };
+  const handleSvg = useCallback(() => handleExportSVG(chartRef), [chartRef]);
 
   let chart;
   switch (markType) {
@@ -197,7 +146,7 @@ export const PlotResult = ({
     <>
       <div ref={chartRef}>
         {chart}
-        <button css={hideOnPrint} onClick={handleExportSVG}>
+        <button css={hideOnPrint} onClick={handleSvg}>
           <TextAndIconButton text="Download chart" iconPosition="left">
             <Download />
           </TextAndIconButton>
