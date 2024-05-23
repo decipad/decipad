@@ -1,8 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import {
-  useCodeConnectionStore,
-  useConnectionStore,
-} from '@decipad/react-contexts';
+import { useConnectionStore } from '@decipad/react-contexts';
 import {
   removeFocusFromAllBecauseSlate,
   useEnterListener,
@@ -92,13 +89,11 @@ export const WrapperIntegrationModalDialog: FC<
   infoPanel,
 }) => {
   const { resultPreview, stage, connectionType } = useConnectionStore();
-  const codeStore = useCodeConnectionStore();
   const hasDataPreview = !!resultPreview;
 
+  // TODO
   const showAiButton =
-    stage === 'connect' &&
-    connectionType === 'codeconnection' &&
-    !codeStore.showAi;
+    stage === 'connect' && connectionType === 'codeconnection';
 
   const insertIntoNotebook = () => {
     onConnect();
@@ -163,7 +158,7 @@ export const WrapperIntegrationModalDialog: FC<
                   iconPosition="left"
                   color="transparent-green"
                   onClick={() => {
-                    codeStore.toggleShowAi();
+                    // TODO: show AI
                   }}
                 >
                   <Sparkles />
@@ -209,7 +204,8 @@ export const WrapperIntegrationModalDialog: FC<
                       onAbort();
                     } else if (tabStage === 'connect') {
                       if (AIPanelOpen && isCode) {
-                        codeStore.toggleShowAi();
+                        // codeStore.toggleShowAi();
+                        // TODO: Toggle AI
                       } else if (isCode) {
                         onReset();
                       } else {

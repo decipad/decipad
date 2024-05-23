@@ -66,14 +66,6 @@ export const IntegrationBlock: PlateComponent = ({
   const computer = useComputer();
   const readOnly = useIsEditorReadOnly();
 
-  // @ts-ignore - it does exist
-  const err = resultType?.errorCause;
-
-  const errCause =
-    err?.errType === 'duplicated-name'
-      ? 'Variable name is duplicated. Change it.'
-      : 'An error has occured';
-
   const onAddDataViewButtonPress = useCallback(() => {
     return (
       path &&
@@ -167,7 +159,7 @@ export const IntegrationBlock: PlateComponent = ({
             ? [{ label: 'Last run', value: element.timeOfLastRun }]
             : []
         }
-        error={err && new Error(errCause)}
+        error={undefined}
         text={ImportElementSourcePretty[element.integrationType.type]}
         actionButtons={actionButtons}
         buttons={[

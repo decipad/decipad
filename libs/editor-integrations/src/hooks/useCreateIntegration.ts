@@ -1,7 +1,6 @@
 import type { IntegrationTypes, MyEditor } from '@decipad/editor-types';
 import { setSelection } from '@decipad/editor-utils';
 import {
-  useCodeConnectionStore,
   useConnectionStore,
   useGSheetConnectionStore,
   useNotionConnectionStore,
@@ -15,8 +14,8 @@ import {
 } from '@udecode/plate-common';
 import { useEffect } from 'react';
 import { getDefined } from '@decipad/utils';
-import { getNewIntegration } from '../utils';
-import { GenericContainerRunner } from '../runners';
+import { assertInstanceOf, getNewIntegration } from '../utils';
+import { CodeRunner, GenericContainerRunner } from '../runners';
 
 /**
  * Used to create an integration with all its state in the editor
@@ -53,7 +52,8 @@ export const useCreateIntegration = (
 
         // We were editing the integration
         if (node.integrationType.type === 'codeconnection') {
-          const codeStore = useCodeConnectionStore.getState();
+          assertInstanceOf(runner, CodeRunner);
+
           setNodes(
             editor,
             {
@@ -62,7 +62,7 @@ export const useCreateIntegration = (
               latestResult: store.rawResult,
               timeOfLastRun: store.timeOfLastRun,
               integrationType: {
-                code: codeStore.code,
+                code: runner.code,
                 type: 'codeconnection',
               } satisfies IntegrationTypes.IntegrationBlock['integrationType'],
             },

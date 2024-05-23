@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
-import { ConnectionsMenu, SecretsMenu, SelectIntegration } from '@decipad/ui';
+import { ConnectionsMenu, SecretsMenu } from '@decipad/ui';
 import type { TExecution } from '@decipad/react-contexts';
 import {
   useConnectionStore,
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
-import { IntegrationList, Connection, ResultPreview } from '../connections';
+import { Connection, ResultPreview } from '../connections';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { GenericContainerRunner } from '../runners';
 
@@ -28,8 +28,6 @@ export const useIntegrationScreenFactory = (
 
   const screen = useMemo(() => {
     switch (store.stage) {
-      case 'pick-integration':
-        return <SelectIntegration integrations={IntegrationList} />;
       case 'connect':
         return (
           <Connection
@@ -55,6 +53,8 @@ export const useIntegrationScreenFactory = (
             setColumnsToHide={(c) => Set({ columnsToHide: c })}
           />
         );
+      case 'pick-integration':
+        throw new Error('should not reach here if pick integration');
     }
   }, [Set, notebookId, onRun, runner, store, workspaceId]);
 

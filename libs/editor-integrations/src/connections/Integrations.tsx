@@ -1,13 +1,12 @@
 import {
   ExecutionContext,
   getConnectionDisplayLabel,
-  useCodeConnectionStore,
   useConnectionStore,
   TExecution,
   useResourceUsage,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
-import { WrapperIntegrationModalDialog } from '@decipad/ui';
+import { SelectIntegration, WrapperIntegrationModalDialog } from '@decipad/ui';
 import type { FC } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -21,6 +20,7 @@ import { MyEditor } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
 import { notebooks, useRouteParams } from '@decipad/routing';
+import { IntegrationList } from './IntegrationList';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
@@ -57,7 +57,7 @@ const useRunner = (notebookId: string): GenericContainerRunner => {
   return runner;
 };
 
-export const Integrations: FC<IntegrationProps> = ({
+const ConcreteIntegration: FC<IntegrationProps> = ({
   workspaceId = '',
   editor,
 }) => {
@@ -73,8 +73,6 @@ export const Integrations: FC<IntegrationProps> = ({
 
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
-  const codeStoreReset = useCodeConnectionStore((s) => s.reset);
-
   const [info, onExecute] = useState<TExecution<boolean>>({
     status: 'unset',
   });
@@ -84,7 +82,6 @@ export const Integrations: FC<IntegrationProps> = ({
   const { queries } = useResourceUsage();
 
   useAnalytics();
-  useResetState();
 
   const {
     notebook: { id: notebookId },
@@ -136,7 +133,7 @@ export const Integrations: FC<IntegrationProps> = ({
         showTabs={stage !== 'pick-integration'}
         onTabClick={(s) => setter({ stage: s })}
         onBack={back}
-        onReset={codeStoreReset}
+        onReset={() => {}}
         onContinue={next}
         onClose={() => setSidebar('closed')}
         isEditing={!!existingIntegration}
@@ -150,4 +147,16 @@ export const Integrations: FC<IntegrationProps> = ({
       </WrapperIntegrationModalDialog>
     </ExecutionContext.Provider>
   );
+};
+
+export const Integrations: FC<IntegrationProps> = (props) => {
+  const stage = useConnectionStore((s) => s.stage);
+
+  useResetState();
+
+  if (stage === 'pick-integration') {
+    return <SelectIntegration integrations={IntegrationList} />;
+  }
+
+  return <ConcreteIntegration {...props} />;
 };

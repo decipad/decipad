@@ -157,17 +157,10 @@ export class CodeRunner
 
   public code: string;
 
-  constructor(
-    notebookId: string,
-    types?: Array<SimpleTableCellType | undefined>
-  ) {
+  constructor(notebookId: string, code?: string) {
     super();
 
-    if (types != null) {
-      this.setTypes(types);
-    }
-
-    this.code = '';
+    this.code = code ?? '';
     this.vars = {};
 
     this.worker = new SafeJs(

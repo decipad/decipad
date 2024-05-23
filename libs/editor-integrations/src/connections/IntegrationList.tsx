@@ -4,11 +4,9 @@ import type { SelectIntegration } from '@decipad/ui';
 import {
   ThumbnailCode,
   ThumbnailGoogleSheet,
-  ThumbnailMongoDb,
   ThumbnailNotion,
   ThumbnailSql,
 } from '@decipad/ui/src/icons/thumbnail-icons';
-import { noop } from '@decipad/utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
 const store = useConnectionStore.getState();

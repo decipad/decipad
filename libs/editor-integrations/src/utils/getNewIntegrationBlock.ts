@@ -4,7 +4,6 @@ import type {
 } from '@decipad/editor-types';
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import {
-  useCodeConnectionStore,
   useConnectionStore,
   useGSheetConnectionStore,
   useNotionConnectionStore,
@@ -12,7 +11,8 @@ import {
 } from '@decipad/react-contexts';
 import { getDefined } from '@decipad/utils';
 import { nanoid } from 'nanoid';
-import { GenericContainerRunner, URLRunner } from '../runners';
+import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
+import { assertInstanceOf } from './assertInstanceOf';
 
 export function getNotionDbLink(url: string): string | undefined {
   const parsedUrl = url.match(/notion.so\/.*\?v=/);
@@ -30,17 +30,19 @@ export function getNotionDataLink(notionDatabaseId: string): string {
   return `${window.location.origin}/api/externaldatasources/notion/${notionDatabaseId}/data`;
 }
 
-function getDefaultBlock(): IntegrationTypes.IntegrationBlock {
+function getDefaultBlock(
+  runner: GenericContainerRunner
+): IntegrationTypes.IntegrationBlock {
   const store = useConnectionStore.getState();
 
   return {
     id: nanoid(),
     type: ELEMENT_INTEGRATION,
-    children: [{ text: store.varName ?? '' }],
-    typeMappings: [], // TODO GR
+    children: [{ text: store.varName }],
+    typeMappings: runner.getTypes(),
     latestResult: store.rawResult!,
     timeOfLastRun: store.timeOfLastRun,
-    columnsToHide: Array.from(store.columnsToHide.values()),
+    columnsToHide: store.columnsToHide,
     integrationType: {} as any, // we can do this because we are about to override this.
   };
 }
@@ -56,15 +58,15 @@ export function getNewIntegration(
   type: ImportElementSource,
   runner: GenericContainerRunner
 ): IntegrationTypes.IntegrationBlock {
-  const defaultBlock = getDefaultBlock();
+  const defaultBlock = getDefaultBlock(runner);
 
   switch (type) {
     case 'codeconnection': {
-      const codeStore = useCodeConnectionStore.getState();
+      assertInstanceOf(runner, CodeRunner);
 
       defaultBlock.integrationType = {
         type: 'codeconnection',
-        code: codeStore.code,
+        code: runner.code,
       };
 
       return defaultBlock;

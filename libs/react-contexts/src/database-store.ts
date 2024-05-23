@@ -1,13 +1,11 @@
 /* eslint-disable no-param-reassign */
 import { create } from 'zustand';
 import type { Result } from '@decipad/remote-computer';
-import { codePlaceholder } from '@decipad/frontend-config';
 import type {
   ImportElementSource,
   SimpleTableCellType,
 } from '@decipad/editor-types';
 import { type Prettify, generatedNames } from '@decipad/utils';
-import { Subject } from 'rxjs';
 import omit from 'lodash.omit';
 
 const IntegrationSteps = ['pick-integration', 'connect', 'map'] as const;
@@ -28,7 +26,7 @@ export interface IntegrationStore {
   stage: Stage;
   connectionType: ImportElementSource | undefined;
 
-  varName: string | undefined;
+  varName: string;
   rawResult: string | undefined;
   resultPreview: Result.Result | undefined;
 
@@ -141,41 +139,12 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     });
 
     // Reset dependent stores.
-    useCodeConnectionStore.getState().reset();
     useSQLConnectionStore.getState().reset();
     useNotionConnectionStore.getState().Reset();
   },
 
   createIntegration: false,
   existingIntegration: undefined,
-}));
-
-// ------ CODE ------
-
-interface CodeConnectionStore {
-  code: string;
-  setCode: (newCode: string) => void;
-
-  reset: () => void;
-  onReset: Subject<undefined>;
-
-  showAi: boolean;
-  toggleShowAi: (b?: boolean) => void;
-}
-
-export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
-  code: codePlaceholder(),
-  setCode: (v) => set(() => ({ code: v })),
-
-  onReset: new Subject<undefined>(),
-  reset: () =>
-    set(() => ({
-      code: codePlaceholder(),
-    })),
-
-  showAi: false,
-  toggleShowAi: (b) =>
-    set(({ showAi }) => ({ showAi: b === undefined ? !showAi : b })),
 }));
 
 // ------ SQL ------

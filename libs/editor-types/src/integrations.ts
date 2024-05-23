@@ -62,7 +62,7 @@ export interface IntegrationBlock<
   columnsToHide: Array<string>;
 
   latestResult: string;
-  timeOfLastRun: string | null;
+  timeOfLastRun: string | undefined | null;
 
   integrationType: Extract<IntegrationTypes, { type: T }>;
 }

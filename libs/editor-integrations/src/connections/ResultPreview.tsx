@@ -24,8 +24,8 @@ interface ResultPreviewProps {
   setTypeMapping: (index: number, type: SimpleTableCellType) => void;
   timeOfLastRun: IntegrationStore['timeOfLastRun'];
 
-  columnsToHide: Set<string>;
-  setColumnsToHide: (newColumnsToHide: Set<string>) => void;
+  columnsToHide: Array<string>;
+  setColumnsToHide: (newColumnsToHide: Array<string>) => void;
 }
 
 export const ResultPreview: FC<ResultPreviewProps> = ({
