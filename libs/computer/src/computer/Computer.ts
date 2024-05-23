@@ -1,6 +1,11 @@
 import type { Observable } from 'rxjs';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { distinctUntilChanged, map, switchMap } from 'rxjs/operators';
+import {
+  concatMap,
+  distinctUntilChanged,
+  map,
+  switchMap,
+} from 'rxjs/operators';
 import { fnQueue } from '@decipad/fnqueue';
 import type {
   AST,
@@ -208,7 +213,7 @@ export class Computer {
     this.computeRequests
       .pipe(
         // Compute me some computes!
-        switchMap(async ({ done, ...req }) => {
+        concatMap(async ({ done, ...req }) => {
           const result = await this.computeDeltaRequest(req);
           return { result, done };
         })
@@ -781,7 +786,6 @@ export class Computer {
       this.latestVarNameToBlockMap
     );
 
-    console.log('newProgram', program);
     const newParse = topologicalSort(
       updateChangedProgramBlocks(
         programToComputerProgram(newProgram),

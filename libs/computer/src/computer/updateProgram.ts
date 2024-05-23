@@ -10,7 +10,6 @@ export const updateProgram = (
   currentExternalData: ExternalDataMap,
   delta: ComputeDeltaRequest
 ): { program: Program; externalData: ExternalDataMap } => {
-  console.log('updateProgram', delta);
   const blocks = new Map(currentProgram.asBlockIdMap);
   const { program, extra, external } = delta;
   if (program) {
