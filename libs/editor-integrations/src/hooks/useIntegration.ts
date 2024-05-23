@@ -16,7 +16,11 @@ function getRunner(options: {
     case 'csv':
       return new URLRunner(options.integration.csvUrl, options.types);
     case 'codeconnection':
-      return new CodeRunner(options.notebookId, options.integration.code);
+      return new CodeRunner(
+        options.notebookId,
+        options.integration.code,
+        options.types
+      );
     default:
       throw new Error('NOT IMPLEMENTED');
   }

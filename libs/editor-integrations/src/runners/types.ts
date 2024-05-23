@@ -6,6 +6,8 @@ import { SafeJs } from '@decipad/safejs';
 import { BackendUrl } from '@decipad/utils';
 import { LiveConnectionWorker } from 'libs/live-connect/src/types';
 
+type TypeArray = Array<SimpleTableCellType | undefined>;
+
 export interface GenericRunner {
   import: () => Promise<Result.Result | undefined>;
 
@@ -14,11 +16,11 @@ export interface GenericRunner {
 }
 
 export abstract class GenericContainerRunner implements GenericRunner {
-  private types: Array<SimpleTableCellType | undefined>;
+  private types: TypeArray;
   private rawResult: string;
   private latestResult: Result.Result | undefined;
 
-  constructor(types?: Array<SimpleTableCellType | undefined>) {
+  constructor(types?: TypeArray) {
     this.types = types ?? [];
     this.rawResult = '';
   }
@@ -31,7 +33,7 @@ export abstract class GenericContainerRunner implements GenericRunner {
     return this.latestResult;
   }
 
-  public setTypes(types: Array<SimpleTableCellType | undefined>): void {
+  public setTypes(types: TypeArray): void {
     this.types = types;
   }
 
@@ -56,7 +58,7 @@ export abstract class GenericContainerRunner implements GenericRunner {
     return typeRecord;
   }
 
-  public getTypes(): Array<SimpleTableCellType | undefined> {
+  public getTypes(): TypeArray {
     return this.types;
   }
 
@@ -74,7 +76,7 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
 
   private init: Promise<void>;
 
-  constructor(url?: string, types?: Array<SimpleTableCellType | undefined>) {
+  constructor(url?: string, types?: TypeArray) {
     super(types);
 
     this.url = url ?? '';
@@ -157,8 +159,8 @@ export class CodeRunner
 
   public code: string;
 
-  constructor(notebookId: string, code?: string) {
-    super();
+  constructor(notebookId: string, code?: string, types?: TypeArray) {
+    super(types);
 
     this.code = code ?? '';
     this.vars = {};
