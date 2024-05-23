@@ -7,5 +7,5 @@ export const syncComputer = async (
   computer: RemoteComputer
 ): Promise<void> => {
   const program = await fullRootEditorToProgram(editor, computer);
-  await computer.pushComputeDelta({ upsert: program });
+  await computer.pushProgramBlocks(program);
 };

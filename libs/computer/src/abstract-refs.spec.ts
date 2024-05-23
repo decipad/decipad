@@ -10,7 +10,7 @@ describe('abstract refs', () => {
     const computer = new Computer();
     const p1 = getIdentifiedBlocks('2');
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: p1 })
+      await computer.computeDeltaRequest({ program: { upsert: p1 } })
     );
     const columnResult = results.blockResults['block-0']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
@@ -34,7 +34,7 @@ describe('abstract refs', () => {
     const computer = new Computer();
     const p1 = getIdentifiedBlocks('_A = 2', '_B = _A + 1');
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: p1 })
+      await computer.computeDeltaRequest({ program: { upsert: p1 } })
     );
     const result = results.blockResults['block-1']?.result;
     expect(result && (await materializeResult(result))).toMatchInlineSnapshot(`
@@ -57,12 +57,12 @@ describe('abstract refs', () => {
     const computer = new Computer();
     const p1 = getIdentifiedBlocks('_A = 2', '_B = _A + 1');
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: p1 })
+      await computer.computeDeltaRequest({ program: { upsert: p1 } })
     );
     const result = results.blockResults['block-1']?.result;
 
     const results2 = getDefined(
-      await computer.computeDeltaRequest({ upsert: p1 })
+      await computer.computeDeltaRequest({ program: { upsert: p1 } })
     );
     const result2 = results2.blockResults['block-1']?.result;
     expect(result2 && (await materializeResult(result2))).toEqual(result);
@@ -71,12 +71,12 @@ describe('abstract refs', () => {
   it('recompute with new block with no ref works', async () => {
     const computer = new Computer();
     const p1 = getIdentifiedBlocks('_A = 2', '_B = _A + 1');
-    await computer.computeDeltaRequest({ upsert: p1 });
+    await computer.computeDeltaRequest({ program: { upsert: p1 } });
 
     // add a block
     p1.push(getIdentifiedBlocks('_A = 2', '_B = _A + 1', '_C = _B + 2')[2]);
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: p1 })
+      await computer.computeDeltaRequest({ program: { upsert: p1 } })
     );
     const result = results.blockResults['block-2']?.result;
     expect(result && (await materializeResult(result))).toMatchInlineSnapshot(`
@@ -98,7 +98,7 @@ describe('abstract refs', () => {
   it('recompute with removed block with no ref works', async () => {
     const computer = new Computer();
     const p1 = getIdentifiedBlocks('_A = 2', '_B = _A + 1');
-    await computer.computeDeltaRequest({ upsert: p1 });
+    await computer.computeDeltaRequest({ program: { upsert: p1 } });
 
     // add a block
     const newBlock = getIdentifiedBlocks(
@@ -106,10 +106,10 @@ describe('abstract refs', () => {
       '_B = _A + 1',
       '_C = _B + 2'
     )[2];
-    await computer.computeDeltaRequest({ upsert: [newBlock] });
+    await computer.computeDeltaRequest({ program: { upsert: [newBlock] } });
 
     const results = getDefined(
-      await computer.computeDeltaRequest({ remove: [p1[0].id] })
+      await computer.computeDeltaRequest({ program: { remove: [p1[0].id] } })
     );
     const result = results.blockResults['block-2']?.result;
     expect(result && (await materializeResult(result))).toMatchInlineSnapshot(`
@@ -148,7 +148,7 @@ describe('abstract refs', () => {
       'T1.B1 = A1 + 10'
     );
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: p1 })
+      await computer.computeDeltaRequest({ program: { upsert: p1 } })
     );
     const columnResult = results.blockResults['block-3']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
@@ -195,7 +195,7 @@ describe('abstract refs', () => {
       `T1.B1 = ${getExprRef('block-2')} + ${getExprRef('block-0')}`
     );
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: p1 })
+      await computer.computeDeltaRequest({ program: { upsert: p1 } })
     );
     const columnResult1 = results.blockResults['block-3']?.result;
     expect(columnResult1 && (await materializeResult(columnResult1)))
@@ -241,7 +241,7 @@ describe('abstract refs', () => {
       `C2 = ${getExprRef('block-1')} + 10`
     );
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: p1 })
+      await computer.computeDeltaRequest({ program: { upsert: p1 } })
     );
     const columnResult1 = results.blockResults['block-2']?.result;
     expect(columnResult1 && (await materializeResult(columnResult1)))
@@ -283,7 +283,7 @@ describe('abstract refs', () => {
     const computer = new Computer();
     const p1 = getIdentifiedBlocks('123', `${getExprRef('block-0')} + 10`);
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: p1 })
+      await computer.computeDeltaRequest({ program: { upsert: p1 } })
     );
     const columnResult1 = results.blockResults['block-1']?.result;
     expect(columnResult1 && (await materializeResult(columnResult1)))
@@ -317,7 +317,7 @@ describe('abstract refs', () => {
     const computer = new Computer();
     const p1 = getIdentifiedBlocks('B = 2', 'B');
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: p1 })
+      await computer.computeDeltaRequest({ program: { upsert: p1 } })
     );
     const columnResult = results.blockResults['block-1']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
@@ -344,7 +344,7 @@ describe('abstract refs', () => {
       T2 = T1 + 10
     }`);
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: program })
+      await computer.computeDeltaRequest({ program: { upsert: program } })
     );
     const columnResult = results.blockResults['block-0']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
@@ -416,7 +416,7 @@ describe('abstract refs', () => {
     );
 
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: program })
+      await computer.computeDeltaRequest({ program: { upsert: program } })
     );
     const columnResult = results.blockResults['block-6']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
@@ -512,7 +512,7 @@ describe('abstract refs', () => {
       '10 kg in feather'
     );
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: program })
+      await computer.computeDeltaRequest({ program: { upsert: program } })
     );
     const result = results.blockResults['block-1']?.result;
     expect(result).toMatchInlineSnapshot(`
@@ -588,7 +588,7 @@ describe('abstract refs', () => {
     );
 
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: program })
+      await computer.computeDeltaRequest({ program: { upsert: program } })
     );
     const totalResult = await materializeResult(
       getDefined(results.blockResults['block-6']?.result)
@@ -655,7 +655,7 @@ describe('abstract refs', () => {
     );
 
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: program })
+      await computer.computeDeltaRequest({ program: { upsert: program } })
     );
     const result = await materializeResult(
       getDefined(results.blockResults['block-2']?.result)

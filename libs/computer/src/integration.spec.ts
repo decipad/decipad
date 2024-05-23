@@ -10,7 +10,7 @@ describe('cache', () => {
     const computer = new Computer();
     const p1 = getIdentifiedBlocks('_A = 1', '_B = 2', '_C = _A + _B');
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: p1 })
+      await computer.computeDeltaRequest({ program: { upsert: p1 } })
     );
     expect(results.blockResults['block-2'].result?.value?.toString()).toBe('3');
     expect(
@@ -30,7 +30,7 @@ describe('cache', () => {
     const computer = new Computer();
     const program = getIdentifiedBlocks('_A = 1', '_B = 2', '_C = _A + _B');
     const r1 = getDefined(
-      await computer.computeDeltaRequest({ upsert: program })
+      await computer.computeDeltaRequest({ program: { upsert: program } })
     );
     expect(
       Object.values(r1.blockResults).map(
@@ -44,7 +44,9 @@ describe('cache', () => {
       ]
     `);
     const b3 = getIdentifiedBlocks('_A = 1', '_B = 2', '_C = _A + _B + 1')[2];
-    const r2 = getDefined(await computer.computeDeltaRequest({ upsert: [b3] }));
+    const r2 = getDefined(
+      await computer.computeDeltaRequest({ program: { upsert: [b3] } })
+    );
     expect(
       Object.values(r2.blockResults).map(
         (r) => r.type === 'computer-result' && r.epoch
@@ -58,7 +60,9 @@ describe('cache', () => {
     `);
 
     const b1 = getIdentifiedBlocks('_A = 3', '_B = 2', '_C = _A + _B + 1')[0];
-    const r3 = getDefined(await computer.computeDeltaRequest({ upsert: [b1] }));
+    const r3 = getDefined(
+      await computer.computeDeltaRequest({ program: { upsert: [b1] } })
+    );
     expect(
       Object.values(r3.blockResults).map(
         (r) => r.type === 'computer-result' && r.epoch
@@ -84,7 +88,7 @@ describe('first works', () => {
       }`
     );
     const results = getDefined(
-      await computer.computeDeltaRequest({ upsert: program })
+      await computer.computeDeltaRequest({ program: { upsert: program } })
     );
     expect(Object.keys(results.blockResults)).toMatchInlineSnapshot(`
       Array [

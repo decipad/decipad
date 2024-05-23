@@ -2,6 +2,7 @@
 import type {
   AST,
   AutocompleteName,
+  ExternalDataMap,
   Result,
   Unit,
   Parser,
@@ -10,7 +11,6 @@ import type {
   BlockDependents,
   ColumnDesc,
   ComputeDeltaRequest,
-  ComputeDeltaRequestWithExternalData,
   DimensionExplanation,
   IdentifiedError,
   IdentifiedResult,
@@ -134,11 +134,17 @@ export class RemoteComputer implements IRemoteComputer {
   expressionType(expression: AST.Expression) {
     return this.computer.expressionType(expression);
   }
-  async pushExternalDataUpdate(key: string, values: [string, Result.Result][]) {
-    return this.computer.pushExternalDataUpdate(key, values);
+  async pushExternalDataUpdate(values: [string, Result.Result][]) {
+    return this.computer.pushExternalDataUpdate(values);
   }
   async pushExternalDataDelete(key: string): Promise<void> {
     return this.computer.pushExternalDataDelete(key);
+  }
+  async pushProgramBlocks(blocks: ProgramBlock[]): Promise<void> {
+    return this.computer.pushProgramBlocks(blocks);
+  }
+  async pushProgramBlocksDelete(ids: string[]): Promise<void> {
+    return this.computer.pushProgramBlocksDelete(ids);
   }
   pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
     return this.computer.pushComputeDelta(req);
@@ -166,7 +172,7 @@ export class RemoteComputer implements IRemoteComputer {
   }
 
   computeDeltaRequest(
-    req: ComputeDeltaRequestWithExternalData
+    req: ComputeDeltaRequest
   ): Promise<NotebookResults | null> {
     return this.computer.computeDeltaRequest(req);
   }
@@ -177,10 +183,8 @@ export class RemoteComputer implements IRemoteComputer {
     return this.computer.flush();
   }
 
-  async getExternalData(): Promise<
-    Map<string, [id: string, injectedResult: Result.Result][]>
-  > {
-    return this.computer.externalData.value;
+  async getExternalData(): Promise<ExternalDataMap> {
+    return this.computer.latestExternalData;
   }
 }
 

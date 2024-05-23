@@ -14,7 +14,9 @@ export const validateCode = async (
   const program = await fullRootEditorToProgram(notebook, computer);
 
   computer.pushComputeDelta({
-    upsert: program,
+    program: {
+      upsert: program,
+    },
   });
   return new Promise((resolve) => {
     const sub = computer.blockResultFromText$(code).subscribe((result) => {

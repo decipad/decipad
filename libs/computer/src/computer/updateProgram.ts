@@ -3,29 +3,59 @@ import type {
   ComputerProgram,
   Program,
 } from '@decipad/computer-interfaces';
+import type { ExternalDataMap } from '@decipad/language-interfaces';
 
 export const updateProgram = (
-  program: ComputerProgram,
+  currentProgram: ComputerProgram,
+  currentExternalData: ExternalDataMap,
   delta: ComputeDeltaRequest
-): Program => {
-  const blocks = new Map(program.asBlockIdMap);
-  delta.upsert?.forEach((upsert) => {
-    blocks.set(upsert.id, upsert);
-  });
-  delta.remove?.forEach((remove) => {
-    blocks.delete(remove);
-  });
-  const extraBlocks = delta.extraBlockChanges;
-  if (extraBlocks) {
-    for (const [, newOrChangedBlocks] of extraBlocks.upsert ?? []) {
-      for (const block of newOrChangedBlocks) {
-        blocks.set(block.id, block);
+): { program: Program; externalData: ExternalDataMap } => {
+  console.log('updateProgram', delta);
+  const blocks = new Map(currentProgram.asBlockIdMap);
+  const { program, extra, external } = delta;
+  if (program) {
+    if (program.upsert) {
+      for (const upsert of program.upsert) {
+        blocks.set(upsert.id, upsert);
       }
     }
-    for (const id of extraBlocks.remove ?? []) {
-      blocks.delete(id);
+    if (program.remove) {
+      for (const remove of program.remove) {
+        blocks.delete(remove);
+      }
+    }
+  }
+  if (extra) {
+    if (extra.upsert) {
+      for (const [, newOrChangedBlocks] of extra.upsert) {
+        for (const block of newOrChangedBlocks) {
+          blocks.set(block.id, block);
+        }
+      }
+    }
+    if (extra.remove) {
+      for (const id of extra.remove) {
+        blocks.delete(id);
+      }
     }
   }
 
-  return Array.from(blocks.values());
+  const newExternalData = new Map(currentExternalData);
+  if (external) {
+    if (external.upsert) {
+      for (const [k, v] of Object.entries(external.upsert)) {
+        newExternalData.set(k, v);
+      }
+    }
+    if (external.remove) {
+      for (const key of external.remove) {
+        newExternalData.delete(key);
+      }
+    }
+  }
+
+  return {
+    program: Array.from(blocks.values()),
+    externalData: newExternalData,
+  };
 };

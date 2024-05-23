@@ -32,7 +32,7 @@ describe('computer is independent of block-order', () => {
     for (const program of permutations(blocks).slice(0, 1000)) {
       expect(
         // eslint-disable-next-line no-await-in-loop
-        (await computeOnTestComputer({ upsert: program })).sort()
+        (await computeOnTestComputer({ program: { upsert: program } })).sort()
       ).toMatchInlineSnapshot(`
         Array [
           "block-0 -> 130000",

@@ -55,8 +55,10 @@ export const withUpdateComputerOverride =
         computer
       );
       computer.pushComputeDelta({
-        upsert: programUpdates,
-        remove: removedBlockIds,
+        program: {
+          upsert: programUpdates,
+          remove: removedBlockIds,
+        },
       });
 
       removedBlockIds = [];

@@ -23,13 +23,15 @@ const testParseCell = async (
 it('can parse cells with exprRefs', async () => {
   const computer = getRemoteComputer();
   await computer.pushComputeDelta({
-    upsert: [
-      {
-        type: 'identified-block',
-        id: '1',
-        block: parseBlockOrThrow('MyVarName = 5', '1'),
-      },
-    ],
+    program: {
+      upsert: [
+        {
+          type: 'identified-block',
+          id: '1',
+          block: parseBlockOrThrow('MyVarName = 5', '1'),
+        },
+      ],
+    },
   });
 
   expect(

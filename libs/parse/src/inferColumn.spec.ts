@@ -27,7 +27,9 @@ it('infers columns with references to other variables', async () => {
   const { id } = program[0];
 
   await computer.computeDeltaRequest({
-    upsert: program,
+    program: {
+      upsert: program,
+    },
   });
 
   await expect(inferColumn(computer, [getExprRef(id)])).resolves.toMatchObject({

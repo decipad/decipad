@@ -8,6 +8,7 @@ import type {
   Unit,
   AST,
   Parser,
+  ExternalDataMap,
 } from '@decipad/language-interfaces';
 
 import type {
@@ -19,7 +20,6 @@ import type {
   ComputeDeltaRequest,
   DimensionExplanation,
   ProgramBlock,
-  ComputeDeltaRequestWithExternalData,
 } from '@decipad/computer-interfaces';
 
 export type { ErrSpec };
@@ -120,10 +120,9 @@ export interface IRemoteComputer {
   expressionType(expression: AST.Expression): Promise<SerializedType>;
 
   // --------------- push --------------//
-  pushExternalDataUpdate(
-    key: string,
-    values: [string, Result.Result][]
-  ): Promise<void>;
+  pushProgramBlocks(blocks: ProgramBlock[]): Promise<void>;
+  pushProgramBlocksDelete(ids: string[]): Promise<void>;
+  pushExternalDataUpdate(values: [string, Result.Result][]): Promise<void>;
   pushExternalDataDelete(key: string): Promise<void>;
   pushComputeDelta(req: ComputeDeltaRequest): Promise<void>;
   pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): Promise<void>;
@@ -182,7 +181,7 @@ export interface IRemoteComputer {
 
   // immediate compute
   computeDeltaRequest(
-    req: ComputeDeltaRequestWithExternalData
+    req: ComputeDeltaRequest
   ): Promise<NotebookResults | null>;
 
   getUnitFromText(text: string): Promise<Unit.Unit[] | null>;
@@ -191,9 +190,7 @@ export interface IRemoteComputer {
   flush(): Promise<void>;
 
   // --------------- weird stuff for tests --------------//
-  getExternalData(): Promise<
-    Map<string, [id: string, injectedResult: Result.Result][]>
-  >;
+  getExternalData(): Promise<ExternalDataMap>;
 
   getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>>;
 }

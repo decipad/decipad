@@ -171,7 +171,7 @@ function pushPendingResultToComputer(
   blockId: string,
   variableName: string
 ) {
-  computer.pushExternalDataUpdate(blockId, [
+  computer.pushExternalDataUpdate([
     [
       blockId,
       {
@@ -273,10 +273,10 @@ export function pushResultToComputer(
         ]);
       }
 
-      computer.pushExternalDataUpdate(blockId, externalDatas);
+      computer.pushExternalDataUpdate(externalDatas);
       computer.pushExtraProgramBlocks(blockId, programBlocks);
     } else {
-      computer.pushExternalDataUpdate(blockId, [
+      computer.pushExternalDataUpdate([
         [
           blockId,
           {

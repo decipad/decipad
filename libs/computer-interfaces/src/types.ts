@@ -60,16 +60,21 @@ export interface IdentifiedResult {
 export type ProgramBlock = IdentifiedBlock | IdentifiedError;
 export type Program = ProgramBlock[];
 
-export interface ComputeDeltaRequest {
-  upsert?: Program;
-  remove?: string[];
-  extraBlockChanges?: {
+export type ComputeDeltaRequest = {
+  program?: {
+    upsert?: ProgramBlock[];
+    remove?: string[];
+  };
+  extra?: {
     upsert?: Map<string, ProgramBlock[]>;
     remove?: string[];
   };
-}
-
-export type ComputeDeltaRequestWithResults = ComputeDeltaRequest & {
+  external?: {
+    upsert?: AnyMapping<Result.Result>;
+    remove?: string[];
+  };
+};
+export type ComputeDeltaRequestWithDone = ComputeDeltaRequest & {
   done: () => unknown;
 };
 
@@ -83,10 +88,6 @@ export interface BlockDependents {
   dependentBlockIds: string[];
   inBlockId?: string;
 }
-
-export type ComputeDeltaRequestWithExternalData = ComputeDeltaRequest & {
-  externalData?: AnyMapping<Result.Result>;
-};
 
 export type BlockResult = Readonly<IdentifiedResult | IdentifiedError>;
 

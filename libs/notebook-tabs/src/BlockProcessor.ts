@@ -97,7 +97,7 @@ export class BlockProcessor {
       this.Computer
     );
 
-    await this.Computer.pushComputeDelta({ upsert: wholeProgram });
+    await this.Computer.pushProgramBlocks(wholeProgram);
 
     wholeProgram = await editorToProgram(
       this.rootEditor,
@@ -105,7 +105,7 @@ export class BlockProcessor {
       this.Computer
     );
 
-    await this.Computer.pushComputeDelta({ upsert: wholeProgram });
+    await this.Computer.pushProgramBlocks(wholeProgram);
 
     for (const update of wholeProgram) {
       this.ProgramCache.set(update.id, update);
@@ -143,8 +143,10 @@ export class BlockProcessor {
     );
 
     await this.Computer.pushComputeDelta({
-      upsert: changedProgram,
-      remove: this.RemovedNodes,
+      program: {
+        upsert: changedProgram,
+        remove: this.RemovedNodes,
+      },
     });
 
     this.DirtyBlocksSet.clear();
