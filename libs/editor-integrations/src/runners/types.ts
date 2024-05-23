@@ -140,7 +140,7 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
 
         source: 'csv',
         useFirstRowAsHeader: true,
-        maxCellCount: 10_000_000,
+        maxCellCount: 10_000_000_000_000,
       },
       async (_, res) => {
         if (res.loading == null || res.loading) {

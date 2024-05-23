@@ -56,7 +56,7 @@ export const IntegrationBlock: PlateComponent = ({
   const [showData, setShowData] = useState(false);
   const [animated, setAnimated] = useState(false);
 
-  const { onRefresh, onEdit, result } = useIntegration(element);
+  const { onRefresh, result } = useIntegration(element);
 
   const workspaceId = useCurrentWorkspaceStore((w) => w.workspaceInfo.id);
 
@@ -88,17 +88,9 @@ export const IntegrationBlock: PlateComponent = ({
     [editor, element.id, path]
   );
 
-  const editButton = {
-    type: 'button' as 'button',
-    text: 'Edit source',
-    onClick: onEdit,
-    icon: <icons.Source />,
-  };
-
   const { actionButtons }: IntegrationButtons = {
     actionButtons: canBePlotted(result)
       ? [
-          editButton,
           {
             type: 'button',
             text: 'Pivot view',
@@ -110,7 +102,7 @@ export const IntegrationBlock: PlateComponent = ({
             onClick: onAddChartViewButtonPress,
           },
         ]
-      : [editButton],
+      : [],
   };
 
   const track = useClientEvents();

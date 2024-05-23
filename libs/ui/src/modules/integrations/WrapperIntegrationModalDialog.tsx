@@ -33,7 +33,6 @@ interface WrapperIntegrationModalDialogProps {
 
   readonly connectionTabLabel?: string;
 
-  readonly showTabs: boolean;
   readonly tabStage?: Stages;
   readonly onTabClick?: (s: Stages) => void;
 
@@ -43,8 +42,6 @@ interface WrapperIntegrationModalDialogProps {
   readonly onRun: () => void;
 
   readonly onClose: () => void;
-
-  readonly isEditing?: boolean;
 
   // REFACTOR: Remove this.
   readonly isCode: boolean;
@@ -72,12 +69,10 @@ export const WrapperIntegrationModalDialog: FC<
   onContinue: onConnect,
   onBack: onAbort,
   onReset = noop,
-  showTabs = false,
   tabStage = 'pick-source' as Stages,
   onTabClick = noop,
   onClose,
   onRun,
-  isEditing = false,
   children,
   isCode,
   connectionTabLabel = 'Code',
@@ -147,7 +142,7 @@ export const WrapperIntegrationModalDialog: FC<
         </div>
       </div>
       <div css={tabsBarStyles}>
-        <div>{showTabs && tabs}</div>
+        <div>{tabs}</div>
         <div css={rightButtonsContainerStyles}>
           {tabStage === 'connect' && (
             <>
@@ -171,71 +166,54 @@ export const WrapperIntegrationModalDialog: FC<
       </div>
       <div css={allChildrenStyles(tabStage)}>{children}</div>
       <section>{infoPanel}</section>
-      {showTabs && (
-        <div css={bottomBarStyles}>
-          {isEditing ? (
-            <div css={connectStyles}>
-              <Button
-                type={'primary'}
-                disabled={!hasDataPreview}
-                onClick={insertIntoNotebook}
-              >
-                Save
-              </Button>
-            </div>
-          ) : (
-            <>
-              <div css={[connectStyles, buttonWrapperStyles]}>
-                <Button
-                  type={'primary'}
-                  disabled={!hasDataPreview}
-                  onClick={insertIntoNotebook}
-                  testId={'integration-modal-continue'}
-                >
-                  {tabStage === 'map' ? 'Insert' : 'Continue'}
-                </Button>
-              </div>
-              <div css={buttonWrapperStyles}>
-                <Button
-                  type="tertiaryAlt"
-                  onClick={() => {
-                    const AIPanelOpen = !showAiButton;
-                    if (tabStage === 'map') {
-                      onAbort();
-                    } else if (tabStage === 'connect') {
-                      if (AIPanelOpen && isCode) {
-                        // codeStore.toggleShowAi();
-                        // TODO: Toggle AI
-                      } else if (isCode) {
-                        onReset();
-                      } else {
-                        onAbort();
-                      }
-                    }
-                  }}
-                >
-                  {tabStage === 'map' ||
-                  (tabStage === 'connect' && !showAiButton)
-                    ? 'Back'
-                    : 'Reset'}
-                </Button>
-              </div>
-            </>
-          )}
-          {!hideRunButton && (
-            <TextAndIconButton
-              text="Run"
-              size="normal"
-              iconPosition="left"
-              color="brand"
-              onClick={onRun}
-              disabled={disableRunButton}
-            >
-              <Play />
-            </TextAndIconButton>
-          )}
+      <div css={bottomBarStyles}>
+        <div css={[connectStyles, buttonWrapperStyles]}>
+          <Button
+            type={'primary'}
+            disabled={!hasDataPreview}
+            onClick={insertIntoNotebook}
+            testId={'integration-modal-continue'}
+          >
+            {tabStage === 'map' ? 'Insert' : 'Continue'}
+          </Button>
         </div>
-      )}
+        <div css={buttonWrapperStyles}>
+          <Button
+            type="tertiaryAlt"
+            onClick={() => {
+              const AIPanelOpen = !showAiButton;
+              if (tabStage === 'map') {
+                onAbort();
+              } else if (tabStage === 'connect') {
+                if (AIPanelOpen && isCode) {
+                  // codeStore.toggleShowAi();
+                  // TODO: Toggle AI
+                } else if (isCode) {
+                  onReset();
+                } else {
+                  onAbort();
+                }
+              }
+            }}
+          >
+            {tabStage === 'map' || (tabStage === 'connect' && !showAiButton)
+              ? 'Back'
+              : 'Reset'}
+          </Button>
+        </div>
+        {!hideRunButton && (
+          <TextAndIconButton
+            text="Run"
+            size="normal"
+            iconPosition="left"
+            color="brand"
+            onClick={onRun}
+            disabled={disableRunButton}
+          >
+            <Play />
+          </TextAndIconButton>
+        )}
+      </div>
     </div>
   );
 };

@@ -27,35 +27,18 @@ interface IntegrationProps {
 }
 
 const useRunner = (notebookId: string): GenericContainerRunner => {
-  const [connectionType, existingIntegration] = useConnectionStore((s) => [
-    s.connectionType,
-    s.existingIntegrationOptions,
-  ]);
+  const connectionType = useConnectionStore((s) => s.connectionType);
 
   const runner = useMemo(() => {
     switch (connectionType) {
       case 'csv':
-        const r = new URLRunner(undefined, existingIntegration?.typeMappings);
-
-        if (existingIntegration != null) {
-          if (existingIntegration.integrationType.type !== 'csv') {
-            throw new Error('CSV runner but no csv integraion type');
-          }
-
-          r.setUrl(existingIntegration.integrationType.csvUrl);
-        }
-
-        return r;
+        return new URLRunner(undefined);
       case 'codeconnection':
-        return new CodeRunner(
-          notebookId,
-          undefined,
-          existingIntegration?.typeMappings
-        );
+        return new CodeRunner(notebookId, undefined);
       default:
         throw new Error('NOT IMPLEMENTED');
     }
-  }, [connectionType, existingIntegration, notebookId]);
+  }, [connectionType, notebookId]);
 
   useEffect(() => {
     if (runner instanceof URLRunner) {
@@ -76,15 +59,16 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
   workspaceId = '',
   editor,
 }) => {
-  const [stage, connectionType, setter, next, back, existingIntegration] =
-    useConnectionStore((s) => [
+  const [stage, connectionType, setter, next, back] = useConnectionStore(
+    (s) => [
       s.stage,
       s.connectionType,
       s.Set,
       s.next,
       s.back,
       s.existingIntegration,
-    ]);
+    ]
+  );
 
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
@@ -145,13 +129,11 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
         }}
         tabStage={stage}
         connectionTabLabel={getConnectionDisplayLabel(connectionType)}
-        showTabs={existingIntegration == null}
         onTabClick={(s) => setter({ stage: s })}
         onBack={back}
         onReset={() => {}}
         onContinue={next}
         onClose={() => setSidebar('closed')}
-        isEditing={!!existingIntegration}
         actionMenu={actionMenu}
         isCode={connectionType === 'codeconnection'}
         hideRunButton={
