@@ -46,23 +46,24 @@ export const PlotResult = ({
         const image = new Image();
         image.onload = () => {
           const canvas = document.createElement('canvas');
-          canvas.width = svg.clientWidth;
-          canvas.height = svg.clientHeight;
+          canvas.width = svg.clientWidth * 2;
+          canvas.height = svg.clientHeight * 2;
           const context = canvas.getContext('2d');
 
           if (!context) {
             return;
           }
 
+          context.scale(2, 2);
           context.drawImage(image, 0, 0);
 
           const logo = new Image();
 
           logo.onload = () => {
-            const logoWidth = canvas.width / 3;
+            const logoWidth = canvas.width / 4;
             const logoHeight = (logo.height / logo.width) * logoWidth;
-            const logoX = canvas.width - logoWidth - 20;
-            const logoY = 30;
+            const logoX = 0;
+            const logoY = 0;
 
             context.drawImage(logo, logoX, logoY, logoWidth, logoHeight);
 
