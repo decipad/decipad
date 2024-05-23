@@ -1,3 +1,4 @@
+import { poweredBy } from 'libs/ui/src/images';
 import { FC, useRef } from 'react';
 import { Download } from '../../../icons';
 import { TextAndIconButton } from '../../../shared';
@@ -10,7 +11,6 @@ import {
   ScatterChart,
 } from './Charts';
 import { PlotResultProps } from './PlotResult.types';
-import { poweredBy } from 'libs/ui/src/images';
 
 export const PlotResult = ({
   data,
@@ -59,10 +59,10 @@ export const PlotResult = ({
           const logo = new Image();
 
           logo.onload = () => {
-            const logoWidth = canvas.width / 9;
+            const logoWidth = canvas.width / 3;
             const logoHeight = (logo.height / logo.width) * logoWidth;
             const logoX = canvas.width - logoWidth - 20;
-            const logoY = canvas.height - logoHeight - 30;
+            const logoY = 30;
 
             context.drawImage(logo, logoX, logoY, logoWidth, logoHeight);
 
