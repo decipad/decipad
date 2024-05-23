@@ -205,7 +205,7 @@ function pushPendingResultToComputer(
  * Inject a table into the computer so the rest of the notebook can read isTableResult
  * Pass `computerResult` as `undefined` if you want to erase the result.
  */
-export function pushResultToComputer(
+export async function pushResultToComputer(
   computer: RemoteComputer,
   blockId: string,
   variableName: string,
@@ -273,10 +273,10 @@ export function pushResultToComputer(
         ]);
       }
 
-      computer.pushExternalDataUpdate(externalDatas);
-      computer.pushExtraProgramBlocks(blockId, programBlocks);
+      await computer.pushExternalDataUpdate(externalDatas);
+      await computer.pushExtraProgramBlocks(blockId, programBlocks);
     } else {
-      computer.pushExternalDataUpdate([
+      await computer.pushExternalDataUpdate([
         [
           blockId,
           {
@@ -285,7 +285,7 @@ export function pushResultToComputer(
           },
         ],
       ]);
-      computer.pushExtraProgramBlocks(blockId, [
+      await computer.pushExtraProgramBlocks(blockId, [
         {
           type: 'identified-block',
           id: blockId,
@@ -304,7 +304,7 @@ export function pushResultToComputer(
       ]);
     }
   } else {
-    computer.pushExternalDataDelete(blockId);
-    computer.pushExtraProgramBlocksDelete([blockId]);
+    await computer.pushExternalDataDelete(blockId);
+    await computer.pushExtraProgramBlocksDelete([blockId]);
   }
 }

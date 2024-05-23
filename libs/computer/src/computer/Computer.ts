@@ -187,9 +187,15 @@ export class Computer {
   }
 
   public async pushExternalDataUpdate(
-    values: [string, Result.Result][]
+    values: Array<[string, Result.Result]>
   ): Promise<void> {
     return new Promise<void>((resolve) => {
+      // TODO: we need to update the external data map, for now...
+      this.latestExternalData = new Map([
+        ...this.latestExternalData,
+        ...values,
+      ]);
+
       this.computeRequests.next({
         external: { upsert: new Map(values) },
         done: resolve,
@@ -199,6 +205,11 @@ export class Computer {
 
   public async pushExternalDataDelete(key: string): Promise<void> {
     return new Promise<void>((resolve) => {
+      // TODO: we need to update the external data map, for now...
+      this.latestExternalData = new Map(
+        Object.entries(this.latestExternalData).filter(([k]) => k !== key)
+      );
+
       this.computeRequests.next({
         external: { remove: [key] },
         done: resolve,
@@ -860,7 +871,6 @@ export class Computer {
         };
       } catch (error) {
         console.error(error);
-        this.reset();
         captureException(error as Error);
         return null;
       }
@@ -868,7 +878,7 @@ export class Computer {
   }
 
   /**
-   * Reset computer's state -- called when it panicks
+   * Reset computer's state
    */
   reset() {
     this.latestProgram = emptyComputerProgram();
