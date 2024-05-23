@@ -14,7 +14,7 @@ import { Height } from '../../../styles/spacings';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { LiveCode } from '../LiveCode/LiveCode';
-import { MarkType } from '../PlotParams/PlotParams';
+import { MarkType } from '../PlotParams/types';
 
 type IntegrationButton =
   | {

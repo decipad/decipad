@@ -1,71 +1,30 @@
 /** @jsxImportSource @emotion/react */
-import { SerializedStyles, css } from '@emotion/react';
-import { p14Bold, p14Regular, p24Medium } from 'libs/ui/src/primitives';
+import { p24Medium } from 'libs/ui/src/primitives';
 import { MenuSeparator } from 'libs/ui/src/shared';
-import { ComponentProps, FC } from 'react';
-import { Tooltip } from 'recharts';
+import { FC } from 'react';
 import { formatNumbersForCharts } from '../helpers';
-import { chartToolTipStyle } from './styles';
+import {
+  chartToolTipStyle,
+  circleStyle,
+  nameStyle,
+  nameValueContainerStyle,
+  seriesContainerStyle,
+  seriesLabelStyle,
+  valueStyle,
+} from './styles';
+import {
+  CustomToolTripProps,
+  CustomToolTripPropsWithPayload,
+  ScatterTooltipProps,
+  TooltipAtomProps,
+} from './types';
 
-const seriesContainerStyle = css`
-  margin-bottom: 5px;
-`;
-
-const seriesLabelStyle = css(p14Regular, {
-  display: 'flex',
-  justifyContent: 'space-between',
-});
-
-const nameValueContainerStyle = css`
-  display: flex;
-  align-items: left;
-  flex-grow: 1;
-  margin-left: 8px;
-`;
-
-const nameStyle = css`
-  margin-left: 8px;
-  flex-grow: 1;
-`;
-
-const circleStyle = (color: string) => css`
-  align-self: center;
-  width: 8px;
-  height: 8px;
-  background-color: ${color};
-  border-radius: 50%;
-`;
-
-type RechartTooltipProps = ComponentProps<typeof Tooltip>;
-
-type ScatterTooltipProps = {
-  labelColumnName: string;
-  customColor: string;
-  payload: any[];
-};
-
-type CustomToolTripProps = RechartTooltipProps &
-  (
-    | {
-        readonly type: 'Scatter';
-        readonly customColor: string;
-      }
-    | {
-        readonly type: 'Pie' | 'Line' | 'Area';
-      }
-  );
-
-type CustomToolTripPropsWithPayload = CustomToolTripProps & {
-  readonly payload: NonNullable<RechartTooltipProps['payload']>;
-};
-
-type TooltipAtomProps = {
-  iconStyle: SerializedStyles;
+type PayloadEntry = {
   name: string | number;
-  value: number;
+  value: string | number | (string | number)[];
+  color?: string;
+  [key: string]: any; // For any additional properties in the payload entries
 };
-
-const valueStyle = [p14Bold, { marginLeft: 50 }];
 
 const TooltipAtom: FC<TooltipAtomProps> = ({ iconStyle, name, value }) => {
   return (
@@ -75,14 +34,16 @@ const TooltipAtom: FC<TooltipAtomProps> = ({ iconStyle, name, value }) => {
           <span css={iconStyle} />
           <span css={nameStyle}>{name}</span>
         </div>
-        <span css={valueStyle}>{formatNumbersForCharts(value)}</span>
+        <span css={valueStyle}>
+          {typeof value === 'number' ? formatNumbersForCharts(value) : value}
+        </span>
       </div>
     </div>
   );
 };
 
-const filterSeenNames = (payload: any[]) => {
-  const seenNames = new Set();
+const filterSeenNames = (payload: PayloadEntry[]): PayloadEntry[] => {
+  const seenNames = new Set<string | number>();
   return payload.filter((entry) => {
     if (seenNames.has(entry.name)) {
       return false;
@@ -99,7 +60,10 @@ const ScatterTooltip: FC<ScatterTooltipProps> = ({ customColor, payload }) => {
     <>
       {filteredPayload.map((entry, index) => {
         const iconStyle = circleStyle(customColor);
-        if (entry.name && entry.value)
+        if (
+          entry.name &&
+          (typeof entry.value === 'string' || typeof entry.value === 'number')
+        )
           return (
             <TooltipAtom
               key={`item-${entry.name}-tooltip-${index}`}
@@ -126,7 +90,7 @@ const PieTooltip: FC<CustomToolTripPropsWithPayload> = ({ payload }) => {
             <TooltipAtom
               key={`item-${name}-tooltip-${index}`}
               name={name}
-              value={value}
+              value={Array.isArray(value) ? value.join(',') : value}
               iconStyle={iconStyle}
             />
           );
@@ -145,7 +109,10 @@ const DefaultTooltip: FC<CustomToolTripPropsWithPayload> = ({ payload }) => {
     <>
       {filteredPayload.map((entry, index) => {
         const iconStyle = circleStyle(entry.color ?? '#CCC');
-        if (entry.name && entry.value)
+        if (
+          entry.name &&
+          (typeof entry.value === 'string' || typeof entry.value === 'number')
+        )
           return (
             <TooltipAtom
               key={`item-${entry.name}-tooltip-${index}`}

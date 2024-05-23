@@ -1,29 +1,18 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { Checkbox } from 'libs/ui/src/shared/atoms/Checkbox/Checkbox';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  FC,
-  ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
-import {
-  AreaChart,
   BarChart,
   Brush,
   LineChart,
   List,
-  PieChart,
-  PointChart,
   Settings,
   Shapes,
   TableSmall,
 } from '../../../icons';
 import {
   colorSchemes,
-  cssVar,
   monochromeColorSchemes,
   multicolorColorSchemes,
 } from '../../../primitives';
@@ -35,30 +24,17 @@ import {
   TriggerMenuItem,
 } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
-
-type StringSetter<T extends string | undefined = string> = (str: T) => void;
-
-export const markTypes = ['line', 'bar', 'arc', 'area', 'point'] as const;
-
-export type MarkType = typeof markTypes[number];
-
-export const markTypeNames: Record<MarkType, string> = {
-  bar: 'Bar',
-  line: 'Line',
-  point: 'Scatter',
-  area: 'Area',
-  arc: 'Pie',
-};
-
-export const markTypeIcons: Record<MarkType, ReactNode> = {
-  bar: <BarChart />,
-  line: <LineChart />,
-  point: <PointChart />,
-  arc: <PieChart />,
-  area: <AreaChart />,
-};
-
-export const scatterCharts = ['point', 'circle', 'square', 'tick'];
+import { buttonStyles, iconStyles, wrapperContainerStyles } from './styles';
+import {
+  ChartStyleOption,
+  ColorSchemeUniqueName,
+  PlotParamsProps,
+  SubMenuKey,
+  markTypeIcons,
+  markTypeNames,
+  markTypes,
+  scatterCharts,
+} from './types';
 
 function sortArrayWithNoneFirst(arr: string[]) {
   arr.sort();
@@ -69,108 +45,28 @@ function sortArrayWithNoneFirst(arr: string[]) {
   }
   return arr;
 }
-export interface PlotParamsProps {
-  readonly sourceVarName: string;
-  readonly sourceVarNameOptions: ReadonlyArray<string>;
-  readonly sourceExprRefOptions?: ReadonlyArray<string>;
-  readonly setSourceVarName: StringSetter;
-  readonly markType: MarkType;
-  readonly setMarkType: StringSetter;
-  readonly columnNameOptions: ReadonlyArray<string>;
-  readonly xColumnName?: string;
-  readonly setXColumnName: StringSetter;
-  readonly yColumnName?: string;
-  readonly labelColumnName?: string;
-  readonly setLabelColumnName: StringSetter;
-  readonly setYColumnName: StringSetter;
-  readonly sizeColumnName: string;
-  readonly setSizeColumnName: StringSetter;
-  readonly colorColumnName: string;
-  readonly setColorColumnName: StringSetter;
-  readonly thetaColumnName: string;
-  readonly setThetaColumnName: StringSetter;
-  readonly colorScheme?: string;
-  readonly setColorScheme: StringSetter;
-  readonly shape: string;
-  readonly setShape: StringSetter;
-  readonly y2ColumnName: string;
-  readonly setY2ColumnName: StringSetter;
-  readonly otherColumnNames: string[];
-  readonly setOtherYColumnNames: (columnNames: string[]) => void;
-  readonly orientation: 'vertical' | 'horizontal';
-  readonly setOrientation: (orientation: 'vertical' | 'horizontal') => void;
-  readonly barVariant: 'grouped' | 'stacked' | 'stacked100';
-  readonly setBarVariant: (
-    variant: 'grouped' | 'stacked' | 'stacked100'
-  ) => void;
-  readonly lineVariant: 'simple' | 'area' | 'area100';
-  readonly setLineVariant: (variant: 'simple' | 'area' | 'area100') => void;
-  readonly grid: boolean;
-  readonly setGrid: (grid: boolean) => void;
-  readonly startFromZero: boolean;
-  readonly setStartFromZero: (startFromZero: boolean) => void;
-}
 
-const optionsForChartStyle = (type: 'bar' | 'line') => {
+const optionsForChartStyle = (type: 'bar' | 'line'): ChartStyleOption[] => {
   return type === 'line'
     ? [
         {
           key: 'simple',
+          type,
           label: 'Simple',
         },
         {
           key: 'area',
+          type,
           label: 'Area',
         },
-        { key: 'area100', label: 'Area 100%' },
+        { key: 'area100', type, label: 'Area 100%' },
       ]
     : [
-        { key: 'grouped', label: 'Grouped' },
-        { key: 'stacked', label: 'Stacked' },
-        { key: 'stacked100', label: 'Stacked 100%' },
+        { key: 'grouped', type, label: 'Grouped' },
+        { key: 'stacked', type, label: 'Stacked' },
+        { key: 'stacked100', type, label: 'Stacked 100%' },
       ];
 };
-
-const wrapperContainerStyles = css({
-  marginBottom: '20px',
-});
-
-const buttonStyles = css({
-  borderRadius: '6px',
-  border: `1px solid ${cssVar('borderSubdued')}`,
-  backgroundColor: cssVar('backgroundSubdued'),
-
-  ':hover, :focus': {
-    backgroundColor: cssVar('backgroundHeavy'),
-  },
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
-  padding: '4px',
-});
-
-const iconStyles = css({
-  width: '12px',
-});
-
-type SubMenuKey =
-  | 'source-table'
-  | 'chart-type'
-  | 'shape'
-  | 'colors'
-  | 'color-scheme'
-  | 'slice-size'
-  | 'label'
-  | 'value'
-  | 'scatterlabel'
-  | 'point-size'
-  | 'color-scheme_monochrome'
-  | 'color-scheme_multicolor'
-  | 'addvalue'
-  | 'chart-variant'
-  | 'value2';
-
-type ColorSchemeUniqueName = keyof typeof colorSchemes;
 
 const getColorSchemePrettyName = (uniqueName: ColorSchemeUniqueName) => {
   const cs = colorSchemes[uniqueName];
@@ -785,9 +681,9 @@ export const PlotParams = ({
                 key={`chart-${opts.key}-${i}`}
                 icon={<Checkbox checked={currentVariant === opts.key} />}
                 onSelect={(e) => {
-                  if (markType === 'line') {
+                  if (markType === 'line' && opts.type === 'line') {
                     setLineVariant(opts.key);
-                  } else {
+                  } else if (markType === 'bar' && opts.type === 'bar') {
                     setBarVariant(opts.key);
                   }
                   e.preventDefault();

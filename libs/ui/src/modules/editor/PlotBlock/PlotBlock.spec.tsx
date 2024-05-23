@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { ComponentProps } from 'react';
-import { MarkType } from '../PlotParams/PlotParams';
+import { MarkType } from '../PlotParams/types';
 import { PlotBlock } from './PlotBlock';
 
 let props: Record<string, string>;

@@ -8,7 +8,7 @@ import {
   markTypeNames,
   markTypes,
   scatterCharts,
-} from '../PlotParams/PlotParams';
+} from '../PlotParams/types';
 
 type CreateChartMenuProps = PropsWithChildren<{
   onAddChartViewButtonPress: (_type: typeof markTypes[number]) => void;
