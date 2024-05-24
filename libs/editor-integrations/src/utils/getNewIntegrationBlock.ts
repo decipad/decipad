@@ -6,7 +6,6 @@ import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import {
   useConnectionStore,
   useGSheetConnectionStore,
-  useNotionConnectionStore,
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
 import { getDefined } from '@decipad/utils';
@@ -85,15 +84,16 @@ export function getNewIntegration(
     }
 
     case 'notion': {
-      const notionStore = useNotionConnectionStore.getState();
-
-      defaultBlock.integrationType = {
-        type: 'notion',
-        notionUrl: notionStore.NotionDatabaseUrl!,
-        externalDataId: notionStore.ExternalDataId!,
-        externalDataName: notionStore.ExternalDataName!,
-        databaseName: notionStore.DatabaseName!,
-      };
+      // const notionStore = useNotionConnectionStore.getState();
+      //
+      // defaultBlock.integrationType = {
+      //   type: 'notion',
+      //   notionUrl: notionStore.NotionDatabaseUrl!,
+      //   externalDataId: notionStore.ExternalDataId!,
+      //   externalDataName: notionStore.ExternalDataName!,
+      //   databaseName: notionStore.DatabaseName!,
+      // };
+      throw new Error('NEEDS RE-IMPLEMENTATION');
 
       return defaultBlock;
     }

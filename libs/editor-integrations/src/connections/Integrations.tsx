@@ -100,7 +100,6 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
     // TODO, move this into useCallback
     async function run() {
       if (info.status === 'run') {
-        debugger;
         const res = await runner.import();
         console.log(res);
 

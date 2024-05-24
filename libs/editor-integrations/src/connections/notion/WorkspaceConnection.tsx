@@ -1,7 +1,6 @@
 import { FC, useState } from 'react';
 import { ConnectionProps } from '../types';
 import { Link, useNavigate } from 'react-router-dom';
-import { useNotionConnectionStore } from '@decipad/react-contexts';
 import { workspaces } from '@decipad/routing';
 import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
 import { Styles } from './styles';
@@ -10,14 +9,13 @@ import { CaretDown, CaretUp } from 'libs/ui/src/icons';
 
 export const WorkspaceNotionConnections: FC<ConnectionProps> = ({
   workspaceId,
+  setExternalData,
+  externalData,
 }) => {
   const [open, setOpen] = useState(false);
   const nav = useNavigate();
 
-  const reset = useNotionConnectionStore((s) => s.Reset);
-
   const navigateToIntegrations = () => {
-    reset();
     setTimeout(() => {
       nav(
         workspaces({})
@@ -33,11 +31,6 @@ export const WorkspaceNotionConnections: FC<ConnectionProps> = ({
       workspaceId,
     },
   });
-
-  const [externalDataName, setter] = useNotionConnectionStore((s) => [
-    s.ExternalDataName,
-    s.Set,
-  ]);
 
   const notionConnections =
     data?.getExternalDataSourcesWorkspace.filter(
@@ -71,7 +64,7 @@ export const WorkspaceNotionConnections: FC<ConnectionProps> = ({
         onChangeOpen={setOpen}
         trigger={
           <Styles.Trigger>
-            {externalDataName ?? 'Select Notion Connection...'}
+            {externalData?.name ?? 'Select Notion Connection...'}
             {open ? <CaretUp /> : <CaretDown />}
           </Styles.Trigger>
         }
@@ -87,12 +80,7 @@ export const WorkspaceNotionConnections: FC<ConnectionProps> = ({
           <MenuItem
             css={{ minWidth: '240px' }}
             key={conn.id}
-            onSelect={() =>
-              setter({
-                ExternalDataId: conn.id,
-                ExternalDataName: conn.name,
-              })
-            }
+            onSelect={() => setExternalData(conn)}
           >
             {conn.name}
           </MenuItem>

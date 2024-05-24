@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ConnectionsMenu, SecretsMenu } from '@decipad/ui';
 import type { TExecution } from '@decipad/react-contexts';
 import {
@@ -9,6 +9,7 @@ import {
 import { Connection, ResultPreview } from '../connections';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { GenericContainerRunner } from '../runners';
+import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 
 /**
  * Factory method to return different integrations based on state.
@@ -20,6 +21,10 @@ export const useIntegrationScreenFactory = (
   onRun: () => void
 ): ReactNode => {
   const { Set, ...store } = useConnectionStore();
+
+  const [externalData, setExternalData] = useState<
+    ExternalDataSourceFragmentFragment | undefined
+  >(undefined);
 
   const {
     notebook: { id: notebookId },
@@ -36,6 +41,8 @@ export const useIntegrationScreenFactory = (
             notebookId={notebookId}
             runner={runner}
             onRun={onRun}
+            externalData={externalData}
+            setExternalData={setExternalData}
           />
         );
       case 'map':
@@ -56,7 +63,21 @@ export const useIntegrationScreenFactory = (
       case 'pick-integration':
         throw new Error('should not reach here if pick integration');
     }
-  }, [Set, notebookId, onRun, runner, store, workspaceId]);
+  }, [
+    Set,
+    externalData,
+    notebookId,
+    onRun,
+    runner,
+    store.columnsToHide,
+    store.connectionType,
+    store.rawResult,
+    store.resultPreview,
+    store.stage,
+    store.timeOfLastRun,
+    store.varName,
+    workspaceId,
+  ]);
 
   return screen;
 };

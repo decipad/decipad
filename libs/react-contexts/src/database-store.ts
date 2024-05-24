@@ -146,7 +146,6 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
 
     // Reset dependent stores.
     useSQLConnectionStore.getState().reset();
-    useNotionConnectionStore.getState().Reset();
   },
 
   createIntegration: false,
@@ -182,53 +181,6 @@ export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
     set(() => NewState);
   },
 }));
-
-// ------ NOTION ------
-
-interface NotionConnectionStore {
-  NotionDatabaseUrl: string | undefined;
-  AvailableDatabases: Array<{ id: string; name: string }>;
-
-  ExternalDataId: string | undefined;
-  ExternalDataName: string | undefined;
-
-  DatabaseId: string | undefined;
-  DatabaseName: string | undefined;
-
-  lastFetchedDatabasesFor: string | undefined;
-
-  Reset: () => void;
-  Set: (NewState: Partial<NotionConnectionStore>) => void;
-}
-
-export const useNotionConnectionStore = create<NotionConnectionStore>(
-  (set) => ({
-    ExternalDataId: undefined,
-    ExternalDataName: undefined,
-
-    DatabaseId: undefined,
-    DatabaseName: undefined,
-
-    lastFetchedDatabasesFor: undefined,
-
-    NotionDatabaseUrl: undefined,
-    Reset() {
-      set(() => ({
-        NotionDatabaseUrl: undefined,
-        ExternalDataId: undefined,
-        ExternalDataName: undefined,
-        DatabaseId: undefined,
-        DatabaseName: undefined,
-      }));
-    },
-
-    AvailableDatabases: [],
-
-    Set(NewState) {
-      set(() => NewState);
-    },
-  })
-);
 
 interface GSheetConnectionStore {
   ExternalDataId: string | undefined;

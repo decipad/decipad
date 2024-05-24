@@ -1,99 +1,74 @@
 import { FC, useEffect, useState } from 'react';
 import { ConnectionProps } from '../types';
-import { useNotionConnectionStore } from '@decipad/react-contexts';
 import {
   assertInstanceOf,
   getExternalDataReqUrl,
   getExternalDataUrl,
   getNotionQueryDbLink,
 } from '../../utils';
-import { importDatabases } from '@decipad/import';
 import { LoadingIndicator, MenuItem, MenuList } from '@decipad/ui';
 import { Styles } from './styles';
 import { CaretDown, CaretUp } from 'libs/ui/src/icons';
 import { URLRunner } from '../../runners';
+import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
+import { importDatabases } from '@decipad/import';
 
-const NotionPrivateDatabasesSelector: FC<ConnectionProps> = (props) => {
+const NotionPrivateDatabasesSelector: FC<ConnectionProps> = ({
+  externalData: _externalData,
+  runner,
+  onRun,
+}) => {
+  assertInstanceOf(runner, URLRunner);
+  if (_externalData == null) {
+    throw new Error('Checked in comp above');
+  }
+
   const [open, setOpen] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
 
-  const [
-    _externalDataId,
-    databaseName,
-    availableDatabases,
-    lastFetched,
-    setter,
-    dbId,
-  ] = useNotionConnectionStore((s) => [
-    s.ExternalDataId,
-    s.DatabaseName,
-    s.AvailableDatabases,
-    s.lastFetchedDatabasesFor,
-    s.Set,
-    s.DatabaseId,
-  ]);
+  const [databases, setDatabases] = useState<
+    Array<{ id: string; name: string }>
+  >([]);
 
-  if (_externalDataId == null) {
-    throw new Error('Should be checked in parent component');
-  }
+  const [selectedDatabase, setSelectedDatabase] = useState<
+    { id: string; name: string } | undefined
+  >(undefined);
 
-  const externalDataId = _externalDataId;
-
-  useEffect(() => {
-    if (dbId == null) return;
-
-    assertInstanceOf(props.runner, URLRunner);
-
-    props.runner.setUrl(
-      getExternalDataUrl(externalDataId, {
-        url: encodeURI(getNotionQueryDbLink(dbId)),
-        method: 'POST',
-      })
-    );
-  }, [dbId, externalDataId, props.runner]);
+  const externalData = _externalData as ExternalDataSourceFragmentFragment;
 
   useEffect(() => {
     async function getDatabases() {
       setIsFetching(true);
 
       const notionDatabaseResponse = await fetch(
-        getExternalDataReqUrl(externalDataId, 'getAllDatabases')
+        getExternalDataReqUrl(externalData.id, 'getAllDatabases')
       );
 
       const notionDatabases = await notionDatabaseResponse.json();
-      setter({
-        AvailableDatabases: importDatabases(notionDatabases),
-        lastFetchedDatabasesFor: externalDataId,
-      });
-
+      setDatabases(importDatabases(notionDatabases));
       setIsFetching(false);
     }
 
-    const hasFetchedForExternalData =
-      lastFetched != null && lastFetched === externalDataId;
-
-    if (!isFetching && !hasFetchedForExternalData) {
-      getDatabases();
-    }
-  }, [setter, externalDataId, lastFetched, isFetching]);
+    getDatabases();
+  }, [externalData.id]);
 
   const getTriggerChildren = () => {
     if (isFetching) {
       return <LoadingIndicator />;
     }
 
-    if (databaseName == null) {
+    if (selectedDatabase == null) {
       return 'Select Database';
     }
 
-    if (databaseName != null && databaseName.length === 0) {
+    if (selectedDatabase.name.length === 0) {
       return 'Unnamed Database';
     }
 
-    return databaseName;
+    return selectedDatabase.name;
   };
 
-  if (availableDatabases.length === 0 && !isFetching) {
+  if (databases.length === 0 && !isFetching) {
     return <p>No databases found.</p>;
   }
 
@@ -114,30 +89,21 @@ const NotionPrivateDatabasesSelector: FC<ConnectionProps> = (props) => {
         </Styles.Trigger>
       }
     >
-      {availableDatabases.map((db) => (
+      {databases.map((db) => (
         <MenuItem
           key={db.id}
           css={{ minWidth: '240px' }}
           onSelect={() => {
-            setter({
-              DatabaseId: db.id,
-              DatabaseName: db.name,
-              NotionDatabaseUrl: getExternalDataUrl(externalDataId, {
-                url: encodeURI(getNotionQueryDbLink(db.id)),
-                method: 'POST',
-              }),
-            });
+            setSelectedDatabase(db);
 
-            assertInstanceOf(props.runner, URLRunner);
-
-            props.runner.setUrl(
-              getExternalDataUrl(externalDataId, {
+            runner.setUrl(
+              getExternalDataUrl(externalData.id, {
                 url: encodeURI(getNotionQueryDbLink(db.id)),
                 method: 'POST',
               })
             );
 
-            props.onRun();
+            onRun();
           }}
         >
           {db.name.length > 0 ? db.name : 'Unnamed Database'}
@@ -148,9 +114,7 @@ const NotionPrivateDatabasesSelector: FC<ConnectionProps> = (props) => {
 };
 
 export const NotionPrivateDatabases: FC<ConnectionProps> = (props) => {
-  const externalDataId = useNotionConnectionStore((s) => s.ExternalDataId);
-
-  if (externalDataId == null) {
+  if (props.externalData == null) {
     return null;
   }
 

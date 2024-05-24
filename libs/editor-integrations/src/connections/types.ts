@@ -1,5 +1,6 @@
 import type { ImportElementSource } from '@decipad/editor-types';
 import { GenericContainerRunner } from '../runners';
+import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 
 export interface ConnectionProps {
   workspaceId: string;
@@ -9,4 +10,7 @@ export interface ConnectionProps {
 
   runner: GenericContainerRunner;
   onRun: () => void;
+
+  setExternalData: (_: ExternalDataSourceFragmentFragment | undefined) => void;
+  externalData: ExternalDataSourceFragmentFragment | undefined;
 }
