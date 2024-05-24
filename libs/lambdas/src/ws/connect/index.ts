@@ -4,6 +4,7 @@ import {
 } from '@decipad/services/authentication';
 import { onConnect as onSyncConnect } from '@decipad/sync-connection-lambdas';
 import { onConnect as onChatAgentConnect } from '@decipad/backend-notebook-assistant';
+import { onConnect as onSyncScenariosConnect } from '@decipad/backend-notebook-scenarios';
 import { getDefined } from '@decipad/utils';
 import { trace } from '@decipad/backend-trace';
 import Boom, { boomify, notAcceptable } from '@hapi/boom';
@@ -19,6 +20,7 @@ const notebooks = resource('notebook');
 
 const handle: APIGatewayProxyHandlerV2 = async (event: TWSRequestEvent) => {
   try {
+    console.log('WS EVENT', event);
     const authResult = (await authenticate(event)).filter(isValidAuthResult);
 
     const connId = getDefined(event.requestContext.connectionId);
@@ -41,6 +43,14 @@ const handle: APIGatewayProxyHandlerV2 = async (event: TWSRequestEvent) => {
     } else if (qs.protocol?.startsWith('agent-chat')) {
       console.debug('is agent chat');
       await onChatAgentConnect({
+        connId,
+        resources,
+        auth: authResult,
+        protocol: qs.protocol,
+      });
+    } else if (qs.protocol?.startsWith('sync-scenarios')) {
+      console.log('syncing scenarios');
+      onSyncScenariosConnect({
         connId,
         resources,
         auth: authResult,

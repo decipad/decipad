@@ -1,0 +1,50 @@
+{
+  "name": "backend-notebook-scenarios",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/backend-notebook-scenarios/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/backend-notebook-scenarios/src/**/*.ts",
+          "libs/backend-notebook-scenarios/src/**/*.tsx"
+        ],
+        "maxWarnings": 0
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "yarn tsc -b libs/backend-notebook-scenarios"
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/libs/backend-notebook-assistant"],
+      "options": {
+        "jestConfig": "libs/backend-notebook-assistant/jest.config.js",
+        "bail": true
+      }
+    },
+    "test:local": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/libs/backend-notebook-assistant"],
+      "options": {
+        "jestConfig": "libs/backend-notebook-scenarios/jest.config.js",
+        "bail": true,
+        "testMatch": ["**/*.spec.disabled.ts"],
+        "testPathPattern": ["libs/backend-notebook-scenarios/src/tests"]
+      }
+    },
+    "depcheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "../../node_modules/.bin/madge --circular src",
+        "cwd": "libs/backend-notebook-scenarios"
+      }
+    }
+  },
+  "tags": []
+}

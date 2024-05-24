@@ -1,16 +1,14 @@
-import { ScenariosArray, useAnnotations } from '@decipad/react-contexts';
-import { useEffect, useMemo, useRef } from 'react';
+import { useAnnotations } from '@decipad/react-contexts';
+import { useEffect, useMemo } from 'react';
 import * as Styled from './styles';
 import { ThumbnailChat } from 'libs/ui/src/icons/thumbnail-icons';
 import { DragHandle } from 'libs/ui/src/icons';
 import {
   GetNotebookAnnotationsQuery,
-  useDeleteScenarioMutation,
   useGetNotebookAnnotationsQuery,
 } from '@decipad/graphql-client';
 import { useActiveElement } from '@decipad/react-utils';
-import { Button, cssVarHex, useScenarioNavigate } from '@decipad/ui';
-import { useCreateScenarioMutation } from '@decipad/graphql-client';
+import { ScenarioPicker } from '../Scenarios/Scenarios';
 
 type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -20,109 +18,6 @@ type Annotation = NonNullable<AnnotationArray[number]>;
 
 type AnnotationsProps = {
   notebookId: string;
-};
-
-const ScenarioPicker = ({
-  padId,
-  scenarios,
-}: {
-  padId: string;
-  scenarios: ScenariosArray;
-}) => {
-  const [activeScenario, setActiveScenario] = useScenarioNavigate();
-  const prevScenario = useRef(activeScenario);
-  const [newScenario, createScenario] = useCreateScenarioMutation();
-  const [deleted, deleteScenario] = useDeleteScenarioMutation();
-
-  useEffect(() => {
-    setActiveScenario(undefined);
-  }, [deleted]);
-
-  useEffect(() => {
-    const newScenarioId = newScenario.data?.createScenario?.id;
-    if (!newScenarioId) {
-      return;
-    }
-    if (activeScenario === newScenarioId) {
-      return;
-    }
-    prevScenario.current = newScenarioId;
-
-    setActiveScenario(newScenarioId);
-  }, [newScenario]);
-
-  return (
-    <div
-      css={{
-        position: 'absolute',
-        background: cssVarHex('backgroundHeavy'),
-        zIndex: 1000,
-        padding: 20,
-        borderRadius: 5,
-        width: '100%',
-        table: {
-          width: '100%',
-        },
-        input: {
-          background: 'none',
-        },
-      }}
-    >
-      <div
-        css={{
-          display: 'flex',
-          columnGap: '8px',
-          alignItems: 'stretch',
-          marginBottom: 8,
-        }}
-      >
-        <h2 css={{ display: 'flex', alignItems: 'center' }}>Scenario</h2>
-        <select
-          value={activeScenario || 'none'}
-          onChange={(e) => {
-            setActiveScenario(
-              e.target.value === 'none' ? undefined : e.target.value
-            );
-          }}
-        >
-          <option value="none">Select a scenario</option>
-          {scenarios.map((scenario) => {
-            if (!scenario) {
-              return null;
-            }
-            return (
-              <option key={scenario.id} value={scenario.id}>
-                {scenario.name || 'Unnamed scenario'}
-              </option>
-            );
-          })}
-        </select>
-
-        {activeScenario && (
-          <Button
-            onClick={() => {
-              deleteScenario({ scenarioId: activeScenario });
-            }}
-            type="primary"
-          >
-            Delete
-          </Button>
-        )}
-      </div>
-
-      <Button
-        onClick={() => {
-          createScenario({
-            name: 'New Scenario',
-            padId,
-          });
-        }}
-        type="primary"
-      >
-        New Scenario
-      </Button>
-    </div>
-  );
 };
 
 export const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {

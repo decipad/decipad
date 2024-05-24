@@ -29,6 +29,7 @@ const maybeFetchWsAddress = async (notebookId: string): Promise<string> =>
 
 export const connect = async (notebookId: string): Promise<WebSocket> => {
   const serverUrl = await maybeFetchWsAddress(notebookId);
+  const token = await fetchToken();
 
-  return new WebSocket(serverUrl, await fetchToken());
+  return new WebSocket(serverUrl, token);
 };

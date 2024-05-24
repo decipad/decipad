@@ -1,7 +1,8 @@
 import { onDisconnect as onSyncDisconnect } from '@decipad/sync-connection-lambdas';
 import { onDisconnect as onChatAgentDisconnect } from '@decipad/backend-notebook-assistant';
+import { onDisconnect as onScenariosDisconnect } from '@decipad/backend-notebook-scenarios';
 import { trace } from '@decipad/backend-trace';
-import EventEmitter from 'events';
+import EventEmitter, { on } from 'events';
 import { getDefined } from '@decipad/utils';
 import type {
   ConnectionRecord,
@@ -26,11 +27,20 @@ export const handler = trace<TWSRequestContext, TWSRequestEvent>(
     if (typeof conn.protocol === 'number') {
       // sync protocol
       await onSyncDisconnect(conn as ConnectionRecord & { protocol: number });
-    } else {
+    } else if (
+      typeof conn.protocol === 'string' &&
+      conn.protocol.startsWith('agent-chat')
+    ) {
       // chat protocol
       await onChatAgentDisconnect(
         conn as ConnectionRecord & { protocol: string }
       );
+    } else if (
+      typeof conn.protocol === 'string' &&
+      conn.protocol.startsWith('sync-scenarios')
+    ) {
+      // sync scenarios protocol
+      onScenariosDisconnect(conn as ConnectionRecord & { protocol: string });
     }
     return { statusCode: 200 };
   }

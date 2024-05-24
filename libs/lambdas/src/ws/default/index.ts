@@ -1,6 +1,7 @@
 import Boom, { boomify } from '@hapi/boom';
 import { onMessage as onSyncMessage } from '@decipad/sync-connection-lambdas';
 import { onMessage as onChatAgentMessage } from '@decipad/backend-notebook-assistant';
+import { onMessage as onSyncScenariosMessage } from '@decipad/backend-notebook-scenarios';
 import tables from '@decipad/tables';
 import { captureException, trace } from '@decipad/backend-trace';
 import EventEmitter from 'events';
@@ -26,8 +27,21 @@ export const handler = trace<TWSRequestContext>(
     try {
       if (typeof conn.protocol === 'number') {
         return await onSyncMessage(conn, getBody(event.body));
+      } else if (
+        typeof conn.protocol === 'string' &&
+        conn.protocol.startsWith('agent-chat')
+      ) {
+        return await onChatAgentMessage(
+          conn,
+          event.body,
+          event.isBase64Encoded
+        );
+      } else if (
+        typeof conn.protocol === 'string' &&
+        conn.protocol.startsWith('sync-scenarios')
+      ) {
+        return onSyncScenariosMessage(conn, event.body);
       }
-      return await onChatAgentMessage(conn, event.body, event.isBase64Encoded);
     } catch (err) {
       console.error(err);
       if (err instanceof Error) {
