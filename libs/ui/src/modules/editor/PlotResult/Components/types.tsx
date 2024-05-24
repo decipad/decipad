@@ -1,5 +1,5 @@
 import { SerializedStyles } from '@emotion/react';
-import { ComponentProps } from 'react';
+import React, { ComponentProps } from 'react';
 import { Tooltip } from 'recharts';
 
 export type RechartTooltipProps = ComponentProps<typeof Tooltip>;
@@ -19,7 +19,11 @@ export type CustomToolTripProps = RechartTooltipProps &
         readonly labelColumnName?: string;
       }
     | {
-        readonly type: 'Pie' | 'Line' | 'Area' | 'Default';
+        readonly type: 'Pie';
+        readonly total: number;
+      }
+    | {
+        readonly type: 'Line' | 'Area' | 'Default';
       }
   );
 
@@ -28,7 +32,8 @@ export type CustomToolTripPropsWithPayload = CustomToolTripProps & {
 };
 
 export type TooltipAtomProps = {
-  iconStyle: SerializedStyles;
-  name: string | number;
-  value: number | string;
+  readonly iconStyle: SerializedStyles;
+  readonly name: string | number;
+  readonly value: number | string;
+  readonly context?: React.ReactNode;
 };

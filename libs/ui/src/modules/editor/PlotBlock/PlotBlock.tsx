@@ -17,9 +17,7 @@ const ChartWarning = ({ noAxis }: { noAxis?: boolean }) => {
   return (
     <div css={emptyChartStyles}>
       <span>
-        {noAxis
-          ? 'Add more columns and data to the source table'
-          : 'Configure this chart'}
+        {noAxis ? 'Waiting for data to be ready' : 'Configure this chart'}
       </span>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
+import { useMemo } from 'react';
 import {
   Cell,
   Pie,
@@ -8,13 +9,23 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from 'recharts';
-import { CustomTooltip, Legend } from '../Components';
+import {
+  CustomTooltip,
+  PieLegend,
+  type CustomToolTripProps,
+} from '../Components';
 import { chartHeight } from '../helpers';
 import { ChartProps } from './types';
 
-const renderLegend = (value: string) => {
-  return <Legend value={value} />;
+const renderLegend = (opts) => {
+  console.log(opts);
+  return <PieLegend {...opts} />;
 };
+
+const renderTooltipWithData =
+  (total: number) => (opts: Partial<CustomToolTripProps>) => {
+    return <CustomTooltip type={'Pie'} {...opts} total={total} />;
+  };
 
 export const PieChart = ({
   table,
@@ -24,13 +35,17 @@ export const PieChart = ({
 }: ChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const scheme = colorSchemes[colorScheme];
+  const total = useMemo(() => {
+    return table.reduce((acc, item) => acc + item[yColumnName], 0);
+  }, [table, yColumnName]);
+  const renderTooltip = renderTooltipWithData(total);
   const colors = isDarkTheme
     ? scheme?.dark_mode_colors
     : scheme?.light_mode_colors;
   return (
     <ResponsiveContainer width={'100%'} height={chartHeight}>
       <RePieChart>
-        <Tooltip content={<CustomTooltip type="Pie" />} />
+        <Tooltip content={renderTooltip} />
         <Pie
           legendType="circle"
           data={table}
@@ -54,7 +69,7 @@ export const PieChart = ({
           wrapperStyle={{ left: 50 }}
           align="left"
           iconSize={10}
-          formatter={renderLegend}
+          content={renderLegend}
         />
       </RePieChart>
     </ResponsiveContainer>

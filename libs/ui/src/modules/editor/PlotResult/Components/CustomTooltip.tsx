@@ -6,8 +6,10 @@ import { formatNumbersForCharts } from '../helpers';
 import {
   chartToolTipStyle,
   circleStyle,
+  contextStyle,
   nameStyle,
   nameValueContainerStyle,
+  quarterCircleStyle,
   seriesContainerStyle,
   seriesLabelStyle,
   valueStyle,
@@ -20,7 +22,12 @@ import {
   TooltipAtomProps,
 } from './types';
 
-const TooltipAtom: FC<TooltipAtomProps> = ({ iconStyle, name, value }) => {
+const TooltipAtom: FC<TooltipAtomProps> = ({
+  iconStyle,
+  name,
+  value,
+  context,
+}) => {
   return (
     <div css={seriesContainerStyle}>
       <div css={seriesLabelStyle}>
@@ -28,9 +35,10 @@ const TooltipAtom: FC<TooltipAtomProps> = ({ iconStyle, name, value }) => {
           <span css={iconStyle} />
           <span css={nameStyle}>{name}</span>
         </div>
-        <span css={valueStyle}>
+        <div css={valueStyle}>
           {typeof value === 'number' ? formatNumbersForCharts(value) : value}
-        </span>
+        </div>
+        {context && <div css={contextStyle}>{context}</div>}
       </div>
     </div>
   );
@@ -79,13 +87,13 @@ const ScatterTooltip: FC<ScatterTooltipProps> = ({ customColor, payload }) => {
   );
 };
 
-const PieTooltip: FC<CustomToolTripPropsWithPayload> = ({ payload }) => {
+const PieTooltip: FC<CustomToolTripPropsWithPayload> = ({ total, payload }) => {
   return (
     <>
       {payload.map((entry, index) => {
-        const { value, name, color } = entry;
+        const { value, name, payload: payloadNest } = entry;
 
-        const iconStyle = circleStyle(color ?? '#CCC');
+        const iconStyle = quarterCircleStyle(payloadNest.fill ?? '#CCC');
         if (name && value)
           return (
             <TooltipAtom
@@ -93,6 +101,17 @@ const PieTooltip: FC<CustomToolTripPropsWithPayload> = ({ payload }) => {
               name={name}
               value={Array.isArray(value) ? value.join(',') : value}
               iconStyle={iconStyle}
+              context={
+                typeof value !== 'number' ? null : (
+                  <p>
+                    {new Intl.NumberFormat('en-US', {
+                      style: 'percent',
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    }).format(value / total)}
+                  </p>
+                )
+              }
             />
           );
         return null;
@@ -128,6 +147,15 @@ const DefaultTooltip: FC<CustomToolTripPropsWithPayload> = ({ payload }) => {
   );
 };
 
+const TooltipLabel = ({ label }: { label: string }) => {
+  return (
+    <>
+      <MenuSeparator />
+      <div css={p24Medium}>{label}</div>
+    </>
+  );
+};
+
 const ScatterLabel: FC<ScatterTooltipProps> = ({
   payload,
   labelColumnName,
@@ -136,14 +164,7 @@ const ScatterLabel: FC<ScatterTooltipProps> = ({
     return;
   }
   const cuteLabel = payload[0]?.payload?.[labelColumnName];
-  return (
-    cuteLabel && (
-      <>
-        <MenuSeparator />
-        <div css={p24Medium}>{cuteLabel}</div>
-      </>
-    )
-  );
+  return cuteLabel && <TooltipLabel label={cuteLabel} />;
 };
 
 export const CustomTooltip = (props: Partial<CustomToolTripProps>) => {
@@ -151,7 +172,6 @@ export const CustomTooltip = (props: Partial<CustomToolTripProps>) => {
   if (!active || !payload || !payload.length) {
     return null;
   }
-
   return (
     <div css={chartToolTipStyle}>
       {type === 'Scatter' ? (
@@ -166,14 +186,14 @@ export const CustomTooltip = (props: Partial<CustomToolTripProps>) => {
           />
         </>
       ) : type === 'Pie' ? (
-        <PieTooltip type={'Pie'} payload={payload} />
-      ) : (
-        <DefaultTooltip type={'Default'} payload={payload} />
-      )}
-      {label && type !== 'Scatter' && (
         <>
-          <MenuSeparator />
-          <div css={p24Medium}>{label}</div>
+          <PieTooltip type="Pie" {...props} />
+          {label && <TooltipLabel label={label} />}
+        </>
+      ) : (
+        <>
+          <DefaultTooltip type={'Default'} payload={payload} />
+          {label && <TooltipLabel label={label} />}
         </>
       )}
     </div>

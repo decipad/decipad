@@ -2,8 +2,8 @@ import { css } from '@emotion/react';
 import {
   cssVar,
   grey500,
-  p14Bold,
   p14Regular,
+  p24Medium,
   transparency,
 } from 'libs/ui/src/primitives';
 
@@ -24,20 +24,26 @@ export const seriesContainerStyle = css`
 
 export const seriesLabelStyle = css(p14Regular, {
   display: 'flex',
-  justifyContent: 'space-between',
+  flexFlow: 'column',
+  minWidth: '200px',
+  padding: '5px 10px 2px 10px',
+  gap: '5px',
 });
 
 export const nameValueContainerStyle = css`
   display: flex;
-  align-items: left;
   flex-grow: 1;
-  margin-left: 8px;
 `;
 
-export const nameStyle = css`
-  margin-left: 8px;
-  flex-grow: 1;
-`;
+export const nameStyle = css({
+  color: cssVar('textDefault'),
+  marginLeft: 8,
+  flexGrow: 1,
+});
+
+export const contextStyle = css({
+  color: cssVar('textSubdued'),
+});
 
 export const circleStyle = (color: string) => css`
   align-self: center;
@@ -47,4 +53,21 @@ export const circleStyle = (color: string) => css`
   border-radius: 50%;
 `;
 
-export const valueStyle = [p14Bold, { marginLeft: 50 }];
+export const quarterCircleStyle = (color: string, size: number = 10) => css`
+  align-self: center;
+  width: ${size}px;
+  height: ${size}px;
+  background-color: ${color};
+  border-top-left-radius: 0;
+  border-top-right-radius: ${size}px;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+`;
+
+export const valueStyle = [p24Medium, { color: cssVar('textHeavy') }];
+
+export const legendStyles = {
+  display: 'flex',
+  justifyContent: 'left',
+  gap: 10,
+};
