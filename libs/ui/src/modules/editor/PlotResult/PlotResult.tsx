@@ -93,9 +93,6 @@ export const PlotResult = ({
 
       break;
     case 'point':
-    case 'circle':
-    case 'tick':
-    case 'square':
       chart = (
         <ScatterChart
           table={data.table}
@@ -106,7 +103,6 @@ export const PlotResult = ({
           grid={grid}
           startFromZero={startFromZero}
           labelColumnName={labelColumnName}
-          markType={markType}
           sizeColumnName={sizeColumnName}
         />
       );

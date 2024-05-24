@@ -25,8 +25,17 @@ const renderLegend = (value: string) => {
   return <Legend value={value} />;
 };
 
-const RoundedRectangle = (props) => {
-  const { fill, x, y, width, height, stroke } = props;
+interface RoundedRectangleProps {
+  readonly fill: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly stroke?: string;
+}
+
+const RoundedRectangle = (props: Partial<RoundedRectangleProps>) => {
+  const { fill, x, y, width, height } = props;
   return (
     <rect
       x={x}

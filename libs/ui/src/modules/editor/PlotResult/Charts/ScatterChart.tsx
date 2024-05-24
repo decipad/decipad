@@ -18,20 +18,8 @@ import {
   formatNumbersForCharts,
   tooltipLineColor,
 } from '../helpers';
-import { ChartProps, MarkType } from './types';
 import { chartAxisFontStyles } from './styles';
-
-export const symbolForMarkType = (markType?: MarkType) => {
-  switch (markType) {
-    case 'point':
-      return 'cross';
-    case 'square':
-      return 'square';
-    case 'tick':
-      return 'wye';
-  }
-  return 'circle';
-};
+import { ChartProps } from './types';
 
 export const ScatterChart = ({
   table,
@@ -43,7 +31,6 @@ export const ScatterChart = ({
   startFromZero,
   labelColumnName,
   sizeColumnName,
-  markType,
 }: ChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const scheme = colorSchemes[colorScheme];
@@ -51,7 +38,6 @@ export const ScatterChart = ({
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
   const dotColor = colors[0].hex;
-  const symbol = symbolForMarkType(markType);
   return (
     <ResponsiveContainer width={'100%'} height={chartHeight}>
       <ReScatterChart margin={defaultChartMargins} layout={orientation}>
@@ -143,8 +129,8 @@ export const ScatterChart = ({
           name={`scatter`}
           data={table}
           fill={dotColor}
-          shape={symbol}
-          legendType={symbol}
+          shape={'circle'}
+          legendType={'circle'}
         />
       </ReScatterChart>
     </ResponsiveContainer>

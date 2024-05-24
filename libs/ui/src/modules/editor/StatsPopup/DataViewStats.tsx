@@ -17,7 +17,7 @@ export const DataViewStats: FC<StatsGraphProps> = ({ stats }) => {
   );
   return (
     <div>
-      <PlotResult repeatedColumns={columns} data={data} />
+      <PlotResult repeatedColumns={columns} data={{ table: [data] }} />
     </div>
   );
 };

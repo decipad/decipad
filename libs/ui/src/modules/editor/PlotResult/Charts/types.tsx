@@ -6,7 +6,6 @@ export interface ChartProps {
   readonly yColumnName?: string;
   readonly labelColumnName?: string;
   readonly sizeColumnName?: string;
-  readonly markType: MarkType;
   readonly colorScheme: ChartColorSchemeKeys;
   readonly orientation?: 'horizontal' | 'vertical';
   readonly barVariant?: 'grouped' | 'stacked' | 'stacked100';
@@ -16,12 +15,3 @@ export interface ChartProps {
   readonly startFromZero?: boolean;
   readonly grid?: boolean;
 }
-
-export type MarkType =
-  | 'circle'
-  | 'square'
-  | 'tick'
-  | 'point'
-  | 'circle'
-  | 'tick'
-  | 'square';

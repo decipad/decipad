@@ -132,6 +132,9 @@ const ScatterLabel: FC<ScatterTooltipProps> = ({
   payload,
   labelColumnName,
 }) => {
+  if (!labelColumnName) {
+    return;
+  }
   const cuteLabel = payload[0]?.payload?.[labelColumnName];
   return (
     cuteLabel && (
@@ -143,7 +146,7 @@ const ScatterLabel: FC<ScatterTooltipProps> = ({
   );
 };
 
-export const CustomTooltip = (props: CustomToolTripProps) => {
+export const CustomTooltip = (props: Partial<CustomToolTripProps>) => {
   const { active, payload, label, type } = props;
   if (!active || !payload || !payload.length) {
     return null;
@@ -163,9 +166,9 @@ export const CustomTooltip = (props: CustomToolTripProps) => {
           />
         </>
       ) : type === 'Pie' ? (
-        <PieTooltip payload={payload} />
+        <PieTooltip type={'Pie'} payload={payload} />
       ) : (
-        <DefaultTooltip payload={payload} />
+        <DefaultTooltip type={'Default'} payload={payload} />
       )}
       {label && type !== 'Scatter' && (
         <>

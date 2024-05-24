@@ -8,7 +8,6 @@ import {
   LineChart,
   List,
   Settings,
-  Shapes,
   TableSmall,
 } from '../../../icons';
 import {
@@ -142,8 +141,6 @@ export const PlotParams = ({
   setThetaColumnName,
   colorScheme,
   setColorScheme,
-  shape,
-  setShape,
   y2ColumnName,
   setY2ColumnName,
   setOtherYColumnNames,
@@ -683,73 +680,37 @@ export const PlotParams = ({
 
             <Divider />
             {scatterCharts.includes(markType) && (
-              <>
-                <MenuList
-                  key="shape"
-                  open={open === 'shape'}
-                  onChangeOpen={onChangeOpen('shape')}
-                  itemTrigger={
-                    <TriggerMenuItem icon={<Shapes />} selectedPreview={shape}>
-                      Shape
-                    </TriggerMenuItem>
-                  }
-                >
-                  {scatterCharts.map((s) => {
-                    return (
-                      <MenuItem
-                        key={s}
-                        selected={shape === s}
-                        onSelect={() => {
-                          setShape(s);
-                        }}
-                      >
-                        <div css={{ minWidth: '160px' }}>
-                          {s === 'point'
-                            ? 'Cross'
-                            : s === 'circle'
-                            ? 'Circle'
-                            : s === 'square'
-                            ? 'Square'
-                            : s === 'tick'
-                            ? 'Wye'
-                            : 'error'}
-                        </div>
-                      </MenuItem>
-                    );
-                  })}
-                </MenuList>
-                <MenuList
-                  key="point-size"
-                  open={open === 'point-size'}
-                  onChangeOpen={onChangeOpen('point-size')}
-                  itemTrigger={
-                    <TriggerMenuItem
-                      icon={<List />}
-                      selectedPreview={sizeColumnName}
-                    >
-                      Point size
-                    </TriggerMenuItem>
-                  }
-                >
-                  <MenuItem key="" onSelect={() => setSizeColumnName('')}>
-                    <div
-                      css={{
-                        minWidth: '160px',
-                      }}
-                    >
-                      None
-                    </div>
+              <MenuList
+                key="point-size"
+                open={open === 'point-size'}
+                onChangeOpen={onChangeOpen('point-size')}
+                itemTrigger={
+                  <TriggerMenuItem
+                    icon={<List />}
+                    selectedPreview={sizeColumnName}
+                  >
+                    Point size
+                  </TriggerMenuItem>
+                }
+              >
+                <MenuItem key="" onSelect={() => setSizeColumnName('')}>
+                  <div
+                    css={{
+                      minWidth: '160px',
+                    }}
+                  >
+                    None
+                  </div>
+                </MenuItem>
+                {columnNameOptions.map((columnNameOption) => (
+                  <MenuItem
+                    key={columnNameOption}
+                    onSelect={() => setSizeColumnName(columnNameOption)}
+                  >
+                    <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
                   </MenuItem>
-                  {columnNameOptions.map((columnNameOption) => (
-                    <MenuItem
-                      key={columnNameOption}
-                      onSelect={() => setSizeColumnName(columnNameOption)}
-                    >
-                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                    </MenuItem>
-                  ))}
-                </MenuList>
-              </>
+                ))}
+              </MenuList>
             )}
             {(markType === 'line' || markType === 'bar') && (
               <MenuList

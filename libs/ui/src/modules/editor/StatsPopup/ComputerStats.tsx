@@ -40,18 +40,18 @@ export const ComputerStats: FC<StatsGraphProps> = ({
       <h3>Request to results:</h3>
       <PlotResult
         repeatedColumns={computerRequestStatColumns}
-        data={computerRequestData}
+        data={{ table: [computerRequestData] }}
       />
       <PlotResult
         repeatedColumns={computerRequestStatColumns}
-        data={computerRequestData}
+        data={{ table: [computerRequestData] }}
       />
 
       <h3>Expression results:</h3>
 
       <PlotResult
         repeatedColumns={['expressionResultElapsedTimeMs']}
-        data={computerExpressionResultData}
+        data={{ table: [computerExpressionResultData] }}
       />
     </div>
   );

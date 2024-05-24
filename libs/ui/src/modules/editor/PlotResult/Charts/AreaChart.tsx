@@ -18,8 +18,8 @@ import {
   formatNumbersForCharts,
   tooltipLineColor,
 } from '../helpers';
-import { ChartProps } from './types';
 import { chartAxisFontStyles } from './styles';
+import { ChartProps } from './types';
 
 const renderLegend = (value: string) => {
   return <Legend value={value} />;
@@ -95,7 +95,7 @@ export const AreaChart = ({
           />
         )}
         <Tooltip
-          content={<CustomTooltip />}
+          content={<CustomTooltip type="Area" />}
           cursor={{
             stroke: tooltipLineColor(isDarkTheme),
             strokeWidth: 1,
