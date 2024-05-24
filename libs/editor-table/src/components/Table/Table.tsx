@@ -79,8 +79,6 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
       element={element}
       blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
       {...attributes}
-      suppressContentEditableWarning
-      id={blockId}
       dependencyId={blockId}
       key={blockId}
       isDownloadable

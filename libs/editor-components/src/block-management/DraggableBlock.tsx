@@ -92,36 +92,6 @@ type DraggableBlockProps = {
   readonly element: MyElement;
   readonly children: ReactNode;
   readonly dependencyId?: string | string[]; // block id
-  // LOOKIE HERE
-  readonly [key: string]: unknown;
-  //
-  //                          ,---.
-  //                          /    |
-  //                         /     |
-  // You shall not pass!    /      | THIS CANNOT PASS CODE REVIEW
-  //                       /       |
-  //                       \       ___,'        |
-  //                       <  -'          :
-  //                       `-.__..--'``-,_\_
-  //                       |o/ <o>` :,.)_`>
-  //                       :/ `     ||/)
-  //                       (_.).__,-` |\
-  //                       /( `.``   `| :
-  //                       \'`-.)  `  ; ;
-  //                       | `       /-<
-  //                       |     `  /   `.
-  //                       ,-_-..____     /|  `    :__..-'\
-  //                       /,'-.__\\  ``-./ :`      ;       \
-  //                       `\ `\  `\\  \ :  (   `  /  ,   `. \
-  //                       \` \   \\   |  | `   :  :     .\ \
-  //                       \ `\_  ))  :  ;     |  |      ): :
-  //                       (`-.-'\ ||  |\ \   ` ;  ;       | |
-  //                       \-_   `;;._   ( `  /  /_       | |
-  //                       `-.-.// ,'`-._\__/_,'         ; |
-  //                       \:: :     /     `     ,   /  |
-  //                       || |    (        ,' /   /   |
-  //                       ||                ,'   /    |
-  //
   readonly onceDeleted?: () => void;
   readonly hasPreviousSibling?: boolean; // used for code line blocks
   readonly onDownloadChart?: () => void;
@@ -135,6 +105,9 @@ type DraggableBlockProps = {
   | 'isCentered'
   | 'isDownloadable'
   | 'onDownload'
+  | 'aiPanel'
+  | 'draggableCss'
+  | 'needsUpgrade'
 > &
   Pick<UseDndNodeOptions, 'accept' | 'getAxis' | 'onDrop'>;
 
@@ -376,7 +349,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           contentEditable={
             !readOnly || alwaysWritableElementTypes.includes(element.type)
           }
-          suppressContentEditableWarning
           annotationsHovered={blockHighlighted}
         >
           <BlockCommentButton

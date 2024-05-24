@@ -1,11 +1,11 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { type SerializedType } from '@decipad/remote-computer';
 import {
   DraggableBlock,
   useDragAndDropGetAxis,
   useDragAndDropOnDrop,
   useTextTypeInference,
 } from '@decipad/editor-components';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import type {
   PlateComponent,
   VariableDropdownElement,
@@ -21,11 +21,11 @@ import {
   isDragAndDropHorizontal,
   mutateText,
 } from '@decipad/editor-utils';
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   useEditorStylesContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
+import { type SerializedType } from '@decipad/remote-computer';
 import { VariableEditor } from '@decipad/ui';
 import { findNodePath, getNodeString } from '@udecode/plate-common';
 import type { AvailableSwatchColor } from 'libs/ui/src/utils';
@@ -156,9 +156,6 @@ export const VariableDef: PlateComponent = ({
       }
       getAxis={getAxis}
       onDrop={onDrop}
-      contentEditable={true}
-      suppressContentEditableWarning
-      id={element.id}
       dependencyId={element.id}
       {...turnIntoProps}
       {...attributes}

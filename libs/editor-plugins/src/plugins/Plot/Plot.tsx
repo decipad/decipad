@@ -68,7 +68,6 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
     <DraggableBlock
       element={element}
       blockKind="plot"
-      contentEditable={false}
       accept={isHorizontal ? COLUMN_KINDS : undefined}
       getAxis={getAxis}
       onDrop={onDrop}
