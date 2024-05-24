@@ -221,20 +221,25 @@ export async function pushResultToComputer(
         'table' | 'materialized-table'
       >;
 
-      const externalDatas = [] as [string, Result.Result][];
-      const programBlocks: ProgramBlock[] = [
-        // Table = {}
-        {
-          type: 'identified-block',
-          id: blockId,
-          block: {
-            id: blockId,
-            type: 'block',
-            args: [astNode('table', astNode('tabledef', variableName))],
-          },
-          definesVariable: variableName,
-        },
-      ];
+      const externalDatas: Map<string, Result.Result> = new Map();
+      const programBlocks: Map<string, ProgramBlock[]> = new Map([
+        [
+          blockId,
+          // Table = {}
+          [
+            {
+              type: 'identified-block',
+              id: blockId,
+              block: {
+                id: blockId,
+                type: 'block',
+                args: [astNode('table', astNode('tabledef', variableName))],
+              },
+              definesVariable: variableName,
+            },
+          ],
+        ],
+      ]);
 
       for (const [index, [colName, colType]] of zip(
         type.columnNames,
@@ -243,68 +248,79 @@ export async function pushResultToComputer(
         const dataRef = `${blockId}--${index}`;
 
         // Table.Column = {Data}
-        programBlocks.push({
-          type: 'identified-block',
-          id: dataRef,
-          block: {
-            id: dataRef,
-            type: 'block',
-            args: [
-              astNode(
-                'table-column-assign',
-                astNode('tablepartialdef', variableName),
-                astNode('coldef', colName),
-                astNode('externalref', dataRef)
-              ),
-            ],
-          },
-          definesTableColumn: [variableName, colName],
-        });
-
-        // the {Data} for the thing above
-        externalDatas.push([
-          dataRef,
+        programBlocks.set(dataRef, [
           {
-            type: serializeType(
-              buildType.column(deserializeType(colType), variableName, index)
-            ),
-            value: value[index],
+            type: 'identified-block',
+            id: dataRef,
+            block: {
+              id: dataRef,
+              type: 'block',
+              args: [
+                astNode(
+                  'table-column-assign',
+                  astNode('tablepartialdef', variableName),
+                  astNode('coldef', colName),
+                  astNode('externalref', dataRef)
+                ),
+              ],
+            },
+            definesTableColumn: [variableName, colName],
           },
         ]);
+
+        // the {Data} for the thing above
+        externalDatas.set(dataRef, {
+          type: serializeType(
+            buildType.column(deserializeType(colType), variableName, index)
+          ),
+          value: value[index],
+        });
       }
 
-      await computer.pushExternalDataUpdate(externalDatas);
-      await computer.pushExtraProgramBlocks(blockId, programBlocks);
+      await computer.pushComputeDelta({
+        external: { upsert: externalDatas },
+        extra: { upsert: programBlocks },
+      });
     } else {
-      await computer.pushExternalDataUpdate([
-        [
-          blockId,
-          {
-            type: serializeType(computerResult.type),
-            value: computerResult.value,
-          },
-        ],
-      ]);
-      await computer.pushExtraProgramBlocks(blockId, [
-        {
-          type: 'identified-block',
-          id: blockId,
-          block: {
-            id: blockId,
-            type: 'block',
-            args: [
-              astNode(
-                'assign',
-                astNode('def', variableName),
-                astNode('externalref', blockId)
-              ),
-            ],
+      await computer.pushComputeDelta({
+        external: {
+          upsert: {
+            [blockId]: {
+              type: serializeType(computerResult.type),
+              value: computerResult.value,
+            },
           },
         },
-      ]);
+        extra: {
+          upsert: new Map([
+            [
+              blockId,
+              [
+                {
+                  type: 'identified-block',
+                  id: blockId,
+                  block: {
+                    id: blockId,
+                    type: 'block',
+                    args: [
+                      astNode(
+                        'assign',
+                        astNode('def', variableName),
+                        astNode('externalref', blockId)
+                      ),
+                    ],
+                  },
+                },
+              ],
+            ],
+          ]),
+        },
+      });
     }
   } else {
-    await computer.pushExternalDataDelete(blockId);
-    await computer.pushExtraProgramBlocksDelete([blockId]);
+    await computer.pushComputeDelta({
+      external: { remove: [blockId] },
+      extra: { remove: [blockId] },
+    });
   }
 }
