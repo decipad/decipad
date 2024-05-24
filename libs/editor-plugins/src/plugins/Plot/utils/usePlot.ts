@@ -13,9 +13,8 @@ import {
   type RemoteComputer,
   type SerializedType,
 } from '@decipad/remote-computer';
-import { colorSchemes } from '@decipad/ui';
 import uniq from 'lodash.uniq';
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { resultToPlotResultData } from './plotUtils';
 import type { PlotData } from './plotUtils.interface';
 
@@ -271,13 +270,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       shape,
     ]
   );
-  // Notebooks with charts that do not have a current color scheme need to be updated or they won't render.
-  useEffect(() => {
-    const colorScheme = plotParams.colorScheme as string;
-    if (colorScheme && !Object.keys(colorSchemes).includes(colorScheme)) {
-      plotParams.setColorScheme(Object.keys(colorSchemes)[0]);
-    }
-  }, [plotParams]);
 
   return useMemo(
     () => ({ data, plotParams, repeatedColumns }),

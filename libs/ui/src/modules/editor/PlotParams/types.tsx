@@ -1,3 +1,4 @@
+import { ChartColorSchemeKeys } from '@decipad/editor-types';
 import {
   AreaChart,
   BarChart,
@@ -83,7 +84,7 @@ export interface PlotParamsVariables {
   readonly sizeColumnName: string;
   readonly colorColumnName: string;
   readonly thetaColumnName: string;
-  readonly colorScheme?: string;
+  readonly colorScheme?: ChartColorSchemeKeys;
   readonly shape: string;
   readonly y2ColumnName: string;
   readonly otherColumnNames: string[];

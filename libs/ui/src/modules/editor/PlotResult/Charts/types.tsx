@@ -1,3 +1,5 @@
+import { ChartColorSchemeKeys } from '@decipad/editor-types';
+
 export interface ChartProps {
   readonly table: any[];
   readonly xColumnName?: string;
@@ -5,7 +7,7 @@ export interface ChartProps {
   readonly labelColumnName?: string;
   readonly sizeColumnName?: string;
   readonly markType: MarkType;
-  readonly colorScheme: string;
+  readonly colorScheme: ChartColorSchemeKeys;
   readonly orientation?: 'horizontal' | 'vertical';
   readonly barVariant?: 'grouped' | 'stacked' | 'stacked100';
   readonly lineVariant?: 'simple' | 'area' | 'area100';

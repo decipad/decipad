@@ -13,3 +13,5 @@ export type ChartColorSchemeKeys =
   | 'multicolor_blue'
   | 'multicolor_green'
   | 'multicolor_orange';
+
+export const PlotDefaultColorScheme = 'multicolor_orange';

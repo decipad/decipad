@@ -11,11 +11,9 @@ import {
   materializeResult,
   safeNumberForPrecision,
 } from '@decipad/remote-computer';
-import { componentCssVarHex, cssVarHex } from '@decipad/ui';
 import type {
   AllowedPlotValue,
   DisplayType,
-  EncodingKey,
   EncodingSpec,
   FieldType,
   PlotData,
@@ -23,7 +21,6 @@ import type {
   Row,
   TimeUnit,
 } from './plotUtils.interface';
-import { comparableChartTypes } from './plotUtils.interface';
 
 export type DisplayProps = {
   sourceVarName: string;
@@ -42,34 +39,6 @@ export type DisplayProps = {
   startFromZero: boolean;
   barVariant: 'grouped' | 'stacked' | 'stacked100';
   lineVariant: 'simple' | 'area' | 'area100';
-};
-
-const displayPropsToEncoding: Record<string, EncodingKey> = {
-  xColumnName: 'x',
-  yColumnName: 'y',
-  sizeColumnName: 'size',
-  colorColumnName: 'color',
-  thetaColumnName: 'theta',
-};
-
-const relevantDataDisplayProps: Array<keyof DisplayProps> = Object.keys(
-  displayPropsToEncoding
-) as Array<keyof DisplayProps>;
-
-const markTypeToFill = (
-  markType: DisplayProps['markType']
-): string | undefined => {
-  switch (markType) {
-    case 'bar':
-    case 'area':
-    case 'point':
-      return componentCssVarHex('ChartBlueColor');
-    case 'circle':
-    case 'square':
-      return 'white';
-    default:
-      return undefined;
-  }
 };
 
 export function encodingTypeForColumnType(type: SerializedType): DisplayType {
@@ -152,159 +121,6 @@ export function encodingFor(
     spec.sort = null;
   }
   return spec;
-}
-
-// eslint-disable-next-line complexity
-export function specFromType(
-  computer: RemoteComputer,
-  type: undefined | SerializedType,
-  displayProps: DisplayProps
-): undefined | PlotSpec {
-  if (!displayProps.markType || !type || type.kind !== 'table') {
-    return;
-  }
-  const columnNames = relevantColumnNames(displayProps);
-  const columnIndexes = columnNames.map((name) =>
-    type.columnNames.indexOf(name)
-  );
-  const columnTypes = columnIndexes.map(
-    (index) => (index >= 0 && type.columnTypes[index]) || undefined
-  );
-
-  const encoding = relevantDataDisplayProps.reduce(
-    (encodings, specPropName) => {
-      const columnName = displayProps[specPropName];
-      if (!columnName) {
-        return encodings;
-      }
-      const columnIndex = columnNames.indexOf(columnName);
-      const columnType = columnTypes[columnIndex];
-      if (columnType) {
-        const channelKey = displayPropsToEncoding[specPropName];
-        // eslint-disable-next-line no-param-reassign
-        encodings[channelKey] = encodingFor(
-          computer,
-          columnName,
-          columnType,
-          displayProps.markType
-        );
-      }
-
-      return encodings;
-    },
-    {} as Record<EncodingKey, EncodingSpec>
-  );
-
-  // if we want to compare multiple columns in the same chart
-  if (
-    displayProps.y2ColumnName &&
-    displayProps.y2ColumnName !== 'None' &&
-    comparableChartTypes.includes(displayProps.markType)
-  ) {
-    const { field } = encoding.x || {};
-
-    if (field) {
-      encoding.color = {
-        datum: { repeat: 'layer' },
-      };
-
-      encoding.y = {
-        aggregate: 'sum',
-        field: { repeat: 'layer' },
-        type: 'quantitative',
-        title: '',
-        axis: {},
-      };
-
-      const extraOffset =
-        displayProps.markType === 'bar'
-          ? { datum: { repeat: 'layer' } }
-          : { field: 'repeat' };
-
-      encoding.xOffset = {
-        ...extraOffset,
-        type: 'nominal',
-      };
-
-      encoding.x = {
-        field,
-        type: 'nominal',
-        title: '',
-      };
-    }
-  }
-
-  //
-  // all charts of comparable type need this,
-  // but unlike above this is not specific
-  // to ones that have a y2 column name
-  //
-  if (comparableChartTypes.includes(displayProps.markType)) {
-    encoding.x = {
-      ...encoding.x,
-      axis: {
-        labelAngle: 0,
-        labelOverlap: true,
-      },
-    };
-  }
-
-  if (encoding.color && !encoding.color.scale) {
-    encoding.color.scale = {
-      scheme: displayProps.colorScheme,
-    };
-  }
-
-  if (encoding.y && encoding.y.axis) {
-    encoding.y.axis.labelAngle = 0;
-    encoding.y.axis.tickColor = cssVarHex('textDefault');
-    encoding.y.axis.labelColor = cssVarHex('textSubdued');
-    encoding.y.axis.labelFontWeight = 700;
-    encoding.y.axis.gridColor = cssVarHex('backgroundDefault');
-  }
-  if (encoding.x && encoding.x.axis) {
-    encoding.x.axis.domainColor = cssVarHex('textDefault');
-    encoding.x.axis.tickColor = cssVarHex('textSubdued');
-    encoding.x.axis.labelColor = cssVarHex('textHeavy');
-    encoding.x.axis.labelAngle = 0;
-    encoding.x.axis.labelFontWeight = 700;
-    encoding.x.axis.grid = false;
-  }
-  if (
-    !comparableChartTypes.includes(displayProps.markType) &&
-    displayProps.markType !== 'arc'
-  ) {
-    encoding.color = undefined;
-  }
-
-  const markProps =
-    displayProps.markType === 'bar' ? { width: { band: 0.8 } } : {};
-
-  return {
-    mark: {
-      interpolate: 'natural',
-      type: displayProps.markType,
-      tooltip: true,
-      ...markProps,
-    },
-    encoding,
-    config: {
-      encoding: {
-        color: {
-          scheme: displayProps.colorScheme || 'deciblues',
-        },
-      },
-      mark: {
-        stroke:
-          displayProps.markType !== 'arc' && !encoding.color
-            ? componentCssVarHex('ChartBlueColor')
-            : undefined,
-        fill: markTypeToFill(displayProps.markType),
-        strokeWidth: 3,
-      },
-      autosize: 'fit',
-    },
-  };
 }
 
 function toPlotColumn(

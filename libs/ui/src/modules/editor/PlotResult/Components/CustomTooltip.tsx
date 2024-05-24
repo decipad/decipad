@@ -1,5 +1,5 @@
 /** @jsxImportSource @emotion/react */
-import { p24Medium } from 'libs/ui/src/primitives';
+import { cssVar, p24Medium } from 'libs/ui/src/primitives';
 import { MenuSeparator } from 'libs/ui/src/shared';
 import { FC } from 'react';
 import { formatNumbersForCharts } from '../helpers';
@@ -59,7 +59,9 @@ const ScatterTooltip: FC<ScatterTooltipProps> = ({ customColor, payload }) => {
   return (
     <>
       {filteredPayload.map((entry, index) => {
-        const iconStyle = circleStyle(customColor);
+        const iconStyle = circleStyle(
+          customColor || cssVar('stateOkBackground')
+        );
         if (
           entry.name &&
           (typeof entry.value === 'string' || typeof entry.value === 'number')
@@ -154,7 +156,6 @@ export const CustomTooltip = (props: CustomToolTripProps) => {
         <>
           <ScatterTooltip
             labelColumnName={props.labelColumnName}
-            customColor={props.customColor}
             payload={payload}
           />
           <ScatterLabel

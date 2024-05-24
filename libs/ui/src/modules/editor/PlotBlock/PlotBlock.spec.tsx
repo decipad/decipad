@@ -52,7 +52,7 @@ const plotParams: (
   sizeColumnName: 'size column name',
   colorColumnName: 'color column name',
   thetaColumnName: 'color column name',
-  colorScheme: 'color scheme',
+  colorScheme: 'monochrome_blue',
   shape: '',
   orientation: 'horizontal',
   otherColumnNames: [],

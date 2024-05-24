@@ -22,7 +22,7 @@ export const plotParams: ComponentProps<typeof PlotParams> = {
   sizeColumnName: 'size column name',
   colorColumnName: 'color column name',
   thetaColumnName: 'theta column name',
-  colorScheme: 'color scheme',
+  colorScheme: 'monochrome_blue',
   setSourceVarName: setter('sourceVarName'),
   setMarkType: setter('markType'),
   setXColumnName: setter('xColumnName'),

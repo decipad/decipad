@@ -1,3 +1,4 @@
+import { PlotDefaultColorScheme } from '@decipad/editor-types';
 import { FC, useCallback, useRef } from 'react';
 import { Download } from '../../../icons';
 import { TextAndIconButton } from '../../../shared';
@@ -15,7 +16,6 @@ import { handleExportSVG } from './helpers';
 export const PlotResult = ({
   data,
   colorColumnName,
-  colorScheme,
   markType,
   sizeColumnName,
   thetaColumnName,
@@ -28,6 +28,7 @@ export const PlotResult = ({
   otherColumnNames,
   barVariant,
   lineVariant,
+  colorScheme = PlotDefaultColorScheme,
 }: PlotResultProps): ReturnType<FC> => {
   const chartRef = useRef<HTMLDivElement>(null);
   const handleSvg = useCallback(() => handleExportSVG(chartRef), [chartRef]);

@@ -1,5 +1,5 @@
 import type { MyEditor, PlotElement } from '@decipad/editor-types';
-import { ELEMENT_PLOT } from '@decipad/editor-types';
+import { ELEMENT_PLOT, PlotDefaultColorScheme } from '@decipad/editor-types';
 import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
 import type { MarkType } from '@decipad/ui';
 import cloneDeep from 'lodash.clonedeep';
@@ -28,7 +28,7 @@ const getPlotElement = (
   barVariant: 'grouped',
   startFromZero: false,
   grid: true,
-  colorScheme: 'multicolor_orange',
+  colorScheme: PlotDefaultColorScheme,
   children: [{ text: '' }],
 });
 

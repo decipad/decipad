@@ -5,16 +5,16 @@ import { Tooltip } from 'recharts';
 export type RechartTooltipProps = ComponentProps<typeof Tooltip>;
 
 export type PayloadEntry = {
-  name: string | number;
-  value: string | number | (string | number)[];
-  color?: string;
-  [key: string]: any;
+  readonly name: string | number;
+  readonly value: string | number | (string | number)[];
+  readonly color?: string;
+  readonly [key: string]: any;
 };
 
 export type ScatterTooltipProps = {
-  labelColumnName: string;
-  customColor: string;
-  payload: any[];
+  readonly labelColumnName: string;
+  readonly customColor?: string;
+  readonly payload: any[];
 };
 
 export type CustomToolTripProps = RechartTooltipProps &
@@ -22,6 +22,7 @@ export type CustomToolTripProps = RechartTooltipProps &
     | {
         readonly type: 'Scatter';
         readonly customColor: string;
+        readonly labelColumnName: string;
       }
     | {
         readonly type: 'Pie' | 'Line' | 'Area';
