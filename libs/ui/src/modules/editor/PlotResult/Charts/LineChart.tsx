@@ -1,5 +1,5 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { colorSchemes, cssVar, p10Bold } from 'libs/ui/src/primitives';
+import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
 import {
   Area,
   CartesianGrid,
@@ -19,6 +19,7 @@ import {
   formatNumbersForCharts,
   tooltipLineColor,
 } from '../helpers';
+import { chartAxisFontStyles } from './styles';
 import { ChartProps } from './types';
 
 const renderLegend = (value: string) => {
@@ -121,9 +122,13 @@ export const LineChart = ({
         })}
         {orientation === 'horizontal' ? (
           <>
-            <XAxis style={p10Bold} type={'category'} dataKey={xColumnName} />
+            <XAxis
+              style={chartAxisFontStyles}
+              type={'category'}
+              dataKey={xColumnName}
+            />
             <YAxis
-              style={p10Bold}
+              style={chartAxisFontStyles}
               type={'number'}
               tickFormatter={formatNumbersForCharts}
               domain={
@@ -136,7 +141,7 @@ export const LineChart = ({
         ) : (
           <>
             <XAxis
-              style={p10Bold}
+              style={chartAxisFontStyles}
               type={'number'}
               domain={
                 startFromZero
@@ -145,7 +150,11 @@ export const LineChart = ({
               }
               tickFormatter={formatNumbersForCharts}
             />
-            <YAxis style={p10Bold} type={'category'} dataKey={xColumnName} />
+            <YAxis
+              style={chartAxisFontStyles}
+              type={'category'}
+              dataKey={xColumnName}
+            />
           </>
         )}
 

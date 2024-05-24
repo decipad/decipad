@@ -1,5 +1,5 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { colorSchemes, cssVar, p10Bold } from 'libs/ui/src/primitives';
+import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
 import {
   CartesianGrid,
   ScatterChart as ReScatterChart,
@@ -19,6 +19,7 @@ import {
   tooltipLineColor,
 } from '../helpers';
 import { ChartProps, MarkType } from './types';
+import { chartAxisFontStyles } from './styles';
 
 export const symbolForMarkType = (markType?: MarkType) => {
   switch (markType) {
@@ -78,7 +79,7 @@ export const ScatterChart = ({
         {orientation === 'horizontal' ? (
           <>
             <XAxis
-              style={p10Bold}
+              style={chartAxisFontStyles}
               dataKey={xColumnName}
               name={xColumnName}
               type={'number'}
@@ -90,7 +91,7 @@ export const ScatterChart = ({
               }
             />
             <YAxis
-              style={p10Bold}
+              style={chartAxisFontStyles}
               type={'number'}
               dataKey={yColumnName}
               name={yColumnName}
@@ -105,7 +106,7 @@ export const ScatterChart = ({
         ) : (
           <>
             <YAxis
-              style={p10Bold}
+              style={chartAxisFontStyles}
               dataKey={xColumnName}
               name={'xColumnName'}
               type={'number'}
@@ -117,7 +118,7 @@ export const ScatterChart = ({
               }
             />
             <XAxis
-              style={p10Bold}
+              style={chartAxisFontStyles}
               type={'number'}
               dataKey={yColumnName}
               name={'yColumnName'}

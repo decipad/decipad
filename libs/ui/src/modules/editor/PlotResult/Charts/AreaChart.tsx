@@ -1,5 +1,5 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { colorSchemes, cssVar, p10Bold } from 'libs/ui/src/primitives';
+import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
 import {
   Area,
   CartesianGrid,
@@ -19,6 +19,7 @@ import {
   tooltipLineColor,
 } from '../helpers';
 import { ChartProps } from './types';
+import { chartAxisFontStyles } from './styles';
 
 const renderLegend = (value: string) => {
   return <Legend value={value} />;
@@ -144,9 +145,13 @@ export const AreaChart = ({
         })}
         {orientation === 'horizontal' ? (
           <>
-            <XAxis style={p10Bold} type={'category'} dataKey={xColumnName} />
+            <XAxis
+              style={chartAxisFontStyles}
+              type={'category'}
+              dataKey={xColumnName}
+            />
             <YAxis
-              style={p10Bold}
+              style={chartAxisFontStyles}
               type={'number'}
               tickFormatter={
                 stackOffset === 'none' ? formatNumbersForCharts : toPercent
@@ -161,7 +166,7 @@ export const AreaChart = ({
         ) : (
           <>
             <XAxis
-              style={p10Bold}
+              style={chartAxisFontStyles}
               type={'number'}
               domain={
                 startFromZero
@@ -172,7 +177,11 @@ export const AreaChart = ({
                 stackOffset === 'none' ? formatNumbersForCharts : toPercent
               }
             />
-            <YAxis style={p10Bold} type={'category'} dataKey={xColumnName} />
+            <YAxis
+              style={chartAxisFontStyles}
+              type={'category'}
+              dataKey={xColumnName}
+            />
           </>
         )}
 
