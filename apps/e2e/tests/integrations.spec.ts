@@ -405,7 +405,7 @@ test('Check sql integrations is working correctly', async ({ testUser }) => {
   await expect(testUser.page.getByText('exprRef')).toBeHidden();
 });
 
-test.only('Checks copy link to block integrations', async ({ testUser }) => {
+test('Checks copy link to block integrations', async ({ testUser }) => {
   const { page, notebook, workspace } = testUser;
   const SourceName = 'Source';
   const SourceValue = '$400';
