@@ -92,6 +92,7 @@ const plotProps: (
   title: 'Title',
   readOnly: false,
   result,
+  chartUuid: 'chart-123',
   plotParams: plotParams(markType, sourceVarName),
 });
 

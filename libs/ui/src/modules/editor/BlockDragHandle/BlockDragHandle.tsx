@@ -8,9 +8,11 @@ import {
   TopLevelValue,
   useMyEditorRef,
 } from '@decipad/editor-types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import type { BlockDependents } from '@decipad/remote-computer';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
+import { getNode } from '@udecode/plate-common';
 import {
   FC,
   HTMLProps,
@@ -19,18 +21,19 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { Path } from 'slate';
 import {
+  Add,
   Chat,
-  Trash,
   Download,
   DragHandle,
   Duplicate,
   Hide,
   Link,
-  Sparkles,
-  Add,
-  Show,
   Move,
+  Show,
+  Sparkles,
+  Trash,
 } from '../../../icons';
 import * as userIcons from '../../../icons/user-icons';
 import {
@@ -49,9 +52,6 @@ import {
 import { editorLayout } from '../../../styles';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import { Path } from 'slate';
-import { getNode } from '@udecode/plate-common';
 
 const gridStyles = once(() =>
   css({
@@ -145,6 +145,7 @@ interface BlockDragHandleProps {
   };
   readonly isDownloadable?: boolean;
   readonly onDownload?: () => void;
+  readonly handleDownloadChart?: () => void;
   readonly needsUpgrade?: boolean;
   readonly path?: Path;
 }
@@ -171,6 +172,7 @@ export const BlockDragHandle = ({
   aiPanel,
   isDownloadable = false,
   onDownload = noop,
+  handleDownloadChart,
   needsUpgrade = false,
   path,
 }: BlockDragHandleProps): ReturnType<FC> => {
@@ -225,7 +227,7 @@ export const BlockDragHandle = ({
     </button>
   );
 
-  const downloadMenuItem = <p>Download as CSV</p>;
+  const downloadMenuItem = <p>Download table</p>;
 
   const aiButton = aiPanel ? (
     <MenuItem icon={<Sparkles />} onSelect={aiPanel.toggle} isNew>
@@ -309,6 +311,16 @@ export const BlockDragHandle = ({
               })}
             </MenuList>
           )}
+          {!!handleDownloadChart && (
+            <MenuItem
+              icon={<Download />}
+              onSelect={() => {
+                handleDownloadChart();
+              }}
+            >
+              Download chart
+            </MenuItem>
+          )}
           {isDownloadable && (
             <MenuItem
               icon={<Download />}
@@ -319,8 +331,10 @@ export const BlockDragHandle = ({
               {needsUpgrade && (
                 <Tooltip trigger={downloadMenuItem} side="right">
                   <div css={{ width: '140px' }}>
-                    <p css={toolTipTitle}>Unlock CSV downloads</p>
-                    <p css={tooltipContent}>
+                    <p css={[toolTipTitle, { textAlign: 'left' }]}>
+                      Unlock CSV downloads
+                    </p>
+                    <p css={[tooltipContent, { textAlign: 'left' }]}>
                       Upgrade your plan to unlock all the features
                     </p>
                   </div>

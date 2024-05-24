@@ -31,6 +31,7 @@ export const PlotBlock = ({
   result,
   title,
   onTitleChange = noop,
+  chartUuid,
 }: PlotBlockProps): ReturnType<FC> => {
   const caption = useMemo(() => title || '', [title]);
   const canRenderChart =
@@ -53,7 +54,7 @@ export const PlotBlock = ({
           </div>
         )}
         {canRenderChart && (
-          <output css={plotStyles}>
+          <output css={plotStyles} id={chartUuid}>
             <PlotResult {...result} />
           </output>
         )}

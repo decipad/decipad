@@ -1,8 +1,5 @@
 import { PlotDefaultColorScheme } from '@decipad/editor-types';
-import { FC, useCallback, useRef } from 'react';
-import { Download } from '../../../icons';
-import { TextAndIconButton } from '../../../shared';
-import { hideOnPrint } from '../../../styles/editor-layout';
+import { FC } from 'react';
 import {
   AreaChart,
   BarChart,
@@ -11,7 +8,6 @@ import {
   ScatterChart,
 } from './Charts';
 import { PlotResultProps } from './PlotResult.types';
-import { handleExportSVG } from './helpers';
 
 export const PlotResult = ({
   data,
@@ -28,14 +24,11 @@ export const PlotResult = ({
   lineVariant,
   colorScheme = PlotDefaultColorScheme,
 }: PlotResultProps): ReturnType<FC> => {
-  const chartRef = useRef<HTMLDivElement>(null);
-  const handleSvg = useCallback(() => handleExportSVG(chartRef), [chartRef]);
-
   if (!xColumnName || !yColumnName) {
     throw new Error('On us');
   }
 
-  let chart;
+  let chart = <></>;
   switch (markType) {
     case 'arc':
       chart = (
@@ -141,16 +134,5 @@ export const PlotResult = ({
       break;
   }
 
-  return (
-    <>
-      <div ref={chartRef}>
-        {chart}
-        <button css={hideOnPrint} onClick={handleSvg}>
-          <TextAndIconButton text="Download chart" iconPosition="left">
-            <Download />
-          </TextAndIconButton>
-        </button>
-      </div>
-    </>
-  );
+  return chart;
 };

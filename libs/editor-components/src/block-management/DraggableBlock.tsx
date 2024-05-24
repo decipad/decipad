@@ -27,12 +27,13 @@ import {
 } from '@decipad/react-contexts';
 import type { RemoteComputer } from '@decipad/remote-computer';
 import { parseSimpleValue } from '@decipad/remote-computer';
+import { notebooks, useRouteParams } from '@decipad/routing';
 import {
+  BlockAnnotations,
+  BlockCommentButton,
   EditorBlock,
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
-  BlockAnnotations,
-  BlockCommentButton,
 } from '@decipad/ui';
 import { generateVarName, noop } from '@decipad/utils';
 import styled from '@emotion/styled';
@@ -55,16 +56,17 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { useSelected } from 'slate-react';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import type { UseDndNodeOptions } from '../utils/useDnd';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
-import { createPortal } from 'react-dom';
 
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   '> div': {
@@ -90,9 +92,39 @@ type DraggableBlockProps = {
   readonly element: MyElement;
   readonly children: ReactNode;
   readonly dependencyId?: string | string[]; // block id
-  readonly [key: string]: unknown; // For organisms.DraggableBlock
+  // LOOKIE HERE
+  readonly [key: string]: unknown;
+  //
+  //                          ,---.
+  //                          /    |
+  //                         /     |
+  // You shall not pass!    /      | THIS CANNOT PASS CODE REVIEW
+  //                       /       |
+  //                       \       ___,'        |
+  //                       <  -'          :
+  //                       `-.__..--'``-,_\_
+  //                       |o/ <o>` :,.)_`>
+  //                       :/ `     ||/)
+  //                       (_.).__,-` |\
+  //                       /( `.``   `| :
+  //                       \'`-.)  `  ; ;
+  //                       | `       /-<
+  //                       |     `  /   `.
+  //                       ,-_-..____     /|  `    :__..-'\
+  //                       /,'-.__\\  ``-./ :`      ;       \
+  //                       `\ `\  `\\  \ :  (   `  /  ,   `. \
+  //                       \` \   \\   |  | `   :  :     .\ \
+  //                       \ `\_  ))  :  ;     |  |      ): :
+  //                       (`-.-'\ ||  |\ \   ` ;  ;       | |
+  //                       \-_   `;;._   ( `  /  /_       | |
+  //                       `-.-.// ,'`-._\__/_,'         ; |
+  //                       \:: :     /     `     ,   /  |
+  //                       || |    (        ,' /   /   |
+  //                       ||                ,'   /    |
+  //
   readonly onceDeleted?: () => void;
   readonly hasPreviousSibling?: boolean; // used for code line blocks
+  readonly onDownloadChart?: () => void;
 } & Pick<
   ComponentProps<typeof UIDraggableBlock>,
   | 'blockKind'
@@ -128,6 +160,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       isCentered,
       dependencyId,
       disableDrag,
+      onDownloadChart,
       ...props
     },
     forwardedRef
@@ -138,6 +171,10 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const readOnly = useIsEditorReadOnly();
     const computer = useComputer();
     const tabs = useFilteredTabs();
+
+    const {
+      notebook: { id: notebookId },
+    } = useRouteParams(notebooks({}).notebook);
 
     const event = useContext(ClientEventsContext);
 
@@ -242,6 +279,22 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       },
       [event, element, onMoveTab]
     );
+
+    const handleDownloadChart = useMemo(() => {
+      if (!onDownloadChart) {
+        return;
+      }
+      return () => {
+        event({
+          segmentEvent: {
+            type: 'action',
+            action: 'Chart Downloaded',
+            props: { notebook_id: notebookId, analytics_source: 'frontend' },
+          },
+        });
+        onDownloadChart();
+      };
+    }, [onDownloadChart, event, notebookId]);
 
     const handleShowHide = useCallback(
       (action: 'show' | 'hide') => {
@@ -351,6 +404,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     return (
       <UIDraggableBlock
         {...props}
+        handleDownloadChart={handleDownloadChart}
         isHidden={element.isHidden}
         isMultipleSelection={isMultipleSelection}
         isSelected={selected}

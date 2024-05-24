@@ -18,6 +18,7 @@ import {
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { PlotBlock } from '@decipad/ui';
 import { useMemo, type ComponentProps } from 'react';
+import { handleExportSVG } from './utils/download-chart';
 import { usePlot } from './utils/usePlot';
 
 type PlotBlockProps = ComponentProps<typeof PlotBlock>;
@@ -52,12 +53,17 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
     [element, plot]
   );
 
+  const chartUuid = `chart-${element.id}-${new Date().toLocaleDateString(
+    'de-DE' // de-DE use dots as separators which is convenient for file names
+  )}`;
+
+  const onDownloadChart = handleExportSVG(chartUuid);
+
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers
   // an uncaught exception in slate-react.
   // Also, be careful with the element structure:
   // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
-
   return (
     <DraggableBlock
       element={element}
@@ -66,6 +72,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
       accept={isHorizontal ? COLUMN_KINDS : undefined}
       getAxis={getAxis}
       onDrop={onDrop}
+      onDownloadChart={onDownloadChart}
       {...attributes}
     >
       {plot != null && (
@@ -75,6 +82,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
           result={result}
           title={element.title}
           onTitleChange={onTitleChange}
+          chartUuid={chartUuid}
         />
       )}
       {children}
@@ -82,5 +90,4 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   );
 };
 
-// Default export so we can use React.lazy
 export default Plot;
