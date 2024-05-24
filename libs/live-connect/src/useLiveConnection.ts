@@ -166,39 +166,47 @@ export const useLiveConnection = (
   };
 };
 
-function pushPendingResultToComputer(
+async function pushPendingResultToComputer(
   computer: RemoteComputer,
   blockId: string,
   variableName: string
-) {
-  computer.pushExternalDataUpdate([
-    [
-      blockId,
-      {
-        type: {
-          kind: 'pending',
+): Promise<void> {
+  return computer.pushComputeDelta({
+    external: {
+      upsert: {
+        [blockId]: {
+          type: {
+            kind: 'pending',
+          },
+          value: Unknown,
         },
-        value: Unknown,
-      },
-    ],
-  ]);
-  computer.pushExtraProgramBlocks(blockId, [
-    {
-      type: 'identified-block',
-      id: blockId,
-      block: {
-        id: blockId,
-        type: 'block',
-        args: [
-          astNode(
-            'assign',
-            astNode('def', variableName),
-            astNode('externalref', blockId)
-          ),
-        ],
       },
     },
-  ]);
+    extra: {
+      upsert: new Map([
+        [
+          blockId,
+          [
+            {
+              type: 'identified-block',
+              id: blockId,
+              block: {
+                id: blockId,
+                type: 'block',
+                args: [
+                  astNode(
+                    'assign',
+                    astNode('def', variableName),
+                    astNode('externalref', blockId)
+                  ),
+                ],
+              },
+            },
+          ],
+        ],
+      ]),
+    },
+  });
 }
 
 /**
