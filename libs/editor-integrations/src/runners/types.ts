@@ -148,7 +148,6 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
         columnTypeCoercions: this.getSubscribeTypes(),
 
         source: this.source,
-        useFirstRowAsHeader: true,
         maxCellCount: 10_000_000_000_000,
       },
       async (_, res) => {

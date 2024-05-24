@@ -6,8 +6,19 @@ import { merge } from '@decipad/utils';
 import { columnTypeCoercionsToRec } from '../../utils/columnTypeCoersionsToRec';
 import { importFromUnknownJson } from '../../importFromUnknownJson';
 
-function recordToArray<T>(record: Record<number, T>): Array<T | undefined> {
-  const highest = Math.max(...Object.keys(record).map(Number));
+function recordToArray<T>(
+  record: Record<number, T> | undefined
+): Array<T | undefined> {
+  if (record == null) {
+    return [];
+  }
+
+  let highest = 0;
+  for (const item of Object.keys(record)) {
+    if (highest < Number(item)) {
+      highest = Number(item);
+    }
+  }
 
   const arr = Array<T>(highest);
 
@@ -32,20 +43,15 @@ export const notion: Provider = {
     );
 
     const mergedTypeMappings = merge(
-      recordToArray(options.columnTypeCoercions ?? {}),
+      recordToArray(options.columnTypeCoercions),
       cohersions
     );
 
     // lol, go from A to B to go to A again...
     // pls refactor this little thing
-    const deciResult = await importFromUnknownJson(
-      JSON.stringify(importedNotion),
-      {
-        columnTypeCoercions: columnTypeCoercionsToRec(mergedTypeMappings),
-      }
-    );
-
-    debugger;
+    const deciResult = await importFromUnknownJson(importedNotion, {
+      columnTypeCoercions: columnTypeCoercionsToRec(mergedTypeMappings),
+    });
 
     return [
       {

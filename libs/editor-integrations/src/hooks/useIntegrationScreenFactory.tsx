@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { ConnectionsMenu, SecretsMenu } from '@decipad/ui';
 import type { TExecution } from '@decipad/react-contexts';
 import {
@@ -18,13 +18,11 @@ import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 export const useIntegrationScreenFactory = (
   workspaceId: string,
   runner: GenericContainerRunner,
-  onRun: () => void
+  onRun: () => void,
+  externalData: ExternalDataSourceFragmentFragment | undefined,
+  setExternalData: (_: ExternalDataSourceFragmentFragment | undefined) => void
 ): ReactNode => {
   const { Set, ...store } = useConnectionStore();
-
-  const [externalData, setExternalData] = useState<
-    ExternalDataSourceFragmentFragment | undefined
-  >(undefined);
 
   const {
     notebook: { id: notebookId },
@@ -69,6 +67,7 @@ export const useIntegrationScreenFactory = (
     notebookId,
     onRun,
     runner,
+    setExternalData,
     store.columnsToHide,
     store.connectionType,
     store.rawResult,

@@ -84,16 +84,12 @@ export function getNewIntegration(
     }
 
     case 'notion': {
-      // const notionStore = useNotionConnectionStore.getState();
-      //
-      // defaultBlock.integrationType = {
-      //   type: 'notion',
-      //   notionUrl: notionStore.NotionDatabaseUrl!,
-      //   externalDataId: notionStore.ExternalDataId!,
-      //   externalDataName: notionStore.ExternalDataName!,
-      //   databaseName: notionStore.DatabaseName!,
-      // };
-      throw new Error('NEEDS RE-IMPLEMENTATION');
+      assertInstanceOf(runner, URLRunner);
+
+      defaultBlock.integrationType = {
+        type: 'notion',
+        url: runner.getUrl(),
+      };
 
       return defaultBlock;
     }

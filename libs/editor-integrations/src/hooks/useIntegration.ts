@@ -14,7 +14,9 @@ function getRunner(options: {
 }): GenericContainerRunner {
   switch (options.integration.type) {
     case 'csv':
-      return new URLRunner(options.integration.csvUrl, options.types);
+      return new URLRunner(options.integration.csvUrl, options.types, 'csv');
+    case 'notion':
+      return new URLRunner(options.integration.url, options.types, 'notion');
     case 'codeconnection':
       return new CodeRunner(
         options.notebookId,

@@ -20,6 +20,7 @@ import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
+import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
@@ -81,6 +82,10 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
 
   const { queries } = useResourceUsage();
 
+  const [externalData, setExternalData] = useState<
+    ExternalDataSourceFragmentFragment | undefined
+  >(undefined);
+
   useAnalytics();
 
   const {
@@ -90,20 +95,23 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
 
   const runner = useRunner(notebookId);
 
-  useCreateIntegration(editor, runner);
-
-  const screen = useIntegrationScreenFactory(workspaceId, runner, () =>
-    onExecute({ status: 'run' })
+  const screen = useIntegrationScreenFactory(
+    workspaceId,
+    runner,
+    () => onExecute({ status: 'run' }),
+    externalData,
+    setExternalData
   );
+
+  useCreateIntegration(editor, runner);
 
   useEffect(() => {
     // TODO, move this into useCallback
     async function run() {
       if (info.status === 'run') {
         const res = await runner.import();
-        console.log(res);
 
-        setter({ resultPreview: res });
+        setter({ rawResult: '', resultPreview: res });
 
         onExecute({ status: 'unset' });
       }

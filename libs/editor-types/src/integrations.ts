@@ -19,11 +19,8 @@ export interface SQLBlockIntegration {
 
 export interface NotionBlockIntegration {
   type: 'notion';
-  notionUrl: string;
-  databaseName: string;
 
-  externalDataId: string;
-  externalDataName: string;
+  url: string;
 }
 
 export interface GoogleSheetIntegration {
