@@ -15,6 +15,13 @@ export const updateProgram = (
   if (program) {
     if (program.upsert) {
       for (const upsert of program.upsert) {
+        // eradicate all blocks that were artificially derived from this one
+        for (const block of currentProgram.asSequence) {
+          if (block.artificiallyDerivedFrom?.includes(upsert.id)) {
+            blocks.delete(block.id);
+          }
+        }
+
         blocks.set(upsert.id, upsert);
       }
     }

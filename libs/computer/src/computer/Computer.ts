@@ -75,7 +75,6 @@ import { astToParseable } from './astToParseable';
 import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { defaultComputerResults } from './defaultComputerResults';
 import { emptyBlockResultSubject } from './emptyBlockSubject';
-import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from '../topological-sort';
 import { flattenTableDeclarations } from './transformTables';
 import { programToComputerProgram } from '../utils/programToComputerProgram';
@@ -797,18 +796,15 @@ export class Computer {
       this.latestVarNameToBlockMap
     );
 
-    const newParse = topologicalSort(
-      updateChangedProgramBlocks(
-        programToComputerProgram(newProgram),
-        this.latestProgram
-      )
-    );
+    const newParse = topologicalSort(newProgram);
     const newExternalData = anyMappingToMap(externalData ?? new Map());
 
     const newComputerProgram = programToComputerProgram(newParse);
     const newGoodBlocksComputerProgram = programToComputerProgram(
       getGoodBlocks(newParse)
     );
+
+    console.log('newComputerProgram', newComputerProgram);
 
     this.computationRealm.evictCache({
       oldProgram: programToComputerProgram(
