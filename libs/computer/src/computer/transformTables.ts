@@ -83,7 +83,6 @@ export const flattenTableDeclarations = (programs: ProgramBlock[]) => {
         }
       );
     });
-    console.log('assigns', assigns);
     return assigns;
   });
 };

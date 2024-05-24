@@ -804,8 +804,6 @@ export class Computer {
       getGoodBlocks(newParse)
     );
 
-    console.log('newComputerProgram', newComputerProgram);
-
     this.computationRealm.evictCache({
       oldProgram: programToComputerProgram(
         getGoodBlocks(this.latestProgram.asSequence)

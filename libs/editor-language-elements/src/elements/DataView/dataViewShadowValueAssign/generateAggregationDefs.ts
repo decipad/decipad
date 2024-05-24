@@ -146,9 +146,7 @@ export const generateAggregationDefs = (
           })
         ),
       ],
-    },
-    true,
-    [dataView.id]
+    }
   );
 
   return [
