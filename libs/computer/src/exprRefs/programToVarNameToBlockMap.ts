@@ -71,6 +71,9 @@ export const programToVarNameToBlockMap = (
       }
     }
     if (identifier) {
+      if (varNameToBlockMap.has(identifier)) {
+        block.block.hasDuplicateName = identifier;
+      }
       varNameToBlockMap.set(identifier, block);
     }
     const exprRef = getExprRef(block.id);
