@@ -15,10 +15,8 @@ import { handleExportSVG } from './helpers';
 
 export const PlotResult = ({
   data,
-  colorColumnName,
   markType,
   sizeColumnName,
-  thetaColumnName,
   xColumnName,
   yColumnName,
   labelColumnName,
@@ -36,15 +34,15 @@ export const PlotResult = ({
   if (!xColumnName || !yColumnName) {
     throw new Error('On us');
   }
-  
+
   let chart;
   switch (markType) {
     case 'arc':
       chart = (
         <PieChart
           table={data.table}
-          xColumnName={colorColumnName}
-          yColumnName={thetaColumnName}
+          xColumnName={xColumnName}
+          yColumnName={yColumnName}
           colorScheme={colorScheme}
         />
       );

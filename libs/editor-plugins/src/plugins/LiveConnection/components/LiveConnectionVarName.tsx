@@ -9,6 +9,7 @@ import {
 } from '@decipad/editor-hooks';
 import type {
   LiveConnectionElement,
+  MarkType,
   MyEditor,
   PlateComponent,
 } from '@decipad/editor-types';
@@ -21,10 +22,10 @@ import {
 import { assertElementType } from '@decipad/editor-utils';
 import type { SourceUrlParseResponse } from '@decipad/import';
 import { parseSourceUrl } from '@decipad/import';
+import { useComputer } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import { getExprRef } from '@decipad/remote-computer';
 import { useToast } from '@decipad/toast';
-import type { MarkType } from '@decipad/ui';
 import {
   ImportTableFirstRowControls,
   IntegrationBlock as UIIntegrationBlock,
@@ -37,11 +38,10 @@ import {
   isElement,
 } from '@udecode/plate-common';
 import { Hide, Show, TableSmall } from 'libs/ui/src/icons';
-import { useCallback, useMemo, useState } from 'react';
 import type { ComponentProps } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useLiveConnectionResult } from '../contexts/LiveConnectionResultContext';
 import { useCoreLiveConnectionActions } from '../hooks/useCoreLiveConnectionActions';
-import { useComputer } from '@decipad/react-contexts';
 
 const captionWrapperStyles = css({
   display: 'flex',

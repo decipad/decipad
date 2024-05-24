@@ -47,8 +47,8 @@ const VOID_TYPE_PROPERTIES = {
     'yColumnName',
     'labelColumnName',
     'sizeColumnName',
-    'colorColumnName',
-    'thetaColumnName',
+    'colorColumnName', // deprecated property in charts
+    'thetaColumnName', // deprecated property in charts
     'y2ColumnName',
     'otherColumnNames',
     'orientation',

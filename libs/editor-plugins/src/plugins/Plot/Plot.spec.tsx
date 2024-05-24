@@ -1,19 +1,19 @@
 import type { PlotElement } from '@decipad/editor-types';
 import { ELEMENT_PLOT } from '@decipad/editor-types';
-import type { NotebookResults, SerializedType } from '@decipad/remote-computer';
+import { N } from '@decipad/number';
 import {
   AnnotationsProvider,
   ComputerContextProvider,
   TestResultsProvider,
 } from '@decipad/react-contexts';
+import type { NotebookResults, SerializedType } from '@decipad/remote-computer';
 import { render } from '@testing-library/react';
 import { Plate, PlateContent } from '@udecode/plate-common';
 import { createRef } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { N } from '@decipad/number';
-import Plot from './Plot';
 import { BrowserRouter } from 'react-router-dom';
+import Plot from './Plot';
 
 interface PlotWithProvidersParams {
   element?: Partial<PlotElement>;
@@ -72,8 +72,13 @@ const PlotWithProviders = ({
     yColumnName: '',
     y2ColumnName: '',
     sizeColumnName: '',
-    colorColumnName: '',
-    thetaColumnName: '',
+    orientation: 'horizontal',
+    barVariant: 'grouped',
+    lineVariant: 'area',
+    grid: true,
+    startFromZero: false,
+    otherColumnNames: [],
+    colorScheme: 'monochrome_blue',
     children: [
       {
         text: '',

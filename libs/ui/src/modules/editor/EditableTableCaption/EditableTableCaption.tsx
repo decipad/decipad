@@ -20,7 +20,7 @@ import { slimBlockWidth, wideBlockWidth } from '../../../styles/editor-layout';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { FormulasDrawer } from '../FormulasDrawer/FormulasDrawer';
-import { markTypes } from '../PlotParams/types';
+import { markTypes } from '@decipad/editor-types';
 
 const tableCaptionWideStyles = css({
   maxWidth: `${wideBlockWidth}px`,

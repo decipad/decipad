@@ -1,8 +1,11 @@
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
+  defaultPlotParams,
   useMyEditorRef,
   type MyNode,
   type PlotElement,
+  type PlotParams,
+  type StringSetter,
 } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { useResolved } from '@decipad/react-utils';
@@ -17,40 +20,6 @@ import uniq from 'lodash.uniq';
 import { useMemo } from 'react';
 import { resultToPlotResultData } from './plotUtils';
 import type { PlotData } from './plotUtils.interface';
-
-type StringSetter = (value: string) => void;
-
-type Orientation = 'vertical' | 'horizontal';
-type BarVariant = 'grouped' | 'stacked' | 'stacked100';
-type LineVariant = 'simple' | 'area' | 'area100';
-
-export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
-  readonly sourceVarNameOptions: string[];
-  readonly sourceExprRefOptions: string[];
-  readonly columnNameOptions: string[];
-  readonly setSourceVarName: StringSetter;
-  readonly setMarkType: StringSetter;
-  readonly setXColumnName: StringSetter;
-  readonly setYColumnName: StringSetter;
-  readonly setSizeColumnName: StringSetter;
-  readonly setColorColumnName: StringSetter;
-  readonly setThetaColumnName: StringSetter;
-  readonly setColorScheme: StringSetter;
-  readonly setY2ColumnName: StringSetter;
-  readonly setOtherYColumnNames: (columnNames: string[]) => void;
-  readonly orientation: Orientation;
-  readonly setOrientation: (orientation: Orientation) => void;
-  readonly barVariant: BarVariant;
-  readonly setBarVariant: (variant: BarVariant) => void;
-  readonly lineVariant: LineVariant;
-  readonly setLineVariant: (variant: LineVariant) => void;
-  readonly grid: boolean;
-  readonly setGrid: (grid: boolean) => void;
-  readonly startFromZero: boolean;
-  readonly setStartFromZero: (grid: boolean) => void;
-  readonly labelColumnName?: string;
-  readonly setLabelColumnName: StringSetter;
-};
 
 type UsePlotReturn = {
   data?: PlotData;
@@ -76,13 +45,6 @@ const isTable = (name: AutocompleteName) =>
   !name.name.includes('.') && isComputerTable(name.type);
 
 const shapes = ['point', 'circle', 'square', 'tick'] as const;
-const defaultValues: Partial<PlotParams> = {
-  barVariant: 'grouped' as BarVariant,
-  lineVariant: 'simple' as LineVariant,
-  orientation: 'horizontal' as Orientation,
-  grid: true,
-  startFromZero: true,
-};
 export type Shape = typeof shapes[number];
 
 export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
@@ -137,18 +99,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     editor,
     path,
     'sizeColumnName',
-    'usePlot'
-  );
-  const setColorColumnName = usePathMutatorCallback<PlotElement>(
-    editor,
-    path,
-    'colorColumnName',
-    'usePlot'
-  );
-  const setThetaColumnName = usePathMutatorCallback<PlotElement>(
-    editor,
-    path,
-    'thetaColumnName',
     'usePlot'
   );
   const setY2ColumnName = usePathMutatorCallback<PlotElement>(
@@ -207,16 +157,13 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
   );
 
   const repeatedColumns = useMemo((): string[] => {
-    if (element.markType === 'arc') {
-      return [element.thetaColumnName ?? ''];
-    }
     return uniq([element.y2ColumnName, element.yColumnName])
       .filter((word) => word !== 'None')
       .filter(Boolean) as string[];
   }, [element]);
 
   const mergedElement = useMemo(
-    () => ({ ...defaultValues, ...element }),
+    () => ({ ...defaultPlotParams, ...element }),
     [element]
   );
 
@@ -232,8 +179,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setXColumnName,
       setYColumnName,
       setSizeColumnName,
-      setColorColumnName,
-      setThetaColumnName,
       setColorScheme,
       setY2ColumnName,
       setOtherYColumnNames,
@@ -257,8 +202,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setLineVariant,
       setBarVariant,
       setSizeColumnName,
-      setColorColumnName,
-      setThetaColumnName,
       setColorScheme,
       setY2ColumnName,
       setOtherYColumnNames,

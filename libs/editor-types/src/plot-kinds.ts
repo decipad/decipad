@@ -1,3 +1,5 @@
+import type { PlotElement } from './interactive-elements';
+
 export type ChartColorSchemeKeys =
   | 'monochrome_purple'
   | 'monochrome_red'
@@ -14,4 +16,52 @@ export type ChartColorSchemeKeys =
   | 'multicolor_green'
   | 'multicolor_orange';
 
-export const PlotDefaultColorScheme = 'multicolor_orange';
+export const PlotDefaultColorScheme: ChartColorSchemeKeys = 'multicolor_orange';
+
+export type StringSetter = (value: string) => void;
+
+export type PlotOrientation = 'vertical' | 'horizontal';
+export type PlotBarVariant = 'grouped' | 'stacked' | 'stacked100';
+export type PlotLineVariant = 'simple' | 'area' | 'area100';
+
+export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
+  readonly sourceVarNameOptions: string[];
+  readonly sourceExprRefOptions: string[];
+  readonly columnNameOptions: string[];
+  readonly setSourceVarName: StringSetter;
+  readonly setMarkType: StringSetter;
+  readonly setXColumnName: StringSetter;
+  readonly setYColumnName: StringSetter;
+  readonly setSizeColumnName: StringSetter;
+  readonly setColorScheme: StringSetter;
+  readonly setY2ColumnName: StringSetter;
+  readonly setOtherYColumnNames: (columnNames: string[]) => void;
+  readonly orientation: PlotOrientation;
+  readonly setOrientation: (orientation: PlotOrientation) => void;
+  readonly barVariant: PlotBarVariant;
+  readonly setBarVariant: (variant: PlotBarVariant) => void;
+  readonly lineVariant: PlotLineVariant;
+  readonly setLineVariant: (variant: PlotLineVariant) => void;
+  readonly grid: boolean;
+  readonly setGrid: (grid: boolean) => void;
+  readonly startFromZero: boolean;
+  readonly setStartFromZero: (grid: boolean) => void;
+  readonly labelColumnName?: string;
+  readonly setLabelColumnName: StringSetter;
+};
+
+export const defaultPlotParams: Pick<
+  PlotParams,
+  'barVariant' | 'lineVariant' | 'grid' | 'startFromZero' | 'orientation'
+> & { colorScheme: ChartColorSchemeKeys } = {
+  barVariant: 'grouped',
+  lineVariant: 'simple',
+  orientation: 'horizontal',
+  grid: true,
+  startFromZero: true,
+  colorScheme: PlotDefaultColorScheme,
+};
+
+export const markTypes = ['line', 'bar', 'arc', 'area', 'point'] as const;
+
+export type MarkType = typeof markTypes[number];

@@ -1,7 +1,7 @@
 import type { PlotElement, TableElement } from '@decipad/editor-types';
-import { ELEMENT_PLOT } from '@decipad/editor-types';
-import { nanoid } from 'nanoid';
+import { ELEMENT_PLOT, defaultPlotParams } from '@decipad/editor-types';
 import { getExprRef } from '@decipad/remote-computer';
+import { nanoid } from 'nanoid';
 import type { PlotParams } from '../../types';
 import { getNodeString } from '../../utils/getNodeString';
 
@@ -21,18 +21,11 @@ export const getPlotParams = (
     markType: plotType,
     sourceVarName: getExprRef(table.id),
   };
-  if (plotType === 'arc') {
-    return {
-      ...baseParams,
-      ...plotParams,
-      colorColumnName: plotParams.colorColumnName ?? columnNames[0],
-      thetaColumnName: plotParams.thetaColumnName ?? columnNames[1],
-      children: [{ text: '' }],
-    };
-  }
   return {
     ...baseParams,
     ...plotParams,
+    ...defaultPlotParams,
+    otherColumnNames: plotParams.otherColumnNames ?? [],
     xColumnName: plotParams.xColumnName ?? columnNames[0],
     yColumnName: plotParams.yColumnName ?? columnNames[1],
     title: `Data view for ${tableName}`,

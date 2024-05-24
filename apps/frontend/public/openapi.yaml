@@ -1013,10 +1013,6 @@ components:
                     type: string
                   sizeColumnName:
                     type: string
-                  colorColumnName:
-                    type: string
-                  thetaColumnName:
-                    type: string
                   y2ColumnName:
                     type: string
                   orientation:

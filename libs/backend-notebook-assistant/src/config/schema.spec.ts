@@ -173,7 +173,6 @@ describe('schema generator', () => {
           type: 'table-caption';
           children: [TableVariableNameElement, ...TableColumnFormulaElement[]];
         }
-        
 
       type Number =
         | {
@@ -225,8 +224,6 @@ describe('schema generator', () => {
           type: 'tr';
           children: TableHeaderElement[];
         }
-        
-
       interface TableCellElement {
           id: string;
           type: 'td';
@@ -455,8 +452,6 @@ describe('schema generator', () => {
           xColumnName: string;
           yColumnName: string;
           sizeColumnName: string;
-          colorColumnName: string;
-          thetaColumnName: string;
           children: [EmptyText];
           y2ColumnName: string;
         }

@@ -1,7 +1,6 @@
-import type { MyEditor, PlotElement } from '@decipad/editor-types';
-import { ELEMENT_PLOT, PlotDefaultColorScheme } from '@decipad/editor-types';
+import type { MarkType, MyEditor, PlotElement } from '@decipad/editor-types';
+import { ELEMENT_PLOT, defaultPlotParams } from '@decipad/editor-types';
 import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
-import type { MarkType } from '@decipad/ui';
 import cloneDeep from 'lodash.clonedeep';
 import { nanoid } from 'nanoid';
 import type { Path } from 'slate';
@@ -18,17 +17,10 @@ const getPlotElement = (
   yColumnName: '',
   labelColumnName: '',
   markType,
-  thetaColumnName: '',
   sizeColumnName: '',
-  colorColumnName: '',
   y2ColumnName: '',
   otherColumnNames: [],
-  orientation: 'horizontal',
-  lineVariant: 'simple',
-  barVariant: 'grouped',
-  startFromZero: false,
-  grid: true,
-  colorScheme: PlotDefaultColorScheme,
+  ...defaultPlotParams,
   children: [{ text: '' }],
 });
 

@@ -1,4 +1,9 @@
-import type { PlotElement } from '@decipad/editor-types';
+import type {
+  PlotBarVariant,
+  PlotElement,
+  PlotLineVariant,
+  PlotOrientation,
+} from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
 import type DeciNumber from '@decipad/number';
 import type {
@@ -29,16 +34,14 @@ export type DisplayProps = {
   yColumnName?: string;
   labelColumnName?: string;
   sizeColumnName?: string;
-  colorColumnName?: string;
-  thetaColumnName?: string;
   y2ColumnName?: string;
   otherColumnNames?: string[];
-  orientation: 'vertical' | 'horizontal';
+  orientation: PlotOrientation;
   colorScheme?: string;
   grid: boolean;
   startFromZero: boolean;
-  barVariant: 'grouped' | 'stacked' | 'stacked100';
-  lineVariant: 'simple' | 'area' | 'area100';
+  barVariant: PlotBarVariant;
+  lineVariant: PlotLineVariant;
 };
 
 export function encodingTypeForColumnType(type: SerializedType): DisplayType {
@@ -57,8 +60,6 @@ function relevantColumnNames(displayProps: DisplayProps): string[] {
     displayProps.xColumnName ?? '',
     displayProps.yColumnName ?? '',
     displayProps.sizeColumnName ?? '',
-    displayProps.colorColumnName ?? '',
-    displayProps.thetaColumnName ?? '',
     displayProps.y2ColumnName ?? '',
     displayProps.orientation ?? '',
     displayProps.startFromZero ? 'startFromZero' : '',

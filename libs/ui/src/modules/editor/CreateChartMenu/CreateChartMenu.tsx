@@ -1,3 +1,4 @@
+import { markTypes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, PropsWithChildren } from 'react';
 import { BarChart } from '../../../icons';
@@ -6,7 +7,6 @@ import { hideOnPrint } from '../../../styles/editor-layout';
 import {
   markTypeIcons,
   markTypeNames,
-  markTypes,
   scatterCharts,
 } from '../PlotParams/types';
 

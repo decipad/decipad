@@ -260,8 +260,6 @@ type VariableSliderElement = VariableBaseElement<
     yColumnName: string;
     labelColumnName: string;
     sizeColumnName: string;
-    colorColumnName: string;
-    thetaColumnName: string;
     children: [EmptyText];
     y2ColumnName: string;
     otherColumnNames: string[];

@@ -1,4 +1,4 @@
-import { ChartColorSchemeKeys } from '@decipad/editor-types';
+import { ChartColorSchemeKeys, MarkType } from '@decipad/editor-types';
 import {
   AreaChart,
   BarChart,
@@ -12,10 +12,6 @@ import { ReactNode } from 'react';
 export type StringSetter<T extends string | undefined = string> = (
   str: T
 ) => void;
-
-export const markTypes = ['line', 'bar', 'arc', 'area', 'point'] as const;
-
-export type MarkType = typeof markTypes[number];
 
 export const markTypeIcons: Record<MarkType, ReactNode> = {
   bar: <BarChart />,
@@ -59,8 +55,6 @@ interface PlotParamsFunctions {
   readonly setYColumnName: StringSetter;
   readonly setLabelColumnName: StringSetter;
   readonly setSizeColumnName: StringSetter;
-  readonly setColorColumnName: StringSetter;
-  readonly setThetaColumnName: StringSetter;
   readonly setColorScheme: StringSetter;
   readonly setShape: StringSetter;
   readonly setY2ColumnName: StringSetter;
@@ -81,8 +75,7 @@ export interface PlotParamsVariables {
   readonly yColumnName: string;
   readonly labelColumnName?: string;
   readonly sizeColumnName: string;
-  readonly colorColumnName: string;
-  readonly thetaColumnName: string;
+  readonly markType: MarkType;
   readonly colorScheme?: ChartColorSchemeKeys;
   readonly shape: string;
   readonly y2ColumnName: string;

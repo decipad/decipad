@@ -1,4 +1,9 @@
-import type { AnyElement } from '@decipad/editor-types';
+import type {
+  AnyElement,
+  PlotBarVariant,
+  PlotLineVariant,
+  PlotOrientation,
+} from '@decipad/editor-types';
 
 export interface NotebookError {
   elementId: string;
@@ -31,12 +36,10 @@ export interface PlotParams {
   yColumnName: string;
   labelColumnName: string;
   sizeColumnName: string;
-  colorColumnName: string;
-  thetaColumnName: string;
   y2ColumnName: string;
-  orientation: 'horizontal' | 'vertical';
-  barVariant: 'grouped' | 'stacked' | 'stacked100';
-  lineVariant: 'simple' | 'area' | 'area100';
+  orientation: PlotOrientation;
+  barVariant: PlotBarVariant;
+  lineVariant: PlotLineVariant;
   otherColumnNames: string[];
   grid: boolean;
   startFromZero: boolean;

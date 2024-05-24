@@ -1,3 +1,4 @@
+import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
   insertDataViewBelow,
@@ -6,6 +7,7 @@ import {
 import { useNodePath } from '@decipad/editor-hooks';
 import type {
   IntegrationTypes,
+  MarkType,
   MyElement,
   PlateComponent,
   SimpleTableCellType,
@@ -17,6 +19,7 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
+import { pushResultToComputer } from '@decipad/live-connect';
 import {
   useComputer,
   useConnectionStore,
@@ -25,7 +28,6 @@ import {
 } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import { getExprRef } from '@decipad/remote-computer';
-import type { MarkType } from '@decipad/ui';
 import {
   AnimatedIcon,
   IntegrationBlock as UIIntegrationBlock,
@@ -43,11 +45,9 @@ import { Subject } from 'rxjs';
 import type { ContextActions } from '../hooks';
 import { IntegrationBlockContext } from '../hooks';
 import { CodeIntegration } from './CodeIntegration';
+import { GoogleSheetIntegration } from './GoogleSheetIntegration';
 import { NotionIntegration } from './NotionIntegration';
 import { SQLIntegration } from './SQLIntegration';
-import { useClientEvents } from '@decipad/client-events';
-import { GoogleSheetIntegration } from './GoogleSheetIntegration';
-import { pushResultToComputer } from '@decipad/live-connect';
 
 function getIntegrationComponent(
   element: IntegrationTypes.IntegrationBlock

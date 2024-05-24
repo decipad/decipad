@@ -31,9 +31,9 @@ import {
   SubMenuKey,
   markTypeIcons,
   markTypeNames,
-  markTypes,
   scatterCharts,
 } from './types';
+import { markTypes } from '@decipad/editor-types';
 
 function sortArrayWithNoneFirst(arr: string[]) {
   arr.sort();
@@ -135,10 +135,6 @@ export const PlotParams = ({
   setYColumnName,
   sizeColumnName,
   setSizeColumnName,
-  colorColumnName,
-  setColorColumnName,
-  thetaColumnName,
-  setThetaColumnName,
   colorScheme,
   setColorScheme,
   y2ColumnName,
@@ -208,15 +204,7 @@ export const PlotParams = ({
 
     // When a new chart is created, pick some sensible defaults once we kow what type of chart it's meant to be
     switch (markType) {
-      case 'arc': {
-        if (!colorColumnName) {
-          setColorColumnName(columnNameOptions[0]);
-        }
-        if (!thetaColumnName) {
-          setThetaColumnName(columnNameOptions[1]);
-        }
-        break;
-      }
+      case 'arc':
       case 'bar':
       case 'area':
       case 'point':
@@ -236,16 +224,11 @@ export const PlotParams = ({
     }
   }, [
     tableVarName,
-    markType,
-    colorColumnName,
     colorScheme,
     columnNameOptions,
-    setColorColumnName,
     setColorScheme,
-    setThetaColumnName,
     setXColumnName,
     setYColumnName,
-    thetaColumnName,
     xColumnName,
     yColumnName,
     setY2ColumnName,
@@ -254,6 +237,7 @@ export const PlotParams = ({
     setBarVariant,
     lineVariant,
     setLineVariant,
+    markType,
   ]);
 
   const onToggleValue = (columnName: string) => {
@@ -458,63 +442,10 @@ export const PlotParams = ({
               </MenuList>
             </MenuList>
 
-            {markType === 'arc' && (
-              <>
-                <MenuList
-                  key="colors"
-                  open={open === 'colors'}
-                  onChangeOpen={onChangeOpen('colors')}
-                  itemTrigger={
-                    <TriggerMenuItem
-                      icon={<List />}
-                      selectedPreview={colorColumnName}
-                    >
-                      Colors
-                    </TriggerMenuItem>
-                  }
-                >
-                  {columnNameOptions.map((columnNameOption) => {
-                    return (
-                      <MenuItem
-                        key={columnNameOption}
-                        selected={colorColumnName === columnNameOption}
-                        onSelect={() => setColorColumnName(columnNameOption)}
-                      >
-                        <div css={{ minWidth: '160px' }}>
-                          {columnNameOption}
-                        </div>
-                      </MenuItem>
-                    );
-                  })}
-                </MenuList>
-                <MenuList
-                  key="slice-size"
-                  open={open === 'slice-size'}
-                  onChangeOpen={onChangeOpen('slice-size')}
-                  itemTrigger={
-                    <TriggerMenuItem
-                      icon={<List />}
-                      selectedPreview={thetaColumnName}
-                    >
-                      Slice size
-                    </TriggerMenuItem>
-                  }
-                >
-                  {columnNameOptions.map((columnNameOption) => (
-                    <MenuItem
-                      key={columnNameOption}
-                      selected={thetaColumnName === columnNameOption}
-                      onSelect={() => setThetaColumnName(columnNameOption)}
-                    >
-                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                    </MenuItem>
-                  ))}
-                </MenuList>
-              </>
-            )}
             {(markType === 'line' ||
               markType === 'bar' ||
-              markType === 'area') && (
+              markType === 'area' ||
+              markType === 'arc') && (
               <>
                 <MenuList
                   key="label"

@@ -9,6 +9,9 @@ import type {
   EmptyText,
   IntegrationTypes,
   PlainText,
+  PlotBarVariant,
+  PlotLineVariant,
+  PlotOrientation,
 } from '.';
 import type {
   ELEMENT_CAPTION,
@@ -173,13 +176,11 @@ export interface PlotElement extends BaseElement {
   yColumnName?: string;
   labelColumnName?: string;
   sizeColumnName?: string;
-  colorColumnName?: string;
-  thetaColumnName?: string;
   children: [EmptyText];
   y2ColumnName?: string;
-  orientation: 'horizontal' | 'vertical';
-  barVariant: 'grouped' | 'stacked' | 'stacked100';
-  lineVariant: 'simple' | 'area' | 'area100';
+  orientation: PlotOrientation;
+  barVariant: PlotBarVariant;
+  lineVariant: PlotLineVariant;
   grid: boolean;
   startFromZero: boolean;
   otherColumnNames: string[];

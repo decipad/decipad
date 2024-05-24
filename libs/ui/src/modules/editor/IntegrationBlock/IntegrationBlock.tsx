@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { SimpleTableCellType } from '@decipad/editor-types';
+import { MarkType, SimpleTableCellType } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { type Result } from '@decipad/remote-computer';
 import { css } from '@emotion/react';
@@ -14,7 +14,6 @@ import { Height } from '../../../styles/spacings';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { LiveCode } from '../LiveCode/LiveCode';
-import { MarkType } from '../PlotParams/types';
 
 type IntegrationButton =
   | {
