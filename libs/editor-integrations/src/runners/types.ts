@@ -147,6 +147,7 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
         url: this.url,
         columnTypeCoercions: this.getSubscribeTypes(),
 
+        useFirstRowAsHeader: this.source === 'csv',
         source: this.source,
         maxCellCount: 10_000_000_000_000,
       },
