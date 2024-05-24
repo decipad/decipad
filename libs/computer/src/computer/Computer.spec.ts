@@ -1,6 +1,6 @@
+import { filter, firstValueFrom } from 'rxjs';
 import { all } from '@decipad/generator-utils';
-// eslint-disable-next-line no-restricted-imports
-import type { Result } from '@decipad/language';
+import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import {
   serializeType,
@@ -9,10 +9,13 @@ import {
   parseBlockOrThrow,
   getResultGenerator,
 } from '@decipad/language';
+import type {
+  ColumnDesc,
+  ComputeRequestWithExternalData,
+} from '@decipad/computer-interfaces';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import type { AnyMapping } from '@decipad/utils';
 import { produce, timeout } from '@decipad/utils';
-import { filter, firstValueFrom } from 'rxjs';
 import { getExprRef } from '../exprRefs';
 import {
   getIdentifiedBlock,
@@ -20,7 +23,6 @@ import {
   testProgram as makeTestProgram,
   simplifyComputeResponse,
 } from '../testUtils';
-import type { ColumnDesc, ComputeRequestWithExternalData } from '../types';
 import { Computer } from './Computer';
 
 setupDeciNumberSnapshotSerializer();
@@ -321,7 +323,7 @@ it('can accept program bits', async () => {
   });
 
   expect(
-    computer.getBlockIdResult('block-0')?.result?.value
+    (await computer.getBlockIdResult('block-0'))?.result?.value
     // undefined
   ).toMatchInlineSnapshot(`
     DeciNumber {
@@ -342,7 +344,7 @@ it('can accept program bits', async () => {
   await timeout(0); // give time to compute
 
   expect(
-    computer.getBlockIdResult('block-0')?.result?.value
+    (await computer.getBlockIdResult('block-0'))?.result?.value
     // Var1 is defined now
   ).toMatchInlineSnapshot(`
     DeciNumber {
@@ -357,7 +359,7 @@ it('can accept program bits', async () => {
   await timeout(0); // give time to compute
 
   expect(
-    computer.getBlockIdResult('block-0')?.result?.value
+    (await computer.getBlockIdResult('block-0'))?.result?.value
     // undefined again
   ).toMatchInlineSnapshot(`Symbol(unknown)`);
 });
@@ -467,11 +469,11 @@ describe('tooling data', () => {
   it('can get a statement', async () => {
     await computeOnTestComputer({ program: getIdentifiedBlocks('1 + 1') });
 
-    expect(computer.getStatement('block-0')?.args[1]).toMatchObject({
+    expect((await computer.getStatement('block-0'))?.args[1]).toMatchObject({
       type: 'function-call',
     });
 
-    expect(computer.getStatement('block-1')).toEqual(undefined);
+    expect(await computer.getStatement('block-1')).toEqual(undefined);
   });
 });
 

@@ -15,10 +15,10 @@ import {
 } from '@decipad/editor-types';
 import {
   createStructuredCodeLine,
+  generateVarName,
   getCodeLineSource,
   insertNodes,
 } from '@decipad/editor-utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   dndPreviewActions,
   useAnnotations,
@@ -35,7 +35,7 @@ import {
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
 } from '@decipad/ui';
-import { generateVarName, noop } from '@decipad/utils';
+import { noop } from '@decipad/utils';
 import styled from '@emotion/styled';
 import {
   findNodePath,
@@ -310,7 +310,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       [event, element, onShowHide]
     );
 
-    const onAdd = useCallback(() => {
+    const onAdd = useCallback(async () => {
       if (path == null) return;
       const entry = getPreviousNode(editor, {
         at: path,
@@ -318,7 +318,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       const [prevNode] = entry || [];
       insertNodes(
         editor,
-        [insertSameNodeType(prevNode as MyElement, computer)],
+        [await insertSameNodeType(prevNode as MyElement, computer)],
         {
           at: path,
         }
@@ -460,18 +460,18 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
   }
 );
 
-const insertSameNodeType = (
+const insertSameNodeType = async (
   prevNode: MyElement | undefined,
   computer: RemoteComputer
-): MyElementOrText => {
+): Promise<MyElementOrText> => {
   const id = nanoid();
   const { input, formula } = PLACEHOLDERS;
   switch (prevNode?.type) {
     case ELEMENT_CODE_LINE_V2: {
       const prevNodeText = getCodeLineSource(prevNode.children[1]);
       const isSimpleValue = !!parseSimpleValue(prevNodeText);
-      const autoVarName = computer.getAvailableIdentifier(
-        generateVarName(isFlagEnabled('SILLY_NAMES'))
+      const autoVarName = await computer.getAvailableIdentifier(
+        generateVarName()
       );
       return createStructuredCodeLine({
         id,

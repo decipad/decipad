@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useContext,
 } from 'react';
 import { useStripePlans } from '@decipad/react-utils';
 import * as Styled from './styles';
@@ -27,8 +28,8 @@ import { getDefined } from '@decipad/utils';
 import { useUserId } from './useUserId';
 import { useToast } from '@decipad/toast';
 import { PaymentAnalyticsProps, getLatestWorkspace } from './helpers';
-import { useAiUsage } from '@decipad/react-contexts';
-import { getAnalytics } from '@decipad/client-events';
+import { useResourceUsage } from '@decipad/react-contexts';
+import { getAnalytics, ClientEventsContext } from '@decipad/client-events';
 import { useNavigate } from 'react-router-dom';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
@@ -46,6 +47,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   hasFreeWorkspaceSlot,
   currentPlan,
 }) => {
+  const clientEvent = useContext(ClientEventsContext);
+
   const params = useRouteParams(
     workspaces({}).workspace({ workspaceId }).upgrade
   );
@@ -67,7 +70,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const client = useClient();
 
   const toast = useToast();
-  const { tokensQuotaLimit, increaseQuotaLimit } = useAiUsage();
+  const { ai } = useResourceUsage();
   const navigate = useNavigate();
   const userId = useUserId();
   const [currentStage, setCurrentStage] = useState('choose-plan');
@@ -120,10 +123,10 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
   const updateAiCredits = useCallback(() => {
     const aiCreditsPlan = selectPlanInfo.credits ?? 0;
-    if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
-      increaseQuotaLimit(aiCreditsPlan);
+    if ((ai.quotaLimit || 0) < aiCreditsPlan) {
+      ai.increaseQuotaLimit(aiCreditsPlan);
     }
-  }, [increaseQuotaLimit, selectPlanInfo.credits, tokensQuotaLimit]);
+  }, [ai, selectPlanInfo.credits]);
 
   const fetchBillingInfo = async (pId: string, resourceId: string) => {
     try {
@@ -261,6 +264,21 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
     setPaymentStatus(_paymentStatus);
     setIsPollingData(true);
   };
+
+  // to avoid analytics events being triggered multiple times
+  useEffect(() => {
+    if (currentStage === 'make-payment') {
+      clientEvent({
+        segmentEvent: {
+          type: 'action',
+          action: 'Checkout Modal Viewed',
+          props: {
+            analytics_source: 'frontend',
+          },
+        },
+      });
+    }
+  }, [clientEvent, currentStage]);
 
   switch (currentStage) {
     case 'choose-plan': {
