@@ -15,16 +15,10 @@ import {
 import {
   CustomToolTripProps,
   CustomToolTripPropsWithPayload,
+  RechartPayloadProps,
   ScatterTooltipProps,
   TooltipAtomProps,
 } from './types';
-
-type PayloadEntry = {
-  name: string | number;
-  value: string | number | (string | number)[];
-  color?: string;
-  [key: string]: any; // For any additional properties in the payload entries
-};
 
 const TooltipAtom: FC<TooltipAtomProps> = ({ iconStyle, name, value }) => {
   return (
@@ -42,9 +36,14 @@ const TooltipAtom: FC<TooltipAtomProps> = ({ iconStyle, name, value }) => {
   );
 };
 
-const filterSeenNames = (payload: PayloadEntry[]): PayloadEntry[] => {
+const filterSeenNames = (
+  payload?: RechartPayloadProps
+): NonNullable<RechartPayloadProps> => {
   const seenNames = new Set<string | number>();
-  return payload.filter((entry) => {
+  return (payload || []).filter((entry) => {
+    if (!entry?.name) {
+      return false;
+    }
     if (seenNames.has(entry.name)) {
       return false;
     }

@@ -3,13 +3,7 @@ import { ComponentProps } from 'react';
 import { Tooltip } from 'recharts';
 
 export type RechartTooltipProps = ComponentProps<typeof Tooltip>;
-
-export type PayloadEntry = {
-  readonly name: string | number;
-  readonly value: string | number | (string | number)[];
-  readonly color?: string;
-  readonly [key: string]: any;
-};
+export type RechartPayloadProps = RechartTooltipProps['payload'];
 
 export type ScatterTooltipProps = {
   readonly labelColumnName: string;
