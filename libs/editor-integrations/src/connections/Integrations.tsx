@@ -32,7 +32,8 @@ const useRunner = (notebookId: string): GenericContainerRunner => {
   const runner = useMemo(() => {
     switch (connectionType) {
       case 'csv':
-        return new URLRunner(undefined);
+      case 'notion':
+        return new URLRunner(undefined, undefined, connectionType);
       case 'codeconnection':
         return new CodeRunner(notebookId, undefined);
       default:
@@ -99,9 +100,11 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
     // TODO, move this into useCallback
     async function run() {
       if (info.status === 'run') {
+        debugger;
         const res = await runner.import();
+        console.log(res);
 
-        setter({ rawResult: '' /* TODO */, resultPreview: res });
+        setter({ resultPreview: res });
 
         onExecute({ status: 'unset' });
       }

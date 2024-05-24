@@ -5,7 +5,7 @@ import type {
   TableCellType,
 } from '@decipad/editor-types';
 import { importFromUnknown } from './importFromUnknown';
-import { decipad, gsheets } from './providers';
+import { decipad, gsheets, notion } from './providers';
 import type { ImportResult } from './types';
 
 export interface ImportParams {
@@ -43,6 +43,8 @@ const internalTryImport = (
         return gsheets.import(params, options);
       case 'decipad':
         return decipad.import(params.url);
+      case 'notion':
+        return notion.import(params, options);
     }
   }
   return importFromUnknown(params.computer, params.proxy ?? params.url, {

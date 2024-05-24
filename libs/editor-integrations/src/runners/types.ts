@@ -1,5 +1,9 @@
 /* eslint-disable prefer-destructuring */
-import { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
+import {
+  ImportElementSource,
+  SimpleTableCellType,
+  TableCellType,
+} from '@decipad/editor-types';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
@@ -81,13 +85,18 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
   // Generic to any runner
   private worker: LiveConnectionWorker | undefined;
 
+  private source: ImportElementSource;
+
   private init: Promise<void>;
 
-  constructor(url?: string, types?: TypeArray) {
+  // TODO, this sucks, change to object
+  constructor(url?: string, types?: TypeArray, source?: ImportElementSource) {
     super(types);
 
     this.url = url ?? '';
     this.init = this.initWorker();
+
+    this.source = source ?? 'csv';
   }
 
   public async initWorker(): Promise<void> {
@@ -138,7 +147,7 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
         url: this.url,
         columnTypeCoercions: this.getSubscribeTypes(),
 
-        source: 'csv',
+        source: this.source,
         useFirstRowAsHeader: true,
         maxCellCount: 10_000_000_000_000,
       },
