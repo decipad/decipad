@@ -2,7 +2,7 @@ import { CSSObject } from '@emotion/react';
 import { p10Regular } from 'libs/ui/src/primitives';
 import { CSSProperties } from 'react';
 
-const keys: (keyof CSSObject)[] = [
+const keys = [
   'color',
   'fontFamily',
   'fontSize',
@@ -15,9 +15,9 @@ const keys: (keyof CSSObject)[] = [
 
 type FontStyleKeys = typeof keys[number];
 
-interface ChartAxisFontStyles {
-  [key: FontStyleKeys]: string;
-}
+type ChartAxisFontStyles = {
+  [key in FontStyleKeys]: string;
+};
 
 function convertFontToRechartsStyle(emotionStyle: CSSObject): CSSProperties {
   const rechartsStyle: Partial<ChartAxisFontStyles> = {};

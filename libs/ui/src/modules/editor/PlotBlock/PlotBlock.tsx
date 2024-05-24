@@ -13,10 +13,14 @@ import {
 } from './styles';
 import { PlotBlockProps } from './types';
 
-const ChartWarning = () => {
+const ChartWarning = ({ noAxis }: { noAxis?: boolean }) => {
   return (
     <div css={emptyChartStyles}>
-      <span>Configure this chart</span>
+      <span>
+        {noAxis
+          ? 'Add more columns and data to the source table'
+          : 'Configure this chart'}
+      </span>
     </div>
   );
 };
@@ -29,7 +33,11 @@ export const PlotBlock = ({
   onTitleChange = noop,
 }: PlotBlockProps): ReturnType<FC> => {
   const caption = useMemo(() => title || '', [title]);
-
+  const canRenderChart =
+    plotParams.sourceVarName &&
+    result &&
+    !!plotParams.xColumnName &&
+    !!plotParams.yColumnName;
   return (
     <section
       data-testid="chart-styles"
@@ -44,18 +52,21 @@ export const PlotBlock = ({
             <PlotParams {...plotParams} />
           </div>
         )}
-        {result && (
+        {canRenderChart && (
           <output css={plotStyles}>
             <PlotResult {...result} />
           </output>
         )}
       </div>
 
-      {(!plotParams.sourceVarName || !result) && <ChartWarning />}
+      {!canRenderChart && (
+        <ChartWarning
+          noAxis={!!plotParams.xColumnName || !!plotParams.yColumnName}
+        />
+      )}
 
       <div css={cellInputStyles}>
-        {(readOnly && caption === '') ||
-        !plotParams.sourceVarName ? undefined : (
+        {(readOnly && caption === '') || !canRenderChart ? undefined : (
           <CellInput
             value={caption}
             readOnly={readOnly}

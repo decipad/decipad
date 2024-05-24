@@ -76,10 +76,9 @@ export interface PlotParamsVariables {
   readonly sourceVarName: string;
   readonly sourceVarNameOptions: ReadonlyArray<string>;
   readonly sourceExprRefOptions?: ReadonlyArray<string>;
-  readonly markType: MarkType;
   readonly columnNameOptions: ReadonlyArray<string>;
-  readonly xColumnName?: string;
-  readonly yColumnName?: string;
+  readonly xColumnName: string;
+  readonly yColumnName: string;
   readonly labelColumnName?: string;
   readonly sizeColumnName: string;
   readonly colorColumnName: string;

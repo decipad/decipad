@@ -33,6 +33,10 @@ export const PlotResult = ({
   const chartRef = useRef<HTMLDivElement>(null);
   const handleSvg = useCallback(() => handleExportSVG(chartRef), [chartRef]);
 
+  if (!xColumnName || !yColumnName) {
+    throw new Error('On us');
+  }
+  
   let chart;
   switch (markType) {
     case 'arc':

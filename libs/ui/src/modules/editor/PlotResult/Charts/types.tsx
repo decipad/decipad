@@ -2,8 +2,8 @@ import { ChartColorSchemeKeys } from '@decipad/editor-types';
 
 export interface ChartProps {
   readonly table: any[];
-  readonly xColumnName?: string;
-  readonly yColumnName?: string;
+  readonly xColumnName: string;
+  readonly yColumnName: string;
   readonly labelColumnName?: string;
   readonly sizeColumnName?: string;
   readonly colorScheme: ChartColorSchemeKeys;
