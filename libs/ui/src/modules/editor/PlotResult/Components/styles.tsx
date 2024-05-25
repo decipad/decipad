@@ -71,6 +71,6 @@ export const valueStyle = [p24Medium, { color: cssVar('textHeavy') }];
 
 export const legendStyles = {
   display: 'flex',
-  justifyContent: 'left',
+  justifyContent: 'center',
   gap: 10,
 };

@@ -1,6 +1,6 @@
 import { PlotDefaultColorScheme } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
+import { colorSchemes } from 'libs/ui/src/primitives';
 import { useMemo } from 'react';
 import {
   Cell,
@@ -63,8 +63,6 @@ export const PieChart = ({
           cy="50%"
           outerRadius={125}
           fill={colors[0]?.hex}
-          stroke={cssVar('backgroundSubdued')}
-          strokeWidth="3"
         >
           {table.map((_, index) => (
             <Cell
@@ -73,12 +71,7 @@ export const PieChart = ({
             />
           ))}
         </Pie>
-        <ReLegend
-          wrapperStyle={{ left: 50 }}
-          align="left"
-          iconSize={10}
-          content={renderLegend}
-        />
+        <ReLegend content={renderLegend} />
       </RePieChart>
     </ResponsiveContainer>
   );
