@@ -607,42 +607,41 @@ export const PlotParams = ({
                 </MenuList>
               </>
             )}
+            {scatterCharts.includes(markType) ||
+              (markType !== 'arc' && <Divider />)}
 
             {scatterCharts.includes(markType) && (
-              <>
-                <Divider />
-                <MenuList
-                  key="point-size"
-                  open={open === 'point-size'}
-                  onChangeOpen={onChangeOpen('point-size')}
-                  itemTrigger={
-                    <TriggerMenuItem
-                      icon={<List />}
-                      selectedPreview={sizeColumnName}
-                    >
-                      Point size
-                    </TriggerMenuItem>
-                  }
-                >
-                  <MenuItem key="" onSelect={() => setSizeColumnName('')}>
-                    <div
-                      css={{
-                        minWidth: '160px',
-                      }}
-                    >
-                      None
-                    </div>
+              <MenuList
+                key="point-size"
+                open={open === 'point-size'}
+                onChangeOpen={onChangeOpen('point-size')}
+                itemTrigger={
+                  <TriggerMenuItem
+                    icon={<List />}
+                    selectedPreview={sizeColumnName}
+                  >
+                    Point size
+                  </TriggerMenuItem>
+                }
+              >
+                <MenuItem key="" onSelect={() => setSizeColumnName('')}>
+                  <div
+                    css={{
+                      minWidth: '160px',
+                    }}
+                  >
+                    None
+                  </div>
+                </MenuItem>
+                {columnNameOptions.map((columnNameOption) => (
+                  <MenuItem
+                    key={columnNameOption}
+                    onSelect={() => setSizeColumnName(columnNameOption)}
+                  >
+                    <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
                   </MenuItem>
-                  {columnNameOptions.map((columnNameOption) => (
-                    <MenuItem
-                      key={columnNameOption}
-                      onSelect={() => setSizeColumnName(columnNameOption)}
-                    >
-                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                    </MenuItem>
-                  ))}
-                </MenuList>
-              </>
+                ))}
+              </MenuList>
             )}
             {(markType === 'line' || markType === 'bar') && (
               <MenuList
@@ -677,83 +676,81 @@ export const PlotParams = ({
               </MenuList>
             )}
 
-            {markType === 'line' ||
+            {(markType === 'line' ||
               markType === 'bar' ||
-              (scatterCharts.includes(markType) && (
-                <>
-                  <Divider />
-
-                  <MenuItem
-                    key={'flip-chart'}
-                    icon={<Settings />}
-                    onSelect={(e) => e.preventDefault()}
-                    data-testid={`chart__settings__transpose`}
+              scatterCharts.includes(markType)) && (
+              <>
+                <MenuItem
+                  key={'flip-chart'}
+                  icon={<Settings />}
+                  onSelect={(e) => e.preventDefault()}
+                  data-testid={`chart__settings__transpose`}
+                >
+                  <div
+                    css={css({
+                      display: 'flex',
+                      gap: 10,
+                      justifyContent: 'space-between',
+                    })}
                   >
-                    <div
-                      css={css({
-                        display: 'flex',
-                        gap: 10,
-                        justifyContent: 'space-between',
-                      })}
-                    >
-                      <div css={{ minWidth: '160px' }}>Vertical</div>
-                      <div>
-                        <Toggle
-                          variant="small-toggle"
-                          active={orientation === 'vertical'}
-                          onChange={onToggleOrientation}
-                        />
-                      </div>
+                    <div css={{ minWidth: '160px' }}>Vertical</div>
+                    <div>
+                      <Toggle
+                        variant="small-toggle"
+                        active={orientation === 'vertical'}
+                        onChange={onToggleOrientation}
+                      />
                     </div>
-                  </MenuItem>
-                  <MenuItem
-                    key={'start-from-zero'}
-                    icon={<Settings />}
-                    onSelect={(e) => e.preventDefault()}
-                    data-testid={`chart__settings__startfromzero`}
+                  </div>
+                </MenuItem>
+                <MenuItem
+                  key={'start-from-zero'}
+                  icon={<Settings />}
+                  onSelect={(e) => e.preventDefault()}
+                  data-testid={`chart__settings__startfromzero`}
+                >
+                  <div
+                    css={css({
+                      display: 'flex',
+                      gap: 10,
+                      justifyContent: 'space-between',
+                    })}
                   >
-                    <div
-                      css={css({
-                        display: 'flex',
-                        gap: 10,
-                        justifyContent: 'space-between',
-                      })}
-                    >
-                      <div css={{ minWidth: '160px' }}>Start from zero</div>
-                      <div>
-                        <Toggle
-                          variant="small-toggle"
-                          active={startFromZero}
-                          onChange={onToggleStartFromZero}
-                        />
-                      </div>
+                    <div css={{ minWidth: '160px' }}>Start from zero</div>
+                    <div>
+                      <Toggle
+                        variant="small-toggle"
+                        active={startFromZero}
+                        onChange={onToggleStartFromZero}
+                      />
                     </div>
-                  </MenuItem>
-                  <MenuItem
-                    key={'grid-option'}
-                    icon={<Settings />}
-                    onSelect={(e) => e.preventDefault()}
-                    data-testid={`chart__settings__grid`}
+                  </div>
+                </MenuItem>
+                <MenuItem
+                  key={'grid-option'}
+                  icon={<Settings />}
+                  onSelect={(e) => e.preventDefault()}
+                  data-testid={`chart__settings__grid`}
+                >
+                  <div
+                    css={css({
+                      display: 'flex',
+                      gap: 10,
+                      justifyContent: 'space-between',
+                    })}
                   >
-                    <div
-                      css={css({
-                        display: 'flex',
-                        gap: 10,
-                        justifyContent: 'space-between',
-                      })}
-                    >
-                      <div css={{ minWidth: '160px' }}>Grid lines</div>
-                      <div>
-                        <Toggle
-                          variant="small-toggle"
-                          active={grid}
-                          onChange={onToggleGrid}
-                        />
-                      </div>
+                    <div css={{ minWidth: '160px' }}>Grid lines</div>
+                    <div>
+                      <Toggle
+                        variant="small-toggle"
+                        active={grid}
+                        onChange={onToggleGrid}
+                      />
                     </div>
-                  </MenuItem>
-                </>
-              ))}
+                  </div>
+                </MenuItem>
+              </>
+            )}
           </>
         )}
       </MenuList>

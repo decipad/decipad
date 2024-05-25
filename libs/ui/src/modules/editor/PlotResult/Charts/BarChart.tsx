@@ -25,31 +25,9 @@ const renderLegend = (value: string) => {
   return <Legend value={value} />;
 };
 
-interface RoundedRectangleProps {
-  readonly fill: string;
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-  readonly stroke?: string;
-}
-
-const RoundedRectangle = (props: Partial<RoundedRectangleProps>) => {
-  const { fill, x, y, width, height } = props;
-  return (
-    <rect
-      x={x}
-      y={y}
-      width={width}
-      height={height}
-      rx="4"
-      ry="4"
-      style={{
-        fill,
-      }}
-    />
-  );
-};
+const radiusSize = 4;
+const roundedEndsHorizontal = [radiusSize, radiusSize, 0, 0];
+const roundedEndsVertical = [0, radiusSize, radiusSize, 0];
 
 export const BarChart = ({
   table,
@@ -60,7 +38,9 @@ export const BarChart = ({
   colorScheme,
   grid,
   startFromZero,
+  barVariant,
 }: ChartProps) => {
+  const stackId = barVariant && barVariant !== 'grouped' ? '1' : undefined;
   const [isDarkTheme] = useThemeFromStore();
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
@@ -72,6 +52,7 @@ export const BarChart = ({
         data={table}
         margin={defaultChartMargins}
         layout={orientation}
+        stackOffset={barVariant === 'stacked100' ? 'expand' : 'none'}
       >
         {grid && (
           <CartesianGrid
@@ -89,10 +70,18 @@ export const BarChart = ({
         <Bar
           legendType="circle"
           dataKey={yColumnName}
-          shape={<RoundedRectangle />}
+          radius={
+            barVariant === 'grouped'
+              ? orientation === 'horizontal'
+                ? roundedEndsHorizontal
+                : roundedEndsVertical
+              : [0, 0, 0, 0]
+          }
           fill={colors[0].hex}
+          stackId={stackId}
         />
         {otherColumnNames?.map((columnName, i) => {
+          const isLastIteration = i === otherColumnNames.length - 1;
           const currentColor = colors[(i + 1) % colors.length].hex;
           return (
             <Bar
@@ -100,7 +89,18 @@ export const BarChart = ({
               legendType="circle"
               dataKey={columnName}
               fill={currentColor}
-              shape={<RoundedRectangle />}
+              radius={
+                barVariant === 'grouped'
+                  ? orientation === 'horizontal'
+                    ? roundedEndsHorizontal
+                    : roundedEndsVertical
+                  : isLastIteration && barVariant === 'stacked'
+                  ? orientation === 'horizontal'
+                    ? roundedEndsHorizontal
+                    : roundedEndsVertical
+                  : [0, 0, 0, 0]
+              }
+              stackId={stackId}
             />
           );
         })}
