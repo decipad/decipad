@@ -1,6 +1,16 @@
+/* eslint-disable decipad/css-prop-named-variable */
 import { PlotDefaultColorScheme } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
+import { css } from '@emotion/react';
+import {
+  colorSchemes,
+  cssVar,
+  normalOpacity,
+  offWhite,
+  p10Bold,
+  p10Regular,
+  transparency,
+} from 'libs/ui/src/primitives';
 import { useMemo } from 'react';
 import {
   Cell,
@@ -41,22 +51,48 @@ const renderLabel = (total: number) => (opts) => {
     return;
   }
 
-  const radius = innerRadius + (outerRadius - innerRadius) * 0.4;
+  const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
   const x = cx + radius * Math.cos(-midAngle * RADIAN);
   const y = cy + radius * Math.sin(-midAngle * RADIAN);
   const percentage = prettyPercentage({ value, total });
 
+  const foreignObjectWidth = 50;
+  const foreignObjectHeight = 30;
+  const foreignObjectX = x - foreignObjectWidth / 2;
+  const foreignObjectY = y - foreignObjectHeight / 2;
+
   return (
-    <text
-      x={x}
-      y={y}
-      fill={cssVar('textHeavy')}
-      textAnchor={x > cx ? 'start' : 'end'}
-      dominantBaseline="central"
-    >
-      <tspan>{name}</tspan>
-      <tspan>{percentage}</tspan>
-    </text>
+    <>
+      <foreignObject
+        x={foreignObjectX}
+        y={foreignObjectY}
+        width={foreignObjectWidth}
+        height={foreignObjectHeight}
+      >
+        <div
+          css={css({
+            padding: 2,
+            textAlign: 'center',
+            backgroundColor: transparency(offWhite, normalOpacity).rgba,
+            borderRadius: 6,
+          })}
+        >
+          <div
+            css={css(p10Bold, {
+              color: cssVar('textHeavy'),
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            })}
+          >
+            {name}
+          </div>
+          <div css={css(p10Regular, { color: cssVar('textDefault') })}>
+            {percentage}
+          </div>
+        </div>
+      </foreignObject>
+    </>
   );
 };
 

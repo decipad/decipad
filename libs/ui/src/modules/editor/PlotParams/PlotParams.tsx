@@ -6,7 +6,7 @@ import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BarChart,
   Brush,
-  LineChart,
+  Hashtag,
   List,
   Settings,
   TableSmall,
@@ -671,9 +671,7 @@ export const PlotParams = ({
                   open={open === 'chart-variant'}
                   onChangeOpen={onChangeOpen('chart-variant')}
                   itemTrigger={
-                    <TriggerMenuItem
-                      icon={markType === 'line' ? <LineChart /> : <BarChart />}
-                    >
+                    <TriggerMenuItem icon={<Brush />}>
                       Chart Style
                     </TriggerMenuItem>
                   }
@@ -700,7 +698,7 @@ export const PlotParams = ({
                 </MenuList>
                 <MenuItem
                   key={'show-data-labels'}
-                  icon={<Settings />}
+                  icon={<Hashtag />}
                   onSelect={(e) => e.preventDefault()}
                   data-testid={`chart__settings__show-data-labels`}
                 >
