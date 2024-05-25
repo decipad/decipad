@@ -75,6 +75,7 @@ const PlotWithProviders = ({
     orientation: 'horizontal',
     barVariant: 'grouped',
     lineVariant: 'area',
+    arcVariant: 'simple',
     grid: true,
     startFromZero: false,
     otherColumnNames: [],

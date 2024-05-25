@@ -1,4 +1,10 @@
-import { ChartColorSchemeKeys } from '@decipad/editor-types';
+import {
+  ChartColorSchemeKeys,
+  PlotArcVariant,
+  PlotBarVariant,
+  PlotLineVariant,
+  PlotOrientation,
+} from '@decipad/editor-types';
 
 export interface ChartProps {
   readonly table: any[];
@@ -7,9 +13,10 @@ export interface ChartProps {
   readonly labelColumnName?: string;
   readonly sizeColumnName?: string;
   readonly colorScheme: ChartColorSchemeKeys;
-  readonly orientation?: 'horizontal' | 'vertical';
-  readonly barVariant?: 'grouped' | 'stacked' | 'stacked100';
-  readonly lineVariant?: 'simple' | 'area' | 'area100';
+  readonly orientation?: PlotOrientation;
+  readonly barVariant?: PlotBarVariant;
+  readonly lineVariant?: PlotLineVariant;
+  readonly arcVariant?: PlotArcVariant;
   readonly stackOffset?: 'expand' | 'none' | 'wiggle' | 'silhouette';
   readonly otherColumnNames?: string[];
   readonly startFromZero?: boolean;

@@ -131,6 +131,12 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'lineVariant',
     'usePlot'
   );
+  const setArcVariant = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'arcVariant',
+    'usePlot'
+  );
   const setGrid = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -186,6 +192,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setStartFromZero,
       setGrid,
       setLineVariant,
+      setArcVariant,
       setBarVariant,
       setLabelColumnName,
       ...mergedElement,
@@ -200,6 +207,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setXColumnName,
       setYColumnName,
       setLineVariant,
+      setArcVariant,
       setBarVariant,
       setSizeColumnName,
       setColorScheme,

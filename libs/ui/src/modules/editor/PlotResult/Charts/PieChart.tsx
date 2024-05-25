@@ -24,8 +24,11 @@ const renderLegend = (opts: PieLegendProps) => {
 };
 
 const renderTooltipWithData =
-  (total: number) => (opts: Partial<CustomToolTripProps>) => {
-    return <CustomTooltip type={'Pie'} {...opts} total={total} />;
+  (total: number, yColumnName: string) =>
+  (opts: Partial<CustomToolTripProps>) => {
+    return (
+      <CustomTooltip type={'Pie'} {...opts} label={yColumnName} total={total} />
+    );
   };
 
 export const PieChart = ({
@@ -33,13 +36,14 @@ export const PieChart = ({
   xColumnName,
   yColumnName,
   colorScheme,
+  arcVariant,
 }: ChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const scheme = colorSchemes[colorScheme];
   const total = useMemo(() => {
     return table.reduce((acc, item) => acc + item[yColumnName], 0);
   }, [table, yColumnName]);
-  const renderTooltip = renderTooltipWithData(total);
+  const renderTooltip = renderTooltipWithData(total, yColumnName);
   const supportLegacySchemes =
     scheme &&
     scheme.light_mode_colors != null &&
@@ -49,7 +53,6 @@ export const PieChart = ({
   const colors = isDarkTheme
     ? supportLegacySchemes.dark_mode_colors
     : supportLegacySchemes.light_mode_colors;
-
   return (
     <ResponsiveContainer width={'100%'} height={chartHeight}>
       <RePieChart>
@@ -62,6 +65,7 @@ export const PieChart = ({
           cx="50%"
           cy="50%"
           outerRadius={125}
+          innerRadius={arcVariant === 'donut' ? 60 : undefined}
           fill={colors[0]?.hex}
         >
           {table.map((_, index) => (

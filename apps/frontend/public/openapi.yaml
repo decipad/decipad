@@ -1025,6 +1025,8 @@ components:
                     type: string
                   barVariant:
                     type: string
+                  arcVariant:
+                    type: string
                   otherColumnNames:
                     type: array
                     items:

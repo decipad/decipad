@@ -74,3 +74,5 @@ export const legendStyles = {
   justifyContent: 'center',
   gap: 10,
 };
+
+export const tooltipLabelStyles = css(p14Regular, { paddingLeft: 10 });

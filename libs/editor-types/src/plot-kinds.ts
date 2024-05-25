@@ -23,6 +23,7 @@ export type StringSetter = (value: string) => void;
 export type PlotOrientation = 'vertical' | 'horizontal';
 export type PlotBarVariant = 'grouped' | 'stacked' | 'stacked100';
 export type PlotLineVariant = 'simple' | 'area' | 'area100';
+export type PlotArcVariant = 'simple' | 'donut';
 
 export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   readonly sourceVarNameOptions: string[];
@@ -42,6 +43,8 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   readonly setBarVariant: (variant: PlotBarVariant) => void;
   readonly lineVariant: PlotLineVariant;
   readonly setLineVariant: (variant: PlotLineVariant) => void;
+  readonly arcVariant: PlotArcVariant;
+  readonly setArcVariant: (variant: PlotArcVariant) => void;
   readonly grid: boolean;
   readonly setGrid: (grid: boolean) => void;
   readonly startFromZero: boolean;
@@ -52,10 +55,16 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
 
 export const defaultPlotParams: Pick<
   PlotParams,
-  'barVariant' | 'lineVariant' | 'grid' | 'startFromZero' | 'orientation'
+  | 'barVariant'
+  | 'lineVariant'
+  | 'arcVariant'
+  | 'grid'
+  | 'startFromZero'
+  | 'orientation'
 > & { colorScheme: ChartColorSchemeKeys } = {
   barVariant: 'grouped',
   lineVariant: 'simple',
+  arcVariant: 'simple',
   orientation: 'horizontal',
   grid: true,
   startFromZero: true,

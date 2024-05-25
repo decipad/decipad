@@ -77,6 +77,7 @@ const plotParams: (
   yColumnNames: [],
   barVariant: 'grouped',
   lineVariant: 'area100',
+  arcVariant: 'simple',
   startFromZero: true,
   grid: true,
   setSourceVarName: setter('sourceVarName'),
@@ -95,6 +96,7 @@ const plotParams: (
   setYColumnNames: setArray,
   setBarVariant: setter('barVariant'),
   setLineVariant: setter('lineVariant'),
+  setArcVariant: setter('arcVariant'),
   setGrid: (value: boolean) => {
     props.grid = value ? 'true' : 'false';
   },

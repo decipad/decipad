@@ -2,6 +2,7 @@ import type {
   AnyElement,
   PlotBarVariant,
   PlotLineVariant,
+  PlotArcVariant,
   PlotOrientation,
 } from '@decipad/editor-types';
 
@@ -40,6 +41,7 @@ export interface PlotParams {
   orientation: PlotOrientation;
   barVariant: PlotBarVariant;
   lineVariant: PlotLineVariant;
+  arcVariant: PlotArcVariant;
   otherColumnNames: string[];
   grid: boolean;
   startFromZero: boolean;

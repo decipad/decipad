@@ -1,4 +1,10 @@
-import { ChartColorSchemeKeys, MarkType } from '@decipad/editor-types';
+import {
+  ChartColorSchemeKeys,
+  MarkType,
+  PlotArcVariant,
+  PlotBarVariant,
+  PlotLineVariant,
+} from '@decipad/editor-types';
 import {
   AreaChart,
   BarChart,
@@ -31,22 +37,28 @@ export const markTypeNames: Record<MarkType, string> = {
   arc: 'Pie',
 };
 
-export type LineChartVariant = 'simple' | 'area' | 'area100';
-export type BarChartVariant = 'grouped' | 'stacked' | 'stacked100';
-
 export interface LineChartStyleOption {
-  key: LineChartVariant;
+  key: PlotLineVariant;
   type: 'line';
   label: string;
 }
 
 export interface BarChartStyleOption {
-  key: BarChartVariant;
+  key: PlotBarVariant;
   type: 'bar';
   label: string;
 }
 
-export type ChartStyleOption = LineChartStyleOption | BarChartStyleOption;
+export interface ArcChartStyleOption {
+  key: PlotArcVariant;
+  type: 'arc';
+  label: string;
+}
+
+export type ChartStyleOption =
+  | LineChartStyleOption
+  | BarChartStyleOption
+  | ArcChartStyleOption;
 
 interface PlotParamsFunctions {
   readonly setSourceVarName: StringSetter;
@@ -60,8 +72,9 @@ interface PlotParamsFunctions {
   readonly setY2ColumnName: StringSetter;
   readonly setOtherYColumnNames: (columnNames: string[]) => void;
   readonly setOrientation: (orientation: 'vertical' | 'horizontal') => void;
-  readonly setBarVariant: (variant: BarChartVariant) => void;
-  readonly setLineVariant: (variant: LineChartVariant) => void;
+  readonly setBarVariant: (variant: PlotBarVariant) => void;
+  readonly setLineVariant: (variant: PlotLineVariant) => void;
+  readonly setArcVariant: (variant: PlotArcVariant) => void;
   readonly setGrid: (grid: boolean) => void;
   readonly setStartFromZero: (startFromZero: boolean) => void;
 }
@@ -81,8 +94,9 @@ export interface PlotParamsVariables {
   readonly y2ColumnName: string;
   readonly otherColumnNames: string[];
   readonly orientation: 'vertical' | 'horizontal';
-  readonly barVariant: BarChartVariant;
-  readonly lineVariant: LineChartVariant;
+  readonly barVariant: PlotBarVariant;
+  readonly lineVariant: PlotLineVariant;
+  readonly arcVariant: PlotArcVariant;
   readonly grid: boolean;
   readonly startFromZero: boolean;
 }

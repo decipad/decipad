@@ -9,6 +9,7 @@ import type {
   EmptyText,
   IntegrationTypes,
   PlainText,
+  PlotArcVariant,
   PlotBarVariant,
   PlotLineVariant,
   PlotOrientation,
@@ -181,6 +182,7 @@ export interface PlotElement extends BaseElement {
   orientation: PlotOrientation;
   barVariant: PlotBarVariant;
   lineVariant: PlotLineVariant;
+  arcVariant: PlotArcVariant;
   grid: boolean;
   startFromZero: boolean;
   otherColumnNames: string[];

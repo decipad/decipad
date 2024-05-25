@@ -45,7 +45,9 @@ function sortArrayWithNoneFirst(arr: string[]) {
   return arr;
 }
 
-const optionsForChartStyle = (type: 'bar' | 'line'): ChartStyleOption[] => {
+const optionsForChartStyle = (
+  type: 'bar' | 'line' | 'arc'
+): ChartStyleOption[] => {
   return type === 'line'
     ? [
         {
@@ -59,6 +61,11 @@ const optionsForChartStyle = (type: 'bar' | 'line'): ChartStyleOption[] => {
           label: 'Area',
         },
         { key: 'area100', type, label: 'Area 100%' },
+      ]
+    : type === 'arc'
+    ? [
+        { key: 'simple', type, label: 'Simple' },
+        { key: 'donut', type, label: 'Donut' },
       ]
     : [
         { key: 'grouped', type, label: 'Grouped' },
@@ -149,6 +156,8 @@ export const PlotParams = ({
   setStartFromZero,
   lineVariant,
   setLineVariant,
+  arcVariant,
+  setArcVariant,
   barVariant,
   setBarVariant,
   labelColumnName,
@@ -157,8 +166,12 @@ export const PlotParams = ({
   const [open, setOpen] = useState<SubMenuKey | null>(null);
 
   const currentVariant = useMemo(() => {
-    return markType === 'line' ? lineVariant : barVariant;
-  }, [barVariant, lineVariant, markType]);
+    return markType === 'line'
+      ? lineVariant
+      : markType === 'bar'
+      ? barVariant
+      : arcVariant;
+  }, [barVariant, lineVariant, markType, arcVariant]);
 
   const onChangeOpen = useCallback(
     (key: SubMenuKey) => (isOpen: boolean) => {
@@ -223,21 +236,17 @@ export const PlotParams = ({
       }
     }
   }, [
-    tableVarName,
     colorScheme,
     columnNameOptions,
+    markType,
     setColorScheme,
     setXColumnName,
-    setYColumnName,
-    xColumnName,
-    yColumnName,
     setY2ColumnName,
+    setYColumnName,
+    tableVarName,
+    xColumnName,
     y2ColumnName,
-    barVariant,
-    setBarVariant,
-    lineVariant,
-    setLineVariant,
-    markType,
+    yColumnName,
   ]);
 
   const onToggleValue = (columnName: string) => {
@@ -270,10 +279,12 @@ export const PlotParams = ({
     setOtherYColumnNames([]);
     setBarVariant('grouped');
     setLineVariant('simple');
+    setArcVariant('simple');
     setOrientation('horizontal');
     setGrid(true);
     setStartFromZero(false);
   }, [
+    setArcVariant,
     setBarVariant,
     setGrid,
     setLabelColumnName,
@@ -607,8 +618,8 @@ export const PlotParams = ({
                 </MenuList>
               </>
             )}
-            {scatterCharts.includes(markType) ||
-              (markType !== 'arc' && <Divider />)}
+
+            <Divider />
 
             {scatterCharts.includes(markType) && (
               <MenuList
@@ -643,7 +654,9 @@ export const PlotParams = ({
                 ))}
               </MenuList>
             )}
-            {(markType === 'line' || markType === 'bar') && (
+            {(markType === 'line' ||
+              markType === 'bar' ||
+              markType === 'arc') && (
               <MenuList
                 key="chart-variant"
                 open={open === 'chart-variant'}
@@ -665,6 +678,8 @@ export const PlotParams = ({
                         setLineVariant(opts.key);
                       } else if (markType === 'bar' && opts.type === 'bar') {
                         setBarVariant(opts.key);
+                      } else if (markType === 'arc' && opts.type === 'arc') {
+                        setArcVariant(opts.key);
                       }
                       e.preventDefault();
                     }}

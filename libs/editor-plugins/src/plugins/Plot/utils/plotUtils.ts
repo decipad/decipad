@@ -1,4 +1,5 @@
 import type {
+  PlotArcVariant,
   PlotBarVariant,
   PlotElement,
   PlotLineVariant,
@@ -42,6 +43,7 @@ export type DisplayProps = {
   startFromZero: boolean;
   barVariant: PlotBarVariant;
   lineVariant: PlotLineVariant;
+  arcVariant: PlotArcVariant;
 };
 
 export function encodingTypeForColumnType(type: SerializedType): DisplayType {
@@ -67,6 +69,7 @@ function relevantColumnNames(displayProps: DisplayProps): string[] {
     displayProps.barVariant ?? '',
     displayProps.labelColumnName ?? '',
     displayProps.lineVariant ?? '',
+    displayProps.arcVariant ?? '',
     ...(displayProps.otherColumnNames ?? []),
   ].filter(Boolean);
 }

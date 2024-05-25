@@ -1,5 +1,5 @@
 /** @jsxImportSource @emotion/react */
-import { cssVar, p24Medium } from 'libs/ui/src/primitives';
+import { cssVar } from 'libs/ui/src/primitives';
 import { MenuSeparator } from 'libs/ui/src/shared';
 import { JellyBean } from 'libs/ui/src/shared/atoms/Jellybeans/Jellybeans';
 import { FC } from 'react';
@@ -11,6 +11,7 @@ import {
   quarterCircleStyle,
   seriesContainerStyle,
   seriesLabelStyle,
+  tooltipLabelStyles,
   valueStyle,
 } from './styles';
 import {
@@ -153,7 +154,7 @@ const TooltipLabel = ({ label }: { label: string }) => {
   return (
     <>
       <MenuSeparator />
-      <div css={p24Medium}>{label}</div>
+      <div css={tooltipLabelStyles}>{label}</div>
     </>
   );
 };
