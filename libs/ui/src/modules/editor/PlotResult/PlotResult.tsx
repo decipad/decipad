@@ -23,6 +23,7 @@ export const PlotResult = ({
   barVariant,
   lineVariant,
   arcVariant,
+  showDataLabel,
   colorScheme = PlotDefaultColorScheme,
 }: PlotResultProps): ReturnType<FC> => {
   if (!xColumnName || !yColumnName) {
@@ -39,6 +40,7 @@ export const PlotResult = ({
           yColumnName={yColumnName}
           colorScheme={colorScheme}
           arcVariant={arcVariant}
+          showDataLabel={showDataLabel}
         />
       );
       break;

@@ -80,6 +80,7 @@ const plotParams: (
   arcVariant: 'simple',
   startFromZero: true,
   grid: true,
+  showDataLabel: false,
   setSourceVarName: setter('sourceVarName'),
   setMarkType: setter('markType'),
   setXColumnName: setter('xColumnName'),
@@ -102,6 +103,9 @@ const plotParams: (
   },
   setStartFromZero: (value: boolean) => {
     props.startFromZero = value ? 'true' : 'false';
+  },
+  setShowDataLabel: (value: boolean) => {
+    props.showDataLabel = value ? 'true' : 'false';
   },
 });
 

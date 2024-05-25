@@ -47,6 +47,8 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   readonly setArcVariant: (variant: PlotArcVariant) => void;
   readonly grid: boolean;
   readonly setGrid: (grid: boolean) => void;
+  readonly showDataLabel: boolean;
+  readonly setShowDataLabel: (show: boolean) => void;
   readonly startFromZero: boolean;
   readonly setStartFromZero: (grid: boolean) => void;
   readonly labelColumnName?: string;
@@ -59,6 +61,7 @@ export const defaultPlotParams: Pick<
   | 'lineVariant'
   | 'arcVariant'
   | 'grid'
+  | 'showDataLabel'
   | 'startFromZero'
   | 'orientation'
 > & { colorScheme: ChartColorSchemeKeys } = {
@@ -68,6 +71,7 @@ export const defaultPlotParams: Pick<
   orientation: 'horizontal',
   grid: true,
   startFromZero: true,
+  showDataLabel: false,
   colorScheme: PlotDefaultColorScheme,
 };
 

@@ -77,7 +77,8 @@ const PlotWithProviders = ({
     lineVariant: 'area',
     arcVariant: 'simple',
     grid: true,
-    startFromZero: false,
+    startFromZero: true,
+    showDataLabel: false,
     otherColumnNames: [],
     colorScheme: 'monochrome_blue',
     children: [

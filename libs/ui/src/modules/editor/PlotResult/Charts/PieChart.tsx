@@ -1,11 +1,11 @@
 import { PlotDefaultColorScheme } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { colorSchemes } from 'libs/ui/src/primitives';
+import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
 import { useMemo } from 'react';
 import {
   Cell,
+  Legend,
   Pie,
-  Legend as ReLegend,
   PieChart as RePieChart,
   ResponsiveContainer,
   Tooltip,
@@ -16,11 +16,48 @@ import {
   type CustomToolTripProps,
 } from '../Components';
 import { PieLegendProps } from '../Components/types';
-import { chartHeight } from '../helpers';
+import { chartHeight, prettyPercentage } from '../helpers';
 import { ChartProps } from './types';
 
 const renderLegend = (opts: PieLegendProps) => {
   return <PieLegend {...opts} />;
+};
+
+const RADIAN = Math.PI / 180;
+const renderLabel = (total: number) => (opts) => {
+  const { value, name, cx, cy, midAngle, innerRadius, outerRadius } = opts;
+  console.log({
+    value,
+    name,
+    cx,
+    cy,
+    midAngle,
+    innerRadius,
+    outerRadius,
+    total,
+  });
+
+  if (!value) {
+    return;
+  }
+
+  const radius = innerRadius + (outerRadius - innerRadius) * 0.4;
+  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+  const percentage = prettyPercentage({ value, total });
+
+  return (
+    <text
+      x={x}
+      y={y}
+      fill={cssVar('textHeavy')}
+      textAnchor={x > cx ? 'start' : 'end'}
+      dominantBaseline="central"
+    >
+      <tspan>{name}</tspan>
+      <tspan>{percentage}</tspan>
+    </text>
+  );
 };
 
 const renderTooltipWithData =
@@ -37,6 +74,7 @@ export const PieChart = ({
   yColumnName,
   colorScheme,
   arcVariant,
+  showDataLabel,
 }: ChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const scheme = colorSchemes[colorScheme];
@@ -44,6 +82,7 @@ export const PieChart = ({
     return table.reduce((acc, item) => acc + item[yColumnName], 0);
   }, [table, yColumnName]);
   const renderTooltip = renderTooltipWithData(total, yColumnName);
+  const renderLabelWithTotal = renderLabel(total);
   const supportLegacySchemes =
     scheme &&
     scheme.light_mode_colors != null &&
@@ -65,6 +104,8 @@ export const PieChart = ({
           cx="50%"
           cy="50%"
           outerRadius={125}
+          labelLine={false}
+          label={showDataLabel ? renderLabelWithTotal : undefined}
           innerRadius={arcVariant === 'donut' ? 60 : undefined}
           fill={colors[0]?.hex}
         >
@@ -75,7 +116,7 @@ export const PieChart = ({
             />
           ))}
         </Pie>
-        <ReLegend content={renderLegend} />
+        <Legend content={renderLegend} />
       </RePieChart>
     </ResponsiveContainer>
   );

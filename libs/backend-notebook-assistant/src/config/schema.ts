@@ -266,6 +266,7 @@ type VariableSliderElement = VariableBaseElement<
     orientation: string;
     startFromZero: boolean;
     grid: boolean;
+    showDataLabel: boolean;
     lineVariant: string;
     arcVariant: string;
     barVariant: string;

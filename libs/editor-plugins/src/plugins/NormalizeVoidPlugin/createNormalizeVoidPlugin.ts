@@ -55,6 +55,7 @@ const VOID_TYPE_PROPERTIES = {
     'grid',
     'startFromZero',
     'lineVariant',
+    'showDataLabel',
     'arcVariant',
     'barVariant',
   ],
@@ -94,8 +95,9 @@ const MISSING_ATTRIBUTE_GENERATOR = {
     lineVariant: emptyString,
     arcVariant: emptyString,
     otherColumnNames: () => [],
-    startFromZero: () => false,
+    startFromZero: () => true,
     grid: () => true,
+    showDataLabel: () => false,
   },
   [DEPRECATED_ELEMENT_INPUT]: {
     value: emptyString,

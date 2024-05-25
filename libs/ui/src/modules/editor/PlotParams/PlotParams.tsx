@@ -152,6 +152,8 @@ export const PlotParams = ({
   setOrientation,
   grid,
   setGrid,
+  showDataLabel,
+  setShowDataLabel,
   startFromZero,
   setStartFromZero,
   lineVariant,
@@ -267,6 +269,10 @@ export const PlotParams = ({
     setGrid(!grid);
   };
 
+  const onToggleDataLabels = () => {
+    setShowDataLabel(!showDataLabel);
+  };
+
   const onToggleStartFromZero = () => {
     setStartFromZero(!startFromZero);
   };
@@ -282,7 +288,8 @@ export const PlotParams = ({
     setArcVariant('simple');
     setOrientation('horizontal');
     setGrid(true);
-    setStartFromZero(false);
+    setStartFromZero(true);
+    setShowDataLabel(false);
   }, [
     setArcVariant,
     setBarVariant,
@@ -291,6 +298,7 @@ export const PlotParams = ({
     setLineVariant,
     setOrientation,
     setOtherYColumnNames,
+    setShowDataLabel,
     setStartFromZero,
     setXColumnName,
     setY2ColumnName,
@@ -657,38 +665,63 @@ export const PlotParams = ({
             {(markType === 'line' ||
               markType === 'bar' ||
               markType === 'arc') && (
-              <MenuList
-                key="chart-variant"
-                open={open === 'chart-variant'}
-                onChangeOpen={onChangeOpen('chart-variant')}
-                itemTrigger={
-                  <TriggerMenuItem
-                    icon={markType === 'line' ? <LineChart /> : <BarChart />}
+              <>
+                <MenuList
+                  key="chart-variant"
+                  open={open === 'chart-variant'}
+                  onChangeOpen={onChangeOpen('chart-variant')}
+                  itemTrigger={
+                    <TriggerMenuItem
+                      icon={markType === 'line' ? <LineChart /> : <BarChart />}
+                    >
+                      Chart Style
+                    </TriggerMenuItem>
+                  }
+                >
+                  {optionsForChartStyle(markType).map((opts, i) => (
+                    <MenuItem
+                      key={`chart-${opts.key}-${i}`}
+                      icon={<Checkbox checked={currentVariant === opts.key} />}
+                      onSelect={(e) => {
+                        if (markType === 'line' && opts.type === 'line') {
+                          setLineVariant(opts.key);
+                        } else if (markType === 'bar' && opts.type === 'bar') {
+                          setBarVariant(opts.key);
+                        } else if (markType === 'arc' && opts.type === 'arc') {
+                          setArcVariant(opts.key);
+                        }
+                        e.preventDefault();
+                      }}
+                      data-testid={`chart__settings__set_by__${opts.key}`}
+                    >
+                      <div css={{ minWidth: '160px' }}>{opts.label}</div>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+                <MenuItem
+                  key={'show-data-labels'}
+                  icon={<Settings />}
+                  onSelect={(e) => e.preventDefault()}
+                  data-testid={`chart__settings__show-data-labels`}
+                >
+                  <div
+                    css={css({
+                      display: 'flex',
+                      gap: 10,
+                      justifyContent: 'space-between',
+                    })}
                   >
-                    Chart Style
-                  </TriggerMenuItem>
-                }
-              >
-                {optionsForChartStyle(markType).map((opts, i) => (
-                  <MenuItem
-                    key={`chart-${opts.key}-${i}`}
-                    icon={<Checkbox checked={currentVariant === opts.key} />}
-                    onSelect={(e) => {
-                      if (markType === 'line' && opts.type === 'line') {
-                        setLineVariant(opts.key);
-                      } else if (markType === 'bar' && opts.type === 'bar') {
-                        setBarVariant(opts.key);
-                      } else if (markType === 'arc' && opts.type === 'arc') {
-                        setArcVariant(opts.key);
-                      }
-                      e.preventDefault();
-                    }}
-                    data-testid={`chart__settings__set_by__${opts.key}`}
-                  >
-                    <div css={{ minWidth: '160px' }}>{opts.label}</div>
-                  </MenuItem>
-                ))}
-              </MenuList>
+                    <div css={{ minWidth: '160px' }}>Show data labels</div>
+                    <div>
+                      <Toggle
+                        variant="small-toggle"
+                        active={showDataLabel}
+                        onChange={onToggleDataLabels}
+                      />
+                    </div>
+                  </div>
+                </MenuItem>
+              </>
             )}
 
             {(markType === 'line' ||

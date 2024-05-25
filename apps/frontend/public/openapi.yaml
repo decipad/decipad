@@ -1021,6 +1021,8 @@ components:
                     type: boolean
                   grid:
                     type: boolean
+                  showDataLabel:
+                    type: boolean
                   lineVariant:
                     type: string
                   barVariant:

@@ -77,6 +77,7 @@ interface PlotParamsFunctions {
   readonly setArcVariant: (variant: PlotArcVariant) => void;
   readonly setGrid: (grid: boolean) => void;
   readonly setStartFromZero: (startFromZero: boolean) => void;
+  readonly setShowDataLabel: (show: boolean) => void;
 }
 
 export interface PlotParamsVariables {
@@ -99,6 +100,7 @@ export interface PlotParamsVariables {
   readonly arcVariant: PlotArcVariant;
   readonly grid: boolean;
   readonly startFromZero: boolean;
+  readonly showDataLabel: boolean;
 }
 
 export type PlotParamsProps = PlotParamsFunctions & PlotParamsVariables;

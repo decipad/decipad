@@ -143,6 +143,12 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'grid',
     'usePlot'
   );
+  const setShowDataLabel = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'showDataLabel',
+    'usePlot'
+  );
   const setStartFromZero = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -192,6 +198,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setStartFromZero,
       setGrid,
       setLineVariant,
+      setShowDataLabel,
       setArcVariant,
       setBarVariant,
       setLabelColumnName,
@@ -206,17 +213,18 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setMarkType,
       setXColumnName,
       setYColumnName,
-      setLineVariant,
-      setArcVariant,
-      setBarVariant,
       setSizeColumnName,
       setColorScheme,
       setY2ColumnName,
       setOtherYColumnNames,
       setOrientation,
       setStartFromZero,
-      setLabelColumnName,
       setGrid,
+      setLineVariant,
+      setShowDataLabel,
+      setArcVariant,
+      setBarVariant,
+      setLabelColumnName,
       mergedElement,
       shape,
     ]

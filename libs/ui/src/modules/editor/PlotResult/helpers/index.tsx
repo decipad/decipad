@@ -107,3 +107,17 @@ export const handleExportSVG = (chartRef: RefObject<HTMLDivElement>) => {
     }
   }
 };
+
+export const prettyPercentage = ({
+  value,
+  total,
+}: {
+  value: number;
+  total: number;
+}): string => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'percent',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value / total);
+};

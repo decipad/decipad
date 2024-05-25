@@ -38,9 +38,11 @@ export const plotParams: ComponentProps<typeof PlotParams> = {
   setBarVariant: noop,
   lineVariant: 'area',
   setLineVariant: noop,
-  grid: false,
+  grid: true,
   setGrid: noop,
-  startFromZero: false,
+  showDataLabel: false,
+  setShowDataLabel: noop,
+  startFromZero: true,
   setStartFromZero: noop,
   setLabelColumnName: noop,
 };

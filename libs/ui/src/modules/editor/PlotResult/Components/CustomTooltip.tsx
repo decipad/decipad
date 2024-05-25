@@ -3,7 +3,7 @@ import { cssVar } from 'libs/ui/src/primitives';
 import { MenuSeparator } from 'libs/ui/src/shared';
 import { JellyBean } from 'libs/ui/src/shared/atoms/Jellybeans/Jellybeans';
 import { FC } from 'react';
-import { formatNumbersForCharts } from '../helpers';
+import { formatNumbersForCharts, prettyPercentage } from '../helpers';
 import {
   chartToolTipStyle,
   circleStyle,
@@ -106,13 +106,7 @@ const PieTooltip: FC<CustomToolTripPropsWithPayload> = ({ total, payload }) => {
               iconStyle={iconStyle}
               context={
                 typeof value !== 'number' ? null : (
-                  <p>
-                    {new Intl.NumberFormat('en-US', {
-                      style: 'percent',
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    }).format(value / total)}
-                  </p>
+                  <p>{prettyPercentage({ value, total })}</p>
                 )
               }
             />

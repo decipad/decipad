@@ -21,4 +21,5 @@ export interface ChartProps {
   readonly otherColumnNames?: string[];
   readonly startFromZero?: boolean;
   readonly grid?: boolean;
+  readonly showDataLabel?: boolean;
 }

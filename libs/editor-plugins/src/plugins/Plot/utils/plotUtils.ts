@@ -41,6 +41,7 @@ export type DisplayProps = {
   colorScheme?: string;
   grid: boolean;
   startFromZero: boolean;
+  showDataLabel: boolean;
   barVariant: PlotBarVariant;
   lineVariant: PlotLineVariant;
   arcVariant: PlotArcVariant;
@@ -66,6 +67,7 @@ function relevantColumnNames(displayProps: DisplayProps): string[] {
     displayProps.orientation ?? '',
     displayProps.startFromZero ? 'startFromZero' : '',
     displayProps.grid ? 'grid' : '',
+    displayProps.showDataLabel ? 'showDataLabel' : '',
     displayProps.barVariant ?? '',
     displayProps.labelColumnName ?? '',
     displayProps.lineVariant ?? '',
