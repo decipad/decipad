@@ -1,5 +1,5 @@
 import { SerializedStyles } from '@emotion/react';
-import React, { ComponentProps } from 'react';
+import React, { CSSProperties, ComponentProps } from 'react';
 import { Tooltip } from 'recharts';
 
 export type RechartTooltipProps = ComponentProps<typeof Tooltip>;
@@ -9,6 +9,11 @@ export type ScatterTooltipProps = {
   readonly labelColumnName?: string;
   readonly customColor?: string;
   readonly payload: any[];
+};
+
+export type PieLegendProps = {
+  payload: NonNullable<RechartPayloadProps>;
+  wrapperStyle?: CSSProperties;
 };
 
 export type CustomToolTripProps = RechartTooltipProps &

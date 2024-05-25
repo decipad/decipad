@@ -28,6 +28,9 @@ export const seriesLabelStyle = css(p14Regular, {
   minWidth: '200px',
   padding: '5px 10px 2px 10px',
   gap: '5px',
+  button: {
+    padding: 0,
+  },
 });
 
 export const nameValueContainerStyle = css`

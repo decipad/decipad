@@ -1,15 +1,8 @@
 import { JellyBeans } from 'libs/ui/src/shared';
-import { CSSProperties } from 'react';
 import { legendStyles, quarterCircleStyle } from './styles';
-import { RechartPayloadProps } from './types';
+import { PieLegendProps } from './types';
 
-export const PieLegend = ({
-  payload,
-  wrapperStyle,
-}: {
-  payload: NonNullable<RechartPayloadProps>;
-  wrapperStyle?: CSSProperties;
-}) => {
+export const PieLegend = ({ payload, wrapperStyle }: PieLegendProps) => {
   if (!Array.isArray(payload)) {
     return;
   }
@@ -17,6 +10,7 @@ export const PieLegend = ({
   return (
     <div style={{ ...wrapperStyle, ...legendStyles }}>
       <JellyBeans
+        noMultiline={true}
         beans={payload
           .filter((e) => e && e.value != null)
           .map((e) => {
@@ -26,7 +20,10 @@ export const PieLegend = ({
               <span css={quarterCircleStyle(color || '#ccc')} />
             );
 
-            return { text: value as string, icon };
+            return {
+              text: value as string,
+              icon,
+            };
           })}
       />
     </div>

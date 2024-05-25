@@ -1,14 +1,13 @@
 /** @jsxImportSource @emotion/react */
 import { cssVar, p24Medium } from 'libs/ui/src/primitives';
 import { MenuSeparator } from 'libs/ui/src/shared';
+import { JellyBean } from 'libs/ui/src/shared/atoms/Jellybeans/Jellybeans';
 import { FC } from 'react';
 import { formatNumbersForCharts } from '../helpers';
 import {
   chartToolTipStyle,
   circleStyle,
   contextStyle,
-  nameStyle,
-  nameValueContainerStyle,
   quarterCircleStyle,
   seriesContainerStyle,
   seriesLabelStyle,
@@ -31,10 +30,13 @@ const TooltipAtom: FC<TooltipAtomProps> = ({
   return (
     <div css={seriesContainerStyle}>
       <div css={seriesLabelStyle}>
-        <div css={nameValueContainerStyle}>
-          <span css={iconStyle} />
-          <span css={nameStyle}>{name}</span>
-        </div>
+        {
+          <JellyBean
+            text={name.toString()}
+            backgroundColor="transparent"
+            icon={<span css={iconStyle} />}
+          />
+        }
         <div css={valueStyle}>
           {typeof value === 'number' ? formatNumbersForCharts(value) : value}
         </div>
