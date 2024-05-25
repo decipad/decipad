@@ -22,7 +22,10 @@ export const formatNumbersForCharts = (value: number) => {
       compactDisplay: 'short',
     }).format(value);
   }
-  return value.toString();
+  return new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(value);
 };
 
 export const defaultChartMargins = {

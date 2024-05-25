@@ -1,4 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { markTypes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Checkbox } from 'libs/ui/src/shared/atoms/Checkbox/Checkbox';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
@@ -33,7 +34,6 @@ import {
   markTypeNames,
   scatterCharts,
 } from './types';
-import { markTypes } from '@decipad/editor-types';
 
 function sortArrayWithNoneFirst(arr: string[]) {
   arr.sort();
@@ -493,40 +493,39 @@ export const PlotParams = ({
                     </MenuItem>
                   ))}
                 </MenuList>
-
-                <MenuList
-                  key="addvalue"
-                  open={open === 'addvalue'}
-                  onChangeOpen={onChangeOpen('addvalue')}
-                  itemTrigger={
-                    <TriggerMenuItem icon={<List />}>
-                      More Values
-                    </TriggerMenuItem>
-                  }
-                >
-                  {sortArrayWithNoneFirst(
-                    columnNameOptions.filter(
-                      (columnNameOption) => columnNameOption !== yColumnName
-                    )
-                  ).map((columnNameOption) => (
-                    <MenuItem
-                      key={columnNameOption}
-                      icon={
-                        <Checkbox
-                          checked={otherColumnNames.includes(columnNameOption)}
-                        />
-                      }
-                      onSelect={(e) => {
-                        e.preventDefault();
-                        onToggleValue(columnNameOption);
-                      }}
-                      data-testid={`chart__settings__set_by__${columnNameOption}`}
-                    >
-                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                    </MenuItem>
-                  ))}
-                </MenuList>
               </>
+            )}
+            {markType !== 'arc' && (
+              <MenuList
+                key="addvalue"
+                open={open === 'addvalue'}
+                onChangeOpen={onChangeOpen('addvalue')}
+                itemTrigger={
+                  <TriggerMenuItem icon={<List />}>More Values</TriggerMenuItem>
+                }
+              >
+                {sortArrayWithNoneFirst(
+                  columnNameOptions.filter(
+                    (columnNameOption) => columnNameOption !== yColumnName
+                  )
+                ).map((columnNameOption) => (
+                  <MenuItem
+                    key={columnNameOption}
+                    icon={
+                      <Checkbox
+                        checked={otherColumnNames.includes(columnNameOption)}
+                      />
+                    }
+                    onSelect={(e) => {
+                      e.preventDefault();
+                      onToggleValue(columnNameOption);
+                    }}
+                    data-testid={`chart__settings__set_by__${columnNameOption}`}
+                  >
+                    <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                  </MenuItem>
+                ))}
+              </MenuList>
             )}
             {scatterCharts.includes(markType) && (
               <>
@@ -609,39 +608,41 @@ export const PlotParams = ({
               </>
             )}
 
-            <Divider />
             {scatterCharts.includes(markType) && (
-              <MenuList
-                key="point-size"
-                open={open === 'point-size'}
-                onChangeOpen={onChangeOpen('point-size')}
-                itemTrigger={
-                  <TriggerMenuItem
-                    icon={<List />}
-                    selectedPreview={sizeColumnName}
-                  >
-                    Point size
-                  </TriggerMenuItem>
-                }
-              >
-                <MenuItem key="" onSelect={() => setSizeColumnName('')}>
-                  <div
-                    css={{
-                      minWidth: '160px',
-                    }}
-                  >
-                    None
-                  </div>
-                </MenuItem>
-                {columnNameOptions.map((columnNameOption) => (
-                  <MenuItem
-                    key={columnNameOption}
-                    onSelect={() => setSizeColumnName(columnNameOption)}
-                  >
-                    <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+              <>
+                <Divider />
+                <MenuList
+                  key="point-size"
+                  open={open === 'point-size'}
+                  onChangeOpen={onChangeOpen('point-size')}
+                  itemTrigger={
+                    <TriggerMenuItem
+                      icon={<List />}
+                      selectedPreview={sizeColumnName}
+                    >
+                      Point size
+                    </TriggerMenuItem>
+                  }
+                >
+                  <MenuItem key="" onSelect={() => setSizeColumnName('')}>
+                    <div
+                      css={{
+                        minWidth: '160px',
+                      }}
+                    >
+                      None
+                    </div>
                   </MenuItem>
-                ))}
-              </MenuList>
+                  {columnNameOptions.map((columnNameOption) => (
+                    <MenuItem
+                      key={columnNameOption}
+                      onSelect={() => setSizeColumnName(columnNameOption)}
+                    >
+                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+              </>
             )}
             {(markType === 'line' || markType === 'bar') && (
               <MenuList
@@ -675,75 +676,84 @@ export const PlotParams = ({
                 ))}
               </MenuList>
             )}
-            <MenuItem
-              key={'flip-chart'}
-              icon={<Settings />}
-              onSelect={(e) => e.preventDefault()}
-              data-testid={`chart__settings__transpose`}
-            >
-              <div
-                css={css({
-                  display: 'flex',
-                  gap: 10,
-                  justifyContent: 'space-between',
-                })}
-              >
-                <div css={{ minWidth: '160px' }}>Vertical</div>
-                <div>
-                  <Toggle
-                    variant="small-toggle"
-                    active={orientation === 'vertical'}
-                    onChange={onToggleOrientation}
-                  />
-                </div>
-              </div>
-            </MenuItem>
-            <MenuItem
-              key={'start-from-zero'}
-              icon={<Settings />}
-              onSelect={(e) => e.preventDefault()}
-              data-testid={`chart__settings__startfromzero`}
-            >
-              <div
-                css={css({
-                  display: 'flex',
-                  gap: 10,
-                  justifyContent: 'space-between',
-                })}
-              >
-                <div css={{ minWidth: '160px' }}>Start from zero</div>
-                <div>
-                  <Toggle
-                    variant="small-toggle"
-                    active={startFromZero}
-                    onChange={onToggleStartFromZero}
-                  />
-                </div>
-              </div>
-            </MenuItem>
-            <MenuItem
-              key={'grid-option'}
-              icon={<Settings />}
-              onSelect={(e) => e.preventDefault()}
-              data-testid={`chart__settings__grid`}
-            >
-              <div
-                css={css({
-                  display: 'flex',
-                  gap: 10,
-                  justifyContent: 'space-between',
-                })}
-              >
-                <div css={{ minWidth: '160px' }}>Grid lines</div>
-                <div>
-                  <Toggle
-                    variant="small-toggle"
-                    active={grid}
-                    onChange={onToggleGrid}
-                  />
-                </div>
-              </div>
-            </MenuItem>
+
+            {markType === 'line' ||
+              markType === 'bar' ||
+              (scatterCharts.includes(markType) && (
+                <>
+                  <Divider />
+
+                  <MenuItem
+                    key={'flip-chart'}
+                    icon={<Settings />}
+                    onSelect={(e) => e.preventDefault()}
+                    data-testid={`chart__settings__transpose`}
+                  >
+                    <div
+                      css={css({
+                        display: 'flex',
+                        gap: 10,
+                        justifyContent: 'space-between',
+                      })}
+                    >
+                      <div css={{ minWidth: '160px' }}>Vertical</div>
+                      <div>
+                        <Toggle
+                          variant="small-toggle"
+                          active={orientation === 'vertical'}
+                          onChange={onToggleOrientation}
+                        />
+                      </div>
+                    </div>
+                  </MenuItem>
+                  <MenuItem
+                    key={'start-from-zero'}
+                    icon={<Settings />}
+                    onSelect={(e) => e.preventDefault()}
+                    data-testid={`chart__settings__startfromzero`}
+                  >
+                    <div
+                      css={css({
+                        display: 'flex',
+                        gap: 10,
+                        justifyContent: 'space-between',
+                      })}
+                    >
+                      <div css={{ minWidth: '160px' }}>Start from zero</div>
+                      <div>
+                        <Toggle
+                          variant="small-toggle"
+                          active={startFromZero}
+                          onChange={onToggleStartFromZero}
+                        />
+                      </div>
+                    </div>
+                  </MenuItem>
+                  <MenuItem
+                    key={'grid-option'}
+                    icon={<Settings />}
+                    onSelect={(e) => e.preventDefault()}
+                    data-testid={`chart__settings__grid`}
+                  >
+                    <div
+                      css={css({
+                        display: 'flex',
+                        gap: 10,
+                        justifyContent: 'space-between',
+                      })}
+                    >
+                      <div css={{ minWidth: '160px' }}>Grid lines</div>
+                      <div>
+                        <Toggle
+                          variant="small-toggle"
+                          active={grid}
+                          onChange={onToggleGrid}
+                        />
+                      </div>
+                    </div>
+                  </MenuItem>
+                </>
+              ))}
           </>
         )}
       </MenuList>
