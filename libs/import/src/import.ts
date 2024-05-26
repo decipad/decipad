@@ -1,15 +1,15 @@
-import type { RemoteComputer } from '@decipad/remote-computer';
 import type {
   ColIndex,
   ImportElementSource,
   TableCellType,
 } from '@decipad/editor-types';
+import type { Computer } from '@decipad/computer-interfaces';
 import { importFromUnknown } from './importFromUnknown';
 import { decipad, gsheets } from './providers';
 import type { ImportResult } from './types';
 
 export interface ImportParams {
-  computer: RemoteComputer;
+  computer: Computer;
   url: URL;
   proxy?: URL;
   provider?: ImportElementSource;

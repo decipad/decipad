@@ -1,4 +1,3 @@
-export * from './types';
 export * from './isRemoteComputer';
 
 export type {

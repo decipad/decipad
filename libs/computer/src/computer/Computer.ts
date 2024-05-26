@@ -41,13 +41,7 @@ import {
 } from '@decipad/utils';
 import type {
   BlockResult,
-<<<<<<< HEAD
   Computer as ComputerInterface,
-  ComputeRequest,
-  ComputeRequestWithExternalData,
-  ComputeRequestWithResults,
-=======
->>>>>>> main
   ComputerProgram,
   IdentifiedError,
   IdentifiedResult,
@@ -220,10 +214,10 @@ export class Computer implements ComputerInterface {
     });
   }
 
-  public async pushExternalDataDelete(key: string): Promise<void> {
+  public async pushExternalDataDelete(key: string[]): Promise<void> {
     return new Promise<void>((resolve) => {
       this.computeRequests.next({
-        external: { remove: [key] },
+        external: { remove: key },
         done: resolve,
       });
     });
@@ -235,54 +229,6 @@ export class Computer implements ComputerInterface {
   private wireRequestsToResults() {
     this.computeRequests
       .pipe(
-<<<<<<< HEAD
-        combineLatestWith(this.externalData, this.extraProgramBlocks),
-        map(
-          ([{ program, done, ...computeReq }, externalData, extraBlocks]) => ({
-            ...computeReq,
-            program: [...program, ...[...extraBlocks.values()].flat()],
-            externalData: [...externalData.values()].flat(),
-            done,
-          })
-        ),
-        // Make sure the new request is actually different
-        distinctUntilChanged((prevReq, req) => {
-          const isSameAsLast = dequal(
-            omit(prevReq, ['results']),
-            omit(req, ['results'])
-          );
-
-          //
-          // Side-Effect
-          //
-          // If the current program is the same as the last one,
-          // we must still resolve the promise.
-          // Otherwise it will never resolve.
-          //
-          if (isSameAsLast) {
-            req.done();
-          }
-
-          return isSameAsLast;
-        }),
-        // Compute me some computes!
-        dropWhileComputing(
-          async (req) => {
-            const result = await this.computeRequest(req);
-            return { ...result, done: req.done };
-          },
-          (pendingCount) => this.flushedSubject.next(pendingCount === 0)
-        ),
-        switchMap((item) => (item == null ? [] : [item])),
-        shareReplay(1)
-      )
-      .subscribe(({ done, ...rest }) => {
-        // Typescript cant figure out `blockResults` cannot be null.
-        // see `switchMap` above.
-        const notebookResults = getDefined(rest) as NotebookResults;
-
-        this.resultStreams.pushResults(notebookResults);
-=======
         // Compute me some computes!
         concatMap(async ({ done, ...req }) => {
           const result = await this.computeDeltaRequest(req);
@@ -293,7 +239,6 @@ export class Computer implements ComputerInterface {
         if (result) {
           this.resultStreams.pushResults(result);
         }
->>>>>>> main
         done();
       });
   }
@@ -944,35 +889,6 @@ export class Computer implements ComputerInterface {
     }, true);
   }
 
-<<<<<<< HEAD
-  private _pushExternalDataUpdate(
-    key: string,
-    values: [string, Result.Result][]
-  ): void {
-    const newValue = new Map(this.externalData.getValue());
-    newValue.set(key, values);
-    this.externalData.next(newValue);
-  }
-
-  async pushExternalDataUpdate(
-    key: string,
-    values: [string, Result.Result][]
-  ): Promise<void> {
-    this._pushExternalDataUpdate(key, values);
-  }
-
-  private _pushExternalDataDelete(key: string): void {
-    const newValue = new Map(this.externalData.getValue());
-    newValue.delete(key);
-    this.externalData.next(newValue);
-  }
-
-  async pushExternalDataDelete(key: string): Promise<void> {
-    this._pushExternalDataDelete(key);
-  }
-
-=======
->>>>>>> main
   /**
    * Reset computer's state
    */
@@ -1067,9 +983,5 @@ export class Computer implements ComputerInterface {
   }
 }
 
-<<<<<<< HEAD
-export const getComputer = (options?: ComputerOpts) => new Computer(options);
-=======
 export const getComputer = (options?: ComputerOpts): Computer =>
   new Computer(options);
->>>>>>> main

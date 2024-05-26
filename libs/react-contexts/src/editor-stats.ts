@@ -1,9 +1,5 @@
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
-import type {
-  ComputerStat,
-  ComputerExpressionResultStat,
-} from '@decipad/remote-computer';
 
 export interface DataViewStat {
   computeLayoutElapsedTimeMs: number;

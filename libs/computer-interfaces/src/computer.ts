@@ -3,7 +3,6 @@ import type {
   BlockDependents,
   ColumnDesc,
   ComputeDeltaRequest,
-  ComputeRequestWithExternalData,
   DimensionExplanation,
   IdentifiedError,
   IdentifiedResult,
@@ -49,14 +48,11 @@ export interface Computer {
   expressionType(expression: AST.Expression): Promise<SerializedType>;
 
   // --------------- push --------------//
-  pushExternalDataUpdate(
-    key: string,
-    values: [string, Result.Result][]
-  ): Promise<void>;
-  pushExternalDataDelete(key: string): Promise<void>;
+  pushExternalDataUpdate(values: [string, Result.Result][]): Promise<void>;
+  pushExternalDataDelete(key: string[]): Promise<void>;
   pushComputeDelta(req: ComputeDeltaRequest): Promise<void>;
   pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): Promise<void>;
-  pushExtraProgramBlocksDelete(id: string): Promise<void>;
+  pushExtraProgramBlocksDelete(id: string[]): Promise<void>;
 
   // --------------- streams --------------//
   // --- results
@@ -110,8 +106,8 @@ export interface Computer {
   blockToMathML$: (blockId: string) => Observable<string>;
 
   // immediate compute
-  computeRequest(
-    req: ComputeRequestWithExternalData
+  computeDeltaRequest(
+    req: ComputeDeltaRequest
   ): Promise<NotebookResults | null>;
 
   getUnitFromText(text: string): Promise<Unit.Unit[] | null>;
