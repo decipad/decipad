@@ -6,7 +6,6 @@ import type {
   DimensionExplanation,
   IdentifiedError,
   IdentifiedResult,
-  ListenerHelper,
   NotebookResultStream,
   NotebookResults,
   ProgramBlock,
@@ -20,6 +19,7 @@ import type {
   SerializedType,
   Unit,
 } from '@decipad/language-interfaces';
+import { type ListenerHelper } from '@decipad/listener-helper';
 
 export interface Computer {
   // --------------- results --------------//

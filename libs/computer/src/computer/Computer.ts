@@ -53,6 +53,7 @@ import type {
   TableDesc,
   ComputeDeltaRequest,
 } from '@decipad/computer-interfaces';
+import { listenerHelper } from '@decipad/listener-helper';
 import { findNames } from '../autocomplete';
 import { computeProgram } from '../compute/computeProgram';
 import { blocksInUse, isInUse, programDependencies } from '../dependencies';
@@ -61,7 +62,6 @@ import {
   programWithAbstractNamesAndReferences,
   statementWithAbstractRefs,
 } from '../exprRefs';
-import { listenerHelper } from '../hooks';
 import { captureException } from '../reporting';
 import { ResultStreams } from '../resultStreams';
 import {

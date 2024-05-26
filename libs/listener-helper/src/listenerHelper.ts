@@ -2,7 +2,7 @@ import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/w
 import type { BehaviorSubject, Observable } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import { dequal, identity } from '@decipad/utils';
-import type { ListenerHelper } from '@decipad/computer-interfaces';
+import type { ListenerHelper } from './types';
 
 type ListenerHelperSubject<SubjectContents, MoreArgs extends unknown[]> =
   | BehaviorSubject<SubjectContents>
@@ -60,8 +60,6 @@ export function listenerHelper<
       distinctUntilChanged((cur, next) => dequal(cur, next))
     );
 
-  const use = (...a: MoreArgs) => useWithSelector(identity, ...a);
-
   const useWithSelector = <T>(pick: (item: Ret) => T, ...a: MoreArgs): T =>
     useSyncExternalStoreWithSelector(
       rootSubscribe(a),
@@ -70,6 +68,8 @@ export function listenerHelper<
       (item) => pick(select(item, ...a)),
       dequal
     );
+
+  const use = (...a: MoreArgs) => useWithSelector(identity, ...a);
 
   const useWithSelectorDebounced = <T>(
     debounceTimeMs: number,

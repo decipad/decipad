@@ -1,5 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
-import { listenerHelper } from './subjectListener';
+import { listenerHelper } from './listenerHelper';
 
 it('can listen to a subset', () => {
   const subject = new BehaviorSubject('');
