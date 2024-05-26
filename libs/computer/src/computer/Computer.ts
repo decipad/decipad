@@ -2,15 +2,15 @@
 import type { Observable } from 'rxjs';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
-  combineLatestWith,
+  concatMap,
   distinctUntilChanged,
   map,
-  shareReplay,
   switchMap,
 } from 'rxjs/operators';
 import { fnQueue } from '@decipad/fnqueue';
 import type {
   AST,
+  ExternalDataMap,
   Result,
   SerializedType,
   SerializedTypes,
@@ -18,8 +18,6 @@ import type {
   AutocompleteName,
 } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
-// eslint-disable-next-line no-restricted-imports
-import type { ExternalDataMap } from '@decipad/language';
 // eslint-disable-next-line no-restricted-imports
 import {
   getOfType,
@@ -43,10 +41,13 @@ import {
 } from '@decipad/utils';
 import type {
   BlockResult,
+<<<<<<< HEAD
   Computer as ComputerInterface,
   ComputeRequest,
   ComputeRequestWithExternalData,
   ComputeRequestWithResults,
+=======
+>>>>>>> main
   ComputerProgram,
   IdentifiedError,
   IdentifiedResult,
@@ -56,6 +57,7 @@ import type {
   ColumnDesc,
   DimensionExplanation,
   TableDesc,
+  ComputeDeltaRequest,
 } from '@decipad/computer-interfaces';
 import { findNames } from '../autocomplete';
 import { computeProgram } from '../compute/computeProgram';
@@ -68,7 +70,6 @@ import {
 import { listenerHelper } from '../hooks';
 import { captureException } from '../reporting';
 import { ResultStreams } from '../resultStreams';
-import { dropWhileComputing } from '../tools/dropWhileComputing';
 import {
   getDefinedSymbol,
   getGoodBlocks,
@@ -82,15 +83,15 @@ import { astToParseable } from './astToParseable';
 import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { defaultComputerResults } from './defaultComputerResults';
 import { emptyBlockResultSubject } from './emptyBlockSubject';
-import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from '../topological-sort';
 import { flattenTableDeclarations } from './transformTables';
 import { programToComputerProgram } from '../utils/programToComputerProgram';
 import { emptyComputerProgram } from '../utils/emptyComputerProgram';
 import { linearizeType } from 'libs/language-types/src/Dimension';
 import { statementToML } from '../mathML/statementToML';
-import omit from 'lodash.omit';
 import { count, first } from '@decipad/generator-utils';
+import { updateProgram } from './updateProgram';
+import type { ComputeDeltaRequestWithDone } from '../../../computer-interfaces/src/types';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -104,24 +105,18 @@ export interface IngestComputeRequestResponse {
 
 export class Computer implements ComputerInterface {
   private latestProgram: ComputerProgram = emptyComputerProgram();
-  private latestExternalData: ExternalDataMap = new Map();
+  public latestExternalData: ExternalDataMap = new Map();
   computationRealm = new ComputationRealm({
     retrieveHumanVariableNameByGlobalVariableName: (varName) =>
       this.latestExprRefToVarNameMap.get(varName) ?? varName,
   });
-  readonly externalData = new BehaviorSubject<
-    Map<string, [id: string, injectedResult: Result.Result][]>
-  >(new Map());
   private automaticallyGeneratedNames = new Set<string>();
   public latestVarNameToBlockMap: ReadonlyMap<string, ProgramBlock> = new Map();
   public latestExprRefToVarNameMap = new Map<string, string>();
   public latestBlockDependents = new Map<string, string[]>();
 
   // streams
-  private readonly computeRequests = new Subject<ComputeRequestWithResults>();
-  readonly extraProgramBlocks = new BehaviorSubject<
-    Map<string, ProgramBlock[]>
-  >(new Map());
+  private readonly computeRequests = new Subject<ComputeDeltaRequestWithDone>();
   private resultStreams = new ResultStreams(this);
   public results = this.resultStreams.global;
 
@@ -130,21 +125,60 @@ export class Computer implements ComputerInterface {
   constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
     if (initialProgram) {
-      void this.pushCompute({ program: initialProgram });
+      void this.pushComputeDelta({ program: { upsert: initialProgram } });
     }
   }
 
-  /**
-   * Push the entire program (all blocks), to the computer.
-   *
-   * @returns a promise to notify you when we are done
-   * processing these results. Often you don't need to await this.
-   * But it's useful.
-   *
-   * @see `BlockProcessor.ts`.
-   */
-  public async pushCompute(req: ComputeRequest): Promise<void> {
+  async getExternalData(): Promise<
+    Map<
+      string,
+      [
+        id: string,
+        injectedResult: Result.Result<
+          | 'string'
+          | 'number'
+          | 'boolean'
+          | 'function'
+          | 'column'
+          | 'materialized-column'
+          | 'table'
+          | 'tree'
+          | 'materialized-table'
+          | 'row'
+          | 'date'
+          | 'range'
+          | 'pending'
+          | 'nothing'
+          | 'anything'
+          | 'type-error'
+        >
+      ][]
+    >
+  > {
+    throw new Error('Method not implemented.');
+  }
+  async getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>> {
+    throw new Error('Method not implemented.');
+  }
+
+  public async pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
     return new Promise<void>((resolve) => {
+      if (req.external?.upsert) {
+        // TODO: we need to update the external data map, for now...
+        this.latestExternalData = new Map([
+          ...this.latestExternalData,
+          ...anyMappingToMap(req.external.upsert),
+        ]);
+      }
+      if (req.external?.remove) {
+        // TODO: we need to update the external data map, for now...
+        for (const key of req.external.remove) {
+          this.latestExternalData = new Map(
+            Object.entries(this.latestExternalData).filter(([k]) => k !== key)
+          );
+        }
+      }
+
       this.computeRequests.next({
         ...req,
         done: resolve,
@@ -152,34 +186,56 @@ export class Computer implements ComputerInterface {
     });
   }
 
+  public async pushProgramBlocks(blocks: ProgramBlock[]): Promise<void> {
+    return this.pushComputeDelta({ program: { upsert: blocks } });
+  }
+
+  public async pushProgramBlocksDelete(blocksIds: string[]): Promise<void> {
+    return this.pushComputeDelta({ program: { remove: blocksIds } });
+  }
+
   public async pushExtraProgramBlocks(
     id: string,
     blocks: ProgramBlock[]
   ): Promise<void> {
-    const newValue = new Map(this.extraProgramBlocks.value);
-
-    if (!dequal(blocks, this.extraProgramBlocks.value.get(id))) {
-      newValue.set(id, blocks);
-      this.extraProgramBlocks.next(newValue);
-    }
+    return this.pushComputeDelta({
+      extra: { upsert: new Map([[id, blocks]]) },
+    });
   }
 
-  public async pushExtraProgramBlocksDelete(id: string): Promise<void> {
-    const newValue = new Map(this.extraProgramBlocks.value);
-    const deleted = newValue.delete(id);
+  public async pushExtraProgramBlocksDelete(ids: string[]): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.computeRequests.next({ extra: { remove: ids }, done: resolve });
+    });
+  }
 
-    if (deleted) {
-      this.extraProgramBlocks.next(newValue);
-    }
+  public async pushExternalDataUpdate(
+    values: Array<[string, Result.Result]>
+  ): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.computeRequests.next({
+        external: { upsert: new Map(values) },
+        done: resolve,
+      });
+    });
+  }
+
+  public async pushExternalDataDelete(key: string): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.computeRequests.next({
+        external: { remove: [key] },
+        done: resolve,
+      });
+    });
   }
 
   /**
    * Wire our computeRequests stream to the "results" stream.
-   * And the externalData stream (containing imports) is integrated here.
    */
   private wireRequestsToResults() {
     this.computeRequests
       .pipe(
+<<<<<<< HEAD
         combineLatestWith(this.externalData, this.extraProgramBlocks),
         map(
           ([{ program, done, ...computeReq }, externalData, extraBlocks]) => ({
@@ -226,6 +282,18 @@ export class Computer implements ComputerInterface {
         const notebookResults = getDefined(rest) as NotebookResults;
 
         this.resultStreams.pushResults(notebookResults);
+=======
+        // Compute me some computes!
+        concatMap(async ({ done, ...req }) => {
+          const result = await this.computeDeltaRequest(req);
+          return { result, done };
+        })
+      )
+      .subscribe(({ done, result }) => {
+        if (result) {
+          this.resultStreams.pushResults(result);
+        }
+>>>>>>> main
         done();
       });
   }
@@ -784,10 +852,14 @@ export class Computer implements ComputerInterface {
   }
 
   /** Take stock of new program (came from editorToProgram) and update caching */
-  private ingestComputeRequest({
-    program,
-    externalData,
-  }: ComputeRequestWithExternalData): IngestComputeRequestResponse {
+  private ingestComputeRequest(
+    delta: ComputeDeltaRequest
+  ): IngestComputeRequestResponse {
+    const { program, externalData } = updateProgram(
+      this.latestProgram,
+      this.latestExternalData,
+      delta
+    );
     const {
       program: newProgram,
       varNameToBlockMap,
@@ -797,13 +869,7 @@ export class Computer implements ComputerInterface {
       this.latestVarNameToBlockMap
     );
 
-    // console.log('newProgram', program);
-    const newParse = topologicalSort(
-      updateChangedProgramBlocks(
-        programToComputerProgram(newProgram),
-        this.latestProgram
-      )
-    );
+    const newParse = topologicalSort(newProgram);
     const newExternalData = anyMappingToMap(externalData ?? new Map());
 
     const newComputerProgram = programToComputerProgram(newParse);
@@ -837,8 +903,8 @@ export class Computer implements ComputerInterface {
     };
   }
 
-  public async computeRequest(
-    req: ComputeRequestWithExternalData
+  public async computeDeltaRequest(
+    req: ComputeDeltaRequest
   ): Promise<NotebookResults | null> {
     return this.enqueueComputation(async () => {
       this.computationRealm.epoch += 1n;
@@ -872,13 +938,13 @@ export class Computer implements ComputerInterface {
         };
       } catch (error) {
         console.error(error);
-        this.reset();
         captureException(error as Error);
         return null;
       }
     }, true);
   }
 
+<<<<<<< HEAD
   private _pushExternalDataUpdate(
     key: string,
     values: [string, Result.Result][]
@@ -905,8 +971,10 @@ export class Computer implements ComputerInterface {
     this._pushExternalDataDelete(key);
   }
 
+=======
+>>>>>>> main
   /**
-   * Reset computer's state -- called when it panicks
+   * Reset computer's state
    */
   reset() {
     this.latestProgram = emptyComputerProgram();
@@ -999,4 +1067,9 @@ export class Computer implements ComputerInterface {
   }
 }
 
+<<<<<<< HEAD
 export const getComputer = (options?: ComputerOpts) => new Computer(options);
+=======
+export const getComputer = (options?: ComputerOpts): Computer =>
+  new Computer(options);
+>>>>>>> main

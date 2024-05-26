@@ -75,8 +75,10 @@ it('can turn text into smartrefs', async () => {
     ...editor.children,
     createCodeLine({ id: '2', code: 'var' }),
   ];
-  await computer.pushCompute({
-    program: await editorToProgram(editor, editor.children, computer),
+  await computer.pushComputeDelta({
+    program: {
+      upsert: await editorToProgram(editor, editor.children, computer),
+    },
   });
 
   const names = (await computer.getNamesDefined()).flatMap(
@@ -115,8 +117,10 @@ it('can turn text into smartrefs (columns edition)', async () => {
     createCodeLine({ id: '2', code: 'Table1.Column1' }),
   ];
 
-  await computer.pushCompute({
-    program: await editorToProgram(editor, editor.children, computer),
+  await computer.pushComputeDelta({
+    program: {
+      upsert: await editorToProgram(editor, editor.children, computer),
+    },
   });
 
   const names = (await computer.getNamesDefined()).flatMap(

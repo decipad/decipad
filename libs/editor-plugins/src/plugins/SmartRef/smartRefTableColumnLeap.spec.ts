@@ -757,7 +757,7 @@ const run = async (...elements: AnyElement[]) => {
   const computer = getRemoteComputer();
   const program = await editorToProgram(editor, editor.children, computer);
 
-  await computer.pushCompute({ program });
+  await computer.pushProgramBlocks(program);
 
   const ret = computer.results$.get();
 

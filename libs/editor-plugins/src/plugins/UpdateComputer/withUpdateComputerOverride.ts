@@ -1,5 +1,5 @@
 import type { MyElement, MyEditor } from '@decipad/editor-types';
-import type { RemoteComputer, ProgramBlock } from '@decipad/remote-computer';
+import type { RemoteComputer } from '@decipad/remote-computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import debounce from 'lodash.debounce';
 import { findNode, getNode, isElement } from '@udecode/plate-common';
@@ -22,29 +22,10 @@ export const withUpdateComputerOverride =
   (editor: MyEditor) => {
     const { onChange, apply } = editor;
 
-    const programCache = new Map<string, ProgramBlock>();
     let dirtyBlocksSet = new Map<string, MyElement>();
-
-    const removeDirtyBlocks = () => {
-      for (const el of dirtyBlocksSet.values()) {
-        programCache.delete(el.id);
-      }
-      for (const [id, block] of programCache.entries()) {
-        if (
-          block.isArtificial &&
-          block.artificiallyDerivedFrom != null &&
-          // eslint-disable-next-line no-loop-func
-          block.artificiallyDerivedFrom.some((derivedFromBlockId) =>
-            dirtyBlocksSet.has(derivedFromBlockId)
-          )
-        ) {
-          programCache.delete(id);
-        }
-      }
-    };
+    let removedBlockIds: string[] = [];
 
     const compute = async () => {
-      removeDirtyBlocks();
       const dirty = dirtyBlocksSet;
       dirtyBlocksSet = new Map();
       // eslint-disable-next-line no-param-reassign
@@ -53,12 +34,14 @@ export const withUpdateComputerOverride =
         dirty.values(),
         computer
       );
-      for (const update of programUpdates) {
-        programCache.set(update.id, update);
-      }
-      await computer.pushCompute({
-        program: Array.from(programCache.values()),
+      computer.pushComputeDelta({
+        program: {
+          upsert: programUpdates,
+          remove: removedBlockIds,
+        },
       });
+
+      removedBlockIds = [];
     };
 
     let computing: Promise<void> | undefined;
@@ -87,20 +70,8 @@ export const withUpdateComputerOverride =
 
     const removeNode = (id: string) => {
       for (const blockId of allBlockIds(editor, id)) {
-        programCache.delete(blockId);
         dirtyBlocksSet.delete(blockId);
-        for (const [nodeId, block] of programCache.entries()) {
-          if (
-            block.type === 'identified-block' &&
-            block.isArtificial &&
-            block.artificiallyDerivedFrom != null &&
-            block.artificiallyDerivedFrom.some(
-              (derivedFromBlockId) => derivedFromBlockId === blockId
-            )
-          ) {
-            removeNode(nodeId);
-          }
-        }
+        removedBlockIds.push(blockId);
       }
     };
 
