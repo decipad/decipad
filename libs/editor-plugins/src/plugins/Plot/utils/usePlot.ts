@@ -52,8 +52,12 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
   const computer = useComputer();
   const path = useNodePath(element);
 
-  const names = computer.getNamesDefined$.useWithSelectorDebounced(500, (n) =>
-    n.filter(isTable).map((table) => autocompleteNameToExprRef(computer, table))
+  const tableNames = computer.getNamesDefined$.useWithSelectorDebounced(
+    500,
+    (n) =>
+      n
+        .filter(isTable)
+        .map((table) => autocompleteNameToExprRef(computer, table))
   );
 
   const source = computer.getVarResult$.use(element.sourceVarName)?.result;
@@ -181,10 +185,13 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
 
   const plotParams: PlotParams = useMemo(
     () => ({
-      sourceVarNameOptions: names.map((name) => name.name),
-      sourceExprRefOptions: names.map((name) => name.exprRef),
+      sourceVarNameOptions: tableNames.map((name) => name.name),
+      sourceExprRefOptions: tableNames.map((name) => name.exprRef),
       columnNameOptions: isComputerTable(sourceType)
         ? sourceType.columnNames
+        : [],
+      columnTypeOptions: isComputerTable(sourceType)
+        ? sourceType.columnTypes
         : [],
       setSourceVarName,
       setMarkType: setMarkType as StringSetter,
@@ -207,7 +214,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       shape,
     }),
     [
-      names,
+      tableNames,
       sourceType,
       setSourceVarName,
       setMarkType,

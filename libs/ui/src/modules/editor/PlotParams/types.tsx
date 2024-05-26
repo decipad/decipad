@@ -5,6 +5,7 @@ import {
   PlotBarVariant,
   PlotLineVariant,
 } from '@decipad/editor-types';
+import { SerializedType } from '@decipad/language-interfaces';
 import {
   AreaChart,
   BarChart,
@@ -85,6 +86,7 @@ export interface PlotParamsVariables {
   readonly sourceVarNameOptions: ReadonlyArray<string>;
   readonly sourceExprRefOptions?: ReadonlyArray<string>;
   readonly columnNameOptions: ReadonlyArray<string>;
+  readonly columnTypeOptions: ReadonlyArray<SerializedType>;
   readonly xColumnName: string;
   readonly yColumnName: string;
   readonly labelColumnName?: string;

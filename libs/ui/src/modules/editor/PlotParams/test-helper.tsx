@@ -32,6 +32,8 @@ export const plotParams: ComponentProps<typeof PlotParams> = {
   setShape: noop,
   otherColumnNames: [],
   setOtherYColumnNames: noop,
+  setArcVariant: setter('arcVariant'),
+  arcVariant: 'simple',
   orientation: 'vertical',
   setOrientation: noop,
   barVariant: 'grouped',

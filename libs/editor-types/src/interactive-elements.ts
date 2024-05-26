@@ -185,6 +185,7 @@ export interface PlotElement extends BaseElement {
   arcVariant: PlotArcVariant;
   grid: boolean;
   startFromZero: boolean;
+  showDataLabel: boolean;
   otherColumnNames: string[];
 }
 export interface DeprecatedInputElement extends BaseElement {

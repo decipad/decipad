@@ -1,3 +1,4 @@
+import { SerializedType } from '@decipad/language-interfaces';
 import type { PlotElement } from './interactive-elements';
 
 export type ChartColorSchemeKeys =
@@ -29,6 +30,7 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   readonly sourceVarNameOptions: string[];
   readonly sourceExprRefOptions: string[];
   readonly columnNameOptions: string[];
+  readonly columnTypeOptions: SerializedType[];
   readonly setSourceVarName: StringSetter;
   readonly setMarkType: StringSetter;
   readonly setXColumnName: StringSetter;

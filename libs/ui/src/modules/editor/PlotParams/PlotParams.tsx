@@ -1,15 +1,18 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { markTypes } from '@decipad/editor-types';
+import { PlotDefaultColorScheme, markTypes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Checkbox } from 'libs/ui/src/shared/atoms/Checkbox/Checkbox';
+import { getTypeIcon } from 'libs/ui/src/utils';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Add,
   BarChart,
   Brush,
   Hashtag,
   List,
   Settings,
   TableSmall,
+  Trash,
 } from '../../../icons';
 import {
   colorSchemes,
@@ -34,16 +37,6 @@ import {
   markTypeNames,
   scatterCharts,
 } from './types';
-
-function sortArrayWithNoneFirst(arr: string[]) {
-  arr.sort();
-  const noneIndex = arr.indexOf('None');
-  if (noneIndex !== -1) {
-    arr.splice(noneIndex, 1);
-    arr.unshift('None');
-  }
-  return arr;
-}
 
 const optionsForChartStyle = (
   type: 'bar' | 'line' | 'arc'
@@ -133,6 +126,7 @@ export const PlotParams = ({
   sourceVarNameOptions,
   sourceExprRefOptions,
   columnNameOptions,
+  columnTypeOptions,
   setSourceVarName,
   markType,
   setMarkType,
@@ -214,7 +208,7 @@ export const PlotParams = ({
 
     // Not used for everything, but doesn't hurt to set it anyway
     if (!colorScheme) {
-      setColorScheme('multicolor_yellow');
+      setColorScheme(PlotDefaultColorScheme);
     }
 
     // When a new chart is created, pick some sensible defaults once we kow what type of chart it's meant to be
@@ -261,6 +255,16 @@ export const PlotParams = ({
     }
   };
 
+  const onChangeYValue = (newY: string) => {
+    setYColumnName(newY);
+    setOtherYColumnNames([]);
+  };
+
+  const onChangeXValue = (newX: string) => {
+    setXColumnName(newX);
+    setOtherYColumnNames([]);
+  };
+
   const onToggleOrientation = () => {
     setOrientation(orientation === 'horizontal' ? 'vertical' : 'horizontal');
   };
@@ -304,6 +308,57 @@ export const PlotParams = ({
     setY2ColumnName,
     setYColumnName,
   ]);
+
+  const availableColumns = useMemo(
+    () =>
+      columnNameOptions.filter(
+        (columnNameOption) =>
+          columnNameOption !== yColumnName &&
+          columnNameOption !== xColumnName &&
+          !otherColumnNames.includes(columnNameOption)
+      ),
+    [columnNameOptions, otherColumnNames, xColumnName, yColumnName]
+  );
+  const hasColumnsAvailable = useMemo(
+    () => availableColumns.length !== 0,
+    [availableColumns.length]
+  );
+
+  const renderColumnOptions = useCallback(
+    ({
+      onChange,
+      testIdPrefix,
+      preventDefault = false,
+      filterAlreadyChoseColumns = false,
+    }: {
+      onChange: (newValue: string) => void;
+      testIdPrefix: string;
+      preventDefault?: boolean;
+      filterAlreadyChoseColumns?: boolean;
+    }) => {
+      return (
+        filterAlreadyChoseColumns ? availableColumns : columnNameOptions
+      ).map((columnNameOption, i) => {
+        const TypeIcon = getTypeIcon(columnTypeOptions[i]);
+        return (
+          <MenuItem
+            key={columnNameOption}
+            icon={<TypeIcon />}
+            onSelect={(ev) => {
+              if (preventDefault) {
+                ev.preventDefault();
+              }
+              onChange(columnNameOption);
+            }}
+            data-testid={`${testIdPrefix}__${columnNameOption}`}
+          >
+            <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+          </MenuItem>
+        );
+      });
+    },
+    [availableColumns, columnNameOptions, columnTypeOptions]
+  );
 
   return (
     <div css={[wrapperContainerStyles, hideOnPrint]}>
@@ -479,15 +534,10 @@ export const PlotParams = ({
                     </TriggerMenuItem>
                   }
                 >
-                  {columnNameOptions.map((columnNameOption) => (
-                    <MenuItem
-                      key={columnNameOption}
-                      onSelect={() => setXColumnName(columnNameOption)}
-                      data-testid={`chart__settings__label__${columnNameOption}`}
-                    >
-                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                    </MenuItem>
-                  ))}
+                  {renderColumnOptions({
+                    onChange: onChangeXValue,
+                    testIdPrefix: 'chart__settings__xcolumn',
+                  })}
                 </MenuList>
                 <MenuList
                   key="value"
@@ -502,48 +552,52 @@ export const PlotParams = ({
                     </TriggerMenuItem>
                   }
                 >
-                  {columnNameOptions.map((columnNameOption) => (
-                    <MenuItem
-                      key={columnNameOption}
-                      onSelect={() => setYColumnName(columnNameOption)}
-                      data-testid={`chart__settings__value__${columnNameOption}`}
-                    >
-                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                    </MenuItem>
-                  ))}
+                  {renderColumnOptions({
+                    onChange: onChangeYValue,
+                    testIdPrefix: 'chart__settings__ycolumn',
+                  })}
                 </MenuList>
               </>
             )}
-            {markType !== 'arc' && (
+            {otherColumnNames.map((columnNameOption) => (
+              <MenuItem
+                key={columnNameOption}
+                onSelect={(ev) => {
+                  ev.preventDefault();
+                  onToggleValue(columnNameOption);
+                }}
+                icon={<List />}
+                data-testid={`chart__settings__remove_value__${columnNameOption}`}
+              >
+                <div
+                  css={css({
+                    display: 'flex',
+                    gap: 10,
+                    justifyContent: 'space-between',
+                  })}
+                >
+                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                  <div css={{ height: 16, width: 16 }}>
+                    <Trash />
+                  </div>
+                </div>
+              </MenuItem>
+            ))}
+            {markType !== 'arc' && hasColumnsAvailable && (
               <MenuList
                 key="addvalue"
                 open={open === 'addvalue'}
                 onChangeOpen={onChangeOpen('addvalue')}
                 itemTrigger={
-                  <TriggerMenuItem icon={<List />}>More Values</TriggerMenuItem>
+                  <TriggerMenuItem icon={<Add />}>Add Value</TriggerMenuItem>
                 }
               >
-                {sortArrayWithNoneFirst(
-                  columnNameOptions.filter(
-                    (columnNameOption) => columnNameOption !== yColumnName
-                  )
-                ).map((columnNameOption) => (
-                  <MenuItem
-                    key={columnNameOption}
-                    icon={
-                      <Checkbox
-                        checked={otherColumnNames.includes(columnNameOption)}
-                      />
-                    }
-                    onSelect={(e) => {
-                      e.preventDefault();
-                      onToggleValue(columnNameOption);
-                    }}
-                    data-testid={`chart__settings__set_by__${columnNameOption}`}
-                  >
-                    <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                  </MenuItem>
-                ))}
+                {renderColumnOptions({
+                  preventDefault: true,
+                  filterAlreadyChoseColumns: true,
+                  onChange: onToggleValue,
+                  testIdPrefix: 'chart__settings__add_moar',
+                })}
               </MenuList>
             )}
             {scatterCharts.includes(markType) && (
