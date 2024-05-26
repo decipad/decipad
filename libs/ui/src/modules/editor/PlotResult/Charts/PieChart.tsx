@@ -36,16 +36,6 @@ const renderLegend = (opts: PieLegendProps) => {
 const RADIAN = Math.PI / 180;
 const renderLabel = (total: number) => (opts) => {
   const { value, name, cx, cy, midAngle, innerRadius, outerRadius } = opts;
-  console.log({
-    value,
-    name,
-    cx,
-    cy,
-    midAngle,
-    innerRadius,
-    outerRadius,
-    total,
-  });
 
   if (!value) {
     return;

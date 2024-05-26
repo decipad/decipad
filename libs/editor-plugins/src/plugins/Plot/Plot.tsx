@@ -18,7 +18,7 @@ import {
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { PlotBlock } from '@decipad/ui';
 import { useMemo, type ComponentProps } from 'react';
-import { handleExportSVG } from './utils/download-chart';
+import { handleExportSVGUsingHtml2Canvas } from './utils/download-chart';
 import { usePlot } from './utils/usePlot';
 
 type PlotBlockProps = ComponentProps<typeof PlotBlock>;
@@ -57,7 +57,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
     'de-DE' // de-DE use dots as separators which is convenient for file names
   )}`;
 
-  const onDownloadChart = handleExportSVG(chartUuid);
+  const onDownloadChart = handleExportSVGUsingHtml2Canvas(chartUuid);
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers
