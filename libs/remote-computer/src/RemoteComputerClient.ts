@@ -5,6 +5,7 @@ import type {
   Computer,
   ComputeDeltaRequest,
 } from '@decipad/computer-interfaces';
+import { createComputerWorker } from './createComputerWorker';
 
 export class RemoteComputerClient
   implements Pick<Computer, 'pushComputeDelta'>
@@ -23,5 +24,9 @@ export class RemoteComputerClient
   }
 }
 
-export const createRemoteComputerClient = (worker: Worker | NodeWorker) =>
-  new RemoteComputerClient(worker);
+export const createRemoteComputerClientFromWorker = (
+  worker: Worker | NodeWorker
+) => new RemoteComputerClient(worker);
+
+export const createRemoteComputerClient = () =>
+  createRemoteComputerClientFromWorker(createComputerWorker());
