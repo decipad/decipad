@@ -1,2 +1,2 @@
 export const createComputerWorker = () =>
-  new Worker('./computerWorker.ts', { type: 'module' });
+  new Worker('./computerWorker.worker.ts', { type: 'module' });

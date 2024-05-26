@@ -285,4 +285,6 @@ export const createWorkerWorker = <
       }
     }
   );
+
+  return rpc;
 };
