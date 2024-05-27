@@ -33,3 +33,7 @@ export interface SubscriptionCentral {
     getArgsKey: (_args: TArgs) => string
   ): Promise<SubscriptionLike>;
 }
+
+export type RemoteComputerClient = Computer & {
+  terminate(): void;
+};

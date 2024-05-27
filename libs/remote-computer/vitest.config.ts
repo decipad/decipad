@@ -8,7 +8,6 @@ export default mergeConfig(
     test: {
       root: __dirname,
       include: ['src/remoteComputerClient.spec.ts'],
-      environment: 'jsdom',
       setupFiles: ['@vitest/web-worker'],
     },
   })

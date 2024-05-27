@@ -1,4 +1,3 @@
-import type { Worker as NodeWorker } from 'node:worker_threads';
 import {
   createWorkerClient,
   type TBaseNotificationParams,
@@ -15,7 +14,7 @@ import { createSubscriptionCentral } from './SubscriptionCentral';
 import type { ListenerHelper } from '@decipad/listener-helper';
 
 export const createRemoteComputerClientFromWorker = async (
-  workerWorker: Worker | NodeWorker,
+  workerWorker: Worker,
   onError: (error: Error) => unknown
 ) => {
   const worker = createWorkerClient(workerWorker);
@@ -85,9 +84,21 @@ export const createRemoteComputerClientFromWorker = async (
     // | 'getVarBlockId$'
     // | 'getNamesDefined$'
     // | 'results$';
+
+    terminate() {
+      workerWorker.terminate();
+    }
   }
   return new RemoteComputerClient();
 };
 
-export const createRemoteComputerClient = (onError: (err: Error) => unknown) =>
-  createRemoteComputerClientFromWorker(createComputerWorker(), onError);
+export const createRemoteComputerClient = (
+  onError: (err: Error) => unknown
+) => {
+  const worker = createComputerWorker();
+  worker.onError = (ev) => {
+    ev.preventDefault();
+    onError(ev.error);
+  };
+  return createRemoteComputerClientFromWorker(worker, onError);
+};
