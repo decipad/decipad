@@ -516,49 +516,57 @@ export const PlotParams = ({
               </MenuList>
             </MenuList>
 
-            {(markType === 'line' ||
-              markType === 'bar' ||
-              markType === 'area' ||
-              markType === 'arc') && (
-              <>
-                <MenuList
-                  key="label"
-                  open={open === 'label'}
-                  onChangeOpen={onChangeOpen('label')}
-                  itemTrigger={
-                    <TriggerMenuItem
-                      icon={<List />}
-                      selectedPreview={xColumnName}
-                    >
-                      Label
-                    </TriggerMenuItem>
-                  }
-                >
-                  {renderColumnOptions({
-                    onChange: onChangeXValue,
-                    testIdPrefix: 'chart__settings__xcolumn',
+            <MenuList
+              key="label"
+              open={open === 'label'}
+              onChangeOpen={onChangeOpen('label')}
+              itemTrigger={
+                <TriggerMenuItem icon={<List />} selectedPreview={xColumnName}>
+                  Category 𝑥
+                </TriggerMenuItem>
+              }
+            >
+              {renderColumnOptions({
+                onChange: onChangeXValue,
+                testIdPrefix: 'chart__settings__xcolumn',
+              })}
+            </MenuList>
+            <MenuList
+              key="value"
+              open={open === 'value'}
+              onChangeOpen={onChangeOpen('value')}
+              itemTrigger={
+                <TriggerMenuItem icon={<List />} selectedPreview={yColumnName}>
+                  Value 𝑦
+                </TriggerMenuItem>
+              }
+            >
+              {renderColumnOptions({
+                onChange: onChangeYValue,
+                testIdPrefix: 'chart__settings__ycolumn',
+              })}
+            </MenuList>
+            {yColumnName && (
+              <MenuItem
+                key={'axisy'}
+                icon={<List />}
+                data-testid={`chart__settings__remove_value__yaxis`}
+              >
+                <div
+                  css={css({
+                    display: 'flex',
+                    gap: 10,
+                    justifyContent: 'space-between',
                   })}
-                </MenuList>
-                <MenuList
-                  key="value"
-                  open={open === 'value'}
-                  onChangeOpen={onChangeOpen('value')}
-                  itemTrigger={
-                    <TriggerMenuItem
-                      icon={<List />}
-                      selectedPreview={yColumnName}
-                    >
-                      Value
-                    </TriggerMenuItem>
-                  }
                 >
-                  {renderColumnOptions({
-                    onChange: onChangeYValue,
-                    testIdPrefix: 'chart__settings__ycolumn',
-                  })}
-                </MenuList>
-              </>
+                  <div css={{ minWidth: '160px' }}>{yColumnName}</div>
+                  <div css={{ height: 16, width: 16 }}>
+                    <Trash />
+                  </div>
+                </div>
+              </MenuItem>
             )}
+
             {otherColumnNames.map((columnNameOption) => (
               <MenuItem
                 key={columnNameOption}
@@ -601,84 +609,36 @@ export const PlotParams = ({
               </MenuList>
             )}
             {scatterCharts.includes(markType) && (
-              <>
-                <MenuList
-                  key="label"
-                  open={open === 'label'}
-                  onChangeOpen={onChangeOpen('label')}
-                  itemTrigger={
-                    <TriggerMenuItem
-                      icon={<List />}
-                      selectedPreview={xColumnName}
-                    >
-                      Value 𝑥
-                    </TriggerMenuItem>
-                  }
-                >
-                  {columnNameOptions.map((columnNameOption) => (
-                    <MenuItem
-                      key={columnNameOption}
-                      onSelect={() => setXColumnName(columnNameOption)}
-                      data-testid={`chart__settings__label__${columnNameOption}`}
-                    >
-                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                    </MenuItem>
-                  ))}
-                </MenuList>
-                <MenuList
-                  key="value"
-                  open={open === 'value'}
-                  onChangeOpen={onChangeOpen('value')}
-                  itemTrigger={
-                    <TriggerMenuItem
-                      icon={<List />}
-                      selectedPreview={yColumnName}
-                    >
-                      Value 𝑦
-                    </TriggerMenuItem>
-                  }
-                >
-                  {columnNameOptions.map((columnNameOption) => (
-                    <MenuItem
-                      key={columnNameOption}
-                      onSelect={() => setYColumnName(columnNameOption)}
-                      data-testid={`chart__settings__value__${columnNameOption}`}
-                    >
-                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                    </MenuItem>
-                  ))}
-                </MenuList>
-                <MenuList
-                  key="scatterlabel"
-                  open={open === 'scatterlabel'}
-                  onChangeOpen={onChangeOpen('scatterlabel')}
-                  itemTrigger={
-                    <TriggerMenuItem
-                      icon={<List />}
-                      selectedPreview={labelColumnName}
-                    >
-                      Tooltip Label
-                    </TriggerMenuItem>
-                  }
-                >
-                  <MenuItem
-                    key={'label-none'}
-                    onSelect={() => setLabelColumnName('')}
-                    data-testid={`chart__settings__scatter_label__set_none`}
+              <MenuList
+                key="scatterlabel"
+                open={open === 'scatterlabel'}
+                onChangeOpen={onChangeOpen('scatterlabel')}
+                itemTrigger={
+                  <TriggerMenuItem
+                    icon={<List />}
+                    selectedPreview={labelColumnName}
                   >
-                    <div css={{ minWidth: '160px' }}>None</div>
+                    Tooltip Label
+                  </TriggerMenuItem>
+                }
+              >
+                <MenuItem
+                  key={'label-none'}
+                  onSelect={() => setLabelColumnName('')}
+                  data-testid={`chart__settings__scatter_label__set_none`}
+                >
+                  <div css={{ minWidth: '160px' }}>None</div>
+                </MenuItem>
+                {columnNameOptions.map((columnNameOption) => (
+                  <MenuItem
+                    key={columnNameOption}
+                    onSelect={() => setLabelColumnName(columnNameOption)}
+                    data-testid={`chart__settings__scatter_label__${columnNameOption}`}
+                  >
+                    <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
                   </MenuItem>
-                  {columnNameOptions.map((columnNameOption) => (
-                    <MenuItem
-                      key={columnNameOption}
-                      onSelect={() => setLabelColumnName(columnNameOption)}
-                      data-testid={`chart__settings__scatter_label__${columnNameOption}`}
-                    >
-                      <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                    </MenuItem>
-                  ))}
-                </MenuList>
-              </>
+                ))}
+              </MenuList>
             )}
 
             <Divider />
