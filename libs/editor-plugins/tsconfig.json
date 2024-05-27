@@ -11,7 +11,10 @@
       "path": "../dom-test-utils"
     },
     {
-      "path": "../remote-computer"
+      "path": "../computer"
+    },
+    {
+      "path": "../computer-interfaces"
     },
     {
       "path": "../docsync"

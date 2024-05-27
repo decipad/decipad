@@ -1,4 +1,4 @@
-import { Computer, Program } from '@decipad/computer-interfaces';
+import type { Computer, Program } from '@decipad/computer-interfaces';
 import type {
   AnyElement,
   MinimalRootEditor,

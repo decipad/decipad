@@ -11,8 +11,7 @@ import {
 import { act, render } from '@testing-library/react';
 import type { PlatePlugin } from '@udecode/plate-common';
 import { Plate, PlateContent } from '@udecode/plate-common';
-import type { RemoteComputer } from '@decipad/remote-computer';
-import { getRemoteComputer, parseBlock } from '@decipad/remote-computer';
+import { getComputer, parseBlock } from '@decipad/computer';
 import { getDefined, timeout } from '@decipad/utils';
 import {
   AnnotationsProvider,
@@ -22,12 +21,13 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { createCodeLinePlugin, createCodeVariableHighlightPlugin } from '..';
 import { BrowserRouter } from 'react-router-dom';
+import type { Computer } from '@decipad/computer-interfaces';
 
 let cleanup: undefined | (() => void);
 afterEach(() => cleanup?.());
 
 type PlateWrapperProps = Pick<DeprecatedCodeBlockElement, 'children'> & {
-  computer: RemoteComputer;
+  computer: Computer;
 };
 const PlateWrapper = ({ children, computer }: PlateWrapperProps) => (
   <DndProvider backend={HTML5Backend}>
@@ -57,7 +57,7 @@ const PlateWrapper = ({ children, computer }: PlateWrapperProps) => (
 
 describe('variable highlights', () => {
   it('show bubbles in variable declarations', async () => {
-    const computer = getRemoteComputer({
+    const computer = getComputer({
       initialProgram: [getIdentifiedBlock('x1', 'id = 42')],
     });
 
@@ -101,7 +101,7 @@ describe('variable highlights', () => {
   });
 
   it('show bubbles in usages of defined variables', async () => {
-    const computer = getRemoteComputer({
+    const computer = getComputer({
       initialProgram: [
         getIdentifiedBlock('x1', 'x=42'),
         getIdentifiedBlock('x2', 'y=x'),
@@ -155,7 +155,7 @@ describe('variable highlights', () => {
   });
 
   it('highlights defined columns of a table', async () => {
-    const computer = getRemoteComputer({
+    const computer = getComputer({
       initialProgram: [
         getIdentifiedBlock('x1', 'MyTable = { A = [1] }'),
         getIdentifiedBlock('x2', 'MyTable.A'),
@@ -219,7 +219,7 @@ describe('variable highlights', () => {
   });
 
   it('highlights column access inside table', async () => {
-    const computer = getRemoteComputer({
+    const computer = getComputer({
       initialProgram: [
         getIdentifiedBlock('defining t for test purposes', 't = {A = 1}'),
         getIdentifiedBlock('x1', 'x = {\n  A = 1\n  B = A\n  C = t.A\n}'),
@@ -268,7 +268,7 @@ describe('variable highlights', () => {
   });
 
   it('highlights column access with spaces', async () => {
-    const computer = getRemoteComputer({
+    const computer = getComputer({
       initialProgram: [
         getIdentifiedBlock('x1', 'x = {\n  A = 1\n  B = x . A\n}'),
       ],
@@ -317,7 +317,7 @@ describe('variable highlights', () => {
 
   // eslint-disable-next-line jest/no-disabled-tests
   it.skip('does not mistake a table column access for another declared variable', async () => {
-    const computer = getRemoteComputer({
+    const computer = getComputer({
       initialProgram: [
         getIdentifiedBlock('x1', 'x = { A = [1]}'),
         getIdentifiedBlock('x2', 'B = 2'),
@@ -359,7 +359,7 @@ describe('variable highlights', () => {
   });
 
   it('show bubbles for external variables in function declarations', async () => {
-    const computer = getRemoteComputer({
+    const computer = getComputer({
       initialProgram: [
         getIdentifiedBlock('x1', 'X=3'),
         getIdentifiedBlock('x2', 'F(A) = A+X'),

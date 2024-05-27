@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { getComputer, materializeResult } from '@decipad/computer';
 import type { Server } from 'http';
 import { createServer } from 'http';

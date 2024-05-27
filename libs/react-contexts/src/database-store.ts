@@ -1,5 +1,8 @@
 /* eslint-disable no-param-reassign */
 import { create } from 'zustand';
+import { Subject } from 'rxjs';
+import omit from 'lodash.omit';
+import pick from 'lodash.pick';
 import type { Result } from '@decipad/remote-computer';
 import { codePlaceholder } from '@decipad/frontend-config';
 import type {
@@ -8,10 +11,7 @@ import type {
 } from '@decipad/editor-types';
 import { type Prettify, generatedNames } from '@decipad/utils';
 import { importFromJSONAndCoercions, importFromNotion } from '@decipad/import';
-import { Subject } from 'rxjs';
-import omit from 'lodash.omit';
-import pick from 'lodash.pick';
-import { Computer } from '@decipad/computer-interfaces';
+import type { Computer } from '@decipad/computer-interfaces';
 
 const IntegrationSteps = ['pick-integration', 'connect', 'map'] as const;
 export type Stage = typeof IntegrationSteps[number];

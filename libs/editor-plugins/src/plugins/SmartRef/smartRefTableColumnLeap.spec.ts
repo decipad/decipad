@@ -16,11 +16,6 @@
  * If they don't pass, then surely existing models will break
  */
 
-import {
-  getExprRef,
-  getRemoteComputer,
-  materializeResult,
-} from '@decipad/remote-computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import type {
   AnyElement,
@@ -45,6 +40,7 @@ import { Editor } from 'slate';
 import { createCodeLine } from '@decipad/editor-utils';
 import { createSmartRefPlugin } from './createSmartRefPlugin';
 import { createTestEditorController } from '../../utils/createTestEditorController';
+import { getComputer, getExprRef, materializeResult } from '@decipad/computer';
 
 it('supports a variable name with the same name as a table', async () => {
   expect(
@@ -754,7 +750,7 @@ const run = async (...elements: AnyElement[]) => {
 
   Editor.normalize(editor as BaseEditor, { force: true });
 
-  const computer = getRemoteComputer();
+  const computer = getComputer();
   const program = await editorToProgram(editor, editor.children, computer);
 
   await computer.pushProgramBlocks(program);

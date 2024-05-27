@@ -7,7 +7,7 @@ import {
   elementToLanguageBlocks,
   interactiveElementTypes,
 } from './elementToLanguageBlock';
-import { Computer, Program } from '@decipad/computer-interfaces';
+import type { Computer, Program } from '@decipad/computer-interfaces';
 
 export { interactiveElementTypes };
 

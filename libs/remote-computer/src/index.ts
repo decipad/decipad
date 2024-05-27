@@ -1,5 +1,3 @@
-export * from './isRemoteComputer';
-
 export type {
   AST,
   AutocompleteName,

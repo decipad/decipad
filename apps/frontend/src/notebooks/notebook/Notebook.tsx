@@ -1,8 +1,3 @@
-/* eslsnt-disable prefer-destructuring */
-import {
-  type RemoteComputer,
-  getRemoteComputer,
-} from '@decipad/remote-computer';
 import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useFinishOnboarding,
@@ -35,6 +30,7 @@ import { useScenarioNavigate } from './hooks/useScenarioNavigate';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
+import { Computer } from '@decipad/computer-interfaces';
 
 /**
  * Entire Application Wrapper.
@@ -53,7 +49,7 @@ export const Notebook: FC = () => {
 
   const [changeSubject] = useState(() => new Subject<undefined>());
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
-  const [computer, setComputer] = useState<RemoteComputer>(getRemoteComputer());
+  const [computer, setComputer] = useState<Computer | undefined>();
   const [error, setError] = useState<Error | undefined>(undefined);
 
   const { setWorkspacePlan } = useNotebookMetaData();

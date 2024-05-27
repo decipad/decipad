@@ -1,13 +1,38 @@
-import type { RemoteWorker } from '@decipad/remote-computer-worker/client';
-import type { ListenerMethodName, SubscribeOptions } from './types';
-import type { ListenerHelper, Computer } from '@decipad/computer-interfaces';
+import { listenerHelper, type ListenerHelper } from '@decipad/listener-helper';
+import type {
+  ListenerMethodName,
+  SubscribeOptions,
+  SubscriptionCentral,
+} from './types';
+import type { Computer } from '@decipad/computer-interfaces';
+import { BehaviorSubject } from 'rxjs';
+import { identity } from '@decipad/utils';
 
-export const remoteListenerHelper = <TMethodName extends ListenerMethodName>(
-  worker: RemoteWorker<SubscribeOptions<TMethodName>, object>,
-  methodName: ListenerMethodName
-): ListenerHelper<
-  SubscribeOptions<TMethodName>['options'],
-  ReturnType<Computer[TMethodName]['get']>
-> => {
-  console.log(worker, methodName);
+export const remoteListenerHelper = <
+  TMethodName extends ListenerMethodName,
+  TArgs extends SubscribeOptions<TMethodName>['options'],
+  TSubject extends ReturnType<Computer[TMethodName]['get']>
+>(
+  subscriptionCentral: SubscriptionCentral,
+  methodName: ListenerMethodName,
+  defaultValue: TSubject,
+  getArgsKey: (_args: TArgs) => string
+): ListenerHelper<TArgs, TSubject> => {
+  const getSubject = (...args: TArgs) => {
+    const subject = new BehaviorSubject<TSubject>(defaultValue);
+    subscriptionCentral.subscribe(
+      methodName,
+      args,
+      (data) => {
+        subject.next(data as TSubject);
+      },
+      getArgsKey
+    );
+    return subject;
+  };
+
+  return listenerHelper<TSubject, TArgs, TSubject>(
+    getSubject,
+    identity as (data: TSubject, ...rest: unknown[]) => TSubject
+  );
 };

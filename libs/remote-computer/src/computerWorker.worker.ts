@@ -22,7 +22,8 @@ const rpc = createWorkerWorker({
     };
   },
   subscribe: (options: SubscribeOptions, notify) => {
-    const observable = computer[options.type].observe(options.options);
+    const observeParams = options.options[1];
+    const observable = computer[options.type].observe(observeParams);
     const subscription: Subscription = observable.subscribe(notify);
     return () => subscription.unsubscribe();
   },

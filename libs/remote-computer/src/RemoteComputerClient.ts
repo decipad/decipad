@@ -1,21 +1,57 @@
 import type { Worker as NodeWorker } from 'node:worker_threads';
-import { createWorkerClient } from '@decipad/remote-computer-worker/client';
+import {
+  createWorkerClient,
+  type TBaseNotificationParams,
+} from '@decipad/remote-computer-worker/client';
 import type {
   Computer,
   ComputeDeltaRequest,
   BlockDependents,
-  ListenerHelper,
+  NotebookResults,
 } from '@decipad/computer-interfaces';
 import { createComputerWorker } from './createComputerWorker';
 import { remoteListenerHelper } from './remoteListenerHelper';
+import { createSubscriptionCentral } from './SubscriptionCentral';
+import type { ListenerHelper } from '@decipad/listener-helper';
 
-export const createRemoteComputerClientFromWorker = (
-  workerWorker: Worker | NodeWorker
+export const createRemoteComputerClientFromWorker = async (
+  workerWorker: Worker | NodeWorker,
+  onError: (error: Error) => unknown
 ) => {
   const worker = createWorkerClient(workerWorker);
+  const subscribeToRemote = async <
+    TArgs extends unknown[],
+    TSubject extends object
+  >(
+    subjectName: string,
+    args: TArgs,
+    listener: (_args: TBaseNotificationParams<TSubject>) => unknown
+  ) => {
+    const unsubscribe = await worker.subscribe(
+      [subjectName, args],
+      (err, result) => {
+        if (err) {
+          onError(err);
+        }
+        listener(result as TBaseNotificationParams<TSubject>);
+      }
+    );
+    let closed = false;
+    return {
+      unsubscribe: () => {
+        closed = true;
+        unsubscribe();
+      },
+      get closed() {
+        return closed;
+      },
+    };
+  };
+  const subscriptionCentral = createSubscriptionCentral(subscribeToRemote);
   class RemoteComputerClient
-    implements Pick<Computer, 'pushComputeDelta' | 'blocksInUse$'>
+    implements Pick<Computer, 'pushComputeDelta' | 'blocksInUse$' | 'results$'>
   {
+    result$: unknown;
     #call<T>(method: string, params: object) {
       return worker.call<T>(method, params);
     }
@@ -25,7 +61,16 @@ export const createRemoteComputerClientFromWorker = (
     }
 
     blocksInUse$: ListenerHelper<string[], BlockDependents[]> =
-      remoteListenerHelper(worker, 'blocksInUse$');
+      remoteListenerHelper(subscriptionCentral, 'blocksInUse$', [], (args) =>
+        args.join(',')
+      );
+
+    results$: ListenerHelper<string[], NotebookResults> = remoteListenerHelper(
+      subscriptionCentral,
+      'results$',
+      [],
+      (args) => args.join(',')
+    );
     // blocksInUse$()
     // | 'explainDimensions$'
     // | 'getAllColumns$'
@@ -44,5 +89,5 @@ export const createRemoteComputerClientFromWorker = (
   return new RemoteComputerClient();
 };
 
-export const createRemoteComputerClient = () =>
-  createRemoteComputerClientFromWorker(createComputerWorker());
+export const createRemoteComputerClient = (onError: (err: Error) => unknown) =>
+  createRemoteComputerClientFromWorker(createComputerWorker(), onError);

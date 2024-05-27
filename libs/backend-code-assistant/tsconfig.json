@@ -7,7 +7,7 @@
   "references": [
     { "path": "../editor-types" },
     { "path": "../utils" },
-    { "path": "../remote-computer" },
+    { "path": "../computer" },
     { "path": "../backend-config" },
     { "path": "../editor-language-elements" },
     { "path": "../doc-verbalizer" },

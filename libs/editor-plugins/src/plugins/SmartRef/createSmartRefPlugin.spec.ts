@@ -1,5 +1,4 @@
-import type { RemoteComputer } from '@decipad/remote-computer';
-import { getRemoteComputer } from '@decipad/remote-computer';
+import { getComputer } from '@decipad/computer';
 import type {
   CodeLineElement,
   MyEditor,
@@ -67,7 +66,7 @@ beforeEach(() => {
     createCodeLine({ id: 'varId', code: 'var = 1' }),
   ] as unknown as MyValue;
 
-  computer = getRemoteComputer();
+  computer = getComputer();
 });
 
 it('can turn text into smartrefs', async () => {

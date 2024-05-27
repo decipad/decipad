@@ -1,6 +1,10 @@
 import type { RootDocument, TabElement } from '@decipad/editor-types';
 import { createMyPlateEditor } from '@decipad/editor-types';
-import { Computer, Program, ProgramBlock } from '@decipad/computer-interfaces';
+import type {
+  Computer,
+  Program,
+  ProgramBlock,
+} from '@decipad/computer-interfaces';
 import { editorToProgram } from './editorToProgram';
 
 export const fullRootEditorToProgram = async (

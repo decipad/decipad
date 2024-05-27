@@ -4,10 +4,9 @@ import type {
   MyEditor,
 } from '@decipad/editor-types';
 import { isElement } from '@udecode/plate-common';
-
+import type { Computer, Program } from '@decipad/computer-interfaces';
 import * as interactiveLanguageElements from './elements';
 import type { InteractiveLanguageElement } from './types';
-import { Computer, Program } from '@decipad/computer-interfaces';
 
 export const interactiveElementsByType = (() => {
   const map: Array<[string, InteractiveLanguageElement]> = [];
