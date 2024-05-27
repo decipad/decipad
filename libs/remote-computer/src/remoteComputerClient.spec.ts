@@ -1,11 +1,12 @@
+import { describe, it } from 'vitest';
 import { createRemoteComputerClient } from './RemoteComputerClient';
 import { getIdentifiedBlocks } from './testUtils';
 
-test('remote computer client', () => {
+describe('remote computer client', () => {
   const onError = (err: Error) => {
     throw err;
   };
-  test('can push compute delta and observe results', async () => {
+  it('can push compute delta and observe results', async ({ expect }) => {
     const computer = await createRemoteComputerClient(onError);
 
     await computer.pushComputeDelta({

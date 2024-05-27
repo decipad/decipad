@@ -10,7 +10,7 @@ const getItem =
     : (_key: string) => false;
 
 const isSystemThemeDark = (): boolean => {
-  if (!('matchMedia' in global)) {
+  if (!(typeof matchMedia === 'function')) {
     return false;
   }
 
