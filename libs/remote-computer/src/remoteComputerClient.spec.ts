@@ -1,11 +1,11 @@
 import { createRemoteComputerClient } from './RemoteComputerClient';
 import { getIdentifiedBlocks } from './testUtils';
 
-describe('remote computer client', () => {
+test('remote computer client', () => {
   const onError = (err: Error) => {
     throw err;
   };
-  it('can push compute delta and observe results', async () => {
+  test('can push compute delta and observe results', async () => {
     const computer = await createRemoteComputerClient(onError);
 
     await computer.pushComputeDelta({
