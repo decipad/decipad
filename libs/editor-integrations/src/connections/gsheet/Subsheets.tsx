@@ -166,8 +166,8 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
         {resourceName != null && (
           <div css={{ width: '100%' }}>
             <SubsheetSelector
-              name={subsheet?.name ?? 'this should not appear'}
-              subsheets={SUBSHEET_CACHE.get(runner.getUrl()) ?? []}
+              name={subsheet!.name}
+              subsheets={SUBSHEET_CACHE.get(runner.getUrl())!}
               setSubsheet={(s) => {
                 runner.setSubId(s);
                 onRun();
