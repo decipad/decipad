@@ -3,6 +3,7 @@ import { css } from '@emotion/react';
 import { Checkbox } from 'libs/ui/src/shared/atoms/Checkbox/Checkbox';
 import { getTypeIcon } from 'libs/ui/src/utils';
 
+import _ from 'lodash';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Add,
@@ -18,15 +19,10 @@ import {
   monochromeColorSchemes,
   multicolorColorSchemes,
 } from '../../../primitives';
-import {
-  Divider,
-  MenuItem,
-  MenuList,
-  Toggle,
-  TriggerMenuItem,
-} from '../../../shared';
+import { Divider, MenuItem, MenuList, TriggerMenuItem } from '../../../shared';
 import ColorSchemeMenu from './ColorSchemeMenu';
 import { TablePicker } from './TablePicker';
+import { ToggleMenuItem } from './ToggleMenuItem';
 import { getInitialAxes, optionsForChartStyle } from './helpers';
 import {
   buttonStyles,
@@ -532,7 +528,10 @@ export const PlotParams = ({
                   open={open === 'chart-variant'}
                   onChangeOpen={onChangeOpen('chart-variant')}
                   itemTrigger={
-                    <TriggerMenuItem icon={<Brush />}>
+                    <TriggerMenuItem
+                      icon={<Brush />}
+                      selectedPreview={_.capitalize(currentVariant)}
+                    >
                       Chart Style
                     </TriggerMenuItem>
                   }
@@ -557,81 +556,40 @@ export const PlotParams = ({
                     </MenuItem>
                   ))}
                 </MenuList>
-                <MenuItem
-                  key={'show-data-labels'}
-                  icon={<Hashtag />}
-                  onSelect={(e) => e.preventDefault()}
-                  data-testid={`chart__settings__show-data-labels`}
-                >
-                  <div css={menuItemWithIconOnEnd}>
-                    <div css={constMenuMinWidth}>Show data labels</div>
-                    <div>
-                      <Toggle
-                        variant="small-toggle"
-                        active={showDataLabel}
-                        onChange={onToggleDataLabels}
-                      />
-                    </div>
-                  </div>
-                </MenuItem>
               </>
             )}
-
+            <ToggleMenuItem
+              menuKey="show-data-labels"
+              icon={<Hashtag />}
+              label="Show data labels"
+              active={showDataLabel}
+              onChange={onToggleDataLabels}
+            />
             {(markType === 'line' ||
               markType === 'bar' ||
               scatterCharts.includes(markType)) && (
               <>
-                <MenuItem
-                  key={'flip-chart'}
+                <ToggleMenuItem
+                  menuKey="grid-option"
                   icon={<Settings />}
-                  onSelect={(e) => e.preventDefault()}
-                  data-testid={`chart__settings__transpose`}
-                >
-                  <div css={menuItemWithIconOnEnd}>
-                    <div css={constMenuMinWidth}>Vertical</div>
-                    <div>
-                      <Toggle
-                        variant="small-toggle"
-                        active={orientation === 'vertical'}
-                        onChange={onToggleOrientation}
-                      />
-                    </div>
-                  </div>
-                </MenuItem>
-                <MenuItem
-                  key={'start-from-zero'}
+                  label="Grid line"
+                  active={grid}
+                  onChange={onToggleGrid}
+                />
+                <ToggleMenuItem
+                  menuKey="flip-chart"
                   icon={<Settings />}
-                  onSelect={(e) => e.preventDefault()}
-                  data-testid={`chart__settings__startfromzero`}
-                >
-                  <div css={menuItemWithIconOnEnd}>
-                    <div css={constMenuMinWidth}>Start from zero</div>
-                    <div>
-                      <Toggle
-                        variant="small-toggle"
-                        active={startFromZero}
-                        onChange={onToggleStartFromZero}
-                      />
-                    </div>
-                  </div>
-                </MenuItem>
-                <MenuItem
-                  key={'grid-option'}
+                  label="Vertical"
+                  active={orientation === 'vertical'}
+                  onChange={onToggleOrientation}
+                />
+                <ToggleMenuItem
+                  menuKey="start-from-zero"
                   icon={<Settings />}
-                  onSelect={(e) => e.preventDefault()}
-                  data-testid={`chart__settings__grid`}
-                >
-                  <div css={menuItemWithIconOnEnd}>
-                    <div css={constMenuMinWidth}>Grid lines</div>
-                    <div>
-                      <Toggle
-                        variant="small-toggle"
-                        active={grid}
-                        onChange={onToggleGrid}
-                      />
-                    </div>
-                  </div>
-                </MenuItem>
+                  label="Start from zero"
+                  active={startFromZero}
+                  onChange={onToggleStartFromZero}
+                />
               </>
             )}
           </>
