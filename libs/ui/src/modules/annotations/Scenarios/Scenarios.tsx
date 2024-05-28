@@ -145,23 +145,13 @@ const useScenarios = (notebookId: string) => {
   };
 };
 
-export const ScenarioPicker = ({
-  padId,
-  scenarios,
-}: {
-  padId: string;
-  scenarios: ScenariosArray;
-}) => {
+export const ScenarioPicker = ({ padId }: { padId: string }) => {
   const [activeScenario, setActiveScenario] = useScenarioNavigate();
   const prevScenario = useRef(activeScenario);
   const [newScenario, createScenario] = useCreateScenarioMutation();
   const [deleted, deleteScenario] = useDeleteScenarioMutation();
 
-  const {
-    connectionState,
-    sendMessage,
-    scenarios: wsScenarios,
-  } = useScenarios(padId);
+  const { connectionState, sendMessage, scenarios } = useScenarios(padId);
   console.log('connectionState', connectionState);
 
   useEffect(() => {
@@ -216,22 +206,17 @@ export const ScenarioPicker = ({
           }}
         >
           <option value="none">Select a scenario</option>
-          {scenarios.map((scenario) => {
+          {Array.from(scenarios.entries()).map(([id, scenario]) => {
             if (!scenario) {
               return null;
             }
             return (
-              <option key={scenario.id} value={scenario.id}>
+              <option key={id} value={id}>
                 {scenario.name || 'Unnamed scenario'}
               </option>
             );
           })}
         </select>
-        <ul>
-          {Array.from(wsScenarios.entries()).map(([id, scenario]) => (
-            <li key={id}>{scenario.name}</li>
-          ))}
-        </ul>
 
         {activeScenario && (
           <Button
