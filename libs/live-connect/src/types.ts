@@ -29,6 +29,7 @@ export interface SubscribeParams {
   jsonPath?: string;
   delimiter?: string;
   liveQuery?: LiveQueryElement;
+  subId?: string;
 }
 
 export interface Subscription {

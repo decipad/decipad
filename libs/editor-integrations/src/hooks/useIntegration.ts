@@ -17,6 +17,12 @@ function getRunner(options: {
       return new URLRunner(options.integration.csvUrl, options.types, 'csv');
     case 'notion':
       return new URLRunner(options.integration.url, options.types, 'notion');
+    case 'gsheets':
+      return new URLRunner(
+        options.integration.spreadsheetUrl,
+        options.types,
+        'gsheets'
+      );
     case 'codeconnection':
       return new CodeRunner(
         options.notebookId,

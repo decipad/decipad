@@ -26,11 +26,6 @@ export interface NotionBlockIntegration {
 export interface GoogleSheetIntegration {
   type: 'gsheets';
   spreadsheetUrl: string;
-
-  externalDataId: string;
-  externalDataName: string;
-
-  selectedSubsheet: { id: number; name: string } | undefined;
 }
 
 export interface CSVIntegration {

@@ -86,8 +86,14 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
   private worker: LiveConnectionWorker | undefined;
 
   private source: ImportElementSource;
-
   private proxy: string | undefined;
+
+  /**
+   * Optional logic for GSheets only.
+   *
+   * It's kind of annoying to store all the info in the URL. TODO though, not very nice
+   */
+  private subId: string | undefined;
 
   private init: Promise<void>;
 
@@ -128,6 +134,10 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
     this.proxy = proxy;
   }
 
+  public setSubId(subId: string): void {
+    this.subId = subId;
+  }
+
   private async getWorker(): Promise<LiveConnectionWorker> {
     await this.init;
 
@@ -150,13 +160,14 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
 
     const unsubPromise = worker.subscribe(
       {
+        useFirstRowAsHeader: this.source === 'csv' || this.source === 'gsheets',
+
         url: this.url,
         columnTypeCoercions: this.getSubscribeTypes(),
-
         proxy: this.proxy,
-
-        useFirstRowAsHeader: this.source === 'csv',
         source: this.source,
+        subId: this.subId,
+
         maxCellCount: 10_000_000_000_000,
       },
       async (_, res) => {

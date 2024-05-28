@@ -58,6 +58,7 @@ const tryImportHere = async (
           maxCellCount: sub.params.maxCellCount,
           jsonPath: sub.params.jsonPath,
           delimiter: sub.params.delimiter,
+          subId: sub.params.subId,
         }
       );
       for (const result of results) {

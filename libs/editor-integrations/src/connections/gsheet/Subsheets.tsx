@@ -132,8 +132,6 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
         runner.setUrl(picked.docs[0].url);
         setSheetName(picked.docs[0].name);
 
-        console.log(env.VITE_GOOGLESHEETS_API_KEY);
-        debugger;
         onRun();
 
         picker.setVisible(false);
@@ -160,7 +158,8 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
               name={sheetName}
               subsheets={subsheets}
               setSubsheet={(s) => {
-                // todo, something about runner URL probably
+                runner.setSubId(s.id.toString());
+                onRun();
               }}
             />
           </div>

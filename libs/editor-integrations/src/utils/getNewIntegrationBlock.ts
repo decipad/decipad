@@ -94,13 +94,11 @@ export function getNewIntegration(
     }
 
     case 'gsheets': {
-      // TODO
+      assertInstanceOf(runner, URLRunner);
+
       defaultBlock.integrationType = {
         type: 'gsheets',
-        // externalDataId: gsheetStore.ExternalDataId!,
-        // externalDataName: gsheetStore.ExternalDataName!,
-        // spreadsheetUrl: gsheetStore.SpreadsheetURL!,
-        // selectedSubsheet: gsheetStore.SelectedSubsheet,
+        spreadsheetUrl: runner.getUrl(),
       };
 
       return defaultBlock;
