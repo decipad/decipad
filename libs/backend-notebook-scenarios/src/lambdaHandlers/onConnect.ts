@@ -85,6 +85,7 @@ export const onConnect = async ({
   console.log('padId', padId);
   const res: UpsertScenariosRes = {
     type: 'upsert_scenario',
+    fromSelf: false,
     payload: scenarios,
   };
 

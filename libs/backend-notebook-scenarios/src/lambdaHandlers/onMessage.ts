@@ -24,41 +24,62 @@ const _onMessaage = async (conn: ConnectionRecord, message: RequestMessage) => {
   if (!conn.user_id) {
     throw new Error('No user');
   }
+  const data = await tables();
   switch (message.type) {
     case 'create_scenario': {
+      const scenario: _Scenario = {
+        id: nanoid(),
+        name: 'New Scenario',
+        pad_id: resourceFromRoomName(conn.room).id,
+        user_id: conn.user_id,
+      };
+
+      // create the scenario
+      data.scenarios.put(scenario);
+
+      // broadcast the scenario
+      const conns = (
+        await data.connections.query({
+          IndexName: 'byRoom',
+          KeyConditionExpression: 'room = :room',
+          ExpressionAttributeValues: {
+            ':room': conn.room,
+          },
+        })
+      ).Items;
+
+      const filteredConns = conns.filter(isSyncConnectionRecord);
+
+      filteredConns.forEach(({ id }) => {
+        send(id, {
+          type: 'upsert_scenario',
+          selfCreatedScenario: id === conn.id,
+          payload: [scenario],
+        });
+      });
+      break;
+    }
+    case 'delete_scenario': {
+      data.scenarios.delete({ id: message.payload });
+
+      const conns = (
+        await data.connections.query({
+          IndexName: 'byRoom',
+          KeyConditionExpression: 'room = :room',
+          ExpressionAttributeValues: {
+            ':room': conn.room,
+          },
+        })
+      ).Items;
+      const filteredConns = conns.filter(isSyncConnectionRecord);
+      filteredConns.forEach(({ id }) => {
+        send(id, {
+          type: 'delete_scenario',
+          payload: message.payload,
+        });
+      });
     }
   }
-  const scenario: _Scenario = {
-    id: nanoid(),
-    name: 'New Scenario',
-    pad_id: resourceFromRoomName(conn.room).id,
-    user_id: conn.user_id,
-  };
-  console.log('CREATING THIS SCENARIO');
-  console.log(scenario);
-
-  const data = await tables();
-  // create the scenario
-  data.scenarios.put(scenario);
-
-  // broadcast the scenario
-  const conns = (
-    await data.connections.query({
-      IndexName: 'byRoom',
-      KeyConditionExpression: 'room = :room',
-      ExpressionAttributeValues: {
-        ':room': conn.room,
-      },
-    })
-  ).Items;
-
-  const filteredConns = conns.filter(isSyncConnectionRecord);
-  console.log('conns', conns);
-  console.log('filteredConns', filteredConns);
-
-  filteredConns.forEach((conn) => {
-    send(conn.id, { type: 'upsert_scenario', payload: [scenario] });
-  });
 };
 
 export const onMessage = async (

@@ -45,6 +45,7 @@ export type RequestMessage = z.infer<typeof RequestMessage>;
 
 export const UpsertScenariosRes = z.object({
   type: z.literal('upsert_scenario'),
+  selfCreatedScenario: z.boolean().optional(), // When client has asked to create a scenario themselves, we tell them it was successful so they can switch to it
   payload: z.array(Scenario),
 });
 export type UpsertScenariosRes = z.infer<typeof UpsertScenariosRes>;

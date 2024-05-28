@@ -9,6 +9,7 @@ import type {
   ResponseMessage as ResponseMessageType,
   ScenarioWithoutId,
 } from './validators';
+import { useToast } from '@decipad/toast';
 
 type ConnectState = 'disconnected' | 'connecting' | 'connected';
 
@@ -56,7 +57,16 @@ const useScenarios = (notebookId: string) => {
   const [connectState, setConnectState] =
     useState<ConnectState>('disconnected');
   // const responseListener = useRef(new Subject<unknown>());
+  const [activeScenario, setActiveScenario] = useScenarioNavigate();
   const [pendingMessage, setPendingMessage] = useState<unknown>();
+  const toast = useToast();
+
+  useEffect(() => {
+    if (activeScenario && !scenarios.has(activeScenario)) {
+      setActiveScenario(undefined);
+      toast(`Scenario deleted`, 'success');
+    }
+  }, [activeScenario, scenarios]);
 
   // connect and disconnect
   useEffect(() => {
@@ -74,8 +84,7 @@ const useScenarios = (notebookId: string) => {
         });
 
         websocket.addEventListener('message', (event: MessageEvent) => {
-          console.log('Received scenarios message!');
-          console.log(event);
+          console.log('Received scenarios message!', event);
           let message: ResponseMessageType;
           try {
             const untypedMessage = JSON.parse(event.data);
@@ -95,10 +104,12 @@ const useScenarios = (notebookId: string) => {
                 });
                 return newScenarios;
               });
+              if (message.selfCreatedScenario && message.payload.length === 1) {
+                setActiveScenario(message.payload[0]!.id);
+              }
               break;
             }
             case 'delete_scenario': {
-              // setScenarios((scenarios) => {});
               setScenarios((scenarios) => {
                 const newScenarios = new Map(scenarios);
                 newScenarios.delete(message.payload);
@@ -142,34 +153,20 @@ const useScenarios = (notebookId: string) => {
     connectionState: connectState,
     sendMessage,
     scenarios,
+    activeScenario,
+    setActiveScenario,
   };
 };
 
 export const ScenarioPicker = ({ padId }: { padId: string }) => {
-  const [activeScenario, setActiveScenario] = useScenarioNavigate();
-  const prevScenario = useRef(activeScenario);
-  const [newScenario, createScenario] = useCreateScenarioMutation();
-  const [deleted, deleteScenario] = useDeleteScenarioMutation();
-
-  const { connectionState, sendMessage, scenarios } = useScenarios(padId);
+  const {
+    connectionState,
+    sendMessage,
+    scenarios,
+    activeScenario,
+    setActiveScenario,
+  } = useScenarios(padId);
   console.log('connectionState', connectionState);
-
-  useEffect(() => {
-    setActiveScenario(undefined);
-  }, [deleted]);
-
-  useEffect(() => {
-    const newScenarioId = newScenario.data?.createScenario?.id;
-    if (!newScenarioId) {
-      return;
-    }
-    if (activeScenario === newScenarioId) {
-      return;
-    }
-    prevScenario.current = newScenarioId;
-
-    setActiveScenario(newScenarioId);
-  }, [newScenario]);
 
   return (
     <div
@@ -221,7 +218,10 @@ export const ScenarioPicker = ({ padId }: { padId: string }) => {
         {activeScenario && (
           <Button
             onClick={() => {
-              deleteScenario({ scenarioId: activeScenario });
+              sendMessage({
+                type: 'delete_scenario',
+                payload: activeScenario,
+              });
             }}
             type="primary"
           >
