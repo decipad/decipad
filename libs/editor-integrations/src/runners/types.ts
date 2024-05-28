@@ -87,6 +87,8 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
 
   private source: ImportElementSource;
 
+  private proxy: string | undefined;
+
   private init: Promise<void>;
 
   // TODO, this sucks, change to object
@@ -122,6 +124,10 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
     return this.url;
   }
 
+  public setProxy(proxy: string): void {
+    this.proxy = proxy;
+  }
+
   private async getWorker(): Promise<LiveConnectionWorker> {
     await this.init;
 
@@ -146,6 +152,8 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
       {
         url: this.url,
         columnTypeCoercions: this.getSubscribeTypes(),
+
+        proxy: this.proxy,
 
         useFirstRowAsHeader: this.source === 'csv',
         source: this.source,

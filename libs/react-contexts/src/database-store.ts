@@ -6,8 +6,7 @@ import type {
   IntegrationTypes,
   SimpleTableCellType,
 } from '@decipad/editor-types';
-import { type Prettify, generatedNames } from '@decipad/utils';
-import omit from 'lodash.omit';
+import { generatedNames } from '@decipad/utils';
 
 const IntegrationSteps = ['pick-integration', 'connect', 'map'] as const;
 export type Stage = typeof IntegrationSteps[number];
@@ -181,46 +180,3 @@ export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
     set(() => NewState);
   },
 }));
-
-interface GSheetConnectionStore {
-  ExternalDataId: string | undefined;
-  ExternalDataName: string | undefined;
-
-  SpreadsheetURL: string | undefined;
-  OriginalUrl: string | undefined;
-
-  SelectedSheetName: string | undefined;
-  SpreeadsheetSubsheets: Array<{ id: number; name: string }>;
-  SelectedSubsheet: { id: number; name: string } | undefined;
-
-  Stringify: () => string;
-
-  Set: (
-    NewState: Prettify<Omit<Partial<GSheetConnectionStore>, 'Set'>>
-  ) => void;
-}
-
-export const useGSheetConnectionStore = create<GSheetConnectionStore>(
-  (set, get) => ({
-    ExternalDataId: undefined,
-    ExternalDataName: undefined,
-    ExternalDataLinkId: undefined,
-    ExternalDataLink: undefined,
-
-    SelectedSheetName: undefined,
-    OriginalUrl: undefined,
-    SpreadsheetURL: undefined,
-
-    SpreeadsheetSubsheets: [],
-    SelectedSubsheet: undefined,
-
-    Stringify() {
-      const state = omit(get(), 'Set', 'Stringify');
-      return Buffer.from(JSON.stringify(state)).toString('base64');
-    },
-
-    Set(NewState) {
-      set(() => NewState);
-    },
-  })
-);

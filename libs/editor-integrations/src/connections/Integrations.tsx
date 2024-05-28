@@ -34,6 +34,7 @@ const useRunner = (notebookId: string): GenericContainerRunner => {
     switch (connectionType) {
       case 'csv':
       case 'notion':
+      case 'gsheets':
         return new URLRunner(undefined, undefined, connectionType);
       case 'codeconnection':
         return new CodeRunner(notebookId, undefined);

@@ -5,7 +5,6 @@ import type {
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import {
   useConnectionStore,
-  useGSheetConnectionStore,
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
 import { getDefined } from '@decipad/utils';
@@ -95,14 +94,13 @@ export function getNewIntegration(
     }
 
     case 'gsheets': {
-      const gsheetStore = useGSheetConnectionStore.getState();
-
+      // TODO
       defaultBlock.integrationType = {
         type: 'gsheets',
-        externalDataId: gsheetStore.ExternalDataId!,
-        externalDataName: gsheetStore.ExternalDataName!,
-        spreadsheetUrl: gsheetStore.SpreadsheetURL!,
-        selectedSubsheet: gsheetStore.SelectedSubsheet,
+        // externalDataId: gsheetStore.ExternalDataId!,
+        // externalDataName: gsheetStore.ExternalDataName!,
+        // spreadsheetUrl: gsheetStore.SpreadsheetURL!,
+        // selectedSubsheet: gsheetStore.SelectedSubsheet,
       };
 
       return defaultBlock;
