@@ -15,7 +15,6 @@ import {
   Trash,
 } from '../../../icons';
 import {
-  colorSchemes,
   monochromeColorSchemes,
   multicolorColorSchemes,
 } from '../../../primitives';
@@ -26,12 +25,9 @@ import {
   Toggle,
   TriggerMenuItem,
 } from '../../../shared';
+import ColorSchemeMenu from './ColorSchemeMenu';
 import { TablePicker } from './TablePicker';
-import {
-  getColorSchemePrettyName,
-  getInitialAxes,
-  optionsForChartStyle,
-} from './helpers';
+import { getInitialAxes, optionsForChartStyle } from './helpers';
 import {
   buttonStyles,
   constMenuMinWidth,
@@ -247,6 +243,7 @@ export const PlotParams = ({
       ),
     [columnNameOptions, otherColumnNames, xColumnName, yColumnName]
   );
+
   const hasColumnsAvailable = useMemo(
     () => availableColumns.length !== 0,
     [availableColumns.length]
@@ -373,76 +370,16 @@ export const PlotParams = ({
               })}
             </MenuList>
 
-            <MenuList
-              key="color-scheme"
-              open={open?.startsWith('color-scheme')}
-              onChangeOpen={onChangeOpen('color-scheme')}
-              itemTrigger={
-                <TriggerMenuItem
-                  icon={<Brush />}
-                  selectedPreview={getColorSchemePrettyName(
-                    colorScheme as keyof typeof colorSchemes
-                  )}
-                >
-                  Color scheme
-                </TriggerMenuItem>
-              }
-            >
-              <MenuList
-                key="monochrome-color-scheme"
-                open={open === 'color-scheme_monochrome'}
-                onChangeOpen={onChangeOpen('color-scheme_monochrome')}
-                itemTrigger={
-                  <TriggerMenuItem icon={<Brush />}>Monochrome</TriggerMenuItem>
-                }
-              >
-                {monochromeColorSchemes.map(([uniqueName, cs]) => (
-                  <MenuItem
-                    key={uniqueName}
-                    selected={uniqueName === colorScheme}
-                    onSelect={() => {
-                      setColorScheme(uniqueName);
-                      setCachedColorScheme(uniqueName);
-                    }}
-                    onMouseEnter={() => {
-                      setTempColorScheme(uniqueName);
-                    }}
-                    onMouseLeave={() => {
-                      setTempColorScheme(undefined);
-                    }}
-                  >
-                    <div css={constMenuMinWidth}>{cs.name}</div>
-                  </MenuItem>
-                ))}
-              </MenuList>
-              <MenuList
-                key="multicolor-color-scheme"
-                open={open === 'color-scheme_multicolor'}
-                onChangeOpen={onChangeOpen('color-scheme_multicolor')}
-                itemTrigger={
-                  <TriggerMenuItem icon={<Brush />}>Multicolor</TriggerMenuItem>
-                }
-              >
-                {multicolorColorSchemes.map(([uniqueName, cs]) => (
-                  <MenuItem
-                    key={uniqueName}
-                    selected={uniqueName === colorScheme}
-                    onSelect={() => {
-                      setColorScheme(uniqueName);
-                      setCachedColorScheme(uniqueName);
-                    }}
-                    onMouseEnter={() => {
-                      setTempColorScheme(uniqueName);
-                    }}
-                    onMouseLeave={() => {
-                      setTempColorScheme(undefined);
-                    }}
-                  >
-                    <div css={constMenuMinWidth}>{cs.name}</div>
-                  </MenuItem>
-                ))}
-              </MenuList>
-            </MenuList>
+            <ColorSchemeMenu
+              onChangeOpen={onChangeOpen}
+              open={open}
+              selectedColorScheme={PlotDefaultColorScheme}
+              setColorScheme={setColorScheme}
+              setCachedColorScheme={setCachedColorScheme}
+              setTempColorScheme={setTempColorScheme}
+              monochromeColorSchemes={monochromeColorSchemes}
+              multicolorColorSchemes={multicolorColorSchemes}
+            />
 
             <MenuList
               key="label"

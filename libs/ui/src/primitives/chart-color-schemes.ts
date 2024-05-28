@@ -77,7 +77,7 @@ import {
   yellow900,
 } from './color';
 
-type ColorScheme = {
+export type ColorScheme = {
   name: string;
   category: 'Monochrome' | 'Multicolor';
   light_mode_colors: OpaqueColor[];
