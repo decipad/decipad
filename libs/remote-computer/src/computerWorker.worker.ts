@@ -12,20 +12,22 @@ const computer = getComputer();
 
 const rpc = createWorkerWorker({
   postMessage: (data) => {
-    // self.postMessage(data);
+    console.log('worker: sending message', data);
+    self.postMessage(data);
   },
   readMessages: (cb) => {
     const previousOnMessage = self.onmessage;
     self.onmessage = (ev) => {
-      console.log('message', ev.data);
+      console.log('worker: got message', ev.data);
       cb(ev);
     };
     return () => {
+      console.log('worker: unsubscribe');
       self.onmessage = previousOnMessage;
     };
   },
   subscribe: (options: SubscribeOptions, notify) => {
-    console.log('subscribe', options);
+    console.log('worker: subscribe', options);
     const observeParams = options.options[1];
     const observable: Observable<unknown> =
       computer[options.type].observe(observeParams);
@@ -35,6 +37,6 @@ const rpc = createWorkerWorker({
 });
 
 rpc.expose<ComputeDeltaRequest>('pushComputeDelta', (req) => {
-  console.log('pushComputeDelta', req);
+  console.log('worker: received pushComputeDelta', req);
   return computer.pushComputeDelta(req);
 });

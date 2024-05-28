@@ -2,6 +2,7 @@ import { describe, it, beforeEach, afterEach } from 'vitest';
 import { createRemoteComputerClient } from './RemoteComputerClient';
 import { getIdentifiedBlocks } from './testUtils';
 import type { RemoteComputerClient } from './types';
+import type { Subscription } from 'rxjs';
 
 describe('remote computer client', () => {
   const onError = (err: Error) => {
@@ -25,26 +26,25 @@ describe('remote computer client', () => {
       },
     });
 
-    const subscription = computer.results$
-      .observe()
-      .subscribe(async (results) => {
-        await new Promise<void>((resolve, reject) => {
-          console.log('results', results);
-          try {
-            if (!Object.values(results.blockResults).length) {
-              return;
-            }
-            expect(results).toEqual({
-              A: 1,
-              B: 2,
-              C: 3,
-            });
-            resolve();
-          } catch (err) {
-            reject(err);
+    let subscription: Subscription | undefined;
+    await new Promise<void>((resolve, reject) => {
+      subscription = computer.results$.observe().subscribe(async (results) => {
+        console.log('results', results);
+        try {
+          if (!Object.values(results.blockResults).length) {
+            return;
           }
-        });
+          expect(results).toEqual({
+            A: 1,
+            B: 2,
+            C: 3,
+          });
+          resolve();
+        } catch (err) {
+          reject(err);
+        }
       });
-    subscription.unsubscribe();
+    });
+    subscription?.unsubscribe();
   });
 });
