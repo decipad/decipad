@@ -20,6 +20,10 @@ export const SQLConnection: FC<ConnectionProps> = ({
 }) => {
   const sqlStore = useSQLConnectionStore();
 
+  //
+  // TODO: continue here
+  //
+
   const [log, setLog] = useState<TExecution<boolean>[]>([]);
 
   const { onExecute, info } = useContext(ExecutionContext);
