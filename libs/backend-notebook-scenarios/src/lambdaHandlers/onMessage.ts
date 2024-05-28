@@ -4,7 +4,7 @@ import tables from '@decipad/tables';
 import { RequestMessage } from './validators';
 import { nanoid } from 'nanoid';
 import { resourceFromRoomName } from './roomName';
-import { ws } from '@architect/functions';
+import { send } from './send';
 
 type SyncConnectionRecord = ConnectionRecord & {
   protocol: number;
@@ -16,7 +16,7 @@ const isSyncConnectionRecord = (
   typeof conn.protocol === 'string' &&
   conn.protocol?.startsWith('sync-scenarios');
 
-const _onMessaage = async (conn: ConnectionRecord, message: Message) => {
+const _onMessaage = async (conn: ConnectionRecord, message: RequestMessage) => {
   if (!conn.room) {
     throw new Error('No room');
   }
@@ -57,10 +57,7 @@ const _onMessaage = async (conn: ConnectionRecord, message: Message) => {
   console.log('filteredConns', filteredConns);
 
   filteredConns.forEach((conn) => {
-    ws.send({
-      id: conn.id,
-      payload: JSON.stringify(scenario),
-    });
+    send(conn.id, { type: 'upsert_scenario', payload: [scenario] });
   });
 };
 

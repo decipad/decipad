@@ -8,7 +8,7 @@ import { unauthorized, notAcceptable } from '@hapi/boom';
 import tables from '@decipad/tables';
 import { timestamp } from '@decipad/backend-utils';
 import { userFromAny } from './userFromAny';
-import { roomNameFromResource } from './roomName';
+import { resourceFromRoomName, roomNameFromResource } from './roomName';
 import type { UpsertScenariosRes } from './validators';
 import { send } from './send';
 
@@ -39,6 +39,8 @@ export const onConnect = async ({
   protocol,
 }: OnConnectParams) => {
   console.log('CONNECTING SYNC SCENARIOS');
+  console.log('resources', JSON.stringify(resources));
+  // ["/pads/HiN4sdqMd0QuP8dXYBznq","/workspaces/1koaCJHVwpDBsDq7t7Yc3"]
   if (protocol !== 'sync-scenarios-1') {
     throw notAcceptable(`Invalid protocol ${protocol}`);
   }
@@ -68,8 +70,8 @@ export const onConnect = async ({
   const savedConnection = await data.connections.get({ id: connId });
   console.log('savedConnection', savedConnection);
   // get scenarios form the database
-  const padId = resources[0];
-  console.log('padId', padId);
+  const padId = resourceFromRoomName(resources[0]).id;
+  console.log('ACCORDING TO THE ROOM THE PADID IS', padId);
   let query = {
     IndexName: 'byPadId',
     KeyConditionExpression: 'pad_id = :padId',
@@ -79,10 +81,12 @@ export const onConnect = async ({
   };
 
   const scenarios = (await data.scenarios.query(query)).Items;
-  console.log('sending scenarios on connection', scenarios);
+  console.log('sending scenarios on connection', padId, scenarios);
+  console.log('padId', padId);
   const res: UpsertScenariosRes = {
     type: 'upsert_scenario',
     payload: scenarios,
   };
+
   send(connId, res);
 };

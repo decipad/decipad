@@ -1,41 +1,61 @@
 // TODO move these to somewhere they can be shared!!
 import { z } from 'zod';
 
-export const Scenario = z.object({
-  id: z.string(),
+export const ScenarioWithoutId = z.object({
   name: z.string(),
   pad_id: z.string(),
   user_id: z.string(),
 });
 
+export type ScenarioWithoutId = z.infer<typeof ScenarioWithoutId>;
+
+export const Scenario = ScenarioWithoutId.merge(z.object({ id: z.string() }));
+
 export type Scenario = z.infer<typeof Scenario>;
 
-export const CreateScenarioMessage = z.object({
+export const CreateScenarioReq = z.object({
   type: z.literal('create_scenario'),
   // payload: Scenario,
 });
 
-export type CreateScenarioMessage = z.infer<typeof CreateScenarioMessage>;
+export type CreateScenarioMessage = z.infer<typeof CreateScenarioReq>;
 
-export const UpdateScenarioMessage = z.object({
+export const UpdateScenarioReq = z.object({
   type: z.literal('update_scenario'),
   id: z.string(),
   payload: Scenario.omit({ id: true }).partial(),
 });
 
-export type UpdateScenarioMessage = z.infer<typeof UpdateScenarioMessage>;
+export type UpdateScenarioMessage = z.infer<typeof UpdateScenarioReq>;
 
-export const DeleteScenarioMessage = z.object({
+export const DeleteScenarioReq = z.object({
   type: z.literal('delete_scenario'),
   payload: z.string(),
 });
 
-export type DeleteScenario = z.infer<typeof DeleteScenarioMessage>;
+export type DeleteScenario = z.infer<typeof DeleteScenarioReq>;
 
-export const Message = z.union([
-  CreateScenarioMessage,
-  UpdateScenarioMessage,
-  DeleteScenarioMessage,
+export const RequestMessage = z.union([
+  CreateScenarioReq,
+  UpdateScenarioReq,
+  DeleteScenarioReq,
 ]);
 
-export type Message = z.infer<typeof Message>;
+export type RequestMessage = z.infer<typeof RequestMessage>;
+
+export const UpsertScenariosRes = z.object({
+  type: z.literal('upsert_scenario'),
+  payload: z.array(Scenario),
+});
+export type UpsertScenariosRes = z.infer<typeof UpsertScenariosRes>;
+
+export const DeleteScenarioRes = z.object({
+  type: z.literal('delete_scenario'),
+  payload: z.string(),
+});
+
+export type DeleteScenarioRes = z.infer<typeof DeleteScenarioRes>;
+
+export const ResponseMessage = z.union([UpsertScenariosRes, DeleteScenarioRes]);
+
+export type ResponseMessage = z.infer<typeof ResponseMessage>;

@@ -4,7 +4,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDeleteScenarioMutation } from '@decipad/graphql-client';
 import { Button, cssVarHex, useScenarioNavigate } from '@decipad/ui';
 import { useCreateScenarioMutation } from '@decipad/graphql-client';
-import { CreateScenarioMessage, Message } from './validators';
+import { CreateScenarioMessage, ResponseMessage } from './validators';
+import type {
+  ResponseMessage as ResponseMessageType,
+  ScenarioWithoutId,
+} from './validators';
 
 type ConnectState = 'disconnected' | 'connecting' | 'connected';
 
@@ -44,8 +48,11 @@ const connect = async (notebookId: string) => {
   return new WebSocket(serverURL, token);
 };
 
-const useWebsocket = (notebookId: string) => {
+const useScenarios = (notebookId: string) => {
   const ws = useRef<WebSocket | undefined>();
+  const [scenarios, setScenarios] = useState<Map<string, ScenarioWithoutId>>(
+    new Map()
+  );
   const [connectState, setConnectState] =
     useState<ConnectState>('disconnected');
   // const responseListener = useRef(new Subject<unknown>());
@@ -63,13 +70,43 @@ const useWebsocket = (notebookId: string) => {
         websocket = await connect(notebookId);
 
         websocket.addEventListener('open', () => {
-          console.log('websocket opened');
           setConnectState('connected');
         });
 
         websocket.addEventListener('message', (event: MessageEvent) => {
           console.log('Received scenarios message!');
           console.log(event);
+          let message: ResponseMessageType;
+          try {
+            const untypedMessage = JSON.parse(event.data);
+            console.log('parsed JSON', untypedMessage);
+            message = ResponseMessage.parse(untypedMessage);
+          } catch (e) {
+            console.error('Error parsing scenarios message', e);
+            return;
+          }
+
+          switch (message.type) {
+            case 'upsert_scenario': {
+              setScenarios((scenarios) => {
+                const newScenarios = new Map(scenarios);
+                message.payload.forEach((scenario) => {
+                  newScenarios.set(scenario.id, scenario);
+                });
+                return newScenarios;
+              });
+              break;
+            }
+            case 'delete_scenario': {
+              // setScenarios((scenarios) => {});
+              setScenarios((scenarios) => {
+                const newScenarios = new Map(scenarios);
+                newScenarios.delete(message.payload);
+                return newScenarios;
+              });
+              break;
+            }
+          }
         });
 
         websocket.addEventListener('close', () => {
@@ -104,6 +141,7 @@ const useWebsocket = (notebookId: string) => {
   return {
     connectionState: connectState,
     sendMessage,
+    scenarios,
   };
 };
 
@@ -119,7 +157,11 @@ export const ScenarioPicker = ({
   const [newScenario, createScenario] = useCreateScenarioMutation();
   const [deleted, deleteScenario] = useDeleteScenarioMutation();
 
-  const { connectionState, sendMessage } = useWebsocket(padId);
+  const {
+    connectionState,
+    sendMessage,
+    scenarios: wsScenarios,
+  } = useScenarios(padId);
   console.log('connectionState', connectionState);
 
   useEffect(() => {
@@ -185,6 +227,11 @@ export const ScenarioPicker = ({
             );
           })}
         </select>
+        <ul>
+          {Array.from(wsScenarios.entries()).map(([id, scenario]) => (
+            <li key={id}>{scenario.name}</li>
+          ))}
+        </ul>
 
         {activeScenario && (
           <Button
