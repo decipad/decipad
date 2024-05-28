@@ -1,12 +1,12 @@
 /* eslint-disable no-console */
 /* eslint-disable no-restricted-globals */
+import './utils/workerPolyfills';
 // eslint-disable-next-line no-restricted-imports
 import { getComputer } from '@decipad/computer';
 import { createWorkerWorker } from '@decipad/remote-computer-worker/worker';
 import type { SubscribeOptions } from './types';
-
-// eslint-disable-next-line no-console
-console.debug('Starting computer worker...', self);
+import type { ComputeDeltaRequest } from '@decipad/computer-interfaces';
+import type { Observable } from 'rxjs';
 
 const computer = getComputer();
 
@@ -27,14 +27,14 @@ const rpc = createWorkerWorker({
   subscribe: (options: SubscribeOptions, notify) => {
     console.log('subscribe', options);
     const observeParams = options.options[1];
-    const observable = computer[options.type].observe(observeParams);
+    const observable: Observable<unknown> =
+      computer[options.type].observe(observeParams);
     const subscription = observable.subscribe(notify);
     return () => subscription.unsubscribe();
   },
 });
 
-// rpc.expose<ComputeDeltaRequest>('pushComputeDelta', (req) =>
-//   computer.pushComputeDelta(req)
-// );
-
-export {};
+rpc.expose<ComputeDeltaRequest>('pushComputeDelta', (req) => {
+  console.log('pushComputeDelta', req);
+  return computer.pushComputeDelta(req);
+});

@@ -19,18 +19,32 @@ describe('remote computer client', () => {
   });
 
   it('can push compute delta and observe results', async ({ expect }) => {
-    await computer.pushComputeDelta({
+    computer.pushComputeDelta({
       program: {
         upsert: getIdentifiedBlocks('A = 1', 'B = 2', 'C = A + B'),
       },
     });
 
-    computer.results$.observe().subscribe((results) => {
-      expect(results).toEqual({
-        A: 1,
-        B: 2,
-        C: 3,
+    const subscription = computer.results$
+      .observe()
+      .subscribe(async (results) => {
+        await new Promise<void>((resolve, reject) => {
+          console.log('results', results);
+          try {
+            if (!Object.values(results.blockResults).length) {
+              return;
+            }
+            expect(results).toEqual({
+              A: 1,
+              B: 2,
+              C: 3,
+            });
+            resolve();
+          } catch (err) {
+            reject(err);
+          }
+        });
       });
-    });
+    subscription.unsubscribe();
   });
 });

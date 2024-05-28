@@ -6,18 +6,20 @@ import type {
   Computer,
   ComputeDeltaRequest,
   BlockDependents,
-  NotebookResults,
 } from '@decipad/computer-interfaces';
 import { createComputerWorker } from './createComputerWorker';
 import { remoteListenerHelper } from './remoteListenerHelper';
 import { createSubscriptionCentral } from './SubscriptionCentral';
 import type { ListenerHelper } from '@decipad/listener-helper';
 
+const NO_ARGS_KEY_GEN = () => '';
+
 export const createRemoteComputerClientFromWorker = async (
   workerWorker: Worker,
   onError: (error: Error) => unknown
 ) => {
   const worker = createWorkerClient(workerWorker);
+
   const subscribeToRemote = async <
     TArgs extends unknown[],
     TSubject extends object
@@ -26,13 +28,17 @@ export const createRemoteComputerClientFromWorker = async (
     args: TArgs,
     listener: (_args: TBaseNotificationParams<TSubject>) => unknown
   ) => {
+    console.log('subscribing to remote', subjectName, args);
     const unsubscribe = await worker.subscribe(
       [subjectName, args],
       (err, result) => {
+        console.log('got notified by worker', err, result);
         if (err) {
           onError(err);
         }
-        listener(result as TBaseNotificationParams<TSubject>);
+        if (result) {
+          listener(result as TBaseNotificationParams<TSubject>);
+        }
       }
     );
     let closed = false;
@@ -46,6 +52,7 @@ export const createRemoteComputerClientFromWorker = async (
       },
     };
   };
+
   const subscriptionCentral = createSubscriptionCentral(subscribeToRemote);
   class RemoteComputerClient
     implements Pick<Computer, 'pushComputeDelta' | 'blocksInUse$' | 'results$'>
@@ -64,11 +71,11 @@ export const createRemoteComputerClientFromWorker = async (
         args.join(',')
       );
 
-    results$: ListenerHelper<string[], NotebookResults> = remoteListenerHelper(
+    results$ = remoteListenerHelper(
       subscriptionCentral,
       'results$',
-      [],
-      (args) => args.join(',')
+      { blockResults: {}, indexLabels: new Map() },
+      NO_ARGS_KEY_GEN
     );
     // blocksInUse$()
     // | 'explainDimensions$'
@@ -96,7 +103,7 @@ export const createRemoteComputerClient = (
   onError: (err: Error) => unknown
 ) => {
   const worker = createComputerWorker();
-  worker.onError = (ev) => {
+  worker.onError = (ev: ErrorEvent) => {
     ev.preventDefault();
     onError(ev.error);
   };

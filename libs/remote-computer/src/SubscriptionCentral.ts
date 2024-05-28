@@ -30,11 +30,13 @@ export const createSubscriptionCentral = (
         | Subject<TBaseNotificationParams<TSubject>>
         | undefined;
     if (!observable) {
+      console.log('creating observable');
       observable = new Subject<TBaseNotificationParams<TSubject>>();
       const subscription = await subscribeToRemote(
         subjectName,
         args,
         (data: TBaseNotificationParams<TSubject>) => {
+          console.log('next 1', data);
           observable!.next(data);
         }
       );

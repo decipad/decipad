@@ -1,17 +1,13 @@
 import { listenerHelper, type ListenerHelper } from '@decipad/listener-helper';
-import type {
-  ListenerMethodName,
-  SubscribeOptions,
-  SubscriptionCentral,
-} from './types';
+import type { ListenerMethodName, SubscriptionCentral } from './types';
 import type { Computer } from '@decipad/computer-interfaces';
 import { BehaviorSubject } from 'rxjs';
 import { identity } from '@decipad/utils';
 
 export const remoteListenerHelper = <
   TMethodName extends ListenerMethodName,
-  TArgs extends SubscribeOptions<TMethodName>['options'],
-  TSubject extends ReturnType<Computer[TMethodName]['get']>
+  TSubject extends ReturnType<Computer[TMethodName]['get']>,
+  TArgs extends Parameters<Computer[TMethodName]['observe']>
 >(
   subscriptionCentral: SubscriptionCentral,
   methodName: ListenerMethodName,
@@ -20,10 +16,12 @@ export const remoteListenerHelper = <
 ): ListenerHelper<TArgs, TSubject> => {
   const getSubject = (...args: TArgs) => {
     const subject = new BehaviorSubject<TSubject>(defaultValue);
+    console.log('default value', defaultValue);
     subscriptionCentral.subscribe(
       methodName,
       args,
       (data) => {
+        console.log('next', data);
         subject.next(data as TSubject);
       },
       getArgsKey
@@ -33,6 +31,6 @@ export const remoteListenerHelper = <
 
   return listenerHelper<TSubject, TArgs, TSubject>(
     getSubject,
-    identity as (data: TSubject, ...rest: unknown[]) => TSubject
+    identity as (data: TSubject, ...rest: TArgs) => TSubject
   );
 };
