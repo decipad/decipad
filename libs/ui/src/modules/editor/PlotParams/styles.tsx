@@ -22,3 +22,15 @@ export const buttonStyles = css({
 export const iconStyles = css({
   width: '12px',
 });
+
+export const constMenuMinWidth = { minWidth: '160px' };
+
+export const plotParamsWrapperStyles = [wrapperContainerStyles, hideOnPrint];
+
+export const menuItemWithIconOnEnd = css({
+  display: 'flex',
+  gap: 10,
+  justifyContent: 'space-between',
+});
+
+export const iconSizeForPlotParams = { height: 16, width: 16 };

@@ -1,6 +1,6 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { ComponentProps } from 'react';
-import { plotParams } from '../PlotParams/test-helper';
+import { plotParams } from '../PlotParams/helpers';
 import { PlotBlock } from './PlotBlock';
 
 const plotResult: ComponentProps<typeof PlotBlock>['result'] = {

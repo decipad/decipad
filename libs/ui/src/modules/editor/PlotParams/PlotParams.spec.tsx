@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { PlotParams } from './PlotParams';
-import { plotParams } from './test-helper';
+import { plotParams } from './helpers';
 
 it('renders a the plot params', () => {
   render(<PlotParams {...plotParams} />);

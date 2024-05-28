@@ -125,3 +125,8 @@ export type SubMenuKey =
   | 'value2';
 
 export type ColorSchemeUniqueName = keyof typeof colorSchemes;
+
+export type TablePickerProps = { resetChart: () => void } & Pick<
+  PlotParamsProps,
+  'sourceVarNameOptions' | 'sourceExprRefOptions' | 'setSourceVarName'
+>;

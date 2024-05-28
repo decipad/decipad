@@ -1,4 +1,3 @@
-/* eslint decipad/css-prop-named-variable: 0 */
 import { PlotDefaultColorScheme, markTypes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Checkbox } from 'libs/ui/src/shared/atoms/Checkbox/Checkbox';
@@ -26,100 +25,23 @@ import {
   Toggle,
   TriggerMenuItem,
 } from '../../../shared';
-import { hideOnPrint } from '../../../styles/editor-layout';
-import { buttonStyles, iconStyles, wrapperContainerStyles } from './styles';
+import { TablePicker } from './TablePicker';
+import { getColorSchemePrettyName, optionsForChartStyle } from './helpers';
 import {
-  ChartStyleOption,
-  ColorSchemeUniqueName,
+  buttonStyles,
+  constMenuMinWidth,
+  iconSizeForPlotParams,
+  iconStyles,
+  menuItemWithIconOnEnd,
+  plotParamsWrapperStyles,
+} from './styles';
+import {
   PlotParamsProps,
   SubMenuKey,
   markTypeIcons,
   markTypeNames,
   scatterCharts,
 } from './types';
-
-const optionsForChartStyle = (
-  type: 'bar' | 'line' | 'arc'
-): ChartStyleOption[] => {
-  return type === 'line'
-    ? [
-        {
-          key: 'simple',
-          type,
-          label: 'Simple',
-        },
-        {
-          key: 'area',
-          type,
-          label: 'Area',
-        },
-        { key: 'area100', type, label: 'Area 100%' },
-      ]
-    : type === 'arc'
-    ? [
-        { key: 'simple', type, label: 'Simple' },
-        { key: 'donut', type, label: 'Donut' },
-      ]
-    : [
-        { key: 'grouped', type, label: 'Grouped' },
-        { key: 'stacked', type, label: 'Stacked' },
-        { key: 'stacked100', type, label: 'Stacked 100%' },
-      ];
-};
-
-const getColorSchemePrettyName = (uniqueName: ColorSchemeUniqueName) => {
-  const cs = colorSchemes[uniqueName];
-  // When this function is called we cheat and coerce a string to `ColorSchemeUniqueName` so we
-  // have to check whether cs exists even though the type system thinks it definitely should!
-  return cs ? `${cs.category} ${cs.name}` : '';
-};
-
-type TablePickerProps = { resetChart: () => void } & Pick<
-  PlotParamsProps,
-  'sourceVarNameOptions' | 'sourceExprRefOptions' | 'setSourceVarName'
->;
-
-const TablePicker = ({
-  sourceVarNameOptions,
-  sourceExprRefOptions,
-  setSourceVarName,
-  resetChart,
-}: TablePickerProps) => {
-  const hasOptsToRender =
-    sourceVarNameOptions && sourceVarNameOptions.length > 0;
-  return (
-    <>
-      <MenuItem
-        key={'pick-a-table'}
-        icon={<TableSmall />}
-        onSelect={(ev) => {
-          ev.preventDefault();
-        }}
-      >
-        <div css={{ minWidth: '160px' }}>Pick a table</div>
-      </MenuItem>
-      <Divider />
-      {!hasOptsToRender && (
-        <MenuItem key={'no-options'} disabled>
-          <div css={{ minWidth: '160px' }}>No available tables</div>
-        </MenuItem>
-      )}
-      {sourceVarNameOptions.map((svn, index) => {
-        return (
-          <MenuItem
-            key={svn}
-            onSelect={() => {
-              resetChart();
-              setSourceVarName(sourceExprRefOptions?.[index] ?? svn);
-            }}
-          >
-            <div css={{ minWidth: '160px' }}>{svn}</div>
-          </MenuItem>
-        );
-      })}
-    </>
-  );
-};
 
 export const PlotParams = ({
   sourceVarName,
@@ -352,7 +274,7 @@ export const PlotParams = ({
             }}
             data-testid={`${testIdPrefix}__${columnNameOption}`}
           >
-            <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+            <div css={constMenuMinWidth}>{columnNameOption}</div>
           </MenuItem>
         );
       });
@@ -361,7 +283,7 @@ export const PlotParams = ({
   );
 
   return (
-    <div css={[wrapperContainerStyles, hideOnPrint]}>
+    <div css={plotParamsWrapperStyles}>
       <MenuList
         root
         dropdown
@@ -410,7 +332,7 @@ export const PlotParams = ({
                       setSourceVarName(sourceExprRefOptions?.[index] ?? svn);
                     }}
                   >
-                    <div css={{ minWidth: '160px' }}>{svn}</div>
+                    <div css={constMenuMinWidth}>{svn}</div>
                   </MenuItem>
                 );
               })}
@@ -439,7 +361,7 @@ export const PlotParams = ({
                     icon={markTypeIcons[mark]}
                     data-testid={`chart__settings__chart-type__${mark}`}
                   >
-                    <div css={{ minWidth: '160px' }}>{markTypeNames[mark]}</div>
+                    <div css={constMenuMinWidth}>{markTypeNames[mark]}</div>
                   </MenuItem>
                 );
               })}
@@ -483,7 +405,7 @@ export const PlotParams = ({
                       setTempColorScheme(undefined);
                     }}
                   >
-                    <div css={{ minWidth: '160px' }}>{cs.name}</div>
+                    <div css={constMenuMinWidth}>{cs.name}</div>
                   </MenuItem>
                 ))}
               </MenuList>
@@ -510,7 +432,7 @@ export const PlotParams = ({
                       setTempColorScheme(undefined);
                     }}
                   >
-                    <div css={{ minWidth: '160px' }}>{cs.name}</div>
+                    <div css={constMenuMinWidth}>{cs.name}</div>
                   </MenuItem>
                 ))}
               </MenuList>
@@ -552,15 +474,9 @@ export const PlotParams = ({
                 icon={<List />}
                 data-testid={`chart__settings__remove_value__yaxis`}
               >
-                <div
-                  css={css({
-                    display: 'flex',
-                    gap: 10,
-                    justifyContent: 'space-between',
-                  })}
-                >
-                  <div css={{ minWidth: '160px' }}>{yColumnName}</div>
-                  <div css={{ height: 16, width: 16 }}>
+                <div css={menuItemWithIconOnEnd}>
+                  <div css={constMenuMinWidth}>{yColumnName}</div>
+                  <div css={iconSizeForPlotParams}>
                     <Trash />
                   </div>
                 </div>
@@ -577,15 +493,9 @@ export const PlotParams = ({
                 icon={<List />}
                 data-testid={`chart__settings__remove_value__${columnNameOption}`}
               >
-                <div
-                  css={css({
-                    display: 'flex',
-                    gap: 10,
-                    justifyContent: 'space-between',
-                  })}
-                >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
-                  <div css={{ height: 16, width: 16 }}>
+                <div css={menuItemWithIconOnEnd}>
+                  <div css={constMenuMinWidth}>{columnNameOption}</div>
+                  <div css={iconSizeForPlotParams}>
                     <Trash />
                   </div>
                 </div>
@@ -627,7 +537,7 @@ export const PlotParams = ({
                   onSelect={() => setLabelColumnName('')}
                   data-testid={`chart__settings__scatter_label__set_none`}
                 >
-                  <div css={{ minWidth: '160px' }}>None</div>
+                  <div css={constMenuMinWidth}>None</div>
                 </MenuItem>
                 {columnNameOptions.map((columnNameOption) => (
                   <MenuItem
@@ -635,7 +545,7 @@ export const PlotParams = ({
                     onSelect={() => setLabelColumnName(columnNameOption)}
                     data-testid={`chart__settings__scatter_label__${columnNameOption}`}
                   >
-                    <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                    <div css={constMenuMinWidth}>{columnNameOption}</div>
                   </MenuItem>
                 ))}
               </MenuList>
@@ -658,20 +568,14 @@ export const PlotParams = ({
                 }
               >
                 <MenuItem key="" onSelect={() => setSizeColumnName('')}>
-                  <div
-                    css={{
-                      minWidth: '160px',
-                    }}
-                  >
-                    None
-                  </div>
+                  <div css={constMenuMinWidth}>None</div>
                 </MenuItem>
                 {columnNameOptions.map((columnNameOption) => (
                   <MenuItem
                     key={columnNameOption}
                     onSelect={() => setSizeColumnName(columnNameOption)}
                   >
-                    <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                    <div css={constMenuMinWidth}>{columnNameOption}</div>
                   </MenuItem>
                 ))}
               </MenuList>
@@ -706,7 +610,7 @@ export const PlotParams = ({
                       }}
                       data-testid={`chart__settings__set_by__${opts.key}`}
                     >
-                      <div css={{ minWidth: '160px' }}>{opts.label}</div>
+                      <div css={constMenuMinWidth}>{opts.label}</div>
                     </MenuItem>
                   ))}
                 </MenuList>
@@ -716,14 +620,8 @@ export const PlotParams = ({
                   onSelect={(e) => e.preventDefault()}
                   data-testid={`chart__settings__show-data-labels`}
                 >
-                  <div
-                    css={css({
-                      display: 'flex',
-                      gap: 10,
-                      justifyContent: 'space-between',
-                    })}
-                  >
-                    <div css={{ minWidth: '160px' }}>Show data labels</div>
+                  <div css={menuItemWithIconOnEnd}>
+                    <div css={constMenuMinWidth}>Show data labels</div>
                     <div>
                       <Toggle
                         variant="small-toggle"
@@ -746,14 +644,8 @@ export const PlotParams = ({
                   onSelect={(e) => e.preventDefault()}
                   data-testid={`chart__settings__transpose`}
                 >
-                  <div
-                    css={css({
-                      display: 'flex',
-                      gap: 10,
-                      justifyContent: 'space-between',
-                    })}
-                  >
-                    <div css={{ minWidth: '160px' }}>Vertical</div>
+                  <div css={menuItemWithIconOnEnd}>
+                    <div css={constMenuMinWidth}>Vertical</div>
                     <div>
                       <Toggle
                         variant="small-toggle"
@@ -769,14 +661,8 @@ export const PlotParams = ({
                   onSelect={(e) => e.preventDefault()}
                   data-testid={`chart__settings__startfromzero`}
                 >
-                  <div
-                    css={css({
-                      display: 'flex',
-                      gap: 10,
-                      justifyContent: 'space-between',
-                    })}
-                  >
-                    <div css={{ minWidth: '160px' }}>Start from zero</div>
+                  <div css={menuItemWithIconOnEnd}>
+                    <div css={constMenuMinWidth}>Start from zero</div>
                     <div>
                       <Toggle
                         variant="small-toggle"
@@ -792,14 +678,8 @@ export const PlotParams = ({
                   onSelect={(e) => e.preventDefault()}
                   data-testid={`chart__settings__grid`}
                 >
-                  <div
-                    css={css({
-                      display: 'flex',
-                      gap: 10,
-                      justifyContent: 'space-between',
-                    })}
-                  >
-                    <div css={{ minWidth: '160px' }}>Grid lines</div>
+                  <div css={menuItemWithIconOnEnd}>
+                    <div css={constMenuMinWidth}>Grid lines</div>
                     <div>
                       <Toggle
                         variant="small-toggle"

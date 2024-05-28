@@ -1,6 +1,6 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { PlotParams } from './PlotParams';
-import { plotParams } from './test-helper';
+import { plotParams } from './helpers';
 
 export default {
   title: 'Organisms / Editor / Charts / Params',
