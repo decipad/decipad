@@ -49,6 +49,11 @@ const SubsheetSelector: FC<{
   );
 };
 
+const SUBSHEET_CACHE = new Map<
+  string,
+  Array<{ id: string | number; name: string }>
+>();
+
 const ActualSheetSelector: FC<ConnectionProps> = ({
   externalData: _externalData,
   onRun,
@@ -61,11 +66,6 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
   const externalData = _externalData;
 
   const [loaded, setLoaded] = useState(false);
-
-  const [sheetName, setSheetName] = useState<string | undefined>(undefined);
-  const [subsheets, setSubsheets] = useState<
-    Array<{ id: string | number; name: string }>
-  >([]);
 
   const [, refreshKey] = useRefreshKeyMutation();
   const computer = useComputer();
@@ -126,11 +126,17 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
         };
 
         const meta = await getGsheetMeta(params);
-        setSubsheets(meta.map((m) => ({ id: m.sheetId, name: m.sheetName })));
+        const mappedSubsheets = meta.map((m) => ({
+          id: m.sheetId,
+          name: m.sheetName,
+        }));
+
+        SUBSHEET_CACHE.set(picked.docs[0].url, mappedSubsheets);
 
         runner.setProxy(getExternalDataUrl(externalData.id));
         runner.setUrl(picked.docs[0].url);
-        setSheetName(picked.docs[0].name);
+        runner.setResourceName(picked.docs[0].name);
+        runner.setSubId(mappedSubsheets[0]);
 
         onRun();
 
@@ -144,6 +150,9 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
     return null;
   }
 
+  const resourceName = runner.getResourceName();
+  const subsheet = runner.getSubId();
+
   return (
     <>
       <p css={p13Bold}>Select Spreadsheet</p>
@@ -151,14 +160,16 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
         <Button onClick={selectGSheet} styles={{ whiteSpace: 'nowrap' }}>
           Select Spreadsheet
         </Button>
-        {sheetName != null && <Styles.Trigger>{sheetName}</Styles.Trigger>}
-        {sheetName != null && (
+        {resourceName != null && (
+          <Styles.Trigger>{resourceName}</Styles.Trigger>
+        )}
+        {resourceName != null && (
           <div css={{ width: '100%' }}>
             <SubsheetSelector
-              name={sheetName}
-              subsheets={subsheets}
+              name={subsheet?.name ?? 'this should not appear'}
+              subsheets={SUBSHEET_CACHE.get(runner.getUrl()) ?? []}
               setSubsheet={(s) => {
-                runner.setSubId(s.id.toString());
+                runner.setSubId(s);
                 onRun();
               }}
             />

@@ -93,7 +93,8 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
    *
    * It's kind of annoying to store all the info in the URL. TODO though, not very nice
    */
-  private subId: string | undefined;
+  private subId: { id: string | number; name: string } | undefined;
+  private resourceName: string | undefined;
 
   private init: Promise<void>;
 
@@ -134,8 +135,20 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
     this.proxy = proxy;
   }
 
-  public setSubId(subId: string): void {
+  public getSubId(): { id: string | number; name: string } | undefined {
+    return this.subId;
+  }
+
+  public setSubId(subId: { id: string | number; name: string }): void {
     this.subId = subId;
+  }
+
+  public getResourceName(): string | undefined {
+    return this.resourceName;
+  }
+
+  public setResourceName(resourceName: string | undefined): void {
+    this.resourceName = resourceName;
   }
 
   private async getWorker(): Promise<LiveConnectionWorker> {
@@ -166,7 +179,7 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
         columnTypeCoercions: this.getSubscribeTypes(),
         proxy: this.proxy,
         source: this.source,
-        subId: this.subId,
+        subId: this.subId?.id.toString(),
 
         maxCellCount: 10_000_000_000_000,
       },
