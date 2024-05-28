@@ -1,3 +1,4 @@
+import { SerializedType } from '@decipad/language-interfaces';
 import { colorSchemes } from 'libs/ui/src/primitives';
 import { ChartStyleOption, ColorSchemeUniqueName } from './types';
 
@@ -36,3 +37,33 @@ export const getColorSchemePrettyName = (uniqueName: ColorSchemeUniqueName) => {
   // have to check whether cs exists even though the type system thinks it definitely should!
   return cs ? `${cs.category} ${cs.name}` : '';
 };
+
+export function getInitialAxes(
+  columns: readonly string[],
+  types: readonly SerializedType[]
+): { initialX: string; initialY: string } {
+  let initialX = '';
+  let initialY = '';
+
+  for (let i = 0; i < columns.length; i++) {
+    const column = columns[i];
+    const type = types[i];
+
+    if (!initialX && (type.kind === 'string' || type.kind === 'date')) {
+      initialX = column;
+    }
+
+    if (!initialY && type.kind === 'number') {
+      initialY = column;
+    }
+
+    if (initialX && initialY) {
+      break;
+    }
+  }
+
+  return {
+    initialX: initialX || columns[0],
+    initialY: initialY || columns[1],
+  };
+}

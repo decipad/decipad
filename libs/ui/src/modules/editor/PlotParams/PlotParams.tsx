@@ -1,6 +1,8 @@
+import { PlotDefaultColorScheme, markTypes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Checkbox } from 'libs/ui/src/shared/atoms/Checkbox/Checkbox';
 import { getTypeIcon } from 'libs/ui/src/utils';
+
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Add,
@@ -25,7 +27,11 @@ import {
   TriggerMenuItem,
 } from '../../../shared';
 import { TablePicker } from './TablePicker';
-import { getColorSchemePrettyName, optionsForChartStyle } from './helpers';
+import {
+  getColorSchemePrettyName,
+  getInitialAxes,
+  optionsForChartStyle,
+} from './helpers';
 import {
   buttonStyles,
   constMenuMinWidth,
@@ -41,7 +47,6 @@ import {
   markTypeNames,
   scatterCharts,
 } from './types';
-import { PlotDefaultColorScheme, markTypes } from '@decipad/editor-types';
 
 export const PlotParams = ({
   sourceVarName,
@@ -139,23 +144,24 @@ export const PlotParams = ({
       case 'bar':
       case 'area':
       case 'point':
-      case 'line': {
+      case 'line':
+        const { initialX, initialY } = getInitialAxes(
+          columnNameOptions,
+          columnTypeOptions
+        );
         if (!xColumnName) {
-          setXColumnName(columnNameOptions[0]);
+          setXColumnName(initialX);
         }
         if (!yColumnName) {
-          setYColumnName(columnNameOptions[1]);
+          setYColumnName(initialY);
         }
 
-        if (!y2ColumnName && columnNameOptions.length > 2) {
-          setY2ColumnName(columnNameOptions[2]);
-        }
         break;
-      }
     }
   }, [
     colorScheme,
     columnNameOptions,
+    columnTypeOptions,
     markType,
     setColorScheme,
     setXColumnName,
