@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { cssVar } from 'libs/ui/src/primitives';
+import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
 
 export const wrapperContainerStyles = css({
   marginBottom: '20px',

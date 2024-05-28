@@ -1,4 +1,3 @@
-import { PlotDefaultColorScheme, markTypes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Checkbox } from 'libs/ui/src/shared/atoms/Checkbox/Checkbox';
 import { getTypeIcon } from 'libs/ui/src/utils';
@@ -42,6 +41,7 @@ import {
   markTypeNames,
   scatterCharts,
 } from './types';
+import { PlotDefaultColorScheme, markTypes } from '@decipad/editor-types';
 
 export const PlotParams = ({
   sourceVarName,
