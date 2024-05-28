@@ -18,6 +18,7 @@ import {
   useConnectionActionMenu,
   useCreateIntegration,
   useIntegrationScreenFactory,
+  useResetState,
 } from '../hooks';
 import { MyEditor } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
@@ -164,7 +165,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
 export const Integrations: FC<IntegrationProps> = (props) => {
   const stage = useConnectionStore((s) => s.stage);
 
-  // useResetState();
+  useResetState();
 
   if (stage === 'pick-integration') {
     return (
