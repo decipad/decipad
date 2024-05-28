@@ -47,26 +47,23 @@ const initialBufferSize = 1024 * 10;
 const pageSize = 1024;
 const maxBufferSize = 1024 * 1024 * 50; // 50MB
 
-export interface CreateWorkerWorkerOptions<
-  TSubscriptionParams extends object,
-  TNotifyParams extends object
-> {
+export interface CreateWorkerWorkerOptions {
   postMessage: (data: unknown) => void;
   readMessages: (cb: (ev: MessageEvent) => void) => () => void;
-  subscribe: (
-    options: TSubscriptionParams,
+  subscribe: <
+    TSubscribeOptions extends object = object,
+    TNotifyParams extends object = object
+  >(
+    options: TSubscribeOptions,
     listener: (notificationParams: TNotifyParams) => unknown
   ) => PromiseOrType<TUnsubscribe>;
 }
 
-export const createWorkerWorker = <
-  TSubscriptionParams extends object = object,
-  TNotifyParams extends object = object
->({
+export const createWorkerWorker = ({
   postMessage,
   readMessages,
   subscribe,
-}: CreateWorkerWorkerOptions<TSubscriptionParams, TNotifyParams>) => {
+}: CreateWorkerWorkerOptions) => {
   const remoteValueStore: Map<string, RemoteValue> = new Map();
 
   const serializeTable = async (
@@ -252,7 +249,7 @@ export const createWorkerWorker = <
 
   const subscriptions = new Map<string, TUnsubscribe>();
 
-  rpc.expose('subscribe', async (params: TSubscriptionParams) => {
+  rpc.expose('subscribe', async (params: object) => {
     await rpc.isReady;
     const subscriptionId = nanoid();
     const unsubscribe = await subscribe(params, async (notification) => {

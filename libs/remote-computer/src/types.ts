@@ -22,7 +22,7 @@ export interface SubscribeOptions<
   TMethodName extends ListenerMethodName = ListenerMethodName
 > {
   type: TMethodName;
-  options: [TMethodName, Parameters<Computer[TMethodName]['observe']>[0]];
+  params: Parameters<Computer[TMethodName]['observe']>[0];
 }
 
 export interface SubscriptionCentral {

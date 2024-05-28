@@ -4,7 +4,7 @@ import './utils/workerPolyfills';
 // eslint-disable-next-line no-restricted-imports
 import { getComputer } from '@decipad/computer';
 import { createWorkerWorker } from '@decipad/remote-computer-worker/worker';
-import type { SubscribeOptions } from './types';
+import type { SubscribeOptions, ListenerMethodName } from './types';
 import type { ComputeDeltaRequest } from '@decipad/computer-interfaces';
 import type { Observable } from 'rxjs';
 
@@ -26,9 +26,12 @@ const rpc = createWorkerWorker({
       self.onmessage = previousOnMessage;
     };
   },
-  subscribe: (options: SubscribeOptions, notify) => {
+  subscribe: <TMethodName extends ListenerMethodName = ListenerMethodName>(
+    options: SubscribeOptions<TMethodName>,
+    notify
+  ) => {
     console.log('worker: subscribe', options);
-    const observeParams = options.options[1];
+    const observeParams = options.params;
     const observable: Observable<unknown> =
       computer[options.type].observe(observeParams);
     const subscription = observable.subscribe(notify);
