@@ -6,7 +6,11 @@ import {
   useResourceUsage,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
-import { SelectIntegration, WrapperIntegrationModalDialog } from '@decipad/ui';
+import {
+  SelectIntegration,
+  WrapperIntegrationModalDialog,
+  cssVar,
+} from '@decipad/ui';
 import type { FC } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -163,7 +167,17 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   // useResetState();
 
   if (stage === 'pick-integration') {
-    return <SelectIntegration integrations={IntegrationList} />;
+    return (
+      <div
+        css={{
+          backgroundColor: cssVar('backgroundMain'),
+          padding: '16px',
+          borderRadius: '16px',
+        }}
+      >
+        <SelectIntegration integrations={IntegrationList} />
+      </div>
+    );
   }
 
   return <ConcreteIntegration {...props} />;
