@@ -18,11 +18,18 @@ function getRunner(options: {
     case 'notion':
       return new URLRunner(options.integration.url, options.types, 'notion');
     case 'gsheets':
-      return new URLRunner(
+      const runner = new URLRunner(
         options.integration.spreadsheetUrl,
         options.types,
         'gsheets'
       );
+
+      const url = new URL(options.integration.spreadsheetUrl);
+      // data?url=googlehseeturl
+      runner.setUrl(url.searchParams.get('url')!);
+      runner.setProxy(url.origin + url.pathname);
+
+      return runner;
     case 'codeconnection':
       return new CodeRunner(
         options.notebookId,

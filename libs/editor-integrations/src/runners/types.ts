@@ -104,7 +104,6 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
 
     this.url = url ?? '';
     this.init = this.initWorker();
-
     this.source = source ?? 'csv';
   }
 
@@ -131,7 +130,11 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
     return this.url;
   }
 
-  public setProxy(proxy: string): void {
+  public getProxy(): string | undefined {
+    return this.proxy;
+  }
+
+  public setProxy(proxy: string | undefined): void {
     this.proxy = proxy;
   }
 

@@ -98,7 +98,10 @@ export function getNewIntegration(
 
       defaultBlock.integrationType = {
         type: 'gsheets',
-        spreadsheetUrl: runner.getUrl(),
+        spreadsheetUrl:
+          runner.getProxy() != null
+            ? `${runner.getProxy()!}?url=${runner.getUrl()}`
+            : runner.getUrl(),
       };
 
       return defaultBlock;
