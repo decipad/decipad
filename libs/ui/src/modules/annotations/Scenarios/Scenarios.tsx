@@ -1,9 +1,6 @@
 import stringify from 'json-stringify-safe';
-import { ScenariosArray } from '@decipad/react-contexts';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useDeleteScenarioMutation } from '@decipad/graphql-client';
 import { Button, cssVarHex, useScenarioNavigate } from '@decipad/ui';
-import { useCreateScenarioMutation } from '@decipad/graphql-client';
 import { CreateScenarioMessage, ResponseMessage } from './validators';
 import type {
   ResponseMessage as ResponseMessageType,
