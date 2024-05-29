@@ -3,6 +3,8 @@ import {
   useConnectionStore,
   useResourceUsage,
   useNotebookMetaData,
+  ExecutionContext,
+  TExecution,
 } from '@decipad/react-contexts';
 import {
   SelectIntegration,
@@ -77,6 +79,8 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
 
   const { queries } = useResourceUsage();
 
+  const [info, onExecute] = useState<Array<TExecution>>([]);
+
   const [externalData, setExternalData] = useState<
     ExternalDataSourceFragmentFragment | undefined
   >(undefined);
@@ -93,8 +97,12 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
     if (queries.hasReachedLimit) return;
 
     queries.incrementUsageWithBackend(workspaceId);
+    onExecute([]);
 
+    onExecute((v) => [...v, { status: 'run' }]);
     const res = await runner.import();
+
+    onExecute((v) => [...v, { status: 'success', ok: true }]);
 
     setter({ rawResult: '', resultPreview: res });
   }, [queries, runner, setter, workspaceId]);
@@ -110,28 +118,27 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   useCreateIntegration(editor, runner);
 
   return (
-    <WrapperIntegrationModalDialog
-      title="Connect to your data"
-      infoPanel={
-        <UpgradeWarningBlock
-          type="queries"
-          variant="block"
-          workspaceId={workspaceId}
-        />
-      }
-      onRun={onRun}
-      tabStage={stage}
-      connectionTabLabel={getConnectionDisplayLabel(connectionType)}
-      onTabClick={(s) => setter({ stage: s })}
-      onBack={back}
-      onContinue={next}
-      onClose={() => setSidebar('closed')}
-      hideRunButton={
-        connectionType === 'notion' || connectionType === 'gsheets'
-      }
-    >
-      {screen}
-    </WrapperIntegrationModalDialog>
+    <ExecutionContext.Provider value={{ info, onExecute }}>
+      <WrapperIntegrationModalDialog
+        title="Connect to your data"
+        infoPanel={
+          <UpgradeWarningBlock
+            type="queries"
+            variant="block"
+            workspaceId={workspaceId}
+          />
+        }
+        onRun={onRun}
+        tabStage={stage}
+        connectionTabLabel={getConnectionDisplayLabel(connectionType)}
+        onTabClick={(s) => setter({ stage: s })}
+        onBack={back}
+        onContinue={next}
+        onClose={() => setSidebar('closed')}
+      >
+        {screen}
+      </WrapperIntegrationModalDialog>
+    </ExecutionContext.Provider>
   );
 };
 

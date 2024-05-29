@@ -2,7 +2,7 @@
 import { useEnterListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { Close, Play } from '../../icons';
+import { Close } from '../../icons';
 import {
   cssVar,
   mobileQuery,
@@ -11,13 +11,7 @@ import {
   smallestMobile,
 } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
-import {
-  Button,
-  TextAndIconButton,
-  TabsList,
-  TabsRoot,
-  TabsTrigger,
-} from '../../shared';
+import { Button, TabsList, TabsRoot, TabsTrigger } from '../../shared';
 
 type Stages = 'pick-integration' | 'connect' | 'map';
 
@@ -44,10 +38,6 @@ type WrapperIntegrationModalDialogProps = Readonly<{
   // Close the panel.
   onClose: () => void;
 
-  // REFACTOR: inject a run button instead?
-  hideRunButton?: boolean;
-  disableRunButton?: boolean;
-
   // Display above the run and back button to show some extra information.
   infoPanel: ReactNode;
 }>;
@@ -64,9 +54,6 @@ export const WrapperIntegrationModalDialog: FC<
   onRun,
   children,
   connectionTabLabel,
-
-  hideRunButton = false,
-  disableRunButton = false,
 
   infoPanel,
 }) => {
@@ -135,18 +122,6 @@ export const WrapperIntegrationModalDialog: FC<
             Back
           </Button>
         </div>
-        {!hideRunButton && (
-          <TextAndIconButton
-            text="Run"
-            size="normal"
-            iconPosition="left"
-            color="brand"
-            onClick={onRun}
-            disabled={disableRunButton}
-          >
-            <Play />
-          </TextAndIconButton>
-        )}
       </div>
     </div>
   );

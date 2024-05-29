@@ -1,12 +1,13 @@
 import type { FC } from 'react';
-import type { TExecution } from '@decipad/react-contexts';
+import { useExecutionContext, useResourceUsage } from '@decipad/react-contexts';
 import type { ConnectionProps } from '../types';
 import { useState } from 'react';
-import { CodeEditor, OptionsList } from '@decipad/ui';
+import { CodeEditor, OptionsList, TextAndIconButton } from '@decipad/ui';
 import { assertInstanceOf } from '../../utils';
 import { URLRunner } from '../../runners';
 import { useWorkspaceConnections } from '../../hooks';
 import { ExternalProvider } from '@decipad/graphql-client';
+import { Play } from 'libs/ui/src/icons';
 
 const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
 
@@ -15,16 +16,17 @@ export const SQLConnection: FC<ConnectionProps> = ({
   workspaceId,
   externalData,
   setExternalData,
+  onRun,
 }) => {
   assertInstanceOf(runner, URLRunner);
 
   const conn = useWorkspaceConnections(workspaceId, SQL);
-
-  const [query, setQuery] = useState('');
-  const [log, setLog] = useState<TExecution[]>([]);
+  const { queries } = useResourceUsage();
+  const [query, setQuery] = useState(runner.getQuery());
+  const { info, onExecute } = useExecutionContext();
 
   return (
-    <div>
+    <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       <OptionsList
         name={externalData?.dataSourceName ?? undefined}
         label="Select SQL Connection"
@@ -44,9 +46,19 @@ export const SQLConnection: FC<ConnectionProps> = ({
           setQuery(q);
         }}
         lang="sql"
-        log={log}
-        setLog={setLog}
+        log={info}
+        setLog={onExecute}
       />
+      <TextAndIconButton
+        text="Run"
+        size="normal"
+        iconPosition="left"
+        color="brand"
+        onClick={onRun}
+        disabled={queries.hasReachedLimit}
+      >
+        <Play />
+      </TextAndIconButton>
     </div>
   );
 };

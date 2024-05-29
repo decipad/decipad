@@ -1,4 +1,3 @@
-import type { Dispatch, SetStateAction } from 'react';
 import { createContext, useContext } from 'react';
 
 export type TExecution =
@@ -15,13 +14,13 @@ export type TExecution =
   | { status: 'run' }; // run has been requested
 
 export type TExecutionContext = {
-  onExecute: Dispatch<SetStateAction<TExecution>>;
-  info: TExecution;
+  onExecute: (_: Array<TExecution>) => void;
+  info: Array<TExecution>;
 };
 
 export const ExecutionContext = createContext<TExecutionContext>({
-  onExecute: () => ({ status: 'unset' }),
-  info: { status: 'unset' },
+  onExecute: () => {},
+  info: [{ status: 'run' }],
 });
 
 export const useExecutionContext = () => useContext(ExecutionContext);
