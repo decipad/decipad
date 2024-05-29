@@ -44,7 +44,7 @@ export interface CreateWorkerWorkerOptions<
 > {
   postMessage: (data: unknown) => void;
   readMessages: (cb: (ev: MessageEvent) => void) => () => void;
-  subscribe: <TSubscribeOptions extends object = object>(
+  subscribe: <TSubscribeOptions extends object>(
     options: TSubscribeOptions,
     listener: (notificationParams: TNotifyParams) => unknown
   ) => PromiseOrType<TUnsubscribe>;

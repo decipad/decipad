@@ -2,13 +2,21 @@
 /* eslint-disable no-restricted-globals */
 import './utils/workerPolyfills';
 // eslint-disable-next-line no-restricted-imports
-import { getComputer } from '@decipad/computer';
+import { getComputer, setErrorReporter } from '@decipad/computer';
 import { createWorkerWorker } from '@decipad/remote-computer-worker/worker';
-import type { SubscribeOptions, ListenerMethodName } from './types';
+import type {
+  ListenerMethodName,
+  TListener,
+  TMethodSubject,
+  TSubscriptionParams,
+} from './types';
 import type { ComputeDeltaRequest } from '@decipad/computer-interfaces';
-import type { Observable } from 'rxjs';
 
 const computer = getComputer();
+
+setErrorReporter((error) => {
+  console.error('worker: error', error);
+});
 
 const rpc = createWorkerWorker({
   postMessage: (data) => {
@@ -26,14 +34,18 @@ const rpc = createWorkerWorker({
       self.onmessage = previousOnMessage;
     };
   },
-  subscribe: <TMethodName extends ListenerMethodName = ListenerMethodName>(
-    options: SubscribeOptions<TMethodName>,
-    notify
+  subscribe: <
+    TMethodName extends ListenerMethodName,
+    TSubParams extends TSubscriptionParams<TMethodName>,
+    TSubj extends TMethodSubject<TMethodName>,
+    TL extends TListener<TMethodName, TSubj>
+  >(
+    options: TSubParams,
+    notify: TL
   ) => {
     console.log('worker: subscribe', options);
-    const observeParams = options.params;
-    const observable: Observable<unknown> =
-      computer[options.type].observe(observeParams);
+    const [methodName, params = []] = options;
+    const observable = computer[methodName].observe(...params);
     const subscription = observable.subscribe(notify);
     return () => subscription.unsubscribe();
   },

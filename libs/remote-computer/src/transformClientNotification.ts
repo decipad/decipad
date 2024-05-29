@@ -1,7 +1,31 @@
 import type { ClientWorkerContext } from 'libs/remote-computer-worker/src/client/types';
+import type {
+  ListenerMethodName,
+  TMethodSubject,
+  TSubscriptionParams,
+} from './types';
+import { getDefined } from '@decipad/utils';
 
-export const transformClientNotification = <TSubject>(
+type Transformer<
+  TMethodName extends ListenerMethodName,
+  TSubject extends TMethodSubject<TMethodName> = TMethodSubject<TMethodName>
+> = (ctx: ClientWorkerContext, notification: TSubject) => TSubject;
+
+const transformers: Partial<
+  Record<ListenerMethodName, Transformer<ListenerMethodName>>
+> = {};
+
+export const transformClientNotification = <
+  TMethodName extends ListenerMethodName,
+  TSubject extends TMethodSubject<TMethodName>
+>(
   ctx: ClientWorkerContext,
-  subscriptionParams: object,
-  notification: object
-): TSubject => {};
+  [subjectName]: TSubscriptionParams<TMethodName>,
+  notification: TSubject
+): TSubject => {
+  const transformer = getDefined(
+    transformers[subjectName],
+    `No transformer for ${subjectName}`
+  );
+  return transformer(ctx, notification);
+};

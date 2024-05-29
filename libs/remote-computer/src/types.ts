@@ -1,6 +1,5 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import type { SubscriptionLike } from 'rxjs';
-import type { TBaseNotificationParams } from '@decipad/remote-computer-worker/client';
 
 export type ListenerMethodName =
   | 'blocksInUse$'
@@ -18,18 +17,31 @@ export type ListenerMethodName =
   | 'getNamesDefined$'
   | 'results$';
 
-export interface SubscribeOptions<
+export type ListenerMethodParams<TMethodName extends ListenerMethodName> =
+  Parameters<Computer[TMethodName]['observe']>;
+
+export type TSubscriptionParams<
   TMethodName extends ListenerMethodName = ListenerMethodName
-> {
-  type: TMethodName;
-  params: Parameters<Computer[TMethodName]['observe']>[0];
-}
+> = [type: TMethodName, params: ListenerMethodParams<TMethodName>];
+
+export type TMethodSubject<TMethodName extends ListenerMethodName> = ReturnType<
+  Computer[TMethodName]['get']
+>;
+
+export type TListener<
+  TMethodName extends ListenerMethodName,
+  TSubj extends TMethodSubject<TMethodName>
+> = (notification: TSubj) => unknown;
 
 export interface SubscriptionCentral {
-  subscribe<TArgs extends Array<unknown>, TSubject extends object>(
+  subscribe<
+    TMethodName extends ListenerMethodName,
+    TArgs extends ListenerMethodParams<TMethodName>,
+    TSubj extends TMethodSubject<TMethodName>
+  >(
     subjectName: string,
     args: TArgs,
-    listener: (data: TBaseNotificationParams<TSubject>) => unknown,
+    listener: TListener<TMethodName, TSubj>,
     getArgsKey: (_args: TArgs) => string
   ): Promise<SubscriptionLike>;
 }

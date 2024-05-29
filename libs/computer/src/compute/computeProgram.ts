@@ -199,7 +199,7 @@ export const computeProgram = async (
 
       resultsToCache.push({ result, value });
     } catch (err) {
-      console.error(err);
+      console.error('computeProgram: caught error', err);
       resultsToCache.push({
         result: resultFromError(err as Error, block.id, realm),
       });

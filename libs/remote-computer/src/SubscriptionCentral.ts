@@ -1,16 +1,24 @@
 import type { SubscriptionLike, Subject } from 'rxjs';
 import { BehaviorSubject } from 'rxjs';
-import type { SubscriptionCentral } from './types';
-import type { TBaseNotificationParams } from '@decipad/remote-computer-worker/client';
+import type {
+  ListenerMethodName,
+  SubscriptionCentral,
+  TSubscriptionParams,
+  TMethodSubject,
+} from './types';
 
 const methodArgsKey = (methodName: string, argsKey: string) =>
   `${methodName}:${argsKey}`;
 
 export const createSubscriptionCentral = (
-  subscribeToRemote: <TArgs extends unknown[], TSubject extends object>(
-    subjectName: string,
-    args: TArgs,
-    listener: (data: TBaseNotificationParams<TSubject>) => unknown
+  subscribeToRemote: <
+    TMethodName extends ListenerMethodName,
+    TSubsParams extends TSubscriptionParams<TMethodName>,
+    TSubj extends TMethodSubject<TMethodName>
+  >(
+    subjectName: TMethodName,
+    args: TSubsParams,
+    listener: (data: TSubj) => unknown
   ) => Promise<SubscriptionLike>
 ): SubscriptionCentral => {
   const subscriptionCount = new Map<string, number>();
@@ -18,18 +26,18 @@ export const createSubscriptionCentral = (
   const subscriptions = new Map<string, SubscriptionLike>();
 
   const getObservable = async <
-    TArgs extends unknown[],
-    TSubject extends object
+    TMethodName extends ListenerMethodName,
+    TSubsParams extends TSubscriptionParams<TMethodName>,
+    TSubj extends TMethodSubject<TMethodName>
   >(
-    subjectName: string,
-    args: TArgs,
+    subjectName: TMethodName,
+    args: TSubsParams,
     fullSubjectKey: string,
-    defaultValue: TSubject
-  ): Promise<Subject<TBaseNotificationParams<TSubject>>> => {
-    let subject: Subject<TBaseNotificationParams<TSubject>> | undefined =
-      subjects.get(fullSubjectKey) as
-        | Subject<TBaseNotificationParams<TSubject>>
-        | undefined;
+    defaultValue: TSubj
+  ): Promise<Subject<TSubj>> => {
+    let subject: Subject<TSubj> | undefined = subjects.get(fullSubjectKey) as
+      | Subject<TSubj>
+      | undefined;
     if (!subject) {
       console.log(
         'Subscription central: no subject yet, subscribing to remote',
@@ -38,14 +46,11 @@ export const createSubscriptionCentral = (
           args,
         }
       );
-      subject = new BehaviorSubject<TBaseNotificationParams<TSubject>>({
-        loading: true,
-        result: defaultValue,
-      });
+      subject = new BehaviorSubject<TSubj>(defaultValue);
       const subscription = await subscribeToRemote(
         subjectName,
         args,
-        (data: TBaseNotificationParams<TSubject>) => {
+        (data: TSubj) => {
           console.log('next 1', data);
           subject!.next(data);
         }
@@ -76,21 +81,25 @@ export const createSubscriptionCentral = (
     }
   };
 
-  const subscribe = async <TArgs extends unknown[], TSubject extends object>(
-    subjectName: string,
-    defaultVale: TSubject,
-    args: TArgs,
-    getArgsKey: (_args: TArgs) => string,
-    listener: (data: TBaseNotificationParams<TSubject>) => unknown
+  const subscribe = async <
+    TMethodName extends ListenerMethodName,
+    TSubsParams extends TSubscriptionParams<TMethodName>,
+    TSubj extends TMethodSubject<TMethodName>
+  >(
+    subjectName: TMethodName,
+    defaultValue: TSubj,
+    args: TSubsParams,
+    getArgsKey: (_args: TSubsParams) => string,
+    listener: (data: TSubj) => unknown
   ): Promise<SubscriptionLike> => {
     console.log('Subscription central: subscribe', { subjectName, args });
     const argsKey = getArgsKey(args);
     const fullSubjectKey = methodArgsKey(subjectName, argsKey);
-    const observable = await getObservable<TArgs, TSubject>(
+    const observable = await getObservable<TMethodName, TSubsParams, TSubj>(
       subjectName,
       args,
       fullSubjectKey,
-      defaultVale
+      defaultValue
     );
     changeSubscriptionCount(fullSubjectKey, 1);
     const subscription = observable.subscribe(listener);
