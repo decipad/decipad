@@ -61,6 +61,7 @@
       "@decipad/client-env": ["libs/client-env/src/index.ts"],
       "@decipad/column": ["libs/column/src/index.ts"],
       "@decipad/computer": ["libs/computer/src/index.ts"],
+      "@decipad/computer-interfaces": ["libs/computer-interfaces/src/index.ts"],
       "@decipad/discord-customerservice-lambda": [
         "libs/discord-customerservice-lambda/src/index.ts"
       ],
@@ -118,6 +119,7 @@
       "@decipad/lambdas": ["libs/lambdas/src/index.ts"],
       "@decipad/language": ["libs/language/src/index.ts"],
       "@decipad/language-builtins": ["libs/language-builtins/src/index.ts"],
+      "@decipad/language-interfaces": ["libs/language-interfaces/src/index.ts"],
       "@decipad/language-types": ["libs/language-types/src/index.ts"],
       "@decipad/language-units": ["libs/language-units/src/index.ts"],
       "@decipad/language-utils": ["libs/language-utils/src/index.ts"],
@@ -141,6 +143,12 @@
       "@decipad/react-contexts": ["libs/react-contexts/src/index.ts"],
       "@decipad/react-utils": ["libs/react-utils/src/index.ts"],
       "@decipad/remote-computer": ["libs/remote-computer/src/index.ts"],
+      "@decipad/remote-computer-worker/worker": [
+        "libs/remote-computer-worker/src/worker/index.ts"
+      ],
+      "@decipad/remote-computer-worker/client": [
+        "libs/remote-computer-worker/src/client/index.ts"
+      ],
       "@decipad/retry": ["libs/retry/src/index.ts"],
       "@decipad/routing": ["libs/routing/src/index.ts"],
       "@decipad/server-side-rendering": [

@@ -1,12 +1,11 @@
 import { getDefined, produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import {
-  type Result,
-  RuntimeError,
-  type Type,
-  Value,
-  buildType as t,
-} from '@decipad/language-types';
+import { RuntimeError, Value, buildType as t } from '@decipad/language-types';
+import type {
+  Result,
+  Type,
+  Value as ValueTypes,
+} from '@decipad/language-interfaces';
 import type { TRealm } from '../scopedRealm';
 
 const treeToTableType = (_realm: TRealm, source: Type): Type => {
@@ -71,6 +70,15 @@ const concatenateColumnsArray = (
   return cols;
 };
 
+const shouldExpand = (col: Value.Tree | undefined): boolean => {
+  const columns = col?.columns.slice(1);
+  return (
+    columns != null &&
+    columns.length > 0 &&
+    columns.every((column) => column.aggregation == null)
+  );
+};
+
 const treeToColumnsValue = async (
   sourceType: Type,
   sourceValue: Value.Tree,
@@ -96,12 +104,11 @@ const treeToColumnsValue = async (
   }
   const rootValue = rootAggregation?.value ?? sourceValue.root;
   const firstNextColumn = nextColumns[0];
-  if (firstNextColumn) {
+  thisColumn.push(rootValue);
+  if (firstNextColumn && shouldExpand(sourceValue)) {
     while (firstNextColumn.length > thisColumn.length) {
       thisColumn.push(rootValue);
     }
-  } else {
-    thisColumn.push(rootValue);
   }
 
   return [thisColumn, ...nextColumns];
@@ -110,7 +117,7 @@ const treeToColumnsValue = async (
 const treeToTableValue = async (
   _realm: TRealm,
   sourceType: Type,
-  sourceValue: Value.Value
+  sourceValue: ValueTypes.Value
 ): Promise<Value.Table> => {
   if (!Value.isTreeValue(sourceValue)) {
     throw new RuntimeError('Expected tree value');

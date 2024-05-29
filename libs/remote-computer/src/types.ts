@@ -1,24 +1,26 @@
 import type { Observable, BehaviorSubject } from 'rxjs';
 // eslint-disable-next-line no-restricted-imports
 import type {
-  IdentifiedError,
-  IdentifiedResult,
   AutocompleteName,
-  BlockDependents,
-  ColumnDesc,
-  NotebookResults,
-  ComputeRequest,
-  DimensionExplanation,
-  Parseable,
-  ParseableDate,
   ErrSpec,
   SerializedType,
   Result,
   Unit,
   AST,
+  Parser,
+  ExternalDataMap,
+} from '@decipad/language-interfaces';
+
+import type {
+  IdentifiedError,
+  IdentifiedResult,
+  BlockDependents,
+  ColumnDesc,
+  NotebookResults,
+  ComputeDeltaRequest,
+  DimensionExplanation,
   ProgramBlock,
-  ComputeRequestWithExternalData,
-} from '@decipad/computer';
+} from '@decipad/computer-interfaces';
 
 export type { ErrSpec };
 
@@ -91,7 +93,7 @@ export type ComputerStats = {
 
 export type NotebookResultStream = BehaviorSubject<NotebookResults>;
 
-export interface RemoteComputer {
+export interface IRemoteComputer {
   // --------------- results --------------//
   results: NotebookResultStream;
   getBlockIdResult(
@@ -100,9 +102,9 @@ export interface RemoteComputer {
   expressionResult(_expression: AST.Expression): Promise<Result.Result>;
 
   // --------------- symbols --------------//
-  getStatement(blockId: string): AST.Statement | undefined;
+  getStatement(blockId: string): Promise<AST.Statement | undefined>;
   getSymbolDefinedInBlock(blockId: string): string | undefined;
-  variableExists(name: string, inBlockIds?: string[]): boolean;
+  variableExists(name: string, inBlockIds?: string[]): Promise<boolean>;
   getAvailableIdentifier(
     prefix: string,
     start?: number,
@@ -110,7 +112,7 @@ export interface RemoteComputer {
   ): string;
   getParseableTypeInBlock$: ListenerHelper<
     [blockId: string],
-    Parseable | ParseableDate | null | undefined
+    Parser.Parseable | Parser.ParseableDate | null | undefined
   >;
   getVarBlockId(varName: string): string | undefined;
 
@@ -118,11 +120,13 @@ export interface RemoteComputer {
   expressionType(expression: AST.Expression): Promise<SerializedType>;
 
   // --------------- push --------------//
-  pushExternalDataUpdate(key: string, values: [string, Result.Result][]): void;
-  pushExternalDataDelete(key: string): void;
-  pushCompute(req: ComputeRequest): Promise<NotebookResults>;
-  pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): void;
-  pushExtraProgramBlocksDelete(id: string): void;
+  pushProgramBlocks(blocks: ProgramBlock[]): Promise<void>;
+  pushProgramBlocksDelete(ids: string[]): Promise<void>;
+  pushExternalDataUpdate(values: [string, Result.Result][]): Promise<void>;
+  pushExternalDataDelete(key: string): Promise<void>;
+  pushComputeDelta(req: ComputeDeltaRequest): Promise<void>;
+  pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): Promise<void>;
+  pushExtraProgramBlocksDelete(id: string[]): Promise<void>;
 
   // --------------- streams --------------//
   // --- results
@@ -141,7 +145,7 @@ export interface RemoteComputer {
 
   // --- symbols
   getSetOfNamesDefined$: ListenerHelper<[], Set<string>>;
-  getNamesDefined(inBlockId?: string): AutocompleteName[];
+  getNamesDefined(inBlockId?: string): Promise<AutocompleteName[]>;
   getNamesDefined$: ListenerHelper<
     [inBlockId?: string | undefined],
     AutocompleteName[]
@@ -176,12 +180,17 @@ export interface RemoteComputer {
   blockToMathML$: (blockId: string) => Observable<string>;
 
   // immediate compute
-  computeRequest(
-    req: ComputeRequestWithExternalData
+  computeDeltaRequest(
+    req: ComputeDeltaRequest
   ): Promise<NotebookResults | null>;
 
   getUnitFromText(text: string): Promise<Unit.Unit[] | null>;
 
   // flush
   flush(): Promise<void>;
+
+  // --------------- weird stuff for tests --------------//
+  getExternalData(): Promise<ExternalDataMap>;
+
+  getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>>;
 }

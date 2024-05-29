@@ -39,6 +39,7 @@ import { useScenarioNavigate } from '@decipad/ui';
 import { nanoid } from 'nanoid';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
+import { useInitializeResourceUsage } from '../../hooks';
 
 /**
  * Entire Application Wrapper.
@@ -89,6 +90,7 @@ export const Notebook: FC = () => {
 
     setSelectedScenario(newScenarioId);
   }, [anonUser, scenarioId, docsync]);
+  useInitializeResourceUsage(notebookMetadaData?.getPadById?.workspace);
 
   useEffect(() => {
     setWorkspacePlan(notebookMetadaData?.getPadById?.workspace?.plan || 'free');

@@ -43,6 +43,7 @@ export interface UserInput {
   image?: string | null;
   provider?: string;
   providerId?: string;
+  previous_login?: number;
   last_login?: number;
   first_login?: number;
   hideChecklist?: boolean;
@@ -329,6 +330,7 @@ export type TableRecordChanges<T extends TableRecord> = (
 export interface UserRecord extends TableRecordBase {
   name: string;
   last_login?: number;
+  previous_login?: number;
   // image hash
   image?: string | null;
   email?: string | null;
@@ -582,12 +584,6 @@ export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   readers?: number;
 }
 
-export interface WorkspaceExecutedQueryRecord extends TableRecordBase {
-  queryCount: number;
-  query_reset_date?: number;
-  quotaLimit: number;
-}
-
 export interface SecretInput {
   name: string;
   secret: string;
@@ -716,7 +712,6 @@ export interface EnhancedDataTables {
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
-  workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
   annotations: EnhancedDataTable<AnnotationRecord>;
   suggestions: EnhancedDataTable<SuggestionRecord>;
@@ -764,7 +759,6 @@ export type ConcreteRecord =
   | LogRecord
   | SecretRecord
   | WorkspaceSubscriptionRecord
-  | WorkspaceExecutedQueryRecord
   | ResourceUsageRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
@@ -846,8 +840,9 @@ export type ResourceConsumer = 'users' | 'workspaces' | 'pads';
 export type StorageSubtypes = 'files';
 export type AiSubtypes = 'gpt-4-1106-preview';
 export type AiFields = 'promptTokensUsed' | 'completionTokensUsed';
+export type QuerySubtypes = 'queries';
 
-export type ResourceTypes = 'openai' | 'storage';
+export type ResourceTypes = 'openai' | 'storage' | 'queries';
 
 type AiExtraCreditsKeyWithoutID = `openai/extra-credits/null/workspaces`;
 
@@ -863,7 +858,16 @@ export type StorageResourceUsageKeyWithoutID =
 export type StorageResourceUsageKey =
   `${StorageResourceUsageKeyWithoutID}/${string}`;
 
-export type ResourceUsageKeys = AiResourceUsageKey | StorageResourceUsageKey;
+export type QueryResourceUsageKeyWithoutId =
+  `queries/${QuerySubtypes}/null/${ResourceConsumer}`;
+
+export type QueryResourceUsageKey =
+  `${QueryResourceUsageKeyWithoutId}/${string}`;
+
+export type ResourceUsageKeys =
+  | AiResourceUsageKey
+  | StorageResourceUsageKey
+  | QueryResourceUsageKey;
 
 // =============== END RESOURCE USAGE =====================
 
