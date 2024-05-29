@@ -30,6 +30,9 @@ export class DevAnalyticsClient extends EventEmitter implements CoreAnalytics {
     console.debug('DevAnalyticsClient: deregister', plugins);
     return Promise.resolve();
   }
+  closeAndFlush() {
+    return Promise.resolve();
+  }
   flush() {
     return Promise.resolve();
   }

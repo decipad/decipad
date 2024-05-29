@@ -22,20 +22,22 @@ type MyIdentify =
   | { userId: string; anonymousId?: undefined }
   | { userId?: undefined; anonymousId: string };
 
+interface CloseAndFlushOptions {
+  timeout?: number;
+}
+
 interface TMyAnalyticsClient
   extends Pick<CoreAnalytics, 'identify' | 'page' | 'track'> {
   recordProperty(key: string, value: string): void;
   myIdentify(identify: MyIdentify): void;
   flush: () => Promise<void>;
+  closeAndFlush: (options: CloseAndFlushOptions) => Promise<void>;
 }
 
 const createAnalyticsClient = (settings: AnalyticsSettings) => {
   const Base = settings.writeKey ? AnalyticsClient : DevAnalyticsClient;
 
   class MyAnalyticsClient extends Base implements TMyAnalyticsClient {
-    flush() {
-      return super.flush();
-    }
     page(...args: unknown[]) {
       return super.page(...args);
     }
@@ -71,6 +73,12 @@ const createAnalyticsClient = (settings: AnalyticsSettings) => {
       }
       Object.assign(params.traits, this.myRecordedProperties);
       return super.identify(params, callback);
+    }
+    closeAndFlush(options?: CloseAndFlushOptions) {
+      return super.closeAndFlush(options);
+    }
+    flush() {
+      return super.flush();
     }
   }
 
