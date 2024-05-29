@@ -1,8 +1,13 @@
 /* eslint-disable no-console */
-import type { AnalyticsSettings, TrackParams } from '@segment/analytics-node';
+import type {
+  AnalyticsSettings,
+  IdentifyParams,
+  TrackParams,
+} from '@segment/analytics-node';
 import { Analytics as AnalyticsClient } from '@segment/analytics-node';
 import { analytics } from '@decipad/backend-config';
 import type { APIGatewayProxyEventV2 } from 'aws-lambda';
+import type { Callback } from '@segment/analytics-node/dist/types/app/dispatch-emit';
 
 const { secretKey } = analytics();
 
@@ -36,6 +41,15 @@ class MyAnalyticsClient extends AnalyticsClient {
     Object.assign(message, this.myRecordedIdentify);
     Object.assign(message.properties, this.myRecordedProperties);
     super.track(message as TrackParams, callback);
+  }
+
+  identify(params: IdentifyParams, callback?: Callback | undefined): void {
+    if (!params.traits) {
+      // eslint-disable-next-line no-param-reassign
+      params.traits = {};
+    }
+    Object.assign(params.traits, this.myRecordedProperties);
+    return super.identify(params, callback);
   }
 }
 
