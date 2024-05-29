@@ -134,7 +134,7 @@ export const trackingUtmAndReferer = (handler: Handler): HttpHandler => {
   return async (event, ctx, cb) => {
     // track user id
     const user = await getAuthenticatedUser(event);
-    const client = user ? analyticsClient(event) : undefined;
+    const client = analyticsClient(event);
     if (client) {
       // track UTM params
       const params = event.queryStringParameters ?? {};
