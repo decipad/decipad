@@ -48,9 +48,6 @@ type WrapperIntegrationModalDialogProps = Readonly<{
   hideRunButton?: boolean;
   disableRunButton?: boolean;
 
-  // Top Right panel for specific actions.
-  actionMenu: ReactNode;
-
   // Display above the run and back button to show some extra information.
   infoPanel: ReactNode;
 }>;
@@ -71,7 +68,6 @@ export const WrapperIntegrationModalDialog: FC<
   hideRunButton = false,
   disableRunButton = false,
 
-  actionMenu,
   infoPanel,
 }) => {
   useEnterListener(() => {
@@ -120,10 +116,7 @@ export const WrapperIntegrationModalDialog: FC<
           </div>
         </div>
       </div>
-      <div css={tabsBarStyles}>
-        <div>{tabs}</div>
-        <div css={rightButtonsContainerStyles}>{actionMenu}</div>
-      </div>
+      <div css={tabsBarStyles}>{tabs}</div>
       <div css={allChildrenStyles(tabStage)}>{children}</div>
       <section>{infoPanel}</section>
       <div css={bottomBarStyles}>
@@ -261,12 +254,6 @@ const tabsBarStyles = css({
   display: 'flex',
   width: '100%',
   justifyContent: 'space-between',
-  alignItems: 'center',
-});
-
-const rightButtonsContainerStyles = css({
-  display: 'flex',
-  gap: 10,
   alignItems: 'center',
 });
 

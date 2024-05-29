@@ -1,36 +1,22 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { javascript } from '@codemirror/lang-javascript';
 import { sql } from '@codemirror/lang-sql';
-import {
-  ExecutionContext,
-  TExecution,
-  useThemeFromStore,
-} from '@decipad/react-contexts';
+import { TExecution } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import CodeMirror, { useCodeMirror } from '@uiw/react-codemirror';
 import {
   ComponentProps,
-  Dispatch,
   FC,
-  SetStateAction,
   useCallback,
-  useContext,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
 import { Tooltip } from '../../atoms';
 import { Code, Duplicate } from '../../../icons';
-import {
-  codeLog,
-  cssVar,
-  deciCodeThemeDark,
-  deciCodeThemeLight,
-  jsCode,
-  componentCssVars,
-} from '../../../primitives';
+import { codeLog, cssVar, jsCode, componentCssVars } from '../../../primitives';
 import { defaultScrollbarWidth } from '../../../styles/scrollbars';
+import { themeStore } from '@decipad/utils';
 
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
@@ -39,8 +25,8 @@ interface CodeEditorProps {
   setCode: (newCode: string) => void;
   lang: 'javascript' | 'sql';
 
-  log: TExecution<boolean>[];
-  setLog: Dispatch<SetStateAction<TExecution<boolean>[]>>;
+  log: Array<TExecution>;
+  setLog: (_: Array<TExecution>) => void;
 }
 
 const logDetailHeight = 120;
@@ -51,15 +37,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
   setCode,
   lang,
   log,
-  setLog,
 }) => {
-  const { onExecute, info } = useContext(ExecutionContext);
-  const [isDarkMode] = useThemeFromStore();
-
-  const theme = useMemo(() => {
-    return isDarkMode ? deciCodeThemeDark : deciCodeThemeLight;
-  }, [isDarkMode]);
-
   const [userCopyPastedCode, setUserCopyPastedCode] = useState(false);
 
   const handleCode = useCallback<
@@ -67,20 +45,13 @@ export const CodeEditor: FC<CodeEditorProps> = ({
   >(
     (value, _update) => {
       setCode(value);
-      onExecute({ status: 'unset' });
     },
-    [setCode, onExecute]
+    [setCode]
   );
-
-  useEffect(() => {
-    if (!(info.status === 'unset' || info.status === 'secret')) {
-      setLog((logEntries: TExecution<boolean>[]) => [...logEntries, info]);
-    }
-  }, [info, info.status, setLog]);
 
   const editor = useRef<HTMLDivElement | null>(null);
 
-  const { setContainer, view } = useCodeMirror({
+  const { setContainer } = useCodeMirror({
     container: editor.current,
     value: isE2E ? '' : code,
     extensions: [lang === 'sql' ? sql() : javascript()],
@@ -88,7 +59,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
     height: `${
       log.length > 0 ? editorHeight : editorHeight + logDetailHeight
     }px`,
-    theme,
+    theme: themeStore().theme ? 'dark' : 'light',
     onChange: handleCode,
     basicSetup: isE2E
       ? false
@@ -104,30 +75,6 @@ export const CodeEditor: FC<CodeEditorProps> = ({
       setContainer(editor.current);
     }
   }, [setContainer]);
-
-  const handleAddSecret = useCallback(
-    (secretName: string) => {
-      if (!editor.current || !view) return;
-      const secretCode = `{{{secrets.${secretName}}}}`;
-      const { state } = view;
-      const range = state.selection.ranges[0];
-      view.dispatch({
-        changes: {
-          from: range.from,
-          to: range.to,
-          insert: secretCode,
-        },
-        selection: { anchor: range.from + 1 },
-      });
-    },
-    [view]
-  );
-
-  useEffect(() => {
-    if (info.status === 'secret') {
-      handleAddSecret(info.name);
-    }
-  }, [handleAddSecret, info, info.status]);
 
   return (
     <>

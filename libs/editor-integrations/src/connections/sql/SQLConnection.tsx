@@ -21,7 +21,7 @@ export const SQLConnection: FC<ConnectionProps> = ({
   const conn = useWorkspaceConnections(workspaceId, SQL);
 
   const [query, setQuery] = useState('');
-  const [log, setLog] = useState<TExecution<boolean>[]>([]);
+  const [log, setLog] = useState<TExecution[]>([]);
 
   return (
     <div>

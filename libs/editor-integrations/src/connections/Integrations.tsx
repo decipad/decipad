@@ -126,7 +126,6 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
       onBack={back}
       onContinue={next}
       onClose={() => setSidebar('closed')}
-      actionMenu={actionMenu}
       hideRunButton={
         connectionType === 'notion' || connectionType === 'gsheets'
       }

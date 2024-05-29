@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
-import { SecretsMenu } from '@decipad/ui';
 import { useConnectionStore } from '@decipad/react-contexts';
 import { Connection, ResultPreview } from '../connections';
 import { notebooks, useRouteParams } from '@decipad/routing';
@@ -75,35 +74,3 @@ export const useIntegrationScreenFactory = (
 
   return screen;
 };
-
-export function useConnectionActionMenu(
-  workspaceId: string,
-  onExecute: (arg: TExecution<boolean>) => void
-): ReactNode {
-  const [connectionType, stage] = useConnectionStore((state) => [
-    state.connectionType,
-    state.stage,
-  ]);
-
-  // Currently, we only need action menus in the connect stage.
-  if (stage !== 'connect') {
-    return null;
-  }
-
-  switch (connectionType) {
-    case 'codeconnection':
-      return (
-        <SecretsMenu
-          workspaceId={workspaceId}
-          onAddSecret={(secretName) =>
-            onExecute({
-              status: 'secret',
-              name: secretName,
-            })
-          }
-        />
-      );
-    default:
-      return null;
-  }
-}
