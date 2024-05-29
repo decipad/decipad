@@ -2,7 +2,6 @@ import { listenerHelper, type ListenerHelper } from '@decipad/listener-helper';
 import type { ListenerMethodName, SubscriptionCentral } from './types';
 import type { Computer } from '@decipad/computer-interfaces';
 import { BehaviorSubject } from 'rxjs';
-import { identity } from '@decipad/utils';
 
 export const remoteListenerHelper = <
   TMethodName extends ListenerMethodName,
@@ -29,8 +28,5 @@ export const remoteListenerHelper = <
     return subject;
   };
 
-  return listenerHelper<TSubject, TArgs, TSubject>(
-    getSubject,
-    identity as (data: TSubject, ...rest: TArgs) => TSubject
-  );
+  return listenerHelper<TSubject, TArgs, TSubject>(getSubject);
 };

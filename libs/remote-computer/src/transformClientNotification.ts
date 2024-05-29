@@ -23,8 +23,8 @@ export const transformClientNotification = <
   [subjectName]: TSubscriptionParams<TMethodName>,
   notification: TSubject
 ): TSubject => {
-  const transformer = getDefined(
-    transformers[subjectName],
+  const transformer: Transformer<TMethodName, TSubject> = getDefined(
+    transformers[subjectName] as Transformer<TMethodName, TSubject> | undefined,
     `No transformer for ${subjectName}`
   );
   return transformer(ctx, notification);

@@ -18,13 +18,22 @@ const getSubject = <SubjectContents, MoreArgs extends unknown[]>(
   return subject;
 };
 
+type Select<SubjectContents, MoreArgs extends Array<unknown>, Ret> = (
+  a: SubjectContents,
+  ...m: MoreArgs
+) => Ret;
+
 export function listenerHelper<
   SubjectContents,
   MoreArgs extends unknown[],
   Ret
 >(
   subject: ListenerHelperSubject<SubjectContents, MoreArgs>,
-  select: (a: SubjectContents, ...m: MoreArgs) => Ret
+  select: Select<
+    SubjectContents,
+    MoreArgs,
+    Ret
+  > = identity as unknown as Select<SubjectContents, MoreArgs, Ret>
 ): ListenerHelper<MoreArgs, Ret> {
   const rootSubscribe = (args: MoreArgs) => (callback: () => void) => {
     const sub = getSubject(subject, args).subscribe(callback);
