@@ -64,7 +64,7 @@ export const createWorkerWorker = ({
     serializeNotificationFromStore ?? defaultSerializeNotification
   )(remoteValueStore);
 
-  const serializeTable = async (
+  const encodeTable = async (
     type: Result.Result['type'],
     value: Result.Result['value']
   ): Promise<ArrayBuffer> => {
@@ -140,7 +140,7 @@ export const createWorkerWorker = ({
       }
 
       // serialize table
-      return serializeTable(value.type, value.value);
+      return encodeTable(value.type, value.value);
     }
   );
 
