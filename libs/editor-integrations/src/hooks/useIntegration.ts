@@ -30,6 +30,8 @@ function getRunner(options: {
       runner.setProxy(url.origin + url.pathname);
 
       return runner;
+    case 'mysql':
+      return new URLRunner(options.integration.url, options.types, 'mysql');
     case 'codeconnection':
       return new CodeRunner(
         options.notebookId,
