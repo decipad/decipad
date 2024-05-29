@@ -1,14 +1,11 @@
 // eslint-disable-next-line no-restricted-imports
-import type { Result, SerializedType } from '@decipad/language-interfaces';
 import type {
   TBaseNotificationParams,
   TSerializedNotificationParams,
 } from '../types';
-import { decodeString } from './decodeString';
-import { decoders, valueDecoder } from './valueDecoder';
 import type { ClientWorkerContext } from './types';
-import { streamingValue } from './streamingValue';
 import { SharedRPC } from '../utils/SharedRPC';
+import { defaultDecodeNotification } from './defaultDecodeNotification';
 
 export type SubscriptionId = string;
 
@@ -52,66 +49,6 @@ const createRPCWorker = (worker: Worker) => {
   });
 };
 
-const recursiveDeserializeRemoteValue = async (
-  ctx: ClientWorkerContext,
-  buffer: DataView,
-  _offset: number,
-  type: SerializedType
-): Promise<[Result.OneResult, number]> => {
-  let offset = _offset;
-  switch (type.kind) {
-    case 'anything':
-    case 'pending':
-    case 'nothing':
-    case 'type-error':
-    case 'boolean':
-    case 'function':
-    case 'number':
-    case 'row':
-    case 'tree':
-    case 'range':
-    case 'string':
-    case 'date':
-      return valueDecoder(type)(buffer, offset);
-    // these following types are held in the remoteValueStore
-    case 'table':
-    case 'materialized-table':
-    case 'materialized-column':
-    case 'column': {
-      let valueId;
-      [valueId, offset] = decodeString(buffer, offset);
-      const value = await streamingValue(ctx, type, valueId, decoders);
-      ctx.finalizationRegistry.register(value, valueId);
-      ctx.refCounter.set(valueId, (ctx.refCounter.get(valueId) || 0) + 1);
-      return [value, offset];
-    }
-  }
-};
-
-const deserializeNotification = async <TMeta extends object = object>(
-  ctx: ClientWorkerContext,
-  _notification: object
-): Promise<TBaseNotificationParams<TMeta>> => {
-  const notification = _notification as TSerializedNotificationParams<TMeta>;
-  return {
-    ...notification,
-    result:
-      notification.result == null
-        ? undefined
-        : {
-            type: notification.result.type,
-            value: (
-              await recursiveDeserializeRemoteValue(
-                ctx,
-                new DataView(notification.result.value),
-                0,
-                notification.result.type
-              )
-            )[0],
-          },
-  };
-};
-
 export type TransformNotification<TNotificationParams extends object> = (
   ctx: ClientWorkerContext,
   notification: object
@@ -123,7 +60,7 @@ export const createWorkerClient = <
   TSerNotificationParams extends object = TSerializedNotificationParams<object>
 >(
   worker: Worker,
-  transformNotification: TransformNotification<TNotificationParams> = deserializeNotification as TransformNotification<TNotificationParams>
+  transformNotification: TransformNotification<TNotificationParams> = defaultDecodeNotification as TransformNotification<TNotificationParams>
 ): RemoteWorker<TSubscriptionParams, TNotificationParams> => {
   const listeners = new Map<
     SubscriptionId,
