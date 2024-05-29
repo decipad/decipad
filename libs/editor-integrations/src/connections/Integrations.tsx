@@ -28,7 +28,7 @@ import { IntegrationList } from './IntegrationList';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 
 interface IntegrationProps {
-  readonly workspaceId?: string;
+  readonly workspaceId: string;
   readonly editor: MyEditor;
 }
 
@@ -64,10 +64,7 @@ const useRunner = (notebookId: string): GenericContainerRunner => {
   return runner;
 };
 
-const ConcreteIntegration: FC<IntegrationProps> = ({
-  workspaceId = '',
-  editor,
-}) => {
+const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   const [stage, connectionType, setter, next, back] = useConnectionStore(
     (s) => [
       s.stage,
