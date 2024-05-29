@@ -90,8 +90,9 @@ const recursiveDeserializeRemoteValue = async (
 
 const deserializeNotification = async <TMeta extends object = object>(
   ctx: ClientWorkerContext,
-  notification: TSerializedNotificationParams<TMeta>
+  _notification: object
 ): Promise<TBaseNotificationParams<TMeta>> => {
+  const notification = _notification as TSerializedNotificationParams<TMeta>;
   return {
     ...notification,
     result:
@@ -111,15 +112,22 @@ const deserializeNotification = async <TMeta extends object = object>(
   };
 };
 
+export type TransformNotification<TNotificationParams extends object> = (
+  ctx: ClientWorkerContext,
+  notification: object
+) => Promise<TNotificationParams>;
+
 export const createWorkerClient = <
   TSubscriptionParams extends object,
-  TMeta extends object = object
+  TNotificationParams extends object = TBaseNotificationParams<object>,
+  TSerNotificationParams extends object = TSerializedNotificationParams<object>
 >(
-  worker: Worker
-): RemoteWorker<TSubscriptionParams, TBaseNotificationParams<TMeta>> => {
+  worker: Worker,
+  transformNotification: TransformNotification<TNotificationParams> = deserializeNotification as TransformNotification<TNotificationParams>
+): RemoteWorker<TSubscriptionParams, TNotificationParams> => {
   const listeners = new Map<
     SubscriptionId,
-    SubscriptionListener<TBaseNotificationParams<TMeta>>
+    SubscriptionListener<TNotificationParams>
   >();
   const rpc = createRPCWorker(worker);
 
@@ -138,7 +146,7 @@ export const createWorkerClient = <
   };
 
   rpc.expose<
-    TSerializedNotificationParams<TMeta> & {
+    TSerNotificationParams & {
       error?: string;
       subscriptionId: string;
     }
@@ -147,10 +155,7 @@ export const createWorkerClient = <
     if (listener) {
       listener(
         (error != null && new Error(error)) || undefined,
-        await deserializeNotification(
-          ctx,
-          restParams as TSerializedNotificationParams<TMeta>
-        )
+        await transformNotification(ctx, restParams as TSerNotificationParams)
       );
     }
   });
