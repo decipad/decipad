@@ -71,6 +71,9 @@
       "path": "../import"
     },
     {
+      "path": "../backendtypes"
+    },
+    {
       "path": "../client-env"
     }
   ]

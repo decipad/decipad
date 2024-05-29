@@ -1,4 +1,4 @@
-import type { URI, Resource } from '@decipad/backendtypes';
+import type { Resource } from '@decipad/backendtypes';
 
 export const roomNameFromResource = (
   resource: string,

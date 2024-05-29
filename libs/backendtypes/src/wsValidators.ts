@@ -1,12 +1,14 @@
-// TODO move these to somewhere they can be shared!!
 import { z } from 'zod';
 
-export const Scenario = z.object({
-  id: z.string(),
+export const ScenarioWithoutId = z.object({
   name: z.string(),
   pad_id: z.string(),
   user_id: z.string(),
 });
+
+export type ScenarioWithoutId = z.infer<typeof ScenarioWithoutId>;
+
+export const Scenario = ScenarioWithoutId.merge(z.object({ id: z.string() }));
 
 export type Scenario = z.infer<typeof Scenario>;
 

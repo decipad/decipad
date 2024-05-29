@@ -27,7 +27,6 @@ export const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
     expandedBlockId,
     handleExpandedBlockId,
   } = useAnnotations();
-  const ctx = useAnnotations();
 
   const containerRef = useActiveElement(() => handleExpandedBlockId(null));
 
@@ -55,7 +54,7 @@ export const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
 
   return (
     <Styled.Container id="annotations-container" ref={containerRef}>
-      <ScenarioPicker padId={notebookId} scenarios={ctx.scenarios} />
+      <ScenarioPicker padId={notebookId} />
       {showPlaceholder && (
         <Styled.Placeholder>
           <Styled.PlaceholderIcon>

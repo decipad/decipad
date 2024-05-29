@@ -17,3 +17,5 @@ export * from './styles';
 export * from './global-styles';
 
 export const icons = allIcons;
+
+export const testThing = 5;

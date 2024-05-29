@@ -5,6 +5,7 @@ import type {
   GetSuggestionsByScenarioIdQuery,
 } from '@decipad/graphql-client';
 import { createContext, useContext } from 'react';
+import { ReplaySubject } from 'rxjs';
 
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -22,12 +23,12 @@ type AnnotationsContextValue = {
   setAnnotations: (annotations: AnnotationArray) => void;
   annotations: AnnotationArray | undefined;
   articleRef: React.RefObject<HTMLElement>;
-  suggestions: SuggestionsArray | null;
-  scenarioId: string | null;
-  scenarios: ScenariosArray;
   expandedBlockId: string | null;
   handleExpandedBlockId: (id: string | null) => void;
   permission: PermissionType | null;
+  connectionState: string;
+  connection: WebSocket | undefined;
+  responseListener: ReplaySubject<any>;
 };
 
 const AnnotationsContext = createContext<AnnotationsContextValue | null>(null);

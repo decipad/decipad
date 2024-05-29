@@ -1,7 +1,6 @@
-import type { ConnectionRecord } from '@decipad/backendtypes';
+import { ConnectionRecord, RequestMessage } from '@decipad/backendtypes';
 import type { Scenario as _Scenario } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
-import { RequestMessage } from './validators';
 import { nanoid } from 'nanoid';
 import { resourceFromRoomName } from './roomName';
 import { send } from './send';

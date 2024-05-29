@@ -1,5 +1,5 @@
 import { ws } from '@architect/functions';
-import type { ResponseMessage } from './validators';
+import { ResponseMessage } from '@decipad/backendtypes';
 
 export const send = (connId: string, message: ResponseMessage) => {
   ws.send({ id: connId, payload: message });

@@ -39,6 +39,7 @@ import { nanoid } from 'nanoid';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
+import { useScenarios } from './hooks/useScenarios';
 
 /**
  * Entire Application Wrapper.
@@ -72,23 +73,6 @@ export const Notebook: FC = () => {
     getAnonUser({ padId: notebookId });
   }, [getAnonUser]);
 
-  const [scenarioId, setSelectedScenario] = useScenarioNavigate();
-
-  useEffect(() => {
-    if (!anonUser.data?.getOrCreateAnonUser) {
-      return;
-    }
-    if (scenarioId) {
-      return;
-    }
-    if (!docsync) {
-      return;
-    }
-    // TODO check for existing/visible scenarios before creating a new one
-    const newScenarioId = nanoid();
-
-    setSelectedScenario(newScenarioId);
-  }, [anonUser, scenarioId, docsync]);
   useInitializeResourceUsage(notebookMetadaData?.getPadById?.workspace);
 
   useEffect(() => {
@@ -110,70 +94,6 @@ export const Notebook: FC = () => {
     notebookId,
     docsync,
   };
-
-  const [scenarios, refetchScenarios] = useGetScenariosByPadIdQuery({
-    variables: {
-      padId: notebookId,
-    },
-  });
-
-  const [suggestions, getSuggestions] = useGetSuggestionsByScenarioIdQuery({
-    variables: {
-      scenarioId: scenarioId!, // We can use ! because this pauses if scenarioId isn't present
-    },
-    pause: !scenarioId,
-  });
-
-  const fetchedScenarioId = useRef<string | undefined>(undefined);
-  const suggestionsIntervalId = useRef<NodeJS.Timer | undefined>(undefined);
-
-  useEffect(() => {
-    console.log('scenarioId', scenarioId, fetchedScenarioId.current);
-    if (
-      fetchedScenarioId.current === scenarioId ||
-      typeof scenarioId !== 'string'
-    ) {
-      return;
-    }
-    fetchedScenarioId.current = scenarioId;
-    if (suggestionsIntervalId.current) {
-      clearInterval(suggestionsIntervalId.current);
-    }
-    getSuggestions({
-      requestPolicy: 'network-only',
-      variables: {
-        scenarioId: scenarioId!,
-      },
-    });
-
-    suggestionsIntervalId.current = setInterval(() => {
-      getSuggestions({
-        requestPolicy: 'network-only',
-        variables: {
-          scenarioId: scenarioId!,
-        },
-      });
-    }, 5000);
-  }, [scenarioId]);
-
-  const scenariosIntervalId = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    clearInterval(scenariosIntervalId.current ?? undefined);
-    scenariosIntervalId.current = setInterval(() => {
-      refetchScenarios({
-        requestPolicy: 'network-only',
-        variables: {
-          padId: notebookId,
-        },
-      });
-    }, 5000);
-    return () => {
-      if (scenariosIntervalId.current) {
-        clearInterval(scenariosIntervalId.current);
-      }
-    };
-  }, [notebookId, docsync]);
 
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
 
@@ -202,6 +122,9 @@ export const Notebook: FC = () => {
     return getNotebookError(error);
   }
 
+  const { connection, connectionState, responseListener } =
+    useScenarios(notebookId);
+
   return (
     <EditorChangeContextProvider changeSubject={changeSubject}>
       <ControllerProvider.Provider value={docsync}>
@@ -211,15 +134,14 @@ export const Notebook: FC = () => {
               value={{
                 annotations: annotations,
                 articleRef,
-                scenarioId: scenarioId || null,
-                scenarios: scenarios.data?.getScenariosByPadId || [],
                 expandedBlockId,
                 setAnnotations,
-                suggestions:
-                  suggestions.data?.getSuggestionsByScenarioId || null,
                 handleExpandedBlockId,
                 permission:
                   notebookMetadaData?.getPadById?.myPermissionType ?? null,
+                connection,
+                connectionState,
+                responseListener,
               }}
             >
               <NotebookPage

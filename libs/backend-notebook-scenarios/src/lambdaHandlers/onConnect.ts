@@ -1,5 +1,5 @@
 import type { AuthResult } from '@decipad/services/authentication';
-import type { PermissionType } from '@decipad/backendtypes';
+import type { PermissionType, UpsertScenariosRes } from '@decipad/backendtypes';
 import {
   isAuthorized,
   maximumPermissionIn,
@@ -9,7 +9,6 @@ import tables from '@decipad/tables';
 import { timestamp } from '@decipad/backend-utils';
 import { userFromAny } from './userFromAny';
 import { resourceFromRoomName, roomNameFromResource } from './roomName';
-import type { UpsertScenariosRes } from './validators';
 import { send } from './send';
 
 const CONNECTION_EXPIRATION_TIME_SECONDS = 60 * 60 * 24;
@@ -85,7 +84,7 @@ export const onConnect = async ({
   console.log('padId', padId);
   const res: UpsertScenariosRes = {
     type: 'upsert_scenario',
-    fromSelf: false,
+    selfCreatedScenario: false,
     payload: scenarios,
   };
 
