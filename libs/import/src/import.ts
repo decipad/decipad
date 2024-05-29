@@ -5,7 +5,7 @@ import type {
   TableCellType,
 } from '@decipad/editor-types';
 import { importFromUnknown } from './importFromUnknown';
-import { decipad, gsheets, notion } from './providers';
+import { decipad, gsheets, notion, mysql } from './providers';
 import type { ImportResult } from './types';
 
 export interface ImportParams {
@@ -24,13 +24,11 @@ export interface ImportOptions {
 
   columnsToIgnore?: Set<string>;
 
-  // Potentially tidy these up.
-  useRawResult?: string;
-  externalDataLinkId?: string;
-
   jsonPath?: string;
   delimiter?: string;
   provider?: ImportElementSource;
+
+  query?: string;
 }
 
 const internalTryImport = (
@@ -45,6 +43,8 @@ const internalTryImport = (
         return decipad.import(params.url);
       case 'notion':
         return notion.import(params, options);
+      case 'mysql':
+        return mysql.import(params, options);
     }
   }
   return importFromUnknown(params.computer, params.proxy ?? params.url, {
