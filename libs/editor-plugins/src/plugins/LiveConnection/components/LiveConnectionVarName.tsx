@@ -40,7 +40,6 @@ import { Hide, Show, TableSmall } from 'libs/ui/src/icons';
 import { useCallback, useMemo, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { useLiveConnectionResult } from '../contexts/LiveConnectionResultContext';
-import { useCoreLiveConnectionActions } from '../hooks/useCoreLiveConnectionActions';
 import { useComputer } from '@decipad/react-contexts';
 
 const captionWrapperStyles = css({
@@ -174,11 +173,6 @@ export const RealLiveConnectionVarName: PlateComponent = ({
     error,
   } = useLiveConnectionResult();
 
-  const { onChangeColumnType } = useCoreLiveConnectionActions({
-    path: parentPath,
-    element: parentElem,
-  });
-
   const meta = [];
 
   if (returnRange) {
@@ -225,7 +219,6 @@ export const RealLiveConnectionVarName: PlateComponent = ({
         error={error?.message}
         children={children}
         text={prettySourceName}
-        type={loading ? 'pending' : 'table'}
         actionButtons={actionButtons}
         buttons={[
           {
@@ -246,7 +239,6 @@ export const RealLiveConnectionVarName: PlateComponent = ({
             toggleFirstRowIsHeader={toggleFirstRowIsHeader}
           />
         }
-        onChangeColumnType={onChangeColumnType}
       />
     </div>
   );

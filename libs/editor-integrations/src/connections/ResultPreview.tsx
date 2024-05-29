@@ -88,12 +88,16 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
               isLiveResult
               onChangeColumnType={onChangeColumnType}
               onHideColumn={(colName) => {
-                const newColsToHide = new Set<string>(columnsToHide);
+                const newColsToHide = [...columnsToHide];
 
-                if (newColsToHide.has(colName)) {
-                  newColsToHide.delete(colName);
+                const existingIndex = newColsToHide.findIndex(
+                  (v) => v === colName
+                );
+
+                if (existingIndex !== -1) {
+                  newColsToHide.splice(existingIndex, 1);
                 } else {
-                  newColsToHide.add(colName);
+                  newColsToHide.push(colName);
                 }
 
                 setColumnsToHide(newColsToHide);

@@ -280,6 +280,7 @@ const Integration = ({
       typeMappings: [],
       latestResult: resultJSON.result,
       timeOfLastRun,
+      columnsToHide: [],
       integrationType: {
         type: 'codeconnection',
         code,
@@ -396,6 +397,9 @@ const Integration = ({
           name={fnName}
           setName={() => {}}
           setTypeMapping={() => {}}
+          timeOfLastRun={undefined}
+          columnsToHide={[]}
+          setColumnsToHide={() => {}}
         />
       )}
       <div css={buttonContainerStyles}>
