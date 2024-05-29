@@ -30,6 +30,7 @@ export interface SubscribeParams {
   delimiter?: string;
   liveQuery?: LiveQueryElement;
   subId?: string;
+  query?: string;
 }
 
 export interface Subscription {

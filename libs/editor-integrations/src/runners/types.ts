@@ -96,6 +96,12 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
   private subId: { id: string | number; name: string } | undefined;
   private resourceName: string | undefined;
 
+  /**
+   * Optional for SQL only
+   * Getting a small problem where this URLRunner is trying to do too much.
+   */
+  private query: string;
+
   private init: Promise<void>;
 
   // TODO, this sucks, change to object
@@ -105,6 +111,7 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
     this.url = url ?? '';
     this.init = this.initWorker();
     this.source = source ?? 'csv';
+    this.query = '';
   }
 
   public async initWorker(): Promise<void> {
@@ -154,6 +161,14 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
     this.resourceName = resourceName;
   }
 
+  public getQuery(): string {
+    return this.query;
+  }
+
+  public setQuery(query: string): void {
+    this.query = query;
+  }
+
   private async getWorker(): Promise<LiveConnectionWorker> {
     await this.init;
 
@@ -177,6 +192,8 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
     const unsubPromise = worker.subscribe(
       {
         useFirstRowAsHeader: this.source === 'csv' || this.source === 'gsheets',
+        // TODO: tidy
+        query: this.query,
 
         url: this.url,
         columnTypeCoercions: this.getSubscribeTypes(),

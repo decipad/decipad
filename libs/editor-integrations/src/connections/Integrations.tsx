@@ -40,6 +40,7 @@ const useRunner = (notebookId: string): GenericContainerRunner => {
       case 'csv':
       case 'notion':
       case 'gsheets':
+      case 'mysql':
         return new URLRunner(undefined, undefined, connectionType);
       case 'codeconnection':
         return new CodeRunner(notebookId, undefined);
@@ -96,7 +97,6 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
 
   const {
     notebook: { id: notebookId },
-    embed: _embed,
   } = useRouteParams(notebooks({}).notebook);
 
   const runner = useRunner(notebookId);

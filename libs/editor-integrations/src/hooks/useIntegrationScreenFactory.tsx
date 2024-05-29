@@ -1,11 +1,8 @@
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
-import { ConnectionsMenu, SecretsMenu } from '@decipad/ui';
+import { SecretsMenu } from '@decipad/ui';
 import type { TExecution } from '@decipad/react-contexts';
-import {
-  useConnectionStore,
-  useSQLConnectionStore,
-} from '@decipad/react-contexts';
+import { useConnectionStore } from '@decipad/react-contexts';
 import { Connection, ResultPreview } from '../connections';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { GenericContainerRunner } from '../runners';
@@ -26,7 +23,6 @@ export const useIntegrationScreenFactory = (
 
   const {
     notebook: { id: notebookId },
-    embed: _embed,
   } = useRouteParams(notebooks({}).notebook);
 
   const screen = useMemo(() => {
@@ -89,7 +85,6 @@ export function useConnectionActionMenu(
     state.connectionType,
     state.stage,
   ]);
-  const sqlStore = useSQLConnectionStore();
 
   // Currently, we only need action menus in the connect stage.
   if (stage !== 'connect') {
@@ -107,19 +102,6 @@ export function useConnectionActionMenu(
               name: secretName,
             })
           }
-        />
-      );
-    case 'mysql':
-      return (
-        <ConnectionsMenu
-          workspaceId={workspaceId}
-          selectedDataSource={sqlStore.ExternalDataName}
-          onSelectConnection={(ExternalDataId, ExternalDataName) => {
-            sqlStore.Set({
-              ExternalDataId,
-              ExternalDataName,
-            });
-          }}
         />
       );
     default:

@@ -142,41 +142,8 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       existingIntegration: undefined,
       columnsToHide: [],
     });
-
-    // Reset dependent stores.
-    useSQLConnectionStore.getState().reset();
   },
 
   createIntegration: false,
   existingIntegration: undefined,
-}));
-
-// ------ SQL ------
-
-interface SQLConnectionStore {
-  ExternalDataId: string | undefined;
-  ExternalDataName: string | undefined;
-  Query: string;
-
-  reset: () => void;
-  Set: (NewState: Partial<SQLConnectionStore>) => void;
-}
-
-export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
-  /* SQL Specific Fields */
-  ExternalDataId: undefined,
-  ExternalDataName: undefined,
-  Query: '',
-
-  reset() {
-    set(() => ({
-      Query: '',
-      ExternalDataId: undefined,
-      ExternalDataName: undefined,
-    }));
-  },
-
-  Set(NewState) {
-    set(() => NewState);
-  },
 }));

@@ -12,9 +12,9 @@ export interface CodeBlockIntegration {
 
 export interface SQLBlockIntegration {
   type: 'mysql';
+
   query: string;
-  externalDataUrl: string;
-  externalDataName: string;
+  url: string;
 }
 
 export interface NotionBlockIntegration {

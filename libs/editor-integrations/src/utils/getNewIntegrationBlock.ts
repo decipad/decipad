@@ -3,11 +3,7 @@ import type {
   IntegrationTypes,
 } from '@decipad/editor-types';
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
-import {
-  useConnectionStore,
-  useSQLConnectionStore,
-} from '@decipad/react-contexts';
-import { getDefined } from '@decipad/utils';
+import { useConnectionStore } from '@decipad/react-contexts';
 import { nanoid } from 'nanoid';
 import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
 import { assertInstanceOf } from './assertInstanceOf';
@@ -70,13 +66,13 @@ export function getNewIntegration(
       return defaultBlock;
     }
     case 'mysql': {
-      const sqlStore = useSQLConnectionStore.getState();
+      assertInstanceOf(runner, URLRunner);
 
       defaultBlock.integrationType = {
         type: 'mysql',
-        query: sqlStore.Query,
-        externalDataUrl: getDefined(sqlStore.ExternalDataId),
-        externalDataName: getDefined(sqlStore.ExternalDataName),
+
+        url: runner.getUrl(),
+        query: runner.getQuery(),
       };
 
       return defaultBlock;
