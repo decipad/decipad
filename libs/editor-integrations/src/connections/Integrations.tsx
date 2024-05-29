@@ -1,8 +1,6 @@
 import {
-  ExecutionContext,
   getConnectionDisplayLabel,
   useConnectionStore,
-  TExecution,
   useResourceUsage,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
@@ -12,10 +10,9 @@ import {
   cssVar,
 } from '@decipad/ui';
 import type { FC } from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   useAnalytics,
-  useConnectionActionMenu,
   useCreateIntegration,
   useIntegrationScreenFactory,
   useResetState,
@@ -78,12 +75,6 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
 
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
-  const [info, onExecute] = useState<TExecution<boolean>>({
-    status: 'unset',
-  });
-
-  const actionMenu = useConnectionActionMenu(workspaceId, onExecute);
-
   const { queries } = useResourceUsage();
 
   const [externalData, setExternalData] = useState<
@@ -98,64 +89,50 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
 
   const runner = useRunner(notebookId);
 
+  const onRun = useCallback(async () => {
+    if (queries.hasReachedLimit) return;
+
+    queries.incrementUsageWithBackend(workspaceId);
+
+    const res = await runner.import();
+
+    setter({ rawResult: '', resultPreview: res });
+  }, [queries, runner, setter, workspaceId]);
+
   const screen = useIntegrationScreenFactory(
     workspaceId,
     runner,
-    () => onExecute({ status: 'run' }),
+    onRun,
     externalData,
     setExternalData
   );
 
   useCreateIntegration(editor, runner);
 
-  useEffect(() => {
-    // TODO, move this into useCallback
-    async function run() {
-      if (info.status === 'run') {
-        const res = await runner.import();
-
-        setter({ rawResult: '', resultPreview: res });
-
-        onExecute({ status: 'unset' });
-      }
-    }
-
-    run();
-  }, [connectionType, info.status, runner, setter]);
-
   return (
-    <ExecutionContext.Provider value={{ info, onExecute }}>
-      <WrapperIntegrationModalDialog
-        title="Connect to your data"
-        infoPanel={
-          <UpgradeWarningBlock
-            type="queries"
-            variant="block"
-            workspaceId={workspaceId}
-          />
-        }
-        onRun={() => {
-          if (queries.hasReachedLimit) return;
-
-          queries.incrementUsageWithBackend(workspaceId);
-          onExecute({ status: 'run' });
-        }}
-        tabStage={stage}
-        connectionTabLabel={getConnectionDisplayLabel(connectionType)}
-        onTabClick={(s) => setter({ stage: s })}
-        onBack={back}
-        onReset={() => {}}
-        onContinue={next}
-        onClose={() => setSidebar('closed')}
-        actionMenu={actionMenu}
-        isCode={connectionType === 'codeconnection'}
-        hideRunButton={
-          connectionType === 'notion' || connectionType === 'gsheets'
-        }
-      >
-        {screen}
-      </WrapperIntegrationModalDialog>
-    </ExecutionContext.Provider>
+    <WrapperIntegrationModalDialog
+      title="Connect to your data"
+      infoPanel={
+        <UpgradeWarningBlock
+          type="queries"
+          variant="block"
+          workspaceId={workspaceId}
+        />
+      }
+      onRun={onRun}
+      tabStage={stage}
+      connectionTabLabel={getConnectionDisplayLabel(connectionType)}
+      onTabClick={(s) => setter({ stage: s })}
+      onBack={back}
+      onContinue={next}
+      onClose={() => setSidebar('closed')}
+      actionMenu={actionMenu}
+      hideRunButton={
+        connectionType === 'notion' || connectionType === 'gsheets'
+      }
+    >
+      {screen}
+    </WrapperIntegrationModalDialog>
   );
 };
 

@@ -1,13 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { useConnectionStore } from '@decipad/react-contexts';
-import {
-  removeFocusFromAllBecauseSlate,
-  useEnterListener,
-} from '@decipad/react-utils';
-import { noop } from '@decipad/utils';
+import { useEnterListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { Close, Sparkles, Play } from '../../icons';
+import { Close, Play } from '../../icons';
 import {
   cssVar,
   mobileQuery,
@@ -26,56 +21,52 @@ import {
 
 type Stages = 'pick-integration' | 'connect' | 'map';
 
-interface WrapperIntegrationModalDialogProps {
-  readonly children: ReactNode;
+type WrapperIntegrationModalDialogProps = Readonly<{
+  children: ReactNode;
 
-  readonly title: string;
+  // To be displayed at the top of the modal
+  title: string;
 
-  readonly connectionTabLabel?: string;
+  // Short human readable type of the integration.
+  connectionTabLabel: string;
 
-  readonly tabStage?: Stages;
-  readonly onTabClick?: (s: Stages) => void;
+  // Tabs at the top of the modal
+  tabStage: Stages;
+  onTabClick: (_: Stages) => void;
 
-  readonly onBack: () => void;
-  readonly onReset?: () => void;
-  readonly onContinue: () => void;
-  readonly onRun: () => void;
+  // Control buttons
+  onBack: () => void;
+  onContinue: () => void;
 
-  readonly onClose: () => void;
+  // Run the integration (some don't have this)
+  onRun: () => void;
 
-  // REFACTOR: Remove this.
-  readonly isCode: boolean;
+  // Close the panel.
+  onClose: () => void;
 
-  readonly hideRunButton?: boolean;
+  // REFACTOR: inject a run button instead?
+  hideRunButton?: boolean;
+  disableRunButton?: boolean;
 
-  readonly disableRunButton?: boolean;
+  // Top Right panel for specific actions.
+  actionMenu: ReactNode;
 
-  /**
-   * Display custom react component to perform some actions
-   */
-  readonly actionMenu: ReactNode;
-
-  /**
-   * Display above the run and back button to show some extra information.
-   */
-  readonly infoPanel: ReactNode;
-}
+  // Display above the run and back button to show some extra information.
+  infoPanel: ReactNode;
+}>;
 
 export const WrapperIntegrationModalDialog: FC<
   WrapperIntegrationModalDialogProps
-  // eslint-disable-next-line complexity
 > = ({
   title,
-  onContinue: onConnect,
-  onBack: onAbort,
-  onReset = noop,
-  tabStage = 'pick-source' as Stages,
-  onTabClick = noop,
+  onContinue,
+  onBack,
+  tabStage,
+  onTabClick,
   onClose,
   onRun,
   children,
-  isCode,
-  connectionTabLabel = 'Code',
+  connectionTabLabel,
 
   hideRunButton = false,
   disableRunButton = false,
@@ -83,25 +74,13 @@ export const WrapperIntegrationModalDialog: FC<
   actionMenu,
   infoPanel,
 }) => {
-  const { resultPreview, stage, connectionType } = useConnectionStore();
-  const hasDataPreview = !!resultPreview;
-
-  // TODO
-  const showAiButton =
-    stage === 'connect' && connectionType === 'codeconnection';
-
-  const insertIntoNotebook = () => {
-    onConnect();
-    removeFocusFromAllBecauseSlate();
-  };
-
   useEnterListener(() => {
     switch (tabStage) {
       case 'connect':
         onRun();
         return;
       case 'map':
-        insertIntoNotebook();
+        onContinue();
     }
   });
 
@@ -143,26 +122,7 @@ export const WrapperIntegrationModalDialog: FC<
       </div>
       <div css={tabsBarStyles}>
         <div>{tabs}</div>
-        <div css={rightButtonsContainerStyles}>
-          {tabStage === 'connect' && (
-            <>
-              {showAiButton && (
-                <TextAndIconButton
-                  text="AI"
-                  size="normal"
-                  iconPosition="left"
-                  color="transparent-green"
-                  onClick={() => {
-                    // TODO: show AI
-                  }}
-                >
-                  <Sparkles />
-                </TextAndIconButton>
-              )}
-            </>
-          )}
-          {actionMenu}
-        </div>
+        <div css={rightButtonsContainerStyles}>{actionMenu}</div>
       </div>
       <div css={allChildrenStyles(tabStage)}>{children}</div>
       <section>{infoPanel}</section>
@@ -170,35 +130,16 @@ export const WrapperIntegrationModalDialog: FC<
         <div css={[connectStyles, buttonWrapperStyles]}>
           <Button
             type={'primary'}
-            disabled={!hasDataPreview}
-            onClick={insertIntoNotebook}
-            testId={'integration-modal-continue'}
+            disabled={false /* TODO */}
+            onClick={onContinue}
+            testId="integration-modal-continue"
           >
-            {tabStage === 'map' ? 'Insert' : 'Continue'}
+            Continue
           </Button>
         </div>
         <div css={buttonWrapperStyles}>
-          <Button
-            type="tertiaryAlt"
-            onClick={() => {
-              const AIPanelOpen = !showAiButton;
-              if (tabStage === 'map') {
-                onAbort();
-              } else if (tabStage === 'connect') {
-                if (AIPanelOpen && isCode) {
-                  // codeStore.toggleShowAi();
-                  // TODO: Toggle AI
-                } else if (isCode) {
-                  onReset();
-                } else {
-                  onAbort();
-                }
-              }
-            }}
-          >
-            {tabStage === 'map' || (tabStage === 'connect' && !showAiButton)
-              ? 'Back'
-              : 'Reset'}
+          <Button type="tertiaryAlt" onClick={onBack}>
+            Back
           </Button>
         </div>
         {!hideRunButton && (

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import { SecretsMenu } from '@decipad/ui';
-import type { TExecution } from '@decipad/react-contexts';
 import { useConnectionStore } from '@decipad/react-contexts';
 import { Connection, ResultPreview } from '../connections';
 import { notebooks, useRouteParams } from '@decipad/routing';
