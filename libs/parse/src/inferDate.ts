@@ -34,9 +34,6 @@ export const inferDate = (
   granularity?: DateGranularity,
   allowedFormats?: string[]
 ): CoercibleType | undefined => {
-  // TODO: inferDate is the bottle neck when parsing!
-  //
-  return undefined;
   if (!text.trim()) {
     return {
       type: {
