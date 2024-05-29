@@ -7,6 +7,9 @@ import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useFinishOnboarding,
   useGetNotebookMetaQuery,
+  useGetOrCreateAnonUserMutation,
+  useGetScenariosByPadIdQuery,
+  useGetSuggestionsByScenarioIdQuery,
 } from '@decipad/graphql-client';
 import type { AnnotationArray } from '@decipad/react-contexts';
 import {
@@ -279,20 +282,4 @@ export function getNotebookError(error: Error | undefined): JSX.Element | null {
     throw error;
   }
   return null;
-}
-function useGetOrCreateAnonUserMutation(): [any, any] {
-  throw new Error('Function not implemented.');
-}
-
-function useGetScenariosByPadIdQuery(arg0: {
-  variables: { padId: string };
-}): [any, any] {
-  throw new Error('Function not implemented.');
-}
-
-function useGetSuggestionsByScenarioIdQuery(arg0: {
-  variables: { scenarioId: string };
-  pause: boolean;
-}): [any, any] {
-  throw new Error('Function not implemented.');
 }
