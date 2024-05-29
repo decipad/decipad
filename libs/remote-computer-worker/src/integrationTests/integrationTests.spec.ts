@@ -13,7 +13,11 @@ interface RunTestParams {
     notifyFn: (notifyParams: object) => void
   ) => () => void;
   subscribeParams: object;
-  notify: (err: Error | undefined, params?: object) => unknown;
+  notify: (
+    err: Error | undefined,
+    subscribeParams: object,
+    params?: object
+  ) => unknown;
 }
 
 describe('remote computer worker integration tests', () => {
@@ -56,8 +60,9 @@ describe('remote computer worker integration tests', () => {
             return noop;
           },
           subscribeParams: { a: 1 },
-          notify: (err, notificationParams) => {
+          notify: (err, subscribeParams, notificationParams) => {
             expect(err).toBeUndefined();
+            expect(subscribeParams).toEqual({ a: 1 });
             expect(notificationParams).toEqual({ b: 2 });
             resolve();
           },
@@ -82,8 +87,9 @@ describe('remote computer worker integration tests', () => {
             return noop;
           },
           subscribeParams: { a: 1 },
-          notify: (err, notificationParams) => {
+          notify: (err, subscribeParams, notificationParams) => {
             expect(err).toBeUndefined();
+            expect(subscribeParams).toEqual({ a: 1 });
             expect(notificationParams).toMatchObject({
               result: { type: { kind: 'number' }, value: N(10) },
             });
@@ -118,9 +124,10 @@ describe('remote computer worker integration tests', () => {
             return noop;
           },
           subscribeParams: { a: 1 },
-          notify: async (err, notificationParams) => {
+          notify: async (err, subscribeParams, notificationParams) => {
             try {
               expect(err).toBeUndefined();
+              expect(subscribeParams).toEqual({ a: 1 });
               // eslint-disable-next-line @typescript-eslint/ban-ts-comment
               // @ts-ignore
               const { result } = notificationParams;
@@ -167,9 +174,10 @@ describe('remote computer worker integration tests', () => {
             return noop;
           },
           subscribeParams: { a: 1 },
-          notify: async (err, notificationParams) => {
+          notify: async (err, subscribeParams, notificationParams) => {
             try {
               expect(err).toBeUndefined();
+              expect(subscribeParams).toEqual({ a: 1 });
               // eslint-disable-next-line @typescript-eslint/ban-ts-comment
               // @ts-ignore
               const { result } = notificationParams;
@@ -217,9 +225,10 @@ describe('remote computer worker integration tests', () => {
             return noop;
           },
           subscribeParams: { a: 1 },
-          notify: async (err, notificationParams) => {
+          notify: async (err, subscribeParams, notificationParams) => {
             try {
               expect(err).toBeUndefined();
+              expect(subscribeParams).toEqual({ a: 1 });
               // eslint-disable-next-line @typescript-eslint/ban-ts-comment
               // @ts-ignore
               const { result } = notificationParams;
@@ -267,9 +276,10 @@ describe('remote computer worker integration tests', () => {
             return noop;
           },
           subscribeParams: { a: 1 },
-          notify: async (err, notificationParams) => {
+          notify: async (err, subscribeParams, notificationParams) => {
             try {
               expect(err).toBeUndefined();
+              expect(subscribeParams).toEqual({ a: 1 });
               // eslint-disable-next-line @typescript-eslint/ban-ts-comment
               // @ts-ignore
               const { result } = notificationParams;
@@ -320,9 +330,10 @@ describe('remote computer worker integration tests', () => {
             return noop;
           },
           subscribeParams: { a: 1 },
-          notify: async (err, notificationParams) => {
+          notify: async (err, subscribeParams, notificationParams) => {
             try {
               expect(err).toBeUndefined();
+              expect(subscribeParams).toEqual({ a: 1 });
               // eslint-disable-next-line @typescript-eslint/ban-ts-comment
               // @ts-ignore
               const { result } = notificationParams;
@@ -377,9 +388,10 @@ describe('remote computer worker integration tests', () => {
             return noop;
           },
           subscribeParams: { a: 1 },
-          notify: async (err, notificationParams) => {
+          notify: async (err, subscribeParams, notificationParams) => {
             try {
               expect(err).toBeUndefined();
+              expect(subscribeParams).toEqual({ a: 1 });
               // eslint-disable-next-line @typescript-eslint/ban-ts-comment
               // @ts-ignore
               const { result } = notificationParams;

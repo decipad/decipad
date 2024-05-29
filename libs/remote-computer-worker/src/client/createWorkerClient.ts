@@ -9,10 +9,22 @@ import { defaultDecodeNotification } from './defaultDecodeNotification';
 
 export type SubscriptionId = string;
 
-export type SubscriptionListener<TNotificationParams extends object> = (
+export type SubscriptionListener<
+  TSubscriptionParams extends object,
+  TNotificationParams extends object
+> = (
   error: Error | undefined,
+  subscriptionParams: TSubscriptionParams,
   response: TNotificationParams
 ) => void;
+
+export type Subscription<
+  TSubscriptionParams extends object,
+  TNotificationParams extends object
+> = {
+  subscriptionParams: TSubscriptionParams;
+  listener: SubscriptionListener<TSubscriptionParams, TNotificationParams>;
+};
 
 export type Unsubscribe = () => void;
 
@@ -22,7 +34,7 @@ export interface RemoteWorker<
 > {
   subscribe: (
     props: TSubscriptionParams,
-    listener: SubscriptionListener<TNotificationParams>
+    listener: SubscriptionListener<TSubscriptionParams, TNotificationParams>
   ) => Promise<Unsubscribe>;
   terminate: () => void;
   call: <T>(method: string, params: object) => Promise<T>;
@@ -49,9 +61,14 @@ const createRPCWorker = (worker: Worker) => {
   });
 };
 
-export type TransformNotification<TNotificationParams extends object> = (
+export type TransformNotification<
+  TSubscriptionParams extends object,
+  TSerNotificationParams extends object,
+  TNotificationParams extends object
+> = (
   ctx: ClientWorkerContext,
-  notification: object
+  subscriptionParams: TSubscriptionParams,
+  notification: TSerNotificationParams
 ) => Promise<TNotificationParams>;
 
 export const createWorkerClient = <
@@ -60,11 +77,19 @@ export const createWorkerClient = <
   TSerNotificationParams extends object = TSerializedNotificationParams<object>
 >(
   worker: Worker,
-  transformNotification: TransformNotification<TNotificationParams> = defaultDecodeNotification as TransformNotification<TNotificationParams>
+  transformNotification: TransformNotification<
+    TSubscriptionParams,
+    TSerNotificationParams,
+    TNotificationParams
+  > = defaultDecodeNotification as unknown as TransformNotification<
+    TSubscriptionParams,
+    TSerNotificationParams,
+    TNotificationParams
+  >
 ): RemoteWorker<TSubscriptionParams, TNotificationParams> => {
-  const listeners = new Map<
+  const subscribers = new Map<
     SubscriptionId,
-    SubscriptionListener<TNotificationParams>
+    Subscription<TSubscriptionParams, TNotificationParams>
   >();
   const rpc = createRPCWorker(worker);
 
@@ -88,11 +113,16 @@ export const createWorkerClient = <
       subscriptionId: string;
     }
   >('notify', async ({ error, subscriptionId, ...restParams }) => {
-    const listener = listeners.get(subscriptionId);
-    if (listener) {
-      listener(
+    const subscriber = subscribers.get(subscriptionId);
+    if (subscriber) {
+      subscriber.listener(
         (error != null && new Error(error)) || undefined,
-        await transformNotification(ctx, restParams as TSerNotificationParams)
+        subscriber.subscriptionParams,
+        await transformNotification(
+          ctx,
+          subscriber.subscriptionParams,
+          restParams as TSerNotificationParams
+        )
       );
     }
   });
@@ -101,14 +131,17 @@ export const createWorkerClient = <
     subscribe: async (params, listener) => {
       await rpc.isReady;
       const subscriptionId = await rpc.call<string>('subscribe', params);
-      listeners.set(subscriptionId, listener);
+      subscribers.set(subscriptionId, {
+        subscriptionParams: params,
+        listener,
+      });
       return async () => {
-        listeners.delete(subscriptionId);
+        subscribers.delete(subscriptionId);
         await rpc.call('unsubscribe', { subscriptionId });
       };
     },
     terminate: () => {
-      listeners.clear();
+      subscribers.clear();
       worker.terminate();
     },
     call: async (method: string, params: object) => {

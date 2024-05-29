@@ -1,7 +1,4 @@
-import {
-  createWorkerClient,
-  type TBaseNotificationParams,
-} from '@decipad/remote-computer-worker/client';
+import { createWorkerClient } from '@decipad/remote-computer-worker/client';
 import type {
   Computer,
   ComputeDeltaRequest,
@@ -11,6 +8,7 @@ import { createComputerWorker } from './createComputerWorker';
 import { remoteListenerHelper } from './remoteListenerHelper';
 import { createSubscriptionCentral } from './SubscriptionCentral';
 import type { ListenerHelper } from '@decipad/listener-helper';
+import { transformClientNotification } from './transformClientNotification';
 
 const NO_ARGS_KEY_GEN = () => '';
 
@@ -18,7 +16,10 @@ export const createRemoteComputerClientFromWorker = async (
   workerWorker: Worker,
   onError: (error: Error) => unknown
 ) => {
-  const worker = createWorkerClient(workerWorker);
+  const worker = createWorkerClient<object, object, object>(
+    workerWorker,
+    transformClientNotification
+  );
 
   const subscribeToRemote = async <
     TArgs extends unknown[],
@@ -26,7 +27,7 @@ export const createRemoteComputerClientFromWorker = async (
   >(
     subjectName: string,
     args: TArgs,
-    listener: (_args: TBaseNotificationParams<TSubject>) => unknown
+    listener: (_args: TSubject) => unknown
   ) => {
     console.log('subscribing to remote', subjectName, args);
     const unsubscribe = await worker.subscribe(
@@ -37,7 +38,7 @@ export const createRemoteComputerClientFromWorker = async (
           onError(err);
         }
         if (result) {
-          listener(result as TBaseNotificationParams<TSubject>);
+          listener(result as TSubject);
         }
       }
     );

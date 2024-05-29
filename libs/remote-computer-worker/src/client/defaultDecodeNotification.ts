@@ -7,6 +7,7 @@ import { decodeRemoteRemoteValue } from './decodeRemoteValue';
 
 export const defaultDecodeNotification = async <TMeta extends object = object>(
   ctx: ClientWorkerContext,
+  _subscriptionParams: object,
   _notification: object
 ): Promise<TBaseNotificationParams<TMeta>> => {
   const notification = _notification as TSerializedNotificationParams<TMeta>;
