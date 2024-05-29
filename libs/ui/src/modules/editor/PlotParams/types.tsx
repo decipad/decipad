@@ -13,6 +13,7 @@ import {
   PieChart,
   PointChart,
 } from 'libs/ui/src/icons';
+import { ComboChart } from 'libs/ui/src/icons/ComboChart';
 import { colorSchemes } from 'libs/ui/src/primitives';
 import { ReactNode } from 'react';
 
@@ -26,6 +27,7 @@ export const markTypeIcons: Record<MarkType, ReactNode> = {
   point: <PointChart />,
   arc: <PieChart />,
   area: <AreaChart />,
+  combo: <ComboChart />,
 };
 
 export const scatterCharts = ['point', 'circle', 'square', 'tick'];
@@ -36,6 +38,7 @@ export const markTypeNames: Record<MarkType, string> = {
   point: 'Scatter',
   area: 'Area',
   arc: 'Pie',
+  combo: 'Combo',
 };
 
 export interface LineChartStyleOption {

@@ -1,3 +1,4 @@
+/* eslint-disable decipad/css-prop-named-variable */
 import { JellyBeans } from 'libs/ui/src/shared';
 import { legendStyles, quarterCircleStyle } from './styles';
 import { PieLegendProps } from './types';
@@ -16,8 +17,7 @@ export const PieLegend = ({ payload, wrapperStyle }: PieLegendProps) => {
           .map((e) => {
             const { value, color } = e;
             const icon = color && (
-              // eslint-disable-next-line decipad/css-prop-named-variable
-              <span css={quarterCircleStyle(color || '#ccc')} />
+              <div css={quarterCircleStyle(color || '#ccc')} />
             );
 
             return {

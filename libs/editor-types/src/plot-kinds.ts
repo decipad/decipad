@@ -77,6 +77,13 @@ export const defaultPlotParams: Pick<
   colorScheme: PlotDefaultColorScheme,
 };
 
-export const markTypes = ['line', 'bar', 'arc', 'area', 'point'] as const;
+export const markTypes = [
+  'line',
+  'bar',
+  'arc',
+  'combo',
+  'area',
+  'point',
+] as const;
 
 export type MarkType = typeof markTypes[number];

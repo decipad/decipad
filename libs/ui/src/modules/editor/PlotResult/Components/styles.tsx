@@ -61,10 +61,7 @@ export const quarterCircleStyle = (color: string, size: number = 12) => css`
   width: ${size}px;
   height: ${size}px;
   background-color: ${color};
-  border-top-left-radius: 0;
-  border-top-right-radius: ${size}px;
-  border-bottom-right-radius: 0;
-  border-bottom-left-radius: 0;
+  border-radius: 3px;
 `;
 
 export const valueStyle = [p24Medium, { color: cssVar('textHeavy') }];
