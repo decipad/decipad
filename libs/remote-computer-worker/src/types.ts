@@ -18,3 +18,5 @@ export type TSerializedNotificationParams<TMeta extends object> = Omit<
     value: ArrayBuffer;
   };
 };
+
+export type RemoteValueStore = Map<string, Result.Result>;
