@@ -56,7 +56,7 @@ export const circleStyle = (color: string) => css`
   border-radius: 50%;
 `;
 
-export const quarterCircleStyle = (color: string, size: number = 10) => css`
+export const quarterCircleStyle = (color: string, size: number = 12) => css`
   align-self: center;
   width: ${size}px;
   height: ${size}px;

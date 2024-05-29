@@ -2,6 +2,7 @@ import { noop } from '@decipad/utils';
 import { SerializedStyles, css } from '@emotion/react';
 import { Property } from 'csstype';
 import { cssVar, offBlack, offWhite, p12Medium } from 'libs/ui/src/primitives';
+import { deciOverflowXStyles } from 'libs/ui/src/styles/scrollbars';
 import { ReactNode } from 'react';
 
 function getContrastYIQ(hexColor: string) {
@@ -108,13 +109,16 @@ const beanWrapperStyles = (
   );
 
 const jellyBrainsWrapperStyles = (noMultiline: boolean) =>
-  css({
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'start',
-    gridGap: 8,
-    marginBottom: 8,
-    overflowX: noMultiline ? 'auto' : 'visible',
-    whiteSpace: noMultiline ? 'nowrap' : 'normal',
-    maxHeight: noMultiline ? 'calc(26px + 8px)' : 'none',
-  });
+  css(
+    {
+      display: 'flex',
+      flexWrap: noMultiline ? 'nowrap' : 'wrap',
+      alignItems: 'start',
+      gridGap: 8,
+      marginBottom: 8,
+      overflowX: noMultiline ? 'auto' : 'visible',
+      whiteSpace: noMultiline ? 'nowrap' : 'normal',
+      maxHeight: noMultiline ? 'calc(26px + 8px)' : 'none',
+    },
+    deciOverflowXStyles
+  );
