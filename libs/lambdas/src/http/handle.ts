@@ -127,6 +127,7 @@ const utmKeys = [
   'utm_campaign',
   'utm_content',
   'utm_term',
+  'gclid', // google ads click id
 ] as const;
 
 const trackingUtmAndReferer = (handler: Handler): HttpHandler => {
