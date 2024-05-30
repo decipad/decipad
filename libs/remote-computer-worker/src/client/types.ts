@@ -3,8 +3,8 @@ import type {
   SerializedTypes,
   Result,
 } from '@decipad/language-interfaces';
+import type { RecursiveDecoder } from '@decipad/remote-computer-codec';
 import type { SharedRPC } from '../utils/SharedRPC';
-import type { RecursiveDecoder } from './valueDecoder';
 
 export interface ClientWorkerContext {
   rpc: SharedRPC;

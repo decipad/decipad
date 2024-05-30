@@ -8,9 +8,8 @@ import type {
   TBaseNotificationParams,
   TSerializedNotificationParams,
 } from '../types';
-import { valueEncoder } from './valueEncoder';
-import { encodeString } from './encodeString';
 import { initialBufferSize, maxBufferSize, pageSize } from './defaultConfig';
+import { encodeString, valueEncoder } from '@decipad/remote-computer-codec';
 
 export const defaultSerializeNotification = (
   remoteValueStore: RemoteValueStore

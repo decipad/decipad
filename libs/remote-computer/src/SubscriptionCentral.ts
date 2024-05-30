@@ -35,6 +35,12 @@ export const createSubscriptionCentral = (
     fullSubjectKey: string,
     defaultValue: TSubj
   ): Promise<Subject<TSubj>> => {
+    console.log('Subscription central: get observable', {
+      subjectName,
+      args,
+      fullSubjectKey,
+      defaultValue,
+    });
     let subject: Subject<TSubj> | undefined = subjects.get(fullSubjectKey) as
       | Subject<TSubj>
       | undefined;
@@ -57,7 +63,7 @@ export const createSubscriptionCentral = (
       );
       subscriptions.set(fullSubjectKey, subscription);
     }
-    console.log('Subscription central: subsribed to remove', {
+    console.log('Subscription central: subscribed to remote', {
       subjectName,
       args,
     });
@@ -89,10 +95,15 @@ export const createSubscriptionCentral = (
     subjectName: TMethodName,
     defaultValue: TSubj,
     args: TSubsParams,
-    getArgsKey: (_args: TSubsParams) => string,
-    listener: (data: TSubj) => unknown
+    listener: (data: TSubj) => unknown,
+    getArgsKey: (_args: TSubsParams) => string
   ): Promise<SubscriptionLike> => {
-    console.log('Subscription central: subscribe', { subjectName, args });
+    console.log('Subscription central: subscribe', {
+      subjectName,
+      args,
+      defaultValue,
+      getArgsKey,
+    });
     const argsKey = getArgsKey(args);
     const fullSubjectKey = methodArgsKey(subjectName, argsKey);
     const observable = await getObservable<TMethodName, TSubsParams, TSubj>(
@@ -116,5 +127,5 @@ export const createSubscriptionCentral = (
     };
   };
 
-  return { subscribe } as SubscriptionCentral;
+  return { subscribe };
 };

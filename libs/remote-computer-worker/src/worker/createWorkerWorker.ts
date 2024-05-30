@@ -9,11 +9,10 @@ import { SharedRPC } from '../utils/SharedRPC';
 import type { PromiseOrType } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
-import { encodeString } from './encodeString';
 import { initialBufferSize, maxBufferSize, pageSize } from './defaultConfig';
-import { encodeColumn } from './encodeColumn';
 import type { RemoteValueStore } from '../types';
 import { defaultSerializeNotification } from './defaultSerializeNotification';
+import { encodeColumn, encodeString } from '@decipad/remote-computer-codec';
 
 export interface RemoteValueReference {
   type: 'remote-value-ref';
@@ -39,16 +38,14 @@ const unknownRemoteValue: RemoteValue = {
   value: Unknown,
 };
 
-export interface CreateWorkerWorkerOptions<
-  TNotifyParams extends object = object
-> {
+export interface CreateWorkerWorkerOptions {
   postMessage: (data: unknown) => void;
   readMessages: (cb: (ev: MessageEvent) => void) => () => void;
-  subscribe: <TSubscribeOptions extends object>(
+  subscribe: <TSubscribeOptions extends object, TNotifyParams extends object>(
     options: TSubscribeOptions,
     listener: (notificationParams: TNotifyParams) => unknown
   ) => PromiseOrType<TUnsubscribe>;
-  serializeNotificationFromStore?: (
+  serializeNotificationFromStore?: <TNotifyParams extends object>(
     remoteValueStore: RemoteValueStore
   ) => (notification: object) => Promise<TNotifyParams>;
 }
@@ -155,20 +152,11 @@ export const createWorkerWorker = ({
     await rpc.isReady;
     const subscriptionId = nanoid();
     const unsubscribe = await subscribe(params, async (notification) => {
-      if (subscriptions.has(subscriptionId)) {
-        try {
-          const serializedNotification = await serializeNotification({
-            subscriptionId,
-            ...notification,
-          });
-          await rpc.call('notify', serializedNotification);
-        } catch (err) {
-          console.error(err);
-          throw err;
-        }
-      } else {
-        console.warn(`Subscription id ${subscriptionId} not found`);
-      }
+      const serializedNotification = await serializeNotification({
+        subscriptionId,
+        ...notification,
+      });
+      await rpc.call('notify', serializedNotification);
     });
     subscriptions.set(subscriptionId, unsubscribe);
     return subscriptionId;

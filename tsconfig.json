@@ -140,6 +140,9 @@
       "@decipad/queries": ["libs/queries/src/index.ts"],
       "@decipad/react-contexts": ["libs/react-contexts/src/index.ts"],
       "@decipad/react-utils": ["libs/react-utils/src/index.ts"],
+      "@decipad/remote-computer-codec": [
+        "libs/remote-computer-codec/src/index.ts"
+      ],
       "@decipad/remote-computer": ["libs/remote-computer/src/index.ts"],
       "@decipad/remote-computer-worker/worker": [
         "libs/remote-computer-worker/src/worker/index.ts"

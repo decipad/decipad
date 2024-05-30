@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 /* eslint-disable no-restricted-globals */
-import './utils/workerPolyfills';
+// import './utils/workerPolyfills';
 // eslint-disable-next-line no-restricted-imports
 import { getComputer, setErrorReporter } from '@decipad/computer';
 import { createWorkerWorker } from '@decipad/remote-computer-worker/worker';
@@ -11,6 +11,7 @@ import type {
   TSubscriptionParams,
 } from './types';
 import type { ComputeDeltaRequest } from '@decipad/computer-interfaces';
+import type { Observable } from 'rxjs';
 
 const computer = getComputer();
 
@@ -44,8 +45,10 @@ const rpc = createWorkerWorker({
     notify: TL
   ) => {
     console.log('worker: subscribe', options);
-    const [methodName, params = []] = options;
-    const observable = computer[methodName].observe(...params);
+    const { type: methodName, params } = options;
+    const observable = computer[methodName].observe(
+      ...params
+    ) as Observable<TSubj>;
     const subscription = observable.subscribe(notify);
     return () => subscription.unsubscribe();
   },

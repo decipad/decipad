@@ -18,11 +18,11 @@ export type ListenerMethodName =
   | 'results$';
 
 export type ListenerMethodParams<TMethodName extends ListenerMethodName> =
-  Parameters<Computer[TMethodName]['observe']>;
+  Parameters<Computer[TMethodName]['get']>;
 
 export type TSubscriptionParams<
   TMethodName extends ListenerMethodName = ListenerMethodName
-> = [type: TMethodName, params: ListenerMethodParams<TMethodName>];
+> = { type: TMethodName; params: ListenerMethodParams<TMethodName> };
 
 export type TMethodSubject<TMethodName extends ListenerMethodName> = ReturnType<
   Computer[TMethodName]['get']
@@ -40,6 +40,7 @@ export interface SubscriptionCentral {
     TSubj extends TMethodSubject<TMethodName>
   >(
     subjectName: string,
+    defaultValue: TSubj,
     args: TArgs,
     listener: TListener<TMethodName, TSubj>,
     getArgsKey: (_args: TArgs) => string

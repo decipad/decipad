@@ -11,7 +11,9 @@ import type { ListenerHelper } from '@decipad/listener-helper';
 import { transformClientNotification } from './transformClientNotification';
 import type { ListenerMethodName, ListenerMethodParams } from './types';
 
-const NO_ARGS_KEY_GEN = () => '';
+const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
+  return '';
+};
 
 export const createRemoteComputerClientFromWorker = async (
   workerWorker: Worker,
@@ -30,7 +32,7 @@ export const createRemoteComputerClientFromWorker = async (
   ) => {
     console.log('subscribing to remote', subjectName, args);
     const unsubscribe = await worker.subscribe(
-      [subjectName, args],
+      { type: subjectName, params: args },
       (err, result) => {
         console.log('got notified by worker', err, result);
         if (err) {

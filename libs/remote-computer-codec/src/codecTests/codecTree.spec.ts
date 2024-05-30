@@ -5,9 +5,9 @@ import {
 } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
-import { valueEncoder } from '../worker/valueEncoder';
-import { valueDecoder } from '../client/valueDecoder';
 import { N } from '@decipad/number';
+import { valueEncoder } from '../encode/valueEncoder';
+import { valueDecoder } from '../decode/valueDecoder';
 
 describe('encode and decode tree', () => {
   const undefinedResult: Result.Result = {

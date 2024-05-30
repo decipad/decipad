@@ -18,6 +18,7 @@ export const remoteListenerHelper = <
     console.log('default value', defaultValue);
     subscriptionCentral.subscribe(
       methodName,
+      defaultValue,
       args,
       (data) => {
         console.log('next', data);

@@ -1,8 +1,8 @@
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import DeciNumber, { N } from '@decipad/number';
-import { encodeNumber } from '../worker/encodeNumber';
-import { decodeNumber } from '../client/decodeNumber';
+import { encodeNumber } from '../encode/encodeNumber';
+import { decodeNumber } from '../decode/decodeNumber';
 
 describe('encodes and decodes DeciNumber', () => {
   let buffer: ArrayBuffer;

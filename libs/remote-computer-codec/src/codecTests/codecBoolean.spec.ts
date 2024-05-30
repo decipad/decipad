@@ -1,7 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
-import { valueDecoder } from '../client/valueDecoder';
-import { valueEncoder } from '../worker/valueEncoder';
+import { valueEncoder } from '../encode/valueEncoder';
+import { valueDecoder } from '../decode/valueDecoder';
 
 describe('encodes and decodes booleans', () => {
   const encodeBoolean = valueEncoder({ kind: 'boolean' });

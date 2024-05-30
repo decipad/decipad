@@ -5,8 +5,8 @@ import type {
 } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value, getResultGenerator } from '@decipad/language-types';
+import type { RecursiveDecoder } from '@decipad/remote-computer-codec';
 import type { ClientWorkerContext } from './types';
-import type { RecursiveDecoder } from './valueDecoder';
 import type { ReadSerializedColumnDecoder } from 'libs/language-types/src/Value';
 import { getRemoteValue } from '../utils/getRemoteValue';
 

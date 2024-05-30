@@ -1,6 +1,9 @@
 import type { Result, SerializedType } from '@decipad/language-interfaces';
-import { decodeString } from './decodeString';
-import { decoders, valueDecoder } from './valueDecoder';
+import {
+  valueDecoder,
+  decodeString,
+  decoders,
+} from '@decipad/remote-computer-codec';
 import type { ClientWorkerContext } from './types';
 import { streamingValue } from './streamingValue';
 

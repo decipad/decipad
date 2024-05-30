@@ -1,7 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
-import { encodeString } from '../worker/encodeString';
-import { decodeString } from '../client/decodeString';
+import { encodeString } from '../encode/encodeString';
+import { decodeString } from '../decode/decodeString';
 
 describe('encode and decode string', () => {
   it('encodes and decodes a string', () => {

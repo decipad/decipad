@@ -20,7 +20,7 @@ export const transformClientNotification = <
   TSubject extends TMethodSubject<TMethodName>
 >(
   ctx: ClientWorkerContext,
-  [subjectName]: TSubscriptionParams<TMethodName>,
+  { type: subjectName }: TSubscriptionParams<TMethodName>,
   notification: TSubject
 ): TSubject => {
   const transformer: Transformer<TMethodName, TSubject> = getDefined(

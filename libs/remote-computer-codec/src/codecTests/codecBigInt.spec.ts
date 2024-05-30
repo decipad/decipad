@@ -1,7 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
-import { encodeBigInt } from '../worker/encodeBigInt';
-import { decodeBigInt } from '../client/decodeBigInt';
+import { encodeBigInt } from '../encode/encodeBigInt';
+import { decodeBigInt } from '../decode/decodeBigInt';
 
 describe('encodes and decodes bigints', () => {
   let buffer: ArrayBuffer;

@@ -3,7 +3,7 @@ import { Unknown } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value, getResultGenerator } from '@decipad/language-types';
 import { valueEncoder } from './valueEncoder';
-import { initialBufferSize, maxBufferSize, pageSize } from './defaultConfig';
+import { initialBufferSize, maxBufferSize, pageSize } from '../defaultConfig';
 
 export const encodeColumn = async (
   type: Result.Result['type'],
