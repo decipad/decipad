@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import { ChangeEvent, type FC } from 'react';
+import { ChangeEvent, useState, type FC } from 'react';
 import { ConnectionProps } from './types';
 import {
   useAttachFileToNotebookMutation,
@@ -7,12 +7,19 @@ import {
 } from '@decipad/graphql-client';
 import axios from 'axios';
 import { URLRunner } from '../runners';
+import { Progress } from '@decipad/ui';
 
 export const CSVConnection: FC<ConnectionProps> = (props) => {
   const [, getCreateAttachmentForm] = useGetCreateAttachmentFormMutation();
   const [, attachFileToNotebook] = useAttachFileToNotebookMutation();
 
+  const [progress, setProgress] = useState<number | undefined>(undefined);
+  const [complete, setComplete] = useState(false);
+
   async function attachFile(file: File) {
+    setComplete(false);
+    setProgress(undefined);
+
     const { runner } = props;
     if (!(runner instanceof URLRunner)) {
       throw new Error('Need url runner');
@@ -37,10 +44,13 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
     formData.set('file', file);
 
     const res = await axios.post(attachForm.url, formData, {
-      onUploadProgress: (bruh) => {
-        console.log(bruh);
+      onUploadProgress: (uploadProgress) => {
+        setProgress((uploadProgress.loaded / uploadProgress.total!) * 100);
       },
     });
+
+    setComplete(true);
+    setProgress(undefined);
 
     if (res.status >= 400) {
       throw new Error('Bruh');
@@ -66,8 +76,10 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
   }
 
   return (
-    <div>
+    <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       <input type="file" onChange={onChangeAttach} />
+      {progress != null && <Progress progress={progress} />}
+      {complete && <>Upload Complete</>}
     </div>
   );
 };
