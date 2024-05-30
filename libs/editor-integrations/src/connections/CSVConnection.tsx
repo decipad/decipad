@@ -5,9 +5,11 @@ import {
   useAttachFileToNotebookMutation,
   useGetCreateAttachmentFormMutation,
 } from '@decipad/graphql-client';
+import { UpgradeWarningBlock } from '@decipad/editor-components';
 import axios from 'axios';
 import { URLRunner } from '../runners';
 import { Button, Progress } from '@decipad/ui';
+import { useResourceUsage } from '@decipad/react-contexts';
 
 export const CSVConnection: FC<ConnectionProps> = (props) => {
   const [, getCreateAttachmentForm] = useGetCreateAttachmentFormMutation();
@@ -17,6 +19,8 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
   const [complete, setComplete] = useState(false);
 
   const fileUploadInputRef = useRef<HTMLInputElement>(null);
+
+  const { storage } = useResourceUsage();
 
   async function attachFile(file: File) {
     setComplete(false);
@@ -90,15 +94,24 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
 
       <Button
         type="primary"
+        disabled={storage.hasReachedLimit}
         onClick={() => {
           fileUploadInputRef.current?.click();
         }}
       >
         Upload CSV
       </Button>
-
       {progress != null && <Progress progress={progress} />}
       {complete && <>Upload Complete</>}
+
+      <div css={{ marginTop: 'auto' }}>
+        <UpgradeWarningBlock
+          type="storage"
+          variant="block"
+          workspaceId={props.workspaceId}
+          noun="MBs"
+        />
+      </div>
     </div>
   );
 };
