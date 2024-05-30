@@ -38,7 +38,7 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
     });
 
     if (form.data?.getCreateAttachmentForm == null) {
-      throw new Error('Bruh');
+      throw new Error('Could not get createAttachmentForm');
     }
 
     const attachForm = form.data.getCreateAttachmentForm;
@@ -59,12 +59,12 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
     setProgress(undefined);
 
     if (res.status >= 400) {
-      throw new Error('Bruh');
+      throw new Error('Could not upload the file.');
     }
 
     const attachRes = await attachFileToNotebook({ handle: attachForm.handle });
     if (attachRes.data?.attachFileToPad == null) {
-      throw new Error('Bruh');
+      throw new Error('Could not attach file to pad.');
     }
 
     const { url } = attachRes.data.attachFileToPad;
@@ -75,7 +75,7 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
 
   async function onChangeAttach(e: ChangeEvent<HTMLInputElement>) {
     if (e.target.files == null || e.target.files.length === 0) {
-      throw new Error('no files???');
+      throw new Error('No files were selected');
     }
 
     await attachFile(e.target.files[0]);

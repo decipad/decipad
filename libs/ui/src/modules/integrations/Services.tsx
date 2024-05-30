@@ -69,10 +69,14 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
           title={externalDataSource.name}
           description=""
           onClick={() => {}}
-          onEdit={() => OnAuth(externalDataSource)}
-          onDelete={() =>
-            removeExternalData({ id: externalDataSource.id, workspaceId })
+          onEdit={
+            externalDataSource.provider === 'csv'
+              ? undefined
+              : () => OnAuth(externalDataSource)
           }
+          onDelete={() => {
+            removeExternalData({ id: externalDataSource.id, workspaceId });
+          }}
         />
       ))}
     </>

@@ -40,7 +40,10 @@ export const IntegrationItem: FC<IntegrationItemProps> = ({
 );
 
 type IntegrationActionItemProps = Prettify<
-  IntegrationItemProps & { onEdit: () => void; onDelete: () => void }
+  IntegrationItemProps & {
+    onEdit: (() => void) | undefined;
+    onDelete: () => void;
+  }
 >;
 
 export const IntegrationActionItem: FC<IntegrationActionItemProps> = ({
@@ -93,9 +96,11 @@ export const IntegrationActionItem: FC<IntegrationActionItemProps> = ({
           {description.length > 0 && <p css={p12Regular}>{description}</p>}
         </div>
         <div>
-          <div onClick={onEdit}>
-            <Edit />
-          </div>
+          {onEdit != null && (
+            <div onClick={onEdit}>
+              <Edit />
+            </div>
+          )}
           <div onClick={() => setIsDeleting(true)}>
             <Trash />
           </div>
