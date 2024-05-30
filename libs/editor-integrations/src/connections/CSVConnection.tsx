@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import { ChangeEvent, useState, type FC } from 'react';
+import { ChangeEvent, useState, type FC, useRef } from 'react';
 import { ConnectionProps } from './types';
 import {
   useAttachFileToNotebookMutation,
@@ -7,7 +7,7 @@ import {
 } from '@decipad/graphql-client';
 import axios from 'axios';
 import { URLRunner } from '../runners';
-import { Progress } from '@decipad/ui';
+import { Button, Progress } from '@decipad/ui';
 
 export const CSVConnection: FC<ConnectionProps> = (props) => {
   const [, getCreateAttachmentForm] = useGetCreateAttachmentFormMutation();
@@ -15,6 +15,8 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
 
   const [progress, setProgress] = useState<number | undefined>(undefined);
   const [complete, setComplete] = useState(false);
+
+  const fileUploadInputRef = useRef<HTMLInputElement>(null);
 
   async function attachFile(file: File) {
     setComplete(false);
@@ -77,7 +79,24 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
 
   return (
     <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      <input type="file" onChange={onChangeAttach} />
+      {fileUploadInputRef.current?.files?.item(0)?.name}
+
+      <input
+        ref={fileUploadInputRef}
+        css={{ display: 'none' }}
+        type="file"
+        onChange={onChangeAttach}
+      />
+
+      <Button
+        type="primary"
+        onClick={() => {
+          fileUploadInputRef.current?.click();
+        }}
+      >
+        Upload CSV
+      </Button>
+
       {progress != null && <Progress progress={progress} />}
       {complete && <>Upload Complete</>}
     </div>
