@@ -11,31 +11,27 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { CustomTooltip, Legend } from '../Components';
+import { CustomTooltip } from '../Components';
 import {
   chartHeight,
   defaultChartMargins,
   domainPadded,
   formatNumbersForCharts,
+  renderPieLegend,
   tooltipLineColor,
 } from '../helpers';
 import { chartAxisFontStyles } from './styles';
-import { ChartProps } from './types';
-
-const renderLegend = (value: string) => {
-  return <Legend value={value} />;
-};
+import { LineChartProps } from './types';
 
 export const LineChart = ({
   table,
   xColumnName,
-  yColumnName,
-  otherColumnNames,
-  orientation,
+  yColumnNames,
   colorScheme,
-  grid,
-  startFromZero,
-}: ChartProps) => {
+  orientation = 'horizontal',
+  grid = true,
+  startFromZero = true,
+}: LineChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
@@ -78,31 +74,18 @@ export const LineChart = ({
             strokeDasharray: '4 4',
           }}
         />
-        <Line
-          legendType="circle"
-          type="monotone"
-          dataKey={yColumnName}
-          stroke={colors[0].hex}
-          strokeWidth={2}
-          activeDot={{
-            stroke: colors[0].hex,
-            fill: cssVar('backgroundMain'),
-            r: 3,
-          }}
-          dot={false}
-        />
-        {otherColumnNames?.length === 0 && (
+        {yColumnNames?.length === 1 && (
           <Area
             type="monotone"
-            dataKey={yColumnName}
+            dataKey={yColumnNames[0]}
             stroke={'none'}
             strokeWidth={2}
             fillOpacity={1}
             fill="url(#colorGradient)"
           />
         )}
-        {otherColumnNames?.map((columnName, i) => {
-          const currentColor = colors[(i + 1) % colors.length].hex;
+        {yColumnNames?.map((columnName, i) => {
+          const currentColor = colors[i % colors.length].hex;
           return (
             <Line
               key={`${columnName}-${i}`}
@@ -158,13 +141,8 @@ export const LineChart = ({
           </>
         )}
 
-        {otherColumnNames && otherColumnNames.length > 0 && (
-          <ReLegend
-            wrapperStyle={{ left: 50 }}
-            align="left"
-            iconSize={10}
-            formatter={renderLegend}
-          />
+        {yColumnNames && yColumnNames.length > 1 && (
+          <ReLegend content={renderPieLegend} />
         )}
       </ComposedChart>
     </ResponsiveContainer>

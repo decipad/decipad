@@ -87,7 +87,6 @@ export const PlotResult = ({
             colorScheme={colorScheme}
             grid={grid}
             startFromZero={startFromZero}
-            lineVariant={lineVariant}
           />
         );
       }
@@ -118,7 +117,7 @@ export const PlotResult = ({
           colorScheme={colorScheme}
           grid={grid}
           startFromZero={startFromZero}
-          lineVariant={lineVariant}
+          lineVariant={'area'}
         />
       );
       break;

@@ -10,20 +10,17 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { CustomTooltip, Legend } from '../Components';
+import { CustomTooltip } from '../Components';
 import {
   chartHeight,
   defaultChartMargins,
   domainPadded,
   formatNumbersForCharts,
+  renderPieLegend,
   tooltipLineColor,
 } from '../helpers';
 import { chartAxisFontStyles } from './styles';
 import { AreaChartProps } from './types';
-
-const renderLegend = (value: string) => {
-  return <Legend value={value} />;
-};
 
 const toPercent = (decimal: number) => `${(decimal * 100).toFixed(0)}%`;
 
@@ -66,7 +63,7 @@ export const AreaChart = ({
           {yColumnNames?.map((_, i) => (
             <linearGradient
               key={i}
-              id={`colorGradient${i + 1}`}
+              id={`colorGradient${i}`}
               x1="0"
               y1="0"
               x2="0"
@@ -74,7 +71,7 @@ export const AreaChart = ({
             >
               <stop
                 offset="5%"
-                stopColor={colors[(i + 1) % colors.length].hex}
+                stopColor={colors[i % colors.length].hex}
                 stopOpacity="0.9"
               ></stop>
               <stop
@@ -102,7 +99,7 @@ export const AreaChart = ({
           }}
         />
         {yColumnNames?.map((columnName, i) => {
-          const currentColor = colors[(i + 1) % colors.length].hex;
+          const currentColor = colors[i % colors.length].hex;
           return (
             <Area
               key={`${columnName}-${i}`}
@@ -120,7 +117,7 @@ export const AreaChart = ({
               fillOpacity={1}
               fill={
                 stackOffset === 'none'
-                  ? `url(#colorGradient${i + 1})`
+                  ? `url(#colorGradient${i})`
                   : currentColor
               }
               legendType="circle"
@@ -169,13 +166,8 @@ export const AreaChart = ({
           </>
         )}
 
-        {yColumnNames && yColumnNames.length > 0 && (
-          <ReLegend
-            wrapperStyle={{ left: 50 }}
-            align="left"
-            iconSize={10}
-            formatter={renderLegend}
-          />
+        {yColumnNames && yColumnNames.length > 1 && (
+          <ReLegend content={renderPieLegend} />
         )}
       </ReAreaChart>
     </ResponsiveContainer>

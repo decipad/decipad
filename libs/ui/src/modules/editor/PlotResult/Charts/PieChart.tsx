@@ -11,7 +11,7 @@ import {
   p10Regular,
   transparency,
 } from 'libs/ui/src/primitives';
-import { ReactNode, useMemo } from 'react';
+import { useMemo } from 'react';
 import {
   Cell,
   Legend,
@@ -21,18 +21,9 @@ import {
   Tooltip,
 } from 'recharts';
 import { PieSectorDataItem } from 'recharts/types/polar/Pie';
-import {
-  CustomTooltip,
-  PieLegend,
-  type CustomToolTripProps,
-} from '../Components';
-import { PieLegendProps } from '../Components/types';
-import { chartHeight, prettyPercentage } from '../helpers';
+import { CustomTooltip, type CustomToolTripProps } from '../Components';
+import { chartHeight, prettyPercentage, renderPieLegend } from '../helpers';
 import { PieChartProps } from './types';
-
-const renderLegend = (opts: PieLegendProps): ReactNode => {
-  return <PieLegend {...opts} />;
-};
 
 const RADIAN = Math.PI / 180;
 const renderLabel =
@@ -159,7 +150,7 @@ export const PieChart = ({
             />
           ))}
         </Pie>
-        <Legend content={renderLegend} />
+        <Legend content={renderPieLegend} />
       </RePieChart>
     </ResponsiveContainer>
   );

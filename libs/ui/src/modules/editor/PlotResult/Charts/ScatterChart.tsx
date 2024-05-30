@@ -1,5 +1,6 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
+import { useMemo } from 'react';
 import {
   CartesianGrid,
   ScatterChart as ReScatterChart,
@@ -19,20 +20,21 @@ import {
   tooltipLineColor,
 } from '../helpers';
 import { chartAxisFontStyles } from './styles';
-import { ChartProps } from './types';
+import { ScatterChartProps } from './types';
 
 export const ScatterChart = ({
   table,
   xColumnName,
-  yColumnName,
-  orientation,
-  colorScheme,
-  grid,
-  startFromZero,
+  yColumnNames,
   labelColumnName,
   sizeColumnName,
-}: ChartProps) => {
+  colorScheme,
+  grid = true,
+  startFromZero = true,
+  orientation = 'horizontal',
+}: ScatterChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
+  const yColumnName = useMemo(() => yColumnNames[0], [yColumnNames]);
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
@@ -117,14 +119,7 @@ export const ScatterChart = ({
             />
           </>
         )}
-        {sizeColumnName && (
-          <ZAxis
-            type="number"
-            dataKey={sizeColumnName}
-            //  domain={[0, 500]}
-            // range={[0, 150]}
-          />
-        )}
+        {sizeColumnName && <ZAxis type="number" dataKey={sizeColumnName} />}
         <Scatter
           name={`scatter`}
           data={table}

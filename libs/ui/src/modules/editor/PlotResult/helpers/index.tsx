@@ -4,6 +4,9 @@ import {
   transparency,
   weakOpacity,
 } from 'libs/ui/src/primitives';
+import { ReactNode } from 'react';
+import { PieLegend } from '../Components';
+import { PieLegendProps } from '../Components/types';
 
 export const domainPadded = ([dataMin, dataMax]: [number, number]): [
   number,
@@ -50,4 +53,8 @@ export const prettyPercentage = ({
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value / total);
+};
+
+export const renderPieLegend = (opts: PieLegendProps): ReactNode => {
+  return <PieLegend {...opts} />;
 };

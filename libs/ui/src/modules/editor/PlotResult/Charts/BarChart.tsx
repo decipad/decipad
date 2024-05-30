@@ -10,20 +10,17 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { CustomTooltip, Legend } from '../Components';
+import { CustomTooltip } from '../Components';
 import {
   chartHeight,
   defaultChartMargins,
   domainPadded,
   formatNumbersForCharts,
+  renderPieLegend,
   tooltipLineColor,
 } from '../helpers';
 import { chartAxisFontStyles } from './styles';
-import { ChartProps } from './types';
-
-const renderLegend = (value: string) => {
-  return <Legend value={value} />;
-};
+import { BarChartProps } from './types';
 
 const radiusSize = 4;
 const roundedEndsHorizontal = [radiusSize, radiusSize, 0, 0];
@@ -32,14 +29,13 @@ const roundedEndsVertical = [0, radiusSize, radiusSize, 0];
 export const BarChart = ({
   table,
   xColumnName,
-  yColumnName,
-  otherColumnNames,
+  yColumnNames,
   orientation,
   colorScheme,
   grid,
   startFromZero,
   barVariant,
-}: ChartProps) => {
+}: BarChartProps) => {
   const stackId = barVariant && barVariant !== 'grouped' ? '1' : undefined;
   const [isDarkTheme] = useThemeFromStore();
   const scheme = colorSchemes[colorScheme];
@@ -67,21 +63,8 @@ export const BarChart = ({
             fill: tooltipLineColor(isDarkTheme),
           }}
         />
-        <Bar
-          legendType="circle"
-          dataKey={yColumnName}
-          radius={
-            barVariant === 'grouped'
-              ? orientation === 'horizontal'
-                ? roundedEndsHorizontal
-                : roundedEndsVertical
-              : [0, 0, 0, 0]
-          }
-          fill={colors[0].hex}
-          stackId={stackId}
-        />
-        {otherColumnNames?.map((columnName, i) => {
-          const isLastIteration = i === otherColumnNames.length - 1;
+        {yColumnNames?.map((columnName, i) => {
+          const isLastIteration = i === yColumnNames.length - 1;
           const currentColor = colors[(i + 1) % colors.length].hex;
           return (
             <Bar
@@ -142,14 +125,7 @@ export const BarChart = ({
           </>
         )}
 
-        {otherColumnNames && otherColumnNames.length > 0 && (
-          <ReLegend
-            wrapperStyle={{ left: 50 }}
-            align="left"
-            iconSize={10}
-            formatter={renderLegend}
-          />
-        )}
+        {yColumnNames.length > 0 && <ReLegend content={renderPieLegend} />}
       </ReBarChart>
     </ResponsiveContainer>
   );

@@ -2,6 +2,8 @@ import type {
   BasePlotProps,
   ChartColorSchemeKeys,
   PlotArcVariant,
+  PlotBarVariant,
+  PlotLineVariant,
   PlotOrientation,
 } from '@decipad/editor-types';
 
@@ -30,6 +32,42 @@ export interface AreaChartProps
     | 'stackOffset'
     | 'lineVariant'
   > {
+  readonly orientation?: PlotOrientation;
+  readonly grid?: boolean;
+  readonly startFromZero?: boolean;
+}
+
+export interface ScatterChartProps
+  extends Pick<
+    ChartProps,
+    | 'table'
+    | 'xColumnName'
+    | 'yColumnNames'
+    | 'colorScheme'
+    | 'labelColumnName'
+    | 'sizeColumnName'
+  > {
+  readonly orientation?: PlotOrientation;
+  readonly grid?: boolean;
+  readonly startFromZero?: boolean;
+}
+export interface LineChartProps
+  extends Pick<
+    ChartProps,
+    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
+  > {
+  readonly lineVariant?: PlotLineVariant;
+  readonly orientation?: PlotOrientation;
+  readonly grid?: boolean;
+  readonly startFromZero?: boolean;
+}
+
+export interface BarChartProps
+  extends Pick<
+    ChartProps,
+    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
+  > {
+  readonly barVariant?: PlotBarVariant;
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
   readonly startFromZero?: boolean;
