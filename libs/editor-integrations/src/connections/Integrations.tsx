@@ -7,9 +7,9 @@ import {
   TExecution,
 } from '@decipad/react-contexts';
 import {
+  S,
   SelectIntegration,
   WrapperIntegrationModalDialog,
-  cssVar,
 } from '@decipad/ui';
 import type { FC } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -25,6 +25,7 @@ import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
+import { Close } from 'libs/ui/src/icons';
 
 interface IntegrationProps {
   readonly workspaceId: string;
@@ -149,15 +150,14 @@ export const Integrations: FC<IntegrationProps> = (props) => {
 
   if (stage === 'pick-integration') {
     return (
-      <div
-        css={{
-          backgroundColor: cssVar('backgroundMain'),
-          padding: '16px',
-          borderRadius: '16px',
-        }}
-      >
+      <S.IntegrationWrapper>
+        <S.CloseIconWrapper>
+          <div>
+            <Close />
+          </div>
+        </S.CloseIconWrapper>
         <SelectIntegration integrations={IntegrationList} />
-      </div>
+      </S.IntegrationWrapper>
     );
   }
 

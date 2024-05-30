@@ -3,36 +3,30 @@ import { useEnterListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Close } from '../../icons';
-import {
-  cssVar,
-  mobileQuery,
-  p15Medium,
-  p16Medium,
-  smallestMobile,
-} from '../../primitives';
-import { closeButtonStyles } from '../../styles/buttons';
+import { cssVar, p15Medium, p16Medium } from '../../primitives';
 import { Button, TabsList, TabsRoot, TabsTrigger } from '../../shared';
+import { S } from './styles';
 
 type Stages = 'pick-integration' | 'connect' | 'map';
 
 type WrapperIntegrationModalDialogProps = Readonly<{
   children: ReactNode;
 
-  // To be displayed at the top of the modal
+  // To be displayed at the top of the modal.
   title: string;
 
   // Short human readable type of the integration.
   connectionTabLabel: string;
 
-  // Tabs at the top of the modal
+  // Tabs at the top of the modal.
   tabStage: Stages;
   onTabClick: (_: Stages) => void;
 
-  // Control buttons
+  // Control buttons.
   onBack: () => void;
   onContinue: () => void;
 
-  // Run the integration (some don't have this)
+  // Run the integration (some don't have this).
   onRun: () => void;
 
   // Close the panel.
@@ -71,7 +65,7 @@ export const WrapperIntegrationModalDialog: FC<
     <TabsRoot
       defaultValue={tabStage}
       onValueChange={(newValue) => {
-        onTabClick(newValue as Stages);
+        onTabClick(newValue);
       }}
     >
       <TabsList>
@@ -94,14 +88,15 @@ export const WrapperIntegrationModalDialog: FC<
   );
 
   return (
-    <div css={intWrapperStyles}>
+    <S.IntegrationWrapper>
       <div css={titleWrapperStyles}>
         <div css={titleStyles}>{title}</div>
-        <div css={iconStyles}>
-          <div role="button" css={closeButtonStyles} onClick={onClose}>
+
+        <S.CloseIconWrapper>
+          <div role="button" onClick={onClose}>
             <Close />
           </div>
-        </div>
+        </S.CloseIconWrapper>
       </div>
       <div css={tabsBarStyles}>{tabs}</div>
       <div css={allChildrenStyles(tabStage)}>{children}</div>
@@ -123,34 +118,13 @@ export const WrapperIntegrationModalDialog: FC<
           </Button>
         </div>
       </div>
-    </div>
+    </S.IntegrationWrapper>
   );
 };
 
 const buttonWrapperStyles = css({
   button: {
     height: '32px',
-  },
-});
-
-const intWrapperStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  width: '740px',
-  height: '662px',
-  maxHeight: 'calc(100vh - 40px)',
-  padding: '32px',
-  gap: '20px',
-
-  border: `1px solid ${cssVar('backgroundDefault')}`,
-  borderRadius: '24px',
-
-  backgroundColor: cssVar('backgroundMain'),
-  [mobileQuery]: { width: smallestMobile.landscape.width },
-
-  section: {
-    width: '100%',
   },
 });
 
@@ -174,22 +148,6 @@ const titleStyles = css([
     paddingRight: '15px',
   },
 ]);
-
-const iconStyles = css({
-  marginLeft: 'auto',
-
-  height: '30px',
-  width: '100%',
-
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'end',
-
-  div: {
-    width: '16px',
-    height: '16px',
-  },
-});
 
 const childrenStyles = css({
   width: '100%',
