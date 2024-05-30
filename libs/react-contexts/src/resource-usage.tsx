@@ -28,11 +28,12 @@ export type SingleResourceUsage = {
   isNearLimit: boolean;
 };
 
-type TrackedResources = 'ai' | 'queries';
+type TrackedResources = 'ai' | 'queries' | 'storage';
 
 const GraphqlTypeMap: Record<TrackedResources, ResourceTypes> = {
   ai: 'openai',
   queries: 'queries',
+  storage: 'storage',
 };
 
 type ResourceUsages = Record<TrackedResources, SingleResourceUsage>;
@@ -58,6 +59,18 @@ const defaultContextValue: ResourceUsagesWithActions = {
   },
 
   ai: {
+    usage: 0,
+    quotaLimit: 0,
+    hasReachedLimit: false,
+    isNearLimit: false,
+
+    updateUsage: () => {},
+    incrementUsage: () => {},
+    incrementUsageWithBackend: () => {},
+    increaseQuotaLimit: () => {},
+  },
+
+  storage: {
     usage: 0,
     quotaLimit: 0,
     hasReachedLimit: false,
