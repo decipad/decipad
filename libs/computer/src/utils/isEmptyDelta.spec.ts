@@ -1,3 +1,5 @@
+/* eslint @typescript-eslint/no-explicit-any: 0 */
+
 import { isEmptyDelta } from './isEmptyDelta';
 
 it('returns false when some program is present', () => {

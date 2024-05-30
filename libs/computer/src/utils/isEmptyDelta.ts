@@ -1,4 +1,4 @@
-import { ComputeDeltaRequest } from '@decipad/computer-interfaces';
+import type { ComputeDeltaRequest } from '@decipad/computer-interfaces';
 import { anyMappingSize } from '@decipad/utils';
 
 export function isEmptyDelta(req: ComputeDeltaRequest): boolean {
