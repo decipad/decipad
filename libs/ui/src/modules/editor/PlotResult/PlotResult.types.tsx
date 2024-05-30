@@ -1,12 +1,11 @@
-import { PlotParamsVariables } from '../PlotParams/types';
+import { BasePlotProps } from '@decipad/editor-types';
 
 export type PlainObject = {
   readonly table: any[];
 };
 
 export interface PlotResultNewProps {
-  readonly data: PlainObject;
-  readonly repeatedColumns?: string[];
+  readonly data?: PlainObject;
 }
 
-export type PlotResultProps = PlotResultNewProps & Partial<PlotParamsVariables>;
+export type PlotResultProps = PlotResultNewProps & Partial<BasePlotProps>;

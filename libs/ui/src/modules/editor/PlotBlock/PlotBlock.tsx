@@ -5,23 +5,12 @@ import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
 import {
   cellInputStyles,
-  emptyChartStyles,
   plotBlockStyles,
   plotStyles,
   plotTitleStyles,
   positionRelative,
 } from './styles';
 import { PlotBlockProps } from './types';
-
-const ChartWarning = ({ noAxis }: { noAxis?: boolean }) => {
-  return (
-    <div css={emptyChartStyles}>
-      <span>
-        {noAxis ? 'Waiting for data to be ready' : 'Configure this chart'}
-      </span>
-    </div>
-  );
-};
 
 export const PlotBlock = ({
   readOnly = false,
@@ -32,11 +21,14 @@ export const PlotBlock = ({
   chartUuid,
 }: PlotBlockProps): ReturnType<FC> => {
   const caption = useMemo(() => title || '', [title]);
-  const canRenderChart =
-    plotParams.sourceVarName &&
-    result &&
-    !!plotParams.xColumnName &&
-    !!plotParams.yColumnName;
+  const noAxis = useMemo(
+    () => !!plotParams.xColumnName && plotParams.yColumnNames.length > 0,
+    [plotParams.xColumnName, plotParams.yColumnNames.length]
+  );
+  const canRenderChart = useMemo(
+    () => plotParams.sourceVarName && result && noAxis,
+    [noAxis, plotParams.sourceVarName, result]
+  );
   return (
     <section
       data-testid="chart-styles"
@@ -51,18 +43,11 @@ export const PlotBlock = ({
             <PlotParams {...plotParams} />
           </div>
         )}
-        {canRenderChart && (
-          <output css={plotStyles} id={chartUuid}>
-            <PlotResult {...result} />
-          </output>
-        )}
-      </div>
 
-      {!canRenderChart && (
-        <ChartWarning
-          noAxis={!!plotParams.xColumnName || !!plotParams.yColumnName}
-        />
-      )}
+        <output css={plotStyles} id={chartUuid}>
+          <PlotResult {...result} />
+        </output>
+      </div>
 
       <div css={cellInputStyles}>
         {(readOnly && caption === '') || !canRenderChart ? undefined : (

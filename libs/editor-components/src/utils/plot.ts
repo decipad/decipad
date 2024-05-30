@@ -14,12 +14,10 @@ const getPlotElement = (
   title: '',
   sourceVarName,
   xColumnName: '',
-  yColumnName: '',
   labelColumnName: '',
   markType,
   sizeColumnName: '',
-  y2ColumnName: '',
-  otherColumnNames: [],
+  yColumnNames: [],
   ...defaultPlotParams,
   children: [{ text: '' }],
 });

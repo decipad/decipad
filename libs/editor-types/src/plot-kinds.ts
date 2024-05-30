@@ -1,5 +1,5 @@
 import { SerializedType } from '@decipad/language-interfaces';
-import type { PlotElement } from './interactive-elements';
+import type { BasePlotProps } from './interactive-elements';
 
 export type ChartColorSchemeKeys =
   | 'monochrome_purple'
@@ -19,46 +19,34 @@ export type ChartColorSchemeKeys =
 
 export const PlotDefaultColorScheme: ChartColorSchemeKeys = 'multicolor_orange';
 
-export type StringSetter = (value: string) => void;
-
 export type PlotOrientation = 'vertical' | 'horizontal';
 export type PlotBarVariant = 'grouped' | 'stacked' | 'stacked100';
 export type PlotLineVariant = 'simple' | 'area' | 'area100';
 export type PlotArcVariant = 'simple' | 'donut';
 
-export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
+export type PlotParams = BasePlotProps & {
   readonly sourceVarNameOptions: string[];
   readonly sourceExprRefOptions: string[];
   readonly columnNameOptions: string[];
   readonly columnTypeOptions: SerializedType[];
-  readonly setSourceVarName: StringSetter;
-  readonly setMarkType: StringSetter;
-  readonly setXColumnName: StringSetter;
-  readonly setYColumnName: StringSetter;
-  readonly setSizeColumnName: StringSetter;
-  readonly setColorScheme: StringSetter;
-  readonly setY2ColumnName: StringSetter;
-  readonly setOtherYColumnNames: (columnNames: string[]) => void;
-  readonly orientation: PlotOrientation;
+  readonly setSourceVarName: (value: string) => void;
+  readonly setMarkType: (value: string) => void;
+  readonly setXColumnName: (value: string) => void;
+  readonly setSizeColumnName: (value: string) => void;
+  readonly setColorScheme: (value: string) => void;
+  readonly setYColumnNames: (columnNames: string[]) => void;
   readonly setOrientation: (orientation: PlotOrientation) => void;
-  readonly barVariant: PlotBarVariant;
   readonly setBarVariant: (variant: PlotBarVariant) => void;
-  readonly lineVariant: PlotLineVariant;
   readonly setLineVariant: (variant: PlotLineVariant) => void;
-  readonly arcVariant: PlotArcVariant;
   readonly setArcVariant: (variant: PlotArcVariant) => void;
-  readonly grid: boolean;
   readonly setGrid: (grid: boolean) => void;
-  readonly showDataLabel: boolean;
   readonly setShowDataLabel: (show: boolean) => void;
-  readonly startFromZero: boolean;
   readonly setStartFromZero: (grid: boolean) => void;
-  readonly labelColumnName?: string;
-  readonly setLabelColumnName: StringSetter;
+  readonly setLabelColumnName: (value: string) => void;
 };
 
 export const defaultPlotParams: Pick<
-  PlotParams,
+  BasePlotProps,
   | 'barVariant'
   | 'lineVariant'
   | 'arcVariant'
@@ -66,7 +54,8 @@ export const defaultPlotParams: Pick<
   | 'showDataLabel'
   | 'startFromZero'
   | 'orientation'
-> & { colorScheme: ChartColorSchemeKeys } = {
+  | 'colorScheme'
+> = {
   barVariant: 'grouped',
   lineVariant: 'simple',
   arcVariant: 'simple',

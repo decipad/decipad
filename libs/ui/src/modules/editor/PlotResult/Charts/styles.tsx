@@ -40,3 +40,12 @@ function convertFontToRechartsStyle(emotionStyle: CSSObject): CSSProperties {
 }
 
 export const chartAxisFontStyles = convertFontToRechartsStyle(p10Regular);
+export const noDataChartStyles = {
+  ...chartAxisFontStyles,
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  width: '100%',
+  height: '100%',
+  fontSize: '16px',
+};

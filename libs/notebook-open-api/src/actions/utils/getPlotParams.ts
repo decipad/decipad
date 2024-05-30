@@ -1,8 +1,11 @@
-import type { PlotElement, TableElement } from '@decipad/editor-types';
+import type {
+  PlotElement,
+  PlotParams,
+  TableElement,
+} from '@decipad/editor-types';
 import { ELEMENT_PLOT, defaultPlotParams } from '@decipad/editor-types';
 import { getExprRef } from '@decipad/remote-computer';
 import { nanoid } from 'nanoid';
-import type { PlotParams } from '../../types';
 import { getNodeString } from '../../utils/getNodeString';
 
 export const getPlotParams = (
@@ -11,23 +14,22 @@ export const getPlotParams = (
 ): PlotElement => {
   const tableName = getNodeString(table.children[0].children[0]);
   const columnNames = table.children[1].children.map(getNodeString);
-  const { plotType = 'bar' } = plotParams;
+  const { markType = 'bar' } = plotParams;
   const baseParams: Pick<
     PlotElement,
     'type' | 'id' | 'markType' | 'sourceVarName'
   > = {
     type: ELEMENT_PLOT,
     id: nanoid(),
-    markType: plotType,
+    markType,
     sourceVarName: getExprRef(table.id),
   };
   return {
     ...baseParams,
     ...plotParams,
     ...defaultPlotParams,
-    otherColumnNames: plotParams.otherColumnNames ?? [],
+    yColumnNames: plotParams.yColumnNames ?? [columnNames[1]],
     xColumnName: plotParams.xColumnName ?? columnNames[0],
-    yColumnName: plotParams.yColumnName ?? columnNames[1],
     title: `Data view for ${tableName}`,
     children: [{ text: '' }],
   };

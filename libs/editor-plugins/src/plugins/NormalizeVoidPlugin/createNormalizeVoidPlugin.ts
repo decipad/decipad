@@ -44,13 +44,13 @@ const VOID_TYPE_PROPERTIES = {
     'sourceVarName',
     'markType',
     'xColumnName',
-    'yColumnName',
+    'yColumnName', // deprecated property in chartsv2
     'labelColumnName',
     'sizeColumnName',
-    'colorColumnName', // deprecated property in charts
-    'thetaColumnName', // deprecated property in charts
-    'y2ColumnName',
-    'otherColumnNames',
+    'colorColumnName', // deprecated property in chartsv2
+    'thetaColumnName', // deprecated property in chartsv2
+    'y2ColumnName', // deprecated property in chartsv2
+    'yColumnNames',
     'orientation',
     'grid',
     'startFromZero',
@@ -84,17 +84,17 @@ const MISSING_ATTRIBUTE_GENERATOR = {
     sourceVarName: emptyString,
     markType: emptyString,
     xColumnName: emptyString,
-    yColumnName: emptyString,
+    yColumnName: emptyString, // deprecated property in chartsv2
     labelColumnName: emptyString,
     sizeColumnName: emptyString,
-    colorColumnName: emptyString,
-    thetaColumnName: emptyString,
-    y2ColumnName: emptyString,
+    colorColumnName: emptyString, // deprecated property in chartsv2
+    thetaColumnName: emptyString, // deprecated property in chartsv2
+    y2ColumnName: emptyString, // deprecated property in chartsv2
     orientation: emptyString,
     barVariant: emptyString,
     lineVariant: emptyString,
     arcVariant: emptyString,
-    otherColumnNames: () => [],
+    yColumnNames: () => [],
     startFromZero: () => true,
     grid: () => true,
     showDataLabel: () => false,

@@ -27,10 +27,10 @@ export const formatNumbersForCharts = (value: number) => {
 };
 
 export const defaultChartMargins = {
-  top: 10,
-  right: 10,
-  bottom: -10,
-  left: -20,
+  top: 1,
+  right: 1,
+  bottom: 1,
+  left: 1,
 };
 
 export const tooltipLineColor = (isDarkTheme: boolean) =>

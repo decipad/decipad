@@ -1,11 +1,10 @@
 import {
-  ChartColorSchemeKeys,
   MarkType,
   PlotArcVariant,
   PlotBarVariant,
   PlotLineVariant,
+  PlotParams,
 } from '@decipad/editor-types';
-import { SerializedType } from '@decipad/language-interfaces';
 import {
   AreaChart,
   BarChart,
@@ -29,8 +28,6 @@ export const markTypeIcons: Record<MarkType, ReactNode> = {
   area: <AreaChart />,
   combo: <ComboChart />,
 };
-
-export const scatterCharts = ['point', 'circle', 'square', 'tick'];
 
 export const markTypeNames: Record<MarkType, string> = {
   bar: 'Bar',
@@ -64,51 +61,7 @@ export type ChartStyleOption =
   | BarChartStyleOption
   | ArcChartStyleOption;
 
-interface PlotParamsFunctions {
-  readonly setSourceVarName: StringSetter;
-  readonly setMarkType: StringSetter;
-  readonly setXColumnName: StringSetter;
-  readonly setYColumnName: StringSetter;
-  readonly setLabelColumnName: StringSetter;
-  readonly setSizeColumnName: StringSetter;
-  readonly setColorScheme: StringSetter;
-  readonly setShape: StringSetter;
-  readonly setY2ColumnName: StringSetter;
-  readonly setOtherYColumnNames: (columnNames: string[]) => void;
-  readonly setOrientation: (orientation: 'vertical' | 'horizontal') => void;
-  readonly setBarVariant: (variant: PlotBarVariant) => void;
-  readonly setLineVariant: (variant: PlotLineVariant) => void;
-  readonly setArcVariant: (variant: PlotArcVariant) => void;
-  readonly setGrid: (grid: boolean) => void;
-  readonly setStartFromZero: (startFromZero: boolean) => void;
-  readonly setShowDataLabel: (show: boolean) => void;
-}
-
-export interface PlotParamsVariables {
-  readonly sourceVarName: string;
-  readonly sourceVarNameOptions: ReadonlyArray<string>;
-  readonly sourceExprRefOptions?: ReadonlyArray<string>;
-  readonly columnNameOptions: ReadonlyArray<string>;
-  readonly columnTypeOptions: ReadonlyArray<SerializedType>;
-  readonly xColumnName: string;
-  readonly yColumnName: string;
-  readonly labelColumnName?: string;
-  readonly sizeColumnName: string;
-  readonly markType: MarkType;
-  readonly colorScheme?: ChartColorSchemeKeys;
-  readonly shape: string;
-  readonly y2ColumnName: string;
-  readonly otherColumnNames: string[];
-  readonly orientation: 'vertical' | 'horizontal';
-  readonly barVariant: PlotBarVariant;
-  readonly lineVariant: PlotLineVariant;
-  readonly arcVariant: PlotArcVariant;
-  readonly grid: boolean;
-  readonly startFromZero: boolean;
-  readonly showDataLabel: boolean;
-}
-
-export type PlotParamsProps = PlotParamsFunctions & PlotParamsVariables;
+export type PlotParamsProps = PlotParams;
 
 export type SubMenuKey =
   | 'source-table'
@@ -118,7 +71,6 @@ export type SubMenuKey =
   | 'color-scheme'
   | 'slice-size'
   | 'label'
-  | 'value'
   | 'scatterlabel'
   | 'point-size'
   | 'color-scheme_monochrome'

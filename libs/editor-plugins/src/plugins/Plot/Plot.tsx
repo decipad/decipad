@@ -47,7 +47,6 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
         ({
           data: plot.data,
           ...element,
-          repeatedColumns: plot.repeatedColumns,
         } as PlotBlockProps['result'])) ||
       undefined,
     [element, plot]

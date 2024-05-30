@@ -5,7 +5,7 @@ import { PieLegendProps } from './types';
 
 export const PieLegend = ({ payload, wrapperStyle }: PieLegendProps) => {
   if (!Array.isArray(payload)) {
-    return;
+    return null;
   }
 
   return (

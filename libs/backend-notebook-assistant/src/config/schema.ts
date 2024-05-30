@@ -257,12 +257,10 @@ type VariableSliderElement = VariableBaseElement<
       | 'point'
       | 'arc';
     xColumnName: string;
-    yColumnName: string;
     labelColumnName: string;
     sizeColumnName: string;
     children: [EmptyText];
-    y2ColumnName: string;
-    otherColumnNames: string[];
+    yColumnNames: string[];
     orientation: string;
     startFromZero: boolean;
     grid: boolean;

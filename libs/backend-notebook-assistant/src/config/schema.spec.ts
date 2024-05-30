@@ -450,10 +450,8 @@ describe('schema generator', () => {
             | 'point'
             | 'arc';
           xColumnName: string;
-          yColumnName: string;
           sizeColumnName: string;
           children: [EmptyText];
-          y2ColumnName: string;
         }
 
       type BlockElement = ParagraphElement | TableElement | VariableElement | CodeLineV2Element;

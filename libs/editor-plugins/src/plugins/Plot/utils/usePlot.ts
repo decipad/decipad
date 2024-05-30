@@ -5,7 +5,6 @@ import {
   type MyNode,
   type PlotElement,
   type PlotParams,
-  type StringSetter,
 } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { useResolved } from '@decipad/react-utils';
@@ -16,7 +15,6 @@ import {
   type RemoteComputer,
   type SerializedType,
 } from '@decipad/remote-computer';
-import uniq from 'lodash.uniq';
 import { useMemo } from 'react';
 import { resultToPlotResultData } from './plotUtils';
 import type { PlotData } from './plotUtils.interface';
@@ -24,7 +22,6 @@ import type { PlotData } from './plotUtils.interface';
 type UsePlotReturn = {
   data?: PlotData;
   plotParams: PlotParams;
-  repeatedColumns: string[];
 };
 
 type AutocompleteNameWithExpRef = AutocompleteName & {
@@ -43,9 +40,6 @@ const autocompleteNameToExprRef = (
 
 const isTable = (name: AutocompleteName) =>
   !name.name.includes('.') && isComputerTable(name.type);
-
-const shapes = ['point', 'circle', 'square', 'tick'] as const;
-export type Shape = typeof shapes[number];
 
 export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
   const editor = useMyEditorRef();
@@ -74,13 +68,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'usePlot'
   );
 
-  const shape = useMemo(() => {
-    if (shapes.includes(element.markType as Shape)) {
-      return element.markType;
-    }
-    return undefined;
-  }, [element.markType]);
-
   const setSourceVarName = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -93,22 +80,10 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'xColumnName',
     'usePlot'
   );
-  const setYColumnName = usePathMutatorCallback<PlotElement>(
-    editor,
-    path,
-    'yColumnName',
-    'usePlot'
-  );
   const setSizeColumnName = usePathMutatorCallback<PlotElement>(
     editor,
     path,
     'sizeColumnName',
-    'usePlot'
-  );
-  const setY2ColumnName = usePathMutatorCallback<PlotElement>(
-    editor,
-    path,
-    'y2ColumnName',
     'usePlot'
   );
   const setLabelColumnName = usePathMutatorCallback<PlotElement>(
@@ -159,10 +134,10 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'startFromZero',
     'usePlot'
   );
-  const setOtherYColumnNames = usePathMutatorCallback<PlotElement>(
+  const setYColumnNames = usePathMutatorCallback<PlotElement>(
     editor,
     path,
-    'otherColumnNames',
+    'yColumnNames',
     'usePlot'
   );
   const setColorScheme = usePathMutatorCallback<PlotElement>(
@@ -171,12 +146,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'colorScheme',
     'usePlot'
   );
-
-  const repeatedColumns = useMemo((): string[] => {
-    return uniq([element.y2ColumnName, element.yColumnName])
-      .filter((word) => word !== 'None')
-      .filter(Boolean) as string[];
-  }, [element]);
 
   const mergedElement = useMemo(
     () => ({ ...defaultPlotParams, ...element }),
@@ -194,13 +163,11 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
         ? sourceType.columnTypes
         : [],
       setSourceVarName,
-      setMarkType: setMarkType as StringSetter,
+      setMarkType: setMarkType as (value: string) => void,
       setXColumnName,
-      setYColumnName,
       setSizeColumnName,
       setColorScheme,
-      setY2ColumnName,
-      setOtherYColumnNames,
+      setYColumnNames,
       setOrientation,
       setStartFromZero,
       setGrid,
@@ -211,34 +178,27 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setLabelColumnName,
       ...mergedElement,
       setShape: setMarkType,
-      shape,
     }),
     [
-      tableNames,
-      sourceType,
-      setSourceVarName,
-      setMarkType,
-      setXColumnName,
-      setYColumnName,
-      setSizeColumnName,
-      setColorScheme,
-      setY2ColumnName,
-      setOtherYColumnNames,
-      setOrientation,
-      setStartFromZero,
-      setGrid,
-      setLineVariant,
-      setShowDataLabel,
+      mergedElement,
       setArcVariant,
       setBarVariant,
+      setColorScheme,
+      setGrid,
       setLabelColumnName,
-      mergedElement,
-      shape,
+      setLineVariant,
+      setMarkType,
+      setOrientation,
+      setShowDataLabel,
+      setSizeColumnName,
+      setSourceVarName,
+      setStartFromZero,
+      setXColumnName,
+      setYColumnNames,
+      sourceType,
+      tableNames,
     ]
   );
 
-  return useMemo(
-    () => ({ data, plotParams, repeatedColumns }),
-    [data, plotParams, repeatedColumns]
-  );
+  return useMemo(() => ({ data, plotParams }), [data, plotParams]);
 };

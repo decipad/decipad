@@ -37,7 +37,6 @@ import {
   SubMenuKey,
   markTypeIcons,
   markTypeNames,
-  scatterCharts,
 } from './types';
 
 export const PlotParams = ({
@@ -51,16 +50,10 @@ export const PlotParams = ({
   setMarkType,
   xColumnName,
   setXColumnName,
-  yColumnName,
-  setYColumnName,
   sizeColumnName,
   setSizeColumnName,
   colorScheme,
   setColorScheme,
-  y2ColumnName,
-  setY2ColumnName,
-  setOtherYColumnNames,
-  otherColumnNames,
   orientation,
   setOrientation,
   grid,
@@ -77,8 +70,11 @@ export const PlotParams = ({
   setBarVariant,
   labelColumnName,
   setLabelColumnName,
+  setYColumnNames,
+  yColumnNames,
 }: PlotParamsProps): ReturnType<FC> => {
   const [open, setOpen] = useState<SubMenuKey | null>(null);
+  const [initValues, setInitValues] = useState(false);
 
   const currentVariant = useMemo(() => {
     return markType === 'line'
@@ -121,6 +117,9 @@ export const PlotParams = ({
       : sourceVarNameOptions[tableExpressionRefIndex];
 
   useEffect(() => {
+    if (initValues) {
+      return;
+    }
     // We can't set sensible defaults without these two, so we just return
     if (!tableVarName) return;
     if (columnNameOptions.length < 2) return;
@@ -144,45 +143,39 @@ export const PlotParams = ({
         if (!xColumnName) {
           setXColumnName(initialX);
         }
-        if (!yColumnName) {
-          setYColumnName(initialY);
+        if (yColumnNames.length === 0) {
+          setYColumnNames([initialY]);
         }
 
         break;
     }
+    setInitValues(true);
   }, [
     colorScheme,
     columnNameOptions,
     columnTypeOptions,
+    initValues,
     markType,
     setColorScheme,
+    setInitValues,
     setXColumnName,
-    setY2ColumnName,
-    setYColumnName,
+    setYColumnNames,
     tableVarName,
     xColumnName,
-    y2ColumnName,
-    yColumnName,
+    yColumnNames.length,
   ]);
 
   const onToggleValue = (columnName: string) => {
-    if (otherColumnNames.includes(columnName)) {
-      setOtherYColumnNames(
-        otherColumnNames.filter((name) => name !== columnName)
-      );
+    if (yColumnNames.includes(columnName)) {
+      setYColumnNames(yColumnNames.filter((name) => name !== columnName));
     } else {
-      setOtherYColumnNames([...otherColumnNames, columnName]);
+      setYColumnNames([...yColumnNames, columnName]);
     }
-  };
-
-  const onChangeYValue = (newY: string) => {
-    setYColumnName(newY);
-    setOtherYColumnNames([]);
   };
 
   const onChangeXValue = (newX: string) => {
     setXColumnName(newX);
-    setOtherYColumnNames([]);
+    setYColumnNames([]);
   };
 
   const onToggleOrientation = () => {
@@ -202,11 +195,13 @@ export const PlotParams = ({
   };
 
   const resetChart = useCallback(() => {
-    setXColumnName('');
-    setYColumnName('');
-    setY2ColumnName('');
+    const { initialX, initialY } = getInitialAxes(
+      columnNameOptions,
+      columnTypeOptions
+    );
+    setXColumnName(initialX);
     setLabelColumnName('');
-    setOtherYColumnNames([]);
+    setYColumnNames([initialY]);
     setBarVariant('grouped');
     setLineVariant('simple');
     setArcVariant('simple');
@@ -215,29 +210,28 @@ export const PlotParams = ({
     setStartFromZero(true);
     setShowDataLabel(false);
   }, [
+    columnNameOptions,
+    columnTypeOptions,
     setArcVariant,
     setBarVariant,
     setGrid,
     setLabelColumnName,
     setLineVariant,
     setOrientation,
-    setOtherYColumnNames,
     setShowDataLabel,
     setStartFromZero,
     setXColumnName,
-    setY2ColumnName,
-    setYColumnName,
+    setYColumnNames,
   ]);
 
   const availableColumns = useMemo(
     () =>
       columnNameOptions.filter(
         (columnNameOption) =>
-          columnNameOption !== yColumnName &&
           columnNameOption !== xColumnName &&
-          !otherColumnNames.includes(columnNameOption)
+          !yColumnNames.includes(columnNameOption)
       ),
-    [columnNameOptions, otherColumnNames, xColumnName, yColumnName]
+    [columnNameOptions, xColumnName, yColumnNames]
   );
 
   const hasColumnsAvailable = useMemo(
@@ -350,13 +344,11 @@ export const PlotParams = ({
               }
             >
               {markTypes.map((mark) => {
-                const type = scatterCharts.includes(mark) ? 'point' : mark;
-
                 return (
                   <MenuItem
-                    key={type}
+                    key={mark}
                     selected={markType === mark}
-                    onSelect={() => setMarkType(type)}
+                    onSelect={() => setMarkType(mark)}
                     icon={markTypeIcons[mark]}
                     data-testid={`chart__settings__chart-type__${mark}`}
                   >
@@ -392,37 +384,8 @@ export const PlotParams = ({
                 testIdPrefix: 'chart__settings__xcolumn',
               })}
             </MenuList>
-            <MenuList
-              key="value"
-              open={open === 'value'}
-              onChangeOpen={onChangeOpen('value')}
-              itemTrigger={
-                <TriggerMenuItem icon={<List />} selectedPreview={yColumnName}>
-                  Value 𝑦
-                </TriggerMenuItem>
-              }
-            >
-              {renderColumnOptions({
-                onChange: onChangeYValue,
-                testIdPrefix: 'chart__settings__ycolumn',
-              })}
-            </MenuList>
-            {yColumnName && (
-              <MenuItem
-                key={'axisy'}
-                icon={<List />}
-                data-testid={`chart__settings__remove_value__yaxis`}
-              >
-                <div css={menuItemWithIconOnEnd}>
-                  <div css={constMenuMinWidth}>{yColumnName}</div>
-                  <div css={iconSizeForPlotParams}>
-                    <Trash />
-                  </div>
-                </div>
-              </MenuItem>
-            )}
 
-            {otherColumnNames.map((columnNameOption) => (
+            {yColumnNames.map((columnNameOption) => (
               <MenuItem
                 key={columnNameOption}
                 onSelect={(ev) => {
@@ -433,31 +396,35 @@ export const PlotParams = ({
                 data-testid={`chart__settings__remove_value__${columnNameOption}`}
               >
                 <div css={menuItemWithIconOnEnd}>
-                  <div css={constMenuMinWidth}>{columnNameOption}</div>
+                  <div css={constMenuMinWidth}>{columnNameOption} 𝑦</div>
                   <div css={iconSizeForPlotParams}>
                     <Trash />
                   </div>
                 </div>
               </MenuItem>
             ))}
-            {markType !== 'arc' && hasColumnsAvailable && (
-              <MenuList
-                key="addvalue"
-                open={open === 'addvalue'}
-                onChangeOpen={onChangeOpen('addvalue')}
-                itemTrigger={
-                  <TriggerMenuItem icon={<Add />}>Add Value</TriggerMenuItem>
-                }
-              >
-                {renderColumnOptions({
-                  preventDefault: true,
-                  filterAlreadyChoseColumns: true,
-                  onChange: onToggleValue,
-                  testIdPrefix: 'chart__settings__add_moar',
-                })}
-              </MenuList>
-            )}
-            {scatterCharts.includes(markType) && (
+            {(markType !== 'arc' ||
+              (markType === 'arc' && yColumnNames.length !== 1)) &&
+              hasColumnsAvailable && (
+                <MenuList
+                  key="addvalue"
+                  open={open === 'addvalue'}
+                  onChangeOpen={onChangeOpen('addvalue')}
+                  itemTrigger={
+                    <TriggerMenuItem icon={<Add />}>
+                      Add Value 𝑦
+                    </TriggerMenuItem>
+                  }
+                >
+                  {renderColumnOptions({
+                    preventDefault: true,
+                    filterAlreadyChoseColumns: true,
+                    onChange: onToggleValue,
+                    testIdPrefix: 'chart__settings__add_moar',
+                  })}
+                </MenuList>
+              )}
+            {markType === 'point' && (
               <MenuList
                 key="scatterlabel"
                 open={open === 'scatterlabel'}
@@ -492,7 +459,7 @@ export const PlotParams = ({
 
             <Divider />
 
-            {scatterCharts.includes(markType) && (
+            {markType === 'point' && (
               <MenuList
                 key="point-size"
                 open={open === 'point-size'}
@@ -567,7 +534,7 @@ export const PlotParams = ({
             />
             {(markType === 'line' ||
               markType === 'bar' ||
-              scatterCharts.includes(markType)) && (
+              markType === 'point') && (
               <>
                 <ToggleMenuItem
                   menuKey="grid-option"

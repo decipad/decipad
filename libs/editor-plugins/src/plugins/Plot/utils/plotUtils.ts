@@ -1,17 +1,7 @@
-import type {
-  PlotArcVariant,
-  PlotBarVariant,
-  PlotElement,
-  PlotLineVariant,
-  PlotOrientation,
-} from '@decipad/editor-types';
+import type { BasePlotProps } from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
 import type DeciNumber from '@decipad/number';
-import type {
-  RemoteComputer,
-  Result,
-  SerializedType,
-} from '@decipad/remote-computer';
+import type { Result, SerializedType } from '@decipad/remote-computer';
 import {
   Unit,
   materializeResult,
@@ -19,51 +9,16 @@ import {
 } from '@decipad/remote-computer';
 import type {
   AllowedPlotValue,
-  DisplayType,
-  EncodingSpec,
   FieldType,
   PlotData,
   PlotSpec,
   Row,
-  TimeUnit,
 } from './plotUtils.interface';
 
-export type DisplayProps = {
-  sourceVarName: string;
-  markType: PlotElement['markType'];
-  xColumnName?: string;
-  yColumnName?: string;
-  labelColumnName?: string;
-  sizeColumnName?: string;
-  y2ColumnName?: string;
-  otherColumnNames?: string[];
-  orientation: PlotOrientation;
-  colorScheme?: string;
-  grid: boolean;
-  startFromZero: boolean;
-  showDataLabel: boolean;
-  barVariant: PlotBarVariant;
-  lineVariant: PlotLineVariant;
-  arcVariant: PlotArcVariant;
-};
-
-export function encodingTypeForColumnType(type: SerializedType): DisplayType {
-  switch (type.kind) {
-    case 'date':
-      return 'temporal';
-    case 'string':
-      return 'nominal';
-    default:
-      return 'quantitative';
-  }
-}
-
-function relevantColumnNames(displayProps: DisplayProps): string[] {
+function relevantColumnNames(displayProps: BasePlotProps): string[] {
   return [
     displayProps.xColumnName ?? '',
-    displayProps.yColumnName ?? '',
     displayProps.sizeColumnName ?? '',
-    displayProps.y2ColumnName ?? '',
     displayProps.orientation ?? '',
     displayProps.startFromZero ? 'startFromZero' : '',
     displayProps.grid ? 'grid' : '',
@@ -72,61 +27,8 @@ function relevantColumnNames(displayProps: DisplayProps): string[] {
     displayProps.labelColumnName ?? '',
     displayProps.lineVariant ?? '',
     displayProps.arcVariant ?? '',
-    ...(displayProps.otherColumnNames ?? []),
+    ...(displayProps.yColumnNames ?? []),
   ].filter(Boolean);
-}
-
-function displayTimeUnitType(type: SerializedType): TimeUnit | undefined {
-  if (type.kind !== 'date') {
-    throw new Error('expected column to be of date type');
-  }
-  switch (type.date) {
-    case 'year': {
-      return 'utcyear';
-    }
-    case 'quarter':
-      return 'utcquarter';
-    case 'month': {
-      return 'utcyearmonth';
-    }
-    case 'day': {
-      return 'utcyearmonthdate';
-    }
-    case 'hour': {
-      return 'utcyearmonthdatehours';
-    }
-    case 'minute': {
-      return 'utcyearmonthdatehoursminutes';
-    }
-    case 'second':
-    case 'millisecond': {
-      return 'utcyearmonthdatehoursminutesseconds';
-    }
-  }
-  return undefined;
-}
-
-export function encodingFor(
-  _computer: RemoteComputer,
-  columnName: string,
-  columnType: SerializedType,
-  markType: PlotElement['markType']
-): EncodingSpec {
-  const type = encodingTypeForColumnType(columnType);
-  const spec: EncodingSpec = {
-    field: columnName,
-    type,
-    title: '',
-    timeUnit:
-      columnType.kind === 'date' ? displayTimeUnitType(columnType) : undefined,
-    legend: markType !== 'arc' ? null : undefined,
-  };
-
-  if (type === 'nominal') {
-    // remove sort
-    spec.sort = null;
-  }
-  return spec;
 }
 
 function toPlotColumn(
@@ -175,7 +77,7 @@ function makeWide(
 
 export async function resultToPlotResultData(
   _result: undefined | Result.Result,
-  displayProps: DisplayProps
+  displayProps: BasePlotProps
 ): Promise<undefined | PlotData> {
   if (!_result || _result.type.kind !== 'table') {
     return;

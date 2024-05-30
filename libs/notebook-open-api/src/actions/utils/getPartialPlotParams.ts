@@ -1,9 +1,7 @@
-import type { PlotElement } from '@decipad/editor-types';
-import type { PlotParams } from '../../types';
+import type { PlotElement, PlotParams } from '@decipad/editor-types';
 
 export const getPartialPlotParams = (
   plotParams: Partial<PlotParams>
 ): Partial<PlotElement> => ({
   ...plotParams,
-  markType: plotParams.plotType,
 });

@@ -8,6 +8,7 @@ import type {
   ELEMENT_PLOT,
   EmptyText,
   IntegrationTypes,
+  MarkType,
   PlainText,
   PlotArcVariant,
   PlotBarVariant,
@@ -159,35 +160,29 @@ export interface FetchElement extends BaseElement {
   'data-varname': string;
 }
 
-export interface PlotElement extends BaseElement {
+export interface BasePlotProps {
+  readonly sourceVarName: string;
+  readonly markType: MarkType;
+  readonly xColumnName?: string;
+  readonly yColumnNames: string[];
+  readonly labelColumnName?: string;
+  readonly sizeColumnName?: string;
+  readonly orientation: PlotOrientation;
+  readonly colorScheme?: ChartColorSchemeKeys;
+  readonly grid: boolean;
+  readonly startFromZero: boolean;
+  readonly showDataLabel: boolean;
+  readonly barVariant: PlotBarVariant;
+  readonly lineVariant: PlotLineVariant;
+  readonly arcVariant: PlotArcVariant;
+}
+
+export interface PlotElement extends BaseElement, BasePlotProps {
   type: typeof ELEMENT_PLOT;
   title?: string;
-  colorScheme: ChartColorSchemeKeys;
-  sourceVarName: string;
-  markType:
-    | 'bar'
-    | 'circle'
-    | 'square'
-    | 'tick'
-    | 'line'
-    | 'area'
-    | 'point'
-    | 'arc';
-  xColumnName?: string;
-  yColumnName?: string;
-  labelColumnName?: string;
-  sizeColumnName?: string;
   children: [EmptyText];
-  y2ColumnName?: string;
-  orientation: PlotOrientation;
-  barVariant: PlotBarVariant;
-  lineVariant: PlotLineVariant;
-  arcVariant: PlotArcVariant;
-  grid: boolean;
-  startFromZero: boolean;
-  showDataLabel: boolean;
-  otherColumnNames: string[];
 }
+
 export interface DeprecatedInputElement extends BaseElement {
   type: typeof DEPRECATED_ELEMENT_INPUT;
   children: [EmptyText];

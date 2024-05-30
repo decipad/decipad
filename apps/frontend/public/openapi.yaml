@@ -1007,13 +1007,9 @@ components:
                       - arc
                   xColumnName:
                     type: string
-                  yColumnName:
-                    type: string
                   labelColumnName:
                     type: string
                   sizeColumnName:
-                    type: string
-                  y2ColumnName:
                     type: string
                   orientation:
                     type: string
@@ -1029,11 +1025,11 @@ components:
                     type: string
                   arcVariant:
                     type: string
-                  otherColumnNames:
+                  yColumnNames:
                     type: array
                     items:
                       type: string
-                      description: other column names in the chart
+                      description: column names for the yaxis
                 required:
                   - plotType
                 description: parameters for the plot
@@ -1066,15 +1062,11 @@ components:
                       - arc
                   xColumnName:
                     type: string
-                  yColumnName:
-                    type: string
                   sizeColumnName:
                     type: string
                   colorColumnName:
                     type: string
                   thetaColumnName:
-                    type: string
-                  y2ColumnName:
                     type: string
                 required:
                   - plotType

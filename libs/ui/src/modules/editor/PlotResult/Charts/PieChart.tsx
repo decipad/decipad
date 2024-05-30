@@ -11,7 +11,7 @@ import {
   p10Regular,
   transparency,
 } from 'libs/ui/src/primitives';
-import { useMemo } from 'react';
+import { ReactNode, useMemo } from 'react';
 import {
   Cell,
   Legend,
@@ -20,6 +20,7 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from 'recharts';
+import { PieSectorDataItem } from 'recharts/types/polar/Pie';
 import {
   CustomTooltip,
   PieLegend,
@@ -27,64 +28,72 @@ import {
 } from '../Components';
 import { PieLegendProps } from '../Components/types';
 import { chartHeight, prettyPercentage } from '../helpers';
-import { ChartProps } from './types';
+import { PieChartProps } from './types';
 
-const renderLegend = (opts: PieLegendProps) => {
+const renderLegend = (opts: PieLegendProps): ReactNode => {
   return <PieLegend {...opts} />;
 };
 
 const RADIAN = Math.PI / 180;
-const renderLabel = (total: number) => (opts) => {
-  const { value, name, cx, cy, midAngle, innerRadius, outerRadius } = opts;
+const renderLabel =
+  (total: number) =>
+  ({
+    value,
+    name,
+    cx,
+    cy,
+    midAngle,
+    innerRadius,
+    outerRadius,
+  }: PieSectorDataItem) => {
+    if (!value || !innerRadius || !outerRadius || !cx || !cy || !midAngle) {
+      return;
+    }
 
-  if (!value) {
-    return;
-  }
+    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+    const percentage = prettyPercentage({ value, total });
 
-  const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-  const x = cx + radius * Math.cos(-midAngle * RADIAN);
-  const y = cy + radius * Math.sin(-midAngle * RADIAN);
-  const percentage = prettyPercentage({ value, total });
+    const foreignObjectWidth = 50;
+    const foreignObjectHeight = 30;
+    const foreignObjectX = x - foreignObjectWidth / 2;
+    const foreignObjectY = y - foreignObjectHeight / 2;
 
-  const foreignObjectWidth = 50;
-  const foreignObjectHeight = 30;
-  const foreignObjectX = x - foreignObjectWidth / 2;
-  const foreignObjectY = y - foreignObjectHeight / 2;
-
-  return (
-    <>
-      <foreignObject
-        x={foreignObjectX}
-        y={foreignObjectY}
-        width={foreignObjectWidth}
-        height={foreignObjectHeight}
-      >
-        <div
-          css={css({
-            padding: 2,
-            textAlign: 'center',
-            backgroundColor: transparency(offWhite, normalOpacity).rgba,
-            borderRadius: 6,
-          })}
+    return (
+      <>
+        <foreignObject
+          x={foreignObjectX}
+          y={foreignObjectY}
+          width={foreignObjectWidth}
+          height={foreignObjectHeight}
         >
           <div
-            css={css(p10Bold, {
-              color: cssVar('textHeavy'),
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
+            css={css({
+              padding: 2,
+              textAlign: 'center',
+              backgroundColor: transparency(offWhite, normalOpacity).rgba,
+              borderRadius: 6,
             })}
           >
-            {name}
+            <div
+              css={css(p10Bold, {
+                color: cssVar('textHeavy'),
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              })}
+            >
+              {name}
+            </div>
+            <div css={css(p10Regular, { color: cssVar('textDefault') })}>
+              {percentage}
+            </div>
           </div>
-          <div css={css(p10Regular, { color: cssVar('textDefault') })}>
-            {percentage}
-          </div>
-        </div>
-      </foreignObject>
-    </>
-  );
-};
+        </foreignObject>
+      </>
+    );
+  };
 
 const renderTooltipWithData =
   (total: number, yColumnName: string) =>
@@ -97,12 +106,13 @@ const renderTooltipWithData =
 export const PieChart = ({
   table,
   xColumnName,
-  yColumnName,
+  yColumnNames,
   colorScheme,
-  arcVariant,
-  showDataLabel,
-}: ChartProps) => {
+  arcVariant = 'simple',
+  showDataLabel = false,
+}: PieChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
+  const yColumnName = useMemo(() => yColumnNames[0], [yColumnNames]);
   const scheme = colorSchemes[colorScheme];
   const total = useMemo(() => {
     return table.reduce((acc, item) => acc + item[yColumnName], 0);

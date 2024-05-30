@@ -1,25 +1,20 @@
-import {
+import type {
+  BasePlotProps,
   ChartColorSchemeKeys,
   PlotArcVariant,
-  PlotBarVariant,
-  PlotLineVariant,
-  PlotOrientation,
 } from '@decipad/editor-types';
 
-export interface ChartProps {
+export interface ChartProps extends BasePlotProps {
   readonly table: any[];
-  readonly xColumnName: string;
-  readonly yColumnName: string;
-  readonly labelColumnName?: string;
-  readonly sizeColumnName?: string;
-  readonly colorScheme: ChartColorSchemeKeys;
-  readonly orientation?: PlotOrientation;
-  readonly barVariant?: PlotBarVariant;
-  readonly lineVariant?: PlotLineVariant;
-  readonly arcVariant?: PlotArcVariant;
   readonly stackOffset?: 'expand' | 'none' | 'wiggle' | 'silhouette';
-  readonly otherColumnNames?: string[];
-  readonly startFromZero?: boolean;
-  readonly grid?: boolean;
+  readonly colorScheme: ChartColorSchemeKeys; // required
+}
+
+export interface PieChartProps
+  extends Pick<
+    ChartProps,
+    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
+  > {
+  readonly arcVariant?: PlotArcVariant;
   readonly showDataLabel?: boolean;
 }

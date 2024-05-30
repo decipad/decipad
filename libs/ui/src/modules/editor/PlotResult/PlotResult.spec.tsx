@@ -4,7 +4,6 @@ import type { ComponentProps } from 'react';
 import { PlotResult } from './PlotResult';
 
 const props: ComponentProps<typeof PlotResult> = {
-  repeatedColumns: [],
   data: {
     table: [
       { aa: 'label 1', bb: 2 },

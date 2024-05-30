@@ -10,13 +10,6 @@ export interface StatsGraphProps {
   computerExpressionResultStatSamples: ComputerExpressionResultStat[];
 }
 
-const computerRequestStatColumns: Array<keyof ComputerStat> = [
-  'inferStatementCount',
-  'inferExpressionCount',
-  'evaluateCount',
-  'evaluateStatementCount',
-];
-
 export const ComputerStats: FC<StatsGraphProps> = ({
   computerRequestStatSamples,
   computerExpressionResultStatSamples,
@@ -38,21 +31,12 @@ export const ComputerStats: FC<StatsGraphProps> = ({
   return (
     <div>
       <h3>Request to results:</h3>
-      <PlotResult
-        repeatedColumns={computerRequestStatColumns}
-        data={{ table: [computerRequestData] }}
-      />
-      <PlotResult
-        repeatedColumns={computerRequestStatColumns}
-        data={{ table: [computerRequestData] }}
-      />
+      <PlotResult data={{ table: [computerRequestData] }} />
+      <PlotResult data={{ table: [computerRequestData] }} />
 
       <h3>Expression results:</h3>
 
-      <PlotResult
-        repeatedColumns={['expressionResultElapsedTimeMs']}
-        data={{ table: [computerExpressionResultData] }}
-      />
+      <PlotResult data={{ table: [computerExpressionResultData] }} />
     </div>
   );
 };

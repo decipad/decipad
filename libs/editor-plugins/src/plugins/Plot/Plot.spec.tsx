@@ -1,5 +1,5 @@
 import type { PlotElement } from '@decipad/editor-types';
-import { ELEMENT_PLOT } from '@decipad/editor-types';
+import { ELEMENT_PLOT, PlotDefaultColorScheme } from '@decipad/editor-types';
 import { N } from '@decipad/number';
 import {
   AnnotationsProvider,
@@ -69,8 +69,6 @@ const PlotWithProviders = ({
     sourceVarName: '',
     markType: 'bar',
     xColumnName: '',
-    yColumnName: '',
-    y2ColumnName: '',
     sizeColumnName: '',
     orientation: 'horizontal',
     barVariant: 'grouped',
@@ -79,8 +77,8 @@ const PlotWithProviders = ({
     grid: true,
     startFromZero: true,
     showDataLabel: false,
-    otherColumnNames: [],
-    colorScheme: 'monochrome_blue',
+    yColumnNames: [],
+    colorScheme: PlotDefaultColorScheme,
     children: [
       {
         text: '',

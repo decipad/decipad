@@ -7,6 +7,7 @@ import {
   PieChart,
   ScatterChart,
 } from './Charts';
+import { NoDataChart } from './Charts/NoDataChart';
 import { PlotResultProps } from './PlotResult.types';
 
 export const PlotResult = ({
@@ -14,20 +15,24 @@ export const PlotResult = ({
   markType,
   sizeColumnName,
   xColumnName,
-  yColumnName,
   labelColumnName,
   orientation,
   grid,
   startFromZero,
-  otherColumnNames,
+  yColumnNames,
   barVariant,
   lineVariant,
   arcVariant,
   showDataLabel,
   colorScheme = PlotDefaultColorScheme,
 }: PlotResultProps): ReturnType<FC> => {
-  if (!xColumnName || !yColumnName) {
-    throw new Error('On us');
+  if (
+    !xColumnName ||
+    !Array.isArray(yColumnNames) ||
+    yColumnNames.length === 0 ||
+    !data
+  ) {
+    return <NoDataChart />;
   }
 
   let chart = <></>;
@@ -37,10 +42,10 @@ export const PlotResult = ({
         <PieChart
           table={data.table}
           xColumnName={xColumnName}
-          yColumnName={yColumnName}
+          yColumnNames={yColumnNames}
           colorScheme={colorScheme}
-          arcVariant={arcVariant}
-          showDataLabel={showDataLabel}
+          arcVariant={arcVariant || 'simple'}
+          showDataLabel={showDataLabel || false}
         />
       );
       break;
@@ -50,9 +55,8 @@ export const PlotResult = ({
           <AreaChart
             table={data.table}
             xColumnName={xColumnName}
-            yColumnName={yColumnName}
             orientation={orientation}
-            otherColumnNames={otherColumnNames}
+            yColumnNames={yColumnNames}
             colorScheme={colorScheme}
             grid={grid}
             startFromZero={startFromZero}
@@ -64,9 +68,8 @@ export const PlotResult = ({
           <AreaChart
             table={data.table}
             xColumnName={xColumnName}
-            yColumnName={yColumnName}
+            yColumnNames={yColumnNames}
             orientation={orientation}
-            otherColumnNames={otherColumnNames}
             colorScheme={colorScheme}
             grid={grid}
             startFromZero={startFromZero}
@@ -79,9 +82,8 @@ export const PlotResult = ({
           <LineChart
             table={data.table}
             xColumnName={xColumnName}
-            yColumnName={yColumnName}
+            yColumnNames={yColumnNames}
             orientation={orientation}
-            otherColumnNames={otherColumnNames}
             colorScheme={colorScheme}
             grid={grid}
             startFromZero={startFromZero}
@@ -96,7 +98,7 @@ export const PlotResult = ({
         <ScatterChart
           table={data.table}
           xColumnName={xColumnName}
-          yColumnName={yColumnName}
+          yColumnNames={yColumnNames}
           orientation={orientation}
           colorScheme={colorScheme}
           grid={grid}
@@ -111,9 +113,8 @@ export const PlotResult = ({
         <AreaChart
           table={data.table}
           xColumnName={xColumnName}
-          yColumnName={yColumnName}
+          yColumnNames={yColumnNames}
           orientation={orientation}
-          otherColumnNames={otherColumnNames}
           colorScheme={colorScheme}
           grid={grid}
           startFromZero={startFromZero}
@@ -126,9 +127,8 @@ export const PlotResult = ({
         <BarChart
           table={data.table}
           xColumnName={xColumnName}
-          yColumnName={yColumnName}
+          yColumnNames={yColumnNames}
           orientation={orientation}
-          otherColumnNames={otherColumnNames}
           colorScheme={colorScheme}
           grid={grid}
           startFromZero={startFromZero}

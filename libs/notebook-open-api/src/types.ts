@@ -1,10 +1,4 @@
-import type {
-  AnyElement,
-  PlotBarVariant,
-  PlotLineVariant,
-  PlotArcVariant,
-  PlotOrientation,
-} from '@decipad/editor-types';
+import type { AnyElement, PlotParams } from '@decipad/editor-types';
 
 export interface NotebookError {
   elementId: string;
@@ -21,30 +15,6 @@ export interface CreateResult {
   createdElementType: string;
   createdElementName: string;
   createdSubElements?: Array<CreateResult>;
-}
-
-export interface PlotParams {
-  plotType:
-    | 'bar'
-    | 'circle'
-    | 'square'
-    | 'tick'
-    | 'line'
-    | 'area'
-    | 'point'
-    | 'arc';
-  xColumnName: string;
-  yColumnName: string;
-  labelColumnName: string;
-  sizeColumnName: string;
-  y2ColumnName: string;
-  orientation: PlotOrientation;
-  barVariant: PlotBarVariant;
-  lineVariant: PlotLineVariant;
-  arcVariant: PlotArcVariant;
-  otherColumnNames: string[];
-  grid: boolean;
-  startFromZero: boolean;
 }
 
 export type AllNotebookElementsDescriptionResult = Array<{

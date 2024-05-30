@@ -36,7 +36,6 @@ const result: ComponentProps<typeof PlotBlock>['result'] = {
       { aa: 'label 4', bb: 17 },
     ],
   },
-  repeatedColumns: [],
 };
 
 const setter = (prop: string) => (value: string) => {
