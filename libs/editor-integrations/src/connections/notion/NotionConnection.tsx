@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import type { ConnectionProps } from '../types';
 import { Styles } from './styles';
 import { NotionPrivateDatabases } from './DatabaseSelector';
-import { OAuthConnections } from '../shared';
+import { Loading, OAuthConnections } from '../shared';
 
 export const NotionConnection: FC<ConnectionProps> = (props) => {
   return (
@@ -16,6 +16,7 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
             provider="notion"
           />
           <NotionPrivateDatabases {...props} />
+          <Loading />
         </Suspense>
       </Styles.Wrapper>
     </Styles.OuterWrapper>
