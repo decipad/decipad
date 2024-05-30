@@ -93,7 +93,7 @@ export class BlockProcessor {
 
     let wholeProgram = await editorToProgram(
       this.rootEditor,
-      this.DirtyBlocksSet.values(),
+      this.DirtyBlocksSet.values() as Iterable<AnyElement>,
       this.Computer
     );
 
@@ -101,7 +101,7 @@ export class BlockProcessor {
 
     wholeProgram = await editorToProgram(
       this.rootEditor,
-      this.DirtyBlocksSet.values(),
+      this.DirtyBlocksSet.values() as Iterable<AnyElement>,
       this.Computer
     );
 
