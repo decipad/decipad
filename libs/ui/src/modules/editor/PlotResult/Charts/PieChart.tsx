@@ -46,7 +46,14 @@ const renderLabel =
     innerRadius,
     outerRadius,
   }: PieSectorDataItem) => {
-    if (!value || !innerRadius || !outerRadius || !cx || !cy || !midAngle) {
+    if (
+      !value ||
+      innerRadius === undefined ||
+      outerRadius === undefined ||
+      cx === undefined ||
+      cy === undefined ||
+      midAngle === undefined
+    ) {
       return;
     }
 
