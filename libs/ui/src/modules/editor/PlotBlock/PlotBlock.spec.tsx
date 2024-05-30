@@ -57,6 +57,7 @@ const plotParams: (
     'exprRef_sTyUI7bAdmn0_OyxJz_Oj',
     'exprRef_sTyUI7bAdmn0_OyxJz_Og',
   ],
+  columnTypeOptions: [{ kind: 'table' } as any, { kind: 'table' }],
   sourceVarNameOptions: [
     'source var name option 1',
     'source var name option 2',

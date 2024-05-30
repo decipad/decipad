@@ -17,6 +17,7 @@ import {
 import {
   CustomToolTripProps,
   CustomToolTripPropsWithPayload,
+  CustomTooltipWithTotal,
   RechartPayloadProps,
   ScatterTooltipProps,
   TooltipAtomProps,
@@ -90,7 +91,7 @@ const ScatterTooltip: FC<ScatterTooltipProps> = ({ customColor, payload }) => {
   );
 };
 
-const PieTooltip: FC<CustomToolTripPropsWithPayload> = ({ total, payload }) => {
+const PieTooltip: FC<CustomTooltipWithTotal> = ({ total, payload }) => {
   return (
     <>
       {payload.map((entry, index) => {
@@ -158,7 +159,7 @@ const ScatterLabel: FC<ScatterTooltipProps> = ({
   labelColumnName,
 }) => {
   if (!labelColumnName) {
-    return;
+    return null;
   }
   const cuteLabel = payload[0]?.payload?.[labelColumnName];
   return cuteLabel && <TooltipLabel label={cuteLabel} />;
@@ -184,12 +185,12 @@ export const CustomTooltip = (props: Partial<CustomToolTripProps>) => {
         </>
       ) : type === 'Pie' ? (
         <>
-          <PieTooltip type="Pie" {...props} />
+          <PieTooltip type="Pie" payload={payload} total={props.total} />
           {label && <TooltipLabel label={label} />}
         </>
       ) : (
         <>
-          <DefaultTooltip type={'Default'} payload={payload} />
+          <DefaultTooltip type="Default" payload={payload} />
           {label && <TooltipLabel label={label} />}
         </>
       )}

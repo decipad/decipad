@@ -11,6 +11,7 @@ import {
   YAxis,
 } from 'recharts';
 import { CustomTooltip } from '../Components';
+import { RadiusProps } from '../Components/types';
 import {
   chartHeight,
   defaultChartMargins,
@@ -23,8 +24,8 @@ import { chartAxisFontStyles } from './styles';
 import { BarChartProps } from './types';
 
 const radiusSize = 4;
-const roundedEndsHorizontal = [radiusSize, radiusSize, 0, 0];
-const roundedEndsVertical = [0, radiusSize, radiusSize, 0];
+const roundedEndsHorizontal = [radiusSize, radiusSize, 0, 0] as RadiusProps;
+const roundedEndsVertical = [0, radiusSize, radiusSize, 0] as RadiusProps;
 
 export const BarChart = ({
   table,
@@ -42,6 +43,18 @@ export const BarChart = ({
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
+  const radiusFor = (
+    isLastIteration: boolean
+  ): [number, number, number, number] =>
+    barVariant === 'grouped'
+      ? orientation === 'horizontal'
+        ? roundedEndsHorizontal
+        : roundedEndsVertical
+      : isLastIteration && barVariant === 'stacked'
+      ? orientation === 'horizontal'
+        ? roundedEndsHorizontal
+        : roundedEndsVertical
+      : [0, 0, 0, 0];
   return (
     <ResponsiveContainer width={'100%'} height={chartHeight}>
       <ReBarChart
@@ -72,17 +85,7 @@ export const BarChart = ({
               legendType="circle"
               dataKey={columnName}
               fill={currentColor}
-              radius={
-                barVariant === 'grouped'
-                  ? orientation === 'horizontal'
-                    ? roundedEndsHorizontal
-                    : roundedEndsVertical
-                  : isLastIteration && barVariant === 'stacked'
-                  ? orientation === 'horizontal'
-                    ? roundedEndsHorizontal
-                    : roundedEndsVertical
-                  : [0, 0, 0, 0]
-              }
+              radius={radiusFor(isLastIteration)}
               stackId={stackId}
             />
           );

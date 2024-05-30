@@ -6,8 +6,6 @@ export interface StatsGraphProps {
   stats: DataViewStat[];
 }
 
-const columns: Array<keyof DataViewStat> = ['computeLayoutElapsedTimeMs'];
-
 export const DataViewStats: FC<StatsGraphProps> = ({ stats }) => {
   const data = useMemo(
     () => ({
@@ -17,7 +15,7 @@ export const DataViewStats: FC<StatsGraphProps> = ({ stats }) => {
   );
   return (
     <div>
-      <PlotResult repeatedColumns={columns} data={{ table: [data] }} />
+      <PlotResult data={{ table: [data] }} />
     </div>
   );
 };

@@ -36,9 +36,14 @@ export type CustomToolTripPropsWithPayload = CustomToolTripProps & {
   readonly payload: NonNullable<RechartPayloadProps>;
 };
 
+export type CustomTooltipWithTotal = CustomToolTripPropsWithPayload & {
+  total: number;
+};
 export type TooltipAtomProps = {
   readonly iconStyle: SerializedStyles;
   readonly name: string | number;
   readonly value: number | string;
   readonly context?: React.ReactNode;
 };
+
+export type RadiusProps = [number, number, number, number];
