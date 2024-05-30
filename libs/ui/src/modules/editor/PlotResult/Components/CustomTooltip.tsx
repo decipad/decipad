@@ -70,7 +70,7 @@ const ScatterTooltip: FC<ScatterTooltipProps> = ({ customColor, payload }) => {
   return (
     <>
       {filteredPayload.map((entry, index) => {
-        const iconStyle = circleStyle(
+        const iconStyle = quarterCircleStyle(
           customColor || cssVar('stateOkBackground')
         );
         if (
@@ -126,7 +126,7 @@ const DefaultTooltip: FC<CustomToolTripPropsWithPayload> = ({ payload }) => {
   return (
     <>
       {filteredPayload.map((entry, index) => {
-        const iconStyle = circleStyle(entry.color ?? '#CCC');
+        const iconStyle = quarterCircleStyle(entry.color ?? '#CCC');
         if (
           entry.name &&
           (typeof entry.value === 'string' || typeof entry.value === 'number')

@@ -108,7 +108,21 @@ export const LineChart = ({
             <XAxis
               style={chartAxisFontStyles}
               type={'category'}
+              allowDuplicatedCategory={false}
               dataKey={xColumnName}
+            />
+            <YAxis
+              style={chartAxisFontStyles}
+              axisLine={false}
+              tickLine={false}
+              mirror={true}
+              type={'number'}
+              tickFormatter={formatNumbersForCharts}
+              domain={
+                startFromZero
+                  ? [0, 'auto']
+                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
+              }
             />
             <YAxis
               style={chartAxisFontStyles}
@@ -136,6 +150,7 @@ export const LineChart = ({
             <YAxis
               style={chartAxisFontStyles}
               type={'category'}
+              allowDuplicatedCategory={false}
               dataKey={xColumnName}
             />
           </>

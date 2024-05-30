@@ -348,7 +348,12 @@ export const PlotParams = ({
                   <MenuItem
                     key={mark}
                     selected={markType === mark}
-                    onSelect={() => setMarkType(mark)}
+                    onSelect={() => {
+                      if (mark === 'arc') {
+                        setYColumnNames([yColumnNames[0]]);
+                      }
+                      setMarkType(mark);
+                    }}
                     icon={markTypeIcons[mark]}
                     data-testid={`chart__settings__chart-type__${mark}`}
                   >
