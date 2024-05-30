@@ -67,6 +67,7 @@ import {
   getGoodBlocks,
   getIdentifierString,
   isTableResult,
+  isEmptyDelta,
 } from '../utils';
 import { isColumn } from '../utils/isColumn';
 import { isTable } from '../utils/isTable';
@@ -154,14 +155,7 @@ export class Computer {
   }
 
   public async pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
-    if (req.program == null) {
-      return Promise.resolve();
-    }
-
-    if (
-      (req.program.remove == null || req.program.remove.length === 0) &&
-      (req.program.upsert == null || req.program.upsert.length === 0)
-    ) {
+    if (isEmptyDelta(req)) {
       return Promise.resolve();
     }
 
