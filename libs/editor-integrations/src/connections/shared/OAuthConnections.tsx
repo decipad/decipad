@@ -1,9 +1,12 @@
 import { FC } from 'react';
-import { ConnectionProps } from '../types';
-import { useCreateExternalDataSourceMutation } from '@decipad/graphql-client';
+import {
+  ExternalProvider,
+  useCreateExternalDataSourceMutation,
+} from '@decipad/graphql-client';
 import { nanoid } from 'nanoid';
 import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 import { OptionsList } from '@decipad/ui';
+import { ConnectionProps } from '../types';
 import { getExternalDataAuthUrl } from '../../utils';
 import { useWorkspaceConnections } from '../../hooks';
 
@@ -11,12 +14,10 @@ function onAuth(externalDataId: string) {
   window.location.replace(getExternalDataAuthUrl(externalDataId));
 }
 
-export const Connections: FC<ConnectionProps> = ({
-  workspaceId,
-  externalData,
-  setExternalData,
-}) => {
-  const conn = useWorkspaceConnections(workspaceId, 'gsheets');
+export const OAuthConnections: FC<
+  ConnectionProps & { provider: ExternalProvider; label: string }
+> = ({ workspaceId, provider, label, externalData, setExternalData }) => {
+  const conn = useWorkspaceConnections(workspaceId, provider);
 
   const [, createDataSource] = useCreateExternalDataSourceMutation();
 
@@ -24,7 +25,8 @@ export const Connections: FC<ConnectionProps> = ({
     const res = await createDataSource({
       dataSource: {
         externalId: nanoid(),
-        provider: 'gsheets',
+
+        provider,
         workspaceId,
 
         name: TEMP_CONNECTION_NAME,
@@ -43,7 +45,7 @@ export const Connections: FC<ConnectionProps> = ({
   return (
     <OptionsList
       name={externalData?.name}
-      label="Select Google Connection"
+      label={label}
       selections={conn}
       extraOption={{
         callback: onConnectIntegration,

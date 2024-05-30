@@ -1,12 +1,16 @@
 import { FC } from 'react';
 import { ConnectionProps } from '../types';
 import { UIGoogleSheetConnection } from '@decipad/ui';
-import { Connections } from './Connections';
 import { SheetSelector } from './Subsheets';
+import { OAuthConnections } from '../shared';
 
 export const GoogleSheetConnection: FC<ConnectionProps> = (props) => (
   <UIGoogleSheetConnection>
-    <Connections {...props} />
+    <OAuthConnections
+      {...props}
+      label="Select GSheet Connection"
+      provider="gsheets"
+    />
     <SheetSelector {...props} />
   </UIGoogleSheetConnection>
 );
