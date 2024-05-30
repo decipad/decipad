@@ -154,6 +154,17 @@ export class Computer {
   }
 
   public async pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
+    if (req.program == null) {
+      return Promise.resolve();
+    }
+
+    if (
+      (req.program.remove == null || req.program.remove.length === 0) &&
+      (req.program.upsert == null || req.program.upsert.length === 0)
+    ) {
+      return Promise.resolve();
+    }
+
     return new Promise<void>((resolve) => {
       if (req.external?.upsert) {
         // TODO: we need to update the external data map, for now...
