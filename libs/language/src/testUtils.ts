@@ -11,16 +11,15 @@ import {
 } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import {
-  type AST,
-  type Result,
-  type SerializedType,
   Type,
   Unit,
   Value,
   materializeOneResult,
   serializeType,
   buildType as t,
+  isErrorType,
 } from '@decipad/language-types';
+import type { AST, Result, SerializedType } from '@decipad/language-interfaces';
 import type { TScopedRealm } from '.';
 import { ScopedRealm, makeInferContext, parseBlockOrThrow } from '.';
 import { inferBlock, inferProgram } from './infer';
@@ -40,7 +39,7 @@ export const runAST = async (
 
   const inferResult = await inferBlock(block, realm);
 
-  const erroredType = inferResult.errorCause != null ? inferResult : null;
+  const erroredType = isErrorType(inferResult) ? inferResult : null;
   expect(erroredType).toEqual(null);
 
   const [value] = await run([block], [0], new ScopedRealm(undefined, ctx));

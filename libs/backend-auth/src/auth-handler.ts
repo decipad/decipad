@@ -129,20 +129,39 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
         email: message.user.email,
         fullName: message.user.name,
       });
+      // eslint-disable-next-line no-console
+      console.log('Sign in', { message, event });
+      const data = await tables();
+      const user = await data.users.get({ id: message.user.id });
+      if (message.isNewUser || user?.previous_login == null) {
+        // first time logging in
+        await track(event, {
+          event: 'Signed Up',
+          userId: message.user.id,
+          properties: {
+            user_email: message.user.email,
+            signup_source:
+              event.queryStringParameters?.source ?? 'Sign up form',
+            analytics_source: 'backend',
+          },
+        });
+      }
       await track(event, {
-        event: 'sign in',
+        event: 'Signed In',
         userId: message.user.id,
         properties: {
-          isNewUser: message.isNewUser,
+          new_account: message.isNewUser,
+          analytics_source: 'backend',
         },
       });
     },
 
     signOut: async (message) => {
       await track(event, {
-        event: 'sign out',
+        event: 'Signed Out',
         properties: {
           email: message.session?.user?.email,
+          analytics_source: 'backend',
         },
       });
     },

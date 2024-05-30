@@ -26,7 +26,7 @@ import {
   useSetCssVarWidth,
 } from '@decipad/ui';
 import type { FC } from 'react';
-import { Suspense, useState, useEffect, useMemo } from 'react';
+import { Suspense, useState, useEffect, useCallback } from 'react';
 import { Subject } from 'rxjs';
 import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
@@ -34,6 +34,7 @@ import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
 import { useScenarioNavigate } from './hooks/useScenarioNavigate';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
+import { useInitializeResourceUsage } from '../../hooks';
 
 /**
  * Entire Application Wrapper.
@@ -61,6 +62,8 @@ export const Notebook: FC = () => {
     variables: { id: notebookId },
   });
 
+  useInitializeResourceUsage(notebookMetadaData?.getPadById?.workspace);
+
   useEffect(() => {
     setWorkspacePlan(notebookMetadaData?.getPadById?.workspace?.plan || 'free');
   }, [
@@ -82,11 +85,23 @@ export const Notebook: FC = () => {
     docsync,
   };
 
-  const canDeleteComments = useMemo(() => {
-    return notebookMetadaData?.getPadById?.myPermissionType === 'ADMIN';
-  }, [notebookMetadaData?.getPadById?.myPermissionType]);
-
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
+
+  const { setSidebar, sidebar } = useNotebookMetaData((state) => ({
+    setSidebar: state.setSidebar,
+    sidebar: state.sidebarComponent,
+  }));
+
+  const handleExpandedBlockId = useCallback(
+    (blockId: string | null) => {
+      if (sidebar !== 'annotations') {
+        setSidebar('annotations');
+      }
+      setExpandedBlockId(blockId);
+    },
+    [setExpandedBlockId, setSidebar, sidebar]
+  );
+
   const [annotations, setAnnotations] = useState<AnnotationArray | undefined>(
     undefined
   );
@@ -109,8 +124,9 @@ export const Notebook: FC = () => {
                 articleRef,
                 scenarioId: scenarioId || null,
                 expandedBlockId,
-                setExpandedBlockId,
-                canDeleteComments,
+                handleExpandedBlockId,
+                permission:
+                  notebookMetadaData?.getPadById?.myPermissionType ?? null,
               }}
             >
               <NotebookPage
@@ -147,6 +163,7 @@ export const Notebook: FC = () => {
                 }
                 isEmbed={isEmbed}
                 isReadOnly={docsync?.isReadOnly}
+                permission={notebookMetadaData?.getPadById?.myPermissionType}
               />
               <Suspense>
                 {isBuyCreditsModalOpen && (

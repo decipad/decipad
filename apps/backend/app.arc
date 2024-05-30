@@ -58,6 +58,9 @@ any /api/ai/complete-column
 post /api/ai/feedback
 post /api/ai/names/:padid
 
+# Feature Feedback
+post /api/feature/feedback
+
 # Image endpoints
 any /api/image/generate
 any /api/image/gif
@@ -79,9 +82,6 @@ spa true
 @tables
 workspacesubscriptions
   id *String # Stripe's subscription id
-
-workspacexecutedqueries
-  id *String
 
 users
   id *String
@@ -234,13 +234,7 @@ fileattachments
 
 externaldatasources
   id *String
-  encrypt true
-
-externaldatasourcedatalinks
-  id *String
-  name String
-  resource_uri String
-  url String
+  expires_at TTL
   encrypt true
 
 externaldatasourcekeys
@@ -330,12 +324,13 @@ workspacesubscriptions
   workspace_id *String
   name byWorkspace
 
-workspacexecutedqueries
-  id *String
-
 users
   secret *String
   name bySecret
+
+users
+  email *String
+  name byEmail
 
 anonusers
   secret *String
@@ -474,16 +469,7 @@ externaldatasources
   workspace_id *String
   name byWorkspace
 
-externaldatasources
-  externalId *String
-  workspace_id **String
-  name byExternalId
-
 externaldatasourcekeys
-  resource_uri *String
-  name byResource
-
-externaldatasourcedatalinks
   resource_uri *String
   name byResource
 

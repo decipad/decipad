@@ -1,6 +1,5 @@
 import { getDefined } from '@decipad/utils';
-// eslint-disable-next-line no-restricted-imports
-import type { AST } from '@decipad/language-types';
+import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value, InferError } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
@@ -43,7 +42,8 @@ export async function simpleExpressionEvaluate(
         funcName,
         args,
         argTypes,
-        returnType
+        returnType,
+        funcArgs
       );
       if (!(res instanceof Value.NumberValue)) {
         throw InferError.complexExpressionExponent();

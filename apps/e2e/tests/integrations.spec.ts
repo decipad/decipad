@@ -7,6 +7,7 @@ import {
   snapshot,
 } from '../utils/src';
 import { ControlPlus } from '../utils/page/Editor';
+import os from 'node:os';
 
 const executeCode = (page: Page, sourcecode: string, x: number) =>
   test.step(`Executing ${x}`, async () => {
@@ -92,6 +93,8 @@ test('Make sure our js code templates work', async ({ randomFreeUser }) => {
   await notebook.waitForEditorToLoad();
   await notebook.focusOnBody();
 
+  await randomFreeUser.notebook.closeSidebar();
+
   await test.step('Checks all the files', async () => {
     const allSources = codePlaceholders;
 
@@ -123,6 +126,7 @@ test('More JS codeblock checks', async ({ randomFreeUser }) => {
   await randomFreeUser.aiAssistant.closePannel();
   await notebook.waitForEditorToLoad();
   await notebook.focusOnBody();
+  await randomFreeUser.notebook.closeSidebar();
 
   let generatedVarName: string;
 
@@ -176,8 +180,11 @@ return this.${generatedVarName};`;
     await expect(page.getByTestId('number-result:100')).toBeVisible();
 
     await page.getByRole('textbox').click();
-    await page.keyboard.press('Control+a', { delay: Timeouts.typing });
-    await page.keyboard.press('Backspace');
+    await page.keyboard.press(
+      os.platform() === 'darwin' ? 'Meta+a' : 'Control+a',
+      { delay: Timeouts.typing }
+    );
+    await page.keyboard.press('Backspace', { delay: Timeouts.typing });
     await page.keyboard.type('MyCode', { delay: Timeouts.typing });
 
     await page.getByTestId('integration-modal-continue').click();
@@ -201,6 +208,7 @@ test('screenshots the import menu', async ({ randomFreeUser }) => {
   await randomFreeUser.aiAssistant.closePannel();
   await notebook.waitForEditorToLoad();
   await notebook.focusOnBody();
+  await randomFreeUser.notebook.closeSidebar();
 
   await page.getByTestId('paragraph-content').last().click();
   await page.keyboard.type('hello world');
@@ -226,8 +234,11 @@ test('Checks the ability to change the unit of a response', async ({
 
   await workspace.createNewNotebook();
   await randomFreeUser.aiAssistant.closePannel();
+
   await notebook.waitForEditorToLoad();
   await notebook.focusOnBody();
+
+  await randomFreeUser.notebook.closeSidebar();
 
   await notebook.addBlockSlashCommand('open-integration');
   await await page.getByTestId('select-integration:Code').click();
@@ -411,7 +422,7 @@ test('Checks copy link to block integrations', async ({ testUser }) => {
   await test.step('checks can add reference to formula in another notebook', async () => {
     await page.getByTestId('go-to-workspace').click();
     await workspace.createNewNotebook();
-    await testUser.aiAssistant.closePannel();
+    await testUser.notebook.closeSidebar();
     await notebook.waitForEditorToLoad();
     IntegrationNotebookURL = page.url();
     await notebook.selectLastParagraph();
@@ -424,6 +435,8 @@ test('Checks copy link to block integrations', async ({ testUser }) => {
     }).toPass({
       timeout: 1000,
     });
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.liveBlockDelay);
     await page
       .getByTestId('integration-block')
       .filter({ hasText: /Variable/ })
@@ -449,7 +462,7 @@ test('Checks copy link to block integrations', async ({ testUser }) => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay);
     await page.goto(IntegrationNotebookURL);
-    await testUser.aiAssistant.closePannel();
+    await testUser.notebook.closeSidebar();
     await notebook.waitForEditorToLoad();
 
     await notebook.focusOnBody();
@@ -470,7 +483,7 @@ test('Checks copy link to block integrations', async ({ testUser }) => {
 
   await test.step('checks connection doesnt have retry error after notebook refresh', async () => {
     await page.reload();
-    await testUser.aiAssistant.closePannel();
+    await testUser.notebook.closeSidebar();
     await notebook.waitForEditorToLoad();
     await expect(async () => {
       await expect(

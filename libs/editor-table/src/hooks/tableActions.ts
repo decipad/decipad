@@ -25,6 +25,7 @@ import {
   withPath,
 } from '@decipad/editor-utils';
 import {
+  useResourceUsage,
   useComputer,
   useCurrentWorkspaceStore,
   useEditorTableContext,
@@ -40,18 +41,18 @@ import {
   setNodes,
   withoutNormalizing,
 } from '@udecode/plate-common';
-import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
 import { nanoid } from 'nanoid';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useContext } from 'react';
 import { type Path } from 'slate';
 import * as Sentry from '@sentry/react';
 import { exportCsv } from '@decipad/export';
-import type { Result } from '@decipad/computer';
+import type { Result } from '@decipad/remote-computer';
 import { materializeResult } from '@decipad/computer';
 import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
 import { getColumnName, setCellText } from '../utils';
 import { changeColumnType } from '../utils/changeColumnType';
+import { ClientEventsContext } from '@decipad/client-events';
 
 export interface TableActions {
   onChangeColumnName: (columnIndex: number, newColumnName: string) => void;
@@ -195,6 +196,8 @@ export const useTableActions = (
   editor: MyEditor,
   element: TableElement | null | undefined
 ): TableActions => {
+  const clientEvent = useContext(ClientEventsContext);
+
   const onChangeColumnName = useCallback(
     (columnIndex: number, newColumnName: string) => {
       withPath(editor, element, (path) => {
@@ -422,14 +425,8 @@ export const useTableActions = (
 
   const [rd, fetchRd] = useRdFetch('complete-column');
   const toast = useToast();
-  const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
-  const [, updateQueryExecCount] = useIncrementQueryCountMutation();
-
-  const updateQueryExecutionCount = useCallback(async () => {
-    return updateQueryExecCount({
-      id: workspaceInfo.id || '',
-    });
-  }, [workspaceInfo.id, updateQueryExecCount]);
+  const { workspaceInfo } = useCurrentWorkspaceStore();
+  const { ai } = useResourceUsage();
 
   const { setTableFrozen } = useEditorTableContext();
   // populate column
@@ -446,7 +443,7 @@ export const useTableActions = (
         }
         case 'success': {
           setTableFrozen(false);
-          const suggestions = rd.result;
+          const suggestions = rd.result.content;
 
           const isValid =
             Array.isArray(suggestions) &&
@@ -472,6 +469,9 @@ export const useTableActions = (
               setCellText(editor, columnCellPath, suggestion.suggestion);
             }
           });
+          if (rd.result.usage != null) {
+            ai.updateUsage({ usage: rd.result.usage });
+          }
           return;
         }
         default: {
@@ -488,7 +488,7 @@ export const useTableActions = (
         extra: { data: rd },
       });
     }
-  }, [rd, setTableFrozen, editor, path, toast]);
+  }, [rd, setTableFrozen, editor, path, toast, ai]);
 
   const onPopulateColumn = useCallback(
     async (columnHeaderId: string) => {
@@ -528,32 +528,16 @@ export const useTableActions = (
       const rearranged = unpopulated;
 
       const body = {
+        workspaceId: workspaceInfo.id ?? '',
         columnName,
         headerArray,
         columnIndex,
         table: rearranged,
       };
 
-      const result = await updateQueryExecutionCount();
-      const newExecutedQueryData = result.data?.incrementQueryCount;
-      if (newExecutedQueryData) {
-        fetchRd(body);
-        setCurrentWorkspaceInfo({
-          ...workspaceInfo,
-          queryCount: newExecutedQueryData.queryCount,
-          quotaLimit: newExecutedQueryData.quotaLimit,
-        });
-      }
+      fetchRd(body);
     },
-    [
-      path,
-      editor,
-      updateQueryExecutionCount,
-      toast,
-      fetchRd,
-      setCurrentWorkspaceInfo,
-      workspaceInfo,
-    ]
+    [path, editor, toast, fetchRd, workspaceInfo]
   );
 
   const onMoveColumn = useCallback(
@@ -607,8 +591,17 @@ export const useTableActions = (
       }
       const csv = exportCsv(rResult as Result.Result<'materialized-table'>);
       forceDownload(`${tableName}.csv`, new Blob([csv]));
+      clientEvent({
+        segmentEvent: {
+          type: 'action',
+          action: 'Table CSV Downloaded',
+          props: {
+            analytics_source: 'frontend',
+          },
+        },
+      });
     }
-  }, [computer, element, toast]);
+  }, [clientEvent, computer, element, toast]);
 
   return {
     onChangeColumnName,

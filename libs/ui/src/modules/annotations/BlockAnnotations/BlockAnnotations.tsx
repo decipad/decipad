@@ -13,6 +13,7 @@ import * as Styled from './styles';
 import { AnimatePresence } from 'framer-motion';
 import { useActiveElement } from '@decipad/react-utils';
 import { useCallback, useEffect, useState } from 'react';
+import debounce from 'lodash.debounce';
 
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -23,27 +24,37 @@ export type Annotation = NonNullable<AnnotationArray[number]>;
 export const BlockAnnotations = ({
   blockId,
   blockRef,
-  showNewAnnotation,
-  setShowNewAnnotation,
   setBlockHighlighted,
 }: {
   blockId: string;
   blockRef: React.RefObject<HTMLElement>;
-  showNewAnnotation: boolean;
-  setShowNewAnnotation: (value: boolean) => void;
   setBlockHighlighted: (value: boolean) => void;
 }) => {
   const {
     annotations,
     articleRef,
     expandedBlockId,
-    setExpandedBlockId,
+    handleExpandedBlockId,
     scenarioId,
   } = useAnnotations();
   const notbeookId = useNotebookId();
 
+  const collapseAnnotation = useCallback(() => {
+    if (blockId === expandedBlockId) {
+      handleExpandedBlockId(null);
+    }
+  }, [handleExpandedBlockId, blockId, expandedBlockId]);
+
+  const expandAnnotation = useCallback(() => {
+    if (blockId !== expandedBlockId) {
+      handleExpandedBlockId(blockId);
+    }
+  }, [handleExpandedBlockId, blockId, expandedBlockId]);
+
   const [, deleteAnnotation] = useDeleteAnnotationMutation();
-  const containerRef = useActiveElement(() => setCollapsed(true));
+  const containerRef = useActiveElement(() => {
+    collapseAnnotation();
+  });
 
   const offset = useVerticalOffset(articleRef, blockRef);
 
@@ -56,23 +67,34 @@ export const BlockAnnotations = ({
     [deleteAnnotation]
   );
 
+  const updateScrollPosition = debounce((scrollValue: number) => {
+    setScrollY(scrollValue);
+  }, 50);
+
   useEffect(() => {
+    let requestID: number | null = null;
+
     const handleScroll = () => {
-      setScrollY(window.scrollY);
+      if (requestID !== null) {
+        cancelAnimationFrame(requestID);
+      }
+
+      requestID = requestAnimationFrame(() => {
+        updateScrollPosition(window.scrollY);
+      });
     };
 
     window.addEventListener('scroll', handleScroll);
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      if (requestID !== null) {
+        cancelAnimationFrame(requestID);
+      }
     };
-  }, []);
+  }, [updateScrollPosition]);
 
   const collapsed = expandedBlockId !== blockId;
-
-  const setCollapsed = (isCollapsed: boolean) => {
-    setExpandedBlockId(isCollapsed ? null : blockId);
-  };
 
   if (annotations === undefined) {
     return null;
@@ -82,10 +104,11 @@ export const BlockAnnotations = ({
     (annotation): annotation is Annotation => annotation?.block_id === blockId
   );
 
-  if (blockAnnotations.length === 0 && showNewAnnotation) {
+  if (blockAnnotations.length === 0 && expandedBlockId === blockId) {
     return (
       <AnimatePresence>
         <Styled.Annotation
+          layoutScroll
           initial={{
             opacity: 0,
             y: 10,
@@ -101,12 +124,12 @@ export const BlockAnnotations = ({
           collapsed={false}
           offset={offset}
           scroll={scrollY}
+          ref={containerRef}
         >
           <NewAnnotation
             isReply={true}
             blockId={blockId}
             notebookId={notbeookId}
-            closeAnnotation={() => setShowNewAnnotation(false)}
             scenarioId={scenarioId}
           />
         </Styled.Annotation>
@@ -127,8 +150,7 @@ export const BlockAnnotations = ({
   if (
     blockAnnotations.every(
       (annotation) => annotation.scenario_id !== scenarioId
-    ) &&
-    !showNewAnnotation
+    )
   ) {
     return null;
   }
@@ -147,6 +169,7 @@ export const BlockAnnotations = ({
         animate={{
           opacity: 1,
           y: 0,
+          maxHeight: `calc(100vh - ${offset}px + ${scrollY}px - 96px)`,
         }}
         exit={{
           opacity: 0,
@@ -158,7 +181,7 @@ export const BlockAnnotations = ({
         {collapsed ? (
           <CollapsedAnnotation
             collapsed={collapsed}
-            setCollapsed={setCollapsed}
+            expandAnnotation={expandAnnotation}
             annotations={blockAnnotations}
           />
         ) : (
@@ -180,7 +203,6 @@ export const BlockAnnotations = ({
               isReply={false}
               blockId={blockId}
               notebookId={notbeookId}
-              closeAnnotation={() => setShowNewAnnotation(false)}
               scenarioId={scenarioId}
             />
           </>

@@ -2,11 +2,11 @@ import type DeciNumber from '@decipad/number';
 import { N, ONE, ZERO } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import type { Type, AST } from '@decipad/language-types';
+import type { Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import {
   InferError,
-  typeIsPending,
+  isPendingType,
   buildType as t,
   Time,
   Value,
@@ -15,6 +15,7 @@ import { getIdentifierString } from '../utils';
 import { getJSDateUnitAndMultiplier, sortTimeUnits } from '../date';
 import { getOfType } from '../parser/getOfType';
 import type { TRealm } from '../scopedRealm';
+import type { AST } from '@decipad/language-interfaces';
 
 const millisecondsInDay = 24 * 60 * 60 * 1000;
 
@@ -147,7 +148,7 @@ export const inferSequence = async (
   const endType = await inferExpression(realm, endN);
 
   // pending is contagious
-  const pending = [startType, endType].find(typeIsPending);
+  const pending = [startType, endType].find(isPendingType);
   if (pending) {
     return pending;
   }

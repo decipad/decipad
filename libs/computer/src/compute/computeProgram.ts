@@ -1,6 +1,7 @@
+import type { AST, Value as ValueTypes } from '@decipad/language-interfaces';
+import { Unknown } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import type {
-  AST,
   TScopedInferContext,
   TScopedRealm,
   Type,
@@ -10,15 +11,19 @@ import {
   buildType as t,
   RuntimeError,
   Value,
-  Unknown,
   evaluateStatement,
   inferBlock,
   serializeResult,
   validateResult,
+  isErrorType,
+  isFunctionType,
 } from '@decipad/language';
 import { getDefined, zip } from '@decipad/utils';
+import type {
+  ComputerProgram,
+  IdentifiedResult,
+} from '@decipad/computer-interfaces';
 import { captureException } from '../reporting';
-import type { ComputerProgram, IdentifiedResult } from '../types';
 import { getBlockFromProgram } from '../utils';
 import type {
   CacheContents,
@@ -39,10 +44,10 @@ const internalComputeStatement = async (
   program: ComputerProgram,
   blockId: string,
   computer: Computer
-): Promise<[IdentifiedResult, Value.Value | undefined]> => {
+): Promise<[IdentifiedResult, ValueTypes.Value | undefined]> => {
   const realm = computer.computationRealm;
   const cachedResult = realm.getFromCache(blockId);
-  let value: Value.Value | undefined;
+  let value: ValueTypes.Value | undefined;
 
   const block = getBlockFromProgram(program, blockId);
   if (block && cachedResult) {
@@ -56,11 +61,10 @@ const internalComputeStatement = async (
   const statement = block.args[0];
 
   realm.interpreterRealm.statementId = getExprRef(blockId);
-  const [_valueType, usedNames] = await inferWhileRetrievingNames(
+  const [valueType, usedNames] = await inferWhileRetrievingNames(
     realm.interpreterRealm,
     block
   );
-  const valueType = _valueType;
 
   const getUsedNames = (): (readonly [string, string])[] | undefined =>
     usedNames?.map(
@@ -72,7 +76,7 @@ const internalComputeStatement = async (
 
   if (valueType.pending) {
     value = Value.UnknownValue;
-  } else if (valueType.errorCause == null || valueType.functionness) {
+  } else if (!isErrorType(valueType) || isFunctionType(valueType)) {
     realm.interpreterRealm.statementId = getExprRef(blockId);
     try {
       value = await evaluateStatement(realm.interpreterRealm, statement);
@@ -141,7 +145,7 @@ const computeStatement = async (
   program: ComputerProgram,
   blockId: string,
   computer: Computer
-): Promise<[IdentifiedResult, Value.Value | undefined]> => {
+): Promise<[IdentifiedResult, ValueTypes.Value | undefined]> => {
   const [resultWithAbstractRefs, value] = await internalComputeStatement(
     program,
     blockId,
@@ -176,6 +180,16 @@ export const resultFromError = (
   };
 };
 
+/**
+ * Seperate function because of debugging reasons
+ */
+function resultsToCacheMap(result: CacheContents): CacheContents {
+  return {
+    result: { ...result.result },
+    value: result.value,
+  };
+}
+
 export const computeProgram = async (
   program: ComputerProgram,
   computer: Computer
@@ -204,10 +218,7 @@ export const computeProgram = async (
   // copying the result triggers the getter from the identified result,
   // ... effectively freezing the type
   // We can only do this after computing the whole program.
-  resultsToCache = resultsToCache.map((result) => ({
-    result: { ...result.result },
-    value: result.value,
-  }));
+  resultsToCache = resultsToCache.map(resultsToCacheMap);
 
   for (const [block, result] of zip(program.asSequence, resultsToCache)) {
     realm.addToCache(block.id, result);

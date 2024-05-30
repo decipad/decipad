@@ -1,7 +1,7 @@
 import DeciNumber from '@decipad/number';
-import type { Result } from '.';
 import { serializeType } from '.';
 import { runCodeForVariables } from './testUtils';
+import type { Result } from '@decipad/language-interfaces';
 
 describe('tree builtin', () => {
   it('works with aggregations', async () => {
@@ -32,7 +32,6 @@ describe('tree builtin', () => {
     expect(treeResultType.kind).toBe('tree');
     expect(treeResultType.columnNames).toHaveLength(3);
     expect(treeResultType.columnTypes).toHaveLength(3);
-
     expect(treeResultValue.root).toMatchInlineSnapshot(`Symbol(unknown)`);
     expect(treeResultValue.rootAggregation).toBe(undefined);
     expect(treeResultValue.columns).toHaveLength(3);

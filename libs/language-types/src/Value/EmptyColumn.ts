@@ -1,9 +1,7 @@
 /* eslint-disable no-underscore-dangle */
-
-import type { Dimension } from '../Dimension';
-import type { MinimalTensor } from './MinimalTensor';
+import type { Result, Value, Dimension } from '@decipad/language-interfaces';
+import { Unknown } from '@decipad/language-interfaces';
 import { UnknownValue } from './Unknown';
-import type { Value } from './Value';
 import { implementColumnLike } from '../utils/implementColumnLike';
 
 /**
@@ -14,7 +12,7 @@ import { implementColumnLike } from '../utils/implementColumnLike';
  * Column.fromValues() returns this when given dimension information and zero values
  */
 export const EmptyColumn = implementColumnLike(
-  class EmptyColumn implements MinimalTensor {
+  class EmptyColumn implements Value.LowLevelMinimalTensor {
     _dimensions: Dimension[];
 
     constructor(dimensions: Dimension[]) {
@@ -29,8 +27,12 @@ export const EmptyColumn = implementColumnLike(
       throw new Error('not implemented');
     }
 
-    async lowLevelGet(): Promise<Value> {
+    async lowLevelGet(): Promise<Value.Value> {
       return UnknownValue;
+    }
+
+    async lowLowLevelGet(): Promise<Result.OneResult> {
+      return Unknown;
     }
 
     async indexToLabelIndex(): Promise<number> {

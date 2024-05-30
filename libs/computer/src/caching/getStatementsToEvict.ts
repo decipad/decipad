@@ -1,6 +1,6 @@
-// eslint-disable-next-line no-restricted-imports
-import { type ExternalDataMap, type AST } from '@decipad/language';
+import type { AST, ExternalDataMap } from '@decipad/language-interfaces';
 import { dequal } from '@decipad/utils';
+import type { ComputerProgram } from '@decipad/computer-interfaces';
 import { getDependents } from './dependents';
 import {
   findSymbolsUsed,
@@ -11,7 +11,6 @@ import {
   setIntersection,
 } from '../utils';
 import { areProgramBlocksEqual } from './areBlocksEqual';
-import type { ComputerProgram } from '../types';
 
 export const getChangedMapKeys = <T>(
   oldMap: ReadonlyMap<string, T>,
