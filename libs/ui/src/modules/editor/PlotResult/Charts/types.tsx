@@ -2,6 +2,7 @@ import type {
   BasePlotProps,
   ChartColorSchemeKeys,
   PlotArcVariant,
+  PlotOrientation,
 } from '@decipad/editor-types';
 
 export interface ChartProps extends BasePlotProps {
@@ -17,4 +18,19 @@ export interface PieChartProps
   > {
   readonly arcVariant?: PlotArcVariant;
   readonly showDataLabel?: boolean;
+}
+
+export interface AreaChartProps
+  extends Pick<
+    ChartProps,
+    | 'table'
+    | 'xColumnName'
+    | 'yColumnNames'
+    | 'colorScheme'
+    | 'stackOffset'
+    | 'lineVariant'
+  > {
+  readonly orientation?: PlotOrientation;
+  readonly grid?: boolean;
+  readonly startFromZero?: boolean;
 }

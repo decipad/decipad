@@ -19,7 +19,7 @@ import {
   tooltipLineColor,
 } from '../helpers';
 import { chartAxisFontStyles } from './styles';
-import { ChartProps } from './types';
+import { AreaChartProps } from './types';
 
 const renderLegend = (value: string) => {
   return <Legend value={value} />;
@@ -30,14 +30,13 @@ const toPercent = (decimal: number) => `${(decimal * 100).toFixed(0)}%`;
 export const AreaChart = ({
   table,
   xColumnName,
-  yColumnName,
-  otherColumnNames,
-  orientation,
+  yColumnNames,
   colorScheme,
-  grid,
-  startFromZero,
+  orientation = 'horizontal',
+  grid = true,
+  startFromZero = true,
   stackOffset = 'none',
-}: ChartProps) => {
+}: AreaChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
@@ -64,7 +63,7 @@ export const AreaChart = ({
               stopOpacity="0.9"
             ></stop>
           </linearGradient>
-          {otherColumnNames?.map((_, i) => (
+          {yColumnNames?.map((_, i) => (
             <linearGradient
               key={i}
               id={`colorGradient${i + 1}`}
@@ -102,22 +101,7 @@ export const AreaChart = ({
             strokeDasharray: '4 4',
           }}
         />
-        <Area
-          type="monotone"
-          dataKey={yColumnName}
-          stroke={colors[0].hex}
-          strokeWidth={2}
-          stackId="1"
-          activeDot={{
-            stroke: colors[0].hex,
-            fill: cssVar('backgroundMain'),
-            r: 3,
-          }}
-          fillOpacity={1}
-          fill={stackOffset === 'none' ? 'url(#colorGradient0)' : colors[0].hex}
-          legendType="circle"
-        />
-        {otherColumnNames?.map((columnName, i) => {
+        {yColumnNames?.map((columnName, i) => {
           const currentColor = colors[(i + 1) % colors.length].hex;
           return (
             <Area
@@ -185,7 +169,7 @@ export const AreaChart = ({
           </>
         )}
 
-        {otherColumnNames && otherColumnNames.length > 0 && (
+        {yColumnNames && yColumnNames.length > 0 && (
           <ReLegend
             wrapperStyle={{ left: 50 }}
             align="left"
