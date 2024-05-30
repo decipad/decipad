@@ -2,6 +2,8 @@ import { nanoid } from 'nanoid';
 import { strictEqual as expectEqual } from 'assert';
 import {
   attachmentUrl,
+  attachmentUrlWorkspace,
+  getCreateAttachmentFormWorkspace as getFormWorkspace,
   getCreateAttachmentForm as getForm,
   getSize,
 } from '@decipad/services/blobs/attachments';
@@ -16,6 +18,7 @@ import type {
   Pad,
   Resolvers,
   User,
+  Workspace,
 } from '@decipad/graphqlserver-types';
 import type { FileAttachmentRecord } from '@decipad/backendtypes';
 import Boom from '@hapi/boom';
@@ -25,6 +28,7 @@ import { getDefined } from '@decipad/utils';
 const ONE_HOUR_IN_SECONDS = 60 * 60;
 
 const notebooks = resource('notebook');
+const workspaces = resource('workspace');
 
 export interface ICreateAttachmentFormParams {
   padId: string;
@@ -74,6 +78,47 @@ const resolvers: Resolvers = {
         })),
       };
     },
+
+    async getCreateAttachmentFormWorkspace(
+      _,
+      { workspaceId, fileName: userFileName, fileType },
+      context
+    ) {
+      const { user, resources } = await workspaces.expectAuthorizedForGraphql({
+        context,
+        minimumPermissionType: 'WRITE',
+        recordId: workspaceId,
+      });
+
+      if (!user) {
+        throw new ForbiddenError('Not authenticated');
+      }
+
+      const form = await getFormWorkspace(workspaceId, userFileName, fileType);
+
+      const data = await tables();
+      const newFileAttachment = {
+        id: nanoid(),
+        user_id: user.id,
+        resource_uri: resources[0],
+        user_filename: userFileName,
+        filename: form.fileName,
+        filetype: form.fileType,
+        expires_at: timestamp() + ONE_HOUR_IN_SECONDS,
+      };
+
+      await data.futurefileattachments.create(newFileAttachment);
+
+      return {
+        url: form.url,
+        handle: newFileAttachment.id,
+        fields: Object.entries(form.fields).map(([key, value]) => ({
+          key,
+          value,
+        })),
+      };
+    },
+
     async attachFileToPad(_, { handle }, context) {
       const user = requireUser(context);
 
@@ -135,10 +180,84 @@ const resolvers: Resolvers = {
         fileName: newFileAttachment.user_filename,
         fileType: newFileAttachment.filetype,
         userId: newFileAttachment.user_id,
-        padId: parsedResource.id,
         createdAt: newFileAttachment.createdAt,
         fileSize: newFileAttachment.filesize,
         url: newFileAttachment.resource_uri,
+
+        padId: parsedResource.id,
+        resourceId: parsedResource.id,
+        resourceType: 'PAD',
+      };
+    },
+
+    async attachFileToWorkspace(_, { handle }, context) {
+      const user = requireUser(context);
+
+      const data = await tables();
+
+      const attachment = await data.futurefileattachments.get({ id: handle });
+      if (!attachment) {
+        throw new UserInputError('No such attachment was found');
+      }
+
+      if (attachment.user_id !== user.id) {
+        throw new ForbiddenError('File was not uploaded by the same user');
+      }
+
+      await workspaces.expectAuthorizedForGraphql({
+        context,
+        resourceIds: [attachment.resource_uri],
+        minimumPermissionType: 'WRITE',
+      });
+
+      const parsedResource = parseResourceUri(attachment.resource_uri);
+      expectEqual(parsedResource.type, 'pads');
+
+      const filesize = await getSize(attachment.filename);
+
+      const pad = await data.pads.get({ id: parsedResource.id });
+      const workspaceId = pad?.workspace_id;
+
+      if (workspaceId == null) {
+        throw Boom.forbidden(
+          'Pad doesnt not have a workspace, cannot attach files'
+        );
+      }
+
+      if (await resourceusage.storage.hasReachedLimit(workspaceId)) {
+        throw Boom.tooManyRequests("You've exceeded your quota limit");
+      }
+
+      const newFileAttachment = {
+        ...attachment,
+        filesize,
+      };
+
+      await data.fileattachments.create(newFileAttachment);
+      await data.futurefileattachments.delete({ id: handle });
+
+      await resourceusage.storage.updateWorkspaceAndUser({
+        workspaceId,
+        userId: context.user?.id,
+        padId: pad?.id,
+        usage: {
+          type: 'files',
+          consumption: newFileAttachment.filesize,
+        },
+      });
+
+      return {
+        id: newFileAttachment.id,
+        fileName: newFileAttachment.user_filename,
+        fileType: newFileAttachment.filetype,
+        userId: newFileAttachment.user_id,
+        createdAt: newFileAttachment.createdAt,
+        fileSize: newFileAttachment.filesize,
+        url: newFileAttachment.resource_uri,
+
+        padId: parsedResource.id,
+        resourceId: parsedResource.id,
+        resourceType: 'PAD',
       };
     },
 
@@ -242,6 +361,8 @@ const resolvers: Resolvers = {
         createdAt: fileAttachment.createdAt,
         url: fileAttachment.resource_uri,
         padId: pad.id,
+        resourceId: pad.id,
+        resourceType: 'PAD',
         toBeDeleted: fileAttachment.toBeDeleted,
       }))) {
         if (attachment && attachment.toBeDeleted == null) {
@@ -266,14 +387,25 @@ const resolvers: Resolvers = {
     },
 
     url(attachment) {
-      return attachmentUrl(attachment.padId, attachment.id);
+      if (attachment.resourceType === 'PAD') {
+        return attachmentUrl(attachment.resourceId, attachment.id);
+      }
+
+      return attachmentUrlWorkspace(attachment.resourceId, attachment.id);
     },
 
-    async pad(attachment) {
+    async resource(attachment) {
       const data = await tables();
-      return (await data.pads.get({
-        id: attachment.padId,
-      })) as Pad;
+
+      if (attachment.resourceType === 'PAD') {
+        return (await data.pads.get({
+          id: attachment.resourceId,
+        })) as Pad;
+      }
+
+      return (await data.workspaces.get({
+        id: attachment.resourceId,
+      })) as Workspace;
     },
   },
 };
