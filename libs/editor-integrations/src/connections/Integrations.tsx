@@ -145,6 +145,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
 
 export const Integrations: FC<IntegrationProps> = (props) => {
   const stage = useConnectionStore((s) => s.stage);
+  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
   useResetState();
 
@@ -152,7 +153,7 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     return (
       <S.IntegrationWrapper>
         <S.CloseIconWrapper>
-          <div>
+          <div onClick={() => setSidebar('closed')}>
             <Close />
           </div>
         </S.CloseIconWrapper>
