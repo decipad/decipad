@@ -3,7 +3,7 @@
 import { nanoid } from 'nanoid';
 import type { Result, SerializedType } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
-// eslint-disable-next-line no-restricted-imports
+import { encodeColumn, encodeString } from '@decipad/remote-computer-codec';
 import { SharedRPC } from '../utils/SharedRPC';
 import type { PromiseOrType } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
@@ -11,7 +11,6 @@ import { Value } from '@decipad/language-types';
 import { initialBufferSize, maxBufferSize, pageSize } from './defaultConfig';
 import type { RemoteValueStore } from '../types';
 import { defaultSerializeNotification } from './defaultSerializeNotification';
-import { encodeColumn, encodeString } from '@decipad/remote-computer-codec';
 
 export interface RemoteValueReference {
   type: 'remote-value-ref';
@@ -23,16 +22,11 @@ export interface InlineValueReference {
   serialized: ArrayBuffer;
 }
 
-export interface RemoteValue {
-  type: SerializedType;
-  value: Result.OneResult;
-}
-
 export type ValueReference = RemoteValueReference | InlineValueReference;
 
 export type TUnsubscribe = () => void;
 
-const unknownRemoteValue: RemoteValue = {
+const unknownRemoteValue: Result.Result = {
   type: { kind: 'anything' },
   value: Unknown,
 };
