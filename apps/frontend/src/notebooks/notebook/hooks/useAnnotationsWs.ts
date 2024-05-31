@@ -1,7 +1,11 @@
 import { ResponseMessage } from '@decipad/backendtypes';
 import stringify from 'json-stringify-safe';
 import { useToast } from '@decipad/toast';
-import type { ScenarioWithoutId } from '@decipad/backendtypes';
+import type {
+  RequestMessage,
+  ScenarioWithoutId,
+  CreateSugestionReq,
+} from '@decipad/backendtypes';
 import { useScenarioNavigate } from '@decipad/ui';
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { ReplaySubject } from 'rxjs';
@@ -42,6 +46,7 @@ const connect = async (notebookId: string) => {
   return new WebSocket(serverURL, token);
 };
 
+// TODO move sendMessage into useAnnotationsWs; move toast, delete logic etc. into scenarios component.
 const useScenarios = ({
   connectionState,
   responseListener,
@@ -55,7 +60,6 @@ const useScenarios = ({
   const [scenarios, setScenarios] = useState<Map<string, ScenarioWithoutId>>(
     new Map()
   );
-  const [pendingMessage, setPendingMessage] = useState<unknown>();
   const toast = useToast();
 
   // Receiving messages
@@ -87,22 +91,6 @@ const useScenarios = ({
     });
   }, [responseListener]);
 
-  // Sending messages
-  useEffect(() => {
-    if (connectionState !== 'connected' || !pendingMessage) {
-      return;
-    }
-    connection?.send(stringify(pendingMessage));
-    setPendingMessage(undefined);
-  }, [connectionState, pendingMessage, setPendingMessage]);
-
-  const sendMessage = useCallback(
-    (message: any) => {
-      setPendingMessage(message);
-    },
-    [setPendingMessage]
-  );
-
   // Reset active scenario when it's deleted
   useEffect(() => {
     if (activeScenario && !scenarios.has(activeScenario)) {
@@ -112,42 +100,120 @@ const useScenarios = ({
   }, [activeScenario, scenarios]);
 
   return {
-    sendMessage,
     scenarios,
     activeScenario,
     setActiveScenario,
   };
 };
 
+const useSuggestions = ({
+  responseListener,
+  connection,
+}: {
+  responseListener: ReplaySubject<ResponseMessage>;
+  connection: WebSocket | undefined;
+}) => {
+  const [scenario] = useScenarioNavigate();
+  const [pendingMessage, setPendingMessage] = useState<CreateSugestionReq>();
+  const [suggestions, setSuggestions] = useState<
+    Map<
+      string,
+      Map<
+        string,
+        {
+          value: string;
+          blockId: string;
+          scenarioId: string;
+        }
+      >
+    >
+  >(new Map());
+
+  // Receive messages
+  useEffect(() => {
+    const subscription = responseListener.subscribe((message) => {
+      console.log('MESSAGE', message);
+      switch (message.type) {
+        case 'upsert_suggestion': {
+          console.log('upsert_suggestion', message);
+          message.payload.forEach((suggestion) => {
+            const { scenarioId, blockId, value } = suggestion;
+            setSuggestions((suggestions) => {
+              const newSuggestions = new Map(suggestions);
+              const scenarioSuggestions =
+                newSuggestions.get(scenarioId) || new Map();
+              scenarioSuggestions.set(blockId, { value, blockId, scenarioId });
+              newSuggestions.set(scenarioId, scenarioSuggestions);
+              return newSuggestions;
+            });
+          });
+          break;
+        }
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [responseListener]);
+
+  useEffect(() => {
+    if (pendingMessage == null) {
+      return;
+    }
+    connection?.send(stringify(pendingMessage));
+    setPendingMessage(undefined);
+  }, [pendingMessage]);
+
+  // I have no idea why I have to do this, but for some reason scenario doesn't get
+  // updated inside sendMessage even when you put it in the dependency array.
+  const scenarioRef = useRef(scenario);
+  useEffect(() => {
+    scenarioRef.current = scenario;
+  }, [scenario]);
+
+  return { suggestions };
+};
+
 export const useAnnotationsWs = (notebookId: string) => {
   const ws = useRef<WebSocket | undefined>();
-  const [connectState, setConnectState] =
+  const [connectionState, setConnectionState] =
     useState<ConnectState>('disconnected');
   const responseListener = useRef(new ReplaySubject<ResponseMessage>());
-  // keep track of scenarios
-  const scenarios = useScenarios({
-    connectionState: connectState,
-    responseListener: responseListener.current,
-    connection: ws.current,
-  });
+  const [pendingMessage, setPendingMessage] = useState<unknown>();
+
+  // Sending messages
+  useEffect(() => {
+    if (connectionState !== 'connected' || !pendingMessage) {
+      return;
+    }
+    ws.current?.send(stringify(pendingMessage));
+    setPendingMessage(undefined);
+  }, [connectionState, pendingMessage, setPendingMessage]);
+
+  const sendMessage = useCallback(
+    (message: RequestMessage) => {
+      setPendingMessage(message);
+    },
+    [setPendingMessage]
+  );
 
   // connect and disconnect
   useEffect(() => {
     let websocket: WebSocket | undefined;
-    if (connectState !== 'disconnected' || ws.current) {
+    if (connectionState !== 'disconnected' || ws.current) {
       return;
     }
     (async () => {
       try {
-        setConnectState('connecting');
+        setConnectionState('connecting');
         websocket = await connect(notebookId);
 
         websocket.addEventListener('open', () => {
-          setConnectState('connected');
+          setConnectionState('connected');
         });
 
         websocket.addEventListener('message', (event: MessageEvent) => {
-          console.log('Received scenarios message!', event);
           let message: ResponseMessage;
           try {
             const untypedMessage = JSON.parse(event.data);
@@ -161,22 +227,36 @@ export const useAnnotationsWs = (notebookId: string) => {
 
         websocket.addEventListener('close', () => {
           ws.current = undefined;
-          console.log('websocket closed');
-          setConnectState('disconnected');
+          setConnectionState('disconnected');
         });
 
         ws.current = websocket;
       } catch (err) {
         console.error('Error connecting to sueggestions', err);
-        setConnectState('disconnected');
+        setConnectionState('disconnected');
       }
     })();
-  }, [connectState, notebookId]);
+  }, [connectionState, notebookId]);
+
+  // keep track of scenarios
+  const scenarios = useScenarios({
+    connectionState: connectionState,
+    responseListener: responseListener.current,
+    connection: ws.current,
+  });
+
+  const { suggestions } = useSuggestions({
+    responseListener: responseListener.current,
+    connection: ws.current,
+  });
+  console.log(suggestions);
 
   return {
-    connectionState: connectState,
+    connectionState,
     responseListener: responseListener.current,
     connection: ws.current,
     ...scenarios,
+    suggestions,
+    sendMessage,
   };
 };

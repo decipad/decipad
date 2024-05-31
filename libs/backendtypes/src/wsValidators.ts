@@ -49,18 +49,18 @@ export const Suggestion = SuggestionWithoutId.merge(
 
 export type Suggestion = z.infer<typeof Suggestion>;
 
-export const UpsertSuggestion = z.object({
-  type: z.literal('upsert_suggestion'),
+export const CreateSuggestionReq = z.object({
+  type: z.literal('create_suggestion'),
   payload: SuggestionWithoutId,
 });
 
-export type UpsertSuggestion = z.infer<typeof UpsertSuggestion>;
+export type CreateSugestionReq = z.infer<typeof CreateSuggestionReq>;
 
 export const RequestMessage = z.union([
   CreateScenarioReq,
   UpdateScenarioReq,
   DeleteScenarioReq,
-  UpsertSuggestion,
+  CreateSuggestionReq,
 ]);
 
 export type RequestMessage = z.infer<typeof RequestMessage>;

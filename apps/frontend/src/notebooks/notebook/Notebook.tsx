@@ -34,8 +34,6 @@ import { Subject } from 'rxjs';
 import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
-import { useScenarioNavigate } from '@decipad/ui';
-import { nanoid } from 'nanoid';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
@@ -139,6 +137,7 @@ export const Notebook: FC = () => {
           <ComputerContextProvider computer={computer}>
             <AnnotationsProvider
               value={{
+                // TODO this is very overused, remove unnecessary stuff
                 annotations: annotations,
                 articleRef,
                 expandedBlockId,
