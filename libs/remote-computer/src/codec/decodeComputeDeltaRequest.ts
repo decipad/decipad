@@ -3,6 +3,7 @@ import { anyMappingToMap } from '@decipad/utils';
 import { decodeResult, decoders } from '@decipad/remote-computer-codec';
 import type { ComputeDeltaRequest } from '..';
 import type { SerializedComputeDeltaRequest } from '../types';
+import { decodeProgramBlock } from './decodeProgramBlock';
 
 export const decodeComputeDeltaRequest = async (
   delta: SerializedComputeDeltaRequest

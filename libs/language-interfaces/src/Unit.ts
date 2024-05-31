@@ -78,3 +78,17 @@ export interface Unit {
   baseQuantity?: BaseQuantity;
   baseSuperQuantity?: BaseQuantity | 'currency';
 }
+
+export type UnitOfMeasure = {
+  name: string;
+  baseQuantity: BaseQuantity;
+  canConvertTo?: (unit: BaseQuantity) => boolean;
+  convertTo?: (unit: BaseQuantity, n: DeciNumber) => DeciNumber;
+  symbols?: string[];
+  aliases?: string[];
+  pretty?: string;
+  doesNotScaleOnConversion?: true;
+  toBaseQuantity: (n: DeciNumber) => DeciNumber;
+  fromBaseQuantity: (n: DeciNumber) => DeciNumber;
+  superBaseQuantity?: 'currency';
+};

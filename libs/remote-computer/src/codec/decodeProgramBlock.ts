@@ -1,4 +1,5 @@
 import type { ProgramBlock } from '@decipad/computer-interfaces';
+import { decodeAST } from './decodeAST';
 
 export const decodeProgramBlock = async <TBlock extends ProgramBlock>(
   block: TBlock
