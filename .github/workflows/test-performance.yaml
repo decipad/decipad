@@ -1,10 +1,13 @@
-name: 🔬 Run PR Performance Tests
+name: 🔬 Run Production Regression Tests
 
 on:
-  workflow_run:
-    workflows: ['Deploy PR']
-    types:
-      - completed
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths-ignore:
+      - '.husky/**'
+      - '.vscode/**'
+      - '.yarn/**'
+      - 'apps/e2e/**'
 
 jobs:
   build:
