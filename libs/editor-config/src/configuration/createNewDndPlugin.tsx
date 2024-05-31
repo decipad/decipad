@@ -221,50 +221,48 @@ const getDropLines = (
   return [...horizontalDropLines, ...verticalDropLines];
 };
 
-// Diamond implementation:
-// const getNearestDropLine = (
-//   dropLines: DropLine[],
-//   referencePosition: { x: number; y: number }
-// ): DropLine | null => {
-//   const getDropLineDistance = ({
-//     type,
-//     mainAxis,
-//     crossAxis,
-//   }: DropLine): number | null => {
-//     const [referenceMainAxis, referenceCrossAxis] =
-//       type === 'vertical'
-//         ? [referencePosition.x, referencePosition.y]
-//         : [referencePosition.y, referencePosition.x];
-//
-//     const inBounds =
-//       !crossAxis ||
-//       (referenceCrossAxis > crossAxis.start &&
-//         referenceCrossAxis < crossAxis.end);
-//
-//     if (!inBounds) return null;
-//
-//     return Math.abs(mainAxis - referenceMainAxis);
-//   };
-//
-//   const nearestDropLine: [DropLine, number] | null = dropLines.reduce(
-//     (nearest, dropLine) => {
-//       const distance = getDropLineDistance(dropLine);
-//       if (distance === null) return nearest;
-//
-//       if (!nearest || distance < nearest[1]) {
-//         return [dropLine, distance];
-//       }
-//
-//       return nearest;
-//     },
-//     null as [DropLine, number] | null
-//   );
-//
-//   return nearestDropLine && nearestDropLine[0];
-// };
+const getNearestDropLineDiamond = (
+  dropLines: DropLine[],
+  referencePosition: { x: number; y: number }
+): DropLine | null => {
+  const getDropLineDistance = ({
+    type,
+    mainAxis,
+    crossAxis,
+  }: DropLine): number | null => {
+    const [referenceMainAxis, referenceCrossAxis] =
+      type === 'vertical'
+        ? [referencePosition.x, referencePosition.y]
+        : [referencePosition.y, referencePosition.x];
 
-// Rectangle implementation:
-const getNearestDropLine = (
+    const inBounds =
+      !crossAxis ||
+      (referenceCrossAxis > crossAxis.start &&
+        referenceCrossAxis < crossAxis.end);
+
+    if (!inBounds) return null;
+
+    return Math.abs(mainAxis - referenceMainAxis);
+  };
+
+  const nearestDropLine: [DropLine, number] | null = dropLines.reduce(
+    (nearest, dropLine) => {
+      const distance = getDropLineDistance(dropLine);
+      if (distance === null) return nearest;
+
+      if (!nearest || distance < nearest[1]) {
+        return [dropLine, distance];
+      }
+
+      return nearest;
+    },
+    null as [DropLine, number] | null
+  );
+
+  return nearestDropLine && nearestDropLine[0];
+};
+
+const getNearestDropLineRectangle = (
   dropLines: DropLine[],
   referencePosition: { x: number; y: number }
 ): DropLine | null => {
@@ -373,6 +371,8 @@ const getDraggingIds = (item: DragItemNode): string[] => {
   return [item.id];
 };
 
+let getNearestStrategy: 'diamond' | 'rectangle' = 'rectangle';
+
 const getDropLineForMonitor = (
   editor: MyEditor,
   monitor: DragDropMonitor | DropTargetMonitor
@@ -392,6 +392,11 @@ const getDropLineForMonitor = (
 
   const mousePosition = monitor.getClientOffset();
   if (!mousePosition) return null;
+
+  const getNearestDropLine =
+    getNearestStrategy === 'diamond'
+      ? getNearestDropLineDiamond
+      : getNearestDropLineRectangle;
 
   return getNearestDropLine(dropLines, mousePosition);
 };
@@ -495,12 +500,53 @@ const AboveEditable = ({ children }: { children: React.ReactNode }) => {
 
   drop(document.body);
 
+  const [, rerender] = useReducer((x) => x + 1, 0);
+
   return (
     <>
       {children}
-
-      {isDragging ? 'Dragging' : 'Not dragging'}
       {isDragging && <DropLineOverlay ref={dropLineOverlayRef} />}
+
+      <div
+        css={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.5rem',
+          position: 'fixed',
+          bottom: '1rem',
+          right: '1rem',
+          padding: '1rem',
+          backgroundColor: 'white',
+          border: '1px solid lightgrey',
+          borderRadius: '0.5rem',
+          boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)',
+          zIndex: 1000,
+          maxWidth: '300px',
+        }}
+        contentEditable={false}
+      >
+        Drop line strategy:
+        {(['diamond', 'rectangle'] as const).map((strategy) => (
+          <label>
+            <input
+              type="radio"
+              name="getNearestStrategy"
+              value="rectangle"
+              checked={getNearestStrategy === strategy}
+              onChange={() => {
+                getNearestStrategy = strategy;
+                rerender();
+              }}
+            />{' '}
+            {strategy}
+          </label>
+        ))}
+        <p>Diamond: Select the closest drop line to the mouse position.</p>
+        <p>
+          Rectangle: If the mouse is within 30px of a vertical drop line, select
+          that drop line. Otherwise, select the closest horizontal drop line.
+        </p>
+      </div>
     </>
   );
 };
