@@ -159,6 +159,8 @@ jobs:
 
   performance:
     name: 🔬 Run Performance Tests
+    needs: # make sure the notification is sent AFTER the jobs you want included have completed
+      - deploy
     timeout-minutes: 25
     runs-on: buildjet-4vcpu-ubuntu-2204
     concurrency:
