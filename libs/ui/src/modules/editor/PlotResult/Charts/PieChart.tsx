@@ -13,7 +13,6 @@ import {
 } from 'libs/ui/src/primitives';
 import { useMemo } from 'react';
 import {
-  CartesianGrid,
   Cell,
   Legend,
   Pie,
@@ -23,6 +22,7 @@ import {
 } from 'recharts';
 import { PieSectorDataItem } from 'recharts/types/polar/Pie';
 import { CustomTooltip, type CustomToolTripProps } from '../Components';
+import { renderGrid } from '../Components/grid';
 import { chartHeight, prettyPercentage, renderPieLegend } from '../helpers';
 import { PieChartProps } from './types';
 
@@ -130,12 +130,7 @@ export const PieChart = ({
   return (
     <ResponsiveContainer width={'100%'} height={chartHeight}>
       <RePieChart>
-        <CartesianGrid
-          stroke={cssVar('borderSubdued')}
-          horizontal={true}
-          vertical={true}
-          strokeDasharray="3 3"
-        />
+        {renderGrid()}
         <Tooltip content={renderTooltip} />
         <Pie
           legendType="circle"

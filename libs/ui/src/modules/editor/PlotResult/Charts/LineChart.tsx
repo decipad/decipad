@@ -3,15 +3,15 @@ import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
 import { useMemo } from 'react';
 import {
   Area,
-  CartesianGrid,
   ComposedChart,
+  Legend,
   Line,
-  Legend as ReLegend,
   ResponsiveContainer,
   Tooltip,
 } from 'recharts';
 import { CustomToolTripProps, CustomTooltip } from '../Components';
 import { horizontalAxis, verticalAxis } from '../Components/axis';
+import { renderGrid } from '../Components/grid';
 import { chartHeight, defaultChartMargins, renderPieLegend } from '../helpers';
 import { LineChartProps } from './types';
 
@@ -19,6 +19,58 @@ const renderLineTooltipWithData =
   (_: { yColumnNames: string[] }) => (opts: Partial<CustomToolTripProps>) => {
     return <CustomTooltip type={'Line'} {...opts} />;
   };
+
+const renderLabel = (props) => {
+  const { x, y, value, index } = props;
+  if (!value || x === undefined || y === undefined || index === undefined) {
+    return;
+  }
+  const fontSize = 12;
+  const padding = 5;
+  const borderRadius = 6;
+  const shouldShow = index % 2 === 0;
+
+  if (!shouldShow) {
+    return;
+  }
+
+  // Create a canvas element to measure text width
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  let textWidth = 100;
+  if (context) {
+    context.font = `${fontSize}px Arial`;
+    textWidth = context.measureText(value).width;
+  }
+
+  const rectWidth = textWidth + padding * 2;
+  const rectHeight = fontSize + padding;
+
+  return (
+    <g>
+      <rect
+        x={x - rectWidth / 2}
+        y={y - rectHeight - padding}
+        width={rectWidth}
+        height={rectHeight}
+        fill="lightblue"
+        fillOpacity={0.5}
+        rx={borderRadius}
+        ry={borderRadius}
+      />
+      <text
+        x={x}
+        y={y}
+        dy={-4}
+        fill="black"
+        fontSize={fontSize}
+        textAnchor="middle"
+      >
+        {value}
+      </text>
+    </g>
+  );
+};
 
 export const LineChart = ({
   table,
@@ -28,6 +80,7 @@ export const LineChart = ({
   orientation = 'horizontal',
   grid = true,
   startFromZero = true,
+  showDataLabel = false,
 }: LineChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const renderTooltip = useMemo(
@@ -70,14 +123,7 @@ export const LineChart = ({
           </linearGradient>
         </defs>
 
-        {grid && (
-          <CartesianGrid
-            stroke={cssVar('borderSubdued')}
-            horizontal={true}
-            vertical={true}
-            strokeDasharray="3 3"
-          />
-        )}
+        {grid && renderGrid()}
         <Tooltip content={renderTooltip} />
         {yColumnNames?.map((columnName, i) => {
           const currentColor = colors[i % colors.length].hex;
@@ -94,6 +140,7 @@ export const LineChart = ({
                 fill: cssVar('backgroundMain'),
                 r: 3,
               }}
+              label={showDataLabel ? renderLabel : undefined}
               dot={false}
             />
           );
@@ -110,7 +157,7 @@ export const LineChart = ({
         )}
         {orientation === 'horizontal' ? xyAxis : yxAxis}
         {yColumnNames && yColumnNames.length > 1 && (
-          <ReLegend content={renderPieLegend} />
+          <Legend content={renderPieLegend} />
         )}
       </ComposedChart>
     </ResponsiveContainer>
