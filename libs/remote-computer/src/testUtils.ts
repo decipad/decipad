@@ -6,7 +6,8 @@ import type {
   IdentifiedError,
   Program,
 } from '@decipad/computer-interfaces';
-import { getIdentifierString } from '../../language/src/utils';
+// eslint-disable-next-line no-restricted-imports
+import { getIdentifierString } from '@decipad/language-utils';
 
 export const getDefinedSymbol = (
   stmt: AST.Statement,
