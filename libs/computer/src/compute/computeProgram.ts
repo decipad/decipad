@@ -106,8 +106,9 @@ const internalComputeStatement = async (
 
   let data = await value?.getData();
   if (data) {
-    console.log('data', data);
+    console.log('computer: will validate result', valueType, data);
     const newData = validateResult(valueType, data);
+    console.log('validated result', newData);
     if (newData != null) {
       data = newData;
     }
@@ -161,6 +162,7 @@ export const resultFromError = (
   blockId: string,
   realm: ComputationRealm
 ): IdentifiedResult => {
+  console.log('resultFromError', error);
   // Not a user-facing error, so let's hide internal details
   const message = error.message.replace(
     /^panic: (.+)$/,

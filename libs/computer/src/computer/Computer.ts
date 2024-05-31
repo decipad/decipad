@@ -114,8 +114,13 @@ export class Computer implements ComputerInterface {
   private readonly computeRequests = new Subject<ComputeDeltaRequestWithDone>();
   private resultStreams = new ResultStreams(this);
   public results = this.resultStreams.global;
-
   private flushedSubject = new BehaviorSubject<boolean>(true);
+
+  private deltaQueue = fnQueue({
+    onError: (err) => {
+      console.error('error on computer delta queue:', err);
+    },
+  });
 
   constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
@@ -161,28 +166,33 @@ export class Computer implements ComputerInterface {
       return Promise.resolve();
     }
 
-    return new Promise<void>((resolve) => {
-      if (req.external?.upsert) {
-        // TODO: we need to update the external data map, for now...
-        this.latestExternalData = new Map([
-          ...this.latestExternalData,
-          ...anyMappingToMap(req.external.upsert),
-        ]);
-      }
-      if (req.external?.remove) {
-        // TODO: we need to update the external data map, for now...
-        for (const key of req.external.remove) {
-          this.latestExternalData = new Map(
-            Object.entries(this.latestExternalData).filter(([k]) => k !== key)
-          );
-        }
-      }
+    return this.deltaQueue.push(
+      async () =>
+        new Promise<void>((resolve) => {
+          if (req.external?.upsert) {
+            // TODO: we need to update the external data map, for now...
+            this.latestExternalData = new Map([
+              ...this.latestExternalData,
+              ...anyMappingToMap(req.external.upsert),
+            ]);
+          }
+          if (req.external?.remove) {
+            // TODO: we need to update the external data map, for now...
+            for (const key of req.external.remove) {
+              this.latestExternalData = new Map(
+                Object.entries(this.latestExternalData).filter(
+                  ([k]) => k !== key
+                )
+              );
+            }
+          }
 
-      this.computeRequests.next({
-        ...req,
-        done: resolve,
-      });
-    });
+          this.computeRequests.next({
+            ...req,
+            done: resolve,
+          });
+        })
+    );
   }
 
   public async pushProgramBlocks(blocks: ProgramBlock[]): Promise<void> {

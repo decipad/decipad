@@ -1,8 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
 import { immerable } from 'immer';
 import omit from 'lodash.omit';
-import type { PromiseOrType } from '@decipad/utils';
-import { produce, getDefined } from '@decipad/utils';
 import type {
   Unit,
   AST,
@@ -10,6 +8,9 @@ import type {
   Time,
   Type as TypeInterface,
 } from '@decipad/language-interfaces';
+import type { PromiseOrType } from '@decipad/utils';
+import { produce, getDefined } from '@decipad/utils';
+import { N } from '@decipad/number';
 import {
   divideUnit,
   getRangeOf,
@@ -34,7 +35,6 @@ import {
 } from './checks';
 import { InferError } from '../InferError';
 import type { Specificity } from '../Time/Time';
-import { N } from '@decipad/number';
 import { timeUnitFromUnit } from '../Time/timeUnitFromUnit';
 
 export type PrimitiveTypeName = 'number' | 'string' | 'boolean';

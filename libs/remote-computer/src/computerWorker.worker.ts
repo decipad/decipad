@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 /* eslint-disable no-restricted-globals */
 // eslint-disable-next-line no-restricted-imports
-import { getComputer, setErrorReporter } from '@decipad/computer';
+import { getComputer } from '@decipad/computer';
 import { createWorkerWorker } from '@decipad/remote-computer-worker/worker';
 import type {
   ListenerMethodName,
@@ -12,12 +12,9 @@ import type {
 } from './types';
 import type { Observable } from 'rxjs';
 import { decodeComputeDeltaRequest } from './codec/decodeComputeDeltaRequest';
+import { fnQueue } from '@decipad/fnqueue';
 
 const computer = getComputer();
-
-setErrorReporter((error) => {
-  console.error('worker: computer error', error);
-});
 
 const rpc = createWorkerWorker({
   postMessage: (data) => {
@@ -35,12 +32,10 @@ const rpc = createWorkerWorker({
   },
   subscribe: <
     TMethodName extends ListenerMethodName,
-    TSubParams extends TSubscriptionParams<TMethodName>,
-    TSubj extends TMethodSubject<TMethodName>,
-    TL extends TListener<TMethodName, TSubj>
+    TSubParams extends TSubscriptionParams<TMethodName>
   >(
     options: TSubParams,
-    notify: TL
+    notify: TListener<TMethodName, TMethodSubject<TMethodName>>
   ) => {
     const { type: methodName, params } = options;
     if (!Array.isArray(params)) {
@@ -49,7 +44,7 @@ const rpc = createWorkerWorker({
     const observable = computer[methodName].observe(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ...(params as Array<any>)
-    ) as Observable<TSubj>;
+    ) as Observable<TMethodSubject<TMethodName>>;
     const subscription = observable.subscribe((value) => {
       console.log('new value for subscription', { options, value });
       notify(value);
@@ -58,6 +53,11 @@ const rpc = createWorkerWorker({
   },
 });
 
+const queue = fnQueue();
+
 rpc.expose<SerializedComputeDeltaRequest>('pushComputeDelta', async (req) =>
-  computer.pushComputeDelta(await decodeComputeDeltaRequest(req))
+  queue.push(async () => {
+    await rpc.isReady;
+    return computer.pushComputeDelta(await decodeComputeDeltaRequest(req));
+  })
 );

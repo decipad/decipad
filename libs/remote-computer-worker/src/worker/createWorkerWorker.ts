@@ -40,11 +40,11 @@ const unknownRemoteValue: RemoteValue = {
 export interface CreateWorkerWorkerOptions {
   postMessage: (data: unknown) => void;
   readMessages: (cb: (ev: MessageEvent) => void) => () => void;
-  subscribe: <TSubscribeOptions extends object, TNotifyParams extends object>(
+  subscribe: <TSubscribeOptions, TNotifyParams>(
     options: TSubscribeOptions,
     listener: (notificationParams: TNotifyParams) => unknown
   ) => PromiseOrType<TUnsubscribe>;
-  serializeNotificationFromStore?: <TNotifyParams extends object>(
+  serializeNotificationFromStore?: <TNotifyParams>(
     remoteValueStore: RemoteValueStore
   ) => (notification: object) => Promise<TNotifyParams>;
 }
@@ -126,6 +126,7 @@ export const createWorkerWorker = ({
       start: number;
       end: number;
     }): Promise<ArrayBuffer> => {
+      await rpc.isReady;
       const value = remoteValueStore.get(valueId) ?? unknownRemoteValue;
       if (
         value.type.kind === 'column' ||
