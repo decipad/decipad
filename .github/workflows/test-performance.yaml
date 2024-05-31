@@ -64,16 +64,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
 
-      - name: Build Back-End
-        run: yarn build:backend
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.DEV_AWS_ACCESS_KEY }}
-          aws-secret-access-key: ${{ secrets.DEV_AWS_SECRET_ACCESS_KEY }}
-          aws-region: eu-west-2
-
       - name: Run e2e & Visual Regression Tests
         env:
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
@@ -84,12 +74,6 @@ jobs:
           VITE_STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
           DECI_VERBOSE: false
         run: ./scripts/e2e-performance.sh
-
-      - name: Merge GitHub Report
-        run: npx playwright merge-reports --reporter github /home/runner/actions-runner/_work/decipad/decipad/blob-report
-
-      - name: Merge into HTML Report
-        run: npx playwright merge-reports --reporter html /home/runner/actions-runner/_work/decipad/decipad/blob-report
 
       - name: Upload
         uses: actions/upload-artifact@v4
