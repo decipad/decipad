@@ -1,5 +1,6 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
+import { useMemo } from 'react';
 import {
   Area,
   CartesianGrid,
@@ -8,20 +9,16 @@ import {
   Legend as ReLegend,
   ResponsiveContainer,
   Tooltip,
-  XAxis,
-  YAxis,
 } from 'recharts';
-import { CustomTooltip } from '../Components';
-import {
-  chartHeight,
-  defaultChartMargins,
-  domainPadded,
-  formatNumbersForCharts,
-  renderPieLegend,
-  tooltipLineColor,
-} from '../helpers';
-import { chartAxisFontStyles } from './styles';
+import { CustomToolTripProps, CustomTooltip } from '../Components';
+import { horizontalAxis, verticalAxis } from '../Components/axis';
+import { chartHeight, defaultChartMargins, renderPieLegend } from '../helpers';
 import { LineChartProps } from './types';
+
+const renderLineTooltipWithData =
+  (_: { yColumnNames: string[] }) => (opts: Partial<CustomToolTripProps>) => {
+    return <CustomTooltip type={'Line'} {...opts} />;
+  };
 
 export const LineChart = ({
   table,
@@ -33,6 +30,20 @@ export const LineChart = ({
   startFromZero = true,
 }: LineChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
+  const renderTooltip = useMemo(
+    () => renderLineTooltipWithData({ yColumnNames }),
+    [yColumnNames]
+  );
+
+  const xyAxis = useMemo(
+    () => horizontalAxis({ startFromZero, xColumnName }),
+    [startFromZero, xColumnName]
+  );
+
+  const yxAxis = useMemo(
+    () => verticalAxis({ startFromZero, xColumnName }),
+    [startFromZero, xColumnName]
+  );
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
@@ -63,27 +74,11 @@ export const LineChart = ({
           <CartesianGrid
             stroke={cssVar('borderSubdued')}
             horizontal={true}
-            vertical={false}
+            vertical={true}
+            strokeDasharray="3 3"
           />
         )}
-        <Tooltip
-          content={<CustomTooltip />}
-          cursor={{
-            stroke: tooltipLineColor(isDarkTheme),
-            strokeWidth: 1,
-            strokeDasharray: '4 4',
-          }}
-        />
-        {yColumnNames?.length === 1 && (
-          <Area
-            type="monotone"
-            dataKey={yColumnNames[0]}
-            stroke={'none'}
-            strokeWidth={2}
-            fillOpacity={1}
-            fill="url(#colorGradient)"
-          />
-        )}
+        <Tooltip content={renderTooltip} />
         {yColumnNames?.map((columnName, i) => {
           const currentColor = colors[i % colors.length].hex;
           return (
@@ -103,59 +98,17 @@ export const LineChart = ({
             />
           );
         })}
-        {orientation === 'horizontal' ? (
-          <>
-            <XAxis
-              style={chartAxisFontStyles}
-              type={'category'}
-              allowDuplicatedCategory={false}
-              dataKey={xColumnName}
-            />
-            <YAxis
-              style={chartAxisFontStyles}
-              axisLine={false}
-              tickLine={false}
-              mirror={true}
-              type={'number'}
-              tickFormatter={formatNumbersForCharts}
-              domain={
-                startFromZero
-                  ? [0, 'auto']
-                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
-              }
-            />
-            <YAxis
-              style={chartAxisFontStyles}
-              type={'number'}
-              tickFormatter={formatNumbersForCharts}
-              domain={
-                startFromZero
-                  ? [0, 'auto']
-                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
-              }
-            />
-          </>
-        ) : (
-          <>
-            <XAxis
-              style={chartAxisFontStyles}
-              type={'number'}
-              domain={
-                startFromZero
-                  ? [0, 'auto']
-                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
-              }
-              tickFormatter={formatNumbersForCharts}
-            />
-            <YAxis
-              style={chartAxisFontStyles}
-              type={'category'}
-              allowDuplicatedCategory={false}
-              dataKey={xColumnName}
-            />
-          </>
+        {yColumnNames?.length === 1 && (
+          <Area
+            type="monotone"
+            dataKey={yColumnNames[0]}
+            stroke={'none'}
+            strokeWidth={2}
+            fillOpacity={1}
+            fill="url(#colorGradient)"
+          />
         )}
-
+        {orientation === 'horizontal' ? xyAxis : yxAxis}
         {yColumnNames && yColumnNames.length > 1 && (
           <ReLegend content={renderPieLegend} />
         )}

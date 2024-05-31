@@ -22,8 +22,8 @@ export const handleExportSVGUsingHtml2Canvas = (elementId: string) => () => {
   const poweredByImage = new Image();
   poweredByImage.src = poweredBy;
   poweredByImage.style.position = 'absolute';
-  poweredByImage.style.top = '20px';
-  poweredByImage.style.right = '0px';
+  poweredByImage.style.top = '9px';
+  poweredByImage.style.right = '9px';
   poweredByImage.style.width = '175px'; // Adjust size as needed
   poweredByImage.style.height = 'auto';
   container.appendChild(poweredByImage);

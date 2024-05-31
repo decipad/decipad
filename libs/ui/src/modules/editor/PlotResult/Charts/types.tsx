@@ -6,6 +6,7 @@ import type {
   PlotLineVariant,
   PlotOrientation,
 } from '@decipad/editor-types';
+import type { PlotResultProps } from '../PlotResult.types';
 
 export interface ChartProps extends BasePlotProps {
   readonly table: any[];
@@ -53,9 +54,10 @@ export interface ScatterChartProps
 }
 export interface LineChartProps
   extends Pick<
-    ChartProps,
-    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
-  > {
+      ChartProps,
+      'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
+    >,
+    Pick<PlotResultProps, 'typeForColumnName'> {
   readonly lineVariant?: PlotLineVariant;
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;

@@ -1,7 +1,9 @@
+import { SerializedType } from '@decipad/language-interfaces';
 import { SerializedStyles } from '@emotion/react';
 import React, { CSSProperties, ComponentProps } from 'react';
 import { Tooltip } from 'recharts';
 import { Props as DefaultLegendContentProps } from 'recharts/types/component/DefaultLegendContent';
+import { ChartProps } from '../Charts/types';
 
 export type RechartTooltipProps = ComponentProps<typeof Tooltip>;
 export type RechartPayloadProps = RechartTooltipProps['payload'];
@@ -47,3 +49,8 @@ export type TooltipAtomProps = {
 };
 
 export type RadiusProps = [number, number, number, number];
+
+export type AxisProps = { xColumnType?: SerializedType } & Pick<
+  ChartProps,
+  'startFromZero' | 'xColumnName'
+>;

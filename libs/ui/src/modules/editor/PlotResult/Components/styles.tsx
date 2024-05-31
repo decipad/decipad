@@ -3,7 +3,8 @@ import {
   cssVar,
   grey500,
   p12Regular,
-  p16Bold,
+  p14Bold,
+  p14Regular,
   transparency,
 } from 'libs/ui/src/primitives';
 
@@ -21,6 +22,13 @@ export const chartToolTipStyle = {
 export const seriesContainerStyle = css`
   margin-bottom: 5px;
 `;
+
+export const seriesBeanAndValueStyles = css({
+  display: 'flex',
+  flexFlow: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+});
 
 export const seriesLabelStyle = css(p12Regular, {
   display: 'flex',
@@ -56,12 +64,13 @@ export const quarterCircleStyle = (color: string, size: number = 12) => css`
   border-radius: 3px;
 `;
 
-export const valueStyle = [p16Bold, { color: cssVar('textHeavy') }];
+export const valueStyle = [p14Bold, { color: cssVar('textHeavy') }];
 
 export const legendStyles = {
   display: 'flex',
   justifyContent: 'left',
   gap: 6,
+  marginTop: 6,
 };
 
-export const tooltipLabelStyles = css(p12Regular, { paddingLeft: 10 });
+export const tooltipLabelStyles = css(p14Regular, { paddingLeft: 10 });

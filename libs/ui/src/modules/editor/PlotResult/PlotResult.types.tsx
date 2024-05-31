@@ -1,4 +1,5 @@
 import { BasePlotProps } from '@decipad/editor-types';
+import { SerializedType } from '@decipad/language-interfaces';
 
 export type PlainObject = {
   readonly table: any[];
@@ -8,4 +9,7 @@ export interface PlotResultNewProps {
   readonly data?: PlainObject;
 }
 
-export type PlotResultProps = PlotResultNewProps & Partial<BasePlotProps>;
+export type PlotResultProps = {
+  typeForColumnName: (columnName: string) => SerializedType;
+} & PlotResultNewProps &
+  Partial<BasePlotProps>;

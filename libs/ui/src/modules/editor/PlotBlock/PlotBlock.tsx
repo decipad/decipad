@@ -1,5 +1,6 @@
+import { SerializedType } from '@decipad/language-interfaces';
 import { noop } from '@decipad/utils';
-import { FC, useMemo } from 'react';
+import { FC, useCallback, useMemo } from 'react';
 import { CellInput } from '../CellInput/CellInput';
 import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
@@ -29,6 +30,19 @@ export const PlotBlock = ({
     () => plotParams.sourceVarName && result && noAxis,
     [noAxis, plotParams.sourceVarName, result]
   );
+  const { columnNameOptions, columnTypeOptions } = plotParams;
+  const columnTypeMap = useMemo(() => {
+    const map: Record<string, SerializedType> = {};
+    columnNameOptions.forEach((name, index) => {
+      map[name] = columnTypeOptions[index];
+    });
+    return map;
+  }, [columnNameOptions, columnTypeOptions]);
+
+  const typeForColumnName = useCallback(
+    (columnName: string) => columnTypeMap[columnName],
+    [columnTypeMap]
+  );
   return (
     <section
       data-testid="chart-styles"
@@ -45,7 +59,7 @@ export const PlotBlock = ({
         )}
 
         <output css={plotStyles} id={chartUuid}>
-          <PlotResult {...result} />
+          <PlotResult {...result} typeForColumnName={typeForColumnName} />
         </output>
       </div>
 

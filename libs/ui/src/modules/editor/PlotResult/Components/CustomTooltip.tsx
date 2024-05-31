@@ -6,9 +6,9 @@ import { FC } from 'react';
 import { formatNumbersForCharts, prettyPercentage } from '../helpers';
 import {
   chartToolTipStyle,
-  circleStyle,
   contextStyle,
   quarterCircleStyle,
+  seriesBeanAndValueStyles,
   seriesContainerStyle,
   seriesLabelStyle,
   tooltipLabelStyles,
@@ -32,16 +32,17 @@ const TooltipAtom: FC<TooltipAtomProps> = ({
   return (
     <div css={seriesContainerStyle}>
       <div css={seriesLabelStyle}>
-        {
+        <div css={seriesBeanAndValueStyles}>
           <JellyBean
             text={name.toString()}
             backgroundColor="transparent"
             icon={<span css={iconStyle} />}
           />
-        }
-        <div css={valueStyle}>
-          {typeof value === 'number' ? formatNumbersForCharts(value) : value}
+          <div css={valueStyle}>
+            {typeof value === 'number' ? formatNumbersForCharts(value) : value}
+          </div>
         </div>
+
         {context && <div css={contextStyle}>{context}</div>}
       </div>
     </div>
@@ -119,9 +120,7 @@ const PieTooltip: FC<CustomTooltipWithTotal> = ({ total, payload }) => {
 };
 
 const DefaultTooltip: FC<CustomToolTripPropsWithPayload> = ({ payload }) => {
-  const filteredPayload = filterSeenNames(payload).filter(
-    (p) => p.color && /^#[0-9A-F]{6}$/i.test(p.color)
-  );
+  const filteredPayload = filterSeenNames(payload);
 
   return (
     <>
@@ -184,16 +183,11 @@ export const CustomTooltip = (props: Partial<CustomToolTripProps>) => {
           />
         </>
       ) : type === 'Pie' ? (
-        <>
-          <PieTooltip type="Pie" payload={payload} total={props.total} />
-          {label && <TooltipLabel label={label} />}
-        </>
+        <PieTooltip type="Pie" payload={payload} total={props.total} />
       ) : (
-        <>
-          <DefaultTooltip type="Default" payload={payload} />
-          {label && <TooltipLabel label={label} />}
-        </>
+        <DefaultTooltip type="Default" payload={payload} />
       )}
+      {label && <TooltipLabel label={label} />}
     </div>
   );
 };

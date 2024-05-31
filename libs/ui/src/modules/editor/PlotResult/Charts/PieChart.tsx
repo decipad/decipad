@@ -13,6 +13,7 @@ import {
 } from 'libs/ui/src/primitives';
 import { useMemo } from 'react';
 import {
+  CartesianGrid,
   Cell,
   Legend,
   Pie,
@@ -93,8 +94,8 @@ const renderLabel =
     );
   };
 
-const renderTooltipWithData =
-  (total: number, yColumnName: string) =>
+const renderPieTooltipWithData =
+  ({ total, yColumnName }: { total: number; yColumnName: string }) =>
   (opts: Partial<CustomToolTripProps>) => {
     return (
       <CustomTooltip type={'Pie'} {...opts} label={yColumnName} total={total} />
@@ -115,7 +116,7 @@ export const PieChart = ({
   const total = useMemo(() => {
     return table.reduce((acc, item) => acc + item[yColumnName], 0);
   }, [table, yColumnName]);
-  const renderTooltip = renderTooltipWithData(total, yColumnName);
+  const renderTooltip = renderPieTooltipWithData({ total, yColumnName });
   const renderLabelWithTotal = renderLabel(total);
   const supportLegacySchemes =
     scheme &&
@@ -129,6 +130,12 @@ export const PieChart = ({
   return (
     <ResponsiveContainer width={'100%'} height={chartHeight}>
       <RePieChart>
+        <CartesianGrid
+          stroke={cssVar('borderSubdued')}
+          horizontal={true}
+          vertical={true}
+          strokeDasharray="3 3"
+        />
         <Tooltip content={renderTooltip} />
         <Pie
           legendType="circle"
