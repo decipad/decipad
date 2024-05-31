@@ -173,7 +173,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const ref = useMergedRef(blockRef, forwardedRef);
 
-    const { dragRef, dropLine, isDragging } = useDnd({
+    const { dragRef, /* dropLine, */ isDragging } = useDnd({
       accept,
       element,
       getAxis,
@@ -357,7 +357,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         dragSource={dragRef}
         blockRef={ref}
         previewRef={previewRef}
-        dropLine={dropLine || undefined}
+        // dropLine={dropLine || undefined}
         isBeingDragged={isDragging || draggingIds.has(element.id)}
         onMouseDown={onMouseDown}
         onDelete={handleDelete}

@@ -1,5 +1,5 @@
 import type { ElementKind, MyEditor, MyElement } from '@decipad/editor-types';
-import { elementKinds, useMyEditorRef } from '@decipad/editor-types';
+import { /* elementKinds, */ useMyEditorRef } from '@decipad/editor-types';
 import {
   createPathRef,
   createZustandStore,
@@ -12,9 +12,9 @@ import {
   moveNodes,
   withoutNormalizing,
 } from '@udecode/plate-common';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef /* useState */ } from 'react';
 import type { DropTargetMonitor, XYCoord } from 'react-dnd';
-import { useDrop } from 'react-dnd';
+// import { useDrop } from 'react-dnd';
 import type { PathRef } from 'slate';
 import { Path } from 'slate';
 import {
@@ -32,7 +32,7 @@ export declare type DropDirection =
   | 'right'
   | undefined;
 
-type ChangeDropDirection = (direction: DropDirection) => void;
+// type ChangeDropDirection = (direction: DropDirection) => void;
 
 export interface DragItemNode {
   id: string;
@@ -61,7 +61,7 @@ export interface UseDndNodeOptions extends Pick<UseDropNodeOptions, 'nodeRef'> {
   ) => void;
 }
 
-const DEFAULT_AXIS: Axis = { horizontal: false, vertical: true };
+// const DEFAULT_AXIS: Axis = { horizontal: false, vertical: true };
 
 export const dndStore = createZustandStore('dnd')({
   draggingIds: new Set<string>(),
@@ -69,20 +69,20 @@ export const dndStore = createZustandStore('dnd')({
 });
 
 export const useDnd = ({
-  accept = elementKinds,
+  // accept = elementKinds,
   nodeRef,
   element,
   previewRef = nodeRef,
-  getAxis = () => DEFAULT_AXIS,
-  onDrop,
-}: UseDndNodeOptions) => {
+}: // getAxis = () => DEFAULT_AXIS,
+// onDrop,
+UseDndNodeOptions) => {
   const { id, type } = element;
 
   const editor = useMyEditorRef();
   const elementRef = useRef<MyElement>(element);
   elementRef.current = element;
 
-  const [dropLine, setDropLine] = useState<DropDirection>();
+  // const [dropLine, setDropLine] = useState<DropDirection>();
 
   const [{ isDragging }, dragRef, preview] = useDragNode(editor, {
     id,
@@ -115,73 +115,73 @@ export const useDnd = ({
     }
   }, [isDragging]);
 
-  const [{ canDrop, isOver }, drop] = useDrop<
-    DragItemNode,
-    unknown,
-    { canDrop: boolean; isOver: boolean }
-  >(
-    {
-      accept,
-      drop: (item, monitor) => {
-        onDropNode(editor, {
-          id,
-          dragItem: item,
-          monitor,
-          onDrop,
-          direction: getDirection({
-            dragItem: item,
-            monitor,
-            nodeRef,
-            id,
-            axis: getAxis(item, monitor),
-          }),
-        });
-      },
-      collect: (monitor) => ({
-        canDrop: monitor.canDrop(),
-        isOver: monitor.isOver(),
-      }),
-      hover: (item: DragItemNode, monitor: DropTargetMonitor) => {
-        onHoverNode({
-          nodeRef,
-          id,
-          dropLine,
-          onChangeDropLine: setDropLine,
-          dragItem: item,
-          monitor,
-          axis: getAxis(item, monitor),
-        });
-      },
-      canDrop: (item, monitor) => {
-        return !!getDirection({
-          dragItem: item,
-          monitor,
-          nodeRef,
-          id,
-          axis: getAxis(item, monitor),
-        });
-      },
-    },
-    [getAxis, id, onDrop, type]
-  );
+  // const [{ canDrop, isOver }, drop] = useDrop<
+  //   DragItemNode,
+  //   unknown,
+  //   { canDrop: boolean; isOver: boolean }
+  // >(
+  //   {
+  //     accept,
+  //     drop: (item, monitor) => {
+  //       onDropNode(editor, {
+  //         id,
+  //         dragItem: item,
+  //         monitor,
+  //         onDrop,
+  //         direction: getDirection({
+  //           dragItem: item,
+  //           monitor,
+  //           nodeRef,
+  //           id,
+  //           axis: getAxis(item, monitor),
+  //         }),
+  //       });
+  //     },
+  //     collect: (monitor) => ({
+  //       canDrop: monitor.canDrop(),
+  //       isOver: monitor.isOver(),
+  //     }),
+  //     hover: (item: DragItemNode, monitor: DropTargetMonitor) => {
+  //       onHoverNode({
+  //         nodeRef,
+  //         id,
+  //         dropLine,
+  //         onChangeDropLine: setDropLine,
+  //         dragItem: item,
+  //         monitor,
+  //         axis: getAxis(item, monitor),
+  //       });
+  //     },
+  //     canDrop: (item, monitor) => {
+  //       return !!getDirection({
+  //         dragItem: item,
+  //         monitor,
+  //         nodeRef,
+  //         id,
+  //         axis: getAxis(item, monitor),
+  //       });
+  //     },
+  //   },
+  //   [getAxis, id, onDrop, type]
+  // );
 
   if (previewRef) {
-    drop(nodeRef);
+    //   drop(nodeRef);
     preview(previewRef);
-  } else {
-    preview(drop(nodeRef));
+    // } else {
+    //   preview(drop(nodeRef));
   }
 
-  if (!isOver && dropLine) {
-    // Cleanup if dragged item is not over this drop target anymore
-    setDropLine(undefined);
-  }
+  // if (!isOver && dropLine) {
+  //   // Cleanup if dragged item is not over this drop target anymore
+  //   setDropLine(undefined);
+  // }
 
   return {
-    canDrop,
+    // canDrop,
     isDragging,
-    isOver,
-    dropLine,
+    // isOver,
+    // dropLine,
     dragRef,
   };
 };
@@ -301,60 +301,60 @@ export const defaultMoveNode = (
   });
 };
 
-const onHoverNode = ({
-  axis,
-  dragItem,
-  dropLine,
-  monitor,
-  onChangeDropLine,
-  id,
-  nodeRef,
-}: {
-  axis: Axis;
-  dragItem: DragItemNode;
-  dropLine: DropDirection;
-  monitor: DropTargetMonitor;
-  onChangeDropLine: ChangeDropDirection;
-} & Pick<UseDndNodeOptions, 'nodeRef'> &
-  Pick<MyElement, 'id'>) => {
-  const isOverCurrent = monitor.isOver({ shallow: true });
-
-  // The `onHoverNode` method is called even if `canDrop()` is false, so we need to double check if
-  // it can be dropped before doing any side effects.
-  if (!monitor.canDrop()) {
-    onChangeDropLine(undefined);
-    if (isOverCurrent) {
-      // eslint-disable-next-line no-param-reassign
-      dragItem.direction = undefined;
-    }
-    return;
-  }
-
-  const direction = getDirection({
-    dragItem,
-    monitor,
-    nodeRef,
-    id,
-    axis,
-  });
-
-  if (direction !== dropLine) {
-    onChangeDropLine(direction);
-  }
-
-  if (!isOverCurrent && dragItem.direction) {
-    onChangeDropLine(undefined);
-  }
-
-  if (isOverCurrent) {
-    // HACK: In case of nested drop targets with available directions, it avoids showing them all.
-    // By keeping track of the inner-most hovered drop target's direction, we can guarantee only
-    // this direction will be displayed to the user. Only when this target has no drop direction
-    // available will the outer target directions be displayed.
-    // eslint-disable-next-line no-param-reassign
-    dragItem.direction = direction;
-  }
-};
+// const onHoverNode = ({
+//   axis,
+//   dragItem,
+//   dropLine,
+//   monitor,
+//   onChangeDropLine,
+//   id,
+//   nodeRef,
+// }: {
+//   axis: Axis;
+//   dragItem: DragItemNode;
+//   dropLine: DropDirection;
+//   monitor: DropTargetMonitor;
+//   onChangeDropLine: ChangeDropDirection;
+// } & Pick<UseDndNodeOptions, 'nodeRef'> &
+//   Pick<MyElement, 'id'>) => {
+//   const isOverCurrent = monitor.isOver({ shallow: true });
+//
+//   // The `onHoverNode` method is called even if `canDrop()` is false, so we need to double check if
+//   // it can be dropped before doing any side effects.
+//   if (!monitor.canDrop()) {
+//     onChangeDropLine(undefined);
+//     if (isOverCurrent) {
+//       // eslint-disable-next-line no-param-reassign
+//       dragItem.direction = undefined;
+//     }
+//     return;
+//   }
+//
+//   const direction = getDirection({
+//     dragItem,
+//     monitor,
+//     nodeRef,
+//     id,
+//     axis,
+//   });
+//
+//   if (direction !== dropLine) {
+//     onChangeDropLine(direction);
+//   }
+//
+//   if (!isOverCurrent && dragItem.direction) {
+//     onChangeDropLine(undefined);
+//   }
+//
+//   if (isOverCurrent) {
+//     // HACK: In case of nested drop targets with available directions, it avoids showing them all.
+//     // By keeping track of the inner-most hovered drop target's direction, we can guarantee only
+//     // this direction will be displayed to the user. Only when this target has no drop direction
+//     // available will the outer target directions be displayed.
+//     // eslint-disable-next-line no-param-reassign
+//     dragItem.direction = direction;
+//   }
+// };
 
 export const getDirection = ({
   dragItem,

@@ -1,20 +1,34 @@
-import React, { useEffect, useReducer } from 'react';
+import React, {
+  forwardRef,
+  useImperativeHandle,
+  useReducer,
+  useRef,
+} from 'react';
 import type { MyEditor, MyNode } from '@decipad/editor-types';
 import {
   COLUMN_KINDS,
   ELEMENT_COLUMNS,
   createMyPluginFactory,
+  elementKinds,
   useMyEditorRef,
 } from '@decipad/editor-types';
 import {
+  findNode,
   getNode,
   getNodeChildren,
   getParentNode,
   isElement,
+  moveNodes,
   toDOMNode,
+  withoutNormalizing,
 } from '@udecode/plate-common';
-import type { Path } from 'slate';
+import { Path } from 'slate';
 import { partition } from 'lodash';
+import type { DropTargetMonitor } from 'react-dnd';
+import { useDragDropManager, useDrop } from 'react-dnd';
+import type { DragItemNode } from '@decipad/editor-components';
+import { defaultMoveNode } from '@decipad/editor-components';
+import { hasLayoutAncestor, wrapIntoColumns } from '@decipad/editor-utils';
 
 const blockGap = 24;
 const columnGap = 52;
@@ -22,6 +36,7 @@ const verticalDropLineThreshold = 30;
 
 type BaseDropLine = {
   type: 'horizontal' | 'vertical';
+  id: string;
   path: Path;
   direction: 'before' | 'after';
   mainAxis: number;
@@ -99,88 +114,90 @@ const getNodeDropLinePositions = (
   };
 };
 
-const getDropLines = (editor: MyEditor): DropLine[] => {
+interface GetDropLinesOptions {
+  allowColumns?: boolean;
+  excludeIds?: string[];
+}
+
+const getDropLines = (
+  editor: MyEditor,
+  { allowColumns = true, excludeIds = [] }: GetDropLinesOptions = {}
+): DropLine[] => {
   const editorChildren = Array.from(getNodeChildren(editor, []));
 
   const horizontalDropLines: HorizontalDropLine[] = editorChildren.flatMap(
-    ([node, path], index) => {
+    ([node, path]) => {
+      if (excludeIds.includes(node.id)) return [];
+
       const positions = getNodeDropLinePositions(editor, node, path);
       if (!positions) return [];
+
       const { top, bottom } = positions;
 
       const topDropLine: DropLine = {
         type: 'horizontal',
+        id: node.id,
         path,
         direction: 'before',
         mainAxis: top,
         crossAxis: null,
       };
 
-      if (index === editorChildren.length - 1) {
-        const bottomDropLine: DropLine = {
-          type: 'horizontal',
-          path,
-          direction: 'after',
-          mainAxis: bottom,
-          crossAxis: null,
-        };
+      const bottomDropLine: DropLine = {
+        type: 'horizontal',
+        id: node.id,
+        path,
+        direction: 'after',
+        mainAxis: bottom,
+        crossAxis: null,
+      };
 
-        return [topDropLine, bottomDropLine];
-      }
-
-      return [topDropLine];
+      return [topDropLine, bottomDropLine];
     }
   );
 
   type PartialVerticalDropLine = Pick<
     VerticalDropLine,
-    'type' | 'path' | 'direction'
+    'type' | 'id' | 'path' | 'direction'
   >;
 
-  const partialVerticalDropLines: PartialVerticalDropLine[] =
-    editorChildren.flatMap(([node, path]) => {
-      /**
-       * If the node is a group of columns, we want to return drop lines
-       * to the right of each column, and to the left of the first column.
-       */
-      if (node.type === ELEMENT_COLUMNS) {
-        const nodeChildren = Array.from(getNodeChildren(editor, path));
+  const partialVerticalDropLines: PartialVerticalDropLine[] = allowColumns
+    ? editorChildren.flatMap(([node, path]) => {
+        if (excludeIds.includes(node.id)) return [];
 
-        const rightDropLineNodes = nodeChildren.map(
-          ([, childPath]) =>
-            ({
+        /**
+         * If the node is a group of columns, we want to return drop lines
+         * to the left and right of each column.
+         */
+        if (node.type === ELEMENT_COLUMNS) {
+          const nodeChildren = Array.from(getNodeChildren(editor, path));
+
+          return nodeChildren.flatMap(([childNode, childPath]) =>
+            (['before', 'after'] as const).map((direction) => ({
               type: 'vertical',
+              id: childNode.id,
               path: childPath,
-              direction: 'after',
-            } satisfies PartialVerticalDropLine as PartialVerticalDropLine)
-        );
-
-        const leftDropLineNode: PartialVerticalDropLine = {
-          type: 'vertical',
-          path: nodeChildren[0][1],
-          direction: 'before',
-        };
-
-        return [leftDropLineNode, ...rightDropLineNodes];
-      }
-
-      /**
-       * Otherwise, if the node can form part of a column, return a drop line
-       * either side of it.
-       */
-      if (COLUMN_KINDS.includes(node.type)) {
-        return (['before', 'after'] as const).map(
-          (direction) =>
-            ({
-              type: 'vertical',
-              path,
               direction,
-            } satisfies PartialVerticalDropLine as PartialVerticalDropLine)
-        );
-      }
+            }))
+          );
+        }
 
-      return [];
-    });
+        /**
+         * Otherwise, if the node can form part of a column, return a drop line
+         * either side of it.
+         */
+        if (COLUMN_KINDS.includes(node.type)) {
+          return (['before', 'after'] as const).map((direction) => ({
+            type: 'vertical',
+            id: node.id,
+            path,
+            direction,
+          }));
+        }
+
+        return [];
+      })
+    : [];
 
   const verticalDropLines: VerticalDropLine[] =
     partialVerticalDropLines.flatMap((partialDropLine) => {
@@ -346,61 +363,144 @@ const DebugVerticalDropLine = ({
   );
 };
 
-const useDebugMousePosition = () => {
-  const [mousePosition, setMousePosition] = React.useState({
-    x: 0,
-    y: 0,
-  });
+type DragDropManager = ReturnType<typeof useDragDropManager>;
+type DragDropMonitor = ReturnType<DragDropManager['getMonitor']>;
 
+const getDraggingIds = (item: DragItemNode): string[] => {
+  // Ignore selectedIds unless it includes the dragged node
+  if (item.selectedIds.has(item.id)) return Array.from(item.selectedIds);
+
+  return [item.id];
+};
+
+const getDropLineForMonitor = (
+  editor: MyEditor,
+  monitor: DragDropMonitor | DropTargetMonitor
+) => {
+  const item = monitor.getItem() as DragItemNode | null;
+  // In case a different kind of item is being dragged
+  if (!item || !('type' in item) || !('selectedIds' in item)) return null;
+
+  // Prevent multiple selected nodes from being dragged into a column
+  const allowColumns =
+    COLUMN_KINDS.includes(item.type) && item.selectedIds.size <= 1;
+
+  // Do not show drop lines for dragged nodes
+  const excludeIds = getDraggingIds(item);
+
+  const dropLines = getDropLines(editor, { allowColumns, excludeIds });
+
+  const mousePosition = monitor.getClientOffset();
+  if (!mousePosition) return null;
+
+  return getNearestDropLine(dropLines, mousePosition);
+};
+
+const onDropNode = (
+  editor: MyEditor,
+  item: DragItemNode,
+  monitor: DropTargetMonitor
+) => {
+  const dropLine = getDropLineForMonitor(editor, monitor);
+  if (!dropLine) return;
+
+  if (dropLine.type === 'vertical') {
+    withoutNormalizing(editor, () => {
+      const dragPath = findNode(editor, {
+        at: [],
+        match: { id: item.id },
+      })?.[1];
+
+      let dropPath: Path = [];
+
+      const alreadyInColumn = hasLayoutAncestor(editor, dropLine.path);
+
+      if (alreadyInColumn) {
+        if (dropLine.direction === 'before') {
+          dropPath = dropLine.path;
+        } else {
+          dropPath = Path.next(dropLine.path);
+        }
+      } else {
+        dropPath = [...dropLine.path, dropLine.direction === 'before' ? 0 : 1];
+        wrapIntoColumns(editor, dropLine.path);
+      }
+
+      moveNodes(editor, { at: dragPath, to: dropPath });
+    });
+    return;
+  }
+
+  defaultMoveNode(
+    editor,
+    item,
+    dropLine.id,
+    (
+      {
+        before: 'top',
+        after: 'bottom',
+      } as const
+    )[dropLine.direction]
+  );
+};
+
+interface DropLineOverlayRef {
+  update: () => void;
+}
+
+const DropLineOverlay = forwardRef<DropLineOverlayRef>((_props, ref) => {
+  const editor = useMyEditorRef();
+  const dragDropManager = useDragDropManager();
+  const monitor = dragDropManager.getMonitor();
   const [, rerender] = useReducer((x) => x + 1, 0);
 
-  useEffect(() => {
-    const scrollTarget = document.querySelector('#overflowing-editor')!;
-    scrollTarget.addEventListener('scroll', rerender);
+  useImperativeHandle(ref, () => ({
+    update: rerender,
+  }));
 
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-    };
+  const dropLine = getDropLineForMonitor(editor, monitor);
 
-    document.addEventListener('mousemove', handleMouseMove);
+  return (
+    <>
+      {dropLine && dropLine.type === 'horizontal' && (
+        <DebugHorizontalDropLine {...dropLine} />
+      )}
 
-    return () => {
-      scrollTarget.removeEventListener('scroll', rerender);
-      document.removeEventListener('mousemove', handleMouseMove);
-    };
-  }, []);
-
-  return mousePosition;
-};
+      {dropLine && dropLine.type === 'vertical' && (
+        <DebugVerticalDropLine {...dropLine} />
+      )}
+    </>
+  );
+});
 
 const AboveEditable = ({ children }: { children: React.ReactNode }) => {
   const editor = useMyEditorRef();
+  const dropLineOverlayRef = useRef<DropLineOverlayRef>(null);
 
-  const mousePosition = useDebugMousePosition();
-  const dropLines = getDropLines(editor);
-  const nearestDropLine = getNearestDropLine(dropLines, mousePosition);
+  const [{ isDragging }, drop] = useDrop<
+    DragItemNode,
+    unknown,
+    { isDragging: boolean }
+  >(
+    {
+      accept: elementKinds,
+      drop: (item, monitor) => onDropNode(editor, item, monitor),
+      collect: (monitor) => ({
+        isDragging: monitor.isOver(),
+      }),
+      hover: () => dropLineOverlayRef.current?.update(),
+    },
+    [editor]
+  );
+
+  drop(document.body);
 
   return (
     <>
       {children}
 
-      {dropLines.map((dropLine, i) => {
-        if (dropLine.type === 'horizontal') {
-          return (
-            <DebugHorizontalDropLine key={i} {...dropLine} opacity={0.25} />
-          );
-        }
-
-        return <DebugVerticalDropLine key={i} {...dropLine} opacity={0.25} />;
-      })}
-
-      {nearestDropLine && nearestDropLine.type === 'horizontal' && (
-        <DebugHorizontalDropLine {...nearestDropLine} />
-      )}
-
-      {nearestDropLine && nearestDropLine.type === 'vertical' && (
-        <DebugVerticalDropLine {...nearestDropLine} />
-      )}
+      {isDragging ? 'Dragging' : 'Not dragging'}
+      {isDragging && <DropLineOverlay ref={dropLineOverlayRef} />}
     </>
   );
 };

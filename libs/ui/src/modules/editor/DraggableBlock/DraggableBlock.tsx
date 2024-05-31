@@ -25,7 +25,7 @@ import { Path } from 'slate';
 const handleWidth = 16;
 const totalSpaceWithGap = handleWidth + editorLayout.gutterGap;
 
-export const draggingOpacity: Opacity = 0.4;
+export const draggingOpacity: Opacity = 0;
 
 const horizontalDropLineStyle = css({
   position: 'absolute',
@@ -185,14 +185,18 @@ export const DraggableBlock = ({
       {...props}
     >
       <div
-        css={{
-          display: 'grid',
-          gridTemplateColumns: `${handleWidth}px auto`,
-          gridColumnGap: `${editorLayout.gutterGap}px`,
+        ref={previewRef}
+        css={[
+          {
+            display: 'grid',
+            gridTemplateColumns: `${handleWidth}px auto`,
+            gridColumnGap: `${editorLayout.gutterGap}px`,
 
-          marginLeft: `-${totalSpaceWithGap}px`,
-          transition: `margin-left ${shortAnimationDuration} ease-out`,
-        }}
+            marginLeft: `-${totalSpaceWithGap}px`,
+            transition: `margin-left ${shortAnimationDuration} ease-out`,
+          },
+          isBeingDragged ? { opacity: draggingOpacity } : {},
+        ]}
       >
         <div
           contentEditable={false}
@@ -278,13 +282,11 @@ export const DraggableBlock = ({
         </div>
         <div
           css={[
-            isBeingDragged ? { opacity: draggingOpacity } : {},
             isHidden ? hiddenEditorBlockStyle : {},
             isSelected || menuOpen ? hiddenFocusedStyle : {},
             // Duplication from `EditorBlock` but forces any rogue elements not to overflow.
             { maxWidth: slimBlockWidth, width: '100%' },
           ]}
-          ref={previewRef}
         >
           {(dropLine === 'top' || dropLine === 'left') && dropLineEl}
           <NewElementLine
