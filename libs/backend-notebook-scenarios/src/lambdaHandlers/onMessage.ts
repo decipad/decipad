@@ -83,7 +83,7 @@ const _onMessaage = async (conn: ConnectionRecord, message: RequestMessage) => {
       });
       break;
     }
-    case 'upsert_suggestion': {
+    case 'create_suggestion': {
       const suggestion: SuggestionRecord = {
         id: nanoid(),
         value: message.payload.value,
@@ -108,7 +108,7 @@ const _onMessaage = async (conn: ConnectionRecord, message: RequestMessage) => {
 
       filteredConns.forEach(({ id }) => {
         send(id, {
-          type: 'upsert_suggestion',
+          type: 'create_suggestion',
           selfCreatedScenario: id === conn.id,
           payload: [
             {

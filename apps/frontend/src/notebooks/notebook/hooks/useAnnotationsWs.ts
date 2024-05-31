@@ -48,13 +48,9 @@ const connect = async (notebookId: string) => {
 
 // TODO move sendMessage into useAnnotationsWs; move toast, delete logic etc. into scenarios component.
 const useScenarios = ({
-  connectionState,
   responseListener,
-  connection,
 }: {
-  connectionState: ConnectState;
   responseListener: ReplaySubject<ResponseMessage>;
-  connection: WebSocket | undefined;
 }) => {
   const [activeScenario, setActiveScenario] = useScenarioNavigate();
   const [scenarios, setScenarios] = useState<Map<string, ScenarioWithoutId>>(
@@ -134,7 +130,7 @@ const useSuggestions = ({
     const subscription = responseListener.subscribe((message) => {
       console.log('MESSAGE', message);
       switch (message.type) {
-        case 'upsert_suggestion': {
+        case 'create_suggestion': {
           console.log('upsert_suggestion', message);
           message.payload.forEach((suggestion) => {
             const { scenarioId, blockId, value } = suggestion;
@@ -240,9 +236,7 @@ export const useAnnotationsWs = (notebookId: string) => {
 
   // keep track of scenarios
   const scenarios = useScenarios({
-    connectionState: connectionState,
     responseListener: responseListener.current,
-    connection: ws.current,
   });
 
   const { suggestions } = useSuggestions({

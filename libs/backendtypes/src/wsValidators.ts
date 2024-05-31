@@ -79,8 +79,8 @@ export const DeleteScenarioRes = z.object({
 
 export type DeleteScenarioRes = z.infer<typeof DeleteScenarioRes>;
 
-export const UpsertSuggestionRes = z.object({
-  type: z.literal('upsert_suggestion'),
+export const CreateSuggestionRes = z.object({
+  type: z.literal('create_suggestion'),
   selfCreatedScenario: z.boolean().optional(),
   payload: z.array(
     Suggestion.merge(
@@ -92,12 +92,12 @@ export const UpsertSuggestionRes = z.object({
   ),
 });
 
-export type UpsertSuggestionRes = z.infer<typeof UpsertSuggestionRes>;
+export type CreateSuggestionRes = z.infer<typeof CreateSuggestionRes>;
 
 export const ResponseMessage = z.union([
   UpsertScenariosRes,
   DeleteScenarioRes,
-  UpsertSuggestionRes,
+  CreateSuggestionRes,
 ]);
 
 export type ResponseMessage = z.infer<typeof ResponseMessage>;
