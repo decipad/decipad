@@ -29,11 +29,10 @@ import {
 import { VariableEditor } from '@decipad/ui';
 import { findNodePath, getNodeString } from '@udecode/plate-common';
 import type { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { useCallback, useContext, useEffect } from 'react';
+import { useCallback, useContext } from 'react';
 import { useTurnIntoProps } from '../utils/useTurnIntoProps';
 import { VariableEditorContextProvider } from './VariableEditorContext';
 import { useScenarioNavigate } from '@decipad/ui';
-import { useGetSuggestionsByScenarioIdQuery } from '@decipad/graphql-client';
 
 export const VariableDef: PlateComponent = ({
   attributes,

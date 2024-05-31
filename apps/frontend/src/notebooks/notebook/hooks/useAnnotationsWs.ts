@@ -41,7 +41,7 @@ const connect = async (notebookId: string) => {
   return new WebSocket(serverURL, token);
 };
 
-export const useScenarios = (notebookId: string) => {
+export const useAnnotationsWs = (notebookId: string) => {
   const ws = useRef<WebSocket | undefined>();
   const [connectState, setConnectState] =
     useState<ConnectState>('disconnected');

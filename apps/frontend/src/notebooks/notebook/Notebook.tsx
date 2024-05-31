@@ -39,7 +39,7 @@ import { nanoid } from 'nanoid';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
-import { useScenarios } from './hooks/useScenarios';
+import { useAnnotationsWs } from './hooks/useAnnotationsWs';
 
 /**
  * Entire Application Wrapper.
@@ -123,7 +123,7 @@ export const Notebook: FC = () => {
   }
 
   const { connection, connectionState, responseListener } =
-    useScenarios(notebookId);
+    useAnnotationsWs(notebookId);
 
   return (
     <EditorChangeContextProvider changeSubject={changeSubject}>

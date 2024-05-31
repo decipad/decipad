@@ -32,6 +32,6 @@ export const useEditorPlugins = ({
             interactions,
             onUpdateSuggestion,
           }),
-    [computer, events, interactions, readOnly]
+    [readOnly, computer, events, interactions, onUpdateSuggestion]
   );
 };

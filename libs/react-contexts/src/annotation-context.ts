@@ -6,6 +6,7 @@ import type {
 } from '@decipad/graphql-client';
 import { createContext, useContext } from 'react';
 import { ReplaySubject } from 'rxjs';
+import { ResponseMessage } from '@decipad/backendtypes';
 
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -28,7 +29,7 @@ type AnnotationsContextValue = {
   permission: PermissionType | null;
   connectionState: string;
   connection: WebSocket | undefined;
-  responseListener: ReplaySubject<any>;
+  responseListener: ReplaySubject<ResponseMessage>;
 };
 
 const AnnotationsContext = createContext<AnnotationsContextValue | null>(null);

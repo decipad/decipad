@@ -1,5 +1,5 @@
 import type { ComponentProps, FC, PropsWithChildren } from 'react';
-import { useMemo, useEffect } from 'react';
+import { useMemo, useEffect, memo } from 'react';
 import { Editor } from './Editor.component';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
@@ -40,9 +40,13 @@ type TabEditorComponentProps = Omit<
  * and then render them instead of doing this here.
  */
 
-export const TabEditorComponent: FC<
-  PropsWithChildren<TabEditorComponentProps>
-> = ({ controller, readOnly, notebookId, workspaceId, loaded }) => {
+const NonMemoizedTabEditor: FC<PropsWithChildren<TabEditorComponentProps>> = ({
+  controller,
+  readOnly,
+  notebookId,
+  workspaceId,
+  loaded,
+}) => {
   const x = useRouteParams(notebooks({}).notebook);
   x.scenario;
   const { tab: tabId } = useRouteParams(notebooks({}).notebook);
@@ -112,6 +116,8 @@ export const TabEditorComponent: FC<
     </EditorIdContext.Provider>
   );
 };
+
+export const TabEditorComponent = memo(NonMemoizedTabEditor);
 
 const InfiniteLoadingWarning: FC = () => {
   const { show, showNewMessage } = useIntercom();

@@ -2,7 +2,7 @@ import type { DocSyncEditor } from '@decipad/docsync';
 import { Notebook as NotebookEditor } from '@decipad/notebook';
 import type { RemoteComputer } from '@decipad/remote-computer';
 import type { FC } from 'react';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNotebookStateAndActions } from './hooks';
 import { useNotebookTitleChange, useSetWorkspaceQuota } from './Editor.helpers';
 import { useRouteParams } from 'typesafe-routes/react-router';
@@ -10,14 +10,13 @@ import { notebooks } from '@decipad/routing';
 import {
   EditorStylesContext,
   ExternalDataSourcesContextProvider,
+  useAnnotations,
 } from '@decipad/react-contexts';
 import { EditorIcon, GlobalThemeStyles } from '@decipad/ui';
 import { Frame } from '../../meta';
-import {
-  useCreateSuggestionMutation,
-  useGetSuggestionsByScenarioIdQuery,
-} from '@decipad/graphql-client';
 import { useScenarioNavigate } from '@decipad/ui';
+import stringify from 'json-stringify-safe';
+import { UpsertSuggestion } from '@decipad/backendtypes';
 
 export interface EditorProps {
   readonly notebookId: string;
@@ -26,6 +25,60 @@ export interface EditorProps {
   readonly setComputer: (computer: RemoteComputer) => void;
   readonly setError: (error: Error | undefined) => void;
 }
+
+const useAnnotations_ = () => {
+  const { responseListener, connection } = useAnnotations();
+  const [scenario] = useScenarioNavigate();
+  const [pendingMessage, setPendingMessage] = useState<UpsertSuggestion>();
+
+  // Receive messages
+  useEffect(() => {
+    const subscription = responseListener.subscribe((message) => {
+      switch (message.type) {
+        case 'upsert_suggestion': {
+          console.log('upsert_suggestion', message);
+          break;
+        }
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [responseListener]);
+
+  useEffect(() => {
+    if (pendingMessage == null) {
+      return;
+    }
+    connection?.send(stringify(pendingMessage));
+    setPendingMessage(undefined);
+  }, [pendingMessage]);
+
+  // I have no idea why I have to do this, but for some reason scenario doesn't get
+  // updated inside sendMessage even when you put it in the dependency array.
+  const scenarioRef = useRef(scenario);
+  useEffect(() => {
+    scenarioRef.current = scenario;
+  }, [scenario]);
+
+  const sendMessage = useCallback(
+    (message: { value: string; blockId: string }) => {
+      if (!scenarioRef.current) {
+        return;
+      }
+      setPendingMessage({
+        type: 'upsert_suggestion',
+        payload: { ...message, scenarioId: scenarioRef.current },
+      });
+    },
+    [scenarioRef]
+  );
+
+  return {
+    sendMessage,
+  };
+};
 
 /**
  * Entire Editor Wrapper.
@@ -61,23 +114,17 @@ const AppEditor: FC<EditorProps> = ({
 
   const pageTitle = useMemo(() => actions.notebook?.name, [actions.notebook]);
 
-  const [scenario] = useScenarioNavigate();
-  const [, updateSuggestion] = useCreateSuggestionMutation();
+  const { sendMessage } = useAnnotations_();
 
-  const onUpdateSuggestion = ({
-    blockId,
-    value,
-  }: {
-    blockId: string;
-    value: string;
-  }) => {
-    if (!scenario) return;
-    updateSuggestion({
-      value,
-      blockId,
-      scenarioId: scenario,
-    });
-  };
+  const onUpdateSuggestion = useCallback(
+    ({ blockId, value }: { blockId: string; value: string }) => {
+      sendMessage({
+        value,
+        blockId,
+      });
+    },
+    [sendMessage]
+  );
 
   return (
     <Frame

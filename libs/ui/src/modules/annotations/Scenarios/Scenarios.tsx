@@ -1,14 +1,19 @@
 import stringify from 'json-stringify-safe';
 import { useAnnotations } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
-import type { CreateScenarioMessage } from '@decipad/backendtypes';
+import type {
+  CreateScenarioMessage,
+  ScenarioWithoutId,
+} from '@decipad/backendtypes';
 import { Button, cssVarHex, useScenarioNavigate } from '@decipad/ui';
 import { useCallback, useEffect, useState } from 'react';
 
 const useScenarios = () => {
   const { connectionState, responseListener, connection } = useAnnotations();
   const [activeScenario, setActiveScenario] = useScenarioNavigate();
-  const [scenarios, setScenarios] = useState<Map<string, any>>(new Map());
+  const [scenarios, setScenarios] = useState<Map<string, ScenarioWithoutId>>(
+    new Map()
+  );
   const [pendingMessage, setPendingMessage] = useState<unknown>();
   const toast = useToast();
 

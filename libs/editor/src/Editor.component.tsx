@@ -76,18 +76,6 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
   const { editor, readOnly, workspaceId, notebookId, children } = props;
 
   //
-  // It's important we don't run this in a useEffect.
-  // Because, React will render before the useEffect can run.
-  // At which point we will crash if the children make any assumptions.
-  //
-  // Like this, we can run normalizations on load.
-  // And this component will no re-render when user is simply editing.
-  //
-  if (editor != null) {
-    SlateEditor.normalize(editor as BaseEditor, { force: true });
-  }
-
-  //
   // Why do we need this?
   // - When you update `editor`, the component doesnt change state,
   // - because as react sees it, nothing much changed. So it will not re-render

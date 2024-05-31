@@ -1,4 +1,8 @@
-import { ConnectionRecord, RequestMessage } from '@decipad/backendtypes';
+import {
+  ConnectionRecord,
+  RequestMessage,
+  SuggestionRecord,
+} from '@decipad/backendtypes';
 import type { Scenario as _Scenario } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
@@ -77,6 +81,49 @@ const _onMessaage = async (conn: ConnectionRecord, message: RequestMessage) => {
           payload: message.payload,
         });
       });
+      break;
+    }
+    case 'upsert_suggestion': {
+      const suggestion: SuggestionRecord = {
+        id: nanoid(),
+        value: message.payload.value,
+        block_id: message.payload.blockId,
+        scenario_id: message.payload.scenarioId,
+        user_id: conn.user_id,
+        date_created: Date.now(),
+      };
+      data.suggestions.put(suggestion);
+
+      // Now broadcast it to everyone!
+      const conns = (
+        await data.connections.query({
+          IndexName: 'byRoom',
+          KeyConditionExpression: 'room = :room',
+          ExpressionAttributeValues: {
+            ':room': conn.room,
+          },
+        })
+      ).Items;
+      const filteredConns = conns.filter(isSyncConnectionRecord);
+
+      filteredConns.forEach(({ id }) => {
+        send(id, {
+          type: 'upsert_suggestion',
+          selfCreatedScenario: id === conn.id,
+          payload: [
+            {
+              id: suggestion.id,
+              value: suggestion.value,
+              blockId: suggestion.block_id,
+              scenarioId: suggestion.scenario_id,
+              userId: suggestion.user_id,
+              dateCreated: suggestion.date_created,
+            },
+          ],
+        });
+      });
+
+      break;
     }
   }
 };

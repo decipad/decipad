@@ -19,6 +19,7 @@ export const CreateScenarioReq = z.object({
 
 export type CreateScenarioMessage = z.infer<typeof CreateScenarioReq>;
 
+// TODO probably change this to upsert rathe than update
 export const UpdateScenarioReq = z.object({
   type: z.literal('update_scenario'),
   id: z.string(),
@@ -34,10 +35,32 @@ export const DeleteScenarioReq = z.object({
 
 export type DeleteScenario = z.infer<typeof DeleteScenarioReq>;
 
+export const SuggestionWithoutId = z.object({
+  blockId: z.string(),
+  value: z.string(),
+  scenarioId: z.string(),
+});
+
+export type SuggestionWithoutId = z.infer<typeof SuggestionWithoutId>;
+
+export const Suggestion = SuggestionWithoutId.merge(
+  z.object({ id: z.string() })
+);
+
+export type Suggestion = z.infer<typeof Suggestion>;
+
+export const UpsertSuggestion = z.object({
+  type: z.literal('upsert_suggestion'),
+  payload: SuggestionWithoutId,
+});
+
+export type UpsertSuggestion = z.infer<typeof UpsertSuggestion>;
+
 export const RequestMessage = z.union([
   CreateScenarioReq,
   UpdateScenarioReq,
   DeleteScenarioReq,
+  UpsertSuggestion,
 ]);
 
 export type RequestMessage = z.infer<typeof RequestMessage>;
@@ -56,6 +79,25 @@ export const DeleteScenarioRes = z.object({
 
 export type DeleteScenarioRes = z.infer<typeof DeleteScenarioRes>;
 
-export const ResponseMessage = z.union([UpsertScenariosRes, DeleteScenarioRes]);
+export const UpsertSuggestionRes = z.object({
+  type: z.literal('upsert_suggestion'),
+  selfCreatedScenario: z.boolean().optional(),
+  payload: z.array(
+    Suggestion.merge(
+      z.object({
+        userId: z.string(),
+        dateCreated: z.number(),
+      })
+    )
+  ),
+});
+
+export type UpsertSuggestionRes = z.infer<typeof UpsertSuggestionRes>;
+
+export const ResponseMessage = z.union([
+  UpsertScenariosRes,
+  DeleteScenarioRes,
+  UpsertSuggestionRes,
+]);
 
 export type ResponseMessage = z.infer<typeof ResponseMessage>;
