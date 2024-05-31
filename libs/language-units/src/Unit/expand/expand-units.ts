@@ -1,5 +1,6 @@
 import type DeciNumber from '@decipad/number';
 import { ONE } from '@decipad/number';
+import type { Unit } from '@decipad/language-interfaces';
 import { produce, getDefined, identity } from '@decipad/utils';
 import type { UnitOfMeasure } from '../../units/known-units';
 import { getUnitByName, isBaseQuantity } from '../../units/known-units';
@@ -11,7 +12,6 @@ import type {
   ExpandUnitResult,
   ExpandUnitResultWithNullableUnits,
 } from '.';
-import type { Unit } from '..';
 import { normalizeUnits } from '../normalizeUnits';
 import {
   normalizeUnitNameString,

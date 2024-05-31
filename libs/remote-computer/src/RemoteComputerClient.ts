@@ -10,6 +10,7 @@ import { createSubscriptionCentral } from './SubscriptionCentral';
 import type { ListenerHelper } from '@decipad/listener-helper';
 import { transformClientNotification } from './transformClientNotification';
 import type { ListenerMethodName, ListenerMethodParams } from './types';
+import { encodeComputeDeltaRequest } from './codec/encodeComputeDeltaRequest';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
@@ -64,8 +65,11 @@ export const createRemoteComputerClientFromWorker = async (
       return worker.call<T>(method, params);
     }
 
-    pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
-      return this.#call('pushComputeDelta', req);
+    async pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
+      return this.#call(
+        'pushComputeDelta',
+        await encodeComputeDeltaRequest(req)
+      );
     }
 
     blocksInUse$: ListenerHelper<string[], BlockDependents[]> =

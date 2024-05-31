@@ -65,6 +65,7 @@ export type BaseQuantity =
   | 'RON'
   | 'BTC'
   | 'ETH';
+
 export interface Unit {
   pretty?: 'string';
   unit: string;

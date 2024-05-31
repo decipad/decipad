@@ -1,7 +1,7 @@
+import type { BaseQuantity } from '@decipad/language-interfaces';
 import type DeciNumber from '@decipad/number';
 import { N, ONE } from '@decipad/number';
 import { identity } from '@decipad/utils';
-import type { BaseQuantity } from '..';
 
 export interface ExpandTo {
   baseQuantity: BaseQuantity;

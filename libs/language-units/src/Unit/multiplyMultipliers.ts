@@ -1,6 +1,6 @@
+import type { Unit } from '@decipad/language-interfaces';
 import type DeciNumber from '@decipad/number';
 import { ONE } from '@decipad/number';
-import type { Unit } from './Unit';
 
 export function multiplyMultipliers(
   units: Unit[] | undefined | null,

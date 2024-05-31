@@ -1,6 +1,6 @@
 import type DeciNumber from '@decipad/number';
 import { ONE } from '@decipad/number';
-import type { Unit } from './Unit';
+import type { Unit } from '@decipad/language-interfaces';
 
 function multipliersFor(units: Unit[]): DeciNumber {
   let acc = ONE;

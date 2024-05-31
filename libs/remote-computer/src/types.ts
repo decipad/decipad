@@ -1,4 +1,7 @@
-import type { Computer } from '@decipad/computer-interfaces';
+import type {
+  ComputeDeltaRequest,
+  Computer,
+} from '@decipad/computer-interfaces';
 import type { SubscriptionLike } from 'rxjs';
 
 export type ListenerMethodName =
@@ -18,11 +21,12 @@ export type ListenerMethodName =
   | 'results$';
 
 export type ListenerMethodParams<TMethodName extends ListenerMethodName> =
-  Parameters<Computer[TMethodName]['get']>;
+  Parameters<Computer[TMethodName]['observe']>;
 
-export type TSubscriptionParams<
-  TMethodName extends ListenerMethodName = ListenerMethodName
-> = { type: TMethodName; params: ListenerMethodParams<TMethodName> };
+export type TSubscriptionParams<TMethodName extends ListenerMethodName> = {
+  type: TMethodName;
+  params: ListenerMethodParams<TMethodName>;
+};
 
 export type TMethodSubject<TMethodName extends ListenerMethodName> = ReturnType<
   Computer[TMethodName]['get']
@@ -49,4 +53,15 @@ export interface SubscriptionCentral {
 
 export type RemoteComputerClient = Computer & {
   terminate(): void;
+};
+
+/* Encoded Types */
+
+export type SerializedComputeDeltaRequest = Omit<
+  ComputeDeltaRequest,
+  'external'
+> & {
+  external?: Omit<ComputeDeltaRequest['external'], 'upsert'> & {
+    upsert?: Map<string, ArrayBuffer>;
+  };
 };

@@ -3,8 +3,8 @@ import { immerable } from 'immer';
 import omit from 'lodash.omit';
 import type { PromiseOrType } from '@decipad/utils';
 import { produce, getDefined } from '@decipad/utils';
-import type { Unit } from '@decipad/language-units';
 import type {
+  Unit,
   AST,
   IInferError,
   Time,
@@ -48,7 +48,7 @@ export class Type implements TypeInterface {
   errorCause: IInferError | null = null;
 
   type: PrimitiveTypeName | null = null;
-  unit: Unit.Unit[] | null = null;
+  unit: Unit[] | null = null;
   numberFormat: AST.NumberFormat | null = null;
   numberError: 'month-day-conversion' | null = null;
 
@@ -233,11 +233,11 @@ export class Type implements TypeInterface {
     return isDate(this, specificity);
   }
 
-  async multiplyUnit(withUnits: Unit.Unit[] | null): Promise<Type> {
+  async multiplyUnit(withUnits: Unit[] | null): Promise<Type> {
     return multiplyUnit(this, withUnits);
   }
 
-  async divideUnit(divideBy: Unit.Unit[] | number | null): Promise<Type> {
+  async divideUnit(divideBy: Unit[] | number | null): Promise<Type> {
     return divideUnit(this, divideBy);
   }
 
@@ -252,7 +252,7 @@ const primitive = (type: PrimitiveTypeName) =>
   });
 
 export const number = (
-  unit: Unit.Unit[] | null = null,
+  unit: Unit[] | null = null,
   numberFormat: Type['numberFormat'] | undefined = undefined,
   numberError: Type['numberError'] | undefined = undefined
 ) =>
@@ -274,7 +274,7 @@ export const range = (rangeContents: Type) =>
     t.rangeOf = rangeContents;
   });
 
-export const timeQuantity = (timeUnit: Unit.Unit | string) =>
+export const timeQuantity = (timeUnit: Unit | string) =>
   produce(primitive('number'), (numberType) => {
     numberType.unit = [
       {

@@ -110,7 +110,7 @@ export interface Computer {
     req: ComputeDeltaRequest
   ): Promise<NotebookResults | null>;
 
-  getUnitFromText(text: string): Promise<Unit.Unit[] | null>;
+  getUnitFromText(text: string): Promise<Unit[] | null>;
 
   // flush
   flush(): Promise<void>;

@@ -6,12 +6,13 @@ import { getComputer, setErrorReporter } from '@decipad/computer';
 import { createWorkerWorker } from '@decipad/remote-computer-worker/worker';
 import type {
   ListenerMethodName,
+  SerializedComputeDeltaRequest,
   TListener,
   TMethodSubject,
   TSubscriptionParams,
 } from './types';
-import type { ComputeDeltaRequest } from '@decipad/computer-interfaces';
 import type { Observable } from 'rxjs';
+import { hydrateComputeDeltaRequest } from './codec/decodeComputeDeltaRequest';
 
 const computer = getComputer();
 
@@ -54,7 +55,10 @@ const rpc = createWorkerWorker({
   },
 });
 
-rpc.expose<ComputeDeltaRequest>('pushComputeDelta', (req) => {
-  console.log('worker: received pushComputeDelta', req);
-  return computer.pushComputeDelta(req);
+rpc.expose<SerializedComputeDeltaRequest>('pushComputeDelta', async (req) => {
+  console.log(
+    'worker: received pushComputeDelta',
+    JSON.stringify(req, null, 2)
+  );
+  return computer.pushComputeDelta(await hydrateComputeDeltaRequest(req));
 });

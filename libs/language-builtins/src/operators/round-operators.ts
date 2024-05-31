@@ -1,7 +1,6 @@
 import { getInstanceof, produce } from '@decipad/utils';
 import DeciNumber, { N, ZERO } from '@decipad/number';
-// eslint-disable-next-line no-restricted-imports
-import { singular } from '@decipad/language-utils';
+import { singular } from '@decipad/language-units';
 // eslint-disable-next-line no-restricted-imports
 import { RuntimeError, Time, Type, Unit, Value } from '@decipad/language-types';
 import { Unknown } from '@decipad/language-interfaces';

@@ -1,5 +1,6 @@
 import { getDefined, produce } from '@decipad/utils';
 import { Unit } from '@decipad/language-units';
+import type { Unit as TUnit } from '@decipad/language-interfaces';
 import { propagatePercentage } from './percentages';
 import { InferError } from '../InferError';
 import type { Type } from './Type';
@@ -35,7 +36,7 @@ export const propagateTypeUnits = (me: Type, other: Type) => {
   return me.withErrorCause(InferError.expectedUnit(other.unit, me.unit));
 };
 
-export const setUnit = (t: Type, newUnit: Unit.Unit[] | null) =>
+export const setUnit = (t: Type, newUnit: TUnit[] | null) =>
   produce(t, (t) => {
     if (t.type === 'number') {
       t.unit = newUnit;

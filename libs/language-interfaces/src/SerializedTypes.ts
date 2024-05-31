@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/ban-types */
-import type { Unit } from '@decipad/language-units';
+import type { Unit } from './Unit';
 import type * as Time from './Time';
 import type * as AST from './AST';
 import type { ErrSpec } from './InferError';
@@ -48,7 +48,7 @@ export type Row = {
 export type Number =
   | ({
       readonly kind: 'number';
-      unit?: Unit.Unit[] | null;
+      unit?: Unit[] | null;
       readonly numberError?: 'month-day-conversion';
       readonly numberFormat?: null;
     } & Common)

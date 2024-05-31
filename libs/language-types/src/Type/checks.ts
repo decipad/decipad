@@ -1,6 +1,7 @@
 import type { PromiseOrType } from '@decipad/utils';
 import { dequal, produce, zip } from '@decipad/utils';
 import { Unit } from '@decipad/language-units';
+import type { Unit as TUnit } from '@decipad/language-interfaces';
 import type { PrimitiveTypeName } from '.';
 import { Type } from '.';
 import { InferError, type Time } from '..';
@@ -259,14 +260,12 @@ export const sameDatenessAs = checker(async (me: Type, other: Type) => {
   }
 });
 
-export const multiplyUnit = checker(
-  (me: Type, withUnits: Unit.Unit[] | null) => {
-    return setUnit(me, Unit.combineUnits(me.unit, withUnits, { mult: true }));
-  }
-);
+export const multiplyUnit = checker((me: Type, withUnits: TUnit[] | null) => {
+  return setUnit(me, Unit.combineUnits(me.unit, withUnits, { mult: true }));
+});
 
 export const divideUnit = checker(
-  (me: Type, divideBy: Unit.Unit[] | number | null) => {
+  (me: Type, divideBy: TUnit[] | number | null) => {
     if (typeof divideBy === 'number') {
       const multiplyBy = 1 / divideBy;
       if (me.unit) {

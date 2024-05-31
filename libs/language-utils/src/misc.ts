@@ -1,9 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
-import type { Unit } from '@decipad/language-types';
-import type { AST } from '@decipad/language-interfaces';
+import type { AST, Unit } from '@decipad/language-interfaces';
 import DeciNumber, { N } from '@decipad/number';
-
-export { date } from '../date';
 
 type WalkFn = (node: AST.Node, path: number[]) => void;
 type WalkAsyncFn = (node: AST.Node, path: number[]) => Promise<void>;
@@ -373,10 +370,7 @@ export function identity<T>(o: T): T {
   return o;
 }
 
-export function u(
-  unit: string | Unit.Unit,
-  opts: Partial<Unit.Unit> = {}
-): Unit.Unit {
+export function u(unit: string | Unit, opts: Partial<Unit> = {}): Unit {
   if (typeof unit === 'string') {
     unit = {
       unit,
@@ -388,10 +382,7 @@ export function u(
   return { ...unit, ...opts };
 }
 
-export function U(
-  units: string | Unit.Unit | Unit.Unit[],
-  opts?: Partial<Unit.Unit>
-): Unit.Unit[] {
+export function U(units: string | Unit | Unit[], opts?: Partial<Unit>): Unit[] {
   const unitsArr = Array.isArray(units) ? units : [units];
   return unitsArr.map((unit) => u(unit, opts));
 }

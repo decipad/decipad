@@ -25,7 +25,10 @@ export type RecursiveEncoder = (
   encoders: Record<SerializedType['kind'], RecursiveEncoder>
 ) => PromiseOrType<number>;
 
-const recursiveEncoders: Record<SerializedType['kind'], RecursiveEncoder> = {
+export const recursiveEncoders: Record<
+  SerializedType['kind'],
+  RecursiveEncoder
+> = {
   anything: recNoop,
   nothing: recNoop,
   pending: recNoop,

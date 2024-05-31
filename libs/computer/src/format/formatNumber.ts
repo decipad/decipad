@@ -1,4 +1,4 @@
-import type { AST } from '@decipad/language-interfaces';
+import type { AST, Unit as TUnit } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Unit } from '@decipad/language';
 import type DeciNumber from '@decipad/number';
@@ -275,11 +275,7 @@ const formatToParts = (
   };
 };
 
-function formatCurrency(
-  locale: string,
-  unit: Unit.Unit[],
-  fraction: DeciNumber
-) {
+function formatCurrency(locale: string, unit: TUnit[], fraction: DeciNumber) {
   const currency = getCurrency(unit);
 
   const numberFormatOptions: Intl.NumberFormatOptions = {
@@ -331,7 +327,7 @@ function formatUnitless(
 
 function formatUserDefinedUnit(
   locale: string,
-  unit: Unit.Unit[],
+  unit: TUnit[],
   fraction: DeciNumber
 ) {
   const args: Intl.NumberFormatOptions = { ...DEFAULT_NUMBER_OPTIONS };
@@ -363,7 +359,7 @@ function formatUserDefinedUnit(
 
 export function formatAnyUnit(
   locale: string,
-  units: Unit.Unit[],
+  units: TUnit[],
   fraction: DeciNumber
 ) {
   const args = { ...DEFAULT_NUMBER_OPTIONS };
@@ -388,11 +384,11 @@ export function formatAnyUnit(
 
 function formatAnyCurrency(
   locale: string,
-  units: Unit.Unit[],
+  units: TUnit[],
   fraction: DeciNumber
 ) {
   const currencyIndex = hasCurrency(units);
-  const currencyUnit: Unit.Unit[] = [units[currencyIndex]];
+  const currencyUnit: TUnit[] = [units[currencyIndex]];
 
   const unitsWithoutCurrency = [...units];
   unitsWithoutCurrency.splice(currencyIndex, 1);
@@ -440,7 +436,7 @@ function formatAnyCurrency(
 //
 export function formatNumber(
   locale: string,
-  unit: Unit.Unit[] | null | undefined,
+  unit: TUnit[] | null | undefined,
   number: DeciNumber,
   numberFormat: AST.NumberFormat | null = undefined,
   imprecise = false
