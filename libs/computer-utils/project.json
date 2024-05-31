@@ -1,15 +1,15 @@
 {
-  "name": "editor-stats",
+  "name": "computer-utils",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/editor-stats/src",
+  "sourceRoot": "libs/computer-utils/src",
   "projectType": "library",
   "targets": {
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
         "lintFilePatterns": [
-          "libs/editor-stats/**/*.ts",
-          "libs/editor-stats/**/*.tsx"
+          "libs/computer-utils/**/*.ts",
+          "libs/computer-utils/**/*.tsx"
         ],
         "maxWarnings": 0
       }
@@ -17,14 +17,14 @@
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "yarn tsc -b libs/editor-stats"
+        "command": "yarn tsc -b libs/computer-utils"
       }
     },
     "depcheck": {
       "executor": "nx:run-commands",
       "options": {
         "command": "../../node_modules/.bin/madge --circular src",
-        "cwd": "libs/editor-stats"
+        "cwd": "libs/computer-utils"
       }
     }
   },

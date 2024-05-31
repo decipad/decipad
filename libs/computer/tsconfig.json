@@ -28,6 +28,9 @@
     },
     {
       "path": "../listener-helper"
+    },
+    {
+      "path": "../computer-utils"
     }
   ]
 }

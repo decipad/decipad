@@ -26,7 +26,6 @@ import {
   parseExpression,
   parseExpressionOrThrow,
   runCode,
-  serializeResult,
   deserializeType,
   serializeType,
   buildResult,
@@ -87,6 +86,7 @@ import { statementToML } from '../mathML/statementToML';
 import { count, first } from '@decipad/generator-utils';
 import { updateProgram } from './updateProgram';
 import type { ComputeDeltaRequestWithDone } from '../../../computer-interfaces/src/types';
+import { serializeResult } from '@decipad/computer-utils';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';

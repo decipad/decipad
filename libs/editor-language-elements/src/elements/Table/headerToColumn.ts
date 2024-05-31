@@ -1,9 +1,8 @@
 import {
-  type AST,
-  type RemoteComputer,
+  type Computer,
   type IdentifiedError,
-  getExprRef,
-} from '@decipad/remote-computer';
+} from '@decipad/computer-interfaces';
+import { type AST } from '@decipad/language-interfaces';
 import type {
   TableElement,
   TableHeaderElement,
@@ -25,9 +24,10 @@ import type { PromiseOrType } from '@decipad/utils';
 import { formulaSourceToColumnAssign } from './formulaSourceToColumnAssign';
 import { seriesColumn } from './seriesColumn';
 import { simpleArtifficialError } from './common';
+import { getExprRef } from '@decipad/remote-computer';
 
 interface HeaderToColumnProps {
-  computer: RemoteComputer;
+  computer: Computer;
   tableName: string;
   table: TableElement;
   th: TableHeaderElement;

@@ -1,4 +1,4 @@
-import type { AST, RemoteComputer, Program } from '@decipad/remote-computer';
+import type { Computer, Program } from '@decipad/computer-interfaces';
 import type {
   CodeLineV2Element,
   MinimalRootEditor,
@@ -15,6 +15,7 @@ import { parseCell } from '@decipad/parse';
 import { getNodeString } from '@udecode/plate-common';
 import type { InteractiveLanguageElement } from '../types';
 import { parseElementAsVariableAssignment } from '../utils/parseElementAsVariableAssignment';
+import { AST } from '@decipad/language-interfaces';
 
 const tryParseAsNumber: InteractiveLanguageElement['getParsedBlockFromElement'] =
   async (_editor, computer, e): Promise<Program> => {
@@ -52,7 +53,7 @@ const tryParseAsNumber: InteractiveLanguageElement['getParsedBlockFromElement'] 
  */
 export const parseStructuredCodeLine = async (
   editor: MinimalRootEditor | MyEditor,
-  computer: RemoteComputer,
+  computer: Computer,
   block: CodeLineV2Element
 ): Promise<{
   interpretedAs: 'code' | 'literal' | 'empty';

@@ -2,7 +2,10 @@
 /* eslint-disable no-restricted-globals */
 // eslint-disable-next-line no-restricted-imports
 import { getComputer } from '@decipad/computer';
-import { createWorkerWorker } from '@decipad/remote-computer-worker/worker';
+import {
+  createWorkerWorker,
+  type CreateWorkerWorkerOptions,
+} from '@decipad/remote-computer-worker/worker';
 import type {
   ListenerMethodName,
   SerializedComputeDeltaRequest,
@@ -15,6 +18,28 @@ import { decodeComputeDeltaRequest } from './codec/decodeComputeDeltaRequest';
 import { fnQueue } from '@decipad/fnqueue';
 
 const computer = getComputer();
+
+const subscribe: CreateWorkerWorkerOptions<
+  TSubscriptionParams<ListenerMethodName>,
+  TMethodSubject<ListenerMethodName>
+>['subscribe'] = <TMethodName extends ListenerMethodName>(
+  options: TSubscriptionParams<ListenerMethodName>,
+  notify: TListener<ListenerMethodName, TMethodSubject<TMethodName>>
+) => {
+  const { type: methodName, params } = options;
+  if (!Array.isArray(params)) {
+    throw new TypeError('params must be an array');
+  }
+  const observable = computer[methodName].observe(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ...(params as Array<any>)
+  ) as Observable<TMethodSubject<TMethodName>>;
+  const subscription = observable.subscribe((value) => {
+    console.log('new value for subscription', { options, value });
+    notify(value);
+  });
+  return () => subscription.unsubscribe();
+};
 
 const rpc = createWorkerWorker({
   postMessage: (data) => {
@@ -30,27 +55,7 @@ const rpc = createWorkerWorker({
       self.onmessage = previousOnMessage;
     };
   },
-  subscribe: <
-    TMethodName extends ListenerMethodName,
-    TSubParams extends TSubscriptionParams<TMethodName>
-  >(
-    options: TSubParams,
-    notify: TListener<TMethodName, TMethodSubject<TMethodName>>
-  ) => {
-    const { type: methodName, params } = options;
-    if (!Array.isArray(params)) {
-      throw new TypeError('params must be an array');
-    }
-    const observable = computer[methodName].observe(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ...(params as Array<any>)
-    ) as Observable<TMethodSubject<TMethodName>>;
-    const subscription = observable.subscribe((value) => {
-      console.log('new value for subscription', { options, value });
-      notify(value);
-    });
-    return () => subscription.unsubscribe();
-  },
+  subscribe,
 });
 
 const queue = fnQueue();
@@ -61,3 +66,5 @@ rpc.expose<SerializedComputeDeltaRequest>('pushComputeDelta', async (req) =>
     return computer.pushComputeDelta(await decodeComputeDeltaRequest(req));
   })
 );
+
+export default {};

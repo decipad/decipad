@@ -7,6 +7,7 @@ import type {
 import type { ClientWorkerContext } from './types';
 import { SharedRPC } from '../utils/SharedRPC';
 import { defaultDecodeNotification } from './defaultDecodeNotification';
+import type { PromiseOrType } from '@decipad/utils';
 
 export type SubscriptionId = string;
 
@@ -64,7 +65,7 @@ export type TransformNotification<
   ctx: ClientWorkerContext,
   subscriptionParams: TSubscriptionParams,
   notification: TSerNotificationParams
-) => Promise<TNotificationParams>;
+) => PromiseOrType<TNotificationParams>;
 
 export const createWorkerClient = <
   TSubscriptionParams,
@@ -148,7 +149,10 @@ export const createWorkerClient = <
     subscribe: async (params, listener) => {
       return queue.push(async () => {
         await rpc.isReady;
-        const subscriptionId = await rpc.call<string>('subscribe', params);
+        const subscriptionId = await rpc.call<string>(
+          'subscribe',
+          params ?? {}
+        );
         console.log('Worker client: adding subscriber', subscriptionId);
         subscribers.set(subscriptionId, {
           subscriptionParams: params,

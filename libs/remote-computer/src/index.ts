@@ -71,7 +71,6 @@ export {
   ScopedRealm,
   selectErrorFromResult,
   serializeType,
-  serializeResult,
   setErrorReporter,
   shadowExprRef,
   simpleValueToString,

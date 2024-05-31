@@ -62,9 +62,6 @@
       "path": "../number"
     },
     {
-      "path": "../editor-stats"
-    },
-    {
       "path": "../support"
     }
   ]

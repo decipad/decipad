@@ -1,14 +1,18 @@
 /* eslint-disable no-await-in-loop */
-import { dequal, getDefined } from '@decipad/utils';
-import { map, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import debounce from 'lodash.debounce';
+import { map, debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { dequal, getDefined } from '@decipad/utils';
+import type {
+  Computer,
+  IdentifiedError,
+  IdentifiedResult,
+} from '@decipad/computer-interfaces';
 import { createDocSyncEditor } from '@decipad/docsync';
 import { editorToProgram } from '@decipad/editor-language-elements';
 // eslint-disable-next-line no-restricted-imports
 import { identifiedErrorToMessage, getComputer } from '@decipad/computer';
 import { getURLComponents } from '@decipad/editor-utils';
 import { EditorController } from '@decipad/notebook-tabs';
-import type { Computer, IdentifiedResult } from '@decipad/computer-interfaces';
 import type { Observe, Subscription } from '../types';
 import { liveConnections } from './liveConnections';
 

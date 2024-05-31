@@ -31,25 +31,25 @@ const unknownRemoteValue: Result.Result = {
   value: Unknown,
 };
 
-export interface CreateWorkerWorkerOptions {
+export interface CreateWorkerWorkerOptions<TSubscribeOptions, TNotifyParams> {
   postMessage: (data: unknown) => void;
   readMessages: (cb: (ev: MessageEvent) => void) => () => void;
-  subscribe: <TSubscribeOptions, TNotifyParams>(
+  subscribe: (
     options: TSubscribeOptions,
     listener: (notificationParams: TNotifyParams) => unknown
   ) => PromiseOrType<TUnsubscribe>;
-  serializeNotificationFromStore?: <TNotifyParams>(
+  serializeNotificationFromStore?: (
     remoteValueStore: RemoteValueStore
   ) => (notification: object) => Promise<TNotifyParams>;
 }
 
-export const createWorkerWorker = ({
+export const createWorkerWorker = <TSubscribeOptions, TNotifyParams>({
   postMessage,
   readMessages,
   subscribe,
   serializeNotificationFromStore,
-}: CreateWorkerWorkerOptions) => {
-  const remoteValueStore: Map<string, RemoteValue> = new Map();
+}: CreateWorkerWorkerOptions<TSubscribeOptions, TNotifyParams>) => {
+  const remoteValueStore: Map<string, Result.Result> = new Map();
   const serializeNotification = (
     serializeNotificationFromStore ?? defaultSerializeNotification
   )(remoteValueStore);
@@ -142,15 +142,15 @@ export const createWorkerWorker = ({
 
   const subscriptions = new Map<string, TUnsubscribe>();
 
-  rpc.expose('subscribe', async (params: object) => {
+  rpc.expose('subscribe', async (params: TSubscribeOptions) => {
     await rpc.isReady;
     const subscriptionId = nanoid();
     const unsubscribe = await subscribe(params, async (notification) => {
       const serializedNotification = await serializeNotification({
         subscriptionId,
-        ...notification,
+        ...(notification ?? {}),
       });
-      await rpc.call('notify', serializedNotification);
+      await rpc.call('notify', serializedNotification ?? {});
     });
     subscriptions.set(subscriptionId, unsubscribe);
     return subscriptionId;

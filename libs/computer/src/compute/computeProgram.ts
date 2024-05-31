@@ -13,7 +13,6 @@ import {
   Value,
   evaluateStatement,
   inferBlock,
-  serializeResult,
   validateResult,
   isErrorType,
   isFunctionType,
@@ -33,6 +32,7 @@ import { getVisibleVariables } from '../computer/getVisibleVariables';
 import { getExprRef, toUserlandResult } from '../exprRefs';
 import { identifiedResultForTable } from './identifiedResultForTable';
 import type { Computer } from '../computer';
+import { serializeResult } from '@decipad/computer-utils';
 
 /*
  - Skip cached stuff

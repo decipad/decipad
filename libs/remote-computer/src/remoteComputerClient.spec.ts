@@ -12,7 +12,9 @@ describe('remote computer client', () => {
   let computer: RemoteComputerClient;
 
   beforeEach(async () => {
-    computer = await createRemoteComputerClient(onError);
+    computer = (await createRemoteComputerClient(
+      onError
+    )) as unknown as RemoteComputerClient;
   });
 
   afterEach(() => {

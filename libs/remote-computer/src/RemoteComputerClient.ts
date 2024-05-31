@@ -21,7 +21,9 @@ const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
 };
 
-export const createRemoteComputerClientFromWorker = async (
+const RemoteComputerClientSymbol = Symbol('RemoteComputerClient');
+
+export const createRemoteComputerClientFromWorker = (
   workerWorker: Worker,
   onError: (error: Error) => unknown
 ) => {
@@ -40,11 +42,9 @@ export const createRemoteComputerClientFromWorker = async (
     args: TArgs,
     listener: (_args: TSubject) => unknown
   ) => {
-    console.log('subscribing to remote', subjectName, args);
     const unsubscribe = await worker.subscribe(
       { type: subjectName, params: args },
       (err, _, result) => {
-        console.log('got notified by worker', err, result);
         if (err) {
           onError(err);
         }
@@ -69,6 +69,7 @@ export const createRemoteComputerClientFromWorker = async (
   class RemoteComputerClient
     implements Pick<Computer, 'pushComputeDelta' | 'blocksInUse$' | 'results$'>
   {
+    type = RemoteComputerClientSymbol;
     result$: unknown;
     #call<T>(method: string, params: object) {
       return worker.call<T>(method, params);
@@ -116,11 +117,19 @@ export const createRemoteComputerClientFromWorker = async (
 
 export const createRemoteComputerClient = (
   onError: (err: Error) => unknown
-) => {
+): Computer => {
   const worker = createComputerWorker();
-  worker.onError = (ev: ErrorEvent) => {
+  worker.onerror = (ev: ErrorEvent) => {
     ev.preventDefault();
     onError(ev.error);
   };
-  return createRemoteComputerClientFromWorker(worker, onError);
+  return createRemoteComputerClientFromWorker(
+    worker,
+    onError
+  ) as unknown as Computer; // TODO: fixme
 };
+
+export const isRemoteComputerClient = (client: unknown) =>
+  client != null &&
+  typeof client === 'object' &&
+  (client as { type: unknown }).type === RemoteComputerClientSymbol;

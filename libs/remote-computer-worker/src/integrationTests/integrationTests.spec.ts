@@ -1,7 +1,6 @@
 import { noop } from '@decipad/utils';
 import type { Result } from '@decipad/language-interfaces';
 import { createMockWorkerPair } from './createMockWorkerPair';
-import type { CreateWorkerWorkerOptions } from '../worker/createWorkerWorker';
 import { createWorkerWorker } from '../worker/createWorkerWorker';
 import { createWorkerClient } from '../client/createWorkerClient';
 import { N } from '@decipad/number';
@@ -15,8 +14,8 @@ interface RunTestParams {
   subscribeParams: object;
   notify: (
     err: Error | undefined,
-    subscribeParams: object,
-    params?: object
+    subscribeParams: unknown,
+    params?: unknown
   ) => unknown;
 }
 
@@ -36,9 +35,9 @@ describe('remote computer worker integration tests', () => {
         return () => w1.removeEventListener('message', cb as EventListener);
       },
       subscribe,
-    } as CreateWorkerWorkerOptions);
+    });
 
-    const client = createWorkerClient(w2);
+    const client = createWorkerClient<unknown, unknown, unknown>(w2);
     connect();
 
     await client.subscribe(subscribeParams, notify);

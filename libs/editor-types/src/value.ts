@@ -1,5 +1,5 @@
-import type { Unit } from '@decipad/remote-computer';
 import type { TElement } from '@udecode/plate-common';
+import type { Unit } from '@decipad/language-interfaces';
 import type {
   ELEMENT_INLINE_NUMBER,
   ELEMENT_LI,
@@ -173,7 +173,7 @@ export interface DeprecatedCodeBlockElement extends BaseElement {
 
 export interface StructuredInputElement extends BaseElement {
   type: typeof ELEMENT_STRUCTURED_IN;
-  unit?: string | Unit.Unit[];
+  unit?: string | Unit[];
   children: [StructuredVarnameElement, StructuredInputElementChildren];
 }
 

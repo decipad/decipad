@@ -1,3 +1,4 @@
+import type { Unit as TUnit } from '@decipad/language-interfaces';
 import type { Computer } from '@decipad/computer-interfaces';
 import type { CellValueType, TableCellType } from '@decipad/editor-types';
 import type DeciNumber from '@decipad/number';
@@ -84,8 +85,8 @@ const parsing = async (
   }
 };
 
-const fixCellUnit = (unit: Unit.Unit[]): Unit.Unit[] => {
-  return unit.map((u): Unit.Unit => {
+const fixCellUnit = (unit: TUnit[]): TUnit[] => {
+  return unit.map((u): TUnit => {
     return {
       ...u,
       multiplier: N(u.multiplier),

@@ -1,3 +1,4 @@
+import { Program } from '@decipad/computer-interfaces';
 import type {
   ColumnsElement,
   ParagraphElement,
@@ -7,6 +8,7 @@ import type {
   CodeLineElement,
   CodeLineV2Element,
 } from '@decipad/editor-types';
+
 import {
   ELEMENT_PARAGRAPH,
   ELEMENT_TABLE,

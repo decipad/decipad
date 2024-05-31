@@ -39,6 +39,9 @@
     },
     {
       "path": "../language-filters"
+    },
+    {
+      "path": "../language-interfaces"
     }
   ]
 }

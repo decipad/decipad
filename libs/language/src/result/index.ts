@@ -2,4 +2,3 @@
 
 export { Column } from './Column';
 export type { ColumnLikeResult } from './Column';
-export * from './serializeResult';
