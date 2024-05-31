@@ -76,7 +76,7 @@ jobs:
           VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{vars.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
           VITE_STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
           DECI_VERBOSE: false
-        run: ./scripts/e2e-smoke.sh
+        run: ./scripts/e2e-performance.sh
 
       - name: Merge GitHub Report
         run: npx playwright merge-reports --reporter github /home/runner/actions-runner/_work/decipad/decipad/blob-report
