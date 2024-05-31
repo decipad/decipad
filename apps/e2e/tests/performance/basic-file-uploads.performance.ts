@@ -2,7 +2,6 @@ import type { Page } from '../manager/decipad-tests';
 import { expect, test } from '../manager/decipad-tests';
 import { Notebook } from '../manager/notebook';
 import { Workspace } from '../manager/workspace';
-import { AiAssistant } from '../manager/ai-assistant';
 import { Timeouts } from '../../utils/src';
 
 export async function deleteAllWorkspaceNotebooks(
@@ -35,7 +34,9 @@ test.describe('production regression checks', () => {
   let page: Page;
   let notebook: Notebook;
   let workspace: Workspace;
-  let assistant: AiAssistant;
+
+  // get PR Number
+  const deployName = '6009'; // process.env.DEPLOY_NAME;
 
   const currentDate = new Date().getTime();
   const notebookTitle =
@@ -55,21 +56,19 @@ test.describe('production regression checks', () => {
 
     notebook = new Notebook(page);
     workspace = new Workspace(page);
-    assistant = new AiAssistant(page);
     await test.step('create new notebook for the test', async () => {
       // go to production
-      await page.goto('https://app.decipad.com');
-
-      await expect(page.getByText('Regression Testing').first()).toBeVisible();
+      await page.goto(`https://${deployName}.decipadstaging.com`);
 
       // if there are notebooks there from previous fails remove eveything
       await deleteAllWorkspaceNotebooks(page, workspace);
 
       // go back to production (in case it went to the archive to reset the workspace)
-      await page.goto('https://app.decipad.com');
+      await page.goto(`https://${deployName}.decipadstaging.com`);
 
       await workspace.clickNewPadButton();
-      await assistant.closePannel();
+      await notebook.closeSidebar();
+      await notebook.waitForEditorToLoad();
       await notebook.updateNotebookTitle(notebookTitle);
     });
   });
@@ -86,23 +85,11 @@ test.describe('production regression checks', () => {
     page.close();
   });
 
-  test('checks image uploads work', async () => {
-    await notebook.addImage({
-      method: 'upload',
-      file: './__fixtures__/images/download.png',
-    });
-
-    await test.step('delete image imported', async () => {
-      await page.getByTestId('drag-handle').nth(0).click();
-      await page.getByRole('menuitem', { name: 'Trash Delete' }).click();
-      await expect(
-        page.getByTestId('notebook-image-block').locator('img')
-      ).toBeHidden();
-    });
-  });
-
   test('checks csv uploads work', async () => {
     await test.step('importing csv link through csv panel with link', async () => {
+      await notebook.closeSidebar();
+      await notebook.waitForEditorToLoad();
+      await notebook.selectLastParagraph();
       await notebook.openCSVUploader();
       await page.getByTestId('link-file-tab').click();
       await page

@@ -2,7 +2,6 @@ import type { Page } from '../manager/decipad-tests';
 import { expect, test } from '../manager/decipad-tests';
 import { Notebook } from '../manager/notebook';
 import { Workspace } from '../manager/workspace';
-import { AiAssistant } from '../manager/ai-assistant';
 import { Timeouts } from '../../utils/src';
 
 export async function deleteAllWorkspaceNotebooks(
@@ -35,7 +34,6 @@ test.describe('production regression checks', () => {
   let page: Page;
   let notebook: Notebook;
   let workspace: Workspace;
-  let assistant: AiAssistant;
 
   const currentDate = new Date().getTime();
   const notebookTitle =
@@ -55,7 +53,6 @@ test.describe('production regression checks', () => {
 
     notebook = new Notebook(page);
     workspace = new Workspace(page);
-    assistant = new AiAssistant(page);
     await test.step('create new notebook for the test', async () => {
       // go to production
       await page.goto('https://app.decipad.com');
@@ -69,7 +66,9 @@ test.describe('production regression checks', () => {
       await page.goto('https://app.decipad.com');
 
       await workspace.clickNewPadButton();
-      await assistant.closePannel();
+      await notebook.closeSidebar();
+      await notebook.waitForEditorToLoad();
+      await notebook.selectLastParagraph();
       await notebook.updateNotebookTitle(notebookTitle);
     });
   });
@@ -87,6 +86,9 @@ test.describe('production regression checks', () => {
   });
 
   test('checks image uploads work', async () => {
+    await notebook.closeSidebar();
+    await notebook.waitForEditorToLoad();
+    await notebook.selectLastParagraph();
     await notebook.addImage({
       method: 'upload',
       file: './__fixtures__/images/download.png',
@@ -103,6 +105,9 @@ test.describe('production regression checks', () => {
 
   test('checks csv uploads work', async () => {
     await test.step('importing csv link through csv panel with link', async () => {
+      await notebook.closeSidebar();
+      await notebook.waitForEditorToLoad();
+      await notebook.selectLastParagraph();
       await notebook.openCSVUploader();
       await page.getByTestId('link-file-tab').click();
       await page
