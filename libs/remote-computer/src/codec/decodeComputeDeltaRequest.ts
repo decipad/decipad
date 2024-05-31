@@ -24,9 +24,7 @@ export const decodeComputeDeltaRequest = async (
 
     if (delta.program) {
       if (delta.program.upsert) {
-        delta.program.upsert = await Promise.all(
-          delta.program.upsert.map(decodeProgramBlock)
-        );
+        delta.program.upsert = delta.program.upsert.map(decodeProgramBlock);
       }
     }
   }

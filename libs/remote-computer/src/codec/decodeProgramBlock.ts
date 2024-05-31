@@ -1,13 +1,13 @@
 import type { ProgramBlock } from '@decipad/computer-interfaces';
 import { decodeAST } from './decodeAST';
 
-export const decodeProgramBlock = async <TBlock extends ProgramBlock>(
+export const decodeProgramBlock = <TBlock extends ProgramBlock>(
   block: TBlock
-): Promise<ProgramBlock> => {
+): ProgramBlock => {
   if (block.type === 'identified-block') {
     return {
       ...block,
-      block: await decodeAST(block.block),
+      block: decodeAST(block.block),
     };
   }
   return block;
