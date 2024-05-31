@@ -43,8 +43,12 @@ const rpc = createWorkerWorker({
     notify: TL
   ) => {
     const { type: methodName, params } = options;
+    if (!Array.isArray(params)) {
+      throw new TypeError('params must be an array');
+    }
     const observable = computer[methodName].observe(
-      ...params
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ...(params as Array<any>)
     ) as Observable<TSubj>;
     const subscription = observable.subscribe((value) => {
       console.log('new value for subscription', { options, value });

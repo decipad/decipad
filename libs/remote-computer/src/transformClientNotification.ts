@@ -14,7 +14,7 @@ type Transformer<
 const transformers: Partial<
   Record<ListenerMethodName, Transformer<ListenerMethodName>>
 > = {
-  results$: (ctx, notification) => {
+  results$: (_ctx, notification) => {
     console.log('result$ transformer', notification);
     return notification;
   },

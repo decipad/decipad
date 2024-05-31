@@ -123,7 +123,6 @@ const validate: Validate = <
             cellType,
             indexedBy: null,
           };
-          console.log('cellType', cellType, 'value', value);
           validate(implicitColumn, value);
         }
       });

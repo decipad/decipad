@@ -9,7 +9,12 @@ import { remoteListenerHelper } from './remoteListenerHelper';
 import { createSubscriptionCentral } from './SubscriptionCentral';
 import type { ListenerHelper } from '@decipad/listener-helper';
 import { transformClientNotification } from './transformClientNotification';
-import type { ListenerMethodName, ListenerMethodParams } from './types';
+import type {
+  ListenerMethodName,
+  ListenerMethodParams,
+  TMethodSubject,
+  TSubscriptionParams,
+} from './types';
 import { encodeComputeDeltaRequest } from './codec/encodeComputeDeltaRequest';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
@@ -20,12 +25,16 @@ export const createRemoteComputerClientFromWorker = async (
   workerWorker: Worker,
   onError: (error: Error) => unknown
 ) => {
-  const worker = createWorkerClient(workerWorker, transformClientNotification);
+  const worker = createWorkerClient<
+    TSubscriptionParams<ListenerMethodName>,
+    TMethodSubject<ListenerMethodName>,
+    TMethodSubject<ListenerMethodName>
+  >(workerWorker, transformClientNotification);
 
   const subscribeToRemote = async <
     TMethodName extends ListenerMethodName,
     TArgs extends ListenerMethodParams<TMethodName>,
-    TSubject extends object
+    TSubject extends TMethodSubject<TMethodName>
   >(
     subjectName: ListenerMethodName,
     args: TArgs,

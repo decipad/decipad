@@ -10,29 +10,20 @@ import { defaultDecodeNotification } from './defaultDecodeNotification';
 
 export type SubscriptionId = string;
 
-export type SubscriptionListener<
-  TSubscriptionParams extends object,
-  TNotificationParams extends object
-> = (
+export type SubscriptionListener<TSubscriptionParams, TNotificationParams> = (
   error: Error | undefined,
   subscriptionParams: TSubscriptionParams,
   response: TNotificationParams
 ) => void;
 
-export type Subscription<
-  TSubscriptionParams extends object,
-  TNotificationParams extends object
-> = {
+export type Subscription<TSubscriptionParams, TNotificationParams> = {
   subscriptionParams: TSubscriptionParams;
   listener: SubscriptionListener<TSubscriptionParams, TNotificationParams>;
 };
 
 export type Unsubscribe = () => void;
 
-export interface RemoteWorker<
-  TSubscriptionParams extends object,
-  TNotificationParams extends object
-> {
+export interface RemoteWorker<TSubscriptionParams, TNotificationParams> {
   subscribe: (
     props: TSubscriptionParams,
     listener: SubscriptionListener<TSubscriptionParams, TNotificationParams>
@@ -66,9 +57,9 @@ const createRPCWorker = (worker: Worker) => {
 };
 
 export type TransformNotification<
-  TSubscriptionParams extends object,
-  TSerNotificationParams extends object,
-  TNotificationParams extends object
+  TSubscriptionParams,
+  TSerNotificationParams,
+  TNotificationParams
 > = (
   ctx: ClientWorkerContext,
   subscriptionParams: TSubscriptionParams,
@@ -76,9 +67,9 @@ export type TransformNotification<
 ) => Promise<TNotificationParams>;
 
 export const createWorkerClient = <
-  TSubscriptionParams extends object,
-  TNotificationParams extends object = TBaseNotificationParams<object>,
-  TSerNotificationParams extends object = TSerializedNotificationParams<object>
+  TSubscriptionParams,
+  TNotificationParams = TBaseNotificationParams<object>,
+  TSerNotificationParams = TSerializedNotificationParams<object>
 >(
   worker: Worker,
   transformNotification: TransformNotification<
