@@ -1,17 +1,10 @@
 name: 🔬 Run Staging Performance Tests
 
 on:
-  pull_request:
-    types: [opened, reopened, synchronize]
-    paths-ignore:
-      - '.husky/**'
-      - '.vscode/**'
-      - '.yarn/**'
-      - 'apps/e2e/**'
-#  workflow_run:
-#    workflows: ['Deploy PR']
-#    types:
-#      - completed
+  workflow_run:
+    workflows: ['Deploy PR']
+    types:
+      - completed
 
 jobs:
   build:
