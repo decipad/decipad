@@ -1,4 +1,3 @@
-// eslint-disable-next-line no-restricted-imports
 import type { AST, Unit } from '@decipad/language-interfaces';
 import DeciNumber, { N } from '@decipad/number';
 
@@ -40,24 +39,20 @@ export const walkAstAsync = async (
 };
 
 export const mutateAst = (
-  node: AST.Node,
+  _node: AST.Node,
   fn: MutateFn,
   path: number[] = []
 ): AST.Node => {
-  const newNode = fn(node, path);
-  if (newNode !== node) {
-    return newNode;
-  }
-
-  for (let index = 0; index < node.args.length; index++) {
-    const arg = node.args[index];
+  const newNode = fn(_node, path);
+  for (let index = 0; index < newNode.args.length; index++) {
+    const arg = newNode.args[index];
     if (isNode(arg)) {
-      const newNode = mutateAst(arg, fn, [...path, index]);
-      node.args[index] = newNode;
+      const newSubNode = mutateAst(arg, fn, [...path, index]);
+      newNode.args[index] = newSubNode;
     }
   }
 
-  return node;
+  return newNode;
 };
 
 export function n<

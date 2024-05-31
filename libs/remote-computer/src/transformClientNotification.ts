@@ -13,7 +13,12 @@ type Transformer<
 
 const transformers: Partial<
   Record<ListenerMethodName, Transformer<ListenerMethodName>>
-> = {};
+> = {
+  results$: (ctx, notification) => {
+    console.log('result$ transformer', notification);
+    return notification;
+  },
+};
 
 export const transformClientNotification = <
   TMethodName extends ListenerMethodName,

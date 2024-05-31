@@ -8,7 +8,7 @@ export const decodeAST = <TNode extends AST.Node>(_node: TNode): TNode => {
     if (node.type === 'literal' && node.args[0] === 'number') {
       return {
         ...node,
-        args: [node.args[0], N(node.args[1])],
+        args: [node.args[0], N(node.args[1]), node.args[2]],
       };
     }
     return node;

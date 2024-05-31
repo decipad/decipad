@@ -34,7 +34,7 @@ export const createRemoteComputerClientFromWorker = async (
     console.log('subscribing to remote', subjectName, args);
     const unsubscribe = await worker.subscribe(
       { type: subjectName, params: args },
-      (err, result) => {
+      (err, _, result) => {
         console.log('got notified by worker', err, result);
         if (err) {
           onError(err);

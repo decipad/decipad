@@ -7,7 +7,6 @@ import {
 } from '@decipad/remote-computer-codec';
 import type { SerializedComputeDeltaRequest } from '../types';
 import { anyMappingToMap } from '@decipad/utils';
-import { encodeProgramBlock } from './encodeProgramBlock';
 
 export const encodeComputeDeltaRequest = async (
   req: ComputeDeltaRequest
@@ -24,23 +23,6 @@ export const encodeComputeDeltaRequest = async (
             }
           )
         )
-      );
-    }
-  }
-
-  if (req.program) {
-    if (req.program.upsert) {
-      req.program.upsert = req.program.upsert.map(encodeProgramBlock);
-    }
-  }
-
-  if (req.extra) {
-    if (req.extra.upsert) {
-      req.extra.upsert = new Map(
-        Array.from(req.extra.upsert.entries()).map(([key, value]) => [
-          key,
-          value.map(encodeProgramBlock),
-        ])
       );
     }
   }

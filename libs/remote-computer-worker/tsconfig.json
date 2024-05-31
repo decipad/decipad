@@ -7,6 +7,7 @@
     { "path": "../utils" },
     { "path": "../number" },
     { "path": "../generator-utils" },
-    { "path": "../remote-computer-codec" }
+    { "path": "../remote-computer-codec" },
+    { "path": "../fnqueue" }
   ]
 }

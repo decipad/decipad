@@ -1,6 +1,5 @@
 /* eslint-disable no-console */
 /* eslint-disable no-restricted-globals */
-import '../utils/workerPolyfills';
 import { nanoid } from 'nanoid';
 import type { Result, SerializedType } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';

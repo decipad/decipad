@@ -29,7 +29,7 @@ describe('remote computer client', () => {
     let subscription: Subscription | undefined;
     await new Promise<void>((resolve, reject) => {
       subscription = computer.results$.observe().subscribe(async (results) => {
-        console.log('results', results);
+        console.log('TEST results', results);
         try {
           if (!Object.values(results.blockResults).length) {
             return;

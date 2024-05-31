@@ -1,3 +1,4 @@
+import { fnQueue } from '@decipad/fnqueue';
 // eslint-disable-next-line no-restricted-imports
 import type {
   TBaseNotificationParams,
@@ -50,7 +51,10 @@ const createRPCWorker = (worker: Worker) => {
     },
     receiver: {
       readMessages: (cb) => {
-        worker.addEventListener('message', cb);
+        worker.addEventListener('message', (ev) => {
+          console.log('RPC client: got message', ev.data);
+          cb(ev);
+        });
 
         return () => {
           worker.removeEventListener('message', cb);
@@ -107,38 +111,63 @@ export const createWorkerClient = <
     refCounter: new Map(),
   };
 
+  const queue = fnQueue({
+    onError: (error) => {
+      // eslint-disable-next-line no-console
+      console.error('Worker client: error in queue', error);
+    },
+  });
+
   rpc.expose<
     TSerNotificationParams & {
       error?: string;
       subscriptionId: string;
     }
-  >('notify', async ({ error, subscriptionId, ...restParams }) => {
-    const subscriber = subscribers.get(subscriptionId);
-    if (subscriber) {
-      subscriber.listener(
-        (error != null && new Error(error)) || undefined,
-        subscriber.subscriptionParams,
-        await transformNotification(
-          ctx,
+  >('notify', async (notification) => {
+    return queue.push(async () => {
+      const { error, subscriptionId, ...restParams } = notification;
+      console.log('Worker client: got notification', {
+        subscriptionId,
+        error,
+        ...restParams,
+      });
+      const subscriber = subscribers.get(subscriptionId);
+      if (subscriber) {
+        console.log(
+          'Worker client: have subscriber',
+          subscriptionId,
+          subscriber.subscriptionParams
+        );
+        subscriber.listener(
+          (error != null && new Error(error)) || undefined,
           subscriber.subscriptionParams,
-          restParams as TSerNotificationParams
-        )
-      );
-    }
+          await transformNotification(
+            ctx,
+            subscriber.subscriptionParams,
+            restParams as TSerNotificationParams
+          )
+        );
+      } else {
+        console.log('Worker client: no subscriber found', subscriptionId);
+      }
+    });
   });
 
   return {
     subscribe: async (params, listener) => {
-      await rpc.isReady;
-      const subscriptionId = await rpc.call<string>('subscribe', params);
-      subscribers.set(subscriptionId, {
-        subscriptionParams: params,
-        listener,
+      return queue.push(async () => {
+        await rpc.isReady;
+        const subscriptionId = await rpc.call<string>('subscribe', params);
+        console.log('Worker client: adding subscriber', subscriptionId);
+        subscribers.set(subscriptionId, {
+          subscriptionParams: params,
+          listener,
+        });
+        return async () => {
+          subscribers.delete(subscriptionId);
+          await rpc.call('unsubscribe', { subscriptionId });
+        };
       });
-      return async () => {
-        subscribers.delete(subscriptionId);
-        await rpc.call('unsubscribe', { subscriptionId });
-      };
     },
     terminate: () => {
       subscribers.clear();

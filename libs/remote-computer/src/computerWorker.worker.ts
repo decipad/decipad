@@ -1,6 +1,5 @@
 /* eslint-disable no-console */
 /* eslint-disable no-restricted-globals */
-// import './utils/workerPolyfills';
 // eslint-disable-next-line no-restricted-imports
 import { getComputer, setErrorReporter } from '@decipad/computer';
 import { createWorkerWorker } from '@decipad/remote-computer-worker/worker';
@@ -12,23 +11,21 @@ import type {
   TSubscriptionParams,
 } from './types';
 import type { Observable } from 'rxjs';
-import { hydrateComputeDeltaRequest } from './codec/decodeComputeDeltaRequest';
+import { decodeComputeDeltaRequest } from './codec/decodeComputeDeltaRequest';
 
 const computer = getComputer();
 
 setErrorReporter((error) => {
-  console.error('worker: error', error);
+  console.error('worker: computer error', error);
 });
 
 const rpc = createWorkerWorker({
   postMessage: (data) => {
-    console.log('worker: sending message', data);
     self.postMessage(data);
   },
   readMessages: (cb) => {
     const previousOnMessage = self.onmessage;
     self.onmessage = (ev) => {
-      console.log('worker: got message', ev.data);
       cb(ev);
     };
     return () => {
@@ -45,20 +42,18 @@ const rpc = createWorkerWorker({
     options: TSubParams,
     notify: TL
   ) => {
-    console.log('worker: subscribe', options);
     const { type: methodName, params } = options;
     const observable = computer[methodName].observe(
       ...params
     ) as Observable<TSubj>;
-    const subscription = observable.subscribe(notify);
+    const subscription = observable.subscribe((value) => {
+      console.log('new value for subscription', { options, value });
+      notify(value);
+    });
     return () => subscription.unsubscribe();
   },
 });
 
-rpc.expose<SerializedComputeDeltaRequest>('pushComputeDelta', async (req) => {
-  console.log(
-    'worker: received pushComputeDelta',
-    JSON.stringify(req, null, 2)
-  );
-  return computer.pushComputeDelta(await hydrateComputeDeltaRequest(req));
-});
+rpc.expose<SerializedComputeDeltaRequest>('pushComputeDelta', async (req) =>
+  computer.pushComputeDelta(await decodeComputeDeltaRequest(req))
+);
