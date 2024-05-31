@@ -1,4 +1,4 @@
-name: 🔬 Run Production Regression Tests
+name: 🔬 Run PR Performance Tests
 
 on:
   workflow_run:
