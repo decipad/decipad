@@ -1,86 +1,10 @@
-import stringify from 'json-stringify-safe';
 import { useAnnotations } from '@decipad/react-contexts';
-import { useToast } from '@decipad/toast';
-import type {
-  CreateScenarioMessage,
-  ScenarioWithoutId,
-} from '@decipad/backendtypes';
-import { Button, cssVarHex, useScenarioNavigate } from '@decipad/ui';
-import { useCallback, useEffect, useState } from 'react';
-
-const useScenarios = () => {
-  const { connectionState, responseListener, connection } = useAnnotations();
-  const [activeScenario, setActiveScenario] = useScenarioNavigate();
-  const [scenarios, setScenarios] = useState<Map<string, ScenarioWithoutId>>(
-    new Map()
-  );
-  const [pendingMessage, setPendingMessage] = useState<unknown>();
-  const toast = useToast();
-
-  // Receiving messages
-  useEffect(() => {
-    responseListener.subscribe((message) => {
-      switch (message.type) {
-        case 'upsert_scenario': {
-          setScenarios((scenarios) => {
-            const newScenarios = new Map(scenarios);
-            message.payload.forEach((scenario: any) => {
-              newScenarios.set(scenario.id, scenario);
-            });
-            return newScenarios;
-          });
-          if (message.selfCreatedScenario && message.payload.length === 1) {
-            setActiveScenario(message.payload[0]!.id);
-          }
-          break;
-        }
-        case 'delete_scenario': {
-          setScenarios((scenarios) => {
-            const newScenarios = new Map(scenarios);
-            newScenarios.delete(message.payload);
-            return newScenarios;
-          });
-          break;
-        }
-      }
-    });
-  }, [responseListener]);
-
-  // Sending messages
-  useEffect(() => {
-    if (connectionState !== 'connected' || !pendingMessage) {
-      return;
-    }
-    connection?.send(stringify(pendingMessage));
-    setPendingMessage(undefined);
-  }, [connectionState, pendingMessage, setPendingMessage]);
-
-  const sendMessage = useCallback(
-    (message: any) => {
-      setPendingMessage(message);
-    },
-    [setPendingMessage]
-  );
-
-  // Reset active scenario when it's deleted
-  useEffect(() => {
-    if (activeScenario && !scenarios.has(activeScenario)) {
-      setActiveScenario(undefined);
-      toast(`Scenario deleted`, 'success');
-    }
-  }, [activeScenario, scenarios]);
-
-  return {
-    sendMessage,
-    scenarios,
-    activeScenario,
-    setActiveScenario,
-  };
-};
+import type { CreateScenarioMessage } from '@decipad/backendtypes';
+import { Button, cssVarHex } from '@decipad/ui';
 
 export const ScenarioPicker = () => {
   const { sendMessage, scenarios, activeScenario, setActiveScenario } =
-    useScenarios();
+    useAnnotations();
 
   return (
     <div

@@ -1,6 +1,9 @@
 import { ResponseMessage } from '@decipad/backendtypes';
 import stringify from 'json-stringify-safe';
-import { useEffect, useRef, useState } from 'react';
+import { useToast } from '@decipad/toast';
+import type { ScenarioWithoutId } from '@decipad/backendtypes';
+import { useScenarioNavigate } from '@decipad/ui';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { ReplaySubject } from 'rxjs';
 
 type ConnectState = 'disconnected' | 'connecting' | 'connected';
@@ -34,11 +37,86 @@ const maybeFetchWsAddress = async (notebookId: string): Promise<string> =>
 
 const connect = async (notebookId: string) => {
   const serverURL = await maybeFetchWsAddress(notebookId);
-  console.log('serverURL', serverURL);
   const token = await fetchToken();
-  console.log('token', token);
 
   return new WebSocket(serverURL, token);
+};
+
+const useScenarios = ({
+  connectionState,
+  responseListener,
+  connection,
+}: {
+  connectionState: ConnectState;
+  responseListener: ReplaySubject<ResponseMessage>;
+  connection: WebSocket | undefined;
+}) => {
+  const [activeScenario, setActiveScenario] = useScenarioNavigate();
+  const [scenarios, setScenarios] = useState<Map<string, ScenarioWithoutId>>(
+    new Map()
+  );
+  const [pendingMessage, setPendingMessage] = useState<unknown>();
+  const toast = useToast();
+
+  // Receiving messages
+  useEffect(() => {
+    responseListener.subscribe((message) => {
+      switch (message.type) {
+        case 'upsert_scenario': {
+          setScenarios((scenarios) => {
+            const newScenarios = new Map(scenarios);
+            message.payload.forEach((scenario: any) => {
+              newScenarios.set(scenario.id, scenario);
+            });
+            return newScenarios;
+          });
+          if (message.selfCreatedScenario && message.payload.length === 1) {
+            setActiveScenario(message.payload[0]!.id);
+          }
+          break;
+        }
+        case 'delete_scenario': {
+          setScenarios((scenarios) => {
+            const newScenarios = new Map(scenarios);
+            newScenarios.delete(message.payload);
+            return newScenarios;
+          });
+          break;
+        }
+      }
+    });
+  }, [responseListener]);
+
+  // Sending messages
+  useEffect(() => {
+    if (connectionState !== 'connected' || !pendingMessage) {
+      return;
+    }
+    connection?.send(stringify(pendingMessage));
+    setPendingMessage(undefined);
+  }, [connectionState, pendingMessage, setPendingMessage]);
+
+  const sendMessage = useCallback(
+    (message: any) => {
+      setPendingMessage(message);
+    },
+    [setPendingMessage]
+  );
+
+  // Reset active scenario when it's deleted
+  useEffect(() => {
+    if (activeScenario && !scenarios.has(activeScenario)) {
+      setActiveScenario(undefined);
+      toast(`Scenario deleted`, 'success');
+    }
+  }, [activeScenario, scenarios]);
+
+  return {
+    sendMessage,
+    scenarios,
+    activeScenario,
+    setActiveScenario,
+  };
 };
 
 export const useAnnotationsWs = (notebookId: string) => {
@@ -46,6 +124,12 @@ export const useAnnotationsWs = (notebookId: string) => {
   const [connectState, setConnectState] =
     useState<ConnectState>('disconnected');
   const responseListener = useRef(new ReplaySubject<ResponseMessage>());
+  // keep track of scenarios
+  const scenarios = useScenarios({
+    connectionState: connectState,
+    responseListener: responseListener.current,
+    connection: ws.current,
+  });
 
   // connect and disconnect
   useEffect(() => {
@@ -67,7 +151,6 @@ export const useAnnotationsWs = (notebookId: string) => {
           let message: ResponseMessage;
           try {
             const untypedMessage = JSON.parse(event.data);
-            console.log('parsed JSON', untypedMessage);
             message = ResponseMessage.parse(untypedMessage);
           } catch (e) {
             console.error('Error parsing scenarios message', e);
@@ -94,5 +177,6 @@ export const useAnnotationsWs = (notebookId: string) => {
     connectionState: connectState,
     responseListener: responseListener.current,
     connection: ws.current,
+    ...scenarios,
   };
 };

@@ -122,8 +122,15 @@ export const Notebook: FC = () => {
     return getNotebookError(error);
   }
 
-  const { connection, connectionState, responseListener } =
-    useAnnotationsWs(notebookId);
+  const {
+    connection,
+    connectionState,
+    responseListener,
+    scenarios,
+    sendMessage,
+    activeScenario,
+    setActiveScenario,
+  } = useAnnotationsWs(notebookId);
 
   return (
     <EditorChangeContextProvider changeSubject={changeSubject}>
@@ -142,6 +149,10 @@ export const Notebook: FC = () => {
                 connection,
                 connectionState,
                 responseListener,
+                scenarios,
+                activeScenario,
+                sendMessage,
+                setActiveScenario,
               }}
             >
               <NotebookPage
