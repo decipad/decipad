@@ -36,7 +36,7 @@ test.describe('production regression checks', () => {
   let workspace: Workspace;
 
   // get PR Number
-  const deployName = '6009'; // process.env.DEPLOY_NAME;
+  const deployName = process.env.DEPLOY_NAME;
 
   const currentDate = new Date().getTime();
   const notebookTitle =
