@@ -5,13 +5,13 @@ import type { Computer } from '@decipad/computer-interfaces';
 import type { DocSyncEditor } from '@decipad/docsync';
 import { Notebook as NotebookEditor } from '@decipad/notebook';
 import { notebooks } from '@decipad/routing';
-import { useNotebookStateAndActions } from './hooks';
-import { useNotebookTitleChange, useSetWorkspaceQuota } from './Editor.helpers';
 import {
   EditorStylesContext,
   ExternalDataSourcesContextProvider,
 } from '@decipad/react-contexts';
 import { EditorIcon, GlobalThemeStyles } from '@decipad/ui';
+import { useNotebookStateAndActions } from './hooks';
+import { useNotebookTitleChange, useSetWorkspaceQuota } from './Editor.helpers';
 import { Frame } from '../../meta';
 
 export interface EditorProps {
