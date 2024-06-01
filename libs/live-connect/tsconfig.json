@@ -18,6 +18,7 @@
     { "path": "../toast" },
     { "path": "../interfaces" },
     { "path": "../notebook-tabs" },
-    { "path": "../remote-computer-worker" }
+    { "path": "../remote-computer-worker" },
+    { "path": "../computer-utils" }
   ]
 }

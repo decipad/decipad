@@ -1,6 +1,6 @@
 import { nanoid } from 'nanoid';
-import type { Result, Unknown, AST } from '@decipad/language-interfaces';
-import type { IdentifiedBlock } from '@decipad/computer-interfaces';
+import { type Result, type AST, Unknown } from '@decipad/language-interfaces';
+import type { IdentifiedBlock, Program } from '@decipad/computer-interfaces';
 import { Value } from '@decipad/language-types';
 import { getDefined } from '@decipad/utils';
 import { buildResult, decilang, getComputer } from '@decipad/computer';

@@ -45,6 +45,12 @@
     },
     {
       "path": "../react-contexts"
+    },
+    {
+      "path": "../computer-interfaces"
+    },
+    {
+      "path": "../language-interfaces"
     }
   ]
 }

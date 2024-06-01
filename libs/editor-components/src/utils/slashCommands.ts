@@ -1,3 +1,6 @@
+import { deleteText, removeNodes } from '@udecode/plate-common';
+import type { Location, Path } from 'slate';
+import type { Computer } from '@decipad/computer-interfaces';
 import type { FileType, MyEditor, SlashCommand } from '@decipad/editor-types';
 import {
   ELEMENT_BLOCKQUOTE,
@@ -19,9 +22,6 @@ import {
   useConnectionStore,
   useFileUploadStore,
 } from '@decipad/react-contexts';
-import { deleteText, removeNodes } from '@udecode/plate-common';
-import type { Location, Path } from 'slate';
-import type { RemoteComputer } from '@decipad/remote-computer';
 import type { PromiseOrType } from '@decipad/utils';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
@@ -42,7 +42,7 @@ export type GetAvailableIdentifier = (
 
 export interface ExecuteProps {
   editor: MyEditor;
-  computer: RemoteComputer;
+  computer: Computer;
   path: Path;
   deleteFragment?: Location;
   deleteBlock?: boolean;

@@ -1,11 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
-import {
-  getComputer,
-  materializeOneResult,
-  runCode,
-  serializeResult,
-} from '@decipad/computer';
+import { getComputer, materializeOneResult, runCode } from '@decipad/computer';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
+import { serializeResult } from '@decipad/computer-utils';
 import { pushResultToComputer } from './useLiveConnection';
 
 setupDeciNumberSnapshotSerializer();

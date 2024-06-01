@@ -1,4 +1,5 @@
 import { getComputer } from '@decipad/computer';
+import { SerializedType } from '@decipad/language-interfaces';
 import { N } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 import type { DisplayProps } from './plotUtils';

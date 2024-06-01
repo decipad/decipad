@@ -1,3 +1,4 @@
+import type { Computer } from '@decipad/computer-interfaces';
 import type {
   ImportElementSource,
   LiveConnectionElement,
@@ -18,7 +19,6 @@ import {
 } from '@decipad/editor-utils';
 import type { ExternalProvider } from '@decipad/graphql-client';
 import { tryImport } from '@decipad/import';
-import type { RemoteComputer } from '@decipad/remote-computer';
 import { getDefined, noop, timeout } from '@decipad/utils';
 import { isCollapsed, withoutNormalizing } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
@@ -32,7 +32,7 @@ const nextBlock = (path: Path): Path => {
 };
 
 export interface InsertLiveConnectionProps {
-  readonly computer: RemoteComputer;
+  readonly computer: Computer;
   readonly editor: MyEditor;
   readonly source?: ImportElementSource;
   readonly fileName?: string;

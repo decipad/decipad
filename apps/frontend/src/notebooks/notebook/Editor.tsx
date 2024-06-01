@@ -1,6 +1,6 @@
+import type { Computer } from '@decipad/computer-interfaces';
 import type { DocSyncEditor } from '@decipad/docsync';
 import { Notebook as NotebookEditor } from '@decipad/notebook';
-import type { RemoteComputer } from '@decipad/remote-computer';
 import type { FC } from 'react';
 import { useEffect, useMemo } from 'react';
 import { useNotebookStateAndActions } from './hooks';
@@ -18,7 +18,7 @@ export interface EditorProps {
   readonly notebookId: string;
   readonly docsync: DocSyncEditor | undefined;
   readonly setDocsync: (docsync: DocSyncEditor) => void;
-  readonly setComputer: (computer: RemoteComputer) => void;
+  readonly setComputer: (computer: Computer) => void;
   readonly setError: (error: Error | undefined) => void;
 }
 

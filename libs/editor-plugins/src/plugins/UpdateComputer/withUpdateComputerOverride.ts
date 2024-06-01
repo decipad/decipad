@@ -1,5 +1,5 @@
+import type { Computer } from '@decipad/computer-interfaces';
 import type { MyElement, MyEditor } from '@decipad/editor-types';
-import type { RemoteComputer } from '@decipad/remote-computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import debounce from 'lodash.debounce';
 import { findNode, getNode, isElement } from '@udecode/plate-common';
@@ -14,7 +14,7 @@ export interface WithUpdateComputerOverrideOptions {
 
 export const withUpdateComputerOverride =
   (
-    computer: RemoteComputer,
+    computer: Computer,
     {
       debounceEditorChangesMs = DEBFAULT_DEBOUNCE_UPDATE_COMPUTER_MS,
     }: WithUpdateComputerOverrideOptions = {}

@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
-import type { RemoteComputer, AST } from '@decipad/remote-computer';
+import { Computer } from '@decipad/computer-interfaces';
+import { AST } from '@decipad/language-interfaces';
 import {
   simpleValueToString,
   parseSimpleValueUnit,
@@ -11,7 +12,7 @@ import { isElementOfType } from '@decipad/editor-utils';
 import { findNodePath, insertText } from '@udecode/plate-common';
 
 export function useSimpleValueInfo(
-  computer: RemoteComputer,
+  computer: Computer,
   element: CodeLineV2Element,
   sourceCode: string
 ) {
