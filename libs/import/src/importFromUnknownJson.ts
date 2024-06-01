@@ -14,7 +14,6 @@ import {
   inferNumber,
 } from '@decipad/parse';
 import stringify from 'json-stringify-safe';
-import type { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
 import { normalizeColumnName } from './utils/normalizeColumnName';
 import { rowsToColumns } from './utils/rowsToColumns';
@@ -23,6 +22,7 @@ import { selectUsingJsonPath } from './utils/selectUsingJsonPath';
 import omit from 'lodash.omit';
 import { isValid, parseISO } from 'date-fns';
 import type { Computer } from '@decipad/computer-interfaces';
+import type { ImportOptions } from './types';
 
 const importTableFromArray = async (
   computer: Computer,

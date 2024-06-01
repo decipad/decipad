@@ -24,14 +24,6 @@ const neighbourDiffs = [
   [1, 1],
 ] as const;
 
-export interface Island {
-  sheetName: string;
-  firstCol: number;
-  firstRow: number;
-  lastCol: number;
-  lastRow: number;
-}
-
 const makeIsland = (sheetName: string, col: number, row: number): Island => {
   return {
     sheetName,

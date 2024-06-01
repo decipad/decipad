@@ -1,8 +1,7 @@
 import type { Computer } from '@decipad/computer-interfaces';
-import type { ImportOptions } from './import';
 import { importFromCsv } from './importFromCsv';
 import { importFromUnknownJson } from './importFromUnknownJson';
-import type { ImportResult } from './types';
+import type { ImportOptions, ImportResult } from './types';
 import { sanitizeRawResult } from './utils/sanitizeRawResult';
 import type { Result } from '@decipad/language-interfaces';
 import { isColumn } from '@decipad/remote-computer';
