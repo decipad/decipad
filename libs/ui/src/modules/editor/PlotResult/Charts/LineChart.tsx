@@ -1,6 +1,6 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Area,
   ComposedChart,
@@ -26,57 +26,77 @@ const renderLineTooltipWithData =
     return <CustomTooltip type={'Line'} {...opts} />;
   };
 
-const renderLabel = (props) => {
-  const { x, y, value, index } = props;
-  if (!value || x === undefined || y === undefined || index === undefined) {
-    return;
-  }
-  console.log(props);
-  const prettyValue = formatNumbersForCharts(value);
-  const fontSize = 12;
-  const padding = 5;
-  const borderRadius = 6;
-  const shouldShow = index % 2 === 0;
+const renderLabel = ({ width, height }: { width: number; height: number }) => {
+  return (props) => {
+    const { x, y, value, index } = props;
+    if (!value || x === undefined || y === undefined || index === undefined) {
+      return;
+    }
+    const prettyValue = formatNumbersForCharts(value);
+    const fontSize = 12;
+    const padding = 5;
+    const borderRadius = 6;
+    const shouldShow = index % 2 === 0;
 
-  if (!shouldShow) {
-    return;
-  }
+    if (!shouldShow) {
+      return;
+    }
 
-  const canvas = document.createElement('canvas');
-  const context = canvas.getContext('2d');
-  let textWidth = 100;
-  if (context) {
-    context.font = `${fontSize}px Arial`;
-    textWidth = context.measureText(prettyValue).width;
-  }
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    let textWidth = 100;
+    if (context) {
+      context.font = `${fontSize}px Arial`;
+      textWidth = context.measureText(prettyValue).width;
+    }
 
-  const rectWidth = textWidth + padding * 2;
-  const rectHeight = fontSize + padding;
+    const rectWidth = textWidth + padding * 2;
+    const rectHeight = fontSize + padding;
 
-  return (
-    <g>
-      <rect
-        x={x - rectWidth / 2}
-        y={-5 + y - rectHeight / 2 - padding / 2}
-        width={rectWidth}
-        height={rectHeight}
-        fill={plotBorder}
-        fillOpacity={0.5}
-        rx={borderRadius}
-        ry={borderRadius}
-      />
-      <text
-        x={x}
-        y={y}
-        dy={-4}
-        fill="black"
-        fontSize={fontSize}
-        textAnchor="middle"
-      >
-        {prettyValue} x:{Math.round(x)} y:{Math.round(y)}
-      </text>
-    </g>
-  );
+    // Boundary checks
+    let adjustedX = x;
+    let adjustedY = y;
+
+    if (x - rectWidth < 0 || y - rectHeight < 0) {
+      return; // dont render close to axis
+    }
+
+    if (x + rectWidth / 2 > width) {
+      adjustedX = width - padding - rectWidth / 2;
+    }
+
+    if (y + rectHeight / 2 + padding / 2 > height) {
+      adjustedY = height - rectHeight / 2 - padding;
+    }
+
+    const rectX1 = adjustedX - rectWidth / 2;
+    const rectY1 = -5 + adjustedY - rectHeight / 2 - padding / 2;
+
+    return (
+      <g>
+        <rect
+          x={rectX1}
+          y={rectY1}
+          width={rectWidth}
+          height={rectHeight}
+          fill={plotBorder}
+          fillOpacity={0.5}
+          rx={borderRadius}
+          ry={borderRadius}
+        />
+        <text
+          x={adjustedX}
+          y={adjustedY}
+          dy={-4}
+          fill="black"
+          fontSize={fontSize}
+          textAnchor="middle"
+        >
+          {prettyValue}
+        </text>
+      </g>
+    );
+  };
 };
 
 export const LineChart = ({
@@ -90,6 +110,11 @@ export const LineChart = ({
   showDataLabel = false,
 }: LineChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
+  const [chartDimensions, setChartDimensions] = useState({
+    width: 0,
+    height: 0,
+  });
+
   const renderTooltip = useMemo(
     () => renderLineTooltipWithData({ yColumnNames }),
     [yColumnNames]
@@ -104,12 +129,28 @@ export const LineChart = ({
     () => verticalAxis({ startFromZero, xColumnName }),
     [startFromZero, xColumnName]
   );
+  const renderLabelForLine = useMemo(
+    () => renderLabel(chartDimensions),
+    [chartDimensions]
+  );
+
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
   return (
-    <ResponsiveContainer width={'100%'} height={chartHeight}>
+    <ResponsiveContainer
+      width={'100%'}
+      height={chartHeight}
+      onResize={(width, height) => {
+        if (width && height) {
+          setChartDimensions({
+            width,
+            height,
+          });
+        }
+      }}
+    >
       <ComposedChart
         data={table}
         margin={defaultChartMargins}
@@ -143,7 +184,7 @@ export const LineChart = ({
                 fill: cssVar('backgroundMain'),
                 r: 3,
               }}
-              label={showDataLabel ? renderLabel : undefined}
+              label={showDataLabel ? renderLabelForLine : undefined}
               dot={false}
             />
           );
