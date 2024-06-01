@@ -95,7 +95,7 @@ export const AreaChart = ({
           cursor={{
             stroke: tooltipLineColor(isDarkTheme),
             strokeWidth: 1,
-            strokeDasharray: '4 4',
+            strokeDasharray: '3 3',
           }}
         />
         {yColumnNames?.map((columnName, i) => {

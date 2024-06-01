@@ -12,12 +12,13 @@ import {
 import { CustomToolTripProps, CustomTooltip } from '../Components';
 import { horizontalAxis, verticalAxis } from '../Components/axis';
 import { renderGrid } from '../Components/grid';
-import { plotBorder } from '../Components/styles';
+import { plotBorder, plotTextColor } from '../Components/styles';
 import {
   chartHeight,
   defaultChartMargins,
   formatNumbersForCharts,
   renderPieLegend,
+  tooltipLineColor,
 } from '../helpers';
 import { LineChartProps } from './types';
 
@@ -88,7 +89,7 @@ const renderLabel = ({ width, height }: { width: number; height: number }) => {
           x={adjustedX}
           y={adjustedY}
           dy={-4}
-          fill="black"
+          fill={plotTextColor}
           fontSize={fontSize}
           textAnchor="middle"
         >
@@ -168,7 +169,14 @@ export const LineChart = ({
         </defs>
 
         {grid && renderGrid()}
-        <Tooltip content={renderTooltip} />
+        <Tooltip
+          content={renderTooltip}
+          cursor={{
+            stroke: tooltipLineColor(isDarkTheme),
+            strokeWidth: 1,
+            strokeDasharray: '3 3',
+          }}
+        />
         {yColumnNames?.map((columnName, i) => {
           const currentColor = colors[i % colors.length].hex;
           return (
