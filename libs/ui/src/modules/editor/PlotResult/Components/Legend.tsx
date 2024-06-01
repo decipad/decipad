@@ -1,9 +1,6 @@
-import { SerializedStyles, css } from '@emotion/react';
-import { cssVar, p10Bold } from 'libs/ui/src/primitives';
+import { SerializedStyles } from '@emotion/react';
 import React from 'react';
-import { nameValueContainerStyle } from './styles';
-
-const lineChartLegendStyle = css(p10Bold, { color: cssVar('textDefault') });
+import { lineChartLegendStyle, nameValueContainerStyle } from './styles';
 
 interface LegendProps {
   readonly value: string;

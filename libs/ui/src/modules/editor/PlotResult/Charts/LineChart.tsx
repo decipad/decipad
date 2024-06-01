@@ -12,7 +12,13 @@ import {
 import { CustomToolTripProps, CustomTooltip } from '../Components';
 import { horizontalAxis, verticalAxis } from '../Components/axis';
 import { renderGrid } from '../Components/grid';
-import { chartHeight, defaultChartMargins, renderPieLegend } from '../helpers';
+import { plotBorder } from '../Components/styles';
+import {
+  chartHeight,
+  defaultChartMargins,
+  formatNumbersForCharts,
+  renderPieLegend,
+} from '../helpers';
 import { LineChartProps } from './types';
 
 const renderLineTooltipWithData =
@@ -25,6 +31,8 @@ const renderLabel = (props) => {
   if (!value || x === undefined || y === undefined || index === undefined) {
     return;
   }
+  console.log(props);
+  const prettyValue = formatNumbersForCharts(value);
   const fontSize = 12;
   const padding = 5;
   const borderRadius = 6;
@@ -34,13 +42,12 @@ const renderLabel = (props) => {
     return;
   }
 
-  // Create a canvas element to measure text width
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   let textWidth = 100;
   if (context) {
     context.font = `${fontSize}px Arial`;
-    textWidth = context.measureText(value).width;
+    textWidth = context.measureText(prettyValue).width;
   }
 
   const rectWidth = textWidth + padding * 2;
@@ -50,10 +57,10 @@ const renderLabel = (props) => {
     <g>
       <rect
         x={x - rectWidth / 2}
-        y={y - rectHeight - padding}
+        y={-5 + y - rectHeight / 2 - padding / 2}
         width={rectWidth}
         height={rectHeight}
-        fill="lightblue"
+        fill={plotBorder}
         fillOpacity={0.5}
         rx={borderRadius}
         ry={borderRadius}
@@ -66,7 +73,7 @@ const renderLabel = (props) => {
         fontSize={fontSize}
         textAnchor="middle"
       >
-        {value}
+        {prettyValue} x:{Math.round(x)} y:{Math.round(y)}
       </text>
     </g>
   );
@@ -115,11 +122,7 @@ export const LineChart = ({
               stopColor={colors[0].hex}
               stopOpacity="0.1"
             ></stop>
-            <stop
-              offset="95%"
-              stopColor={cssVar('backgroundSubdued')}
-              stopOpacity="0.1"
-            ></stop>
+            <stop offset="95%" stopColor={plotBorder} stopOpacity="0.1"></stop>
           </linearGradient>
         </defs>
 

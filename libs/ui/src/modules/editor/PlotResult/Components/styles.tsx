@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import {
   cssVar,
   grey500,
+  p10Bold,
   p12Regular,
   p14Bold,
   p14Regular,
@@ -10,6 +11,9 @@ import {
 
 const shadow1 = transparency(grey500, 0.02).rgba;
 const shadow2 = transparency(grey500, 0.08).rgba;
+
+export const plotBorder = cssVar('borderSubdued');
+export const plotTextColor = cssVar('textDefault');
 
 export const chartToolTipStyle = {
   padding: 4,
@@ -47,7 +51,7 @@ export const nameValueContainerStyle = css`
 `;
 
 export const nameStyle = css({
-  color: cssVar('textDefault'),
+  color: plotTextColor,
   marginLeft: 8,
   flexGrow: 1,
 });
@@ -74,3 +78,5 @@ export const legendStyles = {
 };
 
 export const tooltipLabelStyles = css(p14Regular, { paddingLeft: 10 });
+
+export const lineChartLegendStyle = css(p10Bold, { color: plotTextColor });
