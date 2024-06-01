@@ -5,11 +5,12 @@ import { getDefined } from '@decipad/utils';
 import type { Result } from '@decipad/language-interfaces';
 import type { Computer } from '@decipad/computer-interfaces';
 import type {
+  ImportOptions,
+  ImportParams,
   ImportResult,
   ImportResultWithMandatoryResult,
   Sheet,
 } from '../../types';
-import type { ImportOptions, ImportParams } from '../../import';
 import { getSheetMeta } from './getSheetMeta';
 import { getSheetRequestDataFromUrl } from './getSheetRequestDataFromUrl';
 import { getDataUrlFromSheetMeta } from './getDataUrlFromSheetUrl';

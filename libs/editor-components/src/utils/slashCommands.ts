@@ -11,6 +11,7 @@ import {
   ELEMENT_HR,
   ELEMENT_SUBMIT_FORM,
 } from '@decipad/editor-types';
+import type { GetAvailableIdentifier } from '@decipad/editor-utils';
 import {
   insertBlockOfTypeBelow,
   insertCodeLineBelow,
@@ -22,7 +23,6 @@ import {
   useConnectionStore,
   useFileUploadStore,
 } from '@decipad/react-contexts';
-import type { PromiseOrType } from '@decipad/utils';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
 import {
@@ -34,11 +34,6 @@ import {
 import { insertLiveQueryBelow } from './live-query';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
-
-export type GetAvailableIdentifier = (
-  prefix: string,
-  start?: number
-) => PromiseOrType<string>;
 
 export interface ExecuteProps {
   editor: MyEditor;

@@ -3,7 +3,7 @@ import type { Result } from '@decipad/remote-computer';
 import { isTable } from '@decipad/remote-computer';
 import { getDefined, dequal } from '@decipad/utils';
 import { getDataRangeUrlFromSheetAndIslands } from '../providers/gsheets/getDataRangeUrlFromSheet';
-import type { ImportResult } from '../types';
+import type { ImportResult, Island } from '../types';
 import { matrix } from './matrix';
 
 interface VisitStackElement {

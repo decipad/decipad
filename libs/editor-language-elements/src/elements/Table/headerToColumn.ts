@@ -21,10 +21,11 @@ import {
 } from '@decipad/parse';
 import { getNodeString } from '@udecode/plate-common';
 import type { PromiseOrType } from '@decipad/utils';
+import { getExprRef } from '@decipad/remote-computer';
 import { formulaSourceToColumnAssign } from './formulaSourceToColumnAssign';
 import { seriesColumn } from './seriesColumn';
 import { simpleArtifficialError } from './common';
-import { getExprRef } from '@decipad/remote-computer';
+import { ColumnParseReturn } from './types';
 
 interface HeaderToColumnProps {
   computer: Computer;
@@ -33,13 +34,6 @@ interface HeaderToColumnProps {
   th: TableHeaderElement;
   columnIndex: number;
   dataRows: TableRowElement[];
-}
-
-export interface ColumnParseReturn {
-  errors: IdentifiedError[];
-  expression?: AST.Expression;
-  columnName: string;
-  elementId: string;
 }
 
 const tableFormulaColumnToColumn = ({

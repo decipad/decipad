@@ -1,8 +1,5 @@
-import type { Computer } from '@decipad/computer-interfaces';
 import type {
-  ImportElementSource,
   LiveConnectionElement,
-  MyEditor,
   ParagraphElement,
 } from '@decipad/editor-types';
 import {
@@ -25,21 +22,12 @@ import { nanoid } from 'nanoid';
 import type { Path } from 'slate';
 import { insertExternalData } from '../utils/insertExternalData';
 import { needsToCreateExternalData } from '../utils/needsToCreateExternalData';
+import { InsertLiveConnectionProps } from '../types';
 
 const nextBlock = (path: Path): Path => {
   const [block, ...rest] = path;
   return [block + 1, ...rest];
 };
-
-export interface InsertLiveConnectionProps {
-  readonly computer: Computer;
-  readonly editor: MyEditor;
-  readonly source?: ImportElementSource;
-  readonly fileName?: string;
-  readonly url?: string;
-  readonly identifyIslands?: boolean;
-  readonly path?: Path;
-}
 
 /**
  * returns the ID of the live connection block or undefined if error.
