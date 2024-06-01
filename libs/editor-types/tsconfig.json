@@ -4,8 +4,5 @@
     "lib": ["esnext"]
   },
   "include": ["src"],
-  "references": [
-    { "path": "../remote-computer" },
-    { "path": "../language-interfaces" }
-  ]
+  "references": [{ "path": "../language-interfaces" }]
 }

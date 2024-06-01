@@ -11,7 +11,7 @@ import {
 } from '@decipad/language';
 import { singular } from '@decipad/language-units';
 import { produce } from '@decipad/utils';
-import type { DeciNumberPart } from './formatNumber';
+import type { DeciNumberPart, UnitPart } from './types';
 
 const numberToSubOrSuperscript: Record<string, string[]> = {
   '0': ['₀', '⁰'], // subscript not used for now
@@ -88,19 +88,6 @@ export function prettyENumbers(
     show10 ? ' ×10' : ''
   }${exponent.replace('+', '').replace(/./g, scriptFromNumber)}`.trim();
 }
-export interface UnitPart {
-  type:
-    | 'unit'
-    | 'unit-literal'
-    | 'unit-exponent'
-    | 'unit-quality'
-    | 'unit-group'
-    | 'unit-prefix';
-  value: string;
-  originalValue?: string; // for values that are prettified
-  base?: string; // for unit conversions in the ui
-}
-
 const stringifyUnit = (
   unit: TUnit,
   prettify = true,

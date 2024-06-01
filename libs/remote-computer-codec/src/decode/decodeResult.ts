@@ -1,7 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
 import type { Result, SerializedType } from '@decipad/language-interfaces';
-import type { RecursiveDecoder } from './valueDecoder';
 import { decodeType } from './decodeType';
+import type { RecursiveDecoder } from './types';
 
 export const decodeResult = async (
   buffer: DataView,

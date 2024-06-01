@@ -7,9 +7,9 @@ import {
 } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
-import type { RecursiveDecoder } from './valueDecoder';
 import { decodeString } from './decodeString';
 import { decodeResult } from './decodeResult';
+import type { RecursiveDecoder } from './types';
 
 const undefinedResult: Result.Result = {
   type: { kind: 'nothing' },

@@ -11,8 +11,8 @@ import {
   serializeType,
 } from '@decipad/language-types';
 import { encodeString } from './encodeString';
-import type { RecursiveEncoder } from './valueEncoder';
 import { encodeResult } from './encodeResult';
+import type { RecursiveEncoder } from './types';
 
 const undefinedResult: Result.Result = {
   type: { kind: 'nothing' },

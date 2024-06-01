@@ -12,7 +12,7 @@ import pluralize from 'pluralize';
 
 import type { Options } from './parseMs';
 import { prettifyTimeMs as getPrettyPartsOfTime } from './parseMs';
-import type { IntermediateDeciNumber } from './formatNumber';
+import type { IntermediateDeciNumber } from './types';
 
 import { once } from '@decipad/utils';
 

@@ -115,6 +115,9 @@ export interface Computer {
   // flush
   flush(): Promise<void>;
 
+  // expression refs
+  latestExprRefToVarNameMap: Map<string, string>;
+
   // --------------- weird stuff for tests --------------//
   getExternalData(): Promise<
     Map<string, [id: string, injectedResult: Result.Result][]>
