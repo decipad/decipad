@@ -67,4 +67,4 @@ rpc.expose<SerializedComputeDeltaRequest>('pushComputeDelta', async (req) =>
   })
 );
 
-export default {};
+console.log('worker: ready');

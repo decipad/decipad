@@ -1,4 +1,4 @@
-import type DeciNumber from '@decipad/number';
+import type { DeciNumberBase } from '@decipad/number';
 
 export type BaseQuantity =
   | 'length'
@@ -69,8 +69,8 @@ export type BaseQuantity =
 export interface Unit {
   pretty?: 'string';
   unit: string;
-  exp: DeciNumber;
-  multiplier: DeciNumber;
+  exp: DeciNumberBase;
+  multiplier: DeciNumberBase;
   known: boolean;
   aliasFor?: Unit[];
   enforceMultiplier?: boolean;
@@ -83,12 +83,12 @@ export type UnitOfMeasure = {
   name: string;
   baseQuantity: BaseQuantity;
   canConvertTo?: (unit: BaseQuantity) => boolean;
-  convertTo?: (unit: BaseQuantity, n: DeciNumber) => DeciNumber;
+  convertTo?: (unit: BaseQuantity, n: DeciNumberBase) => DeciNumberBase;
   symbols?: string[];
   aliases?: string[];
   pretty?: string;
   doesNotScaleOnConversion?: true;
-  toBaseQuantity: (n: DeciNumber) => DeciNumber;
-  fromBaseQuantity: (n: DeciNumber) => DeciNumber;
+  toBaseQuantity: (n: DeciNumberBase) => DeciNumberBase;
+  fromBaseQuantity: (n: DeciNumberBase) => DeciNumberBase;
   superBaseQuantity?: 'currency';
 };
