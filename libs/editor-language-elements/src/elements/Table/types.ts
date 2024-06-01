@@ -1,5 +1,5 @@
-import { IdentifiedError } from '@decipad/computer-interfaces';
-import { AST } from '@decipad/language-interfaces';
+import type { IdentifiedError } from '@decipad/computer-interfaces';
+import type { AST } from '@decipad/language-interfaces';
 
 export interface ColumnParseReturn {
   errors: IdentifiedError[];

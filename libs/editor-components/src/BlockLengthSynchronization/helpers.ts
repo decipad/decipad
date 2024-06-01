@@ -3,7 +3,7 @@ import {
   ELEMENT_STRUCTURED_IN,
 } from '@decipad/editor-types';
 import { initialGroups } from './initialGroups';
-import { ColumnGroupName, ColumnWidths } from './types';
+import type { ColumnGroupName, ColumnWidths } from './types';
 
 const blockTypes = new Set([ELEMENT_CODE_LINE_V2, ELEMENT_STRUCTURED_IN]);
 

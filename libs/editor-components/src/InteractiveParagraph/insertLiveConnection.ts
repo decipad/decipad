@@ -22,7 +22,7 @@ import { nanoid } from 'nanoid';
 import type { Path } from 'slate';
 import { insertExternalData } from '../utils/insertExternalData';
 import { needsToCreateExternalData } from '../utils/needsToCreateExternalData';
-import { InsertLiveConnectionProps } from '../types';
+import type { InsertLiveConnectionProps } from '../types';
 
 const nextBlock = (path: Path): Path => {
   const [block, ...rest] = path;

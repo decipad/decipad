@@ -25,7 +25,7 @@ import { getExprRef } from '@decipad/remote-computer';
 import { formulaSourceToColumnAssign } from './formulaSourceToColumnAssign';
 import { seriesColumn } from './seriesColumn';
 import { simpleArtifficialError } from './common';
-import { ColumnParseReturn } from './types';
+import type { ColumnParseReturn } from './types';
 
 interface HeaderToColumnProps {
   computer: Computer;

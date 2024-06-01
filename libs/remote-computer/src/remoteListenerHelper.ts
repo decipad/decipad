@@ -15,13 +15,11 @@ export const remoteListenerHelper = <
 ): ListenerHelper<TArgs, TSubject> => {
   const getSubject = (...args: TArgs) => {
     const subject = new BehaviorSubject<TSubject>(defaultValue);
-    console.log('default value', defaultValue);
     subscriptionCentral.subscribe(
       methodName,
       defaultValue,
       args,
       (data) => {
-        console.log('next', data);
         subject.next(data as TSubject);
       },
       getArgsKey

@@ -1,5 +1,5 @@
 import { fnQueue } from '@decipad/fnqueue';
-// eslint-disable-next-line no-restricted-imports
+import type { PromiseOrType } from '@decipad/utils';
 import type {
   TBaseNotificationParams,
   TSerializedNotificationParams,
@@ -7,7 +7,6 @@ import type {
 import type { ClientWorkerContext } from './types';
 import { SharedRPC } from '../utils/SharedRPC';
 import { defaultDecodeNotification } from './defaultDecodeNotification';
-import type { PromiseOrType } from '@decipad/utils';
 
 export type SubscriptionId = string;
 
@@ -43,10 +42,7 @@ const createRPCWorker = (worker: Worker) => {
     },
     receiver: {
       readMessages: (cb) => {
-        worker.addEventListener('message', (ev) => {
-          console.log('RPC client: got message', ev.data);
-          cb(ev);
-        });
+        worker.addEventListener('message', cb);
 
         return () => {
           worker.removeEventListener('message', cb);
@@ -118,18 +114,18 @@ export const createWorkerClient = <
   >('notify', async (notification) => {
     return queue.push(async () => {
       const { error, subscriptionId, ...restParams } = notification;
-      console.log('Worker client: got notification', {
-        subscriptionId,
-        error,
-        ...restParams,
-      });
+      // console.log('Worker client: got notification', {
+      //   subscriptionId,
+      //   error,
+      //   ...restParams,
+      // });
       const subscriber = subscribers.get(subscriptionId);
       if (subscriber) {
-        console.log(
-          'Worker client: have subscriber',
-          subscriptionId,
-          subscriber.subscriptionParams
-        );
+        // console.log(
+        //   'Worker client: have subscriber',
+        //   subscriptionId,
+        //   subscriber.subscriptionParams
+        // );
         subscriber.listener(
           (error != null && new Error(error)) || undefined,
           subscriber.subscriptionParams,
@@ -140,7 +136,7 @@ export const createWorkerClient = <
           )
         );
       } else {
-        console.log('Worker client: no subscriber found', subscriptionId);
+        // console.log('Worker client: no subscriber found', subscriptionId);
       }
     });
   });
@@ -153,7 +149,6 @@ export const createWorkerClient = <
           'subscribe',
           params ?? {}
         );
-        console.log('Worker client: adding subscriber', subscriptionId);
         subscribers.set(subscriptionId, {
           subscriptionParams: params,
           listener,

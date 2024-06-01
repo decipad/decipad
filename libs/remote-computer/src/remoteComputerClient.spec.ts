@@ -31,16 +31,114 @@ describe('remote computer client', () => {
     let subscription: Subscription | undefined;
     await new Promise<void>((resolve, reject) => {
       subscription = computer.results$.observe().subscribe(async (results) => {
-        console.log('TEST results', results);
         try {
           if (!Object.values(results.blockResults).length) {
             return;
           }
-          expect(results).toEqual({
-            A: 1,
-            B: 2,
-            C: 3,
-          });
+          expect(results).toMatchInlineSnapshot(`
+            {
+              "blockResults": {
+                "block-0": {
+                  "epoch": 1n,
+                  "id": "block-0",
+                  "result": {
+                    "type": {
+                      "kind": "number",
+                      "unit": null,
+                    },
+                    "value": {
+                      "d": 1n,
+                      "infinite": false,
+                      "n": 1n,
+                      "s": 1n,
+                    },
+                  },
+                  "type": "computer-result",
+                  "usedNames": [],
+                  "visibleVariables": {
+                    "global": Set {
+                      "exprRef_block_0",
+                      "A",
+                      "exprRef_block_1",
+                      "B",
+                      "exprRef_block_2",
+                      "C",
+                    },
+                    "local": Set {},
+                  },
+                },
+                "block-1": {
+                  "epoch": 1n,
+                  "id": "block-1",
+                  "result": {
+                    "type": {
+                      "kind": "number",
+                      "unit": null,
+                    },
+                    "value": {
+                      "d": 1n,
+                      "infinite": false,
+                      "n": 2n,
+                      "s": 1n,
+                    },
+                  },
+                  "type": "computer-result",
+                  "usedNames": [],
+                  "visibleVariables": {
+                    "global": Set {
+                      "exprRef_block_0",
+                      "A",
+                      "exprRef_block_1",
+                      "B",
+                      "exprRef_block_2",
+                      "C",
+                    },
+                    "local": Set {},
+                  },
+                },
+                "block-2": {
+                  "epoch": 1n,
+                  "id": "block-2",
+                  "result": {
+                    "type": {
+                      "kind": "number",
+                      "unit": null,
+                    },
+                    "value": {
+                      "d": 1n,
+                      "infinite": false,
+                      "n": 3n,
+                      "s": 1n,
+                    },
+                  },
+                  "type": "computer-result",
+                  "usedNames": [
+                    [
+                      "",
+                      "A",
+                    ],
+                    [
+                      "",
+                      "B",
+                    ],
+                  ],
+                  "visibleVariables": {
+                    "global": Set {
+                      "exprRef_block_0",
+                      "A",
+                      "exprRef_block_1",
+                      "B",
+                      "exprRef_block_2",
+                      "C",
+                    },
+                    "local": Set {},
+                  },
+                },
+              },
+              "indexLabels": Map {},
+              "result": undefined,
+            }
+          `);
           resolve();
         } catch (err) {
           reject(err);

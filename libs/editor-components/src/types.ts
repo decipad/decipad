@@ -1,7 +1,7 @@
-import { Computer } from '@decipad/computer-interfaces';
-import { ImportElementSource, MyEditor } from '@decipad/editor-types';
-import { PromiseOrType } from '@decipad/utils';
-import { Path } from 'slate';
+import type { Computer } from '@decipad/computer-interfaces';
+import type { ImportElementSource, MyEditor } from '@decipad/editor-types';
+import type { PromiseOrType } from '@decipad/utils';
+import type { Path } from 'slate';
 
 export type GetAvailableIdentifier = (
   prefix: string,

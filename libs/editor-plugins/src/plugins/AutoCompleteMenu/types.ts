@@ -1,8 +1,8 @@
-import {
+import type { ComponentProps } from 'react';
+import type {
   AutoCompleteMenuProps,
   AutoCompleteMenu as UIAutoCompleteMenu,
 } from '@decipad/ui';
-import { ComponentProps } from 'react';
 
 export interface AutoCompletePlugin {
   mode?: AutoCompleteMenuProps['mode'];
