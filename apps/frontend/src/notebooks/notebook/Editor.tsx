@@ -1,12 +1,12 @@
+import type { FC } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useRouteParams } from 'typesafe-routes/react-router';
 import type { Computer } from '@decipad/computer-interfaces';
 import type { DocSyncEditor } from '@decipad/docsync';
 import { Notebook as NotebookEditor } from '@decipad/notebook';
-import type { FC } from 'react';
-import { useEffect, useMemo } from 'react';
+import { notebooks } from '@decipad/routing';
 import { useNotebookStateAndActions } from './hooks';
 import { useNotebookTitleChange, useSetWorkspaceQuota } from './Editor.helpers';
-import { useRouteParams } from 'typesafe-routes/react-router';
-import { notebooks } from '@decipad/routing';
 import {
   EditorStylesContext,
   ExternalDataSourcesContextProvider,
