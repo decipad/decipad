@@ -39,7 +39,10 @@ export type CustomToolTripPropsWithPayload = CustomToolTripProps & {
 };
 
 export type CustomTooltipWithTotal = CustomToolTripPropsWithPayload & {
-  total: number;
+  total?: number;
+};
+export type CustomTooltipWithGrowth = CustomToolTripPropsWithPayload & {
+  growth?: GrowthData;
 };
 export type TooltipAtomProps = {
   readonly iconStyle: SerializedStyles;
@@ -54,3 +57,21 @@ export type AxisProps = { xColumnType?: SerializedType } & Pick<
   ChartProps,
   'startFromZero' | 'xColumnName'
 >;
+
+export interface DataEntry {
+  [key: string]: any;
+}
+
+export interface GrowthData {
+  [key: string]: number | undefined;
+}
+
+interface DataEntryWithGrowth extends DataEntry {
+  growth: GrowthData;
+}
+
+export type DataWithGrowth = DataEntryWithGrowth[];
+
+export type CustomTooltipWithGrowthProps = Partial<CustomToolTripProps> & {
+  growth: GrowthData;
+};

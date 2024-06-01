@@ -1,11 +1,16 @@
 import { css } from '@emotion/react';
 import {
+  brand600,
   cssVar,
   grey500,
+  normalOpacity,
+  offWhite,
   p10Bold,
+  p10Regular,
   p12Regular,
   p14Bold,
   p14Regular,
+  red400,
   transparency,
 } from 'libs/ui/src/primitives';
 
@@ -80,3 +85,29 @@ export const legendStyles = {
 export const tooltipLabelStyles = css(p14Regular, { paddingLeft: 10 });
 
 export const lineChartLegendStyle = css(p10Bold, { color: plotTextColor });
+
+export const pieLabelWrapperStyles = css({
+  padding: 2,
+  textAlign: 'center',
+  backgroundColor: transparency(offWhite, normalOpacity).rgba,
+  borderRadius: 6,
+});
+
+export const pieLabelNameStyles = css(p10Bold, {
+  color: cssVar('textHeavy'),
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+});
+
+export const pieLabePercentageStyles = css(p10Regular, {
+  color: cssVar('textDefault'),
+});
+
+export const positivePercentageLabel = {
+  color: brand600.hex,
+};
+
+export const negativePercentageLabel = {
+  color: red400.hex,
+};

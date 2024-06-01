@@ -4,9 +4,24 @@ import {
   transparency,
   weakOpacity,
 } from 'libs/ui/src/primitives';
-import { ReactNode } from 'react';
-import { PieLegend } from '../Components';
-import { PieLegendProps } from '../Components/types';
+import { ReactElement, ReactNode } from 'react';
+import { Props as LabelProps } from 'recharts/types/component/Label';
+import { PieSectorDataItem } from 'recharts/types/polar/Pie';
+import { CustomTooltip, PieLegend } from '../Components';
+import {
+  pieLabePercentageStyles,
+  pieLabelNameStyles,
+  pieLabelWrapperStyles,
+  plotBorder,
+  plotTextColor,
+} from '../Components/styles';
+import {
+  CustomToolTripProps,
+  DataEntry,
+  DataWithGrowth,
+  GrowthData,
+  PieLegendProps,
+} from '../Components/types';
 
 export const domainPadded = ([dataMin, dataMax]: [number, number]): [
   number,
@@ -57,4 +72,214 @@ export const prettyPercentage = ({
 
 export const renderPieLegend = (opts: PieLegendProps): ReactNode => {
   return <PieLegend {...opts} />;
+};
+
+const RADIAN = Math.PI / 180;
+export const renderPieLabel =
+  (total: number) =>
+  ({
+    value,
+    name,
+    cx,
+    cy,
+    midAngle,
+    innerRadius,
+    outerRadius,
+  }: PieSectorDataItem) => {
+    if (
+      !value ||
+      innerRadius === undefined ||
+      outerRadius === undefined ||
+      cx === undefined ||
+      cy === undefined ||
+      midAngle === undefined
+    ) {
+      return;
+    }
+
+    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+    const percentage = prettyPercentage({ value, total });
+
+    const foreignObjectWidth = 50;
+    const foreignObjectHeight = 30;
+    const foreignObjectX = x - foreignObjectWidth / 2;
+    const foreignObjectY = y - foreignObjectHeight / 2;
+
+    return (
+      <>
+        <foreignObject
+          x={foreignObjectX}
+          y={foreignObjectY}
+          width={foreignObjectWidth}
+          height={foreignObjectHeight}
+        >
+          <div css={pieLabelWrapperStyles}>
+            <div css={pieLabelNameStyles}>{name}</div>
+            <div css={pieLabePercentageStyles}>{percentage}</div>
+          </div>
+        </foreignObject>
+      </>
+    );
+  };
+
+export const renderPieTooltipWithData =
+  ({ total, yColumnName }: { total: number; yColumnName: string }) =>
+  (opts: Partial<CustomToolTripProps>) => {
+    return (
+      <CustomTooltip type={'Pie'} {...opts} label={yColumnName} total={total} />
+    );
+  };
+
+export const renderLineTooltipWithData =
+  ({
+    tableWithGrowth,
+    xColumnName,
+    yColumnNames,
+  }: {
+    xColumnName?: string;
+    yColumnNames: string[];
+    tableWithGrowth: DataWithGrowth;
+  }) =>
+  (opts: Partial<CustomToolTripProps>) => {
+    let growthData: GrowthData = {};
+    if (xColumnName) {
+      const companyName = opts.label;
+      const companyData = tableWithGrowth.find(
+        (data: DataEntry) => data[xColumnName] === companyName
+      );
+
+      growthData = yColumnNames.reduce((acc: GrowthData, key) => {
+        acc[key] = companyData?.growth?.[key];
+        return acc;
+      }, {});
+    }
+
+    return <CustomTooltip type={'Line'} {...opts} growth={growthData} />;
+  };
+
+export const renderLineLabel = ({ width, height }: LabelProps) => {
+  return (props: LabelProps): ReactElement<SVGElement> => {
+    const { x, y, value, index } = props;
+    if (
+      !value ||
+      x === undefined ||
+      y === undefined ||
+      index === undefined ||
+      typeof x !== 'number' ||
+      typeof y !== 'number'
+    ) {
+      return <></>;
+    }
+    const prettyValue =
+      typeof value === 'number' ? formatNumbersForCharts(value) : value;
+    const fontSize = 12;
+    const padding = 5;
+    const borderRadius = 6;
+    const shouldShow = index % 2 === 0;
+
+    if (!shouldShow) {
+      return <></>;
+    }
+
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    let textWidth = 100;
+    if (context) {
+      context.font = `${fontSize}px Arial`;
+      textWidth = context.measureText(prettyValue).width;
+    }
+
+    const rectWidth = textWidth + padding * 2;
+    const rectHeight = fontSize + padding;
+
+    // Boundary checks
+    let adjustedX = x;
+    let adjustedY = y;
+
+    if (x - rectWidth < 0 || y - rectHeight < 0) {
+      return <></>; // dont render close to axis
+    }
+
+    if (
+      width &&
+      height &&
+      typeof width === 'number' &&
+      typeof height === 'number'
+    ) {
+      if (x + rectWidth / 2 > width) {
+        adjustedX = width - padding - rectWidth / 2;
+      }
+
+      if (y + rectHeight / 2 + padding / 2 > height) {
+        adjustedY = height - rectHeight / 2 - padding;
+      }
+    }
+
+    const rectX1 = adjustedX - rectWidth / 2;
+    const rectY1 = -5 + adjustedY - rectHeight / 2 - padding / 2;
+
+    return (
+      <g>
+        <rect
+          x={rectX1}
+          y={rectY1}
+          width={rectWidth}
+          height={rectHeight}
+          fill={plotBorder}
+          fillOpacity={0.5}
+          rx={borderRadius}
+          ry={borderRadius}
+        />
+        <text
+          x={adjustedX}
+          y={adjustedY}
+          dy={-4}
+          fill={plotTextColor}
+          fontSize={fontSize}
+          textAnchor="middle"
+        >
+          {prettyValue}
+        </text>
+      </g>
+    );
+  };
+};
+
+export const calculateGrowth = ({
+  table,
+  yColumnNames,
+}: {
+  table: any[];
+  yColumnNames: string[];
+}) => {
+  return table.map((current, index, array) => {
+    if (index === 0) {
+      const initialGrowth: Record<string, string | undefined> = {};
+      yColumnNames.forEach((column) => {
+        initialGrowth[column] = undefined;
+      });
+      return {
+        ...current,
+        growth: initialGrowth,
+      };
+    }
+
+    const previous = array[index - 1];
+    const growth: Record<string, number | undefined> = {};
+
+    yColumnNames.forEach((column) => {
+      growth[column] = previous[column]
+        ? Math.round(
+            ((current[column] - previous[column]) / previous[column]) * 100
+          )
+        : undefined;
+    });
+
+    return {
+      ...current,
+      growth,
+    };
+  });
 };

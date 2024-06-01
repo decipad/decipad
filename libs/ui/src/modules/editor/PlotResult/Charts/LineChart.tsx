@@ -9,96 +9,19 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from 'recharts';
-import { CustomToolTripProps, CustomTooltip } from '../Components';
 import { horizontalAxis, verticalAxis } from '../Components/axis';
 import { renderGrid } from '../Components/grid';
-import { plotBorder, plotTextColor } from '../Components/styles';
+import { plotBorder } from '../Components/styles';
 import {
+  calculateGrowth,
   chartHeight,
   defaultChartMargins,
-  formatNumbersForCharts,
+  renderLineLabel,
+  renderLineTooltipWithData,
   renderPieLegend,
   tooltipLineColor,
 } from '../helpers';
 import { LineChartProps } from './types';
-
-const renderLineTooltipWithData =
-  (_: { yColumnNames: string[] }) => (opts: Partial<CustomToolTripProps>) => {
-    return <CustomTooltip type={'Line'} {...opts} />;
-  };
-
-const renderLabel = ({ width, height }: { width: number; height: number }) => {
-  return (props) => {
-    const { x, y, value, index } = props;
-    if (!value || x === undefined || y === undefined || index === undefined) {
-      return;
-    }
-    const prettyValue = formatNumbersForCharts(value);
-    const fontSize = 12;
-    const padding = 5;
-    const borderRadius = 6;
-    const shouldShow = index % 2 === 0;
-
-    if (!shouldShow) {
-      return;
-    }
-
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('2d');
-    let textWidth = 100;
-    if (context) {
-      context.font = `${fontSize}px Arial`;
-      textWidth = context.measureText(prettyValue).width;
-    }
-
-    const rectWidth = textWidth + padding * 2;
-    const rectHeight = fontSize + padding;
-
-    // Boundary checks
-    let adjustedX = x;
-    let adjustedY = y;
-
-    if (x - rectWidth < 0 || y - rectHeight < 0) {
-      return; // dont render close to axis
-    }
-
-    if (x + rectWidth / 2 > width) {
-      adjustedX = width - padding - rectWidth / 2;
-    }
-
-    if (y + rectHeight / 2 + padding / 2 > height) {
-      adjustedY = height - rectHeight / 2 - padding;
-    }
-
-    const rectX1 = adjustedX - rectWidth / 2;
-    const rectY1 = -5 + adjustedY - rectHeight / 2 - padding / 2;
-
-    return (
-      <g>
-        <rect
-          x={rectX1}
-          y={rectY1}
-          width={rectWidth}
-          height={rectHeight}
-          fill={plotBorder}
-          fillOpacity={0.5}
-          rx={borderRadius}
-          ry={borderRadius}
-        />
-        <text
-          x={adjustedX}
-          y={adjustedY}
-          dy={-4}
-          fill={plotTextColor}
-          fontSize={fontSize}
-          textAnchor="middle"
-        >
-          {prettyValue}
-        </text>
-      </g>
-    );
-  };
-};
 
 export const LineChart = ({
   table,
@@ -115,10 +38,15 @@ export const LineChart = ({
     width: 0,
     height: 0,
   });
+  const tableWithGrowth = useMemo(
+    () => calculateGrowth({ table, yColumnNames }),
+    [table, yColumnNames]
+  );
 
   const renderTooltip = useMemo(
-    () => renderLineTooltipWithData({ yColumnNames }),
-    [yColumnNames]
+    () =>
+      renderLineTooltipWithData({ xColumnName, yColumnNames, tableWithGrowth }),
+    [xColumnName, yColumnNames, tableWithGrowth]
   );
 
   const xyAxis = useMemo(
@@ -131,7 +59,7 @@ export const LineChart = ({
     [startFromZero, xColumnName]
   );
   const renderLabelForLine = useMemo(
-    () => renderLabel(chartDimensions),
+    () => renderLineLabel(chartDimensions),
     [chartDimensions]
   );
 

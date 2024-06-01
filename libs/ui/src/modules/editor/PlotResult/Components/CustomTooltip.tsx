@@ -7,6 +7,8 @@ import { formatNumbersForCharts, prettyPercentage } from '../helpers';
 import {
   chartToolTipStyle,
   contextStyle,
+  negativePercentageLabel,
+  positivePercentageLabel,
   quarterCircleStyle,
   seriesBeanAndValueStyles,
   seriesContainerStyle,
@@ -15,8 +17,8 @@ import {
   valueStyle,
 } from './styles';
 import {
-  CustomToolTripProps,
-  CustomToolTripPropsWithPayload,
+  CustomTooltipWithGrowth,
+  CustomTooltipWithGrowthProps,
   CustomTooltipWithTotal,
   RechartPayloadProps,
   ScatterTooltipProps,
@@ -42,7 +44,6 @@ const TooltipAtom: FC<TooltipAtomProps> = ({
             {typeof value === 'number' ? formatNumbersForCharts(value) : value}
           </div>
         </div>
-
         {context && <div css={contextStyle}>{context}</div>}
       </div>
     </div>
@@ -107,9 +108,9 @@ const PieTooltip: FC<CustomTooltipWithTotal> = ({ total, payload }) => {
               value={Array.isArray(value) ? value.join(',') : value}
               iconStyle={iconStyle}
               context={
-                typeof value !== 'number' ? null : (
-                  <p>{prettyPercentage({ value, total })}</p>
-                )
+                typeof value === 'number' && total !== undefined ? (
+                  <p>{prettyPercentage({ value, total })} of total</p>
+                ) : null
               }
             />
           );
@@ -119,7 +120,7 @@ const PieTooltip: FC<CustomTooltipWithTotal> = ({ total, payload }) => {
   );
 };
 
-const DefaultTooltip: FC<CustomToolTripPropsWithPayload> = ({ payload }) => {
+const DefaultTooltip: FC<CustomTooltipWithGrowth> = ({ payload, growth }) => {
   const filteredPayload = filterSeenNames(payload);
 
   return (
@@ -129,15 +130,35 @@ const DefaultTooltip: FC<CustomToolTripPropsWithPayload> = ({ payload }) => {
         if (
           entry.name &&
           (typeof entry.value === 'string' || typeof entry.value === 'number')
-        )
+        ) {
+          const growthForEntry = growth && growth[entry.name];
+
           return (
             <TooltipAtom
               key={`item-${entry.name}-tooltip-${index}`}
               name={entry.name}
               value={entry.value}
               iconStyle={iconStyle}
+              context={
+                growthForEntry ? (
+                  <p>
+                    <span
+                      // eslint-disable-next-line decipad/css-prop-named-variable
+                      css={
+                        growthForEntry > 0
+                          ? positivePercentageLabel
+                          : negativePercentageLabel
+                      }
+                    >
+                      {growthForEntry}%
+                    </span>{' '}
+                    vs. previous
+                  </p>
+                ) : null
+              }
             />
           );
+        }
         return null;
       })}
     </>
@@ -164,8 +185,8 @@ const ScatterLabel: FC<ScatterTooltipProps> = ({
   return cuteLabel && <TooltipLabel label={cuteLabel} />;
 };
 
-export const CustomTooltip = (props: Partial<CustomToolTripProps>) => {
-  const { active, payload, label, type } = props;
+export const CustomTooltip = (props: CustomTooltipWithGrowthProps) => {
+  const { active, payload, label, type, growth } = props;
   if (!active || !payload || !payload.length) {
     return null;
   }
@@ -185,7 +206,7 @@ export const CustomTooltip = (props: Partial<CustomToolTripProps>) => {
       ) : type === 'Pie' ? (
         <PieTooltip type="Pie" payload={payload} total={props.total} />
       ) : (
-        <DefaultTooltip type="Default" payload={payload} />
+        <DefaultTooltip type="Default" payload={payload} growth={growth} />
       )}
       {label && <TooltipLabel label={label} />}
     </div>

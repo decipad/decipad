@@ -1,16 +1,6 @@
-/* eslint-disable decipad/css-prop-named-variable */
 import { PlotDefaultColorScheme } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { css } from '@emotion/react';
-import {
-  colorSchemes,
-  cssVar,
-  normalOpacity,
-  offWhite,
-  p10Bold,
-  p10Regular,
-  transparency,
-} from 'libs/ui/src/primitives';
+import { colorSchemes } from 'libs/ui/src/primitives';
 import { useMemo } from 'react';
 import {
   Cell,
@@ -20,87 +10,14 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from 'recharts';
-import { PieSectorDataItem } from 'recharts/types/polar/Pie';
-import { CustomTooltip, type CustomToolTripProps } from '../Components';
 import { renderGrid } from '../Components/grid';
-import { chartHeight, prettyPercentage, renderPieLegend } from '../helpers';
+import {
+  chartHeight,
+  renderPieLabel,
+  renderPieLegend,
+  renderPieTooltipWithData,
+} from '../helpers';
 import { PieChartProps } from './types';
-
-const RADIAN = Math.PI / 180;
-const renderLabel =
-  (total: number) =>
-  ({
-    value,
-    name,
-    cx,
-    cy,
-    midAngle,
-    innerRadius,
-    outerRadius,
-  }: PieSectorDataItem) => {
-    if (
-      !value ||
-      innerRadius === undefined ||
-      outerRadius === undefined ||
-      cx === undefined ||
-      cy === undefined ||
-      midAngle === undefined
-    ) {
-      return;
-    }
-
-    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-    const x = cx + radius * Math.cos(-midAngle * RADIAN);
-    const y = cy + radius * Math.sin(-midAngle * RADIAN);
-    const percentage = prettyPercentage({ value, total });
-
-    const foreignObjectWidth = 50;
-    const foreignObjectHeight = 30;
-    const foreignObjectX = x - foreignObjectWidth / 2;
-    const foreignObjectY = y - foreignObjectHeight / 2;
-
-    return (
-      <>
-        <foreignObject
-          x={foreignObjectX}
-          y={foreignObjectY}
-          width={foreignObjectWidth}
-          height={foreignObjectHeight}
-        >
-          <div
-            css={css({
-              padding: 2,
-              textAlign: 'center',
-              backgroundColor: transparency(offWhite, normalOpacity).rgba,
-              borderRadius: 6,
-            })}
-          >
-            <div
-              css={css(p10Bold, {
-                color: cssVar('textHeavy'),
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              })}
-            >
-              {name}
-            </div>
-            <div css={css(p10Regular, { color: cssVar('textDefault') })}>
-              {percentage}
-            </div>
-          </div>
-        </foreignObject>
-      </>
-    );
-  };
-
-const renderPieTooltipWithData =
-  ({ total, yColumnName }: { total: number; yColumnName: string }) =>
-  (opts: Partial<CustomToolTripProps>) => {
-    return (
-      <CustomTooltip type={'Pie'} {...opts} label={yColumnName} total={total} />
-    );
-  };
 
 export const PieChart = ({
   table,
@@ -117,7 +34,7 @@ export const PieChart = ({
     return table.reduce((acc, item) => acc + item[yColumnName], 0);
   }, [table, yColumnName]);
   const renderTooltip = renderPieTooltipWithData({ total, yColumnName });
-  const renderLabelWithTotal = renderLabel(total);
+  const renderLabelWithTotal = renderPieLabel(total);
   const supportLegacySchemes =
     scheme &&
     scheme.light_mode_colors != null &&
