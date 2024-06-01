@@ -1,4 +1,4 @@
-import { Unit } from '@decipad/language-interfaces';
+import type { Unit } from '@decipad/language-interfaces';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import type {
   CellValueType,

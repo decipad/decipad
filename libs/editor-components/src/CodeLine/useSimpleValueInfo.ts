@@ -1,12 +1,12 @@
 import { useCallback, useMemo } from 'react';
-import { Computer } from '@decipad/computer-interfaces';
-import { AST } from '@decipad/language-interfaces';
+import type { Computer } from '@decipad/computer-interfaces';
+import type { AST } from '@decipad/language-interfaces';
+import type { CodeLineV2Element } from '@decipad/editor-types';
 import {
   simpleValueToString,
   parseSimpleValueUnit,
   parseSimpleValue,
 } from '@decipad/remote-computer';
-import type { CodeLineV2Element } from '@decipad/editor-types';
 import { ELEMENT_SMART_REF, useMyEditorRef } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import { findNodePath, insertText } from '@udecode/plate-common';

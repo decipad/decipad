@@ -1,6 +1,6 @@
 import type { Context } from 'react';
 import { useCallback, useEffect, useState } from 'react';
-import { Computer } from '@decipad/computer-interfaces';
+import type { Computer } from '@decipad/computer-interfaces';
 import type { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import {
   astNode,

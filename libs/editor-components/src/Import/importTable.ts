@@ -2,8 +2,8 @@
 import { format } from 'date-fns';
 import { nanoid } from 'nanoid';
 import type { Path } from 'slate';
-import { Computer } from '@decipad/computer-interfaces';
-import { Result, SerializedType } from '@decipad/language-interfaces';
+import type { Computer } from '@decipad/computer-interfaces';
+import type { Result, SerializedType } from '@decipad/language-interfaces';
 import {
   buildResult,
   isTableResult,

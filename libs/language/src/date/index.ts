@@ -1,6 +1,7 @@
 import type { Unit as TUnit, AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Time } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import { n, pairwise } from '@decipad/language-utils';
 import { getDefined } from '@decipad/utils';
 

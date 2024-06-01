@@ -1,7 +1,7 @@
 import type { VariableDropdownElement } from '@decipad/editor-types';
 import { ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
-import { type Computer, type Program } from '@decipad/computer-interfaces';
-import { AST } from '@decipad/language-interfaces';
+import type { Computer, Program } from '@decipad/computer-interfaces';
+import type { AST } from '@decipad/language-interfaces';
 import { getNodeString } from '@udecode/plate-common';
 import { assertElementType } from '@decipad/editor-utils';
 import { inferType, parseCell } from '@decipad/parse';

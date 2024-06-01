@@ -1,4 +1,4 @@
-import { Computer } from '@decipad/computer-interfaces';
+import type { Computer } from '@decipad/computer-interfaces';
 import { getComputer } from '@decipad/computer';
 import type {
   CodeLineElement,

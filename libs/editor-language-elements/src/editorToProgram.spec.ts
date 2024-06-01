@@ -1,4 +1,4 @@
-import { Program } from '@decipad/computer-interfaces';
+import type { Program } from '@decipad/computer-interfaces';
 import type {
   ColumnsElement,
   ParagraphElement,

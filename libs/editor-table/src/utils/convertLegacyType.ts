@@ -1,4 +1,4 @@
-import { SerializedType, Unit } from '@decipad/language-interfaces';
+import type { SerializedType, Unit } from '@decipad/language-interfaces';
 
 type LegacyUnits = { type: 'units'; args: Unit[] };
 const isLegacyUnitObject = (
