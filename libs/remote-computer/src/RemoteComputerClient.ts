@@ -8,7 +8,7 @@ import { createComputerWorker } from './createComputerWorker';
 import { remoteListenerHelper } from './remoteListenerHelper';
 import { createSubscriptionCentral } from './SubscriptionCentral';
 import type { ListenerHelper } from '@decipad/listener-helper';
-import { transformClientNotification } from './transformClientNotification';
+import { decodeClientNotification } from './decodeClientNotification';
 import type {
   ListenerMethodName,
   ListenerMethodParams,
@@ -31,7 +31,7 @@ export const createRemoteComputerClientFromWorker = (
     TSubscriptionParams<ListenerMethodName>,
     TMethodSubject<ListenerMethodName>,
     TMethodSubject<ListenerMethodName>
-  >(workerWorker, transformClientNotification);
+  >(workerWorker, decodeClientNotification);
 
   const subscribeToRemote = async <
     TMethodName extends ListenerMethodName,

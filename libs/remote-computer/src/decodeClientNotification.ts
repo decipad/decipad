@@ -17,7 +17,7 @@ const transformers: Partial<
   results$: (_ctx, notification) => notification,
 };
 
-export const transformClientNotification = <
+export const decodeClientNotification = <
   TMethodName extends ListenerMethodName,
   TSubject extends TMethodSubject<TMethodName>
 >(
