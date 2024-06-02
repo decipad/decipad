@@ -17,11 +17,10 @@ import {
   renderLineLabel,
   renderLineTooltipWithData,
   renderPieLegend,
+  toPercent,
 } from '../helpers';
 import { activeDotStyle, tooltipCursorStyle } from './styles';
 import { AreaChartProps } from './types';
-
-const toPercent = (decimal: number) => `${(decimal * 100).toFixed(0)}%`;
 
 export const AreaChart = ({
   table,
@@ -129,7 +128,7 @@ export const AreaChart = ({
               dataKey={columnName}
               legendType="circle"
               stroke={currentColor}
-              strokeWidth={2}
+              strokeWidth={stackOffset === 'expand' ? 0 : 2}
               dot={false}
               activeDot={activeDotStyle(currentColor)}
               label={showDataLabel ? renderLabelForLine : undefined}

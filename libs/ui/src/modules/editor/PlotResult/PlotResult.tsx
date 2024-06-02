@@ -140,6 +140,8 @@ export const PlotResult = ({
           colorScheme={colorScheme}
           grid={grid}
           startFromZero={startFromZero}
+          showDataLabel={showDataLabel}
+          groupByX={groupByX}
           barVariant={barVariant}
         />
       );

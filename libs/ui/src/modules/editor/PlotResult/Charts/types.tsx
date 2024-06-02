@@ -75,4 +75,6 @@ export interface BarChartProps
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
   readonly startFromZero?: boolean;
+  readonly groupByX?: boolean;
+  readonly showDataLabel?: boolean;
 }

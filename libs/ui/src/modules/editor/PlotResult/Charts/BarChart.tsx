@@ -1,26 +1,26 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
+import { colorSchemes } from 'libs/ui/src/primitives';
+import { useMemo, useState } from 'react';
 import {
   Bar,
-  CartesianGrid,
   BarChart as ReBarChart,
   Legend as ReLegend,
   ResponsiveContainer,
   Tooltip,
-  XAxis,
-  YAxis,
 } from 'recharts';
-import { CustomTooltip } from '../Components';
+import { horizontalAxis, verticalAxis } from '../Components/axis';
+import { renderGrid } from '../Components/grid';
 import { RadiusProps } from '../Components/types';
 import {
+  calculateGrowth,
   chartHeight,
   defaultChartMargins,
-  domainPadded,
-  formatNumbersForCharts,
+  renderLineLabel,
+  renderLineTooltipWithData,
   renderPieLegend,
-  tooltipLineColor,
+  toPercent,
 } from '../helpers';
-import { chartAxisFontStyles } from './styles';
+import { tooltipCursorStyle } from './styles';
 import { BarChartProps } from './types';
 
 const radiusSize = 4;
@@ -34,11 +34,45 @@ export const BarChart = ({
   orientation,
   colorScheme,
   grid,
-  startFromZero,
+  startFromZero = true,
+  groupByX = true,
+  showDataLabel = false,
   barVariant,
 }: BarChartProps) => {
   const stackId = barVariant && barVariant !== 'grouped' ? '1' : undefined;
   const [isDarkTheme] = useThemeFromStore();
+  const [chartDimensions, setChartDimensions] = useState({
+    width: 0,
+    height: 0,
+  });
+  const tableWithGrowth = useMemo(
+    () => calculateGrowth({ table, yColumnNames }),
+    [table, yColumnNames]
+  );
+
+  const tickFormatter = barVariant === 'stacked100' ? toPercent : undefined;
+
+  const renderTooltip = useMemo(
+    () =>
+      renderLineTooltipWithData({ xColumnName, yColumnNames, tableWithGrowth }),
+    [xColumnName, yColumnNames, tableWithGrowth]
+  );
+
+  const xyAxis = useMemo(
+    () =>
+      horizontalAxis({ startFromZero, xColumnName, groupByX, tickFormatter }),
+    [groupByX, startFromZero, xColumnName, tickFormatter]
+  );
+
+  const yxAxis = useMemo(
+    () => verticalAxis({ startFromZero, xColumnName, groupByX, tickFormatter }),
+    [groupByX, startFromZero, xColumnName, tickFormatter]
+  );
+
+  const renderLabelForLine = useMemo(
+    () => renderLineLabel(chartDimensions),
+    [chartDimensions]
+  );
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
@@ -56,25 +90,28 @@ export const BarChart = ({
         : roundedEndsVertical
       : [0, 0, 0, 0];
   return (
-    <ResponsiveContainer width={'100%'} height={chartHeight}>
+    <ResponsiveContainer
+      width={'100%'}
+      height={chartHeight}
+      onResize={(width, height) => {
+        if (width && height) {
+          setChartDimensions({
+            width,
+            height,
+          });
+        }
+      }}
+    >
       <ReBarChart
         data={table}
         margin={defaultChartMargins}
         layout={orientation}
         stackOffset={barVariant === 'stacked100' ? 'expand' : 'none'}
       >
-        {grid && (
-          <CartesianGrid
-            stroke={cssVar('borderSubdued')}
-            horizontal={true}
-            vertical={false}
-          />
-        )}
+        {grid && renderGrid()}
         <Tooltip
-          content={<CustomTooltip />}
-          cursor={{
-            fill: tooltipLineColor(isDarkTheme),
-          }}
+          content={renderTooltip}
+          cursor={tooltipCursorStyle(isDarkTheme)}
         />
         {yColumnNames?.map((columnName, i) => {
           const isLastIteration = i === yColumnNames.length - 1;
@@ -82,53 +119,20 @@ export const BarChart = ({
           return (
             <Bar
               key={`${columnName}-${i}`}
-              legendType="circle"
               dataKey={columnName}
+              legendType="circle"
               fill={currentColor}
               radius={radiusFor(isLastIteration)}
+              label={showDataLabel ? renderLabelForLine : undefined}
               stackId={stackId}
             />
           );
         })}
-        {orientation === 'horizontal' ? (
-          <>
-            <XAxis
-              style={chartAxisFontStyles}
-              type={'category'}
-              dataKey={xColumnName}
-            />
-            <YAxis
-              style={chartAxisFontStyles}
-              type={'number'}
-              tickFormatter={formatNumbersForCharts}
-              domain={
-                startFromZero
-                  ? [0, 'auto']
-                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
-              }
-            />
-          </>
-        ) : (
-          <>
-            <XAxis
-              style={chartAxisFontStyles}
-              type={'number'}
-              domain={
-                startFromZero
-                  ? [0, 'auto']
-                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
-              }
-              tickFormatter={formatNumbersForCharts}
-            />
-            <YAxis
-              style={chartAxisFontStyles}
-              type={'category'}
-              dataKey={xColumnName}
-            />
-          </>
-        )}
+        {orientation === 'horizontal' ? xyAxis : yxAxis}
 
-        {yColumnNames.length > 0 && <ReLegend content={renderPieLegend} />}
+        {yColumnNames && yColumnNames.length > 1 && (
+          <ReLegend content={renderPieLegend} />
+        )}
       </ReBarChart>
     </ResponsiveContainer>
   );
