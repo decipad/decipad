@@ -106,9 +106,7 @@ const internalComputeStatement = async (
 
   let data = await value?.getData();
   if (data) {
-    console.log('computer: will validate result', valueType, data);
     const newData = validateResult(valueType, data);
-    console.log('validated result', newData);
     if (newData != null) {
       data = newData;
     }

@@ -13,9 +13,10 @@ import type {
   TMethodSubject,
   TSubscriptionParams,
 } from './types';
-import type { Observable } from 'rxjs';
+import { concatMap, type Observable } from 'rxjs';
 import { decodeComputeDeltaRequest } from './codec/decodeComputeDeltaRequest';
 import { fnQueue } from '@decipad/fnqueue';
+import { subjectEncoders } from './codec/subjectEncoders';
 
 const computer = getComputer();
 
@@ -34,10 +35,13 @@ const subscribe: CreateWorkerWorkerOptions<
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ...(params as Array<any>)
   ) as Observable<TMethodSubject<TMethodName>>;
-  const subscription = observable.subscribe((value) => {
-    console.log('new value for subscription', { options, value });
-    notify(value);
-  });
+  const encoder = subjectEncoders[methodName];
+  const subscription = observable
+    .pipe(concatMap(async (value) => encoder(value)))
+    .subscribe((value) => {
+      console.log('new value for subscription', { options, value });
+      notify(value);
+    });
   return () => subscription.unsubscribe();
 };
 

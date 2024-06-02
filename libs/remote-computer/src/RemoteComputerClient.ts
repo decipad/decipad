@@ -2,13 +2,10 @@ import { createWorkerClient } from '@decipad/remote-computer-worker/client';
 import type {
   Computer,
   ComputeDeltaRequest,
-  BlockDependents,
 } from '@decipad/computer-interfaces';
 import { createComputerWorker } from './createComputerWorker';
 import { remoteListenerHelper } from './remoteListenerHelper';
 import { createSubscriptionCentral } from './SubscriptionCentral';
-import type { ListenerHelper } from '@decipad/listener-helper';
-import { transformClientNotification } from './transformClientNotification';
 import type {
   ListenerMethodName,
   ListenerMethodParams,
@@ -16,6 +13,8 @@ import type {
   TSubscriptionParams,
 } from './types';
 import { encodeComputeDeltaRequest } from './codec/encodeComputeDeltaRequest';
+import { identity } from '@decipad/language-utils';
+import { decodeNotebookResults } from './codec/decodeNotebookResults';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
@@ -31,7 +30,7 @@ export const createRemoteComputerClientFromWorker = (
     TSubscriptionParams<ListenerMethodName>,
     TMethodSubject<ListenerMethodName>,
     TMethodSubject<ListenerMethodName>
-  >(workerWorker, transformClientNotification);
+  >(workerWorker, (_, __, notification) => notification);
 
   const subscribeToRemote = async <
     TMethodName extends ListenerMethodName,
@@ -82,16 +81,20 @@ export const createRemoteComputerClientFromWorker = (
       );
     }
 
-    blocksInUse$: ListenerHelper<string[], BlockDependents[]> =
-      remoteListenerHelper(subscriptionCentral, 'blocksInUse$', [], (args) =>
-        args.join(',')
-      );
+    blocksInUse$ = remoteListenerHelper(
+      'blocksInUse$',
+      subscriptionCentral,
+      [],
+      (args) => args.join(','),
+      identity
+    );
 
     results$ = remoteListenerHelper(
-      subscriptionCentral,
       'results$',
+      subscriptionCentral,
       { blockResults: {}, indexLabels: new Map() },
-      NO_ARGS_KEY_GEN
+      NO_ARGS_KEY_GEN,
+      decodeNotebookResults
     );
     // blocksInUse$()
     // | 'explainDimensions$'

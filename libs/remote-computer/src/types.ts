@@ -1,8 +1,13 @@
 import type {
   ComputeDeltaRequest,
   Computer,
+  NotebookResults,
 } from '@decipad/computer-interfaces';
 import type { SubscriptionLike } from 'rxjs';
+import type {
+  IdentifiedError,
+  IdentifiedResult,
+} from '../../computer-interfaces/src/types';
 
 export type ListenerMethodName =
   | 'blocksInUse$'
@@ -64,4 +69,32 @@ export type SerializedComputeDeltaRequest = Omit<
   external?: Omit<ComputeDeltaRequest['external'], 'upsert'> & {
     upsert?: Map<string, ArrayBuffer>;
   };
+};
+
+export type SerializedIdentifiedResult = Omit<IdentifiedResult, 'result'> & {
+  result: ArrayBuffer;
+};
+
+export type SerializedBlockResult =
+  | IdentifiedError
+  | SerializedIdentifiedResult;
+
+export type SerializedNotebookResults = Omit<
+  NotebookResults,
+  'blockResults'
+> & {
+  blockResults: {
+    readonly [blockId: string]: SerializedBlockResult;
+  };
+};
+
+export type SerializedSubject<TMethodName extends ListenerMethodName> =
+  TMethodName extends 'results$'
+    ? SerializedNotebookResults
+    : TMethodSubject<TMethodName>;
+
+export type SubjectEncoders = {
+  [key in ListenerMethodName]: (
+    value: TMethodSubject<key>
+  ) => SerializedSubject<key>;
 };

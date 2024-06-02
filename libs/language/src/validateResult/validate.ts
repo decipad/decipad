@@ -172,8 +172,6 @@ export function validateResult(
   _type: Type | SerializedType,
   value: Result.OneResult | null | undefined
 ): Result.OneResult | null | undefined {
-  console.log('validateResult', _type, value);
-
   let type: Type | SerializedType = _type;
 
   try {
