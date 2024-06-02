@@ -557,7 +557,9 @@ export const PlotParams = ({
             />
             {(markType === 'line' ||
               markType === 'bar' ||
-              markType === 'point') && (
+              markType === 'point' ||
+              markType === 'area' ||
+              markType === 'combo') && (
               <>
                 <ToggleMenuItem
                   menuKey="grid-option"
