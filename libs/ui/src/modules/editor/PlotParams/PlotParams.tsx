@@ -397,16 +397,15 @@ export const PlotParams = ({
                 testIdPrefix: 'chart__settings__xcolumn',
               })}
             </MenuList>
-            {markType === 'line' ||
-              (markType === 'area' && (
-                <ToggleMenuItem
-                  menuKey="group-by-category"
-                  icon={<Settings />}
-                  label="Group by category 𝑥"
-                  active={groupByX}
-                  onChange={onToggleGroupByX}
-                />
-              ))}
+            {(markType === 'line' || markType === 'area') && (
+              <ToggleMenuItem
+                menuKey="group-by-category"
+                icon={<Settings />}
+                label="Group by category 𝑥"
+                active={groupByX}
+                onChange={onToggleGroupByX}
+              />
+            )}
 
             {yColumnNames.map((columnNameOption) => (
               <MenuItem
