@@ -97,7 +97,7 @@ const MISSING_ATTRIBUTE_GENERATOR = {
     arcVariant: emptyString,
     yColumnNames: () => [],
     startFromZero: () => true,
-    groupByX: () => false,
+    groupByX: () => true,
     grid: () => true,
     showDataLabel: () => false,
   },

@@ -59,6 +59,6 @@ export const verticalAxis = ({
     dy={-10}
     dataKey={xColumnName}
     type="category"
-    allowDuplicatedCategory={groupByX}
+    allowDuplicatedCategory={!groupByX}
   />,
 ];

@@ -79,7 +79,7 @@ const plotParams: (
   lineVariant: 'area100',
   arcVariant: 'simple',
   startFromZero: true,
-  groupByX: false,
+  groupByX: true,
   grid: true,
   showDataLabel: false,
   setSourceVarName: setter('sourceVarName'),

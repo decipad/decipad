@@ -97,7 +97,8 @@ export const renderPieLabel =
       return;
     }
 
-    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+    const position = 0.65; // 0 in the center, 1 in the line, >1 outside the circle
+    const radius = innerRadius + (outerRadius - innerRadius) * position;
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
     const percentage = prettyPercentage({ value, total });

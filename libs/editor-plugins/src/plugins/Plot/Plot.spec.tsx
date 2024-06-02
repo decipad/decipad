@@ -76,7 +76,7 @@ const PlotWithProviders = ({
     arcVariant: 'simple',
     grid: true,
     startFromZero: true,
-    groupByX: false,
+    groupByX: true,
     showDataLabel: false,
     yColumnNames: [],
     colorScheme: PlotDefaultColorScheme,
