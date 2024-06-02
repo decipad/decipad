@@ -46,7 +46,7 @@ describe('remote computer client', () => {
                       "kind": "number",
                       "unit": null,
                     },
-                    "value": {
+                    "value": DeciNumber {
                       "d": 1n,
                       "infinite": false,
                       "n": 1n,
@@ -75,7 +75,7 @@ describe('remote computer client', () => {
                       "kind": "number",
                       "unit": null,
                     },
-                    "value": {
+                    "value": DeciNumber {
                       "d": 1n,
                       "infinite": false,
                       "n": 2n,
@@ -104,7 +104,7 @@ describe('remote computer client', () => {
                       "kind": "number",
                       "unit": null,
                     },
-                    "value": {
+                    "value": DeciNumber {
                       "d": 1n,
                       "infinite": false,
                       "n": 3n,
