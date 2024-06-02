@@ -161,7 +161,10 @@ export const renderLineTooltipWithData =
   };
 
 export const renderLineLabel = ({ width, height }: LabelProps) => {
+  console.log({ width, height });
   return (props: LabelProps): ReactElement<SVGElement> => {
+    console.log(props);
+
     const { x, y, value, index } = props;
     if (
       !value ||

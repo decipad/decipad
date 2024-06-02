@@ -63,6 +63,7 @@ export const PlotResult = ({
             startFromZero={startFromZero}
             groupByX={groupByX}
             lineVariant={lineVariant}
+            showDataLabel={showDataLabel}
           />
         );
       } else if (lineVariant === 'area100') {
@@ -77,6 +78,7 @@ export const PlotResult = ({
             startFromZero={startFromZero}
             lineVariant={lineVariant}
             groupByX={groupByX}
+            showDataLabel={showDataLabel}
             stackOffset="expand"
           />
         );
@@ -123,6 +125,7 @@ export const PlotResult = ({
           grid={grid}
           startFromZero={startFromZero}
           groupByX={groupByX}
+          showDataLabel={showDataLabel}
           lineVariant={'area'}
         />
       );
