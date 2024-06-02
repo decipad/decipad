@@ -1,5 +1,5 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
+import { colorSchemes } from 'libs/ui/src/primitives';
 import { useMemo, useState } from 'react';
 import {
   Area,
@@ -19,8 +19,8 @@ import {
   renderLineLabel,
   renderLineTooltipWithData,
   renderPieLegend,
-  tooltipLineColor,
 } from '../helpers';
+import { activeDotStyle, tooltipCursorStyle } from './styles';
 import { LineChartProps } from './types';
 
 export const LineChart = ({
@@ -101,29 +101,21 @@ export const LineChart = ({
         {grid && renderGrid()}
         <Tooltip
           content={renderTooltip}
-          cursor={{
-            stroke: tooltipLineColor(isDarkTheme),
-            strokeWidth: 1,
-            strokeDasharray: '3 3',
-          }}
+          cursor={tooltipCursorStyle(isDarkTheme)}
         />
         {yColumnNames?.map((columnName, i) => {
           const currentColor = colors[i % colors.length].hex;
           return (
             <Line
               key={`${columnName}-${i}`}
-              legendType="circle"
               type="monotone"
               dataKey={columnName}
+              legendType="circle"
               stroke={currentColor}
               strokeWidth={2}
-              activeDot={{
-                stroke: currentColor,
-                fill: cssVar('backgroundMain'),
-                r: 3,
-              }}
-              label={showDataLabel ? renderLabelForLine : undefined}
               dot={false}
+              activeDot={activeDotStyle(currentColor)}
+              label={showDataLabel ? renderLabelForLine : undefined}
             />
           );
         })}

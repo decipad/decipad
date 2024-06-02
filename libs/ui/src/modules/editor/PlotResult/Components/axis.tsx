@@ -7,6 +7,7 @@ export const horizontalAxis = ({
   startFromZero,
   xColumnName,
   groupByX,
+  tickFormatter,
 }: AxisProps) => [
   <XAxis
     style={chartAxisFontStyles}
@@ -23,7 +24,7 @@ export const horizontalAxis = ({
     mirror={true}
     dy={-10}
     type="number"
-    tickFormatter={formatNumbersForCharts}
+    tickFormatter={tickFormatter || formatNumbersForCharts}
     domain={
       startFromZero
         ? [0, 'auto']
@@ -37,11 +38,12 @@ export const verticalAxis = ({
   startFromZero,
   xColumnName,
   groupByX,
+  tickFormatter,
 }: AxisProps) => [
   <XAxis
     style={chartAxisFontStyles}
     type={'number'}
-    tickFormatter={formatNumbersForCharts}
+    tickFormatter={tickFormatter || formatNumbersForCharts}
     axisLine={false}
     tickLine={false}
     domain={

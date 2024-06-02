@@ -1,6 +1,7 @@
 import { CSSObject } from '@emotion/react';
-import { p10Regular } from 'libs/ui/src/primitives';
+import { cssVar, p10Regular } from 'libs/ui/src/primitives';
 import { CSSProperties } from 'react';
+import { tooltipLineColor } from '../helpers';
 
 const keys = [
   'color',
@@ -49,3 +50,15 @@ export const noDataChartStyles = {
   height: '100%',
   fontSize: '16px',
 };
+
+export const tooltipCursorStyle = (isDarkTheme: boolean) => ({
+  stroke: tooltipLineColor(isDarkTheme),
+  strokeWidth: 1,
+  strokeDasharray: '3 3',
+});
+
+export const activeDotStyle = (currentColor: string) => ({
+  stroke: currentColor,
+  fill: cssVar('backgroundMain'),
+  r: 3,
+});

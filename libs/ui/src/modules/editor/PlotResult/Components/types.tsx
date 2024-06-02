@@ -53,10 +53,10 @@ export type TooltipAtomProps = {
 
 export type RadiusProps = [number, number, number, number];
 
-export type AxisProps = { xColumnType?: SerializedType } & Pick<
-  ChartProps,
-  'startFromZero' | 'xColumnName' | 'groupByX'
->;
+export type AxisProps = {
+  xColumnType?: SerializedType;
+  tickFormatter?: (value: number) => string;
+} & Pick<ChartProps, 'startFromZero' | 'xColumnName' | 'groupByX'>;
 
 export interface DataEntry {
   [key: string]: any;

@@ -61,6 +61,7 @@ export const PlotResult = ({
             colorScheme={colorScheme}
             grid={grid}
             startFromZero={startFromZero}
+            groupByX={groupByX}
             lineVariant={lineVariant}
           />
         );
@@ -75,6 +76,7 @@ export const PlotResult = ({
             grid={grid}
             startFromZero={startFromZero}
             lineVariant={lineVariant}
+            groupByX={groupByX}
             stackOffset="expand"
           />
         );
@@ -120,6 +122,7 @@ export const PlotResult = ({
           colorScheme={colorScheme}
           grid={grid}
           startFromZero={startFromZero}
+          groupByX={groupByX}
           lineVariant={'area'}
         />
       );
