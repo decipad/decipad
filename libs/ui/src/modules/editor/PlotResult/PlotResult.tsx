@@ -19,6 +19,7 @@ export const PlotResult = ({
   orientation,
   grid,
   startFromZero,
+  groupByX,
   yColumnNames,
   barVariant,
   lineVariant,
@@ -87,6 +88,7 @@ export const PlotResult = ({
             colorScheme={colorScheme}
             grid={grid}
             startFromZero={startFromZero}
+            groupByX={groupByX}
             showDataLabel={showDataLabel || false}
           />
         );

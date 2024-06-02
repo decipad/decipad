@@ -21,6 +21,7 @@ function relevantColumnNames(displayProps: BasePlotProps): string[] {
     displayProps.sizeColumnName ?? '',
     displayProps.orientation ?? '',
     displayProps.startFromZero ? 'startFromZero' : '',
+    displayProps.groupByX ? 'groupByX' : '',
     displayProps.grid ? 'grid' : '',
     displayProps.showDataLabel ? 'showDataLabel' : '',
     displayProps.barVariant ?? '',

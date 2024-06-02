@@ -55,7 +55,7 @@ export type RadiusProps = [number, number, number, number];
 
 export type AxisProps = { xColumnType?: SerializedType } & Pick<
   ChartProps,
-  'startFromZero' | 'xColumnName'
+  'startFromZero' | 'xColumnName' | 'groupByX'
 >;
 
 export interface DataEntry {

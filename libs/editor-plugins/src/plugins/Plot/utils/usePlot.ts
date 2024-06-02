@@ -134,6 +134,12 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'startFromZero',
     'usePlot'
   );
+  const setGroupByX = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'groupByX',
+    'usePlot'
+  );
   const setYColumnNames = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -170,6 +176,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setYColumnNames,
       setOrientation,
       setStartFromZero,
+      setGroupByX,
       setGrid,
       setLineVariant,
       setShowDataLabel,
@@ -193,6 +200,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setSizeColumnName,
       setSourceVarName,
       setStartFromZero,
+      setGroupByX,
       setXColumnName,
       setYColumnNames,
       sourceType,

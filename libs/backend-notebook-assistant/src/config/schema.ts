@@ -263,6 +263,7 @@ type VariableSliderElement = VariableBaseElement<
     yColumnNames: string[];
     orientation: string;
     startFromZero: boolean;
+    groupByX: boolean;
     grid: boolean;
     showDataLabel: boolean;
     lineVariant: string;

@@ -41,6 +41,8 @@ export const plotParams: ComponentProps<typeof PlotParams> = {
   showDataLabel: false,
   setShowDataLabel: noop,
   startFromZero: true,
+  groupByX: false,
   setStartFromZero: noop,
+  setGroupByX: noop,
   setLabelColumnName: noop,
 };

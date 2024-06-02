@@ -60,6 +60,7 @@ export interface LineChartProps
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
   readonly startFromZero?: boolean;
+  readonly groupByX?: boolean;
   readonly showDataLabel?: boolean;
 }
 

@@ -31,6 +31,7 @@ export const LineChart = ({
   orientation = 'horizontal',
   grid = true,
   startFromZero = true,
+  groupByX = false,
   showDataLabel = false,
 }: LineChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
@@ -50,14 +51,15 @@ export const LineChart = ({
   );
 
   const xyAxis = useMemo(
-    () => horizontalAxis({ startFromZero, xColumnName }),
-    [startFromZero, xColumnName]
+    () => horizontalAxis({ startFromZero, xColumnName, groupByX }),
+    [groupByX, startFromZero, xColumnName]
   );
 
   const yxAxis = useMemo(
-    () => verticalAxis({ startFromZero, xColumnName }),
-    [startFromZero, xColumnName]
+    () => verticalAxis({ startFromZero, xColumnName, groupByX }),
+    [groupByX, startFromZero, xColumnName]
   );
+
   const renderLabelForLine = useMemo(
     () => renderLineLabel(chartDimensions),
     [chartDimensions]

@@ -1019,6 +1019,8 @@ components:
                     type: boolean
                   showDataLabel:
                     type: boolean
+                  groupByX:
+                    type: boolean
                   lineVariant:
                     type: string
                   barVariant:

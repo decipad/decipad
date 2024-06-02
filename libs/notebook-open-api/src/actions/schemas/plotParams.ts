@@ -22,5 +22,6 @@ export const plotParams = () =>
     yColumnNames: z.array(z.string()).optional(),
     grid: z.boolean().optional(),
     startFromZero: z.boolean().optional(),
+    groupByX: z.boolean().optional(),
     showDataLabel: z.boolean().optional(),
   });

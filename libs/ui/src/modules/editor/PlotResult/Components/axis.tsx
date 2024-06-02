@@ -3,11 +3,15 @@ import { chartAxisFontStyles } from '../Charts/styles';
 import { domainPadded, formatNumbersForCharts } from '../helpers';
 import { AxisProps } from './types';
 
-export const horizontalAxis = ({ startFromZero, xColumnName }: AxisProps) => [
+export const horizontalAxis = ({
+  startFromZero,
+  xColumnName,
+  groupByX,
+}: AxisProps) => [
   <XAxis
     style={chartAxisFontStyles}
     type={'category'}
-    allowDuplicatedCategory={false}
+    allowDuplicatedCategory={!groupByX}
     dataKey={xColumnName}
     axisLine={false}
     tickLine={false}
@@ -29,7 +33,11 @@ export const horizontalAxis = ({ startFromZero, xColumnName }: AxisProps) => [
   />,
 ];
 
-export const verticalAxis = ({ startFromZero, xColumnName }: AxisProps) => [
+export const verticalAxis = ({
+  startFromZero,
+  xColumnName,
+  groupByX,
+}: AxisProps) => [
   <XAxis
     style={chartAxisFontStyles}
     type={'number'}
@@ -51,6 +59,6 @@ export const verticalAxis = ({ startFromZero, xColumnName }: AxisProps) => [
     dy={-10}
     dataKey={xColumnName}
     type="category"
-    allowDuplicatedCategory={false}
+    allowDuplicatedCategory={groupByX}
   />,
 ];

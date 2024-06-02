@@ -42,6 +42,7 @@ export type PlotParams = BasePlotProps & {
   readonly setGrid: (grid: boolean) => void;
   readonly setShowDataLabel: (show: boolean) => void;
   readonly setStartFromZero: (grid: boolean) => void;
+  readonly setGroupByX: (group: boolean) => void;
   readonly setLabelColumnName: (value: string) => void;
 };
 
@@ -53,6 +54,7 @@ export const defaultPlotParams: Pick<
   | 'grid'
   | 'showDataLabel'
   | 'startFromZero'
+  | 'groupByX'
   | 'orientation'
   | 'colorScheme'
 > = {
@@ -63,6 +65,7 @@ export const defaultPlotParams: Pick<
   grid: true,
   startFromZero: true,
   showDataLabel: false,
+  groupByX: false,
   colorScheme: PlotDefaultColorScheme,
 };
 

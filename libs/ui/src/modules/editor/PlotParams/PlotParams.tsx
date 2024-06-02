@@ -62,6 +62,8 @@ export const PlotParams = ({
   setShowDataLabel,
   startFromZero,
   setStartFromZero,
+  groupByX,
+  setGroupByX,
   lineVariant,
   setLineVariant,
   arcVariant,
@@ -194,6 +196,10 @@ export const PlotParams = ({
     setStartFromZero(!startFromZero);
   };
 
+  const onToggleGroupByX = () => {
+    setGroupByX(!groupByX);
+  };
+
   const resetChart = useCallback(() => {
     const { initialX, initialY } = getInitialAxes(
       columnNameOptions,
@@ -208,6 +214,7 @@ export const PlotParams = ({
     setOrientation('horizontal');
     setGrid(true);
     setStartFromZero(true);
+    setGroupByX(false);
     setShowDataLabel(false);
   }, [
     columnNameOptions,
@@ -220,6 +227,7 @@ export const PlotParams = ({
     setOrientation,
     setShowDataLabel,
     setStartFromZero,
+    setGroupByX,
     setXColumnName,
     setYColumnNames,
   ]);
@@ -389,6 +397,15 @@ export const PlotParams = ({
                 testIdPrefix: 'chart__settings__xcolumn',
               })}
             </MenuList>
+            {markType === 'line' && (
+              <ToggleMenuItem
+                menuKey="group-by-category"
+                icon={<Settings />}
+                label="Group by category 𝑥"
+                active={groupByX}
+                onChange={onToggleGroupByX}
+              />
+            )}
 
             {yColumnNames.map((columnNameOption) => (
               <MenuItem
@@ -504,7 +521,7 @@ export const PlotParams = ({
                       icon={<Brush />}
                       selectedPreview={_.capitalize(currentVariant)}
                     >
-                      Chart Style
+                      Chart style
                     </TriggerMenuItem>
                   }
                 >

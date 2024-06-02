@@ -79,6 +79,7 @@ const plotParams: (
   lineVariant: 'area100',
   arcVariant: 'simple',
   startFromZero: true,
+  groupByX: false,
   grid: true,
   showDataLabel: false,
   setSourceVarName: setter('sourceVarName'),
@@ -103,6 +104,9 @@ const plotParams: (
   },
   setStartFromZero: (value: boolean) => {
     props.startFromZero = value ? 'true' : 'false';
+  },
+  setGroupByX: (group: boolean) => {
+    props.groupByX = group ? 'true' : 'false';
   },
   setShowDataLabel: (value: boolean) => {
     props.showDataLabel = value ? 'true' : 'false';

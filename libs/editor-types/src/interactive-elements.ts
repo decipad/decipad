@@ -171,6 +171,7 @@ export interface BasePlotProps {
   readonly colorScheme?: ChartColorSchemeKeys;
   readonly grid: boolean;
   readonly startFromZero: boolean;
+  readonly groupByX: boolean;
   readonly showDataLabel: boolean;
   readonly barVariant: PlotBarVariant;
   readonly lineVariant: PlotLineVariant;
