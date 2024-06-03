@@ -7,7 +7,7 @@
   "include": ["src"],
   "references": [
     { "path": "../utils" },
-    { "path": "../computer" },
+    { "path": "../remote-computer" },
     { "path": "../computer-interfaces" },
     { "path": "../import" },
     { "path": "../react-contexts" },
