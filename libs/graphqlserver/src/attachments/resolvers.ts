@@ -482,24 +482,24 @@ const resolvers: Resolvers = {
 
       switch (attachment.resourceType) {
         case 'PAD': {
-          const resource = (await data.pads.get({
+          const pad = (await data.pads.get({
             id: attachment.resourceId,
           })) as Pad;
 
           return {
             __typename: 'Pad',
-            ...resource,
+            ...pad,
           };
         }
 
         case 'WORKSPACE': {
-          const resource = (await data.workspaces.get({
+          const workspace = (await data.workspaces.get({
             id: attachment.resourceId,
           })) as Workspace;
 
           return {
             __typename: 'Workspace',
-            ...resource,
+            ...workspace,
           };
         }
       }
