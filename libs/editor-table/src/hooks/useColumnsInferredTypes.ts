@@ -64,6 +64,8 @@ export const useColumnsInferredTypes = (
         );
       },
       [computer, element]
-    )
+    ),
+    {},
+    [element]
   );
 };

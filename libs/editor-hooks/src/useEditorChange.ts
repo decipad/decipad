@@ -73,7 +73,8 @@ export function useEditorChange<T>(
 
 export function useEditorChangePromise<T>(
   selector: (editor: PlateEditor<MyValue>) => Promise<T>,
-  { debounceTimeMs = 100 }: UseEditorChangeOptions = {}
+  { debounceTimeMs = 100 }: UseEditorChangeOptions = {},
+  dependencies: any[] = []
 ): T | undefined {
   const editor = useMyEditorRef();
   const editorChanges = useContext(EditorChangeContext);
@@ -88,7 +89,8 @@ export function useEditorChangePromise<T>(
     return () => {
       clearTimeout(timeout);
     };
-  }, [debounceTimeMs, editor, selector]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounceTimeMs, editor, selector, ...dependencies]);
 
   useEffect(() => {
     const sub = editorChanges
@@ -102,7 +104,8 @@ export function useEditorChangePromise<T>(
     return () => {
       sub.unsubscribe();
     };
-  }, [debounceTimeMs, editor, editorChanges, selector]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounceTimeMs, editor, editorChanges, selector, ...dependencies]);
 
   return state;
 }

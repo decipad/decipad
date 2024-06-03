@@ -45,6 +45,7 @@ const internalComputeStatement = async (
   blockId: string,
   computer: Computer
 ): Promise<[IdentifiedResult, ValueTypes.Value | undefined]> => {
+  console.log('internalComputeStatement');
   const realm = computer.computationRealm;
   const cachedResult = realm.getFromCache(blockId);
   let value: ValueTypes.Value | undefined;
