@@ -211,18 +211,10 @@ const resolvers: Resolvers = {
       });
 
       const parsedResource = parseResourceUri(attachment.resource_uri);
-      expectEqual(parsedResource.type, 'pads');
+      expectEqual(parsedResource.type, 'workspaces');
 
       const filesize = await getSize(attachment.filename);
-
-      const pad = await data.pads.get({ id: parsedResource.id });
-      const workspaceId = pad?.workspace_id;
-
-      if (workspaceId == null) {
-        throw Boom.forbidden(
-          'Pad doesnt not have a workspace, cannot attach files'
-        );
-      }
+      const workspaceId = parsedResource.id;
 
       if (await resourceusage.storage.hasReachedLimit(workspaceId)) {
         throw Boom.tooManyRequests("You've exceeded your quota limit");
@@ -239,7 +231,6 @@ const resolvers: Resolvers = {
       await resourceusage.storage.updateWorkspaceAndUser({
         workspaceId,
         userId: context.user?.id,
-        padId: pad?.id,
         usage: {
           type: 'files',
           consumption: newFileAttachment.filesize,

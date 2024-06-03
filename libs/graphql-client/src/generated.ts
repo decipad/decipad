@@ -227,6 +227,7 @@ export type Mutation = {
   movePad: Pad;
   refreshExternalDataToken: Scalars['String']['output'];
   removeAttachmentFromPad?: Maybe<Scalars['Boolean']['output']>;
+  removeAttachmentFromWorkspace?: Maybe<Scalars['Boolean']['output']>;
   removeExternalDataSource?: Maybe<Scalars['Boolean']['output']>;
   removePad?: Maybe<Scalars['Boolean']['output']>;
   removeRole?: Maybe<Scalars['Boolean']['output']>;
@@ -377,7 +378,7 @@ export type MutationGetCreateAttachmentFormArgs = {
 export type MutationGetCreateAttachmentFormWorkspaceArgs = {
   fileName: Scalars['String']['input'];
   fileType: Scalars['String']['input'];
-  padId: Scalars['ID']['input'];
+  workspaceId: Scalars['ID']['input'];
 };
 
 
@@ -419,6 +420,11 @@ export type MutationRefreshExternalDataTokenArgs = {
 
 
 export type MutationRemoveAttachmentFromPadArgs = {
+  attachmentId: Scalars['ID']['input'];
+};
+
+
+export type MutationRemoveAttachmentFromWorkspaceArgs = {
   attachmentId: Scalars['ID']['input'];
 };
 
@@ -1160,6 +1166,7 @@ export type UsernameInput = {
 export type Workspace = {
   __typename?: 'Workspace';
   access?: Maybe<WorkspaceAccess>;
+  attachments: Array<Attachment>;
   createdAt?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['ID']['output'];
   isPremium?: Maybe<Scalars['Boolean']['output']>;
@@ -1243,6 +1250,29 @@ export type UndeleteFileFromNotebookMutationVariables = Exact<{
 
 
 export type UndeleteFileFromNotebookMutation = { __typename?: 'Mutation', undeleteAttachment?: boolean | null };
+
+export type GetCreateAttachmentFormWorkspaceMutationVariables = Exact<{
+  workspaceId: Scalars['ID']['input'];
+  fileName: Scalars['String']['input'];
+  fileType: Scalars['String']['input'];
+}>;
+
+
+export type GetCreateAttachmentFormWorkspaceMutation = { __typename?: 'Mutation', getCreateAttachmentFormWorkspace: { __typename?: 'CreateAttachmentForm', url: string, handle: string, fields: Array<{ __typename?: 'KeyValue', key: string, value: string }> } };
+
+export type AttachFileToWorkspaceMutationVariables = Exact<{
+  handle: Scalars['ID']['input'];
+}>;
+
+
+export type AttachFileToWorkspaceMutation = { __typename?: 'Mutation', attachFileToWorkspace?: { __typename?: 'Attachment', id: string, padId?: string | null, fileName: string, fileType: string, fileSize: number, url: string } | null };
+
+export type RemoveFileFromWorkspaceMutationVariables = Exact<{
+  attachmentId: Scalars['ID']['input'];
+}>;
+
+
+export type RemoveFileFromWorkspaceMutation = { __typename?: 'Mutation', removeAttachmentFromWorkspace?: boolean | null };
 
 export type ChangeWorkspaceAccessLevelMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -1703,6 +1733,13 @@ export type GetWorkspacesIDsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetWorkspacesIDsQuery = { __typename?: 'Query', workspaces: Array<{ __typename?: 'Workspace', id: string, name: string, myPermissionType?: PermissionType | null }> };
 
+export type GetWorkspaceAttachmentsQueryVariables = Exact<{
+  workspaceId: Scalars['ID']['input'];
+}>;
+
+
+export type GetWorkspaceAttachmentsQuery = { __typename?: 'Query', getWorkspaceById?: { __typename?: 'Workspace', attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, userId?: string | null, createdAt?: any | null, url: string, resourceId: string, resourceType: AttachmentOwnership }> } | null };
+
 export type GetWorkspaceByIdQueryVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
 }>;
@@ -2020,6 +2057,51 @@ export const UndeleteFileFromNotebookDocument = gql`
 
 export function useUndeleteFileFromNotebookMutation() {
   return Urql.useMutation<UndeleteFileFromNotebookMutation, UndeleteFileFromNotebookMutationVariables>(UndeleteFileFromNotebookDocument);
+};
+export const GetCreateAttachmentFormWorkspaceDocument = gql`
+    mutation GetCreateAttachmentFormWorkspace($workspaceId: ID!, $fileName: String!, $fileType: String!) {
+  getCreateAttachmentFormWorkspace(
+    workspaceId: $workspaceId
+    fileName: $fileName
+    fileType: $fileType
+  ) {
+    url
+    handle
+    fields {
+      key
+      value
+    }
+  }
+}
+    `;
+
+export function useGetCreateAttachmentFormWorkspaceMutation() {
+  return Urql.useMutation<GetCreateAttachmentFormWorkspaceMutation, GetCreateAttachmentFormWorkspaceMutationVariables>(GetCreateAttachmentFormWorkspaceDocument);
+};
+export const AttachFileToWorkspaceDocument = gql`
+    mutation AttachFileToWorkspace($handle: ID!) {
+  attachFileToWorkspace(handle: $handle) {
+    id
+    padId
+    fileName
+    fileType
+    fileSize
+    url
+  }
+}
+    `;
+
+export function useAttachFileToWorkspaceMutation() {
+  return Urql.useMutation<AttachFileToWorkspaceMutation, AttachFileToWorkspaceMutationVariables>(AttachFileToWorkspaceDocument);
+};
+export const RemoveFileFromWorkspaceDocument = gql`
+    mutation RemoveFileFromWorkspace($attachmentId: ID!) {
+  removeAttachmentFromWorkspace(attachmentId: $attachmentId)
+}
+    `;
+
+export function useRemoveFileFromWorkspaceMutation() {
+  return Urql.useMutation<RemoveFileFromWorkspaceMutation, RemoveFileFromWorkspaceMutationVariables>(RemoveFileFromWorkspaceDocument);
 };
 export const ChangeWorkspaceAccessLevelDocument = gql`
     mutation ChangeWorkspaceAccessLevel($workspaceId: ID!, $email: String!, $permissionType: PermissionType!, $canComment: Boolean!) {
@@ -2779,6 +2861,27 @@ export const GetWorkspacesIDsDocument = gql`
 export function useGetWorkspacesIDsQuery(options?: Omit<Urql.UseQueryArgs<GetWorkspacesIDsQueryVariables>, 'query'>) {
   return Urql.useQuery<GetWorkspacesIDsQuery, GetWorkspacesIDsQueryVariables>({ query: GetWorkspacesIDsDocument, ...options });
 };
+export const GetWorkspaceAttachmentsDocument = gql`
+    query GetWorkspaceAttachments($workspaceId: ID!) {
+  getWorkspaceById(id: $workspaceId) {
+    attachments {
+      id
+      fileName
+      fileType
+      fileSize
+      userId
+      createdAt
+      url
+      resourceId
+      resourceType
+    }
+  }
+}
+    `;
+
+export function useGetWorkspaceAttachmentsQuery(options: Omit<Urql.UseQueryArgs<GetWorkspaceAttachmentsQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetWorkspaceAttachmentsQuery, GetWorkspaceAttachmentsQueryVariables>({ query: GetWorkspaceAttachmentsDocument, ...options });
+};
 export const GetWorkspaceByIdDocument = gql`
     query GetWorkspaceById($workspaceId: ID!) {
   getWorkspaceById(id: $workspaceId) {
@@ -3222,6 +3325,7 @@ export type GraphCacheResolvers = {
   },
   Workspace?: {
     access?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, WithTypename<WorkspaceAccess> | string>,
+    attachments?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Array<WithTypename<Attachment> | string>>,
     createdAt?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Scalars['DateTime'] | string>,
     id?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Scalars['ID'] | string>,
     isPremium?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Scalars['Boolean'] | string>,
@@ -3298,6 +3402,7 @@ export type GraphCacheOptimisticUpdaters = {
   movePad?: GraphCacheOptimisticMutationResolver<MutationMovePadArgs, WithTypename<Pad>>,
   refreshExternalDataToken?: GraphCacheOptimisticMutationResolver<MutationRefreshExternalDataTokenArgs, Scalars['String']>,
   removeAttachmentFromPad?: GraphCacheOptimisticMutationResolver<MutationRemoveAttachmentFromPadArgs, Maybe<Scalars['Boolean']>>,
+  removeAttachmentFromWorkspace?: GraphCacheOptimisticMutationResolver<MutationRemoveAttachmentFromWorkspaceArgs, Maybe<Scalars['Boolean']>>,
   removeExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationRemoveExternalDataSourceArgs, Maybe<Scalars['Boolean']>>,
   removePad?: GraphCacheOptimisticMutationResolver<MutationRemovePadArgs, Maybe<Scalars['Boolean']>>,
   removeRole?: GraphCacheOptimisticMutationResolver<MutationRemoveRoleArgs, Maybe<Scalars['Boolean']>>,
@@ -3390,6 +3495,7 @@ export type GraphCacheUpdaters = {
     movePad?: GraphCacheUpdateResolver<{ movePad: WithTypename<Pad> }, MutationMovePadArgs>,
     refreshExternalDataToken?: GraphCacheUpdateResolver<{ refreshExternalDataToken: Scalars['String'] }, MutationRefreshExternalDataTokenArgs>,
     removeAttachmentFromPad?: GraphCacheUpdateResolver<{ removeAttachmentFromPad: Maybe<Scalars['Boolean']> }, MutationRemoveAttachmentFromPadArgs>,
+    removeAttachmentFromWorkspace?: GraphCacheUpdateResolver<{ removeAttachmentFromWorkspace: Maybe<Scalars['Boolean']> }, MutationRemoveAttachmentFromWorkspaceArgs>,
     removeExternalDataSource?: GraphCacheUpdateResolver<{ removeExternalDataSource: Maybe<Scalars['Boolean']> }, MutationRemoveExternalDataSourceArgs>,
     removePad?: GraphCacheUpdateResolver<{ removePad: Maybe<Scalars['Boolean']> }, MutationRemovePadArgs>,
     removeRole?: GraphCacheUpdateResolver<{ removeRole: Maybe<Scalars['Boolean']> }, MutationRemoveRoleArgs>,
@@ -3746,6 +3852,7 @@ export type GraphCacheUpdaters = {
   },
   Workspace?: {
     access?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
+    attachments?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     isPremium?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,

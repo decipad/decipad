@@ -1,0 +1,33 @@
+mutation GetCreateAttachmentFormWorkspace(
+  $workspaceId: ID!
+  $fileName: String!
+  $fileType: String!
+) {
+  getCreateAttachmentFormWorkspace(
+    workspaceId: $workspaceId
+    fileName: $fileName
+    fileType: $fileType
+  ) {
+    url
+    handle
+    fields {
+      key
+      value
+    }
+  }
+}
+
+mutation AttachFileToWorkspace($handle: ID!) {
+  attachFileToWorkspace(handle: $handle) {
+    id
+    padId
+    fileName
+    fileType
+    fileSize
+    url
+  }
+}
+
+mutation RemoveFileFromWorkspace($attachmentId: ID!) {
+  removeAttachmentFromWorkspace(attachmentId: $attachmentId)
+}

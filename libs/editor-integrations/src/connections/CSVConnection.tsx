@@ -10,6 +10,7 @@ import axios from 'axios';
 import { URLRunner } from '../runners';
 import { Button, Progress } from '@decipad/ui';
 import { useResourceUsage } from '@decipad/react-contexts';
+import { assertInstanceOf } from '../utils';
 
 export const CSVConnection: FC<ConnectionProps> = (props) => {
   const [, getCreateAttachmentForm] = useGetCreateAttachmentFormMutation();
@@ -27,9 +28,7 @@ export const CSVConnection: FC<ConnectionProps> = (props) => {
     setProgress(undefined);
 
     const { runner } = props;
-    if (!(runner instanceof URLRunner)) {
-      throw new Error('Need url runner');
-    }
+    assertInstanceOf(runner, URLRunner);
 
     const form = await getCreateAttachmentForm({
       notebookId: props.notebookId,

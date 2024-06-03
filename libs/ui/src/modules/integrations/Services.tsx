@@ -4,6 +4,7 @@ import {
   useCreateExternalDataSourceMutation,
   useDeleteExternalDataMutation,
   useGetExternalDataSourcesWorkspaceQuery,
+  useGetWorkspaceAttachmentsQuery,
 } from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
@@ -21,6 +22,7 @@ import {
 } from '../../icons/thumbnail-icons';
 import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { CSVUploads } from './CSVUploads';
 
 const Wrapper = css({
   display: 'flex',
@@ -49,16 +51,20 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
     variables: { workspaceId },
   });
 
+  // TODO: shift this into own component to trigger suspense seperately.
+  const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
+    variables: { workspaceId },
+  });
+
+  const workspaceAttachments =
+    workspaceAttachmentsData?.getWorkspaceById?.attachments ?? [];
+
   const [, removeExternalData] = useDeleteExternalDataMutation();
 
   const filteredDataSources =
     data?.getExternalDataSourcesWorkspace.filter(
       (e) => e.provider === 'notion' || e.provider === 'gsheets'
     ) ?? [];
-
-  if (filteredDataSources.length === 0) {
-    return null;
-  }
 
   return (
     <>
@@ -78,6 +84,12 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
             removeExternalData({ id: externalDataSource.id, workspaceId });
           }}
         />
+      ))}
+      <p css={p13Bold}>Data Sets</p>
+      {workspaceAttachments.map((attachment) => (
+        <div>
+          {attachment.fileName} | Size: {attachment.fileSize}
+        </div>
       ))}
     </>
   );
@@ -163,6 +175,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
           }}
         />
       )}
+      <CSVUploads workspaceId={workspaceId} />
     </div>
   );
 };

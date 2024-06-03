@@ -1,0 +1,16 @@
+query GetWorkspaceAttachments($workspaceId: ID!) {
+  getWorkspaceById(id: $workspaceId) {
+    attachments {
+      id
+      fileName
+      fileType
+      fileSize
+      userId
+      createdAt
+      url
+
+      resourceId
+      resourceType
+    }
+  }
+}
