@@ -241,7 +241,7 @@ test('Checks the ability to change the unit of a response', async ({
   await randomFreeUser.notebook.closeSidebar();
 
   await notebook.addBlockSlashCommand('open-integration');
-  await await page.getByTestId('select-integration:Code').click();
+  await page.getByTestId('select-integration:Code').click();
 
   // First line of the CodeMirror
   await page
@@ -276,6 +276,8 @@ test('Checks the ability to change the unit of a response', async ({
     .click();
 
   await page.getByRole('menuitem').getByText('Number').nth(1).click();
+  await page.getByRole('menuitem').getByText('Currency').click();
+  await page.getByRole('menuitem').getByText('USD').click();
 
   await page.getByTestId('integration-modal-continue').click();
   // eslint-disable-next-line playwright/no-wait-for-timeout

@@ -4,6 +4,7 @@ import {
   SimpleTableCellType,
   TableCellType,
 } from '@decipad/editor-types';
+import { codePlaceholder } from '@decipad/frontend-config';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
@@ -231,7 +232,7 @@ export class CodeRunner
   constructor(notebookId: string, code?: string, types?: TypeArray) {
     super(types);
 
-    this.code = code ?? '';
+    this.code = code ?? codePlaceholder();
     this.vars = {};
 
     this.worker = new SafeJs(
