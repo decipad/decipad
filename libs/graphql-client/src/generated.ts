@@ -1265,7 +1265,7 @@ export type AttachFileToWorkspaceMutationVariables = Exact<{
 }>;
 
 
-export type AttachFileToWorkspaceMutation = { __typename?: 'Mutation', attachFileToWorkspace?: { __typename?: 'Attachment', id: string, padId?: string | null, fileName: string, fileType: string, fileSize: number, url: string } | null };
+export type AttachFileToWorkspaceMutation = { __typename?: 'Mutation', attachFileToWorkspace?: { __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string, resource?: { __typename?: 'Pad', id: string, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, userId?: string | null, createdAt?: any | null, url: string }> } | { __typename?: 'Workspace', id: string, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, userId?: string | null, createdAt?: any | null, url: string }> } | null } | null };
 
 export type RemoveFileFromWorkspaceMutationVariables = Exact<{
   attachmentId: Scalars['ID']['input'];
@@ -1738,7 +1738,7 @@ export type GetWorkspaceAttachmentsQueryVariables = Exact<{
 }>;
 
 
-export type GetWorkspaceAttachmentsQuery = { __typename?: 'Query', getWorkspaceById?: { __typename?: 'Workspace', attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, userId?: string | null, createdAt?: any | null, url: string, resourceId: string, resourceType: AttachmentOwnership }> } | null };
+export type GetWorkspaceAttachmentsQuery = { __typename?: 'Query', getWorkspaceById?: { __typename?: 'Workspace', id: string, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, userId?: string | null, createdAt?: any | null, url: string }> } | null };
 
 export type GetWorkspaceByIdQueryVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -2082,11 +2082,36 @@ export const AttachFileToWorkspaceDocument = gql`
     mutation AttachFileToWorkspace($handle: ID!) {
   attachFileToWorkspace(handle: $handle) {
     id
-    padId
     fileName
     fileType
     fileSize
     url
+    resource {
+      ... on Workspace {
+        id
+        attachments {
+          id
+          fileName
+          fileType
+          fileSize
+          userId
+          createdAt
+          url
+        }
+      }
+      ... on Pad {
+        id
+        attachments {
+          id
+          fileName
+          fileType
+          fileSize
+          userId
+          createdAt
+          url
+        }
+      }
+    }
   }
 }
     `;
@@ -2864,6 +2889,7 @@ export function useGetWorkspacesIDsQuery(options?: Omit<Urql.UseQueryArgs<GetWor
 export const GetWorkspaceAttachmentsDocument = gql`
     query GetWorkspaceAttachments($workspaceId: ID!) {
   getWorkspaceById(id: $workspaceId) {
+    id
     attachments {
       id
       fileName
@@ -2872,8 +2898,6 @@ export const GetWorkspaceAttachmentsDocument = gql`
       userId
       createdAt
       url
-      resourceId
-      resourceType
     }
   }
 }

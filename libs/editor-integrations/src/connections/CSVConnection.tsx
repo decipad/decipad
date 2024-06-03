@@ -3,7 +3,7 @@ import { type FC } from 'react';
 import { ConnectionProps } from './types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { useGetWorkspaceAttachmentsQuery } from '@decipad/graphql-client';
-import { MenuItem, MenuList } from '@decipad/ui';
+import { CSVUploads, MenuItem, MenuList } from '@decipad/ui';
 import { assertInstanceOf } from '../utils';
 import { URLRunner } from '../runners';
 
@@ -23,19 +23,23 @@ export const CSVConnection: FC<ConnectionProps> = ({
 
   return (
     <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      <MenuList root dropdown trigger={<div>Select CSV</div>}>
-        {workspaceAttachments.map((attachment) => (
-          <MenuItem
-            key={attachment.id}
-            onSelect={() => {
-              runner.setUrl(attachment.url);
-              onRun();
-            }}
-          >
-            {attachment.fileName}
-          </MenuItem>
-        ))}
-      </MenuList>
+      <div css={{ display: 'flex' }}>
+        <MenuList root dropdown trigger={<div>Select CSV</div>}>
+          {workspaceAttachments.map((attachment) => (
+            <MenuItem
+              key={attachment.id}
+              onSelect={() => {
+                runner.setUrl(attachment.url);
+                onRun();
+              }}
+            >
+              {attachment.fileName}
+            </MenuItem>
+          ))}
+        </MenuList>
+        <span>OR</span>
+        <CSVUploads workspaceId={workspaceId} />
+      </div>
       <div css={{ marginTop: 'auto' }}>
         <UpgradeWarningBlock
           type="storage"

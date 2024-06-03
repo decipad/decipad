@@ -1,10 +1,11 @@
-import { ChangeEvent, FC, useRef } from 'react';
+import { ChangeEvent, FC, useRef, useState } from 'react';
 import { css } from '@emotion/react';
 import {
   useAttachFileToWorkspaceMutation,
   useGetCreateAttachmentFormWorkspaceMutation,
 } from '@decipad/graphql-client';
 import axios from 'axios';
+import { Progress } from '../../shared';
 
 export const CSVUploads: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   const fileUploadInputRef = useRef<HTMLInputElement>(null);
@@ -13,9 +14,16 @@ export const CSVUploads: FC<{ workspaceId: string }> = ({ workspaceId }) => {
     useGetCreateAttachmentFormWorkspaceMutation();
   const [, attachFileToWorkspace] = useAttachFileToWorkspaceMutation();
 
+  const [progress, setProgress] = useState<number | undefined>(undefined);
+  const [complete, setComplete] = useState(false);
+  const [fileName, setFileName] = useState<string | undefined>(undefined);
+
   const onChangeAttach = async (
     e: ChangeEvent<HTMLInputElement>
   ): Promise<void> => {
+    setComplete(false);
+    setFileName(undefined);
+
     if (e.target.files == null || e.target.files.length === 0) {
       throw new Error('No files were selected');
     }
@@ -43,8 +51,7 @@ export const CSVUploads: FC<{ workspaceId: string }> = ({ workspaceId }) => {
 
     const res = await axios.post(attachForm.url, formData, {
       onUploadProgress: (uploadProgress) => {
-        // TODO
-        // setProgress((uploadProgress.loaded / uploadProgress.total!) * 100);
+        setProgress((uploadProgress.loaded / uploadProgress.total!) * 100);
       },
     });
 
@@ -59,21 +66,28 @@ export const CSVUploads: FC<{ workspaceId: string }> = ({ workspaceId }) => {
     if (attachRes.data?.attachFileToWorkspace == null) {
       throw new Error('Could not attach file to pad.');
     }
+
+    setProgress(undefined);
+    setComplete(true);
+    setFileName(file.name);
   };
 
   return (
-    <div>
-      <input
-        ref={fileUploadInputRef}
-        css={hidden}
-        type="file"
-        onChange={onChangeAttach}
-      />
+    <div css={styles}>
+      <input ref={fileUploadInputRef} type="file" onChange={onChangeAttach} />
       <div onClick={() => fileUploadInputRef.current?.click()}>Upload CSV</div>
+      {progress != null && <Progress progress={progress} />}
+      {complete && <p>File uploaded successfully!</p>}
+      {fileName != null && <p>File Name: {fileName}</p>}
     </div>
   );
 };
 
-const hidden = css({
-  display: 'none',
+const styles = css({
+  width: '100%',
+  display: 'flex',
+
+  input: {
+    display: 'none',
+  },
 });
