@@ -1,5 +1,5 @@
-import type { SerializedType } from '@decipad/remote-computer';
-import { getRemoteComputer } from '@decipad/remote-computer';
+import type { SerializedType } from '@decipad/language-interfaces';
+import { getComputer } from '@decipad/computer';
 import { N } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 import type { DisplayProps } from './plotUtils';
@@ -67,7 +67,7 @@ const tableData = [
 ];
 
 describe('specFromType', () => {
-  const computer = getRemoteComputer();
+  const computer = getComputer();
   it('returns no spec if no type is provided', () => {
     expect(specFromType(computer, undefined, displayProps())).toBeUndefined();
   });
@@ -298,7 +298,7 @@ describe('resultToPlotResultData', () => {
 });
 
 describe('enhanceSpecFromWideData', () => {
-  const computer = getRemoteComputer();
+  const computer = getComputer();
   it('enhances spec when data are numbers', () => {
     const data = {
       table: [

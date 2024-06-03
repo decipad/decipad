@@ -1,4 +1,5 @@
 /* eslint-disable jest/no-disabled-tests */
+import type React from 'react';
 import type { MyEditor, MyElement, MyPlatePlugin } from '@decipad/editor-types';
 import {
   createMyPlateEditor,
@@ -7,15 +8,14 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
-import type React from 'react';
+import { getComputer } from '@decipad/computer';
 import { createAutoFormatCodeLinePlugin } from './createAutoFormatCodeLinePlugin';
 import { createNormalizeCodeLinePlugin } from '../NormalizeCodeLine';
-import { getRemoteComputer } from '@decipad/remote-computer';
 
 let editor: MyEditor;
 let plugin: MyPlatePlugin;
 beforeEach(() => {
-  const computer = getRemoteComputer();
+  const computer = getComputer();
   plugin = createAutoFormatCodeLinePlugin(computer)();
   editor = createMyPlateEditor({
     plugins: [plugin, createNormalizeCodeLinePlugin(computer)],
