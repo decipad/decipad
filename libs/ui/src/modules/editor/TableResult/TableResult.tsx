@@ -9,7 +9,7 @@ import {
   getResultGenerator,
   isResultGenerator,
 } from '@decipad/remote-computer';
-import { all as allElements } from '@decipad/generator-utils';
+import { all as allElements, count } from '@decipad/generator-utils';
 import { PaginationControl } from '../../../shared';
 import { Table } from '../Table/Table';
 import { TableHeader } from '../TableHeader/TableHeader';
@@ -100,16 +100,6 @@ export const TableResult: FC<TableResultProps> = ({
     [_value, isExpectedValueType]
   );
 
-  // const tableLength =
-  //   useResolved(
-  //     useMemo(
-  //       () => (isExpectedValueType ? count(all[0]()) : Promise.resolve(0)),
-  //       [isExpectedValueType, all]
-  //     )
-  //   ) ?? 0;
-  const isNested = useMemo(() => isTabularType(parentType), [parentType]);
-
-  //
   //
   // TODO
   // TODO
@@ -119,7 +109,14 @@ export const TableResult: FC<TableResultProps> = ({
   // Remove this, in another PR we can create `countWithLimit` generator util generator util.
   //
 
-  const tableLength = 10000;
+  const tableLength =
+    useResolved(
+      useMemo(
+        () => (isExpectedValueType ? count(all[0]()) : Promise.resolve(0)),
+        [isExpectedValueType, all]
+      )
+    ) ?? 0;
+  const isNested = useMemo(() => isTabularType(parentType), [parentType]);
 
   const { page, offset, presentRowCount, valuesForPage, setPage } =
     usePagination(
@@ -129,7 +126,7 @@ export const TableResult: FC<TableResultProps> = ({
           totalRowCount: tableLength,
           maxRowsPerPage: MAX_ROWS_PER_PAGE,
         }),
-        [all]
+        [all, tableLength]
       )
     );
 
