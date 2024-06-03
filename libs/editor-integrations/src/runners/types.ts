@@ -10,11 +10,17 @@ import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
 import { BackendUrl } from '@decipad/utils';
 import { LiveConnectionWorker } from 'libs/live-connect/src/types';
+import { assertInstanceOf } from '../utils';
+import {
+  RemoteComputer,
+  safeNumberForPrecision,
+} from '@decipad/remote-computer';
+import DeciNumber from '@decipad/number';
 
 type TypeArray = Array<SimpleTableCellType | undefined>;
 
 export interface GenericRunner {
-  import: () => Promise<Result.Result | undefined>;
+  import: () => Promise<Result.Result | Error | undefined>;
 
   getRawResult: () => string;
   getLatestResult: () => Result.Result | undefined;
@@ -74,7 +80,7 @@ export abstract class GenericContainerRunner implements GenericRunner {
     return this.types;
   }
 
-  public async import(): Promise<Result.Result | undefined> {
+  public async import(): Promise<Result.Result | Error | undefined> {
     return undefined;
   }
 }
@@ -225,15 +231,20 @@ export class CodeRunner
   implements GenericRunner
 {
   private worker: SafeJs;
-  private vars: Record<string, string>;
+  private computer: RemoteComputer;
 
   public code: string;
 
-  constructor(notebookId: string, code?: string, types?: TypeArray) {
+  constructor(
+    notebookId: string,
+    computer: RemoteComputer,
+    code?: string,
+    types?: TypeArray
+  ) {
     super(types);
 
     this.code = code ?? codePlaceholder();
-    this.vars = {};
+    this.computer = computer;
 
     this.worker = new SafeJs(
       () => {},
@@ -242,17 +253,59 @@ export class CodeRunner
     );
   }
 
-  public async import(): Promise<Result.Result | undefined> {
-    const value = await this.worker.execute(this.code, this.vars);
+  private getComputerVariables(): Record<string, any> {
+    const notebookResults = this.computer.results$.get();
+    const resultMap: Record<string, any> = {};
 
-    if (value instanceof Error || value == null) {
-      return undefined;
+    for (const res of Object.values(notebookResults.blockResults)) {
+      if (res.type === 'identified-error') {
+        continue;
+      }
+
+      const varName = this.computer.getSymbolDefinedInBlock(res.id);
+      if (varName == null) {
+        continue;
+      }
+
+      switch (res.result.type.kind) {
+        case 'string':
+        case 'boolean': {
+          resultMap[varName] = res.result.value?.valueOf();
+          break;
+        }
+        case 'number': {
+          const [, valOf] = safeNumberForPrecision(
+            res.result.value as DeciNumber
+          );
+          resultMap[varName] = valOf;
+          break;
+        }
+      }
     }
 
-    const result = await importFromJSONAndCoercions(value, this.getTypes());
-    this.setLatestResult(result);
+    return resultMap;
+  }
 
-    return result;
+  public async import(): Promise<Result.Result | Error | undefined> {
+    try {
+      const value = await this.worker.execute(
+        this.code,
+        this.getComputerVariables()
+      );
+
+      if (value instanceof Error || value == null) {
+        return undefined;
+      }
+
+      const result = await importFromJSONAndCoercions(value, this.getTypes());
+      this.setLatestResult(result);
+
+      return result;
+    } catch (err: unknown) {
+      assertInstanceOf(err, Error);
+
+      return err;
+    }
   }
 
   public deinit(): void {

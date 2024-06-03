@@ -5,6 +5,7 @@ import {
   useNotebookMetaData,
   ExecutionContext,
   TExecution,
+  useComputer,
 } from '@decipad/react-contexts';
 import {
   S,
@@ -26,13 +27,17 @@ import { notebooks, useRouteParams } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Close } from 'libs/ui/src/icons';
+import { RemoteComputer } from '@decipad/remote-computer';
 
 interface IntegrationProps {
   readonly workspaceId: string;
   readonly editor: MyEditor;
 }
 
-const useRunner = (notebookId: string): GenericContainerRunner => {
+const useRunner = (
+  notebookId: string,
+  computer: RemoteComputer
+): GenericContainerRunner => {
   const connectionType = useConnectionStore((s) => s.connectionType);
 
   const runner = useMemo(() => {
@@ -43,11 +48,11 @@ const useRunner = (notebookId: string): GenericContainerRunner => {
       case 'mysql':
         return new URLRunner(undefined, undefined, connectionType);
       case 'codeconnection':
-        return new CodeRunner(notebookId, undefined);
+        return new CodeRunner(notebookId, computer, undefined);
       default:
         throw new Error('NOT IMPLEMENTED');
     }
-  }, [connectionType, notebookId]);
+  }, [connectionType, computer, notebookId]);
 
   useEffect(() => {
     if (runner instanceof URLRunner) {
@@ -92,7 +97,8 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
     notebook: { id: notebookId },
   } = useRouteParams(notebooks({}).notebook);
 
-  const runner = useRunner(notebookId);
+  const computer = useComputer();
+  const runner = useRunner(notebookId, computer);
 
   const onRun = useCallback(async () => {
     if (queries.hasReachedLimit) return;
@@ -103,8 +109,12 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
     onExecute((v) => [...v, { status: 'run' }]);
     const res = await runner.import();
 
-    onExecute((v) => [...v, { status: 'success', ok: true }]);
+    if (res instanceof Error) {
+      onExecute((v) => [...v, { status: 'error', err: res }]);
+      return;
+    }
 
+    onExecute((v) => [...v, { status: 'success', ok: true }]);
     setter({ rawResult: '', resultPreview: res });
   }, [queries, runner, setter, workspaceId]);
 

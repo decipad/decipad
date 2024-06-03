@@ -6,11 +6,13 @@ import { getNodeString } from '@udecode/plate-common';
 import { useComputer } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { Result } from '@decipad/language-interfaces';
+import { RemoteComputer } from '@decipad/remote-computer';
 
 function getRunner(options: {
   integration: IntegrationTypes.IntegrationBlock['integrationType'];
   types: IntegrationTypes.IntegrationBlock['typeMappings'];
   notebookId: string;
+  computer: RemoteComputer;
 }): GenericContainerRunner {
   switch (options.integration.type) {
     case 'csv':
@@ -35,6 +37,7 @@ function getRunner(options: {
     case 'codeconnection':
       return new CodeRunner(
         options.notebookId,
+        options.computer,
         options.integration.code,
         options.types
       );
@@ -61,18 +64,20 @@ export const useIntegration = (
   const runner = useMemo(
     () =>
       getRunner({
+        computer,
+
         integration: element.integrationType,
         types: element.typeMappings,
         notebookId,
       }),
-    [element.integrationType, element.typeMappings, notebookId]
+    [computer, element.integrationType, element.typeMappings, notebookId]
   );
 
   const runIntegration = useCallback(async () => {
     const varName = getNodeString(element.children[0]);
 
     const res = await runner.import();
-    if (res == null) {
+    if (res == null || res instanceof Error) {
       // TODO: Error handling
       return;
     }
