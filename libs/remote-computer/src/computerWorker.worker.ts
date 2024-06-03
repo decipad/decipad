@@ -14,7 +14,7 @@ import type {
   SerializedSubject,
 } from './types';
 import { type Observable } from 'rxjs';
-import { decodeComputeDeltaRequest } from './codec/decodeComputeDeltaRequest';
+import { decodeComputeDeltaRequest } from './decode/decodeComputeDeltaRequest';
 import { fnQueue } from '@decipad/fnqueue';
 
 const computer = getComputer();

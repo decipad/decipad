@@ -13,9 +13,9 @@ import type {
   TSubscriptionParams,
   GetRemoteComputerOptions,
 } from './types';
-import { encodeComputeDeltaRequest } from './codec/encodeComputeDeltaRequest';
+import { encodeComputeDeltaRequest } from './encode/encodeComputeDeltaRequest';
 import { identity } from '@decipad/utils';
-import { decodeNotebookResults } from './codec/decodeNotebookResults';
+import { decodeNotebookResults } from './decode/decodeNotebookResults';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
