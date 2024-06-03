@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { useRef, type FC } from 'react';
 import { ConnectionProps } from './types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';

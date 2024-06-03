@@ -1147,18 +1147,26 @@ export class Notebook {
           // uploading the file
           // eslint-disable-next-line playwright/no-wait-for-timeout
           await this.page.waitForTimeout(5_000);
-
           await this.page.getByText('Continue').click();
-
           await expect(this.page.getByTestId('result-preview')).toBeVisible();
-
           await this.page.getByText('Continue').click();
         });
         return;
       case 'link':
         await test.step('Importing csv via link', async () => {
           await this.page.getByTestId('csv-link').fill(option.link);
-          await this.page.getByText('import-link-csv').click();
+          await this.page.getByTestId('import-link-csv').click();
+
+          // importing
+          // eslint-disable-next-line playwright/no-wait-for-timeout
+          await this.page.waitForTimeout(5_000);
+
+          // uploading the file
+          // eslint-disable-next-line playwright/no-wait-for-timeout
+          await this.page.waitForTimeout(5_000);
+          await this.page.getByText('Continue').click();
+          await expect(this.page.getByTestId('result-preview')).toBeVisible();
+          await this.page.getByText('Continue').click();
         });
     }
   }
