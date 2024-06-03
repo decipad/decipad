@@ -5,3 +5,4 @@ export * from './decodeString';
 export * from './decodeTree';
 export * from './decodeType';
 export * from './valueDecoder';
+export * from './types';

@@ -4,6 +4,7 @@ import type {
   Result,
 } from '@decipad/language-interfaces';
 import type { RecursiveDecoder } from '@decipad/remote-computer-codec';
+import type { PromiseOrType } from '@decipad/utils';
 import type { SharedRPC } from '../utils/SharedRPC';
 
 export interface ClientWorkerContext {
