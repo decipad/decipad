@@ -123,7 +123,7 @@ export interface IRemoteComputer {
   pushProgramBlocks(blocks: ProgramBlock[]): Promise<void>;
   pushProgramBlocksDelete(ids: string[]): Promise<void>;
   pushExternalDataUpdate(values: [string, Result.Result][]): Promise<void>;
-  pushExternalDataDelete(key: string): Promise<void>;
+  pushExternalDataDelete(keys: string[]): Promise<void>;
   pushComputeDelta(req: ComputeDeltaRequest): Promise<void>;
   pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): Promise<void>;
   pushExtraProgramBlocksDelete(id: string[]): Promise<void>;
@@ -184,7 +184,7 @@ export interface IRemoteComputer {
     req: ComputeDeltaRequest
   ): Promise<NotebookResults | null>;
 
-  getUnitFromText(text: string): Promise<Unit.Unit[] | null>;
+  getUnitFromText(text: string): Promise<Unit[] | null>;
 
   // flush
   flush(): Promise<void>;

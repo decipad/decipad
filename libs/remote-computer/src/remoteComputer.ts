@@ -137,8 +137,8 @@ export class RemoteComputer implements IRemoteComputer {
   async pushExternalDataUpdate(values: [string, Result.Result][]) {
     return this.computer.pushExternalDataUpdate(values);
   }
-  async pushExternalDataDelete(key: string): Promise<void> {
-    return this.computer.pushExternalDataDelete(key);
+  async pushExternalDataDelete(keys: string[]): Promise<void> {
+    return this.computer.pushExternalDataDelete(keys);
   }
   async pushProgramBlocks(blocks: ProgramBlock[]): Promise<void> {
     return this.computer.pushProgramBlocks(blocks);
@@ -176,7 +176,7 @@ export class RemoteComputer implements IRemoteComputer {
   ): Promise<NotebookResults | null> {
     return this.computer.computeDeltaRequest(req);
   }
-  getUnitFromText(text: string): Promise<Unit.Unit[] | null> {
+  getUnitFromText(text: string): Promise<Unit[] | null> {
     return this.computer.getUnitFromText(text);
   }
   flush(): Promise<void> {
