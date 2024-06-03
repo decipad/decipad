@@ -1,9 +1,9 @@
 /* eslint-disable no-console */
-import { type FC } from 'react';
+import { useRef, type FC } from 'react';
 import { ConnectionProps } from './types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { useGetWorkspaceAttachmentsQuery } from '@decipad/graphql-client';
-import { CSVUploads, MenuItem, MenuList } from '@decipad/ui';
+import { Button, CSVUploads, MenuItem, MenuList } from '@decipad/ui';
 import { assertInstanceOf } from '../utils';
 import { URLRunner } from '../runners';
 
@@ -13,6 +13,8 @@ export const CSVConnection: FC<ConnectionProps> = ({
   onRun,
 }) => {
   assertInstanceOf(runner, URLRunner);
+
+  const urlInput = useRef<HTMLInputElement>(null);
 
   const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
     variables: { workspaceId },
@@ -39,6 +41,18 @@ export const CSVConnection: FC<ConnectionProps> = ({
         </MenuList>
         <span>OR</span>
         <CSVUploads workspaceId={workspaceId} />
+      </div>
+      <div>
+        Or use a link: <input ref={urlInput} placeholder="CSV Link..." />
+        <Button
+          type="primary"
+          onClick={() => {
+            runner.setUrl(urlInput.current!.value!);
+            onRun();
+          }}
+        >
+          Import
+        </Button>
       </div>
       <div css={{ marginTop: 'auto' }}>
         <UpgradeWarningBlock
