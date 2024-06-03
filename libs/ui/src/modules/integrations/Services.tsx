@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import {
   ExternalDataSourceFragmentFragment,
   ExternalProvider,
@@ -5,6 +6,7 @@ import {
   useDeleteExternalDataMutation,
   useGetExternalDataSourcesWorkspaceQuery,
   useGetWorkspaceAttachmentsQuery,
+  useRemoveFileFromWorkspaceMutation,
 } from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
@@ -23,6 +25,8 @@ import {
 import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { CSVUploads } from './CSVUploads';
+import { useResourceUsage } from '@decipad/react-contexts';
+import { Trash } from '../../icons';
 
 const Wrapper = css({
   display: 'flex',
@@ -60,6 +64,7 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
     workspaceAttachmentsData?.getWorkspaceById?.attachments ?? [];
 
   const [, removeExternalData] = useDeleteExternalDataMutation();
+  const [, removeAttachment] = useRemoveFileFromWorkspaceMutation();
 
   const filteredDataSources =
     data?.getExternalDataSourcesWorkspace.filter(
@@ -87,8 +92,14 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
       ))}
       <p css={p13Bold}>Data Sets</p>
       {workspaceAttachments.map((attachment) => (
-        <div>
+        <div css={{ display: 'flex' }}>
           {attachment.fileName} | Size: {attachment.fileSize}
+          <div
+            css={{ width: '16px', height: '16px' }}
+            onClick={() => removeAttachment({ attachmentId: attachment.id })}
+          >
+            <Trash />
+          </div>
         </div>
       ))}
     </>
@@ -111,6 +122,8 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
 
   const toast = useToast();
   const track = useContext(ClientEventsContext);
+
+  const { storage } = useResourceUsage();
 
   useEffect(() => {
     if (connected != null) {
@@ -175,6 +188,9 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
           }}
         />
       )}
+      <p>
+        Storage Used: {storage.usage}MB out of {storage.quotaLimit}MB
+      </p>
       <CSVUploads workspaceId={workspaceId} />
     </div>
   );

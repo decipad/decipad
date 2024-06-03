@@ -16,6 +16,7 @@ import {
 type ResourceUsageActions = {
   updateUsage: (usage: Partial<SingleResourceUsage>) => void;
   incrementUsage: () => void;
+  incrementUsageBy: (_: number) => void;
   incrementUsageWithBackend: (workspaceId: string) => void;
   increaseQuotaLimit: (quotaLimit: number) => void;
 };
@@ -54,6 +55,7 @@ const defaultContextValue: ResourceUsagesWithActions = {
 
     updateUsage: () => {},
     incrementUsage: () => {},
+    incrementUsageBy: () => {},
     incrementUsageWithBackend: () => {},
     increaseQuotaLimit: () => {},
   },
@@ -66,6 +68,7 @@ const defaultContextValue: ResourceUsagesWithActions = {
 
     updateUsage: () => {},
     incrementUsage: () => {},
+    incrementUsageBy: () => {},
     incrementUsageWithBackend: () => {},
     increaseQuotaLimit: () => {},
   },
@@ -78,6 +81,7 @@ const defaultContextValue: ResourceUsagesWithActions = {
 
     updateUsage: () => {},
     incrementUsage: () => {},
+    incrementUsageBy: () => {},
     incrementUsageWithBackend: () => {},
     increaseQuotaLimit: () => {},
   },
@@ -144,6 +148,18 @@ export const ResourceUsageProvider: FC<{
     []
   );
 
+  const incrementUsageBy = useCallback<
+    (_: TrackedResources) => ResourceUsageActions['incrementUsageBy']
+  >(
+    (resource) => (amount) =>
+      setResourceUsage((currentUsage) =>
+        getMergedUsage(resource, currentUsage, {
+          usage: currentUsage[resource].usage + amount,
+        })
+      ),
+    []
+  );
+
   const increaseUsageWithBackend = useCallback<
     (_: TrackedResources) => ResourceUsageActions['incrementUsageWithBackend']
   >(
@@ -179,6 +195,7 @@ export const ResourceUsageProvider: FC<{
 
           updateUsage: updateUsage(resource),
           incrementUsage: increaseUsage(resource),
+          incrementUsageBy: incrementUsageBy(resource),
           incrementUsageWithBackend: increaseUsageWithBackend(resource),
           increaseQuotaLimit: increaseQuotaLimit(resource),
         };
@@ -189,6 +206,7 @@ export const ResourceUsageProvider: FC<{
       increaseQuotaLimit,
       increaseUsage,
       increaseUsageWithBackend,
+      incrementUsageBy,
       resourceUsage,
       updateUsage,
     ]

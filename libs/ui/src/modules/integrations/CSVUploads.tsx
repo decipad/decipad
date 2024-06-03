@@ -6,6 +6,9 @@ import {
 } from '@decipad/graphql-client';
 import axios from 'axios';
 import { Progress } from '../../shared';
+import { useResourceUsage } from '@decipad/react-contexts';
+
+const ONE_MEGABYTE = 1_000_000;
 
 export const CSVUploads: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   const fileUploadInputRef = useRef<HTMLInputElement>(null);
@@ -17,6 +20,8 @@ export const CSVUploads: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   const [progress, setProgress] = useState<number | undefined>(undefined);
   const [complete, setComplete] = useState(false);
   const [fileName, setFileName] = useState<string | undefined>(undefined);
+
+  const { storage } = useResourceUsage();
 
   const onChangeAttach = async (
     e: ChangeEvent<HTMLInputElement>
@@ -66,6 +71,8 @@ export const CSVUploads: FC<{ workspaceId: string }> = ({ workspaceId }) => {
     if (attachRes.data?.attachFileToWorkspace == null) {
       throw new Error('Could not attach file to pad.');
     }
+
+    storage.incrementUsageBy(file.size / ONE_MEGABYTE);
 
     setProgress(undefined);
     setComplete(true);
