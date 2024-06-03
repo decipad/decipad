@@ -250,7 +250,7 @@ export const renderLineLabel = ({ width, height }: LabelProps) => {
 };
 
 export const renderShapeLabel =
-  ({ orientation, barVariant, maxValue }: BarLabelProps) =>
+  ({ orientation, barVariant, maxAbsoluteValue }: BarLabelProps) =>
   // eslint-disable-next-line complexity
   (props: LabelProps): ReactElement<SVGElement> => {
     const { x, y, value, index, height, width } = props;
@@ -279,9 +279,9 @@ export const renderShapeLabel =
     };
 
     const prettyValue = getPrettyValue(value);
-    const prettyMaxValue = getPrettyValue(maxValue);
+    const prettyMaxValue = getPrettyValue(maxAbsoluteValue);
 
-    const prettyRatio = prettyMaxValue.length / prettyValue.length;
+    const prettyRatio = (prettyMaxValue.length + 1) / prettyValue.length;
 
     const fontSize = 12;
     const padding = 8;
@@ -302,8 +302,6 @@ export const renderShapeLabel =
 
     const isGrouped = barVariant === 'grouped';
     const isVertical = orientation === 'vertical';
-
-    console.log(maxValue);
 
     // making some assumptions to add offset
     // const paddingRatio = Math.round(width / rectHeight);
@@ -333,7 +331,11 @@ export const renderShapeLabel =
       (rotate ? rectWidth / 2 : rectHeight / 2) + minimumBarPadding;
 
     // offset inside or outside the bar
-    const adjustedY = y + yOffset * offsetInside;
+    const adjustedY =
+      y +
+      yOffset *
+        offsetInside *
+        (typeof value === 'number' ? Math.sign(value) : 1);
 
     const barCenterX = x + width / 2;
     const barCenterY = y + height / 2;

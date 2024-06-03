@@ -66,10 +66,10 @@ export const BarChart = ({
     [groupByX, startFromZero, xColumnName, tickFormatter]
   );
 
-  const maxValue = useMemo(() => {
+  const maxAbsoluteValue = useMemo(() => {
     return yColumnNames.reduce((maxAcc, columnName) => {
       const columnMax = table.reduce(
-        (max, item) => Math.max(max, item[columnName]),
+        (max, item) => Math.max(max, Math.abs(item[columnName])),
         -Infinity
       );
       return Math.max(maxAcc, columnMax);
@@ -77,8 +77,8 @@ export const BarChart = ({
   }, [table, yColumnNames]);
 
   const renderBarLabel = useMemo(
-    () => renderShapeLabel({ orientation, barVariant, maxValue }),
-    [orientation, barVariant, maxValue]
+    () => renderShapeLabel({ orientation, barVariant, maxAbsoluteValue }),
+    [orientation, barVariant, maxAbsoluteValue]
   );
 
   const scheme = colorSchemes[colorScheme];
@@ -113,8 +113,6 @@ export const BarChart = ({
         {yColumnNames?.map((columnName, i) => {
           const isLastIteration = i === yColumnNames.length - 1;
           const currentColor = colors[(i + 1) % colors.length].hex;
-
-          console.log(maxValue);
 
           return (
             <Bar

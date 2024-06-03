@@ -82,5 +82,5 @@ export interface BarChartProps
 export interface BarLabelProps {
   readonly orientation: PlotOrientation;
   readonly barVariant: PlotBarVariant;
-  readonly maxValue: number;
+  readonly maxAbsoluteValue: number;
 }
