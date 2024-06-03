@@ -16,6 +16,7 @@ import type {
 import { type Observable } from 'rxjs';
 import { decodeComputeDeltaRequest } from './decode/decodeComputeDeltaRequest';
 import { fnQueue } from '@decipad/fnqueue';
+import { subjectEncoders } from './encode/subjectEncoders';
 
 const computer = getComputer();
 
@@ -54,9 +55,9 @@ const rpc = createWorkerWorker({
     };
   },
   subscribe,
-  serializeNotificationFromStore:
-    (valueStore) =>
-    async (subscriptionId, [methodName, value]) => {
+  serializeNotificationFromStore: (valueStore) => {
+    const encoders = subjectEncoders(valueStore);
+    return async (subscriptionId, [methodName, value]) => {
       console.log('serializeNotificationFromStore', {
         valueStore,
         subscriptionId,
@@ -64,7 +65,8 @@ const rpc = createWorkerWorker({
         value,
       });
       // return valueStore.serializeNotification(subscriptionId, [methodName, value]);
-    },
+    };
+  },
 });
 
 const queue = fnQueue();

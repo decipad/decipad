@@ -1,16 +1,15 @@
 /* eslint-disable no-console */
 /* eslint-disable no-restricted-globals */
 import { nanoid } from 'nanoid';
-import type { Result, SerializedType } from '@decipad/language-interfaces';
+import type { Result } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
-import { encodeColumn, encodeString } from '@decipad/remote-computer-codec';
+import { encodeColumn } from '@decipad/remote-computer-codec';
 import { SharedRPC } from '../utils/SharedRPC';
 import type { PromiseOrType } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
-import { initialBufferSize, maxBufferSize, pageSize } from './defaultConfig';
 import type { RemoteValueStore, TBaseNotificationParams } from '../types';
-import { defaultSerializeNotification } from './defaultSerializeNotification';
+import { encodeTable } from '../encode/encodeTable';
+import { createResultEncoder } from '../encode/createResultEncoder';
 
 export interface RemoteValueReference {
   type: 'remote-value-ref';
@@ -66,49 +65,8 @@ export const createWorkerWorker = <
 >) => {
   const remoteValueStore: Map<string, Result.Result> = new Map();
   const serializeNotification = (
-    serializeNotificationFromStore ?? defaultSerializeNotification
+    serializeNotificationFromStore ?? createResultEncoder
   )(remoteValueStore);
-
-  const encodeTable = async (
-    type: Result.Result['type'],
-    value: Result.Result['value']
-  ): Promise<ArrayBuffer> => {
-    if (type.kind !== 'table' && type.kind !== 'materialized-table') {
-      throw new TypeError(`Expected table-like type and got ${type.kind}`);
-    }
-    let offset = 0;
-    if (!Array.isArray(value)) {
-      throw new TypeError('Table: Expected array');
-    }
-
-    const targetBuffer = new Value.GrowableDataView(
-      new ArrayBuffer(initialBufferSize, {
-        maxByteLength: maxBufferSize,
-      }),
-      { pageSize }
-    );
-
-    targetBuffer.setUint32(offset, value.length);
-    offset += 4;
-
-    let colIndex = -1;
-    for (const col of value) {
-      colIndex += 1;
-      const encoderType =
-        typeof col === 'function' ? 'column' : 'materialized-column';
-      const encoderSType: SerializedType = {
-        kind: encoderType,
-        cellType: type.columnTypes[colIndex],
-        indexedBy: type.indexName,
-      };
-      const valueId = nanoid();
-      remoteValueStore.set(valueId, { type: encoderSType, value: col });
-      // just send the id of the value so that it can be streamed later
-      offset = encodeString(targetBuffer, offset, valueId);
-    }
-
-    return targetBuffer.seal(offset);
-  };
 
   const rpc = new SharedRPC({
     target: {
@@ -146,7 +104,7 @@ export const createWorkerWorker = <
       }
 
       // serialize table
-      return encodeTable(value.type, value.value);
+      return encodeTable(remoteValueStore, value.type, value.value);
     }
   );
 

@@ -11,9 +11,7 @@ import type {
 import { initialBufferSize, maxBufferSize, pageSize } from './defaultConfig';
 import { encodeString, valueEncoder } from '@decipad/remote-computer-codec';
 
-export const defaultSerializeNotification = (
-  remoteValueStore: RemoteValueStore
-) => {
+export const createResultEncoder = (remoteValueStore: RemoteValueStore) => {
   const recursiveSerializeRemoteValue = async (
     buffer: DataView,
     offset: number,
