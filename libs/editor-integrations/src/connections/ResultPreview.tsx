@@ -61,7 +61,10 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
     result.type.kind !== 'table';
 
   return (
-    <div css={resultPreviewWrapperStyles(!!isVariableResult)}>
+    <div
+      css={resultPreviewWrapperStyles(!!isVariableResult)}
+      data-testId="result-preview"
+    >
       {shouldDisplayPreview && (
         <LiveCode
           type={result.type.kind}

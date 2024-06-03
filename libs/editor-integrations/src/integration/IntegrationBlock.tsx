@@ -53,7 +53,7 @@ export const IntegrationBlock: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
 
-  const [showData, setShowData] = useState(false);
+  const [showData, setShowData] = useState(true);
   const [animated, setAnimated] = useState(false);
 
   const { onRefresh, result } = useIntegration(element);

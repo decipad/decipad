@@ -10,7 +10,10 @@ import { useResourceUsage } from '@decipad/react-contexts';
 
 const ONE_MEGABYTE = 1_000_000;
 
-export const CSVUploads: FC<{ workspaceId: string }> = ({ workspaceId }) => {
+export const CSVUploads: FC<{
+  workspaceId: string;
+  afterUpload?: (_: string) => void;
+}> = ({ workspaceId, afterUpload = () => {} }) => {
   const fileUploadInputRef = useRef<HTMLInputElement>(null);
 
   const [, getCreateAttachmentFormWorkspace] =
@@ -77,6 +80,8 @@ export const CSVUploads: FC<{ workspaceId: string }> = ({ workspaceId }) => {
     setProgress(undefined);
     setComplete(true);
     setFileName(file.name);
+
+    afterUpload(attachRes.data.attachFileToWorkspace.url);
   };
 
   return (

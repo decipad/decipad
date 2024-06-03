@@ -40,12 +40,24 @@ export const CSVConnection: FC<ConnectionProps> = ({
           ))}
         </MenuList>
         <span>OR</span>
-        <CSVUploads workspaceId={workspaceId} />
+        <CSVUploads
+          workspaceId={workspaceId}
+          afterUpload={(url) => {
+            runner.setUrl(url);
+            onRun();
+          }}
+        />
       </div>
       <div>
-        Or use a link: <input ref={urlInput} placeholder="CSV Link..." />
+        Or use a link:{' '}
+        <input
+          ref={urlInput}
+          placeholder="CSV Link..."
+          data-testId="csv-link"
+        />
         <Button
           type="primary"
+          testId="import-link-csv"
           onClick={() => {
             runner.setUrl(urlInput.current!.value!);
             onRun();

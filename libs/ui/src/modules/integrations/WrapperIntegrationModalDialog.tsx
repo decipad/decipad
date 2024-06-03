@@ -88,7 +88,7 @@ export const WrapperIntegrationModalDialog: FC<
   );
 
   return (
-    <S.IntegrationWrapper>
+    <S.IntegrationWrapper data-testId="integration-wrapper">
       <div css={titleWrapperStyles}>
         <div css={titleStyles}>{title}</div>
 

@@ -1132,32 +1132,33 @@ export class Notebook {
       | { method: 'upload'; file: string }
       | { method: 'link'; link: string }
   ) {
+    await this.openIntegrations();
+    await this.page.getByTestId('select-integration:CSV').click();
+
     switch (option.method) {
       case 'upload':
         await test.step('Importing csv through file explorer', async () => {
-          await this.openCSVUploader();
-          await this.page.getByTestId('upload-file-tab').click();
-          await this.page.getByRole('button', { name: 'Choose file' }).click();
           const fileChooserPromise = this.page.waitForEvent('filechooser');
-          await this.page.getByText('Choose file').click();
+
+          await this.page.getByText('Upload CSV').click();
           const fileChooser = await fileChooserPromise;
           await fileChooser.setFiles(option.file);
+
+          // uploading the file
+          // eslint-disable-next-line playwright/no-wait-for-timeout
+          await this.page.waitForTimeout(5_000);
+
+          await this.page.getByText('Continue').click();
+
+          await expect(this.page.getByTestId('result-preview')).toBeVisible();
+
+          await this.page.getByText('Continue').click();
         });
-        break;
+        return;
       case 'link':
         await test.step('Importing csv via link', async () => {
-          await this.openCSVUploader();
-          await this.page.getByTestId('link-file-tab').click();
-          await this.page
-            .getByPlaceholder('Paste the data link here')
-            .fill(option.link);
-          await this.page.getByRole('button', { name: 'insert data' }).click();
-        });
-        break;
-      default:
-        this.addCSV({
-          method: 'link',
-          link: './__fixtures__/images/download.png',
+          await this.page.getByTestId('csv-link').fill(option.link);
+          await this.page.getByText('import-link-csv').click();
         });
     }
   }
@@ -1189,6 +1190,13 @@ export class Notebook {
    */
   async openCSVUploader() {
     this.addBlock('upload-csv');
+  }
+  async openIntegrations(): Promise<void> {
+    if (await this.page.getByTestId('integration-wrapper').isVisible()) {
+      return;
+    }
+
+    await this.addBlockSlashCommand('open-integration');
   }
 
   /**
