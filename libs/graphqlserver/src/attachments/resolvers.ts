@@ -297,6 +297,42 @@ const resolvers: Resolvers = {
       return true;
     },
 
+    async removeAttachmentFromWorkspace(_, { attachmentId }, context) {
+      const data = await tables();
+      const attachment = await data.fileattachments.get({ id: attachmentId });
+      if (!attachment) {
+        throw new UserInputError('No such attachment was found');
+      }
+
+      await workspaces.expectAuthorizedForGraphql({
+        context,
+        resourceIds: [attachment.resource_uri],
+        minimumPermissionType: 'WRITE',
+      });
+
+      const workspace = await data.workspaces.get({
+        id: attachment.resource_uri.split('/').at(-1)!,
+      });
+
+      if (workspace == null) {
+        throw new Error('Pad could not be found');
+      }
+
+      attachment.toBeDeleted = timestamp() + ONE_MONTH;
+      await data.fileattachments.put(attachment);
+
+      await resourceusage.storage.updateWorkspaceAndUser({
+        workspaceId: workspace.id,
+        userId: context.user?.id,
+        usage: {
+          type: 'files',
+          consumption: -attachment.filesize,
+        },
+      });
+
+      return true;
+    },
+
     async undeleteAttachment(_, { attachmentId }, context) {
       const data = await tables();
       const attachment = await data.fileattachments.get({ id: attachmentId });
@@ -365,7 +401,55 @@ const resolvers: Resolvers = {
         resourceType: 'PAD',
         toBeDeleted: fileAttachment.toBeDeleted,
       }))) {
-        if (attachment && attachment.toBeDeleted == null) {
+        if (
+          attachment &&
+          attachment.toBeDeleted == null &&
+          attachment.resourceType === 'PAD'
+        ) {
+          attachments.push(attachment);
+        }
+      }
+
+      return attachments;
+    },
+  },
+
+  Workspace: {
+    async attachments(workspace) {
+      const query = {
+        IndexName: 'byResource',
+        KeyConditionExpression: 'resource_uri = :resource_uri',
+        ExpressionAttributeValues: {
+          ':resource_uri': `/workspaces/${workspace.id}`,
+        },
+      };
+
+      const data = await tables();
+
+      const attachments: Attachment[] = [];
+      for await (const attachment of allPages<
+        FileAttachmentRecord,
+        Attachment & { toBeDeleted?: number }
+      >(data.fileattachments, query, (fileAttachment) => ({
+        id: fileAttachment.id,
+        fileName: fileAttachment.user_filename,
+        fileType: fileAttachment.filetype,
+        fileSize: fileAttachment.filesize,
+        userId: fileAttachment.user_id,
+        createdAt: fileAttachment.createdAt,
+        url: fileAttachment.resource_uri,
+
+        padId: undefined,
+        resourceId: workspace.id,
+        resourceType: 'WORKSPACE',
+
+        toBeDeleted: fileAttachment.toBeDeleted,
+      }))) {
+        if (
+          attachment &&
+          attachment.toBeDeleted == null &&
+          attachment.resourceType === 'WORKSPACE'
+        ) {
           attachments.push(attachment);
         }
       }

@@ -90,14 +90,19 @@ extend type Mutation {
   ): CreateAttachmentForm!
 
   attachFileToPad(handle: ID!): Attachment
-
   attachFileToWorkspace(handle: ID!): Attachment
 
   removeAttachmentFromPad(attachmentId: ID!): Boolean
+  removeAttachmentFromWorkspace(attachmentId: ID!): Boolean
+
   undeleteAttachment(attachmentId: ID!): Boolean
 }
 
 extend type Pad {
+  attachments: [Attachment!]!
+}
+
+extend type Workspace {
   attachments: [Attachment!]!
 }
 type Query {
