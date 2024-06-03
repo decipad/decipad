@@ -119,6 +119,11 @@ const resolvers: Resolvers = {
       };
     },
 
+    //
+    // TODO. Both these functions are very similar
+    // so they should be centralized
+    //
+
     async attachFileToPad(_, { handle }, context) {
       const user = requireUser(context);
 
@@ -248,7 +253,7 @@ const resolvers: Resolvers = {
 
         padId: parsedResource.id,
         resourceId: parsedResource.id,
-        resourceType: 'PAD',
+        resourceType: 'WORKSPACE',
       };
     },
 
@@ -472,15 +477,29 @@ const resolvers: Resolvers = {
     async resource(attachment) {
       const data = await tables();
 
-      if (attachment.resourceType === 'PAD') {
-        return (await data.pads.get({
-          id: attachment.resourceId,
-        })) as Pad;
-      }
+      switch (attachment.resourceType) {
+        case 'PAD': {
+          const resource = (await data.pads.get({
+            id: attachment.resourceId,
+          })) as Pad;
 
-      return (await data.workspaces.get({
-        id: attachment.resourceId,
-      })) as Workspace;
+          return {
+            __typename: 'Pad',
+            ...resource,
+          };
+        }
+
+        case 'WORKSPACE': {
+          const resource = (await data.workspaces.get({
+            id: attachment.resourceId,
+          })) as Workspace;
+
+          return {
+            __typename: 'Workspace',
+            ...resource,
+          };
+        }
+      }
     },
   },
 };
