@@ -22,6 +22,7 @@ import {
   GrowthData,
   PieLegendProps,
 } from '../Components/types';
+import { BarLabelProps } from '../Charts/types';
 
 export const domainPadded = ([dataMin, dataMax]: [number, number]): [
   number,
@@ -248,105 +249,133 @@ export const renderLineLabel = ({ width, height }: LabelProps) => {
   };
 };
 
-export const renderShapeLabel = (
-  props: LabelProps
-): ReactElement<SVGElement> => {
-  const { x, y, value, index, height, width } = props;
+export const renderShapeLabel =
+  ({ orientation, barVariant, maxValue }: BarLabelProps) =>
+  // eslint-disable-next-line complexity
+  (props: LabelProps): ReactElement<SVGElement> => {
+    const { x, y, value, index, height, width } = props;
 
-  if (
-    !value ||
-    x === undefined ||
-    y === undefined ||
-    height === undefined ||
-    width === undefined ||
-    index === undefined ||
-    typeof x !== 'number' ||
-    typeof y !== 'number' ||
-    typeof height !== 'number' ||
-    typeof width !== 'number'
-  ) {
-    return <></>;
-  }
-  const prettyValue =
-    typeof value === 'number' ? formatNumbersForCharts(value) : value;
-  const fontSize = 12;
-  const padding = 8;
-  const hPadding = padding;
-  const vPadding = padding / 2;
-  const borderRadius = 4;
+    if (
+      !value ||
+      x === undefined ||
+      y === undefined ||
+      height === undefined ||
+      width === undefined ||
+      index === undefined ||
+      typeof x !== 'number' ||
+      typeof y !== 'number' ||
+      typeof height !== 'number' ||
+      typeof width !== 'number'
+    ) {
+      return <></>;
+    }
 
-  const canvas = document.createElement('canvas');
-  const context = canvas.getContext('2d');
-  let textWidth = 100;
-  if (context) {
-    context.font = `${fontSize}px system-ui`;
-    textWidth = context.measureText(prettyValue).width;
-  }
+    const getPrettyValue = (val: number | string) => {
+      return typeof val === 'number'
+        ? barVariant === 'stacked100'
+          ? toPercent(val)
+          : formatNumbersForCharts(val)
+        : val;
+    };
 
-  const rectWidth = textWidth + hPadding;
-  const rectHeight = fontSize + vPadding;
+    const prettyValue = getPrettyValue(value);
+    const prettyMaxValue = getPrettyValue(maxValue);
 
-  console.log(props);
+    const prettyRatio = prettyMaxValue.length / prettyValue.length;
 
-  // making some assumptions to add offset
-  // const paddingRatio = Math.round(width / rectHeight);
-  // const minimumBarPadding = 2 ** (paddingRatio - 1);
+    const fontSize = 12;
+    const padding = 8;
+    const hPadding = padding;
+    const vPadding = padding / 2;
+    const borderRadius = 4;
 
-  const minimumBarPadding = 4;
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    let textWidth = 100;
+    if (context) {
+      context.font = `${fontSize}px Arial`;
+      textWidth = context.measureText(prettyValue).width;
+    }
 
-  // should rotate the label
-  const rotate = rectWidth > width;
+    const rectWidth = textWidth + hPadding;
+    const rectHeight = fontSize + vPadding;
 
-  const canRender = rectHeight < width;
+    const isGrouped = barVariant === 'grouped';
+    const isVertical = orientation === 'vertical';
 
-  // can the label fit inside the bar
-  const fitInside = rectWidth + minimumBarPadding < height;
+    console.log(maxValue);
 
-  if (!canRender) return <></>;
+    // making some assumptions to add offset
+    // const paddingRatio = Math.round(width / rectHeight);
+    // const minimumBarPadding = 2 ** (paddingRatio - 1);
 
-  // 1 to render inside the bar, -1 to render outside
-  const offsetInside = fitInside ? 1 : -1;
+    const minimumBarPadding = 4;
 
-  // value to correctly offset label
-  const yOffset = (rotate ? rectWidth / 2 : rectHeight / 2) + minimumBarPadding;
+    console.log(prettyRatio);
 
-  // offset inside or outside the bar
-  const adjustedY = y + yOffset * offsetInside;
+    // should rotate the label
+    const rotate = rectWidth * prettyRatio > width;
 
-  const barCenterX = x + width / 2;
+    const canRender = rectHeight < width;
 
-  const rectX1 = barCenterX - rectWidth / 2;
-  const rectY1 = adjustedY - rectHeight / 2;
+    // can the label fit inside the bar
+    const fitInside = rectWidth + minimumBarPadding < height;
 
-  const centerX = rectX1 + rectWidth / 2;
-  const centerY = rectY1 + rectHeight / 2;
+    if ((!isGrouped || isVertical) && rectHeight > height) return <></>;
 
-  return (
-    <g>
-      <rect
-        x={rectX1}
-        y={rectY1}
-        transform={rotate ? `rotate(-90, ${centerX}, ${centerY}) ` : undefined}
-        width={rectWidth}
-        height={rectHeight}
-        fill={plotBorder}
-        fillOpacity={0.5}
-        rx={borderRadius}
-        ry={borderRadius}
-      />
-      <text
-        transform={rotate ? `rotate(-90, ${centerX}, ${centerY}) ` : undefined}
-        x={barCenterX}
-        y={adjustedY + vPadding}
-        fill={plotTextColor}
-        fontSize={fontSize}
-        textAnchor="middle"
-      >
-        {prettyValue}
-      </text>
-    </g>
-  );
-};
+    if (!canRender) return <></>;
+
+    // 1 to render inside the bar, -1 to render outside
+    const offsetInside = fitInside ? 1 : -1;
+
+    // value to correctly offset label
+    const yOffset =
+      (rotate ? rectWidth / 2 : rectHeight / 2) + minimumBarPadding;
+
+    // offset inside or outside the bar
+    const adjustedY = y + yOffset * offsetInside;
+
+    const barCenterX = x + width / 2;
+    const barCenterY = y + height / 2;
+
+    const rectX1 = barCenterX - rectWidth / 2;
+    const rectY1 = (isVertical ? barCenterY : adjustedY) - rectHeight / 2;
+
+    const textY = (isVertical ? barCenterY : adjustedY) + vPadding;
+
+    const centerX = rectX1 + rectWidth / 2;
+    const centerY = rectY1 + rectHeight / 2;
+
+    return (
+      <g>
+        <rect
+          x={rectX1}
+          y={rectY1}
+          transform={
+            rotate ? `rotate(-90, ${centerX}, ${centerY}) ` : undefined
+          }
+          width={rectWidth}
+          height={rectHeight}
+          fill={plotBorder}
+          fillOpacity={0.5}
+          rx={borderRadius}
+          ry={borderRadius}
+        />
+        <text
+          transform={
+            rotate ? `rotate(-90, ${centerX}, ${centerY}) ` : undefined
+          }
+          x={barCenterX}
+          y={textY}
+          fill={plotTextColor}
+          fontSize={fontSize}
+          textAnchor="middle"
+        >
+          {prettyValue}
+        </text>
+      </g>
+    );
+  };
 
 export const calculateGrowth = ({
   table,

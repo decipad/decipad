@@ -78,3 +78,9 @@ export interface BarChartProps
   readonly groupByX?: boolean;
   readonly showDataLabel?: boolean;
 }
+
+export interface BarLabelProps {
+  readonly orientation: PlotOrientation;
+  readonly barVariant: PlotBarVariant;
+  readonly maxValue: number;
+}

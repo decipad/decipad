@@ -31,13 +31,13 @@ export const BarChart = ({
   table,
   xColumnName,
   yColumnNames,
-  orientation,
+  orientation = 'horizontal',
   colorScheme,
   grid,
   startFromZero = true,
   groupByX = true,
   showDataLabel = false,
-  barVariant,
+  barVariant = 'grouped',
 }: BarChartProps) => {
   const stackId = barVariant && barVariant !== 'grouped' ? '1' : undefined;
   const [isDarkTheme] = useThemeFromStore();
@@ -64,6 +64,21 @@ export const BarChart = ({
   const yxAxis = useMemo(
     () => verticalAxis({ startFromZero, xColumnName, groupByX, tickFormatter }),
     [groupByX, startFromZero, xColumnName, tickFormatter]
+  );
+
+  const maxValue = useMemo(() => {
+    return yColumnNames.reduce((maxAcc, columnName) => {
+      const columnMax = table.reduce(
+        (max, item) => Math.max(max, item[columnName]),
+        -Infinity
+      );
+      return Math.max(maxAcc, columnMax);
+    }, -Infinity);
+  }, [table, yColumnNames]);
+
+  const renderBarLabel = useMemo(
+    () => renderShapeLabel({ orientation, barVariant, maxValue }),
+    [orientation, barVariant, maxValue]
   );
 
   const scheme = colorSchemes[colorScheme];
@@ -98,6 +113,9 @@ export const BarChart = ({
         {yColumnNames?.map((columnName, i) => {
           const isLastIteration = i === yColumnNames.length - 1;
           const currentColor = colors[(i + 1) % colors.length].hex;
+
+          console.log(maxValue);
+
           return (
             <Bar
               key={`${columnName}-${i}`}
@@ -105,7 +123,7 @@ export const BarChart = ({
               legendType="circle"
               fill={currentColor}
               radius={radiusFor(isLastIteration)}
-              label={showDataLabel ? renderShapeLabel : undefined}
+              label={showDataLabel ? renderBarLabel : undefined}
               stackId={stackId}
             />
           );
