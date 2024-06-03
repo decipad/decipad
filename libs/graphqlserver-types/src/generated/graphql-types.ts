@@ -226,7 +226,7 @@ export type Mutation = {
   movePad: Pad;
   refreshExternalDataToken: Scalars['String']['output'];
   removeAttachmentFromPad?: Maybe<Scalars['Boolean']['output']>;
-  removeAttachmentFromWorkspace?: Maybe<Scalars['Boolean']['output']>;
+  removeAttachmentFromWorkspace?: Maybe<AttachmentResource>;
   removeExternalDataSource?: Maybe<Scalars['Boolean']['output']>;
   removePad?: Maybe<Scalars['Boolean']['output']>;
   removeRole?: Maybe<Scalars['Boolean']['output']>;
@@ -1611,7 +1611,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   movePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationMovePadArgs, 'id' | 'workspaceId'>>;
   refreshExternalDataToken?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<MutationRefreshExternalDataTokenArgs, 'id'>>;
   removeAttachmentFromPad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveAttachmentFromPadArgs, 'attachmentId'>>;
-  removeAttachmentFromWorkspace?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveAttachmentFromWorkspaceArgs, 'attachmentId'>>;
+  removeAttachmentFromWorkspace?: Resolver<Maybe<ResolversTypes['AttachmentResource']>, ParentType, ContextType, RequireFields<MutationRemoveAttachmentFromWorkspaceArgs, 'attachmentId'>>;
   removeExternalDataSource?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveExternalDataSourceArgs, 'id'>>;
   removePad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemovePadArgs, 'id'>>;
   removeRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveRoleArgs, 'roleId'>>;

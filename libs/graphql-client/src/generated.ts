@@ -227,7 +227,7 @@ export type Mutation = {
   movePad: Pad;
   refreshExternalDataToken: Scalars['String']['output'];
   removeAttachmentFromPad?: Maybe<Scalars['Boolean']['output']>;
-  removeAttachmentFromWorkspace?: Maybe<Scalars['Boolean']['output']>;
+  removeAttachmentFromWorkspace?: Maybe<AttachmentResource>;
   removeExternalDataSource?: Maybe<Scalars['Boolean']['output']>;
   removePad?: Maybe<Scalars['Boolean']['output']>;
   removeRole?: Maybe<Scalars['Boolean']['output']>;
@@ -1272,7 +1272,7 @@ export type RemoveFileFromWorkspaceMutationVariables = Exact<{
 }>;
 
 
-export type RemoveFileFromWorkspaceMutation = { __typename?: 'Mutation', removeAttachmentFromWorkspace?: boolean | null };
+export type RemoveFileFromWorkspaceMutation = { __typename?: 'Mutation', removeAttachmentFromWorkspace?: { __typename?: 'Pad' } | { __typename?: 'Workspace', id: string, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, userId?: string | null, createdAt?: any | null, url: string }> } | null };
 
 export type ChangeWorkspaceAccessLevelMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -2121,7 +2121,20 @@ export function useAttachFileToWorkspaceMutation() {
 };
 export const RemoveFileFromWorkspaceDocument = gql`
     mutation RemoveFileFromWorkspace($attachmentId: ID!) {
-  removeAttachmentFromWorkspace(attachmentId: $attachmentId)
+  removeAttachmentFromWorkspace(attachmentId: $attachmentId) {
+    ... on Workspace {
+      id
+      attachments {
+        id
+        fileName
+        fileType
+        fileSize
+        userId
+        createdAt
+        url
+      }
+    }
+  }
 }
     `;
 
@@ -3426,7 +3439,7 @@ export type GraphCacheOptimisticUpdaters = {
   movePad?: GraphCacheOptimisticMutationResolver<MutationMovePadArgs, WithTypename<Pad>>,
   refreshExternalDataToken?: GraphCacheOptimisticMutationResolver<MutationRefreshExternalDataTokenArgs, Scalars['String']>,
   removeAttachmentFromPad?: GraphCacheOptimisticMutationResolver<MutationRemoveAttachmentFromPadArgs, Maybe<Scalars['Boolean']>>,
-  removeAttachmentFromWorkspace?: GraphCacheOptimisticMutationResolver<MutationRemoveAttachmentFromWorkspaceArgs, Maybe<Scalars['Boolean']>>,
+  removeAttachmentFromWorkspace?: GraphCacheOptimisticMutationResolver<MutationRemoveAttachmentFromWorkspaceArgs, Maybe<WithTypename<AttachmentResource>>>,
   removeExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationRemoveExternalDataSourceArgs, Maybe<Scalars['Boolean']>>,
   removePad?: GraphCacheOptimisticMutationResolver<MutationRemovePadArgs, Maybe<Scalars['Boolean']>>,
   removeRole?: GraphCacheOptimisticMutationResolver<MutationRemoveRoleArgs, Maybe<Scalars['Boolean']>>,
@@ -3519,7 +3532,7 @@ export type GraphCacheUpdaters = {
     movePad?: GraphCacheUpdateResolver<{ movePad: WithTypename<Pad> }, MutationMovePadArgs>,
     refreshExternalDataToken?: GraphCacheUpdateResolver<{ refreshExternalDataToken: Scalars['String'] }, MutationRefreshExternalDataTokenArgs>,
     removeAttachmentFromPad?: GraphCacheUpdateResolver<{ removeAttachmentFromPad: Maybe<Scalars['Boolean']> }, MutationRemoveAttachmentFromPadArgs>,
-    removeAttachmentFromWorkspace?: GraphCacheUpdateResolver<{ removeAttachmentFromWorkspace: Maybe<Scalars['Boolean']> }, MutationRemoveAttachmentFromWorkspaceArgs>,
+    removeAttachmentFromWorkspace?: GraphCacheUpdateResolver<{ removeAttachmentFromWorkspace: Maybe<WithTypename<AttachmentResource>> }, MutationRemoveAttachmentFromWorkspaceArgs>,
     removeExternalDataSource?: GraphCacheUpdateResolver<{ removeExternalDataSource: Maybe<Scalars['Boolean']> }, MutationRemoveExternalDataSourceArgs>,
     removePad?: GraphCacheUpdateResolver<{ removePad: Maybe<Scalars['Boolean']> }, MutationRemovePadArgs>,
     removeRole?: GraphCacheUpdateResolver<{ removeRole: Maybe<Scalars['Boolean']> }, MutationRemoveRoleArgs>,

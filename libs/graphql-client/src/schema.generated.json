@@ -2870,8 +2870,8 @@
               }
             ],
             "type": {
-              "kind": "SCALAR",
-              "name": "Boolean",
+              "kind": "UNION",
+              "name": "AttachmentResource",
               "ofType": null
             },
             "isDeprecated": false,

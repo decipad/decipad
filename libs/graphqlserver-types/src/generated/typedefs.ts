@@ -93,7 +93,9 @@ extend type Mutation {
   attachFileToWorkspace(handle: ID!): Attachment
 
   removeAttachmentFromPad(attachmentId: ID!): Boolean
-  removeAttachmentFromWorkspace(attachmentId: ID!): Boolean
+
+  # Return atachment resource so the frontend can do some caching
+  removeAttachmentFromWorkspace(attachmentId: ID!): AttachmentResource
 
   undeleteAttachment(attachmentId: ID!): Boolean
 }

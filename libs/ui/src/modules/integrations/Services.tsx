@@ -28,6 +28,8 @@ import { CSVUploads } from './CSVUploads';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Trash } from '../../icons';
 
+const ONE_MEGABYTE = 1_000_000;
+
 const Wrapper = css({
   display: 'flex',
   flexDirection: 'column',
@@ -66,6 +68,8 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
   const [, removeExternalData] = useDeleteExternalDataMutation();
   const [, removeAttachment] = useRemoveFileFromWorkspaceMutation();
 
+  const { storage } = useResourceUsage();
+
   const filteredDataSources =
     data?.getExternalDataSourcesWorkspace.filter(
       (e) => e.provider === 'notion' || e.provider === 'gsheets'
@@ -86,7 +90,10 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
               : () => OnAuth(externalDataSource)
           }
           onDelete={() => {
-            removeExternalData({ id: externalDataSource.id, workspaceId });
+            removeExternalData({
+              id: externalDataSource.id,
+              workspaceId,
+            });
           }}
         />
       ))}
@@ -96,7 +103,10 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
           {attachment.fileName} | Size: {attachment.fileSize}
           <div
             css={{ width: '16px', height: '16px' }}
-            onClick={() => removeAttachment({ attachmentId: attachment.id })}
+            onClick={() => {
+              storage.incrementUsageBy(-(attachment.fileSize / ONE_MEGABYTE));
+              removeAttachment({ attachmentId: attachment.id });
+            }}
           >
             <Trash />
           </div>

@@ -326,7 +326,10 @@ const resolvers: Resolvers = {
         },
       });
 
-      return true;
+      return {
+        __typename: 'Workspace',
+        ...(workspace as Workspace),
+      };
     },
 
     async undeleteAttachment(_, { attachmentId }, context) {

@@ -59,5 +59,18 @@ mutation AttachFileToWorkspace($handle: ID!) {
 }
 
 mutation RemoveFileFromWorkspace($attachmentId: ID!) {
-  removeAttachmentFromWorkspace(attachmentId: $attachmentId)
+  removeAttachmentFromWorkspace(attachmentId: $attachmentId) {
+    ... on Workspace {
+      id
+      attachments {
+        id
+        fileName
+        fileType
+        fileSize
+        userId
+        createdAt
+        url
+      }
+    }
+  }
 }
