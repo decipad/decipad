@@ -10,6 +10,7 @@ export const horizontalAxis = ({
   tickFormatter,
 }: AxisProps) => [
   <XAxis
+    key="x-axis"
     style={chartAxisFontStyles}
     type={'category'}
     allowDuplicatedCategory={!groupByX}
@@ -18,6 +19,7 @@ export const horizontalAxis = ({
     tickLine={false}
   />,
   <YAxis
+    key="y-axis"
     style={chartAxisFontStyles}
     axisLine={false}
     tickLine={false}
@@ -41,6 +43,7 @@ export const verticalAxis = ({
   tickFormatter,
 }: AxisProps) => [
   <XAxis
+    key="x-axis"
     style={chartAxisFontStyles}
     type={'number'}
     tickFormatter={tickFormatter || formatNumbersForCharts}
@@ -54,6 +57,7 @@ export const verticalAxis = ({
     }
   />,
   <YAxis
+    key="y-axis"
     style={chartAxisFontStyles}
     axisLine={false}
     tickLine={false}

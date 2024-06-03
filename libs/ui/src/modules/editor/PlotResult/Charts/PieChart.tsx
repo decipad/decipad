@@ -47,7 +47,7 @@ export const PieChart = ({
   return (
     <ResponsiveContainer width={'100%'} height={chartHeight}>
       <RePieChart>
-        {renderGrid()}
+        {renderGrid('pie-chart-1')}
         <Tooltip content={renderTooltip} />
         <Pie
           legendType="circle"

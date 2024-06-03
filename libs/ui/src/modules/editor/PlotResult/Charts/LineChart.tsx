@@ -98,7 +98,7 @@ export const LineChart = ({
           </linearGradient>
         </defs>
 
-        {grid && renderGrid()}
+        {grid && renderGrid('line-chart-1')}
         <Tooltip
           content={renderTooltip}
           cursor={tooltipCursorStyle(isDarkTheme)}

@@ -108,7 +108,7 @@ export const BarChart = ({
         layout={orientation}
         stackOffset={barVariant === 'stacked100' ? 'expand' : 'none'}
       >
-        {grid && renderGrid()}
+        {grid && renderGrid('bar-chart-1')}
         <Tooltip
           content={renderTooltip}
           cursor={tooltipCursorStyle(isDarkTheme)}

@@ -114,7 +114,7 @@ export const AreaChart = ({
           ))}
         </defs>
 
-        {grid && stackOffset !== 'expand' && renderGrid()}
+        {grid && stackOffset !== 'expand' && renderGrid('area-chart-1')}
         <Tooltip
           content={renderTooltip}
           cursor={tooltipCursorStyle(isDarkTheme)}
