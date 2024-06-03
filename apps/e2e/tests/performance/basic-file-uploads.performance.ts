@@ -30,13 +30,13 @@ export async function deleteAllWorkspaceNotebooks(
   }).toPass();
 }
 
-test.describe('production regression checks', () => {
+test.describe('staging performance checks', () => {
   let page: Page;
   let notebook: Notebook;
   let workspace: Workspace;
 
   // get PR Number
-  const deployName = process.env.DEPLOY_NAME;
+  const deployName = '6009'; // process.env.DEPLOY_NAME;
 
   const currentDate = new Date().getTime();
   const notebookTitle =
@@ -85,11 +85,12 @@ test.describe('production regression checks', () => {
     page.close();
   });
 
-  test('checks csv uploads work', async () => {
+  test('checks csv uploads work', async ({ performance }) => {
     await test.step('importing csv link through csv panel with link', async () => {
       await notebook.closeSidebar();
       await notebook.waitForEditorToLoad();
       await notebook.selectLastParagraph();
+      performance.sampleStart('GH-startup');
       await notebook.openCSVUploader();
       await page.getByTestId('link-file-tab').click();
       await page
@@ -116,5 +117,10 @@ test.describe('production regression checks', () => {
         page.getByText('20 rows, previewing rows 1 to 10')
       ).toBeVisible();
     });
+    performance.sampleEnd('GH-startup');
+    expect(
+      performance.getSampleTime('GH-startup'),
+      'CSV Upload took more than x seconds'
+    ).toBeLessThanOrEqual(1000);
   });
 });
