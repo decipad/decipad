@@ -1,8 +1,8 @@
 import { listenerHelper, type ListenerHelper } from '@decipad/listener-helper';
-import type { ListenerMethodName, SubscriptionCentral } from './types';
 import type { Computer } from '@decipad/computer-interfaces';
 import { BehaviorSubject, Subject, concatMap } from 'rxjs';
 import type { PromiseOrType } from '@decipad/utils';
+import type { ListenerMethodName, SubscriptionCentral } from './types';
 
 export const remoteListenerHelper = <
   TMethodName extends ListenerMethodName,

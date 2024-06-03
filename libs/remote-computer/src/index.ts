@@ -1,5 +1,4 @@
-export * from './remoteComputer';
-export * from './isRemoteComputer';
+export * from './RemoteComputerClient';
 
 export type {
   AST,

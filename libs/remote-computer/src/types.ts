@@ -1,0 +1,104 @@
+import type {
+  ComputeDeltaRequest,
+  Computer,
+  IdentifiedError,
+  IdentifiedResult,
+  NotebookResults,
+  Program,
+} from '@decipad/computer-interfaces';
+import type { SubscriptionLike } from 'rxjs';
+
+export type ListenerMethodName =
+  | 'blocksInUse$'
+  | 'explainDimensions$'
+  | 'getAllColumns$'
+  | 'getBlockIdAndColumnId$'
+  | 'getColumnNameDefinedInBlock$'
+  | 'getBlockIdResult$'
+  | 'getSymbolOrTableDotColumn$'
+  | 'getParseableTypeInBlock$'
+  | 'getSymbolDefinedInBlock$'
+  | 'getSetOfNamesDefined$'
+  | 'getVarResult$'
+  | 'getVarBlockId$'
+  | 'getNamesDefined$'
+  | 'results$';
+
+export type ListenerMethodParams<TMethodName extends ListenerMethodName> =
+  Parameters<Computer[TMethodName]['observe']>;
+
+export type TSubscriptionParams<TMethodName extends ListenerMethodName> = {
+  type: TMethodName;
+  params: ListenerMethodParams<TMethodName>;
+};
+
+export type TMethodSubject<TMethodName extends ListenerMethodName> = ReturnType<
+  Computer[TMethodName]['get']
+>;
+
+export type TListener<
+  TMethodName extends ListenerMethodName,
+  TSubj extends TMethodSubject<TMethodName>
+> = (notification: TSubj) => unknown;
+
+export interface SubscriptionCentral {
+  subscribe<
+    TMethodName extends ListenerMethodName,
+    TArgs extends ListenerMethodParams<TMethodName>,
+    TSubj extends TMethodSubject<TMethodName>
+  >(
+    subjectName: string,
+    defaultValue: TSubj,
+    args: TArgs,
+    listener: TListener<TMethodName, TSubj>,
+    getArgsKey: (_args: TArgs) => string
+  ): Promise<SubscriptionLike>;
+}
+
+export type RemoteComputerClient = Computer & {
+  terminate(): void;
+};
+
+/* Encoded Types */
+
+export type SerializedComputeDeltaRequest = Omit<
+  ComputeDeltaRequest,
+  'external'
+> & {
+  external?: Omit<ComputeDeltaRequest['external'], 'upsert'> & {
+    upsert?: Map<string, ArrayBuffer>;
+  };
+};
+
+export type SerializedIdentifiedResult = Omit<IdentifiedResult, 'result'> & {
+  result: ArrayBuffer;
+};
+
+export type SerializedBlockResult =
+  | IdentifiedError
+  | SerializedIdentifiedResult;
+
+export type SerializedNotebookResults = Omit<
+  NotebookResults,
+  'blockResults'
+> & {
+  blockResults: {
+    readonly [blockId: string]: SerializedBlockResult;
+  };
+};
+
+export type SerializedSubject<TMethodName extends ListenerMethodName> =
+  TMethodName extends 'results$'
+    ? SerializedNotebookResults
+    : TMethodSubject<TMethodName>;
+
+export type SubjectEncoders = {
+  [key in ListenerMethodName]: (
+    value: TMethodSubject<key>
+  ) => SerializedSubject<key>;
+};
+
+export interface GetRemoteComputerOptions {
+  onError?: (error: Error) => void;
+  initialProgram?: Program;
+}

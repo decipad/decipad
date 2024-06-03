@@ -9,7 +9,7 @@ import type { PromiseOrType } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import { initialBufferSize, maxBufferSize, pageSize } from './defaultConfig';
-import type { RemoteValueStore } from '../types';
+import type { RemoteValueStore, TBaseNotificationParams } from '../types';
 import { defaultSerializeNotification } from './defaultSerializeNotification';
 
 export interface RemoteValueReference {
@@ -31,24 +31,39 @@ const unknownRemoteValue: Result.Result = {
   value: Unknown,
 };
 
-export interface CreateWorkerWorkerOptions<TSubscribeOptions, TNotifyParams> {
-  postMessage: (data: unknown) => void;
+export interface CreateWorkerWorkerOptions<
+  TSubscribeOptions,
+  TNotification,
+  TSerializedNotification
+> {
+  postMessage: (data: TNotification) => void;
   readMessages: (cb: (ev: MessageEvent) => void) => () => void;
   subscribe: (
     options: TSubscribeOptions,
-    listener: (notificationParams: TNotifyParams) => unknown
+    listener: (notificationParams: TNotification) => unknown
   ) => PromiseOrType<TUnsubscribe>;
   serializeNotificationFromStore?: (
     remoteValueStore: RemoteValueStore
-  ) => (notification: object) => Promise<TNotifyParams>;
+  ) => (
+    subscriptionId: string,
+    notification: TNotification
+  ) => Promise<TSerializedNotification>;
 }
 
-export const createWorkerWorker = <TSubscribeOptions, TNotifyParams>({
+export const createWorkerWorker = <
+  TSubscribeOptions,
+  TNotification,
+  TSerializedNotification
+>({
   postMessage,
   readMessages,
   subscribe,
   serializeNotificationFromStore,
-}: CreateWorkerWorkerOptions<TSubscribeOptions, TNotifyParams>) => {
+}: CreateWorkerWorkerOptions<
+  TSubscribeOptions,
+  TNotification,
+  TSerializedNotification
+>) => {
   const remoteValueStore: Map<string, Result.Result> = new Map();
   const serializeNotification = (
     serializeNotificationFromStore ?? defaultSerializeNotification
@@ -146,10 +161,10 @@ export const createWorkerWorker = <TSubscribeOptions, TNotifyParams>({
     await rpc.isReady;
     const subscriptionId = nanoid();
     const unsubscribe = await subscribe(params, async (notification) => {
-      const serializedNotification = await serializeNotification({
+      const serializedNotification = await serializeNotification(
         subscriptionId,
-        ...(notification ?? {}),
-      });
+        notification as TNotification & TBaseNotificationParams<object>
+      );
       await rpc.call('notify', serializedNotification ?? {});
     });
     subscriptions.set(subscriptionId, unsubscribe);

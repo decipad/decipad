@@ -9,24 +9,21 @@ import {
 import type {
   ListenerMethodName,
   SerializedComputeDeltaRequest,
-  TListener,
   TMethodSubject,
   TSubscriptionParams,
+  SerializedSubject,
 } from './types';
-import { concatMap, type Observable } from 'rxjs';
+import { type Observable } from 'rxjs';
 import { decodeComputeDeltaRequest } from './codec/decodeComputeDeltaRequest';
 import { fnQueue } from '@decipad/fnqueue';
-import { subjectEncoders } from './codec/subjectEncoders';
 
 const computer = getComputer();
 
 const subscribe: CreateWorkerWorkerOptions<
   TSubscriptionParams<ListenerMethodName>,
-  TMethodSubject<ListenerMethodName>
->['subscribe'] = <TMethodName extends ListenerMethodName>(
-  options: TSubscriptionParams<ListenerMethodName>,
-  notify: TListener<ListenerMethodName, TMethodSubject<TMethodName>>
-) => {
+  [string, TMethodSubject<ListenerMethodName>],
+  SerializedSubject<ListenerMethodName>
+>['subscribe'] = (options, notify) => {
   const { type: methodName, params } = options;
   if (!Array.isArray(params)) {
     throw new TypeError('params must be an array');
@@ -34,14 +31,11 @@ const subscribe: CreateWorkerWorkerOptions<
   const observable = computer[methodName].observe(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ...(params as Array<any>)
-  ) as Observable<TMethodSubject<TMethodName>>;
-  const encoder = subjectEncoders[methodName];
-  const subscription = observable
-    .pipe(concatMap(async (value) => encoder(value)))
-    .subscribe((value) => {
-      console.log('new value for subscription', { options, value });
-      notify(value);
-    });
+  ) as Observable<TMethodSubject<ListenerMethodName>>;
+  const subscription = observable.subscribe((value) => {
+    console.log('new value for subscription', { options, value });
+    notify([methodName, value]);
+  });
   return () => subscription.unsubscribe();
 };
 
@@ -60,6 +54,17 @@ const rpc = createWorkerWorker({
     };
   },
   subscribe,
+  serializeNotificationFromStore:
+    (valueStore) =>
+    async (subscriptionId, [methodName, value]) => {
+      console.log('serializeNotificationFromStore', {
+        valueStore,
+        subscriptionId,
+        methodName,
+        value,
+      });
+      // return valueStore.serializeNotification(subscriptionId, [methodName, value]);
+    },
 });
 
 const queue = fnQueue();

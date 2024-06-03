@@ -70,9 +70,11 @@ export const defaultSerializeNotification = (
   };
 
   return async <TMeta extends object>(
+    subscriptionId: string,
     notification: TBaseNotificationParams<TMeta>
   ): Promise<TSerializedNotificationParams<TMeta>> => ({
     ...notification,
+    subscriptionId,
     result:
       notification.result == null
         ? notification.result

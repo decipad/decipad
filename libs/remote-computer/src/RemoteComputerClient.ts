@@ -11,6 +11,7 @@ import type {
   ListenerMethodParams,
   TMethodSubject,
   TSubscriptionParams,
+  GetRemoteComputerOptions,
 } from './types';
 import { encodeComputeDeltaRequest } from './codec/encodeComputeDeltaRequest';
 import { identity } from '@decipad/utils';
@@ -130,6 +131,22 @@ export const createRemoteComputerClient = (
     worker,
     onError
   ) as unknown as Computer; // TODO: fixme
+};
+
+const defaultOnError = (err: Error) => {
+  // eslint-disable-next-line no-console
+  console.error('Error caught in remote computer client', err);
+};
+
+export const getRemoteComputer = ({
+  onError,
+  initialProgram,
+}: GetRemoteComputerOptions = {}) => {
+  const computer = createRemoteComputerClient(onError ?? defaultOnError);
+  if (initialProgram) {
+    computer.pushComputeDelta({ program: { upsert: initialProgram } });
+  }
+  return computer;
 };
 
 export const isRemoteComputerClient = (client: unknown) =>

@@ -31,7 +31,6 @@ import { useScenarioNavigate } from './hooks/useScenarioNavigate';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
-import { Computer } from '@decipad/computer-interfaces';
 
 /**
  * Entire Application Wrapper.

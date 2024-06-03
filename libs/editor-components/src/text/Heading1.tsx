@@ -3,7 +3,6 @@ import { Heading1 as UIHeading1 } from '@decipad/ui';
 import { DraggableBlock } from '../block-management';
 import { isElement } from '@udecode/plate-common';
 import { useTurnIntoProps } from '../utils';
-import { isElement } from 'lodash';
 
 export const Heading1: PlateComponent = ({ attributes, children, element }) => {
   if (!element || !isElement(element)) {
