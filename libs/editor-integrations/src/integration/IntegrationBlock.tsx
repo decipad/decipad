@@ -16,6 +16,7 @@ import {
   useComputer,
   useCurrentWorkspaceStore,
   useIsEditorReadOnly,
+  useNotebookMetaData,
   useResourceUsage,
 } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
@@ -59,6 +60,11 @@ export const IntegrationBlock: PlateComponent = ({
   const { onRefresh, result } = useIntegration(element);
 
   const workspaceId = useCurrentWorkspaceStore((w) => w.workspaceInfo.id);
+
+  const [setSidebar, setIntegrationBlockId] = useNotebookMetaData((s) => [
+    s.setSidebar,
+    s.setIntegrationBlockId,
+  ]);
 
   const editor = useMyEditorRef();
   const path = useNodePath(element);
@@ -155,6 +161,13 @@ export const IntegrationBlock: PlateComponent = ({
         text={ImportElementSourcePretty[element.integrationType.type]}
         actionButtons={actionButtons}
         buttons={[
+          {
+            children: <div>Edit source</div>,
+            onClick: () => {
+              setSidebar('edit-integration');
+              setIntegrationBlockId(element.id);
+            },
+          },
           {
             children: (
               <AnimatedIcon icon={<icons.Refresh />} animated={animated} />

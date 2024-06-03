@@ -20,14 +20,22 @@ import {
   useIntegrationScreenFactory,
   useResetState,
 } from '../hooks';
-import { MyEditor } from '@decipad/editor-types';
+import {
+  ImportElementSource,
+  IntegrationTypes,
+  MyEditor,
+} from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Close } from 'libs/ui/src/icons';
-import { RemoteComputer } from '@decipad/remote-computer';
+import { RemoteComputer, Result } from '@decipad/remote-computer';
+import { useGlobalFindNode } from '@decipad/editor-hooks';
+import { ResultPreview } from './ResultPreview';
+import { getNodeString } from '@udecode/plate-common';
+import { assertInstanceOf } from '../utils';
 
 interface IntegrationProps {
   readonly workspaceId: string;
@@ -36,10 +44,9 @@ interface IntegrationProps {
 
 const useRunner = (
   notebookId: string,
-  computer: RemoteComputer
+  computer: RemoteComputer,
+  connectionType: ImportElementSource
 ): GenericContainerRunner => {
-  const connectionType = useConnectionStore((s) => s.connectionType);
-
   const runner = useMemo(() => {
     switch (connectionType) {
       case 'csv':
@@ -98,7 +105,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   } = useRouteParams(notebooks({}).notebook);
 
   const computer = useComputer();
-  const runner = useRunner(notebookId, computer);
+  const runner = useRunner(notebookId, computer, connectionType!);
 
   const onRun = useCallback(async () => {
     if (queries.hasReachedLimit) return;
@@ -153,6 +160,9 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   );
 };
 
+/**
+ * Entry component for creating a new integration.
+ */
 export const Integrations: FC<IntegrationProps> = (props) => {
   const stage = useConnectionStore((s) => s.stage);
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
@@ -173,4 +183,104 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   }
 
   return <ConcreteIntegration {...props} />;
+};
+
+type EditIntegrationProps = IntegrationProps & { integrationBlockId: string };
+
+/**
+ * Entry component for editing an existing integration.
+ *
+ * We don't allow complete editing (such as changing URL), but we
+ * allow changing types.
+ */
+export const EditIntegration: FC<EditIntegrationProps> = ({
+  integrationBlockId,
+  workspaceId,
+}) => {
+  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
+
+  const findNode = useGlobalFindNode();
+  const computer = useComputer();
+  const { queries } = useResourceUsage();
+
+  const [result, setResult] = useState<Result.Result | undefined>(undefined);
+
+  const {
+    notebook: { id: notebookId },
+  } = useRouteParams(notebooks({}).notebook);
+
+  if (findNode == null) {
+    throw new Error('FindNode function not available');
+  }
+
+  const block = findNode((n) => n.id === integrationBlockId) as
+    | IntegrationTypes.IntegrationBlock
+    | undefined;
+
+  if (block == null) {
+    throw new Error('Could not find the block');
+  }
+
+  const varName = getNodeString(block.children[0]);
+  const runner = useRunner(notebookId, computer, block.integrationType.type);
+
+  const [typeMapping, setTypeMapping] = useState<
+    IntegrationTypes.IntegrationBlock['typeMappings']
+  >([]);
+
+  const onRun = useCallback(async () => {
+    if (queries.hasReachedLimit) return;
+
+    queries.incrementUsageWithBackend(workspaceId);
+    const res = await runner.import();
+
+    if (res == null || res instanceof Error) {
+      // TODO: error handling
+      return;
+    }
+
+    setResult(res);
+  }, [queries, runner, workspaceId]);
+
+  useEffect(() => {
+    switch (block.integrationType.type) {
+      case 'codeconnection':
+        assertInstanceOf(runner, CodeRunner);
+        runner.code = block.integrationType.code;
+    }
+
+    onRun();
+  }, [onRun, runner, block.integrationType]);
+
+  // Might be worth seperating this UI component further to allow for stuff like this.
+  return (
+    <WrapperIntegrationModalDialog
+      title="Edit your integration"
+      infoPanel={
+        <UpgradeWarningBlock
+          type="queries"
+          variant="block"
+          workspaceId={workspaceId}
+        />
+      }
+      onRun={onRun}
+      tabStage="map"
+      hideTabs
+      connectionTabLabel={getConnectionDisplayLabel(undefined)}
+      onTabClick={() => {}}
+      onBack={() => {}}
+      onContinue={() => {}}
+      onClose={() => setSidebar('closed')}
+    >
+      <ResultPreview
+        result={result}
+        name={varName}
+        setName={() => {}}
+        setTypeMapping={() => {}}
+        timeOfLastRun={undefined}
+        columnsToHide={[]}
+        setColumnsToHide={() => {}}
+      />
+    </WrapperIntegrationModalDialog>
+  );
 };

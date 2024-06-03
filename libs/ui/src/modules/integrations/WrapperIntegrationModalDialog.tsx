@@ -21,6 +21,7 @@ type WrapperIntegrationModalDialogProps = Readonly<{
   // Tabs at the top of the modal.
   tabStage: Stages;
   onTabClick: (_: Stages) => void;
+  hideTabs?: boolean;
 
   // Control buttons.
   onBack: () => void;
@@ -48,6 +49,7 @@ export const WrapperIntegrationModalDialog: FC<
   onRun,
   children,
   connectionTabLabel,
+  hideTabs = false,
 
   infoPanel,
 }) => {
@@ -98,7 +100,7 @@ export const WrapperIntegrationModalDialog: FC<
           </div>
         </S.CloseIconWrapper>
       </div>
-      <div css={tabsBarStyles}>{tabs}</div>
+      {!hideTabs && <div css={tabsBarStyles}>{tabs}</div>}
       <div css={allChildrenStyles(tabStage)}>{children}</div>
       <section>{infoPanel}</section>
       <div css={bottomBarStyles}>

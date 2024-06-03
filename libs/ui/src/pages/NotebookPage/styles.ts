@@ -93,6 +93,7 @@ const ComponentWidths: Record<
   closed: { default: '0px' },
   annotations: { default: SIDEBAR_WIDTH, tablet: '0px' },
   integrations: { default: INTEGRATIONS_WIDTH },
+  'edit-integration': { default: INTEGRATIONS_WIDTH },
 };
 
 export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
