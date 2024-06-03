@@ -1,6 +1,6 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes } from 'libs/ui/src/primitives';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import {
   Bar,
   BarChart as ReBarChart,
@@ -15,9 +15,9 @@ import {
   calculateGrowth,
   chartHeight,
   defaultChartMargins,
-  renderLineLabel,
   renderLineTooltipWithData,
   renderPieLegend,
+  renderShapeLabel,
   toPercent,
 } from '../helpers';
 import { tooltipCursorStyle } from './styles';
@@ -41,10 +41,7 @@ export const BarChart = ({
 }: BarChartProps) => {
   const stackId = barVariant && barVariant !== 'grouped' ? '1' : undefined;
   const [isDarkTheme] = useThemeFromStore();
-  const [chartDimensions, setChartDimensions] = useState({
-    width: 0,
-    height: 0,
-  });
+
   const tableWithGrowth = useMemo(
     () => calculateGrowth({ table, yColumnNames }),
     [table, yColumnNames]
@@ -69,10 +66,6 @@ export const BarChart = ({
     [groupByX, startFromZero, xColumnName, tickFormatter]
   );
 
-  const renderLabelForLine = useMemo(
-    () => renderLineLabel(chartDimensions),
-    [chartDimensions]
-  );
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
@@ -90,18 +83,7 @@ export const BarChart = ({
         : roundedEndsVertical
       : [0, 0, 0, 0];
   return (
-    <ResponsiveContainer
-      width={'100%'}
-      height={chartHeight}
-      onResize={(width, height) => {
-        if (width && height) {
-          setChartDimensions({
-            width,
-            height,
-          });
-        }
-      }}
-    >
+    <ResponsiveContainer width={'100%'} height={chartHeight}>
       <ReBarChart
         data={table}
         margin={defaultChartMargins}
@@ -123,7 +105,7 @@ export const BarChart = ({
               legendType="circle"
               fill={currentColor}
               radius={radiusFor(isLastIteration)}
-              label={showDataLabel ? renderLabelForLine : undefined}
+              label={showDataLabel ? renderShapeLabel : undefined}
               stackId={stackId}
             />
           );

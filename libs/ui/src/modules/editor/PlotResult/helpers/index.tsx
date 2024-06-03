@@ -248,6 +248,99 @@ export const renderLineLabel = ({ width, height }: LabelProps) => {
   };
 };
 
+export const renderShapeLabel = (
+  props: LabelProps
+): ReactElement<SVGElement> => {
+  const { x, y, value, index, viewBox, height } = props;
+  const { width: viewBoxWidth } = viewBox;
+  if (
+    !value ||
+    x === undefined ||
+    y === undefined ||
+    height === undefined ||
+    index === undefined ||
+    typeof x !== 'number' ||
+    typeof y !== 'number' ||
+    typeof height !== 'number'
+  ) {
+    return <></>;
+  }
+  const prettyValue =
+    typeof value === 'number' ? formatNumbersForCharts(value) : value;
+  const fontSize = 12;
+  const padding = 5;
+  const borderRadius = 6;
+  const shouldShow = index % 2 === 0;
+
+  if (!shouldShow) {
+    return <></>;
+  }
+
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  let textWidth = 100;
+  if (context) {
+    context.font = `${fontSize}px Arial`;
+    textWidth = context.measureText(prettyValue).width;
+  }
+
+  const rectWidth = textWidth + padding * 2;
+  const rectHeight = fontSize + padding;
+  const adjustedY = y + 50;
+
+  const rectX1 = x - rectWidth / 2;
+  const rectY1 = -5 + adjustedY - rectHeight / 2 - padding / 2;
+
+  if (rectHeight > viewBoxWidth) {
+    return <></>;
+  }
+
+  console.log({
+    y,
+    height,
+    props,
+    rectWidth,
+    rectHeight,
+    adjustedY,
+    rectX1,
+    rectY1,
+  });
+
+  const centerX = rectX1 + rectWidth / 2;
+  const centerY = rectY1 + rectHeight / 2;
+
+  return (
+    <g
+      transform={
+        rectWidth > viewBoxWidth
+          ? `rotate(-90, ${centerX}, ${centerY})`
+          : undefined
+      }
+    >
+      <rect
+        x={rectX1}
+        y={rectY1}
+        width={rectWidth}
+        height={rectHeight}
+        fill={plotBorder}
+        fillOpacity={0.5}
+        rx={borderRadius}
+        ry={borderRadius}
+      />
+      <text
+        x={x}
+        y={adjustedY}
+        dy={-4}
+        fill={plotTextColor}
+        fontSize={fontSize}
+        textAnchor="middle"
+      >
+        {prettyValue}
+      </text>
+    </g>
+  );
+};
+
 export const calculateGrowth = ({
   table,
   yColumnNames,
