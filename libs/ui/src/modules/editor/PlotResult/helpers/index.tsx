@@ -251,8 +251,8 @@ export const renderLineLabel = ({ width, height }: LabelProps) => {
 export const renderShapeLabel = (
   props: LabelProps
 ): ReactElement<SVGElement> => {
-  const { x, y, value, index, viewBox, height, width } = props;
-  const { width: viewBoxWidth } = viewBox;
+  const { x, y, value, index, height, width } = props;
+
   if (
     !value ||
     x === undefined ||
@@ -270,48 +270,57 @@ export const renderShapeLabel = (
   const prettyValue =
     typeof value === 'number' ? formatNumbersForCharts(value) : value;
   const fontSize = 12;
-  const padding = 5;
-  const borderRadius = 6;
+  const padding = 8;
+  const hPadding = padding;
+  const vPadding = padding / 2;
+  const borderRadius = 4;
 
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   let textWidth = 100;
   if (context) {
-    context.font = `${fontSize}px Arial`;
+    context.font = `${fontSize}px system-ui`;
     textWidth = context.measureText(prettyValue).width;
   }
 
-  const yOffset = 30;
-  const rectWidth = textWidth + padding * 2;
-  const rectHeight = fontSize + padding;
-  const adjustedY = y + yOffset;
+  const rectWidth = textWidth + hPadding;
+  const rectHeight = fontSize + vPadding;
+
+  // should rotate the label
+  const rotate = rectWidth > width;
+
+  const canRender = rectHeight < width;
+
+  // can the label fit inside the bar
+  const fitInside = rectWidth < height;
+
+  if (!canRender) return <></>;
+
+  const minimumBarPadding = 2;
+
+  // 1 to render inside the bar, -1 to render outside
+  const offsetInside = fitInside ? 1 : -1;
+
+  // value to correctly offset label
+  const yOffset = (rotate ? rectWidth / 2 : rectHeight / 2) + minimumBarPadding;
+
+  // offset inside or outside the bar
+  const adjustedY = y + yOffset * offsetInside;
 
   const barCenterX = x + width / 2;
+
   const rectX1 = barCenterX - rectWidth / 2;
-  const rectY1 = -5 + adjustedY - rectHeight / 2 - padding / 2;
-
-  let translateY = 0;
-  let translateX = 0;
-  const rotate = rectWidth > viewBoxWidth;
-
-  if (rectHeight > viewBoxWidth) {
-    translateY = yOffset + rectWidth / 2;
-  }
-
-  if (rectWidth > height) {
-    rotate
-      ? (translateX = yOffset + padding * 2)
-      : (translateY = -yOffset - padding);
-  }
+  const rectY1 = adjustedY - rectHeight / 2;
 
   const centerX = rectX1 + rectWidth / 2;
   const centerY = rectY1 + rectHeight / 2;
 
   return (
-    <g transform={rotate ? `rotate(-90, ${centerX}, ${centerY})` : undefined}>
+    <g>
       <rect
-        x={rectX1 + translateX}
-        y={rectY1 + translateY}
+        x={rectX1}
+        y={rectY1}
+        transform={rotate ? `rotate(-90, ${centerX}, ${centerY}) ` : undefined}
         width={rectWidth}
         height={rectHeight}
         fill={plotBorder}
@@ -320,9 +329,9 @@ export const renderShapeLabel = (
         ry={borderRadius}
       />
       <text
-        x={barCenterX + translateX}
-        y={adjustedY + translateY}
-        dy={-4}
+        transform={rotate ? `rotate(-90, ${centerX}, ${centerY}) ` : undefined}
+        x={barCenterX}
+        y={adjustedY + vPadding}
         fill={plotTextColor}
         fontSize={fontSize}
         textAnchor="middle"
