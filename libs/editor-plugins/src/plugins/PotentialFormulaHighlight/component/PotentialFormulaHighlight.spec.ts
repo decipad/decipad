@@ -1,4 +1,4 @@
-import { getComputer } from '@decipad/computer';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import {
   createMyPlateEditor,
   DECORATE_POTENTIAL_FORMULA,
@@ -16,7 +16,7 @@ beforeEach(() => {
   editor = createMyPlateEditor({
     plugins: [createInlineNumberPlugin()],
   });
-  computer = getComputer();
+  computer = getRemoteComputer();
 });
 
 it('turns a decoration into a magic number and a code line', async () => {

@@ -4,12 +4,12 @@ import {
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import { getComputer } from '@decipad/computer';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import { createAutoPairsPlugin } from './createAutoPairsPlugin';
 
 const insert = (editor: MyEditor, key: string) => {
   const event = new KeyboardEvent('keydown', { key, cancelable: true });
-  const plugin = createAutoPairsPlugin(getComputer());
+  const plugin = createAutoPairsPlugin(getRemoteComputer());
   plugin.handlers?.onKeyDown?.(
     // @ts-expect-error
     editor,

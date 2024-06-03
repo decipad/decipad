@@ -8,14 +8,14 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
-import { getComputer } from '@decipad/computer';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import { createAutoFormatCodeLinePlugin } from './createAutoFormatCodeLinePlugin';
 import { createNormalizeCodeLinePlugin } from '../NormalizeCodeLine';
 
 let editor: MyEditor;
 let plugin: MyPlatePlugin;
 beforeEach(() => {
-  const computer = getComputer();
+  const computer = getRemoteComputer();
   plugin = createAutoFormatCodeLinePlugin(computer)();
   editor = createMyPlateEditor({
     plugins: [plugin, createNormalizeCodeLinePlugin(computer)],

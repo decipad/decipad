@@ -5,8 +5,7 @@ import {
   ELEMENT_PARAGRAPH,
   createMyPlateEditor,
 } from '@decipad/editor-types';
-// eslint-disable-next-line no-restricted-imports
-import { getComputer } from '@decipad/computer';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import { timeout } from '@decipad/utils';
 import { insertNodes, removeNodes, setNodes } from '@udecode/plate-common';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
@@ -35,7 +34,7 @@ describe('withUpdateComputerOverride', () => {
     ];
     editor = ed as MyEditor;
 
-    computer = getComputer();
+    computer = getRemoteComputer();
     withUpdateComputerOverride(computer, { debounceEditorChangesMs: 100 })(
       editor
     );

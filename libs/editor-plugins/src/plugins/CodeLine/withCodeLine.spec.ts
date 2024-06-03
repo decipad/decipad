@@ -2,7 +2,7 @@ import type { MyEditor } from '@decipad/editor-types';
 import { createMyPlateEditor, ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { setSelection } from '@decipad/editor-utils';
 // eslint-disable-next-line no-restricted-imports
-import { getComputer } from '@decipad/computer';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import type { Computer } from '@decipad/computer-interfaces';
 import { createCodeLinePlugin } from './createCodeLinePlugin';
 import { codeLine } from '../NormalizeCodeBlock/testUtils';
@@ -11,7 +11,7 @@ describe('withCodeLine', () => {
   let editor: MyEditor;
   let computer: Computer;
   beforeEach(() => {
-    computer = getComputer();
+    computer = getRemoteComputer();
     editor = createMyPlateEditor({
       plugins: [createCodeLinePlugin(computer)],
     });

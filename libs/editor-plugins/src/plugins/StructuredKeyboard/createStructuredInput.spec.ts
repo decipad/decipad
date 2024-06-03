@@ -1,4 +1,4 @@
-import { getComputer } from '@decipad/computer';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import type { MyEditor } from '@decipad/editor-types';
 import { createMyPlateEditor } from '@decipad/editor-types';
 import { reset } from '@decipad/feature-flags';
@@ -8,7 +8,7 @@ import { timeout } from '@decipad/utils';
 
 describe('Structured input basic keyboard shortcuts', () => {
   let editor: MyEditor;
-  const computer = getComputer();
+  const computer = getRemoteComputer();
   beforeEach(() => {
     editor = createMyPlateEditor({
       plugins: [createStructuredKeyboard(computer)],
@@ -262,7 +262,7 @@ describe('Structured input basic keyboard shortcuts', () => {
 
 describe('Works with smart refs', () => {
   let editor: MyEditor;
-  const computer = getComputer();
+  const computer = getRemoteComputer();
   beforeEach(() => {
     editor = createMyPlateEditor({
       plugins: [createStructuredKeyboard(computer)],
