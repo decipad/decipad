@@ -14,6 +14,7 @@ import type {
 import type {
   AST,
   AutocompleteName,
+  ExternalDataMap,
   Parser,
   Result,
   SerializedType,
@@ -119,9 +120,7 @@ export interface Computer {
   latestExprRefToVarNameMap: Map<string, string>;
 
   // --------------- weird stuff for tests --------------//
-  getExternalData(): Promise<
-    Map<string, [id: string, injectedResult: Result.Result][]>
-  >;
+  getExternalData(): Promise<ExternalDataMap>;
 
   getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>>;
 }

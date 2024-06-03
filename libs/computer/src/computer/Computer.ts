@@ -129,32 +129,7 @@ export class Computer implements ComputerInterface {
     }
   }
 
-  async getExternalData(): Promise<
-    Map<
-      string,
-      [
-        id: string,
-        injectedResult: Result.Result<
-          | 'string'
-          | 'number'
-          | 'boolean'
-          | 'function'
-          | 'column'
-          | 'materialized-column'
-          | 'table'
-          | 'tree'
-          | 'materialized-table'
-          | 'row'
-          | 'date'
-          | 'range'
-          | 'pending'
-          | 'nothing'
-          | 'anything'
-          | 'type-error'
-        >
-      ][]
-    >
-  > {
+  async getExternalData(): Promise<ExternalDataMap> {
     throw new Error('Method not implemented.');
   }
   async getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>> {
