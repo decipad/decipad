@@ -13,7 +13,7 @@ import {
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import type { FC } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAnalytics,
   useCreateIntegration,
@@ -32,10 +32,15 @@ import { IntegrationList } from './IntegrationList';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Close } from 'libs/ui/src/icons';
 import { RemoteComputer, Result } from '@decipad/remote-computer';
-import { useGlobalFindNode } from '@decipad/editor-hooks';
+import {
+  useEditorController,
+  useGlobalFindNode,
+  useGlobalFindNodeEntry,
+} from '@decipad/editor-hooks';
 import { ResultPreview } from './ResultPreview';
 import { getNodeString } from '@udecode/plate-common';
 import { assertInstanceOf } from '../utils';
+import { omit } from 'lodash';
 
 interface IntegrationProps {
   readonly workspaceId: string;
@@ -200,7 +205,9 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
   const findNode = useGlobalFindNode();
+  const findNodeEntry = useGlobalFindNodeEntry();
   const computer = useComputer();
+  const controller = useEditorController();
   const { queries } = useResourceUsage();
 
   const [result, setResult] = useState<Result.Result | undefined>(undefined);
@@ -209,7 +216,7 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
     notebook: { id: notebookId },
   } = useRouteParams(notebooks({}).notebook);
 
-  if (findNode == null) {
+  if (findNode == null || findNodeEntry == null || controller == null) {
     throw new Error('FindNode function not available');
   }
 
@@ -218,15 +225,33 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
     | undefined;
 
   if (block == null) {
-    throw new Error('Could not find the block');
+    // TODO change this so that it doesn't throw.
+    //
+    // Render another component with the props properly set.
+    throw new Error('bruh');
   }
 
   const varName = getNodeString(block.children[0]);
   const runner = useRunner(notebookId, computer, block.integrationType.type);
 
-  const [typeMapping, setTypeMapping] = useState<
-    IntegrationTypes.IntegrationBlock['typeMappings']
-  >([]);
+  const onEditBlock = useCallback(() => {
+    const entry = findNodeEntry((n) => n.id === block.id);
+    if (entry == null) {
+      throw new Error('Could not find the integration you are trying to edit.');
+    }
+
+    const [, path] = entry;
+
+    controller.apply({
+      type: 'set_node',
+      path,
+      properties: omit(block, ['children']),
+      newProperties: {
+        ...omit(block, ['children']),
+        typeMappings: runner.getTypes(),
+      } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+    });
+  }, [block, controller, findNodeEntry, runner]);
 
   const onRun = useCallback(async () => {
     if (queries.hasReachedLimit) return;
@@ -242,7 +267,15 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
     setResult(res);
   }, [queries, runner, workspaceId]);
 
+  const initialRun = useRef(false);
+
   useEffect(() => {
+    if (initialRun.current) {
+      return;
+    }
+
+    initialRun.current = true;
+
     switch (block.integrationType.type) {
       case 'codeconnection':
         assertInstanceOf(runner, CodeRunner);
@@ -268,18 +301,25 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
       hideTabs
       connectionTabLabel={getConnectionDisplayLabel(undefined)}
       onTabClick={() => {}}
-      onBack={() => {}}
-      onContinue={() => {}}
+      onBack={() => setSidebar('closed')}
+      onContinue={onEditBlock}
       onClose={() => setSidebar('closed')}
     >
       <ResultPreview
         result={result}
         name={varName}
-        setName={() => {}}
-        setTypeMapping={() => {}}
+        setName={() => {
+          // not used.
+        }}
+        setTypeMapping={(index, type) => {
+          runner.setTypeIndex(index, type);
+          onRun();
+        }}
         timeOfLastRun={undefined}
         columnsToHide={[]}
-        setColumnsToHide={() => {}}
+        setColumnsToHide={() => {
+          // TODO: add hide columns
+        }}
       />
     </WrapperIntegrationModalDialog>
   );
