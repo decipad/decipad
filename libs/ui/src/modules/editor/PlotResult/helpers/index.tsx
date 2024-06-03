@@ -270,11 +270,6 @@ export const renderShapeLabel = (
   const fontSize = 12;
   const padding = 5;
   const borderRadius = 6;
-  const shouldShow = index % 2 === 0;
-
-  if (!shouldShow) {
-    return <></>;
-  }
 
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
@@ -295,16 +290,9 @@ export const renderShapeLabel = (
     return <></>;
   }
 
-  console.log({
-    y,
-    height,
-    props,
-    rectWidth,
-    rectHeight,
-    adjustedY,
-    rectX1,
-    rectY1,
-  });
+  if (rectWidth > height) {
+    return <></>;
+  }
 
   const centerX = rectX1 + rectWidth / 2;
   const centerY = rectY1 + rectHeight / 2;
