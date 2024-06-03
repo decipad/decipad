@@ -22,3 +22,8 @@ export type StreamingValue = (
   valueId: string,
   decoders: Record<SerializedType['kind'], RecursiveDecoder>
 ) => Promise<Result.ResultColumn | Result.ResultTable>;
+
+export type ValueDecoder = (
+  buffer: DataView,
+  offset: number
+) => PromiseOrType<[Result.OneResult, number]>;

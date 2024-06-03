@@ -91,7 +91,7 @@ export const testProgram = (
 
 export const computerWithBlocks = async (...blocks: (AST.Block | string)[]) => {
   const computer = new Computer({ initialProgram: testProgram(...blocks) });
-  await timeout(0); // debounceMs
+  await timeout(100); // debounceMs
   return computer;
 };
 

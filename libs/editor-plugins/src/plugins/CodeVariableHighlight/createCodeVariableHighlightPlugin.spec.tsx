@@ -11,7 +11,7 @@ import {
 import { act, render } from '@testing-library/react';
 import type { PlatePlugin } from '@udecode/plate-common';
 import { Plate, PlateContent } from '@udecode/plate-common';
-import { getComputer, parseBlock } from '@decipad/computer';
+import { getRemoteComputer, parseBlock } from '@decipad/remote-computer';
 import { getDefined, timeout } from '@decipad/utils';
 import {
   AnnotationsProvider,
@@ -57,11 +57,11 @@ const PlateWrapper = ({ children, computer }: PlateWrapperProps) => (
 
 describe('variable highlights', () => {
   it('show bubbles in variable declarations', async () => {
-    const computer = getComputer({
+    const computer = getRemoteComputer({
       initialProgram: [getIdentifiedBlock('x1', 'id = 42')],
     });
 
-    await timeout(0);
+    await timeout(100);
 
     const children = [
       {
@@ -101,14 +101,14 @@ describe('variable highlights', () => {
   });
 
   it('show bubbles in usages of defined variables', async () => {
-    const computer = getComputer({
+    const computer = getRemoteComputer({
       initialProgram: [
         getIdentifiedBlock('x1', 'x=42'),
         getIdentifiedBlock('x2', 'y=x'),
       ],
     });
 
-    await act(() => timeout(0));
+    await act(() => timeout(100));
 
     const children = [
       {
@@ -155,14 +155,14 @@ describe('variable highlights', () => {
   });
 
   it('highlights defined columns of a table', async () => {
-    const computer = getComputer({
+    const computer = getRemoteComputer({
       initialProgram: [
         getIdentifiedBlock('x1', 'MyTable = { A = [1] }'),
         getIdentifiedBlock('x2', 'MyTable.A'),
       ],
     });
 
-    await act(() => timeout(0));
+    await act(() => timeout(100));
 
     const children = [
       {
@@ -219,14 +219,14 @@ describe('variable highlights', () => {
   });
 
   it('highlights column access inside table', async () => {
-    const computer = getComputer({
+    const computer = getRemoteComputer({
       initialProgram: [
         getIdentifiedBlock('defining t for test purposes', 't = {A = 1}'),
         getIdentifiedBlock('x1', 'x = {\n  A = 1\n  B = A\n  C = t.A\n}'),
       ],
     });
 
-    await act(() => timeout(0));
+    await act(() => timeout(100));
 
     const children = [
       {
@@ -268,13 +268,13 @@ describe('variable highlights', () => {
   });
 
   it('highlights column access with spaces', async () => {
-    const computer = getComputer({
+    const computer = getRemoteComputer({
       initialProgram: [
         getIdentifiedBlock('x1', 'x = {\n  A = 1\n  B = x . A\n}'),
       ],
     });
 
-    await act(() => timeout(0));
+    await act(() => timeout(100));
 
     const children = [
       {
@@ -317,7 +317,7 @@ describe('variable highlights', () => {
 
   // eslint-disable-next-line jest/no-disabled-tests
   it.skip('does not mistake a table column access for another declared variable', async () => {
-    const computer = getComputer({
+    const computer = getRemoteComputer({
       initialProgram: [
         getIdentifiedBlock('x1', 'x = { A = [1]}'),
         getIdentifiedBlock('x2', 'B = 2'),
@@ -325,7 +325,7 @@ describe('variable highlights', () => {
       ],
     });
 
-    await timeout(0);
+    await act(() => timeout(100));
 
     const children = [
       {
@@ -359,14 +359,14 @@ describe('variable highlights', () => {
   });
 
   it('show bubbles for external variables in function declarations', async () => {
-    const computer = getComputer({
+    const computer = getRemoteComputer({
       initialProgram: [
         getIdentifiedBlock('x1', 'X=3'),
         getIdentifiedBlock('x2', 'F(A) = A+X'),
       ],
     });
 
-    await act(() => timeout(0));
+    await act(() => timeout(100));
 
     const children = [
       {

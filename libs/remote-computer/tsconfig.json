@@ -5,6 +5,7 @@
     { "path": "../computer" },
     { "path": "../computer-interfaces" },
     { "path": "../utils" },
-    { "path": "../remote-computer-worker" }
+    { "path": "../remote-computer-worker" },
+    { "path": "../listener-helper" }
   ]
 }

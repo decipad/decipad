@@ -1,5 +1,9 @@
 // eslint-disable-next-line no-restricted-imports
-import { getComputer, materializeOneResult, runCode } from '@decipad/computer';
+import {
+  getRemoteComputer,
+  materializeOneResult,
+  runCode,
+} from '@decipad/remote-computer';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { serializeResult } from '@decipad/computer-utils';
 import { pushResultToComputer } from './useLiveConnection';
@@ -8,7 +12,7 @@ setupDeciNumberSnapshotSerializer();
 
 it('can push a new table into the computer', async () => {
   // We need a first request for the computer to function
-  const computer = getComputer({ initialProgram: [] });
+  const computer = getRemoteComputer({ initialProgram: [] });
 
   const { type, value } = await runCode(
     'Table1 = { Column1 = [1], Column2 = [2] }\nTable1'

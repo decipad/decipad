@@ -1,22 +1,23 @@
 import type { FC, ReactNode } from 'react';
 import { createContext, useContext } from 'react';
 import type { Computer } from '@decipad/computer-interfaces';
-import { getDefined } from '@decipad/utils';
+import { getRemoteComputer } from '@decipad/remote-computer';
 
-export type ComputerContextValue = Computer | undefined;
+export type ComputerContextValue = Computer;
 
-const ComputerContext = createContext<ComputerContextValue>(undefined);
+const ComputerContext = createContext<ComputerContextValue>(
+  getRemoteComputer()
+);
 
 export const ComputerContextProvider: FC<{
   children?: ReactNode;
   computer?: Computer;
 }> = ({ children, computer }) => {
   return (
-    <ComputerContext.Provider value={computer}>
+    <ComputerContext.Provider value={computer ?? getRemoteComputer()}>
       {children}
     </ComputerContext.Provider>
   );
 };
 
-export const useComputer = (): Computer =>
-  getDefined(useContext(ComputerContext), 'no computer');
+export const useComputer = (): Computer => useContext(ComputerContext);

@@ -38,6 +38,11 @@ import {
 import type { BaseEditor } from 'slate';
 import { Editor } from 'slate';
 import { createCodeLine } from '@decipad/editor-utils';
+import {
+  getRemoteComputer,
+  getExprRef,
+  materializeResult,
+} from '@decipad/remote-computer';
 import { createSmartRefPlugin } from './createSmartRefPlugin';
 import { createTestEditorController } from '../../utils/createTestEditorController';
 import { getComputer, getExprRef, materializeResult } from '@decipad/computer';
@@ -753,7 +758,7 @@ const run = async (...elements: AnyElement[]) => {
   const computer = getComputer();
   const program = await editorToProgram(editor, editor.children, computer);
 
-  await computer.pushProgramBlocks(program);
+  await computer.pushComputeDelta({ program: { upsert: program } });
 
   const ret = computer.results$.get();
 

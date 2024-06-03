@@ -18,10 +18,7 @@ const recNoop = (
   offset: number
 ) => offset;
 
-export const recursiveEncoders: Record<
-  SerializedType['kind'],
-  RecursiveEncoder
-> = {
+const recursiveEncoders: Record<SerializedType['kind'], RecursiveEncoder> = {
   anything: recNoop,
   nothing: recNoop,
   pending: recNoop,

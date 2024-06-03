@@ -94,7 +94,9 @@ function LivePreviewOrError({ code: liveCode }: LivePreviewProps) {
         try {
           setNeedsCompute(false);
           await computer.pushComputeDelta({
-            program: { upsert: createProgramFromMultipleStatements(code) },
+            program: {
+              upsert: createProgramFromMultipleStatements(code),
+            },
           });
         } catch (err) {
           // eslint-disable-next-line no-console

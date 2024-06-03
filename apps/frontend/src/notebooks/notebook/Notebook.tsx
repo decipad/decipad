@@ -23,6 +23,7 @@ import {
 import type { FC } from 'react';
 import { Suspense, useState, useEffect, useCallback } from 'react';
 import { Subject } from 'rxjs';
+import { Computer } from '@decipad/computer-interfaces';
 import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
