@@ -286,17 +286,23 @@ export const renderShapeLabel = (
   const rectWidth = textWidth + hPadding;
   const rectHeight = fontSize + vPadding;
 
+  console.log(props);
+
+  // making some assumptions to add offset
+  // const paddingRatio = Math.round(width / rectHeight);
+  // const minimumBarPadding = 2 ** (paddingRatio - 1);
+
+  const minimumBarPadding = 4;
+
   // should rotate the label
   const rotate = rectWidth > width;
 
   const canRender = rectHeight < width;
 
   // can the label fit inside the bar
-  const fitInside = rectWidth < height;
+  const fitInside = rectWidth + minimumBarPadding < height;
 
   if (!canRender) return <></>;
-
-  const minimumBarPadding = 2;
 
   // 1 to render inside the bar, -1 to render outside
   const offsetInside = fitInside ? 1 : -1;
