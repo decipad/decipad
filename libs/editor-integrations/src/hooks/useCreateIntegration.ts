@@ -1,6 +1,9 @@
 import type { MyEditor } from '@decipad/editor-types';
 import { setSelection } from '@decipad/editor-utils';
-import { useConnectionStore } from '@decipad/react-contexts';
+import {
+  useConnectionStore,
+  useNotebookMetaData,
+} from '@decipad/react-contexts';
 import { insertNodes } from '@udecode/plate-common';
 import { useEffect } from 'react';
 import { getNewIntegration } from '../utils';
@@ -16,6 +19,8 @@ export const useCreateIntegration = (
   const createIntegration = useConnectionStore(
     (state) => state.createIntegration
   );
+
+  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
   useEffect(() => {
     if (createIntegration) {
@@ -38,7 +43,9 @@ export const useCreateIntegration = (
 
       const anchor = { offset: 0, path: [path, 0] };
       setTimeout(() => setSelection(editor, { anchor, focus: anchor }), 0);
+
       store.abort();
+      setSidebar('closed');
     }
-  }, [editor, createIntegration, runner]);
+  }, [editor, createIntegration, runner, setSidebar]);
 };

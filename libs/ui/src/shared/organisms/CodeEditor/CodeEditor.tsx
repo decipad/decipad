@@ -4,16 +4,8 @@ import { sql } from '@codemirror/lang-sql';
 import { TExecution } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import CodeMirror, { useCodeMirror } from '@uiw/react-codemirror';
-import {
-  ComponentProps,
-  FC,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import { Tooltip } from '../../atoms';
-import { Code, Duplicate } from '../../../icons';
+import { ComponentProps, FC, useCallback, useEffect, useRef } from 'react';
+import { Code } from '../../../icons';
 import { codeLog, cssVar, jsCode, componentCssVars } from '../../../primitives';
 import { defaultScrollbarWidth } from '../../../styles/scrollbars';
 import { themeStore } from '@decipad/utils';
@@ -38,8 +30,6 @@ export const CodeEditor: FC<CodeEditorProps> = ({
   lang,
   log,
 }) => {
-  const [userCopyPastedCode, setUserCopyPastedCode] = useState(false);
-
   const handleCode = useCallback<
     NonNullable<ComponentProps<typeof CodeMirror>['onChange']>
   >(
@@ -77,96 +67,72 @@ export const CodeEditor: FC<CodeEditorProps> = ({
   }, [setContainer]);
 
   return (
-    <>
-      <div css={copyPasteWrapperStyle}>
-        <Tooltip
-          variant="small"
-          open={userCopyPastedCode}
-          trigger={
-            <div
-              css={copyPasteButtonStyle}
-              onClick={() => {
-                navigator.clipboard.writeText(code);
-                setUserCopyPastedCode(true);
-                setTimeout(() => setUserCopyPastedCode(false), 1000);
-              }}
-            >
-              <Duplicate />
-            </div>
-          }
-        >
-          <p>Copied!</p>
-        </Tooltip>
-      </div>
-
-      <div css={mainStyles(log.length > 0)}>
-        <div data-testid="code-mirror" ref={editor} />
-        {log.length > 0 && (
-          <div css={outputWrapperStyles}>
+    <div css={mainStyles(log.length > 0)}>
+      <div data-testid="code-mirror" ref={editor} />
+      {log.length > 0 && (
+        <div css={outputWrapperStyles}>
+          <div
+            css={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+          >
             <div
               css={{
                 display: 'flex',
+                left: -2,
+                position: 'relative',
                 alignItems: 'center',
-                gap: '4px',
+                marginBottom: 4,
               }}
             >
-              <div
-                css={{
-                  display: 'flex',
-                  left: -2,
-                  position: 'relative',
-                  alignItems: 'center',
-                  marginBottom: 4,
-                }}
-              >
-                <div css={iconWrapper}>
-                  <Code />
-                </div>
-                Output
+              <div css={iconWrapper}>
+                <Code />
               </div>
+              Output
             </div>
-            {log.map((logEntry, i) => (
-              <div css={outputStyles} key={`log-line-${i}`}>
-                {logEntry.status === 'run' && (
-                  <>
-                    <span css={runExecutionStyles}>&#8505;&#65039;</span>{' '}
-                    Running
-                  </>
-                )}
-                {logEntry.status === 'error' && (
-                  <>
-                    <span css={outputErrorLabel}>&#9888;&#65039;</span>{' '}
-                    {logEntry.err.toString()}
-                  </>
-                )}
-                {logEntry.status === 'success' && (
-                  <>
-                    <span
-                      css={successExecutionStyles}
-                      data-testid="code-successfully-run"
-                    >
-                      &#9989;
-                    </span>{' '}
-                    Code successfully run!
-                  </>
-                )}
-                {logEntry.status === 'warning' && (
-                  <>
-                    <span css={warningExecutionStyles}>&#9888;&#65039;</span>{' '}
-                    {logEntry.err.toString()}
-                  </>
-                )}
-                {logEntry.status === 'log' && (
-                  <>
-                    <span css={logExecutionStyles}>➤</span> {logEntry.log}
-                  </>
-                )}
-              </div>
-            ))}
           </div>
-        )}
-      </div>
-    </>
+          {log.map((logEntry, i) => (
+            <div css={outputStyles} key={`log-line-${i}`}>
+              {logEntry.status === 'run' && (
+                <>
+                  <span css={runExecutionStyles}>&#8505;&#65039;</span> Running
+                </>
+              )}
+              {logEntry.status === 'error' && (
+                <>
+                  <span css={outputErrorLabel}>&#9888;&#65039;</span>{' '}
+                  {logEntry.err.toString()}
+                </>
+              )}
+              {logEntry.status === 'success' && (
+                <>
+                  <span
+                    css={successExecutionStyles}
+                    data-testid="code-successfully-run"
+                  >
+                    &#9989;
+                  </span>{' '}
+                  Code successfully run!
+                </>
+              )}
+              {logEntry.status === 'warning' && (
+                <>
+                  <span css={warningExecutionStyles}>&#9888;&#65039;</span>{' '}
+                  {logEntry.err.toString()}
+                </>
+              )}
+              {logEntry.status === 'log' && (
+                <>
+                  <span css={logExecutionStyles}>➤</span> {logEntry.log}
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -246,24 +212,4 @@ const runExecutionStyles = css({
 const outputErrorLabel = css({
   color: 'transparent',
   textShadow: `0 0 0 ${cssVar('stateDangerBackground')}`,
-});
-
-const copyPasteWrapperStyle = css({
-  height: 20,
-  width: 20,
-  borderRadius: 4,
-  position: 'absolute',
-  top: 150,
-  right: 50,
-  backgroundColor: cssVar('backgroundMain'),
-  zIndex: 13,
-  cursor: 'pointer',
-  ':hover': {
-    backgroundColor: cssVar('backgroundSubdued'),
-    outline: `solid 1px ${cssVar('backgroundHeavy')}`,
-  },
-});
-const copyPasteButtonStyle = css({
-  width: 20,
-  height: 20,
 });

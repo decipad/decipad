@@ -8,6 +8,8 @@ import { URLRunner } from '../../runners';
 import { useWorkspaceConnections } from '../../hooks';
 import { ExternalProvider } from '@decipad/graphql-client';
 import { Play } from 'libs/ui/src/icons';
+import { useNavigate } from 'react-router-dom';
+import { workspaces } from '@decipad/routing';
 
 const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
 
@@ -19,6 +21,8 @@ export const SQLConnection: FC<ConnectionProps> = ({
   onRun,
 }) => {
   assertInstanceOf(runner, URLRunner);
+
+  const nav = useNavigate();
 
   const conn = useWorkspaceConnections(workspaceId, SQL);
   const { queries } = useResourceUsage();
@@ -37,6 +41,17 @@ export const SQLConnection: FC<ConnectionProps> = ({
         onSelect={(c) => {
           runner.setUrl(c.dataUrl!);
           setExternalData(c);
+        }}
+        extraOption={{
+          label: '+ SQL Connection',
+          callback() {
+            nav(
+              workspaces({})
+                .workspace({ workspaceId })
+                .connections({})
+                .sqlConnections({}).$
+            );
+          },
         }}
       />
       <CodeEditor
