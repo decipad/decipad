@@ -251,17 +251,19 @@ export const renderLineLabel = ({ width, height }: LabelProps) => {
 export const renderShapeLabel = (
   props: LabelProps
 ): ReactElement<SVGElement> => {
-  const { x, y, value, index, viewBox, height } = props;
+  const { x, y, value, index, viewBox, height, width } = props;
   const { width: viewBoxWidth } = viewBox;
   if (
     !value ||
     x === undefined ||
     y === undefined ||
     height === undefined ||
+    width === undefined ||
     index === undefined ||
     typeof x !== 'number' ||
     typeof y !== 'number' ||
-    typeof height !== 'number'
+    typeof height !== 'number' ||
+    typeof width !== 'number'
   ) {
     return <></>;
   }
@@ -279,35 +281,37 @@ export const renderShapeLabel = (
     textWidth = context.measureText(prettyValue).width;
   }
 
+  const yOffset = 30;
   const rectWidth = textWidth + padding * 2;
   const rectHeight = fontSize + padding;
-  const adjustedY = y + 50;
+  const adjustedY = y + yOffset;
 
-  const rectX1 = x - rectWidth / 2;
+  const barCenterX = x + width / 2;
+  const rectX1 = barCenterX - rectWidth / 2;
   const rectY1 = -5 + adjustedY - rectHeight / 2 - padding / 2;
 
+  let translateY = 0;
+  let translateX = 0;
+  const rotate = rectWidth > viewBoxWidth;
+
   if (rectHeight > viewBoxWidth) {
-    return <></>;
+    translateY = yOffset + rectWidth / 2;
   }
 
   if (rectWidth > height) {
-    return <></>;
+    rotate
+      ? (translateX = yOffset + padding * 2)
+      : (translateY = -yOffset - padding);
   }
 
   const centerX = rectX1 + rectWidth / 2;
   const centerY = rectY1 + rectHeight / 2;
 
   return (
-    <g
-      transform={
-        rectWidth > viewBoxWidth
-          ? `rotate(-90, ${centerX}, ${centerY})`
-          : undefined
-      }
-    >
+    <g transform={rotate ? `rotate(-90, ${centerX}, ${centerY})` : undefined}>
       <rect
-        x={rectX1}
-        y={rectY1}
+        x={rectX1 + translateX}
+        y={rectY1 + translateY}
         width={rectWidth}
         height={rectHeight}
         fill={plotBorder}
@@ -316,8 +320,8 @@ export const renderShapeLabel = (
         ry={borderRadius}
       />
       <text
-        x={x}
-        y={adjustedY}
+        x={barCenterX + translateX}
+        y={adjustedY + translateY}
         dy={-4}
         fill={plotTextColor}
         fontSize={fontSize}
