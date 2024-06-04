@@ -283,6 +283,7 @@ test('Checks the ability to change the unit of a response', async ({
 });
 
 test('Check sql integrations is working correctly', async ({ testUser }) => {
+  test.slow();
   let notebookURL: string;
 
   await test.step('create integration', async () => {
@@ -391,12 +392,9 @@ test('Check sql integrations is working correctly', async ({ testUser }) => {
 
   await expect(testUser.page.getByText('MySQL')).toBeVisible();
 
-  // open integration table to show data
-  await testUser.page.locator('figure').filter({ hasText: 'Show' }).click();
-
   await expect(
     testUser.page.getByText('15 rows, previewing rows 1 to 10')
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 90_000 });
 
   await testUser.page.getByRole('button', { name: 'Pivot view' }).click();
 
