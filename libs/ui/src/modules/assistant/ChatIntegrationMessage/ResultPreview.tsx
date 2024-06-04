@@ -1,7 +1,7 @@
 import type { ErrSpec, Result } from '@decipad/language-interfaces';
 import type { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
 import { formatError } from '@decipad/format';
-import { IntegrationStore, useComputer } from '@decipad/react-contexts';
+import { IntegrationStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { Settings } from 'libs/ui/src/icons';
 import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
@@ -47,13 +47,12 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
     },
     [foundError]
   );
-  const computer = useComputer();
   const onChangeColumnType = useCallback(
     (index: number, type: TableCellType | undefined) => {
       if (!type) return;
-      setTypeMapping(computer, index, type as SimpleTableCellType);
+      setTypeMapping(index, type as SimpleTableCellType);
     },
-    [computer, setTypeMapping]
+    [setTypeMapping]
   );
 
   // Changing the type when result is not a table

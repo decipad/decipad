@@ -1,8 +1,8 @@
+import { Unit, UnitOfMeasure } from '@decipad/language-interfaces';
 import { N, ONE } from '@decipad/number';
-import { Unit, UnitOfMeasure } from '@decipad/remote-computer';
 
 export const sameUnits = (
-  unit: Unit.Unit[] | null | undefined,
+  unit: Unit[] | null | undefined,
   um: UnitOfMeasure
 ): boolean => {
   if (!unit || unit.length !== 1) {

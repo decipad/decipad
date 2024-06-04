@@ -3,7 +3,7 @@ import { FC, useState } from 'react';
 import { CellValueType, SimpleTableCellType } from '@decipad/editor-types';
 import { ONE } from '@decipad/number';
 import { currencyUnits } from '@decipad/remote-computer';
-import { Unit, commonCurrencies } from '@decipad/language-units';
+import { commonCurrencies } from '@decipad/language-units';
 
 import {
   getBooleanType,
@@ -23,6 +23,7 @@ import {
 
 import * as S from './styles';
 import { Prettify } from '@decipad/utils';
+import { Unit } from '@decipad/language-interfaces';
 
 type VariableTypeMenuItemsProps = Readonly<{
   type: CellValueType;
@@ -89,7 +90,7 @@ const ControlledVariableTypeMenu: FC<ControlledVariableTypeMenuItemsProps> = ({
                   known: true,
                   unit: unit.name,
                   baseSuperQuantity: unit.superBaseQuantity,
-                  baseQuantity: unit.name as Unit.Unit['baseQuantity'],
+                  baseQuantity: unit.name as Unit['baseQuantity'],
                 },
               ])
             )
