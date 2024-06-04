@@ -1,4 +1,7 @@
-import type { DataViewElement } from '@decipad/editor-types';
+import type {
+  DataViewElement,
+  DataViewHeaderRowElement,
+} from '@decipad/editor-types';
 import {
   ELEMENT_DATA_VIEW,
   ELEMENT_DATA_VIEW_TR,
@@ -43,8 +46,8 @@ const getInitialDataViewElement = async (
       {
         id: nanoid(),
         type: ELEMENT_DATA_VIEW_TR,
-        children: [],
-      },
+        children: [{ text: '' }],
+      } as unknown as DataViewHeaderRowElement,
     ],
   };
 };
