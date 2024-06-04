@@ -34,29 +34,33 @@ const blockGap = 24;
 const columnGap = 52;
 const verticalDropLineThreshold = 30;
 
-type BaseDropLine = {
+type DropLine = {
   type: 'horizontal' | 'vertical';
+
+  // The ID of the node the drop line is anchored to
   id: string;
+
+  // The path of the node the drop line is anchored to
   path: Path;
+
+  // Which side of the node the drop line occupies
   direction: 'before' | 'after';
+
+  // The position of the drop line on the axis perpendicular to it
   mainAxis: number;
-  crossAxis: null | {
+
+  // The start and end positions on the parallel axis
+  crossAxis: {
     start: number;
     end: number;
   };
-};
 
-type HorizontalDropLine = BaseDropLine & {
-  type: 'horizontal';
-  crossAxis: null;
+  /**
+   * If true, the drop line can only be activated when the mouse is within the
+   * range specified by crossAxis
+   */
+  confineToCrossAxis: boolean;
 };
-
-type VerticalDropLine = BaseDropLine & {
-  type: 'vertical';
-  crossAxis: object;
-};
-
-type DropLine = HorizontalDropLine | VerticalDropLine;
 
 const getNodeDropLinePositions = (
   editor: MyEditor,
@@ -125,14 +129,15 @@ const getDropLines = (
 ): DropLine[] => {
   const editorChildren = Array.from(getNodeChildren(editor, []));
 
-  const horizontalDropLines: HorizontalDropLine[] = editorChildren.flatMap(
+  const horizontalDropLines: DropLine[] = editorChildren.flatMap(
     ([node, path]) => {
       if (excludeIds.includes(node.id)) return [];
 
       const positions = getNodeDropLinePositions(editor, node, path);
       if (!positions) return [];
 
-      const { top, bottom } = positions;
+      const { top, bottom, left, right } = positions;
+      const crossAxis = { start: left, end: right };
 
       const topDropLine: DropLine = {
         type: 'horizontal',
@@ -140,7 +145,8 @@ const getDropLines = (
         path,
         direction: 'before',
         mainAxis: top,
-        crossAxis: null,
+        crossAxis,
+        confineToCrossAxis: false,
       };
 
       const bottomDropLine: DropLine = {
@@ -149,7 +155,8 @@ const getDropLines = (
         path,
         direction: 'after',
         mainAxis: bottom,
-        crossAxis: null,
+        crossAxis,
+        confineToCrossAxis: false,
       };
 
       return [topDropLine, bottomDropLine];
@@ -157,8 +164,8 @@ const getDropLines = (
   );
 
   type PartialVerticalDropLine = Pick<
-    VerticalDropLine,
-    'type' | 'id' | 'path' | 'direction'
+    DropLine,
+    'type' | 'id' | 'path' | 'direction' | 'confineToCrossAxis'
   >;
 
   const partialVerticalDropLines: PartialVerticalDropLine[] = allowColumns
@@ -178,6 +185,7 @@ const getDropLines = (
               id: childNode.id,
               path: childPath,
               direction,
+              confineToCrossAxis: true,
             }))
           );
         }
@@ -192,6 +200,7 @@ const getDropLines = (
             id: node.id,
             path,
             direction,
+            confineToCrossAxis: true,
           }));
         }
 
@@ -199,8 +208,8 @@ const getDropLines = (
       })
     : [];
 
-  const verticalDropLines: VerticalDropLine[] =
-    partialVerticalDropLines.flatMap((partialDropLine) => {
+  const verticalDropLines: DropLine[] = partialVerticalDropLines.flatMap(
+    (partialDropLine) => {
       const { path, direction } = partialDropLine;
 
       const node = getNode(editor, path);
@@ -216,7 +225,8 @@ const getDropLines = (
           crossAxis: { start: top, end: bottom },
         },
       ];
-    });
+    }
+  );
 
   return [...horizontalDropLines, ...verticalDropLines];
 };
@@ -229,6 +239,7 @@ const getNearestDropLineDiamond = (
     type,
     mainAxis,
     crossAxis,
+    confineToCrossAxis,
   }: DropLine): number | null => {
     const [referenceMainAxis, referenceCrossAxis] =
       type === 'vertical'
@@ -236,7 +247,7 @@ const getNearestDropLineDiamond = (
         : [referencePosition.y, referencePosition.x];
 
     const inBounds =
-      !crossAxis ||
+      !confineToCrossAxis ||
       (referenceCrossAxis > crossAxis.start &&
         referenceCrossAxis < crossAxis.end);
 
@@ -270,6 +281,7 @@ const getNearestDropLineRectangle = (
     type,
     mainAxis,
     crossAxis,
+    confineToCrossAxis,
   }: DropLine): number | null => {
     const [referenceMainAxis, referenceCrossAxis] =
       type === 'vertical'
@@ -277,7 +289,7 @@ const getNearestDropLineRectangle = (
         : [referencePosition.y, referencePosition.x];
 
     const inBounds =
-      !crossAxis ||
+      !confineToCrossAxis ||
       (referenceCrossAxis > crossAxis.start &&
         referenceCrossAxis < crossAxis.end);
 
@@ -316,49 +328,6 @@ const getNearestDropLineRectangle = (
     }, null as [DropLine, number] | null);
 
   return nearestHorizontalDropLine && nearestHorizontalDropLine[0];
-};
-
-const DebugHorizontalDropLine = ({
-  mainAxis,
-  opacity,
-}: HorizontalDropLine & { opacity?: number }) => {
-  return (
-    <div
-      style={{
-        position: 'fixed',
-        top: mainAxis,
-        left: 0,
-        width: window.innerWidth,
-        height: 2,
-        backgroundColor: 'red',
-        pointerEvents: 'none',
-        zIndex: 1000,
-        opacity,
-      }}
-    />
-  );
-};
-
-const DebugVerticalDropLine = ({
-  mainAxis,
-  crossAxis,
-  opacity,
-}: VerticalDropLine & { opacity?: number }) => {
-  return (
-    <div
-      style={{
-        position: 'fixed',
-        top: crossAxis.start,
-        left: mainAxis,
-        width: 2,
-        height: crossAxis.end - crossAxis.start,
-        backgroundColor: 'red',
-        pointerEvents: 'none',
-        zIndex: 1000,
-        opacity,
-      }}
-    />
-  );
 };
 
 type DragDropManager = ReturnType<typeof useDragDropManager>;
@@ -464,17 +433,48 @@ const DropLineOverlay = forwardRef<DropLineOverlayRef>((_props, ref) => {
   }));
 
   const dropLine = getDropLineForMonitor(editor, monitor);
+  if (!dropLine) return null;
+
+  const { type, mainAxis, crossAxis } = dropLine;
+
+  const {
+    mainAxisProp,
+    crossAxisStartProp,
+    crossAxisLengthProp,
+    thicknessProp,
+  } = (
+    {
+      horizontal: {
+        mainAxisProp: 'top',
+        crossAxisStartProp: 'left',
+        crossAxisLengthProp: 'width',
+        thicknessProp: 'height',
+      },
+      vertical: {
+        mainAxisProp: 'left',
+        crossAxisStartProp: 'top',
+        crossAxisLengthProp: 'height',
+        thicknessProp: 'width',
+      },
+    } as const
+  )[type];
 
   return (
-    <>
-      {dropLine && dropLine.type === 'horizontal' && (
-        <DebugHorizontalDropLine {...dropLine} />
-      )}
-
-      {dropLine && dropLine.type === 'vertical' && (
-        <DebugVerticalDropLine {...dropLine} />
-      )}
-    </>
+    <div
+      style={{
+        position: 'fixed',
+        [mainAxisProp]: mainAxis,
+        [crossAxisStartProp]: crossAxis.start,
+        [crossAxisLengthProp]: crossAxis.end - crossAxis.start,
+        [thicknessProp]: 2,
+        backgroundColor: '#83A3F9',
+        border: '1px solid #D7E0FD',
+        boxSizing: 'content-box',
+        borderRadius: 2,
+        pointerEvents: 'none',
+        zIndex: 1000,
+      }}
+    />
   );
 });
 
