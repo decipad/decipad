@@ -156,10 +156,11 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
             workspaceId={workspaceId}
           />
         }
-        onRun={onRun}
-        tabStage={stage}
-        connectionTabLabel={getConnectionDisplayLabel(connectionType)}
-        onTabClick={(s) => setter({ stage: s })}
+        tabs={{
+          tabStage: stage,
+          connectionTabLabel: getConnectionDisplayLabel(connectionType),
+          onTabClick: (s) => setter({ stage: s }),
+        }}
         onBack={back}
         onContinue={next}
         onClose={() => setSidebar('closed')}
@@ -284,7 +285,6 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
     onRun();
   }, [onRun, runner, block.integrationType]);
 
-  // Might be worth seperating this UI component further to allow for stuff like this.
   return (
     <WrapperIntegrationModalDialog
       title="Edit your integration"
@@ -295,11 +295,6 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
           workspaceId={workspaceId}
         />
       }
-      onRun={onRun}
-      tabStage="map"
-      hideTabs
-      connectionTabLabel={getConnectionDisplayLabel(undefined)}
-      onTabClick={() => {}}
       onBack={() => setSidebar('closed')}
       onContinue={onEditBlock}
       onClose={() => setSidebar('closed')}
