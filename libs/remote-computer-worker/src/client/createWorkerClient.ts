@@ -6,7 +6,7 @@ import type {
 } from '../types';
 import type { ClientWorkerContext } from './types';
 import { SharedRPC } from '../utils/SharedRPC';
-import { defaultDecodeNotification } from './defaultDecodeNotification';
+import { decodeNotification as defaultDecodeNotification } from './decodeNotification';
 
 export type SubscriptionId = string;
 
@@ -69,10 +69,11 @@ export const createWorkerClient = <
   TSerNotificationParams = TSerializedNotificationParams<object>
 >(
   worker: Worker,
-  transformNotification: TransformNotification<
+  decodeNotification: TransformNotification<
     TSubscriptionParams,
     TSerNotificationParams,
     TNotificationParams
+    // TODO: fix this:
   > = defaultDecodeNotification as unknown as TransformNotification<
     TSubscriptionParams,
     TSerNotificationParams,
@@ -129,7 +130,7 @@ export const createWorkerClient = <
         subscriber.listener(
           (error != null && new Error(error)) || undefined,
           subscriber.subscriptionParams,
-          await transformNotification(
+          await decodeNotification(
             ctx,
             subscriber.subscriptionParams,
             restParams as TSerNotificationParams

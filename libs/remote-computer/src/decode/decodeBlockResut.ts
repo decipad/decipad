@@ -2,20 +2,32 @@
 
 import type { SerializedBlockResult } from '../types';
 import type { BlockResult } from '@decipad/computer-interfaces';
+import { decodeType } from '@decipad/remote-computer-codec';
 // eslint-disable-next-line no-restricted-imports
-import { decodeResult, decoders } from '@decipad/remote-computer-codec';
+import type { ClientWorkerContext } from '@decipad/remote-computer-worker/client';
+import { decodeRemoteValue } from '@decipad/remote-computer-worker/client';
 
 export const decodeBlockResult = async (
-  result: SerializedBlockResult
+  context: ClientWorkerContext,
+  blockResult: SerializedBlockResult
 ): Promise<BlockResult> => {
-  if (result.type === 'computer-result') {
-    const buffer = result.result;
-    const [resultValue] = await decodeResult(new DataView(buffer), 0, decoders);
+  if (blockResult.type === 'computer-result') {
+    const { type, value } = blockResult.result;
+    const [decodedType] = decodeType(new DataView(type), 0);
+    const [resultValue] = await decodeRemoteValue(
+      context,
+      new DataView(value),
+      0,
+      decodedType
+    );
 
     return {
-      ...result,
-      result: resultValue,
+      ...blockResult,
+      result: {
+        type: decodedType,
+        value: resultValue,
+      },
     };
   }
-  return result;
+  return blockResult;
 };

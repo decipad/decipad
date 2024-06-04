@@ -7,7 +7,7 @@ import {
 import type { ClientWorkerContext } from './types';
 import { streamingValue } from './streamingValue';
 
-export const decodeRemoteRemoteValue = async (
+export const decodeRemoteValue = async (
   ctx: ClientWorkerContext,
   buffer: DataView,
   _offset: number,

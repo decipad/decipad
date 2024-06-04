@@ -6,7 +6,10 @@ import type {
   NotebookResults,
   Program,
 } from '@decipad/computer-interfaces';
-import type { RemoteValueStore } from '@decipad/remote-computer-worker/client';
+import type {
+  RemoteValueStore,
+  ClientWorkerContext,
+} from '@decipad/remote-computer-worker/client';
 import type { PromiseOrType } from '@decipad/utils';
 import type { SubscriptionLike } from 'rxjs';
 
@@ -73,7 +76,10 @@ export type SerializedComputeDeltaRequest = Omit<
 };
 
 export type SerializedIdentifiedResult = Omit<IdentifiedResult, 'result'> & {
-  result: ArrayBuffer;
+  result: {
+    type: ArrayBuffer;
+    value: ArrayBuffer;
+  };
 };
 
 export type SerializedBlockResult =
@@ -101,6 +107,15 @@ export type SubjectEncoder<key extends ListenerMethodName> = (
 
 export type SubjectEncoders = {
   [key in ListenerMethodName]: SubjectEncoder<key>;
+};
+
+export type SubjectDecoder<key extends ListenerMethodName> = (
+  ctx: ClientWorkerContext,
+  value: SerializedSubject<key>
+) => PromiseOrType<TMethodSubject<key>>;
+
+export type SubjectDecoders = {
+  [key in ListenerMethodName]: SubjectDecoder<key>;
 };
 
 export interface GetRemoteComputerOptions {

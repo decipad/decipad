@@ -3,9 +3,9 @@ import type {
   TSerializedNotificationParams,
 } from '../types';
 import type { ClientWorkerContext } from './types';
-import { decodeRemoteRemoteValue } from './decodeRemoteValue';
+import { decodeRemoteValue } from './decodeRemoteValue';
 
-export const defaultDecodeNotification = async <TMeta extends object = object>(
+export const decodeNotification = async <TMeta extends object = object>(
   ctx: ClientWorkerContext,
   _subscriptionParams: object,
   _notification: object
@@ -19,7 +19,7 @@ export const defaultDecodeNotification = async <TMeta extends object = object>(
         : {
             type: notification.result.type,
             value: (
-              await decodeRemoteRemoteValue(
+              await decodeRemoteValue(
                 ctx,
                 new DataView(notification.result.value),
                 0,

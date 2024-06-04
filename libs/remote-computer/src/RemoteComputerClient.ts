@@ -12,10 +12,10 @@ import type {
   TMethodSubject,
   TSubscriptionParams,
   GetRemoteComputerOptions,
+  SerializedSubject,
 } from './types';
 import { encodeComputeDeltaRequest } from './encode/encodeComputeDeltaRequest';
-import { identity } from '@decipad/utils';
-import { decodeNotebookResults } from './decode/decodeNotebookResults';
+import { decodeNotification } from './decode/decodeNotification';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
@@ -30,8 +30,8 @@ export const createRemoteComputerClientFromWorker = (
   const worker = createWorkerClient<
     TSubscriptionParams<ListenerMethodName>,
     TMethodSubject<ListenerMethodName>,
-    TMethodSubject<ListenerMethodName>
-  >(workerWorker, (_, __, notification) => notification);
+    SerializedSubject<ListenerMethodName>
+  >(workerWorker, decodeNotification);
 
   const subscribeToRemote = async <
     TMethodName extends ListenerMethodName,
@@ -86,16 +86,14 @@ export const createRemoteComputerClientFromWorker = (
       'blocksInUse$',
       subscriptionCentral,
       [],
-      (args) => args.join(','),
-      identity
+      (args) => args.join(',')
     );
 
     results$ = remoteListenerHelper(
       'results$',
       subscriptionCentral,
       { blockResults: {}, indexLabels: new Map() },
-      NO_ARGS_KEY_GEN,
-      decodeNotebookResults
+      NO_ARGS_KEY_GEN
     );
     // blocksInUse$()
     // | 'explainDimensions$'
