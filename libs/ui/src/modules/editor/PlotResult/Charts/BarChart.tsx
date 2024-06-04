@@ -120,7 +120,14 @@ export const BarChart = ({
         data={table}
         margin={defaultChartMargins}
         layout={orientation}
-        stackOffset={barVariant === 'stacked100' ? 'expand' : 'none'}
+        barGap={2}
+        stackOffset={
+          barVariant === 'stacked100'
+            ? 'expand'
+            : barVariant === 'stacked'
+            ? 'sign'
+            : 'none'
+        }
       >
         {grid && renderGrid('bar-chart-1')}
         <Tooltip

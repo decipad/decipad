@@ -64,6 +64,7 @@ export const PlotResult = ({
             groupByX={groupByX}
             lineVariant={lineVariant}
             showDataLabel={showDataLabel}
+            stackOffset="none"
           />
         );
       } else if (lineVariant === 'area100') {
