@@ -34,7 +34,14 @@ export function runnerFactory(
 
       return runner;
     case 'mysql':
-      return new URLRunner(options.integration.url, options.types, 'mysql');
+      const sqlRunner = new URLRunner(
+        options.integration.url,
+        options.types,
+        'mysql'
+      );
+      sqlRunner.setQuery(options.integration.query);
+
+      return sqlRunner;
     case 'codeconnection':
       return new CodeRunner(
         options.notebookId,
