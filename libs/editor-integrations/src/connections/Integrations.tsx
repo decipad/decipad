@@ -31,7 +31,7 @@ import { notebooks, useRouteParams } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Close } from 'libs/ui/src/icons';
-import { RemoteComputer, Result } from '@decipad/remote-computer';
+import { Result } from '@decipad/remote-computer';
 import {
   useEditorController,
   useGlobalFindNode,
@@ -41,6 +41,7 @@ import { ResultPreview } from './ResultPreview';
 import { getNodeString } from '@udecode/plate-common';
 import { assertInstanceOf } from '../utils';
 import { omit } from 'lodash';
+import { Computer } from '@decipad/computer-interfaces';
 
 interface IntegrationProps {
   readonly workspaceId: string;
@@ -49,7 +50,7 @@ interface IntegrationProps {
 
 const useRunner = (
   notebookId: string,
-  computer: RemoteComputer,
+  computer: Computer,
   connectionType: ImportElementSource
 ): GenericContainerRunner => {
   const runner = useMemo(() => {

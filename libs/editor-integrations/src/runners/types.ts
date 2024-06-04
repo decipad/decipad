@@ -11,11 +11,9 @@ import { SafeJs } from '@decipad/safejs';
 import { BackendUrl } from '@decipad/utils';
 import { LiveConnectionWorker } from 'libs/live-connect/src/types';
 import { assertInstanceOf } from '../utils';
-import {
-  RemoteComputer,
-  safeNumberForPrecision,
-} from '@decipad/remote-computer';
+import { safeNumberForPrecision } from '@decipad/remote-computer';
 import DeciNumber from '@decipad/number';
+import { Computer } from '@decipad/computer-interfaces';
 
 type TypeArray = Array<SimpleTableCellType | undefined>;
 
@@ -231,13 +229,13 @@ export class CodeRunner
   implements GenericRunner
 {
   private worker: SafeJs;
-  private computer: RemoteComputer;
+  private computer: Computer;
 
   public code: string;
 
   constructor(
     notebookId: string,
-    computer: RemoteComputer,
+    computer: Computer,
     code?: string,
     types?: TypeArray
   ) {
@@ -297,7 +295,11 @@ export class CodeRunner
         return undefined;
       }
 
-      const result = await importFromJSONAndCoercions(value, this.getTypes());
+      const result = await importFromJSONAndCoercions(
+        this.computer,
+        value,
+        this.getTypes()
+      );
       this.setLatestResult(result);
 
       return result;

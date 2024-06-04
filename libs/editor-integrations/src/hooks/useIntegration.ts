@@ -6,13 +6,13 @@ import { getNodeString } from '@udecode/plate-common';
 import { useComputer } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { Result } from '@decipad/language-interfaces';
-import { RemoteComputer } from '@decipad/remote-computer';
+import { Computer } from '@decipad/computer-interfaces';
 
 function getRunner(options: {
   integration: IntegrationTypes.IntegrationBlock['integrationType'];
   types: IntegrationTypes.IntegrationBlock['typeMappings'];
   notebookId: string;
-  computer: RemoteComputer;
+  computer: Computer;
 }): GenericContainerRunner {
   switch (options.integration.type) {
     case 'csv':
