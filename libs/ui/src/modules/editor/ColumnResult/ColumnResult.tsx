@@ -11,7 +11,6 @@ export const ColumnResult: FC<
   CodeResultProps<'materialized-column'> | CodeResultProps<'column'>
 > = ({ element, ...result }) => {
   const computer = useComputer();
-
   const labels = useObservable(() =>
     (element ? computer.explainDimensions$.observe(element.id) : EMPTY).pipe(
       concatMap((p) => p),

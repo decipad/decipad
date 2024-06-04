@@ -18,12 +18,31 @@ function withResultContextWrapper(
 
 // eslint-disable-next-line jest/no-disabled-tests
 it('renders a single column table', async () => {
+  const result = await runCode('[1, 2, 3]', {
+    doNotMaterialiseResults: true,
+    blockId: 'block-id',
+  });
+  const allResults: NotebookResults = {
+    blockResults: {
+      'block-id': {
+        type: 'computer-result',
+        id: 'block-id',
+        result,
+        epoch: 1n,
+      },
+    },
+    indexLabels: new Map(),
+  };
   const { getAllByRole } = render(
     <ColumnResult
-      {...((await runCode('[1, 2, 3]', {
-        doNotMaterialiseResults: true,
-      })) as any)}
-    />
+      element={{
+        id: 'block-id',
+      }}
+      {...(result as any)}
+    />,
+    {
+      wrapper: withResultContextWrapper(allResults),
+    }
   );
 
   // time to stream columns
@@ -39,8 +58,29 @@ it('renders a single column table', async () => {
 
 // eslint-disable-next-line jest/no-disabled-tests
 it('renders padding on cells contents', async () => {
+  const result = await runCode('[1, 2, 3]', {
+    doNotMaterialiseResults: true,
+    blockId: 'block-id',
+  });
+  const allResults: NotebookResults = {
+    blockResults: {
+      'block-id': {
+        type: 'computer-result',
+        id: 'block-id',
+        result,
+        epoch: 1n,
+      },
+    },
+    indexLabels: new Map(),
+  };
   const { getByText } = render(
-    <ColumnResult {...((await runCode('[10, 20, 30]')) as any)} />
+    <ColumnResult
+      {...((await runCode('[10, 20, 30]')) as any)}
+      element={{ id: 'block-id' }}
+    />,
+    {
+      wrapper: withResultContextWrapper(allResults),
+    }
   );
 
   // time to stream columns
@@ -69,12 +109,25 @@ describe('dimensions', () => {
 
   // eslint-disable-next-line jest/no-disabled-tests
   it('renders a bidimensional column', async () => {
+    const result = await runCode(code, { doNotMaterialiseResults: true });
+    const allResults: NotebookResults = {
+      blockResults: {
+        'block-id': {
+          type: 'computer-result',
+          id: 'block-id',
+          result,
+          epoch: 1n,
+        },
+      },
+      indexLabels,
+    };
     const { container } = render(
       <ColumnResult
-        {...((await runCode(code, { doNotMaterialiseResults: true })) as any)}
+        {...((await result) as any)}
+        element={{ id: 'block-id' }}
       />,
       {
-        wrapper: withResultContextWrapper({ indexLabels }),
+        wrapper: withResultContextWrapper(allResults),
       }
     );
 

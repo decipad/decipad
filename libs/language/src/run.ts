@@ -64,6 +64,7 @@ export const parseExpressionOrThrow = (
 };
 
 export interface RunAstOptions {
+  blockId?: string;
   externalData?: ExternalDataMap;
   ctx?: TScopedInferContext;
   realm?: TRealm;
@@ -124,7 +125,7 @@ export const runAST = async (
 };
 
 export const runCode = async (source: string, opts: RunAstOptions = {}) => {
-  const block = parseBlockOrThrow(source);
+  const block = parseBlockOrThrow(source, opts.blockId);
   prettyPrintAST(block);
   return runAST(block, opts);
 };
