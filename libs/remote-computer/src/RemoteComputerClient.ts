@@ -103,8 +103,15 @@ export const createRemoteComputerClientFromWorker = (
       [],
       ([filterForBlockId]) => filterForBlockId ?? ''
     );
+
+    getBlockIdResult$ = remoteListenerHelper(
+      'getBlockIdResult$',
+      subscriptionCentral,
+      undefined,
+      ([blockId]) => blockId ?? ''
+    );
+
     // | 'explainDimensions$'
-    // | 'getAllColumns$'
     // | 'getBlockIdAndColumnId$'
     // | 'getColumnNameDefinedInBlock$'
     // | 'getBlockIdResult$'

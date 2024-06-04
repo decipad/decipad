@@ -109,11 +109,18 @@ export type SerializedColumnDescArray = {
   columnDescs: SerializedColumnDesc[];
 };
 
+export type SerializedRootBlockResult = {
+  subscriptionId: string;
+  blockResult?: SerializedBlockResult;
+};
+
 export type SerializedSubject<TMethodName extends ListenerMethodName> =
   TMethodName extends 'results$'
     ? SerializedNotebookResults
     : TMethodName extends 'getAllColumns$'
     ? SerializedColumnDescArray
+    : TMethodName extends 'getBlockIdResult$'
+    ? SerializedRootBlockResult
     : TMethodSubject<TMethodName>;
 
 export type SubjectEncoder<key extends ListenerMethodName> = (
