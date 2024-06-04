@@ -1,5 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import {
+  AttachmentFragmentFragment,
   ExternalDataSourceFragmentFragment,
   ExternalProvider,
   useCreateExternalDataSourceMutation,
@@ -13,7 +14,7 @@ import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
 import { p13Bold } from 'libs/ui/src/primitives';
 import { nanoid } from 'nanoid';
-import { FC, ReactNode, Suspense, useContext, useEffect } from 'react';
+import { FC, ReactNode, Suspense, useContext, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { IntegrationActionItem, IntegrationItem } from './IntegrationStyles';
@@ -51,6 +52,40 @@ function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
     `${window.location.origin}/api/externaldatasources/${externalData.id}/auth`
   );
 }
+
+/**
+ * Returns all workspace datasets. These include.
+ * - Attachments to the workspace (CSV files).
+ * - CSVs imported through a link.
+ */
+const useWorkspaceDatasets = (
+  workspaceId: string
+): Array<AttachmentFragmentFragment | ExternalDataSourceFragmentFragment> => {
+  const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
+    variables: { workspaceId },
+  });
+
+  const [{ data: workspaceDataSourcesData }] =
+    useGetExternalDataSourcesWorkspaceQuery({
+      variables: { workspaceId },
+    });
+
+  return useMemo(() => {
+    const workspaceAttachments =
+      workspaceAttachmentsData?.getWorkspaceById?.attachments ?? [];
+
+    const workspaceDataSources =
+      workspaceDataSourcesData?.getExternalDataSourcesWorkspace ?? [];
+
+    return [
+      ...workspaceAttachments,
+      ...workspaceDataSources.filter((source) => source.provider === 'csv'),
+    ];
+  }, [
+    workspaceAttachmentsData?.getWorkspaceById?.attachments,
+    workspaceDataSourcesData?.getExternalDataSourcesWorkspace,
+  ]);
+};
 
 const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
   const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
