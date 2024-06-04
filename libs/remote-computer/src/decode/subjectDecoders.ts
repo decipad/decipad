@@ -11,6 +11,7 @@ const noopDecoder: SubjectDecoder<
   | 'getSymbolDefinedInBlock$'
   | 'getColumnNameDefinedInBlock$'
   | 'getSymbolOrTableDotColumn$'
+  | 'getBlockIdAndColumnId$'
 > = (_context, value) => value;
 
 export const subjectDecoders: Partial<SubjectDecoders> = {
@@ -25,4 +26,5 @@ export const subjectDecoders: Partial<SubjectDecoders> = {
   getSymbolDefinedInBlock$: noopDecoder,
   getColumnNameDefinedInBlock$: noopDecoder,
   getSymbolOrTableDotColumn$: noopDecoder,
+  getBlockIdAndColumnId$: noopDecoder,
 };
