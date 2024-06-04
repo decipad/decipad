@@ -1,6 +1,7 @@
 import type { SubjectDecoder, SubjectDecoders } from '../types';
 import { decodeNotebookResults } from './decodeNotebookResults';
-import { decodeColumnDescArray } from '../decode/decodeColumnDescArray';
+import { decodeColumnDescArray } from './decodeColumnDescArray';
+import { decodeRootBlockResult } from './decodeRootBlockResult';
 
 const noopDecoder: SubjectDecoder<'blocksInUse$' | 'explainDimensions$'> = (
   _context,
@@ -12,4 +13,5 @@ export const subjectDecoders: Partial<SubjectDecoders> = {
   blocksInUse$: noopDecoder,
   explainDimensions$: noopDecoder,
   getAllColumns$: decodeColumnDescArray,
+  getBlockIdResult$: decodeRootBlockResult,
 };
