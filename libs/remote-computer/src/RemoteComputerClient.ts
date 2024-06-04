@@ -158,10 +158,15 @@ export const createRemoteComputerClientFromWorker = (
       ([blockId]) => blockId ?? ''
     );
 
+    getSymbolOrTableDotColumn$ = remoteListenerHelper(
+      'getSymbolOrTableDotColumn$',
+      subscriptionCentral,
+      undefined,
+      ([blockId, columnId]) => `${blockId},${columnId}`
+    );
+
     // | 'explainDimensions$'
     // | 'getBlockIdAndColumnId$'
-    // | 'getColumnNameDefinedInBlock$'
-    // | 'getSymbolOrTableDotColumn$'
     // | 'getParseableTypeInBlock$'
     // | 'getSetOfNamesDefined$'
 

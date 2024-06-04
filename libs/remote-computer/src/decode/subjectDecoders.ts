@@ -10,6 +10,7 @@ const noopDecoder: SubjectDecoder<
   | 'getVarBlockId$'
   | 'getSymbolDefinedInBlock$'
   | 'getColumnNameDefinedInBlock$'
+  | 'getSymbolOrTableDotColumn$'
 > = (_context, value) => value;
 
 export const subjectDecoders: Partial<SubjectDecoders> = {
@@ -23,4 +24,5 @@ export const subjectDecoders: Partial<SubjectDecoders> = {
   getNamesDefined$: decodeAutoCompleteNames,
   getSymbolDefinedInBlock$: noopDecoder,
   getColumnNameDefinedInBlock$: noopDecoder,
+  getSymbolOrTableDotColumn$: noopDecoder,
 };

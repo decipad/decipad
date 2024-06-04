@@ -16,4 +16,5 @@ export const subjectEncoders: Partial<SubjectEncoders> = {
   getNamesDefined$: encodeAutoCompleteNames,
   getSymbolDefinedInBlock$: identity,
   getColumnNameDefinedInBlock$: identity,
+  getSymbolOrTableDotColumn$: identity,
 };
