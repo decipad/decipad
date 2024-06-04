@@ -36,7 +36,7 @@ const subscribe: CreateWorkerWorkerOptions<
     ...(params as Array<any>)
   ) as Observable<TMethodSubject<ListenerMethodName>>;
   const subscription = observable.subscribe((value) => {
-    console.log('new value for subscription', { options, value });
+    // console.log('new value for subscription', { options, value });
     notify([methodName, value]);
   });
   return () => subscription.unsubscribe();
@@ -59,17 +59,18 @@ const rpc = createWorkerWorker({
   subscribe,
   serializeNotificationFromStore: (valueStore) => {
     return async (subscriptionId, [methodName, value]) => {
-      console.log('serializeNotificationFromStore', {
-        valueStore,
-        subscriptionId,
-        methodName,
-        value,
-      });
+      // console.log('serializeNotificationFromStore', {
+      //   valueStore,
+      //   subscriptionId,
+      //   methodName,
+      //   value,
+      // });
       const encode: SubjectEncoder<ListenerMethodName> = getDefined(
         subjectEncoders[methodName as ListenerMethodName],
         `no subject encoder for method ${methodName}`
       );
-      return encode(value, valueStore);
+      const encodedValue = await encode(value, valueStore, subscriptionId);
+      return encodedValue;
     };
   },
 });

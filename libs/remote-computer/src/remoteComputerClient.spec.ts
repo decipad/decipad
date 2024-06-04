@@ -136,7 +136,6 @@ describe('remote computer client', () => {
                 },
               },
               "indexLabels": Map {},
-              "result": undefined,
             }
           `);
           resolve();

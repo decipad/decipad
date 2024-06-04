@@ -90,6 +90,7 @@ export type SerializedNotebookResults = Omit<
   NotebookResults,
   'blockResults'
 > & {
+  subscriptionId: string;
   blockResults: {
     readonly [blockId: string]: SerializedBlockResult;
   };
@@ -102,7 +103,8 @@ export type SerializedSubject<TMethodName extends ListenerMethodName> =
 
 export type SubjectEncoder<key extends ListenerMethodName> = (
   value: TMethodSubject<key>,
-  store: RemoteValueStore
+  store: RemoteValueStore,
+  subjectId: string
 ) => PromiseOrType<SerializedSubject<key>>;
 
 export type SubjectEncoders = {

@@ -45,6 +45,7 @@ export const createRemoteComputerClientFromWorker = (
     const unsubscribe = await worker.subscribe(
       { type: subjectName, params: args },
       (err, _, result) => {
+        // console.log(`client: got result for ${subjectName}`, { err, result });
         if (err) {
           onError(err);
         }

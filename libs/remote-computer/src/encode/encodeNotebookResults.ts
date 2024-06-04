@@ -5,10 +5,12 @@ import { encodeBlockResult } from './encodeBlockResult';
 
 export const encodeNotebookResults: SubjectEncoder<'results$'> = async (
   results,
-  store
+  store,
+  subscriptionId
 ): Promise<SerializedNotebookResults> => {
   return {
     ...results,
+    subscriptionId,
     blockResults: Object.fromEntries(
       await Promise.all(
         Object.entries(results.blockResults).map(async ([key, value]) => {

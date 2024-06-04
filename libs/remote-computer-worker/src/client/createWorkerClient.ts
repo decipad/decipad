@@ -137,7 +137,8 @@ export const createWorkerClient = <
           )
         );
       } else {
-        // console.log('Worker client: no subscriber found', subscriptionId);
+        // eslint-disable-next-line no-console
+        console.warn('Worker client: no subscriber found', subscriptionId);
       }
     });
   });
