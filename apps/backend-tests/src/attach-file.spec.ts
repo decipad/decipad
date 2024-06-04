@@ -178,9 +178,6 @@ test('attach files', (ctx) => {
       })
     ).data.attachFileToPad;
 
-    console.log(attachment);
-    console.log(pad.id);
-
     expect(attachment).toMatchObject({
       fileName: 'filename',
       fileType: 'text/csv',
