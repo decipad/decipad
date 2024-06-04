@@ -256,10 +256,7 @@ const calculateTextWidth = ({
   fontSize,
 }: calculateTextWithProps): number => {
   const averageCharWidth = 0.6 * fontSize;
-
-  // Estimate text width based on number of characters
   const width = text.length * averageCharWidth;
-
   return width;
 };
 
@@ -301,6 +298,7 @@ export const calculateLabelPosition = ({
 
   const fontSize = 12;
   const padding = 8;
+  const minimumBarPadding = 4;
   const hPadding = padding;
   const vPadding = padding / 2;
 
@@ -314,16 +312,12 @@ export const calculateLabelPosition = ({
   const isGrouped = barVariant === 'grouped';
   const isVertical = orientation === 'vertical';
   const isHorizontal = !isVertical;
-
-  const minimumBarPadding = 4;
-
   const rotate = isHorizontal && maxValueRotatedWidth > width;
+  const canRender = rotate ? rectHeight < width : rectWidth < width;
 
-  const canRender = rectHeight < width;
+  const fitInside = rectWidth + minimumBarPadding < height; //
 
-  const fitInside = rectWidth + minimumBarPadding < height;
-
-  if ((!isGrouped || isVertical) && rectHeight > height) return null;
+  if ((!isGrouped || isVertical) && rectHeight > height) return null; //
 
   if (!canRender) return null;
 
@@ -339,12 +333,14 @@ export const calculateLabelPosition = ({
   const barCenterY = y + height / 2;
 
   const rectX1 = isVertical
-    ? width - rectWidth - padding
+    ? width + x - rectWidth - minimumBarPadding
     : barCenterX - rectWidth / 2;
   const rectY1 = (isVertical ? barCenterY : adjustedY) - rectHeight / 2;
 
   const textY = (isVertical ? barCenterY : adjustedY) + vPadding;
-  const textX = isVertical ? width - rectWidth / 2 - hPadding : barCenterX;
+  const textX = isVertical
+    ? width + x - rectWidth / 2 - minimumBarPadding
+    : barCenterX;
 
   const centerX = rectX1 + rectWidth / 2;
   const centerY = rectY1 + rectHeight / 2;
@@ -362,20 +358,6 @@ export const calculateLabelPosition = ({
     fontSize,
     prettyValue,
   };
-
-  console.log({
-    input: {
-      x,
-      y,
-      value,
-      height,
-      width,
-      orientation,
-      barVariant,
-      referenceValue,
-    },
-    output,
-  });
 
   return output;
 };

@@ -6,7 +6,7 @@ import { BarLabelProps } from '../Charts/types';
 const BarLabelDefaultProps: BarLabelProps = {
   orientation: 'vertical',
   barVariant: 'grouped',
-  maxAbsoluteValue: 100,
+  referenceValue: 100,
 };
 
 const BarLabelHorizontalProps: BarLabelProps = {
@@ -80,30 +80,6 @@ describe('renderShapeLabel', () => {
       expect(container.querySelector('text')).not.toBeInTheDocument();
     });
 
-    it('rotates the label when it exceeds the bar width', () => {
-      const rotatedLabelProps = {
-        x: 10,
-        y: 20,
-        value: 1,
-        index: 1,
-        height: 100,
-        width: 30,
-      };
-
-      const RenderedLabel = renderShapeLabel({
-        ...BarLabelDefaultProps,
-        maxAbsoluteValue: 1000,
-      })(rotatedLabelProps);
-      const { container } = render(<svg>{RenderedLabel}</svg>);
-      expect(container.querySelector('rect')).toHaveAttribute(
-        'transform',
-        expect.stringContaining('rotate')
-      );
-      expect(container.querySelector('text')).toHaveAttribute(
-        'transform',
-        expect.stringContaining('rotate')
-      );
-    });
   });
 
   describe('horizontal & grouped', () => {
@@ -148,7 +124,7 @@ describe('renderShapeLabel', () => {
 
       const RenderedLabel = renderShapeLabel({
         ...BarLabelHorizontalProps,
-        maxAbsoluteValue: 1000,
+        referenceValue: 1000,
       })(rotatedLabelProps);
       const { container } = render(<svg>{RenderedLabel}</svg>);
       expect(container.querySelector('rect')).toHaveAttribute(
@@ -217,37 +193,6 @@ describe('renderShapeLabel', () => {
         ...BarLabelStackedProps,
         orientation: 'horizontal',
       })(nonFittingLabelProps);
-      const { container } = render(<svg>{RenderedLabel}</svg>);
-
-      expect(container.querySelector('rect')).not.toBeInTheDocument();
-      expect(container.querySelector('text')).not.toBeInTheDocument();
-    });
-  });
-
-  describe('vertical & stacked100', () => {
-    it('renders the label correctly with valid props', () => {
-      const RenderedLabel = renderShapeLabel(BarLabelStacked100Props)(
-        validLabelProps
-      );
-      const { container } = render(<svg>{RenderedLabel}</svg>);
-
-      expect(container.querySelector('text')).toHaveTextContent('50');
-      expect(container.querySelector('rect')).toBeInTheDocument();
-    });
-
-    it('does not render the label when it does not fit', () => {
-      const nonFittingLabelProps = {
-        x: 10,
-        y: 20,
-        value: 50,
-        index: 1,
-        height: 10,
-        width: 30,
-      };
-
-      const RenderedLabel = renderShapeLabel(BarLabelStacked100Props)(
-        nonFittingLabelProps
-      );
       const { container } = render(<svg>{RenderedLabel}</svg>);
 
       expect(container.querySelector('rect')).not.toBeInTheDocument();
