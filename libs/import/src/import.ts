@@ -1,9 +1,3 @@
-import type { RemoteComputer } from '@decipad/remote-computer';
-import type {
-  ColIndex,
-  ImportElementSource,
-  TableCellType,
-} from '@decipad/editor-types';
 import { importFromUnknown } from './importFromUnknown';
 import { decipad, gsheets, notion, mysql } from './providers';
 import type { ImportResult } from './types';

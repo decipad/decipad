@@ -1,6 +1,10 @@
 import type { Result } from '@decipad/remote-computer';
 import type { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
 import type { IntegrationStore } from '@decipad/react-contexts';
+import type { FC } from 'react';
+import { useCallback } from 'react';
+import { css } from '@emotion/react';
+import { useComputer } from '@decipad/react-contexts';
 import {
   CodeResult,
   ContentEditableInput,
@@ -10,12 +14,9 @@ import {
   getStringType,
   p12Medium,
 } from '@decipad/ui';
-import { css } from '@emotion/react';
 import { Settings } from 'libs/ui/src/icons';
 import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
 import { deciOverflowStyles } from 'libs/ui/src/styles/scrollbars';
-import type { FC } from 'react';
-import { useCallback } from 'react';
 
 interface ResultPreviewProps {
   result?: Result.Result;
@@ -38,12 +39,14 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   columnsToHide,
   setColumnsToHide,
 }) => {
+  const computer = useComputer();
+
   const onChangeColumnType = useCallback(
     (index: number, type: TableCellType | undefined) => {
       if (!type) return;
-      setTypeMapping(index, type as SimpleTableCellType);
+      setTypeMapping(computer, index, type as SimpleTableCellType);
     },
-    [setTypeMapping]
+    [computer, setTypeMapping]
   );
 
   // Changing the type when result is not a table
