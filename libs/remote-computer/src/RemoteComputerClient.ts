@@ -179,9 +179,15 @@ export const createRemoteComputerClientFromWorker = (
       NO_ARGS_KEY_GEN
     );
 
+    getParseableTypeInBlock$ = remoteListenerHelper(
+      'getParseableTypeInBlock$',
+      subscriptionCentral,
+      undefined,
+      ([blockId]) => blockId ?? ''
+    );
+
     // | 'explainDimensions$'
     // | 'getParseableTypeInBlock$'
-    // | 'getSetOfNamesDefined$'
 
     terminate() {
       workerWorker.terminate();
