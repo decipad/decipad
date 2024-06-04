@@ -15,7 +15,8 @@ export const useIntegrationScreenFactory = (
   runner: GenericContainerRunner,
   onRun: () => void,
   externalData: ExternalDataSourceFragmentFragment | undefined,
-  setExternalData: (_: ExternalDataSourceFragmentFragment | undefined) => void
+  setExternalData: (_: ExternalDataSourceFragmentFragment | undefined) => void,
+  loading: boolean
 ): ReactNode => {
   const { Set, ...store } = useConnectionStore();
 
@@ -40,6 +41,7 @@ export const useIntegrationScreenFactory = (
       case 'map':
         return (
           <ResultPreview
+            loading={loading}
             result={store.rawResult != null ? store.resultPreview : undefined}
             name={store.varName || ''}
             setName={(name) => Set({ varName: name })}
@@ -58,6 +60,7 @@ export const useIntegrationScreenFactory = (
   }, [
     Set,
     externalData,
+    loading,
     notebookId,
     onRun,
     runner,

@@ -116,6 +116,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
 
   const computer = useComputer();
   const runner = useRunner(notebookId, computer, connectionType!);
+  const [loading, setLoading] = useState(false);
 
   const onRun = useCallback(async () => {
     if (queries.hasReachedLimit) return;
@@ -124,7 +125,9 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
     onExecute([]);
 
     onExecute((v) => [...v, { status: 'run' }]);
+    setLoading(true);
     const res = await runner.import();
+    setLoading(false);
 
     if (res instanceof Error) {
       onExecute((v) => [...v, { status: 'error', err: res }]);
@@ -140,7 +143,8 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
     runner,
     onRun,
     externalData,
-    setExternalData
+    setExternalData,
+    loading
   );
 
   useCreateIntegration(editor, runner);
@@ -215,6 +219,7 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
   const controller = useEditorController();
   const { queries } = useResourceUsage();
 
+  const [loading, setLoading] = useState(true);
   const [result, setResult] = useState<Result.Result | undefined>(undefined);
 
   if (findNode == null || findNodeEntry == null || controller == null) {
@@ -264,6 +269,7 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
 
     queries.incrementUsageWithBackend(workspaceId);
     const res = await runner.import();
+    setLoading(false);
 
     if (res == null || res instanceof Error) {
       // TODO: error handling
@@ -302,6 +308,7 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
       <ResultPreview
         result={result}
         name={varName}
+        loading={loading}
         setName={() => {
           // not used.
         }}

@@ -8,6 +8,7 @@ import {
   CodeResult,
   ContentEditableInput,
   LiveCode,
+  LoadingIndicator,
   VariableTypeMenu,
   cssVar,
   getStringType,
@@ -19,6 +20,7 @@ import { deciOverflowStyles } from 'libs/ui/src/styles/scrollbars';
 
 interface ResultPreviewProps {
   result?: Result.Result;
+  loading: boolean;
   name: string;
   setName: (n: string) => void;
   setTypeMapping: (index: number, type: SimpleTableCellType) => void;
@@ -30,6 +32,7 @@ interface ResultPreviewProps {
 
 export const ResultPreview: FC<ResultPreviewProps> = ({
   result,
+  loading,
   name,
   setName,
   setTypeMapping,
@@ -127,6 +130,8 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
               />
             )}
           </>
+        ) : loading ? (
+          <LoadingIndicator />
         ) : (
           'No results to preview. Did you forget to run?'
         )}
