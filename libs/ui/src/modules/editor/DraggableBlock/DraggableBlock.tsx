@@ -9,6 +9,7 @@ import { NewElementLine } from '../NewElementLine/NewElementLine';
 import { Rotate } from '../../../icons';
 import {
   cssVar,
+  grey100,
   largestDesktop,
   mouseMovingOverTransitionDelay,
   Opacity,
@@ -195,7 +196,24 @@ export const DraggableBlock = ({
             marginLeft: `-${totalSpaceWithGap}px`,
             transition: `margin-left ${shortAnimationDuration} ease-out`,
           },
-          isBeingDragged ? { opacity: draggingOpacity } : {},
+          isBeingDragged
+            ? {
+                '& > *': {
+                  opacity: draggingOpacity,
+                },
+                position: 'relative',
+                '&::after': {
+                  content: '""',
+                  position: 'absolute',
+                  left: totalSpaceWithGap,
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  background: grey100.hex,
+                  borderRadius: '0.5rem',
+                },
+              }
+            : {},
         ]}
       >
         <div
