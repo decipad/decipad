@@ -1,6 +1,5 @@
 import type { Result } from '@decipad/remote-computer';
-import type { ImportResult } from './types';
-import type { ImportOptions } from './import';
+import type { ImportOptions, ImportResult } from './types';
 
 function getIndexes(arr: Array<string>, names: Set<string>): Array<number> {
   const indexes: Array<number> = [];

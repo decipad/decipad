@@ -101,13 +101,3 @@ export const importFromUnknown = async (
   }
   return importFromUnknownResponse(computer, source as Response, options);
 };
-
-export const importFromUnknown = async (
-  computer: RemoteComputer,
-  source: URL | Response,
-  options: ImportOptions = {}
-): Promise<ImportResult[]> => {
-  const imported = await importFromUnknownInternal(computer, source, options);
-
-  return filterImportResult(imported, options);
-};

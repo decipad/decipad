@@ -336,7 +336,9 @@ describe('ignore columns specified in options', () => {
     };
 
     await expect(
-      importFromUnknownJson(object, { columnsToIgnore: toIgnore })
+      importFromUnknownJson(getComputer(), object, {
+        columnsToIgnore: toIgnore,
+      })
     ).resolves.toMatchObject({
       type: {
         columnNames: ['col2'],

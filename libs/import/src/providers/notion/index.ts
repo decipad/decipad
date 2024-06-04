@@ -49,9 +49,13 @@ export const notion: Provider = {
 
     // lol, go from A to B to go to A again...
     // pls refactor this little thing
-    const deciResult = await importFromUnknownJson(importedNotion, {
-      columnTypeCoercions: columnTypeCoercionsToRec(mergedTypeMappings),
-    });
+    const deciResult = await importFromUnknownJson(
+      params.computer,
+      importedNotion,
+      {
+        columnTypeCoercions: columnTypeCoercionsToRec(mergedTypeMappings),
+      }
+    );
 
     return [
       {

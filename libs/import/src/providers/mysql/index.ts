@@ -1,6 +1,5 @@
-import type { ImportParams } from '../../import';
 import { importFromUnknownJson } from '../../importFromUnknownJson';
-import type { ImportResult } from '../../types';
+import type { ImportParams, ImportResult } from '../../types';
 import type { Provider } from '../types';
 
 type FetchQueryRes =
@@ -65,7 +64,11 @@ export const mysql: Provider = {
       );
     }
 
-    const imported = await importFromUnknownJson(fetchRes.data, {});
+    const imported = await importFromUnknownJson(
+      params.computer,
+      fetchRes.data,
+      {}
+    );
 
     const res: ImportResult = {
       meta: undefined,

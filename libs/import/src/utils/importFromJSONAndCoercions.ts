@@ -1,10 +1,10 @@
 import type { TableCellType } from '@decipad/editor-types';
-import type { ImportOptions } from '../import';
 import type { Computer } from '@decipad/computer-interfaces';
 import type { Result } from '@decipad/language-interfaces';
 import { columnTypeCoercionsToRec } from './columnTypeCoersionsToRec';
 import { tableFlip } from './tableFlip';
 import { importFromUnknownJson } from '../importFromUnknownJson';
+import { ImportOptions } from '../types';
 
 export const importFromJSONAndCoercions = async (
   computer: Computer,
@@ -28,6 +28,7 @@ export const importFromJSONAndCoercions = async (
     }
 
     return importFromUnknownJson(computer, parsedMsg, {
+      ...importOptions,
       columnTypeCoercions: columnTypeCoercionsToRec(columnTypeCoercions),
     });
   } catch (e) {

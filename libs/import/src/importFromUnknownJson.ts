@@ -376,17 +376,3 @@ export const importFromUnknownJson = async (
 
   return hydratedResult;
 };
-
-export const importFromUnknownJson = async (
-  json: unknown,
-  options: ImportOptions,
-  cohersion?: TableCellType
-): Promise<Result.Result> => {
-  const imported = await importFromUnknownJsonInternal(
-    json,
-    options,
-    cohersion
-  );
-
-  return filterTableResult(imported, options);
-};
