@@ -1128,9 +1128,11 @@ export class Notebook {
    * ```
    */
   async addCSV(
-    option:
-      | { method: 'upload'; file: string; firstRowHeader?: boolean }
-      | { method: 'link'; link: string; firstRowHeader?: boolean }
+    option: (
+      | { method: 'upload'; file: string }
+      | { method: 'link'; link: string }
+    ) &
+      Partial<{ firstRowHeader: boolean; varName: string }>
   ) {
     await this.openIntegrations();
     await this.page.getByTestId('select-integration:CSV').click();
@@ -1166,6 +1168,11 @@ export class Notebook {
       // importing
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await this.page.waitForTimeout(5_000);
+    }
+
+    if (option.varName != null) {
+      await this.page.getByTestId('result-preview-input').dblclick();
+      await this.page.keyboard.type(option.varName);
     }
 
     await this.page.getByText('Continue').click();

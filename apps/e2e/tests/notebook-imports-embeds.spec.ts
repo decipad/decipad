@@ -90,6 +90,7 @@ test('import CSVs via link @imports @csv', async ({ testUser }) => {
     await notebook.addCSV({
       method: 'upload',
       file: './__fixtures__/csv/accounts.csv',
+      varName: 'Variable',
     });
     await expect(async () => {
       await expect(
@@ -178,6 +179,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
       method: 'link',
       link: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRlmKKmOm0b22FcmTTiLy44qz8TPtSipfvnd1hBpucDISH4p02r3QuCKn3LIOe2UFxotVpYdbG8KBSf/pub?gid=0&single=true&output=csv',
       firstRowHeader: false,
+      varName: 'Variable',
     });
 
     await expect(
@@ -200,7 +202,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
     await notebook.selectTab('nother Tab');
 
     await expect(
-      page.getByText('19 rows, previewing rows 1 to 10')
+      page.getByText('20 rows, previewing rows 1 to 10')
     ).toBeVisible();
 
     await notebook.selectTab('New Tab');
