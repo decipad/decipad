@@ -37,6 +37,7 @@ function getDefaultBlock(
     latestResult: store.rawResult!,
     timeOfLastRun: store.timeOfLastRun,
     columnsToHide: store.columnsToHide,
+    isFirstRowHeader: runner.getIsFirstRowHeader(),
     integrationType: {} as any, // we can do this because we are about to override this.
   };
 }

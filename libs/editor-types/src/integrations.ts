@@ -53,6 +53,9 @@ export interface IntegrationBlock<
   // TODO: ADD MIGRATION TO EXISTING INTEGRATIONS, OTHERWISE KABOOM.
   columnsToHide: Array<string>;
 
+  // TODO: migration to make this present everytime.
+  isFirstRowHeader: boolean;
+
   latestResult: string;
   timeOfLastRun: string | undefined | null;
 

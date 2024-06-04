@@ -28,10 +28,12 @@ export abstract class GenericContainerRunner implements GenericRunner {
   private types: TypeArray;
   private rawResult: string;
   private latestResult: Result.Result | undefined;
+  private isFirstRowHeader: boolean;
 
   constructor(types?: TypeArray) {
     this.types = types ?? [];
     this.rawResult = '';
+    this.isFirstRowHeader = false;
   }
 
   public getRawResult(): string {
@@ -58,6 +60,14 @@ export abstract class GenericContainerRunner implements GenericRunner {
     typeCopy[index] = type;
 
     this.setTypes(typeCopy);
+  }
+
+  public getIsFirstRowHeader(): boolean {
+    return this.isFirstRowHeader;
+  }
+
+  public setIsFirstRowHeader(value: boolean): void {
+    this.isFirstRowHeader = value;
   }
 
   public getSubscribeTypes(): Record<number, TableCellType> {
@@ -196,8 +206,7 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
 
     const unsubPromise = worker.subscribe(
       {
-        useFirstRowAsHeader: this.source === 'csv' || this.source === 'gsheets',
-        // TODO: tidy
+        useFirstRowAsHeader: this.getIsFirstRowHeader(),
         query: this.query,
 
         url: this.url,

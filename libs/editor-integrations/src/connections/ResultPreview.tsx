@@ -28,6 +28,11 @@ interface ResultPreviewProps {
 
   columnsToHide: Array<string>;
   setColumnsToHide: (newColumnsToHide: Array<string>) => void;
+
+  isFirstRowHeader: boolean;
+
+  // if undefined, then we disable changing the input.
+  setFirstRowHeader?: (value: boolean) => void;
 }
 
 export const ResultPreview: FC<ResultPreviewProps> = ({
@@ -40,6 +45,9 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
 
   columnsToHide,
   setColumnsToHide,
+
+  isFirstRowHeader,
+  setFirstRowHeader,
 }) => {
   const onChangeColumnType = useCallback(
     (index: number, type: TableCellType | undefined) => {
@@ -68,6 +76,13 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
       css={resultPreviewWrapperStyles(!!isVariableResult)}
       data-testId="result-preview"
     >
+      <label>Use first row as header</label>
+      <input
+        type="checkbox"
+        checked={isFirstRowHeader}
+        disabled={setFirstRowHeader == null}
+        onChange={(e) => setFirstRowHeader?.(e.target.checked)}
+      />
       {shouldDisplayPreview && (
         <LiveCode
           type={result.type.kind}

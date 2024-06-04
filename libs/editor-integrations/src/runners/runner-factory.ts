@@ -10,14 +10,18 @@ type RunnerFactoryParams = {
   types: IntegrationTypes.IntegrationBlock['typeMappings'];
   notebookId: string;
   computer: Computer;
+  isFirstRowHeader: boolean;
 };
 
-export function runnerFactory(
-  options: RunnerFactoryParams
-): GenericContainerRunner {
+function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
   switch (options.integration.type) {
     case 'csv':
-      return new URLRunner(options.integration.csvUrl, options.types, 'csv');
+      const csvRunner = new URLRunner(
+        options.integration.csvUrl,
+        options.types,
+        'csv'
+      );
+      return csvRunner;
     case 'notion':
       return new URLRunner(options.integration.url, options.types, 'notion');
     case 'gsheets':
@@ -31,6 +35,7 @@ export function runnerFactory(
       // data?url=googlehseeturl
       runner.setUrl(url.searchParams.get('url')!);
       runner.setProxy(url.origin + url.pathname);
+      runner.setIsFirstRowHeader(true);
 
       return runner;
     case 'mysql':
@@ -54,9 +59,20 @@ export function runnerFactory(
   }
 }
 
+export function runnerFactory(
+  options: RunnerFactoryParams
+): GenericContainerRunner {
+  const runner = getRunner(options);
+
+  runner.setIsFirstRowHeader(options.isFirstRowHeader);
+
+  return runner;
+}
+
 export function useRunner(
   integration: IntegrationTypes.IntegrationBlock['integrationType'],
-  types: IntegrationTypes.IntegrationBlock['typeMappings']
+  types: IntegrationTypes.IntegrationBlock['typeMappings'],
+  isFirstRowHeader: boolean
 ): GenericContainerRunner {
   const computer = useComputer();
 
@@ -65,7 +81,14 @@ export function useRunner(
   } = useRouteParams(notebooks({}).notebook);
 
   return useMemo(
-    () => runnerFactory({ integration, types, notebookId, computer }),
-    [computer, integration, notebookId, types]
+    () =>
+      runnerFactory({
+        integration,
+        types,
+        notebookId,
+        computer,
+        isFirstRowHeader,
+      }),
+    [computer, integration, isFirstRowHeader, notebookId, types]
   );
 }

@@ -60,8 +60,12 @@ const useRunner = (
   const runner = useMemo(() => {
     switch (connectionType) {
       case 'csv':
-      case 'notion':
       case 'gsheets':
+        const r = new URLRunner(undefined, undefined, connectionType);
+        r.setIsFirstRowHeader(true);
+
+        return r;
+      case 'notion':
       case 'mysql':
         return new URLRunner(undefined, undefined, connectionType);
       case 'codeconnection':
@@ -240,7 +244,8 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
   const varName = getNodeString(block.children[0]);
   const runner = useIntegrationRunner(
     block.integrationType,
-    block.typeMappings
+    block.typeMappings,
+    block.isFirstRowHeader
   );
 
   // Refactor this to allow for testing.
@@ -322,6 +327,8 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
           // TODO: add hide columns
           // In another PR
         }}
+        isFirstRowHeader={block.isFirstRowHeader}
+        setFirstRowHeader={undefined}
       />
     </WrapperIntegrationModalDialog>
   );

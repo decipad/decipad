@@ -17,7 +17,11 @@ export const useIntegration = (
 ): UseIntegraionReturn => {
   const computer = useComputer();
 
-  const runner = useRunner(element.integrationType, element.typeMappings);
+  const runner = useRunner(
+    element.integrationType,
+    element.typeMappings,
+    element.isFirstRowHeader
+  );
 
   const runIntegration = useCallback(async () => {
     const varName = getNodeString(element.children[0]);

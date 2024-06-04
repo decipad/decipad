@@ -52,6 +52,11 @@ export const useIntegrationScreenFactory = (
             timeOfLastRun={store.timeOfLastRun}
             columnsToHide={store.columnsToHide}
             setColumnsToHide={(c) => Set({ columnsToHide: c })}
+            isFirstRowHeader={runner.getIsFirstRowHeader()}
+            setFirstRowHeader={(v) => {
+              runner.setIsFirstRowHeader(v);
+              onRun();
+            }}
           />
         );
       case 'pick-integration':
