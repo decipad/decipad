@@ -151,12 +151,18 @@ export const createRemoteComputerClientFromWorker = (
         ([blockId]) => blockId
       ) ?? '';
 
+    getColumnNameDefinedInBlock$ = remoteListenerHelper(
+      'getColumnNameDefinedInBlock$',
+      subscriptionCentral,
+      undefined,
+      ([blockId]) => blockId ?? ''
+    );
+
     // | 'explainDimensions$'
     // | 'getBlockIdAndColumnId$'
     // | 'getColumnNameDefinedInBlock$'
     // | 'getSymbolOrTableDotColumn$'
     // | 'getParseableTypeInBlock$'
-    // | 'getSymbolDefinedInBlock$'
     // | 'getSetOfNamesDefined$'
 
     terminate() {

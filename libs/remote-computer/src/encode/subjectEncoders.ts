@@ -15,4 +15,5 @@ export const subjectEncoders: Partial<SubjectEncoders> = {
   getVarBlockId$: identity,
   getNamesDefined$: encodeAutoCompleteNames,
   getSymbolDefinedInBlock$: identity,
+  getColumnNameDefinedInBlock$: identity,
 };
