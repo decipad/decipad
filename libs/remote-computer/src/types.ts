@@ -1,4 +1,5 @@
 import type {
+  ColumnDesc,
   ComputeDeltaRequest,
   Computer,
   IdentifiedError,
@@ -96,9 +97,16 @@ export type SerializedNotebookResults = Omit<
   };
 };
 
+export type SerializedColumnDesc = Omit<ColumnDesc, 'result' | 'blockType'> & {
+  result: ArrayBuffer;
+  blockType: ArrayBuffer;
+};
+
 export type SerializedSubject<TMethodName extends ListenerMethodName> =
   TMethodName extends 'results$'
     ? SerializedNotebookResults
+    : TMethodName extends 'getAllColumns$'
+    ? SerializedColumnDesc[]
     : TMethodSubject<TMethodName>;
 
 export type SubjectEncoder<key extends ListenerMethodName> = (
