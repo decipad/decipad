@@ -10,4 +10,5 @@ export const subjectEncoders: Partial<SubjectEncoders> = {
   explainDimensions$: identity,
   getAllColumns$: encodeColumnDescArray,
   getBlockIdResult$: encodeRootBlockResult,
+  getVarResult$: encodeRootBlockResult,
 };

@@ -2,7 +2,7 @@ import type { SerializedBlockResult, SubjectEncoder } from '../types';
 import { encodeBlockResult } from './encodeBlockResult';
 
 export const encodeRootBlockResult: SubjectEncoder<
-  'getBlockIdResult$'
+  'getBlockIdResult$' | 'getVarResult$'
 > = async (value, store, subscriptionId) => {
   let serializedBlockResult: SerializedBlockResult | undefined;
   if (value != null) {

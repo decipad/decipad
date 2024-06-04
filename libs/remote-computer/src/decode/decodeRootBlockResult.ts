@@ -2,7 +2,7 @@ import type { SubjectDecoder } from '../types';
 import { decodeBlockResult } from './decodeBlockResut';
 
 export const decodeRootBlockResult: SubjectDecoder<
-  'getBlockIdResult$'
+  'getBlockIdResult$' | 'getVarResult$'
 > = async (ctx, value) => {
   if (value.blockResult == null) {
     return undefined;

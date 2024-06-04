@@ -14,4 +14,5 @@ export const subjectDecoders: Partial<SubjectDecoders> = {
   explainDimensions$: noopDecoder,
   getAllColumns$: decodeColumnDescArray,
   getBlockIdResult$: decodeRootBlockResult,
+  getVarResult$: decodeRootBlockResult,
 };

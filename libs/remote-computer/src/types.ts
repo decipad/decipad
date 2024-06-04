@@ -119,7 +119,7 @@ export type SerializedSubject<TMethodName extends ListenerMethodName> =
     ? SerializedNotebookResults
     : TMethodName extends 'getAllColumns$'
     ? SerializedColumnDescArray
-    : TMethodName extends 'getBlockIdResult$'
+    : TMethodName extends 'getBlockIdResult$' | 'getVarResult$'
     ? SerializedRootBlockResult
     : TMethodSubject<TMethodName>;
 
