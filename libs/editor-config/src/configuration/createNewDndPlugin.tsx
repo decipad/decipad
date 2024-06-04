@@ -382,24 +382,50 @@ const onDropNode = (
 
   if (dropLine.type === 'vertical') {
     withoutNormalizing(editor, () => {
+      // The path of the node being dragged
       const dragPath = findNode(editor, {
         at: [],
         match: { id: item.id },
-      })?.[1];
+      })![1];
 
+      // The path to drop the node once the columns wrapper has been created
       let dropPath: Path = [];
 
-      const alreadyInColumn = hasLayoutAncestor(editor, dropLine.path);
+      const dropLineIsAlreadyInColumn = hasLayoutAncestor(
+        editor,
+        dropLine.path
+      );
 
-      if (alreadyInColumn) {
+      const draggedNodeIsInSameColumn =
+        dropLineIsAlreadyInColumn &&
+        (Path.equals(dragPath, dropLine.path) ||
+          Path.isSibling(dragPath, dropLine.path));
+
+      if (dropLineIsAlreadyInColumn) {
         if (dropLine.direction === 'before') {
           dropPath = dropLine.path;
         } else {
           dropPath = Path.next(dropLine.path);
         }
+
+        /**
+         * If the dragged node is being moved within the same column and is
+         * being moved forward, we need to decrement the path to account for
+         * it being removed.
+         */
+        if (draggedNodeIsInSameColumn && Path.isAfter(dropPath, dragPath)) {
+          dropPath = Path.previous(dropPath);
+        }
       } else {
-        dropPath = [...dropLine.path, dropLine.direction === 'before' ? 0 : 1];
+        // Dropping onto an ordinary node, so wrap it in a columns wrapper
         wrapIntoColumns(editor, dropLine.path);
+
+        /**
+         * dropLine.path is now the path of the columns wrapper. Since there is
+         * only one column currently, there are only two cases: before or after
+         * it.
+         */
+        dropPath = [...dropLine.path, dropLine.direction === 'before' ? 0 : 1];
       }
 
       moveNodes(editor, { at: dragPath, to: dropPath });
