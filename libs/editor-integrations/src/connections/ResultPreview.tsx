@@ -4,7 +4,6 @@ import type { IntegrationStore } from '@decipad/react-contexts';
 import type { FC } from 'react';
 import { useCallback } from 'react';
 import { css } from '@emotion/react';
-import { useComputer } from '@decipad/react-contexts';
 import {
   CodeResult,
   ContentEditableInput,
@@ -39,14 +38,12 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   columnsToHide,
   setColumnsToHide,
 }) => {
-  const computer = useComputer();
-
   const onChangeColumnType = useCallback(
     (index: number, type: TableCellType | undefined) => {
       if (!type) return;
-      setTypeMapping(computer, index, type as SimpleTableCellType);
+      setTypeMapping(index, type as SimpleTableCellType);
     },
-    [computer, setTypeMapping]
+    [setTypeMapping]
   );
 
   // Changing the type when result is not a table
