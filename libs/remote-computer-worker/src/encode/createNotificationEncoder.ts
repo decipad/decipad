@@ -3,12 +3,12 @@ import type {
   TBaseNotificationParams,
   TSerializedNotificationParams,
 } from '../types';
-import { createResultEncoder } from './createResultEncoder';
+import { createValueEncoder } from './createValueEncoder';
 
 export const createNotificationEncoder = (
   remoteValueStore: RemoteValueStore
 ) => {
-  const encodeResult = createResultEncoder(remoteValueStore);
+  const encodeResult = createValueEncoder(remoteValueStore);
   return async <TMeta extends object>(
     subscriptionId: string,
     notification: TBaseNotificationParams<TMeta>

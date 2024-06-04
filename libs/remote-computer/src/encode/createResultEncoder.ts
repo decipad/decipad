@@ -1,0 +1,19 @@
+import type { Result } from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
+import { Value } from '@decipad/language-types';
+import { encodeType } from '@decipad/remote-computer-codec';
+import type { RemoteValueStore } from '@decipad/remote-computer-worker/client';
+import { createValueEncoder } from '@decipad/remote-computer-worker/worker';
+import type { SerializedResult } from '../types';
+
+export const createResultEncoder = (store: RemoteValueStore) => {
+  const encodeValue = createValueEncoder(store);
+  return async (result: Result.Result): Promise<SerializedResult> => {
+    const typeBuffer = new Value.GrowableDataView(new ArrayBuffer(1024));
+    const typeLength = encodeType(typeBuffer, 0, result.type);
+    return {
+      type: typeBuffer.seal(typeLength),
+      value: await encodeValue(result),
+    };
+  };
+};

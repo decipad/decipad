@@ -1,2 +1,2 @@
 export * from './encodeTable';
-export * from './createResultEncoder';
+export * from './createValueEncoder';

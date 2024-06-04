@@ -7,7 +7,7 @@ import type { RemoteValueStore } from '../types';
 import { initialBufferSize, maxBufferSize, pageSize } from './defaultConfig';
 import { encodeString, valueEncoder } from '@decipad/remote-computer-codec';
 
-export const createResultEncoder = (remoteValueStore: RemoteValueStore) => {
+export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
   const recursiveSerializeRemoteValue = async (
     buffer: DataView,
     offset: number,

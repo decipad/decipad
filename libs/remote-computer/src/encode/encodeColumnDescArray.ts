@@ -1,14 +1,13 @@
 import type { SubjectEncoder } from '../types';
 import { encodeColumnDesc } from './encodeColumnDesc';
 
-export const encodeColumnDescArray: SubjectEncoder<'getAllColumns$'> = (
+export const encodeColumnDescArray: SubjectEncoder<'getAllColumns$'> = async (
   columnDescs,
   store,
-  subjectId
-) => {
-  return Promise.all(
-    columnDescs.map((columnDesc) =>
-      encodeColumnDesc(colunmDesc, store, subjectId)
-    )
-  );
-};
+  subscriptionId
+) => ({
+  subscriptionId,
+  columnDescs: await Promise.all(
+    columnDescs.map((columnDesc) => encodeColumnDesc(columnDesc, store))
+  ),
+});

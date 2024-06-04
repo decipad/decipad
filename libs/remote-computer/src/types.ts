@@ -76,11 +76,13 @@ export type SerializedComputeDeltaRequest = Omit<
   };
 };
 
+export type SerializedResult = {
+  type: ArrayBuffer;
+  value: ArrayBuffer;
+};
+
 export type SerializedIdentifiedResult = Omit<IdentifiedResult, 'result'> & {
-  result: {
-    type: ArrayBuffer;
-    value: ArrayBuffer;
-  };
+  result: SerializedResult;
 };
 
 export type SerializedBlockResult =
@@ -98,15 +100,20 @@ export type SerializedNotebookResults = Omit<
 };
 
 export type SerializedColumnDesc = Omit<ColumnDesc, 'result' | 'blockType'> & {
-  result: ArrayBuffer;
+  result: SerializedResult;
   blockType: ArrayBuffer;
+};
+
+export type SerializedColumnDescArray = {
+  subscriptionId: string;
+  columnDescs: SerializedColumnDesc[];
 };
 
 export type SerializedSubject<TMethodName extends ListenerMethodName> =
   TMethodName extends 'results$'
     ? SerializedNotebookResults
     : TMethodName extends 'getAllColumns$'
-    ? SerializedColumnDesc[]
+    ? SerializedColumnDescArray
     : TMethodSubject<TMethodName>;
 
 export type SubjectEncoder<key extends ListenerMethodName> = (

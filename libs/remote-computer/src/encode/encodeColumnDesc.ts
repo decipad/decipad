@@ -3,22 +3,26 @@ import type { ColumnDesc } from '@decipad/computer-interfaces';
 import { Value } from '@decipad/language-types';
 import { encodeType } from '@decipad/remote-computer-codec';
 import type { RemoteValueStore } from '@decipad/remote-computer-worker/client';
+import { encodeMaybe } from './encodeMaybe';
+import type { Result } from '@decipad/language-interfaces';
+import type { SerializedColumnDesc } from '../types';
+import { createResultEncoder } from './createResultEncoder';
 
-export const encodeColumnDesc = (
+export const encodeColumnDesc = async (
   columnDesc: ColumnDesc,
-  store: RemoteValueStore,
-  subscriptionId: string
-) => {
+  store: RemoteValueStore
+): Promise<SerializedColumnDesc> => {
   const blockTypeBuffer = new Value.GrowableDataView(new ArrayBuffer(1024));
-  const blockTypeBufferLength = encodeType(
+  const blockTypeBufferLength = encodeMaybe(
     blockTypeBuffer,
     0,
-    columnDesc.blockType
+    columnDesc.blockType,
+    encodeType
   );
   const encodeResult = createResultEncoder(store);
   return {
     ...columnDesc,
     blockType: blockTypeBuffer.seal(blockTypeBufferLength),
-    result: encodeResult(columnDesc.result),
+    result: await encodeResult(columnDesc.result as Result.AnyResult),
   };
 };
