@@ -26,7 +26,12 @@ import {
   MyEditor,
 } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
-import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
+import {
+  CodeRunner,
+  GenericContainerRunner,
+  URLRunner,
+  useRunner as useIntegrationRunner,
+} from '../runners';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
@@ -39,8 +44,7 @@ import {
 } from '@decipad/editor-hooks';
 import { ResultPreview } from './ResultPreview';
 import { getNodeString } from '@udecode/plate-common';
-import { assertInstanceOf } from '../utils';
-import { omit } from 'lodash';
+import omit from 'lodash.omit';
 import { Computer } from '@decipad/computer-interfaces';
 
 interface IntegrationProps {
@@ -207,15 +211,10 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
 
   const findNode = useGlobalFindNode();
   const findNodeEntry = useGlobalFindNodeEntry();
-  const computer = useComputer();
   const controller = useEditorController();
   const { queries } = useResourceUsage();
 
   const [result, setResult] = useState<Result.Result | undefined>(undefined);
-
-  const {
-    notebook: { id: notebookId },
-  } = useRouteParams(notebooks({}).notebook);
 
   if (findNode == null || findNodeEntry == null || controller == null) {
     throw new Error('FindNode function not available');
@@ -233,7 +232,12 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
   }
 
   const varName = getNodeString(block.children[0]);
-  const runner = useRunner(notebookId, computer, block.integrationType.type);
+  const runner = useIntegrationRunner(
+    block.integrationType,
+    block.typeMappings
+  );
+
+  // Refactor this to allow for testing.
 
   const onEditBlock = useCallback(() => {
     const entry = findNodeEntry((n) => n.id === block.id);
@@ -277,12 +281,6 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
 
     initialRun.current = true;
 
-    switch (block.integrationType.type) {
-      case 'codeconnection':
-        assertInstanceOf(runner, CodeRunner);
-        runner.code = block.integrationType.code;
-    }
-
     onRun();
   }, [onRun, runner, block.integrationType]);
 
@@ -320,6 +318,7 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
         columnsToHide={[]}
         setColumnsToHide={() => {
           // TODO: add hide columns
+          // In another PR
         }}
       />
     </WrapperIntegrationModalDialog>
