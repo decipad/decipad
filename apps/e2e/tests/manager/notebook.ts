@@ -1144,12 +1144,13 @@ export class Notebook {
           const fileChooser = await fileChooserPromise;
           await fileChooser.setFiles(option.file);
         });
-        return;
+        break;
       case 'link':
         await test.step('Importing csv via link', async () => {
           await this.page.getByTestId('csv-link').fill(option.link);
           await this.page.getByTestId('import-link-csv').click();
         });
+        break;
     }
 
     // uploading the file
