@@ -96,7 +96,13 @@ export const createRemoteComputerClientFromWorker = (
       { blockResults: {}, indexLabels: new Map() },
       NO_ARGS_KEY_GEN
     );
-    // blocksInUse$()
+
+    getAllColumns$ = remoteListenerHelper(
+      'getAllColumns$',
+      subscriptionCentral,
+      [],
+      ([filterForBlockId]) => filterForBlockId ?? ''
+    );
     // | 'explainDimensions$'
     // | 'getAllColumns$'
     // | 'getBlockIdAndColumnId$'

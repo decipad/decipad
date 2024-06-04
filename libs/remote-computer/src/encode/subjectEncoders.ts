@@ -6,4 +6,5 @@ export const subjectEncoders: Partial<SubjectEncoders> = {
   results$: encodeNotebookResults,
   blocksInUse$: identity,
   explainDimensions$: identity,
+  getAllColumns$: encodeColumnDescArray,
 };
