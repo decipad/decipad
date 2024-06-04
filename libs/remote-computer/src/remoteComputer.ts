@@ -65,7 +65,7 @@ export class RemoteComputer implements ComputerInterface {
     [string, string | null] | undefined
   >;
   explainDimensions$: ListenerHelper<
-    [result: Result.Result<'materialized-column'> | Result.Result<'column'>],
+    [blockId: string],
     Promise<DimensionExplanation[] | undefined>
   >;
   getSymbolOrTableDotColumn$: ListenerHelper<
