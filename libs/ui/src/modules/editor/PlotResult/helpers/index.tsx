@@ -7,6 +7,7 @@ import {
 import { ReactElement, ReactNode } from 'react';
 import { Props as LabelProps } from 'recharts/types/component/Label';
 import { PieSectorDataItem } from 'recharts/types/polar/Pie';
+import { BarLabelProps } from '../Charts/types';
 import { CustomTooltip, PieLegend } from '../Components';
 import {
   pieLabePercentageStyles,
@@ -21,8 +22,8 @@ import {
   DataWithGrowth,
   GrowthData,
   PieLegendProps,
+  calculateTextWithProps,
 } from '../Components/types';
-import { BarLabelProps } from '../Charts/types';
 
 export const domainPadded = ([dataMin, dataMax]: [number, number]): [
   number,
@@ -222,7 +223,7 @@ export const renderLineLabel = ({ width, height }: LabelProps) => {
     const rectX1 = adjustedX - rectWidth / 2;
     const rectY1 = -5 + adjustedY - rectHeight / 2 - padding / 2;
 
-    return (
+    const svgRect = (
       <g>
         <rect
           x={rectX1}
@@ -246,109 +247,166 @@ export const renderLineLabel = ({ width, height }: LabelProps) => {
         </text>
       </g>
     );
+    return svgRect;
   };
+};
+
+const calculateTextWith = ({
+  text,
+  fontSize,
+  defaultResponse = 100,
+}: calculateTextWithProps): number => {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  if (!context) return defaultResponse;
+  context.font = `${fontSize}px Arial`;
+  return context.measureText(text).width || defaultResponse;
+};
+
+export const calculateLabelPosition = ({
+  x,
+  y,
+  value,
+  height,
+  width,
+  orientation,
+  barVariant,
+  maxAbsoluteValue,
+}: LabelProps & BarLabelProps) => {
+  if (
+    !value ||
+    x === undefined ||
+    y === undefined ||
+    height === undefined ||
+    width === undefined ||
+    typeof x !== 'number' ||
+    typeof y !== 'number' ||
+    typeof height !== 'number' ||
+    typeof width !== 'number'
+  ) {
+    return null;
+  }
+
+  const getPrettyValue = (val: number | string) => {
+    return typeof val === 'number'
+      ? barVariant === 'stacked100'
+        ? toPercent(val)
+        : formatNumbersForCharts(val)
+      : val;
+  };
+
+  const prettyValue = getPrettyValue(value);
+  const prettyMaxValue = getPrettyValue(maxAbsoluteValue);
+
+  const prettyRatio = (prettyMaxValue.length + 1) / prettyValue.length;
+
+  const fontSize = 12;
+  const padding = 8;
+  const hPadding = padding;
+  const vPadding = padding / 2;
+
+  const textWidth = calculateTextWith({ text: prettyValue, fontSize });
+
+  const rectWidth = textWidth + hPadding;
+  const rectHeight = fontSize + vPadding;
+
+  const isGrouped = barVariant === 'grouped';
+  const isVertical = orientation === 'vertical';
+
+  const minimumBarPadding = 4;
+
+  const rotate = rectWidth * prettyRatio > width;
+
+  const canRender = rectHeight < width;
+
+  const fitInside = rectWidth + minimumBarPadding < height;
+
+  if ((!isGrouped || isVertical) && rectHeight > height) return null;
+
+  if (!canRender) return null;
+
+  const offsetInside = fitInside ? 1 : -1;
+
+  const yOffset = (rotate ? rectWidth / 2 : rectHeight / 2) + minimumBarPadding;
+
+  const adjustedY =
+    y +
+    yOffset * offsetInside * (typeof value === 'number' ? Math.sign(value) : 1);
+
+  const barCenterX = x + width / 2;
+  const barCenterY = y + height / 2;
+
+  const rectX1 = barCenterX - rectWidth / 2;
+  const rectY1 = (isVertical ? barCenterY : adjustedY) - rectHeight / 2;
+
+  const textY = (isVertical ? barCenterY : adjustedY) + vPadding;
+
+  const centerX = rectX1 + rectWidth / 2;
+  const centerY = rectY1 + rectHeight / 2;
+
+  const output = {
+    rectX1,
+    rectY1,
+    rectWidth,
+    rectHeight,
+    textY,
+    centerX,
+    centerY,
+    rotate,
+    barCenterX,
+    fontSize,
+    prettyValue,
+  };
+
+  console.log({
+    input: {
+      x,
+      y,
+      value,
+      height,
+      width,
+      orientation,
+      barVariant,
+      maxAbsoluteValue,
+    },
+    output,
+  });
+
+  return output;
 };
 
 export const renderShapeLabel =
   ({ orientation, barVariant, maxAbsoluteValue }: BarLabelProps) =>
   // eslint-disable-next-line complexity
   (props: LabelProps): ReactElement<SVGElement> => {
-    const { x, y, value, index, height, width } = props;
+    const labelPosition = calculateLabelPosition({
+      ...props,
+      orientation,
+      barVariant,
+      maxAbsoluteValue,
+    });
 
-    if (
-      !value ||
-      x === undefined ||
-      y === undefined ||
-      height === undefined ||
-      width === undefined ||
-      index === undefined ||
-      typeof x !== 'number' ||
-      typeof y !== 'number' ||
-      typeof height !== 'number' ||
-      typeof width !== 'number'
-    ) {
+    if (!labelPosition) {
       return <></>;
     }
 
-    const getPrettyValue = (val: number | string) => {
-      return typeof val === 'number'
-        ? barVariant === 'stacked100'
-          ? toPercent(val)
-          : formatNumbersForCharts(val)
-        : val;
-    };
+    const {
+      rectX1,
+      rectY1,
+      rectWidth,
+      rectHeight,
+      textY,
+      centerX,
+      centerY,
+      rotate,
+      barCenterX,
+      fontSize,
+      prettyValue,
+    } = labelPosition;
 
-    const prettyValue = getPrettyValue(value);
-    const prettyMaxValue = getPrettyValue(maxAbsoluteValue);
-
-    const prettyRatio = (prettyMaxValue.length + 1) / prettyValue.length;
-
-    const fontSize = 12;
-    const padding = 8;
-    const hPadding = padding;
-    const vPadding = padding / 2;
     const borderRadius = 4;
 
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('2d');
-    let textWidth = 100;
-    if (context) {
-      context.font = `${fontSize}px Arial`;
-      textWidth = context.measureText(prettyValue).width;
-    }
-
-    const rectWidth = textWidth + hPadding;
-    const rectHeight = fontSize + vPadding;
-
-    const isGrouped = barVariant === 'grouped';
-    const isVertical = orientation === 'vertical';
-
-    // making some assumptions to add offset
-    // const paddingRatio = Math.round(width / rectHeight);
-    // const minimumBarPadding = 2 ** (paddingRatio - 1);
-
-    const minimumBarPadding = 4;
-
-    console.log(prettyRatio);
-
-    // should rotate the label
-    const rotate = rectWidth * prettyRatio > width;
-
-    const canRender = rectHeight < width;
-
-    // can the label fit inside the bar
-    const fitInside = rectWidth + minimumBarPadding < height;
-
-    if ((!isGrouped || isVertical) && rectHeight > height) return <></>;
-
-    if (!canRender) return <></>;
-
-    // 1 to render inside the bar, -1 to render outside
-    const offsetInside = fitInside ? 1 : -1;
-
-    // value to correctly offset label
-    const yOffset =
-      (rotate ? rectWidth / 2 : rectHeight / 2) + minimumBarPadding;
-
-    // offset inside or outside the bar
-    const adjustedY =
-      y +
-      yOffset *
-        offsetInside *
-        (typeof value === 'number' ? Math.sign(value) : 1);
-
-    const barCenterX = x + width / 2;
-    const barCenterY = y + height / 2;
-
-    const rectX1 = barCenterX - rectWidth / 2;
-    const rectY1 = (isVertical ? barCenterY : adjustedY) - rectHeight / 2;
-
-    const textY = (isVertical ? barCenterY : adjustedY) + vPadding;
-
-    const centerX = rectX1 + rectWidth / 2;
-    const centerY = rectY1 + rectHeight / 2;
-
-    return (
+    const svgRect = (
       <g>
         <rect
           x={rectX1}
@@ -377,6 +435,8 @@ export const renderShapeLabel =
         </text>
       </g>
     );
+
+    return svgRect;
   };
 
 export const calculateGrowth = ({

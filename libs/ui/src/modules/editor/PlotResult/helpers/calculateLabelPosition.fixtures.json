@@ -1,0 +1,27 @@
+[
+  {
+    "input": {
+      "x": 10.633333333333333,
+      "y": 311.10625000000005,
+      "value": 11000,
+      "height": 22.893749999999955,
+      "width": 77,
+      "orientation": "horizontal",
+      "barVariant": "grouped",
+      "maxAbsoluteValue": 150000
+    },
+    "output": {
+      "rectX1": 34.90286458333333,
+      "rectY1": 291.10625000000005,
+      "rectWidth": 28.4609375,
+      "rectHeight": 16,
+      "textY": 303.10625000000005,
+      "centerX": 49.13333333333333,
+      "centerY": 299.10625000000005,
+      "rotate": false,
+      "barCenterX": 49.13333333333333,
+      "fontSize": 12,
+      "prettyValue": "11K"
+    }
+  }
+]

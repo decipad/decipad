@@ -75,3 +75,9 @@ export type DataWithGrowth = DataEntryWithGrowth[];
 export type CustomTooltipWithGrowthProps = Partial<CustomToolTripProps> & {
   growth: GrowthData;
 };
+
+export interface calculateTextWithProps {
+  readonly fontSize: number;
+  readonly text: string;
+  readonly defaultResponse?: number;
+}
