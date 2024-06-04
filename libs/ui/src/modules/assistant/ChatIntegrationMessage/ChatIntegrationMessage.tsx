@@ -274,6 +274,7 @@ const Integration = ({
       latestResult: resultJSON.result,
       timeOfLastRun,
       columnsToHide: [],
+      isFirstRowHeader: false,
       integrationType: {
         type: 'codeconnection',
         code,
