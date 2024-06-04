@@ -98,7 +98,7 @@ export interface Computer {
   >;
   explainDimensions$: ListenerHelper<
     [result: Result.Result<'materialized-column'> | Result.Result<'column'>],
-    Promise<DimensionExplanation[] | undefined>
+    DimensionExplanation[] | undefined
   >;
   getSymbolOrTableDotColumn$: ListenerHelper<
     [blockId: string, columnId: string | null],
