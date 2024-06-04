@@ -76,9 +76,26 @@ export const BarChart = ({
     }, -Infinity);
   }, [table, yColumnNames]);
 
+  const sumAllValues = useMemo(() => {
+    return yColumnNames.reduce((sumAcc, columnName) => {
+      const columnSum = table.reduce((sum, item) => sum + item[columnName], 0);
+      return sumAcc + columnSum;
+    }, 0);
+  }, [table, yColumnNames]);
+
   const renderBarLabel = useMemo(
-    () => renderShapeLabel({ orientation, barVariant, maxAbsoluteValue }),
-    [orientation, barVariant, maxAbsoluteValue]
+    () =>
+      renderShapeLabel({
+        orientation,
+        barVariant,
+        referenceValue:
+          barVariant === 'grouped'
+            ? maxAbsoluteValue
+            : barVariant === 'stacked100'
+            ? 1000 // four characters, 100%
+            : sumAllValues,
+      }),
+    [orientation, barVariant, maxAbsoluteValue, sumAllValues]
   );
 
   const scheme = colorSchemes[colorScheme];

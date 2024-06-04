@@ -251,18 +251,19 @@ export const renderLineLabel = ({ width, height }: LabelProps) => {
   };
 };
 
-const calculateTextWith = ({
+const calculateTextWidth = ({
   text,
   fontSize,
-  defaultResponse = 100,
 }: calculateTextWithProps): number => {
-  const canvas = document.createElement('canvas');
-  const context = canvas.getContext('2d');
-  if (!context) return defaultResponse;
-  context.font = `${fontSize}px Arial`;
-  return context.measureText(text).width || defaultResponse;
+  const averageCharWidth = 0.6 * fontSize;
+
+  // Estimate text width based on number of characters
+  const width = text.length * averageCharWidth;
+
+  return width;
 };
 
+// eslint-disable-next-line complexity
 export const calculateLabelPosition = ({
   x,
   y,
@@ -271,7 +272,7 @@ export const calculateLabelPosition = ({
   width,
   orientation,
   barVariant,
-  maxAbsoluteValue,
+  referenceValue,
 }: LabelProps & BarLabelProps) => {
   if (
     !value ||
@@ -296,26 +297,27 @@ export const calculateLabelPosition = ({
   };
 
   const prettyValue = getPrettyValue(value);
-  const prettyMaxValue = getPrettyValue(maxAbsoluteValue);
-
-  const prettyRatio = (prettyMaxValue.length + 1) / prettyValue.length;
+  const prettyMaxValue = getPrettyValue(referenceValue);
 
   const fontSize = 12;
   const padding = 8;
   const hPadding = padding;
   const vPadding = padding / 2;
 
-  const textWidth = calculateTextWith({ text: prettyValue, fontSize });
+  const textWidth = calculateTextWidth({ text: prettyValue, fontSize });
+  const maxValueRotatedWidth =
+    calculateTextWidth({ text: prettyMaxValue, fontSize }) + hPadding;
 
   const rectWidth = textWidth + hPadding;
   const rectHeight = fontSize + vPadding;
 
   const isGrouped = barVariant === 'grouped';
   const isVertical = orientation === 'vertical';
+  const isHorizontal = !isVertical;
 
   const minimumBarPadding = 4;
 
-  const rotate = rectWidth * prettyRatio > width;
+  const rotate = isHorizontal && maxValueRotatedWidth > width;
 
   const canRender = rectHeight < width;
 
@@ -336,10 +338,13 @@ export const calculateLabelPosition = ({
   const barCenterX = x + width / 2;
   const barCenterY = y + height / 2;
 
-  const rectX1 = barCenterX - rectWidth / 2;
+  const rectX1 = isVertical
+    ? width - rectWidth - padding
+    : barCenterX - rectWidth / 2;
   const rectY1 = (isVertical ? barCenterY : adjustedY) - rectHeight / 2;
 
   const textY = (isVertical ? barCenterY : adjustedY) + vPadding;
+  const textX = isVertical ? width - rectWidth / 2 - hPadding : barCenterX;
 
   const centerX = rectX1 + rectWidth / 2;
   const centerY = rectY1 + rectHeight / 2;
@@ -350,10 +355,10 @@ export const calculateLabelPosition = ({
     rectWidth,
     rectHeight,
     textY,
+    textX,
     centerX,
     centerY,
     rotate,
-    barCenterX,
     fontSize,
     prettyValue,
   };
@@ -367,7 +372,7 @@ export const calculateLabelPosition = ({
       width,
       orientation,
       barVariant,
-      maxAbsoluteValue,
+      referenceValue,
     },
     output,
   });
@@ -376,14 +381,14 @@ export const calculateLabelPosition = ({
 };
 
 export const renderShapeLabel =
-  ({ orientation, barVariant, maxAbsoluteValue }: BarLabelProps) =>
+  ({ orientation, barVariant, referenceValue }: BarLabelProps) =>
   // eslint-disable-next-line complexity
   (props: LabelProps): ReactElement<SVGElement> => {
     const labelPosition = calculateLabelPosition({
       ...props,
       orientation,
       barVariant,
-      maxAbsoluteValue,
+      referenceValue,
     });
 
     if (!labelPosition) {
@@ -396,10 +401,10 @@ export const renderShapeLabel =
       rectWidth,
       rectHeight,
       textY,
+      textX,
       centerX,
       centerY,
       rotate,
-      barCenterX,
       fontSize,
       prettyValue,
     } = labelPosition;
@@ -425,7 +430,7 @@ export const renderShapeLabel =
           transform={
             rotate ? `rotate(-90, ${centerX}, ${centerY}) ` : undefined
           }
-          x={barCenterX}
+          x={textX}
           y={textY}
           fill={plotTextColor}
           fontSize={fontSize}

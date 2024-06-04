@@ -8,20 +8,170 @@
       "width": 77,
       "orientation": "horizontal",
       "barVariant": "grouped",
-      "maxAbsoluteValue": 150000
+      "referenceValue": 150000
     },
     "output": {
-      "rectX1": 34.90286458333333,
+      "rectX1": 34.333333333333336,
       "rectY1": 291.10625000000005,
-      "rectWidth": 28.4609375,
+      "rectWidth": 29.599999999999998,
       "rectHeight": 16,
       "textY": 303.10625000000005,
       "centerX": 49.13333333333333,
       "centerY": 299.10625000000005,
       "rotate": false,
-      "barCenterX": 49.13333333333333,
+      "textX": 49.13333333333333,
       "fontSize": 12,
       "prettyValue": "11K"
+    }
+  },
+  {
+    "input": {
+      "x": 6.78,
+      "y": 311.10625000000005,
+      "value": 11000,
+      "height": 22.893749999999955,
+      "width": 46,
+      "orientation": "horizontal",
+      "barVariant": "grouped",
+      "referenceValue": 150000
+    },
+    "output": {
+      "rectX1": 14.980000000000002,
+      "rectY1": 291.10625000000005,
+      "rectWidth": 29.599999999999998,
+      "rectHeight": 16,
+      "textY": 303.10625000000005,
+      "centerX": 29.78,
+      "centerY": 299.10625000000005,
+      "rotate": false,
+      "textX": 29.78,
+      "fontSize": 12,
+      "prettyValue": "11K"
+    }
+  },
+  {
+    "input": {
+      "x": 122.38,
+      "y": 73.84375,
+      "value": 125000,
+      "height": 260.15625,
+      "width": 46,
+      "orientation": "horizontal",
+      "barVariant": "grouped",
+      "referenceValue": 150000
+    },
+    "output": {
+      "rectX1": 126.97999999999999,
+      "rectY1": 77.84375,
+      "rectWidth": 36.8,
+      "rectHeight": 16,
+      "textY": 89.84375,
+      "centerX": 145.38,
+      "centerY": 85.84375,
+      "rotate": false,
+      "textX": 145.38,
+      "fontSize": 12,
+      "prettyValue": "125K"
+    }
+  },
+  {
+    "input": {
+      "x": 1,
+      "y": 4.33,
+      "value": 11000,
+      "height": 26,
+      "width": 39.737500000000004,
+      "orientation": "vertical",
+      "barVariant": "grouped",
+      "referenceValue": 150000
+    },
+    "output": {
+      "rectX1": 2.1375000000000064,
+      "rectY1": 9.329999999999998,
+      "rectWidth": 29.599999999999998,
+      "rectHeight": 16,
+      "textY": 21.33,
+      "textX": 16.937500000000007,
+      "centerX": 16.937500000000007,
+      "centerY": 17.33,
+      "rotate": false,
+      "fontSize": 12,
+      "prettyValue": "11K"
+    }
+  },
+  {
+    "input": {
+      "x": 1,
+      "y": 170.83,
+      "value": 150000,
+      "height": 26,
+      "width": 541.875,
+      "orientation": "vertical",
+      "barVariant": "grouped",
+      "referenceValue": 150000
+    },
+    "output": {
+      "rectX1": 497.075,
+      "rectY1": 175.83,
+      "rectWidth": 36.8,
+      "rectHeight": 16,
+      "textY": 187.83,
+      "textX": 515.475,
+      "centerX": 515.475,
+      "centerY": 183.83,
+      "rotate": false,
+      "fontSize": 12,
+      "prettyValue": "150K"
+    }
+  },
+  {
+    "input": {
+      "x": 91.82857142857142,
+      "y": 265.8269230769231,
+      "value": 25000,
+      "height": 28.173076923076906,
+      "width": 66,
+      "orientation": "horizontal",
+      "barVariant": "stacked",
+      "referenceValue": 150000
+    },
+    "output": {
+      "rectX1": 110.02857142857142,
+      "rectY1": 245.8269230769231,
+      "rectWidth": 29.599999999999998,
+      "rectHeight": 16,
+      "textY": 257.8269230769231,
+      "textX": 124.82857142857142,
+      "centerX": 124.82857142857142,
+      "centerY": 253.8269230769231,
+      "rotate": false,
+      "fontSize": 12,
+      "prettyValue": "25K"
+    }
+  },
+  {
+    "input": {
+      "x": 174.4,
+      "y": 33.44862307692308,
+      "value": 231206,
+      "height": 105.64903846153848,
+      "width": 66,
+      "orientation": "horizontal",
+      "barVariant": "stacked",
+      "referenceValue": 150000
+    },
+    "output": {
+      "rectX1": 189,
+      "rectY1": 37.44862307692308,
+      "rectWidth": 36.8,
+      "rectHeight": 16,
+      "textY": 49.44862307692308,
+      "textX": 207.4,
+      "centerX": 207.4,
+      "centerY": 45.44862307692308,
+      "rotate": false,
+      "fontSize": 12,
+      "prettyValue": "231K"
     }
   }
 ]
