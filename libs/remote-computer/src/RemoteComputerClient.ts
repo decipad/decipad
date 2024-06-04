@@ -172,8 +172,14 @@ export const createRemoteComputerClientFromWorker = (
       ([blockId]) => blockId ?? ''
     );
 
+    getSetOfNamesDefined$ = remoteListenerHelper(
+      'getSetOfNamesDefined$',
+      subscriptionCentral,
+      new Set<string>(),
+      NO_ARGS_KEY_GEN
+    );
+
     // | 'explainDimensions$'
-    // | 'getBlockIdAndColumnId$'
     // | 'getParseableTypeInBlock$'
     // | 'getSetOfNamesDefined$'
 

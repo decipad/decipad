@@ -18,4 +18,5 @@ export const subjectEncoders: Partial<SubjectEncoders> = {
   getColumnNameDefinedInBlock$: identity,
   getSymbolOrTableDotColumn$: identity,
   getBlockIdAndColumnId$: identity,
+  getSetOfNamesDefined$: identity,
 };
