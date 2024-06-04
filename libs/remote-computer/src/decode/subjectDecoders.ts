@@ -5,7 +5,10 @@ import { decodeRootBlockResult } from './decodeRootBlockResult';
 import { decodeAutoCompleteNames } from './decodeAutocompleteNameArray';
 
 const noopDecoder: SubjectDecoder<
-  'blocksInUse$' | 'explainDimensions$' | 'getVarBlockId$'
+  | 'blocksInUse$'
+  | 'explainDimensions$'
+  | 'getVarBlockId$'
+  | 'getSymbolDefinedInBlock$'
 > = (_context, value) => value;
 
 export const subjectDecoders: Partial<SubjectDecoders> = {
@@ -17,4 +20,5 @@ export const subjectDecoders: Partial<SubjectDecoders> = {
   getVarResult$: decodeRootBlockResult,
   getVarBlockId$: noopDecoder,
   getNamesDefined$: decodeAutoCompleteNames,
+  getSymbolDefinedInBlock$: noopDecoder,
 };

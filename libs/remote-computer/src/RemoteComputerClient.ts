@@ -78,6 +78,7 @@ export const createRemoteComputerClientFromWorker = (
         | 'getBlockIdResult$'
         | 'getVarResult$'
         | 'getVarBlockId$'
+        | 'getSymbolDefinedInBlock$'
       >
   {
     type = RemoteComputerClientSymbol;
@@ -142,6 +143,14 @@ export const createRemoteComputerClientFromWorker = (
       ([inBlockId]) => inBlockId ?? ''
     );
 
+    getSymbolDefinedInBlock$ =
+      remoteListenerHelper(
+        'getSymbolDefinedInBlock$',
+        subscriptionCentral,
+        undefined,
+        ([blockId]) => blockId
+      ) ?? '';
+
     // | 'explainDimensions$'
     // | 'getBlockIdAndColumnId$'
     // | 'getColumnNameDefinedInBlock$'
@@ -149,7 +158,6 @@ export const createRemoteComputerClientFromWorker = (
     // | 'getParseableTypeInBlock$'
     // | 'getSymbolDefinedInBlock$'
     // | 'getSetOfNamesDefined$'
-    // | 'getNamesDefined$'
 
     terminate() {
       workerWorker.terminate();
