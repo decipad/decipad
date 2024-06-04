@@ -1129,8 +1129,8 @@ export class Notebook {
    */
   async addCSV(
     option:
-      | { method: 'upload'; file: string }
-      | { method: 'link'; link: string }
+      | { method: 'upload'; file: string; firstRowHeader?: boolean }
+      | { method: 'link'; link: string; firstRowHeader?: boolean }
   ) {
     await this.openIntegrations();
     await this.page.getByTestId('select-integration:CSV').click();
@@ -1143,32 +1143,31 @@ export class Notebook {
           await this.page.getByText('Upload CSV').click();
           const fileChooser = await fileChooserPromise;
           await fileChooser.setFiles(option.file);
-
-          // uploading the file
-          // eslint-disable-next-line playwright/no-wait-for-timeout
-          await this.page.waitForTimeout(5_000);
-          await this.page.getByText('Continue').click();
-          await expect(this.page.getByTestId('result-preview')).toBeVisible();
-          await this.page.getByText('Continue').click();
         });
         return;
       case 'link':
         await test.step('Importing csv via link', async () => {
           await this.page.getByTestId('csv-link').fill(option.link);
           await this.page.getByTestId('import-link-csv').click();
-
-          // importing
-          // eslint-disable-next-line playwright/no-wait-for-timeout
-          await this.page.waitForTimeout(5_000);
-
-          // uploading the file
-          // eslint-disable-next-line playwright/no-wait-for-timeout
-          await this.page.waitForTimeout(5_000);
-          await this.page.getByText('Continue').click();
-          await expect(this.page.getByTestId('result-preview')).toBeVisible();
-          await this.page.getByText('Continue').click();
         });
     }
+
+    // uploading the file
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(5_000);
+    await this.page.getByText('Continue').click();
+
+    await expect(this.page.getByTestId('result-preview')).toBeVisible();
+
+    if (option.firstRowHeader != null && !option.firstRowHeader) {
+      this.page.getByTestId('result-preview-first-row-as-header').click();
+
+      // importing
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await this.page.waitForTimeout(5_000);
+    }
+
+    await this.page.getByText('Continue').click();
   }
 
   /**

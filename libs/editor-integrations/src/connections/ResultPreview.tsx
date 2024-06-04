@@ -79,6 +79,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
       <label>Use first row as header</label>
       <input
         type="checkbox"
+        data-testId="result-preview-first-row-as-header"
         checked={isFirstRowHeader}
         disabled={setFirstRowHeader == null}
         onChange={(e) => setFirstRowHeader?.(e.target.checked)}
