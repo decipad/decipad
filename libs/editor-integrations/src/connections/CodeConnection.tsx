@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { CodeEditor, TextAndIconButton } from '@decipad/ui';
 import type { ConnectionProps } from './types';
 import { CodeRunner } from '../runners';
-import { assertInstanceOf } from '../utils';
 import { useExecutionContext, useResourceUsage } from '@decipad/react-contexts';
 import { Play } from 'libs/ui/src/icons/Play';
+import { assertInstanceOf } from '@decipad/utils';
 
 export const CodeConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
   assertInstanceOf(runner, CodeRunner);

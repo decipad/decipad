@@ -6,7 +6,7 @@ import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import { useConnectionStore } from '@decipad/react-contexts';
 import { nanoid } from 'nanoid';
 import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
-import { assertInstanceOf } from './assertInstanceOf';
+import { assertInstanceOf } from '@decipad/utils';
 
 export function getNotionDbLink(url: string): string | undefined {
   const parsedUrl = url.match(/notion.so\/.*\?v=/);

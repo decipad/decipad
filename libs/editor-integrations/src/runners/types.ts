@@ -8,9 +8,8 @@ import { codePlaceholder } from '@decipad/frontend-config';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
-import { BackendUrl } from '@decipad/utils';
+import { BackendUrl, assertInstanceOf } from '@decipad/utils';
 import { LiveConnectionWorker } from 'libs/live-connect/src/types';
-import { assertInstanceOf } from '../utils';
 import { safeNumberForPrecision } from '@decipad/remote-computer';
 import DeciNumber from '@decipad/number';
 import { Computer } from '@decipad/computer-interfaces';
@@ -89,7 +88,7 @@ export abstract class GenericContainerRunner implements GenericRunner {
   }
 
   public async import(): Promise<Result.Result | Error | undefined> {
-    return undefined;
+    throw new Error('Cannot direclty use abstract methods import function');
   }
 }
 
@@ -137,11 +136,7 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
   }
 
   public deinitWorker(): void {
-    if (this.worker == null) {
-      return;
-    }
-
-    this.worker.terminate();
+    this.worker?.terminate();
   }
 
   public setUrl(url: string): void {
