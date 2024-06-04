@@ -13,6 +13,7 @@ import type {
 } from '@decipad/remote-computer-worker/client';
 import type { PromiseOrType } from '@decipad/utils';
 import type { SubscriptionLike } from 'rxjs';
+import type { AutocompleteName } from '.';
 
 export type ListenerMethodName =
   | 'blocksInUse$'
@@ -114,6 +115,15 @@ export type SerializedRootBlockResult = {
   blockResult?: SerializedBlockResult;
 };
 
+export type SerializedAutocompleteName = Omit<AutocompleteName, 'type'> & {
+  type: ArrayBuffer;
+};
+
+export type SerializedAutocompleteNames = {
+  subscriptionId: string;
+  names: SerializedAutocompleteName[];
+};
+
 export type SerializedSubject<TMethodName extends ListenerMethodName> =
   TMethodName extends 'results$'
     ? SerializedNotebookResults
@@ -121,12 +131,14 @@ export type SerializedSubject<TMethodName extends ListenerMethodName> =
     ? SerializedColumnDescArray
     : TMethodName extends 'getBlockIdResult$' | 'getVarResult$'
     ? SerializedRootBlockResult
+    : TMethodName extends 'getNamesDefined$'
+    ? SerializedAutocompleteNames
     : TMethodSubject<TMethodName>;
 
 export type SubjectEncoder<key extends ListenerMethodName> = (
   value: TMethodSubject<key>,
   store: RemoteValueStore,
-  subjectId: string
+  subscriptionId: string
 ) => PromiseOrType<SerializedSubject<key>>;
 
 export type SubjectEncoders = {

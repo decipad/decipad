@@ -3,6 +3,7 @@ import { encodeNotebookResults } from './encodeNotebookResults';
 import type { SubjectEncoders } from '../types';
 import { encodeColumnDescArray } from './encodeColumnDescArray';
 import { encodeRootBlockResult } from './encodeRootBlockResult';
+import { encodeAutoCompleteNames } from './encodeAutoCompleteNames';
 
 export const subjectEncoders: Partial<SubjectEncoders> = {
   results$: encodeNotebookResults,
@@ -11,4 +12,6 @@ export const subjectEncoders: Partial<SubjectEncoders> = {
   getAllColumns$: encodeColumnDescArray,
   getBlockIdResult$: encodeRootBlockResult,
   getVarResult$: encodeRootBlockResult,
+  getVarBlockId$: identity,
+  getNamesDefined$: encodeAutoCompleteNames,
 };

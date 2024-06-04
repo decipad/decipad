@@ -2,11 +2,11 @@ import type { SubjectDecoder, SubjectDecoders } from '../types';
 import { decodeNotebookResults } from './decodeNotebookResults';
 import { decodeColumnDescArray } from './decodeColumnDescArray';
 import { decodeRootBlockResult } from './decodeRootBlockResult';
+import { decodeAutoCompleteNames } from './decodeAutocompleteNameArray';
 
-const noopDecoder: SubjectDecoder<'blocksInUse$' | 'explainDimensions$'> = (
-  _context,
-  value
-) => value;
+const noopDecoder: SubjectDecoder<
+  'blocksInUse$' | 'explainDimensions$' | 'getVarBlockId$'
+> = (_context, value) => value;
 
 export const subjectDecoders: Partial<SubjectDecoders> = {
   results$: decodeNotebookResults,
@@ -15,4 +15,6 @@ export const subjectDecoders: Partial<SubjectDecoders> = {
   getAllColumns$: decodeColumnDescArray,
   getBlockIdResult$: decodeRootBlockResult,
   getVarResult$: decodeRootBlockResult,
+  getVarBlockId$: noopDecoder,
+  getNamesDefined$: decodeAutoCompleteNames,
 };

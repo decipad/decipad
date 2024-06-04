@@ -68,7 +68,17 @@ export const createRemoteComputerClientFromWorker = (
 
   const subscriptionCentral = createSubscriptionCentral(subscribeToRemote);
   class RemoteComputerClient
-    implements Pick<Computer, 'pushComputeDelta' | 'blocksInUse$' | 'results$'>
+    implements
+      Pick<
+        Computer,
+        | 'pushComputeDelta'
+        | 'blocksInUse$'
+        | 'results$'
+        | 'getAllColumns$'
+        | 'getBlockIdResult$'
+        | 'getVarResult$'
+        | 'getVarBlockId$'
+      >
   {
     type = RemoteComputerClientSymbol;
     result$: unknown;
@@ -118,6 +128,20 @@ export const createRemoteComputerClientFromWorker = (
       ([varName]) => varName
     );
 
+    getVarBlockId$ = remoteListenerHelper(
+      'getVarBlockId$',
+      subscriptionCentral,
+      undefined,
+      ([varName]) => varName
+    );
+
+    getNamesDefined$ = remoteListenerHelper(
+      'getNamesDefined$',
+      subscriptionCentral,
+      [],
+      ([inBlockId]) => inBlockId ?? ''
+    );
+
     // | 'explainDimensions$'
     // | 'getBlockIdAndColumnId$'
     // | 'getColumnNameDefinedInBlock$'
@@ -125,8 +149,6 @@ export const createRemoteComputerClientFromWorker = (
     // | 'getParseableTypeInBlock$'
     // | 'getSymbolDefinedInBlock$'
     // | 'getSetOfNamesDefined$'
-    // | 'getVarResult$'
-    // | 'getVarBlockId$'
     // | 'getNamesDefined$'
 
     terminate() {
