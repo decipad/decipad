@@ -8,7 +8,6 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
-import { getComputer } from '@decipad/computer';
 import { createAutoFormatCodeLinePlugin } from './createAutoFormatCodeLinePlugin';
 import { createNormalizeCodeLinePlugin } from '../NormalizeCodeLine';
 

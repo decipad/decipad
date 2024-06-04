@@ -86,6 +86,13 @@ export const createWorkerClient = <
   >();
   const rpc = createRPCWorker(worker);
 
+  const queue = fnQueue({
+    onError: (err) => {
+      // eslint-disable-next-line no-console
+      console.error('Error caught in worker client queue', err);
+    },
+  });
+
   const ctx: ClientWorkerContext = {
     rpc,
     finalizationRegistry: new FinalizationRegistry((valueId: string) => {
