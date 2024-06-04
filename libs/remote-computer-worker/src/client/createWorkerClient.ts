@@ -107,13 +107,6 @@ export const createWorkerClient = <
     refCounter: new Map(),
   };
 
-  const queue = fnQueue({
-    onError: (error) => {
-      // eslint-disable-next-line no-console
-      console.error('Worker client: error in queue', error);
-    },
-  });
-
   rpc.expose<
     TSerNotificationParams & {
       error?: string;

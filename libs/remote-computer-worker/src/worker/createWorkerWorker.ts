@@ -1,7 +1,6 @@
 /* eslint-disable no-console */
 /* eslint-disable no-restricted-globals */
 import { nanoid } from 'nanoid';
-<<<<<<< HEAD
 import type { Result } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 import { encodeColumn } from '@decipad/remote-computer-codec';
@@ -11,24 +10,6 @@ import type { PromiseOrType } from '@decipad/utils';
 import type { RemoteValueStore, TBaseNotificationParams } from '../types';
 import { encodeTable } from '../encode/encodeTable';
 import { createNotificationEncoder } from '../encode/createNotificationEncoder';
-=======
-import {
-  Unknown,
-  type Result,
-  type SerializedType,
-  type Value as ValueTypes,
-} from '@decipad/language-interfaces';
-import type { PromiseOrType } from '@decipad/utils';
-// eslint-disable-next-line no-restricted-imports
-import { Value, getResultGenerator } from '@decipad/language-types';
-import type {
-  TBaseNotificationParams,
-  TSerializedNotificationParams,
-} from '../types';
-import { valueEncoder } from './valueEncoder';
-import { encodeString } from './encodeString';
-import { SharedRPC } from '../utils/SharedRPC';
->>>>>>> main
 
 export interface RemoteValueReference {
   type: 'remote-value-ref';
