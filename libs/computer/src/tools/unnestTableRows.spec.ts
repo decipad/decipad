@@ -173,9 +173,7 @@ describe('unnestTableRows', () => {
     });
 
     it('can retrieve labels', async () => {
-      const result = computer.getBlockIdResult$.get('block-1')
-        ?.result as Result.Result<'column'>;
-      expect(await computer.explainDimensions$.get(result))
+      expect(await computer.explainDimensions$.get('block-1'))
         .toMatchInlineSnapshot(`
               Array [
                 Object {
@@ -201,7 +199,7 @@ describe('unnestTableRows', () => {
         computer.getBlockIdResult$.get('block-1')?.result
       ) as Result.Result<'column'>;
       const dimExplanation = getDefined(
-        await computer.explainDimensions$.get(result)
+        await computer.explainDimensions$.get('block-1')
       );
 
       const aTable = new AsciiTable('Matrix');
@@ -255,10 +253,7 @@ describe('unnestTableRows', () => {
     });
     await timeout(100);
 
-    const explanation = await computer.explainDimensions$.get(
-      getDefined(computer.getBlockIdResult$.get('block-2'))
-        .result as Result.Result<'materialized-column'>
-    );
+    const explanation = await computer.explainDimensions$.get('block-2');
 
     expect(explanation).toMatchInlineSnapshot(`
           Array [

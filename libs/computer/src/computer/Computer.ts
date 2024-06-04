@@ -459,8 +459,19 @@ export class Computer implements ComputerInterface {
     this.results,
     async (
       results,
-      result: Result.Result<'materialized-column'> | Result.Result<'column'>
+      blockId: string
     ): Promise<DimensionExplanation[] | undefined> => {
+      const blockResult = this.getBlockIdResult(blockId);
+      if (
+        !blockResult ||
+        !blockResult.result ||
+        !isColumn(serializeType(blockResult.result.type))
+      ) {
+        return;
+      }
+      const result = blockResult.result as Result.Result<
+        'column' | 'materialized-column'
+      >;
       // We now have a column or matrix
 
       const getDeepLengths = async (

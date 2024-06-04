@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { concatMap, distinctUntilChanged } from 'rxjs';
+import { concatMap, distinctUntilChanged, EMPTY } from 'rxjs';
 import { useObservable } from 'rxjs-hooks';
 import { useComputer } from '@decipad/react-contexts';
 import { dequal } from '@decipad/utils';
@@ -13,7 +13,7 @@ export const ColumnResult: FC<
   const computer = useComputer();
 
   const labels = useObservable(() =>
-    computer.explainDimensions$.observe(result).pipe(
+    (element ? computer.explainDimensions$.observe(element.id) : EMPTY).pipe(
       concatMap((p) => p),
       distinctUntilChanged((a, b) => dequal(a, b))
     )
