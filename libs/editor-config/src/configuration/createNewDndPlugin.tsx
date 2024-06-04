@@ -120,26 +120,39 @@ const getNodeDropLinePositions = (
 
 interface GetDropLinesOptions {
   allowColumns?: boolean;
-  excludeIds?: string[];
+  draggingIds?: string[];
 }
 
 const getDropLines = (
   editor: MyEditor,
-  { allowColumns = true, excludeIds = [] }: GetDropLinesOptions = {}
+  { allowColumns = true, draggingIds = [] }: GetDropLinesOptions = {}
 ): DropLine[] => {
   const editorChildren = Array.from(getNodeChildren(editor, []));
 
+  let firstDragging = true;
+
   const horizontalDropLines: DropLine[] = editorChildren.flatMap(
     ([node, path]) => {
-      if (excludeIds.includes(node.id)) return [];
+      /**
+       * Do not return a drop line above a node that is being dragged unless
+       * it's the first such node. This prevents us from placing drop lines
+       * between pairs of nodes that are both being dragged.
+       */
+      if (draggingIds.includes(node.id)) {
+        if (firstDragging) {
+          firstDragging = false;
+        } else {
+          return [];
+        }
+      }
 
       const positions = getNodeDropLinePositions(editor, node, path);
       if (!positions) return [];
 
-      const { top, bottom, left, right } = positions;
+      const { top, left, right } = positions;
       const crossAxis = { start: left, end: right };
 
-      const topDropLine: DropLine = {
+      const dropLineAbove: DropLine = {
         type: 'horizontal',
         id: node.id,
         path,
@@ -149,17 +162,7 @@ const getDropLines = (
         confineToCrossAxis: false,
       };
 
-      const bottomDropLine: DropLine = {
-        type: 'horizontal',
-        id: node.id,
-        path,
-        direction: 'after',
-        mainAxis: bottom,
-        crossAxis,
-        confineToCrossAxis: false,
-      };
-
-      return [topDropLine, bottomDropLine];
+      return [dropLineAbove];
     }
   );
 
@@ -170,7 +173,8 @@ const getDropLines = (
 
   const partialVerticalDropLines: PartialVerticalDropLine[] = allowColumns
     ? editorChildren.flatMap(([node, path]) => {
-        if (excludeIds.includes(node.id)) return [];
+        // Can't drag a node into a column with itself
+        if (draggingIds.includes(node.id)) return [];
 
         /**
          * If the node is a group of columns, we want to return drop lines
@@ -354,10 +358,8 @@ const getDropLineForMonitor = (
   const allowColumns =
     COLUMN_KINDS.includes(item.type) && item.selectedIds.size <= 1;
 
-  // Do not show drop lines for dragged nodes
-  const excludeIds = getDraggingIds(item);
-
-  const dropLines = getDropLines(editor, { allowColumns, excludeIds });
+  const draggingIds = getDraggingIds(item);
+  const dropLines = getDropLines(editor, { allowColumns, draggingIds });
 
   const mousePosition = monitor.getClientOffset();
   if (!mousePosition) return null;
