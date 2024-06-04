@@ -3,11 +3,7 @@ import type { Result } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
-import type {
-  RemoteValueStore,
-  TBaseNotificationParams,
-  TSerializedNotificationParams,
-} from '../types';
+import type { RemoteValueStore } from '../types';
 import { initialBufferSize, maxBufferSize, pageSize } from './defaultConfig';
 import { encodeString, valueEncoder } from '@decipad/remote-computer-codec';
 
@@ -49,9 +45,7 @@ export const createResultEncoder = (remoteValueStore: RemoteValueStore) => {
     }
   };
 
-  const serializeRemoteValue = async (
-    result: Result.Result
-  ): Promise<ArrayBuffer> => {
+  return async (result: Result.Result): Promise<ArrayBuffer> => {
     const targetBuffer = new Value.GrowableDataView(
       new ArrayBuffer(initialBufferSize, {
         maxByteLength: maxBufferSize,
@@ -66,19 +60,4 @@ export const createResultEncoder = (remoteValueStore: RemoteValueStore) => {
 
     return targetBuffer.seal(finalOffset);
   };
-
-  return async <TMeta extends object>(
-    subscriptionId: string,
-    notification: TBaseNotificationParams<TMeta>
-  ): Promise<TSerializedNotificationParams<TMeta>> => ({
-    ...notification,
-    subscriptionId,
-    result:
-      notification.result == null
-        ? notification.result
-        : {
-            type: notification.result.type,
-            value: await serializeRemoteValue(notification.result),
-          },
-  });
 };

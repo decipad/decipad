@@ -3,27 +3,20 @@
 import type { SerializedBlockResult } from '../types';
 import type { BlockResult } from '@decipad/computer-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
-import {
-  encodeResult,
-  recursiveEncoders,
-} from '@decipad/remote-computer-codec';
+
+import type { RemoteValueStore } from '@decipad/remote-computer-worker/client';
+import { createResultEncoder } from 'libs/remote-computer-worker/src/encode/createResultEncoder';
 
 export const encodeBlockResult = async (
-  result: BlockResult
+  result: BlockResult,
+  store: RemoteValueStore
 ): Promise<SerializedBlockResult> => {
   if (result.type === 'computer-result') {
-    const buffer = new Value.GrowableDataView(new ArrayBuffer(1024));
-    const offset = await encodeResult(
-      buffer,
-      0,
-      result.result,
-      recursiveEncoders
-    );
+    const encodeResult = createResultEncoder(store);
 
     return {
       ...result,
-      result: buffer.seal(offset),
+      result: await encodeResult(result.result),
     };
   }
   return result;

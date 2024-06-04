@@ -12,11 +12,13 @@ import type {
   TMethodSubject,
   TSubscriptionParams,
   SerializedSubject,
+  SubjectEncoder,
 } from './types';
 import { type Observable } from 'rxjs';
 import { decodeComputeDeltaRequest } from './decode/decodeComputeDeltaRequest';
 import { fnQueue } from '@decipad/fnqueue';
 import { subjectEncoders } from './encode/subjectEncoders';
+import { getDefined } from '@decipad/utils';
 
 const computer = getComputer();
 
@@ -56,7 +58,6 @@ const rpc = createWorkerWorker({
   },
   subscribe,
   serializeNotificationFromStore: (valueStore) => {
-    const encoders = subjectEncoders(valueStore);
     return async (subscriptionId, [methodName, value]) => {
       console.log('serializeNotificationFromStore', {
         valueStore,
@@ -64,7 +65,11 @@ const rpc = createWorkerWorker({
         methodName,
         value,
       });
-      // return valueStore.serializeNotification(subscriptionId, [methodName, value]);
+      const encode: SubjectEncoder<ListenerMethodName> = getDefined(
+        subjectEncoders[methodName as ListenerMethodName],
+        `no subject encoder for method ${methodName}`
+      );
+      return encode(value, valueStore);
     };
   },
 });

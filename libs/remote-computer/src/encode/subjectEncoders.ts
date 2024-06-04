@@ -1,7 +1,8 @@
 import { identity } from '@decipad/utils';
 import { encodeNotebookResults } from './encodeNotebookResults';
+import type { SubjectEncoders } from '../types';
 
-export const subjectEncoders: SubjectEncoders = {
+export const subjectEncoders: Partial<SubjectEncoders> = {
   results$: encodeNotebookResults,
   blocksInUse$: identity,
   explainDimensions$: identity,

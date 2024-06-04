@@ -9,7 +9,7 @@ import type { PromiseOrType } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import type { RemoteValueStore, TBaseNotificationParams } from '../types';
 import { encodeTable } from '../encode/encodeTable';
-import { createResultEncoder } from '../encode/createResultEncoder';
+import { createNotificationEncoder } from '../encode/createNotificationEncoder';
 
 export interface RemoteValueReference {
   type: 'remote-value-ref';
@@ -65,7 +65,7 @@ export const createWorkerWorker = <
 >) => {
   const remoteValueStore: Map<string, Result.Result> = new Map();
   const serializeNotification = (
-    serializeNotificationFromStore ?? createResultEncoder
+    serializeNotificationFromStore ?? createNotificationEncoder
   )(remoteValueStore);
 
   const rpc = new SharedRPC({

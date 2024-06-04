@@ -7,6 +7,7 @@ import type {
   Program,
 } from '@decipad/computer-interfaces';
 import type { RemoteValueStore } from '@decipad/remote-computer-worker/client';
+import type { PromiseOrType } from '@decipad/utils';
 import type { SubscriptionLike } from 'rxjs';
 
 export type ListenerMethodName =
@@ -93,12 +94,13 @@ export type SerializedSubject<TMethodName extends ListenerMethodName> =
     ? SerializedNotebookResults
     : TMethodSubject<TMethodName>;
 
+export type SubjectEncoder<key extends ListenerMethodName> = (
+  value: TMethodSubject<key>,
+  store: RemoteValueStore
+) => PromiseOrType<SerializedSubject<key>>;
+
 export type SubjectEncoders = {
-  [key in ListenerMethodName]: (
-    value: TMethodSubject<key>,
-    store: RemoteValueStore,
-    subscriptionId: string
-  ) => SerializedSubject<key>;
+  [key in ListenerMethodName]: SubjectEncoder<key>;
 };
 
 export interface GetRemoteComputerOptions {
