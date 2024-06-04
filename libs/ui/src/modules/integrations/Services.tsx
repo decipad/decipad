@@ -1,9 +1,12 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import {
   ExternalDataSourceFragmentFragment,
   ExternalProvider,
   useCreateExternalDataSourceMutation,
   useDeleteExternalDataMutation,
   useGetExternalDataSourcesWorkspaceQuery,
+  useGetWorkspaceAttachmentsQuery,
+  useRemoveFileFromWorkspaceMutation,
 } from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
@@ -21,6 +24,11 @@ import {
 } from '../../icons/thumbnail-icons';
 import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { CSVUploads } from './CSVUploads';
+import { useResourceUsage } from '@decipad/react-contexts';
+import { Trash } from '../../icons';
+
+const ONE_MEGABYTE = 1_000_000;
 
 const Wrapper = css({
   display: 'flex',
@@ -49,16 +57,23 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
     variables: { workspaceId },
   });
 
+  // TODO: shift this into own component to trigger suspense seperately.
+  const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
+    variables: { workspaceId },
+  });
+
+  const workspaceAttachments =
+    workspaceAttachmentsData?.getWorkspaceById?.attachments ?? [];
+
   const [, removeExternalData] = useDeleteExternalDataMutation();
+  const [, removeAttachment] = useRemoveFileFromWorkspaceMutation();
+
+  const { storage } = useResourceUsage();
 
   const filteredDataSources =
     data?.getExternalDataSourcesWorkspace.filter(
       (e) => e.provider === 'notion' || e.provider === 'gsheets'
     ) ?? [];
-
-  if (filteredDataSources.length === 0) {
-    return null;
-  }
 
   return (
     <>
@@ -69,11 +84,33 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
           title={externalDataSource.name}
           description=""
           onClick={() => {}}
-          onEdit={() => OnAuth(externalDataSource)}
-          onDelete={() =>
-            removeExternalData({ id: externalDataSource.id, workspaceId })
+          onEdit={
+            externalDataSource.provider === 'csv'
+              ? undefined
+              : () => OnAuth(externalDataSource)
           }
+          onDelete={() => {
+            removeExternalData({
+              id: externalDataSource.id,
+              workspaceId,
+            });
+          }}
         />
+      ))}
+      <p css={p13Bold}>Data Sets</p>
+      {workspaceAttachments.map((attachment) => (
+        <div css={{ display: 'flex' }}>
+          {attachment.fileName} | Size: {attachment.fileSize}
+          <div
+            css={{ width: '16px', height: '16px' }}
+            onClick={() => {
+              storage.incrementUsageBy(-(attachment.fileSize / ONE_MEGABYTE));
+              removeAttachment({ attachmentId: attachment.id });
+            }}
+          >
+            <Trash />
+          </div>
+        </div>
       ))}
     </>
   );
@@ -95,6 +132,8 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
 
   const toast = useToast();
   const track = useContext(ClientEventsContext);
+
+  const { storage } = useResourceUsage();
 
   useEffect(() => {
     if (connected != null) {
@@ -159,6 +198,10 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
           }}
         />
       )}
+      <p>
+        Storage Used: {storage.usage}MB out of {storage.quotaLimit}MB
+      </p>
+      <CSVUploads workspaceId={workspaceId} />
     </div>
   );
 };

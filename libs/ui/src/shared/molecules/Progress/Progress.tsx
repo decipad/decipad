@@ -22,10 +22,10 @@ const progressStyles = css({
   transition: 'width 0.5s',
 });
 
-export interface ProgressProps {
-  readonly progress: number;
-  readonly label?: string;
-}
+export type ProgressProps = Readonly<{
+  progress: number;
+  label?: string;
+}>;
 
 export const Progress: FC<ProgressProps> = ({ progress, label }) => {
   return (

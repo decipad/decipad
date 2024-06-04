@@ -52,6 +52,13 @@ type CreateAttachmentForm {
   fields: [KeyValue!]!
 }
 
+union AttachmentResource = Pad | Workspace
+
+enum AttachmentOwnership {
+  PAD
+  WORKSPACE
+}
+
 type Attachment {
   id: ID!
   fileName: String!
@@ -61,8 +68,12 @@ type Attachment {
   uploadedBy: User
   createdAt: DateTime
   url: String!
-  padId: String!
-  pad: Pad
+
+  padId: String # DEPRECATE LATER.
+  resourceId: String!
+  resourceType: AttachmentOwnership!
+
+  resource: AttachmentResource
 }
 
 extend type Mutation {
@@ -71,12 +82,29 @@ extend type Mutation {
     fileName: String!
     fileType: String!
   ): CreateAttachmentForm!
+
+  getCreateAttachmentFormWorkspace(
+    workspaceId: ID!
+    fileName: String!
+    fileType: String!
+  ): CreateAttachmentForm!
+
   attachFileToPad(handle: ID!): Attachment
+  attachFileToWorkspace(handle: ID!): Attachment
+
   removeAttachmentFromPad(attachmentId: ID!): Boolean
+
+  # Return atachment resource so the frontend can do some caching
+  removeAttachmentFromWorkspace(attachmentId: ID!): AttachmentResource
+
   undeleteAttachment(attachmentId: ID!): Boolean
 }
 
 extend type Pad {
+  attachments: [Attachment!]!
+}
+
+extend type Workspace {
   attachments: [Attachment!]!
 }
 type Query {
@@ -805,53 +833,6 @@ extend type Mutation {
 extend type Workspace {
   workspaceExecutedQuery: WorkspaceExecutedQuery
 }
-enum SubscriptionStatus {
-  active
-  canceled
-  unpaid
-  trialing
-  incomplete
-  incomplete_expired
-  past_due
-  paused
-}
-
-enum SubscriptionPlansNames {
-  free
-  # Pro and personal are basically the same
-  # Only that pro is legacy
-  pro
-  personal
-  team
-  enterprise
-}
-
-enum SubscriptionPaymentStatus {
-  paid
-  unpaid
-  no_payment_required
-}
-
-type WorkspaceSubscription {
-  id: String!
-  paymentStatus: SubscriptionPaymentStatus!
-  status: SubscriptionStatus
-  workspace: Workspace
-  seats: Int
-  editors: Int
-  readers: Int
-  credits: Int!
-  queries: Int!
-  storage: Int!
-}
-
-extend type Mutation {
-  syncWorkspaceSeats(id: ID!): WorkspaceSubscription!
-}
-
-extend type Workspace {
-  workspaceSubscription: WorkspaceSubscription
-}
 input WorkspaceInput {
   name: String!
 }
@@ -904,5 +885,52 @@ extend type Mutation {
 
 extend type Subscription {
   workspacesChanged: WorkspacesChanges!
+}
+enum SubscriptionStatus {
+  active
+  canceled
+  unpaid
+  trialing
+  incomplete
+  incomplete_expired
+  past_due
+  paused
+}
+
+enum SubscriptionPlansNames {
+  free
+  # Pro and personal are basically the same
+  # Only that pro is legacy
+  pro
+  personal
+  team
+  enterprise
+}
+
+enum SubscriptionPaymentStatus {
+  paid
+  unpaid
+  no_payment_required
+}
+
+type WorkspaceSubscription {
+  id: String!
+  paymentStatus: SubscriptionPaymentStatus!
+  status: SubscriptionStatus
+  workspace: Workspace
+  seats: Int
+  editors: Int
+  readers: Int
+  credits: Int!
+  queries: Int!
+  storage: Int!
+}
+
+extend type Mutation {
+  syncWorkspaceSeats(id: ID!): WorkspaceSubscription!
+}
+
+extend type Workspace {
+  workspaceSubscription: WorkspaceSubscription
 }
 `;
