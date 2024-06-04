@@ -1,8 +1,7 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { colorSchemes, cssVar } from 'libs/ui/src/primitives';
+import { colorSchemes } from 'libs/ui/src/primitives';
 import { useMemo } from 'react';
 import {
-  CartesianGrid,
   ScatterChart as ReScatterChart,
   ResponsiveContainer,
   Scatter,
@@ -12,6 +11,7 @@ import {
   ZAxis,
 } from 'recharts';
 import { CustomTooltip } from '../Components';
+import { renderGrid } from '../Components/grid';
 import {
   chartHeight,
   defaultChartMargins,
@@ -43,13 +43,7 @@ export const ScatterChart = ({
   return (
     <ResponsiveContainer width={'100%'} height={chartHeight}>
       <ReScatterChart margin={defaultChartMargins} layout={orientation}>
-        {grid && (
-          <CartesianGrid
-            stroke={cssVar('borderSubdued')}
-            horizontal={true}
-            vertical={true}
-          />
-        )}
+        {grid && renderGrid('line-scatter-1')}
         <Tooltip
           content={
             <CustomTooltip
@@ -71,6 +65,8 @@ export const ScatterChart = ({
               dataKey={xColumnName}
               name={xColumnName}
               type={'number'}
+              axisLine={false}
+              tickLine={false}
               tickFormatter={formatNumbersForCharts}
               domain={
                 startFromZero
@@ -83,6 +79,10 @@ export const ScatterChart = ({
               type={'number'}
               dataKey={yColumnName}
               name={yColumnName}
+              axisLine={false}
+              tickLine={false}
+              mirror={true}
+              dy={-10}
               tickFormatter={formatNumbersForCharts}
               domain={
                 startFromZero
@@ -98,7 +98,11 @@ export const ScatterChart = ({
               dataKey={xColumnName}
               name={'xColumnName'}
               type={'number'}
+              axisLine={false}
+              tickLine={false}
               tickFormatter={formatNumbersForCharts}
+              mirror={true}
+              dy={-10}
               domain={
                 startFromZero
                   ? [0, 'auto']
@@ -109,6 +113,8 @@ export const ScatterChart = ({
               style={chartAxisFontStyles}
               type={'number'}
               dataKey={yColumnName}
+              axisLine={false}
+              tickLine={false}
               name={'yColumnName'}
               domain={
                 startFromZero
