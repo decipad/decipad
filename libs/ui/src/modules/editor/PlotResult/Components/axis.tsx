@@ -3,6 +3,28 @@ import { chartAxisFontStyles } from '../Charts/styles';
 import { domainPadded, formatNumbersForCharts } from '../helpers';
 import { AxisProps } from './types';
 
+export const propsForAllAxis = {
+  style: chartAxisFontStyles,
+  axisLine: false,
+  tickLine: false,
+};
+
+export const propsForMirroredAxis = {
+  mirror: true,
+  dy: -10,
+};
+
+export const propsForNumberAxis = ({
+  tickFormatter,
+  startFromZero,
+}: Pick<AxisProps, 'startFromZero' | 'tickFormatter'>) => ({
+  tickFormatter: tickFormatter || formatNumbersForCharts,
+  domain: startFromZero
+    ? [0, 'auto']
+    : ([dataMin, dataMax]: [number, number]) =>
+        domainPadded([dataMin, dataMax]),
+});
+
 export const horizontalAxis = ({
   startFromZero,
   xColumnName,
@@ -11,28 +33,17 @@ export const horizontalAxis = ({
 }: AxisProps) => [
   <XAxis
     key="x-axis"
-    style={chartAxisFontStyles}
-    type={'category'}
-    allowDuplicatedCategory={!groupByX}
+    type="category"
     dataKey={xColumnName}
-    axisLine={false}
-    tickLine={false}
+    allowDuplicatedCategory={!groupByX}
+    {...propsForAllAxis}
   />,
   <YAxis
     key="y-axis"
-    style={chartAxisFontStyles}
-    axisLine={false}
-    tickLine={false}
-    mirror={true}
-    dy={-10}
     type="number"
-    tickFormatter={tickFormatter || formatNumbersForCharts}
-    domain={
-      startFromZero
-        ? [0, 'auto']
-        : ([dataMin, dataMax]: [number, number]) =>
-            domainPadded([dataMin, dataMax])
-    }
+    {...propsForMirroredAxis}
+    {...propsForNumberAxis({ tickFormatter, startFromZero })}
+    {...propsForAllAxis}
   />,
 ];
 
@@ -44,27 +55,16 @@ export const verticalAxis = ({
 }: AxisProps) => [
   <XAxis
     key="x-axis"
-    style={chartAxisFontStyles}
-    type={'number'}
-    tickFormatter={tickFormatter || formatNumbersForCharts}
-    axisLine={false}
-    tickLine={false}
-    domain={
-      startFromZero
-        ? [0, 'auto']
-        : ([dataMin, dataMax]: [number, number]) =>
-            domainPadded([dataMin, dataMax])
-    }
+    type="number"
+    {...propsForNumberAxis({ tickFormatter, startFromZero })}
+    {...propsForAllAxis}
   />,
   <YAxis
     key="y-axis"
-    style={chartAxisFontStyles}
-    axisLine={false}
-    tickLine={false}
-    mirror={true}
-    dy={-10}
-    dataKey={xColumnName}
     type="category"
+    dataKey={xColumnName}
     allowDuplicatedCategory={!groupByX}
+    {...propsForMirroredAxis}
+    {...propsForAllAxis}
   />,
 ];

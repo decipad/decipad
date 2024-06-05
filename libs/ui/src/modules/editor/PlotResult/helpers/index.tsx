@@ -203,8 +203,9 @@ export const renderScatterLabel = ({
     const fontSize = 12;
     const padding = 5;
     const borderRadius = 6;
+    const prettyWithAxis = `${top ? '𝑥' : '𝑦'} ${prettyValue}`;
 
-    const textWidth = calculateTextWidth({ text: prettyValue, fontSize });
+    const textWidth = calculateTextWidth({ text: prettyWithAxis, fontSize });
 
     const rectWidth = textWidth + padding * 2;
     const rectHeight = fontSize + padding;
@@ -257,7 +258,7 @@ export const renderScatterLabel = ({
           fontSize={fontSize}
           textAnchor="middle"
         >
-          {prettyValue}
+          {prettyWithAxis}
         </text>
       </g>
     );

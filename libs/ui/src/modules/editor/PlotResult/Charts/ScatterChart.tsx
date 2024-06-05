@@ -11,16 +11,19 @@ import {
   YAxis,
   ZAxis,
 } from 'recharts';
+import {
+  propsForAllAxis,
+  propsForMirroredAxis,
+  propsForNumberAxis,
+} from '../Components/axis';
 import { renderGrid } from '../Components/grid';
 import {
   chartHeight,
   defaultChartMargins,
-  domainPadded,
-  formatNumbersForCharts,
   renderScatterLabel,
   renderScatterTooltip,
 } from '../helpers';
-import { chartAxisFontStyles, tooltipCursorStyle } from './styles';
+import { tooltipCursorStyle } from './styles';
 import { ScatterChartProps } from './types';
 
 export const ScatterChart = ({
@@ -40,6 +43,11 @@ export const ScatterChart = ({
     width: 0,
     height: 0,
   });
+  const scheme = colorSchemes[colorScheme];
+  const colors = isDarkTheme
+    ? scheme.dark_mode_colors
+    : scheme.light_mode_colors;
+  const dotColor = colors[0].hex;
   const yColumnName = useMemo(() => yColumnNames[0], [yColumnNames]);
   const renderLabelForScatterTop = useMemo(
     () => renderScatterLabel({ ...chartDimensions, top: true }),
@@ -49,14 +57,12 @@ export const ScatterChart = ({
     () => renderScatterLabel({ ...chartDimensions, top: false }),
     [chartDimensions]
   );
-
-  const scheme = colorSchemes[colorScheme];
-  const colors = isDarkTheme
-    ? scheme.dark_mode_colors
-    : scheme.light_mode_colors;
-  const dotColor = colors[0].hex;
   const renderTooltip = useMemo(
-    () => renderScatterTooltip({ labelColumnName, dotColor }),
+    () =>
+      renderScatterTooltip({
+        labelColumnName,
+        dotColor,
+      }),
     [labelColumnName, dotColor]
   );
   return (
@@ -81,67 +87,37 @@ export const ScatterChart = ({
         {orientation === 'horizontal' ? (
           <>
             <XAxis
-              style={chartAxisFontStyles}
+              type="number"
               dataKey={xColumnName}
               name={xColumnName}
-              type={'number'}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={formatNumbersForCharts}
-              domain={
-                startFromZero
-                  ? [0, 'auto']
-                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
-              }
+              {...propsForNumberAxis({ startFromZero })}
+              {...propsForAllAxis}
             />
             <YAxis
-              style={chartAxisFontStyles}
-              type={'number'}
+              type="number"
               dataKey={yColumnName}
               name={yColumnName}
-              axisLine={false}
-              tickLine={false}
-              mirror={true}
-              dy={-10}
-              tickFormatter={formatNumbersForCharts}
-              domain={
-                startFromZero
-                  ? [0, 'auto']
-                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
-              }
+              {...propsForNumberAxis({ startFromZero })}
+              {...propsForMirroredAxis}
+              {...propsForAllAxis}
             />
           </>
         ) : (
           <>
+            <XAxis
+              type="number"
+              dataKey={yColumnName}
+              name={yColumnName}
+              {...propsForNumberAxis({ startFromZero })}
+              {...propsForAllAxis}
+            />
             <YAxis
-              style={chartAxisFontStyles}
               dataKey={xColumnName}
               name={xColumnName}
-              type={'number'}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={formatNumbersForCharts}
-              mirror={true}
-              dy={-10}
-              domain={
-                startFromZero
-                  ? [0, 'auto']
-                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
-              }
-            />
-            <XAxis
-              style={chartAxisFontStyles}
-              type={'number'}
-              dataKey={yColumnName}
-              axisLine={false}
-              tickLine={false}
-              name={yColumnName}
-              domain={
-                startFromZero
-                  ? [0, 'auto']
-                  : ([dataMin, dataMax]) => domainPadded([dataMin, dataMax])
-              }
-              tickFormatter={formatNumbersForCharts}
+              type="number"
+              {...propsForNumberAxis({ startFromZero })}
+              {...propsForMirroredAxis}
+              {...propsForAllAxis}
             />
           </>
         )}

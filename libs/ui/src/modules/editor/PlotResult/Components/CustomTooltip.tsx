@@ -207,7 +207,9 @@ export const CustomTooltip = (props: CustomTooltipWithGrowthProps) => {
       ) : (
         <DefaultTooltip type="Default" payload={payload} growth={growth} />
       )}
-      {label && <TooltipLabel label={label} />}
+      {label != null && type !== 'Scatter' ? (
+        <TooltipLabel label={label} />
+      ) : null}
     </div>
   );
 };

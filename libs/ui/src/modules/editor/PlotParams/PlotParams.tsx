@@ -1,3 +1,4 @@
+/* eslint-disable complexity */
 import { PlotDefaultColorScheme, markTypes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Checkbox } from 'libs/ui/src/shared/atoms/Checkbox/Checkbox';
@@ -407,45 +408,6 @@ export const PlotParams = ({
               />
             )}
 
-            {yColumnNames.map((columnNameOption) => (
-              <MenuItem
-                key={columnNameOption}
-                onSelect={(ev) => {
-                  ev.preventDefault();
-                  onToggleValue(columnNameOption);
-                }}
-                icon={<List />}
-                data-testid={`chart__settings__remove_value__${columnNameOption}`}
-              >
-                <div css={menuItemWithIconOnEnd}>
-                  <div css={constMenuMinWidth}>{columnNameOption} 𝑦</div>
-                  <div css={iconSizeForPlotParams}>
-                    <Trash />
-                  </div>
-                </div>
-              </MenuItem>
-            ))}
-            {(markType !== 'arc' ||
-              (markType === 'arc' && yColumnNames.length !== 1)) &&
-              hasColumnsAvailable && (
-                <MenuList
-                  key="addvalue"
-                  open={open === 'addvalue'}
-                  onChangeOpen={onChangeOpen('addvalue')}
-                  itemTrigger={
-                    <TriggerMenuItem icon={<Add />}>
-                      Add Value 𝑦
-                    </TriggerMenuItem>
-                  }
-                >
-                  {renderColumnOptions({
-                    preventDefault: true,
-                    filterAlreadyChoseColumns: true,
-                    onChange: onToggleValue,
-                    testIdPrefix: 'chart__settings__add_moar',
-                  })}
-                </MenuList>
-              )}
             {markType === 'point' && (
               <MenuList
                 key="scatterlabel"
@@ -479,6 +441,50 @@ export const PlotParams = ({
               </MenuList>
             )}
 
+            <Divider />
+            <>
+              {yColumnNames.map((columnNameOption) => (
+                <MenuItem
+                  key={columnNameOption}
+                  onSelect={(ev) => {
+                    ev.preventDefault();
+                    onToggleValue(columnNameOption);
+                  }}
+                  icon={<List />}
+                  data-testid={`chart__settings__remove_value__${columnNameOption}`}
+                >
+                  <div css={menuItemWithIconOnEnd}>
+                    <div css={constMenuMinWidth}>{columnNameOption} 𝑦</div>
+                    <div css={iconSizeForPlotParams}>
+                      <Trash />
+                    </div>
+                  </div>
+                </MenuItem>
+              ))}
+              {(markType !== 'arc' ||
+                (markType === 'arc' && yColumnNames.length !== 1)) &&
+                hasColumnsAvailable &&
+                (markType !== 'point' ||
+                  (markType === 'point' && yColumnNames.length !== 1)) && (
+                  <MenuList
+                    key="addvalue"
+                    open={open === 'addvalue'}
+                    onChangeOpen={onChangeOpen('addvalue')}
+                    itemTrigger={
+                      <TriggerMenuItem icon={<Add />}>
+                        Add Value 𝑦
+                      </TriggerMenuItem>
+                    }
+                  >
+                    {renderColumnOptions({
+                      preventDefault: true,
+                      filterAlreadyChoseColumns: true,
+                      onChange: onToggleValue,
+                      testIdPrefix: 'chart__settings__add_moar',
+                    })}
+                  </MenuList>
+                )}
+            </>
             <Divider />
 
             {markType === 'point' && (
