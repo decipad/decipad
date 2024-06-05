@@ -1,66 +1,11 @@
-import { useMemo, type FC } from 'react';
+import { type FC } from 'react';
 import { ConnectionProps } from './types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
-import {
-  AttachmentFragmentFragment,
-  ExternalDataSourceFragmentFragment,
-  useGetExternalDataSourcesWorkspaceQuery,
-  useGetWorkspaceAttachmentsQuery,
-} from '@decipad/graphql-client';
+
 import { CSVUploads, MenuItem, MenuList } from '@decipad/ui';
 import { URLRunner } from '../runners';
 import { assertInstanceOf } from '@decipad/utils';
-
-// COPIED FROM `Services.tsx`
-
-type Dataset =
-  | {
-      type: 'attachment';
-      dataset: AttachmentFragmentFragment;
-    }
-  | {
-      type: 'data-source';
-      dataset: ExternalDataSourceFragmentFragment;
-    };
-
-/**
- * Returns all workspace datasets. These include.
- * - Attachments to the workspace (CSV files).
- * - CSVs imported through a link.
- */
-const useWorkspaceDatasets = (workspaceId: string): Array<Dataset> => {
-  const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
-    variables: { workspaceId },
-  });
-
-  const [{ data: workspaceDataSourcesData }] =
-    useGetExternalDataSourcesWorkspaceQuery({
-      variables: { workspaceId },
-    });
-
-  return useMemo(() => {
-    const workspaceAttachments =
-      workspaceAttachmentsData?.getWorkspaceById?.attachments ?? [];
-
-    const workspaceDataSources =
-      workspaceDataSourcesData?.getExternalDataSourcesWorkspace ?? [];
-
-    return [
-      ...workspaceAttachments.map(
-        (a): Dataset => ({
-          type: 'attachment',
-          dataset: a,
-        })
-      ),
-      ...workspaceDataSources
-        .filter((source) => source.provider === 'csv')
-        .map((source): Dataset => ({ type: 'data-source', dataset: source })),
-    ];
-  }, [
-    workspaceAttachmentsData?.getWorkspaceById?.attachments,
-    workspaceDataSourcesData?.getExternalDataSourcesWorkspace,
-  ]);
-};
+import { useWorkspaceDatasets } from '../hooks';
 
 export const CSVConnection: FC<ConnectionProps> = ({
   runner,

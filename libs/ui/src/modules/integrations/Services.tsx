@@ -1,13 +1,11 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint decipad/css-prop-named-variable: 0 */
 import {
-  AttachmentFragmentFragment,
   ExternalDataSourceFragmentFragment,
   ExternalProvider,
   useCreateExternalDataSourceMutation,
   useDeleteExternalDataMutation,
   useGetExternalDataSourcesWorkspaceQuery,
-  useGetWorkspaceAttachmentsQuery,
   useRemoveFileFromWorkspaceMutation,
 } from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
@@ -15,7 +13,7 @@ import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
 import { p13Bold } from 'libs/ui/src/primitives';
 import { nanoid } from 'nanoid';
-import { FC, ReactNode, Suspense, useContext, useEffect, useMemo } from 'react';
+import { FC, ReactNode, Suspense, useContext, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { IntegrationActionItem, IntegrationItem } from './IntegrationStyles';
@@ -29,6 +27,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { CSVUploads } from './CSVUploads';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Trash } from '../../icons';
+import { Dataset } from '@decipad/interfaces';
 
 const ONE_MEGABYTE = 1_000_000;
 
@@ -39,9 +38,10 @@ const Wrapper = css({
   gap: '16px',
 });
 
-interface ServicesProps {
-  readonly workspaceId: string;
-}
+type ServicesProps = Readonly<{
+  workspaceId: string;
+  datasets: Array<Dataset>;
+}>;
 
 const IconMap: Partial<Record<ExternalProvider, ReactNode>> = {
   notion: <ThumbnailNotion />,
@@ -53,55 +53,6 @@ function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
     `${window.location.origin}/api/externaldatasources/${externalData.id}/auth`
   );
 }
-
-type Dataset =
-  | {
-      type: 'attachment';
-      dataset: AttachmentFragmentFragment;
-    }
-  | {
-      type: 'data-source';
-      dataset: ExternalDataSourceFragmentFragment;
-    };
-
-/**
- * Returns all workspace datasets. These include.
- * - Attachments to the workspace (CSV files).
- * - CSVs imported through a link.
- */
-const useWorkspaceDatasets = (workspaceId: string): Array<Dataset> => {
-  const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
-    variables: { workspaceId },
-  });
-
-  const [{ data: workspaceDataSourcesData }] =
-    useGetExternalDataSourcesWorkspaceQuery({
-      variables: { workspaceId },
-    });
-
-  return useMemo(() => {
-    const workspaceAttachments =
-      workspaceAttachmentsData?.getWorkspaceById?.attachments ?? [];
-
-    const workspaceDataSources =
-      workspaceDataSourcesData?.getExternalDataSourcesWorkspace ?? [];
-
-    return [
-      ...workspaceAttachments.map(
-        (a): Dataset => ({
-          type: 'attachment',
-          dataset: a,
-        })
-      ),
-      ...workspaceDataSources
-        .filter((source) => source.provider === 'csv')
-        .map((source): Dataset => ({ type: 'data-source', dataset: source })),
-    ];
-  }, [
-    workspaceAttachmentsData?.getWorkspaceById?.attachments,
-    workspaceDataSourcesData?.getExternalDataSourcesWorkspace,
-  ]);
-};
 
 const SingleDataSet: FC<
   Readonly<{
@@ -151,7 +102,10 @@ const SingleDataSet: FC<
   throw new Error('Unreachable');
 };
 
-const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
+const ExistingServices: FC<ServicesProps & {}> = ({
+  workspaceId,
+  datasets,
+}) => {
   const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
     variables: { workspaceId },
   });
@@ -160,8 +114,6 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
     data?.getExternalDataSourcesWorkspace.filter(
       (e) => e.provider === 'notion' || e.provider === 'gsheets'
     ) ?? [];
-
-  const datasets = useWorkspaceDatasets(workspaceId);
 
   const [, removeExternalData] = useDeleteExternalDataMutation();
   const [, removeAttachment] = useRemoveFileFromWorkspaceMutation();
@@ -212,7 +164,9 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
  * So far:
  * - Notion
  */
-export const Services: FC<ServicesProps> = ({ workspaceId }) => {
+export const Services: FC<ServicesProps> = (props) => {
+  const { workspaceId } = props;
+
   const [, createDataSource] = useCreateExternalDataSourceMutation();
   const [, setQueryParams] = useSearchParams();
 
@@ -254,7 +208,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
   return (
     <div css={Wrapper}>
       <Suspense>
-        <ExistingServices workspaceId={workspaceId} />
+        <ExistingServices {...props} />
       </Suspense>
 
       <p css={p13Bold}>
