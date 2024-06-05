@@ -1,13 +1,14 @@
 import { ChangeEvent, FC, useRef, useState } from 'react';
-import { css } from '@emotion/react';
 import {
   useAttachFileToWorkspaceMutation,
   useCreateExternalDataSourceMutation,
   useGetCreateAttachmentFormWorkspaceMutation,
 } from '@decipad/graphql-client';
 import axios from 'axios';
-import { Button, Progress } from '../../shared';
+import { Button, Divider, Progress } from '../../shared';
 import { useResourceUsage } from '@decipad/react-contexts';
+import styled from '@emotion/styled';
+import { cssVar } from '../../primitives';
 
 const ONE_MEGABYTE = 1_000_000;
 
@@ -132,31 +133,40 @@ export const CSVUploads: FC<{
   };
 
   return (
-    <div css={styles}>
+    <Wrapper>
       <div>
         <input ref={fileUploadInputRef} type="file" onChange={onChangeAttach} />
-        <div onClick={() => fileUploadInputRef.current?.click()}>
+        <Button
+          type="primary"
+          onClick={() => fileUploadInputRef.current?.click()}
+        >
           Upload CSV
-        </div>
+        </Button>
         {progress != null && <Progress progress={progress} />}
         {complete && <p>File uploaded successfully!</p>}
         {fileName != null && <p>File Name: {fileName}</p>}
       </div>
+      <Divider />
       <div>
         <label htmlFor="file-url">CSV URL</label>
-        <input id="file-url" ref={fileUrlInputRef} />
-        <Button onClick={onImportUrl}>Import</Button>
+        <div>
+          <input type="text" id="file-url" ref={fileUrlInputRef} />
+          <Button type="primary" onClick={onImportUrl}>
+            Import
+          </Button>
+        </div>
       </div>
-    </div>
+    </Wrapper>
   );
 };
 
-const styles = css({
+const Wrapper = styled.div({
   width: '100%',
   display: 'flex',
   flexDirection: 'column',
+  gap: '8px',
 
-  'div:first-of-type': {
+  '> div:first-child': {
     width: '100%',
     display: 'flex',
 
@@ -164,8 +174,31 @@ const styles = css({
       display: 'none',
     },
   },
-  'div:last-of-type': {
+
+  '> div:last-of-type': {
     width: '100%',
     display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+
+    '> div:first-of-type': {
+      width: '100%',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '4px',
+    },
+  },
+
+  input: {
+    width: '100%',
+
+    backgroundColor: cssVar('backgroundDefault'),
+    borderRadius: '6px',
+    padding: '6px 12px',
+    border: `1px solid ${cssVar('borderDefault')}`,
+  },
+
+  button: {
+    width: '100%',
   },
 });
