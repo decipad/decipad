@@ -73,7 +73,7 @@ interface DataEntryWithGrowth extends DataEntry {
 export type DataWithGrowth = DataEntryWithGrowth[];
 
 export type CustomTooltipWithGrowthProps = Partial<CustomToolTripProps> & {
-  growth: GrowthData;
+  growth?: GrowthData;
 };
 
 export interface calculateTextWithProps {

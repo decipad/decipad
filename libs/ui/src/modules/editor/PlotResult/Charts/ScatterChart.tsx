@@ -11,7 +11,6 @@ import {
   YAxis,
   ZAxis,
 } from 'recharts';
-import { CustomTooltip } from '../Components';
 import { renderGrid } from '../Components/grid';
 import {
   chartHeight,
@@ -19,9 +18,9 @@ import {
   domainPadded,
   formatNumbersForCharts,
   renderScatterLabel,
-  tooltipLineColor,
+  renderScatterTooltip,
 } from '../helpers';
-import { chartAxisFontStyles } from './styles';
+import { chartAxisFontStyles, tooltipCursorStyle } from './styles';
 import { ScatterChartProps } from './types';
 
 export const ScatterChart = ({
@@ -50,11 +49,16 @@ export const ScatterChart = ({
     () => renderScatterLabel({ ...chartDimensions, top: false }),
     [chartDimensions]
   );
+
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
   const dotColor = colors[0].hex;
+  const renderTooltip = useMemo(
+    () => renderScatterTooltip({ labelColumnName, dotColor }),
+    [labelColumnName, dotColor]
+  );
   return (
     <ResponsiveContainer
       width={'100%'}
@@ -71,18 +75,8 @@ export const ScatterChart = ({
       <ReScatterChart margin={defaultChartMargins} layout={orientation}>
         {grid && renderGrid('line-scatter-1')}
         <Tooltip
-          content={
-            <CustomTooltip
-              labelColumnName={labelColumnName}
-              customColor={dotColor}
-              type="Scatter"
-            />
-          }
-          cursor={{
-            stroke: tooltipLineColor(isDarkTheme),
-            strokeWidth: 1,
-            strokeDasharray: '4 4',
-          }}
+          content={renderTooltip}
+          cursor={tooltipCursorStyle(isDarkTheme)}
         />
         {orientation === 'horizontal' ? (
           <>
@@ -161,11 +155,11 @@ export const ScatterChart = ({
         >
           {showDataLabel && [
             <LabelList
-              dataKey={xColumnName}
+              dataKey={yColumnName}
               content={renderLabelForScatterTop}
             />,
             <LabelList
-              dataKey={yColumnName}
+              dataKey={xColumnName}
               content={renderLabelForScatterBottom}
             />,
           ]}

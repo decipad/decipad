@@ -162,6 +162,25 @@ export const renderLineTooltipWithData =
     return <CustomTooltip type={'Line'} {...opts} growth={growthData} />;
   };
 
+export const renderScatterTooltip =
+  ({
+    labelColumnName,
+    dotColor,
+  }: {
+    labelColumnName?: string;
+    dotColor: string;
+  }) =>
+  (opts: Partial<CustomToolTripProps>) => {
+    return (
+      <CustomTooltip
+        {...opts}
+        type="Scatter"
+        labelColumnName={labelColumnName}
+        customColor={dotColor}
+      />
+    );
+  };
+
 export const renderScatterLabel = ({
   width,
   height,
@@ -192,7 +211,10 @@ export const renderScatterLabel = ({
     const sign = top ? 1 : -1;
 
     let adjustedX = x;
-    let adjustedY = y;
+    let adjustedY =
+      y +
+      sign * (rectHeight / 2 + padding / 2) +
+      (sign > 0 ? rectHeight - padding : 0);
 
     if (x - rectWidth < 0 || y - rectHeight < 0) {
       return <></>; // dont render close to axis
