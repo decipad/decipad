@@ -1,9 +1,10 @@
-import type { SerializedType } from '@decipad/remote-computer';
+import { SerializedType } from '@decipad/language-interfaces';
 import type {
   BaseElement,
   BlockElement,
   ChartColorSchemeKeys,
   DEPRECATED_ELEMENT_INPUT,
+  DeprecatedTableInputElement,
   ELEMENT_FETCH,
   ELEMENT_PLOT,
   EmptyText,
@@ -14,6 +15,8 @@ import type {
   PlotBarVariant,
   PlotLineVariant,
   PlotOrientation,
+  TableCellType,
+  TableElement,
 } from '.';
 import type {
   ELEMENT_CAPTION,
@@ -32,13 +35,6 @@ import type {
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
-import type {
-  DeprecatedTableInputElement,
-  TableCellType,
-  TableElement,
-} from './table';
-
-export type { TableElement };
 
 export type ImportElementSource =
   | 'decipad'

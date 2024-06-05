@@ -13,6 +13,7 @@ export * from './element-kinds';
 export * from './icons';
 export * from './import-data';
 export * as IntegrationTypes from './integrations';
+export type { BasePlotProps } from './interactive-elements';
 export * from './mark-kinds';
 export * from './nodes';
 export * from './plate';
