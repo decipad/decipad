@@ -18,27 +18,27 @@ export const CSVConnection: FC<ConnectionProps> = ({
 
   return (
     <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <MenuList root dropdown trigger={<div>Select CSV (click me)</div>}>
+        {workspaceDatasets.map((dataset) => (
+          <MenuItem
+            key={dataset.dataset.id}
+            onSelect={() => {
+              runner.setUrl(
+                dataset.type === 'attachment'
+                  ? dataset.dataset.fileName
+                  : dataset.dataset.externalId!
+              );
+              onRun();
+            }}
+          >
+            {dataset.type === 'attachment'
+              ? dataset.dataset.fileName
+              : dataset.dataset.externalId ?? 'Unknown'}
+          </MenuItem>
+        ))}
+      </MenuList>
+
       <div css={{ display: 'flex' }}>
-        <MenuList root dropdown trigger={<div>Select CSV</div>}>
-          {workspaceDatasets.map((dataset) => (
-            <MenuItem
-              key={dataset.dataset.id}
-              onSelect={() => {
-                runner.setUrl(
-                  dataset.type === 'attachment'
-                    ? dataset.dataset.fileName
-                    : dataset.dataset.externalId!
-                );
-                onRun();
-              }}
-            >
-              {dataset.type === 'attachment'
-                ? dataset.dataset.fileName
-                : dataset.dataset.externalId ?? 'Unknown'}
-            </MenuItem>
-          ))}
-        </MenuList>
-        <span>OR</span>
         <CSVUploads
           workspaceId={workspaceId}
           afterUpload={(url) => {
