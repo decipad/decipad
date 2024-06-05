@@ -5,3 +5,4 @@ export * from './useAnalytics';
 export * from './useResetState';
 export * from './useIntegration';
 export * from './useWorkspaceConnections';
+export * from './useWorkspaceDatasets';

@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint decipad/css-prop-named-variable: 0 */
 import {
   ExternalDataSourceFragmentFragment,
@@ -5,7 +6,6 @@ import {
   useCreateExternalDataSourceMutation,
   useDeleteExternalDataMutation,
   useGetExternalDataSourcesWorkspaceQuery,
-  useGetWorkspaceAttachmentsQuery,
   useRemoveFileFromWorkspaceMutation,
 } from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
@@ -27,6 +27,8 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { CSVUploads } from './CSVUploads';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Trash } from '../../icons';
+import { Dataset } from '@decipad/interfaces';
+import styled from '@emotion/styled';
 
 const ONE_MEGABYTE = 1_000_000;
 
@@ -37,9 +39,10 @@ const Wrapper = css({
   gap: '16px',
 });
 
-interface ServicesProps {
-  readonly workspaceId: string;
-}
+type ServicesProps = Readonly<{
+  workspaceId: string;
+  datasets: Array<Dataset>;
+}>;
 
 const IconMap: Partial<Record<ExternalProvider, ReactNode>> = {
   notion: <ThumbnailNotion />,
@@ -52,28 +55,92 @@ function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
   );
 }
 
-const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
+type SingleDatasetProps = Readonly<{
+  dataset: Dataset;
+  incrementUsageBy: (_: number) => void;
+  removeAttachment: (_: string) => void;
+  removeDatasource: (_: string) => void;
+}>;
+
+const useSingleDatasetUI = ({
+  dataset,
+  incrementUsageBy,
+  removeAttachment,
+  removeDatasource,
+}: SingleDatasetProps): [string, () => void] => {
+  switch (dataset.type) {
+    case 'attachment':
+      return [
+        `${dataset.dataset.fileName} | Size: ${dataset.dataset.fileSize}`,
+        () => {
+          incrementUsageBy(-(dataset.dataset.fileSize / ONE_MEGABYTE));
+          removeAttachment(dataset.dataset.id);
+        },
+      ];
+    case 'data-source':
+      return [
+        `${dataset.dataset.name} | URL`,
+        () => {
+          removeDatasource(dataset.dataset.id);
+        },
+      ];
+  }
+};
+
+const SingleDataSet: FC<SingleDatasetProps> = (props) => {
+  const [text, callback] = useSingleDatasetUI(props);
+
+  return (
+    <SingleDatasetWrapper>
+      <span>{text}</span>
+      <div onClick={callback}>
+        <Trash />
+      </div>
+    </SingleDatasetWrapper>
+  );
+};
+
+const SingleDatasetWrapper = styled.div({
+  display: 'flex',
+  justifyContent: 'space-between',
+
+  div: {
+    width: '100%',
+    display: 'flex',
+    justifyContent: 'end',
+  },
+
+  span: {
+    display: 'block',
+    whiteSpace: 'nowrap',
+    textOverflow: 'ellipsis',
+    overflow: 'hidden',
+    maxWidth: '360px',
+  },
+
+  svg: {
+    width: '16px',
+    height: '16px',
+  },
+});
+
+const ExistingServices: FC<ServicesProps & {}> = ({
+  workspaceId,
+  datasets,
+}) => {
   const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
     variables: { workspaceId },
   });
-
-  // TODO: shift this into own component to trigger suspense seperately.
-  const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
-    variables: { workspaceId },
-  });
-
-  const workspaceAttachments =
-    workspaceAttachmentsData?.getWorkspaceById?.attachments ?? [];
-
-  const [, removeExternalData] = useDeleteExternalDataMutation();
-  const [, removeAttachment] = useRemoveFileFromWorkspaceMutation();
-
-  const { storage } = useResourceUsage();
 
   const filteredDataSources =
     data?.getExternalDataSourcesWorkspace.filter(
       (e) => e.provider === 'notion' || e.provider === 'gsheets'
     ) ?? [];
+
+  const [, removeExternalData] = useDeleteExternalDataMutation();
+  const [, removeAttachment] = useRemoveFileFromWorkspaceMutation();
+
+  const { storage } = useResourceUsage();
 
   return (
     <>
@@ -98,19 +165,16 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
         />
       ))}
       <p css={p13Bold}>Data Sets</p>
-      {workspaceAttachments.map((attachment) => (
-        <div css={{ display: 'flex' }}>
-          {attachment.fileName} | Size: {attachment.fileSize}
-          <div
-            css={{ width: '16px', height: '16px' }}
-            onClick={() => {
-              storage.incrementUsageBy(-(attachment.fileSize / ONE_MEGABYTE));
-              removeAttachment({ attachmentId: attachment.id });
-            }}
-          >
-            <Trash />
-          </div>
-        </div>
+      {datasets.map((dataset) => (
+        <SingleDataSet
+          key={dataset.dataset.id}
+          dataset={dataset}
+          incrementUsageBy={storage.incrementUsageBy}
+          removeDatasource={(id) => removeExternalData({ id, workspaceId })}
+          removeAttachment={(attachmentId) =>
+            removeAttachment({ attachmentId })
+          }
+        />
       ))}
     </>
   );
@@ -122,7 +186,9 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
  * So far:
  * - Notion
  */
-export const Services: FC<ServicesProps> = ({ workspaceId }) => {
+export const Services: FC<ServicesProps> = (props) => {
+  const { workspaceId } = props;
+
   const [, createDataSource] = useCreateExternalDataSourceMutation();
   const [, setQueryParams] = useSearchParams();
 
@@ -164,7 +230,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
   return (
     <div css={Wrapper}>
       <Suspense>
-        <ExistingServices workspaceId={workspaceId} />
+        <ExistingServices {...props} />
       </Suspense>
 
       <p css={p13Bold}>
