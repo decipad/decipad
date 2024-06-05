@@ -10,7 +10,11 @@ import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
 import { BackendUrl, assertInstanceOf } from '@decipad/utils';
 import { LiveConnectionWorker } from 'libs/live-connect/src/types';
-import { safeNumberForPrecision } from '@decipad/remote-computer';
+import {
+  hydrateResult,
+  hydrateType,
+  safeNumberForPrecision,
+} from '@decipad/remote-computer';
 import DeciNumber from '@decipad/number';
 import { Computer } from '@decipad/computer-interfaces';
 
@@ -30,7 +34,11 @@ export abstract class GenericContainerRunner implements GenericRunner {
   private isFirstRowHeader: boolean;
 
   constructor(types?: TypeArray) {
-    this.types = types ?? [];
+    this.types = [];
+    if (types != null) {
+      this.setTypes(types);
+    }
+
     this.rawResult = '';
     this.isFirstRowHeader = false;
   }
@@ -48,7 +56,9 @@ export abstract class GenericContainerRunner implements GenericRunner {
   }
 
   public setTypes(types: TypeArray): void {
-    this.types = types;
+    this.types = types.map((t) =>
+      t ? (hydrateType(t) as SimpleTableCellType) : t
+    );
   }
 
   public setTypeIndex(
@@ -56,7 +66,7 @@ export abstract class GenericContainerRunner implements GenericRunner {
     type: SimpleTableCellType | undefined
   ): void {
     const typeCopy = [...this.types];
-    typeCopy[index] = type;
+    typeCopy[index] = type ? (hydrateType(type) as SimpleTableCellType) : type;
 
     this.setTypes(typeCopy);
   }
@@ -72,7 +82,7 @@ export abstract class GenericContainerRunner implements GenericRunner {
   public getSubscribeTypes(): Record<number, TableCellType> {
     const typeRecord: Record<number, TableCellType> = {};
 
-    for (const [index, t] of this.types.entries()) {
+    for (const [index, t] of this.getTypes().entries()) {
       if (t == null) {
         continue;
       }
@@ -84,7 +94,9 @@ export abstract class GenericContainerRunner implements GenericRunner {
   }
 
   public getTypes(): TypeArray {
-    return this.types;
+    return this.types.map((t) =>
+      t != null ? (hydrateType(t) as SimpleTableCellType) : t
+    );
   }
 
   public async import(): Promise<Result.Result | Error | undefined> {
@@ -218,8 +230,10 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
         }
         const unsubValue = await unsubPromise;
 
-        this.setLatestResult(res.result);
-        resolveProm(res.result);
+        const hydratedResult = hydrateResult(res.result);
+
+        this.setLatestResult(hydratedResult);
+        resolveProm(hydratedResult);
         unsubValue();
       }
     );
