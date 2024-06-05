@@ -5,7 +5,7 @@ export * from './SecretsMenu';
 export * from './SelectIntegration';
 export * from './ConnectionsMenu';
 export * from './NotionConnection';
-export * from './Services';
+export * from './Services/Services';
 export * from './GoogleSheetConnection';
 export * from './OptionsList';
 export * from './styles';

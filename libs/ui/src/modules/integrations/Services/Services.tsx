@@ -6,29 +6,19 @@ import {
 } from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
-import { css } from '@emotion/react';
-import { p13Bold } from 'libs/ui/src/primitives';
 import { nanoid } from 'nanoid';
-import { FC, useContext, useEffect } from 'react';
+import { FC, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
-import { IntegrationItem } from './IntegrationStyles';
-import { ClientEventsContext } from '@decipad/client-events';
+import { IntegrationItem } from '../IntegrationItem/IntegrationItem';
+import { useClientEvents } from '@decipad/client-events';
 import {
   ThumbnailGoogleSheet,
   ThumbnailNotion,
-} from '../../icons/thumbnail-icons';
+} from '../../../icons/thumbnail-icons';
 import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { CSVUploads } from './CSVUploads';
-import { useResourceUsage } from '@decipad/react-contexts';
-
-const Wrapper = css({
-  display: 'flex',
-  flexDirection: 'column',
-  width: '100%',
-  gap: '16px',
-});
+import * as Styled from './styles';
 
 interface ServicesProps {
   readonly workspaceId: string;
@@ -55,9 +45,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
   );
 
   const toast = useToast();
-  const track = useContext(ClientEventsContext);
-
-  const { storage } = useResourceUsage();
+  const track = useClientEvents();
 
   useEffect(() => {
     if (connected != null) {
@@ -86,10 +74,8 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
   }
 
   return (
-    <div css={Wrapper}>
-      <p css={p13Bold}>
-        Effortlessly connect your Decipad workspace to any of these services.
-      </p>
+    <Styled.Wrapper>
+      <Styled.Title>Available services</Styled.Title>
       <IntegrationItem
         icon={<ThumbnailNotion />}
         title="Notion"
@@ -118,10 +104,6 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
           }}
         />
       )}
-      <p>
-        Storage Used: {storage.usage}MB out of {storage.quotaLimit}MB
-      </p>
-      <CSVUploads workspaceId={workspaceId} />
-    </div>
+    </Styled.Wrapper>
   );
 };

@@ -1,6 +1,6 @@
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Trash } from '../../icons';
-import { IntegrationActionItem } from './IntegrationStyles';
+import { IntegrationActionItem } from './IntegrationItem/IntegrationItem';
 import {
   ExternalProvider,
   useDeleteExternalDataMutation,
@@ -13,6 +13,7 @@ import {
   ThumbnailGoogleSheet,
   ThumbnailNotion,
 } from '../../icons/thumbnail-icons';
+import { CSVUploads } from './CSVUploads';
 
 /* eslint decipad/css-prop-named-variable: 0 */
 const ONE_MEGABYTE = 1_000_000;
@@ -73,6 +74,10 @@ export const Datasets: React.FC<DatasetsProps> = ({ workspaceId }) => {
         />
       ))}
       <p>Data Sets</p>
+      <CSVUploads workspaceId={workspaceId} />
+      <p>
+        Storage Used: {storage.usage}MB out of {storage.quotaLimit}MB
+      </p>
       {workspaceAttachments.map((attachment) => (
         <div css={{ display: 'flex' }}>
           {attachment.fileName} | Size: {attachment.fileSize}
