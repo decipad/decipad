@@ -3,20 +3,16 @@ import {
   ExternalDataSourceFragmentFragment,
   ExternalProvider,
   useCreateExternalDataSourceMutation,
-  useDeleteExternalDataMutation,
-  useGetExternalDataSourcesWorkspaceQuery,
-  useGetWorkspaceAttachmentsQuery,
-  useRemoveFileFromWorkspaceMutation,
 } from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
 import { p13Bold } from 'libs/ui/src/primitives';
 import { nanoid } from 'nanoid';
-import { FC, ReactNode, Suspense, useContext, useEffect } from 'react';
+import { FC, useContext, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
-import { IntegrationActionItem, IntegrationItem } from './IntegrationStyles';
+import { IntegrationItem } from './IntegrationStyles';
 import { ClientEventsContext } from '@decipad/client-events';
 import {
   ThumbnailGoogleSheet,
@@ -26,9 +22,6 @@ import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { CSVUploads } from './CSVUploads';
 import { useResourceUsage } from '@decipad/react-contexts';
-import { Trash } from '../../icons';
-
-const ONE_MEGABYTE = 1_000_000;
 
 const Wrapper = css({
   display: 'flex',
@@ -41,80 +34,11 @@ interface ServicesProps {
   readonly workspaceId: string;
 }
 
-const IconMap: Partial<Record<ExternalProvider, ReactNode>> = {
-  notion: <ThumbnailNotion />,
-  gsheets: <ThumbnailGoogleSheet />,
-};
-
 function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
   window.location.replace(
     `${window.location.origin}/api/externaldatasources/${externalData.id}/auth`
   );
 }
-
-const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
-  const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
-    variables: { workspaceId },
-  });
-
-  // TODO: shift this into own component to trigger suspense seperately.
-  const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
-    variables: { workspaceId },
-  });
-
-  const workspaceAttachments =
-    workspaceAttachmentsData?.getWorkspaceById?.attachments ?? [];
-
-  const [, removeExternalData] = useDeleteExternalDataMutation();
-  const [, removeAttachment] = useRemoveFileFromWorkspaceMutation();
-
-  const { storage } = useResourceUsage();
-
-  const filteredDataSources =
-    data?.getExternalDataSourcesWorkspace.filter(
-      (e) => e.provider === 'notion' || e.provider === 'gsheets'
-    ) ?? [];
-
-  return (
-    <>
-      <p css={p13Bold}>Connected</p>
-      {filteredDataSources.map((externalDataSource) => (
-        <IntegrationActionItem
-          icon={IconMap[externalDataSource.provider]}
-          title={externalDataSource.name}
-          description=""
-          onClick={() => {}}
-          onEdit={
-            externalDataSource.provider === 'csv'
-              ? undefined
-              : () => OnAuth(externalDataSource)
-          }
-          onDelete={() => {
-            removeExternalData({
-              id: externalDataSource.id,
-              workspaceId,
-            });
-          }}
-        />
-      ))}
-      <p css={p13Bold}>Data Sets</p>
-      {workspaceAttachments.map((attachment) => (
-        <div css={{ display: 'flex' }}>
-          {attachment.fileName} | Size: {attachment.fileSize}
-          <div
-            css={{ width: '16px', height: '16px' }}
-            onClick={() => {
-              storage.incrementUsageBy(-(attachment.fileSize / ONE_MEGABYTE));
-              removeAttachment({ attachmentId: attachment.id });
-            }}
-          >
-            <Trash />
-          </div>
-        </div>
-      ))}
-    </>
-  );
-};
 
 /**
  * Connect to various OAuth services
@@ -163,10 +87,6 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
 
   return (
     <div css={Wrapper}>
-      <Suspense>
-        <ExistingServices workspaceId={workspaceId} />
-      </Suspense>
-
       <p css={p13Bold}>
         Effortlessly connect your Decipad workspace to any of these services.
       </p>
