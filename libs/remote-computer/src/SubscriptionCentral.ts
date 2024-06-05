@@ -5,21 +5,19 @@ import type {
   SubscriptionCentral,
   TMethodSubject,
   ListenerMethodParams,
+  RemoteSubjectPropName,
+  TPropListener,
+  TPropSubject,
+  SubscribeToRemote,
+  SubscribeToRemoteStatic,
 } from './types';
 
 const methodArgsKey = (methodName: string, argsKey: string) =>
   `${methodName}:${argsKey}`;
 
 export const createSubscriptionCentral = (
-  subscribeToRemote: <
-    TMethodName extends ListenerMethodName,
-    TSubsParams extends ListenerMethodParams<TMethodName>,
-    TSubj extends TMethodSubject<TMethodName>
-  >(
-    subjectName: TMethodName,
-    args: TSubsParams,
-    listener: (data: TSubj) => unknown
-  ) => Promise<SubscriptionLike>
+  subscribeToRemote: SubscribeToRemote,
+  subscribeToRemoteStatic: SubscribeToRemoteStatic
 ): SubscriptionCentral => {
   const subscriptionCount = new Map<string, number>();
   const subjects = new Map<string, Subject<unknown>>();
@@ -48,6 +46,29 @@ export const createSubscriptionCentral = (
         }
       );
       subscriptions.set(fullSubjectKey, subscription);
+    }
+    return subject!;
+  };
+
+  const getStaticObservable = async <
+    TPropName extends RemoteSubjectPropName,
+    TSubj extends TPropSubject<TPropName>
+  >(
+    subjectName: TPropName,
+    defaultValue: TSubj
+  ): Promise<Subject<TSubj>> => {
+    let subject: Subject<TSubj> | undefined = subjects.get(subjectName) as
+      | Subject<TSubj>
+      | undefined;
+    if (!subject) {
+      subject = new BehaviorSubject<TSubj>(defaultValue);
+      const subscription = await subscribeToRemoteStatic(
+        subjectName,
+        (data: TSubj) => {
+          subject!.next(data);
+        }
+      );
+      subscriptions.set(subjectName, subscription);
     }
     return subject!;
   };
@@ -103,5 +124,32 @@ export const createSubscriptionCentral = (
     };
   };
 
-  return { subscribe };
+  const subscribeStatic = async <
+    TPropName extends RemoteSubjectPropName,
+    TSubj extends TPropSubject<TPropName>
+  >(
+    subjectName: TPropName,
+    defaultValue: TSubj,
+    listener: TPropListener<TPropName, TSubj>
+  ): Promise<SubscriptionLike> => {
+    const observable = await getStaticObservable<TPropName, TSubj>(
+      subjectName,
+      defaultValue
+    );
+    changeSubscriptionCount(subjectName, 1);
+    const subscription = observable.subscribe(listener);
+
+    return {
+      unsubscribe: () => {
+        changeSubscriptionCount(subjectName, -1);
+        maybeDestroyObservable(subjectName);
+        subscription.unsubscribe();
+      },
+      get closed() {
+        return subscription.closed;
+      },
+    };
+  };
+
+  return { subscribe, subscribeStatic };
 };

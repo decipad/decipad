@@ -31,6 +31,8 @@ export type ListenerMethodName =
   | 'getNamesDefined$'
   | 'results$';
 
+export type RemoteSubjectPropName = 'results';
+
 export type ListenerMethodParams<TMethodName extends ListenerMethodName> =
   Parameters<Computer[TMethodName]['observe']>;
 
@@ -48,6 +50,20 @@ export type SerializedResult = {
   value: ArrayBuffer;
 };
 
+export type TPropSubject<TPropName extends RemoteSubjectPropName> = Awaited<
+  Computer[TPropName]
+>;
+
+export type TPropListener<
+  TPropName extends RemoteSubjectPropName,
+  TSubj extends TPropSubject<TPropName>
+> = (notification: TSubj) => unknown;
+
+export type TPropSubscriptionParams<TPropName extends RemoteSubjectPropName> = {
+  type: TPropName;
+  params: [];
+};
+
 export type SerializedSubscriptionParams<
   TMethodName extends ListenerMethodName
 > = TMethodName extends 'results$'
@@ -58,6 +74,24 @@ export type TSubscriptionParams<TMethodName extends ListenerMethodName> = {
   type: TMethodName;
   params: SerializedSubscriptionParams<TMethodName>;
 };
+
+export type SubscribeToRemote = <
+  TMethodName extends ListenerMethodName,
+  TSubsParams extends ListenerMethodParams<TMethodName>,
+  TSubj extends TMethodSubject<TMethodName>
+>(
+  subjectName: TMethodName,
+  args: TSubsParams,
+  listener: (data: TSubj) => unknown
+) => Promise<SubscriptionLike>;
+
+export type SubscribeToRemoteStatic = <
+  TPropName extends RemoteSubjectPropName,
+  TSubj extends TPropSubject<TPropName>
+>(
+  subjectName: TPropName,
+  listener: (data: TSubj) => unknown
+) => Promise<SubscriptionLike>;
 
 export interface SubscriptionCentral {
   subscribe<
@@ -70,6 +104,15 @@ export interface SubscriptionCentral {
     args: TArgs,
     listener: TListener<TMethodName, TSubj>,
     getArgsKey: (_args: TArgs) => string
+  ): Promise<SubscriptionLike>;
+
+  subscribeStatic<
+    TPropName extends RemoteSubjectPropName,
+    TSubj extends TPropSubject<TPropName>
+  >(
+    subjectName: TPropName,
+    defaultValue: TSubj,
+    listener: TPropListener<TPropName, TSubj>
   ): Promise<SubscriptionLike>;
 }
 
@@ -130,8 +173,10 @@ export type SerializedAutocompleteNames = {
   names: SerializedAutocompleteName[];
 };
 
-export type SerializedSubject<TMethodName extends ListenerMethodName> =
-  TMethodName extends 'results$'
+export type SerializedSubject<
+  TMethodName extends ListenerMethodName | RemoteSubjectPropName
+> = TMethodName extends ListenerMethodName
+  ? TMethodName extends 'results$'
     ? SerializedNotebookResults
     : TMethodName extends 'getAllColumns$'
     ? SerializedColumnDescArray
@@ -139,7 +184,10 @@ export type SerializedSubject<TMethodName extends ListenerMethodName> =
     ? SerializedRootBlockResult
     : TMethodName extends 'getNamesDefined$'
     ? SerializedAutocompleteNames
-    : TMethodSubject<TMethodName>;
+    : TMethodSubject<TMethodName>
+  : TMethodName extends RemoteSubjectPropName
+  ? TPropSubject<TMethodName>
+  : never;
 
 export type SubjectEncoder<key extends ListenerMethodName> = (
   value: TMethodSubject<key>,
@@ -151,13 +199,21 @@ export type SubjectEncoders = {
   [key in ListenerMethodName]: SubjectEncoder<key>;
 };
 
-export type SubjectDecoder<key extends ListenerMethodName> = (
+export type SubjectDecoder<
+  key extends ListenerMethodName | RemoteSubjectPropName
+> = (
   ctx: ClientWorkerContext,
   value: SerializedSubject<key>
-) => PromiseOrType<TMethodSubject<key>>;
+) => PromiseOrType<
+  key extends ListenerMethodName
+    ? TMethodSubject<key>
+    : key extends RemoteSubjectPropName
+    ? TPropSubject<key>
+    : never
+>;
 
 export type SubjectDecoders = {
-  [key in ListenerMethodName]: SubjectDecoder<key>;
+  [key in ListenerMethodName | RemoteSubjectPropName]: SubjectDecoder<key>;
 };
 
 export interface GetRemoteComputerOptions {

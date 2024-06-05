@@ -2,9 +2,15 @@ import { createWorkerClient } from '@decipad/remote-computer-worker/client';
 import type {
   Computer,
   ComputeDeltaRequest,
+  IdentifiedError,
+  IdentifiedResult,
+  NotebookResults,
+  ProgramBlock,
+  ResultType,
+  NotebookResultStream,
 } from '@decipad/computer-interfaces';
 import { createComputerWorker } from './createComputerWorker';
-import { remoteListenerHelper } from './remoteListenerHelper';
+import { remoteListenerHelper } from './utils/remoteListenerHelper';
 import { createSubscriptionCentral } from './SubscriptionCentral';
 import type {
   ListenerMethodName,
@@ -13,11 +19,18 @@ import type {
   TSubscriptionParams,
   GetRemoteComputerOptions,
   SerializedSubject,
+  RemoteSubjectPropName,
+  TPropSubscriptionParams,
+  TPropSubject,
+  SubscribeToRemote,
+  SubscribeToRemoteStatic,
 } from './types';
 import { encodeComputeDeltaRequest } from './encode/encodeComputeDeltaRequest';
 import { encodeSubscriptionArgs } from './encode/encodeSubscriptionArgs';
 import { decodeNotification } from './decode/decodeNotification';
 import { nanoid } from 'nanoid';
+import type { AST, Result, SerializedType } from '@decipad/language-interfaces';
+import type { Observable } from 'rxjs';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
@@ -30,12 +43,13 @@ export const createRemoteComputerClientFromWorker = (
   onError: (error: Error) => unknown
 ) => {
   const worker = createWorkerClient<
-    TSubscriptionParams<ListenerMethodName>,
-    TMethodSubject<ListenerMethodName>,
-    SerializedSubject<ListenerMethodName>
+    | TSubscriptionParams<ListenerMethodName>
+    | TPropSubscriptionParams<RemoteSubjectPropName>,
+    TMethodSubject<ListenerMethodName> | TPropSubject<RemoteSubjectPropName>,
+    SerializedSubject<ListenerMethodName | RemoteSubjectPropName>
   >(workerWorker, decodeNotification);
 
-  const subscribeToRemote = async <
+  const subscribeToRemote: SubscribeToRemote = async <
     TMethodName extends ListenerMethodName,
     TArgs extends ListenerMethodParams<TMethodName>,
     TSubject extends TMethodSubject<TMethodName>
@@ -71,29 +85,118 @@ export const createRemoteComputerClientFromWorker = (
     };
   };
 
-  const subscriptionCentral = createSubscriptionCentral(subscribeToRemote);
-  class RemoteComputerClient
-    implements
-      Pick<
-        Computer,
-        | 'pushComputeDelta'
-        | 'blocksInUse$'
-        | 'results$'
-        | 'getAllColumns$'
-        | 'getBlockIdResult$'
-        | 'getVarResult$'
-        | 'getVarBlockId$'
-        | 'getNamesDefined$'
-        | 'getSymbolDefinedInBlock$'
-        | 'getColumnNameDefinedInBlock$'
-        | 'getSymbolOrTableDotColumn$'
-        | 'getBlockIdAndColumnId$'
-        | 'getSetOfNamesDefined$'
-        | 'getParseableTypeInBlock$'
-      >
-  {
+  const subscribeToRemoteStatic: SubscribeToRemoteStatic = async <
+    TPropName extends RemoteSubjectPropName,
+    TSubject extends Computer[TPropName]
+  >(
+    subjectName: TPropName,
+    listener: (_args: TSubject) => unknown
+  ) => {
+    const unsubscribe = await worker.subscribe(
+      {
+        type: subjectName,
+        params: [],
+      },
+      (err, _, result) => {
+        // console.log(`client: got result for ${subjectName}`, { err, result });
+        if (err) {
+          onError(err);
+        }
+        if (result) {
+          listener(result as TSubject);
+        }
+      }
+    );
+    let closed = false;
+    return {
+      unsubscribe: () => {
+        closed = true;
+        unsubscribe();
+      },
+      get closed() {
+        return closed;
+      },
+    };
+  };
+
+  const subscriptionCentral = createSubscriptionCentral(
+    subscribeToRemote,
+    subscribeToRemoteStatic
+  );
+  class RemoteComputerClient implements Computer {
+    results: NotebookResultStream;
+    getBlockIdResult(
+      blockId: string
+    ): Readonly<IdentifiedError | IdentifiedResult> | undefined {
+      throw new Error('Method not implemented.');
+    }
+    expressionResult(_expression: AST.Expression): Promise<Result.Result> {
+      throw new Error('Method not implemented.');
+    }
+    getStatement(blockId: string): Promise<AST.Statement | undefined> {
+      throw new Error('Method not implemented.');
+    }
+    getSymbolDefinedInBlock(blockId: string): string | undefined {
+      throw new Error('Method not implemented.');
+    }
+    variableExists(
+      name: string,
+      inBlockIds?: string[] | undefined
+    ): Promise<boolean> {
+      throw new Error('Method not implemented.');
+    }
+    getAvailableIdentifier(
+      prefix: string,
+      start?: number | undefined,
+      attemptNumberless?: boolean | undefined
+    ): string {
+      throw new Error('Method not implemented.');
+    }
+    getVarBlockId(varName: string): string | undefined {
+      throw new Error('Method not implemented.');
+    }
+    expressionType(expression: AST.Expression): Promise<SerializedType> {
+      throw new Error('Method not implemented.');
+    }
+    pushExternalDataUpdate(values: [string, Result.Result][]): Promise<void> {
+      throw new Error('Method not implemented.');
+    }
+    pushExternalDataDelete(key: string[]): Promise<void> {
+      throw new Error('Method not implemented.');
+    }
+    pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): Promise<void> {
+      throw new Error('Method not implemented.');
+    }
+    pushExtraProgramBlocksDelete(id: string[]): Promise<void> {
+      throw new Error('Method not implemented.');
+    }
+    getNamesDefined(
+      inBlockId?: string | undefined
+    ): Promise<AutocompleteName[]> {
+      throw new Error('Method not implemented.');
+    }
+    computeDeltaRequest(
+      req: ComputeDeltaRequest
+    ): Promise<NotebookResults | null> {
+      throw new Error('Method not implemented.');
+    }
+    getUnitFromText(text: string): Promise<Unit[] | null> {
+      throw new Error('Method not implemented.');
+    }
+    flush(): Promise<void> {
+      throw new Error('Method not implemented.');
+    }
+    latestExprRefToVarNameMap: Map<string, string>;
+    getExternalData(): Promise<ExternalDataMap> {
+      throw new Error('Method not implemented.');
+    }
+    getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>> {
+      throw new Error('Method not implemented.');
+    }
+
+    // ----------------------- //
+
     type = RemoteComputerClientSymbol;
-    result$: unknown;
     #call<T>(method: string, params: object) {
       return worker.call<T>(method, params);
     }
@@ -104,6 +207,15 @@ export const createRemoteComputerClientFromWorker = (
         await encodeComputeDeltaRequest(req)
       );
     }
+
+    expressionResultFromText$(decilang: string): Observable<ResultType> {
+      throw new Error('Method not implemented.');
+    }
+    blockResultFromText$(decilang: string): Observable<ResultType> {
+      throw new Error('Method not implemented.');
+    }
+
+    blockToMathML$: (blockId: string) => Observable<string>;
 
     blocksInUse$ = remoteListenerHelper(
       'blocksInUse$',

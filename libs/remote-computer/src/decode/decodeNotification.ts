@@ -5,26 +5,30 @@ import type {
   SubjectDecoder,
   TMethodSubject,
   TSubscriptionParams,
+  RemoteSubjectPropName,
+  TPropSubscriptionParams,
+  TPropSubject,
 } from '../types';
 import { subjectDecoders } from './subjectDecoders';
-import type { PromiseOrType } from '@decipad/utils';
 import { getDefined } from '@decipad/utils';
 
 type DecodeNotification = TransformNotification<
-  TSubscriptionParams<ListenerMethodName>,
-  SerializedSubject<ListenerMethodName>,
-  TMethodSubject<ListenerMethodName>
+  | TSubscriptionParams<ListenerMethodName>
+  | TPropSubscriptionParams<RemoteSubjectPropName>,
+  SerializedSubject<ListenerMethodName | RemoteSubjectPropName>,
+  TMethodSubject<ListenerMethodName> | TPropSubject<RemoteSubjectPropName>
 >;
 
 export const decodeNotification: DecodeNotification = (
   context,
   subscriptionParams,
-  notification: SerializedSubject<ListenerMethodName>
-): PromiseOrType<TMethodSubject<ListenerMethodName>> => {
+  notification
+) => {
   const methodName = subscriptionParams.type;
-  const decoder: SubjectDecoder<ListenerMethodName> = getDefined(
-    subjectDecoders[methodName],
-    `could not find decoder for method ${methodName}`
-  );
+  const decoder: SubjectDecoder<ListenerMethodName | RemoteSubjectPropName> =
+    getDefined(
+      subjectDecoders[methodName],
+      `could not find decoder for method ${methodName}`
+    );
   return decoder(context, notification);
 };
