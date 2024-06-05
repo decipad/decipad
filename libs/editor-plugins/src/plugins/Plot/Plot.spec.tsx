@@ -1,6 +1,15 @@
 import type { PlotElement } from '@decipad/editor-types';
+<<<<<<< HEAD
 import { ELEMENT_PLOT, PlotDefaultColorScheme } from '@decipad/editor-types';
 import { N } from '@decipad/number';
+=======
+import { ELEMENT_PLOT } from '@decipad/editor-types';
+import {
+  getRemoteComputer,
+  type NotebookResults,
+  type SerializedType,
+} from '@decipad/remote-computer';
+>>>>>>> main
 import {
   AnnotationsProvider,
   ComputerContextProvider,
@@ -103,7 +112,7 @@ const PlotWithProviders = ({
       <DndProvider backend={HTML5Backend}>
         <BrowserRouter>
           <TestResultsProvider blockResults={blockResults}>
-            <ComputerContextProvider>
+            <ComputerContextProvider computer={getRemoteComputer()}>
               <Plate>
                 <PlateContent />
                 <Plot

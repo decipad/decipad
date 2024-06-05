@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
+=======
+import type { Computer } from '@decipad/computer-interfaces';
+>>>>>>> main
 import {
   defaultPlotParams,
   useMyEditorRef,
@@ -12,7 +16,6 @@ import {
   getExprRef,
   isTable as isComputerTable,
   type AutocompleteName,
-  type RemoteComputer,
   type SerializedType,
 } from '@decipad/remote-computer';
 import { useMemo } from 'react';
@@ -29,7 +32,7 @@ type AutocompleteNameWithExpRef = AutocompleteName & {
 };
 
 const autocompleteNameToExprRef = (
-  computer: RemoteComputer,
+  computer: Computer,
   table: AutocompleteName
 ): AutocompleteNameWithExpRef => {
   return {
