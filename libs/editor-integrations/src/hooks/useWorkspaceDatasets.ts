@@ -3,6 +3,7 @@ import {
   useGetWorkspaceAttachmentsQuery,
 } from '@decipad/graphql-client';
 import { Dataset } from '@decipad/interfaces';
+import { useMemo } from 'react';
 
 /**
  * Returns all workspace datasets. These include.

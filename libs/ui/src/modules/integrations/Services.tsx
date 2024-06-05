@@ -28,6 +28,7 @@ import { CSVUploads } from './CSVUploads';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Trash } from '../../icons';
 import { Dataset } from '@decipad/interfaces';
+import styled from '@emotion/styled';
 
 const ONE_MEGABYTE = 1_000_000;
 
@@ -54,53 +55,74 @@ function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
   );
 }
 
-const SingleDataSet: FC<
-  Readonly<{
-    dataset: Dataset;
-    incrementUsageBy: (_: number) => void;
-    removeAttachment: (_: string) => void;
-    removeDatasource: (_: string) => void;
-  }>
-> = ({ dataset, incrementUsageBy, removeAttachment, removeDatasource }) => {
-  if (dataset.type === 'attachment') {
-    const attachment = dataset.dataset;
-    return (
-      <div css={{ display: 'flex' }}>
-        {attachment.fileName} | Size: {attachment.fileSize}
-        <div
-          css={{ width: '16px', height: '16px' }}
-          onClick={() => {
-            incrementUsageBy(-(attachment.fileSize / ONE_MEGABYTE));
-            removeAttachment(attachment.id);
-          }}
-        >
-          <Trash />
-        </div>
-      </div>
-    );
-  }
+type SingleDatasetProps = Readonly<{
+  dataset: Dataset;
+  incrementUsageBy: (_: number) => void;
+  removeAttachment: (_: string) => void;
+  removeDatasource: (_: string) => void;
+}>;
 
-  if (dataset.type === 'data-source') {
-    const source = dataset.dataset;
-    return (
-      <div css={{ display: 'flex' }}>
-        <div css={{ textOverflow: 'clip', width: '100%' }}>
-          {source.name} | Size: URL so not applicable.
-        </div>
-        <div
-          css={{ width: '100%', svg: { width: '16px', height: '16px' } }}
-          onClick={() => {
-            removeDatasource(source.id);
-          }}
-        >
-          <Trash />
-        </div>
-      </div>
-    );
+const useSingleDatasetUI = ({
+  dataset,
+  incrementUsageBy,
+  removeAttachment,
+  removeDatasource,
+}: SingleDatasetProps): [string, () => void] => {
+  switch (dataset.type) {
+    case 'attachment':
+      return [
+        `${dataset.dataset.fileName} | Size: ${dataset.dataset.fileSize}`,
+        () => {
+          incrementUsageBy(-(dataset.dataset.fileSize / ONE_MEGABYTE));
+          removeAttachment(dataset.dataset.id);
+        },
+      ];
+    case 'data-source':
+      return [
+        `${dataset.dataset.name} | URL`,
+        () => {
+          removeDatasource(dataset.dataset.id);
+        },
+      ];
   }
-
-  throw new Error('Unreachable');
 };
+
+const SingleDataSet: FC<SingleDatasetProps> = (props) => {
+  const [text, callback] = useSingleDatasetUI(props);
+
+  return (
+    <SingleDatasetWrapper>
+      <span>{text}</span>
+      <div onClick={callback}>
+        <Trash />
+      </div>
+    </SingleDatasetWrapper>
+  );
+};
+
+const SingleDatasetWrapper = styled.div({
+  display: 'flex',
+  justifyContent: 'space-between',
+
+  div: {
+    width: '100%',
+    display: 'flex',
+    justifyContent: 'end',
+  },
+
+  span: {
+    display: 'block',
+    whiteSpace: 'nowrap',
+    textOverflow: 'ellipsis',
+    overflow: 'hidden',
+    maxWidth: '360px',
+  },
+
+  svg: {
+    width: '16px',
+    height: '16px',
+  },
+});
 
 const ExistingServices: FC<ServicesProps & {}> = ({
   workspaceId,
