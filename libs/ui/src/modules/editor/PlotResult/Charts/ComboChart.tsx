@@ -87,6 +87,13 @@ export const ComboChart = ({
     [maxAbsoluteValue, orientation]
   );
 
+  const yLineColumnNames = yColumnNames.filter(
+    (_, i) => yColumnChartType[i] !== 'bar'
+  );
+  const yBarColumnNames = yColumnNames.filter(
+    (_, i) => yColumnChartType[i] === 'bar'
+  );
+
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
@@ -119,21 +126,25 @@ export const ComboChart = ({
           content={renderTooltip}
           cursor={tooltipCursorStyle(isDarkTheme)}
         />
-        {yColumnNames?.map((columnName, i) => {
-          const chartType = yColumnChartType[i] || 'line';
+        {yBarColumnNames?.map((columnName, i) => {
+          const currentColor =
+            colors[(i + yLineColumnNames.length) % colors.length].hex;
+          const isLastIteration = i === yBarColumnNames.length - 1;
+
+          return (
+            <Bar
+              key={`${columnName}-${i}`}
+              dataKey={columnName}
+              legendType="circle"
+              fill={currentColor}
+              radius={radiusFor(isLastIteration)}
+              label={showDataLabel ? renderBarLabel : undefined}
+            />
+          );
+        })}
+        {yLineColumnNames?.map((columnName, i) => {
           const currentColor = colors[i % colors.length].hex;
 
-          if (chartType === 'bar') {
-            return (
-              <Bar
-                key={`${columnName}-${i}`}
-                dataKey={columnName}
-                legendType="circle"
-                fill={currentColor}
-                label={showDataLabel ? renderBarLabel : undefined}
-              />
-            );
-          }
           return (
             <Line
               key={`${columnName}-${i}`}
