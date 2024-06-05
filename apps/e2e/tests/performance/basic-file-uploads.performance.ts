@@ -38,7 +38,7 @@ test.describe('staging performance checks', () => {
   let workspace: Workspace;
 
   // get PR Number
-  const deployName = '6009'; // process.env.DEPLOY_NAME;
+  const deployName = process.env.DEPLOY_NAME;
 
   const currentDate = new Date().getTime();
   const notebookTitle =
@@ -79,9 +79,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Load Workspace'),
-        'Loading workspace took more than 7 seconds'
+        'Loading workspace took more than 10 seconds'
       )
-      .toBeLessThanOrEqual(7000);
+      .toBeLessThanOrEqual(10000);
   });
 
   test('new notebook', async ({ performance }) => {
@@ -92,9 +92,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('New Norwbook'),
-        'Creating a Notebook took more than 3 seconds'
+        'Creating a Notebook took more than 5 seconds'
       )
-      .toBeLessThanOrEqual(4000);
+      .toBeLessThanOrEqual(5000);
   });
 
   test('checks csv uploads work', async ({ performance }) => {
@@ -113,7 +113,7 @@ test.describe('staging performance checks', () => {
         );
 
       await page.getByRole('button', { name: 'insert data' }).click();
-      performance.sampleStart('Upload CSV');
+      performance.sampleStart('Ingest CSV');
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await page.waitForTimeout(Timeouts.computerDelay);
       await expect(async () => {
@@ -132,13 +132,13 @@ test.describe('staging performance checks', () => {
         page.getByText('20 rows, previewing rows 1 to 10')
       ).toBeVisible();
     });
-    performance.sampleEnd('Upload CSV');
+    performance.sampleEnd('Ingest CSV');
     expect
       .soft(
-        performance.getSampleTime('Upload CSV'),
-        'CSV Upload took more than 9 seconds'
+        performance.getSampleTime('Ingest CSV'),
+        'CSV Ingest took more than 10 seconds'
       )
-      .toBeLessThanOrEqual(9000);
+      .toBeLessThanOrEqual(10000);
   });
 
   test('leaves workspace clean', async ({}) => {

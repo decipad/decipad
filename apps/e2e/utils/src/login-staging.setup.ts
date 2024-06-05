@@ -39,7 +39,7 @@ test('save storage state for reuse', async ({ browser }) => {
   const userAgent = process.env.USER_AGENT_KEY;
 
   // get PR Number
-  const deployName = '6009'; // process.env.DEPLOY_NAME;
+  const deployName = process.env.DEPLOY_NAME;
 
   // Create a new browser context with the custom user agent
   const context = await browser.newContext({
