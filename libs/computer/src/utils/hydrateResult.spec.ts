@@ -344,28 +344,24 @@ describe('hydrateResult result', () => {
               kind: 'column',
               indexedBy: '',
               cellType: {
-                kind: 'column',
-                indexedBy: '',
-                cellType: {
-                  kind: 'number',
-                  unit: [
-                    {
-                      exp: { n: 1, d: 1, s: 1 },
-                      multiplier: { n: 1, d: 1, s: 1 },
-                      aliasFor: [
-                        {
-                          exp: { n: 1, d: 1, s: 1 },
-                          multiplier: { n: 1, d: 1, s: 1 },
-                          unit: 'bananas',
-                          known: false,
-                        },
-                      ],
+                kind: 'number',
+                unit: [
+                  {
+                    exp: { n: 1, d: 1, s: 1 },
+                    multiplier: { n: 1, d: 1, s: 1 },
+                    aliasFor: [
+                      {
+                        exp: { n: 1, d: 1, s: 1 },
+                        multiplier: { n: 1, d: 1, s: 1 },
+                        unit: 'bananas',
+                        known: false,
+                      },
+                    ],
 
-                      unit: 'bananas',
-                      known: false,
-                    } as unknown as Unit,
-                  ],
-                },
+                    unit: 'bananas',
+                    known: false,
+                  } as unknown as Unit,
+                ],
               },
             },
           ],
@@ -387,48 +383,44 @@ describe('hydrateResult result', () => {
           "columnTypes": Array [
             Object {
               "cellType": Object {
-                "cellType": Object {
-                  "kind": "number",
-                  "unit": Array [
-                    Object {
-                      "aliasFor": Array [
-                        Object {
-                          "aliasFor": undefined,
-                          "exp": DeciNumber {
-                            "d": 1n,
-                            "infinite": false,
-                            "n": 1n,
-                            "s": 1n,
-                          },
-                          "known": false,
-                          "multiplier": DeciNumber {
-                            "d": 1n,
-                            "infinite": false,
-                            "n": 1n,
-                            "s": 1n,
-                          },
-                          "unit": "bananas",
+                "kind": "number",
+                "unit": Array [
+                  Object {
+                    "aliasFor": Array [
+                      Object {
+                        "aliasFor": undefined,
+                        "exp": DeciNumber {
+                          "d": 1n,
+                          "infinite": false,
+                          "n": 1n,
+                          "s": 1n,
                         },
-                      ],
-                      "exp": DeciNumber {
-                        "d": 1n,
-                        "infinite": false,
-                        "n": 1n,
-                        "s": 1n,
+                        "known": false,
+                        "multiplier": DeciNumber {
+                          "d": 1n,
+                          "infinite": false,
+                          "n": 1n,
+                          "s": 1n,
+                        },
+                        "unit": "bananas",
                       },
-                      "known": false,
-                      "multiplier": DeciNumber {
-                        "d": 1n,
-                        "infinite": false,
-                        "n": 1n,
-                        "s": 1n,
-                      },
-                      "unit": "bananas",
+                    ],
+                    "exp": DeciNumber {
+                      "d": 1n,
+                      "infinite": false,
+                      "n": 1n,
+                      "s": 1n,
                     },
-                  ],
-                },
-                "indexedBy": "",
-                "kind": "column",
+                    "known": false,
+                    "multiplier": DeciNumber {
+                      "d": 1n,
+                      "infinite": false,
+                      "n": 1n,
+                      "s": 1n,
+                    },
+                    "unit": "bananas",
+                  },
+                ],
               },
               "indexedBy": "",
               "kind": "column",

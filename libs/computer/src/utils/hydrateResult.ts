@@ -23,7 +23,7 @@ export const hydrateResult = <T extends Result.Result>(
   }
   const { type, value } = result;
   let replaceValue: Result.OneResult | undefined;
-  let replaceType: typeof type | undefined = hydrateType(type);
+  let replaceType = hydrateType(type);
   switch (type.kind) {
     case 'number':
       replaceValue = fromNumber(value);
@@ -42,11 +42,12 @@ export const hydrateResult = <T extends Result.Result>(
       break;
     case 'column':
     case 'materialized-column':
-      if (type.cellType.kind === 'number') {
-        const valueGen = getResultGenerator(value);
-        replaceValue = (start = 0, end = Infinity) =>
-          map(valueGen(start, end), fromNumber);
-      }
+      const valueGen = getResultGenerator(value);
+      replaceValue = (start = 0, end = Infinity) =>
+        map(
+          valueGen(start, end),
+          (value) => hydrateResult({ type: type.cellType, value })?.value
+        );
 
       break;
     case 'table':
@@ -63,7 +64,7 @@ export const hydrateResult = <T extends Result.Result>(
                 : '',
           },
           value: (value as Result.OneResult[])?.[colIndex],
-        } as Result.Result)
+        })
       );
       replaceType = {
         ...type,
