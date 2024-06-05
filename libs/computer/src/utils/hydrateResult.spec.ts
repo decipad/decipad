@@ -1,6 +1,8 @@
 import type { Result, Unit } from '@decipad/language-interfaces';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { hydrateResult } from './hydrateResult';
+import { materializeResult } from '..';
+import { getDefined } from '@decipad/utils';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -82,8 +84,8 @@ describe('hydrateResult result', () => {
     `);
   });
 
-  it('works for columns of numbers', () => {
-    expect(
+  it('works for columns of numbers', async () => {
+    const hydratedResult: Result.Result = getDefined(
       hydrateResult({
         type: {
           kind: 'column',
@@ -114,7 +116,8 @@ describe('hydrateResult result', () => {
           { n: 2, d: 1, s: 1 },
         ] as unknown as Result.OneResult,
       })
-    ).toMatchInlineSnapshot(`
+    );
+    expect(await materializeResult(hydratedResult)).toMatchInlineSnapshot(`
       Object {
         "type": Object {
           "cellType": Object {
@@ -178,8 +181,8 @@ describe('hydrateResult result', () => {
     `);
   });
 
-  it('works for tables with columns of numbers', () => {
-    expect(
+  it('works for tables with columns of numbers', async () => {
+    const hydratedResult: Result.Result = getDefined(
       hydrateResult({
         type: {
           kind: 'table',
@@ -215,7 +218,8 @@ describe('hydrateResult result', () => {
           ],
         ] as unknown as Result.OneResult,
       })
-    ).toMatchInlineSnapshot(`
+    );
+    expect(await materializeResult(hydratedResult)).toMatchInlineSnapshot(`
       Object {
         "type": Object {
           "columnNames": Array [
