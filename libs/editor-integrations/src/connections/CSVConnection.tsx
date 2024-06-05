@@ -1,10 +1,66 @@
-import { useRef, type FC } from 'react';
+import { useMemo, type FC } from 'react';
 import { ConnectionProps } from './types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
-import { useGetWorkspaceAttachmentsQuery } from '@decipad/graphql-client';
-import { Button, CSVUploads, MenuItem, MenuList } from '@decipad/ui';
+import {
+  AttachmentFragmentFragment,
+  ExternalDataSourceFragmentFragment,
+  useGetExternalDataSourcesWorkspaceQuery,
+  useGetWorkspaceAttachmentsQuery,
+} from '@decipad/graphql-client';
+import { CSVUploads, MenuItem, MenuList } from '@decipad/ui';
 import { URLRunner } from '../runners';
 import { assertInstanceOf } from '@decipad/utils';
+
+// COPIED FROM `Services.tsx`
+
+type Dataset =
+  | {
+      type: 'attachment';
+      dataset: AttachmentFragmentFragment;
+    }
+  | {
+      type: 'data-source';
+      dataset: ExternalDataSourceFragmentFragment;
+    };
+
+/**
+ * Returns all workspace datasets. These include.
+ * - Attachments to the workspace (CSV files).
+ * - CSVs imported through a link.
+ */
+const useWorkspaceDatasets = (workspaceId: string): Array<Dataset> => {
+  const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
+    variables: { workspaceId },
+  });
+
+  const [{ data: workspaceDataSourcesData }] =
+    useGetExternalDataSourcesWorkspaceQuery({
+      variables: { workspaceId },
+    });
+
+  return useMemo(() => {
+    const workspaceAttachments =
+      workspaceAttachmentsData?.getWorkspaceById?.attachments ?? [];
+
+    const workspaceDataSources =
+      workspaceDataSourcesData?.getExternalDataSourcesWorkspace ?? [];
+
+    return [
+      ...workspaceAttachments.map(
+        (a): Dataset => ({
+          type: 'attachment',
+          dataset: a,
+        })
+      ),
+      ...workspaceDataSources
+        .filter((source) => source.provider === 'csv')
+        .map((source): Dataset => ({ type: 'data-source', dataset: source })),
+    ];
+  }, [
+    workspaceAttachmentsData?.getWorkspaceById?.attachments,
+    workspaceDataSourcesData?.getExternalDataSourcesWorkspace,
+  ]);
+};
 
 export const CSVConnection: FC<ConnectionProps> = ({
   runner,
@@ -13,28 +69,27 @@ export const CSVConnection: FC<ConnectionProps> = ({
 }) => {
   assertInstanceOf(runner, URLRunner);
 
-  const urlInput = useRef<HTMLInputElement>(null);
-
-  const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
-    variables: { workspaceId },
-  });
-
-  const workspaceAttachments =
-    workspaceAttachmentsData?.getWorkspaceById?.attachments ?? [];
+  const workspaceDatasets = useWorkspaceDatasets(workspaceId);
 
   return (
     <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       <div css={{ display: 'flex' }}>
         <MenuList root dropdown trigger={<div>Select CSV</div>}>
-          {workspaceAttachments.map((attachment) => (
+          {workspaceDatasets.map((dataset) => (
             <MenuItem
-              key={attachment.id}
+              key={dataset.dataset.id}
               onSelect={() => {
-                runner.setUrl(attachment.url);
+                runner.setUrl(
+                  dataset.type === 'attachment'
+                    ? dataset.dataset.fileName
+                    : dataset.dataset.externalId!
+                );
                 onRun();
               }}
             >
-              {attachment.fileName}
+              {dataset.type === 'attachment'
+                ? dataset.dataset.fileName
+                : dataset.dataset.externalId ?? 'Unknown'}
             </MenuItem>
           ))}
         </MenuList>
@@ -46,24 +101,6 @@ export const CSVConnection: FC<ConnectionProps> = ({
             onRun();
           }}
         />
-      </div>
-      <div>
-        Or use a link:{' '}
-        <input
-          ref={urlInput}
-          placeholder="CSV Link..."
-          data-testId="csv-link"
-        />
-        <Button
-          type="primary"
-          testId="import-link-csv"
-          onClick={() => {
-            runner.setUrl(urlInput.current!.value!);
-            onRun();
-          }}
-        >
-          Import
-        </Button>
       </div>
       <div css={{ marginTop: 'auto' }}>
         <UpgradeWarningBlock

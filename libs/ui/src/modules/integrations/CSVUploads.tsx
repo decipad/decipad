@@ -111,7 +111,7 @@ export const CSVUploads: FC<{
       return;
     }
 
-    await createExternalDataSource({
+    const datasource = await createExternalDataSource({
       dataSource: {
         workspaceId,
 
@@ -121,6 +121,14 @@ export const CSVUploads: FC<{
         name: url,
       },
     });
+
+    const dataUrl = datasource.data?.createExternalDataSource?.dataUrl;
+    if (dataUrl == null) {
+      console.error('Data url returned is invalid');
+      return;
+    }
+
+    afterUpload(dataUrl);
   };
 
   return (

@@ -1,6 +1,6 @@
 export function assertInstanceOf<T>(
   object: unknown,
-  protoype: { new (...args: unknown[]): T }
+  protoype: { new (...args: never[]): T }
 ): asserts object is T {
   if (!(object instanceof protoype)) {
     throw new Error(
