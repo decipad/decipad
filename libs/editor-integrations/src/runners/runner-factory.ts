@@ -32,6 +32,14 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
       );
 
       const url = new URL(options.integration.spreadsheetUrl);
+
+      const spreadsheetUrl = url.searchParams.get('url');
+      if (spreadsheetUrl == null) {
+        throw new Error(
+          'Cannot find spreadsheetUrl in the given `spreadsheetUrl` URL'
+        );
+      }
+
       // data?url=googlehseeturl
       runner.setUrl(url.searchParams.get('url')!);
       runner.setProxy(url.origin + url.pathname);

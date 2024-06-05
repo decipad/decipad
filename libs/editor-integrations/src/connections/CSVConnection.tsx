@@ -3,8 +3,8 @@ import { ConnectionProps } from './types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { useGetWorkspaceAttachmentsQuery } from '@decipad/graphql-client';
 import { Button, CSVUploads, MenuItem, MenuList } from '@decipad/ui';
-import { assertInstanceOf } from '../utils';
 import { URLRunner } from '../runners';
+import { assertInstanceOf } from '@decipad/utils';
 
 export const CSVConnection: FC<ConnectionProps> = ({
   runner,

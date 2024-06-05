@@ -30,20 +30,14 @@ export const handler = handle(async (event, user) => {
 
   const attachmentId = event.pathParameters?.attachmentid;
   if (attachmentId == null) {
-    return {
-      statusCode: 400,
-      body: 'Missing parameters',
-    };
+    throw Boom.badRequest('missing parameters');
   }
 
   const data = await tables();
 
-  const pad = await data.workspaces.get({ id: workspaceId });
-  if (pad == null) {
-    return {
-      statusCode: 400,
-      body: 'Could not find notebook',
-    };
+  const workspace = await data.workspaces.get({ id: workspaceId });
+  if (workspace == null) {
+    throw Boom.badRequest('could not find this workspace');
   }
 
   const attachment = await data.fileattachments.get({ id: attachmentId });

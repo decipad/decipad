@@ -5,10 +5,11 @@ import { ConnectionProps } from '../types';
 import { useCustomScript } from '@decipad/react-utils';
 import { useRefreshKeyMutation } from '@decipad/graphql-client';
 import { env } from '@decipad/client-env';
-import { assertInstanceOf, getExternalDataUrl } from '../../utils';
+import { getExternalDataUrl } from '../../utils';
 import { URLRunner } from '../../runners';
 import { ImportParams, getGsheetMeta } from '@decipad/import';
 import { useComputer } from '@decipad/react-contexts';
+import { assertInstanceOf } from '@decipad/utils';
 
 const Styles = {
   Trigger: styled.div({

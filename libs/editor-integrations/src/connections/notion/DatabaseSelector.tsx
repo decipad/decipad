@@ -1,7 +1,6 @@
 import { FC, useEffect, useState } from 'react';
 import { ConnectionProps } from '../types';
 import {
-  assertInstanceOf,
   getExternalDataReqUrl,
   getExternalDataUrl,
   getNotionQueryDbLink,
@@ -12,6 +11,7 @@ import { CaretDown, CaretUp } from 'libs/ui/src/icons';
 import { URLRunner } from '../../runners';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { importDatabases } from '@decipad/import';
+import { assertInstanceOf } from '@decipad/utils';
 
 const DATABASES_CACHE = new Map<string, Array<{ id: string; name: string }>>();
 
