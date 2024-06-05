@@ -4,7 +4,7 @@ import {
   cssVar,
   grey500,
   normalOpacity,
-  offWhite,
+  offBlack,
   p10Bold,
   p10Regular,
   p12Regular,
@@ -89,7 +89,7 @@ export const lineChartLegendStyle = css(p10Bold, { color: plotTextColor });
 export const pieLabelWrapperStyles = css({
   padding: 2,
   textAlign: 'center',
-  backgroundColor: transparency(offWhite, normalOpacity).rgba,
+  backgroundColor: transparency(offBlack, normalOpacity).rgba,
   borderRadius: 6,
 });
 

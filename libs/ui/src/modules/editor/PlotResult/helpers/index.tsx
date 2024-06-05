@@ -162,6 +162,87 @@ export const renderLineTooltipWithData =
     return <CustomTooltip type={'Line'} {...opts} growth={growthData} />;
   };
 
+export const renderScatterLabel = ({
+  width,
+  height,
+  top = true,
+}: LabelProps & { top?: boolean }) => {
+  return (props: LabelProps): ReactElement<SVGElement> => {
+    const { x, y, value, index } = props;
+    if (
+      !value ||
+      x === undefined ||
+      y === undefined ||
+      index === undefined ||
+      typeof x !== 'number' ||
+      typeof y !== 'number'
+    ) {
+      return <></>;
+    }
+    const prettyValue =
+      typeof value === 'number' ? formatNumbersForCharts(value) : value;
+    const fontSize = 12;
+    const padding = 5;
+    const borderRadius = 6;
+
+    const textWidth = calculateTextWidth({ text: prettyValue, fontSize });
+
+    const rectWidth = textWidth + padding * 2;
+    const rectHeight = fontSize + padding;
+    const sign = top ? 1 : -1;
+
+    let adjustedX = x;
+    let adjustedY = y;
+
+    if (x - rectWidth < 0 || y - rectHeight < 0) {
+      return <></>; // dont render close to axis
+    }
+
+    if (
+      width &&
+      height &&
+      typeof width === 'number' &&
+      typeof height === 'number'
+    ) {
+      if (x + rectWidth / 2 > width) {
+        adjustedX = width - padding - rectWidth / 2;
+      }
+
+      if (y + rectHeight / 2 + padding / 2 > height) {
+        adjustedY = height - rectHeight / 2 - padding;
+      }
+    }
+
+    const rectX1 = adjustedX - rectWidth / 2;
+    const rectY1 = adjustedY - rectHeight / 2 - padding / 2;
+
+    const svgRect = (
+      <g>
+        <rect
+          x={rectX1}
+          y={rectY1}
+          width={rectWidth}
+          height={rectHeight}
+          fill={plotBorder}
+          fillOpacity={0.5}
+          rx={borderRadius}
+          ry={borderRadius}
+        />
+        <text
+          x={adjustedX}
+          y={adjustedY}
+          fill={plotTextColor}
+          fontSize={fontSize}
+          textAnchor="middle"
+        >
+          {prettyValue}
+        </text>
+      </g>
+    );
+    return svgRect;
+  };
+};
+
 export const renderLineLabel = ({ width, height }: LabelProps) => {
   return (props: LabelProps): ReactElement<SVGElement> => {
     const { x, y, value, index } = props;
@@ -186,18 +267,11 @@ export const renderLineLabel = ({ width, height }: LabelProps) => {
       return <></>;
     }
 
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('2d');
-    let textWidth = 100;
-    if (context) {
-      context.font = `${fontSize}px Arial`;
-      textWidth = context.measureText(prettyValue).width;
-    }
+    const textWidth = calculateTextWidth({ text: prettyValue, fontSize });
 
     const rectWidth = textWidth + padding * 2;
     const rectHeight = fontSize + padding;
 
-    // Boundary checks
     let adjustedX = x;
     let adjustedY = y;
 

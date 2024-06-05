@@ -68,26 +68,28 @@ const filterSeenNames = (
 
 const ScatterTooltip: FC<ScatterTooltipProps> = ({ customColor, payload }) => {
   const filteredPayload = filterSeenNames(payload);
-
+  const iconStyle = customColor
+    ? quarterCircleStyle(customColor || cssVar('stateOkBackground'))
+    : undefined;
   return (
     <>
       {filteredPayload.map((entry, index) => {
-        const iconStyle = quarterCircleStyle(
-          customColor || cssVar('stateOkBackground')
-        );
         if (
-          entry.name &&
-          (typeof entry.value === 'string' || typeof entry.value === 'number')
-        )
-          return (
-            <TooltipAtom
-              key={`item-${entry.name}-tooltip-${index}`}
-              name={entry.name}
-              value={entry.value}
-              iconStyle={iconStyle}
-            />
-          );
-        return null;
+          !(
+            entry.name &&
+            (typeof entry.value === 'string' || typeof entry.value === 'number')
+          )
+        ) {
+          return <></>;
+        }
+        return (
+          <TooltipAtom
+            key={`item-${entry.name}-tooltip-${index}`}
+            name={entry.name}
+            value={entry.value}
+            iconStyle={iconStyle}
+          />
+        );
       })}
     </>
   );
@@ -194,10 +196,7 @@ export const CustomTooltip = (props: CustomTooltipWithGrowthProps) => {
     <div css={chartToolTipStyle}>
       {type === 'Scatter' ? (
         <>
-          <ScatterTooltip
-            labelColumnName={props.labelColumnName}
-            payload={payload}
-          />
+          <ScatterTooltip payload={payload} customColor={props.customColor} />
           <ScatterLabel
             payload={payload}
             labelColumnName={props.labelColumnName}

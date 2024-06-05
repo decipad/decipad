@@ -52,6 +52,7 @@ export interface ScatterChartProps
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
   readonly startFromZero?: boolean;
+  readonly showDataLabel?: boolean;
 }
 export interface LineChartProps
   extends Pick<

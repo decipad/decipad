@@ -112,6 +112,7 @@ export const PlotResult = ({
           startFromZero={startFromZero}
           labelColumnName={labelColumnName}
           sizeColumnName={sizeColumnName}
+          showDataLabel={showDataLabel || false}
         />
       );
       break;
