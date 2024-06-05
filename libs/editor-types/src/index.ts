@@ -10,23 +10,15 @@ export * from './components';
 export * from './data-view';
 export * from './decorator-kinds';
 export * from './element-kinds';
-<<<<<<< HEAD
-export * from './event-interception';
 export * from './icons';
-=======
->>>>>>> main
 export * from './import-data';
 export * as IntegrationTypes from './integrations';
 export * from './mark-kinds';
 export * from './nodes';
 export * from './plate';
-<<<<<<< HEAD
 export * from './plot-kinds';
 export * from './slashCommands';
 export * from './subscription-plans';
-export * from './table';
-=======
->>>>>>> main
 export * from './utils';
 export * from './value';
 export { markKinds };

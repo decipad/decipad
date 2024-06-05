@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
-=======
-import type { Computer } from '@decipad/computer-interfaces';
->>>>>>> main
 import {
   defaultPlotParams,
   useMyEditorRef,
