@@ -12,7 +12,7 @@ import type {
   ClientWorkerContext,
 } from '@decipad/remote-computer-worker/client';
 import type { PromiseOrType } from '@decipad/utils';
-import type { Subject, SubscriptionLike } from 'rxjs';
+import type { BehaviorSubject, Subject, SubscriptionLike } from 'rxjs';
 import type { AutocompleteName } from '.';
 
 export type ListenerMethodName =
@@ -33,12 +33,19 @@ export type ListenerMethodName =
 
 export type RemoteSubjectPropName = 'results';
 
+export type RemoteParametrizedSubjectMethodName = 'blockToMathML$';
+
 export type ListenerMethodParams<TMethodName extends ListenerMethodName> =
   Parameters<Computer[TMethodName]['observe']>;
 
 export type TMethodSubject<TMethodName extends ListenerMethodName> = ReturnType<
   Computer[TMethodName]['get']
 >;
+export type Subjected<T> = T extends Subject<infer U> ? U : never;
+
+export type TParametrizedSubject<
+  TMethodName extends RemoteParametrizedSubjectMethodName
+> = Subjected<ReturnType<Computer[TMethodName]>>;
 
 export type TListener<
   TMethodName extends ListenerMethodName,
@@ -49,8 +56,6 @@ export type SerializedResult = {
   type: ArrayBuffer;
   value: ArrayBuffer;
 };
-
-export type Subjected<T> = T extends Subject<infer U> ? U : never;
 
 export type TPropSubject<TPropName extends RemoteSubjectPropName> = Subjected<
   Computer[TPropName]
@@ -101,12 +106,20 @@ export interface SubscriptionCentral {
     TArgs extends ListenerMethodParams<TMethodName>,
     TSubj extends TMethodSubject<TMethodName>
   >(
-    subjectName: string,
+    subjectName: TMethodName,
     defaultValue: TSubj,
     args: TArgs,
     listener: TListener<TMethodName, TSubj>,
     getArgsKey: (_args: TArgs) => string
   ): Promise<SubscriptionLike>;
+
+  subscribeParametrizedSubject<
+    TMethodName extends RemoteParametrizedSubjectMethodName,
+    TArgs extends Parameters<Computer[TMethodName]>
+  >(
+    subjectName: TMethodName,
+    args: TArgs
+  ): BehaviorSubject<TParametrizedSubject<TMethodName>>;
 
   subscribeStatic<
     TPropName extends RemoteSubjectPropName,

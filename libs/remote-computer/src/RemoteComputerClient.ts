@@ -32,8 +32,10 @@ import { nanoid } from 'nanoid';
 import type {
   AST,
   AutocompleteName,
+  ExternalDataMap,
   Result,
   SerializedType,
+  Unit,
 } from '@decipad/language-interfaces';
 import type { Observable } from 'rxjs';
 import { remoteSubject } from './utils/remoteSubject';
@@ -235,9 +237,12 @@ export const createRemoteComputerClientFromWorker = (
       throw new Error('Method not implemented.');
     }
 
-    blockToMathML$(blockId: string): Observable<string> {
-      throw new Error('Method not implemented.');
-    }
+    blockToMathML$ = remoteListenerHelper(
+      'blockToMathML$',
+      subscriptionCentral,
+      '',
+      ([blockId]) => blockId
+    );
 
     blocksInUse$ = remoteListenerHelper(
       'blocksInUse$',
