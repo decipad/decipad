@@ -21,6 +21,7 @@ import type {
   Unit,
 } from '@decipad/language-interfaces';
 import { type ListenerHelper } from '@decipad/listener-helper';
+import type { PromiseOrType } from '@decipad/utils';
 
 export interface Computer {
   // --------------- results --------------//
@@ -98,7 +99,7 @@ export interface Computer {
   >;
   explainDimensions$: ListenerHelper<
     [result: Result.Result<'materialized-column'> | Result.Result<'column'>],
-    DimensionExplanation[] | undefined
+    PromiseOrType<DimensionExplanation[] | undefined>
   >;
   getSymbolOrTableDotColumn$: ListenerHelper<
     [blockId: string, columnId: string | null],

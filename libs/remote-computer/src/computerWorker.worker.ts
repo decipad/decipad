@@ -35,9 +35,9 @@ const subscribe: CreateWorkerWorkerOptions<
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ...(params as Array<any>)
   ) as Observable<TMethodSubject<ListenerMethodName>>;
-  const subscription = observable.subscribe((value) => {
+  const subscription = observable.subscribe(async (value) => {
     // console.log('new value for subscription', { options, value });
-    notify([methodName, value]);
+    notify([methodName, await value]);
   });
   return () => subscription.unsubscribe();
 };
