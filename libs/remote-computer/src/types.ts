@@ -34,11 +34,6 @@ export type ListenerMethodName =
 export type ListenerMethodParams<TMethodName extends ListenerMethodName> =
   Parameters<Computer[TMethodName]['observe']>;
 
-export type TSubscriptionParams<TMethodName extends ListenerMethodName> = {
-  type: TMethodName;
-  params: ListenerMethodParams<TMethodName>;
-};
-
 export type TMethodSubject<TMethodName extends ListenerMethodName> = ReturnType<
   Computer[TMethodName]['get']
 >;
@@ -47,6 +42,22 @@ export type TListener<
   TMethodName extends ListenerMethodName,
   TSubj extends TMethodSubject<TMethodName>
 > = (notification: TSubj) => unknown;
+
+export type SerializedResult = {
+  type: ArrayBuffer;
+  value: ArrayBuffer;
+};
+
+export type SerializedSubscriptionParams<
+  TMethodName extends ListenerMethodName
+> = TMethodName extends 'results$'
+  ? [SerializedResult]
+  : ListenerMethodParams<TMethodName>;
+
+export type TSubscriptionParams<TMethodName extends ListenerMethodName> = {
+  type: TMethodName;
+  params: SerializedSubscriptionParams<TMethodName>;
+};
 
 export interface SubscriptionCentral {
   subscribe<
@@ -75,11 +86,6 @@ export type SerializedComputeDeltaRequest = Omit<
   external?: Omit<ComputeDeltaRequest['external'], 'upsert'> & {
     upsert?: Map<string, ArrayBuffer>;
   };
-};
-
-export type SerializedResult = {
-  type: ArrayBuffer;
-  value: ArrayBuffer;
 };
 
 export type SerializedIdentifiedResult = Omit<IdentifiedResult, 'result'> & {

@@ -15,6 +15,7 @@ import type {
   SerializedSubject,
 } from './types';
 import { encodeComputeDeltaRequest } from './encode/encodeComputeDeltaRequest';
+import { encodeSubscriptionArgs } from './encode/encodeSubscriptionArgs';
 import { decodeNotification } from './decode/decodeNotification';
 import { nanoid } from 'nanoid';
 
@@ -44,7 +45,10 @@ export const createRemoteComputerClientFromWorker = (
     listener: (_args: TSubject) => unknown
   ) => {
     const unsubscribe = await worker.subscribe(
-      { type: subjectName, params: args },
+      {
+        type: subjectName,
+        params: await encodeSubscriptionArgs(subjectName, args),
+      },
       (err, _, result) => {
         // console.log(`client: got result for ${subjectName}`, { err, result });
         if (err) {
