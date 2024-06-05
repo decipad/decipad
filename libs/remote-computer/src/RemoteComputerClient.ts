@@ -16,6 +16,7 @@ import type {
 } from './types';
 import { encodeComputeDeltaRequest } from './encode/encodeComputeDeltaRequest';
 import { decodeNotification } from './decode/decodeNotification';
+import { nanoid } from 'nanoid';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
@@ -192,7 +193,12 @@ export const createRemoteComputerClientFromWorker = (
       ([blockId]) => blockId ?? ''
     );
 
-    // | 'explainDimensions$'
+    explainDimensions$ = remoteListenerHelper(
+      'explainDimensions$',
+      subscriptionCentral,
+      undefined,
+      () => nanoid()
+    );
 
     terminate() {
       workerWorker.terminate();
