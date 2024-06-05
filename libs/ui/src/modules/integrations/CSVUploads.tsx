@@ -2,23 +2,37 @@ import { ChangeEvent, FC, useRef, useState } from 'react';
 import { css } from '@emotion/react';
 import {
   useAttachFileToWorkspaceMutation,
+  useCreateExternalDataSourceMutation,
   useGetCreateAttachmentFormWorkspaceMutation,
 } from '@decipad/graphql-client';
 import axios from 'axios';
-import { Progress } from '../../shared';
+import { Button, Progress } from '../../shared';
 import { useResourceUsage } from '@decipad/react-contexts';
 
 const ONE_MEGABYTE = 1_000_000;
+
+async function isCSV(url: string) {
+  const res = await fetch(url);
+
+  const contentType = res.headers.get('Content-Type');
+  if (contentType == null) {
+    return false;
+  }
+
+  return contentType != null && contentType === 'text/csv';
+}
 
 export const CSVUploads: FC<{
   workspaceId: string;
   afterUpload?: (_: string) => void;
 }> = ({ workspaceId, afterUpload = () => {} }) => {
   const fileUploadInputRef = useRef<HTMLInputElement>(null);
+  const fileUrlInputRef = useRef<HTMLInputElement>(null);
 
   const [, getCreateAttachmentFormWorkspace] =
     useGetCreateAttachmentFormWorkspaceMutation();
   const [, attachFileToWorkspace] = useAttachFileToWorkspaceMutation();
+  const [, createExternalDataSource] = useCreateExternalDataSourceMutation();
 
   const [progress, setProgress] = useState<number | undefined>(undefined);
   const [complete, setComplete] = useState(false);
@@ -84,13 +98,47 @@ export const CSVUploads: FC<{
     afterUpload(attachRes.data.attachFileToWorkspace.url);
   };
 
+  const onImportUrl = async () => {
+    const url = fileUrlInputRef.current?.value;
+    if (url == null) {
+      console.error('url not present');
+      return;
+    }
+
+    const isCsv = await isCSV(url);
+    if (!isCsv) {
+      console.error('not a csv');
+      return;
+    }
+
+    await createExternalDataSource({
+      dataSource: {
+        workspaceId,
+
+        externalId: url,
+        provider: 'csv',
+
+        name: url,
+      },
+    });
+  };
+
   return (
     <div css={styles}>
-      <input ref={fileUploadInputRef} type="file" onChange={onChangeAttach} />
-      <div onClick={() => fileUploadInputRef.current?.click()}>Upload CSV</div>
-      {progress != null && <Progress progress={progress} />}
-      {complete && <p>File uploaded successfully!</p>}
-      {fileName != null && <p>File Name: {fileName}</p>}
+      <div>
+        <input ref={fileUploadInputRef} type="file" onChange={onChangeAttach} />
+        <div onClick={() => fileUploadInputRef.current?.click()}>
+          Upload CSV
+        </div>
+        {progress != null && <Progress progress={progress} />}
+        {complete && <p>File uploaded successfully!</p>}
+        {fileName != null && <p>File Name: {fileName}</p>}
+      </div>
+      <div>
+        <label htmlFor="file-url">CSV URL</label>
+        <input id="file-url" ref={fileUrlInputRef} />
+        <Button onClick={onImportUrl}>Import</Button>
+      </div>
     </div>
   );
 };
@@ -98,8 +146,18 @@ export const CSVUploads: FC<{
 const styles = css({
   width: '100%',
   display: 'flex',
+  flexDirection: 'column',
 
-  input: {
-    display: 'none',
+  'div:first-of-type': {
+    width: '100%',
+    display: 'flex',
+
+    input: {
+      display: 'none',
+    },
+  },
+  'div:last-of-type': {
+    width: '100%',
+    display: 'flex',
   },
 });

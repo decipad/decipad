@@ -54,14 +54,22 @@ function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
   );
 }
 
+type Dataset =
+  | {
+      type: 'attachment';
+      dataset: AttachmentFragmentFragment;
+    }
+  | {
+      type: 'data-source';
+      dataset: ExternalDataSourceFragmentFragment;
+    };
+
 /**
  * Returns all workspace datasets. These include.
  * - Attachments to the workspace (CSV files).
  * - CSVs imported through a link.
  */
-const useWorkspaceDatasets = (
-  workspaceId: string
-): Array<AttachmentFragmentFragment | ExternalDataSourceFragmentFragment> => {
+const useWorkspaceDatasets = (workspaceId: string): Array<Dataset> => {
   const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
     variables: { workspaceId },
   });
@@ -79,8 +87,15 @@ const useWorkspaceDatasets = (
       workspaceDataSourcesData?.getExternalDataSourcesWorkspace ?? [];
 
     return [
-      ...workspaceAttachments,
-      ...workspaceDataSources.filter((source) => source.provider === 'csv'),
+      ...workspaceAttachments.map(
+        (a): Dataset => ({
+          type: 'attachment',
+          dataset: a,
+        })
+      ),
+      ...workspaceDataSources
+        .filter((source) => source.provider === 'csv')
+        .map((source): Dataset => ({ type: 'data-source', dataset: source })),
     ];
   }, [
     workspaceAttachmentsData?.getWorkspaceById?.attachments,
@@ -90,21 +105,22 @@ const useWorkspaceDatasets = (
 
 const SingleDataSet: FC<
   Readonly<{
-    dataset: AttachmentFragmentFragment | ExternalDataSourceFragmentFragment;
+    dataset: Dataset;
     incrementUsageBy: (_: number) => void;
     removeAttachment: (_: string) => void;
     removeDatasource: (_: string) => void;
   }>
 > = ({ dataset, incrementUsageBy, removeAttachment, removeDatasource }) => {
-  if (dataset.__typename === 'Attachment') {
+  if (dataset.type === 'attachment') {
+    const attachment = dataset.dataset;
     return (
       <div css={{ display: 'flex' }}>
-        {dataset.fileName} | Size: {dataset.fileSize}
+        {attachment.fileName} | Size: {attachment.fileSize}
         <div
           css={{ width: '16px', height: '16px' }}
           onClick={() => {
-            incrementUsageBy(-(dataset.fileSize / ONE_MEGABYTE));
-            removeAttachment(dataset.id);
+            incrementUsageBy(-(attachment.fileSize / ONE_MEGABYTE));
+            removeAttachment(attachment.id);
           }}
         >
           <Trash />
@@ -113,14 +129,17 @@ const SingleDataSet: FC<
     );
   }
 
-  if (dataset.__typename === 'ExternalDataSource') {
+  if (dataset.type === 'data-source') {
+    const source = dataset.dataset;
     return (
       <div css={{ display: 'flex' }}>
-        {dataset.name} | Size: URL so not applicable.
+        <div css={{ textOverflow: 'clip', width: '100%' }}>
+          {source.name} | Size: URL so not applicable.
+        </div>
         <div
-          css={{ width: '16px', height: '16px' }}
+          css={{ width: '100%', svg: { width: '16px', height: '16px' } }}
           onClick={() => {
-            removeDatasource(dataset.id);
+            removeDatasource(source.id);
           }}
         >
           <Trash />
@@ -129,7 +148,7 @@ const SingleDataSet: FC<
     );
   }
 
-  throw new Error('dataset typename cannot be null');
+  throw new Error('Unreachable');
 };
 
 const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
@@ -174,10 +193,10 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
       <p css={p13Bold}>Data Sets</p>
       {datasets.map((dataset) => (
         <SingleDataSet
-          key={dataset.id}
+          key={dataset.dataset.id}
           dataset={dataset}
           incrementUsageBy={storage.incrementUsageBy}
-          removeDatasource={(id) => removeExternalData({ id })}
+          removeDatasource={(id) => removeExternalData({ id, workspaceId })}
           removeAttachment={(attachmentId) =>
             removeAttachment({ attachmentId })
           }
