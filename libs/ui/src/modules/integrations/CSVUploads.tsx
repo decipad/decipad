@@ -123,7 +123,7 @@ export const CSVUploads: FC<{
       },
     });
 
-    const dataUrl = datasource.data?.createExternalDataSource?.dataUrl;
+    const dataUrl = datasource.data?.createExternalDataSource?.externalId;
     if (dataUrl == null) {
       console.error('Data url returned is invalid');
       return;
@@ -150,8 +150,13 @@ export const CSVUploads: FC<{
       <div>
         <label htmlFor="file-url">CSV URL</label>
         <div>
-          <input type="text" id="file-url" ref={fileUrlInputRef} />
-          <Button type="primary" onClick={onImportUrl}>
+          <input
+            type="text"
+            id="file-url"
+            data-testid="csv-link"
+            ref={fileUrlInputRef}
+          />
+          <Button type="primary" onClick={onImportUrl} testId="import-link-csv">
             Import
           </Button>
         </div>
