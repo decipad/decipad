@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint decipad/css-prop-named-variable: 0 */
 import {
   AttachmentFragmentFragment,
@@ -87,28 +88,66 @@ const useWorkspaceDatasets = (
   ]);
 };
 
+const SingleDataSet: FC<
+  Readonly<{
+    dataset: AttachmentFragmentFragment | ExternalDataSourceFragmentFragment;
+    incrementUsageBy: (_: number) => void;
+    removeAttachment: (_: string) => void;
+    removeDatasource: (_: string) => void;
+  }>
+> = ({ dataset, incrementUsageBy, removeAttachment, removeDatasource }) => {
+  if (dataset.__typename === 'Attachment') {
+    return (
+      <div css={{ display: 'flex' }}>
+        {dataset.fileName} | Size: {dataset.fileSize}
+        <div
+          css={{ width: '16px', height: '16px' }}
+          onClick={() => {
+            incrementUsageBy(-(dataset.fileSize / ONE_MEGABYTE));
+            removeAttachment(dataset.id);
+          }}
+        >
+          <Trash />
+        </div>
+      </div>
+    );
+  }
+
+  if (dataset.__typename === 'ExternalDataSource') {
+    return (
+      <div css={{ display: 'flex' }}>
+        {dataset.name} | Size: URL so not applicable.
+        <div
+          css={{ width: '16px', height: '16px' }}
+          onClick={() => {
+            removeDatasource(dataset.id);
+          }}
+        >
+          <Trash />
+        </div>
+      </div>
+    );
+  }
+
+  throw new Error('dataset typename cannot be null');
+};
+
 const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
   const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
     variables: { workspaceId },
   });
 
-  // TODO: shift this into own component to trigger suspense seperately.
-  const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
-    variables: { workspaceId },
-  });
+  const filteredDataSources =
+    data?.getExternalDataSourcesWorkspace.filter(
+      (e) => e.provider === 'notion' || e.provider === 'gsheets'
+    ) ?? [];
 
-  const workspaceAttachments =
-    workspaceAttachmentsData?.getWorkspaceById?.attachments ?? [];
+  const datasets = useWorkspaceDatasets(workspaceId);
 
   const [, removeExternalData] = useDeleteExternalDataMutation();
   const [, removeAttachment] = useRemoveFileFromWorkspaceMutation();
 
   const { storage } = useResourceUsage();
-
-  const filteredDataSources =
-    data?.getExternalDataSourcesWorkspace.filter(
-      (e) => e.provider === 'notion' || e.provider === 'gsheets'
-    ) ?? [];
 
   return (
     <>
@@ -133,19 +172,16 @@ const ExistingServices: FC<ServicesProps> = ({ workspaceId }) => {
         />
       ))}
       <p css={p13Bold}>Data Sets</p>
-      {workspaceAttachments.map((attachment) => (
-        <div css={{ display: 'flex' }}>
-          {attachment.fileName} | Size: {attachment.fileSize}
-          <div
-            css={{ width: '16px', height: '16px' }}
-            onClick={() => {
-              storage.incrementUsageBy(-(attachment.fileSize / ONE_MEGABYTE));
-              removeAttachment({ attachmentId: attachment.id });
-            }}
-          >
-            <Trash />
-          </div>
-        </div>
+      {datasets.map((dataset) => (
+        <SingleDataSet
+          key={dataset.id}
+          dataset={dataset}
+          incrementUsageBy={storage.incrementUsageBy}
+          removeDatasource={(id) => removeExternalData({ id })}
+          removeAttachment={(attachmentId) =>
+            removeAttachment({ attachmentId })
+          }
+        />
       ))}
     </>
   );
