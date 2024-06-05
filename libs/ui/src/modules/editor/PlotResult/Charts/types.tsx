@@ -76,6 +76,19 @@ export interface BarChartProps
   readonly showDataLabel?: boolean;
 }
 
+export interface ComboChartProps
+  extends Pick<
+    ChartProps,
+    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
+  > {
+  readonly yColumnChartType: string[];
+  readonly orientation?: 'horizontal' | 'vertical';
+  readonly grid?: boolean;
+  readonly startFromZero?: boolean;
+  readonly groupByX?: boolean;
+  readonly showDataLabel?: boolean;
+}
+
 export interface BarLabelProps {
   readonly orientation: PlotOrientation;
   readonly barVariant: PlotBarVariant;

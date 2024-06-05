@@ -3,6 +3,7 @@ import { FC } from 'react';
 import {
   AreaChart,
   BarChart,
+  ComboChart,
   LineChart,
   PieChart,
   ScatterChart,
@@ -99,6 +100,22 @@ export const PlotResult = ({
         );
       }
 
+      break;
+    case 'combo':
+      chart = (
+        <ComboChart
+          table={data.table}
+          xColumnName={xColumnName}
+          yColumnNames={yColumnNames}
+          yColumnChartType={['bar']}
+          orientation={orientation}
+          colorScheme={colorScheme}
+          grid={grid}
+          startFromZero={startFromZero}
+          groupByX={groupByX}
+          showDataLabel={showDataLabel || false}
+        />
+      );
       break;
     case 'point':
       chart = (
