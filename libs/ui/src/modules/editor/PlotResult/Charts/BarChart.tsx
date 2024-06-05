@@ -24,8 +24,18 @@ import { tooltipCursorStyle } from './styles';
 import { BarChartProps } from './types';
 
 const radiusSize = 4;
-const roundedEndsHorizontal = [radiusSize, radiusSize, 0, 0] as RadiusProps;
-const roundedEndsVertical = [0, radiusSize, radiusSize, 0] as RadiusProps;
+export const roundedEndsHorizontal = [
+  radiusSize,
+  radiusSize,
+  0,
+  0,
+] as RadiusProps;
+export const roundedEndsVertical = [
+  0,
+  radiusSize,
+  radiusSize,
+  0,
+] as RadiusProps;
 
 export const BarChart = ({
   table,

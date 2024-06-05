@@ -20,6 +20,7 @@ import {
   renderPieLegend,
   renderShapeLabel,
 } from '../helpers';
+import { roundedEndsHorizontal, roundedEndsVertical } from './BarChart';
 import { activeDotStyle, tooltipCursorStyle } from './styles';
 import { ComboChartProps } from './types';
 
@@ -91,6 +92,10 @@ export const ComboChart = ({
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
 
+  const radiusFor = (
+    isLastIteration: boolean
+  ): [number, number, number, number] =>
+    orientation === 'horizontal' ? roundedEndsHorizontal : roundedEndsVertical;
   return (
     <ResponsiveContainer
       width={'100%'}
