@@ -5,10 +5,11 @@ import {
   Unknown,
 } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { buildResult } from '@decipad/language';
+import { buildResult, getResultGenerator } from '@decipad/language';
 import { fromNumber } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 import { isColumn } from './isColumn';
+import { map } from '@decipad/generator-utils';
 
 const fixUnit = (unit: Unit[] | undefined | null): Unit[] | null =>
   unit?.map(
@@ -25,7 +26,7 @@ const fixUnit = (unit: Unit[] | undefined | null): Unit[] | null =>
 export const hydrateResult = <T extends Result.Result>(
   result: T | undefined
 ): T | undefined => {
-  if (result == null) {
+  if (result == null || result.value == null) {
     return undefined;
   }
   const { type, value } = result;
@@ -54,7 +55,10 @@ export const hydrateResult = <T extends Result.Result>(
     case 'column':
     case 'materialized-column':
       if (type.cellType.kind === 'number') {
-        replaceValue = (value as Result.OneResult[])?.map((n) => fromNumber(n));
+        const valueGen = getResultGenerator(value);
+        replaceValue = (start = 0, end = Infinity) =>
+          map(valueGen(start, end), fromNumber);
+
         replaceType = {
           ...type,
           kind: 'materialized-column',
