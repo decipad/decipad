@@ -121,7 +121,9 @@ export const ScatterChart = ({
             />
           </>
         )}
-        {sizeColumnName && <ZAxis type="number" dataKey={sizeColumnName} />}
+        {sizeColumnName && (
+          <ZAxis type="number" dataKey={sizeColumnName} name={sizeColumnName} />
+        )}
         <Scatter
           name={`scatter`}
           data={table}

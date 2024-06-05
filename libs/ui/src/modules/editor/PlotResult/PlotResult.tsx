@@ -35,7 +35,23 @@ export const PlotResult = ({
   ) {
     return <NoDataChart />;
   }
-
+  console.log({
+    data,
+    markType,
+    sizeColumnName,
+    xColumnName,
+    labelColumnName,
+    orientation,
+    grid,
+    startFromZero,
+    groupByX,
+    yColumnNames,
+    barVariant,
+    lineVariant,
+    arcVariant,
+    showDataLabel,
+    colorScheme,
+  });
   let chart = <></>;
   switch (markType) {
     case 'arc':

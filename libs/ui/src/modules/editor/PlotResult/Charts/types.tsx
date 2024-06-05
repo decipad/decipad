@@ -42,17 +42,13 @@ export interface AreaChartProps
 export interface ScatterChartProps
   extends Pick<
     ChartProps,
-    | 'table'
-    | 'xColumnName'
-    | 'yColumnNames'
-    | 'colorScheme'
-    | 'labelColumnName'
-    | 'sizeColumnName'
+    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme' | 'sizeColumnName'
   > {
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
   readonly startFromZero?: boolean;
   readonly showDataLabel?: boolean;
+  readonly labelColumnName: string;
 }
 export interface LineChartProps
   extends Pick<
