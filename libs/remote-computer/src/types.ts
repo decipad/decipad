@@ -12,7 +12,7 @@ import type {
   ClientWorkerContext,
 } from '@decipad/remote-computer-worker/client';
 import type { PromiseOrType } from '@decipad/utils';
-import type { SubscriptionLike } from 'rxjs';
+import type { Subject, SubscriptionLike } from 'rxjs';
 import type { AutocompleteName } from '.';
 
 export type ListenerMethodName =
@@ -50,7 +50,9 @@ export type SerializedResult = {
   value: ArrayBuffer;
 };
 
-export type TPropSubject<TPropName extends RemoteSubjectPropName> = Awaited<
+export type Subjected<T> = T extends Subject<infer U> ? U : never;
+
+export type TPropSubject<TPropName extends RemoteSubjectPropName> = Subjected<
   Computer[TPropName]
 >;
 

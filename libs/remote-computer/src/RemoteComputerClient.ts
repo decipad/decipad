@@ -29,8 +29,14 @@ import { encodeComputeDeltaRequest } from './encode/encodeComputeDeltaRequest';
 import { encodeSubscriptionArgs } from './encode/encodeSubscriptionArgs';
 import { decodeNotification } from './decode/decodeNotification';
 import { nanoid } from 'nanoid';
-import type { AST, Result, SerializedType } from '@decipad/language-interfaces';
+import type {
+  AST,
+  AutocompleteName,
+  Result,
+  SerializedType,
+} from '@decipad/language-interfaces';
 import type { Observable } from 'rxjs';
+import { remoteSubject } from './utils/remoteSubject';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
@@ -87,7 +93,7 @@ export const createRemoteComputerClientFromWorker = (
 
   const subscribeToRemoteStatic: SubscribeToRemoteStatic = async <
     TPropName extends RemoteSubjectPropName,
-    TSubject extends Computer[TPropName]
+    TSubject extends TPropSubject<TPropName>
   >(
     subjectName: TPropName,
     listener: (_args: TSubject) => unknown
@@ -124,74 +130,88 @@ export const createRemoteComputerClientFromWorker = (
     subscribeToRemoteStatic
   );
   class RemoteComputerClient implements Computer {
-    results: NotebookResultStream;
+    results: NotebookResultStream = remoteSubject(
+      'results',
+      subscriptionCentral,
+      {
+        blockResults: {},
+        indexLabels: new Map(),
+      } as NotebookResults
+    );
+
     getBlockIdResult(
       blockId: string
     ): Readonly<IdentifiedError | IdentifiedResult> | undefined {
-      throw new Error('Method not implemented.');
+      return this.results.value.blockResults[blockId];
     }
-    expressionResult(_expression: AST.Expression): Promise<Result.Result> {
-      throw new Error('Method not implemented.');
+    expressionResult(expression: AST.Expression): Promise<Result.Result> {
+      return this.#call('expressionResult', { expression });
     }
     getStatement(blockId: string): Promise<AST.Statement | undefined> {
-      throw new Error('Method not implemented.');
+      return this.#call('getStatement', { blockId });
     }
-    getSymbolDefinedInBlock(blockId: string): string | undefined {
-      throw new Error('Method not implemented.');
+    getSymbolDefinedInBlock(blockId: string): Promise<string | undefined> {
+      return this.#call('getSymbolDefinedInBlock', { blockId });
     }
     variableExists(
       name: string,
       inBlockIds?: string[] | undefined
     ): Promise<boolean> {
-      throw new Error('Method not implemented.');
+      return this.#call('variableExists', { name, inBlockIds });
     }
     getAvailableIdentifier(
       prefix: string,
       start?: number | undefined,
       attemptNumberless?: boolean | undefined
-    ): string {
-      throw new Error('Method not implemented.');
+    ): Promise<string> {
+      return this.#call('getAvailableIdentifier', {
+        prefix,
+        start,
+        attemptNumberless,
+      });
     }
-    getVarBlockId(varName: string): string | undefined {
-      throw new Error('Method not implemented.');
+    getVarBlockId(varName: string): Promise<string | undefined> {
+      return this.#call('getVarBlockId', { varName });
     }
     expressionType(expression: AST.Expression): Promise<SerializedType> {
-      throw new Error('Method not implemented.');
+      return this.#call('expressionType', { expression });
     }
     pushExternalDataUpdate(values: [string, Result.Result][]): Promise<void> {
-      throw new Error('Method not implemented.');
+      return this.pushComputeDelta({ external: { upsert: new Map(values) } });
     }
-    pushExternalDataDelete(key: string[]): Promise<void> {
-      throw new Error('Method not implemented.');
+    pushExternalDataDelete(keys: string[]): Promise<void> {
+      return this.pushComputeDelta({ external: { remove: keys } });
     }
     pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): Promise<void> {
-      throw new Error('Method not implemented.');
+      return this.pushComputeDelta({
+        extra: { upsert: new Map([[id, blocks]]) },
+      });
     }
-    pushExtraProgramBlocksDelete(id: string[]): Promise<void> {
-      throw new Error('Method not implemented.');
+    pushExtraProgramBlocksDelete(ids: string[]): Promise<void> {
+      return this.pushComputeDelta({ extra: { remove: ids } });
     }
     getNamesDefined(
       inBlockId?: string | undefined
     ): Promise<AutocompleteName[]> {
-      throw new Error('Method not implemented.');
+      return this.#call('getNamesDefined', { inBlockId });
     }
     computeDeltaRequest(
       req: ComputeDeltaRequest
     ): Promise<NotebookResults | null> {
-      throw new Error('Method not implemented.');
+      return this.#call('computeDeltaRequest', req);
     }
     getUnitFromText(text: string): Promise<Unit[] | null> {
-      throw new Error('Method not implemented.');
+      return this.#call('getUnitFromText', { text });
     }
     flush(): Promise<void> {
-      throw new Error('Method not implemented.');
+      return this.#call('flush', {});
     }
     latestExprRefToVarNameMap: Map<string, string>;
     getExternalData(): Promise<ExternalDataMap> {
-      throw new Error('Method not implemented.');
+      return this.#call('getExternalData', {});
     }
     getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>> {
-      throw new Error('Method not implemented.');
+      return this.#call('getExtraProgramBlocks', {});
     }
 
     // ----------------------- //
@@ -215,7 +235,9 @@ export const createRemoteComputerClientFromWorker = (
       throw new Error('Method not implemented.');
     }
 
-    blockToMathML$: (blockId: string) => Observable<string>;
+    blockToMathML$(blockId: string): Observable<string> {
+      throw new Error('Method not implemented.');
+    }
 
     blocksInUse$ = remoteListenerHelper(
       'blocksInUse$',

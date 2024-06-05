@@ -39,12 +39,12 @@ export interface Computer {
     prefix: string,
     start?: number,
     attemptNumberless?: boolean
-  ): string;
+  ): Promise<string>;
   getParseableTypeInBlock$: ListenerHelper<
     [blockId: string],
     Parser.Parseable | Parser.ParseableDate | null | undefined
   >;
-  getVarBlockId(varName: string): string | undefined;
+  getVarBlockId(varName: string): Promise<string | undefined>;
 
   // --------------- types --------------//
   expressionType(expression: AST.Expression): Promise<SerializedType>;

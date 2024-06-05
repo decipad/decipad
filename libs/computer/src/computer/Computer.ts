@@ -233,7 +233,7 @@ export class Computer implements ComputerInterface {
       });
   }
 
-  getVarBlockId(varName: string) {
+  _getVarBlockId(varName: string): string | undefined {
     const mainIdentifier = varName.includes('.') // table.name
       ? varName.split('.')[0]
       : varName;
@@ -245,6 +245,9 @@ export class Computer implements ComputerInterface {
         return p.definesVariable === mainIdentifier;
       }
     })?.id;
+  }
+  async getVarBlockId(varName: string) {
+    return this._getVarBlockId(varName);
   }
 
   results$ = listenerHelper(this.results, identity);
@@ -268,12 +271,12 @@ export class Computer implements ComputerInterface {
   );
 
   getVarBlockId$ = listenerHelper(this.results, (_, varName: string) =>
-    this.getVarBlockId(varName)
+    this._getVarBlockId(varName)
   );
 
   getVarResult$ = listenerHelper(
     (varName: string) => {
-      const blockId = this.getVarBlockId(varName);
+      const blockId = this._getVarBlockId(varName);
       return blockId
         ? this.resultStreams.blockSubject(blockId)
         : emptyBlockResultSubject();
@@ -338,7 +341,7 @@ export class Computer implements ComputerInterface {
 
       if (programBlock?.definesTableColumn) {
         const [tableName] = programBlock.definesTableColumn;
-        const tableId = this.getVarBlockId(tableName);
+        const tableId = this._getVarBlockId(tableName);
         if (!tableId) return undefined;
 
         return [tableId, blockId];
@@ -618,10 +621,11 @@ export class Computer implements ComputerInterface {
               }
 
               const tableName = getIdentifierString(statement.args[0]);
-              const blockId = this.getVarBlockId(tableName);
+              const blockId: string | undefined =
+                this._getVarBlockId(tableName);
               readableTableName = this.getSymbolDefinedInBlock(blockId ?? '');
               if (filterForBlockId) {
-                const blockId = this.getVarBlockId(tableName);
+                const blockId = this._getVarBlockId(tableName);
                 if (blockId !== filterForBlockId) {
                   return [];
                 }
@@ -908,11 +912,11 @@ export class Computer implements ComputerInterface {
    * If `attemptNumberless` is true, then the first proposal will be `prefix` and
    * not `prefix1`.
    */
-  getAvailableIdentifier(
+  async getAvailableIdentifier(
     prefix: string,
     start = 2,
     attemptNumberless = true
-  ): string {
+  ): Promise<string> {
     const existingVars = new Set([
       ...this.computationRealm.inferContext.stack.globalVariables.keys(),
       ...this.computationRealm.inferContext.externalData.keys(),

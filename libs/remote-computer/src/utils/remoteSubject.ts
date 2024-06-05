@@ -1,10 +1,13 @@
-import type { Computer } from '@decipad/computer-interfaces';
 import { BehaviorSubject } from 'rxjs';
-import type { RemoteSubjectMethodName, SubscriptionCentral } from '../types';
+import type {
+  SubscriptionCentral,
+  RemoteSubjectPropName,
+  TPropSubject,
+} from '../types';
 
 export const remoteSubject = <
-  TMethodName extends RemoteSubjectMethodName,
-  TSubject extends Computer[TMethodName] = Computer[TMethodName]
+  TMethodName extends RemoteSubjectPropName,
+  TSubject extends TPropSubject<TMethodName>
 >(
   methodName: TMethodName,
   subscriptionCentral: SubscriptionCentral,
