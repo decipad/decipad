@@ -15,9 +15,7 @@ export async function deleteAllWorkspaceNotebooks(
     if ((await page.getByText('No documents to list').count()) !== 1) {
       await workspace.archivePad(0);
     }
-    await expect(page.getByText('No documents to list')).toBeVisible({
-      timeout: 100,
-    });
+    await expect(page.getByText('No documents to list')).toBeVisible();
   }).toPass();
   await workspace.openArchive();
 
@@ -26,9 +24,7 @@ export async function deleteAllWorkspaceNotebooks(
     if ((await page.getByText('No documents to list').count()) !== 1) {
       await workspace.deleteNotepad(0);
     }
-    await expect(page.getByText('No documents to list')).toBeVisible({
-      timeout: 100,
-    });
+    await expect(page.getByText('No documents to list')).toBeVisible();
   }).toPass();
 }
 
