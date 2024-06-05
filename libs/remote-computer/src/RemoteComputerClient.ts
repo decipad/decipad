@@ -78,7 +78,13 @@ export const createRemoteComputerClientFromWorker = (
         | 'getBlockIdResult$'
         | 'getVarResult$'
         | 'getVarBlockId$'
+        | 'getNamesDefined$'
         | 'getSymbolDefinedInBlock$'
+        | 'getColumnNameDefinedInBlock$'
+        | 'getSymbolOrTableDotColumn$'
+        | 'getBlockIdAndColumnId$'
+        | 'getSetOfNamesDefined$'
+        | 'getParseableTypeInBlock$'
       >
   {
     type = RemoteComputerClientSymbol;
@@ -187,7 +193,6 @@ export const createRemoteComputerClientFromWorker = (
     );
 
     // | 'explainDimensions$'
-    // | 'getParseableTypeInBlock$'
 
     terminate() {
       workerWorker.terminate();
