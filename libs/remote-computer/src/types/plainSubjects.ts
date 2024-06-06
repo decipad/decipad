@@ -20,7 +20,7 @@ export type SerializedPlainSubjectSubscriptionParams = [];
 
 export type PlainSubjectSubscribeToRemote = <
   TPropName extends PlainSubjectPropName,
-  TSubj extends TPlainSubjectSubject<TPropName>
+  TSubj = TPlainSubjectSubject<TPropName>
 >(
   subjectName: TPropName,
   listener: (data: TSubj) => unknown

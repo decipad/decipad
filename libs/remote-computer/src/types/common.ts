@@ -68,3 +68,7 @@ export type TCommonSerializedSubject<TMethodName extends TCommonSubjectName> =
     : TMethodName extends PlainSubjectPropName
     ? TPlainSubjectSerializedSubject<TMethodName>
     : never;
+
+export type TCommonNotificationListener<
+  TMethodName extends TCommonSubjectName
+> = (notification: TCommonSubject<TMethodName>) => unknown;

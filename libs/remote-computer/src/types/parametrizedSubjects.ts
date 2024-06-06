@@ -23,7 +23,7 @@ export type TParametrizedSubjectSubscriptionParams<
 
 export type TParametrizedSubjectNotificationListener<
   TMethodName extends ParametrizedSubjectMethodName,
-  TSubj extends TParametrizedSubjectSubject<TMethodName>
+  TSubj extends TParametrizedSubjectSubject<TMethodName> = TParametrizedSubjectSubject<TMethodName>
 > = (notification: TSubj) => unknown;
 
 export type SerializedParametrizedSubjectSubscriptionParams<

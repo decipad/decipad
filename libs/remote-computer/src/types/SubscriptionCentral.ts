@@ -1,38 +1,32 @@
 import type { BehaviorSubject, SubscriptionLike } from 'rxjs';
-import type { Computer } from '@decipad/computer-interfaces';
+import type { ListenerMethodName } from './listeners';
+import type { ParametrizedSubjectMethodName } from './parametrizedSubjects';
+import type { PlainSubjectPropName } from './plainSubjects';
 import type {
-  ListenerMethodName,
-  TListenerSubscriptionParams,
-  TListenerSubject,
-  TListenerNotificationListener,
-} from './listeners';
-import type {
-  ParametrizedSubjectMethodName,
-  TParametrizedSubjectSubject,
-} from './parametrizedSubjects';
-import type {
-  PlainSubjectPropName,
-  TPlainSubjectSubject,
-  TPlainSubjectNotificationListener,
-} from './plainSubjects';
+  TCommonNotificationListener,
+  TCommonSubject,
+  TCommonSubjectName,
+  TCommonSubscriptionParams,
+} from './common';
 
 export interface TSubscriptionCentral {
   subscribe<
     TMethodName extends ListenerMethodName,
-    TArgs extends TListenerSubscriptionParams<TMethodName>,
-    TSubj extends TListenerSubject<TMethodName>
+    TArgs extends TCommonSubscriptionParams<TMethodName> = TCommonSubscriptionParams<TMethodName>,
+    TSubj extends TCommonSubject<TMethodName> = TCommonSubject<TMethodName>,
+    TListener extends TCommonNotificationListener<TMethodName> = TCommonNotificationListener<TMethodName>
   >(
     subjectName: TMethodName,
     defaultValue: TSubj,
     args: TArgs,
-    listener: TListenerNotificationListener<TMethodName, TSubj>,
+    listener: TListener,
     getArgsKey: (_args: TArgs) => string
   ): Promise<SubscriptionLike>;
 
   subscribeParametrizedSubject<
     TMethodName extends ParametrizedSubjectMethodName,
-    TArgs extends Parameters<Computer[TMethodName]>,
-    TSubj extends TParametrizedSubjectSubject<TMethodName>
+    TArgs extends TCommonSubscriptionParams<TMethodName> = TCommonSubscriptionParams<TMethodName>,
+    TSubj extends TCommonSubject<TMethodName> = TCommonSubject<TMethodName>
   >(
     subjectName: TMethodName,
     args: TArgs,
@@ -42,11 +36,29 @@ export interface TSubscriptionCentral {
 
   subscribePlainSubject<
     TPropName extends PlainSubjectPropName,
-    TSubj extends TPlainSubjectSubject<TPropName>,
-    TListener extends TPlainSubjectNotificationListener<TPropName>
+    TSubj extends TCommonSubject<TPropName> = TCommonSubject<TPropName>,
+    TListener extends TCommonNotificationListener<TPropName> = TCommonNotificationListener<TPropName>
   >(
     subjectName: TPropName,
     defaultValue: TSubj,
     listener: TListener
   ): Promise<SubscriptionLike>;
 }
+
+export type TSubscribeToRemote = <
+  TMethodName extends TCommonSubjectName,
+  TArgs = TCommonSubscriptionParams<TMethodName>,
+  TSubject = TCommonSubject<TMethodName>
+>(
+  subjectName: TMethodName,
+  args: TArgs,
+  listener: (_args: TSubject) => unknown
+) => Promise<SubscriptionLike>;
+
+export type TSubscribeToRemoteStatic = <
+  TPropName extends PlainSubjectPropName,
+  TSubject extends TCommonSubject<TPropName>
+>(
+  subjectName: TPropName,
+  listener: (_args: TSubject) => unknown
+) => Promise<SubscriptionLike>;

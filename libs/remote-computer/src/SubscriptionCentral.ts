@@ -1,46 +1,53 @@
-import type { SubscriptionLike, Subject } from 'rxjs';
-import { BehaviorSubject } from 'rxjs';
 import type {
-  ListenerMethodName,
-  SubscriptionCentral,
-  TMethodSubject,
-  ListenerMethodParams,
-  RemoteSubjectPropName,
-  TPropListener,
-  TPropSubject,
-  SubscribeToRemote,
-  SubscribeToRemoteStatic,
-  RemoteParametrizedSubjectMethodName,
-  TParametrizedSubject,
-} from './types';
-import type { Computer } from '@decipad/computer-interfaces';
+  SubscriptionLike,
+  Subject,
+  Subscription,
+  Observable,
+  Observer,
+} from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
+import type { PlainSubjectPropName } from './types/plainSubjects';
+import type { ListenerMethodName } from './types/listeners';
+import type { ParametrizedSubjectMethodName } from './types/parametrizedSubjects';
+import type {
+  TSubscribeToRemote,
+  TSubscribeToRemoteStatic,
+  TSubscriptionCentral,
+} from './types/SubscriptionCentral';
+import type {
+  TCommonSubject,
+  TCommonSubjectName,
+  TCommonSubscriptionParams,
+  TCommonNotificationListener,
+} from './types/common';
 
 const methodArgsKey = (methodName: string, argsKey: string) =>
   `${methodName}:${argsKey}`;
 
 export const createSubscriptionCentral = (
-  subscribeToRemote: SubscribeToRemote,
-  subscribeToRemoteStatic: SubscribeToRemoteStatic
-): SubscriptionCentral => {
+  subscribeToRemote: TSubscribeToRemote,
+  subscribeToRemoteStatic: TSubscribeToRemoteStatic
+): TSubscriptionCentral => {
   const subscriptionCount = new Map<string, number>();
-  const subjects = new Map<string, Subject<unknown>>();
+  const subjects = new Map<string, TCommonSubject<TCommonSubjectName>>();
   const subscriptions = new Map<string, SubscriptionLike>();
 
-  const getObservable = async <TSubj>(
-    subjectName: string,
-    args: Array<unknown>,
+  const getObservable = async <TSubjectName extends TCommonSubjectName>(
+    subjectName: TSubjectName,
+    args: TCommonSubscriptionParams<TSubjectName>,
     fullSubjectKey: string,
-    defaultValue: TSubj
-  ): Promise<Subject<TSubj>> => {
-    let subject: Subject<TSubj> | undefined = subjects.get(fullSubjectKey) as
-      | Subject<TSubj>
-      | undefined;
+    defaultValue: TCommonSubject<TSubjectName>
+  ): Promise<Subject<TCommonSubject<TSubjectName>>> => {
+    let subject: Subject<TCommonSubject<TSubjectName>> | undefined =
+      subjects.get(fullSubjectKey) as
+        | Subject<TCommonSubject<TSubjectName>>
+        | undefined;
     if (!subject) {
-      subject = new BehaviorSubject<TSubj>(defaultValue);
+      subject = new BehaviorSubject<TCommonSubject<TSubjectName>>(defaultValue);
       const subscription = await subscribeToRemote(
         subjectName,
         args,
-        (data: TSubj) => {
+        (data: TCommonSubject<TSubjectName>) => {
           subject!.next(data);
         }
       );
@@ -49,21 +56,18 @@ export const createSubscriptionCentral = (
     return subject!;
   };
 
-  const getStaticObservable = async <
-    TPropName extends RemoteSubjectPropName,
-    TSubj extends TPropSubject<TPropName>
-  >(
+  const getStaticObservable = async <TPropName extends PlainSubjectPropName>(
     subjectName: TPropName,
-    defaultValue: TSubj
-  ): Promise<Subject<TSubj>> => {
-    let subject: Subject<TSubj> | undefined = subjects.get(subjectName) as
-      | Subject<TSubj>
-      | undefined;
+    defaultValue: TCommonSubject<TPropName>
+  ): Promise<Subject<TCommonSubject<TPropName>>> => {
+    let subject: Subject<TCommonSubject<TPropName>> | undefined = subjects.get(
+      subjectName
+    ) as Subject<TCommonSubject<TPropName>> | undefined;
     if (!subject) {
-      subject = new BehaviorSubject<TSubj>(defaultValue);
+      subject = new BehaviorSubject<TCommonSubject<TPropName>>(defaultValue);
       const subscription = await subscribeToRemoteStatic(
         subjectName,
-        (data: TSubj) => {
+        (data: TCommonSubject<TPropName>) => {
           subject!.next(data);
         }
       );
@@ -89,20 +93,16 @@ export const createSubscriptionCentral = (
     }
   };
 
-  const subscribe = async <
-    TMethodName extends ListenerMethodName,
-    TSubsParams extends ListenerMethodParams<TMethodName>,
-    TSubj extends TMethodSubject<TMethodName>
-  >(
+  const subscribe = async <TMethodName extends ListenerMethodName>(
     subjectName: TMethodName,
-    defaultValue: TSubj,
-    args: TSubsParams,
-    listener: (data: TSubj) => unknown,
-    getArgsKey: (_args: TSubsParams) => string
+    defaultValue: TCommonSubject<TMethodName>,
+    args: TCommonSubscriptionParams<TMethodName>,
+    listener: TCommonNotificationListener<TMethodName>,
+    getArgsKey: (_args: TCommonSubscriptionParams<TMethodName>) => string
   ): Promise<SubscriptionLike> => {
     const argsKey = getArgsKey(args);
     const fullSubjectKey = methodArgsKey(subjectName, argsKey);
-    const observable = await getObservable(
+    const observable = await getObservable<TMethodName>(
       subjectName,
       args,
       fullSubjectKey,
@@ -123,15 +123,19 @@ export const createSubscriptionCentral = (
     };
   };
 
-  const subscribeStatic = async <
-    TPropName extends RemoteSubjectPropName,
-    TSubj extends TPropSubject<TPropName>
+  const subscribePlainSubject = async <
+    TPropName extends PlainSubjectPropName,
+    TSubj extends TCommonSubject<TPropName> = TCommonSubject<TPropName>,
+    TListener extends TCommonNotificationListener<TPropName> = TCommonNotificationListener<TPropName>
   >(
     subjectName: TPropName,
     defaultValue: TSubj,
-    listener: TPropListener<TPropName, TSubj>
+    listener: TListener
   ): Promise<SubscriptionLike> => {
-    const observable = await getStaticObservable(subjectName, defaultValue);
+    const observable = (await getStaticObservable(
+      subjectName,
+      defaultValue
+    )) as Observable<TSubj>;
     changeSubscriptionCount(subjectName, 1);
     const subscription = observable.subscribe(listener);
 
@@ -148,9 +152,9 @@ export const createSubscriptionCentral = (
   };
 
   const subscribeParametrizedSubject = <
-    TMethodName extends RemoteParametrizedSubjectMethodName,
-    TArgs extends Parameters<Computer[TMethodName]>,
-    TSubj extends TParametrizedSubject<TMethodName>
+    TMethodName extends ParametrizedSubjectMethodName,
+    TArgs extends TCommonSubscriptionParams<TMethodName> = TCommonSubscriptionParams<TMethodName>,
+    TSubj extends TCommonSubject<TMethodName> = TCommonSubject<TMethodName>
   >(
     subjectName: TMethodName,
     args: TArgs,
@@ -163,16 +167,15 @@ export const createSubscriptionCentral = (
 
     const previousSubscribe = subject.subscribe;
     subject.subscribe = (...subscribeArgs) => {
-      let subscription: SubscriptionLike | undefined;
-      getObservable<TSubj>(
-        subjectName,
-        args,
-        fullSubjectKey,
-        defaultValue
-      ).then((observable) => {
-        subscription = observable.subscribe(subject);
-        changeSubscriptionCount(fullSubjectKey, 1);
-      });
+      let subscription: Subscription | undefined;
+      getObservable(subjectName, args, fullSubjectKey, defaultValue).then(
+        (observable) => {
+          subscription = observable.subscribe(
+            subject as Observer<TCommonSubject<TMethodName>>
+          );
+          changeSubscriptionCount(fullSubjectKey, 1);
+        }
+      );
       const innerSubscription = previousSubscribe.apply(
         subject,
         subscribeArgs as Parameters<typeof subject.subscribe>
@@ -191,5 +194,9 @@ export const createSubscriptionCentral = (
     return subject;
   };
 
-  return { subscribe, subscribeStatic, subscribeParametrizedSubject };
+  return {
+    subscribe,
+    subscribePlainSubject,
+    subscribeParametrizedSubject,
+  } as TSubscriptionCentral;
 };

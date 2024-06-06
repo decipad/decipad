@@ -40,7 +40,7 @@ export type TListenerSerializedSubject<TMethodName extends ListenerMethodName> =
 
 export type TListenerNotificationListener<
   TMethodName extends ListenerMethodName,
-  TSubj extends TListenerSubject<TMethodName>
+  TSubj extends TListenerSubject<TMethodName> = TListenerSubject<TMethodName>
 > = (notification: TSubj) => unknown;
 
 export type SerializedListenerSubscriptionParams<
@@ -53,8 +53,8 @@ export type SerializedListenerSubscriptionParams<
 
 export type TListenerSubscribeToRemote = <
   TMethodName extends ListenerMethodName,
-  TSubsParams extends TListenerSubscriptionParams<TMethodName>,
-  TSubj extends TListenerSubject<TMethodName>
+  TSubsParams extends TListenerSubscriptionParams<TMethodName> = TListenerSubscriptionParams<TMethodName>,
+  TSubj extends TListenerSubject<TMethodName> = TListenerSubject<TMethodName>
 >(
   subjectName: TMethodName,
   args: TSubsParams,
