@@ -12,36 +12,35 @@ import type {
 import { createComputerWorker } from './createComputerWorker';
 import { remoteListenerHelper } from './utils/remoteListenerHelper';
 import { createSubscriptionCentral } from './SubscriptionCentral';
-import type {
-  ListenerMethodName,
-  ListenerMethodParams,
-  TMethodSubject,
-  TSubscriptionParams,
-  GetRemoteComputerOptions,
-  SerializedSubject,
-  RemoteSubjectPropName,
-  TPropSubscriptionParams,
-  TPropSubject,
-  SubscribeToRemote,
-  SubscribeToRemoteStatic,
-} from './types';
 import { encodeComputeDeltaRequest } from './encode/encodeComputeDeltaRequest';
 import { encodeSubscriptionArgs } from './encode/encodeSubscriptionArgs';
 import { decodeNotification } from './decode/decodeNotification';
 import { nanoid } from 'nanoid';
-import type {
-  AST,
-  AutocompleteName,
-  ExternalDataMap,
-  Result,
-  SerializedType,
-  Unit,
+import {
+  Unknown,
+  type AST,
+  type AutocompleteName,
+  type ExternalDataMap,
+  type Result,
+  type SerializedType,
+  type Unit,
 } from '@decipad/language-interfaces';
 import type { Observable } from 'rxjs';
 import { remoteSubject } from './utils/remoteSubject';
+import type {
+  TCommonSubjectName,
+  TCommonSubscriptionParams,
+  TCommonTypedSubscriptionParams,
+  TCommonSerializedSubject,
+} from './types/common';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
+};
+
+const unknownResult: ResultType = {
+  type: { kind: 'anything' },
+  value: Unknown,
 };
 
 const RemoteComputerClientSymbol = Symbol('RemoteComputerClient');
@@ -51,18 +50,17 @@ export const createRemoteComputerClientFromWorker = (
   onError: (error: Error) => unknown
 ) => {
   const worker = createWorkerClient<
-    | TSubscriptionParams<ListenerMethodName>
-    | TPropSubscriptionParams<RemoteSubjectPropName>,
-    TMethodSubject<ListenerMethodName> | TPropSubject<RemoteSubjectPropName>,
-    SerializedSubject<ListenerMethodName | RemoteSubjectPropName>
+    TCommonTypedSubscriptionParams<TCommonSubjectName>,
+    TCommonSubscriptionParams<TCommonSubjectName>,
+    TCommonSerializedSubject<TCommonSubjectName>
   >(workerWorker, decodeNotification);
 
   const subscribeToRemote: SubscribeToRemote = async <
-    TMethodName extends ListenerMethodName,
-    TArgs extends ListenerMethodParams<TMethodName>,
-    TSubject extends TMethodSubject<TMethodName>
+    TMethodName extends string,
+    TArgs extends Array<unknown>,
+    TSubject
   >(
-    subjectName: ListenerMethodName,
+    subjectName: TMethodName,
     args: TArgs,
     listener: (_args: TSubject) => unknown
   ) => {
@@ -141,6 +139,8 @@ export const createRemoteComputerClientFromWorker = (
       } as NotebookResults
     );
 
+    #latestProgram: Map<string, ProgramBlock> = new Map();
+
     getBlockIdResult(
       blockId: string
     ): Readonly<IdentifiedError | IdentifiedResult> | undefined {
@@ -152,8 +152,8 @@ export const createRemoteComputerClientFromWorker = (
     getStatement(blockId: string): Promise<AST.Statement | undefined> {
       return this.#call('getStatement', { blockId });
     }
-    getSymbolDefinedInBlock(blockId: string): Promise<string | undefined> {
-      return this.#call('getSymbolDefinedInBlock', { blockId });
+    getSymbolDefinedInBlock(blockId: string): string | undefined {
+      return this.#latestProgram.get(blockId)?.definesVariable;
     }
     variableExists(
       name: string,
@@ -208,7 +208,9 @@ export const createRemoteComputerClientFromWorker = (
     flush(): Promise<void> {
       return this.#call('flush', {});
     }
-    latestExprRefToVarNameMap: Map<string, string>;
+    get latestExprRefToVarNameMap(): Map<string, string> {
+      throw new Error('Not implemented');
+    }
     getExternalData(): Promise<ExternalDataMap> {
       return this.#call('getExternalData', {});
     }
@@ -231,18 +233,30 @@ export const createRemoteComputerClientFromWorker = (
     }
 
     expressionResultFromText$(decilang: string): Observable<ResultType> {
-      throw new Error('Method not implemented.');
+      return subscriptionCentral.subscribeParametrizedSubject(
+        'expressionResultFromText$',
+        [decilang],
+        unknownResult,
+        ([code]) => code
+      );
     }
     blockResultFromText$(decilang: string): Observable<ResultType> {
-      throw new Error('Method not implemented.');
+      return subscriptionCentral.subscribeParametrizedSubject(
+        'blockResultFromText$',
+        [decilang],
+        unknownResult,
+        ([code]) => code
+      );
     }
 
-    blockToMathML$ = remoteListenerHelper(
-      'blockToMathML$',
-      subscriptionCentral,
-      '',
-      ([blockId]) => blockId
-    );
+    blockToMathML$(blockId: string) {
+      return subscriptionCentral.subscribeParametrizedSubject(
+        'blockToMathML$',
+        [blockId],
+        '',
+        ([id]) => id
+      );
+    }
 
     blocksInUse$ = remoteListenerHelper(
       'blocksInUse$',

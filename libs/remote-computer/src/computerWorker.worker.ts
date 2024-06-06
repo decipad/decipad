@@ -6,35 +6,33 @@ import {
   createWorkerWorker,
   type CreateWorkerWorkerOptions,
 } from '@decipad/remote-computer-worker/worker';
-import type {
-  ListenerMethodName,
-  SerializedComputeDeltaRequest,
-  TMethodSubject,
-  TSubscriptionParams,
-  SerializedSubject,
-  SubjectEncoder,
-} from './types';
-import { type Observable } from 'rxjs';
 import { decodeComputeDeltaRequest } from './decode/decodeComputeDeltaRequest';
 import { fnQueue } from '@decipad/fnqueue';
 import { subjectEncoders } from './encode/subjectEncoders';
 import { getDefined } from '@decipad/utils';
+import type { SerializedComputeDeltaRequest } from './types/serializedTypes';
+import type { ListenerMethodName } from './types/listeners';
+import type { SubjectEncoder } from './types/types';
+import type {
+  TCommonSubjectName,
+  TCommonTypedSubscriptionParams,
+  TCommonSubject,
+  TCommonSerializedSubject,
+} from './types/common';
+import { getObservable } from './utils/getObservable';
 
 const computer = getComputer();
 
 const subscribe: CreateWorkerWorkerOptions<
-  TSubscriptionParams<ListenerMethodName>,
-  [string, TMethodSubject<ListenerMethodName>],
-  SerializedSubject<ListenerMethodName>
+  TCommonTypedSubscriptionParams<TCommonSubjectName>,
+  [string, TCommonSubject<TCommonSubjectName>],
+  TCommonSerializedSubject<TCommonSubjectName>
 >['subscribe'] = (options, notify) => {
   const { type: methodName, params } = options;
   if (!Array.isArray(params)) {
     throw new TypeError('params must be an array');
   }
-  const observable = computer[methodName].observe(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ...(params as Array<any>)
-  ) as Observable<TMethodSubject<ListenerMethodName>>;
+  const observable = getObservable(computer, methodName, params);
   const subscription = observable.subscribe(async (value) => {
     // console.log('new value for subscription', { options, value });
     notify([methodName, await value]);

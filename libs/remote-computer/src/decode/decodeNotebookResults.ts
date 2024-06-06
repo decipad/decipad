@@ -4,10 +4,9 @@ import type { SubjectDecoder } from '../types';
 import type { NotebookResults } from '@decipad/computer-interfaces';
 import { decodeBlockResult } from './decodeBlockResut';
 
-export const decodeNotebookResults: SubjectDecoder<'results$'> = async (
-  context,
-  results
-): Promise<NotebookResults> => {
+export const decodeNotebookResults: SubjectDecoder<
+  'results$' | 'results'
+> = async (context, results): Promise<NotebookResults> => {
   return {
     ...results,
     blockResults: Object.fromEntries(

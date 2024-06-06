@@ -14,10 +14,12 @@ const noopDecoder: SubjectDecoder<
   | 'getBlockIdAndColumnId$'
   | 'getSetOfNamesDefined$'
   | 'getParseableTypeInBlock$'
+  | 'blockToMathML$'
 > = (_context, value) => value;
 
-export const subjectDecoders: Partial<SubjectDecoders> = {
+export const subjectDecoders: SubjectDecoders = {
   results$: decodeNotebookResults,
+  results: decodeNotebookResults,
   blocksInUse$: noopDecoder,
   explainDimensions$: noopDecoder,
   getAllColumns$: decodeColumnDescArray,
@@ -31,4 +33,6 @@ export const subjectDecoders: Partial<SubjectDecoders> = {
   getBlockIdAndColumnId$: noopDecoder,
   getSetOfNamesDefined$: noopDecoder,
   getParseableTypeInBlock$: noopDecoder,
+  blockToMathML$: noopDecoder,
+  expressionResultFromText$: decodeResult,
 };

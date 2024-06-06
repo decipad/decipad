@@ -5,7 +5,7 @@ import { encodeColumnDescArray } from './encodeColumnDescArray';
 import { encodeRootBlockResult } from './encodeRootBlockResult';
 import { encodeAutoCompleteNames } from './encodeAutoCompleteNames';
 
-export const subjectEncoders: Partial<SubjectEncoders> = {
+export const subjectEncoders: SubjectEncoders = {
   results$: encodeNotebookResults,
   blocksInUse$: identity,
   explainDimensions$: identity,

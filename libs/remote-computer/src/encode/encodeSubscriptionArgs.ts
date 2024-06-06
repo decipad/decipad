@@ -3,21 +3,36 @@ import type {
   ListenerMethodName,
   ListenerMethodParams,
   SerializedSubscriptionParams,
+  RemoteSubjectPropName,
+  RemoteParametrizedSubjectMethodName,
+  TPropSubscriptionParams,
 } from '../types';
 import { encodeResult } from './encodeResult';
+import type { Computer } from '@decipad/computer-interfaces';
 
 export const encodeSubscriptionArgs = async <
-  TMethodName extends ListenerMethodName
+  TMethodName extends
+    | ListenerMethodName
+    | RemoteSubjectPropName
+    | RemoteParametrizedSubjectMethodName
 >(
   methodName: TMethodName,
-  params: ListenerMethodParams<TMethodName>
+  _params: TMethodName extends ListenerMethodName
+    ? ListenerMethodParams<TMethodName>
+    : TMethodName extends RemoteSubjectPropName
+    ? TPropSubscriptionParams<TMethodName>['params']
+    : TMethodName extends RemoteParametrizedSubjectMethodName
+    ? Parameters<Computer[TMethodName]>
+    : never
 ): Promise<SerializedSubscriptionParams<TMethodName>> => {
   switch (methodName) {
+    case 'results': {
+      return [] as SerializedSubscriptionParams<TMethodName>;
+    }
     case 'explainDimensions$': {
-      return encodeResult(params[0] as Result.Result) as unknown as Promise<
-        SerializedSubscriptionParams<TMethodName>
-      >;
+      const params = _params as ListenerMethodParams<'explainDimensions$'>;
+      return encodeResult(params[0] as Result.Result);
     }
   }
-  return params as SerializedSubscriptionParams<TMethodName>;
+  return _params as SerializedSubscriptionParams<TMethodName>;
 };

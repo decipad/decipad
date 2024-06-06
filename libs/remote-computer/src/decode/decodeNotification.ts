@@ -8,13 +8,16 @@ import type {
   RemoteSubjectPropName,
   TPropSubscriptionParams,
   TPropSubject,
+  TParametrizedSubscriptionParams,
+  RemoteParametrizedSubjectMethodName,
 } from '../types';
 import { subjectDecoders } from './subjectDecoders';
 import { getDefined } from '@decipad/utils';
 
 type DecodeNotification = TransformNotification<
   | TSubscriptionParams<ListenerMethodName>
-  | TPropSubscriptionParams<RemoteSubjectPropName>,
+  | TPropSubscriptionParams<RemoteSubjectPropName>
+  | TParametrizedSubscriptionParams<RemoteParametrizedSubjectMethodName>,
   SerializedSubject<ListenerMethodName | RemoteSubjectPropName>,
   TMethodSubject<ListenerMethodName> | TPropSubject<RemoteSubjectPropName>
 >;
