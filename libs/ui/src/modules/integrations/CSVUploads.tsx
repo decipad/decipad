@@ -27,14 +27,7 @@ async function isCSV(url: string) {
 export const CSVUploads: FC<{
   workspaceId: string;
   afterUpload?: (_: string) => void;
-  onClickButton?: () => void;
-  onError?: (_: string) => void;
-}> = ({
-  workspaceId,
-  afterUpload = () => {},
-  onClickButton = () => {},
-  onError = () => {},
-}) => {
+}> = ({ workspaceId, afterUpload = () => {} }) => {
   const fileUploadInputRef = useRef<HTMLInputElement>(null);
   const fileUrlInputRef = useRef<HTMLInputElement>(null);
 
@@ -47,12 +40,14 @@ export const CSVUploads: FC<{
   const [complete, setComplete] = useState(false);
   const [fileName, setFileName] = useState<string | undefined>(undefined);
 
+  const [error, onError] = useState<string | undefined>(undefined);
+
   const { storage } = useResourceUsage();
 
   const onChangeAttach = async (
     e: ChangeEvent<HTMLInputElement>
   ): Promise<void> => {
-    onClickButton();
+    onError(undefined);
     setComplete(false);
     setFileName(undefined);
 
@@ -167,6 +162,12 @@ export const CSVUploads: FC<{
         {progress != null && <Progress progress={progress} />}
         {complete && <p>File uploaded successfully!</p>}
         {fileName != null && <p>File Name: {fileName}</p>}
+        {error != null && (
+          <div>
+            <p>Error</p>
+            {error}
+          </div>
+        )}
       </div>
       <Divider />
       <div>
