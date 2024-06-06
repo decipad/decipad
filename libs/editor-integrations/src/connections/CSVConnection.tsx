@@ -2,7 +2,7 @@ import { type FC } from 'react';
 import { ConnectionProps } from './types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 
-import { CSVUploads, MenuItem, MenuList } from '@decipad/ui';
+import { UploadCSV, MenuItem, MenuList } from '@decipad/ui';
 import { URLRunner } from '../runners';
 import { assertInstanceOf } from '@decipad/utils';
 import { useWorkspaceDatasets } from '../hooks';
@@ -39,7 +39,7 @@ export const CSVConnection: FC<ConnectionProps> = ({
       </MenuList>
 
       <div css={{ display: 'flex' }}>
-        <CSVUploads
+        <UploadCSV
           workspaceId={workspaceId}
           afterUpload={(url) => {
             runner.setUrl(url);

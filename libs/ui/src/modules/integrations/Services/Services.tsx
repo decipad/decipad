@@ -75,7 +75,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
 
   return (
     <Styled.Wrapper>
-      <Styled.Title>Available services</Styled.Title>
+      <Styled.Title>Connect services</Styled.Title>
       <IntegrationItem
         icon={<ThumbnailNotion />}
         title="Notion"

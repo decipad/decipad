@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { ChangeEvent, FC, useRef, useState } from 'react';
 import {
   useAttachFileToWorkspaceMutation,
@@ -5,10 +6,16 @@ import {
   useGetCreateAttachmentFormWorkspaceMutation,
 } from '@decipad/graphql-client';
 import axios from 'axios';
-import { Button, Divider, Progress } from '../../shared';
+import {
+  Button,
+  InputField,
+  MenuItem,
+  MenuList,
+  Progress,
+} from '../../../shared';
 import { useResourceUsage } from '@decipad/react-contexts';
-import styled from '@emotion/styled';
-import { cssVar } from '../../primitives';
+import * as Styled from './styles';
+import { useActiveElement } from '@decipad/react-utils';
 
 const ONE_MEGABYTE = 1_000_000;
 
@@ -23,7 +30,7 @@ async function isCSV(url: string) {
   return contentType != null && contentType === 'text/csv';
 }
 
-export const CSVUploads: FC<{
+export const UploadCSV: FC<{
   workspaceId: string;
   afterUpload?: (_: string) => void;
 }> = ({ workspaceId, afterUpload = () => {} }) => {
@@ -40,6 +47,15 @@ export const CSVUploads: FC<{
   const [fileName, setFileName] = useState<string | undefined>(undefined);
 
   const { storage } = useResourceUsage();
+
+  const [openSelect, setOpenSelect] = useState(false);
+
+  const [fileUrl, setFileUrl] = useState('');
+  const [openURLInput, setOpenURLInput] = useState(false);
+
+  const formRef = useActiveElement<HTMLFormElement>(() =>
+    setOpenURLInput(false)
+  );
 
   const onChangeAttach = async (
     e: ChangeEvent<HTMLInputElement>
@@ -133,77 +149,71 @@ export const CSVUploads: FC<{
   };
 
   return (
-    <Wrapper>
-      <div>
-        <input ref={fileUploadInputRef} type="file" onChange={onChangeAttach} />
-        <Button
-          type="primary"
-          onClick={() => fileUploadInputRef.current?.click()}
-        >
-          Upload CSV
-        </Button>
-        {progress != null && <Progress progress={progress} />}
-        {complete && <p>File uploaded successfully!</p>}
-        {fileName != null && <p>File Name: {fileName}</p>}
-      </div>
-      <Divider />
-      <div>
-        <label htmlFor="file-url">CSV URL</label>
-        <div>
-          <input
-            type="text"
-            id="file-url"
-            data-testid="csv-link"
-            ref={fileUrlInputRef}
+    <Styled.Wrapper>
+      {!openURLInput ? (
+        <>
+          <Styled.FileUpload
+            ref={fileUploadInputRef}
+            type="file"
+            accept=".csv"
+            onChange={onChangeAttach}
           />
-          <Button type="primary" onClick={onImportUrl} testId="import-link-csv">
-            Import
-          </Button>
-        </div>
-      </div>
-    </Wrapper>
+          <MenuList
+            root
+            dropdown
+            open={openSelect}
+            onChangeOpen={setOpenSelect}
+            trigger={
+              <Button type="primary" onClick={() => setOpenSelect(true)}>
+                Add CSV
+              </Button>
+            }
+          >
+            <MenuItem
+              css={{ minWidth: '160px' }}
+              onSelect={() => {
+                fileUploadInputRef.current?.click();
+              }}
+            >
+              Upload file
+            </MenuItem>
+            <MenuItem
+              css={{ minWidth: '160px' }}
+              onSelect={() => setOpenURLInput(true)}
+            >
+              Import from link
+            </MenuItem>
+          </MenuList>
+        </>
+      ) : (
+        <>
+          {progress != null && <Progress progress={progress} />}
+          {complete && <p>File uploaded successfully!</p>}
+          {fileName != null && <p>File Name: {fileName}</p>}
+
+          <Styled.LinkWrapper ref={formRef} onSubmit={onImportUrl}>
+            <InputField
+              submitButton={
+                <Button
+                  submit
+                  type="primary"
+                  onClick={onImportUrl}
+                  testId="import-link-csv"
+                >
+                  Import
+                </Button>
+              }
+              required
+              autoFocus
+              testId="csv-link"
+              size="small"
+              placeholder="Link to CSV"
+              value={fileUrl}
+              onChange={setFileUrl}
+            />
+          </Styled.LinkWrapper>
+        </>
+      )}
+    </Styled.Wrapper>
   );
 };
-
-const Wrapper = styled.div({
-  width: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '8px',
-
-  '> div:first-child': {
-    width: '100%',
-    display: 'flex',
-
-    input: {
-      display: 'none',
-    },
-  },
-
-  '> div:last-of-type': {
-    width: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-
-    '> div:first-of-type': {
-      width: '100%',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '4px',
-    },
-  },
-
-  input: {
-    width: '100%',
-
-    backgroundColor: cssVar('backgroundDefault'),
-    borderRadius: '6px',
-    padding: '6px 12px',
-    border: `1px solid ${cssVar('borderDefault')}`,
-  },
-
-  button: {
-    width: '100%',
-  },
-});

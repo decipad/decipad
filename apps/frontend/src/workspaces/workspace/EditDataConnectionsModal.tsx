@@ -15,10 +15,10 @@ type EditDataConnectionsModalProps = ComponentProps<
   typeof UIEditDataConnectionsModal
 >;
 
-const SuspendingServices: FC<{ workspaceId: string }> = ({ workspaceId }) => {
+const SuspendedDatasets: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   const datasets = useWorkspaceDatasets(workspaceId);
 
-  return <Services workspaceId={workspaceId} datasets={datasets} />;
+  return <Datasets workspaceId={workspaceId} datasets={datasets} />;
 };
 
 const EditDataConnectionsModal: FC<EditDataConnectionsModalProps> = (props) => {
@@ -57,16 +57,16 @@ const EditDataConnectionsModal: FC<EditDataConnectionsModalProps> = (props) => {
           <>
             <Route
               path={currentWorkspaceRoute.connections({}).datasets.template}
-              element={<Datasets workspaceId={props.currentWorkspace.id} />}
+              element={
+                <Suspense>
+                  <SuspendedDatasets workspaceId={props.currentWorkspace.id} />
+                </Suspense>
+              }
             />
 
             <Route
               path={currentWorkspaceRoute.connections({}).integrations.template}
-              element={
-                <Suspense>
-                  <SuspendingServices workspaceId={props.currentWorkspace.id} />
-                </Suspense>
-              }
+              element={<Services workspaceId={props.currentWorkspace.id} />}
             />
           </>
         )}

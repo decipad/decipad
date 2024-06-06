@@ -9,5 +9,5 @@ export * from './Services/Services';
 export * from './GoogleSheetConnection';
 export * from './OptionsList';
 export * from './styles';
-export * from './CSVUploads';
-export * from './Datasets';
+export * from './UploadCSV/UploadCSV';
+export * from './Datasets/Datasets';
