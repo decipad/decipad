@@ -6,6 +6,7 @@ import { CSVUploads, MenuItem, MenuList } from '@decipad/ui';
 import { URLRunner } from '../runners';
 import { assertInstanceOf } from '@decipad/utils';
 import { useWorkspaceDatasets } from '../hooks';
+import { Loading } from './shared';
 
 export const CSVConnection: FC<ConnectionProps> = ({
   runner,
@@ -25,7 +26,7 @@ export const CSVConnection: FC<ConnectionProps> = ({
             onSelect={() => {
               runner.setUrl(
                 dataset.type === 'attachment'
-                  ? dataset.dataset.fileName
+                  ? dataset.dataset.url
                   : dataset.dataset.externalId!
               );
               onRun();
@@ -47,6 +48,7 @@ export const CSVConnection: FC<ConnectionProps> = ({
           }}
         />
       </div>
+      <Loading />
       <div css={{ marginTop: 'auto' }}>
         <UpgradeWarningBlock
           type="storage"

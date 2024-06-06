@@ -9,6 +9,7 @@ import { Button, Divider, Progress } from '../../shared';
 import { useResourceUsage } from '@decipad/react-contexts';
 import styled from '@emotion/styled';
 import { cssVar } from '../../primitives';
+import { env } from '@decipad/client-env';
 
 const ONE_MEGABYTE = 1_000_000;
 
@@ -26,7 +27,14 @@ async function isCSV(url: string) {
 export const CSVUploads: FC<{
   workspaceId: string;
   afterUpload?: (_: string) => void;
-}> = ({ workspaceId, afterUpload = () => {} }) => {
+  onClickButton?: () => void;
+  onError?: (_: string) => void;
+}> = ({
+  workspaceId,
+  afterUpload = () => {},
+  onClickButton = () => {},
+  onError = () => {},
+}) => {
   const fileUploadInputRef = useRef<HTMLInputElement>(null);
   const fileUrlInputRef = useRef<HTMLInputElement>(null);
 
@@ -44,14 +52,25 @@ export const CSVUploads: FC<{
   const onChangeAttach = async (
     e: ChangeEvent<HTMLInputElement>
   ): Promise<void> => {
+    onClickButton();
     setComplete(false);
     setFileName(undefined);
 
     if (e.target.files == null || e.target.files.length === 0) {
-      throw new Error('No files were selected');
+      onError('No files were selected');
+      return;
     }
 
     const file = e.target.files[0];
+
+    if (file.size > env.VITE_MAX_ATTACHMENT_SIZE) {
+      onError(
+        `Sorry, but the selected file exceeds the ${
+          env.VITE_MAX_ATTACHMENT_SIZE / ONE_MEGABYTE
+        }MB limit.`
+      );
+      return;
+    }
 
     const form = await getCreateAttachmentFormWorkspace({
       workspaceId,
@@ -61,7 +80,8 @@ export const CSVUploads: FC<{
     });
 
     if (form.data?.getCreateAttachmentFormWorkspace == null) {
-      throw new Error('Could not get createAttachmentForm');
+      onError('Sorry, an error occured :(. Try again later please!');
+      return;
     }
 
     const attachForm = form.data.getCreateAttachmentFormWorkspace;
@@ -79,7 +99,8 @@ export const CSVUploads: FC<{
     });
 
     if (res.status >= 400) {
-      throw new Error('Could not upload the file.');
+      onError('Sorry, an error occured :(. Try again later please!');
+      return;
     }
 
     const attachRes = await attachFileToWorkspace({
@@ -87,7 +108,8 @@ export const CSVUploads: FC<{
     });
 
     if (attachRes.data?.attachFileToWorkspace == null) {
-      throw new Error('Could not attach file to pad.');
+      onError('Sorry, an error occured :(. Try again later please!');
+      return;
     }
 
     storage.incrementUsageBy(file.size / ONE_MEGABYTE);
