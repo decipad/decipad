@@ -13,7 +13,14 @@ import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
 import { p13Bold } from 'libs/ui/src/primitives';
 import { nanoid } from 'nanoid';
-import { FC, ReactNode, Suspense, useContext, useEffect } from 'react';
+import {
+  FC,
+  ReactNode,
+  Suspense,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { IntegrationActionItem, IntegrationItem } from './IntegrationStyles';
@@ -196,6 +203,8 @@ export const Services: FC<ServicesProps> = (props) => {
     workspaces({}).workspace({ workspaceId }).connections({}).integrations
   );
 
+  const [error, setError] = useState<string | undefined>(undefined);
+
   const toast = useToast();
   const track = useContext(ClientEventsContext);
 
@@ -267,7 +276,17 @@ export const Services: FC<ServicesProps> = (props) => {
       <p>
         Storage Used: {storage.usage}MB out of {storage.quotaLimit}MB
       </p>
-      <CSVUploads workspaceId={workspaceId} />
+      <CSVUploads
+        workspaceId={workspaceId}
+        onClickButton={() => setError(undefined)}
+        onError={(err) => setError(err)}
+      />
+      {error != null && (
+        <div>
+          <p>Error</p>
+          {error}
+        </div>
+      )}
     </div>
   );
 };
