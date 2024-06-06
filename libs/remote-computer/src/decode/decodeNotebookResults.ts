@@ -1,12 +1,14 @@
 // eslint-disable-next-line no-restricted-imports
 
-import type { SubjectDecoder } from '../types';
 import type { NotebookResults } from '@decipad/computer-interfaces';
 import { decodeBlockResult } from './decodeBlockResut';
+import type { ClientWorkerContext } from '@decipad/remote-computer-worker/client';
+import type { SerializedNotebookResults } from '../types/serializedTypes';
 
-export const decodeNotebookResults: SubjectDecoder<
-  'results$' | 'results'
-> = async (context, results): Promise<NotebookResults> => {
+export const decodeNotebookResults = async (
+  context: ClientWorkerContext,
+  results: SerializedNotebookResults
+): Promise<NotebookResults> => {
   return {
     ...results,
     blockResults: Object.fromEntries(

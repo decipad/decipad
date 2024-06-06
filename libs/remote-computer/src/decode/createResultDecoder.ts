@@ -3,8 +3,8 @@ import {
   decodeRemoteValue,
   type ClientWorkerContext,
 } from '@decipad/remote-computer-worker/client';
-import type { SerializedResult } from '../types';
 import { decodeType } from '@decipad/remote-computer-codec';
+import type { SerializedResult } from '../types/serializedTypes';
 
 export const createResultDecoder = (context: ClientWorkerContext) => {
   return async (result: SerializedResult): Promise<Result.Result> => {

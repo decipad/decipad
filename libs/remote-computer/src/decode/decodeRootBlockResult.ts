@@ -1,11 +1,10 @@
-import type { SubjectDecoder } from '../types';
+import type { ClientWorkerContext } from '@decipad/remote-computer-worker/client';
 import { decodeBlockResult } from './decodeBlockResut';
+import type { SerializedBlockResult } from '../types/serializedTypes';
 
-export const decodeRootBlockResult: SubjectDecoder<
-  'getBlockIdResult$' | 'getVarResult$'
-> = async (ctx, value) => {
-  if (value.blockResult == null) {
-    return undefined;
-  }
-  return decodeBlockResult(ctx, value.blockResult);
+export const decodeRootBlockResult = async (
+  ctx: ClientWorkerContext,
+  value: SerializedBlockResult
+) => {
+  return decodeBlockResult(ctx, value);
 };

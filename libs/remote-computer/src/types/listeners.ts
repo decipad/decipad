@@ -1,6 +1,7 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import type {
   SerializedBlockResult,
+  SerializedNotebookResults,
   SerializedResult,
 } from './serializedTypes';
 import type { SubscriptionLike } from 'rxjs';
@@ -36,7 +37,9 @@ export type TListenerSubject<TMethodName extends ListenerMethodName> =
   ReturnType<Computer[TMethodName]['get']>;
 
 export type TListenerSerializedSubject<TMethodName extends ListenerMethodName> =
-  TListenerSubject<TMethodName>; // TODO: extend this type
+  TMethodName extends 'results$'
+    ? SerializedNotebookResults
+    : TListenerSubject<TMethodName>; // TODO: extend this type
 
 export type TListenerNotificationListener<
   TMethodName extends ListenerMethodName,

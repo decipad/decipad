@@ -2,7 +2,7 @@ import { Unknown, type Result } from '@decipad/language-interfaces';
 import { encodeType, valueEncoder } from '@decipad/remote-computer-codec';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
-import type { SerializedResult } from '../types';
+import type { SerializedResult } from '../types/serializedTypes';
 
 export const encodeResult = async (
   result: Result.Result

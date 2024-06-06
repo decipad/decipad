@@ -5,8 +5,8 @@ import {
   encodeResult,
   recursiveEncoders as encoders,
 } from '@decipad/remote-computer-codec';
-import type { SerializedComputeDeltaRequest } from '../types';
 import { anyMappingToMap } from '@decipad/utils';
+import type { SerializedComputeDeltaRequest } from '../types/serializedTypes';
 
 export const encodeComputeDeltaRequest = async (
   req: ComputeDeltaRequest

@@ -3,8 +3,8 @@ import type { ColumnDesc } from '@decipad/computer-interfaces';
 import { type ClientWorkerContext } from '@decipad/remote-computer-worker/client';
 import { decodeType } from '@decipad/remote-computer-codec';
 import { decodeMaybe } from './decodeMaybe';
-import type { SerializedColumnDesc } from '../types';
 import { createResultDecoder } from './createResultDecoder';
+import type { SerializedColumnDesc } from '../types/serializedTypes';
 
 export const decodeColumnDesc = async (
   context: ClientWorkerContext,

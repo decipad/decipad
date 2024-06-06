@@ -15,9 +15,10 @@ export type SerializedIdentifiedResult = Omit<IdentifiedResult, 'result'> & {
   result: SerializedResult;
 };
 
-export type SerializedBlockResult =
-  | IdentifiedError
-  | SerializedIdentifiedResult;
+export type SerializedBlockResult = {
+  subscriptionId: string;
+  blockResult: IdentifiedError | SerializedIdentifiedResult;
+};
 
 export type SerializedComputeDeltaRequest = Omit<
   ComputeDeltaRequest,
