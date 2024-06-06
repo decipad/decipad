@@ -1,24 +1,39 @@
 import { ChangeEvent, FC, useRef, useState } from 'react';
-import { css } from '@emotion/react';
 import {
   useAttachFileToWorkspaceMutation,
+  useCreateExternalDataSourceMutation,
   useGetCreateAttachmentFormWorkspaceMutation,
 } from '@decipad/graphql-client';
 import axios from 'axios';
-import { Progress } from '../../shared';
+import { Button, Divider, Progress } from '../../shared';
 import { useResourceUsage } from '@decipad/react-contexts';
+import styled from '@emotion/styled';
+import { cssVar } from '../../primitives';
 
 const ONE_MEGABYTE = 1_000_000;
+
+async function isCSV(url: string) {
+  const res = await fetch(url);
+
+  const contentType = res.headers.get('Content-Type');
+  if (contentType == null) {
+    return false;
+  }
+
+  return contentType != null && contentType === 'text/csv';
+}
 
 export const CSVUploads: FC<{
   workspaceId: string;
   afterUpload?: (_: string) => void;
 }> = ({ workspaceId, afterUpload = () => {} }) => {
   const fileUploadInputRef = useRef<HTMLInputElement>(null);
+  const fileUrlInputRef = useRef<HTMLInputElement>(null);
 
   const [, getCreateAttachmentFormWorkspace] =
     useGetCreateAttachmentFormWorkspaceMutation();
   const [, attachFileToWorkspace] = useAttachFileToWorkspaceMutation();
+  const [, createExternalDataSource] = useCreateExternalDataSourceMutation();
 
   const [progress, setProgress] = useState<number | undefined>(undefined);
   const [complete, setComplete] = useState(false);
@@ -84,22 +99,111 @@ export const CSVUploads: FC<{
     afterUpload(attachRes.data.attachFileToWorkspace.url);
   };
 
+  const onImportUrl = async () => {
+    const url = fileUrlInputRef.current?.value;
+    if (url == null) {
+      console.error('url not present');
+      return;
+    }
+
+    const isCsv = await isCSV(url);
+    if (!isCsv) {
+      console.error('not a csv');
+      return;
+    }
+
+    const datasource = await createExternalDataSource({
+      dataSource: {
+        workspaceId,
+
+        externalId: url,
+        provider: 'csv',
+
+        name: url,
+      },
+    });
+
+    const dataUrl = datasource.data?.createExternalDataSource?.externalId;
+    if (dataUrl == null) {
+      console.error('Data url returned is invalid');
+      return;
+    }
+
+    afterUpload(dataUrl);
+  };
+
   return (
-    <div css={styles}>
-      <input ref={fileUploadInputRef} type="file" onChange={onChangeAttach} />
-      <div onClick={() => fileUploadInputRef.current?.click()}>Upload CSV</div>
-      {progress != null && <Progress progress={progress} />}
-      {complete && <p>File uploaded successfully!</p>}
-      {fileName != null && <p>File Name: {fileName}</p>}
-    </div>
+    <Wrapper>
+      <div>
+        <input ref={fileUploadInputRef} type="file" onChange={onChangeAttach} />
+        <Button
+          type="primary"
+          onClick={() => fileUploadInputRef.current?.click()}
+        >
+          Upload CSV
+        </Button>
+        {progress != null && <Progress progress={progress} />}
+        {complete && <p>File uploaded successfully!</p>}
+        {fileName != null && <p>File Name: {fileName}</p>}
+      </div>
+      <Divider />
+      <div>
+        <label htmlFor="file-url">CSV URL</label>
+        <div>
+          <input
+            type="text"
+            id="file-url"
+            data-testid="csv-link"
+            ref={fileUrlInputRef}
+          />
+          <Button type="primary" onClick={onImportUrl} testId="import-link-csv">
+            Import
+          </Button>
+        </div>
+      </div>
+    </Wrapper>
   );
 };
 
-const styles = css({
+const Wrapper = styled.div({
   width: '100%',
   display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+
+  '> div:first-child': {
+    width: '100%',
+    display: 'flex',
+
+    input: {
+      display: 'none',
+    },
+  },
+
+  '> div:last-of-type': {
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+
+    '> div:first-of-type': {
+      width: '100%',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '4px',
+    },
+  },
 
   input: {
-    display: 'none',
+    width: '100%',
+
+    backgroundColor: cssVar('backgroundDefault'),
+    borderRadius: '6px',
+    padding: '6px 12px',
+    border: `1px solid ${cssVar('borderDefault')}`,
+  },
+
+  button: {
+    width: '100%',
   },
 });

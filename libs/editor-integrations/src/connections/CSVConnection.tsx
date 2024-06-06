@@ -1,10 +1,11 @@
-import { useRef, type FC } from 'react';
+import { type FC } from 'react';
 import { ConnectionProps } from './types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
-import { useGetWorkspaceAttachmentsQuery } from '@decipad/graphql-client';
-import { Button, CSVUploads, MenuItem, MenuList } from '@decipad/ui';
+
+import { CSVUploads, MenuItem, MenuList } from '@decipad/ui';
 import { URLRunner } from '../runners';
 import { assertInstanceOf } from '@decipad/utils';
+import { useWorkspaceDatasets } from '../hooks';
 
 export const CSVConnection: FC<ConnectionProps> = ({
   runner,
@@ -13,32 +14,31 @@ export const CSVConnection: FC<ConnectionProps> = ({
 }) => {
   assertInstanceOf(runner, URLRunner);
 
-  const urlInput = useRef<HTMLInputElement>(null);
-
-  const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
-    variables: { workspaceId },
-  });
-
-  const workspaceAttachments =
-    workspaceAttachmentsData?.getWorkspaceById?.attachments ?? [];
+  const workspaceDatasets = useWorkspaceDatasets(workspaceId);
 
   return (
     <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <MenuList root dropdown trigger={<div>Select CSV (click me)</div>}>
+        {workspaceDatasets.map((dataset) => (
+          <MenuItem
+            key={dataset.dataset.id}
+            onSelect={() => {
+              runner.setUrl(
+                dataset.type === 'attachment'
+                  ? dataset.dataset.fileName
+                  : dataset.dataset.externalId!
+              );
+              onRun();
+            }}
+          >
+            {dataset.type === 'attachment'
+              ? dataset.dataset.fileName
+              : dataset.dataset.externalId ?? 'Unknown'}
+          </MenuItem>
+        ))}
+      </MenuList>
+
       <div css={{ display: 'flex' }}>
-        <MenuList root dropdown trigger={<div>Select CSV</div>}>
-          {workspaceAttachments.map((attachment) => (
-            <MenuItem
-              key={attachment.id}
-              onSelect={() => {
-                runner.setUrl(attachment.url);
-                onRun();
-              }}
-            >
-              {attachment.fileName}
-            </MenuItem>
-          ))}
-        </MenuList>
-        <span>OR</span>
         <CSVUploads
           workspaceId={workspaceId}
           afterUpload={(url) => {
@@ -46,24 +46,6 @@ export const CSVConnection: FC<ConnectionProps> = ({
             onRun();
           }}
         />
-      </div>
-      <div>
-        Or use a link:{' '}
-        <input
-          ref={urlInput}
-          placeholder="CSV Link..."
-          data-testId="csv-link"
-        />
-        <Button
-          type="primary"
-          testId="import-link-csv"
-          onClick={() => {
-            runner.setUrl(urlInput.current!.value!);
-            onRun();
-          }}
-        >
-          Import
-        </Button>
       </div>
       <div css={{ marginTop: 'auto' }}>
         <UpgradeWarningBlock

@@ -1733,6 +1733,8 @@ export type GetWorkspacesIDsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetWorkspacesIDsQuery = { __typename?: 'Query', workspaces: Array<{ __typename?: 'Workspace', id: string, name: string, myPermissionType?: PermissionType | null }> };
 
+export type AttachmentFragmentFragment = { __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, userId?: string | null, createdAt?: any | null, url: string };
+
 export type GetWorkspaceAttachmentsQueryVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
 }>;
@@ -2008,6 +2010,17 @@ export const WorkspaceSwitcherWorkspaceFragmentDoc = gql`
   id
   name
   myPermissionType
+}
+    `;
+export const AttachmentFragmentFragmentDoc = gql`
+    fragment AttachmentFragment on Attachment {
+  id
+  fileName
+  fileType
+  fileSize
+  userId
+  createdAt
+  url
 }
     `;
 export const WorkspaceNotebookFragmentDoc = gql`
@@ -2904,17 +2917,11 @@ export const GetWorkspaceAttachmentsDocument = gql`
   getWorkspaceById(id: $workspaceId) {
     id
     attachments {
-      id
-      fileName
-      fileType
-      fileSize
-      userId
-      createdAt
-      url
+      ...AttachmentFragment
     }
   }
 }
-    `;
+    ${AttachmentFragmentFragmentDoc}`;
 
 export function useGetWorkspaceAttachmentsQuery(options: Omit<Urql.UseQueryArgs<GetWorkspaceAttachmentsQueryVariables>, 'query'>) {
   return Urql.useQuery<GetWorkspaceAttachmentsQuery, GetWorkspaceAttachmentsQueryVariables>({ query: GetWorkspaceAttachmentsDocument, ...options });
