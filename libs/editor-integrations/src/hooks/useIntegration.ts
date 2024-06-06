@@ -19,6 +19,8 @@ export const useIntegration = (
 
   const computer = useComputer();
 
+  const computerResult = computer.getBlockIdResult$.use(element.id);
+
   const runner = useRunner(
     element.integrationType,
     element.typeMappings,
@@ -60,6 +62,6 @@ export const useIntegration = (
 
   return {
     onRefresh: runIntegration,
-    result,
+    result: computerResult?.result,
   };
 };
