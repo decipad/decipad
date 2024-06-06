@@ -4,6 +4,7 @@ import type { SubjectEncoders } from '../types/types';
 import { encodeColumnDescArray } from './encodeColumnDescArray';
 import { encodeRootBlockResult } from './encodeRootBlockResult';
 import { encodeAutoCompleteNames } from './encodeAutoCompleteNames';
+import { encodeRootResult } from './encodeRootResult';
 
 export const subjectEncoders: SubjectEncoders = {
   results$: encodeNotebookResults,
@@ -20,4 +21,6 @@ export const subjectEncoders: SubjectEncoders = {
   getBlockIdAndColumnId$: identity,
   getSetOfNamesDefined$: identity,
   getParseableTypeInBlock$: identity,
+  blockToMathML$: identity,
+  expressionResultFromText$: encodeRootResult,
 };
