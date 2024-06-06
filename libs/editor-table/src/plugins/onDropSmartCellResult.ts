@@ -2,7 +2,7 @@ import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2_CODE,
   MARK_MAGICNUMBER,
-  MyGenericEditor,
+  type MyGenericEditor,
 } from '@decipad/editor-types';
 import { RICH_TEXT_BLOCK_TYPES, selectEventRange } from '@decipad/editor-utils';
 import { cursorStore } from '@decipad/react-contexts';
@@ -11,9 +11,7 @@ import {
   DRAG_SMART_CELL_RESULT_CONTENT_TYPE,
 } from '../components/SmartColumnCell/onDragSmartCellResultStarted';
 import type { Value } from '@udecode/plate-common';
-import {
-  getBlockAbove,
-} from '@udecode/plate-common';
+import { getBlockAbove } from '@udecode/plate-common';
 import { dndStore } from '@udecode/plate-dnd';
 import type { DragEvent } from 'react';
 
