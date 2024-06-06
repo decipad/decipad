@@ -2,7 +2,6 @@ import {
   ELEMENT_INTEGRATION,
   createMyPlateEditor,
 } from '@decipad/editor-types';
-import { nanoid } from 'nanoid';
 import { createNormalizeIntegrationBlock } from './createIntegrationBlockNormalizer';
 
 describe('Create Integration Block Normalizer', () => {
@@ -14,13 +13,18 @@ describe('Create Integration Block Normalizer', () => {
     });
   });
 
-  it('Adds typeMappings if missing from block', () => {
+  it('normalizes block children', () => {
     editor.children = [
       {
         type: ELEMENT_INTEGRATION,
-        id: nanoid(),
-        children: [{ text: '' }],
-        integrationType: {},
+        children: [
+          { type: 'something-else', children: [{ text: 'whatever' }] },
+        ],
+      } as any,
+
+      {
+        type: ELEMENT_INTEGRATION,
+        children: [{ text: 'hello world' }, { text: 'i shouldnt be here' }],
       } as any,
     ];
 
@@ -28,33 +32,21 @@ describe('Create Integration Block Normalizer', () => {
 
     expect(editor.children).toMatchObject([
       {
-        children: [
-          {
-            text: '',
-          },
-        ],
-        id: expect.any(String),
-        typeMappings: [],
-        integrationType: {},
-        type: 'integration-block',
+        type: ELEMENT_INTEGRATION,
+        children: [{ text: 'whatever' }],
+      },
+      {
+        type: ELEMENT_INTEGRATION,
+        children: [{ text: 'hello world' }],
       },
     ]);
   });
 
-  it('fix latestResult and time of last run move', () => {
+  it('adds missing properties to block and removes others', () => {
     editor.children = [
       {
         type: ELEMENT_INTEGRATION,
-        id: nanoid(),
-        children: [{ text: '' }],
-        typeMappings: [],
-        integrationType: {
-          type: 'notion',
-          latestResult: 'result',
-          timeOfLastRun: 'bruh',
-          notionUrl:
-            'http://localhost/api/externaldatasources/notion/56a46e9f8d6d49e082641b7bd081fe65/data',
-        },
+        children: [{ text: 'name' }],
       } as any,
     ];
 
@@ -62,20 +54,15 @@ describe('Create Integration Block Normalizer', () => {
 
     expect(editor.children).toMatchObject([
       {
-        children: [
-          {
-            text: '',
-          },
-        ],
-        integrationType: {
-          url: 'http://localhost/api/externaldatasources/notion/56a46e9f8d6d49e082641b7bd081fe65/data',
-          type: 'notion',
-        },
-        latestResult: 'result',
-        timeOfLastRun: 'bruh',
-        type: 'integration-block',
+        type: ELEMENT_INTEGRATION,
+        children: [{ text: 'name' }],
+
         typeMappings: [],
+        columnsToHide: [],
+        isFirstRowHeader: false,
       },
     ]);
+
+    expect(editor.children[0]).not.toHaveProperty('latestResult');
   });
 });

@@ -23,7 +23,11 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
       );
       return csvRunner;
     case 'notion':
-      return new URLRunner(options.integration.url, options.types, 'notion');
+      return new URLRunner(
+        options.integration.notionUrl,
+        options.types,
+        'notion'
+      );
     case 'gsheets':
       const runner = new URLRunner(
         options.integration.spreadsheetUrl,

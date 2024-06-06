@@ -84,7 +84,7 @@ export function getNewIntegration(
 
       defaultBlock.integrationType = {
         type: 'notion',
-        url: runner.getUrl(),
+        notionUrl: runner.getUrl(),
       };
 
       return defaultBlock;
