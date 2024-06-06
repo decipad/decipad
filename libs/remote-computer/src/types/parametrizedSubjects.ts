@@ -1,5 +1,6 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import type { Subjected } from './misc';
+import type { SerializedResult } from './serializedTypes';
 
 export type ParametrizedSubjectMethodName =
   | 'blockToMathML$'
@@ -12,7 +13,9 @@ export type TParametrizedSubjectSubject<
 
 export type TParametrizedSubjectSerializedSubject<
   TMethodName extends ParametrizedSubjectMethodName
-> = TParametrizedSubjectSubject<TMethodName>; // TODO: extend this type
+> = TMethodName extends 'expressionResultFromText$'
+  ? SerializedResult
+  : TParametrizedSubjectSubject<TMethodName>; // TODO: extend this type
 
 export type TParametrizedSubjectSubscriptionParams<
   TMethodName extends ParametrizedSubjectMethodName

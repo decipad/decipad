@@ -3,6 +3,7 @@ import { decodeNotebookResults } from './decodeNotebookResults';
 import { decodeColumnDescArray } from './decodeColumnDescArray';
 import { decodeRootBlockResult } from './decodeRootBlockResult';
 import { decodeAutoCompleteNames } from './decodeAutocompleteNameArray';
+import { decodeRootResult } from './decodeResult';
 
 const noopDecoder: SubjectDecoder<
   | 'blocksInUse$'
@@ -34,5 +35,5 @@ export const subjectDecoders: SubjectDecoders = {
   getSetOfNamesDefined$: noopDecoder,
   getParseableTypeInBlock$: noopDecoder,
   blockToMathML$: noopDecoder,
-  expressionResultFromText$: decodeResult,
+  expressionResultFromText$: decodeRootResult,
 };
