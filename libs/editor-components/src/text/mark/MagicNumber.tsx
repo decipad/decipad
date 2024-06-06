@@ -1,11 +1,11 @@
 import { getExprRef } from '@decipad/remote-computer';
 import { useEditorChange } from '@decipad/editor-hooks';
-import {
-  MyElement,
+import type {
+  AnyElement,
   PlateComponent,
   RichText,
-  useMyEditorRef,
 } from '@decipad/editor-types';
+import { useMyEditorRef } from '@decipad/editor-types';
 import {
   getAboveNodeSafe,
   insertStructuredCodeLineBelow,
@@ -83,12 +83,12 @@ const UnprotectedMagicNumber: PlateComponent = ({
     true
   );
 
-  const onCreateInput = useCallback(() => {
+  const onCreateInput = useCallback(async () => {
     if (!_text) return;
     const path = ReactEditor.findPath(editor as ReactEditor, _text);
     if (!path) return;
 
-    const newBlockId = insertStructuredCodeLineBelow({
+    const newBlockId = await insertStructuredCodeLineBelow({
       editor,
       path,
       select: true,
@@ -131,7 +131,7 @@ const UnprotectedMagicNumber: PlateComponent = ({
           expression={exp}
           onClick={onClick}
           readOnly={readOnly}
-          element={element}
+          element={element as AnyElement}
           isReference={sourceId !== undefined}
         />
         {shadow.portal}
@@ -223,6 +223,6 @@ function useMagicNumberId(text: RichText) {
 
     if (!entry) return '';
 
-    return magicNumberId(entry[0] as MyElement, path[path.length - 1]);
+    return magicNumberId(entry[0] as AnyElement, path[path.length - 1]);
   });
 }

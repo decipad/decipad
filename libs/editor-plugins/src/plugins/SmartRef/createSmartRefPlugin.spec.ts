@@ -1,6 +1,12 @@
-import { getRemoteComputer, RemoteComputer } from '@decipad/remote-computer';
-import {
+import type { Computer } from '@decipad/computer-interfaces';
+import { getRemoteComputer } from '@decipad/remote-computer';
+import type {
   CodeLineElement,
+  MyEditor,
+  MyValue,
+  TableElement,
+} from '@decipad/editor-types';
+import {
   createMyPlateEditor,
   ELEMENT_CODE_LINE,
   ELEMENT_SMART_REF,
@@ -9,14 +15,11 @@ import {
   ELEMENT_TABLE_VARIABLE_NAME,
   ELEMENT_TH,
   ELEMENT_TR,
-  MyEditor,
-  MyValue,
-  TableElement,
 } from '@decipad/editor-types';
 import { convertCodeSmartRefs, createCodeLine } from '@decipad/editor-utils';
 import { editorToProgram } from '@decipad/editor-language-elements';
-import { timeout } from '@decipad/utils';
-import { BaseEditor, Editor } from 'slate';
+import type { BaseEditor } from 'slate';
+import { Editor } from 'slate';
 import { createSmartRefPlugin } from './createSmartRefPlugin';
 
 type VarAndCol = [string, string?];
@@ -26,7 +29,7 @@ jest.mock('nanoid', () => ({
 }));
 
 let editor: MyEditor;
-let computer: RemoteComputer;
+let computer: Computer;
 beforeEach(() => {
   editor = createMyPlateEditor({
     plugins: [createSmartRefPlugin()],
@@ -72,14 +75,14 @@ it('can turn text into smartrefs', async () => {
     ...editor.children,
     createCodeLine({ id: '2', code: 'var' }),
   ];
-  computer.pushCompute({
-    program: await editorToProgram(editor, editor.children, computer),
+  await computer.pushComputeDelta({
+    program: {
+      upsert: await editorToProgram(editor, editor.children, computer),
+    },
   });
-  await timeout(0);
 
-  const names = computer
-    .getNamesDefined()
-    .flatMap((n): [VarAndCol, VarAndCol][] => {
+  const names = (await computer.getNamesDefined()).flatMap(
+    (n): [VarAndCol, VarAndCol][] => {
       if (n.kind === 'variable' && n.blockId) {
         return [[[n.name], [n.blockId]]];
       }
@@ -89,7 +92,8 @@ it('can turn text into smartrefs', async () => {
         ];
       }
       return [];
-    });
+    }
+  );
   convertCodeSmartRefs(editor, [2], names);
 
   expect(editor.children[2].children[1]).toMatchInlineSnapshot(`
@@ -113,14 +117,14 @@ it('can turn text into smartrefs (columns edition)', async () => {
     createCodeLine({ id: '2', code: 'Table1.Column1' }),
   ];
 
-  computer.pushCompute({
-    program: await editorToProgram(editor, editor.children, computer),
+  await computer.pushComputeDelta({
+    program: {
+      upsert: await editorToProgram(editor, editor.children, computer),
+    },
   });
-  await timeout(0);
 
-  const names = computer
-    .getNamesDefined()
-    .flatMap((n): [VarAndCol, VarAndCol][] => {
+  const names = (await computer.getNamesDefined()).flatMap(
+    (n): [VarAndCol, VarAndCol][] => {
       if (n.kind === 'variable' && n.blockId) {
         return [[[n.name], [n.blockId]]];
       }
@@ -130,7 +134,8 @@ it('can turn text into smartrefs (columns edition)', async () => {
         ];
       }
       return [];
-    });
+    }
+  );
   convertCodeSmartRefs(editor, [2], names);
 
   expect(editor.children[2].children[1]).toMatchInlineSnapshot(`

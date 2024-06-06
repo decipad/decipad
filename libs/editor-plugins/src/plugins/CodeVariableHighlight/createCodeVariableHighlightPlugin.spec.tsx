@@ -1,33 +1,33 @@
 import { applyCssVars, findParentWithStyle } from '@decipad/dom-test-utils';
-import {
+import type {
   CodeLineElement,
-  DEPRECATED_ELEMENT_CODE_BLOCK,
   DeprecatedCodeBlockElement,
-  ELEMENT_CODE_LINE,
   MyValue,
 } from '@decipad/editor-types';
-import { render } from '@testing-library/react';
-import { Plate, PlateContent, PlatePlugin } from '@udecode/plate-common';
 import {
-  getRemoteComputer,
-  parseBlock,
-  RemoteComputer,
-} from '@decipad/remote-computer';
+  DEPRECATED_ELEMENT_CODE_BLOCK,
+  ELEMENT_CODE_LINE,
+} from '@decipad/editor-types';
+import { act, render } from '@testing-library/react';
+import type { PlatePlugin } from '@udecode/plate-common';
+import { Plate, PlateContent } from '@udecode/plate-common';
+import { getRemoteComputer, parseBlock } from '@decipad/remote-computer';
 import { getDefined, timeout } from '@decipad/utils';
 import {
-  AnnotationsContext,
+  AnnotationsProvider,
   ComputerContextProvider,
 } from '@decipad/react-contexts';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { createCodeLinePlugin, createCodeVariableHighlightPlugin } from '..';
 import { BrowserRouter } from 'react-router-dom';
+import type { Computer } from '@decipad/computer-interfaces';
 
 let cleanup: undefined | (() => void);
 afterEach(() => cleanup?.());
 
 type PlateWrapperProps = Pick<DeprecatedCodeBlockElement, 'children'> & {
-  computer: RemoteComputer;
+  computer: Computer;
 };
 const PlateWrapper = ({ children, computer }: PlateWrapperProps) => (
   <DndProvider backend={HTML5Backend}>
@@ -61,7 +61,7 @@ describe('variable highlights', () => {
       initialProgram: [getIdentifiedBlock('x1', 'id = 42')],
     });
 
-    await timeout(0);
+    await timeout(100);
 
     const children = [
       {
@@ -72,17 +72,19 @@ describe('variable highlights', () => {
     ];
 
     const { getByText, getAllByText } = render(
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
-          setExpandedBlockId: () => {},
+          handleExpandedBlockId: () => {},
+          permission: 'WRITE',
         }}
       >
         <PlateWrapper children={children} computer={computer} />
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     );
     cleanup = await applyCssVars();
     const bubbleBackgroundColor = findParentWithStyle(
@@ -106,7 +108,7 @@ describe('variable highlights', () => {
       ],
     });
 
-    await timeout(0);
+    await act(() => timeout(100));
 
     const children = [
       {
@@ -122,17 +124,19 @@ describe('variable highlights', () => {
     ];
 
     const { getAllByText } = render(
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
-          setExpandedBlockId: () => {},
+          handleExpandedBlockId: () => {},
+          permission: 'WRITE',
         }}
       >
         <PlateWrapper children={children} computer={computer} />
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     );
 
     const [xDecl, xUsage] = getAllByText(/x/);
@@ -158,7 +162,7 @@ describe('variable highlights', () => {
       ],
     });
 
-    await timeout(0);
+    await act(() => timeout(100));
 
     const children = [
       {
@@ -179,17 +183,19 @@ describe('variable highlights', () => {
     ];
 
     const { getByText, getAllByText } = render(
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
-          setExpandedBlockId: () => {},
+          handleExpandedBlockId: () => {},
+          permission: 'WRITE',
         }}
       >
         <PlateWrapper children={children} computer={computer} />
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     );
 
     cleanup = await applyCssVars();
@@ -220,7 +226,7 @@ describe('variable highlights', () => {
       ],
     });
 
-    await timeout(0);
+    await act(() => timeout(100));
 
     const children = [
       {
@@ -231,20 +237,23 @@ describe('variable highlights', () => {
     ];
 
     const { getAllByText } = render(
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
-          setExpandedBlockId: () => {},
+          handleExpandedBlockId: () => {},
+          permission: 'WRITE',
         }}
       >
         <PlateWrapper children={children} computer={computer} />
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     );
 
-    const [colDecl, colUsage1, colUsage2] = getAllByText(/A/);
+    // first element resolves to <Add /> icon
+    const [_, colDecl, colUsage1, colUsage2] = getAllByText(/A/);
     cleanup = await applyCssVars();
     expect(
       findParentWithStyle(colDecl, 'backgroundColor')!.backgroundColor
@@ -265,7 +274,7 @@ describe('variable highlights', () => {
       ],
     });
 
-    await timeout(0);
+    await act(() => timeout(100));
 
     const children = [
       {
@@ -276,17 +285,19 @@ describe('variable highlights', () => {
     ];
 
     const { getAllByText } = render(
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
-          setExpandedBlockId: () => {},
+          handleExpandedBlockId: () => {},
+          permission: 'WRITE',
         }}
       >
         <PlateWrapper children={children} computer={computer} />
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     );
 
     const [colDecl, colUsage] = getAllByText(/A/);
@@ -314,7 +325,7 @@ describe('variable highlights', () => {
       ],
     });
 
-    await timeout(0);
+    await act(() => timeout(100));
 
     const children = [
       {
@@ -355,7 +366,7 @@ describe('variable highlights', () => {
       ],
     });
 
-    await timeout(0);
+    await act(() => timeout(100));
 
     const children = [
       {
@@ -371,17 +382,19 @@ describe('variable highlights', () => {
     ];
 
     const { getAllByText } = render(
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
-          setExpandedBlockId: () => {},
+          handleExpandedBlockId: () => {},
+          permission: 'WRITE',
         }}
       >
         <PlateWrapper children={children} computer={computer} />
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     );
 
     const [xDecl, xUsage] = getAllByText(/X/);

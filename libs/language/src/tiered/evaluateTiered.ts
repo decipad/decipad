@@ -1,25 +1,32 @@
 /* eslint-disable no-loop-func */
 /* eslint-disable no-await-in-loop */
+import type {
+  AST,
+  Unit,
+  Value as ValueTypes,
+} from '@decipad/language-interfaces';
 import DeciNumber, { min, max, ZERO } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
+import type { Type } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import {
-  AST,
   RuntimeError,
-  Type,
-  Unit,
   Value,
   convertBetweenUnits,
 } from '@decipad/language-types';
-import { evaluate, Realm } from '../interpreter';
-import { getIdentifierString } from '../utils';
+// eslint-disable-next-line no-restricted-imports
+import { getIdentifierString } from '@decipad/language-utils';
+import { evaluate } from '../interpreter';
 import { predicateSymbols } from './inferTiered';
 import { cleanInferred } from './cleanInferred';
 import { getDefined, getInstanceof } from '@decipad/utils';
+import { withPush, type TRealm } from '../scopedRealm';
+import { prettyPrintAST } from '../parser/utils';
 
 const maybeConvertBetweenUnits = (
   f: DeciNumber,
-  from: Unit.Unit[] | null,
-  to: Unit.Unit[] | null
+  from: Unit[] | null,
+  to: Unit[] | null
 ) => {
   if (!from || !to) {
     return f;
@@ -73,24 +80,29 @@ const collectDefs = (tierDefs: AST.TieredDef[]) => {
 };
 
 const evaluateTier = async (
-  realm: Realm,
+  _realm: TRealm,
   tierValueExp: AST.Expression,
   tierSize: DeciNumber,
   tierResultType: Type
-): Promise<DeciNumber> => {
-  const tierValueType = cleanInferred(getDefined(tierValueExp.inferredType));
-  const tierSizeValue = Value.NumberValue.fromValue(tierSize);
-  const tierValue = await realm.withPush(async () => {
-    realm.stack.set('tier', tierSizeValue);
-    realm.stack.set('slice', tierSizeValue);
-    return evaluate(realm, tierValueExp);
-  });
-  return maybeConvertBetweenUnits(
-    getInstanceof(await tierValue.getData(), DeciNumber),
-    tierValueType.unit,
-    tierResultType.unit
+): Promise<DeciNumber> =>
+  withPush(
+    _realm,
+    async (realm) => {
+      const tierValueType = cleanInferred(
+        getDefined(tierValueExp.inferredType)
+      );
+      const tierSizeValue = Value.NumberValue.fromValue(tierSize);
+      realm.stack.set('tier', tierSizeValue);
+      realm.stack.set('slice', tierSizeValue);
+      const tierValue = await evaluate(realm, tierValueExp);
+      return maybeConvertBetweenUnits(
+        getInstanceof(await tierValue.getData(), DeciNumber),
+        tierValueType.unit,
+        tierResultType.unit
+      );
+    },
+    `evaluate tier ${prettyPrintAST(tierValueExp)}`
   );
-};
 
 interface IterateTierResult {
   slice: DeciNumber;
@@ -99,7 +111,7 @@ interface IterateTierResult {
 }
 
 const iterateTier = async (
-  realm: Realm,
+  realm: TRealm,
   globalTierSizeType: Type,
   tierResultType: Type,
   tier: Tier,
@@ -136,9 +148,9 @@ const iterateTier = async (
 };
 
 export const evaluateTiered = async (
-  realm: Realm,
+  realm: TRealm,
   node: AST.Tiered
-): Promise<Value.Value> => {
+): Promise<ValueTypes.Value> => {
   const [initial, ...tierDefs] = node.args;
   const initialNumber = getInstanceof(
     await (await evaluate(realm, initial)).getData(),

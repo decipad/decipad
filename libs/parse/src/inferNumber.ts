@@ -1,9 +1,7 @@
-import {
-  RemoteComputer,
-  parseExpressionOrThrow,
-} from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
+import { parseExpressionOrThrow } from '@decipad/remote-computer';
 import { containsNumber } from '@decipad/utils';
-import { CoercibleType } from './types';
+import type { CoercibleType } from './types';
 
 interface InferNumberOptions {
   doNotTryExpressionNumbersParse?: boolean;
@@ -21,7 +19,7 @@ const inferPlainNumber = (text: string): CoercibleType | undefined => {
 };
 
 export const inferNumber = async (
-  computer: RemoteComputer,
+  computer: Computer,
   text: string,
   options: InferNumberOptions = {}
 ): Promise<CoercibleType | undefined> => {

@@ -1,21 +1,21 @@
+import type { Value } from '@decipad/language-interfaces';
 import { DateValue } from './Date';
 import { NumberValue } from './Number';
-import type { Value } from './Value';
 
-export class Range implements Value {
-  start: Value;
-  end: Value;
+export class Range implements Value.Value {
+  start: Value.Value;
+  end: Value.Value;
 
   constructor({ start, end }: Pick<Range, 'start' | 'end'>) {
     this.start = start;
     this.end = end;
   }
 
-  static async fromBounds(start: Value, end: Value): Promise<Range> {
+  static fromBounds(start: Value.Value, end: Value.Value): Range {
     if (start instanceof DateValue && end instanceof DateValue) {
       return new Range({
         start,
-        end: await end.getEndDate(),
+        end: end.getEndDate(),
       });
     } else if (start instanceof NumberValue && end instanceof NumberValue) {
       return new Range({ start, end });

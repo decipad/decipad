@@ -1,20 +1,18 @@
 // eslint-disable-next-line no-restricted-imports
-import type { Context } from '@decipad/language';
+import type { TScopedInferContext } from '@decipad/language';
+import type {
+  VisibleVariables,
+  ComputerProgram,
+} from '@decipad/computer-interfaces';
 import { getDefined } from '@decipad/utils';
 import { getExprRef } from '../exprRefs';
 import { getDefinedSymbol, getGoodBlocks } from '../utils';
-import { ExprRefToVarNameMap } from '../internalTypes';
-import { ComputerProgram } from '../types';
-
-export interface VisibleVariables {
-  global: ReadonlySet<string>;
-  local: ReadonlySet<string>;
-}
+import type { ExprRefToVarNameMap } from '../internalTypes';
 
 export const getVisibleVariables = (
   _program: ComputerProgram,
   blockId: string,
-  inferContext: Context,
+  inferContext: TScopedInferContext,
   exprRefToVarNameMap: ExprRefToVarNameMap = new Map()
 ): VisibleVariables => {
   const program = getGoodBlocks(_program.asSequence);

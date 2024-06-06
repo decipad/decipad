@@ -1,36 +1,33 @@
 /* eslint-disable no-underscore-dangle */
 import { from } from '@decipad/generator-utils';
-import { Dimension } from '../Dimension';
-import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
+import type { Dimension, Result, Value } from '@decipad/language-interfaces';
+import { isColumnLike } from './ColumnLike';
 import { EmptyColumn } from './EmptyColumn';
 import { GeneratorColumn } from './GeneratorColumn';
-import type { Value } from './Value';
-import { ValueGeneratorFunction } from './ValueGenerator';
+import type { ValueGeneratorFunction } from './ValueGenerator';
 import { lowLevelGet } from './lowLevelGet';
 import { UnknownValue } from './Unknown';
-import { OneResult } from '../Result';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
+import { once } from '@decipad/utils';
+import { ColumnBase } from './ColumnBase';
 
-export class Column implements ColumnLikeValue {
-  readonly _values: ReadonlyArray<Value>;
-  private defaultValue?: Value;
+export class Column extends ColumnBase {
+  readonly _values: ReadonlyArray<Value.Value>;
+  private defaultValue?: Value.Value;
 
-  constructor(values: ReadonlyArray<Value>, defaultValue?: Value) {
+  constructor(values: ReadonlyArray<Value.Value>, defaultValue?: Value.Value) {
+    super();
     this._values = values;
     this.defaultValue = defaultValue;
   }
 
-  async dimensions() {
+  async getDimensions() {
     const contents = this._values[0];
 
-    if (isColumnLike(contents)) {
-      return [
-        { dimensionLength: await this.rowCount() },
-        ...(await contents.dimensions()),
-      ];
-    } else {
-      return [{ dimensionLength: await this.rowCount() }];
-    }
+    return [
+      { dimensionLength: once(async () => this.rowCount()) },
+      ...(isColumnLike(contents) ? await contents.dimensions() : []),
+    ];
   }
 
   async lowLevelGet(...keys: number[]) {
@@ -41,10 +38,10 @@ export class Column implements ColumnLikeValue {
    * Create a column from the values inside. Empty columns return a special value.
    */
   static fromValues(
-    values: ReadonlyArray<Value>,
-    defaultValue?: Value,
+    values: ReadonlyArray<Value.Value>,
+    defaultValue?: Value.Value,
     innerDimensions?: Dimension[]
-  ): ColumnLikeValue {
+  ): Value.ColumnLikeValue {
     if (values.length === 0) {
       if (innerDimensions) {
         // We can create a column with no values
@@ -55,23 +52,26 @@ export class Column implements ColumnLikeValue {
     return new Column(values, defaultValue);
   }
 
-  static fromGenerator(gen: ValueGeneratorFunction): ColumnLikeValue {
-    return GeneratorColumn.fromGenerator(gen);
+  static fromGenerator(
+    gen: ValueGeneratorFunction,
+    desc = `Column.fromGenerator(${gen.name})`
+  ): Value.ColumnLikeValue {
+    return GeneratorColumn.fromGenerator(gen, desc);
   }
 
   values(start = 0, end = Infinity) {
     return from(this._values.slice(start, end));
   }
 
-  async rowCount() {
+  async getRowCount() {
     return Promise.resolve(this._values.length);
   }
 
-  async atIndex(i: number): Promise<Value> {
+  async atIndex(i: number): Promise<Value.Value> {
     return this._values[i] ?? this.defaultValue ?? UnknownValue;
   }
 
-  async getData(): Promise<OneResult> {
+  async getGetData(): Promise<Result.OneResult> {
     return Promise.resolve(columnValueToResultValue(this));
   }
 }

@@ -1,18 +1,16 @@
+import type { Computer } from '@decipad/computer-interfaces';
+import type { Result, SerializedType } from '@decipad/remote-computer';
 import {
-  RemoteComputer,
   Unit,
   materializeResult,
-  Result,
   safeNumberForPrecision,
-  SerializedType,
 } from '@decipad/remote-computer';
-import { PlotElement } from '@decipad/editor-types';
+import type { PlotElement } from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
-import DeciNumber from '@decipad/number';
+import type DeciNumber from '@decipad/number';
 import { componentCssVarHex, cssVarHex } from '@decipad/ui';
-import {
+import type {
   AllowedPlotValue,
-  comparableChartTypes,
   DisplayType,
   EncodingKey,
   EncodingSpec,
@@ -22,6 +20,7 @@ import {
   Row,
   TimeUnit,
 } from './plotUtils.interface';
+import { comparableChartTypes } from './plotUtils.interface';
 
 export type DisplayProps = {
   sourceVarName: string;
@@ -116,7 +115,7 @@ function displayTimeUnitType(type: SerializedType): TimeUnit | undefined {
 }
 
 export function encodingFor(
-  _computer: RemoteComputer,
+  _computer: Computer,
   columnName: string,
   columnType: SerializedType,
   markType: PlotElement['markType']
@@ -140,7 +139,7 @@ export function encodingFor(
 
 // eslint-disable-next-line complexity
 export function specFromType(
-  computer: RemoteComputer,
+  computer: Computer,
   type: undefined | SerializedType,
   displayProps: DisplayProps
 ): undefined | PlotSpec {

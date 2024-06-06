@@ -1,17 +1,17 @@
-import { type Unit } from '@decipad/remote-computer';
+import type { Unit } from '@decipad/language-interfaces';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
-import {
+import type {
   CellValueType,
   ColumnMenuDropdown,
   TableCellType,
   TableElement,
   TableHeaderElement,
-  useMyEditorRef,
 } from '@decipad/editor-types';
+import { useMyEditorRef } from '@decipad/editor-types';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { getNode } from '@udecode/plate-common';
 import { useMemo } from 'react';
-import { ConnectDragSource, ConnectDropTarget } from 'react-dnd';
+import type { ConnectDragSource, ConnectDropTarget } from 'react-dnd';
 import { Path } from 'slate';
 import { useSelected } from 'slate-react';
 import { useDebounce } from 'use-debounce';
@@ -25,6 +25,7 @@ import { DRAG_ITEM_COLUMN } from '../contexts/TableDndContext';
 import { sanitizeColumnDropDirection } from '../utils';
 import { useDragColumn } from './useDragColumn';
 import { useTableHeaderCellDropdownNames } from './useTableHeaderCellDropdownNames';
+import { useNormalizeTableHeaderAggregation } from './useNormalizeTableHeaderAggregation';
 
 export interface UseTableHeaderCellResult {
   readOnly: boolean;
@@ -38,7 +39,7 @@ export interface UseTableHeaderCellResult {
   isOver: boolean;
   dropTarget: ConnectDropTarget;
   dropDirection: 'left' | 'right' | undefined;
-  parseUnit: (text: string) => Promise<Unit.Unit[] | null>;
+  parseUnit: (text: string) => Promise<Unit[] | null>;
   columnIndex: number | undefined;
   path: Path | undefined;
   inferredType: CellValueType | undefined;
@@ -80,6 +81,8 @@ export const useTableHeaderCell = (
 
   const dropDownNames = useTableHeaderCellDropdownNames(element, path);
   const inferredType = useCellType(element);
+
+  useNormalizeTableHeaderAggregation(element, inferredType);
 
   const { width } = element;
   const setWidth = usePathMutatorCallback(editor, path, 'width', 'TableHeader');

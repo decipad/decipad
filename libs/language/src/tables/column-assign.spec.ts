@@ -1,22 +1,21 @@
+import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import {
-  AST,
-  Value,
-  materializeOneResult,
-  buildType as t,
-} from '@decipad/language-types';
-import { Context, inferStatement, makeContext } from '../infer';
-import { c, col, l, r, tableColAssign } from '../utils';
+import type { Value } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { materializeOneResult, buildType as t } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { c, col, l, r, tableColAssign } from '@decipad/language-utils';
+import { inferStatement } from '../infer';
 import { evaluateColumnAssign, inferColumnAssign } from './column-assign';
-import { Realm } from '../interpreter';
-import { parseExpressionOrThrow } from '..';
+import type { ScopedInferContext, TRealm } from '..';
+import { ScopedRealm, makeInferContext, parseExpressionOrThrow } from '..';
 import { jsCol } from '../testUtils';
 
-let ctx: Context;
-let realm: Realm;
+let ctx: ScopedInferContext;
+let realm: TRealm;
 beforeEach(() => {
-  ctx = makeContext();
-  realm = new Realm(ctx);
+  ctx = makeInferContext();
+  realm = new ScopedRealm(undefined, ctx);
   ctx.stack.setNamespaced(['Table', 'Col1'], t.number());
   ctx.stack.set('ColumnOfUnknownLength', t.column(t.number()));
   ctx.stack.createNamespace('Empty');
@@ -42,6 +41,7 @@ describe('Column assignment inference', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -58,6 +58,7 @@ describe('Column assignment inference', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -68,6 +69,7 @@ describe('Column assignment inference', () => {
         "delegatesIndexTo": undefined,
         "errorCause": null,
         "functionArgNames": undefined,
+        "functionBody": undefined,
         "functionName": undefined,
         "functionScopeDepth": undefined,
         "functionness": false,
@@ -84,6 +86,7 @@ describe('Column assignment inference', () => {
         "rowCount": undefined,
         "rowIndexName": null,
         "symbol": null,
+        "tree": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -109,6 +112,7 @@ describe('Column assignment inference', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -125,6 +129,7 @@ describe('Column assignment inference', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -135,6 +140,7 @@ describe('Column assignment inference', () => {
         "delegatesIndexTo": undefined,
         "errorCause": null,
         "functionArgNames": undefined,
+        "functionBody": undefined,
         "functionName": undefined,
         "functionScopeDepth": undefined,
         "functionness": false,
@@ -151,6 +157,7 @@ describe('Column assignment inference', () => {
         "rowCount": undefined,
         "rowIndexName": null,
         "symbol": null,
+        "tree": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -176,6 +183,7 @@ describe('Column assignment inference', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -192,6 +200,7 @@ describe('Column assignment inference', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -202,6 +211,7 @@ describe('Column assignment inference', () => {
         "delegatesIndexTo": undefined,
         "errorCause": null,
         "functionArgNames": undefined,
+        "functionBody": undefined,
         "functionName": undefined,
         "functionScopeDepth": undefined,
         "functionness": false,
@@ -218,6 +228,7 @@ describe('Column assignment inference', () => {
         "rowCount": undefined,
         "rowIndexName": null,
         "symbol": null,
+        "tree": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -243,6 +254,7 @@ describe('Column assignment inference', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -259,6 +271,7 @@ describe('Column assignment inference', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -269,6 +282,7 @@ describe('Column assignment inference', () => {
         "delegatesIndexTo": undefined,
         "errorCause": null,
         "functionArgNames": undefined,
+        "functionBody": undefined,
         "functionName": undefined,
         "functionScopeDepth": undefined,
         "functionness": false,
@@ -285,6 +299,7 @@ describe('Column assignment inference', () => {
         "rowCount": undefined,
         "rowIndexName": null,
         "symbol": null,
+        "tree": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -320,12 +335,12 @@ describe('Column assignment inference', () => {
 });
 
 describe('Column assignment evaluation', () => {
-  let realm = new Realm(ctx);
+  let realm = new ScopedRealm(undefined, ctx);
   const columnFormula = c('+', r('Col1'), l(2));
   const columnFormulaWithPrevious = c('+', c('previous', l(2)), l(1));
 
   beforeEach(async () => {
-    realm = new Realm(ctx);
+    realm = new ScopedRealm(undefined, ctx);
     realm.stack.createNamespace('Table');
     realm.stack.setNamespaced(['Table', 'Col1'], jsCol([1, 2]));
     await inferStatement(realm, columnFormula);

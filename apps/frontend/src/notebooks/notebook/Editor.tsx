@@ -1,23 +1,24 @@
-import { DocSyncEditor } from '@decipad/docsync';
-import { Notebook as NotebookEditor } from '@decipad/notebook';
-import { RemoteComputer } from '@decipad/remote-computer';
-import { FC, useEffect, useMemo } from 'react';
-import { useNotebookStateAndActions } from './hooks';
-import { useNotebookTitleChange, useSetWorkspaceQuota } from './Editor.helpers';
+import type { FC } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useRouteParams } from 'typesafe-routes/react-router';
+import type { Computer } from '@decipad/computer-interfaces';
+import type { DocSyncEditor } from '@decipad/docsync';
+import { Notebook as NotebookEditor } from '@decipad/notebook';
 import { notebooks } from '@decipad/routing';
 import {
   EditorStylesContext,
   ExternalDataSourcesContextProvider,
 } from '@decipad/react-contexts';
 import { EditorIcon, GlobalThemeStyles } from '@decipad/ui';
+import { useNotebookStateAndActions } from './hooks';
+import { useNotebookTitleChange, useSetWorkspaceQuota } from './Editor.helpers';
 import { Frame } from '../../meta';
 
 export interface EditorProps {
   readonly notebookId: string;
   readonly docsync: DocSyncEditor | undefined;
   readonly setDocsync: (docsync: DocSyncEditor) => void;
-  readonly setComputer: (computer: RemoteComputer) => void;
+  readonly setComputer: (computer: Computer) => void;
   readonly setError: (error: Error | undefined) => void;
 }
 
@@ -43,6 +44,7 @@ const AppEditor: FC<EditorProps> = ({
       setError(actions.error);
     }
   }, [actions.error, setError]);
+
   useSetWorkspaceQuota(actions.notebook?.workspace);
 
   const { onNotebookTitleChange } = useNotebookTitleChange(

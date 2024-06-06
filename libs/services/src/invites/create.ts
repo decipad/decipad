@@ -1,11 +1,11 @@
 import { queues } from '@architect/functions';
 import { timestamp } from '@decipad/backend-utils';
-import { ID, PermissionType, User } from '@decipad/backendtypes';
+import type { ID, PermissionType, User } from '@decipad/backendtypes';
 import { app as appConfig, auth as authConfig } from '@decipad/backend-config';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
 import { createVerifier } from '../authentication';
-import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import type { APIGatewayProxyEventV2 } from 'aws-lambda';
 
 export interface INotifyInviteArguments {
   user: User;
@@ -107,10 +107,13 @@ export async function generateAuthLink(
     baseUrl: urlBase,
   });
 
+  const source = `Invited to ${args.resourceType.humanName}`;
+
   const { loginLink } = await verifier.createStandaloneVerificationToken({
     email: args.email,
     resourceLink: args.resourceLink,
     expirationSeconds: inviteExpirationSeconds,
+    source,
   });
 
   let signUpMessage;
@@ -126,6 +129,7 @@ export async function generateAuthLink(
     // invitedBy: args.invitedByUser.email || args.invitedByUser.name,
     message: signUpMessage,
     redirect: loginLink,
+    source,
   });
 
   return `${urlBase}/w?${params.toString()}`;

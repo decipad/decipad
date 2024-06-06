@@ -2,14 +2,17 @@
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
+import type { Type } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import {
   Time,
-  Type,
   materializeOneResult,
   buildType as t,
   serializeType,
   InferError,
 } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { block, c, n, U, u } from '@decipad/language-utils';
 import { date } from './date';
 import { runCode } from './run';
 import {
@@ -18,7 +21,6 @@ import {
   runAST,
   runCodeForVariables,
 } from './testUtils';
-import { block, c, n, U, u } from './utils';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -164,14 +166,14 @@ describe('basic code', () => {
       await runCode(`
         Variable = "expect this"
 
-        Function(Arg) = Variable == "expect this"
+        Function(Arg) = Variable
         OnceRemoved(Variable) = Function(1)
 
-        [Variable == "expect this", OnceRemoved("do not expect this")]
+        [Variable, OnceRemoved("do not expect this")]
       `)
     ).toMatchObject({
-      type: { cellType: { type: 'boolean' } },
-      value: [true, true],
+      type: { cellType: { type: 'string' } },
+      value: ['expect this', 'expect this'],
     });
   });
 
@@ -295,15 +297,63 @@ describe('basic code', () => {
 });
 
 describe('Multidimensional operations', () => {
-  it('Can work on multi-d values', async () => {
-    expect(
-      await runCode(`
+  it('Can work on multi-d values (0)', async () => {
+    const result = await runCode(`
+        X = {
+          IndexCol = ["a", "b", "c"]
+          Col = [1, 2, 3]
+        }
+
+        X.Col / 2
+      `);
+
+    await expect(result).toMatchObject({
+      type: makeColumn({
+        tableName: 'X',
+        cellType: t.number(),
+        cellTypeIndexedBy: 'X',
+      }),
+      value: [N(1, 2), N(1), N(3, 2)],
+    });
+  });
+
+  it('Can work on multi-d values (1)', async () => {
+    const result = await runCode(`
+        X = { Col = [1, 2, 3] }
+        Y = { Col = [100, 200] }
+
+        X.Col + Y.Col
+      `);
+
+    await expect(result).toMatchObject({
+      type: makeColumn({
+        tableName: 'X',
+        cellType: makeColumn({
+          tableName: 'Y',
+          cellType: t.number(),
+          atParentIndex: 0,
+          cellTypeIndexedBy: 'Y', // TODO: correct?
+        }),
+        cellTypeIndexedBy: 'Y',
+        atParentIndex: 0,
+      }),
+      value: [
+        [N(101), N(201)],
+        [N(102), N(202)],
+        [N(103), N(203)],
+      ],
+    });
+  });
+
+  it('Can work on multi-d values (2)', async () => {
+    const result = await runCode(`
         X = { Col = [1, 2, 3] }
         Y = { Col = [100, 200] }
 
         (X.Col + Y.Col) + (X.Col / 10)
-      `)
-    ).toMatchObject({
+      `);
+
+    await expect(result).toMatchObject({
       type: makeColumn({
         tableName: 'X',
         cellType: makeColumn({
@@ -321,150 +371,6 @@ describe('Multidimensional operations', () => {
         [N(1033, 10), N(2033, 10)],
       ],
     });
-
-    expect(
-      await runCode(`
-        X = { Col = [1, 2, 3] }
-        Y = { Col = [100, 200] }
-
-        (X.Col + Y.Col) + (Y.Col / 1000)
-      `)
-    ).toMatchInlineSnapshot(`
-      Object {
-        "type": Type {
-          "anythingness": false,
-          "atParentIndex": 0,
-          "cellType": Type {
-            "anythingness": false,
-            "atParentIndex": 0,
-            "cellType": Type {
-              "anythingness": false,
-              "atParentIndex": null,
-              "cellType": null,
-              "columnNames": null,
-              "columnTypes": null,
-              "date": null,
-              "delegatesIndexTo": undefined,
-              "errorCause": null,
-              "functionArgNames": undefined,
-              "functionName": undefined,
-              "functionScopeDepth": undefined,
-              "functionness": false,
-              "indexName": null,
-              "indexedBy": "Y",
-              "node": null,
-              "nothingness": false,
-              "numberError": null,
-              "numberFormat": null,
-              "pending": false,
-              "rangeOf": null,
-              "rowCellNames": null,
-              "rowCellTypes": null,
-              "rowCount": undefined,
-              "rowIndexName": null,
-              "symbol": null,
-              "type": "number",
-              "unit": null,
-              Symbol(immer-draftable): true,
-            },
-            "columnNames": null,
-            "columnTypes": null,
-            "date": null,
-            "delegatesIndexTo": undefined,
-            "errorCause": null,
-            "functionArgNames": undefined,
-            "functionName": undefined,
-            "functionScopeDepth": undefined,
-            "functionness": false,
-            "indexName": null,
-            "indexedBy": "Y",
-            "node": null,
-            "nothingness": false,
-            "numberError": null,
-            "numberFormat": null,
-            "pending": false,
-            "rangeOf": null,
-            "rowCellNames": null,
-            "rowCellTypes": null,
-            "rowCount": undefined,
-            "rowIndexName": null,
-            "symbol": null,
-            "type": null,
-            "unit": null,
-            Symbol(immer-draftable): true,
-          },
-          "columnNames": null,
-          "columnTypes": null,
-          "date": null,
-          "delegatesIndexTo": undefined,
-          "errorCause": null,
-          "functionArgNames": undefined,
-          "functionName": undefined,
-          "functionScopeDepth": undefined,
-          "functionness": false,
-          "indexName": null,
-          "indexedBy": "X",
-          "node": null,
-          "nothingness": false,
-          "numberError": null,
-          "numberFormat": null,
-          "pending": false,
-          "rangeOf": null,
-          "rowCellNames": null,
-          "rowCellTypes": null,
-          "rowCount": undefined,
-          "rowIndexName": null,
-          "symbol": null,
-          "type": null,
-          "unit": null,
-          Symbol(immer-draftable): true,
-        },
-        "value": Array [
-          Array [
-            DeciNumber {
-              "d": 10n,
-              "infinite": false,
-              "n": 1011n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 5n,
-              "infinite": false,
-              "n": 1006n,
-              "s": 1n,
-            },
-          ],
-          Array [
-            DeciNumber {
-              "d": 10n,
-              "infinite": false,
-              "n": 1021n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 5n,
-              "infinite": false,
-              "n": 1011n,
-              "s": 1n,
-            },
-          ],
-          Array [
-            DeciNumber {
-              "d": 10n,
-              "infinite": false,
-              "n": 1031n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 5n,
-              "infinite": false,
-              "n": 1016n,
-              "s": 1n,
-            },
-          ],
-        ],
-      }
-    `);
   });
 
   it('can run Total over multiple dims', async () => {
@@ -497,16 +403,19 @@ describe('Multidimensional operations', () => {
     });
   });
 
-  it('errors when not 1D', async () => {
+  it('errors when not 1D (total)', async () => {
     await expect(
-      runCode(`total(1)`)
+      runCode(`total(1)`, { throwOnError: true })
     ).rejects.toThrowErrorMatchingInlineSnapshot(
-      `"panic: cardinality is too low"`
+      `"Type error: Inference Error: expected-but-got : {\\"errType\\":\\"expected-but-got\\",\\"expectedButGot\\":[{\\"node\\":null,\\"errorCause\\":null,\\"type\\":null,\\"unit\\":null,\\"numberFormat\\":null,\\"numberError\\":null,\\"date\\":null,\\"rangeOf\\":null,\\"indexName\\":null,\\"indexedBy\\":null,\\"cellType\\":{\\"node\\":null,\\"errorCause\\":null,\\"type\\":null,\\"unit\\":null,\\"numberFormat\\":null,\\"numberError\\":null,\\"date\\":null,\\"rangeOf\\":null,\\"indexName\\":null,\\"indexedBy\\":null,\\"cellType\\":null,\\"atParentIndex\\":null,\\"columnTypes\\":null,\\"columnNames\\":null,\\"rowIndexName\\":null,\\"rowCellTypes\\":null,\\"rowCellNames\\":null,\\"functionness\\":false,\\"pending\\":false,\\"nothingness\\":false,\\"anythingness\\":true,\\"symbol\\":null},\\"atParentIndex\\":null,\\"columnTypes\\":null,\\"columnNames\\":null,\\"rowIndexName\\":null,\\"rowCellTypes\\":null,\\"rowCellNames\\":null,\\"functionness\\":false,\\"pending\\":false,\\"nothingness\\":false,\\"anythingness\\":false,\\"symbol\\":null},{\\"node\\":null,\\"errorCause\\":null,\\"type\\":\\"number\\",\\"unit\\":null,\\"numberFormat\\":null,\\"numberError\\":null,\\"date\\":null,\\"rangeOf\\":null,\\"indexName\\":null,\\"indexedBy\\":null,\\"cellType\\":null,\\"atParentIndex\\":null,\\"columnTypes\\":null,\\"columnNames\\":null,\\"rowIndexName\\":null,\\"rowCellTypes\\":null,\\"rowCellNames\\":null,\\"functionness\\":false,\\"pending\\":false,\\"nothingness\\":false,\\"anythingness\\":false,\\"symbol\\":null}]}"`
     );
+  });
+
+  it('errors when not 1D (cat)', async () => {
     await expect(
-      runCode(`cat(1, 1)`)
+      runCode(`cat(1, 1)`, { throwOnError: true })
     ).rejects.toThrowErrorMatchingInlineSnapshot(
-      `"panic: one or more cardinalities are too low"`
+      `"Type error: Inference Error: expected-but-got : {\\"errType\\":\\"expected-but-got\\",\\"expectedButGot\\":[\\"table\\",{\\"node\\":null,\\"errorCause\\":null,\\"type\\":\\"number\\",\\"unit\\":null,\\"numberFormat\\":null,\\"numberError\\":null,\\"date\\":null,\\"rangeOf\\":null,\\"indexName\\":null,\\"indexedBy\\":null,\\"cellType\\":null,\\"atParentIndex\\":null,\\"columnTypes\\":null,\\"columnNames\\":null,\\"rowIndexName\\":null,\\"rowCellTypes\\":null,\\"rowCellNames\\":null,\\"functionness\\":false,\\"pending\\":false,\\"nothingness\\":false,\\"anythingness\\":false,\\"symbol\\":null}]}"`
     );
   });
 });
@@ -690,6 +599,7 @@ describe('Tables', () => {
       `)
     ).toMatchObject({
       type: {
+        errorCause: null,
         columnNames: ['Period', 'Profit', 'MoneyInTheBank'],
         columnTypes: [
           { type: 'number' },
@@ -894,6 +804,7 @@ describe('Tables', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -910,6 +821,7 @@ describe('Tables', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -948,8 +860,9 @@ describe('Tables', () => {
               "columnTypes": null,
               "date": null,
               "delegatesIndexTo": undefined,
-              "errorCause": [Error: Inference Error: expected-unit],
+              "errorCause": [Error: Inference Error: expected-unit : {"errType":"expected-unit","expectedUnit":[[{"unit":"meters","exp":{"n":"1","d":"1","s":"1","infinite":false},"multiplier":{"n":"1","d":"1","s":"1","infinite":false},"known":true,"baseQuantity":"length","baseSuperQuantity":"length"}],[{"unit":"seconds","exp":{"n":"1","d":"1","s":"1","infinite":false},"multiplier":{"n":"1","d":"1","s":"1","infinite":false},"known":true,"baseQuantity":"second","baseSuperQuantity":"second"}]]}],
               "functionArgNames": undefined,
+              "functionBody": undefined,
               "functionName": undefined,
               "functionScopeDepth": undefined,
               "functionness": false,
@@ -1020,6 +933,7 @@ describe('Tables', () => {
                                   "delegatesIndexTo": undefined,
                                   "errorCause": null,
                                   "functionArgNames": undefined,
+                                  "functionBody": undefined,
                                   "functionName": undefined,
                                   "functionScopeDepth": undefined,
                                   "functionness": false,
@@ -1036,6 +950,7 @@ describe('Tables', () => {
                                   "rowCount": undefined,
                                   "rowIndexName": null,
                                   "symbol": null,
+                                  "tree": undefined,
                                   "type": "number",
                                   "unit": null,
                                   Symbol(immer-draftable): true,
@@ -1066,6 +981,7 @@ describe('Tables', () => {
                                   "delegatesIndexTo": undefined,
                                   "errorCause": null,
                                   "functionArgNames": undefined,
+                                  "functionBody": undefined,
                                   "functionName": undefined,
                                   "functionScopeDepth": undefined,
                                   "functionness": false,
@@ -1082,6 +998,7 @@ describe('Tables', () => {
                                   "rowCount": undefined,
                                   "rowIndexName": null,
                                   "symbol": null,
+                                  "tree": undefined,
                                   "type": "number",
                                   "unit": Array [
                                     Object {
@@ -1141,6 +1058,7 @@ describe('Tables', () => {
                           "delegatesIndexTo": undefined,
                           "errorCause": null,
                           "functionArgNames": undefined,
+                          "functionBody": undefined,
                           "functionName": undefined,
                           "functionScopeDepth": undefined,
                           "functionness": false,
@@ -1157,6 +1075,7 @@ describe('Tables', () => {
                           "rowCount": undefined,
                           "rowIndexName": null,
                           "symbol": null,
+                          "tree": undefined,
                           "type": "number",
                           "unit": Array [
                             Object {
@@ -1232,6 +1151,7 @@ describe('Tables', () => {
                                   "delegatesIndexTo": undefined,
                                   "errorCause": null,
                                   "functionArgNames": undefined,
+                                  "functionBody": undefined,
                                   "functionName": undefined,
                                   "functionScopeDepth": undefined,
                                   "functionness": false,
@@ -1248,6 +1168,7 @@ describe('Tables', () => {
                                   "rowCount": undefined,
                                   "rowIndexName": null,
                                   "symbol": null,
+                                  "tree": undefined,
                                   "type": "number",
                                   "unit": null,
                                   Symbol(immer-draftable): true,
@@ -1278,6 +1199,7 @@ describe('Tables', () => {
                                   "delegatesIndexTo": undefined,
                                   "errorCause": null,
                                   "functionArgNames": undefined,
+                                  "functionBody": undefined,
                                   "functionName": undefined,
                                   "functionScopeDepth": undefined,
                                   "functionness": false,
@@ -1294,6 +1216,7 @@ describe('Tables', () => {
                                   "rowCount": undefined,
                                   "rowIndexName": null,
                                   "symbol": null,
+                                  "tree": undefined,
                                   "type": "number",
                                   "unit": Array [
                                     Object {
@@ -1353,6 +1276,7 @@ describe('Tables', () => {
                           "delegatesIndexTo": undefined,
                           "errorCause": null,
                           "functionArgNames": undefined,
+                          "functionBody": undefined,
                           "functionName": undefined,
                           "functionScopeDepth": undefined,
                           "functionness": false,
@@ -1369,6 +1293,7 @@ describe('Tables', () => {
                           "rowCount": undefined,
                           "rowIndexName": null,
                           "symbol": null,
+                          "tree": undefined,
                           "type": "number",
                           "unit": Array [
                             Object {
@@ -1435,6 +1360,7 @@ describe('Tables', () => {
               "rowCount": undefined,
               "rowIndexName": null,
               "symbol": null,
+              "tree": undefined,
               "type": null,
               "unit": null,
               Symbol(immer-draftable): true,
@@ -1449,6 +1375,7 @@ describe('Tables', () => {
               "delegatesIndexTo": undefined,
               "errorCause": null,
               "functionArgNames": undefined,
+              "functionBody": undefined,
               "functionName": undefined,
               "functionScopeDepth": undefined,
               "functionness": false,
@@ -1465,6 +1392,7 @@ describe('Tables', () => {
               "rowCount": undefined,
               "rowIndexName": null,
               "symbol": null,
+              "tree": undefined,
               "type": "number",
               "unit": null,
               Symbol(immer-draftable): true,
@@ -1474,6 +1402,7 @@ describe('Tables', () => {
           "delegatesIndexTo": "Table",
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -1490,18 +1419,14 @@ describe('Tables', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
         },
         "value": Array [
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 3n,
-              "s": 1n,
-            },
+            Symbol(unknown),
           ],
           Array [
             DeciNumber {
@@ -1535,6 +1460,7 @@ describe('Tables', () => {
             "delegatesIndexTo": undefined,
             "errorCause": null,
             "functionArgNames": undefined,
+            "functionBody": undefined,
             "functionName": undefined,
             "functionScopeDepth": undefined,
             "functionness": false,
@@ -1551,6 +1477,7 @@ describe('Tables', () => {
             "rowCount": undefined,
             "rowIndexName": null,
             "symbol": null,
+            "tree": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -1561,6 +1488,7 @@ describe('Tables', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -1577,6 +1505,7 @@ describe('Tables', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
@@ -1618,8 +1547,9 @@ describe('Tables', () => {
               "columnTypes": null,
               "date": null,
               "delegatesIndexTo": undefined,
-              "errorCause": [Error: Inference Error: expected-unit],
+              "errorCause": [Error: Inference Error: expected-unit : {"errType":"expected-unit","expectedUnit":[[{"unit":"meters","exp":{"n":"1","d":"1","s":"1","infinite":false},"multiplier":{"n":"1","d":"1","s":"1","infinite":false},"known":true,"baseQuantity":"length","baseSuperQuantity":"length"}],[{"unit":"seconds","exp":{"n":"1","d":"1","s":"1","infinite":false},"multiplier":{"n":"1","d":"1","s":"1","infinite":false},"known":true,"baseQuantity":"second","baseSuperQuantity":"second"}]]}],
               "functionArgNames": undefined,
+              "functionBody": undefined,
               "functionName": undefined,
               "functionScopeDepth": undefined,
               "functionness": false,
@@ -1690,6 +1620,7 @@ describe('Tables', () => {
                                   "delegatesIndexTo": undefined,
                                   "errorCause": null,
                                   "functionArgNames": undefined,
+                                  "functionBody": undefined,
                                   "functionName": undefined,
                                   "functionScopeDepth": undefined,
                                   "functionness": false,
@@ -1706,6 +1637,7 @@ describe('Tables', () => {
                                   "rowCount": undefined,
                                   "rowIndexName": null,
                                   "symbol": null,
+                                  "tree": undefined,
                                   "type": "number",
                                   "unit": null,
                                   Symbol(immer-draftable): true,
@@ -1736,6 +1668,7 @@ describe('Tables', () => {
                                   "delegatesIndexTo": undefined,
                                   "errorCause": null,
                                   "functionArgNames": undefined,
+                                  "functionBody": undefined,
                                   "functionName": undefined,
                                   "functionScopeDepth": undefined,
                                   "functionness": false,
@@ -1752,6 +1685,7 @@ describe('Tables', () => {
                                   "rowCount": undefined,
                                   "rowIndexName": null,
                                   "symbol": null,
+                                  "tree": undefined,
                                   "type": "number",
                                   "unit": Array [
                                     Object {
@@ -1811,6 +1745,7 @@ describe('Tables', () => {
                           "delegatesIndexTo": undefined,
                           "errorCause": null,
                           "functionArgNames": undefined,
+                          "functionBody": undefined,
                           "functionName": undefined,
                           "functionScopeDepth": undefined,
                           "functionness": false,
@@ -1827,6 +1762,7 @@ describe('Tables', () => {
                           "rowCount": undefined,
                           "rowIndexName": null,
                           "symbol": null,
+                          "tree": undefined,
                           "type": "number",
                           "unit": Array [
                             Object {
@@ -1902,6 +1838,7 @@ describe('Tables', () => {
                                   "delegatesIndexTo": undefined,
                                   "errorCause": null,
                                   "functionArgNames": undefined,
+                                  "functionBody": undefined,
                                   "functionName": undefined,
                                   "functionScopeDepth": undefined,
                                   "functionness": false,
@@ -1918,6 +1855,7 @@ describe('Tables', () => {
                                   "rowCount": undefined,
                                   "rowIndexName": null,
                                   "symbol": null,
+                                  "tree": undefined,
                                   "type": "number",
                                   "unit": null,
                                   Symbol(immer-draftable): true,
@@ -1948,6 +1886,7 @@ describe('Tables', () => {
                                   "delegatesIndexTo": undefined,
                                   "errorCause": null,
                                   "functionArgNames": undefined,
+                                  "functionBody": undefined,
                                   "functionName": undefined,
                                   "functionScopeDepth": undefined,
                                   "functionness": false,
@@ -1964,6 +1903,7 @@ describe('Tables', () => {
                                   "rowCount": undefined,
                                   "rowIndexName": null,
                                   "symbol": null,
+                                  "tree": undefined,
                                   "type": "number",
                                   "unit": Array [
                                     Object {
@@ -2023,6 +1963,7 @@ describe('Tables', () => {
                           "delegatesIndexTo": undefined,
                           "errorCause": null,
                           "functionArgNames": undefined,
+                          "functionBody": undefined,
                           "functionName": undefined,
                           "functionScopeDepth": undefined,
                           "functionness": false,
@@ -2039,6 +1980,7 @@ describe('Tables', () => {
                           "rowCount": undefined,
                           "rowIndexName": null,
                           "symbol": null,
+                          "tree": undefined,
                           "type": "number",
                           "unit": Array [
                             Object {
@@ -2105,6 +2047,7 @@ describe('Tables', () => {
               "rowCount": undefined,
               "rowIndexName": null,
               "symbol": null,
+              "tree": undefined,
               "type": null,
               "unit": null,
               Symbol(immer-draftable): true,
@@ -2119,6 +2062,7 @@ describe('Tables', () => {
               "delegatesIndexTo": undefined,
               "errorCause": null,
               "functionArgNames": undefined,
+              "functionBody": undefined,
               "functionName": undefined,
               "functionScopeDepth": undefined,
               "functionness": false,
@@ -2135,6 +2079,7 @@ describe('Tables', () => {
               "rowCount": undefined,
               "rowIndexName": null,
               "symbol": null,
+              "tree": undefined,
               "type": "number",
               "unit": null,
               Symbol(immer-draftable): true,
@@ -2144,6 +2089,7 @@ describe('Tables', () => {
           "delegatesIndexTo": "Table",
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -2160,6 +2106,7 @@ describe('Tables', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
@@ -2897,6 +2844,7 @@ describe('number units work together', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -2913,6 +2861,7 @@ describe('number units work together', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": Array [
             Object {
@@ -3454,6 +3403,7 @@ describe('type coercion', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -3470,6 +3420,7 @@ describe('type coercion', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": Array [
             Object {
@@ -3518,7 +3469,6 @@ describe('unit qualities', () => {
       type: {
         errorCause: InferError.needOneAndOnlyOneUnit(),
       },
-      value: N(3),
     });
   });
 
@@ -3588,6 +3538,7 @@ describe('percentages', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -3604,6 +3555,7 @@ describe('percentages', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -3628,6 +3580,7 @@ describe('percentages', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -3644,6 +3597,7 @@ describe('percentages', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -3668,6 +3622,7 @@ describe('percentages', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -3684,6 +3639,7 @@ describe('percentages', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -3709,6 +3665,7 @@ describe('percentages', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -3725,6 +3682,7 @@ describe('percentages', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -3801,6 +3759,7 @@ describe('percentages', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -3817,6 +3776,7 @@ describe('percentages', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -3854,6 +3814,7 @@ describe('tiered function', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -3870,6 +3831,7 @@ describe('tiered function', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -3905,6 +3867,7 @@ describe('tiered function', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -3921,6 +3884,7 @@ describe('tiered function', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": Array [
             Object {
@@ -3975,6 +3939,7 @@ describe('tiered function', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -3991,6 +3956,7 @@ describe('tiered function', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": Array [
             Object {
@@ -4042,6 +4008,7 @@ describe('tiered function', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -4058,6 +4025,7 @@ describe('tiered function', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": Array [
             Object {
@@ -4110,6 +4078,7 @@ describe('grammar extensions', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -4126,6 +4095,7 @@ describe('grammar extensions', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": Array [
             Object {
@@ -4169,158 +4139,59 @@ describe('first in column formula', () => {
           B1 = if first then 10 else previous(0) + 1
         }
     `)
-    ).toMatchInlineSnapshot(`
-      Object {
-        "type": Type {
-          "anythingness": false,
-          "atParentIndex": null,
-          "cellType": null,
-          "columnNames": Array [
-            "A1",
-            "B1",
-          ],
-          "columnTypes": Array [
-            Type {
-              "anythingness": false,
-              "atParentIndex": null,
-              "cellType": null,
-              "columnNames": null,
-              "columnTypes": null,
-              "date": null,
-              "delegatesIndexTo": undefined,
-              "errorCause": null,
-              "functionArgNames": undefined,
-              "functionName": undefined,
-              "functionScopeDepth": undefined,
-              "functionness": false,
-              "indexName": null,
-              "indexedBy": "T1",
-              "node": null,
-              "nothingness": false,
-              "numberError": null,
-              "numberFormat": null,
-              "pending": false,
-              "rangeOf": null,
-              "rowCellNames": null,
-              "rowCellTypes": null,
-              "rowCount": undefined,
-              "rowIndexName": null,
-              "symbol": null,
-              "type": "number",
-              "unit": null,
-              Symbol(immer-draftable): true,
-            },
-            Type {
-              "anythingness": false,
-              "atParentIndex": null,
-              "cellType": null,
-              "columnNames": null,
-              "columnTypes": null,
-              "date": null,
-              "delegatesIndexTo": undefined,
-              "errorCause": null,
-              "functionArgNames": undefined,
-              "functionName": undefined,
-              "functionScopeDepth": undefined,
-              "functionness": false,
-              "indexName": null,
-              "indexedBy": "T1",
-              "node": null,
-              "nothingness": false,
-              "numberError": null,
-              "numberFormat": null,
-              "pending": false,
-              "rangeOf": null,
-              "rowCellNames": null,
-              "rowCellTypes": null,
-              "rowCount": undefined,
-              "rowIndexName": null,
-              "symbol": null,
-              "type": "number",
-              "unit": null,
-              Symbol(immer-draftable): true,
-            },
-          ],
-          "date": null,
-          "delegatesIndexTo": "T1",
-          "errorCause": null,
-          "functionArgNames": undefined,
-          "functionName": undefined,
-          "functionScopeDepth": undefined,
-          "functionness": false,
-          "indexName": "T1",
-          "indexedBy": null,
-          "node": null,
-          "nothingness": false,
-          "numberError": null,
-          "numberFormat": null,
-          "pending": false,
-          "rangeOf": null,
-          "rowCellNames": null,
-          "rowCellTypes": null,
-          "rowCount": undefined,
-          "rowIndexName": null,
-          "symbol": null,
-          "type": null,
-          "unit": null,
-          Symbol(immer-draftable): true,
-        },
-        "value": Array [
-          Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 3n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 4n,
-              "s": 1n,
-            },
-          ],
-          Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 10n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 11n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 12n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 13n,
-              "s": 1n,
-            },
-          ],
+    ).toMatchObject({
+      type: {
+        columnNames: ['A1', 'B1'],
+        columnTypes: [
+          {
+            type: 'number',
+            errorCause: null,
+          },
+          {
+            type: 'number',
+            errorCause: null,
+          },
         ],
-      }
-    `);
+        delegatesIndexTo: 'T1',
+        indexName: 'T1',
+      },
+      value: [
+        [N(1), N(2), N(3), N(4)],
+        [N(10), N(11), N(12), N(13)],
+      ],
+    });
+  });
+
+  it('first works 2', async () => {
+    expect(
+      await runCode(`
+      Initial = 7
+
+      Table = {
+        Id = [1 .. 10]
+        Total = if first then Initial else previous(0) + Initial
+      }`)
+    ).toMatchObject({
+      type: {
+        columnNames: ['Id', 'Total'],
+        columnTypes: [
+          {
+            type: 'number',
+            unit: null,
+          },
+          {
+            type: 'number',
+            unit: null,
+          },
+        ],
+        delegatesIndexTo: 'Table',
+        indexName: 'Table',
+      },
+      value: [
+        [N(1), N(2), N(3), N(4), N(5), N(6), N(7), N(8), N(9), N(10)],
+        [N(7), N(14), N(21), N(28), N(35), N(42), N(49), N(56), N(63), N(70)],
+      ],
+    });
   });
 });
 
@@ -4347,6 +4218,7 @@ describe('lookup syntactic sugar', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -4373,6 +4245,7 @@ describe('lookup syntactic sugar', () => {
               "delegatesIndexTo": undefined,
               "errorCause": null,
               "functionArgNames": undefined,
+              "functionBody": undefined,
               "functionName": undefined,
               "functionScopeDepth": undefined,
               "functionness": false,
@@ -4389,6 +4262,7 @@ describe('lookup syntactic sugar', () => {
               "rowCount": undefined,
               "rowIndexName": null,
               "symbol": null,
+              "tree": undefined,
               "type": "number",
               "unit": null,
               Symbol(immer-draftable): true,
@@ -4403,6 +4277,7 @@ describe('lookup syntactic sugar', () => {
               "delegatesIndexTo": undefined,
               "errorCause": null,
               "functionArgNames": undefined,
+              "functionBody": undefined,
               "functionName": undefined,
               "functionScopeDepth": undefined,
               "functionness": false,
@@ -4419,6 +4294,7 @@ describe('lookup syntactic sugar', () => {
               "rowCount": undefined,
               "rowIndexName": null,
               "symbol": null,
+              "tree": undefined,
               "type": "number",
               "unit": null,
               Symbol(immer-draftable): true,
@@ -4427,6 +4303,7 @@ describe('lookup syntactic sugar', () => {
           "rowCount": undefined,
           "rowIndexName": "Table",
           "symbol": null,
+          "tree": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
@@ -4471,6 +4348,7 @@ describe('lookup syntactic sugar', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -4497,6 +4375,7 @@ describe('lookup syntactic sugar', () => {
               "delegatesIndexTo": undefined,
               "errorCause": null,
               "functionArgNames": undefined,
+              "functionBody": undefined,
               "functionName": undefined,
               "functionScopeDepth": undefined,
               "functionness": false,
@@ -4513,6 +4392,7 @@ describe('lookup syntactic sugar', () => {
               "rowCount": undefined,
               "rowIndexName": null,
               "symbol": null,
+              "tree": undefined,
               "type": "number",
               "unit": null,
               Symbol(immer-draftable): true,
@@ -4527,6 +4407,7 @@ describe('lookup syntactic sugar', () => {
               "delegatesIndexTo": undefined,
               "errorCause": null,
               "functionArgNames": undefined,
+              "functionBody": undefined,
               "functionName": undefined,
               "functionScopeDepth": undefined,
               "functionness": false,
@@ -4543,6 +4424,7 @@ describe('lookup syntactic sugar', () => {
               "rowCount": undefined,
               "rowIndexName": null,
               "symbol": null,
+              "tree": undefined,
               "type": "number",
               "unit": null,
               Symbol(immer-draftable): true,
@@ -4551,6 +4433,7 @@ describe('lookup syntactic sugar', () => {
           "rowCount": undefined,
           "rowIndexName": "Table",
           "symbol": null,
+          "tree": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
@@ -4596,6 +4479,7 @@ describe('lookup syntactic sugar', () => {
           "delegatesIndexTo": undefined,
           "errorCause": null,
           "functionArgNames": undefined,
+          "functionBody": undefined,
           "functionName": undefined,
           "functionScopeDepth": undefined,
           "functionness": false,
@@ -4612,6 +4496,7 @@ describe('lookup syntactic sugar', () => {
           "rowCount": undefined,
           "rowIndexName": null,
           "symbol": null,
+          "tree": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,

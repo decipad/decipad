@@ -1,11 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { isFlagEnabled } from '@decipad/feature-flags';
-import { generateVarName } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, ReactNode } from 'react';
 import { useSelected } from 'slate-react';
 import { Spinner, Tag } from '../../../shared';
-import { Data, Zap } from '../../../icons';
+import { Table, Bolt } from '../../../icons';
 import {
   normalOpacity,
   offBlack,
@@ -15,6 +13,7 @@ import {
   yellow800,
 } from '../../../primitives';
 import { slimBlockWidth } from '../../../styles/editor-layout';
+import { generateVarName } from '@decipad/editor-utils';
 
 const editableLiveCaptionStyles = css({
   maxWidth: `${slimBlockWidth}px`,
@@ -93,13 +92,11 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
           contentEditable={false}
         >
           {icon ??
-            (loading ? <Spinner /> : isUiIntegration ? <Data /> : <Zap />)}
+            (loading ? <Spinner /> : isUiIntegration ? <Table /> : <Bolt />)}
         </div>
         <div
           role="textbox"
-          aria-placeholder={
-            empty ? generateVarName(isFlagEnabled('SILLY_NAMES')) : ''
-          }
+          aria-placeholder={empty ? generateVarName() : ''}
           css={[editableTableCaptionStyles, !selected && notSelectedAriaStyles]}
         >
           {caption}

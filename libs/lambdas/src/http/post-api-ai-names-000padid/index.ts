@@ -5,9 +5,10 @@ import { expectAuthenticated } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
 import { exportNotebookContent } from '@decipad/services/notebooks';
-import { RootDocument } from '@decipad/editor-types';
+import type { RootDocument } from '@decipad/editor-types';
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
-import { getRemoteComputer } from '@decipad/remote-computer';
+// eslint-disable-next-line no-restricted-imports
+import { getComputer } from '@decipad/computer';
 import { track } from '@decipad/backend-analytics';
 import { DOC_FILTER_ITEMS, SYSTEM_PROMPT } from './constants';
 import { resourceusage } from '@decipad/services';
@@ -47,11 +48,7 @@ export const handler = handle(async (event) => {
   // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
   const doc = await exportNotebookContent<RootDocument>(padId);
 
-  const { verbalized } = verbalizeDoc(
-    doc,
-    getRemoteComputer(),
-    DOC_FILTER_ITEMS
-  );
+  const { verbalized } = verbalizeDoc(doc, getComputer(), DOC_FILTER_ITEMS);
 
   const verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
 
@@ -97,7 +94,7 @@ export const handler = handle(async (event) => {
     max_tokens: 150,
   });
 
-  await resourceusage.updateWorkspaceAndUserAi({
+  await resourceusage.ai.updateWorkspaceAndUser({
     userId: user.id,
     workspaceId,
     usage: completion.usage,
@@ -115,17 +112,11 @@ export const handler = handle(async (event) => {
 
   const { message } = completion.choices[0];
 
-  const [newPrompt, newCompletion] = await resourceusage.getAiTokens(
-    'workspaces',
-    workspaceId
-  );
+  const usage = await resourceusage.ai.getUsage(workspaceId);
 
   const response = {
     message,
-    usage: {
-      promptTokensUsed: newPrompt,
-      completionTokensUsed: newCompletion,
-    },
+    usage,
   };
 
   return {

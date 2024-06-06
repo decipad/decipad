@@ -1,6 +1,9 @@
-// eslint-disable-next-line no-restricted-imports
-import { Result, Unknown } from '@decipad/language';
-import { IdentifiedError, IdentifiedResult } from '../types';
+import type { Result } from '@decipad/language-interfaces';
+import { Unknown } from '@decipad/language-interfaces';
+import type {
+  IdentifiedError,
+  IdentifiedResult,
+} from '@decipad/computer-interfaces';
 
 const errorMessage = (message?: IdentifiedError['errorKind']): string => {
   switch (message) {

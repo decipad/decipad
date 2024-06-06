@@ -11,7 +11,7 @@
       "path": "../dom-test-utils"
     },
     {
-      "path": "../computer"
+      "path": "../computer-utils"
     },
     {
       "path": "../shared-config"
@@ -69,6 +69,12 @@
     },
     {
       "path": "../import"
+    },
+    {
+      "path": "../client-env"
+    },
+    {
+      "path": "../language-interfaces"
     }
   ]
 }

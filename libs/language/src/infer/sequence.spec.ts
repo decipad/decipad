@@ -1,14 +1,15 @@
 // eslint-disable-next-line no-restricted-imports
 import { buildType as t } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { l, n, seq } from '@decipad/language-utils';
 import { inferExpression } from '.';
-import { l, n, seq, date } from '../utils';
 
-import { makeContext } from './context';
 import { inferSequence } from './sequence';
-import { Realm } from '../interpreter/Realm';
+import { ScopedRealm, makeInferContext } from '../scopedRealm';
+import { date } from '../date';
 
-const nilCtx = makeContext();
-const nilRealm = new Realm(nilCtx);
+const nilCtx = makeInferContext();
+const nilRealm = new ScopedRealm(undefined, nilCtx);
 
 it('infers sequences of numbers', async () => {
   expect(

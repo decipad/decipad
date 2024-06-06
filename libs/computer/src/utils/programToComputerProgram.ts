@@ -1,5 +1,4 @@
-import { Program } from '..';
-import { ComputerProgram } from '../types';
+import type { ComputerProgram, Program } from '@decipad/computer-interfaces';
 import { mapifyProgram } from './mapifyProgram';
 
 export const programToComputerProgram = (

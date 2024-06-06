@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
+import type {
   ColIndex,
   ImportElementSource,
   LiveQueryElement,
   TableCellType,
 } from '@decipad/editor-types';
 import { formatError } from '@decipad/format';
-import { ImportResult } from '@decipad/import';
-import { deserializeResult } from '@decipad/editor-utils';
-import { Unsubscribe } from './types';
+import type { ImportResult } from '@decipad/import';
+import { hydrateType } from '@decipad/remote-computer';
+import type { Unsubscribe } from './types';
 import { useLiveConnectionWorker } from './useLiveConnectionWorker';
 import { isFatalError } from './utils/isFatalError';
 
@@ -84,7 +84,10 @@ export const useLiveConnectionResponse = ({
                   } else if (res.result) {
                     setResult({
                       ...res,
-                      result: deserializeResult(res.result),
+                      result: {
+                        ...res.result,
+                        type: hydrateType(res.result.type),
+                      },
                     });
                   }
                   if (res.loading != null) {
@@ -125,14 +128,18 @@ export const useLiveConnectionResponse = ({
   ]);
 
   useEffect(() => {
-    worker?.worker.addEventListener('error', (ev) => {
+    const { worker: workerWorker } = worker ?? {};
+    if (!workerWorker || !(workerWorker instanceof Worker)) {
+      return;
+    }
+    workerWorker.addEventListener('error', (ev) => {
       if (!isFatalError(ev.message)) {
         return;
       }
       console.error('Error detected on worker', ev);
       setError(new Error(ev.message));
     });
-  }, [worker?.worker]);
+  }, [worker]);
 
   const retry = useCallback(() => {
     setError(undefined);

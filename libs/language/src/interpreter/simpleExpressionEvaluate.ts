@@ -1,17 +1,20 @@
 import { getDefined } from '@decipad/utils';
+import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { Value, AST, InferError } from '@decipad/language-types';
+import { Value, InferError } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { callBuiltin } from '@decipad/language-builtins';
-import { getOfType, getIdentifierString } from '../utils';
-import type { Realm } from './Realm';
+// eslint-disable-next-line no-restricted-imports
+import { getIdentifierString } from '@decipad/language-utils';
+import { getOfType } from '../parser/getOfType';
+import type { TRealm } from '../scopedRealm';
 
 // Gets a single value from a simple expression (literals and
 // zero-dimension builtin functions only) expanded AST.
 
 // eslint-disable-next-line consistent-return
 export async function simpleExpressionEvaluate(
-  realm: Realm,
+  realm: TRealm,
   node: AST.Statement
 ): Promise<Value.NumberValue> {
   switch (node.type) {
@@ -40,7 +43,8 @@ export async function simpleExpressionEvaluate(
         funcName,
         args,
         argTypes,
-        returnType
+        returnType,
+        funcArgs
       );
       if (!(res instanceof Value.NumberValue)) {
         throw InferError.complexExpressionExponent();

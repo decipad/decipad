@@ -1,19 +1,19 @@
 import { isElement } from '@udecode/plate-common';
+import type { Computer } from '@decipad/computer-interfaces';
 import {
+  type RootDocument,
+  type TabElement,
+  type ElementKind,
   type AnyElement,
   type ColumnsElement,
   type MyNode,
   ELEMENT_SMART_REF,
   ELEMENT_COLUMNS,
   ELEMENT_TAB,
-  RootDocument,
-  TabElement,
-  ElementKind,
 } from '../../editor-types/src';
 import { getVerbalizer, getVarnameToId } from './verbalizers';
 import { nodeStringVerbalizer } from './verbalizers/nodeStringVerbalizer';
 import { getNodeString } from './utils/getNodeString';
-import { RemoteComputer } from '@decipad/remote-computer';
 import { verbalizeResult } from './verbalizeResult';
 
 export interface VerbalizedElement {
@@ -36,7 +36,7 @@ const isStructuralElement = (
 
 export const verbalizeElement = (
   element: AnyElement,
-  computer: RemoteComputer,
+  computer: Computer,
   tags: Set<string> = new Set()
 ): VerbalizedElement[] => {
   if (isStructuralElement(element)) {
@@ -100,7 +100,7 @@ export const verbalizeElement = (
 
 export const verbalizeDoc = (
   doc: RootDocument,
-  computer: RemoteComputer,
+  computer: Computer,
   filterElementTypes?: Set<ElementKind>
 ): DocumentVerbalization => {
   const verbalizedObject = {

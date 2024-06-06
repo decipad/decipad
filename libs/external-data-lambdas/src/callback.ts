@@ -1,32 +1,123 @@
-import { provider as externalDataProvider } from '@decipad/externaldata';
+/* eslint-disable prefer-destructuring */
+import {
+  provider as externalDataProvider,
+  saveExternalKey,
+} from '@decipad/externaldata';
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
-import {
+import type {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyResultV2 as HttpResponse,
 } from 'aws-lambda';
-import { OAuth2 } from 'oauth';
 import { getDefined } from '@decipad/utils';
-import { getOAuthResponse } from './promisify-oauth';
-import { saveExternalKey } from './save-keys';
 import { decodeState } from './state';
 import { checkNotebookOrWorkspaceAccess } from './checkAccess';
+import { app } from '@decipad/backend-config';
+import type { ExternalDataSourceRecord } from '@decipad/backendtypes';
 
-async function saveExternalResourceName(
-  externalDataId: string,
-  name: string
-): Promise<void> {
+const getExistingExternalData = async (
+  name: string,
+  workspaceId: string
+): Promise<ExternalDataSourceRecord | undefined> => {
   const data = await tables();
 
-  const datasource = await data.externaldatasources.get({ id: externalDataId });
-  if (datasource == null) {
-    throw new Error('External data source could not be found');
+  const { Items } = await data.externaldatasources.query({
+    IndexName: 'byWorkspace',
+    KeyConditionExpression: 'workspace_id = :workspace_id',
+    ExpressionAttributeValues: {
+      ':workspace_id': workspaceId,
+    },
+  });
+
+  const sameNameResources = Items.filter((i) => i.name === name);
+
+  if (sameNameResources.length > 1) {
+    // eslint-disable-next-line no-console
+    console.error('DB is in invalid state, we should only have 1 of each');
   }
 
-  datasource.name = name;
+  if (sameNameResources.length === 0) {
+    return undefined;
+  }
 
-  await data.externaldatasources.put(datasource);
-}
+  return sameNameResources[0];
+};
+
+const deleteExternalData = async (externalDataId: string) => {
+  const data = await tables();
+
+  return data.externaldatasources.delete({ id: externalDataId });
+};
+
+const callbackWithThrows = async (
+  event: APIGatewayProxyEvent,
+  _externalDataSource: ExternalDataSourceRecord,
+  state: ReturnType<typeof decodeState>,
+  code: string
+): Promise<HttpResponse> => {
+  const data = await tables();
+
+  let externalDataSource = _externalDataSource;
+
+  const user = await checkNotebookOrWorkspaceAccess({
+    workspaceId: externalDataSource.workspace_id,
+    notebookId: externalDataSource.padId,
+    event,
+    permissionType: 'READ',
+  });
+
+  if (!user) {
+    await deleteExternalData(externalDataSource.id);
+    throw Boom.forbidden();
+  }
+
+  const provider = externalDataProvider(externalDataSource.provider);
+
+  if (provider == null) {
+    await deleteExternalData(externalDataSource.id);
+    throw Boom.badRequest(`no such provider: ${externalDataSource.provider}`);
+  }
+
+  const acccessTokenResponse = await provider.getAccessToken(code);
+
+  const existentExternalData = await getExistingExternalData(
+    acccessTokenResponse.resourceName,
+    externalDataSource.workspace_id!
+  );
+
+  if (existentExternalData != null) {
+    await data.externaldatasources.delete({ id: externalDataSource.id });
+    externalDataSource = existentExternalData;
+  } else {
+    externalDataSource.name = acccessTokenResponse.resourceName;
+    externalDataSource.expires_at = undefined;
+
+    await data.externaldatasources.put(externalDataSource);
+  }
+
+  await saveExternalKey({
+    externalDataSource,
+    userId: user.id,
+    tokenType: acccessTokenResponse.tokenType,
+    accessToken: acccessTokenResponse.accessToken,
+    refreshToken: acccessTokenResponse.refreshToken,
+    expiresIn: acccessTokenResponse.expiresIn,
+  });
+
+  return {
+    statusCode: 302,
+    headers: {
+      Location: state.completionUrl,
+    },
+  };
+};
+
+const errorReturn = {
+  statusCode: 302,
+  headers: {
+    Location: app().urlBase,
+  },
+};
 
 export const callback = async (
   event: APIGatewayProxyEvent
@@ -34,10 +125,7 @@ export const callback = async (
   const { code, state: stringState } = getDefined(event.queryStringParameters);
 
   if (!stringState || !code) {
-    return {
-      statusCode: 401,
-      body: 'missing parameters',
-    };
+    return errorReturn;
   }
 
   const state = decodeState(stringState);
@@ -50,65 +138,10 @@ export const callback = async (
     throw Boom.notFound();
   }
 
-  const user = await checkNotebookOrWorkspaceAccess({
-    workspaceId: externalDataSource.workspace_id,
-    notebookId: externalDataSource.padId,
-    event,
-    permissionType: 'READ',
-  });
-
-  if (!user) {
-    throw Boom.forbidden();
+  try {
+    return await callbackWithThrows(event, externalDataSource, state, code);
+  } catch (e) {
+    await deleteExternalData(externalDataSource.id);
+    return errorReturn;
   }
-
-  const provider = getDefined(
-    externalDataProvider(externalDataSource.provider),
-    `no such provider: ${externalDataSource.provider}`
-  );
-
-  const authorizationUrl = new URL(provider.authorizationUrl);
-  const authorizePath = authorizationUrl.pathname;
-  const accessTokenPath = new URL(provider.accessTokenUrl).pathname;
-
-  if (provider.getAccessToken != null) {
-    const { accessToken, refreshToken, resourceName } =
-      await provider.getAccessToken(code);
-
-    if (resourceName != null) {
-      await saveExternalResourceName(state.externalDataId, resourceName);
-    }
-
-    await saveExternalKey({
-      externalDataSource,
-      user,
-      tokenType: 'Bearer',
-      accessToken,
-      refreshToken,
-    });
-
-    return {
-      statusCode: 302,
-      headers: {
-        Location: state.completionUrl,
-      },
-    };
-  }
-
-  const oauth2Client = new OAuth2(
-    provider.clientId,
-    provider.clientSecret,
-    authorizationUrl.origin,
-    authorizePath,
-    accessTokenPath,
-    provider.headers ?? {}
-  );
-
-  return getOAuthResponse(
-    oauth2Client,
-    code,
-    provider,
-    externalDataSource,
-    user,
-    state
-  );
 };

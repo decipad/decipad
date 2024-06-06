@@ -1,15 +1,14 @@
 import {
-  type AST,
-  type RemoteComputer,
+  type Computer,
   type IdentifiedError,
-  getExprRef,
-} from '@decipad/remote-computer';
-import {
-  ELEMENT_TABLE_COLUMN_FORMULA,
+} from '@decipad/computer-interfaces';
+import { type AST } from '@decipad/language-interfaces';
+import type {
   TableElement,
   TableHeaderElement,
   TableRowElement,
 } from '@decipad/editor-types';
+import { ELEMENT_TABLE_COLUMN_FORMULA } from '@decipad/editor-types';
 import {
   astColumn,
   getCodeLineSource,
@@ -21,25 +20,20 @@ import {
   getNullReplacementValue,
 } from '@decipad/parse';
 import { getNodeString } from '@udecode/plate-common';
-import { PromiseOrType } from '@decipad/utils';
+import type { PromiseOrType } from '@decipad/utils';
+import { getExprRef } from '@decipad/remote-computer';
 import { formulaSourceToColumnAssign } from './formulaSourceToColumnAssign';
 import { seriesColumn } from './seriesColumn';
 import { simpleArtifficialError } from './common';
+import type { ColumnParseReturn } from './types';
 
 interface HeaderToColumnProps {
-  computer: RemoteComputer;
+  computer: Computer;
   tableName: string;
   table: TableElement;
   th: TableHeaderElement;
   columnIndex: number;
   dataRows: TableRowElement[];
-}
-
-export interface ColumnParseReturn {
-  errors: IdentifiedError[];
-  expression?: AST.Expression;
-  columnName: string;
-  elementId: string;
 }
 
 const tableFormulaColumnToColumn = ({
@@ -67,7 +61,7 @@ const tableFormulaColumnToColumn = ({
       simpleArtifficialError(
         th.id,
         'Could not find a formula for this column',
-        th.id
+        [th.id]
       ),
     ],
   };
@@ -168,7 +162,7 @@ const dataColumnToColumn = async ({
 
       if (parsed instanceof Error) {
         errors.push(
-          simpleArtifficialError(cellIds[index], parsed.message, th.id)
+          simpleArtifficialError(cellIds[index], parsed.message, [th.id])
         );
         parsed = null;
       }

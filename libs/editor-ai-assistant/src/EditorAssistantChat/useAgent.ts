@@ -1,11 +1,13 @@
 /* eslint-disable complexity */
-import {
-  ControllerProvider,
+import type {
   EventMessage,
   Message,
   UserMessage,
+} from '@decipad/react-contexts';
+import {
+  ControllerProvider,
   useAIChatHistory,
-  useAiUsage,
+  useResourceUsage,
   useComputer,
 } from '@decipad/react-contexts';
 import * as Sentry from '@sentry/react';
@@ -14,14 +16,13 @@ import { useCallback, useContext, useRef } from 'react';
 import { nanoid } from 'nanoid';
 
 import { useActiveEditor } from '@decipad/editor-hooks';
-import {
+import type {
   Action,
   GenericSummaryResult,
   NotebookError,
-  actions,
-  callAction,
 } from '@decipad/notebook-open-api';
-import { EditorController } from '@decipad/notebook-tabs';
+import { actions, callAction } from '@decipad/notebook-open-api';
+import type { EditorController } from '@decipad/notebook-tabs';
 import { parseIntegration } from '@decipad/utils';
 import { objectToHumanReadableString } from './helpers';
 import { useRemoteAgent } from './useRemoteAgent';
@@ -49,7 +50,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
 
   const subEditor = useActiveEditor(controller);
 
-  const { updateUsage } = useAiUsage();
+  const { ai } = useResourceUsage();
 
   const abortController = useRef(new AbortController());
 
@@ -81,7 +82,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           },
           signal
         );
-        updateUsage(usage);
+        ai.updateUsage({ usage });
 
         if (mode === 'creation') {
           if (message.function_call) {
@@ -343,14 +344,14 @@ export const useAgent = ({ notebookId }: AgentParams) => {
     [
       remoteAgent,
       signal,
-      updateUsage,
+      ai,
+      handleUpdateMessageStatus,
       controller,
+      subEditor,
       computer,
       handleAddEventToMessage,
       handleAddMessage,
       handleDeleteMessage,
-      handleUpdateMessageStatus,
-      subEditor,
     ]
   );
 

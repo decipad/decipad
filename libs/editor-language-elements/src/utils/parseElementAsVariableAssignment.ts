@@ -1,7 +1,6 @@
+import type { AST, Program } from '@decipad/remote-computer';
 import {
-  AST,
   parseExpression,
-  Program,
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
 
@@ -13,7 +12,7 @@ export function parseElementAsVariableAssignment(
   varName: string,
   source: string | AST.Expression,
   isArtificial?: boolean,
-  artificiallyDerivedFrom?: string
+  artificiallyDerivedFrom?: Array<string>
 ): Program {
   const { solution: expression, error } =
     typeof source === 'string'

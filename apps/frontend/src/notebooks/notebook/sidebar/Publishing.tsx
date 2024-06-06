@@ -1,12 +1,11 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable camelcase */
-import { isFlagEnabled } from '@decipad/feature-flags';
-import {
+import type {
   NotebookMetaDataFragment,
   Publish_State,
-  useGetNotebookMetaQuery,
 } from '@decipad/graphql-client';
-import {
+import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
+import type {
   NotebookMetaActionsReturn,
   PublishedVersionState,
 } from '@decipad/interfaces';
@@ -14,13 +13,14 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { workspaces } from '@decipad/routing';
 import { NotebookPublishingPopUp } from '@decipad/ui';
-import { FC, useCallback, useState } from 'react';
+import type { FC } from 'react';
+import { useCallback, useState } from 'react';
 import {
   useNotebookAccessActions,
   useNotebookMetaActions,
 } from '../../../hooks';
 import { usePublishedVersionState } from '../hooks';
-import { SidebarComponentProps } from './types';
+import type { SidebarComponentProps } from './types';
 
 function getPublishingState(
   data?: NotebookMetaDataFragment | null
@@ -151,9 +151,9 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
         .members({}).$
     : workspaces({}).$;
 
-  const { canInvite } = useStripeCollaborationRules(
-    data?.access.users,
-    data?.workspace?.access?.users ?? []
+  const { canInviteEditors, canInviteReaders } = useStripeCollaborationRules(
+    data?.workspace,
+    data?.access.users
   );
 
   if (meta.data == null || meta.data.getPadById == null) {
@@ -163,9 +163,7 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
   const notebookName = data?.name ?? 'My Notebook';
   const isPremiumWorkspace = Boolean(data?.workspace?.isPremium);
 
-  const allowInviting = isFlagEnabled('NEW_PAYMENTS')
-    ? data?.workspace?.plan === 'team' || data?.workspace?.plan === 'enterprise'
-    : data?.workspace?.isPremium || canInvite;
+  const allowInviting = canInviteEditors || canInviteReaders;
 
   const publishingState =
     localPublish.localPublishState ?? getPublishingState(data);
@@ -194,6 +192,8 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
       allowDuplicate={data?.canPublicDuplicate ?? true}
       onChangeSelectedTab={onChangeSelectedTab}
       onUpdateAllowDuplicate={actions.onUpdateAllowDuplicate}
+      canInviteReaders={canInviteReaders}
+      canInviteEditors={canInviteEditors}
     />
   );
 };

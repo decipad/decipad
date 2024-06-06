@@ -2,13 +2,12 @@ import { css } from '@emotion/react';
 import capitalize from 'lodash.capitalize';
 import { FC, useCallback, useEffect, useState } from 'react';
 import { Divider, MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
-import { Aggregate, Caret, Cluster, Trash } from '../../../icons';
+import { Aggregate, CaretDown, Cluster, Trash } from '../../../icons';
 import { cssVar } from '../../../primitives';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { DataViewFilter, TableCellType } from '@decipad/editor-types';
 import { DataViewColumnMenuFilter } from './ColumnFilters/DataViewColumnMenuFilter';
 import { Column, SubMenu } from './common';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 interface Rounding {
   id: string;
@@ -18,7 +17,7 @@ interface Rounding {
 export interface DataViewColumnMenuProps {
   type: TableCellType;
   selectedAggregation?: string;
-  availableAggregations: Array<string>;
+  availableAggregations: Array<{ id: string; name: string }>;
   availableRoundings: Array<Rounding>;
   selectedRounding?: string;
   onAggregationChange: (aggregation: string | undefined) => void;
@@ -82,7 +81,7 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
           onClick={onTriggerClick}
           data-testid={`data-view-options-menu-${columnName}`}
         >
-          <Caret color="normal" variant="down" />
+          <CaretDown />
         </button>
       }
     >
@@ -108,11 +107,11 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
           {availableAggregations.map((availableAggregation, index) => {
             return (
               <MenuItem
-                onSelect={() => onAggregationChange(availableAggregation)}
-                selected={availableAggregation === selectedAggregation}
+                onSelect={() => onAggregationChange(availableAggregation.id)}
+                selected={availableAggregation.id === selectedAggregation}
                 key={index}
               >
-                {capitalize(availableAggregation)}
+                {capitalize(availableAggregation.name)}
               </MenuItem>
             );
           })}
@@ -151,17 +150,15 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
         </MenuList>
       ) : null}
 
-      {isFlagEnabled('DATA_VIEWS_FILTER') && (
-        <DataViewColumnMenuFilter
-          subMenuOpened={subMenuOpened}
-          setSubMenuOpened={setSubMenuOpened}
-          onFilterChange={onFilterChange}
-          selectedFilter={selectedFilter}
-          type={type}
-          columns={columns}
-          columnIndex={columnIndex}
-        />
-      )}
+      <DataViewColumnMenuFilter
+        subMenuOpened={subMenuOpened}
+        setSubMenuOpened={setSubMenuOpened}
+        onFilterChange={onFilterChange}
+        selectedFilter={selectedFilter}
+        type={type}
+        columns={columns}
+        columnIndex={columnIndex}
+      />
 
       <div role="presentation" css={hrStyles}>
         <Divider />

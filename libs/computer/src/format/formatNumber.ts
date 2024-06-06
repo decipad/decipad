@@ -1,6 +1,8 @@
+import type { AST, Unit as TUnit } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { AST, Unit } from '@decipad/language';
-import DeciNumber, {
+import { Unit } from '@decipad/language';
+import type DeciNumber from '@decipad/number';
+import {
   DEFAULT_PRECISION,
   MAX_PRECISION,
   N,
@@ -15,13 +17,14 @@ import {
   isEdgeCaseNumber,
 } from './formatEdgeCaseNumbers';
 import { formatTime, isTimeUnit } from './formatTime';
-import {
-  UnitPart,
-  formatUnitAsParts,
-  isUserDefined,
-  prettyENumbers,
-} from './formatUnit';
+import { formatUnitAsParts, isUserDefined, prettyENumbers } from './formatUnit';
 import { getCurrency, getPrettyCurrency, hasCurrency } from './getCurrency';
+import type {
+  DeciNumberFormatOptions,
+  DeciNumberPart,
+  DeciNumberRep,
+  IntermediateDeciNumber,
+} from './types';
 
 const DEFAULT_NUMBER_OPTIONS: Intl.NumberFormatOptions = {
   maximumFractionDigits: 2,
@@ -57,34 +60,6 @@ const SCIENTIFIC_NUMBER_OPTIONS: Intl.NumberFormatOptions = {
   minimumFractionDigits: 0,
   notation: 'scientific',
 };
-
-export type DeciNumberPart = (
-  | Intl.NumberFormatPart
-  | { type: 'ellipsis'; value: string }
-  | { type: 'roughly'; value: string }
-) & {
-  originalValue?: string;
-  partsOf?: UnitPart[];
-};
-
-export type DeciNumberFormatOptions = {
-  financialString: string;
-  preciseString: string;
-  scientificString: string;
-};
-
-export type DeciNumberRep = {
-  isPrecise: boolean;
-  value: number;
-  asString: string;
-  asStringPrecise: string;
-  formatOptions: DeciNumberFormatOptions | null;
-  partsOf: DeciNumberPart[];
-};
-
-export type UnionDeciNumberRep = DeciNumberRep;
-
-export type IntermediateDeciNumber = Omit<DeciNumberRep, 'asString'>;
 
 function beautifyExponents(partsOf: DeciNumberPart[]): DeciNumberPart[] {
   const unclean = partsOf.reduce((acc, e) => {
@@ -277,11 +252,7 @@ const formatToParts = (
   };
 };
 
-function formatCurrency(
-  locale: string,
-  unit: Unit.Unit[],
-  fraction: DeciNumber
-) {
+function formatCurrency(locale: string, unit: TUnit[], fraction: DeciNumber) {
   const currency = getCurrency(unit);
 
   const numberFormatOptions: Intl.NumberFormatOptions = {
@@ -333,7 +304,7 @@ function formatUnitless(
 
 function formatUserDefinedUnit(
   locale: string,
-  unit: Unit.Unit[],
+  unit: TUnit[],
   fraction: DeciNumber
 ) {
   const args: Intl.NumberFormatOptions = { ...DEFAULT_NUMBER_OPTIONS };
@@ -365,7 +336,7 @@ function formatUserDefinedUnit(
 
 export function formatAnyUnit(
   locale: string,
-  units: Unit.Unit[],
+  units: TUnit[],
   fraction: DeciNumber
 ) {
   const args = { ...DEFAULT_NUMBER_OPTIONS };
@@ -390,11 +361,11 @@ export function formatAnyUnit(
 
 function formatAnyCurrency(
   locale: string,
-  units: Unit.Unit[],
+  units: TUnit[],
   fraction: DeciNumber
 ) {
   const currencyIndex = hasCurrency(units);
-  const currencyUnit: Unit.Unit[] = [units[currencyIndex]];
+  const currencyUnit: TUnit[] = [units[currencyIndex]];
 
   const unitsWithoutCurrency = [...units];
   unitsWithoutCurrency.splice(currencyIndex, 1);
@@ -442,7 +413,7 @@ function formatAnyCurrency(
 //
 export function formatNumber(
   locale: string,
-  unit: Unit.Unit[] | null | undefined,
+  unit: TUnit[] | null | undefined,
   number: DeciNumber,
   numberFormat: AST.NumberFormat | null = undefined,
   imprecise = false
@@ -464,9 +435,8 @@ export function formatNumber(
   }
 
   let deciNumber;
-  if (unit) {
-    const units = Unit.normalizeUnits(unit) as Unit.Unit[];
-
+  const units = unit && Unit.normalizeUnits(unit);
+  if (units) {
     if (hasCurrency(units) !== -1) {
       deciNumber = formatAnyCurrency(locale, units, fraction);
     } else if (isUserDefined(units)) {

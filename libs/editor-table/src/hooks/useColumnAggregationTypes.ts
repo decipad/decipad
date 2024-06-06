@@ -1,12 +1,10 @@
-import { Path } from 'slate';
+import type { Path } from 'slate';
 import { useMemo } from 'react';
 import { useTableColumnFormulaResultForColumn } from '@decipad/editor-hooks';
-import { TableCellType } from '@decipad/editor-types';
-import {
-  AggregationType,
-  columnAggregationTypes,
-} from '../utils/columnAggregationTypes';
-import { TableColumn } from '../types';
+import type { TableCellType } from '@decipad/editor-types';
+import type { AggregationType } from '@decipad/language-aggregations';
+import { availableAggregations } from '@decipad/language-aggregations';
+import type { TableColumn } from '../types';
 
 interface UseAggregationTypeProps {
   column: TableColumn;
@@ -21,7 +19,7 @@ export const useColumnAggregationTypes = ({
   const formulaResult = useTableColumnFormulaResultForColumn(columnIndex);
   return useMemo(
     () =>
-      columnAggregationTypes(
+      availableAggregations(
         formulaResult
           ? (formulaResult.type.cellType as TableCellType)
           : (column.cellType as TableCellType)

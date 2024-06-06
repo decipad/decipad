@@ -162,10 +162,13 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
   const handleSubmit = () => {
     onSubmit(value);
     clientEvent({
-      type: 'action',
-      action: 'ai chat send message',
-      props: {
-        isSuggested: false,
+      segmentEvent: {
+        type: 'action',
+        action: 'AI Chat Message Submitted',
+        props: {
+          ai_message: value,
+          analytics_source: 'frontend',
+        },
       },
     });
     resetInput();

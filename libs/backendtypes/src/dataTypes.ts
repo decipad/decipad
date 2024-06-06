@@ -1,12 +1,9 @@
 import type { PromiseOrType } from '@decipad/utils';
-import { APIGatewayProxyEventV2 } from 'aws-lambda';
-import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
-import { OBSERVED } from './constants';
-import {
-  HttpMethods,
-  SubscriptionPlansNames,
-} from '@decipad/graphqlserver-types';
-import { ArcTable } from '@architect/functions/types/tables';
+import type { APIGatewayProxyEventV2 } from 'aws-lambda';
+import type { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
+import type { OBSERVED } from './constants';
+import type { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
+import type { ArcTable } from '@architect/functions/types/tables';
 import type { DynamoDB } from 'aws-sdk';
 
 /* Basic */
@@ -46,6 +43,7 @@ export interface UserInput {
   image?: string | null;
   provider?: string;
   providerId?: string;
+  previous_login?: number;
   last_login?: number;
   first_login?: number;
   hideChecklist?: boolean;
@@ -226,16 +224,10 @@ export interface ExternalDataSourceCreateInput
   dataSourceName?: string;
 }
 
+// TODO: This is an old graphql type we don't need anymore!
 export interface ExternalDataSource extends ExternalDataSourceCreateInput {
   dataUrl: string;
   authUrl: string;
-}
-
-export interface ExternalDataSourceDataLinks extends TableRecordIdentifier {
-  resource_uri: string;
-  name: string;
-  url: string;
-  method?: HttpMethods;
 }
 
 export type ExternalDataSourceProvider =
@@ -284,7 +276,6 @@ export interface SubscriptionPlan {
   key: string;
   isDefault?: boolean;
   storage?: number;
-  pricePerSeat?: number;
 }
 
 export interface CheckoutSessionInfo {
@@ -339,6 +330,7 @@ export type TableRecordChanges<T extends TableRecord> = (
 export interface UserRecord extends TableRecordBase {
   name: string;
   last_login?: number;
+  previous_login?: number;
   // image hash
   image?: string | null;
   email?: string | null;
@@ -526,6 +518,8 @@ interface FutureFileAttachmentRecord extends TableRecordBase {
 
 export interface FileAttachmentRecord extends FutureFileAttachmentRecord {
   filesize: number;
+  // When are we going to delete this attachment?
+  toBeDeleted?: number;
 }
 
 export interface VerificationRequestRecord extends TableRecordBase {
@@ -568,6 +562,7 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   provider: ExternalDataSourceProvider;
   externalId: string;
   dataSourceName?: string;
+  expires_at?: number;
 }
 
 export interface SecretRecord extends TableRecordBase {
@@ -585,12 +580,8 @@ export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   queries?: number;
   storage?: number;
   seats?: number;
-}
-
-export interface WorkspaceExecutedQueryRecord extends TableRecordBase {
-  queryCount: number;
-  query_reset_date?: number;
-  quotaLimit: number;
+  editors?: number;
+  readers?: number;
 }
 
 export interface SecretInput {
@@ -609,6 +600,9 @@ export interface SetUsernameInput {
 export interface ExternalKeyRecord extends TableRecordBase {
   resource_uri: string;
   access_token: string;
+  createdBy: ID;
+  provider: ExternalDataSourceProvider;
+  createdAt: number;
 
   /**
    * Some OAuth providers don't issue refresh_tokens
@@ -618,16 +612,14 @@ export interface ExternalKeyRecord extends TableRecordBase {
 
   /**
    * Optional, because some access_tokens don't expire
+   * This is also a TTL record, so be careful.
    */
   expiresAt?: number;
 
   token_type?: string;
   scope?: string;
   lastError?: string;
-  createdAt: number;
   lastUsedAt?: number;
-  createdBy: ID;
-  provider: ExternalDataSourceProvider;
 }
 
 export interface AnnotationRecord extends TableRecordBase {
@@ -709,10 +701,8 @@ export interface EnhancedDataTables {
   fileattachments: EnhancedDataTable<FileAttachmentRecord>;
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
-  externaldatasourcedatalinks: DataTable<ExternalDataSourceDataLinks>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
-  workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
   annotations: EnhancedDataTable<AnnotationRecord>;
   scenarios: EnhancedDataTable<ScenarioRecord>;
@@ -759,7 +749,6 @@ export type ConcreteRecord =
   | LogRecord
   | SecretRecord
   | WorkspaceSubscriptionRecord
-  | WorkspaceExecutedQueryRecord
   | ResourceUsageRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
@@ -837,12 +826,13 @@ export interface ResourceUsageHistoryRecord extends TableRecordBase {
 
 // =================    RESOURCE USAGE    =================
 
-export type ResourceConsumer = 'users' | 'workspaces';
-export type StorageSubtypes = 'images' | 'files';
+export type ResourceConsumer = 'users' | 'workspaces' | 'pads';
+export type StorageSubtypes = 'files';
 export type AiSubtypes = 'gpt-4-1106-preview';
 export type AiFields = 'promptTokensUsed' | 'completionTokensUsed';
+export type QuerySubtypes = 'queries';
 
-export type ResourceTypes = 'openai' | 'storage';
+export type ResourceTypes = 'openai' | 'storage' | 'queries';
 
 type AiExtraCreditsKeyWithoutID = `openai/extra-credits/null/workspaces`;
 
@@ -858,7 +848,16 @@ export type StorageResourceUsageKeyWithoutID =
 export type StorageResourceUsageKey =
   `${StorageResourceUsageKeyWithoutID}/${string}`;
 
-export type ResourceUsageKeys = AiResourceUsageKey | StorageResourceUsageKey;
+export type QueryResourceUsageKeyWithoutId =
+  `queries/${QuerySubtypes}/null/${ResourceConsumer}`;
+
+export type QueryResourceUsageKey =
+  `${QueryResourceUsageKeyWithoutId}/${string}`;
+
+export type ResourceUsageKeys =
+  | AiResourceUsageKey
+  | StorageResourceUsageKey
+  | QueryResourceUsageKey;
 
 // =============== END RESOURCE USAGE =====================
 
@@ -880,7 +879,7 @@ export interface VersionedDataTables {
 
 /* Lambda */
 
-export type WSRequest = import('aws-lambda').APIGatewayProxyEventV2 & {
+export type WSRequest = APIGatewayProxyEventV2 & {
   requestContext: {
     connectionId: string;
   };

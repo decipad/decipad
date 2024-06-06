@@ -7,7 +7,7 @@ import {
   p12Medium,
   p13Medium,
 } from '../../../primitives';
-import { Close, Magic } from '../../../icons';
+import { Close, Sparkles } from '../../../icons';
 import { Button, Tooltip } from '../../../shared';
 import { useCallback } from 'react';
 import {
@@ -150,7 +150,7 @@ const Credits: React.FC<{
   creditsQuota: number;
 }> = ({ creditsUsed, creditsQuota }) => {
   const { setIsBuyCreditsModalOpen } = useAiCreditsStore();
-  const creditsLeft = Math.max(0, creditsQuota - creditsUsed);
+  const creditsLeft = Math.ceil(Math.max(0, creditsQuota - creditsUsed));
   return (
     <Tooltip
       trigger={
@@ -172,7 +172,7 @@ const Credits: React.FC<{
       variant="small"
     >
       <div css={tooltipTitleStyles}>
-        {Math.min(creditsQuota, creditsUsed)}/{creditsQuota} used
+        {Math.floor(Math.min(creditsQuota, creditsUsed))}/{creditsQuota} used
       </div>
     </Tooltip>
   );
@@ -213,7 +213,7 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
     <div css={wrapperStyles}>
       <div css={headingStyles}>
         <div css={iconStyles}>
-          <Magic />
+          <Sparkles />
         </div>
         <p css={titleStyles}>Talk and build with AI</p>
         <Tooltip

@@ -1,52 +1,57 @@
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
+import type { Type } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import {
   RuntimeError,
-  Type,
   Value,
   materializeOneResult,
   buildType as t,
 } from '@decipad/language-types';
 import { tableOperators as operators } from './table-operators';
+import { miscOperators } from './misc-operators';
 import { U, makeContext } from '../utils/testUtils';
-import { FullBuiltinSpec } from '../interfaces';
+import type { FullBuiltinSpec } from '../types';
 
 setupDeciNumberSnapshotSerializer();
 
 describe('table operators', () => {
   it('concatenates tables', async () => {
     expect(
-      await (
-        await (operators.concatenate as FullBuiltinSpec).fnValues?.(
-          [
-            Value.Table.fromNamedColumns(
-              [
-                Value.fromJS([1, 2, 3]),
-                Value.fromJS(['Hello', 'World', 'Sup']),
-              ],
-              ['Numbers', 'Strings']
-            ),
+      await materializeOneResult(
+        await (
+          await (miscOperators.concat as FullBuiltinSpec).fnValuesNoAutomap?.(
+            [
+              Value.Table.fromNamedColumns(
+                [
+                  Value.fromJS([1, 2, 3]),
+                  Value.fromJS(['Hello', 'World', 'Sup']),
+                ],
+                ['Numbers', 'Strings']
+              ),
 
-            Value.Table.fromNamedColumns(
-              [Value.fromJS([4]), Value.fromJS(['Mate'])],
-              ['Numbers', 'Strings']
-            ),
-          ],
-          [
-            t.table({
-              indexName: 'Numbers',
-              columnTypes: [t.number(), t.string()],
-              columnNames: ['Numbers', 'Strings'],
-            }),
-            t.table({
-              indexName: 'Numbers',
-              columnTypes: [t.number(), t.string()],
-              columnNames: ['Numbers', 'Strings'],
-            }),
-          ],
-          makeContext()
-        )
-      )?.getData()
+              Value.Table.fromNamedColumns(
+                [Value.fromJS([4]), Value.fromJS(['Mate'])],
+                ['Numbers', 'Strings']
+              ),
+            ],
+            [
+              t.table({
+                indexName: 'Numbers',
+                columnTypes: [t.number(), t.string()],
+                columnNames: ['Numbers', 'Strings'],
+              }),
+              t.table({
+                indexName: 'Numbers',
+                columnTypes: [t.number(), t.string()],
+                columnNames: ['Numbers', 'Strings'],
+              }),
+            ],
+            makeContext(),
+            []
+          )
+        )?.getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
         Array [
@@ -107,15 +112,18 @@ describe('table operators', () => {
       columnNames: ['numbers', 'strings'],
     });
 
-    const result = (
-      await (operators.concatenate as FullBuiltinSpec).fnValues?.(
-        [t1, t2],
-        [t1Type, t2Type],
-        makeContext()
-      )
-    )?.getData();
+    const result = await materializeOneResult(
+      (
+        await (miscOperators.concat as FullBuiltinSpec).fnValuesNoAutomap?.(
+          [t1, t2],
+          [t1Type, t2Type],
+          makeContext(),
+          []
+        )
+      )?.getData()
+    );
 
-    expect(await result).toMatchInlineSnapshot(`
+    expect(result).toMatchInlineSnapshot(`
       Array [
         Array [
           DeciNumber {
@@ -174,7 +182,7 @@ describe('table operators', () => {
     });
 
     expect(
-      await (operators.concatenate as FullBuiltinSpec).functor?.(
+      await (miscOperators.concat as FullBuiltinSpec).functorNoAutomap?.(
         [tNumber, tNumber],
         [],
         makeContext()
@@ -196,7 +204,7 @@ describe('table operators', () => {
     });
 
     expect(
-      (operators.concatenate as FullBuiltinSpec).functor?.(
+      (miscOperators.concat as FullBuiltinSpec).functorNoAutomap?.(
         [t1, t2],
         [],
         makeContext()
@@ -213,7 +221,7 @@ describe('table operators', () => {
     });
     const column = t.column(t.number(U('bananas')), undefined, 1);
     expect(
-      await (operators.sortby as FullBuiltinSpec).functor!(
+      await (operators.sortby as FullBuiltinSpec).functor?.(
         [table, column],
         [],
         makeContext()
@@ -232,7 +240,8 @@ describe('table operators', () => {
           await (operators.sortby as FullBuiltinSpec).fnValues!(
             [tableValue, columnValue],
             [],
-            makeContext()
+            makeContext(),
+            []
           )
         ).getData()
       )
@@ -315,7 +324,8 @@ describe('table operators', () => {
           await (operators.filter as FullBuiltinSpec).fnValuesNoAutomap!(
             [tableValue, columnValue],
             [],
-            makeContext()
+            makeContext(),
+            []
           )
         ).getData()
       )
@@ -373,7 +383,8 @@ describe('table operators', () => {
         await fnValues!(
           [tableValue, Value.fromJS('The Thing')],
           [tableType],
-          makeContext()
+          makeContext(),
+          []
         )
       ).getData()
     ).toEqual(['The Thing', N(12345)]);
@@ -381,7 +392,8 @@ describe('table operators', () => {
       fnValues!(
         [tableValue, Value.fromJS('Not found')],
         [tableType],
-        makeContext()
+        makeContext(),
+        []
       )
     ).rejects.toThrow(`Could not find a row with the given condition`);
   });
@@ -417,7 +429,8 @@ describe('table operators', () => {
         await fnValues!(
           [tableValue, Value.fromJS('The Thing')],
           [tableType],
-          makeContext()
+          makeContext(),
+          []
         )
       ).getData()
     ).toEqual(['The Thing', BigInt(new Date('2022-03-01').getTime())]);
@@ -425,7 +438,8 @@ describe('table operators', () => {
       fnValues?.(
         [tableValue, Value.fromJS('Not found')],
         [tableType],
-        makeContext()
+        makeContext(),
+        []
       )
     ).rejects.toThrowErrorMatchingInlineSnapshot(
       `"Could not find a row with the given condition"`
@@ -474,7 +488,8 @@ describe('table operators', () => {
         await (operators.lookup as FullBuiltinSpec).fnValuesNoAutomap!(
           [columnValue, Value.fromJS(3)],
           [column],
-          ctx
+          ctx,
+          []
         )
       ).getData()
     ).toMatchInlineSnapshot(`true`);
@@ -483,7 +498,8 @@ describe('table operators', () => {
       (operators.lookup as FullBuiltinSpec).fnValuesNoAutomap?.(
         [columnValue, Value.fromJS(404)],
         [column],
-        ctx
+        ctx,
+        []
       )
     ).rejects.toThrow(RuntimeError);
   });
@@ -512,7 +528,12 @@ describe('table operators', () => {
     });
     expect(
       await (
-        await fnValues!([tableValue, conditionColumnValue], [], makeContext())
+        await fnValues!(
+          [tableValue, conditionColumnValue],
+          [],
+          makeContext(),
+          []
+        )
       ).getData()
     ).toEqual(['b', N(2)]);
   });

@@ -1,9 +1,11 @@
 import { getDefined } from '@decipad/utils';
-import { materialize } from '../utils/materialize';
-import type { ColumnLikeValue } from './ColumnLike';
+import type { Result, Value } from '@decipad/language-interfaces';
 import { values } from '../utils/values';
-import { Value } from './Value';
-import { OneResult } from '../Result';
+import { isLowLevelMinimalTensor } from '../utils/isLowLevelMinimalTensor';
+import { getDimensionLength } from '../utils/getDimensionLength';
+import { projectHypercube } from '../utils/projectHypercube';
+
+type TLazyAtIndex = Value.ColumnLikeValue & Value.LowLevelMinimalTensor;
 
 /**
  * Used to lazily lookup into a hypercube
@@ -15,11 +17,11 @@ import { OneResult } from '../Result';
  *
  * new LazyAtIndex(hc, 1) // -> [69, 420]
  */
-class LazyAtIndex implements ColumnLikeValue {
+class LazyAtIndex implements TLazyAtIndex {
   index: number;
-  innerHC: ColumnLikeValue;
+  innerHC: Value.ColumnLikeValue;
 
-  constructor(innerHC: ColumnLikeValue, index: number) {
+  constructor(innerHC: Value.ColumnLikeValue, index: number) {
     this.innerHC = innerHC;
     this.index = index;
   }
@@ -36,7 +38,13 @@ class LazyAtIndex implements ColumnLikeValue {
     return this.innerHC.lowLevelGet(this.index, ...indices);
   }
 
-  values(start = 0, end = Infinity): AsyncGenerator<Value> {
+  async lowLowLevelGet(...indices: number[]): Promise<Result.OneResult> {
+    return isLowLevelMinimalTensor(this.innerHC)
+      ? this.innerHC.lowLowLevelGet(this.index, ...indices)
+      : (await this.innerHC.lowLevelGet(this.index, ...indices)).getData();
+  }
+
+  values(start = 0, end = Infinity): AsyncGenerator<Value.Value> {
     return values(this, start, end);
   }
 
@@ -45,10 +53,10 @@ class LazyAtIndex implements ColumnLikeValue {
       (await this.dimensions())[0],
       'panic: getting row count from non-dimensional value'
     );
-    return firstDim.dimensionLength;
+    return getDimensionLength(firstDim.dimensionLength);
   }
 
-  async atIndex(i: number): Promise<Value> {
+  async atIndex(i: number): Promise<Value.Value> {
     if ((await this.dimensions()).length === 1) {
       return this.lowLevelGet(i);
     } else {
@@ -56,17 +64,17 @@ class LazyAtIndex implements ColumnLikeValue {
     }
   }
 
-  async getData(): Promise<OneResult> {
-    return materialize(this);
+  async getData(): Promise<Result.OneResult> {
+    return projectHypercube(this);
   }
 }
 
 export const createLazyAtIndex = async (
-  innerHC: ColumnLikeValue,
+  innerHC: Value.ColumnLikeValue,
   index: number
-): Promise<ColumnLikeValue> => {
+): Promise<Value.ColumnLikeValue> => {
   const { dimensionLength } = (await innerHC.dimensions())[0];
-  if (index < 0 || index >= dimensionLength) {
+  if (index < 0 || index >= (await getDimensionLength(dimensionLength))) {
     throw new Error(`panic: index ${index} out of bounds`);
   }
   return new LazyAtIndex(innerHC, index);

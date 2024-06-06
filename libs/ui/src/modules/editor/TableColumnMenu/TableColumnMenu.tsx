@@ -5,11 +5,12 @@ import type {
   ColumnMenuDropdown,
   TableCellType,
 } from '@decipad/editor-types';
+import type { Unit } from '@decipad/language-interfaces';
 import { formatUnit } from '@decipad/format';
 import { commonCurrencies } from '@decipad/language-units';
 import { N, ONE } from '@decipad/number';
-import { useComputer, useCurrentWorkspaceStore } from '@decipad/react-contexts';
-import { Unit, UnitOfMeasure, currencyUnits } from '@decipad/remote-computer';
+import { useComputer } from '@decipad/react-contexts';
+import { UnitOfMeasure, currencyUnits } from '@decipad/remote-computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { cssVar, p12Medium } from 'libs/ui/src/primitives';
@@ -21,20 +22,20 @@ import {
   useState,
 } from 'react';
 import {
-  AddToWorkspace,
   AlignArrowLeft,
   AlignArrowRight,
   All,
-  BulletList,
+  ListBulleted,
   Calendar,
   CheckboxSelected,
-  Delete,
-  DollarCircle,
+  Dollar,
   Formula,
-  Magic,
+  Sparkles,
   Number,
-  NumberedList,
+  ListNumbered,
   Text,
+  Category,
+  Trash,
 } from '../../../icons';
 import { MenuItem, MenuList, TriggerMenuItem } from '../../../shared';
 import {
@@ -67,6 +68,8 @@ interface TableColumnMenuProps
   readonly trigger: ReactNode;
   readonly type: CellValueType;
   readonly isForImportedColumn?: boolean;
+  readonly isLiveResult?: boolean;
+  readonly isAiEnabled?: boolean;
   readonly dropdownNames?: ColumnMenuDropdown[];
   readonly onRemoveColumn?: () => void;
   readonly onAddColRight?: () => void;
@@ -75,7 +78,7 @@ interface TableColumnMenuProps
 }
 
 const sameUnits = (
-  unit: Unit.Unit[] | null | undefined,
+  unit: Unit[] | null | undefined,
   um: UnitOfMeasure
 ): boolean => {
   if (!unit || unit.length !== 1) {
@@ -104,6 +107,8 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   trigger,
   type,
   isForImportedColumn = false,
+  isLiveResult = false,
+  isAiEnabled = true,
   dropdownNames = [],
   onAddColLeft,
   onAddColRight,
@@ -129,12 +134,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
     () => onChangeOpen?.(true),
     [onChangeOpen]
   );
-  const {
-    workspaceInfo: { queryCount, quotaLimit },
-  } = useCurrentWorkspaceStore();
-  const shouldDisableAI = useMemo(() => {
-    return !!quotaLimit && !!queryCount && queryCount >= quotaLimit;
-  }, [quotaLimit, queryCount]);
+
   return (
     <div contentEditable={false} css={tableColumnMenuStyles}>
       {open ? (
@@ -172,7 +172,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               key="currency"
               itemTrigger={
                 <TriggerMenuItem
-                  icon={<DollarCircle />}
+                  icon={<Dollar />}
                   selected={type.kind === 'number' && type.unit != null}
                 >
                   <div css={{ minWidth: '132px' }}>Currency</div>
@@ -194,7 +194,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                           known: true,
                           unit: unit.name,
                           baseSuperQuantity: unit.superBaseQuantity,
-                          baseQuantity: unit.name as Unit.Unit['baseQuantity'],
+                          baseQuantity: unit.name as Unit['baseQuantity'],
                         },
                       ])
                     )
@@ -210,7 +210,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             </MenuList>
             {!isForImportedColumn && (
               <MenuItem
-                icon={<NumberedList />}
+                icon={<ListNumbered />}
                 onSelect={() => onChangeColumnType(getSeriesType('number'))}
                 selected={
                   type.kind === 'series' && type.seriesType === 'number'
@@ -241,7 +241,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             </MenuItem>
             <MenuItem
               key="category"
-              icon={<BulletList />}
+              icon={<Category />}
               onSelect={() => onChangeColumnType({ kind: 'category' })}
               selected={type.kind === 'category'}
             >
@@ -320,7 +320,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               key="dropdown-tables"
               itemTrigger={
                 <TriggerMenuItem
-                  icon={<AddToWorkspace />}
+                  icon={<ListBulleted />}
                   selected={type.kind === 'date'}
                 >
                   <div css={{ minWidth: '116px' }}>From Dropdown</div>
@@ -332,7 +332,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               {dropdownNames.map((d, index) => (
                 <MenuItem
                   key={index}
-                  icon={<AddToWorkspace />}
+                  icon={<ListBulleted />}
                   onSelect={() =>
                     onChangeColumnType({
                       kind: 'dropdown',
@@ -371,36 +371,40 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             }}
             parseUnit={parseUnit}
           />
-          <h3 css={dividerLabel}>Column Actions</h3>
-          <MenuItem
-            key="populate-column"
-            icon={<Magic />}
-            onSelect={onPopulateColumn}
-            disabled={shouldDisableAI}
-          >
-            Populate with AI
-          </MenuItem>
-          <MenuItem
-            key="add-column-left"
-            icon={<AlignArrowLeft />}
-            onSelect={onAddColLeft}
-          >
-            Add column left
-          </MenuItem>
-          <MenuItem
-            key="add-column-right"
-            icon={<AlignArrowRight />}
-            onSelect={onAddColRight}
-          >
-            Add column right
-          </MenuItem>
-          <MenuItem
-            key="remove-column"
-            icon={<Delete />}
-            onSelect={onRemoveColumn}
-          >
-            Remove column
-          </MenuItem>
+          {!isLiveResult && (
+            <>
+              <h3 css={dividerLabel}>Column Actions</h3>
+              <MenuItem
+                key="populate-column"
+                icon={<Sparkles />}
+                onSelect={onPopulateColumn}
+                disabled={!isAiEnabled}
+              >
+                Populate with AI
+              </MenuItem>
+              <MenuItem
+                key="add-column-left"
+                icon={<AlignArrowLeft />}
+                onSelect={onAddColLeft}
+              >
+                Add column left
+              </MenuItem>
+              <MenuItem
+                key="add-column-right"
+                icon={<AlignArrowRight />}
+                onSelect={onAddColRight}
+              >
+                Add column right
+              </MenuItem>
+              <MenuItem
+                key="remove-column"
+                icon={<Trash />}
+                onSelect={onRemoveColumn}
+              >
+                Remove column
+              </MenuItem>
+            </>
+          )}
         </MenuList>
       ) : (
         <div onClick={onTriggerClick}>{trigger}</div>

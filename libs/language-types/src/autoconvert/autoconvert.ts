@@ -1,24 +1,26 @@
 import { getDefined, getInstanceof, zip } from '@decipad/utils';
-import pSeries from 'p-series';
-import { ONE } from '@decipad/number';
+import DeciNumber, { ONE } from '@decipad/number';
+import type { Unit, Value } from '@decipad/language-interfaces';
 import {
   contractUnits,
   expandUnits,
   getUnitByName,
-  Unit,
 } from '@decipad/language-units';
-import { ContextUtils } from '../ContextUtils';
-import { NumberValue, Value } from '../Value';
-import { type Type } from '../Type';
+import type { ContextUtils } from '../ContextUtils';
+import { FMappedColumn, NumberValue } from '../Value';
+import { serializeType, type Type } from '../Type';
 import { automapValues } from '../Dimension';
+import { isColumnLike } from '@decipad/column';
+import { getResultGenerator } from '../utils';
+import stringify from 'json-stringify-safe';
 
-type TypeAndValue = [Type, Value];
+type TypeAndValue = [Type, Value.Value];
 
 async function autoconvertArgument(
   ctx: ContextUtils,
-  value: Value,
+  value: Value.Value,
   type: Type
-): Promise<[Type, Value]> {
+): Promise<[Type, Value.Value]> {
   const typeLowestDims = await type.reducedToLowest();
   const { unit: typeLowestDimsUnit } = typeLowestDims;
   if (typeLowestDimsUnit) {
@@ -27,12 +29,22 @@ async function autoconvertArgument(
       ctx,
       [type],
       [value],
-      ([value]) => {
-        if (value instanceof NumberValue) {
-          return NumberValue.fromValue(expander(value.value));
+      async ([value], [type]) => {
+        if (isColumnLike(value)) {
+          return FMappedColumn.fromGeneratorAndType(
+            getResultGenerator(await value.getData()),
+            serializeType(await type.reduced()),
+            async (value) => expander(getInstanceof(value, DeciNumber)),
+            `autoconvertArgument<${stringify(serializeType(type))}>`
+          );
+        } else if (value instanceof NumberValue) {
+          const n = value.value;
+          const expanded = expander(n);
+          return NumberValue.fromValue(expanded);
         }
-        return value;
-      }
+        throw new Error('panic: unreachable');
+      },
+      [[1]]
     );
     return [type, expandedValues];
   }
@@ -42,10 +54,10 @@ async function autoconvertArgument(
 const crossBaseConvert = async (
   ctx: ContextUtils,
   typeAndValues: Array<TypeAndValue>
-): Promise<Value[]> => {
-  const consumedUnits = new Set<Unit.Unit>();
-  return pSeries(
-    typeAndValues.map(([sourceType, value]) => async () => {
+): Promise<Value.Value[]> => {
+  const consumedUnits = new Set<Unit>();
+  return Promise.all(
+    typeAndValues.map(async ([sourceType, value]) => {
       const { unit: sourceUnits } = sourceType;
       if (sourceUnits == null) {
         return value;
@@ -108,27 +120,43 @@ const crossBaseConvert = async (
 
 export async function autoconvertResult(
   ctx: ContextUtils,
-  value: Value,
-  type: Type
-): Promise<Value> {
+  value: Value.Value,
+  type: Type,
+  fName: string
+): Promise<Value.Value> {
   const typeLowestDims = await type.reducedToLowest();
   if (typeLowestDims.unit) {
     const [, contractor] = contractUnits(getDefined(typeLowestDims.unit));
-    return automapValues(ctx, [type], [value], ([value]) => {
-      if (value instanceof NumberValue) {
-        return NumberValue.fromValue(contractor(value.value));
-      }
-      return value;
-    });
+    return automapValues(
+      ctx,
+      [type],
+      [value],
+      async ([value], [type]) => {
+        if (isColumnLike(value)) {
+          return FMappedColumn.fromGeneratorAndType(
+            getResultGenerator(await value.getData()),
+            serializeType(await type.reduced()),
+            async (value) => contractor(getInstanceof(value, DeciNumber)),
+            `autoconvertResult<${fName}(type: ${stringify(
+              serializeType(type)
+            )}, value: ${stringify(value)})>`
+          );
+        } else if (value instanceof NumberValue) {
+          return NumberValue.fromValue(contractor(value.value));
+        }
+        throw new Error('panic: unreachable');
+      },
+      [[1]]
+    );
   }
-  return Promise.resolve(value);
+  return value;
 }
 
 export async function autoconvertArguments(
   ctx: ContextUtils,
-  values: Value[],
+  values: Value.Value[],
   types: Type[]
-): Promise<Value[]> {
+): Promise<Value.Value[]> {
   const autoConverted = await Promise.all(
     zip(values, types).map(async ([value, type]) =>
       autoconvertArgument(ctx, value, type)

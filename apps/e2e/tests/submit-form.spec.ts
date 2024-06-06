@@ -3,7 +3,7 @@
 import { expect, test } from './manager/decipad-tests';
 import express from 'express';
 import bodyParser from 'body-parser';
-import { Server } from 'http';
+import type { Server } from 'http';
 import { createSliderBelow } from '../utils/page/Block';
 import util from 'util';
 
@@ -89,10 +89,11 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
   const originalSliderValue = '5';
   const newSliderValue = '6';
 
-  await workspace.newWorkspaceWithPlan('team');
+  await workspace.newWorkspaceWithPlan('plus');
   await workspace.createNewNotebook();
   await randomFreeUser.aiAssistant.closePannel();
   await notebook.waitForEditorToLoad();
+  await randomFreeUser.notebook.closeSidebar();
   await notebook.focusOnBody();
   const notebookURL = page.url();
 

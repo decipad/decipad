@@ -1,18 +1,33 @@
 // eslint-disable-next-line no-restricted-imports
-import { ContextUtils, Value, Unit, AST } from '@decipad/language-types';
+import type { AST, Unit } from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
+import { Value } from '@decipad/language-types';
 import DeciNumber, { N } from '@decipad/number';
+import { identity } from '@decipad/utils';
+import type { BuiltinContextUtils } from '../types';
+import { callBuiltinFunctor } from '../callBuiltinFunctor';
+import { callBuiltin } from '../callBuiltin';
 
-export const makeContext = (): ContextUtils => ({
+export const makeContext = (
+  u?: Partial<BuiltinContextUtils>
+): BuiltinContextUtils => ({
+  ...u,
   retrieveIndexByName: () => null,
   retrieveVariableTypeByGlobalVariableName: () => null,
-  simpleExpressionEvaluate: async () => Promise.resolve(Value.UnknownValue),
+  retrieveHumanVariableNameByGlobalVariableName: identity,
   retrieveVariableValueByGlobalVariableName: () => null,
+  simpleExpressionEvaluate: async () => Promise.resolve(Value.UnknownValue),
+  callBuiltinFunctor,
+  callBuiltin,
+  callFunctor: async () => {
+    throw new Error('Not implemented');
+  },
+  callValue: async () => {
+    throw new Error('Not implemented');
+  },
 });
 
-export function u(
-  unit: string | Unit.Unit,
-  opts: Partial<Unit.Unit> = {}
-): Unit.Unit {
+export function u(unit: string | Unit, opts: Partial<Unit> = {}): Unit {
   if (typeof unit === 'string') {
     unit = {
       unit,
@@ -24,10 +39,7 @@ export function u(
   return { ...unit, ...opts };
 }
 
-export function U(
-  units: string | Unit.Unit | Unit.Unit[],
-  opts?: Partial<Unit.Unit>
-): Unit.Unit[] {
+export function U(units: string | Unit | Unit[], opts?: Partial<Unit>): Unit[] {
   const unitsArr = Array.isArray(units) ? units : [units];
   return unitsArr.map((unit) => u(unit, opts));
 }

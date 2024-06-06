@@ -1,5 +1,6 @@
-import { Result } from '@decipad/remote-computer';
-import { AnyElement, useMyEditorRef } from '@decipad/editor-types';
+import type { Result } from '@decipad/remote-computer';
+import type { AnyElement } from '@decipad/editor-types';
+import { useMyEditorRef } from '@decipad/editor-types';
 import {
   CodeResult,
   DataViewTableHeader as DataViewTableHeaderUI,
@@ -8,8 +9,9 @@ import {
 import { css } from '@emotion/react';
 import { deselect } from '@udecode/plate-common';
 import { Folder, FolderOpen } from 'libs/ui/src/icons';
-import { FC, useCallback } from 'react';
-import { HeaderProps } from '../../types';
+import type { FC } from 'react';
+import { useCallback } from 'react';
+import type { HeaderProps } from '../../types';
 import { GroupAggregation } from '../GroupAggregation/GroupAggregation';
 
 const iconStyles = css({
@@ -22,16 +24,10 @@ interface DataViewTableHeaderProps extends HeaderProps {
 }
 
 export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
-  tableName,
-  column,
-  previousColumns,
-  roundings,
   type,
   value,
   rowSpan = 1,
   colSpan = 1,
-  onHover,
-  hover = false,
   alignRight,
   expandedGroups = [],
   onChangeExpandedGroups,
@@ -42,6 +38,8 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
   rotate,
   isFirstLevelHeader,
   aggregationType,
+  aggregationResult,
+  aggregationExpression,
   replicaCount,
 }) => {
   const editor = useMyEditorRef();
@@ -87,10 +85,8 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
 
   return (
     <DataViewTableHeaderUI
-      hover={hover}
       rowSpan={rowSpan}
       colSpan={groupIsExpanded ? colSpan : 1}
-      onHover={onHover}
       alignRight={alignRight}
       global={global}
       rotate={rotate}
@@ -116,12 +112,10 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
         replicaCount > 1 && (
           <div css={groupAggregationWrapper}>
             <GroupAggregation
-              tableName={tableName}
               aggregationType={aggregationType}
               element={element}
-              column={column}
-              previousColumns={previousColumns.slice(0, -1)}
-              roundings={roundings}
+              aggregationResult={aggregationResult}
+              aggregationExpression={aggregationExpression}
             />
           </div>
         )}

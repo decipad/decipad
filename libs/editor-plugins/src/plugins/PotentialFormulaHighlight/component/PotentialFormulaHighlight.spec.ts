@@ -1,16 +1,17 @@
-import { getRemoteComputer, RemoteComputer } from '@decipad/remote-computer';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import {
   createMyPlateEditor,
   DECORATE_POTENTIAL_FORMULA,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
-import { TEditor } from '@udecode/plate-common';
+import type { TEditor } from '@udecode/plate-common';
+import type { Computer } from '@decipad/computer-interfaces';
 import { createInlineNumberPlugin } from '../../MagicNumber/createInlineNumberPlugin';
 import { commitPotentialFormula } from './PotentialFormulaHighlight';
 
 let editor: TEditor;
-let computer: RemoteComputer;
+let computer: Computer;
 beforeEach(() => {
   editor = createMyPlateEditor({
     plugins: [createInlineNumberPlugin()],
@@ -18,7 +19,7 @@ beforeEach(() => {
   computer = getRemoteComputer();
 });
 
-it('turns a decoration into a magic number and a code line', () => {
+it('turns a decoration into a magic number and a code line', async () => {
   editor.children = [
     {
       type: ELEMENT_PARAGRAPH,
@@ -26,7 +27,7 @@ it('turns a decoration into a magic number and a code line', () => {
     },
   ];
 
-  commitPotentialFormula(
+  await commitPotentialFormula(
     editor as any,
     computer,
     [0, 0],

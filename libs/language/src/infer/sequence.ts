@@ -1,18 +1,22 @@
-import DeciNumber, { N, ONE, ZERO } from '@decipad/number';
+import type DeciNumber from '@decipad/number';
+import { N, ONE, ZERO } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
+import type { Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import {
   InferError,
-  Type,
-  typeIsPending,
+  isPendingType,
   buildType as t,
   Time,
   Value,
-  AST,
 } from '@decipad/language-types';
-import { Realm } from '..';
-import { getIdentifierString, getOfType } from '../utils';
+// eslint-disable-next-line no-restricted-imports
+import { getIdentifierString } from '@decipad/language-utils';
 import { getJSDateUnitAndMultiplier, sortTimeUnits } from '../date';
+import { getOfType } from '../parser/getOfType';
+import type { TRealm } from '../scopedRealm';
+import type { AST } from '@decipad/language-interfaces';
 
 const millisecondsInDay = 24 * 60 * 60 * 1000;
 
@@ -69,10 +73,7 @@ export const getDateSequenceError = async (
   }
   // Get the end of the year, month or day.
   const end = getDefined(
-    await Value.DateValue.fromDateAndSpecificity(
-      _end,
-      boundsSpecificity
-    ).getEnd()
+    Value.DateValue.fromDateAndSpecificity(_end, boundsSpecificity).getEnd()
   );
 
   const dateUnitAndMultiplier = getJSDateUnitAndMultiplier(by);
@@ -139,16 +140,16 @@ export const getDateSequenceIncrement = (
 
 // eslint-disable-next-line complexity
 export const inferSequence = async (
-  realm: Realm,
+  realm: TRealm,
   expr: AST.Sequence,
-  inferExpression: (realm: Realm, expr: AST.Expression) => Promise<Type>
+  inferExpression: (realm: TRealm, expr: AST.Expression) => Promise<Type>
 ): Promise<Type> => {
   const [startN, endN, byN] = expr.args;
   const startType = await inferExpression(realm, startN);
   const endType = await inferExpression(realm, endN);
 
   // pending is contagious
-  const pending = [startType, endType].find(typeIsPending);
+  const pending = [startType, endType].find(isPendingType);
   if (pending) {
     return pending;
   }

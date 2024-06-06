@@ -1,16 +1,19 @@
 /* eslint-disable no-param-reassign */
+import type {
+  AnyElement,
+  MyValue,
+  MyWithOverride,
+  TableHeaderRowElement,
+} from '@decipad/editor-types';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TH,
   ELEMENT_TR,
   getMyEditor,
-  MyElement,
-  MyValue,
-  MyWithOverride,
-  TableHeaderRowElement,
 } from '@decipad/editor-types';
-import { isElement, someNode, TDescendant, Value } from '@udecode/plate-common';
+import type { TDescendant, Value } from '@udecode/plate-common';
+import { isElement, someNode } from '@udecode/plate-common';
 import { withDeleteTable, withGetFragmentTable } from '@udecode/plate-table';
 import { createTableCaption } from '../utils/createTableCaption';
 import { withInsertFragmentTable } from './withInsertFragmentTable';
@@ -49,7 +52,7 @@ export const withTable =
             if (node.children[0].type !== ELEMENT_TABLE_CAPTION) {
               const isHeaderRow = (
                 node.children[0]?.children as Array<TDescendant> | undefined
-              )?.every((cell) => (cell as MyElement).type === ELEMENT_TH);
+              )?.every((cell) => (cell as AnyElement).type === ELEMENT_TH);
 
               if (!isHeaderRow) {
                 const cells = Array.from(

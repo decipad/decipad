@@ -29,6 +29,9 @@
       "path": "../computer"
     },
     {
+      "path": "../computer-interfaces"
+    },
+    {
       "path": "../fraction"
     },
     {
@@ -42,6 +45,12 @@
     },
     {
       "path": "../universal-compare"
+    },
+    {
+      "path": "../language-aggregations"
+    },
+    {
+      "path": "../language-filters"
     }
   ]
 }

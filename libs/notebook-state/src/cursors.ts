@@ -1,5 +1,5 @@
 import { jsonify } from 'libs/slate-yjs/src/utils/jsonify';
-import {
+import type {
   TCursorEditor as GTCursorEditor,
   TYjsEditor as GTYjsEditor,
 } from '@decipad/slate-yjs';
@@ -12,11 +12,13 @@ import {
   teal400,
   yellow500,
 } from '@decipad/ui';
-import { OpaqueColor, dequal } from '@decipad/utils';
+import type { OpaqueColor } from '@decipad/utils';
+import { dequal } from '@decipad/utils';
 import debounce from 'lodash.debounce';
-import { cursorStore, UserCursorState } from '@decipad/react-contexts';
-import { MinimalRootEditor } from '@decipad/editor-types';
-import { Session } from 'next-auth';
+import type { UserCursorState } from '@decipad/react-contexts';
+import { cursorStore } from '@decipad/react-contexts';
+import type { MinimalRootEditor } from '@decipad/editor-types';
+import type { Session } from 'next-auth';
 
 type TCursorEditor = GTCursorEditor<MinimalRootEditor>;
 type TYjsEditor = GTYjsEditor<MinimalRootEditor>;
@@ -35,7 +37,6 @@ function cursorColor(clientID: number): OpaqueColor {
   return colors[clientID % colors.length];
 }
 
-const RETRY_INTERVAL_MS = 1000;
 const DEBOUNCE_MS = 1000;
 
 function getCursorData(
@@ -77,20 +78,20 @@ function getCursorData(
     .filter((cursor) => cursor.selection.anchor && cursor.selection.focus);
 }
 
-export function CursorAwarenessSchedule(editor: TCursorEditor & TYjsEditor) {
-  setTimeout(() => {
-    editor.awareness.on(
-      'update',
-      debounce(() => {
-        const newCursorData = getCursorData(
-          editor.awareness.getStates(),
-          editor.sharedType.doc?.clientID ?? 0
-        );
-
-        if (!dequal(cursorStore.get.userCursors(), newCursorData)) {
-          cursorStore.set.userCursors(newCursorData);
-        }
-      }, DEBOUNCE_MS)
+export function cursorAwareness(editor: TCursorEditor & TYjsEditor) {
+  const awarenessHandler = debounce(() => {
+    const newCursorData = getCursorData(
+      editor.awareness.getStates(),
+      editor.sharedType.doc?.clientID ?? 0
     );
-  }, RETRY_INTERVAL_MS);
+
+    if (!dequal(cursorStore.get.userCursors(), newCursorData)) {
+      cursorStore.set.userCursors(newCursorData);
+    }
+  }, DEBOUNCE_MS);
+
+  editor.awareness.on('update', awarenessHandler);
+  editor.awareness.once('destroy', () => {
+    editor.awareness.off('update', awarenessHandler);
+  });
 }

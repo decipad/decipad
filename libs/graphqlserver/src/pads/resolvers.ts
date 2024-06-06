@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { badRequest, unauthorized, internal, notFound } from '@hapi/boom';
 import { Doc as YDoc, applyUpdate } from 'yjs';
-import { DynamoDbQuery, PadRecord } from '@decipad/backendtypes';
+import type { DynamoDbQuery, PadRecord } from '@decipad/backendtypes';
 import tables, { paginate } from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import {
@@ -138,12 +138,27 @@ const resolvers: Resolvers = {
     sharePadWithUser: padResource.shareWithUser,
     unsharePadWithUser: padResource.unshareWithUser,
     sharePadWithEmail: async (parent, args, context) => {
+      const data = await tables();
+      const pad = await data.pads.get({ id: args.id });
+
+      if (!pad) {
+        throw new Error(`Pad ${args.id} does not exist`);
+      }
+
+      const accessList = await padResource.access(pad as Pad, args, context);
+
       if (
-        !(await subscriptions.isTeamOrEnterpriseWs(args.id)) &&
-        NEW_PAYMENTS
+        !(await subscriptions.canUserBeInvitedWithPermission(
+          args.id,
+          args.permissionType,
+          accessList.users,
+          NEW_PAYMENTS
+        ))
       ) {
+        const humanWordingCollaborators =
+          args.permissionType === 'READ' ? 'readers' : 'editors';
         throw new Error(
-          "You cannot share notebook if you aren't on team or enterprise plan"
+          `You have reached your limit of notebook ${humanWordingCollaborators} for your current plan`
         );
       }
 
@@ -213,17 +228,9 @@ const resolvers: Resolvers = {
         ) as Array<PermissionType>
       );
 
-      // allow the user to have read permission if the notebook is public
-      const effectivePermission =
-        maxPermission ??
-        (parent.isPublic
-          ? (parent as PadRecord).isPublicWritable
-            ? 'WRITE'
-            : 'READ'
-          : undefined);
+      context.readingModePermission = !maxPermission;
 
-      context.readingModePermission = effectivePermission === 'READ';
-      return effectivePermission;
+      return maxPermission;
     },
 
     async workspace(pad, _, context) {

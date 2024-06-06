@@ -1,5 +1,7 @@
+import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { RuntimeError, AST } from '@decipad/language';
+import { RuntimeError } from '@decipad/language';
+import type { IdentifiedBlock } from '@decipad/computer-interfaces';
 import { computeProgram, resultFromError } from './computeProgram';
 import {
   deeperProgram,
@@ -8,7 +10,6 @@ import {
 } from '../testUtils';
 import { ComputationRealm } from '../computer/ComputationRealm';
 import { Computer } from '../computer';
-import { IdentifiedBlock } from '..';
 import { programToComputerProgram } from '../utils/programToComputerProgram';
 
 it('creates a result from an error', () => {

@@ -1,22 +1,17 @@
-import {
-  ComponentProps,
-  FC,
-  useMemo,
-  useEffect,
-  PropsWithChildren,
-} from 'react';
+import type { ComponentProps, FC, PropsWithChildren } from 'react';
+import { useMemo, useEffect } from 'react';
 import { Editor } from './Editor.component';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
+import type { TabEditorContextValue } from '@decipad/react-contexts';
 import {
   EditorIdContext,
   TabEditorContext,
-  TabEditorContextValue,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
 import { useUndo } from './hooks/useUndo';
-import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
+import type { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
 import { useTabs } from '@decipad/editor-hooks';
 import { useRecoverNotebook } from './hooks';
 import {
@@ -31,6 +26,7 @@ import {
 import styled from '@emotion/styled';
 import { useIntercom } from 'react-use-intercom';
 import { captureException } from '@decipad/remote-computer';
+import { withReact } from 'slate-react';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
@@ -63,6 +59,11 @@ export const TabEditorComponent: FC<
     return tabs.at(0);
   }, [tabId, tabs]);
 
+  const titleEditor = useMemo(
+    () => withReact(controller.getTitleEditor()),
+    [controller]
+  );
+
   const tabEditorContextValue: TabEditorContextValue = useMemo(
     () => ({
       tabIndex: tab ? tabs.findIndex((t) => t.id === tab.id) : -1,
@@ -81,8 +82,8 @@ export const TabEditorComponent: FC<
   }
 
   unsetTimer();
+
   const subEditor = controller.getTabEditor(tab.id);
-  const titleEditor = controller.getTitleEditor();
 
   return (
     <EditorIdContext.Provider value={notebookId}>

@@ -1,14 +1,17 @@
-import DeciNumber, { N } from '@decipad/number';
-import * as Value from '../Value';
-import { Specificity } from './Time';
-import { Unknown } from '../Unknown';
+import type { DeciNumberBase } from '@decipad/number';
+import { N } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
+import type { Value } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { Unknown } from '@decipad/language-interfaces';
+import type { Specificity } from './Time';
 import { toLuxonUTC } from './toLuxonUTC';
 
 export const subtractDates = async (
   d1: Value.DateValue,
   d2: Value.DateValue,
   specificity: Specificity
-): Promise<DeciNumber | typeof Unknown> => {
+): Promise<DeciNumberBase | typeof Unknown> => {
   const dd1 = await d1.getData();
   const dd2 = await d2.getData();
   if (dd1 == null || dd2 == null) {

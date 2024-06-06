@@ -1,38 +1,32 @@
 import stringify from 'json-stringify-safe';
+import type { AST, Result, Unit as TUnit } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import {
-  AST,
-  Result,
   astNode,
+  getResultGenerator,
   parseBlock,
   parseStatementOrThrow,
+  prettyPrintAST,
   validateResult,
 } from '@decipad/language';
 import DeciNumber, { N } from '@decipad/number';
 import { getOnly, timeout } from '@decipad/utils';
 import { all } from '@decipad/generator-utils';
-import { Computer, Program, prettyPrintAST } from '.';
-import {
+import type {
   ComputerProgram,
   IdentifiedBlock,
   IdentifiedError,
   IdentifiedResult,
   NotebookResults,
   ProgramBlock,
-} from './types';
-import {
-  getDefinedSymbol,
-  getIdentifierString,
-  getResultGenerator,
-} from './utils';
+  Program,
+} from '@decipad/computer-interfaces';
+import { Computer } from '.';
+import { getDefinedSymbol, getIdentifierString } from './utils';
 import { programToComputerProgram } from './utils/programToComputerProgram';
-import { Unit } from '@decipad/language-units';
 import { formatError } from './format/formatError';
 
-export function u(
-  unit: string | Unit.Unit,
-  opts: Partial<Unit.Unit> = {}
-): Unit.Unit {
+export function u(unit: string | TUnit, opts: Partial<TUnit> = {}): TUnit {
   if (typeof unit === 'string') {
     unit = {
       unit,
@@ -45,9 +39,9 @@ export function u(
 }
 
 export function U(
-  units: string | Unit.Unit | Unit.Unit[],
-  opts?: Partial<Unit.Unit>
-): Unit.Unit[] {
+  units: string | TUnit | TUnit[],
+  opts?: Partial<TUnit>
+): TUnit[] {
   const unitsArr = Array.isArray(units) ? units : [units];
   return unitsArr.map((unit) => u(unit, opts));
 }
@@ -97,7 +91,7 @@ export const testProgram = (
 
 export const computerWithBlocks = async (...blocks: (AST.Block | string)[]) => {
   const computer = new Computer({ initialProgram: testProgram(...blocks) });
-  await timeout(0); // debounceMs
+  await timeout(100); // debounceMs
   return computer;
 };
 
@@ -110,17 +104,6 @@ export const program = testBlocks(
 );
 
 export const deeperProgram = testBlocks(...program, 'C = B1', 'D = C');
-
-export const implicitDepProgram = testBlocks(
-  'A = 1',
-  'Unused = 123',
-  '1',
-  '_ + B1',
-  'C = _',
-  'D = _',
-  'E = C',
-  'F = A'
-);
 
 export const pillProgram = testBlocks('A = 1', 'exprRef_block_0');
 
@@ -178,9 +161,7 @@ export function getIdentifiedBlock(
 }
 
 export const simplifyInBlockResults = async (results: IdentifiedResult[]) => {
-  const numberToString = async (
-    value: Result.Result['value']
-  ): Promise<string> => {
+  const numberToString = async (value: Result.OneResult): Promise<string> => {
     if (Array.isArray(value))
       return `[${(await Promise.all(value.map(numberToString))).join(', ')}]`;
     if (typeof value === 'function') {
@@ -200,8 +181,10 @@ export const simplifyInBlockResults = async (results: IdentifiedResult[]) => {
     if (type.kind === 'type-error') {
       simpleUpdates.push(`${prefix}${formatError('en-us', type.errorCause)}`);
     } else {
-      // eslint-disable-next-line no-await-in-loop
-      simpleUpdates.push(prefix + (await numberToString(value)));
+      simpleUpdates.push(
+        // eslint-disable-next-line no-await-in-loop
+        prefix + (await numberToString(value as Result.OneResult))
+      );
     }
   }
   return simpleUpdates;

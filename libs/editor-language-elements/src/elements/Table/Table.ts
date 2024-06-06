@@ -1,14 +1,14 @@
 import { getNodeString } from '@udecode/plate-common';
-import { ELEMENT_TABLE, TableHeaderElement } from '@decipad/editor-types';
+import type { TableHeaderElement } from '@decipad/editor-types';
+import { ELEMENT_TABLE } from '@decipad/editor-types';
+import type { Program, Computer } from '@decipad/computer-interfaces';
+import type { AST } from '@decipad/language-interfaces';
 import {
-  Program,
-  AST,
   statementToIdentifiedBlock,
   getExprRef,
-  RemoteComputer,
 } from '@decipad/remote-computer';
 import { assertElementType } from '@decipad/editor-utils';
-import { InteractiveLanguageElement } from '../../types';
+import type { InteractiveLanguageElement } from '../../types';
 import { headerToColumn } from './headerToColumn';
 import { parseElementAsVariableAssignment } from '../../utils/parseElementAsVariableAssignment';
 import { inferType } from '@decipad/parse';
@@ -78,7 +78,7 @@ export const Table: InteractiveLanguageElement = {
 };
 
 async function parseCategoryOptions(
-  computer: RemoteComputer,
+  computer: Computer,
   element: TableHeaderElement
 ) {
   const dropdownOptions = await Promise.all(
@@ -105,7 +105,7 @@ async function parseCategoryOptions(
         getExprRef(option.id),
         dropdownExpression,
         true, // isArtificial
-        element.id // origin block id
+        [element.id] // origin block id
       );
     }) ?? []
   );

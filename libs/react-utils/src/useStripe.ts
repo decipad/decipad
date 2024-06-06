@@ -1,8 +1,5 @@
-import {
-  SubPlansFragment,
-  useGetSubscriptionsPlansQuery,
-} from '@decipad/graphql-client';
-import { isFlagEnabled } from '@decipad/feature-flags';
+import type { SubPlansFragment } from '@decipad/graphql-client';
+import { useGetSubscriptionsPlansQuery } from '@decipad/graphql-client';
 import { useMemo } from 'react';
 
 /* istanbul ignore file */
@@ -11,7 +8,15 @@ type NotebookAvatarTrait = {
   permission: string;
 };
 
-const MAX_NOTEBOOK_COLLABORATORS = 3;
+type WorkspaceData = {
+  workspaceSubscription?: {
+    readers?: number | null;
+    editors?: number | null;
+  } | null;
+  access?: {
+    users?: NotebookAvatarTrait[] | null;
+  } | null;
+};
 
 export type UseStripePlansReturn = SubPlansFragment & {
   price: number;
@@ -25,21 +30,8 @@ export const useStripePlans = (): Array<UseStripePlansReturn> => {
     return subscriptionPlans.data?.getSubscriptionsPlans ?? [];
   }, [subscriptionPlans]);
 
-  // return only free + correct plan based on feature flag
-  const availablePlans = useMemo(
-    () =>
-      plans.filter((plan) => {
-        return (
-          (isFlagEnabled('NEW_PAYMENTS')
-            ? !plan?.isDefault
-            : plan?.isDefault) || plan?.key === 'free'
-        );
-      }),
-    [plans]
-  );
-
   const linkedPlans = useMemo(() => {
-    return availablePlans.map((plan) => {
+    return plans.map((plan) => {
       if (plan) {
         return {
           ...plan,
@@ -50,7 +42,7 @@ export const useStripePlans = (): Array<UseStripePlansReturn> => {
       }
       return null;
     });
-  }, [availablePlans]);
+  }, [plans]);
 
   const sortedPlans = useMemo(() => {
     return linkedPlans
@@ -62,36 +54,35 @@ export const useStripePlans = (): Array<UseStripePlansReturn> => {
 };
 
 export const useStripeCollaborationRules = (
-  usersWithAccess: NotebookAvatarTrait[] = [],
-  usersFromTeam: NotebookAvatarTrait[] = []
+  workspace?: WorkspaceData | null,
+  usersWithAccess: NotebookAvatarTrait[] = []
 ) => {
-  const teamExcludingAdmins = usersFromTeam.filter(
-    (member) => member.permission !== 'ADMIN'
+  const maxCollabReaders = workspace?.workspaceSubscription?.readers || 0;
+  const maxCollabEditors = workspace?.workspaceSubscription?.editors || 0;
+
+  const editorsWithAccess = usersWithAccess.filter(
+    (user) => user.permission === 'WRITE'
   );
 
-  if (isFlagEnabled('NEW_PAYMENTS')) {
-    return {
-      canInvite: true,
-      canRemove: true,
-    };
+  const readersWithAccess = usersWithAccess.filter(
+    (user) => user.permission === 'READ'
+  );
+
+  let canInviteReaders = true;
+  let canInviteEditors = true;
+
+  // According to requirements, the admin is also considered an editor
+  if (editorsWithAccess.length >= maxCollabEditors - 1) {
+    canInviteEditors = false;
   }
 
-  if (teamExcludingAdmins.length > 0) {
-    return {
-      canInvite: true,
-      canRemove: true,
-    };
-  }
-
-  if (usersWithAccess.length >= MAX_NOTEBOOK_COLLABORATORS) {
-    return {
-      canInvite: false,
-      canRemove: true,
-    };
+  if (readersWithAccess.length >= maxCollabReaders) {
+    canInviteReaders = false;
   }
 
   return {
-    canInvite: true,
+    canInviteReaders,
+    canInviteEditors,
     canRemove: true,
   };
 };

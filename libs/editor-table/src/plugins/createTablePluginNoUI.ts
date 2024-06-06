@@ -1,4 +1,4 @@
-import type { RemoteComputer } from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
@@ -14,6 +14,7 @@ import { createNormalizeTdPlugin } from './createNormalizeTdPlugin';
 import { createNormalizeTableFormulaPlugin } from './createNormalizeTableFormulaPlugin';
 import { createNormalizeTableFormulaAndSeriesCellsPlugin } from './createNormalizeTableFormulaAndSeriesCellsPlugin';
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
+import { createNormalizeTableHeaderAggregationPlugin } from './createNormalizeTableHeaderAggregationPlugin';
 
 type Attributes =
   | {
@@ -26,7 +27,7 @@ export const createTablePluginNoUI = <
   TV extends Value,
   TE extends MyGenericEditor<TV>
 >(
-  computer: RemoteComputer
+  computer: Computer
 ): MyPlatePlugin<TablePlugin<TV>, TV> => ({
   key: ELEMENT_TABLE,
   isElement: true,
@@ -34,6 +35,7 @@ export const createTablePluginNoUI = <
     createNormalizeTableFormulaPlugin(computer),
     createNormalizeTableFormulaAndSeriesCellsPlugin(computer),
     createNormalizeTablesPlugin<TV, TE>(computer),
+    createNormalizeTableHeaderAggregationPlugin(),
     {
       key: ELEMENT_TABLE_CAPTION,
       isElement: true,

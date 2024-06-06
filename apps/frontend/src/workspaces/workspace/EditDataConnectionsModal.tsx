@@ -6,7 +6,7 @@ import {
   EditDataConnectionsModal as UIEditDataConnectionsModal,
   WorkspaceSecrets,
 } from '@decipad/ui';
-import { ComponentProps, FC } from 'react';
+import type { ComponentProps, FC } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 type EditDataConnectionsModalProps = ComponentProps<
@@ -47,7 +47,7 @@ const EditDataConnectionsModal: FC<EditDataConnectionsModalProps> = (props) => {
         />
         {isFlagEnabled('NOTION_CONNECTIONS') && (
           <Route
-            path={currentWorkspaceRoute.connections({}).services.template}
+            path={currentWorkspaceRoute.connections({}).integrations.template}
             element={<Services workspaceId={props.currentWorkspace.id} />}
           />
         )}

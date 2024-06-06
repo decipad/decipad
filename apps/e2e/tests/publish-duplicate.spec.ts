@@ -1,5 +1,6 @@
 /* eslint-disable playwright/valid-describe-callback */
 /* eslint-disable playwright/valid-title */
+/* eslint-disable playwright/no-skipped-test */
 import { expect, test } from './manager/decipad-tests';
 import { keyPress, editorLocator } from '../utils/page/Editor';
 import { Timeouts, getWorkspaces, timeout } from '../utils/src';
@@ -81,7 +82,8 @@ test('publish notebook, check logged out reader + logged in duplication', async 
     await expect(randomFreeUserNotebook.notebookParagraph.nth(1)).toHaveText(
       moreText
     );
-    await randomFreeUserPage.getByText('Duplicate').click();
+    await randomFreeUserPage.getByRole('button', { name: 'Duplicate' }).click();
+
     // Waits for the share button to be visible, meaning the notebook was duplicated
     await expect(
       randomFreeUserPage.getByTestId('publish-button')
@@ -517,7 +519,7 @@ test('check collaborator duplicate single workspace', async ({
 
   await test.step('create team workspace, so you can invite collaborators', async () => {
     await testUserPage.goto('/');
-    await testUserWorkspace.newWorkspaceWithPlan('team');
+    await testUserWorkspace.newWorkspaceWithPlan('plus');
     await testUserWorkspace.clickNewPadButton();
   });
 
@@ -546,7 +548,7 @@ test('check collaborator duplicate single workspace', async ({
   });
 });
 
-test('check collaborator duplicate mulpliple workspaces', async ({
+test('check collaborator duplicate multiple workspaces', async ({
   testUser,
   anotherTestUser,
 }) => {
@@ -570,7 +572,7 @@ test('check collaborator duplicate mulpliple workspaces', async ({
 
   await test.step('create team workspace, so you can invite collaborators', async () => {
     await testUserPage.goto('/');
-    await testUserWorkspace.newWorkspaceWithPlan('team');
+    await testUserWorkspace.newWorkspaceWithPlan('plus');
     await testUserWorkspace.clickNewPadButton();
   });
 
@@ -670,14 +672,15 @@ test('reader can load notebook with link to deleted tab @tabs', async ({
   });
 });
 
-test('checks big notebooks dont have issues publishing', async ({
+test("checks big notebooks don't have issues publishing", async ({
   testUser,
 }) => {
+  test.slow();
   const { page, notebook } = testUser;
   await testUser.importNotebook(oldNotebookJson);
   await testUser.notebook.waitForEditorToLoad();
   // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.chartsDelay + Timeouts.computerDelay);
+  await page.waitForTimeout(Timeouts.chartsDelay + Timeouts.computerDelay * 3);
   await notebook.publishNotebook();
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.computerDelay);
@@ -701,7 +704,7 @@ test('checks big notebooks dont have issues publishing', async ({
   ).toBeHidden();
 });
 
-test('checks big notebooks dont get stuck with publish changes notification', async ({
+test("checks big notebooks don't get stuck with publish changes notification", async ({
   testUser,
 }) => {
   const { page, notebook } = testUser;

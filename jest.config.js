@@ -29,8 +29,10 @@ module.exports = {
     '<rootDir>/libs/editor-integrations',
     '<rootDir>/libs/y-websocket',
     '<rootDir>/libs/format',
+    '<rootDir>/libs/generator-utils',
     '<rootDir>/libs/repl',
     '<rootDir>/libs/computer',
+    '<rootDir>/libs/remote-computer-worker',
     '<rootDir>/libs/parse',
     '<rootDir>/libs/import',
     '<rootDir>/libs/notebook-tabs',
@@ -45,5 +47,6 @@ module.exports = {
     '<rootDir>/libs/backend-notebook',
     '<rootDir>/libs/notebook-open-api',
     '<rootDir>/apps/backend-tests',
+    '<rootDir>/libs/listener-helper',
   ],
 };

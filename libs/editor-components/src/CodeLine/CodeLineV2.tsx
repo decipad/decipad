@@ -3,13 +3,15 @@ import type {
   IdentifiedResult,
   SimpleValue,
 } from '@decipad/remote-computer';
-import {
+import type {
   CodeLineV2Element,
+  MyElement,
+  PlateComponent,
+} from '@decipad/editor-types';
+import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_STRUCTURED_VARNAME,
-  MyElement,
-  PlateComponent,
   useMyEditorRef,
 } from '@decipad/editor-types';
 import {
@@ -43,13 +45,14 @@ import {
   getNodeString,
   getPreviousNode,
   insertText,
+  isElement,
   useElement,
   useEventEditorSelectors,
 } from '@udecode/plate-common';
+import type { MouseEvent } from 'react';
 import {
   Children,
   createContext,
-  MouseEvent,
   useCallback,
   useContext,
   useEffect,
@@ -279,15 +282,13 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   );
 
   const onEditorChange = useCallback(() => {
-    const shouldReset = shouldResetContentEditable(
-      editor,
-      props.element.id as string,
-      contentEditable
-    );
+    const shouldReset =
+      isElement(props.element) &&
+      shouldResetContentEditable(editor, props.element.id, contentEditable);
     if (shouldReset !== null) {
       setContentEditable(shouldReset);
     }
-  }, [contentEditable, editor, props.element.id, setContentEditable]);
+  }, [contentEditable, editor, props.element]);
 
   const handleCodeVariableDefinitionClick = useCallback(
     (event: MouseEvent<HTMLSpanElement>) => {

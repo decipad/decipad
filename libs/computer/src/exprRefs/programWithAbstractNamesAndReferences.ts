@@ -1,20 +1,20 @@
+import uniq from 'lodash.uniq';
 // eslint-disable-next-line no-restricted-imports
 import { isAssignment } from '@decipad/language';
-import uniq from 'lodash.uniq';
-import {
-  getExprRef,
-  type IdentifiedBlock,
-  type Program,
-  type ProgramBlock,
-} from '..';
+import type {
+  IdentifiedBlock,
+  Program,
+  ProgramBlock,
+} from '@decipad/computer-interfaces';
 import { getIdentifierString } from '../utils';
 import { statementWithAbstractRefs } from './statementWithAbstractRefs';
-import {
+import type {
   BlockDependentsMap,
   ReadOnlyVarNameToBlockMap,
 } from '../internalTypes';
 import { maybeReplaceIdentifierWith } from './maybeReplaceIdentifierWith';
 import { programToVarNameToBlockMap } from './programToVarNameToBlockMap';
+import { getExprRef } from './exprRef';
 
 const identifiedBlockWithAbstractNamesAndReferences = (
   varNameToBlockMap: ReadOnlyVarNameToBlockMap,

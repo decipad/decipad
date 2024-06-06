@@ -1,15 +1,17 @@
+import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { AST, buildType as t } from '@decipad/language-types';
-import { inferStatement, makeContext } from '../infer';
-import { table, col, n, c, l, r } from '../utils';
+import { buildType as t } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { table, col, n, c, l, r } from '@decipad/language-utils';
+import { inferStatement } from '../infer';
 import { objectToMap } from '../testUtils';
 import { inferTable, inferTableColumnPerCell } from './inference';
-import { Realm } from '../interpreter';
+import { ScopedRealm, makeInferContext } from '../scopedRealm';
 
-const nilCtx = makeContext({
+const nilCtx = makeInferContext({
   initialGlobalScope: new Map([['SomeCol', t.column(t.number())]]),
 });
-const nilRealm = new Realm(nilCtx);
+const nilRealm = new ScopedRealm(undefined, nilCtx);
 nilCtx.stack.setNamespaced(
   ['SomeExistingTable', 'Col'],
   t.column(t.number(), 'SomeExistingTable'),
@@ -21,8 +23,8 @@ it('puts column types in ether', async () => {
   const col2 = n('table-column', n('coldef', 'ColA'), col(3, 4));
   const tbl = n('table', n('tabledef', 'tbl'), col1, col2);
 
-  const ctx = makeContext();
-  const realm = new Realm(ctx);
+  const ctx = makeInferContext();
+  const realm = new ScopedRealm(undefined, ctx);
   await inferStatement(realm, tbl);
   expect(col1.inferredType).toBeDefined();
   expect(col2.inferredType).toBeDefined();
@@ -39,7 +41,7 @@ it('allows empty tables', async () => {
 describe('table with formulae', () => {
   const testComputed = async (expression: AST.Expression) =>
     inferTableColumnPerCell(
-      new Realm(makeContext()),
+      new ScopedRealm(undefined, makeInferContext()),
       objectToMap({ OtherColumn: t.number() }),
       expression
     );

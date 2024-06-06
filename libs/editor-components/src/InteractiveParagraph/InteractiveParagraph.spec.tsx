@@ -1,5 +1,7 @@
-import React, { PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
+import React from 'react';
 import { createParagraphPlugin } from '@udecode/plate-paragraph';
+import type { PlateEditor, PlateProps } from '@udecode/plate-common';
 import {
   createPlateEditor,
   createPlugins,
@@ -8,8 +10,6 @@ import {
   insertText,
   Plate,
   PlateContent,
-  PlateEditor,
-  PlateProps,
   select,
 } from '@udecode/plate-common';
 import { DndProvider } from 'react-dnd';
@@ -20,20 +20,21 @@ import { ELEMENT_H3, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { noop, timeout } from '@decipad/utils';
 import { act, render, waitFor } from '@testing-library/react';
 import { findDomNodePath } from '@decipad/editor-utils';
-import { getRemoteComputer } from '@decipad/remote-computer';
+import { getComputer } from '@decipad/computer';
 import userEvent from '@testing-library/user-event';
 import { InteractiveParagraph } from './InteractiveParagraph';
 import { ToastDisplay } from '@decipad/ui';
 import { BrowserRouter } from 'react-router-dom';
-import { AnnotationsContext } from '@decipad/react-contexts';
+import { AnnotationsProvider } from '@decipad/react-contexts';
 
 let editor: PlateEditor;
 let plateProps: Omit<PlateProps, 'children'>;
 let wrapper: React.FC<PropsWithChildren<unknown>>;
+
 beforeEach(() => {
   const plugins = createPlugins([createParagraphPlugin()], {
     components: {
-      [ELEMENT_PARAGRAPH]: InteractiveParagraph(getRemoteComputer()),
+      [ELEMENT_PARAGRAPH]: InteractiveParagraph(getComputer()),
     },
   });
 
@@ -54,13 +55,15 @@ beforeEach(() => {
         },
       }}
     >
-      <AnnotationsContext.Provider
+      <AnnotationsProvider
         value={{
           annotations: [],
+          setAnnotations: () => {},
           articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
-          setExpandedBlockId: () => {},
+          handleExpandedBlockId: () => {},
+          permission: 'WRITE',
         }}
       >
         <ToastDisplay>
@@ -68,7 +71,7 @@ beforeEach(() => {
             <DndProvider backend={HTML5Backend}>{children}</DndProvider>
           </BrowserRouter>
         </ToastDisplay>
-      </AnnotationsContext.Provider>
+      </AnnotationsProvider>
     </SessionProvider>
   );
 });

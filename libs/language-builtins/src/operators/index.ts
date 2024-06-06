@@ -1,4 +1,4 @@
-import { FullBuiltinSpec } from '../interfaces';
+import type { FullBuiltinSpec } from '../types';
 import { operators } from './operators';
 
 export { operators };

@@ -1,10 +1,11 @@
-import DeciNumber, { ONE } from '@decipad/number';
-import { Unit } from './Unit';
+import type { Unit } from '@decipad/language-interfaces';
+import type { DeciNumberBase } from '@decipad/number';
+import { ONE } from '@decipad/number';
 
 export function multiplyMultipliers(
   units: Unit[] | undefined | null,
-  start: DeciNumber = ONE
-): DeciNumber {
+  start: DeciNumberBase = ONE
+): DeciNumberBase {
   if (!units) {
     return start;
   }

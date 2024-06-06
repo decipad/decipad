@@ -1,11 +1,17 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { ColumnDesc, materializeColumnDesc } from '@decipad/remote-computer';
+import {
+  type ColumnDesc,
+  type MaterializedColumnDesc,
+  buildResult,
+  materializeColumnDesc,
+} from '@decipad/remote-computer';
 import {
   useNodePath,
   useGlobalParentNode,
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
-import { DropdownElement, useMyEditorRef } from '@decipad/editor-types';
+import type { DropdownElement } from '@decipad/editor-types';
+import { useMyEditorRef } from '@decipad/editor-types';
 import { formatResultPreview } from '@decipad/format';
 import {
   CategoriesContext,
@@ -14,10 +20,10 @@ import {
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { useResolved } from '@decipad/react-utils';
-import { icons, SelectItems } from '@decipad/ui';
+import type { SelectItems } from '@decipad/ui';
+import { icons } from '@decipad/ui';
 import { dequal } from '@decipad/utils';
 import { insertText, isElement, nanoid } from '@udecode/plate-common';
-import { MaterializedColumnDesc } from 'libs/computer/src/types';
 import uniqBy from 'lodash.uniqby';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { combineLatestWith, concat, distinctUntilChanged, map, of } from 'rxjs';
@@ -156,11 +162,18 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
         changeOptions(option.item);
 
         userEvents({
-          type: 'action',
-          action: 'widget value updated',
-          props: {
-            variant: 'dropdown',
-            isReadOnly: readOnly,
+          segmentEvent: {
+            type: 'action',
+            action: 'widget value updated',
+            props: {
+              variant: 'dropdown',
+              isReadOnly: readOnly,
+            },
+          },
+          gaEvent: {
+            category: 'widget',
+            action: 'value updated',
+            label: 'dropdown',
           },
         });
         setDropdownOpen(false);
@@ -206,7 +219,7 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
   ]);
 
   // materialize columns
-  const materializedColumns = useResolved(
+  const materializedColumns = useResolved<MaterializedColumnDesc[]>(
     useMemo(() => Promise.all(columns.map(materializeColumnDesc)), [columns])
   );
 
@@ -247,10 +260,9 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
               ...colValues.result.value.map((v) => ({
                 group: 'Values',
                 blockId: v?.toString(),
-                item: formatResultPreview({
-                  value: v,
-                  type: colValues.result.type.cellType,
-                }),
+                item: formatResultPreview(
+                  buildResult(colValues.result.type.cellType, v, false)
+                ),
               })),
             ],
             'item'

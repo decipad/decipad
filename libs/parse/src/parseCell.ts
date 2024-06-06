@@ -1,21 +1,22 @@
-import { CellValueType, TableCellType } from '@decipad/editor-types';
-import DeciNumber, { N, ZERO } from '@decipad/number';
+import type { Unit as TUnit } from '@decipad/language-interfaces';
+import type { Computer } from '@decipad/computer-interfaces';
+import type { CellValueType, TableCellType } from '@decipad/editor-types';
+import type DeciNumber from '@decipad/number';
+import { N, ZERO } from '@decipad/number';
+import type { AST, SerializedType, Result } from '@decipad/remote-computer';
 import {
-  AST,
-  RemoteComputer,
   areUnitsConvertible,
   convertBetweenUnits,
-  type Result,
-  Unit,
-  SerializedType,
   parseStatement,
   isExpression,
   parseExpressionOrThrow,
   parseSimpleValue,
-  walkAst,
+  Unit,
+  walkAstAsync,
 } from '@decipad/remote-computer';
 import { formatUnit, formatError } from '@decipad/format';
-import { PromiseOrType, containsExprRef, containsNumber } from '@decipad/utils';
+import type { PromiseOrType } from '@decipad/utils';
+import { containsExprRef, containsNumber } from '@decipad/utils';
 import { astNode } from './utils/astNode';
 import { dateToAST } from './utils/dateToAST';
 import { unitToAST } from './utils/unitToAST';
@@ -26,7 +27,7 @@ type ParseCellResult = AST.Expression | Error | null;
 const defaultLocale = 'en-US'; // TODO: make this dynamic
 
 const parsing = async (
-  computer: RemoteComputer,
+  computer: Computer,
   type: SerializedType,
   text: string,
   afterParse: (result: Result.Result) => PromiseOrType<ParseCellResult>
@@ -84,8 +85,8 @@ const parsing = async (
   }
 };
 
-const fixCellUnit = (unit: Unit.Unit[]): Unit.Unit[] => {
-  return unit.map((u): Unit.Unit => {
+const fixCellUnit = (unit: TUnit[]): TUnit[] => {
+  return unit.map((u): TUnit => {
     return {
       ...u,
       multiplier: N(u.multiplier),
@@ -104,7 +105,7 @@ export function assertCellType<Kind extends CellValueType['kind']>(
 }
 
 export const parseCell = async (
-  computer: RemoteComputer,
+  computer: Computer,
   _cellType: CellValueType,
   text: string
 ): Promise<AST.Expression | Error | null> => {
@@ -126,14 +127,14 @@ export const parseCell = async (
     const exp = parseExpressionOrThrow(text);
     let allRefsExist = true;
 
-    walkAst(exp, (node) => {
+    await walkAstAsync(exp, async (node) => {
       if (node.type !== 'ref') {
         return;
       }
 
       if (allRefsExist) {
         // returning false;
-        allRefsExist = computer.variableExists(node.args[0]);
+        allRefsExist = await computer.variableExists(node.args[0]);
       }
     });
 

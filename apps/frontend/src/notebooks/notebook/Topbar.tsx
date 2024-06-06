@@ -1,7 +1,7 @@
 /* eslint-disable camelcase */
-import { DocSyncEditor } from '@decipad/docsync';
-import { FC, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import type { DocSyncEditor } from '@decipad/docsync';
+import type { FC } from 'react';
+import { useContext, useMemo } from 'react';
 import { useNotebookMetaActions } from '../../hooks';
 import {
   useClaimNotebookMutation,
@@ -14,6 +14,7 @@ import {
   useEditorUndoState,
   usePublishedVersionState,
 } from './hooks';
+import type { TColorStatus } from '@decipad/ui';
 import {
   AIModeSwitch,
   Button,
@@ -22,14 +23,13 @@ import {
   NotebookPath,
   NotebookStatusDropdown,
   NotebookTopbar,
-  TColorStatus,
   TopbarPlaceholder,
   UndoButtons,
   p13Medium,
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import styled from '@emotion/styled';
-import { Caret } from 'libs/ui/src/icons';
+import { CaretDown } from 'libs/ui/src/icons';
 import { useSession } from 'next-auth/react';
 import { ClientEventsContext } from '@decipad/client-events';
 
@@ -58,14 +58,7 @@ export const MenuItemButton = styled.div<{ isReadOnly?: boolean }>(
  * Responsible for loading topbar dependencies, and all its elements.
  */
 const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
-  const [searchParams] = useSearchParams();
-
   const actions = useNotebookMetaActions();
-
-  const [isNotebookCreated, setIsNotebookCreated] = useState(
-    searchParams.get('openAiPanel') === 'true'
-  );
-  const isNotebookCreatedRef = useRef(false);
 
   const sidebarData = useNotebookMetaData((state) => ({
     isSidebarOpen: state.isSidebarOpen,
@@ -73,16 +66,6 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
     component: state.sidebarComponent,
     setPublishingTab: state.setPublishingTab,
   }));
-
-  useEffect(() => {
-    if (isNotebookCreated && !isNotebookCreatedRef.current) {
-      setIsNotebookCreated(false);
-      if (sidebarData.component !== 'ai') {
-        sidebarData.toggleSidebar('ai');
-      }
-      isNotebookCreatedRef.current = true;
-    }
-  }, [isNotebookCreated, sidebarData]);
 
   const [canUndo, canRedo] = useEditorUndoState(docsync);
 
@@ -151,7 +134,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
               isReadOnly={isReadOnly}
             >
               <NotebookPath concatName notebookName={notebookName} />
-              {showTrigger && <Caret variant="down" />}
+              {showTrigger && <CaretDown />}
             </MenuItemButton>
           }
           notebookStatus={
@@ -222,15 +205,22 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
         onBack,
         onGalleryClick: () => {
           clientEvent({
-            type: 'action',
-            action: 'notebook templates clicked',
+            segmentEvent: {
+              type: 'action',
+              action: 'Templates Button Clicked',
+              props: {
+                analytics_source: 'frontend',
+              },
+            },
           });
         },
         onToggleSidebar: () => sidebarData.toggleSidebar('default-sidebar'),
         onTryDecipadClick: () => {
           clientEvent({
-            type: 'action',
-            action: 'try decipad',
+            segmentEvent: {
+              type: 'action',
+              action: 'try decipad',
+            },
           });
         },
         onClaimNotebook: () => {

@@ -1,13 +1,10 @@
-import DeciNumber from '@decipad/number';
+import type DeciNumber from '@decipad/number';
+import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { AST } from '@decipad/language-types';
+import { getIdentifierString } from '@decipad/language-utils';
 import { parseExpression } from '..';
-import {
-  findLiteralNumber,
-  SimpleValueAST,
-  simplisticFunctions,
-} from './common';
-import { getIdentifierString } from '../utils';
+import type { SimpleValueAST } from './common';
+import { findLiteralNumber, simplisticFunctions } from './common';
 
 /**
  * Checks if `sourceCode` is a simple value.

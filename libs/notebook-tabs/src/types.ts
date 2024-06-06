@@ -1,14 +1,23 @@
-import type { EElement, ENode, TEditor } from '@udecode/plate-common';
-import { MyEditor, NotebookValue, UserIconKey } from '@decipad/editor-types';
-import { Subject } from 'rxjs';
-import { BaseEditor, Path } from 'slate';
-import { ReactEditor } from 'slate-react';
+import type {
+  EElement,
+  ENode,
+  TEditor,
+  TOperation,
+} from '@udecode/plate-common';
+import type {
+  MyEditor,
+  NotebookValue,
+  UserIconKey,
+} from '@decipad/editor-types';
+import type { Subject } from 'rxjs';
+import type { BaseEditor, Path } from 'slate';
 
 export interface ObservableRootEditorNewTabEvent {
   type: 'new-tab';
 }
 export interface ObservableRootEditorAnyChangeEvent {
   type: 'any-change';
+  op?: TOperation;
 }
 export interface ObservableRootEditorRemoveTabEvent {
   type: 'remove-tab';
@@ -51,10 +60,13 @@ interface TabEditable {
   getTabEditorAt: (tabIndex: number) => MyEditor;
   getAllTabEditors: () => Array<MyEditor>;
   moveTabs: (fromTabId: string, toTabId: string) => void;
+
+  isMoving: boolean;
+  whileMoving: (callback: () => void) => void;
 }
 
 interface TitleEditable {
-  getTitleEditor: () => BaseEditor & ReactEditor;
+  getTitleEditor: () => BaseEditor;
 }
 
 interface WithoutNormalizingRootEditor {

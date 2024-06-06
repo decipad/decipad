@@ -1,14 +1,15 @@
-import { MyEditor } from '@decipad/editor-types';
+import type { Path } from 'slate';
+import { isElement } from '@udecode/plate-common';
+import type { MyEditor } from '@decipad/editor-types';
 import { findColumnByCell } from '@decipad/editor-table';
-import { Path } from 'slate';
-import { CellDndProps } from '../contexts/TableDndContext';
+import type { CellDndProps } from '../contexts/TableDndContext';
 
 export const findColumnAndDragItem = (
   editor: MyEditor,
   tablePath: Path | undefined,
   { dragItem: dragItemCell, cell }: CellDndProps
 ) => {
-  const column = findColumnByCell(editor, tablePath, cell);
+  const column = isElement(cell) && findColumnByCell(editor, tablePath, cell);
   const dragItem = findColumnByCell(editor, tablePath, dragItemCell);
 
   if (!column) return;

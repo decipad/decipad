@@ -6,10 +6,10 @@ import {
   useMemo,
   useRef,
   useState,
+  useContext,
 } from 'react';
 import { useStripePlans } from '@decipad/react-utils';
 import * as Styled from './styles';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { workspaces } from '@decipad/routing';
 import { SubscriptionPlansList } from './SubscriptionPlansList';
@@ -28,8 +28,8 @@ import { getDefined } from '@decipad/utils';
 import { useUserId } from './useUserId';
 import { useToast } from '@decipad/toast';
 import { PaymentAnalyticsProps, getLatestWorkspace } from './helpers';
-import { useAiUsage } from '@decipad/react-contexts';
-import { getAnalytics } from '@decipad/client-events';
+import { useResourceUsage } from '@decipad/react-contexts';
+import { getAnalytics, ClientEventsContext } from '@decipad/client-events';
 import { useNavigate } from 'react-router-dom';
 
 type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
@@ -39,9 +39,7 @@ type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   onClose: () => void;
 };
 
-const DEFAULT_SELECTED_PLAN = isFlagEnabled('NEW_PAYMENTS')
-  ? 'personal'
-  : 'pro';
+const DEFAULT_SELECTED_PLAN = 'personal';
 
 export const PaywallModal: React.FC<PaywallModalProps> = ({
   onClose,
@@ -49,6 +47,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   hasFreeWorkspaceSlot,
   currentPlan,
 }) => {
+  const clientEvent = useContext(ClientEventsContext);
+
   const params = useRouteParams(
     workspaces({}).workspace({ workspaceId }).upgrade
   );
@@ -58,7 +58,8 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   let modalContent: JSX.Element;
   let paywallTitle: string;
 
-  const plans = useStripePlans();
+  // this is needed while we still have active subscription on the old Pro plan
+  const plans = useStripePlans().filter((plan) => !plan.isDefault);
 
   const filteredPlans = useMemo(() => {
     return hideFreePlan ? plans.filter((plan) => plan?.key !== 'free') : plans;
@@ -69,10 +70,9 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   const client = useClient();
 
   const toast = useToast();
-  const { tokensQuotaLimit, increaseQuotaLimit } = useAiUsage();
+  const { ai } = useResourceUsage();
   const navigate = useNavigate();
   const userId = useUserId();
-  const analytics = getAnalytics();
   const [currentStage, setCurrentStage] = useState('choose-plan');
   const [clientSecret, setClientSecret] = useState('');
 
@@ -84,37 +84,37 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
   const trackAnalytics = useCallback(
     ({ planName, planKey }: PaymentAnalyticsProps) => {
-      if (!analytics) {
-        return;
-      }
-
       if (paymentStatus === 'success') {
-        analytics.track('Purchase', {
-          category: 'Subscription',
-          subCategory: 'Plan',
-          resource: {
-            type: 'workspace',
-            id: workspaceId,
-          },
-          plan: planName,
-        });
+        getAnalytics().then((analytics) =>
+          analytics?.track('Purchase', {
+            category: 'Subscription',
+            subCategory: 'Plan',
+            resource: {
+              type: 'workspace',
+              id: workspaceId,
+            },
+            plan: planName,
+          })
+        );
       } else {
-        analytics.track('Purchase', {
-          category: 'Subscription',
-          subCategory: 'Plan',
-          resource: {
-            type: 'workspace',
-            id: workspaceId,
-          },
-          plan: planName,
-          error: {
-            code: 'Stripe checkout error',
-            message: `Check error message on Stripe dashboard for plan: ${planKey}`,
-          },
-        });
+        getAnalytics().then((analytics) =>
+          analytics?.track('Purchase', {
+            category: 'Subscription',
+            subCategory: 'Plan',
+            resource: {
+              type: 'workspace',
+              id: workspaceId,
+            },
+            plan: planName,
+            error: {
+              code: 'Stripe checkout error',
+              message: `Check error message on Stripe dashboard for plan: ${planKey}`,
+            },
+          })
+        );
       }
     },
-    [analytics, paymentStatus, workspaceId]
+    [paymentStatus, workspaceId]
   );
 
   const selectPlanInfo = useMemo(() => {
@@ -123,10 +123,10 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
   const updateAiCredits = useCallback(() => {
     const aiCreditsPlan = selectPlanInfo.credits ?? 0;
-    if ((tokensQuotaLimit || 0) < aiCreditsPlan) {
-      increaseQuotaLimit(aiCreditsPlan);
+    if ((ai.quotaLimit || 0) < aiCreditsPlan) {
+      ai.increaseQuotaLimit(aiCreditsPlan);
     }
-  }, [increaseQuotaLimit, selectPlanInfo.credits, tokensQuotaLimit]);
+  }, [ai, selectPlanInfo.credits]);
 
   const fetchBillingInfo = async (pId: string, resourceId: string) => {
     try {
@@ -265,6 +265,21 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
     setIsPollingData(true);
   };
 
+  // to avoid analytics events being triggered multiple times
+  useEffect(() => {
+    if (currentStage === 'make-payment') {
+      clientEvent({
+        segmentEvent: {
+          type: 'action',
+          action: 'Checkout Modal Viewed',
+          props: {
+            analytics_source: 'frontend',
+          },
+        },
+      });
+    }
+  }, [clientEvent, currentStage]);
+
   switch (currentStage) {
     case 'choose-plan': {
       modalContent = (
@@ -288,7 +303,9 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
           workspaceId={workspaceId}
         />
       );
-      paywallTitle = 'Choose a plan';
+      paywallTitle = `Choose a plan ${
+        isCreatingNewWorkspace ? 'for your new workspace' : ''
+      }`;
       break;
     }
     case 'make-payment': {

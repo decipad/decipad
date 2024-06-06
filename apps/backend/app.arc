@@ -35,7 +35,6 @@ get /api/externaldatasources/:id/auth
 get /api/externaldatasources/callback
 get /api/externaldatasources/:id/data
 any /api/externaldatasources/db/:id/data
-any /api/externaldatasources/notion/:id/data
 any /api/externaldatasources/db/testconn
 get /api/pads/:padid/attachments/:attachmentid
 post /api/pads/:padid/images
@@ -59,6 +58,9 @@ any /api/ai/complete-column
 post /api/ai/feedback
 post /api/ai/names/:padid
 
+# Feature Feedback
+post /api/feature/feedback
+
 # Image endpoints
 any /api/image/generate
 any /api/image/gif
@@ -80,9 +82,6 @@ spa true
 @tables
 workspacesubscriptions
   id *String # Stripe's subscription id
-
-workspacexecutedqueries
-  id *String
 
 users
   id *String
@@ -235,13 +234,7 @@ fileattachments
 
 externaldatasources
   id *String
-  encrypt true
-
-externaldatasourcedatalinks
-  id *String
-  name String
-  resource_uri String
-  url String
+  expires_at TTL
   encrypt true
 
 externaldatasourcekeys
@@ -331,12 +324,13 @@ workspacesubscriptions
   workspace_id *String
   name byWorkspace
 
-workspacexecutedqueries
-  id *String
-
 users
   secret *String
   name bySecret
+
+users
+  email *String
+  name byEmail
 
 anonusers
   secret *String
@@ -476,10 +470,6 @@ externaldatasources
   name byWorkspace
 
 externaldatasourcekeys
-  resource_uri *String
-  name byResource
-
-externaldatasourcedatalinks
   resource_uri *String
   name byResource
 

@@ -1,7 +1,9 @@
+import type { Computer } from '@decipad/computer-interfaces';
 import { getExprRef } from '@decipad/computer';
-import { ELEMENT_SMART_REF, SmartRefElement } from '@decipad/editor-types';
-import { RemoteComputer } from '@decipad/remote-computer';
-import { isText, TText } from '@udecode/plate-common';
+import type { SmartRefElement } from '@decipad/editor-types';
+import { ELEMENT_SMART_REF } from '@decipad/editor-types';
+import type { TText } from '@udecode/plate-common';
+import { isText } from '@udecode/plate-common';
 import { ELEMENT_PARAGRAPH } from '@udecode/plate-paragraph';
 import { nanoid } from 'nanoid';
 
@@ -34,7 +36,7 @@ export const serializeCellText = (value: CellInputValue): string => {
 };
 
 export const deserializeCellText = (
-  computer: RemoteComputer,
+  computer: Computer,
   text: string
 ): CellInputValue => {
   const parts = parseCellText(computer, text);
@@ -59,7 +61,7 @@ export const deserializeCellText = (
 };
 
 export const parseCellText = (
-  computer: RemoteComputer,
+  computer: Computer,
   text: string
 ): ParsedCellValue => {
   let remainingText = text;

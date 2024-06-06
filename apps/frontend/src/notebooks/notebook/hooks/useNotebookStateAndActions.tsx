@@ -1,19 +1,15 @@
-import {
-  ComponentProps,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
-import { BehaviorSubject } from 'rxjs';
-import { DocSyncEditor } from '@decipad/docsync';
+import type { ComponentProps } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import type { BehaviorSubject } from 'rxjs';
+import type { DocSyncEditor } from '@decipad/docsync';
 import { useToast } from '@decipad/toast';
 import { ClientEventsContext } from '@decipad/client-events';
-import { PermissionType as PermissionTypeStr } from 'libs/ui/src/types';
-import {
+import type { PermissionType as PermissionTypeStr } from 'libs/ui/src/types';
+import type {
   GetNotebookByIdQuery,
-  useCreateOrUpdateNotebookSnapshotMutation,
+  PermissionType,
+} from '@decipad/graphql-client';
+import {
   useGetNotebookByIdQuery,
   useUpdateNotebookIconMutation,
   useAttachFileToNotebookMutation,
@@ -21,23 +17,17 @@ import {
   useSharePadWithEmailMutation,
   useUnsharePadWithUserMutation,
   useUpdatePadPermissionMutation,
-  PermissionType,
   useCreateNotebookSnapshotMutation,
   useSetNotebookPublishStateMutation,
 } from '@decipad/graphql-client';
-import EditorIcon from '../EditorIcon';
-import { TColorStatus } from '@decipad/ui';
+import type EditorIcon from '../EditorIcon';
+import type { TColorStatus } from '@decipad/ui';
 import {
   isNewNotebook,
   parseIconColorFromIdentifier,
 } from 'apps/frontend/src/utils';
 import { useExternalDataSources } from './useExternalDataSources';
-import {
-  ExternalDataSourcesContextValue,
-  PublishedVersionName,
-} from '@decipad/interfaces';
-
-const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
+import type { ExternalDataSourcesContextValue } from '@decipad/interfaces';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
@@ -71,7 +61,6 @@ interface UseNotebookStateAndActionsResult {
   notebook: Notebook | undefined;
   isReadOnly: boolean;
   isPublic: boolean;
-  isPublishing?: boolean;
   icon: Icon | undefined;
   iconColor: IconColor;
   hasLocalChanges: BehaviorSubject<boolean> | undefined;
@@ -88,8 +77,6 @@ interface UseNotebookStateAndActionsResult {
   updateIcon: (icon: Icon) => void;
   updateIconColor: (icon: IconColor) => void;
   setNotebookPublic: (isPublic: boolean) => void;
-  publishNotebook: () => void;
-  unpublishNotebook: () => void;
   inviteEditorByEmail: (
     email: string,
     permission: PermissionTypeStr
@@ -105,8 +92,6 @@ interface UseNotebookStateAndActionsResult {
   onAttached: (handle: string) => Promise<undefined | { url: URL }>;
   onCreateSnapshot: () => void;
 }
-
-const SNAPSHOT_NAME = PublishedVersionName.Published;
 
 export const useNotebookStateAndActions = ({
   notebookId,
@@ -139,7 +124,10 @@ export const useNotebookStateAndActions = ({
   const hasLocalChanges = useMemo(() => docsync?.hasLocalChanges(), [docsync]);
   const isSavedRemotely = useMemo(() => docsync?.isSavedRemotely(), [docsync]);
   const isReadOnly = useMemo(
-    () => (notebook ? notebook.myPermissionType === 'READ' : true),
+    () =>
+      notebook
+        ? !notebook.myPermissionType || notebook.myPermissionType === 'READ'
+        : true,
     [notebook]
   );
   const isPublic = useMemo(
@@ -160,9 +148,6 @@ export const useNotebookStateAndActions = ({
   const [, updatePadPermission] = useUpdatePadPermissionMutation();
   const [, unsharePadWithUser] = useUnsharePadWithUserMutation();
   const [, createSnapshot] = useCreateNotebookSnapshotMutation();
-
-  const [, createOrUpdateSnapshot] =
-    useCreateOrUpdateNotebookSnapshotMutation();
 
   const onCreateSnapshot = useCallback(() => {
     createSnapshot({
@@ -218,7 +203,12 @@ export const useNotebookStateAndActions = ({
   // ------- actions -------
   const removeLocalChanges = useCallback(async () => {
     await docsync?.removeLocalChanges();
-    await event({ type: 'action', action: 'notebook local changes removed' });
+    await event({
+      segmentEvent: {
+        type: 'action',
+        action: 'notebook local changes removed',
+      },
+    });
     window.location.reload();
   }, [docsync, event]);
 
@@ -245,7 +235,9 @@ export const useNotebookStateAndActions = ({
         }).catch((err) => {
           toast(`Error updating icon: ${(err as Error).message}`, 'error');
         });
-        event({ type: 'action', action: 'notebook icon changed' });
+        event({
+          segmentEvent: { type: 'action', action: 'notebook icon changed' },
+        });
       }
     },
     [
@@ -272,7 +264,12 @@ export const useNotebookStateAndActions = ({
         }).catch((err) => {
           toast(`Error updating icon: ${(err as Error).message}`, 'error');
         });
-        event({ type: 'action', action: 'notebook icon color changed' });
+        event({
+          segmentEvent: {
+            type: 'action',
+            action: 'notebook icon color changed',
+          },
+        });
       }
     },
     [event, icon, notebook?.icon, notebookId, remoteUpdateNotebookIcon, toast]
@@ -289,52 +286,6 @@ export const useNotebookStateAndActions = ({
     },
     [notebookId, remoteUpdateNotebookPublishState]
   );
-
-  const [isPublishing, setIsPublishing] = useState(false);
-
-  const publishNotebook = useCallback(() => {
-    setIsPublishing(true);
-    // TODO: this must invalidate the Pad since snapshots are a property of Pad. One way to do
-    // this is if the mutation returns a Pad instead of a PadSnapshot. Another way to do it is to
-    // programmatically invalidate/update cache, either here or in the urql config.
-    createOrUpdateSnapshot({
-      params: { notebookId, snapshotName: SNAPSHOT_NAME },
-    })
-      .then((ret) => {
-        if (ret.error) {
-          console.error(`Error publishing notebook: ${ret.error.message}`);
-          toast('Error publishing notebook', 'error');
-          return;
-        }
-        return setNotebookPublic(true).then(() => {
-          event({
-            type: 'action',
-            action: 'publish notebook',
-            props: { id: notebookId },
-          });
-        });
-      })
-      .catch((err) => {
-        console.error(err);
-        toast('Error publishing notebook', 'error');
-      })
-      .finally(() => {
-        setTimeout(
-          () => setIsPublishing(false),
-          DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS * 2
-        );
-      });
-  }, [createOrUpdateSnapshot, event, notebookId, setNotebookPublic, toast]);
-
-  const unpublishNotebook = useCallback(() => {
-    setNotebookPublic(false).then(() => {
-      event({
-        type: 'action',
-        action: 'unpublish notebook',
-        props: { id: notebookId },
-      });
-    });
-  }, [event, notebookId, setNotebookPublic]);
 
   const inviteEditorByEmail = useCallback(
     (email: string, permission: PermissionTypeStr): Promise<void> => {
@@ -384,7 +335,6 @@ export const useNotebookStateAndActions = ({
     notebook,
     isReadOnly,
     isPublic,
-    isPublishing,
     icon: cacheIcon,
     iconColor: cacheIconColor,
     hasLocalChanges,
@@ -399,8 +349,6 @@ export const useNotebookStateAndActions = ({
     updateIcon,
     updateIconColor,
     createdAt: new Date(notebook?.createdAt),
-    publishNotebook,
-    unpublishNotebook,
     changeEditorAccess,
     inviteEditorByEmail,
     removeEditorById,

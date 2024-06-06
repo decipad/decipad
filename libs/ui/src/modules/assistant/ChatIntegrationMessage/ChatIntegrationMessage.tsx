@@ -1,17 +1,22 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import { useWorker } from '@decipad/editor-hooks';
-import { ELEMENT_INTEGRATION, MyValue } from '@decipad/editor-types';
-import { useWorkspaceSecrets } from '@decipad/graphql-client';
-import { AssistantMessage, ExecutionContext } from '@decipad/react-contexts';
-import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
-import { IntegrationMessageData, addEnvVars } from '@decipad/utils';
+import { Fragment, useCallback, useContext, useState, useEffect } from 'react';
 import { css } from '@emotion/react';
 import { EElementOrText } from '@udecode/plate-common';
 import copyToClipboard from 'copy-to-clipboard';
 import { nanoid } from 'nanoid';
-import { Fragment, useCallback, useContext, useState } from 'react';
-import { Chevron, Code, DeciAI, Duplicate } from '../../../icons';
+import { Computer } from '@decipad/computer-interfaces';
+import { useWorker } from '@decipad/editor-hooks';
+import { ELEMENT_INTEGRATION, MyValue } from '@decipad/editor-types';
+import { useWorkspaceSecrets } from '@decipad/graphql-client';
+import {
+  AssistantMessage,
+  ExecutionContext,
+  useComputer,
+} from '@decipad/react-contexts';
+import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
+import { IntegrationMessageData, addEnvVars } from '@decipad/utils';
+import { CaretDown, CaretUp, Code, DeciAi, Duplicate } from '../../../icons';
 import {
   componentCssVars,
   cssVar,
@@ -24,6 +29,7 @@ import {
   importFromUnknownJson,
 } from '@decipad/import';
 import { useToast } from '@decipad/toast';
+import type { Result } from '@decipad/remote-computer';
 import { Button, CodeEditor, InputField, Tooltip } from '../../../shared';
 import { ChatMarkdownRenderer } from '../ChatMarkdownRenderer/ChatMarkdownRenderer';
 import { ResultPreview } from './ResultPreview';
@@ -162,8 +168,8 @@ const loadingContentStyles = css(p14Regular, {
   color: cssVar('textSubdued'),
 });
 
-const jsonToResult = (json: string) => {
-  return importFromUnknownJson(JSON.parse(json), {
+const jsonToResult = (computer: Computer, json: string) => {
+  return importFromUnknownJson(computer, JSON.parse(json), {
     columnTypeCoercions: columnTypeCoercionsToRec({}),
   });
 };
@@ -277,11 +283,11 @@ const Integration = ({
       type: ELEMENT_INTEGRATION,
       children: [{ text: fnName }],
       typeMappings: [],
+      latestResult: resultJSON.result,
+      timeOfLastRun,
       integrationType: {
         type: 'codeconnection',
         code,
-        latestResult: resultJSON.result,
-        timeOfLastRun,
       },
     };
     insertNodes([newIntegration]);
@@ -296,6 +302,24 @@ const Integration = ({
     toast,
   ]);
 
+  const [deciResult, setDeciResult] = useState<Result.Result | undefined>(
+    undefined
+  );
+
+  const computer = useComputer();
+
+  useEffect(() => {
+    async function getResult() {
+      if (resultJSON.status !== 'success') {
+        return;
+      }
+
+      setDeciResult(await jsonToResult(computer, resultJSON.result));
+    }
+
+    getResult();
+  }, [computer, resultJSON]);
+
   return (
     <div>
       <div css={codeContainerStyles}>
@@ -307,7 +331,7 @@ const Integration = ({
             css={showCodeButtonStyles}
           >
             {showCode ? 'Hide' : 'Show'}
-            <Chevron type={showCode ? 'collapse' : 'expand'} />
+            {showCode ? <CaretUp /> : <CaretDown />}
           </button>
         </div>
         {showCode && (
@@ -375,7 +399,7 @@ const Integration = ({
       )}
       {resultJSON.status === 'success' && functionBody && (
         <ResultPreview
-          result={jsonToResult(resultJSON.result)}
+          result={deciResult}
           name={fnName}
           setName={() => {}}
           setTypeMapping={() => {}}
@@ -421,7 +445,7 @@ export const ChatIntegrationMessage: React.FC<Props> = ({
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
-        <DeciAI />
+        <DeciAi />
       </div>
       <div css={contentStyles}>
         <ChatMarkdownRenderer content={content} />

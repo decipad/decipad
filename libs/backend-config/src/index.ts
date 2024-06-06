@@ -1,6 +1,7 @@
-import { S3ClientConfig } from '@aws-sdk/client-s3';
+import type { S3ClientConfig } from '@aws-sdk/client-s3';
 import { Buffer } from 'buffer';
-import { defaultEnv, SupportedEnvKey } from './default';
+import type { SupportedEnvKey } from './default';
+import { defaultEnv } from './default';
 
 export { defaultEnv };
 
@@ -99,6 +100,8 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.NEXTAUTH_URL);
     case 'VITE_ANALYTICS_WRITE_KEY':
       return valueOrDefault(name, process.env.VITE_ANALYTICS_WRITE_KEY);
+    case 'VITE_GOOGLE_ANALYTICS_ID':
+      return valueOrDefault(name, process.env.VITE_GOOGLE_ANALYTICS_ID);
     case 'SENTRY_DSN':
       return valueOrDefault(name, process.env.SENTRY_DSN);
     case 'INTERCOM_SECRET_ID':
@@ -115,8 +118,6 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.STRIPE_SUBSCRIPTIONS_PRODUCT_ID);
     case 'VITE_STRIPE_CUSTOMER_PORTAL_LINK':
       return valueOrDefault(name, process.env.VITE_STRIPE_CUSTOMER_PORTAL_LINK);
-    case 'NOTION_TOKEN':
-      return valueOrDefault(name, process.env.NOTION_TOKEN);
     case 'NOTION_CLIENT_ID':
       return valueOrDefault(name, process.env.NOTION_CLIENT_ID);
     case 'NOTION_CLIENT_SECRET':
@@ -125,10 +126,19 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.DISCORD_FEEDBACK_CHANNEL_TOKEN);
     case 'DISCORD_FEEDBACK_CHANNEL_ID':
       return valueOrDefault(name, process.env.DISCORD_FEEDBACK_CHANNEL_ID);
+    case 'DECI_MAX_COLLAB_READERS_FREE_PLAN':
+      return valueOrDefault(
+        name,
+        process.env.DECI_MAX_COLLAB_READERS_FREE_PLAN
+      );
     case 'DECI_MAX_CREDITS_FREE':
       return valueOrDefault(name, process.env.DECI_MAX_CREDITS_FREE);
     case 'DECI_MAX_CREDITS_PRO':
       return valueOrDefault(name, process.env.DECI_MAX_CREDITS_PRO);
+    case 'DECI_MAX_QUERIES_FREE':
+      return valueOrDefault(name, process.env.DECI_MAX_QUERIES_FREE);
+    case 'DECI_MAX_QUERIES_PRO':
+      return valueOrDefault(name, process.env.DECI_MAX_QUERIES_PRO);
     case 'DECI_TOKENS_TO_CREDITS':
       return valueOrDefault(name, process.env.DECI_TOKENS_TO_CREDITS);
     case 'WORKSPACE_FREE_PLAN':
@@ -139,8 +149,8 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.WORKSPACE_FREE_PLAN_NAME);
     case 'OPENAI_DECIPAD_GPT_BEARER_KEY':
       return valueOrDefault(name, process.env.OPENAI_DECIPAD_GPT_BEARER_KEY);
-    case 'SENDGRID_API_KEY':
-      return valueOrDefault(name, process.env.SENDGRID_API_KEY);
+    case 'MAILERSEND_API_KEY':
+      return valueOrDefault(name, process.env.MAILERSEND_API_KEY);
   }
 }
 
@@ -257,22 +267,62 @@ export function plans() {
 }
 
 export function limits() {
+  //
+  // Test values are used when creating test workspaces,
+  // All other values should come from stripe.
+  //
+
   const maxCredits = {
     free: Number(env('DECI_MAX_CREDITS_FREE')),
     pro: Number(env('DECI_MAX_CREDITS_PRO')),
+
+    testPlus: 500,
+    testBusiness: 2000,
   };
 
   const maxStorage = {
     free: 10,
     pro: 50,
+
+    testPlus: 50,
+    testBusiness: 200,
+  };
+
+  const maxCollabReaders = {
+    free: Number(env('DECI_MAX_COLLAB_READERS_FREE_PLAN')),
+
+    testPlus: 10,
+    testBusiness: 999,
+  };
+
+  const maxCollabEditors = {
+    free: 1,
+
+    testPlus: 3,
+    testBusiness: 5,
+  };
+
+  // please don't remove those as they are not the same as AI Credits
+  const maxQueries = {
+    free: Number(env('DECI_MAX_QUERIES_FREE')),
+    pro: Number(env('DECI_MAX_QUERIES_PRO')),
+
+    testPlus: 500,
+    testBusiness: 2000,
   };
 
   const TOKENS_TO_CREDITS = Number(env('DECI_TOKENS_TO_CREDITS'));
   return {
+    maxCollabReaders,
     maxCredits,
+    maxQueries,
+    maxCollabEditors,
     openAiTokensLimit: {
       free: maxCredits.free * TOKENS_TO_CREDITS,
       pro: maxCredits.pro * TOKENS_TO_CREDITS,
+
+      testPlus: maxCredits.testPlus * TOKENS_TO_CREDITS,
+      testBusiness: maxCredits.testBusiness * TOKENS_TO_CREDITS,
     },
     tokensToCredits: TOKENS_TO_CREDITS,
     storage: maxStorage,
@@ -287,7 +337,7 @@ export interface EmailConfig {
 export function email(): EmailConfig {
   return {
     senderEmailAddress: env('DECI_FROM_EMAIL_ADDRESS'),
-    apiKey: env('SENDGRID_API_KEY'),
+    apiKey: env('MAILERSEND_API_KEY'),
   };
 }
 
@@ -328,7 +378,6 @@ export function thirdParty() {
       env('DECI_DEFAULT_TOKEN_EXPIRATION_SECONDS')
     ),
     notion: {
-      apiKey: env('NOTION_TOKEN'),
       clientId: env('NOTION_CLIENT_ID'),
       clientSecret: env('NOTION_CLIENT_SECRET'),
     },

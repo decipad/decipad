@@ -1,40 +1,34 @@
 import { getOnly, produce } from '@decipad/utils';
-import { getOperatorByName } from './operators';
-import { FullBuiltinSpec, Functor } from './interfaces';
-import { parseFunctor } from './parseFunctor';
 // eslint-disable-next-line no-restricted-imports
 import {
-  AST,
-  ContextUtils,
   Dimension,
   InferError,
   Type,
   serializeType,
   buildType as t,
-  typeIsPending,
+  isPendingType,
 } from '@decipad/language-types';
-
-type CallBuiltinFunctorParams =
-  | [ContextUtils, string, Type[]]
-  | [ContextUtils, string, Type[], AST.Expression[]];
+import type { AST } from '@decipad/language-interfaces';
+import { getOperatorByName } from './operators';
+import type {
+  FullBuiltinSpec,
+  Functor,
+  BuiltinContextUtils,
+  CallBuiltinFunctor,
+} from './types';
+import { parseFunctor } from './parseFunctor';
 
 const internalCallBuiltinFunctor = async (
-  context: ContextUtils,
+  context: BuiltinContextUtils,
   opName: string,
   givenArguments: Type[],
-  givenValues: AST.Expression[]
+  givenValues: AST.Expression[],
+  op: FullBuiltinSpec | undefined = getOperatorByName(opName) ?? undefined
 ): Promise<Promise<Type> | Type> => {
-  // console.log(
-  //   `builtin functor ${opName}`,
-  //   givenArguments.map((t) => t.unit),
-  //   givenArguments.map((t) => t.cellType?.unit)
-  // );
   const error = givenArguments.find(typeHasError);
   if (error) {
     return error;
   }
-
-  const op = getOperatorByName(opName);
 
   if (op == null) {
     return t.impossible(InferError.missingFormula(opName));
@@ -50,9 +44,13 @@ const internalCallBuiltinFunctor = async (
   }
 
   // any pending argument yields a pending type (contagious)
-  const pending = givenArguments.find(typeIsPending);
+  const pending = givenArguments.find(isPendingType);
   if (pending) {
     return pending;
+  }
+
+  if (op.functorNoAutomap != null) {
+    return op.functorNoAutomap(givenArguments, givenValues, context);
   }
 
   if (op.isReducer) {
@@ -64,10 +62,6 @@ const internalCallBuiltinFunctor = async (
     return Dimension.automapTypesForReducer(onlyArg, async (types: Type[]) =>
       lowerDimFunctor(types, givenValues, context)
     );
-  }
-
-  if (op.functorNoAutomap != null) {
-    return op.functorNoAutomap(givenArguments, givenValues, context);
   }
 
   const resultTypes = await Dimension.automapTypes(
@@ -82,11 +76,6 @@ const internalCallBuiltinFunctor = async (
     op.argCardinalities
   );
 
-  // console.log(
-  //   `builtin functor ${opName} result units:`,
-  //   resultTypes.unit,
-  //   resultTypes.cellType?.unit
-  // );
   return resultTypes;
 };
 
@@ -94,7 +83,8 @@ const formatTypes = (types: Type[]): string =>
   types.map((t) => serializeType(t).kind).join(', ');
 
 const enrichErrorType = (
-  [, opName, argumentTypes]: CallBuiltinFunctorParams,
+  opName: string,
+  argumentTypes: Type[],
   type: Type
 ): Type => {
   if (!type.errorCause) {
@@ -118,14 +108,22 @@ const enrichErrorType = (
   return type;
 };
 
-export const callBuiltinFunctor = async (
-  ...params: CallBuiltinFunctorParams
+export const callBuiltinFunctor: CallBuiltinFunctor = async (
+  ctx,
+  funcName,
+  argTypes,
+  params,
+  op
 ): Promise<Type> => {
   const returnType = await internalCallBuiltinFunctor(
-    ...(params as [ContextUtils, string, Type[], AST.Expression[]])
+    ctx,
+    funcName,
+    argTypes,
+    params,
+    op
   );
   if (typeHasError(returnType)) {
-    return enrichErrorType(params, returnType);
+    return enrichErrorType(funcName, argTypes, returnType);
   }
   return returnType;
 };

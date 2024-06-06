@@ -1,14 +1,7 @@
 import type { SerializedTypeKind } from '@decipad/remote-computer';
-import { RemoteComputer } from '@decipad/remote-computer';
-import {
+import type {
   DisplayElement,
   DropdownElement,
-  ELEMENT_CAPTION,
-  ELEMENT_DISPLAY,
-  ELEMENT_DROPDOWN,
-  ELEMENT_EXPRESSION,
-  ELEMENT_SLIDER,
-  ELEMENT_VARIABLE_DEF,
   ElementVariants,
   MyEditor,
   VariableDefinitionElement,
@@ -16,18 +9,25 @@ import {
   VariableSliderElement,
 } from '@decipad/editor-types';
 import {
-  insertNodes,
-  requirePathBelowBlock,
-  setSelection,
-} from '@decipad/editor-utils';
+  ELEMENT_CAPTION,
+  ELEMENT_DISPLAY,
+  ELEMENT_DROPDOWN,
+  ELEMENT_EXPRESSION,
+  ELEMENT_SLIDER,
+  ELEMENT_VARIABLE_DEF,
+} from '@decipad/editor-types';
+import type { GetAvailableIdentifier } from '@decipad/editor-utils';
 import {
   generateDropdownName,
   generateInputName,
   generateSliderName,
-} from '@decipad/utils';
+  insertNodes,
+  requirePathBelowBlock,
+  setSelection,
+} from '@decipad/editor-utils';
 import { getEndPoint, getStartPoint } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
-import { Path } from 'slate';
+import type { Path } from 'slate';
 
 const DEFAULT_INPUT_VALUE = '100$';
 const getInitialInputElement = ({
@@ -76,14 +76,14 @@ const getVariantAndHolder = (
   return ['expression', DEFAULT_INPUT_VALUE];
 };
 
-export const insertInputBelow = (
+export const insertInputBelow = async (
   editor: MyEditor,
   path: Path,
   kind: SerializedTypeKind,
-  getAvailableIdentifier: RemoteComputer['getAvailableIdentifier']
-): void => {
+  getAvailableIdentifier: GetAvailableIdentifier
+): Promise<void> => {
   const [variant, placeholder] = getVariantAndHolder(kind);
-  const name = getAvailableIdentifier(generateInputName());
+  const name = await getAvailableIdentifier(generateInputName());
 
   const input = getInitialInputElement({
     kind,
@@ -133,13 +133,13 @@ const getSliderInputElement = () => {
   };
 };
 
-export const insertSliderInputBelow = (
+export const insertSliderInputBelow = async (
   editor: MyEditor,
   path: Path,
-  getAvailableIdentifier: RemoteComputer['getAvailableIdentifier']
-): void => {
+  getAvailableIdentifier: GetAvailableIdentifier
+): Promise<void> => {
   const input = getSliderInputElement();
-  input.children[0].children[0].text = getAvailableIdentifier(
+  input.children[0].children[0].text = await getAvailableIdentifier(
     generateSliderName()
   );
   insertNodes<VariableSliderElement>(
@@ -191,13 +191,13 @@ const getDropdownElement = () =>
     ],
   } as VariableDropdownElement);
 
-export const insertDropdownBelow = (
+export const insertDropdownBelow = async (
   editor: MyEditor,
   path: Path,
-  getAvailableIdentifier: RemoteComputer['getAvailableIdentifier']
-): void => {
+  getAvailableIdentifier: GetAvailableIdentifier
+): Promise<void> => {
   const dropdown = getDropdownElement();
-  dropdown.children[0].children[0].text = getAvailableIdentifier(
+  dropdown.children[0].children[0].text = await getAvailableIdentifier(
     generateDropdownName(),
     1
   );

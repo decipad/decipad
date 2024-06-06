@@ -1,40 +1,51 @@
 /* eslint-disable no-param-reassign */
 import { create } from 'zustand';
+import { Subject } from 'rxjs';
+import omit from 'lodash.omit';
+import pick from 'lodash.pick';
 import type { Result } from '@decipad/remote-computer';
 import { codePlaceholder } from '@decipad/frontend-config';
-import {
+import type {
   ImportElementSource,
   SimpleTableCellType,
 } from '@decipad/editor-types';
-import { generateVarName } from '@decipad/utils';
+import { type Prettify, generatedNames } from '@decipad/utils';
 import { importFromJSONAndCoercions, importFromNotion } from '@decipad/import';
-import { Subject } from 'rxjs';
+import type { Computer } from '@decipad/computer-interfaces';
 
 const IntegrationSteps = ['pick-integration', 'connect', 'map'] as const;
 export type Stage = typeof IntegrationSteps[number];
+
+export function getConnectionDisplayLabel(
+  integrationType: ImportElementSource | undefined
+): string {
+  switch (integrationType) {
+    case 'notion':
+      return 'Connection';
+    default:
+      return 'Code';
+  }
+}
 
 export interface IntegrationStore {
   open: boolean;
   changeOpen: (v: boolean) => void;
 
-  connectionType?: ImportElementSource;
-  setConnectionType: (v: ImportElementSource | undefined) => void;
-
   stage: Stage;
-  setStage: (v: Stage) => void;
 
+  connectionType: ImportElementSource | undefined;
   varName: string | undefined;
-  setVarName: (v: string) => void;
-
-  rawResult?: string;
-  setRawResult: (rawResult: string | undefined) => void;
-
-  resultPreview?: Result.Result;
-  setResultPreview: (v: Result.Result | undefined) => void;
-
+  rawResult: string | undefined;
+  resultPreview: Result.Result | undefined;
   resultTypeMapping: Array<SimpleTableCellType | undefined>;
+  timeOfLastRun: string | null;
+
   // Index is the index of the column (or if not a column, then defaults to 0)
-  setResultTypeMapping: (index: number, type: SimpleTableCellType) => void;
+  setResultTypeMapping: (
+    computer: Computer,
+    index: number,
+    type: SimpleTableCellType
+  ) => void;
   setAllTypeMapping: (v: Array<SimpleTableCellType | undefined>) => void;
 
   /** Method to move to the next stage (This changes depending on the type of integration) */
@@ -48,7 +59,29 @@ export interface IntegrationStore {
   // Used when the user has confirmed they want to create integration
   createIntegration: boolean;
   existingIntegration: string | undefined;
-  setExistingIntegration: (v: string | undefined) => void;
+
+  // Send warnings to components about various things that can go wrong
+  // 'types' = User tried to select a type that is not compatible.
+  warning: 'types' | undefined;
+
+  Stringify: () => string;
+
+  Set: (
+    state: Partial<
+      Pick<
+        IntegrationStore,
+        | 'connectionType'
+        | 'stage'
+        | 'varName'
+        | 'rawResult'
+        | 'resultPreview'
+        | 'resultTypeMapping'
+        | 'warning'
+        | 'createIntegration'
+        | 'existingIntegration'
+      >
+    >
+  ) => void;
 }
 
 export type EasyExternalDataProps = {
@@ -65,6 +98,15 @@ export type EasyExternalDataProps = {
  * @stage -> Which part of the modal should you click? And what should the 'connect' button do.
  */
 export const useConnectionStore = create<IntegrationStore>((set, get) => ({
+  Set(state) {
+    set(() => state);
+  },
+
+  Stringify() {
+    const selectedState = pick(get(), 'connectionType', 'open');
+    return Buffer.from(JSON.stringify(selectedState)).toString('base64');
+  },
+
   open: false,
   changeOpen(v) {
     set(() => ({ open: v }));
@@ -73,37 +115,34 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     }
   },
 
+  timeOfLastRun: null,
   connectionType: undefined,
-  setConnectionType: (v) => set(() => ({ connectionType: v })),
-
   stage: 'pick-integration',
-  setStage: (v) => set(() => ({ stage: v })),
-
-  varName: generateVarName(true),
-  setVarName: (v) => set(() => ({ varName: v })),
-
+  varName: generatedNames(),
   rawResult: undefined,
-  setRawResult: (rawResult) => set(() => ({ rawResult })),
-
   resultPreview: undefined,
-  setResultPreview: (v) => set(() => ({ resultPreview: v })),
-
   resultTypeMapping: [],
-  setResultTypeMapping(index, type) {
+
+  setResultTypeMapping(computer, index, type) {
     const { resultTypeMapping, rawResult, connectionType } = get();
 
     const clonedTypeMappings = [...resultTypeMapping];
     clonedTypeMappings[index] = type;
 
-    set({ resultTypeMapping: clonedTypeMappings });
-
     if (rawResult && connectionType) {
       const processedResult = getProcessedResult(rawResult, connectionType);
-      const res = importFromJSONAndCoercions(
+      importFromJSONAndCoercions(
+        computer,
         processedResult,
         clonedTypeMappings
-      );
-      set({ resultPreview: res });
+      ).then((res) => {
+        if (res == null) {
+          // This means our new type mappings cannot be used for the table.
+          set({ warning: 'types' });
+        } else {
+          set({ resultTypeMapping: clonedTypeMappings, resultPreview: res });
+        }
+      });
     }
   },
   setAllTypeMapping(types) {
@@ -111,7 +150,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   },
 
   next() {
-    const { stage, setStage } = get();
+    const { stage } = get();
 
     const index = IntegrationSteps.indexOf(stage);
     if (index === -1) {
@@ -122,14 +161,14 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
 
     if (index === IntegrationSteps.length - 1) {
       // User clicked continue on last page, create integration.
-      set(() => ({ createIntegration: true }));
+      set({ createIntegration: true });
     } else {
-      setStage(IntegrationSteps[index + 1]);
+      set({ stage: IntegrationSteps[index + 1] });
     }
   },
 
   back() {
-    const { stage, setStage, abort } = get();
+    const { stage, abort } = get();
 
     const index = IntegrationSteps.indexOf(stage);
     if (index === -1) {
@@ -141,21 +180,21 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     if (index === 0) {
       abort(false);
     } else {
-      setStage(IntegrationSteps[index - 1]);
+      set({ stage: IntegrationSteps[index - 1] });
     }
   },
 
   abort: (keepOpen = false) => {
-    set(() => ({
+    set({
       stage: 'pick-integration',
       open: keepOpen,
       connectionType: undefined,
       createIntegration: false,
-      varName: generateVarName(true),
+      varName: generatedNames(),
       resultPreview: undefined,
       existingIntegration: undefined,
       resultTypeMapping: [],
-    }));
+    });
 
     // Reset dependent stores.
     useCodeConnectionStore.getState().reset();
@@ -165,21 +204,15 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
 
   createIntegration: false,
   existingIntegration: undefined,
-  setExistingIntegration: (v) => set(() => ({ existingIntegration: v })),
-}));
 
-interface ConnectionStore {
-  /* Latest result from the connection, so we can fallback on it. */
-  latestResult: string;
-  timeOfLastRun: string | null;
-}
+  warning: undefined,
+}));
 
 // ------ CODE ------
 
-interface CodeConnectionStore extends ConnectionStore {
+interface CodeConnectionStore {
   code: string;
   setCode: (newCode: string) => void;
-  setLatestResult: (newResult: string) => void;
 
   reset: () => void;
   onReset: Subject<undefined>;
@@ -192,20 +225,10 @@ export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
   code: codePlaceholder(),
   setCode: (v) => set(() => ({ code: v })),
 
-  latestResult: '',
-  setLatestResult: (v) =>
-    set(() => {
-      return { latestResult: v, timeOfLastRun: new Date().toISOString() };
-    }),
-
-  timeOfLastRun: null,
-
   onReset: new Subject<undefined>(),
   reset: () =>
     set(() => ({
       code: codePlaceholder(),
-      latestResult: '',
-      timeOfLastRun: null,
     })),
 
   showAi: false,
@@ -215,7 +238,7 @@ export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
 
 // ------ SQL ------
 
-interface SQLConnectionStore extends ConnectionStore {
+interface SQLConnectionStore {
   ExternalDataId: string | undefined;
   ExternalDataName: string | undefined;
   Query: string;
@@ -225,10 +248,6 @@ interface SQLConnectionStore extends ConnectionStore {
 }
 
 export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
-  /* Generic Connection Fields */
-  latestResult: '',
-  timeOfLastRun: null,
-
   /* SQL Specific Fields */
   ExternalDataId: undefined,
   ExternalDataName: undefined,
@@ -237,8 +256,6 @@ export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
   reset() {
     set(() => ({
       Query: '',
-      latestResult: '',
-      timeOfLastRun: null,
       ExternalDataId: undefined,
       ExternalDataName: undefined,
     }));
@@ -251,7 +268,7 @@ export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
 
 // ------ NOTION ------
 
-interface NotionConnectionStore extends ConnectionStore {
+interface NotionConnectionStore {
   NotionDatabaseUrl: string | undefined;
   AvailableDatabases: Array<{ id: string; name: string }>;
 
@@ -263,43 +280,75 @@ interface NotionConnectionStore extends ConnectionStore {
 
   lastFetchedDatabasesFor: string | undefined;
 
-  mode: 'public' | 'private' | undefined;
-
   Reset: () => void;
   Set: (NewState: Partial<NotionConnectionStore>) => void;
 }
 
 export const useNotionConnectionStore = create<NotionConnectionStore>(
   (set) => ({
-    /* Generic Connection Fields */
-    latestResult: '',
-    timeOfLastRun: null,
-
     ExternalDataId: undefined,
     ExternalDataName: undefined,
 
     DatabaseId: undefined,
     DatabaseName: undefined,
 
-    mode: undefined,
     lastFetchedDatabasesFor: undefined,
 
-    /* Notion Specific Fields */
     NotionDatabaseUrl: undefined,
     Reset() {
       set(() => ({
         NotionDatabaseUrl: undefined,
-        latestResult: '',
-        timeOfLastRun: null,
         ExternalDataId: undefined,
         ExternalDataName: undefined,
         DatabaseId: undefined,
         DatabaseName: undefined,
-        mode: undefined,
       }));
     },
 
     AvailableDatabases: [],
+
+    Set(NewState) {
+      set(() => NewState);
+    },
+  })
+);
+
+interface GSheetConnectionStore {
+  ExternalDataId: string | undefined;
+  ExternalDataName: string | undefined;
+
+  SpreadsheetURL: string | undefined;
+  OriginalUrl: string | undefined;
+
+  SelectedSheetName: string | undefined;
+  SpreeadsheetSubsheets: Array<{ id: number; name: string }>;
+  SelectedSubsheet: { id: number; name: string } | undefined;
+
+  Stringify: () => string;
+
+  Set: (
+    NewState: Prettify<Omit<Partial<GSheetConnectionStore>, 'Set'>>
+  ) => void;
+}
+
+export const useGSheetConnectionStore = create<GSheetConnectionStore>(
+  (set, get) => ({
+    ExternalDataId: undefined,
+    ExternalDataName: undefined,
+    ExternalDataLinkId: undefined,
+    ExternalDataLink: undefined,
+
+    SelectedSheetName: undefined,
+    OriginalUrl: undefined,
+    SpreadsheetURL: undefined,
+
+    SpreeadsheetSubsheets: [],
+    SelectedSubsheet: undefined,
+
+    Stringify() {
+      const state = omit(get(), 'Set', 'Stringify');
+      return Buffer.from(JSON.stringify(state)).toString('base64');
+    },
 
     Set(NewState) {
       set(() => NewState);
@@ -317,7 +366,8 @@ function getProcessedResult(
 ): string {
   switch (type) {
     case 'notion':
-      return JSON.stringify(importFromNotion(JSON.parse(rawResult)));
+      const [res] = importFromNotion(JSON.parse(rawResult));
+      return JSON.stringify(res);
     default:
       return rawResult;
   }

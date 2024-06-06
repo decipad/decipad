@@ -1,10 +1,12 @@
 import stringify from 'json-stringify-safe';
+import type { AST, Value as ValueTypes } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { AST, Value } from '@decipad/language-types';
-import { getIdentifierString } from '../utils';
+import { Value } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { getIdentifierString } from '@decipad/language-utils';
 import { evaluateStatement } from './evaluate';
-import { Realm } from './Realm';
 import { getDefined } from '@decipad/utils';
+import type { TRealm } from '../scopedRealm';
 
 // (object identity equality) of the returned statements.
 const desiredTargetsToStatements = (
@@ -48,9 +50,9 @@ export async function evaluateTargets(
   desiredTargets: Array<
     string | number | [blockIdx: number, statementIdx: number]
   >,
-  realm: Realm
-): Promise<Value.Value[]> {
-  const targetSet: Map<unknown, Value.Value> = new Map(
+  realm: TRealm
+): Promise<ValueTypes.Value[]> {
+  const targetSet: Map<unknown, ValueTypes.Value> = new Map(
     desiredTargetsToStatements(program, desiredTargets).map((target) => [
       target,
       Value.UnknownValue,
@@ -60,7 +62,7 @@ export async function evaluateTargets(
   for (const block of program) {
     for (const statement of block.args) {
       // eslint-disable-next-line no-await-in-loop
-      const value: Value.Value = await evaluateStatement(realm, statement);
+      const value: ValueTypes.Value = await evaluateStatement(realm, statement);
 
       if (targetSet.has(statement)) {
         targetSet.set(statement, value);

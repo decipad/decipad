@@ -9,11 +9,12 @@ import {
   Chat,
   Discord,
   Docs,
-  LightBulb,
+  Bulb,
   QuestionMark,
 } from '../../../icons';
 import { MenuList } from '../../molecules';
 import {
+  cssVar,
   offBlack,
   p12Regular,
   p14Medium,
@@ -23,15 +24,15 @@ import {
 import { noop } from '@decipad/utils';
 
 const buttonStyles = css({
-  width: '20px',
+  width: '22px',
   height: '22px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
 
   '> svg': {
-    width: '12px',
-    height: '12px',
+    width: '18px',
+    height: '18px',
   },
 });
 
@@ -43,6 +44,7 @@ const menuItemWrapperStyles = css({
   minWidth: '170px',
   padding: '0px',
   alignItems: 'center',
+  color: cssVar('textDefault'),
 });
 
 const menuItemSmallTextStyles = css(p12Regular);
@@ -80,6 +82,7 @@ const statusIcon = (
 
 const linkStyles = css({
   textDecoration: 'none',
+  color: cssVar('textDefault'),
 });
 
 interface CustomMenuItemProps
@@ -124,7 +127,12 @@ const CustomMenuItem = ({
         <span
           css={[
             p14Medium,
-            { display: 'flex', alignItems: 'center', gap: '8px' },
+
+            {
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+            },
           ]}
         >
           {title}
@@ -136,6 +144,7 @@ const CustomMenuItem = ({
                 alignItems: 'center',
                 float: 'right',
                 backgroundColor: transparency(offBlack, weakOpacity).rgba,
+
                 borderRadius: '4px',
                 height: '20px',
                 width: '20px',
@@ -213,8 +222,10 @@ export const HelpMenu = ({
       onChangeOpen={() => {
         if (!open) {
           clientEvent({
-            type: 'action',
-            action: 'help button clicked',
+            segmentEvent: {
+              type: 'action',
+              action: 'help button clicked',
+            },
           });
         }
         setOpen(!open);
@@ -249,8 +260,10 @@ export const HelpMenu = ({
         icon={statusIcon}
         onClick={() => {
           clientEvent({
-            type: 'action',
-            action: 'contact live support',
+            segmentEvent: {
+              type: 'action',
+              action: 'contact live support',
+            },
           });
         }}
         dataTestid="contact-live-support"
@@ -260,11 +273,13 @@ export const HelpMenu = ({
         to={releaseUrl}
         external
         title="What's New"
-        icon={<LightBulb background />}
+        icon={<Bulb />}
         onClick={() =>
           clientEvent({
-            type: 'action',
-            action: 'visit releases',
+            segmentEvent: {
+              type: 'action',
+              action: 'visit releases',
+            },
           })
         }
         dataTestid="releases-link"
@@ -276,10 +291,12 @@ export const HelpMenu = ({
         icon={<Docs />}
         onClick={() =>
           clientEvent({
-            type: 'action',
-            action: 'visit docs',
-            props: {
-              source: 'Help Button',
+            segmentEvent: {
+              type: 'action',
+              action: 'Documentation Button Clicked',
+              props: {
+                analytics_source: 'frontend',
+              },
             },
           })
         }
@@ -291,8 +308,13 @@ export const HelpMenu = ({
         icon={<Chat />}
         onClick={() => {
           clientEvent({
-            type: 'action',
-            action: 'send feedback',
+            segmentEvent: {
+              type: 'action',
+              action: 'Feedback Button Clicked',
+              props: {
+                analytics_source: 'frontend',
+              },
+            },
           });
         }}
         dataTestid="send-feedback"
@@ -304,8 +326,10 @@ export const HelpMenu = ({
         icon={<Discord />}
         onClick={() =>
           clientEvent({
-            type: 'action',
-            action: 'join discord',
+            segmentEvent: {
+              type: 'action',
+              action: 'join discord',
+            },
           })
         }
         dataTestid="discord-link"

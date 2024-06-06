@@ -1,4 +1,4 @@
-import {
+import type {
   EDescendant,
   EElement,
   EElementEntry,
@@ -15,14 +15,24 @@ import {
   TEditor,
   TNode,
 } from '@udecode/plate-common';
-import type { RefObject } from 'react';
+import type { RefObject, KeyboardEvent } from 'react';
 import type { UndoManager } from 'yjs';
 import type { Subject } from 'rxjs';
-import { BaseEditor, Path } from 'slate';
-import type { EventInterceptor } from './event-interception';
+import type { BaseEditor, Path } from 'slate';
 import type { MyValue } from './value';
 import type { NotebookValue, UserIconKey } from '.';
-import { ReactEditor } from 'slate-react';
+
+export type EventInterceptor = (
+  editor: MyEditor,
+  target: MyElementEntry,
+  ev: InterceptableEvent
+) => boolean;
+
+export type InterceptableEvent =
+  | { type: 'delete-text-start'; event: KeyboardEvent }
+  | { type: 'delete-text-end'; event: KeyboardEvent }
+  | { type: 'delete-block'; event: KeyboardEvent }
+  | { type: 'on-enter'; event: KeyboardEvent };
 
 /**
  * Node
@@ -75,7 +85,7 @@ export type MinimalRootEditor = Pick<
 };
 
 interface WithTitleEditor {
-  getTitleEditor: () => BaseEditor & ReactEditor;
+  getTitleEditor: () => BaseEditor;
 }
 interface WithTabs {
   insertTab: (tabId?: string, skipParagraph?: boolean) => string;
@@ -87,6 +97,9 @@ interface WithTabs {
   getTabEditor: (tabId?: string) => MyEditor;
   getTabEditorIndex: (tabId?: string) => number;
   getTabEditorAt: (tabIndex: number) => MyEditor;
+
+  isMoving: boolean;
+  whileMoving: (callback: () => void) => void;
 }
 
 export interface ObservableRootEditorNewTabEvent {
@@ -94,6 +107,7 @@ export interface ObservableRootEditorNewTabEvent {
 }
 export interface ObservableRootEditorAnyChangeEvent {
   type: 'any-change';
+  op?: TOperation;
 }
 export interface ObservableRootEditorRemoveTabEvent {
   type: 'remove-tab';

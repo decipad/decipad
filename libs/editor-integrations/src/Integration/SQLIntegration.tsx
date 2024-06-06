@@ -1,4 +1,4 @@
-import { FC, useEffect } from 'react';
+import { useEffect } from 'react';
 import { pushResultToComputer } from '@decipad/live-connect';
 import {
   useComputer,
@@ -7,74 +7,89 @@ import {
 } from '@decipad/react-contexts';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { fetchQuery } from '../utils';
-import { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
 import { useIntegrationOptions } from '../hooks';
+import { getNodeString } from '@udecode/plate-common';
+import { type IntegrationTypes } from '@decipad/editor-types';
+import type { FC } from 'react';
 
-export const SQLIntegration: FC<ConcreteIntegrationBlock<'mysql'>> = ({
+export const SQLIntegration: FC<
+  IntegrationTypes.IntegrationBlock<'mysql'> & {
+    element: IntegrationTypes.IntegrationBlock;
+  }
+> = ({
   typeMappings,
-  blockOptions,
+  integrationType,
+  latestResult,
   id,
-  varName,
-}): null => {
+  children,
+  element,
+}) => {
   const computer = useComputer();
-
-  const store = useConnectionStore();
-  const sqlStore = useSQLConnectionStore();
+  const varName = getNodeString(children[0]);
 
   useEffect(() => {
-    const result = importFromJSONAndCoercions(
-      blockOptions.latestResult,
-      typeMappings
-    );
-    if (result) {
-      pushResultToComputer(computer, id, varName, result);
-    }
-  }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
-
-  useIntegrationOptions({
-    onRefresh() {
-      fetchQuery(blockOptions.externalDataUrl, blockOptions.query).then(
-        (res) => {
-          if (res?.type === 'success') {
-            const result = importFromJSONAndCoercions(
-              JSON.stringify(res.data),
-              typeMappings
-            );
-            if (result) {
-              pushResultToComputer(computer, id, varName, result);
-            }
-          }
-          // TODO: Handle error case
-        }
-      );
-    },
-    onShowSource() {
-      store.abort();
-      store.setConnectionType('mysql');
-      store.setStage('connect');
-      store.setExistingIntegration(id);
-
-      const res = importFromJSONAndCoercions(
-        blockOptions.latestResult,
+    async function getResult() {
+      const result = await importFromJSONAndCoercions(
+        computer,
+        latestResult,
         typeMappings
       );
-      if (res) {
-        store.setResultPreview(res);
+
+      if (!result) return;
+
+      pushResultToComputer(computer, id, varName, result);
+    }
+
+    getResult();
+  }, [computer, id, varName, typeMappings, latestResult]);
+
+  useIntegrationOptions(element, {
+    async onRefresh() {
+      const res = await fetchQuery(
+        integrationType.externalDataUrl,
+        integrationType.query
+      );
+      if (res?.type !== 'success') {
+        return;
       }
 
-      store.setAllTypeMapping(typeMappings);
-      store.setVarName(varName);
-      store.changeOpen(true);
+      const result = await importFromJSONAndCoercions(
+        computer,
+        JSON.stringify(res.data),
+        typeMappings
+      );
+      if (!result) return;
+      pushResultToComputer(computer, id, varName, result);
 
-      sqlStore.Set({
-        Query: blockOptions.query,
-        latestResult: blockOptions.latestResult,
-        ExternalDataName: blockOptions.externalDataName,
-        ExternalDataId: blockOptions.externalDataUrl,
-      });
+      return JSON.stringify(res.data);
     },
-    onDelete() {
-      pushResultToComputer(computer, id, varName, undefined);
+    onShowSource() {
+      const store = useConnectionStore.getState();
+      const sqlStore = useSQLConnectionStore.getState();
+
+      store.abort();
+
+      importFromJSONAndCoercions(computer, latestResult, typeMappings).then(
+        (res) => {
+          store.Set({
+            connectionType: 'mysql',
+            stage: 'connect',
+            existingIntegration: id,
+            rawResult: latestResult,
+            resultPreview: res,
+            varName,
+          });
+
+          store.setAllTypeMapping(typeMappings);
+          store.changeOpen(true);
+
+          sqlStore.Set({
+            Query: integrationType.query,
+            ExternalDataName: integrationType.externalDataName,
+            ExternalDataId: integrationType.externalDataUrl,
+          });
+        }
+      );
     },
   });
 

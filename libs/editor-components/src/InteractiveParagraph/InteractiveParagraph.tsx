@@ -1,14 +1,10 @@
 import { useContext } from 'react';
 /* eslint-disable react-hooks/rules-of-hooks */
 import { ClientEventsContext } from '@decipad/client-events';
-import { RemoteComputer } from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
 import { Paragraph } from '@decipad/editor-components';
-import {
-  ELEMENT_PARAGRAPH,
-  PlateComponent,
-  SlashCommand,
-  useMyEditorRef,
-} from '@decipad/editor-types';
+import type { PlateComponent, SlashCommand } from '@decipad/editor-types';
+import { ELEMENT_PARAGRAPH, useMyEditorRef } from '@decipad/editor-types';
 import { ImportFromLinkMenu, SlashCommandsMenu } from '@decipad/ui';
 
 import { assertElementType } from '@decipad/editor-utils';
@@ -18,7 +14,7 @@ import { useInteractiveMenu } from './useInteractiveMenu';
 import { useSlashMenu } from './useSlashMenu';
 
 export const InteractiveParagraph =
-  (computer: RemoteComputer): PlateComponent =>
+  (computer: Computer): PlateComponent =>
   ({ children, ...props }) => {
     const paragraphElement = props.element;
     assertElementType(paragraphElement, ELEMENT_PARAGRAPH);
@@ -63,9 +59,11 @@ export const InteractiveParagraph =
                       computer.getAvailableIdentifier.bind(computer),
                   });
                 clientEvent({
-                  type: 'action',
-                  action: 'slash command',
-                  props: { command },
+                  segmentEvent: {
+                    type: 'action',
+                    action: 'slash command',
+                    props: { command },
+                  },
                 });
               }}
               search={search}

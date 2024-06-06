@@ -129,7 +129,7 @@ yarn serve:all
 ```
 
 > By default a browser window should open with the auto-login URL.
-> If you want to change the browser, define the `DECI_BROWSER` environment variable (in a `.env` file, for instance).
+> If you want to change the browser, define the `BROWSER` environment variable (in a `.env` file, for instance).
 
 ### Testing the project
 
@@ -295,6 +295,13 @@ Some important back-end debug modules are:
 - `@decipad/graphqlserver`
 - `@decipad/tables`
 - `@decipad/backend-auth`
+
+## Adding and bulding icons in the UI
+
+The icons are stored in `libs/ui/src/icons/assets`. You can add new icons by adding an SVG file to this directory.
+In order for icon to correctly inherit the color of the parent component, you need to keep the asset colored "#000".
+
+Once added, to build the icons into React components, run `nx run ui:build-icons`.
 
 ## Software Stack
 

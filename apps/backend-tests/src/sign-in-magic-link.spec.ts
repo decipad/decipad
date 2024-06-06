@@ -1,4 +1,5 @@
 /* eslint-env jest */
+
 import waitForExpect from 'wait-for-expect';
 import arc from '@architect/functions';
 import {
@@ -7,7 +8,7 @@ import {
 } from 'simple-cookie';
 import { encode as qsEncode } from 'querystring';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
-import { VerificationRequestRecord } from '@decipad/backendtypes';
+import type { VerificationRequestRecord } from '@decipad/backendtypes';
 
 waitForExpect.defaults.interval = 250;
 

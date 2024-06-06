@@ -1,9 +1,11 @@
 import { CodeLine } from '@decipad/editor-components';
-import { CodeLineElement, ELEMENT_CODE_LINE } from '@decipad/editor-types';
-import { AnnotationsContext } from '@decipad/react-contexts';
+import type { CodeLineElement } from '@decipad/editor-types';
+import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
+import { AnnotationsProvider } from '@decipad/react-contexts';
 import { render, screen } from '@testing-library/react';
 import { Plate, PlateContent } from '@udecode/plate-common';
-import React, { createRef, PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
+import React, { createRef } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BrowserRouter } from 'react-router-dom';
@@ -21,33 +23,35 @@ describe('Placeholders', () => {
 
   it('should hide if there are content', () => {
     render(
-      <AnnotationsContext.Provider
-        value={{
-          annotations: [],
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          setExpandedBlockId: () => {},
-        }}
-      >
-        <TestProvider>
-          <CodeLine element={dumbElement} attributes={attributes}>
-            Some text inside
-          </CodeLine>
-        </TestProvider>
-      </AnnotationsContext.Provider>
+      <TestProvider>
+        <CodeLine element={dumbElement} attributes={attributes}>
+          Some text inside
+        </CodeLine>
+      </TestProvider>
     );
     expect(screen.queryByText('Distance = 42 km')).toBeNull();
   });
 });
 
 const TestProvider: React.FC<PropsWithChildren<{}>> = ({ children }) => (
-  <DndProvider backend={HTML5Backend}>
-    <BrowserRouter>
-      <Plate>
-        <PlateContent />
-        {children}
-      </Plate>
-    </BrowserRouter>
-  </DndProvider>
+  <AnnotationsProvider
+    value={{
+      annotations: [],
+      setAnnotations: () => {},
+      articleRef: { current: null },
+      scenarioId: null,
+      expandedBlockId: null,
+      handleExpandedBlockId: () => {},
+      permission: 'WRITE',
+    }}
+  >
+    <DndProvider backend={HTML5Backend}>
+      <BrowserRouter>
+        <Plate>
+          <PlateContent />
+          {children}
+        </Plate>
+      </BrowserRouter>
+    </DndProvider>
+  </AnnotationsProvider>
 );

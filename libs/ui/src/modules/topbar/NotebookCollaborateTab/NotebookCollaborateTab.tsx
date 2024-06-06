@@ -1,16 +1,15 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
-import { FC, useCallback, useState } from 'react';
-import { Button, InputField } from '../../../shared';
-import { Check, Loading } from '../../../icons';
+import { FC, useCallback, useEffect, useState } from 'react';
+import { Button, InputField, Loading } from '../../../shared';
+import { Check } from '../../../icons';
 import { CollabAccessDropdown } from '../CollabAccessDropdown/CollabAccessDropdown';
 import { CollabMembersRights } from '../CollabMembersRights/CollabMembersRights';
 import { cssVar, p14Medium, p14Regular } from '../../../primitives';
 import { PermissionType } from '../../../types';
 import { NotebookAccessActionsReturn } from '@decipad/interfaces';
 import { UserAccessMetaFragment } from '@decipad/graphql-client';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { workspaces } from '@decipad/routing';
 import { useNavigate } from 'react-router-dom';
 
@@ -80,6 +79,8 @@ interface NotebookCollaborateTabProps {
   readonly nrOfTeamMembers?: number | null;
   readonly manageTeamURL?: string;
   readonly teamName?: string;
+  readonly canInviteEditors?: boolean;
+  readonly canInviteReaders?: boolean;
 
   readonly notebookId: string;
   readonly onRemove: NotebookAccessActionsReturn['onRemoveAccess'];
@@ -101,6 +102,8 @@ export const NotebookCollaborateTab = ({
   manageTeamURL,
   isAdmin,
   notebookId,
+  canInviteEditors,
+  canInviteReaders,
   onInvite = () => Promise.resolve(),
   onRemove = () => Promise.resolve(),
   onChange = () => Promise.resolve(),
@@ -110,6 +113,12 @@ export const NotebookCollaborateTab = ({
   const [loading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [permission, setPermission] = useState<PermissionType>('WRITE');
+
+  useEffect(() => {
+    if (!canInviteEditors && permission === 'WRITE') {
+      setPermission('READ');
+    }
+  }, [canInviteEditors, permission]);
 
   const navigate = useNavigate();
 
@@ -168,7 +177,7 @@ export const NotebookCollaborateTab = ({
     [loading, notebookId, onChange]
   );
 
-  if (hasPaywall && isFlagEnabled('NEW_PAYMENTS')) {
+  if (hasPaywall) {
     return (
       <div css={innerPopUpStyles}>
         <div css={titleStyles}>
@@ -178,8 +187,7 @@ export const NotebookCollaborateTab = ({
               : 'Invitees of this notebook'}
           </p>
           <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
-            To invite users to the notebook you must have a team or enterprise
-            plan.
+            To invite more users to the notebook you must upgrade plan.
           </p>
         </div>
 
@@ -191,6 +199,8 @@ export const NotebookCollaborateTab = ({
           onRemoveCollaborator={handleRemoveCollaborator}
           onChangePermission={handleChangePermission}
           disabled={!isAdmin}
+          canInviteReaders={canInviteReaders}
+          canInviteEditors={canInviteEditors}
         />
       </div>
     );
@@ -221,12 +231,13 @@ export const NotebookCollaborateTab = ({
               onChange={setEmail}
               onEnter={handleAddCollaborator}
             />
-
             <span data-testid="select-share-permission">
               <CollabAccessDropdown
                 isInvitationPicker
                 currentPermission={permission}
                 onChange={setPermission}
+                canInviteEditors={canInviteEditors}
+                canInviteReaders={canInviteReaders}
               />
             </span>
           </div>
@@ -258,6 +269,8 @@ export const NotebookCollaborateTab = ({
         onRemoveCollaborator={handleRemoveCollaborator}
         onChangePermission={handleChangePermission}
         disabled={!isAdmin}
+        canInviteReaders={canInviteReaders}
+        canInviteEditors={canInviteEditors}
       />
     </div>
   );

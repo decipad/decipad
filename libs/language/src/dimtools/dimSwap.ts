@@ -1,14 +1,19 @@
+import type { Value as ValueTypes } from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
+import type * as languageTypes from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import {
   Dimension,
   InferError,
-  Type,
   Value,
   buildType as t,
 } from '@decipad/language-types';
 import { getDefined } from '@decipad/utils';
 
-export const dimSwapTypes = async (dominantIndexName: string, type: Type) => {
+export const dimSwapTypes = async (
+  dominantIndexName: string,
+  type: languageTypes.Type
+) => {
   return (await type.isColumn()).mapType(async (matrix) => {
     const types = Dimension.linearizeType(await matrix);
     const scalarTip = getDefined(types.pop());
@@ -27,9 +32,9 @@ export const dimSwapTypes = async (dominantIndexName: string, type: Type) => {
 
 export const dimSwapValues = async (
   dominantIndexName: string,
-  type: Type,
-  value: Value.ColumnLikeValue
-): Promise<Value.ColumnLikeValue> => {
+  type: languageTypes.Type,
+  value: ValueTypes.ColumnLikeValue
+): Promise<ValueTypes.ColumnLikeValue> => {
   const linear = Dimension.linearizeType(type).slice(0, -1);
 
   if (linear.length !== (await value.dimensions()).length) {

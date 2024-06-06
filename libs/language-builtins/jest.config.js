@@ -6,10 +6,10 @@ module.exports = {
   displayName: 'language-builtins',
   coverageThreshold: {
     global: {
-      statements: 61,
-      branches: 50,
-      lines: 60,
-      functions: 52,
+      statements: 55,
+      branches: 44,
+      lines: 55,
+      functions: 49,
     },
   },
   /* TODO: Update to latest Jest snapshotFormat

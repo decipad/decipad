@@ -1,26 +1,21 @@
 /* eslint-disable no-labels */
-import {
-  createDocSyncEditor,
-  DocSyncEditor,
-  OnLoadedCallback,
-} from '@decipad/docsync';
+import type { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
+import { createDocSyncEditor } from '@decipad/docsync';
 import { createStore } from 'zustand';
 import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
-import { getRemoteComputer } from '@decipad/remote-computer';
+import { getComputer } from '@decipad/computer';
 import { isServerSideRendering } from '@decipad/support';
 import { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
-import { EnhancedPromise, NotebookState } from './state';
+import type { EnhancedPromise, NotebookState } from './state';
 import { isNewNotebook } from './isNewNotebook';
-import { CursorAwarenessSchedule } from './cursors';
+import { cursorAwareness } from './cursors';
 import debounce from 'lodash.debounce';
 import * as idb from 'lib0/indexeddb';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
 const COMPUTER_DEBOUNCE = 100;
-
-let interval: NodeJS.Timer | null;
 
 const initialState = (): Omit<
   NotebookState,
@@ -57,7 +52,7 @@ const initialState = (): Omit<
 export const createNotebookStore = (onDestroy: () => void) =>
   createStore<NotebookState>((set, get) => ({
     ...initialState(),
-    computer: getRemoteComputer(),
+    computer: getComputer(),
     initEditor: (
       notebookId,
       { docsync, plugins, onChangeTitle },
@@ -164,14 +159,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
 
       // ==== Cursor awareness ====
 
-      if (interval != null) {
-        clearInterval(interval);
-      }
-
-      interval = setInterval(
-        () => CursorAwarenessSchedule(docSyncEditor),
-        1000
-      );
+      cursorAwareness(docSyncEditor);
 
       // ==== End Cursor awareness ====
 

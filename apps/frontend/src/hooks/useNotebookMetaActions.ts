@@ -1,5 +1,5 @@
 /* eslint-disable prefer-destructuring */
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   useCreateOrUpdateNotebookSnapshotMutation,
@@ -20,16 +20,15 @@ import {
   exportNotebookBackups,
   useMutationResultHandler,
 } from '../utils';
-import {
-  NotebookMetaActionsReturn,
-  PublishedVersionName,
-} from '@decipad/interfaces';
+import type { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import { PublishedVersionName } from '@decipad/interfaces';
 import { getLocalNotebookUpdates } from '@decipad/docsync';
 import { captureException } from '@sentry/browser';
 import md5 from 'md5';
 import { canonicalize } from 'json-canonicalize';
 import { Doc, applyUpdate } from 'yjs';
 import { toSlateDoc } from '@decipad/slate-yjs';
+import { ClientEventsContext } from '@decipad/client-events';
 
 const SNAPSHOT_NAME = PublishedVersionName.Published;
 
@@ -188,6 +187,8 @@ export function useNotebookMetaActions(
     [changeNotebookStatus]
   );
 
+  const clientEvent = useContext(ClientEventsContext);
+
   const onDuplicateNotebook = useCallback<
     NotebookMetaActionsReturn['onDuplicateNotebook']
   >(
@@ -199,7 +200,10 @@ export function useNotebookMetaActions(
 
       if (res.error || !res.data?.duplicatePad) {
         console.error(res.error);
-        toast('Unable to duplicate notebook.', 'error');
+        toast(
+          res.error?.graphQLErrors[0].message ?? 'Unable to duplicate pad',
+          'error'
+        );
         return false;
       }
 
@@ -207,9 +211,19 @@ export function useNotebookMetaActions(
         nav(notebooks({}).notebook({ notebook: res.data.duplicatePad }).$);
       }
 
+      clientEvent({
+        segmentEvent: {
+          type: 'action',
+          action: 'Duplicate Notebook Button Clicked',
+          props: {
+            analytics_source: 'frontend',
+          },
+        },
+      });
+
       return true;
     },
-    [duplicateNotebook, nav, toast]
+    [clientEvent, duplicateNotebook, nav, toast]
   );
 
   /**

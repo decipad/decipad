@@ -1,10 +1,7 @@
+import type { AnyElement, ImportElementSource } from '@decipad/editor-types';
+import { useMyEditorRef } from '@decipad/editor-types';
+import type { EditorPasteInteractionMenuContextValue } from '@decipad/react-contexts';
 import {
-  ImportElementSource,
-  MyElement,
-  useMyEditorRef,
-} from '@decipad/editor-types';
-import {
-  EditorPasteInteractionMenuContextValue,
   useComputer,
   useEditorPasteInteractionMenuContext,
 } from '@decipad/react-contexts';
@@ -32,7 +29,7 @@ interface UseInteractiveMenuResult {
 }
 
 export const useInteractiveMenu = (
-  element: MyElement
+  element: AnyElement
 ): UseInteractiveMenuResult => {
   const editor = useMyEditorRef();
   const pasteContext = useEditorPasteInteractionMenuContext(element.id);

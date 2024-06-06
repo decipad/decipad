@@ -1,24 +1,29 @@
 import { getOnly } from '@decipad/utils';
 import { all, map } from '@decipad/generator-utils';
 // eslint-disable-next-line no-restricted-imports
+import type { Type, Value } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import {
-  AST,
   Dimension,
   InferError,
-  Type,
-  Value,
   compare,
   buildType as t,
 } from '@decipad/language-types';
-import { Context } from '..';
+import type { AST, Value as ValueTypes } from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
+import { getIdentifierString } from '@decipad/language-utils';
 import { inferExpression, logRetrievedName } from '../infer';
-import { evaluate, Realm } from '../interpreter';
-import { getIdentifierString, getOfType } from '../utils';
+import { evaluate } from '../interpreter';
 import { evaluateVariable, getIndexName } from './getVariable';
 import { generatorOfPromisesToGenerator } from '../../../generator-utils/src/generatorOfPromisesToGenerator';
+import { getOfType } from '../parser/getOfType';
+import type { TRealm, TScopedInferContext } from '../scopedRealm';
 
 /** Read inside the square brackets */
-export const readSimpleMatchers = (ctx: Context, matcher: AST.Expression) => {
+export const readSimpleMatchers = (
+  ctx: TScopedInferContext,
+  matcher: AST.Expression
+) => {
   if (matcher.type === 'ref') {
     const dimensionName = getIdentifierString(matcher);
     // VariableName[DimensionName]
@@ -35,12 +40,11 @@ export const readSimpleMatchers = (ctx: Context, matcher: AST.Expression) => {
 };
 
 export const matchTargets = async (
-  ctx: Context,
-  realm: Realm,
+  realm: TRealm,
   matchers: AST.MatrixMatchers
 ): Promise<[number, boolean[]]> => {
   const matcher = getOnly(matchers.args);
-  const [dimName, needleExp] = readSimpleMatchers(ctx, matcher);
+  const [dimName, needleExp] = readSimpleMatchers(realm.inferContext, matcher);
   const dimension = evaluateVariable(realm, dimName);
 
   if (needleExp == null) {
@@ -51,7 +55,7 @@ export const matchTargets = async (
     // VariableName[DimensionName == "Dimension item"]
 
     // We know these are comparable
-    const compareScalars = async (a: Value.Value, b: Value.Value) =>
+    const compareScalars = async (a: ValueTypes.Value, b: ValueTypes.Value) =>
       compare(
         await (a as Value.NumberValue).getData(),
         await (b as Value.NumberValue).getData()
@@ -59,7 +63,7 @@ export const matchTargets = async (
 
     let length = 0;
     const matcher = generatorOfPromisesToGenerator(
-      map<Value.Value, Promise<boolean>>(
+      map<ValueTypes.Value, Promise<boolean>>(
         dimension.values(),
         async (dimItem) => {
           const result =
@@ -81,7 +85,7 @@ export const matchTargets = async (
 };
 
 export const inferMatchers = async (
-  realm: Realm,
+  realm: TRealm,
   matchers: AST.MatrixMatchers
 ): Promise<Type> => {
   const { inferContext: ctx } = realm;

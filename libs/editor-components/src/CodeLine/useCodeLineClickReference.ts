@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { RemoteComputer, parseBlock } from '@decipad/remote-computer';
-import { MyEditor } from '@decipad/editor-types';
+import type { Computer } from '@decipad/computer-interfaces';
+import { parseBlock } from '@decipad/remote-computer';
+import type { MyEditor } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 
 const ENABLE_CLICK_REFERENCING = false;
@@ -40,7 +41,7 @@ const DELIM_END = /[\s({[,]$/;
 
 const getInsertableValue = (
   editor: MyEditor,
-  computer: RemoteComputer,
+  computer: Computer,
   elementId: string,
   code: string
 ) => {
@@ -61,8 +62,8 @@ const getInsertableValue = (
   return insertableName;
 };
 
-const getVariableName = (computer: RemoteComputer, elementId: string) => {
-  const res = computer.getStatement(elementId);
+const getVariableName = async (computer: Computer, elementId: string) => {
+  const res = await computer.getStatement(elementId);
   return res?.type === 'assign' ? res.args[0].args[0] : null;
 };
 

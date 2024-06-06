@@ -1,20 +1,24 @@
 /* eslint-disable @typescript-eslint/promise-function-async */
 import { all, map } from '@decipad/generator-utils';
-import { PromiseOrType, bind, sequence } from '@decipad/utils';
-import { OneResult, ResultGenerator } from '../Result';
+import type { PromiseOrType } from '@decipad/utils';
+import type { Result } from '@decipad/language-interfaces';
 
-export const materializeOneResult = (
-  _result: PromiseOrType<OneResult>
-): PromiseOrType<OneResult> =>
-  bind(_result, (result) => {
-    if (Array.isArray(result)) {
-      // TODO: we need to make materialization serial because the language does not yet support concurrency
-      return sequence(result.map((r) => () => materializeOneResult(r)));
-    }
-
-    if (typeof result === 'function') {
-      const gen = result as ResultGenerator;
-      return all(map(gen(), materializeOneResult));
-    }
+export const materializeOneResult = async (
+  _immatResult: PromiseOrType<Result.OneResult>
+): Promise<Result.OneResult> => {
+  const immatResult = await Promise.resolve(_immatResult);
+  if (typeof immatResult === 'function') {
+    const gen = immatResult as Result.ResultGenerator;
+    const result = await all(map(gen(), materializeOneResult));
     return result;
-  });
+  }
+  if (Array.isArray(immatResult)) {
+    const arrayResult = await Promise.all(
+      immatResult.map((r) => materializeOneResult(r))
+    );
+
+    return arrayResult;
+  }
+
+  return immatResult;
+};

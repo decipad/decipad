@@ -1,14 +1,13 @@
-import { RemoteComputer } from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
 import {
   createEventInterceptorPluginFactory,
   createStructuredKeyboard,
 } from '@decipad/editor-plugins';
+import type { MyPlatePlugin, MyValue } from '@decipad/editor-types';
 import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_STRUCTURED_VARNAME,
-  MyPlatePlugin,
-  MyValue,
 } from '@decipad/editor-types';
 import { decorateCode } from '@decipad/editor-utils';
 import {
@@ -21,14 +20,14 @@ import {
   createNormalizeCodeLineV2Plugin,
   createNormalizeCodeLineVarnamePlugin,
 } from './normalization';
-import { PlateEditor, Value } from '@udecode/plate-common';
+import type { PlateEditor, Value } from '@udecode/plate-common';
 
-const createCodeLineRootPlugin = (_computer: RemoteComputer) => ({
+const createCodeLineRootPlugin = (_computer: Computer) => ({
   key: ELEMENT_CODE_LINE_V2,
   isElement: true,
   component: CodeLineV2,
 });
-const createCodeLineVarnamePlugin = (_computer: RemoteComputer) => ({
+const createCodeLineVarnamePlugin = (_computer: Computer) => ({
   key: ELEMENT_STRUCTURED_VARNAME,
   isElement: true,
   component: CodeLineV2Varname,
@@ -37,7 +36,7 @@ const createCodeLineCodeTextPlugin = <
   TV extends Value = MyValue,
   TE extends PlateEditor<TV> = PlateEditor<TV>
 >(
-  computer: RemoteComputer
+  computer: Computer
 ) => ({
   key: ELEMENT_CODE_LINE_V2_CODE,
   isElement: true,
@@ -49,7 +48,7 @@ export const createCodeLineV2Plugin = <
   TV extends Value = MyValue,
   TE extends PlateEditor<TV> = PlateEditor<TV>
 >(
-  computer: RemoteComputer
+  computer: Computer
 ): MyPlatePlugin => ({
   key: 'CODE_LINE_V2_ROOT',
   plugins: [

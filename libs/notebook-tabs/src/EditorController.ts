@@ -4,15 +4,10 @@
 /* eslint-disable no-plusplus */
 import { nanoid } from 'nanoid';
 import { Subject } from 'rxjs';
-import {
-  createPlateEditor,
+import type {
   EElement,
   ENode,
-  getNode,
-  isEditorNormalizing,
-  isElement,
   PlateEditor,
-  removeNodes,
   TDescendant,
   TEditor,
   TInsertNodeOperation,
@@ -23,11 +18,14 @@ import {
   TSetNodeOperation,
 } from '@udecode/plate-common';
 import {
+  createPlateEditor,
+  getNode,
+  isEditorNormalizing,
+  isElement,
+  removeNodes,
+} from '@udecode/plate-common';
+import type {
   AnyElement,
-  createMyPlateEditor,
-  ELEMENT_PARAGRAPH,
-  ELEMENT_TAB,
-  ELEMENT_TITLE,
   MyEditor,
   MyPlatePlugin,
   MyTabEditor,
@@ -35,6 +33,12 @@ import {
   TabElement,
   TitleElement,
   UserIconKey,
+} from '@decipad/editor-types';
+import {
+  createMyPlateEditor,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_TAB,
+  ELEMENT_TITLE,
 } from '@decipad/editor-types';
 import { assertEqual, getDefined } from '@decipad/utils';
 import {
@@ -44,9 +48,14 @@ import {
   translatePathUp,
 } from './TranslatePaths';
 import { IsTab, IsTitle } from './utils';
-import { createTitleEditor, TitleEditor } from './TitleEditor';
-import { BaseEditor, isNormalizing, Path, setNormalizing } from 'slate';
-import { RootEditorController } from './types';
+import {
+  type BaseEditor,
+  createEditor,
+  isNormalizing,
+  type Path,
+  setNormalizing,
+} from 'slate';
+import type { RootEditorController } from './types';
 import { withoutNormalizingEditors } from './withoutNormalizingEditors';
 import stringify from 'json-stringify-safe';
 import { normalizeCurried } from './RootEditor/normalizeNode';
@@ -85,8 +94,9 @@ export class OutOfSyncError extends Error {
 export class EditorController implements RootEditorController {
   public id: string;
   public events: RootEditorController['events'];
+  public isMoving: boolean;
 
-  private titleEditor: TitleEditor;
+  private titleEditor: BaseEditor;
   private tabEditors: Array<MyTabEditor> = [];
   private selectedTab = 0;
   private editorPlugins: Array<MyPlatePlugin>;
@@ -98,6 +108,7 @@ export class EditorController implements RootEditorController {
    */
   constructor(id: string, editorPlugins: Array<MyPlatePlugin> = []) {
     this.id = id;
+    this.isMoving = false;
 
     this.editorPlugins = editorPlugins;
     this.events = new Subject();
@@ -119,8 +130,8 @@ export class EditorController implements RootEditorController {
     });
   }
 
-  private createTitleEditor(): TitleEditor {
-    const titleEditor = createTitleEditor();
+  private createTitleEditor(): BaseEditor {
+    const titleEditor = createEditor();
     titleEditor.children = [];
 
     const { apply, onChange } = titleEditor;
@@ -637,11 +648,15 @@ export class EditorController implements RootEditorController {
       throw new Error('Should only get a tab element');
     }
 
-    this.apply({
+    const op = {
       type: 'remove_node',
       path: [index],
       node: tab,
-    } as unknown as TOperation);
+    } as unknown as TOperation;
+
+    this.apply(op);
+
+    this.events.next({ type: 'any-change', op });
   }
 
   public renameTab(id: string, name: string): void {
@@ -775,7 +790,7 @@ export class EditorController implements RootEditorController {
 
     editor.apply = (op) => {
       if (op.FROM_ROOT) {
-        this.events.next({ type: 'any-change' });
+        this.events.next({ type: 'any-change', op });
         apply(op);
         return;
       }
@@ -805,5 +820,11 @@ export class EditorController implements RootEditorController {
   // for tests only
   public forceNormalize() {
     this.mirrorEditor.normalize();
+  }
+
+  public whileMoving(callback: () => void): void {
+    this.isMoving = true;
+    callback();
+    this.isMoving = false;
   }
 }

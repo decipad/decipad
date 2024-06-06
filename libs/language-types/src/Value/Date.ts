@@ -1,9 +1,9 @@
-import type { Value } from './Value';
+import type { Value } from '@decipad/language-interfaces';
 import type * as Time from '../Time';
 import { cleanDate } from '../Time/cleanDate';
 import { addTime } from '../Time/addTime';
 
-export class DateValue implements Value {
+export class DateValue implements Value.Value {
   specificity: Time.Specificity;
   moment: bigint | undefined;
 
@@ -26,16 +26,16 @@ export class DateValue implements Value {
   /**
    * Dates such as month, day and year, have a start and end. getData() gets us the first millisecond of that range. getEnd gets us the last.
    */
-  async getEnd() {
-    const end = await addTime(this.moment, this.specificity, 1n);
+  getEnd() {
+    const end = addTime(this.moment, this.specificity, 1n);
     if (end == null) {
       return undefined;
     }
     return end - 1n;
   }
 
-  async getEndDate() {
-    const moment = await this.getEnd();
+  getEndDate() {
+    const moment = this.getEnd();
     return new DateValue(moment, this.specificity);
   }
 }

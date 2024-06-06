@@ -1,17 +1,13 @@
-import { SeriesType } from '@decipad/editor-types';
-import type {
-  AST,
-  RemoteComputer,
-  IdentifiedError,
-  SerializedType,
-} from '@decipad/remote-computer';
+import type { SeriesType } from '@decipad/editor-types';
+import type { Computer, IdentifiedError } from '@decipad/computer-interfaces';
+import type { AST, SerializedType } from '@decipad/language-interfaces';
 import { astColumn, astNode } from '@decipad/editor-utils';
 import { enumerate, getDefined } from '@decipad/utils';
 import { parseCell, parseSeriesStart, seriesIterator } from '@decipad/parse';
 import { simpleArtifficialError } from './common';
 
 export async function seriesColumn(
-  computer: RemoteComputer,
+  computer: Computer,
   type: SeriesType,
   firstCell: string,
   rowCount: number,
@@ -35,11 +31,9 @@ export async function seriesColumn(
       const cell = await parseCell(computer, cellType, source);
       if (cell instanceof Error || cell == null) {
         errors.push(
-          simpleArtifficialError(
-            id,
-            cell ? cell.message : 'Error',
-            parentBlockId
-          )
+          simpleArtifficialError(id, cell ? cell.message : 'Error', [
+            parentBlockId,
+          ])
         );
       } else {
         cells.push(cell);
@@ -74,7 +68,7 @@ export async function seriesColumn(
         simpleArtifficialError(
           ids[0],
           e instanceof Error ? e.message : 'Error',
-          parentBlockId
+          [parentBlockId]
         ),
       ],
     ];

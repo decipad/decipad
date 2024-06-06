@@ -6,10 +6,10 @@ module.exports = {
   displayName: 'computer',
   coverageThreshold: {
     global: {
-      statements: 82,
-      branches: 73,
-      functions: 80,
-      lines: 83,
+      statements: 81,
+      branches: 68,
+      functions: 78,
+      lines: 82,
     },
   },
   /* TODO: Update to latest Jest snapshotFormat

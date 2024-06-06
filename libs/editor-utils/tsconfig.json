@@ -12,6 +12,9 @@
       "path": "../remote-computer"
     },
     {
+      "path": "../computer-interfaces"
+    },
+    {
       "path": "../editor-types"
     },
     {
@@ -34,6 +37,12 @@
     },
     {
       "path": "../react-utils"
+    },
+    {
+      "path": "../number"
+    },
+    {
+      "path": "../routing"
     }
   ]
 }

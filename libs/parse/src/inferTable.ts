@@ -1,7 +1,5 @@
+import type { Result, SerializedType } from '@decipad/remote-computer';
 import {
-  RemoteComputer,
-  Result,
-  SerializedType,
   memoizedColumnResultGenerator,
   Time,
   buildResult,
@@ -11,9 +9,10 @@ import { slice } from '@decipad/generator-utils';
 import { columnNameFromIndex } from './columnNameFromIndex';
 import { inferColumn } from './inferColumn';
 import { parseDate } from './parseDate';
-import { Sheet, SpreadsheetColumn, InferTableOptions } from './types';
+import type { Sheet, SpreadsheetColumn, InferTableOptions } from './types';
 import { parseBoolean } from './inferBoolean';
 import { fasterNumber } from './fasterNumber';
+import type { Computer } from '@decipad/computer-interfaces';
 
 interface WithColumnNamesResult {
   columnNames: string[];
@@ -81,7 +80,7 @@ const tableToValue = (
 };
 
 export const inferTable = async (
-  computer: RemoteComputer,
+  computer: Computer,
   data: Sheet,
   options: InferTableOptions
 ): Promise<Result.Result<'table'>> => {

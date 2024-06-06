@@ -1,19 +1,17 @@
-import type { RemoteComputer } from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
+import type { CodeLineV2Element, MyValue } from '@decipad/editor-types';
 import {
-  CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_STRUCTURED_VARNAME,
-  MyValue,
 } from '@decipad/editor-types';
 import {
   insertStructuredCodeLineBelow,
   isElementOfType,
   setSelection,
 } from '@decipad/editor-utils';
+import type { PlateEditor, Value } from '@udecode/plate-common';
 import {
-  PlateEditor,
-  Value,
   getEndPoint,
   getFirstNode,
   getLastNode,
@@ -21,8 +19,9 @@ import {
   getNodeString,
   getStartPoint,
 } from '@udecode/plate-common';
-import { KeyboardEvent } from 'react';
-import { BaseEditor, Editor, Path, Transforms } from 'slate';
+import type { KeyboardEvent } from 'react';
+import type { BaseEditor, Path } from 'slate';
+import { Editor, Transforms } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import { filterStatementSeparator } from '../CodeLine/filterStatementSeparator';
 import utils from './structured_utils';
@@ -42,7 +41,7 @@ const getShortcut = <
   TE extends PlateEditor<TV> = PlateEditor<TV>
 >(
   editor: TE,
-  computer: RemoteComputer,
+  computer: Computer,
   event: KeyboardEvent
 ): Shortcuts | undefined => {
   switch (true) {
@@ -95,7 +94,7 @@ export const createStructuredKeyboard = <
   TV extends Value = MyValue,
   TE extends PlateEditor<TV> = PlateEditor<TV>
 >(
-  computer: RemoteComputer
+  computer: Computer
 ) => {
   return createOnKeyDownPluginFactory<TV, TE>({
     name: 'STRUCTURED_KEYBOARD_SHORTCUTS',

@@ -26,7 +26,7 @@
       "path": "../editor-hooks"
     },
     {
-      "path": "../remote-computer"
+      "path": "../computer"
     },
     {
       "path": "../parse"
@@ -39,6 +39,18 @@
     },
     {
       "path": "../export"
+    },
+    {
+      "path": "../language-aggregations"
+    },
+    {
+      "path": "../react-contexts"
+    },
+    {
+      "path": "../computer-interfaces"
+    },
+    {
+      "path": "../language-interfaces"
     }
   ]
 }

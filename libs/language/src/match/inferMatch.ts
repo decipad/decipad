@@ -1,12 +1,13 @@
 /* eslint-disable no-await-in-loop */
 import { getDefined } from '@decipad/utils';
+import type { AST, Type } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { AST, Type, buildType as t } from '@decipad/language-types';
+import { buildType as t } from '@decipad/language-types';
 import { inferExpression } from '../infer';
-import { Realm } from '../interpreter';
+import type { TRealm } from '../scopedRealm';
 
 const inferMatchDef = async (
-  realm: Realm,
+  realm: TRealm,
   def: AST.MatchDef
 ): Promise<Type> => {
   const [condition, result] = def.args;
@@ -20,7 +21,7 @@ const inferMatchDef = async (
 };
 
 export const inferMatch = async (
-  realm: Realm,
+  realm: TRealm,
   node: AST.Match
 ): Promise<Type> => {
   if (node.args.length < 1) {

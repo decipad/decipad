@@ -1,8 +1,19 @@
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
+import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { AST, materializeOneResult } from '@decipad/language-types';
+import {
+  n,
+  c,
+  l,
+  block,
+  assign,
+  col,
+  r,
+  tableDef,
+  prop,
+} from '@decipad/language-utils';
+// eslint-disable-next-line no-restricted-imports
 import { runAST } from '..';
-import { n, c, l, block, assign, col, r, tableDef, prop } from '../utils';
 
 import { usesRecursion } from './evaluate';
 
@@ -27,11 +38,8 @@ describe('evaluateTableColumn', () => {
       prop('Table', 'theTestColumn')
     );
 
-    return (await materializeOneResult(
-      (
-        await runAST(testBlock, { doNotValidateResults: false })
-      ).value
-    )) as Array<unknown>;
+    return (await runAST(testBlock, { doNotValidateResults: false }))
+      .value as Array<unknown>;
   };
 
   it('can emulate a quadratic function', async () => {

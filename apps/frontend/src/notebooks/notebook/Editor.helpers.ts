@@ -1,10 +1,8 @@
-import {
-  EditorNotebookFragment,
-  useRenameNotebookMutation,
-} from '@decipad/graphql-client';
+import type { EditorNotebookFragment } from '@decipad/graphql-client';
+import { useRenameNotebookMutation } from '@decipad/graphql-client';
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { isServerSideRendering } from '@decipad/support';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useTabNavigate } from './hooks';
 
 export function useSetWorkspaceQuota(
@@ -19,8 +17,6 @@ export function useSetWorkspaceQuota(
       id: workspace?.id,
       isPremium: Boolean(workspace?.isPremium),
       plan: workspace?.plan || undefined,
-      quotaLimit: workspace?.workspaceExecutedQuery?.quotaLimit,
-      queryCount: workspace?.workspaceExecutedQuery?.queryCount,
     });
   }, [workspace, setCurrentWorkspaceInfo]);
 }
@@ -52,5 +48,10 @@ export function useNotebookTitleChange(
     [changeNotebookTitle, notebookId, notebookTitle, renameNotebook]
   );
 
-  return { onNotebookTitleChange };
+  return useMemo(
+    () => ({
+      onNotebookTitleChange,
+    }),
+    [onNotebookTitleChange]
+  );
 }

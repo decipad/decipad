@@ -1,24 +1,24 @@
 import { first } from '@decipad/generator-utils';
 import { FilteredColumn as FilteredColumnBase } from '@decipad/column';
-import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
-import type { Value } from './Value';
+import { once } from '@decipad/utils';
+import type { Result, Value } from '@decipad/language-interfaces';
+import { isColumnLike } from './ColumnLike';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 import { getLabelIndex } from '../Dimension/getLabelIndex';
 import { lowLevelGet } from './lowLevelGet';
-import { OneResult } from '../Result';
 
 export class FilteredColumn
-  extends FilteredColumnBase<Value>
-  implements ColumnLikeValue
+  extends FilteredColumnBase<Value.Value>
+  implements Value.ColumnLikeValue
 {
-  private sourceColumn2: ColumnLikeValue;
+  private sourceColumn2: Value.ColumnLikeValue;
 
-  constructor(column: ColumnLikeValue, map: boolean[]) {
+  constructor(column: Value.ColumnLikeValue, map: boolean[]) {
     super(column, map);
     this.sourceColumn2 = column;
   }
 
-  async getData(): Promise<OneResult> {
+  async getData(): Promise<Result.OneResult> {
     return columnValueToResultValue(this);
   }
 
@@ -29,25 +29,21 @@ export class FilteredColumn
   async dimensions() {
     const contents = first(this.values());
 
-    if (isColumnLike(contents)) {
-      return [
-        { dimensionLength: await this.rowCount() },
-        ...(await contents.dimensions()),
-      ];
-    } else {
-      return [{ dimensionLength: await this.rowCount() }];
-    }
-  }
-
-  static fromColumnValueAndMap(
-    column: ColumnLikeValue,
-    map: boolean[]
-  ): FilteredColumn {
-    return new FilteredColumn(column, map);
+    return [
+      { dimensionLength: once(async () => this.rowCount()) },
+      ...(isColumnLike(contents) ? await contents.dimensions() : []),
+    ];
   }
 
   async indexToLabelIndex(filteredIndex: number) {
     const sourceIndex = this.getSourceIndex(filteredIndex);
     return getLabelIndex(this.sourceColumn2, sourceIndex);
+  }
+
+  static fromColumnValueAndMap(
+    column: Value.ColumnLikeValue,
+    map: boolean[]
+  ): FilteredColumn {
+    return new FilteredColumn(column, map);
   }
 }

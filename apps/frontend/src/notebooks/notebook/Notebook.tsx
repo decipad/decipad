@@ -1,20 +1,15 @@
-/* eslsnt-disable prefer-destructuring */
-import {
-  type RemoteComputer,
-  getRemoteComputer,
-} from '@decipad/remote-computer';
-import { DocSyncEditor } from '@decipad/docsync';
+import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useFinishOnboarding,
-  useGetNotebookAnnotationsQuery,
   useGetNotebookMetaQuery,
 } from '@decipad/graphql-client';
+import type { AnnotationArray } from '@decipad/react-contexts';
 import {
   ComputerContextProvider,
   ControllerProvider,
   EditorChangeContextProvider,
   useAiCreditsStore,
-  AnnotationsContext,
+  AnnotationsProvider,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
@@ -25,19 +20,17 @@ import {
   AddCreditsModal,
   useSetCssVarWidth,
 } from '@decipad/ui';
-import {
-  FC,
-  Suspense,
-  createContext,
-  useState,
-  useEffect,
-  useRef,
-} from 'react';
+import type { FC } from 'react';
+import { Suspense, useState, useEffect, useCallback } from 'react';
 import { Subject } from 'rxjs';
+import { Computer } from '@decipad/computer-interfaces';
 import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
 import { useScenarioNavigate } from './hooks/useScenarioNavigate';
+import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
+import { ClientEventsContext } from '@decipad/client-events';
+import { useInitializeResourceUsage } from '../../hooks';
 
 /**
  * Entire Application Wrapper.
@@ -56,7 +49,7 @@ export const Notebook: FC = () => {
 
   const [changeSubject] = useState(() => new Subject<undefined>());
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
-  const [computer, setComputer] = useState<RemoteComputer>(getRemoteComputer());
+  const [computer, setComputer] = useState<Computer | undefined>();
   const [error, setError] = useState<Error | undefined>(undefined);
 
   const { setWorkspacePlan } = useNotebookMetaData();
@@ -64,6 +57,8 @@ export const Notebook: FC = () => {
   const [{ data: notebookMetadaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+
+  useInitializeResourceUsage(notebookMetadaData?.getPadById?.workspace);
 
   useEffect(() => {
     setWorkspacePlan(notebookMetadaData?.getPadById?.workspace?.plan || 'free');
@@ -85,41 +80,29 @@ export const Notebook: FC = () => {
     notebookId,
     docsync,
   };
-  const [annotations, refetch] = useGetNotebookAnnotationsQuery({
-    variables: {
-      notebookId,
-    },
-  });
-
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    if (!docsync || docsync.isReadOnly) {
-      return;
-    }
-    refetch({
-      requestPolicy: 'network-only',
-      variables: {
-        notebookId,
-      },
-    });
-    clearInterval(intervalRef.current ?? undefined);
-    intervalRef.current = setInterval(() => {
-      refetch({
-        requestPolicy: 'network-only',
-        variables: {
-          notebookId,
-        },
-      });
-    }, 5000);
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [refetch, notebookId, docsync]);
 
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
+
+  const { setSidebar, sidebar } = useNotebookMetaData((state) => ({
+    setSidebar: state.setSidebar,
+    sidebar: state.sidebarComponent,
+  }));
+
+  const handleExpandedBlockId = useCallback(
+    (blockId: string | null) => {
+      if (sidebar !== 'annotations') {
+        setSidebar('annotations');
+      }
+      setExpandedBlockId(blockId);
+    },
+    [setExpandedBlockId, setSidebar, sidebar]
+  );
+
+  const [annotations, setAnnotations] = useState<AnnotationArray | undefined>(
+    undefined
+  );
+
+  const editorClientEvents = useEditorClientEvents(notebookId);
 
   if (error) {
     return getNotebookError(error);
@@ -127,17 +110,19 @@ export const Notebook: FC = () => {
 
   return (
     <EditorChangeContextProvider changeSubject={changeSubject}>
-      <DocsyncEditorProvider.Provider value={docsync} key={notebookId}>
-        <ControllerProvider.Provider value={docsync}>
+      <ControllerProvider.Provider value={docsync}>
+        <ClientEventsContext.Provider value={editorClientEvents}>
           <ComputerContextProvider computer={computer}>
-            <AnnotationsContext.Provider
+            <AnnotationsProvider
               value={{
-                annotations:
-                  annotations.data?.getAnnotationsByPadId || undefined,
+                annotations,
+                setAnnotations,
                 articleRef,
                 scenarioId: scenarioId || null,
                 expandedBlockId,
-                setExpandedBlockId,
+                handleExpandedBlockId,
+                permission:
+                  notebookMetadaData?.getPadById?.myPermissionType ?? null,
               }}
             >
               <NotebookPage
@@ -174,6 +159,7 @@ export const Notebook: FC = () => {
                 }
                 isEmbed={isEmbed}
                 isReadOnly={docsync?.isReadOnly}
+                permission={notebookMetadaData?.getPadById?.myPermissionType}
               />
               <Suspense>
                 {isBuyCreditsModalOpen && (
@@ -182,19 +168,15 @@ export const Notebook: FC = () => {
                   />
                 )}
               </Suspense>
-            </AnnotationsContext.Provider>
+            </AnnotationsProvider>
           </ComputerContextProvider>
-        </ControllerProvider.Provider>
-      </DocsyncEditorProvider.Provider>
+        </ClientEventsContext.Provider>
+      </ControllerProvider.Provider>
     </EditorChangeContextProvider>
   );
 };
 
 export default Notebook;
-
-const DocsyncEditorProvider = createContext<DocSyncEditor | undefined>(
-  undefined
-);
 
 export function getNotebookError(error: Error | undefined): JSX.Element | null {
   if (error) {

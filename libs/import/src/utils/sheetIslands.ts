@@ -1,8 +1,9 @@
 /* eslint-disable no-param-reassign */
-import { Result, isTable } from '@decipad/remote-computer';
+import type { Result } from '@decipad/remote-computer';
+import { isTable } from '@decipad/remote-computer';
 import { getDefined, dequal } from '@decipad/utils';
 import { getDataRangeUrlFromSheetAndIslands } from '../providers/gsheets/getDataRangeUrlFromSheet';
-import { ImportResult } from '../types';
+import type { ImportResult, Island } from '../types';
 import { matrix } from './matrix';
 
 interface VisitStackElement {
@@ -22,14 +23,6 @@ const neighbourDiffs = [
   [0, 1],
   [1, 1],
 ] as const;
-
-export interface Island {
-  sheetName: string;
-  firstCol: number;
-  firstRow: number;
-  lastCol: number;
-  lastRow: number;
-}
 
 const makeIsland = (sheetName: string, col: number, row: number): Island => {
   return {
@@ -179,7 +172,7 @@ const partition = (
           island.sheetName,
           getDefined(meta.sourceMeta),
           island
-        ),
+        ).toString(),
       },
       loading: false,
     };

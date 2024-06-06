@@ -6,13 +6,16 @@ import {
 } from '@decipad/editor-types';
 import { RICH_TEXT_BLOCK_TYPES, selectEventRange } from '@decipad/editor-utils';
 import { cursorStore } from '@decipad/react-contexts';
-import { Value, getBlockAbove } from '@udecode/plate-common';
-import { dndStore } from '@udecode/plate-dnd';
-import { DragEvent } from 'react';
 import {
   DRAG_SMART_CELL_RESULT,
   DRAG_SMART_CELL_RESULT_CONTENT_TYPE,
 } from '../components/SmartColumnCell/onDragSmartCellResultStarted';
+import type { Value } from '@udecode/plate-common';
+import {
+  getBlockAbove,
+} from '@udecode/plate-common';
+import { dndStore } from '@udecode/plate-dnd';
+import type { DragEvent } from 'react';
 
 export const onDropSmartCellResult =
   <TV extends Value, TE extends MyGenericEditor<TV>>() =>

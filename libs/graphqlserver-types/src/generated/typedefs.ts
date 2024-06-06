@@ -73,6 +73,7 @@ extend type Mutation {
   ): CreateAttachmentForm!
   attachFileToPad(handle: ID!): Attachment
   removeAttachmentFromPad(attachmentId: ID!): Boolean
+  undeleteAttachment(attachmentId: ID!): Boolean
 }
 
 extend type Pad {
@@ -119,6 +120,7 @@ enum HTTPMethods {
 
 type ExternalKey {
   id: ID!
+  access: String
   lastError: String
   createdAt: DateTime!
   expiresAt: DateTime
@@ -141,14 +143,6 @@ input ExternalDataSourceUpdateInput {
   externalId: String
 }
 
-type ExternalDataSourceDataLink {
-  id: ID!
-  name: String!
-  url: String!
-
-  method: HTTPMethods
-}
-
 enum ExternalDataSourceOwnership {
   PAD
   WORKSPACE
@@ -168,8 +162,6 @@ type ExternalDataSource {
 
   access: ResourceAccess!
   keys: [ExternalKey!]!
-
-  dataLinks: [ExternalDataSourceDataLink!]!
 }
 
 extend type Query {
@@ -184,14 +176,8 @@ extend type Mutation {
     dataSource: ExternalDataSourceCreateInput!
   ): ExternalDataSource
 
-  createExternalDataLink(
-    externalDataId: String!
-    name: String!
-    url: String!
-    method: HTTPMethods
-  ): ExternalDataSourceDataLink
-
-  removeExternalDataSource(id: ID!): Boolean
+  # WorkspaceID used for caching on frontend, not used in backend.
+  removeExternalDataSource(id: ID!, workspaceId: ID): Boolean
 
   updateExternalDataSource(
     id: ID!
@@ -219,6 +205,8 @@ extend type Mutation {
     email: String!
     permissionType: PermissionType!
   ): ExternalDataSource
+
+  refreshExternalDataToken(id: ID!): String!
 }
 type User {
   id: ID!
@@ -474,6 +462,8 @@ type SubscriptionPlan {
   credits: Int
   queries: Int
   seats: Int
+  editors: Int
+  readers: Int
   storage: Int
   description: String
   price: Int
@@ -482,7 +472,6 @@ type SubscriptionPlan {
   id: ID!
   key: String!
   isDefault: Boolean
-  pricePerSeat: Int
 }
 
 type CheckoutSessionInfo {
@@ -505,6 +494,7 @@ extend type Mutation {
 enum ResourceTypes {
   openai
   storage
+  queries
 }
 
 type ResourceUsage {
@@ -524,6 +514,12 @@ extend type Mutation {
     resourceId: String!
     paymentMethodId: String!
   ): NewResourceQuotaLimit
+
+  incrementResourceUsage(
+    resourceType: ResourceTypes!
+    workspaceId: String!
+    amount: Int!
+  ): ResourceUsage
 }
 
 extend type User {
@@ -559,6 +555,8 @@ type RoleInvitation {
 
 type RoleAccess {
   roleId: ID!
+  resourceId: ID
+
   role: Role!
   permission: PermissionType!
   canComment: Boolean!
@@ -769,6 +767,8 @@ input UserInput {
 type UserAccess {
   # Helps with resolvers
   userId: ID
+  resourceId: ID
+
   user: User
   permission: PermissionType!
   canComment: Boolean!
@@ -838,9 +838,11 @@ type WorkspaceSubscription {
   status: SubscriptionStatus
   workspace: Workspace
   seats: Int
-  credits: Int
-  queries: Int
-  storage: Int
+  editors: Int
+  readers: Int
+  credits: Int!
+  queries: Int!
+  storage: Int!
 }
 
 extend type Mutation {

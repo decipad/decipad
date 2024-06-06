@@ -1,10 +1,10 @@
 import { type NormalizerReturnValue } from '@decipad/editor-plugins';
-import {
-  ELEMENT_INTEGRATION,
+import type {
   IntegrationTypes,
   MyEditor,
   MyNodeEntry,
 } from '@decipad/editor-types';
+import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { setNodes } from '@udecode/plate-common';
 
@@ -12,6 +12,7 @@ import { setNodes } from '@udecode/plate-common';
 import { createNormalizerPlugin } from '../../../editor-plugins/src/pluginFactories';
 import { getNotionDataLink, getNotionDbLink } from '../utils';
 import type { DeepPartial } from 'utility-types';
+import { omit } from 'lodash';
 
 function isValidURL(stringUrl: string): boolean {
   try {
@@ -53,9 +54,39 @@ export const createNormalizeIntegrationBlock = createNormalizerPlugin({
           );
       }
 
+      if ('latestResult' in element.integrationType) {
+        return () =>
+          setNodes(
+            editor,
+            {
+              latestResult: (element.integrationType as any).latestResult,
+              integrationType: omit(element.integrationType, [
+                'latestResult',
+              ]) as any,
+            } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+            { at: path }
+          );
+      }
+
+      if ('timeOfLastRun' in element.integrationType) {
+        return () =>
+          setNodes(
+            editor,
+            {
+              timeOfLastRun: (element.integrationType as any).timeOfLastRun,
+              integrationType: omit(element.integrationType, [
+                'timeOfLastRun',
+              ]) as any,
+            } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+            { at: path }
+          );
+      }
+
       if (element.integrationType.type === 'notion') {
         const url = element.integrationType.notionUrl;
         const notionDatabaseId = getNotionDbLink(url);
+
+        const options = element.integrationType;
 
         //
         // We have the old format: `notion.so/id....`.
@@ -70,6 +101,9 @@ export const createNormalizeIntegrationBlock = createNormalizerPlugin({
                   ...element.integrationType,
                   type: 'notion',
                   notionUrl: getNotionDataLink(notionDatabaseId),
+                  externalDataId: options.externalDataId ?? '',
+                  externalDataName: options.externalDataName ?? '',
+                  databaseName: options.databaseName ?? '',
                 },
               } satisfies DeepPartial<IntegrationTypes.IntegrationBlock>,
               { at: path }
@@ -90,6 +124,9 @@ export const createNormalizeIntegrationBlock = createNormalizerPlugin({
                   ...element.integrationType,
                   type: 'notion',
                   notionUrl: newUrl,
+                  externalDataId: options.externalDataId ?? '',
+                  externalDataName: options.externalDataName ?? '',
+                  databaseName: options.databaseName ?? '',
                 },
               } satisfies DeepPartial<IntegrationTypes.IntegrationBlock>,
               { at: path }

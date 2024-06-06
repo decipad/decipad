@@ -1,15 +1,14 @@
+import type { AST, Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import {
-  AST,
-  Result,
   Value,
   buildType as t,
-  serializeResult,
   tableValueToTableResultValue,
 } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
+import { serializeResult } from '@decipad/computer-utils';
 import stringify from 'json-stringify-safe';
-import { ComputationRealm } from '../computer/ComputationRealm';
+import type { ComputationRealm } from '../computer/ComputationRealm';
 
 export const identifiedResultForTable = (
   realm: ComputationRealm,

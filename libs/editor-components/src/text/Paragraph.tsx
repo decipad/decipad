@@ -4,13 +4,15 @@ import {
   useNodePath,
   useNodeText,
 } from '@decipad/editor-hooks';
+import type {
+  MyEditor,
+  AnyElement,
+  ParagraphElement,
+  PlateComponent,
+} from '@decipad/editor-types';
 import {
   COLUMN_KINDS,
   ELEMENT_PARAGRAPH,
-  MyEditor,
-  MyElement,
-  ParagraphElement,
-  PlateComponent,
   useMyEditorRef,
 } from '@decipad/editor-types';
 import { getRangeSafe, isDragAndDropHorizontal } from '@decipad/editor-utils';
@@ -32,9 +34,7 @@ import { DraggableBlock } from '../block-management';
 import { useDragAndDropGetAxis, useDragAndDropOnDrop } from '../hooks';
 import { useTurnIntoProps } from '../utils';
 
-const analytics = getAnalytics();
-
-const isSelected = (editor: MyEditor, element: MyElement) => {
+const isSelected = (editor: MyEditor, element: AnyElement) => {
   if (!editor.selection) {
     return false;
   }
@@ -80,12 +80,17 @@ export const Paragraph: PlateComponent = ({
   const path = useNodePath(element);
   const isHorizontal = isDragAndDropHorizontal(false, editor, path);
   const getAxis = useDragAndDropGetAxis({ isHorizontal });
-  const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
+  const onDrop = useDragAndDropOnDrop({
+    editor,
+    element: element as AnyElement,
+    path,
+    isHorizontal,
+  });
   const [showAiPanel, setShowAiPanel] = useState(false);
   const toggleAiPanel = () => {
-    if (analytics) {
-      analytics.track('Opening paragraph AI panel');
-    }
+    getAnalytics().then((analytics) =>
+      analytics?.track('Opening paragraph AI panel')
+    );
     setShowAiPanel((t) => !t);
   };
 

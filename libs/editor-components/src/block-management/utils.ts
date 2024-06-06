@@ -1,5 +1,6 @@
-import { RemoteComputer } from '@decipad/remote-computer';
-import { ELEMENT_VARIABLE_DEF, MyElement } from '@decipad/editor-types';
+import type { Computer } from '@decipad/computer-interfaces';
+import type { MyElement } from '@decipad/editor-types';
+import { ELEMENT_TABLE, ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
 import { clone } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 
@@ -9,8 +10,8 @@ const utils = {
    * add it onto this function,
    * otherwise the function `clone` is used.
    */
-  cloneProxy(computer: RemoteComputer, element: MyElement) {
-    const newElement = clone(computer, element);
+  async cloneProxy(computer: Computer, element: MyElement) {
+    const newElement = await clone(computer, element);
     switch (newElement.type) {
       case ELEMENT_VARIABLE_DEF: {
         if (newElement.variant === 'dropdown') {
@@ -19,6 +20,21 @@ const utils = {
           }
         }
         break;
+      }
+      case ELEMENT_TABLE: {
+        //
+        // Look for category values, and de-duplicate the IDs
+        //
+
+        for (const col of newElement.children[1].children) {
+          if (col.categoryValues == null) {
+            continue;
+          }
+
+          for (const category of col.categoryValues) {
+            category.id = nanoid();
+          }
+        }
       }
     }
     return newElement;

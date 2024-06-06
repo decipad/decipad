@@ -1,21 +1,22 @@
 // eslint-disable-next-line no-restricted-imports
+import type { Type } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import {
   InferError,
-  Type,
   buildType as t,
   Value,
   RuntimeError,
-  AST,
 } from '@decipad/language-types';
-import { type Context } from '..';
-import { type Realm } from '../interpreter/Realm';
-import { getIdentifierString } from '../utils';
+// eslint-disable-next-line no-restricted-imports
+import { getIdentifierString } from '@decipad/language-utils';
+import type { TRealm, TScopedInferContext } from '../scopedRealm';
+import type { AST } from '@decipad/language-interfaces';
 
 export const getIndexName = (type: Type) =>
   type.indexedBy ?? type.indexName ?? null;
 
 export const inferVariable = async (
-  context: Context,
+  context: TScopedInferContext,
   varName: RefLike,
   expectedDim?: string | null
 ) => {
@@ -35,7 +36,7 @@ export const inferVariable = async (
   }
 };
 
-export const evaluateVariable = (realm: Realm, varName: RefLike) => {
+export const evaluateVariable = (realm: TRealm, varName: RefLike) => {
   const variable = realm.stack.get(refName(varName));
 
   if (!variable) {

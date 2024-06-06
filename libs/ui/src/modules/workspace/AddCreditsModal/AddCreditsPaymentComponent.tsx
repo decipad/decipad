@@ -3,7 +3,7 @@ import { useStripe, useElements, CardElement } from '@stripe/react-stripe-js';
 import { Button, LoadingIndicator } from '../../../shared';
 import { useUpdateResourceQuotaLimitMutation } from '@decipad/graphql-client';
 import { FormEventHandler, useCallback, useState } from 'react';
-import { useAiUsage } from '@decipad/react-contexts';
+import { useResourceUsage } from '@decipad/react-contexts';
 import { getAnalytics } from '@decipad/client-events';
 import { cssVarHex } from 'libs/ui/src/primitives';
 
@@ -39,12 +39,11 @@ export const AddCreditsPaymentComponent: React.FC<
     [resourceId, UpdateResourceQuotaLimit]
   );
 
-  const { increaseQuotaLimit } = useAiUsage();
+  const { ai } = useResourceUsage();
   const [loading, setLoadingState] = useState(false);
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault();
-    const analytics = getAnalytics();
     if (!stripe || !elements) {
       return;
     }
@@ -58,8 +57,8 @@ export const AddCreditsPaymentComponent: React.FC<
       });
 
       if (result.error) {
-        if (analytics) {
-          analytics.track('Purchase', {
+        getAnalytics().then((analytics) =>
+          analytics?.track('Purchase', {
             category: 'Credits',
             subCategory: 'AI',
             resource: {
@@ -71,8 +70,8 @@ export const AddCreditsPaymentComponent: React.FC<
               code: result.error.code,
               message: result.error.message,
             },
-          });
-        }
+          })
+        );
         console.error(result.error.message);
       } else {
         setLoadingState(true);
@@ -80,8 +79,8 @@ export const AddCreditsPaymentComponent: React.FC<
           result.paymentMethod.id
         );
         if (newCreditsLimitResult.data) {
-          if (analytics) {
-            analytics.track('Purchase', {
+          getAnalytics().then((analytics) =>
+            analytics?.track('Purchase', {
               category: 'Credits',
               subCategory: 'AI',
               resource: {
@@ -89,13 +88,13 @@ export const AddCreditsPaymentComponent: React.FC<
                 id: resourceId,
               },
               amount: credits,
-            });
-          }
+            })
+          );
 
           const newLimit =
             newCreditsLimitResult.data.updateExtraAiAllowance?.newQuotaLimit ??
             0;
-          increaseQuotaLimit(newLimit);
+          ai.increaseQuotaLimit(newLimit);
           setLoadingState(false);
           closeAction();
         }

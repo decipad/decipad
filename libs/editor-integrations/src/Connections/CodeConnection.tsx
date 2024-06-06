@@ -5,14 +5,17 @@ import {
 } from '@decipad/import';
 import {
   ExecutionContext,
-  TExecution,
   useCodeConnectionStore,
+  useComputer,
   useConnectionStore,
   useCurrentWorkspaceStore,
   useNotebookId,
+  useResourceUsage,
+  type TExecution,
 } from '@decipad/react-contexts';
 import type { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
-import { FC, useCallback, useContext, useEffect, useState } from 'react';
+import type { FC } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import {
   Button,
   CodeEditor,
@@ -22,14 +25,11 @@ import {
   componentCssVars,
   cssVar,
 } from '@decipad/ui';
-import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
-import {
-  RemoteData,
-  useRdFetch,
-} from 'libs/editor-components/src/AIPanel/hooks';
+import type { RemoteData } from 'libs/editor-components/src/AIPanel/hooks';
+import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
 import { useDeciVariables } from '../hooks';
-import { ConnectionProps } from './types';
+import type { ConnectionProps } from './types';
 import { useWorker } from '@decipad/editor-hooks';
 
 const fieldsetStyles = css({
@@ -194,26 +194,19 @@ const AiPanel = ({
 
 export const CodeConnection: FC<ConnectionProps> = ({
   setResultPreview,
+  setRawResult,
   typeMapping,
 }) => {
-  const { stage, setRawResult } = useConnectionStore();
+  const { stage } = useConnectionStore();
 
-  const { setCode, setLatestResult, code, showAi, toggleShowAi, onReset } =
+  const { setCode, code, showAi, toggleShowAi, onReset } =
     useCodeConnectionStore();
 
-  const { onExecute, info } = useContext(ExecutionContext);
-  const [log, setLog] = useState<TExecution<boolean>[]>(
-    [] as TExecution<boolean>[]
-  );
-  const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
-  const { quotaLimit, queryCount, id } = workspaceInfo;
-  const [, updateQueryExecCount] = useIncrementQueryCountMutation();
-  const [maxQueryExecution, setMaxQueryExecution] = useState(false);
-  const updateQueryExecutionCount = useCallback(async () => {
-    return updateQueryExecCount({
-      id: id || '',
-    });
-  }, [id, updateQueryExecCount]);
+  const { info, onExecute } = useContext(ExecutionContext);
+  const [log, setLog] = useState<TExecution<boolean>[]>([]);
+
+  const { workspaceInfo } = useCurrentWorkspaceStore();
+  const { ai } = useResourceUsage();
 
   useEffect(() => {
     if (stage === 'connect') {
@@ -222,13 +215,9 @@ export const CodeConnection: FC<ConnectionProps> = ({
     }
   }, [onExecute, stage]);
 
-  useEffect(() => {
-    setMaxQueryExecution(
-      !!quotaLimit && !!queryCount && quotaLimit <= queryCount
-    );
-  }, [quotaLimit, queryCount]);
-
   const deciVariables = useDeciVariables();
+
+  const computer = useComputer();
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
@@ -250,7 +239,6 @@ export const CodeConnection: FC<ConnectionProps> = ({
       }
 
       setRawResult(msg.result);
-      setLatestResult(msg.result);
       try {
         let jsonMsg = JSON.parse(msg.result);
 
@@ -268,12 +256,13 @@ export const CodeConnection: FC<ConnectionProps> = ({
           jsonMsg = tableFlip(jsonMsg);
         }
 
-        const res = importFromUnknownJson(jsonMsg, {
+        importFromUnknownJson(computer, jsonMsg, {
           columnTypeCoercions: columnTypeCoercionsToRec(typeMapping),
-        });
-        setResultPreview(res);
+        }).then((res) => {
+          setResultPreview(res);
 
-        onExecute({ status: 'success', ok: true });
+          onExecute({ status: 'success', ok: true });
+        });
       } catch (err) {
         setResultPreview(undefined);
         console.error(err);
@@ -283,7 +272,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
         });
       }
     },
-    [onExecute, setLatestResult, setRawResult, setResultPreview, typeMapping]
+    [computer, onExecute, setRawResult, setResultPreview, typeMapping]
   );
 
   const errorStream = useCallback(
@@ -311,7 +300,11 @@ export const CodeConnection: FC<ConnectionProps> = ({
 
   const runCode = useCallback(() => {
     try {
-      worker?.execute(code, deciVariables);
+      if (!worker) return;
+
+      setTimeout(() => {
+        worker.execute(code, deciVariables);
+      }, 0);
     } catch (err) {
       console.error(err);
       setResultPreview(undefined);
@@ -347,32 +340,21 @@ export const CodeConnection: FC<ConnectionProps> = ({
       case 'success': {
         toggleShowAi(false);
         setCode(rd.result?.completion?.replace(/\n {2}/g, '\n'));
+
+        if (rd.result.usage != null) {
+          ai.updateUsage({ usage: rd.result.usage });
+        }
       }
     }
-  }, [rd, setCode, toggleShowAi]);
+  }, [ai, rd, setCode, toggleShowAi]);
 
   const onSubmitAi = async () => {
-    const result = await updateQueryExecutionCount();
-    const newExecutedQueryData = result.data?.incrementQueryCount;
-    const errors = result.error?.graphQLErrors;
-    const limitExceededError = errors?.find(
-      (err) => err.extensions.code === 'LIMIT_EXCEEDED'
-    );
-
-    if (newExecutedQueryData) {
-      fetchRd({
-        url,
-        exampleRes,
-        prompt,
-      });
-      setCurrentWorkspaceInfo({
-        ...workspaceInfo,
-        queryCount: newExecutedQueryData.queryCount,
-        quotaLimit: newExecutedQueryData.quotaLimit,
-      });
-    } else if (limitExceededError) {
-      setMaxQueryExecution(true);
-    }
+    fetchRd({
+      url,
+      exampleRes,
+      prompt,
+      workspaceId: workspaceInfo.id ?? '',
+    });
   };
 
   return (
@@ -387,7 +369,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
           setPrompt={setPrompt}
           onSubmit={onSubmitAi}
           generationRD={rd}
-          maxQueryExecution={maxQueryExecution}
+          maxQueryExecution={ai.hasReachedLimit}
         />
       ) : (
         <CodeEditor

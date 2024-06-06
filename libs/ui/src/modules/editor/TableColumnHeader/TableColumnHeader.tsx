@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { TableColumnMenu } from '../TableColumnMenu/TableColumnMenu';
 import { TableHeader } from '../TableHeader/TableHeader';
-import { Caret } from '../../../icons';
+import { CaretDown } from '../../../icons';
 import { getStringType } from '../../../utils';
 
 const rightSlotStyles = css({
@@ -41,7 +41,11 @@ type TableColumnHeaderProps = PropsWithChildren<
   > &
     Pick<
       ComponentProps<typeof TableColumnMenu>,
-      'onChangeColumnType' | 'parseUnit' | 'isFirst' | 'dropdownNames'
+      | 'onChangeColumnType'
+      | 'parseUnit'
+      | 'isFirst'
+      | 'dropdownNames'
+      | 'isAiEnabled'
     > & {
       readonly as?: ElementType;
       readonly empty?: boolean;
@@ -77,6 +81,7 @@ export const TableColumnHeader: FC<OptionalSetWidthTableColumnHeaderProps> = ({
   children,
   dropdownNames,
   isLiveResult = false,
+  isAiEnabled,
   error,
   ...props
 }) => {
@@ -103,7 +108,7 @@ export const TableColumnHeader: FC<OptionalSetWidthTableColumnHeaderProps> = ({
                 className="table-caret"
                 css={rightSlotStyles}
               >
-                <Caret variant="down" />
+                <CaretDown />
               </button>
             }
             open={isMenuOpen}
@@ -111,6 +116,8 @@ export const TableColumnHeader: FC<OptionalSetWidthTableColumnHeaderProps> = ({
             onChangeColumnType={onChangeColumnType}
             parseUnit={parseUnit}
             isFirst={isFirst}
+            isLiveResult={isLiveResult}
+            isAiEnabled={isAiEnabled}
             type={type}
             isForImportedColumn={isForImportedColumn}
             dropdownNames={dropdownNames}

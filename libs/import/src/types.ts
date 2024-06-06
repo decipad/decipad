@@ -1,5 +1,10 @@
 import type { Result } from '@decipad/remote-computer';
-import { ImportElementSource } from '@decipad/editor-types';
+import type {
+  ImportElementSource,
+  ColIndex,
+  TableCellType,
+} from '@decipad/editor-types';
+import type { Computer } from '@decipad/computer-interfaces';
 
 export interface Provider {
   name: ImportElementSource;
@@ -32,20 +37,18 @@ export interface Sheet {
 
 export interface ImportResultMeta {
   title?: string;
-  sourceUrl?: URL;
+  sourceUrl?: string;
   importedAt?: Date;
   sheetId?: string | number;
   gid?: number | string;
   sourceMeta?: SheetMeta;
 }
 
-type JSON = Record<string, unknown>;
-
 export interface ImportResult {
   meta?: ImportResultMeta;
   result?: Result.AnyResult;
   rawResult?: string | JSON;
-  loading: boolean;
+  loading?: boolean;
 }
 
 export type ImportResultWithMandatoryResult = ImportResult & {
@@ -57,4 +60,35 @@ export interface SourceUrlParseResponse {
   isRange?: boolean;
   range?: string[];
   userUrl: string;
+}
+
+export interface ImportParams {
+  computer: Computer;
+  url: URL;
+  proxy?: URL;
+  provider?: ImportElementSource;
+}
+export interface ImportOptions {
+  identifyIslands?: boolean;
+  useFirstRowAsHeader?: boolean;
+  columnTypeCoercions?: Record<ColIndex, TableCellType>;
+  doNotTryExpressionNumbersParse?: boolean;
+  maxCellCount?: number;
+  subId?: number | string;
+
+  // Potentially tidy these up.
+  useRawResult?: string;
+  externalDataLinkId?: string;
+
+  jsonPath?: string;
+  delimiter?: string;
+  provider?: ImportElementSource;
+}
+
+export interface Island {
+  sheetName: string;
+  firstCol: number;
+  firstRow: number;
+  lastCol: number;
+  lastRow: number;
 }

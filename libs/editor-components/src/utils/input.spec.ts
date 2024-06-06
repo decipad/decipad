@@ -1,11 +1,10 @@
+import type { MyEditor, SliderElement } from '@decipad/editor-types';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
   ELEMENT_PARAGRAPH,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
-  MyEditor,
-  SliderElement,
 } from '@decipad/editor-types';
 import { createPlateEditor } from '@udecode/plate-common';
 
@@ -20,8 +19,8 @@ beforeEach(() => {
 });
 
 describe('insertInputBelow', () => {
-  it('inserts an input element', () => {
-    insertInputBelow(editor, [0], 'number', () => 'Input1');
+  it('inserts an input element', async () => {
+    await insertInputBelow(editor, [0], 'number', () => 'Input1');
     expect(editor.children[1]).toMatchObject({
       type: ELEMENT_VARIABLE_DEF,
       variant: 'expression',
@@ -40,8 +39,8 @@ describe('insertInputBelow', () => {
 });
 
 describe('inserts slider below', () => {
-  it('inserts a slider element', () => {
-    insertSliderInputBelow(editor, [0], () => 'Slider1');
+  it('inserts a slider element', async () => {
+    await insertSliderInputBelow(editor, [0], () => 'Slider1');
     expect(editor.children[1]).toMatchObject({
       type: ELEMENT_VARIABLE_DEF,
       variant: 'slider',

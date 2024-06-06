@@ -1,4 +1,5 @@
-import { Page, expect, test } from './manager/decipad-tests';
+import type { Page } from './manager/decipad-tests';
+import { expect, test } from './manager/decipad-tests';
 import {
   codePlaceholders,
   getClearText,
@@ -6,6 +7,7 @@ import {
   snapshot,
 } from '../utils/src';
 import { ControlPlus } from '../utils/page/Editor';
+import os from 'node:os';
 
 const executeCode = (page: Page, sourcecode: string, x: number) =>
   test.step(`Executing ${x}`, async () => {
@@ -83,8 +85,15 @@ const executeCode = (page: Page, sourcecode: string, x: number) =>
     await expect(page.getByTitle('Error')).toBeHidden();
   });
 
-test('Make sure our js code templates work', async ({ testUser }) => {
-  const { page } = testUser;
+test('Make sure our js code templates work', async ({ randomFreeUser }) => {
+  const { page, notebook, workspace } = randomFreeUser;
+
+  await workspace.createNewNotebook();
+  await randomFreeUser.aiAssistant.closePannel();
+  await notebook.waitForEditorToLoad();
+  await notebook.focusOnBody();
+
+  await randomFreeUser.notebook.closeSidebar();
 
   await test.step('Checks all the files', async () => {
     const allSources = codePlaceholders;
@@ -110,8 +119,14 @@ test('Make sure our js code templates work', async ({ testUser }) => {
   });
 });
 
-test('More JS codeblock checks', async ({ testUser }) => {
-  const { page, notebook } = testUser;
+test('More JS codeblock checks', async ({ randomFreeUser }) => {
+  const { page, notebook, workspace } = randomFreeUser;
+
+  await workspace.createNewNotebook();
+  await randomFreeUser.aiAssistant.closePannel();
+  await notebook.waitForEditorToLoad();
+  await notebook.focusOnBody();
+  await randomFreeUser.notebook.closeSidebar();
 
   let generatedVarName: string;
 
@@ -164,14 +179,37 @@ return this.${generatedVarName};`;
 
     await expect(page.getByTestId('number-result:100')).toBeVisible();
 
+    await page.getByRole('textbox').click();
+    await page.keyboard.press(
+      os.platform() === 'darwin' ? 'Meta+a' : 'Control+a',
+      { delay: Timeouts.typing }
+    );
+    await page.keyboard.press('Backspace', { delay: Timeouts.typing });
+    await page.keyboard.type('MyCode', { delay: Timeouts.typing });
+
     await page.getByTestId('integration-modal-continue').click();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.liveBlockDelay);
   });
+
+  await test.step('Check duplicating works', async () => {
+    await randomFreeUser.notebook.duplicateBlock(2);
+
+    // 1 for MyCode, and another for MyCodeCopy
+    await expect(page.getByText('MyCode')).toHaveCount(2);
+    await expect(page.getByText('MyCodeCopy')).toHaveCount(1);
+  });
 });
 
-test('screenshots the import menu', async ({ testUser }) => {
-  const { page } = testUser;
+test('screenshots the import menu', async ({ randomFreeUser }) => {
+  const { page, notebook, workspace } = randomFreeUser;
+
+  await workspace.createNewNotebook();
+  await randomFreeUser.aiAssistant.closePannel();
+  await notebook.waitForEditorToLoad();
+  await notebook.focusOnBody();
+  await randomFreeUser.notebook.closeSidebar();
+
   await page.getByTestId('paragraph-content').last().click();
   await page.keyboard.type('hello world');
   await page.keyboard.press('Enter');
@@ -188,11 +226,19 @@ test('screenshots the import menu', async ({ testUser }) => {
 });
 
 test('Checks the ability to change the unit of a response', async ({
-  testUser,
+  randomFreeUser,
 }) => {
-  const { page, notebook } = testUser;
+  const { page, notebook, workspace } = randomFreeUser;
   const allSources = codePlaceholders;
   expect(allSources.length).toBeGreaterThan(0);
+
+  await workspace.createNewNotebook();
+  await randomFreeUser.aiAssistant.closePannel();
+
+  await notebook.waitForEditorToLoad();
+  await notebook.focusOnBody();
+
+  await randomFreeUser.notebook.closeSidebar();
 
   await notebook.addBlockSlashCommand('open-integration');
   await await page.getByTestId('select-integration:Code').click();
@@ -310,7 +356,10 @@ test('Check sql integrations is working correctly', async ({ testUser }) => {
       ).toBeVisible(),
     ]);
 
-    testUser.page.getByRole('button', { name: 'Go to page' }).nth(1).click();
+    testUser.page
+      .getByTestId(/Go to page/)
+      .nth(1)
+      .click();
 
     await Promise.all([
       expect(
@@ -336,6 +385,24 @@ test('Check sql integrations is working correctly', async ({ testUser }) => {
       ).toBeVisible(),
     ]);
   });
+
+  await testUser.page.getByTestId('integration-modal-continue').click();
+
+  await expect(testUser.page.getByText('MySQL')).toBeVisible();
+
+  // open integration table to show data
+  await testUser.page.locator('figure').filter({ hasText: 'Show' }).click();
+
+  await expect(
+    testUser.page.getByText('15 rows, previewing rows 1 to 10')
+  ).toBeVisible();
+
+  await testUser.page.getByRole('button', { name: 'Pivot view' }).click();
+
+  await expect(
+    testUser.page.getByTestId('add-data-view-column-button')
+  ).toBeVisible();
+  await expect(testUser.page.getByText('exprRef')).toBeHidden();
 });
 
 test('Checks copy link to block integrations', async ({ testUser }) => {
@@ -355,7 +422,7 @@ test('Checks copy link to block integrations', async ({ testUser }) => {
   await test.step('checks can add reference to formula in another notebook', async () => {
     await page.getByTestId('go-to-workspace').click();
     await workspace.createNewNotebook();
-    await testUser.aiAssistant.closePannel();
+    await testUser.notebook.closeSidebar();
     await notebook.waitForEditorToLoad();
     IntegrationNotebookURL = page.url();
     await notebook.selectLastParagraph();
@@ -368,6 +435,8 @@ test('Checks copy link to block integrations', async ({ testUser }) => {
     }).toPass({
       timeout: 1000,
     });
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.liveBlockDelay);
     await page
       .getByTestId('integration-block')
       .filter({ hasText: /Variable/ })
@@ -393,7 +462,7 @@ test('Checks copy link to block integrations', async ({ testUser }) => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay);
     await page.goto(IntegrationNotebookURL);
-    await testUser.aiAssistant.closePannel();
+    await testUser.notebook.closeSidebar();
     await notebook.waitForEditorToLoad();
 
     await notebook.focusOnBody();
@@ -414,7 +483,7 @@ test('Checks copy link to block integrations', async ({ testUser }) => {
 
   await test.step('checks connection doesnt have retry error after notebook refresh', async () => {
     await page.reload();
-    await testUser.aiAssistant.closePannel();
+    await testUser.notebook.closeSidebar();
     await notebook.waitForEditorToLoad();
     await expect(async () => {
       await expect(

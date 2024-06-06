@@ -1,13 +1,15 @@
-import { Result } from '@decipad/remote-computer';
-import { TableCellType } from '@decipad/editor-types';
+import type { TableCellType } from '@decipad/editor-types';
+import type { Computer } from '@decipad/computer-interfaces';
+import type { Result } from '@decipad/language-interfaces';
 import { columnTypeCoercionsToRec } from './columnTypeCoersionsToRec';
 import { tableFlip } from './tableFlip';
 import { importFromUnknownJson } from '../importFromUnknownJson';
 
-export const importFromJSONAndCoercions = (
+export const importFromJSONAndCoercions = async (
+  computer: Computer,
   msg: string,
   columnTypeCoercions: Array<TableCellType | undefined>
-): Result.Result | undefined => {
+): Promise<Result.Result | undefined> => {
   try {
     let parsedMsg: unknown = JSON.parse(msg);
     if (parsedMsg == null) {
@@ -23,7 +25,7 @@ export const importFromJSONAndCoercions = (
       parsedMsg = tableFlip(parsedMsg);
     }
 
-    return importFromUnknownJson(parsedMsg, {
+    return importFromUnknownJson(computer, parsedMsg, {
       columnTypeCoercions: columnTypeCoercionsToRec(columnTypeCoercions),
     });
   } catch (e) {

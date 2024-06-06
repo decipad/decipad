@@ -1,13 +1,13 @@
-import DeciNumber, {
-  N,
-  setupDeciNumberSnapshotSerializer,
-} from '@decipad/number';
-import { createLazyOperationBase, HypercubeArg } from './LazyOperation';
+import type { DeciNumberBase } from '@decipad/number';
+import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
+import { createLazyOperationBase } from './LazyOperation';
 import { uniqDimensions } from './uniqDimensions';
 import { materializeOneResult } from '../utils/materializeOneResult';
-import { NumberValue, Value, fromJS, getColumnLike } from '../Value';
+import { NumberValue, fromJS, getColumnLike } from '../Value';
 import { getInstanceof } from '@decipad/utils';
 import { hcArg } from './testUtils';
+import type { HypercubeArg } from './types';
+import type { Value } from '@decipad/language-interfaces';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -16,15 +16,15 @@ type WithLazyOperationArgs = {
 };
 
 const getArgs = async (
-  val: Value | Promise<Value>
+  val: Value.Value | Promise<Value.Value>
 ): Promise<HypercubeArg[]> => {
   return ((await val) as unknown as WithLazyOperationArgs).args;
 };
 
 describe('nesting', () => {
   const op =
-    (simpleCallback: (...args: DeciNumber[]) => DeciNumber) =>
-    async (args: Value[]) =>
+    (simpleCallback: (...args: DeciNumberBase[]) => DeciNumberBase) =>
+    async (args: Value.Value[]) =>
       fromJS(
         simpleCallback(
           ...(await Promise.all(
@@ -93,18 +93,25 @@ describe('nesting', () => {
   });
 
   it('uniqDimensions can find out what dimensions are involved and give them to ya', async () => {
-    expect(await uniqDimensions(await getArgs(multiDimX))).toEqual([
-      ['X'],
-      [{ dimensionLength: 3 }],
-    ]);
-    expect(await uniqDimensions(await getArgs(multiDimXTwice))).toEqual([
-      ['X'],
-      [{ dimensionLength: 3 }],
-    ]);
-    expect(await uniqDimensions(await getArgs(multidimDivision))).toEqual([
-      ['X', 'Y'],
-      [{ dimensionLength: 3 }, { dimensionLength: 3 }],
-    ]);
+    expect(await uniqDimensions(await getArgs(multiDimX)))
+      .toMatchInlineSnapshot(`
+      Array [
+        "X",
+      ]
+    `);
+    expect(await uniqDimensions(await getArgs(multiDimXTwice)))
+      .toMatchInlineSnapshot(`
+      Array [
+        "X",
+      ]
+    `);
+    expect(await uniqDimensions(await getArgs(multidimDivision)))
+      .toMatchInlineSnapshot(`
+      Array [
+        "X",
+        "Y",
+      ]
+    `);
   });
 
   it('can operate with one column', async () => {

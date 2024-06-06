@@ -9,8 +9,8 @@ import {
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { icons } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { FC, ReactElement } from 'react';
-import { MyMark } from 'libs/editor-types/src/nodes';
+import type { FC, ReactElement } from 'react';
+import type { MyMark } from 'libs/editor-types/src/nodes';
 import { ToggleMarkButton } from './buttons/ToggleMarkButton/ToggleMarkButton';
 import { useEditorTooltip } from './hooks/useEditorTooltip';
 import { wrapperStyles } from './styles/wrapper';
@@ -32,7 +32,7 @@ const toolTipMarks: TooltipMark[] = [
     type: MARK_BOLD,
     icon: (
       <div css={iconWrapper}>
-        <icons.Bold />
+        <icons.StyleBold />
       </div>
     ),
     divider: false,
@@ -41,7 +41,7 @@ const toolTipMarks: TooltipMark[] = [
     type: MARK_ITALIC,
     icon: (
       <div css={iconWrapper}>
-        <icons.Italic />
+        <icons.StyleItalic />
       </div>
     ),
     divider: false,

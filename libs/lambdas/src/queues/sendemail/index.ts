@@ -1,4 +1,4 @@
-import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import type { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { track } from '@decipad/backend-analytics';
 import templates from '@decipad/emails';
 import { sendEmail } from '@decipad/services/email';
@@ -23,6 +23,8 @@ async function handleSendEmail(
     return;
   }
 
+  console.log('send email', { templateName, params });
+
   const template = templates[templateName];
   if (!template) {
     throw new Error(`Could not find template with name ${templateName}`);
@@ -39,8 +41,8 @@ async function handleSendEmail(
     debug('email sent', params);
     await track(event, { event: 'email sent', properties: params });
   } catch (err) {
-    await captureException(err as Error);
     console.error('Error sending email', err);
+    await captureException(err as Error);
   }
 }
 

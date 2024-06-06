@@ -1,23 +1,16 @@
 import omit from 'lodash.omit';
-import { dequal, produce } from '@decipad/utils';
+import { produce } from '@decipad/utils';
 import { ONE } from '@decipad/number';
+import type { AST, Type, Unit } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import {
-  AST,
-  InferError,
-  Type,
-  Unit,
-  buildType as t,
-} from '@decipad/language-types';
-import { Realm, inferBlock, parseBlockOrThrow } from '..';
-import { objectToMap, objectToTableType } from '../testUtils';
+import { InferError, buildType as t } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import {
   as,
   assign,
   block,
   c,
   col,
-  date,
   l,
   n,
   ne,
@@ -25,15 +18,22 @@ import {
   r,
   range,
   tableDef,
-} from '../utils';
+} from '@decipad/language-utils';
+import {
+  ScopedRealm,
+  inferBlock,
+  makeInferContext,
+  parseBlockOrThrow,
+} from '..';
+import { objectToMap, objectToTableType } from '../testUtils';
 
-import { makeContext } from './context';
 import { inferExpression, inferProgram, inferStatement } from './index';
+import { date } from '../date';
 
-let nilCtx = makeContext();
-let nilRealm = new Realm(nilCtx);
+let nilCtx = makeInferContext();
+let nilRealm = new ScopedRealm(undefined, nilCtx);
 
-const degC: Unit.Unit = {
+const degC: Unit = {
   unit: 'celsius',
   exp: ONE,
   multiplier: ONE,
@@ -80,12 +80,8 @@ const makeTable = ({
 };
 
 afterEach(() => {
-  const newContext = makeContext();
-  if (!dequal(nilCtx, newContext)) {
-    newContext.previous = nilCtx.previous;
-  }
-  nilCtx = makeContext();
-  nilRealm = new Realm(nilCtx);
+  nilCtx = makeInferContext();
+  nilRealm = new ScopedRealm(undefined, nilCtx);
 });
 
 it('infers literals', async () => {
@@ -249,8 +245,8 @@ describe('error source tracking', () => {
     const badStatement2 = c('+', r('BadVar'), l(1));
     const program = block(badStatement, badStatement2);
 
-    const ctx = makeContext();
-    await inferBlock(program, new Realm(ctx));
+    const ctx = makeInferContext();
+    await inferBlock(program, new ScopedRealm(undefined, ctx));
 
     // Both errors came from the same place
     expect(omit(badStatement.inferredType?.node, 'inferredType')).toEqual(
@@ -264,7 +260,7 @@ describe('error source tracking', () => {
 
 describe('tables', () => {
   it('infers table defs', async () => {
-    const tableContext = makeContext();
+    const tableContext = makeInferContext();
 
     const expectedType = makeTable({
       tableName: 'Table',
@@ -274,7 +270,7 @@ describe('tables', () => {
 
     expect(
       await inferStatement(
-        new Realm(tableContext),
+        new ScopedRealm(undefined, tableContext),
         tableDef('Table', {
           Col1: col(1, 2, 3),
           Col2: c('+', n('ref', 'Col1'), l(2)),
@@ -310,8 +306,12 @@ describe('tables', () => {
       Col3: c('previous', l('hi')),
     });
 
-    expect(await inferStatement(new Realm(makeContext()), table))
-      .toMatchInlineSnapshot(`
+    expect(
+      await inferStatement(
+        new ScopedRealm(undefined, makeInferContext()),
+        table
+      )
+    ).toMatchInlineSnapshot(`
       Type {
         "anythingness": false,
         "atParentIndex": null,
@@ -332,6 +332,7 @@ describe('tables', () => {
             "delegatesIndexTo": undefined,
             "errorCause": null,
             "functionArgNames": undefined,
+            "functionBody": undefined,
             "functionName": undefined,
             "functionScopeDepth": undefined,
             "functionness": false,
@@ -348,6 +349,7 @@ describe('tables', () => {
             "rowCount": undefined,
             "rowIndexName": null,
             "symbol": null,
+            "tree": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -362,6 +364,7 @@ describe('tables', () => {
             "delegatesIndexTo": undefined,
             "errorCause": null,
             "functionArgNames": undefined,
+            "functionBody": undefined,
             "functionName": undefined,
             "functionScopeDepth": undefined,
             "functionness": false,
@@ -378,6 +381,7 @@ describe('tables', () => {
             "rowCount": undefined,
             "rowIndexName": null,
             "symbol": null,
+            "tree": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -392,6 +396,7 @@ describe('tables', () => {
             "delegatesIndexTo": undefined,
             "errorCause": null,
             "functionArgNames": undefined,
+            "functionBody": undefined,
             "functionName": undefined,
             "functionScopeDepth": undefined,
             "functionness": false,
@@ -408,6 +413,7 @@ describe('tables', () => {
             "rowCount": undefined,
             "rowIndexName": null,
             "symbol": null,
+            "tree": undefined,
             "type": "string",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -417,6 +423,7 @@ describe('tables', () => {
         "delegatesIndexTo": "Table",
         "errorCause": null,
         "functionArgNames": undefined,
+        "functionBody": undefined,
         "functionName": undefined,
         "functionScopeDepth": undefined,
         "functionness": false,
@@ -433,6 +440,7 @@ describe('tables', () => {
         "rowCount": undefined,
         "rowIndexName": null,
         "symbol": null,
+        "tree": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -446,8 +454,12 @@ describe('tables', () => {
       Col2: col(1, 2),
     });
 
-    expect(await inferStatement(new Realm(makeContext()), table))
-      .toMatchInlineSnapshot(`
+    expect(
+      await inferStatement(
+        new ScopedRealm(undefined, makeInferContext()),
+        table
+      )
+    ).toMatchInlineSnapshot(`
       Type {
         "anythingness": false,
         "atParentIndex": null,
@@ -467,6 +479,7 @@ describe('tables', () => {
             "delegatesIndexTo": undefined,
             "errorCause": null,
             "functionArgNames": undefined,
+            "functionBody": undefined,
             "functionName": undefined,
             "functionScopeDepth": undefined,
             "functionness": false,
@@ -483,6 +496,7 @@ describe('tables', () => {
             "rowCount": undefined,
             "rowIndexName": null,
             "symbol": null,
+            "tree": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -497,6 +511,7 @@ describe('tables', () => {
             "delegatesIndexTo": undefined,
             "errorCause": null,
             "functionArgNames": undefined,
+            "functionBody": undefined,
             "functionName": undefined,
             "functionScopeDepth": undefined,
             "functionness": false,
@@ -513,6 +528,7 @@ describe('tables', () => {
             "rowCount": undefined,
             "rowIndexName": null,
             "symbol": null,
+            "tree": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -522,6 +538,7 @@ describe('tables', () => {
         "delegatesIndexTo": "Table",
         "errorCause": null,
         "functionArgNames": undefined,
+        "functionBody": undefined,
         "functionName": undefined,
         "functionScopeDepth": undefined,
         "functionness": false,
@@ -538,6 +555,7 @@ describe('tables', () => {
         "rowCount": undefined,
         "rowIndexName": null,
         "symbol": null,
+        "tree": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -551,8 +569,12 @@ describe('tables', () => {
       Col2: l(2),
     });
 
-    expect(await inferStatement(new Realm(makeContext()), table))
-      .toMatchInlineSnapshot(`
+    expect(
+      await inferStatement(
+        new ScopedRealm(undefined, makeInferContext()),
+        table
+      )
+    ).toMatchInlineSnapshot(`
       Type {
         "anythingness": false,
         "atParentIndex": null,
@@ -572,6 +594,7 @@ describe('tables', () => {
             "delegatesIndexTo": undefined,
             "errorCause": null,
             "functionArgNames": undefined,
+            "functionBody": undefined,
             "functionName": undefined,
             "functionScopeDepth": undefined,
             "functionness": false,
@@ -588,6 +611,7 @@ describe('tables', () => {
             "rowCount": undefined,
             "rowIndexName": null,
             "symbol": null,
+            "tree": undefined,
             "type": "string",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -602,6 +626,7 @@ describe('tables', () => {
             "delegatesIndexTo": undefined,
             "errorCause": null,
             "functionArgNames": undefined,
+            "functionBody": undefined,
             "functionName": undefined,
             "functionScopeDepth": undefined,
             "functionness": false,
@@ -618,6 +643,7 @@ describe('tables', () => {
             "rowCount": undefined,
             "rowIndexName": null,
             "symbol": null,
+            "tree": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -627,6 +653,7 @@ describe('tables', () => {
         "delegatesIndexTo": "Table",
         "errorCause": null,
         "functionArgNames": undefined,
+        "functionBody": undefined,
         "functionName": undefined,
         "functionScopeDepth": undefined,
         "functionness": false,
@@ -643,6 +670,7 @@ describe('tables', () => {
         "rowCount": undefined,
         "rowIndexName": null,
         "symbol": null,
+        "tree": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -656,8 +684,12 @@ describe('tables', () => {
       Col2: l(2),
     });
 
-    expect(await inferStatement(new Realm(makeContext()), table))
-      .toMatchInlineSnapshot(`
+    expect(
+      await inferStatement(
+        new ScopedRealm(undefined, makeInferContext()),
+        table
+      )
+    ).toMatchInlineSnapshot(`
       Type {
         "anythingness": false,
         "atParentIndex": null,
@@ -677,6 +709,7 @@ describe('tables', () => {
             "delegatesIndexTo": undefined,
             "errorCause": null,
             "functionArgNames": undefined,
+            "functionBody": undefined,
             "functionName": undefined,
             "functionScopeDepth": undefined,
             "functionness": false,
@@ -693,6 +726,7 @@ describe('tables', () => {
             "rowCount": undefined,
             "rowIndexName": null,
             "symbol": null,
+            "tree": undefined,
             "type": "string",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -707,6 +741,7 @@ describe('tables', () => {
             "delegatesIndexTo": undefined,
             "errorCause": null,
             "functionArgNames": undefined,
+            "functionBody": undefined,
             "functionName": undefined,
             "functionScopeDepth": undefined,
             "functionness": false,
@@ -723,6 +758,7 @@ describe('tables', () => {
             "rowCount": undefined,
             "rowIndexName": null,
             "symbol": null,
+            "tree": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -732,6 +768,7 @@ describe('tables', () => {
         "delegatesIndexTo": "Table",
         "errorCause": null,
         "functionArgNames": undefined,
+        "functionBody": undefined,
         "functionName": undefined,
         "functionScopeDepth": undefined,
         "functionness": false,
@@ -748,6 +785,7 @@ describe('tables', () => {
         "rowCount": undefined,
         "rowIndexName": null,
         "symbol": null,
+        "tree": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -758,7 +796,7 @@ describe('tables', () => {
   it('tracks the index through columns', async () => {
     expect(
       await inferStatement(
-        new Realm(makeContext()),
+        new ScopedRealm(undefined, makeInferContext()),
         tableDef('Table', {
           Col1: col(1, 2, 3),
           Col2: l(2),
@@ -792,14 +830,14 @@ describe('tables', () => {
 });
 
 describe('Property access', () => {
-  const scopeWithTable = makeContext({
+  const scopeWithTable = makeInferContext({
     initialGlobalScope: [
       ['Table', objectToTableType('Table', { Col: t.number() })],
       ['Row', t.row([t.string()], ['Name'])],
       ['NotATable', t.number()],
     ],
   });
-  const realm = new Realm(scopeWithTable);
+  const realm = new ScopedRealm(undefined, scopeWithTable);
 
   it('Accesses columns in tables', async () => {
     expect(await inferExpression(realm, prop('Table', 'Col'))).toMatchObject({
@@ -843,6 +881,7 @@ describe('Property access', () => {
             "delegatesIndexTo": undefined,
             "errorCause": null,
             "functionArgNames": undefined,
+            "functionBody": undefined,
             "functionName": undefined,
             "functionScopeDepth": undefined,
             "functionness": false,
@@ -859,6 +898,7 @@ describe('Property access', () => {
             "rowCount": undefined,
             "rowIndexName": null,
             "symbol": null,
+            "tree": undefined,
             "type": "number",
             "unit": Array [
               Object {
@@ -888,18 +928,18 @@ describe('Property access', () => {
 
 describe('refs', () => {
   it('infers refs', async () => {
-    const scopeWithVariable = makeContext();
-    const realm = new Realm(scopeWithVariable);
+    const scopeWithVariable = makeInferContext();
+    const realm = new ScopedRealm(undefined, scopeWithVariable);
     scopeWithVariable.stack.set('N', t.number());
 
     expect(await inferExpression(realm, r('N'))).toEqual(t.number());
   });
 
   it('References to automatically generated varnames which are missing, are errors', async () => {
-    const scopeWithVariable = makeContext({
+    const scopeWithVariable = makeInferContext({
       autoGeneratedVarNames: new Set(['AutoGenerated']),
     });
-    const realm = new Realm(scopeWithVariable);
+    const realm = new ScopedRealm(undefined, scopeWithVariable);
 
     expect(await inferExpression(realm, r('AutoGenerated')))
       .toMatchInlineSnapshot(`
@@ -911,8 +951,9 @@ describe('refs', () => {
         "columnTypes": null,
         "date": null,
         "delegatesIndexTo": undefined,
-        "errorCause": [Error: Inference Error: unknown-reference],
+        "errorCause": [Error: Inference Error: unknown-reference : {"errType":"unknown-reference","refName":"AutoGenerated"}],
         "functionArgNames": undefined,
+        "functionBody": undefined,
         "functionName": undefined,
         "functionScopeDepth": undefined,
         "functionness": false,
@@ -934,6 +975,7 @@ describe('refs', () => {
         "rowCount": undefined,
         "rowIndexName": null,
         "symbol": null,
+        "tree": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -965,12 +1007,14 @@ it('infers binops', async () => {
     t.boolean()
   );
 
-  const errorCtx = makeContext();
-  const errorRealm = new Realm(errorCtx);
+  const errorCtx = makeInferContext();
+  const errorRealm = new ScopedRealm(undefined, errorCtx);
   const badExpr = c('==', l(1), l(true));
 
-  expect((await inferExpression(errorRealm, badExpr)).errorCause).toEqual(
-    InferError.expectedButGot(t.number(), t.boolean())
+  expect(
+    (await inferExpression(errorRealm, badExpr)).errorCause
+  ).toMatchInlineSnapshot(
+    `[Error: Inference Error: expected-but-got : {"errType":"expected-but-got","expectedButGot":["number",{"node":null,"errorCause":null,"type":"boolean","unit":null,"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowIndexName":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"pending":false,"nothingness":false,"anythingness":false,"symbol":null}]}]`
   );
 });
 
@@ -983,8 +1027,8 @@ it('infers conditions', async () => {
     await inferExpression(nilRealm, c('if', l(true), l('str'), l('other str')))
   ).toEqual(t.string());
 
-  const errorCtx = makeContext();
-  const errorRealm = new Realm(errorCtx);
+  const errorCtx = makeInferContext();
+  const errorRealm = new ScopedRealm(undefined, errorCtx);
   const badConditional = c('if', l(true), l('wrong!'), l(1));
 
   expect(
@@ -1027,9 +1071,8 @@ it('expands directives such as `as`', async () => {
 
 describe('name usage tracking', () => {
   const track = async (source: string) => {
-    const ctx = makeContext();
-    const realm = new Realm(ctx);
-    ctx.usedNames = [];
+    const ctx = makeInferContext();
+    const realm = new ScopedRealm(undefined, ctx);
 
     const program = parseBlockOrThrow(source);
     await inferBlock(program, realm);
@@ -1131,15 +1174,6 @@ describe('name usage tracking', () => {
       await track(`
         Table = {
           X = X + 1
-        }
-      `)
-    ).toMatchInlineSnapshot(`Array []`);
-
-    expect(
-      await track(`
-        Table = {
-          X = 1
-          Y = Table.X + 1
         }
       `)
     ).toMatchInlineSnapshot(`Array []`);

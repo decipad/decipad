@@ -2,22 +2,27 @@ import { useCanUseDom } from '@decipad/react-utils';
 import { docs } from '@decipad/routing';
 import styled from '@emotion/styled';
 import { useSession } from 'next-auth/react';
+import { useContext } from 'react';
 import { Button, SearchBar, HelpMenu } from '../../../shared';
-import { Plus, Users } from '../../../icons';
-
+import { Add, Users } from '../../../icons';
+import { ClientEventsContext } from '@decipad/client-events';
 import { cssVar } from '../../../primitives';
+import { PermissionType } from 'libs/ui/src/types';
 
 type WorkspaceHeroHeaderProps = {
   membersHref?: string;
   onCreateNotebook?: () => void;
+  permissionType?: PermissionType | null;
 };
 
 export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
   membersHref,
   onCreateNotebook,
+  permissionType,
 }) => {
   const { status: sessionStatus } = useSession();
   const canUseDom = useCanUseDom();
+  const clientEvent = useContext(ClientEventsContext);
   return (
     <Container>
       <SearchBarRestyle>
@@ -34,12 +39,28 @@ export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
             />
           </div>
         )}
-        <Button href={membersHref} type="tertiaryAlt">
-          <TextWithIcon>
-            <Users />
-            <span>Invite team</span>
-          </TextWithIcon>
-        </Button>
+        {permissionType === 'ADMIN' && (
+          <Button
+            href={membersHref}
+            type="tertiaryAlt"
+            onClick={() => {
+              clientEvent({
+                segmentEvent: {
+                  type: 'action',
+                  action: 'Invite Team Button Clicked',
+                  props: {
+                    analytics_source: 'frontend',
+                  },
+                },
+              });
+            }}
+          >
+            <TextWithIcon>
+              <Users />
+              <span>Invite team</span>
+            </TextWithIcon>
+          </Button>
+        )}
 
         <Button
           type="primaryBrand"
@@ -47,7 +68,7 @@ export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
           testId="new-notebook"
         >
           <TextWithIcon>
-            <Plus variant="black" />
+            <Add />
             <span>New Notebook</span>
           </TextWithIcon>
         </Button>

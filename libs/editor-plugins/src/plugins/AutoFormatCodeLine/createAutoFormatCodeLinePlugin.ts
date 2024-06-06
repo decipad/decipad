@@ -1,33 +1,37 @@
 import { getAnalytics } from '@decipad/client-events';
-import { RemoteComputer, getExprRef } from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
+import { getExprRef } from '@decipad/remote-computer';
 import { editorAnalytics$, openEditor$ } from '@decipad/editor-components';
-import {
+import type {
   BlockElement,
   CodeLineElement,
-  ELEMENT_CODE_LINE,
-  ELEMENT_PARAGRAPH,
-  MARK_MAGICNUMBER,
   MyEditor,
   MyGenericEditor,
   ParagraphElement,
   RichText,
 } from '@decipad/editor-types';
 import {
+  ELEMENT_CODE_LINE,
+  ELEMENT_PARAGRAPH,
+  MARK_MAGICNUMBER,
+} from '@decipad/editor-types';
+import {
   createStructuredCodeLine,
+  generateVarName,
   getAboveNodeSafe,
   insertNodes,
   isElementOfType,
   pluginStore,
 } from '@decipad/editor-utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import { ShadowCalcReference } from '@decipad/react-contexts';
-import { generateVarName } from '@decipad/utils';
-import {
+import type { ShadowCalcReference } from '@decipad/react-contexts';
+import type {
   EElement,
   EElementOrText,
   TEditor,
   TNodeProps,
   Value,
+} from '@udecode/plate-common';
+import {
   getBlockAbove,
   getEndPoint,
   getNodeString,
@@ -38,7 +42,7 @@ import {
   setNodes,
   toDOMNode,
 } from '@udecode/plate-common';
-import { BaseRange, Point } from 'slate';
+import type { BaseRange, Point } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import { getTextBeforeCursor } from './utils';
 
@@ -57,7 +61,7 @@ export const createAutoFormatCodeLinePlugin = <
   TV extends Value,
   TE extends MyGenericEditor<TV>
 >(
-  computer: RemoteComputer
+  computer: Computer
 ) =>
   createOnKeyDownPluginFactory<TV, TE>({
     name: pluginName,
@@ -98,13 +102,12 @@ export const createAutoFormatCodeLinePlugin = <
           if (nodeText.trim() === '=') {
             event.preventDefault();
 
-            const analytics = getAnalytics();
-            if (analytics) {
-              analytics.track('convert paragraph to code line because =');
-            }
+            getAnalytics().then((analytics) =>
+              analytics?.track('convert paragraph to code line because =')
+            );
 
             const autoVarName = computer.getAvailableIdentifier(
-              generateVarName(isFlagEnabled('SILLY_NAMES'))
+              generateVarName()
             );
             const newCodeLine = createStructuredCodeLine({
               varName: autoVarName,
@@ -192,7 +195,7 @@ const commitPotentialFormula = <
   TE extends MyGenericEditor<TV>
 >(
   editor: TE,
-  computer: RemoteComputer,
+  computer: Computer,
   expressionRange: BaseRange,
   onCommit: (ref: ShadowCalcReference) => void,
   id?: string
@@ -206,9 +209,7 @@ const commitPotentialFormula = <
 
   const codeLineBelow = createStructuredCodeLine({
     id,
-    varName: computer.getAvailableIdentifier(
-      generateVarName(isFlagEnabled('SILLY_NAMES'))
-    ),
+    varName: computer.getAvailableIdentifier(generateVarName()),
     code: '100$',
   }) as EElementOrText<TV>;
 

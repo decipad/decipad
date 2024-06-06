@@ -14,7 +14,10 @@
       "path": "../editor-utils"
     },
     {
-      "path": "../remote-computer"
+      "path": "../computer-interfaces"
+    },
+    {
+      "path": "../computer"
     },
     {
       "path": "../react-contexts"
@@ -30,6 +33,15 @@
     },
     {
       "path": "../import"
+    },
+    {
+      "path": "../language-aggregations"
+    },
+    {
+      "path": "../language-filters"
+    },
+    {
+      "path": "../language-interfaces"
     }
   ]
 }

@@ -1,9 +1,9 @@
-import { getRemoteComputer } from '@decipad/remote-computer';
+import { getComputer } from '@decipad/computer';
+import type { VariableDefinitionElement } from '@decipad/editor-types';
 import {
   ELEMENT_VARIABLE_DEF,
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
-  VariableDefinitionElement,
   ELEMENT_SLIDER,
 } from '@decipad/editor-types';
 import { astNode } from '@decipad/editor-utils';
@@ -35,11 +35,7 @@ describe('VariableDef expression element', () => {
     } as VariableDefinitionElement;
     expect(
       (
-        await VariableDef.getParsedBlockFromElement?.(
-          editor,
-          getRemoteComputer(),
-          el
-        )
+        await VariableDef.getParsedBlockFromElement?.(editor, getComputer(), el)
       )?.[0].block?.args
     ).toMatchObject([
       astNode(
@@ -84,11 +80,7 @@ describe('VariableDef slider element', () => {
     } as VariableDefinitionElement;
     expect(
       (
-        await VariableDef.getParsedBlockFromElement?.(
-          editor,
-          getRemoteComputer(),
-          el
-        )
+        await VariableDef.getParsedBlockFromElement?.(editor, getComputer(), el)
       )?.[0].block?.args
     ).toMatchObject([
       astNode(

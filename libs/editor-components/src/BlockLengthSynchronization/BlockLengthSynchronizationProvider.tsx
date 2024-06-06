@@ -1,9 +1,9 @@
-import { MyEditor } from '@decipad/editor-types';
+import type { MyEditor } from '@decipad/editor-types';
 import { EditorChangeContext } from '@decipad/react-contexts';
 import { createSelectableContext } from '@decipad/react-utils';
 import { noop, dequal } from '@decipad/utils';
+import type { ReactNode } from 'react';
 import {
-  ReactNode,
   useState,
   useMemo,
   useCallback,
@@ -20,12 +20,13 @@ import {
   mergeWith,
   Subject,
 } from 'rxjs';
+import type { MeasuredLengths } from './helpers';
 import {
   getContiguousGroups,
   getNewGroupsTargetLengths,
-  MeasuredLengths,
   setIn,
 } from './helpers';
+import type { ColumnGroupName, ColumnWidths } from './types';
 
 /** Finds contiguous groups of blocks with type {blockTypes},
  * each of which will mount a BlockLengthSynchronizationProvider,
@@ -93,13 +94,6 @@ export const BlockLengthSynchronizationProvider = ({
     </NameSyncContext.Provider>
   );
 };
-
-export type ColumnWidths = {
-  variableNameColumn: number;
-  resultColumn: number;
-};
-
-export type ColumnGroupName = keyof ColumnWidths;
 
 export const NameSyncContext = createSelectableContext({
   targetWidths: new Map<string, ColumnWidths>(),

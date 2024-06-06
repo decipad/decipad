@@ -1,39 +1,57 @@
+import type {
+  ExternalDataMap,
+  Value as ValueTypes,
+} from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
+import type * as language from '@decipad/language';
 // eslint-disable-next-line no-restricted-imports
 import {
   Time,
-  Type,
   Value,
-  ExternalDataMap,
-  makeContext as makeInferContext,
-  Realm,
+  makeInferContext,
+  ScopedRealm,
+  functionCallValue,
+  getResultGenerator,
 } from '@decipad/language';
 import { all, map } from '@decipad/generator-utils';
-import {
-  getStatementsToEvict,
-  GetStatementsToEvictArgs,
-} from '../caching/getStatementsToEvict';
-import type { ComputerProgram, IdentifiedResult } from '../types';
+import type {
+  ComputerProgram,
+  IdentifiedResult,
+} from '@decipad/computer-interfaces';
+import type { GetStatementsToEvictArgs } from '../caching/getStatementsToEvict';
+import { getStatementsToEvict } from '../caching/getStatementsToEvict';
 import { getDefinedSymbol, getStatementFromProgram } from '../utils';
-import { getResultGenerator } from '../utils/getResultGenerator';
-import { createComputerStats } from './computerStats';
-import { ReadOnlyVarNameToBlockMap } from '../internalTypes';
+import type { ReadOnlyVarNameToBlockMap } from '../internalTypes';
 
 export type CacheContents = {
   result: IdentifiedResult;
-  value?: Value.Value;
+  value?: ValueTypes.Value;
 };
 
 export class ComputationRealm {
-  inferContext = makeInferContext();
-  interpreterRealm = new Realm(this.inferContext);
+  inferContext: language.TScopedInferContext;
+  interpreterRealm: language.TScopedRealm;
   locCache = new Map<string, CacheContents>();
   errorLocs = new Set<string>();
   epoch = 0n;
-  stats = createComputerStats(this.inferContext, this.interpreterRealm);
+
+  constructor(contextUtils: Partial<language.ContextUtils> = {}) {
+    this.inferContext = makeInferContext({
+      contextUtils,
+    });
+    this.interpreterRealm = new ScopedRealm(
+      undefined,
+      this.inferContext,
+      'interpreter',
+      {
+        callValue: async (...args) =>
+          functionCallValue(this.interpreterRealm, ...args),
+      }
+    );
+  }
 
   setExternalData(externalData: ExternalDataMap) {
-    this.interpreterRealm.externalData = externalData;
-    this.inferContext.externalData = externalData;
+    this.interpreterRealm.setExternalData(externalData);
   }
 
   evictCache({ oldProgram, ...rest }: GetStatementsToEvictArgs) {
@@ -56,9 +74,7 @@ export class ComputationRealm {
       if (sym) {
         this.interpreterRealm.stack.delete(sym);
         this.inferContext.stack.delete(sym);
-        this.interpreterRealm.functions.delete(sym);
         this.interpreterRealm.clearCacheForSymbols([sym]);
-        this.inferContext.functionDefinitions.delete(sym);
       }
     }
   }
@@ -75,8 +91,8 @@ export class ComputationRealm {
 
     const addLabels = async (
       _name: string,
-      column?: Value.ColumnLikeValue,
-      cellType?: Type
+      column?: ValueTypes.ColumnLikeValue,
+      cellType?: language.Type
     ) => {
       if (!column || !cellType) {
         return;

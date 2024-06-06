@@ -1,24 +1,22 @@
 import { getDefined, getInstanceof, zip } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import {
-  AST,
-  InferError,
-  Type,
-  Value,
-  buildType as t,
-} from '@decipad/language-types';
-import { getIdentifierString } from '../utils';
-import { Realm } from '../interpreter';
+import type { Type } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { InferError, Value, buildType as t } from '@decipad/language-types';
+import type { AST, Value as ValueTypes } from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
+import { getIdentifierString } from '@decipad/language-utils';
 import { inferTableColumn } from './inference';
 import { evaluateTableColumn } from './evaluate';
 import { shouldEvaluate } from './shouldEvaluate';
+import type { TRealm } from '../scopedRealm';
 
 export const inferColumnAssign = async (
-  realm: Realm,
+  realm: TRealm,
   assign: AST.TableColumnAssign
 ): Promise<Type> => {
   const { inferContext: ctx } = realm;
-  if (!ctx.stack.isInGlobalScope) {
+  if (realm.depth !== 0) {
     return t.impossible(InferError.forbiddenInsideFunction('table'));
   }
 
@@ -53,9 +51,9 @@ export const inferColumnAssign = async (
 };
 
 export async function evaluateColumnAssign(
-  realm: Realm,
+  realm: TRealm,
   assign: AST.TableColumnAssign
-): Promise<Value.Value> {
+): Promise<ValueTypes.Value> {
   const [tableNameAst, tableColAst, expAst] = assign.args;
 
   const tableName = getIdentifierString(tableNameAst);

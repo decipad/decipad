@@ -10,73 +10,91 @@ import {
   columnTypeCoercionsToRec,
 } from '@decipad/import';
 import { useEffect } from 'react';
-import { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
 import { useIntegrationOptions } from '../hooks';
+import { getNodeString } from '@udecode/plate-common';
+import type { FC } from 'react';
+import { type IntegrationTypes } from '@decipad/editor-types';
+import { merge } from '@decipad/utils';
 
-export const NotionIntegration = function CodeIntegration({
-  blockOptions,
+export const NotionIntegration: FC<
+  IntegrationTypes.IntegrationBlock<'notion'> & {
+    element: IntegrationTypes.IntegrationBlock;
+  }
+> = ({
+  integrationType,
   typeMappings,
   id,
-  varName,
-}: ConcreteIntegrationBlock<'notion'>): null {
+  children,
+  latestResult,
+  element,
+}) => {
   const computer = useComputer();
+  const varName = getNodeString(children[0]);
 
   useEffect(() => {
-    const res = JSON.parse(blockOptions.latestResult);
-    if (res) {
-      const notionResult = importFromUnknownJson(importFromNotion(res), {
-        columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
+    const res = JSON.parse(latestResult);
+    if (!res) return;
+
+    async function getResult() {
+      const [notionRes, cohersions] = importFromNotion(res);
+      const mergedTypeMappings = merge(typeMappings, cohersions);
+
+      const notionResult = await importFromUnknownJson(computer, notionRes, {
+        columnTypeCoercions: columnTypeCoercionsToRec(mergedTypeMappings),
       });
       pushResultToComputer(computer, id, varName, notionResult);
     }
-  }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
 
-  useIntegrationOptions({
-    onRefresh() {
-      fetch(blockOptions.notionUrl)
-        .then((res) => res.json())
-        .then((res) => {
-          const notionImported = importFromNotion(res);
-          const result = importFromUnknownJson(notionImported, {
-            columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
-          });
+    getResult();
+  }, [computer, id, varName, typeMappings, latestResult]);
 
-          pushResultToComputer(computer, id, varName, result);
-        });
+  useIntegrationOptions(element, {
+    async onRefresh() {
+      const fetchResponse = await fetch(integrationType.notionUrl);
+      const res = await fetchResponse.json();
+
+      const [notionImported, cohersions] = importFromNotion(res);
+      const mergedTypeMappings = merge(typeMappings, cohersions);
+
+      const result = await importFromUnknownJson(computer, notionImported, {
+        columnTypeCoercions: columnTypeCoercionsToRec(mergedTypeMappings),
+      });
+
+      pushResultToComputer(computer, id, varName, result);
+      return JSON.stringify(res);
     },
     onShowSource() {
       const store = useConnectionStore.getState();
       const notionStore = useNotionConnectionStore.getState();
 
       store.abort();
-      store.setConnectionType('notion');
-      store.setStage('connect');
-      store.setExistingIntegration(id);
 
-      const notionResult = importFromUnknownJson(
-        importFromNotion(JSON.parse(blockOptions.latestResult)),
+      importFromUnknownJson(
+        computer,
+        importFromNotion(JSON.parse(latestResult)),
         {
           columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
         }
-      );
+      ).then((notionResult) => {
+        store.Set({
+          connectionType: 'notion',
+          stage: 'connect',
+          existingIntegration: id,
+          rawResult: latestResult,
+          resultPreview: notionResult,
+          varName,
+        });
 
-      if (notionResult) {
-        store.setResultPreview(notionResult);
-      }
+        store.setAllTypeMapping(typeMappings);
+        store.changeOpen(true);
 
-      store.setRawResult(blockOptions.latestResult);
-      store.setAllTypeMapping(typeMappings);
-      store.setVarName(varName);
-      store.changeOpen(true);
-
-      notionStore.Set({
-        latestResult: blockOptions.latestResult,
-        timeOfLastRun: blockOptions.timeOfLastRun,
-        NotionDatabaseUrl: blockOptions.notionUrl,
+        notionStore.Set({
+          NotionDatabaseUrl: integrationType.notionUrl,
+          ExternalDataId: integrationType.externalDataId,
+          ExternalDataName: integrationType.externalDataName,
+          DatabaseName: integrationType.databaseName,
+        });
       });
-    },
-    onDelete() {
-      pushResultToComputer(computer, id, varName, undefined);
     },
   });
 

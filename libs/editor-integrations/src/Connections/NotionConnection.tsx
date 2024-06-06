@@ -1,6 +1,8 @@
-import { FC, Suspense, useEffect, useState } from 'react';
-import { ConnectionProps } from './types';
+import type { FC } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { Computer } from '@decipad/computer-interfaces';
 import {
+  useComputer,
   useExecutionContext,
   useNotionConnectionStore,
 } from '@decipad/react-contexts';
@@ -11,18 +13,20 @@ import {
   importFromUnknownJson,
 } from '@decipad/import';
 import {
-  Divider,
-  InputField,
   LoadingIndicator,
+  MenuItem,
+  MenuList,
   cssVar,
   p13Bold,
-  p14Regular,
 } from '@decipad/ui';
-import * as Popover from '@radix-ui/react-popover';
 import { useGetExternalDataSourcesWorkspaceQuery } from '@decipad/graphql-client';
 import styled from '@emotion/styled';
-import assert from 'assert';
-import { getNotionDbLink } from '../utils';
+import { Link, useNavigate } from 'react-router-dom';
+import { workspaces } from '@decipad/routing';
+import { CaretDown, CaretUp } from 'libs/ui/src/icons';
+import { merge } from '@decipad/utils';
+import type { ConnectionProps } from './types';
+import { getExternalDataReqUrl, getExternalDataUrl } from '../utils';
 
 const Styles = {
   OuterWrapper: styled.div({
@@ -34,7 +38,7 @@ const Styles = {
   Wrapper: styled.div({
     display: 'flex',
     flexDirection: 'column',
-    gap: '4px',
+    gap: '8px',
   }),
 
   Trigger: styled.div({
@@ -47,29 +51,9 @@ const Styles = {
     svg: { width: '16px', height: '16px' },
   }),
 
-  ContentWrapper: styled.div({
-    width: '240px',
-
-    backgroundColor: cssVar('backgroundMain'),
-    border: `1px solid ${cssVar('borderSubdued')}`,
-    marginTop: '4px',
-    borderRadius: '8px',
-    display: 'flex',
-    overflow: 'hidden',
-    maxHeight: '320px',
-    overflowY: 'auto',
-    flexDirection: 'column',
-    padding: '6px',
-    gap: '4px',
-    zIndex: 10000,
-    svg: {
-      width: '24px',
-      height: '24px',
-    },
-    div: {
-      cursor: 'pointer',
-      ...p14Regular,
-      textTransform: 'capitalize',
+  Link: styled.span({
+    ':hover': {
+      textDecoration: 'underline',
     },
   }),
 };
@@ -79,6 +63,21 @@ const getNotionQueryDbLink = (databaseId: string) =>
 
 const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
   const [open, setOpen] = useState(false);
+  const nav = useNavigate();
+
+  const reset = useNotionConnectionStore((s) => s.Reset);
+
+  const navigateToIntegrations = () => {
+    reset();
+    setTimeout(() => {
+      nav(
+        workspaces({})
+          .workspace({ workspaceId })
+          .connections({})
+          .integrations({}).$
+      );
+    }, 0);
+  };
 
   const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
     variables: {
@@ -96,41 +95,84 @@ const WorkspaceNotionConnections: FC<ConnectionProps> = ({ workspaceId }) => {
       (conn) => conn.provider === 'notion'
     ) ?? [];
 
+  if (notionConnections.length === 0) {
+    return (
+      <Link
+        to={
+          workspaces({})
+            .workspace({ workspaceId })
+            .connections({})
+            .integrations({}).$
+        }
+      >
+        <Styles.Link>No Notion Connections. Click to create one.</Styles.Link>
+      </Link>
+    );
+  }
+
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger>
-        <Styles.Trigger>
-          {externalDataName ?? 'Select Notion Connection...'}
-        </Styles.Trigger>
-      </Popover.Trigger>
-      <Popover.Content>
-        <Styles.ContentWrapper>
-          {notionConnections.map((conn) => (
-            <div
-              key={conn.id}
-              onClick={() =>
-                setter({
-                  ExternalDataId: conn.id,
-                  ExternalDataName: conn.name,
-                  mode: 'private',
-                })
-              }
-            >
-              {conn.name}
-            </div>
-          ))}
-        </Styles.ContentWrapper>
-      </Popover.Content>
-    </Popover.Root>
+    <>
+      <p css={p13Bold}>
+        Connect a Notion Database from a Workspace Connection.
+      </p>
+      <MenuList
+        root
+        dropdown
+        open={open}
+        onChangeOpen={setOpen}
+        trigger={
+          <Styles.Trigger>
+            {externalDataName ?? 'Select Notion Connection...'}
+            {open ? <CaretUp /> : <CaretDown />}
+          </Styles.Trigger>
+        }
+      >
+        <MenuItem
+          key="add-new"
+          css={{ minWidth: '240px' }}
+          onSelect={navigateToIntegrations}
+        >
+          + Add new connection
+        </MenuItem>
+        {notionConnections.map((conn) => (
+          <MenuItem
+            css={{ minWidth: '240px' }}
+            key={conn.id}
+            onSelect={() =>
+              setter({
+                ExternalDataId: conn.id,
+                ExternalDataName: conn.name,
+              })
+            }
+          >
+            {conn.name}
+          </MenuItem>
+        ))}
+      </MenuList>
+    </>
   );
 };
 
-const NotionPrivateDatabases: FC<ConnectionProps> = () => {
+const NotionPrivateDatabases: FC<ConnectionProps & { onRun: () => void }> = (
+  props
+) => {
+  const externalDataId = useNotionConnectionStore((s) => s.ExternalDataId);
+
+  if (externalDataId == null) {
+    return null;
+  }
+
+  return <NotionPrivateDatabasesSelector {...props} />;
+};
+
+const NotionPrivateDatabasesSelector: FC<
+  ConnectionProps & { onRun: () => void }
+> = ({ onRun }) => {
   const [open, setOpen] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
 
   const [
-    externalDataId,
+    _externalDataId,
     databaseName,
     availableDatabases,
     lastFetched,
@@ -143,25 +185,27 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
     s.Set,
   ]);
 
+  if (_externalDataId == null) {
+    throw new Error('Should be checked in parent component');
+  }
+
+  const externalDataId = _externalDataId;
+
   useEffect(() => {
     async function getDatabases() {
       setIsFetching(true);
 
-      const myFetch = await fetch(
-        `${window.location.origin}/api/externaldatasources/${externalDataId}/data?url=getAllDatabases`
+      const notionDatabaseResponse = await fetch(
+        getExternalDataReqUrl(externalDataId, 'getAllDatabases')
       );
 
-      const jsonRes = await myFetch.json();
+      const notionDatabases = await notionDatabaseResponse.json();
       setter({
-        AvailableDatabases: importDatabases(jsonRes),
+        AvailableDatabases: importDatabases(notionDatabases),
         lastFetchedDatabasesFor: externalDataId,
       });
 
       setIsFetching(false);
-    }
-
-    if (externalDataId == null) {
-      return;
     }
 
     const hasFetchedForExternalData =
@@ -172,121 +216,107 @@ const NotionPrivateDatabases: FC<ConnectionProps> = () => {
     }
   }, [setter, externalDataId, lastFetched, isFetching]);
 
+  const getTriggerChildren = () => {
+    if (isFetching) {
+      return <LoadingIndicator />;
+    }
+
+    if (databaseName == null) {
+      return 'Select Database';
+    }
+
+    if (databaseName != null && databaseName.length === 0) {
+      return 'Unnamed Database';
+    }
+
+    return databaseName;
+  };
+
+  if (availableDatabases.length === 0 && !isFetching) {
+    return <p>No databases found.</p>;
+  }
+
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger>
+    <MenuList
+      root
+      dropdown
+      open={open}
+      onChangeOpen={(o) => {
+        if (isFetching) return;
+        setOpen(o);
+      }}
+      trigger={
         <Styles.Trigger>
-          {isFetching
-            ? 'Loading Databases...'
-            : databaseName ?? 'Choose Database'}
+          {getTriggerChildren()}
+
+          {open ? <CaretUp /> : <CaretDown />}
         </Styles.Trigger>
-      </Popover.Trigger>
-      <Popover.Content>
-        <Styles.ContentWrapper>
-          {availableDatabases.map((db) => (
-            <div
-              key={db.id}
-              onClick={() =>
-                setter({
-                  DatabaseId: db.id,
-                  DatabaseName: db.name,
-                  mode: 'private',
-                })
-              }
-            >
-              {db.name}
-            </div>
-          ))}
-        </Styles.ContentWrapper>
-      </Popover.Content>
-    </Popover.Root>
-  );
-};
-
-const NotionPublicDatabase: FC<ConnectionProps> = () => {
-  const [notionDatabaseUrl, setter] = useNotionConnectionStore((s) => [
-    s.NotionDatabaseUrl,
-    s.Set,
-  ]);
-
-  return (
-    <InputField
-      type="text"
-      value={notionDatabaseUrl ?? ''}
-      placeholder="Database URL"
-      onChange={(e) => setter({ NotionDatabaseUrl: e, mode: 'public' })}
-    />
+      }
+    >
+      {availableDatabases.map((db) => (
+        <MenuItem
+          key={db.id}
+          css={{ minWidth: '240px' }}
+          onSelect={() => {
+            setter({
+              DatabaseId: db.id,
+              DatabaseName: db.name,
+              NotionDatabaseUrl: getExternalDataUrl(externalDataId, {
+                url: encodeURI(getNotionQueryDbLink(db.id)),
+                method: 'POST',
+              }),
+            });
+            onRun();
+          }}
+        >
+          {db.name.length > 0 ? db.name : 'Unnamed Database'}
+        </MenuItem>
+      ))}
+    </MenuList>
   );
 };
 
 async function notionResponseToDeciResult(
+  computer: Computer,
   notionResponse: Response,
   props: ConnectionProps
 ) {
-  const state = useNotionConnectionStore.getState();
   const notionResult = await notionResponse.json();
 
-  const importedNotion = importFromNotion(notionResult);
+  const [importedNotion, cohersions] = importFromNotion(notionResult);
   const rawStringResult = JSON.stringify(notionResult);
-  const deciRes = importFromUnknownJson(importedNotion, {
-    columnTypeCoercions: columnTypeCoercionsToRec(props.typeMapping),
+
+  const mergedTypeMappings = merge(props.typeMapping, cohersions);
+
+  importFromUnknownJson(computer, importedNotion, {
+    columnTypeCoercions: columnTypeCoercionsToRec(mergedTypeMappings),
+  }).then((deciRes) => {
+    props.setRawResult(rawStringResult);
+    props.setResultPreview(deciRes);
   });
-
-  props.setRawResult(rawStringResult);
-  state.Set({ latestResult: rawStringResult });
-  props.setResultPreview(deciRes);
 }
 
-async function runPrivateIntegration(props: ConnectionProps) {
-  const state = useNotionConnectionStore.getState();
-  assert(state.mode === 'private');
-
-  if (state.ExternalDataId == null || state.DatabaseId == null) {
-    throw new Error('You must select a data source and a database');
+async function runPrivateIntegration(
+  computer: Computer,
+  props: ConnectionProps
+) {
+  const url = useNotionConnectionStore.getState().NotionDatabaseUrl;
+  if (url == null) {
+    throw new Error('Cannot run private integration if DB URL is not set');
   }
 
-  const notionQuery = await fetch(
-    `${window.location.origin}/api/externaldatasources/${
-      state.ExternalDataId
-    }/data?url=${getNotionQueryDbLink(state.DatabaseId)}&method=POST`
-  );
+  const notionQuery = await fetch(url);
 
-  notionResponseToDeciResult(notionQuery, props);
-}
-async function runPublicIntegration(props: ConnectionProps) {
-  const state = useNotionConnectionStore.getState();
-  assert(state.mode === 'public');
-
-  if (state.NotionDatabaseUrl == null) {
-    throw new Error('Database URL is invalid');
-  }
-
-  const id = getNotionDbLink(state.NotionDatabaseUrl);
-  if (id == null) {
-    throw new Error('Database URL is invalid');
-  }
-
-  const publicNotionQuery = await fetch(
-    `${window.location.origin}/api/externaldatasources/notion/${id}/data`
-  );
-
-  notionResponseToDeciResult(publicNotionQuery, props);
+  notionResponseToDeciResult(computer, notionQuery, props);
 }
 
 export const NotionConnection: FC<ConnectionProps> = (props) => {
   const { onExecute, info } = useExecutionContext();
+  const computer = useComputer();
 
   const runCode = async () => {
-    const state = useNotionConnectionStore.getState();
-
     try {
-      if (state.mode === 'public') {
-        await runPublicIntegration(props);
-      } else if (state.mode === 'private') {
-        await runPrivateIntegration(props);
-      } else {
-        onExecute({ status: 'error', err: 'You must fill in the fields' });
-      }
+      await runPrivateIntegration(computer, props);
     } catch (e) {
       if (e instanceof Error) {
         onExecute({ status: 'error', err: e });
@@ -307,20 +337,10 @@ export const NotionConnection: FC<ConnectionProps> = (props) => {
   return (
     <Styles.OuterWrapper>
       <Styles.Wrapper>
-        <p css={p13Bold}>
-          Connect a Notion Database from a Workspace Connection.
-        </p>
-        <Suspense fallback={<LoadingIndicator />}>
+        <Suspense>
           <WorkspaceNotionConnections {...props} />
+          <NotionPrivateDatabases {...props} onRun={() => runCode()} />
         </Suspense>
-        <NotionPrivateDatabases {...props} />
-      </Styles.Wrapper>
-
-      <Divider />
-
-      <Styles.Wrapper>
-        <p css={p13Bold}>Or connect to a Public Notion Database.</p>
-        <NotionPublicDatabase {...props} />
       </Styles.Wrapper>
     </Styles.OuterWrapper>
   );

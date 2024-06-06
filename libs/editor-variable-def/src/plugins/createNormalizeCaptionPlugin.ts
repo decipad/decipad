@@ -1,8 +1,8 @@
-import { ELEMENT_CAPTION, MyEditor, MyNodeEntry } from '@decipad/editor-types';
-import {
-  NormalizerReturnValue,
-  createNormalizerPluginFactory,
-} from '@decipad/editor-plugins';
+import type { Computer } from '@decipad/computer-interfaces';
+import type { MyEditor, MyNodeEntry } from '@decipad/editor-types';
+import { ELEMENT_CAPTION } from '@decipad/editor-types';
+import type { NormalizerReturnValue } from '@decipad/editor-plugins';
+import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { normalizeIdentifierElement } from '@decipad/editor-utils';
 import {
   deleteText,
@@ -12,8 +12,7 @@ import {
   isText,
   unwrapNodes,
 } from '@udecode/plate-common';
-import { RemoteComputer } from '@decipad/remote-computer';
-import { Path } from 'slate';
+import type { Path } from 'slate';
 
 /**
  * Solves the edge case of widgets being in columns or top level.
@@ -36,7 +35,7 @@ function getPrefixAndStart(path: Path): [string, number] {
 }
 
 const normalize =
-  (computer: RemoteComputer) =>
+  (computer: Computer) =>
   (editor: MyEditor) =>
   (entry: MyNodeEntry): NormalizerReturnValue => {
     const [node, path] = entry;
@@ -69,7 +68,7 @@ const normalize =
     );
   };
 
-export const createNormalizeCaptionPlugin = (computer: RemoteComputer) =>
+export const createNormalizeCaptionPlugin = (computer: Computer) =>
   createNormalizerPluginFactory({
     name: 'NORMALIZE_CAPTION_PLUGIN',
     elementType: ELEMENT_CAPTION,

@@ -1,13 +1,21 @@
 import { getDefined, getInstanceof } from '@decipad/utils';
+import type { AST, Value as ValueTypes } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { AST, RuntimeError, Value } from '@decipad/language-types';
+import { RuntimeError, Value } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import {
+  walkAst,
+  getIdentifierString,
+  isExpression,
+} from '@decipad/language-utils';
 import { refersToOtherColumnsByName } from './inference';
 import { mapWithPrevious } from '../interpreter/previous';
-import { walkAst, getIdentifierString, isExpression } from '../utils';
-import { Realm, evaluate } from '../interpreter';
+import { evaluate } from '../interpreter';
 import { coerceTableColumnIndices } from './dimensionCoersion';
 import { requiresWholeColumn } from './requiresWholeColumn';
 import { isPrevious } from '../utils/isPrevious';
+import { withPush, type TRealm } from '../scopedRealm';
+import { prettyPrintAST } from '../parser/utils';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -35,13 +43,48 @@ const usesOrdinalReference = (expr: AST.Expression): boolean => {
   return result;
 };
 
+export const evaluateTableColumnIteratively = async (
+  _realm: TRealm,
+  otherColumns: Map<string, ValueTypes.ColumnLikeValue>,
+  column: AST.Expression,
+  rowCount: number
+): Promise<ValueTypes.ColumnLikeValue> =>
+  withPush(
+    _realm,
+    async (realm) => {
+      const cells = await mapWithPrevious(
+        realm,
+        otherColumns,
+        async function* mapper() {
+          for (let index = 0; index < rowCount; index++) {
+            // Make other cells available
+            for (const [otherColName, otherCol] of otherColumns) {
+              // eslint-disable-next-line no-await-in-loop
+              realm.stack.set(otherColName, await otherCol.atIndex(index));
+            }
+            // make ordinal references available
+            realm.stack.set('first', Value.Scalar.fromValue(index === 0));
+            // eslint-disable-next-line no-await-in-loop
+            yield evaluate(realm, column);
+          }
+        }
+      );
+
+      return Value.Column.fromValues(
+        cells,
+        Value.defaultValue(getDefined(column.inferredType))
+      );
+    },
+    `evaluate column iteratively \`${prettyPrintAST(column)}\``
+  );
+
 export const evaluateTableColumn = async (
-  realm: Realm,
-  tableColumns: Map<string, Value.ColumnLikeValue>,
+  realm: TRealm,
+  tableColumns: Map<string, ValueTypes.ColumnLikeValue>,
   column: AST.Expression,
   indexName: string,
   rowCount?: number
-): Promise<Value.ColumnLikeValue> => {
+): Promise<ValueTypes.ColumnLikeValue> => {
   if (
     (refersToOtherColumnsByName(column, tableColumns) ||
       usesRecursion(column) ||
@@ -65,42 +108,11 @@ export const evaluateTableColumn = async (
   );
 };
 
-export const evaluateTableColumnIteratively = async (
-  realm: Realm,
-  otherColumns: Map<string, Value.ColumnLikeValue>,
-  column: AST.Expression,
-  rowCount: number
-): Promise<Value.ColumnLikeValue> =>
-  realm.withPush(async () => {
-    const cells = await mapWithPrevious(
-      realm,
-      otherColumns,
-      async function* mapper() {
-        for (let index = 0; index < rowCount; index++) {
-          // Make other cells available
-          for (const [otherColName, otherCol] of otherColumns) {
-            // eslint-disable-next-line no-await-in-loop
-            realm.stack.set(otherColName, await otherCol.atIndex(index));
-          }
-          // make ordinal references available
-          realm.stack.set('first', Value.Scalar.fromValue(index === 0));
-          // eslint-disable-next-line no-await-in-loop
-          yield evaluate(realm, column);
-        }
-      }
-    );
-
-    return Value.Column.fromValues(
-      cells,
-      Value.defaultValue(getDefined(column.inferredType))
-    );
-  });
-
 export const evaluateTable = async (
-  realm: Realm,
+  realm: TRealm,
   table: AST.Table
 ): Promise<Value.Table> => {
-  const tableColumns = new Map<string, Value.ColumnLikeValue>();
+  const tableColumns = new Map<string, ValueTypes.ColumnLikeValue>();
   const {
     args: [tName, ...items],
   } = table;
@@ -112,7 +124,7 @@ export const evaluateTable = async (
 
   const tableDef = table.args[0];
   let tableLength: number | undefined = tableDef.args[1];
-  const addColumn = async (name: string, value: Value.ColumnLikeValue) => {
+  const addColumn = async (name: string, value: ValueTypes.ColumnLikeValue) => {
     const valueCount = await value.rowCount();
     if (tableLength != null && valueCount !== tableLength) {
       throw new RuntimeError(
@@ -154,9 +166,9 @@ export const evaluateTable = async (
 };
 
 export const getProperty = (
-  object: Value.Value,
+  object: ValueTypes.Value,
   property: string
-): Value.Value => {
+): ValueTypes.Value => {
   if (object instanceof Value.Row) {
     return object.getCell(property);
   } else {

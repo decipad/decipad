@@ -1,10 +1,10 @@
-import { RemoteComputer } from '@decipad/remote-computer';
-import {
-  ELEMENT_IMPORT,
+import type { Computer } from '@decipad/computer-interfaces';
+import type {
   ImportElement,
   ImportElementSource,
   MyEditor,
 } from '@decipad/editor-types';
+import { ELEMENT_IMPORT } from '@decipad/editor-types';
 import {
   insertNodes,
   requirePathBelowBlock,
@@ -15,7 +15,7 @@ import { isCollapsed, withoutNormalizing } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 
 export interface InsertImportProps {
-  computer: RemoteComputer;
+  computer: Computer;
   editor: MyEditor;
   createdByUserId: string;
   source?: ImportElementSource;

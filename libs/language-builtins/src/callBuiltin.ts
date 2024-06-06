@@ -1,19 +1,23 @@
 import DeciNumber from '@decipad/number';
 import { getDefined, getOnly } from '@decipad/utils';
-import { getOperatorByName } from './operators';
-import { FullBuiltinSpec } from './interfaces';
+// eslint-disable-next-line no-restricted-imports
+import type { ContextUtils, Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import {
-  ContextUtils,
   Dimension,
   RuntimeError,
-  Type,
   Unit,
-  Unknown,
   Value,
   autoconvertArguments,
   autoconvertResult,
 } from '@decipad/language-types';
+import type { AST, Value as ValueTypes } from '@decipad/language-interfaces';
+import { getOperatorByName } from './operators';
+import {
+  type FullBuiltinSpec,
+  type BuiltinContextUtils,
+  type CallBuiltin,
+} from './types';
 
 async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   // console.log(
@@ -35,52 +39,44 @@ async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   return true;
 }
 
-async function callBuiltinAfterAutoconvert(
-  context: ContextUtils,
-  funcName: string,
-  builtin: FullBuiltinSpec,
-  args: Value.Value[],
-  argTypes: Type[]
-): Promise<Value.Value> {
-  if (builtin.fnValuesNoAutomap) {
-    return builtin.fnValuesNoAutomap(args, argTypes, context);
-  }
-
-  const lowerDimFn = async (
-    argsLowerDims: Value.Value[],
+const createLowerDimFn =
+  (builtin: FullBuiltinSpec, argNodes: AST.Expression[]) =>
+  async (
+    argsLowerDims: ValueTypes.Value[],
     typesLowerDims: Type[],
     context: ContextUtils
-  ): Promise<Value.Value> => {
+  ): Promise<ValueTypes.Value> => {
+    if (
+      !builtin.likesUnknowns &&
+      argsLowerDims.some((d) => d === Value.UnknownValue)
+    ) {
+      return Value.UnknownValue;
+    }
     if (builtin.fn != null) {
       const argData = await Promise.all(
         argsLowerDims.map(async (a) => a.getData())
       );
-      if (argData.some((d) => d === Unknown) && !builtin.likesUnknowns) {
-        return Value.UnknownValue;
-      }
-      try {
-        return Value.fromJS(builtin.fn(argData, typesLowerDims));
-      } catch (err) {
-        if (err instanceof RuntimeError) {
-          throw err;
-        }
-        console.error('Error calling fromJS with ', argData, typesLowerDims);
-        console.error(err);
-        throw new TypeError(
-          `Error calling builtin ${funcName}: ${(err as Error).message}`
-        );
-      }
+      return Value.fromJS(builtin.fn(argData, typesLowerDims));
     } else if (builtin.fnValues != null) {
-      return builtin.fnValues(
-        argsLowerDims as Value.Value[],
-        typesLowerDims,
-        context
-      );
+      return builtin.fnValues(argsLowerDims, typesLowerDims, context, argNodes);
     } else {
       /* istanbul ignore next */
       throw new Error('unreachable');
     }
   };
+
+async function callBuiltinAfterAutoconvert(
+  context: BuiltinContextUtils,
+  builtin: FullBuiltinSpec,
+  args: ValueTypes.Value[],
+  argTypes: Type[],
+  argNodes: AST.Expression[]
+): Promise<ValueTypes.Value> {
+  if (builtin.fnValuesNoAutomap) {
+    return builtin.fnValuesNoAutomap(args, argTypes, context, argNodes);
+  }
+
+  const lowerDimFn = createLowerDimFn(builtin, argNodes);
 
   if (builtin.isReducer) {
     const onlyArgType = getOnly(
@@ -100,29 +96,51 @@ async function callBuiltinAfterAutoconvert(
     );
   }
 
-  return Dimension.automapValues(
+  const autoMappedResult = await Dimension.automapValues(
     context,
     argTypes,
     args,
     lowerDimFn,
     builtin.argCardinalities
   );
+
+  return autoMappedResult;
 }
 
-const stages = ['autoConvertArguments', 'builtin', 'autoConvertResult'];
+const maybeFixArgs = async (
+  args: ValueTypes.Value[],
+  argTypes: Type[]
+): Promise<ValueTypes.Value[]> => {
+  return Promise.all(
+    args.map(async (value, index) => {
+      const type = argTypes[index];
+      if (type.type === 'number') {
+        const data = await value.getData();
+        if (data instanceof DeciNumber) {
+          return Value.fromJS(
+            Unit.convertToMultiplierUnit(data, type.unit),
+            Value.defaultValue('number')
+          );
+        }
+      }
+      return value;
+    })
+  );
+};
+
+const stages = ['autoConvertArguments', 'callBuiltin', 'autoConvertResult'];
 
 // eslint-disable-next-line complexity
-export const callBuiltin = async (
-  ctx: ContextUtils,
-  funcName: string,
-  argsBeforeConvert: Value.Value[],
-  argTypes: Type[],
-  returnType: Type
-): Promise<Value.Value> => {
-  const op = getDefined(
-    getOperatorByName(funcName),
-    `panic: builtin not found: ${funcName}`
-  );
+export const callBuiltin: CallBuiltin = async (
+  ctx,
+  funcName,
+  argsBeforeConvert,
+  argTypes,
+  returnType,
+  argNodes,
+  _op: FullBuiltinSpec | undefined = getOperatorByName(funcName) ?? undefined
+) => {
+  const op = getDefined(_op, `panic: builtin not found: ${funcName}`);
 
   let stage = 0;
   try {
@@ -134,34 +152,21 @@ export const callBuiltin = async (
       : argsBeforeConvert;
 
     if (op.absoluteNumberInput && !returnType.unit) {
-      args = await Promise.all(
-        args.map(async (value, index) => {
-          const type = argTypes[index];
-          if (type.type === 'number') {
-            const data = await value.getData();
-            if (data instanceof DeciNumber) {
-              return Value.fromJS(
-                Unit.convertToMultiplierUnit(data, type.unit),
-                Value.defaultValue('number')
-              );
-            }
-          }
-          return value;
-        })
-      );
+      args = await maybeFixArgs(args, argTypes);
     }
 
     stage += 1;
     const resultBeforeConvertingBack = await callBuiltinAfterAutoconvert(
       ctx,
-      funcName,
       op,
       args,
-      argTypes
+      argTypes,
+      argNodes
     );
+
     stage += 1;
     return autoConvert
-      ? autoconvertResult(ctx, resultBeforeConvertingBack, returnType)
+      ? autoconvertResult(ctx, resultBeforeConvertingBack, returnType, funcName)
       : resultBeforeConvertingBack;
   } catch (err) {
     if (
@@ -169,7 +174,18 @@ export const callBuiltin = async (
       typeof jest === 'undefined' &&
       !(err instanceof RuntimeError)
     ) {
-      console.error(`Error at stage ${stages[stage]}`, err);
+      console.error(
+        `callBuiltin "${funcName}": Error at stage ${stage} (${stages[stage]})`
+      );
+      console.error(err);
+      console.error('arguments to callBuiltin:', {
+        funcName,
+        argsBeforeConvert,
+        argTypes,
+        returnType,
+        argNodes,
+        op,
+      });
     }
     throw new RuntimeError((err as Error)?.message || 'Unknown error');
   }

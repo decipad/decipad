@@ -1,29 +1,18 @@
+import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import {
   deserializeType,
   serializeType,
   Dimension,
-  Result,
-  materializeOneResult,
+  getResultGenerator,
 } from '@decipad/language';
 import { getDefined, last } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
-import { getResultGenerator } from '../utils';
-import { DimensionExplanation } from '../types';
-
-export type LabelInfo = {
-  indexName?: string;
-  label?: string;
-  indexAtThisDimension: number;
-  lengthAtThisDimension: number;
-  productOfRemainingLengths?: number;
-  indexesOfRemainingLengthsAreZero?: boolean;
-};
-
-export type ResultAndLabelInfo = {
-  result: Result.Result;
-  labelInfo: LabelInfo[];
-};
+import type {
+  DimensionExplanation,
+  LabelInfo,
+  ResultAndLabelInfo,
+} from '@decipad/computer-interfaces';
 
 /**
  * Un-nests the rows table structure, while providing labels to use in each row.
@@ -32,26 +21,24 @@ export type ResultAndLabelInfo = {
  */
 export async function* unnestTableRows(
   r: DimensionExplanation[],
-  result: Result.Result<'materialized-column'>
-): AsyncIterable<ResultAndLabelInfo> {
+  result: Result.Result<'materialized-column'> | Result.Result<'column'>
+): AsyncGenerator<ResultAndLabelInfo> {
   const scalarType = serializeType(
     getDefined(last(Dimension.linearizeType(deserializeType(result.type))))
   );
 
   async function* recurseDimensions(
     dims: DimensionExplanation[],
-    _deepValue: Result.OneResult,
+    deepValue: Result.OneResult,
     labelInfo: LabelInfo[] = []
-  ): AsyncIterable<ResultAndLabelInfo> {
-    const deepValue = await materializeOneResult(_deepValue);
-    if (Array.isArray(deepValue) !== dims.length > 0) {
-      return;
-    }
-
+  ): AsyncGenerator<ResultAndLabelInfo> {
     if (dims.length === 0) {
       yield {
         labelInfo,
-        result: { type: scalarType, value: deepValue },
+        result: {
+          type: scalarType,
+          value: deepValue as Result.OneResult,
+        } as Result.Result,
       };
       return;
     }

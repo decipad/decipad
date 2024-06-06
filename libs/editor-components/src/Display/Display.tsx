@@ -6,11 +6,14 @@ import {
   useUnnamedResults,
 } from '@decipad/editor-components';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
+import type {
+  PlateComponent,
+  UserIconKey,
+  MyNode,
+} from '@decipad/editor-types';
 import {
   COLUMN_KINDS,
   ELEMENT_DISPLAY,
-  PlateComponent,
-  UserIconKey,
   useMyEditorRef,
 } from '@decipad/editor-types';
 import {
@@ -23,15 +26,11 @@ import {
   useIsEditorReadOnly,
   useResult,
 } from '@decipad/react-contexts';
-import {
-  DisplayWidget,
-  VariableEditor,
-  SelectItems,
-  AvailableSwatchColor,
-} from '@decipad/ui';
+import type { SelectItems, AvailableSwatchColor } from '@decipad/ui';
+import { DisplayWidget, VariableEditor } from '@decipad/ui';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Number } from 'libs/ui/src/icons';
-import { ResultFormatting } from 'libs/ui/src/types';
+import type { ResultFormatting } from 'libs/ui/src/types';
 
 const displayDebounceNamesDefinedMs = 500;
 
@@ -51,26 +50,36 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const editor = useMyEditorRef();
   const path = useNodePath(element);
 
-  const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'Display');
-  const saveColor = usePathMutatorCallback(editor, path, 'color', 'Display');
+  const saveIcon = usePathMutatorCallback(
+    editor,
+    path,
+    'icon' as keyof MyNode,
+    'Display'
+  );
+  const saveColor = usePathMutatorCallback(
+    editor,
+    path,
+    'color' as keyof MyNode,
+    'Display'
+  );
 
   const changeFormatting = usePathMutatorCallback(
     editor,
     path,
-    'formatting',
+    'formatting' as keyof MyNode,
     'Display'
   );
 
   const changeBlockId = usePathMutatorCallback(
     editor,
     path,
-    'blockId',
+    'blockId' as keyof MyNode,
     'Display'
   );
   const changeVarName = usePathMutatorCallback(
     editor,
     path,
-    'varName',
+    'varName' as keyof MyNode,
     'Display'
   );
 
@@ -146,11 +155,18 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
 
       // Analytics
       userEvents({
-        type: 'action',
-        action: 'widget value updated',
-        props: {
-          variant: 'display',
-          isReadOnly: readOnly,
+        segmentEvent: {
+          type: 'action',
+          action: 'widget value updated',
+          props: {
+            variant: 'display',
+            isReadOnly: readOnly,
+          },
+        },
+        gaEvent: {
+          category: 'widget',
+          action: 'widget value updated',
+          label: 'display',
         },
       });
     },

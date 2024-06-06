@@ -58,6 +58,14 @@ export const IconWrap = styled.div({
   height: '32px',
 
   display: 'grid',
+
+  '& > svg': {
+    color: cssVar('textDefault'),
+
+    '&:hover': {
+      color: cssVar('textDefault'),
+    },
+  },
 });
 
 export const TitleContainer = styled.div({
@@ -79,6 +87,32 @@ export const TitleContainer = styled.div({
       width: '16px',
       height: '16px',
     },
+  },
+  'div:nth-of-type(2)': {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '0px 8px',
+    gap: '4px',
+    borderRadius: '6px',
+    outline: `2px solid ${cssVar('backgroundAccent')}`,
+  },
+});
+
+export const AiContainer = styled.div({
+  display: 'flex',
+  // To make the items overlap slightly.
+  gap: '-6px',
+  backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
+  borderRadius: '6px',
+  color: cssVar('textDefault'),
+  height: '100%',
+  textTransform: 'capitalize',
+
+  'div:nth-of-type(1)': {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   'div:nth-of-type(2)': {
     display: 'flex',
@@ -117,8 +151,14 @@ export const ActionButtons = styled.div({
     padding: '8px',
     borderRadius: '6px',
     backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
+    color: componentCssVars('ButtonTertiaryAltDefaultText'),
     ':not(:disabled):hover': {
       backgroundColor: componentCssVars('ButtonTertiaryAltHoverBackground'),
+      color: componentCssVars('ButtonTertiaryAltHoverText'),
+    },
+    '&:disabled': {
+      backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
+      color: componentCssVars('ButtonTertiaryAltDisabledText'),
     },
   },
   'button:last-of-type': {

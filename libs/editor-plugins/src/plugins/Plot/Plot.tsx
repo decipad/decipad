@@ -2,13 +2,14 @@ import { DraggableBlock } from '@decipad/editor-components';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   ELEMENT_PLOT,
-  PlateComponent,
+  type PlateComponent,
+  type PlotElement,
   useMyEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { PlotBlock } from '@decipad/ui';
-import { ComponentProps, useMemo } from 'react';
+import { type ComponentProps, useMemo } from 'react';
 import { usePlot } from './utils/usePlot';
 
 type PlotBlockProps = ComponentProps<typeof PlotBlock>;
@@ -20,7 +21,12 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   const readOnly = useIsEditorReadOnly();
   const plot = usePlot(element);
   const path = useNodePath(element);
-  const onTitleChange = usePathMutatorCallback(editor, path, 'title', 'Plot');
+  const onTitleChange = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'title',
+    'Plot'
+  );
   const result = useMemo(
     () =>
       (plot != null &&

@@ -1,4 +1,4 @@
-import { getRemoteComputer } from '@decipad/remote-computer';
+import { getComputer } from '@decipad/computer';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
@@ -6,19 +6,14 @@ import {
   ELEMENT_TH,
   ELEMENT_TR,
 } from '@decipad/editor-types';
-import {
-  createPlateEditor,
-  normalizeEditor,
-  TEditor,
-} from '@udecode/plate-common';
+import type { TEditor } from '@udecode/plate-common';
+import { createPlateEditor, normalizeEditor } from '@udecode/plate-common';
 import { createNormalizeTableFormulaAndSeriesCellsPlugin } from './createNormalizeTableFormulaAndSeriesCellsPlugin';
 
 let editor: TEditor;
 beforeEach(() => {
   editor = createPlateEditor({
-    plugins: [
-      createNormalizeTableFormulaAndSeriesCellsPlugin(getRemoteComputer()),
-    ],
+    plugins: [createNormalizeTableFormulaAndSeriesCellsPlugin(getComputer())],
   });
 });
 

@@ -3,8 +3,14 @@ import {
   useNodePath,
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
-import { MyEditor, MyElement, TopLevelValue } from '@decipad/editor-types';
+import type {
+  MyEditor,
+  MyElement,
+  TopLevelValue,
+  MyNode,
+} from '@decipad/editor-types';
 import { requirePathBelowBlock, setSelection } from '@decipad/editor-utils';
+import type { TNodeEntry } from '@udecode/plate-common';
 import {
   findNode,
   findNodePath,
@@ -13,16 +19,15 @@ import {
   insertElements,
   removeNodes,
   setNodes,
-  TNodeEntry,
   withoutNormalizing,
 } from '@udecode/plate-common';
 import {
   blockSelectionSelectors,
   blockSelectionStore,
 } from '@udecode/plate-selection';
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 import utils from './utils';
-import { useComputer } from '@decipad/react-contexts';
+import { ControllerProvider, useComputer } from '@decipad/react-contexts';
 
 type OnDelete = (() => void) | 'none' | undefined;
 
@@ -43,7 +48,7 @@ export const useBlockActions = ({ editor, element }: BlockActionParams) => {
   const setIsHidden = usePathMutatorCallback(
     editor,
     nodePath,
-    'isHidden',
+    'isHidden' as keyof MyNode,
     'DraggableBlock'
   );
 
@@ -87,17 +92,23 @@ export const useBlockActions = ({ editor, element }: BlockActionParams) => {
   );
 
   const moveTab = useMoveToTab();
+  const controller = useContext(ControllerProvider);
 
   const onMoveTab = useCallback(
     (tabId: string) =>
       withoutNormalizing(editor, () => {
         if (!nodePath) return;
+        if (!controller) {
+          throw new Error('cannot find editor controller');
+        }
 
         const [isMultipleSelection, blockSelectedIds] = getSelection();
 
         if (!isMultipleSelection) {
-          onDelete();
-          moveTab(tabId, element as TopLevelValue);
+          controller.whileMoving(() => {
+            onDelete();
+            moveTab(tabId, element as TopLevelValue);
+          });
           return;
         }
 
@@ -115,17 +126,20 @@ export const useBlockActions = ({ editor, element }: BlockActionParams) => {
         for (let i = 0; i < entries.length; i += 1) {
           // entry = [node, path]
           // so we are selecting the first number, of the path, of the first entry.
-          removeNodes(editor, { at: [entries[0][1][0]] });
-          moveTab(tabId, entries[i][0]);
+
+          controller.whileMoving(() => {
+            removeNodes(editor, { at: [entries[0][1][0]] });
+            moveTab(tabId, entries[i][0]);
+          });
         }
 
         // Reset the selection
         blockSelectionStore.set.selectedIds(new Set());
       }),
-    [editor, nodePath, onDelete, moveTab, element]
+    [editor, nodePath, controller, onDelete, moveTab, element]
   );
 
-  const onDuplicate = useCallback(() => {
+  const onDuplicate = useCallback(async () => {
     const [isMultipleSelection, blockSelectedIds] = getSelection();
 
     if (isMultipleSelection) {
@@ -135,7 +149,8 @@ export const useBlockActions = ({ editor, element }: BlockActionParams) => {
         const entry = findNode<MyElement>(editor, { match: { id } });
         if (!entry) continue;
         const [node, path] = entry;
-        nodes.push(utils.cloneProxy(computer, node));
+        // eslint-disable-next-line no-await-in-loop
+        nodes.push(await utils.cloneProxy(computer, node));
         if (path[0] > largestPath) {
           [largestPath] = path;
         }
@@ -146,13 +161,14 @@ export const useBlockActions = ({ editor, element }: BlockActionParams) => {
       });
       return;
     }
+
     const path = findNodePath(editor, element);
-    if (path) {
-      const newEl = utils.cloneProxy(computer, element);
-      insertElements(editor, newEl, {
-        at: requirePathBelowBlock(editor, path),
-      });
-    }
+    if (!path) return;
+
+    const newEl = await utils.cloneProxy(computer, element);
+    insertElements(editor, newEl, {
+      at: requirePathBelowBlock(editor, path),
+    });
   }, [computer, editor, element]);
 
   const onShowHide = useCallback(

@@ -1,16 +1,18 @@
 import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
+import type { Type } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import {
   Dimension,
   RuntimeError,
-  Type,
   Value,
   buildType as t,
 } from '@decipad/language-types';
-import { Realm } from '../interpreter';
+import type { Value as ValueTypes } from '@decipad/language-interfaces';
+import type { TRealm } from '../scopedRealm';
 
 const getColumnDimensionTypes = (
-  realm: Realm,
+  realm: TRealm,
   columnType: Type
 ): Array<[string, Type]> => {
   const { indexedBy } = columnType;
@@ -29,9 +31,9 @@ const getColumnDimensionTypes = (
 };
 
 const getColumnDimensions = (
-  realm: Realm,
+  realm: TRealm,
   columnType: Type
-): Array<[string, Value.ColumnLikeValue]> => {
+): Array<[string, ValueTypes.ColumnLikeValue]> => {
   const { indexedBy } = columnType;
   if (!indexedBy) {
     return [];
@@ -49,7 +51,7 @@ const getColumnDimensions = (
   return [[sortedTable.columnNames[0], sortedTable.columns[0]]];
 };
 
-const columnToTableType = (realm: Realm, source: Type): Type => {
+const columnToTableType = (realm: TRealm, source: Type): Type => {
   const dimensions = getColumnDimensionTypes(realm, source);
   const columnNames = dimensions.map(([name]) => name);
   let columnName = 'Value';
@@ -67,9 +69,9 @@ const columnToTableType = (realm: Realm, source: Type): Type => {
 };
 
 const columnToTableValue = (
-  realm: Realm,
+  realm: TRealm,
   sourceType: Type,
-  sourceValue: Value.Value
+  sourceValue: ValueTypes.Value
 ): Value.Table => {
   if (!Value.isColumnLike(sourceValue)) {
     throw new RuntimeError('Expected column');

@@ -1,43 +1,33 @@
+import type {
+  LiveConnectionElement,
+  ParagraphElement,
+} from '@decipad/editor-types';
 import {
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   ELEMENT_PARAGRAPH,
-  ImportElementSource,
-  LiveConnectionElement,
-  MyEditor,
-  ParagraphElement,
 } from '@decipad/editor-types';
 import {
+  generateVarName,
   getNotebook,
   getURLComponents,
   insertNodes,
   requirePathBelowBlock,
 } from '@decipad/editor-utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import { ExternalProvider } from '@decipad/graphql-client';
+import type { ExternalProvider } from '@decipad/graphql-client';
 import { tryImport } from '@decipad/import';
-import { RemoteComputer } from '@decipad/remote-computer';
-import { generateVarName, getDefined, noop, timeout } from '@decipad/utils';
+import { getDefined, noop, timeout } from '@decipad/utils';
 import { isCollapsed, withoutNormalizing } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
-import { Path } from 'slate';
+import type { Path } from 'slate';
 import { insertExternalData } from '../utils/insertExternalData';
 import { needsToCreateExternalData } from '../utils/needsToCreateExternalData';
+import type { InsertLiveConnectionProps } from '../types';
 
 const nextBlock = (path: Path): Path => {
   const [block, ...rest] = path;
   return [block + 1, ...rest];
 };
-
-export interface InsertLiveConnectionProps {
-  readonly computer: RemoteComputer;
-  readonly editor: MyEditor;
-  readonly source?: ImportElementSource;
-  readonly fileName?: string;
-  readonly url?: string;
-  readonly identifyIslands?: boolean;
-  readonly path?: Path;
-}
 
 /**
  * returns the ID of the live connection block or undefined if error.
@@ -86,10 +76,10 @@ const justInsertLiveConnection = async ({
     return;
   }
 
-  const name = computer.getAvailableIdentifier(
+  const name = await computer.getAvailableIdentifier(
     fileName
       ? fileName.replace(/[^A-Za-z0-9_]/g, '_').slice(0, 10)
-      : generateVarName(isFlagEnabled('SILLY_NAMES'))
+      : generateVarName()
   );
   const liveConnEl: LiveConnectionElement = {
     id: nanoid(),

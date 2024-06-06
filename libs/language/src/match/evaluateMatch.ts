@@ -1,12 +1,13 @@
-/* eslint-disable no-await-in-loop */
 // eslint-disable-next-line no-restricted-imports
-import { AST, RuntimeError, Value } from '@decipad/language-types';
-import { evaluate, Realm } from '../interpreter';
+import { RuntimeError } from '@decipad/language-types';
+import type { AST, Value as ValueTypes } from '@decipad/language-interfaces';
+import { evaluate } from '../interpreter';
+import type { TRealm } from '../scopedRealm';
 
 const evaluateMatchDef = async (
-  realm: Realm,
+  realm: TRealm,
   def: AST.MatchDef
-): Promise<Value.Value | undefined> => {
+): Promise<ValueTypes.Value | undefined> => {
   const [condition, result] = def.args;
   const conditionValue = await evaluate(realm, condition);
   if (await conditionValue.getData()) {
@@ -16,10 +17,11 @@ const evaluateMatchDef = async (
 };
 
 export const evaluateMatch = async (
-  realm: Realm,
+  realm: TRealm,
   node: AST.Match
-): Promise<Value.Value> => {
+): Promise<ValueTypes.Value> => {
   for (const matchDef of node.args) {
+    // eslint-disable-next-line no-await-in-loop
     const matchDefValue = await evaluateMatchDef(realm, matchDef);
     if (matchDefValue != null) {
       return matchDefValue;

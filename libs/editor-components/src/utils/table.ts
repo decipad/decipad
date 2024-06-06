@@ -1,3 +1,4 @@
+import type { MyEditor, TableElement } from '@decipad/editor-types';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
@@ -5,14 +6,15 @@ import {
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
-  MyEditor,
-  TableElement,
 } from '@decipad/editor-types';
-import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
-import { generateTableName } from '@decipad/utils';
+import type { GetAvailableIdentifier } from '@decipad/editor-utils';
+import {
+  generateTableName,
+  insertNodes,
+  requirePathBelowBlock,
+} from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
-import { Path } from 'slate';
-import type { GetAvailableIdentifier } from './slashCommands';
+import type { Path } from 'slate';
 
 const initialTableElement = () => {
   return {
@@ -91,13 +93,13 @@ const initialTableElement = () => {
   } as TableElement;
 };
 
-export const insertTableBelow = (
+export const insertTableBelow = async (
   editor: MyEditor,
   path: Path,
   getAvailableIdentifier: GetAvailableIdentifier
-): void => {
+): Promise<void> => {
   const table = initialTableElement();
-  table.children[0].children[0].children[0].text = getAvailableIdentifier(
+  table.children[0].children[0].children[0].text = await getAvailableIdentifier(
     generateTableName()
   );
   insertNodes(editor, [table], {

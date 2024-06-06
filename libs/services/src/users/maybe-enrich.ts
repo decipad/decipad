@@ -1,4 +1,4 @@
-import { UserInput, UserRecord } from '@decipad/backendtypes';
+import type { UserInput, UserRecord } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 
 export async function maybeEnrich(
@@ -23,6 +23,10 @@ export async function maybeEnrich(
   if (newUserProps.last_login !== existingUser.last_login) {
     update = true;
     updateUser.last_login = newUserProps.last_login;
+  }
+  if (newUserProps.previous_login !== existingUser.previous_login) {
+    update = true;
+    updateUser.previous_login = newUserProps.previous_login;
   }
 
   const data = await tables();

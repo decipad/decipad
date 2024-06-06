@@ -1,4 +1,4 @@
-import { Class } from 'utility-types';
+import type { Class } from 'utility-types';
 
 export const getInstanceof = <T>(
   thing: T | unknown,
@@ -8,6 +8,8 @@ export const getInstanceof = <T>(
   if (thing instanceof cls) {
     return thing as T;
   }
+  // eslint-disable-next-line no-console
+  console.warn('getInstanceof failed', thing);
   throw new Error(
     `panic: ${
       message ??

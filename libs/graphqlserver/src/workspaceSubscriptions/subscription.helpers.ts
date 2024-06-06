@@ -1,10 +1,10 @@
 import tables from '@decipad/tables';
 import { Stripe } from 'stripe';
 import { limits, plans, thirdParty } from '@decipad/backend-config';
-import { ID } from '@decipad/backendtypes';
+import type { ID } from '@decipad/backendtypes';
 import { track } from '@decipad/backend-analytics';
-import { APIGatewayProxyEventV2 } from 'aws-lambda';
-import {
+import type { APIGatewayProxyEventV2 } from 'aws-lambda';
+import type {
   SubscriptionPaymentStatus,
   WorkspaceSubscription,
 } from '@decipad/graphqlserver-types';
@@ -33,8 +33,11 @@ export const getWorkspaceSubscription = async (
     return {
       id: 'free',
       paymentStatus: 'unpaid',
-      queries: limits().maxCredits.free,
+      queries: limits().maxQueries.free,
       credits: limits().maxCredits.free,
+      readers: limits().maxCollabReaders.free,
+      storage: limits().storage.free,
+      editors: 0,
     };
   }
 
@@ -59,11 +62,26 @@ export const getWorkspaceSubscription = async (
     workspaceSubs.queries = Number(proPlan?.metadata.queries) || 0;
   }
 
+  if (!workspaceSubs.storage && isProPlan) {
+    workspaceSubs.storage = Number(proPlan?.metadata.storage) || 0;
+  }
+
+  // Just in case.
+  if (workspaceSubs.credits == null) {
+    workspaceSubs.credits = limits().maxCredits.free;
+  }
+  if (workspaceSubs.queries == null) {
+    workspaceSubs.queries = limits().maxQueries.free;
+  }
+  if (workspaceSubs.storage == null) {
+    workspaceSubs.storage = limits().storage.free;
+  }
+
   // Cast because the _technical_ type is an enum.
   return {
     ...workspaceSubs,
     paymentStatus: workspaceSubs.paymentStatus as SubscriptionPaymentStatus,
-  };
+  } as WorkspaceSubscription;
 };
 
 export const findSubscriptionByWorkspaceId = async (
@@ -89,7 +107,7 @@ export const findSubscriptionByWorkspaceId = async (
   return {
     ...sub,
     paymentStatus: sub.paymentStatus as SubscriptionPaymentStatus,
-  };
+  } as WorkspaceSubscription;
 };
 
 export const updateStripeIfNeeded = async (
@@ -109,7 +127,7 @@ export const updateStripeIfNeeded = async (
     throw new Error('Subscription has no items');
   }
 
-  if (workspacePlan === 'pro' && workspace?.isPremium) {
+  if (workspace?.isPremium) {
     const planSubsInfo = subscription.items.data[0];
     previousQuantity = planSubsInfo?.quantity || 0;
     const subscriptionItemID = planSubsInfo?.id || '';
@@ -128,53 +146,6 @@ export const updateStripeIfNeeded = async (
         plan: workspacePlan,
       },
     });
-  } else if (subs.seats && workspace?.isPremium) {
-    if (newQuantity < subs.seats) {
-      // nothing to do
-      return;
-    }
-
-    const pricePerSeatItemResponse = await stripe.prices.search({
-      query: `metadata["key"]:"${workspacePlan}" AND metadata["type"]:"seat"`,
-    });
-
-    if (pricePerSeatItemResponse.data.length !== 1) {
-      throw new Error(
-        `Price per seat for plan ${workspacePlan} does not exist or has multiple items`
-      );
-    }
-
-    const pricePerSeat = pricePerSeatItemResponse.data[0];
-
-    const nrOfAdditionalSeats = newQuantity - subs.seats;
-    const subscriptionItemId = subscription.items.data.find(
-      (si) => si.price.id === pricePerSeat.id
-    )?.id;
-
-    if (!subscriptionItemId) {
-      await stripe.subscriptionItems.create({
-        subscription: subs.id,
-        price: pricePerSeat.id,
-        quantity: nrOfAdditionalSeats,
-      });
-    } else {
-      await stripe.subscriptionItems.update(subscriptionItemId, {
-        quantity: nrOfAdditionalSeats,
-      });
-    }
-
-    if (nrOfAdditionalSeats > 0) {
-      await track(event, {
-        event: 'update Stripe subscription seats',
-        properties: {
-          stripeSubscriptionId: subscription.id,
-          previousQuantity: (nrOfAdditionalSeats - 1).toString(),
-          newQuantity: nrOfAdditionalSeats.toString(),
-          workspaceId,
-          plan: workspacePlan,
-        },
-      });
-    }
   }
 };
 
@@ -186,6 +157,8 @@ export const cancelStripeSubscription = async (subscriptionId: ID) => {
   }
 
   await stripe.subscriptions.cancel(subscriptionId);
+
+  return subscription;
 };
 
 export const cancelSubscriptionFromWorkspaceId = async (
@@ -198,15 +171,18 @@ export const cancelSubscriptionFromWorkspaceId = async (
     throw new Error('Stripe Subscription does not exist');
   }
 
+  const stripeSubscription = await cancelStripeSubscription(subscription.id);
+  const billingEmail = await stripe.customers.retrieve(
+    stripeSubscription.customer.toString() // this is always a string, according to their documentation
+  );
+
   await track(event, {
     event: 'Stripe subscription deleted',
     properties: {
       id: subscription.id,
       workspaceId: subscription.id,
-      // TODO
-      // billingEmail: subscription.email,
+      plan: subscription.workspace?.plan,
+      billingEmail,
     },
   });
-
-  await cancelStripeSubscription(subscription.id);
 };

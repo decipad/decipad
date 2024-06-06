@@ -1,6 +1,5 @@
-import { AiUsage } from '@decipad/interfaces';
-import { Message } from '@decipad/react-contexts';
-import { Payload } from '@hapi/boom';
+import type { Message } from '@decipad/react-contexts';
+import type { Payload } from '@hapi/boom';
 import stringify from 'json-stringify-safe';
 import type {
   ChatCompletionMessage,
@@ -18,7 +17,7 @@ export interface RemoteAgentParams {
 export interface RemoteAgentResponse {
   mode: 'conversation' | 'creation' | 'fetch_data';
   message: ChatCompletionMessage;
-  usage: AiUsage;
+  usage: number;
 }
 
 type ConnectState = 'disconnected' | 'connecting' | 'connected';

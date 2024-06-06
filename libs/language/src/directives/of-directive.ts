@@ -1,19 +1,16 @@
 import { produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import {
-  type AST,
-  Dimension,
-  InferError,
-  type Type,
-  buildType as t,
-} from '@decipad/language-types';
+import { Dimension, InferError, buildType as t } from '@decipad/language-types';
+import type { AST, Type } from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
+import { getIdentifierString } from '@decipad/language-utils';
+import type { TRealm } from '..';
 import { inferExpression } from '..';
-import { evaluate, type Realm } from '../interpreter';
-import { getIdentifierString } from '../utils';
+import { evaluate } from '../interpreter';
 import { type DirectiveImpl } from './types';
 
 export const getType: DirectiveImpl<AST.OfDirective>['getType'] = async (
-  realm: Realm,
+  realm: TRealm,
   { args: [, expr, quality] }
 ) => {
   const expressionType = await inferExpression(realm, expr);
@@ -42,7 +39,7 @@ export const getType: DirectiveImpl<AST.OfDirective>['getType'] = async (
 };
 
 export const getValue: DirectiveImpl<AST.OfDirective>['getValue'] = async (
-  realm: Realm,
+  realm: TRealm,
   { args: [, expr] }
 ) => evaluate(realm, expr);
 

@@ -3,17 +3,18 @@ import Boom from '@hapi/boom';
 import { thirdParty, app } from '@decipad/backend-config';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { resourceusage } from '@decipad/services';
-import { RootDocument } from '@decipad/editor-types';
+import type { RootDocument } from '@decipad/editor-types';
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
-import {
+import type {
   ChatCompletionMessage,
   ChatCompletionMessageParam,
 } from 'openai/resources';
 import { track } from '@decipad/backend-analytics';
-import { User } from '@decipad/backendtypes';
+import type { User } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { openApiSchema } from '@decipad/notebook-open-api';
-import { getRemoteComputer } from '@decipad/remote-computer';
+// eslint-disable-next-line no-restricted-imports
+import { getComputer } from '@decipad/computer';
 import {
   CONVERSATION_SYSTEM_PROMPT,
   CREATION_SYSTEM_PROMPT,
@@ -21,7 +22,7 @@ import {
   MODE_DETECTION_PROMPT,
 } from './constants';
 import { resource } from '@decipad/backend-resources';
-import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import type { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { getEmailDomain, isInternalEmail } from '@decipad/utils';
 
 const isDevOrStaging =
@@ -47,15 +48,10 @@ export interface EngageAssistantParams {
   forceMode: string;
 }
 
-export interface ChatUsage {
-  promptTokensUsed: number;
-  completionTokensUsed: number;
-}
-
 export interface EngageAssistantResponse {
   mode: string;
   message: ChatCompletionMessage;
-  usage: ChatUsage;
+  usage: number;
 }
 
 // eslint-disable-next-line complexity
@@ -81,10 +77,7 @@ export const engageAssistant = async ({
   const isN1NEmail = user.email && getEmailDomain(user.email) === 'n1n.co';
   const internalEmail = isInternalEmail(user.email);
 
-  const hasReachedLimit = await resourceusage.hasReachedLimit(
-    'openai',
-    workspaceId
-  );
+  const hasReachedLimit = await resourceusage.ai.hasReachedLimit(workspaceId);
 
   //
   // Lets not have limits for dev/staging with n1n.co workspace names.
@@ -111,7 +104,7 @@ export const engageAssistant = async ({
   let idMapping: string;
 
   try {
-    const { verbalized } = verbalizeDoc(doc, getRemoteComputer());
+    const { verbalized } = verbalizeDoc(doc, getComputer());
 
     verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
     idMapping = verbalized
@@ -148,7 +141,7 @@ export const engageAssistant = async ({
       max_tokens: 100,
     });
 
-    await resourceusage.updateWorkspaceAndUserAi({
+    await resourceusage.ai.updateWorkspaceAndUser({
       userId: user.id,
       workspaceId,
       usage: modeCompletion.usage,
@@ -213,7 +206,7 @@ export const engageAssistant = async ({
       max_tokens: 1200,
     });
 
-    await resourceusage.updateWorkspaceAndUserAi({
+    await resourceusage.ai.updateWorkspaceAndUser({
       userId: user.id,
       workspaceId,
       usage: completion.usage,
@@ -246,7 +239,7 @@ export const engageAssistant = async ({
       stop: `\`\`\`\n`,
     });
 
-    await resourceusage.updateWorkspaceAndUserAi({
+    await resourceusage.ai.updateWorkspaceAndUser({
       userId: user.id,
       workspaceId,
       usage: completion.usage,
@@ -285,7 +278,7 @@ export const engageAssistant = async ({
       max_tokens: 800,
     });
 
-    await resourceusage.updateWorkspaceAndUserAi({
+    await resourceusage.ai.updateWorkspaceAndUser({
       userId: user.id,
       workspaceId,
       usage: completion.usage,
@@ -303,17 +296,11 @@ export const engageAssistant = async ({
     message = completion.choices[0].message;
   }
 
-  const [newPrompt, newCompletion] = await resourceusage.getAiTokens(
-    'workspaces',
-    workspaceId
-  );
+  const usage = await resourceusage.ai.getUsage(workspaceId);
 
   return {
     mode,
     message,
-    usage: {
-      promptTokensUsed: newPrompt,
-      completionTokensUsed: newCompletion,
-    },
+    usage,
   };
 };

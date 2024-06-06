@@ -1,14 +1,15 @@
 /* eslint-disable no-bitwise */
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
-import type { BuiltinSpec } from '../interfaces';
+import type { Value as ValueTypes } from '@decipad/language-interfaces';
+import type { BuiltinSpec } from '../types';
 import { coherceToFraction } from '../utils/coherceToFraction';
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
     noAutoconvert: true,
     argCount: 1,
-    argCardinalities: [2],
+    argCardinalities: [[2]],
     isReducer: true,
     fnValues: async ([nums]) => {
       let acc = 0;
@@ -39,8 +40,8 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   sumif: {
     argCount: 2,
     noAutoconvert: true,
-    argCardinalities: [2, 2],
-    fnValues: async ([numbers, bools]: Value.Value[]) => {
+    argCardinalities: [[2, 2]],
+    fnValues: async ([numbers, bools]: ValueTypes.Value[]) => {
       if (!Value.isColumnLike(numbers)) {
         return numbers;
       }

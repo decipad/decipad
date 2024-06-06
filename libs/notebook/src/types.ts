@@ -1,5 +1,5 @@
-import { RemoteComputer } from '@decipad/remote-computer';
-import { DocSyncEditor } from '@decipad/docsync';
+import type { Computer } from '@decipad/computer-interfaces';
+import type { DocSyncEditor } from '@decipad/docsync';
 
 export interface NotebookConnectionParams {
   url: string;
@@ -16,7 +16,7 @@ export interface NotebookProps {
   connectionParams: NotebookConnectionParams | undefined;
   initialState?: string;
   onDocsync: (docsync: DocSyncEditor) => void;
-  onComputer: (computer: RemoteComputer) => void;
+  onComputer: (computer: Computer) => void;
   getAttachmentForm: (
     file: File
   ) => Promise<undefined | [URL, FormData, string]>;

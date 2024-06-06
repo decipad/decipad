@@ -2,12 +2,12 @@
 import {
   onlyOneIsPercentage,
   propagateTypeUnits,
-  type SerializedTypes,
   serializeType,
   type Type,
   deserializeType,
 } from '@decipad/language-types';
 import { getDefined, zip, produce, equalOrUndefined } from '@decipad/utils';
+import type { SerializedTypes } from '@decipad/language-interfaces';
 import { traverseType } from './utils/traverseType';
 
 export interface FunctionSignature {
@@ -128,6 +128,7 @@ export async function narrowTypes(
         });
       }
 
+      case 'tree':
       case 'materialized-table':
       case 'table': {
         throw new Error('tables cannot be narrowed');

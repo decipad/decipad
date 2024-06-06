@@ -1,16 +1,15 @@
-import {
-  RemoteComputer,
-  Parseable,
-  ParseableDate,
-} from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
+import type { Parser } from '@decipad/remote-computer';
+import type {
+  MyElement,
+  VariableDefinitionElement,
+} from '@decipad/editor-types';
 import {
   ELEMENT_CAPTION,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_EXPRESSION,
   ELEMENT_VARIABLE_DEF,
-  MyElement,
   useMyEditorRef,
-  VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
 import {
@@ -31,7 +30,7 @@ const getElementExpression = (element: MyElement): string => {
 
 export const useTurnIntoProps = (
   element: MyElement,
-  computer: RemoteComputer,
+  computer: Computer,
   lineId: string
 ) => {
   const editor = useMyEditorRef();
@@ -105,7 +104,9 @@ export const useTurnIntoProps = (
   };
 };
 
-const getWidgetOptionByType = (type: Parseable | ParseableDate) => {
+const getWidgetOptionByType = (
+  type: Parser.Parseable | Parser.ParseableDate
+) => {
   switch (type?.kind) {
     case 'boolean':
       return [{ title: 'Toggle Widget', value: 'toggle' }];

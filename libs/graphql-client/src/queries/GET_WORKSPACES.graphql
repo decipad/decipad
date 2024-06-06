@@ -33,12 +33,9 @@ fragment WorkspaceSubscriptionWithData on WorkspaceSubscription {
   credits
   queries
   seats
+  editors
+  readers
   storage
-}
-
-fragment WorkspaceExecutedQueryData on WorkspaceExecutedQuery {
-  queryCount
-  quotaLimit
 }
 
 fragment ShallowWorkspace on Workspace {
@@ -49,9 +46,6 @@ fragment ShallowWorkspace on Workspace {
   createdAt
   workspaceSubscription {
     ...WorkspaceSubscriptionWithData
-  }
-  workspaceExecutedQuery {
-    ...WorkspaceExecutedQueryData
   }
   membersCount
   sections {
