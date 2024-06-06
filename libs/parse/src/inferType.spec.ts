@@ -14,6 +14,7 @@
 
 import { RemoteComputer } from '@decipad/remote-computer';
 import { inferType } from './inferType';
+import { inferTable } from './inferTable';
 
 let computer = new RemoteComputer();
 beforeEach(() => {
@@ -1066,29 +1067,163 @@ describe('Infers columns', () => {
   });
 });
 
-describe('Infers tables', () => {
-  it('Fails to parse tables', async () => {
-    await expect(inferType(computer, '{ a: [1, 2, 3], b: [2, 3, 4] }')).resolves
-      .toMatchInlineSnapshot(`
-      Object {
-        "coerced": "{ a: [1, 2, 3], b: [2, 3, 4] }",
-        "type": Object {
-          "kind": "string",
-        },
-      }
-    `);
+//
+// Infers tables uses a different function to `inferType`
+//
 
+describe('Infers tables', () => {
+  it('infers simple tables', async () => {
     await expect(
-      inferType(
+      inferTable(
         computer,
-        "{ hello: [true, false, true], world: ['a', 'b', 'c'] }"
+        {
+          values: [
+            [1, 2, 3],
+            [5, 6, 7],
+          ],
+        },
+        {}
       )
     ).resolves.toMatchInlineSnapshot(`
       Object {
-        "coerced": "{ hello: [true, false, true], world: ['a', 'b', 'c'] }",
         "type": Object {
-          "kind": "string",
+          "columnNames": Array [
+            "A",
+            "B",
+          ],
+          "columnTypes": Array [
+            Object {
+              "kind": "number",
+              "unit": null,
+            },
+            Object {
+              "kind": "number",
+              "unit": null,
+            },
+          ],
+          "indexName": "A",
+          "kind": "table",
         },
+        "value": Array [
+          [Function],
+          [Function],
+        ],
+      }
+    `);
+  });
+
+  it('Fails to parse columns with booleans', async () => {
+    await expect(
+      inferTable(
+        computer,
+        {
+          values: [
+            [true, false, true],
+            ['a', 'b', 'c'],
+          ],
+        },
+        {}
+      )
+    ).resolves.toMatchInlineSnapshot(`
+      Object {
+        "type": Object {
+          "columnNames": Array [
+            "A",
+            "B",
+          ],
+          "columnTypes": Array [
+            Object {
+              "kind": "string",
+            },
+            Object {
+              "kind": "string",
+            },
+          ],
+          "indexName": "A",
+          "kind": "table",
+        },
+        "value": Array [
+          [Function],
+          [Function],
+        ],
+      }
+    `);
+  });
+
+  it('infers tables with units', async () => {
+    await expect(
+      inferTable(
+        computer,
+        {
+          values: [
+            ['3$', '4$', '5$'],
+            ['10', '$32', '99'],
+          ],
+        },
+        {}
+      )
+    ).resolves.toMatchInlineSnapshot(`
+      Object {
+        "type": Object {
+          "columnNames": Array [
+            "A",
+            "B",
+          ],
+          "columnTypes": Array [
+            Object {
+              "kind": "number",
+              "unit": Array [
+                Object {
+                  "baseQuantity": "USD",
+                  "baseSuperQuantity": "currency",
+                  "exp": DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 1n,
+                    "s": 1n,
+                  },
+                  "known": true,
+                  "multiplier": DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 1n,
+                    "s": 1n,
+                  },
+                  "unit": "$",
+                },
+              ],
+            },
+            Object {
+              "kind": "number",
+              "unit": Array [
+                Object {
+                  "baseQuantity": "USD",
+                  "baseSuperQuantity": "currency",
+                  "exp": DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 1n,
+                    "s": 1n,
+                  },
+                  "known": true,
+                  "multiplier": DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 1n,
+                    "s": 1n,
+                  },
+                  "unit": "$",
+                },
+              ],
+            },
+          ],
+          "indexName": "A",
+          "kind": "table",
+        },
+        "value": Array [
+          [Function],
+          [Function],
+        ],
       }
     `);
   });
