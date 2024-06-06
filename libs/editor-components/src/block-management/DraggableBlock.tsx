@@ -33,6 +33,7 @@ import {
   useMergedRef,
   BlockAnnotations,
   BlockCommentButton,
+  cssVar,
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import styled from '@emotion/styled';
@@ -65,6 +66,9 @@ import type { UseDndNodeOptions } from '../utils/useDnd';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
+import { useDragLayer } from 'react-dnd';
+import { DragHandle } from 'libs/ui/src/icons';
+import { css } from '@emotion/react';
 
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   '> div': {
@@ -310,6 +314,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const [blockHighlighted, setBlockHighlighted] = useState(false);
 
+    const previewHTMLRef = useRef<HTMLDivElement>(null);
+
     if (deleted) {
       return null;
     }
@@ -348,63 +354,137 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       );
     }
 
-    return (
-      <UIDraggableBlock
-        {...props}
-        isHidden={element.isHidden}
-        isMultipleSelection={isMultipleSelection}
-        isSelected={selected}
-        dragSource={dragRef}
-        blockRef={ref}
-        previewRef={previewRef}
-        // dropLine={dropLine || undefined}
-        isBeingDragged={isDragging || draggingIds.has(element.id)}
-        onMouseDown={onMouseDown}
-        onDelete={handleDelete}
-        onAnnotation={handleAnnotation}
-        dependenciesForBlock={dependenciesForBlock}
-        onDuplicate={handleDuplicate}
-        onShowHide={handleShowHide}
-        onMoveToTab={handleMoveTab}
-        tabs={tabs}
-        onAdd={onAdd}
-        onPlus={onPlus}
-        onCopyHref={onCopyHref}
-        showLine={showLine}
-        isCentered={isCentered}
-        hasPreviousSibling={hasPreviousSibling}
-        path={path}
-        disableDrag={disableDrag}
-      >
-        <DraggableBlockStyled
-          blockHighlighted={blockHighlighted}
-          data-testid="draggable-block"
-        >
-          <BlockSelectable element={element}>
-            <BlockCommentButton
-              canComment={!!permission && !disableDrag}
-              onComment={handleAnnotation}
-            >
-              <BlockErrorBoundary element={element}>
-                {children}
-              </BlockErrorBoundary>
-            </BlockCommentButton>
-          </BlockSelectable>
-        </DraggableBlockStyled>
+    const isBeingDragged = isDragging || draggingIds.has(element.id);
 
-        {document.getElementById('annotations-container') &&
-          createPortal(
-            <BlockAnnotations
-              blockId={element.id}
-              blockRef={blockRef}
-              setBlockHighlighted={setBlockHighlighted}
-            />,
-            document.getElementById('annotations-container')!
-          )}
-      </UIDraggableBlock>
+    // TODO: Deduplicate with BlockDragHandle
+    const handleStyle = css({
+      gridArea: 'handle',
+      cursor: 'grab',
+      height: '20px',
+      width: '20px',
+      padding: '1px',
+      color: cssVar('iconColorHeavy'),
+      marginLeft: '2px',
+      marginTop: 'calc((1.5rem - 1.125rem) / 2)',
+
+      '> svg': {
+        height: '100%',
+      },
+    });
+
+    // TODO: Major refactoring needed here
+
+    return (
+      <>
+        {isBeingDragged && (
+          <DragLayer>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'start',
+                gap: 16,
+              }}
+            >
+              <div css={handleStyle}>
+                <DragHandle />
+              </div>
+
+              <div
+                dangerouslySetInnerHTML={{
+                  __html: previewHTMLRef.current?.innerHTML ?? '',
+                }}
+                style={{ maxWidth: 580, width: '100%' }}
+              />
+            </div>
+          </DragLayer>
+        )}
+        <UIDraggableBlock
+          {...props}
+          isHidden={element.isHidden}
+          isMultipleSelection={isMultipleSelection}
+          isSelected={selected}
+          dragSource={dragRef}
+          blockRef={ref}
+          previewRef={previewRef}
+          // dropLine={dropLine || undefined}
+          isBeingDragged={isBeingDragged}
+          onMouseDown={onMouseDown}
+          onDelete={handleDelete}
+          onAnnotation={handleAnnotation}
+          dependenciesForBlock={dependenciesForBlock}
+          onDuplicate={handleDuplicate}
+          onShowHide={handleShowHide}
+          onMoveToTab={handleMoveTab}
+          tabs={tabs}
+          onAdd={onAdd}
+          onPlus={onPlus}
+          onCopyHref={onCopyHref}
+          showLine={showLine}
+          isCentered={isCentered}
+          hasPreviousSibling={hasPreviousSibling}
+          path={path}
+          disableDrag={disableDrag}
+        >
+          <DraggableBlockStyled
+            blockHighlighted={blockHighlighted}
+            data-testid="draggable-block"
+          >
+            <BlockSelectable element={element}>
+              <BlockCommentButton
+                canComment={!!permission && !disableDrag}
+                onComment={handleAnnotation}
+              >
+                <BlockErrorBoundary element={element}>
+                  <div ref={previewHTMLRef}>{children}</div>
+                </BlockErrorBoundary>
+              </BlockCommentButton>
+            </BlockSelectable>
+          </DraggableBlockStyled>
+
+          {document.getElementById('annotations-container') &&
+            createPortal(
+              <BlockAnnotations
+                blockId={element.id}
+                blockRef={blockRef}
+                setBlockHighlighted={setBlockHighlighted}
+              />,
+              document.getElementById('annotations-container')!
+            )}
+        </UIDraggableBlock>
+      </>
     );
   }
 );
+
+const DragLayer = ({ children }: { children: ReactNode }) => {
+  const { currentOffset } = useDragLayer((monitor) => ({
+    currentOffset: monitor.getSourceClientOffset(),
+  }));
+
+  if (!currentOffset) return null;
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        pointerEvents: 'none',
+        zIndex: 2000,
+        left: 0,
+        top: 0,
+        width: '100%',
+        height: '100%',
+      }}
+    >
+      <div
+        style={{
+          transform: `translate(${currentOffset.x}px, ${currentOffset.y}px)`,
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+};
 
 const insertSameNodeType = async (
   prevNode: MyElement | undefined,

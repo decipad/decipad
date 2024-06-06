@@ -24,6 +24,7 @@ import {
 import { getAnalytics } from '@decipad/client-events';
 import type { UseDropNodeOptions } from '@udecode/plate-dnd';
 import { dndStore as plateDndStore, useDragNode } from '@udecode/plate-dnd';
+import { getEmptyImage } from 'react-dnd-html5-backend';
 
 export declare type DropDirection =
   | 'top'
@@ -167,10 +168,14 @@ UseDndNodeOptions) => {
 
   if (previewRef) {
     //   drop(nodeRef);
-    preview(previewRef);
+    // preview(previewRef);
     // } else {
     //   preview(drop(nodeRef));
   }
+
+  useEffect(() => {
+    preview(getEmptyImage(), { captureDraggingState: true });
+  }, [preview]);
 
   // if (!isOver && dropLine) {
   //   // Cleanup if dragged item is not over this drop target anymore
