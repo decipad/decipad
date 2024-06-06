@@ -26,13 +26,19 @@ import {
   type Unit,
 } from '@decipad/language-interfaces';
 import type { Observable } from 'rxjs';
-import { remoteSubject } from './utils/remoteSubject';
+import { remotePlainSubject } from './utils/remotePlainSubject';
 import type {
   TCommonSubjectName,
-  TCommonSubscriptionParams,
   TCommonTypedSubscriptionParams,
   TCommonSerializedSubject,
+  TCommonSubject,
+  TCommonSubscriptionParams,
 } from './types/common';
+import type {
+  PlainSubjectPropName,
+  TPlainSubjectSerializedSubject,
+} from './types/plainSubjects';
+import type { GetRemoteComputerOptions } from './types/misc';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
@@ -51,13 +57,13 @@ export const createRemoteComputerClientFromWorker = (
 ) => {
   const worker = createWorkerClient<
     TCommonTypedSubscriptionParams<TCommonSubjectName>,
-    TCommonSubscriptionParams<TCommonSubjectName>,
+    TCommonSubject<TCommonSubjectName>,
     TCommonSerializedSubject<TCommonSubjectName>
   >(workerWorker, decodeNotification);
 
-  const subscribeToRemote: SubscribeToRemote = async <
-    TMethodName extends string,
-    TArgs extends Array<unknown>,
+  const subscribeToRemote = async <
+    TMethodName extends TCommonSubjectName,
+    TArgs extends TCommonSubscriptionParams<TMethodName>,
     TSubject
   >(
     subjectName: TMethodName,
@@ -91,9 +97,9 @@ export const createRemoteComputerClientFromWorker = (
     };
   };
 
-  const subscribeToRemoteStatic: SubscribeToRemoteStatic = async <
-    TPropName extends RemoteSubjectPropName,
-    TSubject extends TPropSubject<TPropName>
+  const subscribeToRemoteStatic = async <
+    TPropName extends PlainSubjectPropName,
+    TSubject extends TPlainSubjectSerializedSubject<TPropName>
   >(
     subjectName: TPropName,
     listener: (_args: TSubject) => unknown
@@ -130,7 +136,7 @@ export const createRemoteComputerClientFromWorker = (
     subscribeToRemoteStatic
   );
   class RemoteComputerClient implements Computer {
-    results: NotebookResultStream = remoteSubject(
+    results: NotebookResultStream = remotePlainSubject(
       'results',
       subscriptionCentral,
       {
@@ -237,7 +243,7 @@ export const createRemoteComputerClientFromWorker = (
         'expressionResultFromText$',
         [decilang],
         unknownResult,
-        ([code]) => code
+        ([code]: [string]) => code
       );
     }
     blockResultFromText$(decilang: string): Observable<ResultType> {
@@ -245,7 +251,7 @@ export const createRemoteComputerClientFromWorker = (
         'blockResultFromText$',
         [decilang],
         unknownResult,
-        ([code]) => code
+        ([code]: [string]) => code
       );
     }
 
@@ -254,7 +260,7 @@ export const createRemoteComputerClientFromWorker = (
         'blockToMathML$',
         [blockId],
         '',
-        ([id]) => id
+        ([id]: [string]) => id
       );
     }
 

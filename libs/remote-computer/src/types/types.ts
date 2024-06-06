@@ -1,70 +1,29 @@
-import type { Program } from '@decipad/computer-interfaces';
 import type {
   RemoteValueStore,
   ClientWorkerContext,
 } from '@decipad/remote-computer-worker/client';
 import type { PromiseOrType } from '@decipad/utils';
-import type { SerializedResult } from './serializedTypes';
+import type {
+  TCommonSubjectName,
+  TCommonSubject,
+  TCommonSerializedSubject,
+} from './common';
 
-/* Encoded Types */
-
-export type SerializedSubject<
-  TMethodName extends
-    | ListenerMethodName
-    | RemoteSubjectPropName
-    | RemoteParametrizedSubjectMethodName
-> = TMethodName extends ListenerMethodName
-  ? TMethodName extends 'results$'
-    ? SerializedNotebookResults
-    : TMethodName extends 'getAllColumns$'
-    ? SerializedColumnDescArray
-    : TMethodName extends 'getBlockIdResult$' | 'getVarResult$'
-    ? SerializedRootBlockResult
-    : TMethodName extends 'getNamesDefined$'
-    ? SerializedAutocompleteNames
-    : TMethodSubject<TMethodName>
-  : TMethodName extends RemoteSubjectPropName
-  ? TPropSubject<TMethodName>
-  : TMethodName extends RemoteParametrizedSubjectMethodName
-  ? TMethodName extends 'expressionResultFromText$'
-    ? SerializedResult
-    : TParametrizedSubject<TMethodName>
-  : never;
-
-export type SubjectEncoder<key extends ListenerMethodName> = (
-  value: TMethodSubject<key>,
+export type SubjectEncoder<key extends TCommonSubjectName> = (
+  value: TCommonSubject<key>,
   store: RemoteValueStore,
   subscriptionId: string
-) => PromiseOrType<SerializedSubject<key>>;
+) => PromiseOrType<TCommonSerializedSubject<key>>;
 
 export type SubjectEncoders = {
-  [key in ListenerMethodName]: SubjectEncoder<key>;
+  [key in TCommonSubjectName]: SubjectEncoder<key>;
 };
 
-export type SubjectDecoder<
-  key extends
-    | ListenerMethodName
-    | RemoteSubjectPropName
-    | RemoteParametrizedSubjectMethodName
-> = (
+export type SubjectDecoder<key extends TCommonSubjectName> = (
   ctx: ClientWorkerContext,
-  value: SerializedSubject<key>
-) => PromiseOrType<
-  key extends ListenerMethodName
-    ? TMethodSubject<key>
-    : key extends RemoteSubjectPropName
-    ? TPropSubject<key>
-    : never
->;
+  value: TCommonSerializedSubject<key>
+) => PromiseOrType<TCommonSubject<key>>;
 
 export type SubjectDecoders = {
-  [key in
-    | ListenerMethodName
-    | RemoteSubjectPropName
-    | RemoteParametrizedSubjectMethodName]: SubjectDecoder<key>;
+  [key in TCommonSubjectName]: SubjectDecoder<key>;
 };
-
-export interface GetRemoteComputerOptions {
-  onError?: (error: Error) => void;
-  initialProgram?: Program;
-}

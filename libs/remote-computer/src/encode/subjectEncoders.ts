@@ -1,6 +1,6 @@
 import { identity } from '@decipad/utils';
 import { encodeNotebookResults } from './encodeNotebookResults';
-import type { SubjectEncoders } from '../types';
+import type { SubjectEncoders } from '../types/types';
 import { encodeColumnDescArray } from './encodeColumnDescArray';
 import { encodeRootBlockResult } from './encodeRootBlockResult';
 import { encodeAutoCompleteNames } from './encodeAutoCompleteNames';

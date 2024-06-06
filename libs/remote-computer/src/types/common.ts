@@ -34,13 +34,6 @@ export type TCommonSubscriptionParams<TMethodName extends TCommonSubjectName> =
     ? PlainSubjectSubscriptionParams
     : never;
 
-export type TCommonTypedSubscriptionParams<
-  TMethodName extends TCommonSubjectName
-> = {
-  type: TMethodName;
-  params: TCommonSubscriptionParams<TMethodName>;
-};
-
 export type TSerializedCommonSubscriptionParams<
   TMethodName extends TCommonSubjectName
 > = TMethodName extends ListenerMethodName
@@ -50,6 +43,13 @@ export type TSerializedCommonSubscriptionParams<
   : TMethodName extends PlainSubjectPropName
   ? SerializedPlainSubjectSubscriptionParams
   : never;
+
+export type TCommonTypedSubscriptionParams<
+  TMethodName extends TCommonSubjectName
+> = {
+  type: TMethodName;
+  params: TSerializedCommonSubscriptionParams<TMethodName>;
+};
 
 export type TCommonSubject<TMethodName extends TCommonSubjectName> =
   TMethodName extends ListenerMethodName

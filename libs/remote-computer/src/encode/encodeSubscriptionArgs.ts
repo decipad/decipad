@@ -1,38 +1,25 @@
 import type { Result } from '@decipad/language-interfaces';
-import type {
-  ListenerMethodName,
-  ListenerMethodParams,
-  SerializedSubscriptionParams,
-  RemoteSubjectPropName,
-  RemoteParametrizedSubjectMethodName,
-  TPropSubscriptionParams,
-} from '../types';
 import { encodeResult } from './encodeResult';
-import type { Computer } from '@decipad/computer-interfaces';
+import type {
+  TCommonSubjectName,
+  TCommonSubscriptionParams,
+  TSerializedCommonSubscriptionParams,
+} from '../types/common';
 
 export const encodeSubscriptionArgs = async <
-  TMethodName extends
-    | ListenerMethodName
-    | RemoteSubjectPropName
-    | RemoteParametrizedSubjectMethodName
+  TMethodName extends TCommonSubjectName
 >(
   methodName: TMethodName,
-  _params: TMethodName extends ListenerMethodName
-    ? ListenerMethodParams<TMethodName>
-    : TMethodName extends RemoteSubjectPropName
-    ? TPropSubscriptionParams<TMethodName>['params']
-    : TMethodName extends RemoteParametrizedSubjectMethodName
-    ? Parameters<Computer[TMethodName]>
-    : never
-): Promise<SerializedSubscriptionParams<TMethodName>> => {
+  _params: TCommonSubscriptionParams<TMethodName>
+): Promise<TSerializedCommonSubscriptionParams<TMethodName>> => {
   switch (methodName) {
     case 'results': {
-      return [] as SerializedSubscriptionParams<TMethodName>;
+      return [] as TSerializedCommonSubscriptionParams<TMethodName>;
     }
     case 'explainDimensions$': {
-      const params = _params as ListenerMethodParams<'explainDimensions$'>;
+      const params = _params as TCommonSubscriptionParams<'explainDimensions$'>;
       return encodeResult(params[0] as Result.Result);
     }
   }
-  return _params as SerializedSubscriptionParams<TMethodName>;
+  return _params as TSerializedCommonSubscriptionParams<TMethodName>;
 };

@@ -63,7 +63,7 @@ const rpc = createWorkerWorker({
       //   methodName,
       //   value,
       // });
-      const encode: SubjectEncoder<ListenerMethodName> = getDefined(
+      const encode: SubjectEncoder<TCommonSubjectName> = getDefined(
         subjectEncoders[methodName as ListenerMethodName],
         `no subject encoder for method ${methodName}`
       );

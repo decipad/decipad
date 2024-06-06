@@ -1,4 +1,4 @@
-import type { SubjectDecoder, SubjectDecoders } from '../types';
+import type { SubjectDecoder, SubjectDecoders } from '../types/types';
 import { decodeNotebookResults } from './decodeNotebookResults';
 import { decodeColumnDescArray } from './decodeColumnDescArray';
 import { decodeRootBlockResult } from './decodeRootBlockResult';

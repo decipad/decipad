@@ -1,37 +1,34 @@
-import type { TransformNotification } from '@decipad/remote-computer-worker/client';
 import type {
-  ListenerMethodName,
-  SerializedSubject,
-  SubjectDecoder,
-  TMethodSubject,
-  TSubscriptionParams,
-  RemoteSubjectPropName,
-  TPropSubscriptionParams,
-  TPropSubject,
-  TParametrizedSubscriptionParams,
-  RemoteParametrizedSubjectMethodName,
-} from '../types';
+  ClientWorkerContext,
+  TransformNotification,
+} from '@decipad/remote-computer-worker/client';
 import { subjectDecoders } from './subjectDecoders';
 import { getDefined } from '@decipad/utils';
+import type {
+  TCommonTypedSubscriptionParams,
+  TCommonSerializedSubject,
+  TCommonSubject,
+  TCommonSubjectName,
+} from '../types/common';
+import type { SubjectDecoder } from '../types/types';
 
-type DecodeNotification = TransformNotification<
-  | TSubscriptionParams<ListenerMethodName>
-  | TPropSubscriptionParams<RemoteSubjectPropName>
-  | TParametrizedSubscriptionParams<RemoteParametrizedSubjectMethodName>,
-  SerializedSubject<ListenerMethodName | RemoteSubjectPropName>,
-  TMethodSubject<ListenerMethodName> | TPropSubject<RemoteSubjectPropName>
+type DecodeNotification<key extends TCommonSubjectName> = TransformNotification<
+  TCommonTypedSubscriptionParams<key>,
+  TCommonSerializedSubject<key>,
+  TCommonSubject<key>
 >;
 
-export const decodeNotification: DecodeNotification = (
-  context,
-  subscriptionParams,
-  notification
+export const decodeNotification: DecodeNotification<TCommonSubjectName> = <
+  key extends TCommonSubjectName
+>(
+  context: ClientWorkerContext,
+  subscriptionParams: TCommonTypedSubscriptionParams<key>,
+  notification: TCommonSerializedSubject<key>
 ) => {
   const methodName = subscriptionParams.type;
-  const decoder: SubjectDecoder<ListenerMethodName | RemoteSubjectPropName> =
-    getDefined(
-      subjectDecoders[methodName],
-      `could not find decoder for method ${methodName}`
-    );
+  const decoder: SubjectDecoder<key> = getDefined(
+    subjectDecoders[methodName],
+    `could not find decoder for method ${methodName}`
+  );
   return decoder(context, notification);
 };
