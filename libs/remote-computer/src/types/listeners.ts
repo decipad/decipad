@@ -1,6 +1,8 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import type {
+  SerializedAutocompleteNames,
   SerializedBlockResult,
+  SerializedColumnDescArray,
   SerializedNotebookResults,
   SerializedResult,
 } from './serializedTypes';
@@ -39,6 +41,12 @@ export type TListenerSubject<TMethodName extends ListenerMethodName> =
 export type TListenerSerializedSubject<TMethodName extends ListenerMethodName> =
   TMethodName extends 'results$'
     ? SerializedNotebookResults
+    : TMethodName extends 'getAllColumns$'
+    ? SerializedColumnDescArray
+    : TMethodName extends 'getBlockIdResult$' | 'getVarResult$'
+    ? SerializedBlockResult
+    : TMethodName extends 'getNamesDefined$'
+    ? SerializedAutocompleteNames
     : TListenerSubject<TMethodName>; // TODO: extend this type
 
 export type TListenerNotificationListener<

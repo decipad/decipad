@@ -1,7 +1,7 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import type { Subjected } from './misc';
 import type { SubscriptionLike } from 'rxjs';
-import type { SerializedResult } from './serializedTypes';
+import type { SerializedNotebookResults } from './serializedTypes';
 
 export type PlainSubjectPropName = 'results';
 
@@ -11,7 +11,7 @@ export type TPlainSubjectSubject<TPropName extends PlainSubjectPropName> =
 export type TPlainSubjectSerializedSubject<
   TPropName extends PlainSubjectPropName
 > = TPropName extends 'results'
-  ? SerializedResult
+  ? SerializedNotebookResults
   : TPlainSubjectSubject<TPropName>; // TODO: extend this type
 
 export type TPlainSubjectNotificationListener<
