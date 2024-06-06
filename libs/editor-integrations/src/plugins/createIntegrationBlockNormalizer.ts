@@ -6,12 +6,69 @@ import type {
 } from '@decipad/editor-types';
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { setNodes } from '@udecode/plate-common';
 
 // Weird import because Jest will complain
 import { createNormalizerPlugin } from '../../../editor-plugins/src/pluginFactories';
-import type { DeepPartial } from 'utility-types';
-import { omit } from 'lodash';
+import {
+  insertNodes,
+  isText,
+  removeNodes,
+  setNodes,
+  unwrapNodes,
+} from '@udecode/plate-common';
+import { Path } from 'slate';
+
+const defaultIntegrationValues: Omit<
+  IntegrationTypes.IntegrationBlock,
+  'children' | 'type' | 'id' | 'integrationType'
+> = {
+  typeMappings: [],
+  columnsToHide: [],
+  isFirstRowHeader: false,
+};
+
+function normalizeName(
+  editor: MyEditor,
+  element: IntegrationTypes.IntegrationBlock,
+  path: Path
+): NormalizerReturnValue {
+  if (element.children.length === (0 as any)) {
+    return () => insertNodes(editor, { text: 'Variable' }, { at: path });
+  }
+
+  if (element.children.length === 1 && !isText(element.children[0])) {
+    return () => unwrapNodes(editor, { at: [...path, 0] });
+  }
+
+  if (element.children.length > 1) {
+    return () => removeNodes(editor, { at: [...path, 1] });
+  }
+
+  return false;
+}
+
+function normalizeProperties(
+  editor: MyEditor,
+  element: IntegrationTypes.IntegrationBlock,
+  path: Path
+): NormalizerReturnValue {
+  for (const [key, defaultValue] of Object.entries(defaultIntegrationValues)) {
+    if (key in element) {
+      continue;
+    }
+
+    return () =>
+      setNodes(
+        editor,
+        {
+          [key]: defaultValue,
+        } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+        { at: path }
+      );
+  }
+
+  return false;
+}
 
 export const createNormalizeIntegrationBlock = createNormalizerPlugin({
   name: 'NORMALIZE_INTEGRATION_BLOCK_PLUGIN',
@@ -22,70 +79,18 @@ export const createNormalizeIntegrationBlock = createNormalizerPlugin({
       const [element, path] = entry;
       assertElementType(element, ELEMENT_INTEGRATION);
 
-      // Type mapping were introduced after integrations were created
-      // so we need to make sure a valid type mapping exists.
-      if (!element.typeMappings) {
-        return () =>
-          setNodes(
-            editor,
-            {
-              typeMappings: [],
-            } satisfies Partial<IntegrationTypes.IntegrationBlock>,
-            {
-              at: path,
-            }
-          );
+      const hasNormalizedName = normalizeName(editor, element, path);
+      if (typeof hasNormalizedName === 'function') {
+        return hasNormalizedName;
       }
 
-      if ('latestResult' in element.integrationType) {
-        return () =>
-          setNodes(
-            editor,
-            {
-              latestResult: (element.integrationType as any).latestResult,
-              integrationType: omit(element.integrationType, [
-                'latestResult',
-              ]) as any,
-            } satisfies Partial<IntegrationTypes.IntegrationBlock>,
-            { at: path }
-          );
-      }
-
-      if ('timeOfLastRun' in element.integrationType) {
-        return () =>
-          setNodes(
-            editor,
-            {
-              timeOfLastRun: (element.integrationType as any).timeOfLastRun,
-              integrationType: omit(element.integrationType, [
-                'timeOfLastRun',
-              ]) as any,
-            } satisfies Partial<IntegrationTypes.IntegrationBlock>,
-            { at: path }
-          );
-      }
-
-      if (
-        element.integrationType.type === 'notion' &&
-        'notionUrl' in element.integrationType &&
-        typeof element.integrationType.notionUrl === 'string'
-      ) {
-        // Migrate from `notionUrl` to `url`
-
-        const { notionUrl } = element.integrationType;
-
-        return () =>
-          setNodes(
-            editor,
-            {
-              integrationType: {
-                ...omit(element.integrationType, ['notionUrl']),
-                type: 'notion',
-                url: notionUrl,
-              },
-            } satisfies DeepPartial<IntegrationTypes.IntegrationBlock>,
-            { at: path }
-          );
+      const hasNormalizedProperties = normalizeProperties(
+        editor,
+        element,
+        path
+      );
+      if (typeof hasNormalizedProperties === 'function') {
+        return hasNormalizedProperties;
       }
 
       return false;
