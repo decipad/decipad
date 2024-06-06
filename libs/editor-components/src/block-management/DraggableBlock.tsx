@@ -383,6 +383,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
                 display: 'flex',
                 alignItems: 'start',
                 gap: 16,
+                transform: 'rotate(3deg)',
+                transformOrigin: '0 0',
               }}
             >
               <div css={handleStyle}>
