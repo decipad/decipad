@@ -11,6 +11,7 @@ import {
   BarChart,
   Brush,
   Hashtag,
+  LineChart,
   List,
   Settings,
   TableSmall,
@@ -26,9 +27,10 @@ import { TablePicker } from './TablePicker';
 import { ToggleMenuItem } from './ToggleMenuItem';
 import { getInitialAxes, optionsForChartStyle } from './helpers';
 import {
+  buttonInMenuStyles,
   buttonStyles,
+  chartMenuButtonStyles,
   constMenuMinWidth,
-  iconSizeForPlotParams,
   iconStyles,
   menuItemWithIconOnEnd,
   plotParamsWrapperStyles,
@@ -455,8 +457,13 @@ export const PlotParams = ({
                 >
                   <div css={menuItemWithIconOnEnd}>
                     <div css={constMenuMinWidth}>{columnNameOption} 𝑦</div>
-                    <div css={iconSizeForPlotParams}>
-                      <Trash />
+                    <div css={chartMenuButtonStyles}>
+                      <div css={buttonInMenuStyles}>
+                        <LineChart />
+                      </div>
+                      <div css={buttonInMenuStyles}>
+                        <Trash />
+                      </div>
                     </div>
                   </div>
                 </MenuItem>

@@ -20,6 +20,26 @@ export const buttonStyles = css({
   padding: '4px',
 });
 
+export const buttonInMenuStyles = css({
+  borderRadius: '6px',
+  border: `1px solid ${cssVar('borderSubdued')}`,
+  backgroundColor: cssVar('backgroundSubdued'),
+
+  ':hover, :focus': {
+    backgroundColor: cssVar('backgroundHeavy'),
+  },
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-evenly',
+  width: 16,
+  height: 16,
+  svg: {
+    width: 12,
+    height: 12,
+  },
+});
+
 export const iconStyles = css({
   width: '12px',
 });
@@ -35,3 +55,5 @@ export const menuItemWithIconOnEnd = css({
 });
 
 export const iconSizeForPlotParams = { height: 16, width: 16 };
+
+export const chartMenuButtonStyles = { display: 'flex', gap: 4 };
