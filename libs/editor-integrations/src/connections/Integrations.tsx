@@ -12,7 +12,7 @@ import {
   SelectIntegration,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAnalytics,
@@ -179,25 +179,36 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   );
 };
 
+const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
+  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
+
+  return (
+    <S.IntegrationWrapper>
+      <S.CloseIconWrapper>
+        {
+          <div onClick={() => setSidebar('closed')}>
+            <Close />
+          </div>
+        }
+      </S.CloseIconWrapper>
+      {children}
+    </S.IntegrationWrapper>
+  );
+};
+
 /**
  * Entry component for creating a new integration.
  */
 export const Integrations: FC<IntegrationProps> = (props) => {
   const stage = useConnectionStore((s) => s.stage);
-  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
   useResetState();
 
   if (stage === 'pick-integration') {
     return (
-      <S.IntegrationWrapper>
-        <S.CloseIconWrapper>
-          <div onClick={() => setSidebar('closed')}>
-            <Close />
-          </div>
-        </S.CloseIconWrapper>
+      <EmptyWrapper>
         <SelectIntegration integrations={IntegrationList} />
-      </S.IntegrationWrapper>
+      </EmptyWrapper>
     );
   }
 
@@ -205,41 +216,28 @@ export const Integrations: FC<IntegrationProps> = (props) => {
 };
 
 type EditIntegrationProps = IntegrationProps & { integrationBlockId: string };
+type ConcreteEditIntegrationProps = EditIntegrationProps & {
+  block: IntegrationTypes.IntegrationBlock;
+};
 
-/**
- * Entry component for editing an existing integration.
- *
- * We don't allow complete editing (such as changing URL), but we
- * allow changing types.
- */
-export const EditIntegration: FC<EditIntegrationProps> = ({
-  integrationBlockId,
+const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
   workspaceId,
+  block,
 }) => {
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
   const findNode = useGlobalFindNode();
   const findNodeEntry = useGlobalFindNodeEntry();
   const controller = useEditorController();
+
+  if (findNode == null || findNodeEntry == null || controller == null) {
+    throw new Error('Needed functions cannot be null here');
+  }
+
   const { queries } = useResourceUsage();
 
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState<Result.Result | undefined>(undefined);
-
-  if (findNode == null || findNodeEntry == null || controller == null) {
-    throw new Error('FindNode function not available');
-  }
-
-  const block = findNode((n) => n.id === integrationBlockId) as
-    | IntegrationTypes.IntegrationBlock
-    | undefined;
-
-  if (block == null) {
-    // TODO change this so that it doesn't throw.
-    //
-    // Render another component with the props properly set.
-    throw new Error('bruh');
-  }
 
   const varName = getNodeString(block.children[0]);
   const runner = useIntegrationRunner(
@@ -285,7 +283,6 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
   }, [queries, runner, workspaceId]);
 
   const initialRun = useRef(false);
-
   useEffect(() => {
     if (initialRun.current) {
       return;
@@ -332,4 +329,35 @@ export const EditIntegration: FC<EditIntegrationProps> = ({
       />
     </WrapperIntegrationModalDialog>
   );
+};
+
+/**
+ * Entry component for editing an existing integration.
+ *
+ * We don't allow complete editing (such as changing URL), but we
+ * allow changing types.
+ */
+export const EditIntegration: FC<EditIntegrationProps> = (props) => {
+  const findNode = useGlobalFindNode();
+  if (findNode == null) {
+    return (
+      <EmptyWrapper>
+        Sorry, cannot edit integration. Please contact support.
+      </EmptyWrapper>
+    );
+  }
+
+  const block = findNode((n) => n.id === props.integrationBlockId) as
+    | IntegrationTypes.IntegrationBlock
+    | undefined;
+
+  if (block == null || block.type !== 'integration-block') {
+    return (
+      <EmptyWrapper>
+        Sorry, this integration seems to not exist in your notebook.
+      </EmptyWrapper>
+    );
+  }
+
+  return <ConcreteEditIntegration {...props} block={block} />;
 };
