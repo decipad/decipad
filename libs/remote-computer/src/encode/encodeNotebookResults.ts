@@ -1,9 +1,12 @@
 // eslint-disable-next-line no-restricted-imports
 
-import type { SerializedNotebookResults, SubjectEncoder } from '../types';
+import type { SerializedNotebookResults } from '../types/serializedTypes';
 import { encodeBlockResult } from './encodeBlockResult';
+import type { SubjectEncoder } from '../types/types';
 
-export const encodeNotebookResults: SubjectEncoder<'results$'> = async (
+export const encodeNotebookResults: SubjectEncoder<
+  'results$' | 'results'
+> = async (
   results,
   store,
   subscriptionId

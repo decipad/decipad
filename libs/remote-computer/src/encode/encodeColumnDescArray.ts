@@ -1,4 +1,4 @@
-import type { SubjectEncoder } from '../types';
+import type { SubjectEncoder } from '../types/types';
 import { encodeColumnDesc } from './encodeColumnDesc';
 
 export const encodeColumnDescArray: SubjectEncoder<'getAllColumns$'> = async (

@@ -5,7 +5,7 @@ import { encodeType } from '@decipad/remote-computer-codec';
 import type { RemoteValueStore } from '@decipad/remote-computer-worker/client';
 import { encodeMaybe } from './encodeMaybe';
 import type { Result } from '@decipad/language-interfaces';
-import type { SerializedColumnDesc } from '../types';
+import type { SerializedColumnDesc } from '../types/serializedTypes';
 import { createResultEncoder } from './createResultEncoder';
 
 export const encodeColumnDesc = async (

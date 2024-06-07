@@ -1,17 +1,13 @@
 import { listenerHelper, type ListenerHelper } from '@decipad/listener-helper';
-import type { Computer } from '@decipad/computer-interfaces';
 import { BehaviorSubject } from 'rxjs';
 import type { ListenerMethodName } from './types/listeners';
 import type { TSubscriptionCentral } from './types/SubscriptionCentral';
+import type { TCommonSubject, TCommonSubscriptionParams } from './types/common';
 
 export const remoteListenerHelper = <
   TMethodName extends ListenerMethodName,
-  TSubject extends ReturnType<Computer[TMethodName]['get']> = ReturnType<
-    Computer[TMethodName]['get']
-  >,
-  TArgs extends Parameters<Computer[TMethodName]['observe']> = Parameters<
-    Computer[TMethodName]['observe']
-  >
+  TSubject extends TCommonSubject<TMethodName>,
+  TArgs extends TCommonSubscriptionParams<TMethodName>
 >(
   methodName: TMethodName,
   subscriptionCentral: TSubscriptionCentral,

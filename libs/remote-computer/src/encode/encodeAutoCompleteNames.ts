@@ -1,4 +1,4 @@
-import type { SubjectEncoder } from '../types';
+import type { SubjectEncoder } from '../types/types';
 import { encodeAutocompleteName } from './encodeAutocompleteName';
 
 export const encodeAutoCompleteNames: SubjectEncoder<'getNamesDefined$'> = (

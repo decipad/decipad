@@ -4,7 +4,7 @@ import { Value } from '@decipad/language-types';
 import { encodeType } from '@decipad/remote-computer-codec';
 import type { RemoteValueStore } from '@decipad/remote-computer-worker/client';
 import { createValueEncoder } from '@decipad/remote-computer-worker/worker';
-import type { SerializedResult } from '../types';
+import type { SerializedResult } from '../types/serializedTypes';
 
 export const createResultEncoder = (store: RemoteValueStore) => {
   const encodeValue = createValueEncoder(store);

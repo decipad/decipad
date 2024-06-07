@@ -2,7 +2,7 @@ import type { AutocompleteName } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import { encodeType } from '@decipad/remote-computer-codec';
-import type { SerializedAutocompleteName } from '../types';
+import type { SerializedAutocompleteName } from '../types/serializedTypes';
 
 export const encodeAutocompleteName = (
   value: AutocompleteName

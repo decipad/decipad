@@ -34,11 +34,9 @@ import type {
   TCommonSubject,
   TCommonSubscriptionParams,
 } from './types/common';
-import type {
-  PlainSubjectPropName,
-  TPlainSubjectSerializedSubject,
-} from './types/plainSubjects';
+import type { PlainSubjectPropName } from './types/plainSubjects';
 import type { GetRemoteComputerOptions } from './types/misc';
+import type { TSubscribeToRemote } from './types/SubscriptionCentral';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
@@ -64,7 +62,7 @@ export const createRemoteComputerClientFromWorker = (
   const subscribeToRemote = async <
     TMethodName extends TCommonSubjectName,
     TArgs extends TCommonSubscriptionParams<TMethodName>,
-    TSubject
+    TSubject extends TCommonSubject<TMethodName>
   >(
     subjectName: TMethodName,
     args: TArgs,
@@ -99,7 +97,7 @@ export const createRemoteComputerClientFromWorker = (
 
   const subscribeToRemoteStatic = async <
     TPropName extends PlainSubjectPropName,
-    TSubject extends TPlainSubjectSerializedSubject<TPropName>
+    TSubject extends TCommonSubject<TPropName>
   >(
     subjectName: TPropName,
     listener: (_args: TSubject) => unknown
@@ -132,7 +130,7 @@ export const createRemoteComputerClientFromWorker = (
   };
 
   const subscriptionCentral = createSubscriptionCentral(
-    subscribeToRemote,
+    subscribeToRemote as TSubscribeToRemote,
     subscribeToRemoteStatic
   );
   class RemoteComputerClient implements Computer {

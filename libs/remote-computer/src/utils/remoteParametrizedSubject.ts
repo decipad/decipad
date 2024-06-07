@@ -1,15 +1,15 @@
 import type { BehaviorSubject } from 'rxjs';
-import type {
-  ParametrizedSubjectMethodName,
-  TParametrizedSubjectSubject,
-  TParametrizedSubjectSubscriptionParams,
-} from '../types/parametrizedSubjects';
+import type { ParametrizedSubjectMethodName } from '../types/parametrizedSubjects';
 import type { TSubscriptionCentral } from '../types/SubscriptionCentral';
+import type {
+  TCommonSubject,
+  TCommonSubscriptionParams,
+} from '../types/common';
 
 export const remoteParametrizedSubject = <
   TMethodName extends ParametrizedSubjectMethodName,
-  TSubject extends TParametrizedSubjectSubject<TMethodName>,
-  TArgs extends TParametrizedSubjectSubscriptionParams<TMethodName>
+  TSubject extends TCommonSubject<TMethodName>,
+  TArgs extends TCommonSubscriptionParams<TMethodName>
 >(
   methodName: TMethodName,
   args: TArgs,

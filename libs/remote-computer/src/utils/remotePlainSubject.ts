@@ -1,13 +1,11 @@
 import { BehaviorSubject } from 'rxjs';
-import type {
-  PlainSubjectPropName,
-  TPlainSubjectSubject,
-} from '../types/plainSubjects';
+import type { PlainSubjectPropName } from '../types/plainSubjects';
 import type { TSubscriptionCentral } from '../types/SubscriptionCentral';
+import type { TCommonSubject } from '../types/common';
 
 export const remotePlainSubject = <
   TPropName extends PlainSubjectPropName,
-  TSubject extends TPlainSubjectSubject<TPropName>
+  TSubject extends TCommonSubject<TPropName>
 >(
   propName: TPropName,
   subscriptionCentral: TSubscriptionCentral,

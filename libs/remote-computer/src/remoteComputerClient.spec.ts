@@ -1,8 +1,8 @@
 import { describe, it, beforeEach, afterEach } from 'vitest';
+import type { Subscription } from 'rxjs';
 import { createRemoteComputerClient } from './RemoteComputerClient';
 import { getIdentifiedBlocks } from './testUtils';
-import type { RemoteComputerClient } from './types';
-import type { Subscription } from 'rxjs';
+import type { RemoteComputerClient } from './types/misc';
 
 describe('remote computer client', () => {
   const onError = (err: Error) => {
@@ -14,7 +14,7 @@ describe('remote computer client', () => {
   beforeEach(async () => {
     computer = (await createRemoteComputerClient(
       onError
-    )) as unknown as RemoteComputerClient;
+    )) as RemoteComputerClient;
   });
 
   afterEach(() => {
