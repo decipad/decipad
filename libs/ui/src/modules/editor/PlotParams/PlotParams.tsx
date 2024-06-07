@@ -11,7 +11,6 @@ import {
   BarChart,
   Brush,
   Hashtag,
-  LineChart,
   List,
   Settings,
   TableSmall,
@@ -444,18 +443,18 @@ export const PlotParams = ({
             <Divider />
             <ColumnActionItem
               columnNames={yColumnNames}
-              onDelete={onToggleValue}
               buttons={[
                 {
                   icon: <Trash />,
                   label: 'Delete',
+                  onSelect: onToggleValue,
                   type: 'simple',
                 },
                 {
                   type: 'submenu',
                   options: [
-                    { icon: <LineChart />, label: 'line' },
-                    { icon: <BarChart />, label: 'bar' },
+                    // { icon: <LineChart />, label: 'line', onSelect: noop },
+                    // { icon: <BarChart />, label: 'bar', onSelect: noop },
                   ],
                 },
               ]}

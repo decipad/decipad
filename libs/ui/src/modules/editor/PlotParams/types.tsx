@@ -86,7 +86,7 @@ export type TablePickerProps = { resetChart: () => void } & Pick<
   'sourceVarNameOptions' | 'sourceExprRefOptions' | 'setSourceVarName'
 >;
 
-interface ColumnActionBaseButton {
+export interface ColumnActionBaseButton {
   icon: ReactNode;
   label: string;
   onSelect: (column: string) => void;

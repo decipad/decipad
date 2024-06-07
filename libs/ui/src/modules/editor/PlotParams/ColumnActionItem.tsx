@@ -1,5 +1,5 @@
 import { noop } from '@decipad/utils';
-import { LineChart, List, Trash } from 'libs/ui/src/icons';
+import { List } from 'libs/ui/src/icons';
 import { MenuItem } from 'libs/ui/src/shared';
 import {
   buttonInMenuStyles,
@@ -7,15 +7,23 @@ import {
   constMenuMinWidth,
   menuItemWithIconOnEnd,
 } from './styles';
-import { ColumnActionItemProps } from './types';
+import { ColumnActionBaseButton, ColumnActionItemProps } from './types';
 
 export const ColumnActionItem = ({
   columnNames,
   onSelect = noop,
-  onDelete = noop,
   testIdPrefix = 'column-action-item',
   buttons,
 }: ColumnActionItemProps) => {
+  const handleClick = (
+    event: React.MouseEvent,
+    button: ColumnActionBaseButton,
+    columnNameOption: string
+  ) => {
+    event.preventDefault();
+    button.onSelect(columnNameOption);
+  };
+
   return (
     <>
       {columnNames.map((columnNameOption) => (
@@ -31,18 +39,25 @@ export const ColumnActionItem = ({
           <div css={menuItemWithIconOnEnd}>
             <div css={constMenuMinWidth}>{columnNameOption} 𝑦</div>
             <div css={chartMenuButtonStyles}>
-              <div css={buttonInMenuStyles}>
-                <LineChart />
-              </div>
-              <div
-                onClick={(ev) => {
-                  ev.preventDefault();
-                  onDelete(columnNameOption);
-                }}
-                css={buttonInMenuStyles}
-              >
-                <Trash />
-              </div>
+              {buttons.map((button, index) => {
+                if (button.type === 'simple') {
+                  return (
+                    <div
+                      key={`simple-${index}`}
+                      onClick={(event) =>
+                        handleClick(event, button, columnNameOption)
+                      }
+                      css={buttonInMenuStyles}
+                    >
+                      {button.icon}
+                    </div>
+                  );
+                }
+                if (button.type === 'submenu') {
+                  throw new Error('to be implemented in the sidebar');
+                }
+                return null;
+              })}
             </div>
           </div>
         </MenuItem>
