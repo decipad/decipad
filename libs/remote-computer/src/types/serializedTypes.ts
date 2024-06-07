@@ -4,6 +4,7 @@ import type {
   IdentifiedError,
   IdentifiedResult,
   NotebookResults,
+  ProgramBlock,
 } from '@decipad/computer-interfaces';
 import type { AutocompleteName } from '@decipad/language-interfaces';
 
@@ -61,4 +62,9 @@ export type SerializedAutocompleteName = Omit<AutocompleteName, 'type'> & {
 export type SerializedAutocompleteNames = {
   subscriptionId: string;
   names: SerializedAutocompleteName[];
+};
+
+export type SerializedProgramBlock = {
+  subscriptionId: string;
+  programBlock?: ProgramBlock; // IdentifiedBlock.block contains a dehydrated AST
 };

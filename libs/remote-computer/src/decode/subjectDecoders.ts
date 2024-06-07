@@ -36,4 +36,5 @@ export const subjectDecoders: SubjectDecoders = {
   getParseableTypeInBlock$: noopDecoder,
   blockToMathML$: noopDecoder,
   expressionResultFromText$: decodeRootResult,
+  blockResultFromText$: decodeRootResult,
 };

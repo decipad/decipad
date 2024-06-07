@@ -8,6 +8,7 @@ import { encodeRootResult } from './encodeRootResult';
 
 export const subjectEncoders: SubjectEncoders = {
   results$: encodeNotebookResults,
+  results: encodeNotebookResults,
   blocksInUse$: identity,
   explainDimensions$: identity,
   getAllColumns$: encodeColumnDescArray,
@@ -23,4 +24,5 @@ export const subjectEncoders: SubjectEncoders = {
   getParseableTypeInBlock$: identity,
   blockToMathML$: identity,
   expressionResultFromText$: encodeRootResult,
+  blockResultFromText$: encodeRootResult,
 };

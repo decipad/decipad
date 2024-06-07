@@ -13,7 +13,7 @@ export type TParametrizedSubjectSubject<
 
 export type TParametrizedSubjectSerializedSubject<
   TMethodName extends ParametrizedSubjectMethodName
-> = TMethodName extends 'expressionResultFromText$'
+> = TMethodName extends 'expressionResultFromText$' | 'blockResultFromText$'
   ? SerializedResult
   : TParametrizedSubjectSubject<TMethodName>; // TODO: extend this type
 
