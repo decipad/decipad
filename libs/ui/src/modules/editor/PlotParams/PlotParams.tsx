@@ -15,6 +15,7 @@ import {
   List,
   Settings,
   TableSmall,
+  Trash,
 } from '../../../icons';
 import {
   monochromeColorSchemes,
