@@ -1,4 +1,4 @@
-import { ComputerProgram, Program } from '@decipad/computer-interfaces';
+import type { ComputerProgram, Program } from '@decipad/computer-interfaces';
 import { updateProgram } from './updateProgram';
 import { astNode } from '..';
 import { N } from '@decipad/number';
