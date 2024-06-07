@@ -7,8 +7,8 @@ export const encodeRootBlockResult = async (
   value: BlockResult | undefined,
   store: RemoteValueStore,
   subscriptionId: string
-) => {
-  let serializedBlockResult: SerializedBlockResult | undefined;
+): Promise<SerializedBlockResult> => {
+  let serializedBlockResult: SerializedBlockResult['blockResult'] | undefined;
   if (value != null) {
     serializedBlockResult = await encodeBlockResult(value, store);
   }
