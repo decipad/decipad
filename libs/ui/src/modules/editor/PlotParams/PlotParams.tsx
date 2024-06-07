@@ -15,7 +15,6 @@ import {
   List,
   Settings,
   TableSmall,
-  Trash,
 } from '../../../icons';
 import {
   monochromeColorSchemes,
@@ -23,16 +22,14 @@ import {
 } from '../../../primitives';
 import { Divider, MenuItem, MenuList, TriggerMenuItem } from '../../../shared';
 import ColorSchemeMenu from './ColorSchemeMenu';
+import { ColumnActionItem } from './ColumnActionItem';
 import { TablePicker } from './TablePicker';
 import { ToggleMenuItem } from './ToggleMenuItem';
 import { getInitialAxes, optionsForChartStyle } from './helpers';
 import {
-  buttonInMenuStyles,
   buttonStyles,
-  chartMenuButtonStyles,
   constMenuMinWidth,
   iconStyles,
-  menuItemWithIconOnEnd,
   plotParamsWrapperStyles,
 } from './styles';
 import {
@@ -444,30 +441,25 @@ export const PlotParams = ({
             )}
 
             <Divider />
+            <ColumnActionItem
+              columnNames={yColumnNames}
+              onDelete={onToggleValue}
+              buttons={[
+                {
+                  icon: <Trash />,
+                  label: 'Delete',
+                  type: 'simple',
+                },
+                {
+                  type: 'submenu',
+                  options: [
+                    { icon: <LineChart />, label: 'line' },
+                    { icon: <BarChart />, label: 'bar' },
+                  ],
+                },
+              ]}
+            />
             <>
-              {yColumnNames.map((columnNameOption) => (
-                <MenuItem
-                  key={columnNameOption}
-                  onSelect={(ev) => {
-                    ev.preventDefault();
-                    onToggleValue(columnNameOption);
-                  }}
-                  icon={<List />}
-                  data-testid={`chart__settings__remove_value__${columnNameOption}`}
-                >
-                  <div css={menuItemWithIconOnEnd}>
-                    <div css={constMenuMinWidth}>{columnNameOption} 𝑦</div>
-                    <div css={chartMenuButtonStyles}>
-                      <div css={buttonInMenuStyles}>
-                        <LineChart />
-                      </div>
-                      <div css={buttonInMenuStyles}>
-                        <Trash />
-                      </div>
-                    </div>
-                  </div>
-                </MenuItem>
-              ))}
               {(markType !== 'arc' ||
                 (markType === 'arc' && yColumnNames.length !== 1)) &&
                 hasColumnsAvailable &&
@@ -563,7 +555,7 @@ export const PlotParams = ({
             <ToggleMenuItem
               menuKey="show-data-labels"
               icon={<Hashtag />}
-              label="Show data labels"
+              label="Data values"
               active={showDataLabel}
               onChange={onToggleDataLabels}
             />

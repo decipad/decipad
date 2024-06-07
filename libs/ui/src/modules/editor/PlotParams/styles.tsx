@@ -56,4 +56,8 @@ export const menuItemWithIconOnEnd = css({
 
 export const iconSizeForPlotParams = { height: 16, width: 16 };
 
-export const chartMenuButtonStyles = { display: 'flex', gap: 4 };
+export const chartMenuButtonStyles = {
+  display: 'flex',
+  gap: 4,
+  cursor: 'pointer',
+};
