@@ -450,13 +450,13 @@ export const PlotParams = ({
                   onSelect: onToggleValue,
                   type: 'simple',
                 },
-                {
-                  type: 'submenu',
-                  options: [
-                    // { icon: <LineChart />, label: 'line', onSelect: noop },
-                    // { icon: <BarChart />, label: 'bar', onSelect: noop },
-                  ],
-                },
+                // {
+                //   type: 'submenu',
+                //   options: [
+                //     { icon: <LineChart />, label: 'line', onSelect: noop },
+                //     { icon: <BarChart />, label: 'bar', onSelect: noop },
+                //   ],
+                // },
               ]}
             />
             <>
