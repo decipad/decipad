@@ -4,6 +4,12 @@ import { astNode } from '..';
 import { N } from '@decipad/number';
 
 it('prioritises adding instead of removing in same req', () => {
+  //
+  // Take a look at this PR: https://github.com/decipad/decipad/pull/6025
+  // When moving an element to another tab, we insert and remove a block.
+  // This was causing a conflict when entering updateProgram.
+  //
+
   const program: Program = [
     {
       type: 'identified-block',
