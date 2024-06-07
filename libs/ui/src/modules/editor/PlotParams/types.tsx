@@ -85,3 +85,28 @@ export type TablePickerProps = { resetChart: () => void } & Pick<
   PlotParamsProps,
   'sourceVarNameOptions' | 'sourceExprRefOptions' | 'setSourceVarName'
 >;
+
+interface ColumnActionBaseButton {
+  icon: ReactNode;
+  label: string;
+  onSelect: (column: string) => void;
+}
+
+interface ColumnActionSimpleButton extends ColumnActionBaseButton {
+  type: 'simple';
+}
+
+interface ColumnActionSubmenuButton {
+  type: 'submenu';
+  options: ColumnActionBaseButton[];
+}
+
+type ColumnActionButton = ColumnActionSimpleButton | ColumnActionSubmenuButton;
+
+export interface ColumnActionItemProps {
+  columnNames: string[];
+  onSelect?: (column: string) => void;
+  onDelete?: (column: string) => void;
+  testIdPrefix?: string;
+  buttons: ColumnActionButton[];
+}

@@ -7,19 +7,14 @@ import {
   constMenuMinWidth,
   menuItemWithIconOnEnd,
 } from './styles';
-
-interface ColumnActionItemProps {
-  columnNames: string[];
-  onSelect?: (column: string) => void;
-  onDelete?: (column: string) => void;
-  testIdPrefix?: string;
-}
+import { ColumnActionItemProps } from './types';
 
 export const ColumnActionItem = ({
   columnNames,
   onSelect = noop,
   onDelete = noop,
   testIdPrefix = 'column-action-item',
+  buttons,
 }: ColumnActionItemProps) => {
   return (
     <>
