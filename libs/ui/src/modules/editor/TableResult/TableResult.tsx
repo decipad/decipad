@@ -100,15 +100,6 @@ export const TableResult: FC<TableResultProps> = ({
     [_value, isExpectedValueType]
   );
 
-  //
-  // TODO
-  // TODO
-  // TODO
-  // TODO
-  //
-  // Remove this, in another PR we can create `countWithLimit` generator util generator util.
-  //
-
   const tableLength =
     useResolved(
       useMemo(
@@ -168,7 +159,7 @@ export const TableResult: FC<TableResultProps> = ({
                   key={index}
                   type={toTableHeaderType(type.columnTypes[index])}
                   isFirst={index === 0}
-                  isLiveResult
+                  isLiveResult={!isResultPreview}
                   isForImportedColumn={isLiveResult}
                   onHideColumn={
                     onHideColumn == null
