@@ -12,6 +12,7 @@ export const propsForAllAxis = {
 export const propsForMirroredAxis = {
   mirror: true,
   dy: -10,
+  orientation: 'right',
 };
 
 export const propsForNumberAxis = ({
