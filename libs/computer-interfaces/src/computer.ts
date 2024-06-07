@@ -44,7 +44,7 @@ export interface Computer {
     [blockId: string],
     Parser.Parseable | Parser.ParseableDate | null | undefined
   >;
-  getVarBlockId(varName: string): Promise<string | undefined>;
+  getVarBlockId(varName: string): string | undefined;
 
   // --------------- types --------------//
   expressionType(expression: AST.Expression): Promise<SerializedType>;

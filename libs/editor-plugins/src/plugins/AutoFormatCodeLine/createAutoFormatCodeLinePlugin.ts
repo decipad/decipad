@@ -106,17 +106,18 @@ export const createAutoFormatCodeLinePlugin = <
               analytics?.track('convert paragraph to code line because =')
             );
 
-            const autoVarName = computer.getAvailableIdentifier(
-              generateVarName()
-            );
-            const newCodeLine = createStructuredCodeLine({
-              varName: autoVarName,
-              code: '100$',
-            }) as EElement<TV>;
+            computer
+              .getAvailableIdentifier(generateVarName())
+              .then((autoVarName) => {
+                const newCodeLine = createStructuredCodeLine({
+                  varName: autoVarName,
+                  code: '100$',
+                }) as EElement<TV>;
 
-            insertNodes(editor, [newCodeLine], { at: paragraphPath });
-            const codeTextPath = [...paragraphPath, 1];
-            select(editor, codeTextPath);
+                insertNodes(editor, [newCodeLine], { at: paragraphPath });
+                const codeTextPath = [...paragraphPath, 1];
+                select(editor, codeTextPath);
+              });
           } else if (textBefore.endsWith(' =')) {
             event.preventDefault();
 
@@ -190,7 +191,7 @@ export const createAutoFormatCodeLinePlugin = <
     },
   });
 
-const commitPotentialFormula = <
+const commitPotentialFormula = async <
   TV extends Value,
   TE extends MyGenericEditor<TV>
 >(
@@ -209,7 +210,7 @@ const commitPotentialFormula = <
 
   const codeLineBelow = createStructuredCodeLine({
     id,
-    varName: computer.getAvailableIdentifier(generateVarName()),
+    varName: await computer.getAvailableIdentifier(generateVarName()),
     code: '100$',
   }) as EElementOrText<TV>;
 

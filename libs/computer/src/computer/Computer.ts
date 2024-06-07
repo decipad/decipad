@@ -246,7 +246,7 @@ export class Computer implements ComputerInterface {
       }
     })?.id;
   }
-  async getVarBlockId(varName: string) {
+  getVarBlockId(varName: string) {
     return this._getVarBlockId(varName);
   }
 

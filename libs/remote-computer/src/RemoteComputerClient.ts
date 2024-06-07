@@ -176,8 +176,13 @@ export const createRemoteComputerClientFromWorker = (
         attemptNumberless,
       });
     }
-    getVarBlockId(varName: string): Promise<string | undefined> {
-      return this.#call('getVarBlockId', { varName });
+    getVarBlockId(varName: string): string | undefined {
+      for (const block of this.#latestProgram.values()) {
+        if (block.definesVariable === varName) {
+          return block.id;
+        }
+      }
+      return undefined;
     }
     expressionType(expression: AST.Expression): Promise<SerializedType> {
       return this.#call('expressionType', { expression });
@@ -229,7 +234,37 @@ export const createRemoteComputerClientFromWorker = (
       return worker.call<T>(method, params);
     }
 
+    #updateLatestProgram(req: ComputeDeltaRequest) {
+      if (req.program) {
+        if (req.program.upsert) {
+          for (const block of req.program.upsert) {
+            this.#latestProgram.set(block.id, block);
+          }
+        }
+        if (req.program.remove) {
+          for (const id of req.program.remove) {
+            this.#latestProgram.delete(id);
+          }
+        }
+      }
+      if (req.extra) {
+        if (req.extra.upsert) {
+          for (const [, blocks] of req.extra.upsert) {
+            for (const block of blocks) {
+              this.#latestProgram.set(block.id, block);
+            }
+          }
+        }
+        if (req.extra.remove) {
+          for (const id of req.extra.remove) {
+            this.#latestProgram.delete(id);
+          }
+        }
+      }
+    }
+
     async pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
+      this.#updateLatestProgram(req);
       return this.#call(
         'pushComputeDelta',
         await encodeComputeDeltaRequest(req)
