@@ -1,5 +1,4 @@
 import { describe, it, beforeEach, afterEach } from 'vitest';
-import type { Subscription } from 'rxjs';
 import { createRemoteComputerClient } from './RemoteComputerClient';
 import { getIdentifiedBlocks } from './testUtils';
 import type { RemoteComputerClient } from './types/misc';
@@ -28,14 +27,16 @@ describe('remote computer client', () => {
       },
     });
 
-    let subscription: Subscription | undefined;
-    await new Promise<void>((resolve, reject) => {
-      subscription = computer.results$.observe().subscribe(async (results) => {
-        try {
-          if (!Object.values(results.blockResults).length) {
-            return;
-          }
-          expect(results).toMatchInlineSnapshot(`
+    const waitForResult$ = async () => {
+      await new Promise<void>((resolve, reject) => {
+        const subscription = computer.results$
+          .observe()
+          .subscribe(async (results) => {
+            try {
+              if (!Object.values(results.blockResults).length) {
+                return;
+              }
+              expect(results).toMatchInlineSnapshot(`
             {
               "blockResults": {
                 "block-0": {
@@ -138,12 +139,134 @@ describe('remote computer client', () => {
               "indexLabels": Map {},
             }
           `);
-          resolve();
-        } catch (err) {
-          reject(err);
-        }
+              subscription?.unsubscribe();
+              resolve();
+            } catch (err) {
+              reject(err);
+            }
+          });
       });
-    });
-    subscription?.unsubscribe();
+    };
+
+    const waitForResult = async () => {
+      return new Promise<void>((resolve, reject) => {
+        const subscription = computer.results.subscribe((results) => {
+          try {
+            if (!Object.values(results.blockResults).length) {
+              return;
+            }
+            expect(results).toMatchInlineSnapshot(`
+              {
+                "blockResults": {
+                  "block-0": {
+                    "epoch": 1n,
+                    "id": "block-0",
+                    "result": {
+                      "type": {
+                        "kind": "number",
+                        "unit": null,
+                      },
+                      "value": DeciNumber {
+                        "d": 1n,
+                        "infinite": false,
+                        "n": 1n,
+                        "s": 1n,
+                      },
+                    },
+                    "type": "computer-result",
+                    "usedNames": [],
+                    "visibleVariables": {
+                      "global": Set {
+                        "exprRef_block_0",
+                        "A",
+                        "exprRef_block_1",
+                        "B",
+                        "exprRef_block_2",
+                        "C",
+                      },
+                      "local": Set {},
+                    },
+                  },
+                  "block-1": {
+                    "epoch": 1n,
+                    "id": "block-1",
+                    "result": {
+                      "type": {
+                        "kind": "number",
+                        "unit": null,
+                      },
+                      "value": DeciNumber {
+                        "d": 1n,
+                        "infinite": false,
+                        "n": 2n,
+                        "s": 1n,
+                      },
+                    },
+                    "type": "computer-result",
+                    "usedNames": [],
+                    "visibleVariables": {
+                      "global": Set {
+                        "exprRef_block_0",
+                        "A",
+                        "exprRef_block_1",
+                        "B",
+                        "exprRef_block_2",
+                        "C",
+                      },
+                      "local": Set {},
+                    },
+                  },
+                  "block-2": {
+                    "epoch": 1n,
+                    "id": "block-2",
+                    "result": {
+                      "type": {
+                        "kind": "number",
+                        "unit": null,
+                      },
+                      "value": DeciNumber {
+                        "d": 1n,
+                        "infinite": false,
+                        "n": 3n,
+                        "s": 1n,
+                      },
+                    },
+                    "type": "computer-result",
+                    "usedNames": [
+                      [
+                        "",
+                        "A",
+                      ],
+                      [
+                        "",
+                        "B",
+                      ],
+                    ],
+                    "visibleVariables": {
+                      "global": Set {
+                        "exprRef_block_0",
+                        "A",
+                        "exprRef_block_1",
+                        "B",
+                        "exprRef_block_2",
+                        "C",
+                      },
+                      "local": Set {},
+                    },
+                  },
+                },
+                "indexLabels": Map {},
+              }
+            `);
+            subscription?.unsubscribe();
+            resolve();
+          } catch (err) {
+            reject(err);
+          }
+        });
+      });
+    };
+
+    await Promise.all([waitForResult$(), waitForResult()]);
   });
 });
