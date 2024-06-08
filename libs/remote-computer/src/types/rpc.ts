@@ -1,10 +1,14 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import type {
   SerializedComputeDeltaRequest,
+  SerializedNotebookResults,
+  SerializedResult,
   SerializedSerializedType,
+  SerializedUnit,
 } from './serializedTypes';
 import type { PromiseOrType } from '@decipad/utils';
 import type { RemoteValueStore } from '@decipad/remote-computer-worker/worker';
+import type { ClientWorkerContext } from '@decipad/remote-computer-worker/client';
 
 export type RPCMethodName =
   | 'expressionResult'
@@ -47,15 +51,21 @@ export type TRPCArgDecoders = {
 
 // Results
 
-export type TRPCDecodedResult<TMethodName extends RPCMethodName> =
-  TMethodName extends 'expressionType'
-    ? [SerializedSerializedType]
-    : Awaited<ReturnType<Computer[TMethodName]>>;
-
-// TODO: extend this type
-export type TRPCEncodedResult<TMethodName extends RPCMethodName> = Awaited<
+export type TRPCDecodedResult<TMethodName extends RPCMethodName> = Awaited<
   ReturnType<Computer[TMethodName]>
 >;
+
+// TODO: extend this type
+export type TRPCEncodedResult<TMethodName extends RPCMethodName> =
+  TMethodName extends 'expressionResult'
+    ? SerializedResult
+    : TMethodName extends 'expressionType'
+    ? SerializedSerializedType
+    : TMethodName extends 'computeDeltaRequest'
+    ? SerializedNotebookResults
+    : TMethodName extends 'getUnitFromText'
+    ? SerializedUnit[] | null
+    : Awaited<ReturnType<Computer[TMethodName]>>;
 
 export type TRPCResultEncoder<TMethodName extends RPCMethodName> = (
   result: TRPCDecodedResult<TMethodName>
@@ -66,7 +76,7 @@ export type TRPCResultEncoders = {
 };
 
 export type TRPCResultDecoder<TMethodName extends RPCMethodName> = (
-  store: RemoteValueStore,
+  context: ClientWorkerContext,
   result: TRPCEncodedResult<TMethodName>
 ) => PromiseOrType<TRPCDecodedResult<TMethodName>>;
 
