@@ -9,7 +9,7 @@ import type { SerializedBlockResult } from '../types/serializedTypes';
 export const encodeBlockResult = async (
   result: BlockResult,
   store: RemoteValueStore
-): Promise<NonNullable<SerializedBlockResult['blockResult']>> => {
+): Promise<NonNullable<SerializedBlockResult>> => {
   if (result.type === 'computer-result') {
     const encodeResult = createValueEncoder(store);
 

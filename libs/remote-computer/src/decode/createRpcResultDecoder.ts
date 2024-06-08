@@ -5,8 +5,7 @@ import { decodeSerializedType } from './decodeSerializedType';
 import { decodeNotebookResults } from './decodeNotebookResults';
 import { decodeUnit } from './decodeUnit';
 
-const noopDecoder = async <T>(_context: ClientWorkerContext, value: T): T =>
-  value;
+const noopDecoder = <T>(_context: ClientWorkerContext, value: T): T => value;
 
 export const resultDecoders: TRPCResultDecoders = {
   expressionResult: async (context, result) =>

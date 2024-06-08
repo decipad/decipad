@@ -8,7 +8,7 @@ import type {
 } from '../types/rpc';
 import { createRPCWorkerArgDecoder } from '../decode/createRPCWorkerArgDecoder';
 import type { Computer } from '@decipad/computer-interfaces';
-import { createRPCWorkerResultEncoder } from '../encode/createRpcWorkerResultEncoder';
+import { createRpcResultEncoder } from '../encode/createRpcResultEncoder';
 import type { PromiseOrType } from '@decipad/utils';
 
 type ComputerMethod<TMethodName extends RPCMethodName> = (
@@ -22,7 +22,7 @@ export const createWorkerHandler = <TMethodName extends RPCMethodName>(
   methodName: TMethodName
 ): TRPCWorkerHandler<TMethodName> => {
   const decodeArgs = createRPCWorkerArgDecoder(methodName);
-  const encodeResult = createRPCWorkerResultEncoder(methodName);
+  const encodeResult = createRpcResultEncoder(methodName);
   const method: ComputerMethod<TMethodName> = computer[
     methodName
   ] as ComputerMethod<TMethodName>;
@@ -34,7 +34,8 @@ export const createWorkerHandler = <TMethodName extends RPCMethodName>(
       await method.apply(
         computer,
         decodedArgs as Parameters<typeof computer[typeof methodName]>
-      )
+      ),
+      store
     );
   }) as TRPCWorkerHandler<TMethodName>;
 };
