@@ -51,6 +51,7 @@ const VOID_TYPE_PROPERTIES = {
     'thetaColumnName', // deprecated property in chartsv2
     'y2ColumnName', // deprecated property in chartsv2
     'yColumnNames',
+    'yColumnChartTypes',
     'orientation',
     'grid',
     'startFromZero',
@@ -96,6 +97,7 @@ const MISSING_ATTRIBUTE_GENERATOR = {
     lineVariant: emptyString,
     arcVariant: emptyString,
     yColumnNames: () => [],
+    yColumnChartTypes: () => [],
     startFromZero: () => true,
     groupByX: () => true,
     grid: () => true,

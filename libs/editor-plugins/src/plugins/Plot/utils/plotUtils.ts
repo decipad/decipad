@@ -29,6 +29,7 @@ function relevantColumnNames(displayProps: BasePlotProps): string[] {
     displayProps.lineVariant ?? '',
     displayProps.arcVariant ?? '',
     ...(displayProps.yColumnNames ?? []),
+    ...(displayProps.yColumnChartTypes ?? []),
   ].filter(Boolean);
 }
 

@@ -35,6 +35,7 @@ export type PlotParams = BasePlotProps & {
   readonly setSizeColumnName: (value: string) => void;
   readonly setColorScheme: (value: string) => void;
   readonly setYColumnNames: (columnNames: string[]) => void;
+  readonly setYColumnChartTypes: (columnNames: string[]) => void;
   readonly setOrientation: (orientation: PlotOrientation) => void;
   readonly setBarVariant: (variant: PlotBarVariant) => void;
   readonly setLineVariant: (variant: PlotLineVariant) => void;

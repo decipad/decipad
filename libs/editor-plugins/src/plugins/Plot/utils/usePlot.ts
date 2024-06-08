@@ -145,6 +145,12 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'yColumnNames',
     'usePlot'
   );
+  const setYColumnChartTypes = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'yColumnChartTypes',
+    'usePlot'
+  );
   const setColorScheme = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -173,6 +179,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setSizeColumnName,
       setColorScheme,
       setYColumnNames,
+      setYColumnChartTypes,
       setOrientation,
       setStartFromZero,
       setGroupByX,
@@ -202,6 +209,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setGroupByX,
       setXColumnName,
       setYColumnNames,
+      setYColumnChartTypes,
       sourceType,
       tableNames,
     ]

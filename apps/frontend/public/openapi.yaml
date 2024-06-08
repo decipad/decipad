@@ -1027,6 +1027,11 @@ components:
                     type: string
                   arcVariant:
                     type: string
+                  yColumnChartTypes:
+                    type: array
+                    items:
+                      type: string
+                      description: what chart to plot on yAxis
                   yColumnNames:
                     type: array
                     items:

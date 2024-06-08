@@ -76,6 +76,8 @@ export const PlotParams = ({
   setLabelColumnName,
   setYColumnNames,
   yColumnNames,
+  setYColumnChartTypes,
+  yColumnChartTypes,
 }: PlotParamsProps): ReturnType<FC> => {
   const [open, setOpen] = useState<SubMenuKey | null>(null);
   const [initValues, setInitValues] = useState(false);
@@ -149,6 +151,7 @@ export const PlotParams = ({
         }
         if (yColumnNames.length === 0) {
           setYColumnNames([initialY]);
+          setYColumnChartTypes(['bar']);
         }
 
         break;
@@ -163,6 +166,7 @@ export const PlotParams = ({
     setColorScheme,
     setInitValues,
     setXColumnName,
+    setYColumnChartTypes,
     setYColumnNames,
     tableVarName,
     xColumnName,
@@ -175,11 +179,13 @@ export const PlotParams = ({
     } else {
       setYColumnNames([...yColumnNames, columnName]);
     }
+    setYColumnChartTypes([...yColumnChartTypes, 'bar']);
   };
 
   const onChangeXValue = (newX: string) => {
     setXColumnName(newX);
     setYColumnNames([]);
+    setYColumnChartTypes([]);
   };
 
   const onToggleOrientation = () => {
@@ -210,6 +216,7 @@ export const PlotParams = ({
     setXColumnName(initialX);
     setLabelColumnName('');
     setYColumnNames([initialY]);
+    setYColumnChartTypes(['bar']);
     setBarVariant('grouped');
     setLineVariant('simple');
     setArcVariant('simple');
@@ -232,6 +239,7 @@ export const PlotParams = ({
     setGroupByX,
     setXColumnName,
     setYColumnNames,
+    setYColumnChartTypes,
   ]);
 
   const availableColumns = useMemo(
@@ -361,6 +369,7 @@ export const PlotParams = ({
                     onSelect={() => {
                       if (mark === 'arc') {
                         setYColumnNames([yColumnNames[0]]);
+                        setYColumnChartTypes(['bar']);
                       }
                       setMarkType(mark);
                     }}
@@ -399,7 +408,9 @@ export const PlotParams = ({
                 testIdPrefix: 'chart__settings__xcolumn',
               })}
             </MenuList>
-            {(markType === 'line' || markType === 'area') && (
+            {(markType === 'line' ||
+              markType === 'area' ||
+              markType === 'combo') && (
               <ToggleMenuItem
                 menuKey="group-by-category"
                 icon={<Settings />}

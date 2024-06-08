@@ -161,6 +161,7 @@ export interface BasePlotProps {
   readonly markType: MarkType;
   readonly xColumnName?: string;
   readonly yColumnNames: string[];
+  readonly yColumnChartTypes: string[];
   readonly labelColumnName?: string;
   readonly sizeColumnName?: string;
   readonly orientation: PlotOrientation;

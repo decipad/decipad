@@ -20,6 +20,7 @@ export const plotParams = () =>
     lineVariant: z.string().optional(),
     arcVariant: z.string().optional(),
     yColumnNames: z.array(z.string()).optional(),
+    yColumnChartTypes: z.array(z.string()).optional(),
     grid: z.boolean().optional(),
     startFromZero: z.boolean().optional(),
     groupByX: z.boolean().optional(),

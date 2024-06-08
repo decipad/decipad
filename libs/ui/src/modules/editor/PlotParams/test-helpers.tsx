@@ -27,6 +27,8 @@ export const plotParams: ComponentProps<typeof PlotParams> = {
   setColorScheme: setter('colorScheme'),
   yColumnNames: [],
   setYColumnNames: noop,
+  yColumnChartTypes: [],
+  setYColumnChartTypes: noop,
   columnTypeOptions: [],
   setArcVariant: setter('arcVariant'),
   arcVariant: 'simple',

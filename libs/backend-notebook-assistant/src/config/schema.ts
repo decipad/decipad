@@ -261,6 +261,7 @@ type VariableSliderElement = VariableBaseElement<
     sizeColumnName: string;
     children: [EmptyText];
     yColumnNames: string[];
+    yColumnChartTypes: string[];
     orientation: string;
     startFromZero: boolean;
     groupByX: boolean;

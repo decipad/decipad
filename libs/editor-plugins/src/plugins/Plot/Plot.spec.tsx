@@ -79,6 +79,7 @@ const PlotWithProviders = ({
     groupByX: true,
     showDataLabel: false,
     yColumnNames: [],
+    yColumnChartTypes: [],
     colorScheme: PlotDefaultColorScheme,
     children: [
       {

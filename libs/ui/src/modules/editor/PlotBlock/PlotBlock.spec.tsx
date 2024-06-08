@@ -75,6 +75,7 @@ const plotParams: (
   orientation: 'horizontal',
   otherColumnNames: [],
   yColumnNames: [],
+  yColumnChartTypes: [],
   barVariant: 'grouped',
   lineVariant: 'area100',
   arcVariant: 'simple',
