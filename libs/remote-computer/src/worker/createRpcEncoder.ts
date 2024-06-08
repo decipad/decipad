@@ -4,7 +4,6 @@ import type {
   TRPCDecodedArgs,
   TRPCDecodedResult,
   TRPCEncodedArgs,
-  TRPCEncodedResult,
   TRPCWorkerHandler,
 } from '../types/rpc';
 import { createRPCWorkerArgDecoder } from '../decode/createRPCWorkerArgDecoder';
@@ -32,10 +31,10 @@ export const createWorkerHandler = <TMethodName extends RPCMethodName>(
     const decodedArgs = await decodeArgs(store, args);
     return encodeResult(
       // eslint-disable-next-line prefer-spread
-      (await method.apply(
+      await method.apply(
         computer,
         decodedArgs as Parameters<typeof computer[typeof methodName]>
-      )) as TRPCEncodedResult<TMethodName>
+      )
     );
   }) as TRPCWorkerHandler<TMethodName>;
 };

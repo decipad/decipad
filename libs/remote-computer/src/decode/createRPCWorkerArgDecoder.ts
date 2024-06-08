@@ -1,10 +1,31 @@
+import type { RemoteValueStore } from '@decipad/remote-computer-worker/worker';
 import type {
   RPCMethodName,
   TRPCArgDecoder,
   TRPCArgDecoders,
 } from '../types/rpc';
+import { decodeComputeDeltaRequest } from './decodeComputeDeltaRequest';
 
-export const argDecoders: TRPCArgDecoders = {};
+const noChangeArgEncoder = <Args extends Array<unknown>>(
+  _store: RemoteValueStore,
+  args: Args
+): Args => args;
+
+export const argDecoders: TRPCArgDecoders = {
+  expressionResult: noChangeArgEncoder,
+  getStatement: noChangeArgEncoder,
+  variableExists: noChangeArgEncoder,
+  getAvailableIdentifier: noChangeArgEncoder,
+  expressionType: noChangeArgEncoder,
+  pushComputeDelta: async (_store, [delta]) => [
+    await decodeComputeDeltaRequest(delta),
+  ],
+  computeDeltaRequest: async (_store, [delta]) => [
+    await decodeComputeDeltaRequest(delta),
+  ],
+  getUnitFromText: noChangeArgEncoder,
+  flush: noChangeArgEncoder,
+};
 
 export const createRPCWorkerArgDecoder = <TMethodName extends RPCMethodName>(
   methodName: TMethodName

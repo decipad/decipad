@@ -24,9 +24,7 @@ export type TRPCDecodedArgs<TMethodName extends RPCMethodName> = Parameters<
 >;
 
 export type TRPCEncodedArgs<TMethodName extends RPCMethodName> =
-  TMethodName extends 'expressionType'
-    ? [SerializedSerializedType]
-    : TMethodName extends 'pushComputeDelta' | 'computeDeltaRequest'
+  TMethodName extends 'pushComputeDelta' | 'computeDeltaRequest'
     ? [SerializedComputeDeltaRequest]
     : Parameters<Computer[TMethodName]>;
 
@@ -49,13 +47,14 @@ export type TRPCArgDecoders = {
 
 // Results
 
-export type TRPCDecodedResult<methodName extends RPCMethodName> = Awaited<
-  ReturnType<Computer[methodName]>
->;
+export type TRPCDecodedResult<TMethodName extends RPCMethodName> =
+  TMethodName extends 'expressionType'
+    ? [SerializedSerializedType]
+    : Awaited<ReturnType<Computer[TMethodName]>>;
 
 // TODO: extend this type
-export type TRPCEncodedResult<methodName extends RPCMethodName> = Awaited<
-  ReturnType<Computer[methodName]>
+export type TRPCEncodedResult<TMethodName extends RPCMethodName> = Awaited<
+  ReturnType<Computer[TMethodName]>
 >;
 
 export type TRPCResultEncoder<TMethodName extends RPCMethodName> = (
