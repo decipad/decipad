@@ -4,6 +4,7 @@ import type {
   SerializedSerializedType,
 } from './serializedTypes';
 import type { PromiseOrType } from '@decipad/utils';
+import type { RemoteValueStore } from '@decipad/remote-computer-worker/worker';
 
 export type RPCMethodName =
   | 'expressionResult'
@@ -38,6 +39,7 @@ export type TRPCArgEncoders = {
 };
 
 export type TRPCArgDecoder<TMethodName extends RPCMethodName> = (
+  store: RemoteValueStore,
   args: TRPCEncodedArgs<TMethodName>
 ) => PromiseOrType<TRPCDecodedArgs<TMethodName>>;
 
@@ -65,6 +67,7 @@ export type TRPCResultEncoders = {
 };
 
 export type TRPCResultDecoder<TMethodName extends RPCMethodName> = (
+  store: RemoteValueStore,
   result: TRPCEncodedResult<TMethodName>
 ) => PromiseOrType<TRPCDecodedResult<TMethodName>>;
 
@@ -74,10 +77,10 @@ export type TRPCResultDecoders = {
 
 // Handler
 
-export type TRPCWorkerHandler = <TMethodName extends RPCMethodName>(
-  ...args: TRPCEncodedArgs<TMethodName>
+export type TRPCWorkerHandler<TMethodName extends RPCMethodName> = (
+  args: TRPCEncodedArgs<TMethodName>
 ) => Promise<TRPCEncodedResult<TMethodName>>;
 
-export type TRPCClientHandler = <TMethodName extends RPCMethodName>(
+export type TRPCClientHandler<TMethodName extends RPCMethodName> = (
   ...args: TRPCEncodedArgs<TMethodName>
 ) => Promise<TRPCDecodedResult<TMethodName>>;
