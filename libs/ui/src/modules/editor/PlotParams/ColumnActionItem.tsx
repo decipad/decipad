@@ -13,6 +13,7 @@ export const ColumnActionItem = ({
   columnNames,
   onSelect = noop,
   testIdPrefix = 'column-action-item',
+  preventDefault = true,
   buttons,
 }: ColumnActionItemProps) => {
   const handleClick = (
@@ -20,8 +21,8 @@ export const ColumnActionItem = ({
     button: ColumnActionBaseButton,
     columnNameOption: string
   ) => {
-    event.preventDefault();
-    button.onSelect(columnNameOption);
+    preventDefault && event.preventDefault();
+    typeof button.onSelect === 'function' && button.onSelect(columnNameOption);
   };
 
   return (
@@ -54,7 +55,25 @@ export const ColumnActionItem = ({
                   );
                 }
                 if (button.type === 'submenu') {
-                  throw new Error('to be implemented in the sidebar');
+                  const selectedButton =
+                    button.options.find(
+                      (option) => option.label === button.selected
+                    ) || button.options?.[0];
+                  return (
+                    <div
+                      key={`submenu-${index}`}
+                      onClick={(event) =>
+                        handleClick(
+                          event,
+                          { onSelect: button.onSelect, ...selectedButton },
+                          columnNameOption
+                        )
+                      }
+                      css={buttonInMenuStyles}
+                    >
+                      {selectedButton.icon}
+                    </div>
+                  );
                 }
                 return null;
               })}

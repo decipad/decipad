@@ -4,6 +4,7 @@ import { css } from '@emotion/react';
 import { Checkbox } from 'libs/ui/src/shared/atoms/Checkbox/Checkbox';
 import { getTypeIcon } from 'libs/ui/src/utils';
 
+import { noop } from '@decipad/utils';
 import _ from 'lodash';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -11,6 +12,7 @@ import {
   BarChart,
   Brush,
   Hashtag,
+  LineChart,
   List,
   Settings,
   TableSmall,
@@ -445,18 +447,20 @@ export const PlotParams = ({
               columnNames={yColumnNames}
               buttons={[
                 {
+                  type: 'submenu',
+                  selected: 'line',
+                  onSelect: noop,
+                  options: [
+                    { icon: <LineChart />, label: 'line' },
+                    { icon: <BarChart />, label: 'bar' },
+                  ],
+                },
+                {
                   icon: <Trash />,
                   label: 'Delete',
                   onSelect: onToggleValue,
                   type: 'simple',
                 },
-                // {
-                //   type: 'submenu',
-                //   options: [
-                //     { icon: <LineChart />, label: 'line', onSelect: noop },
-                //     { icon: <BarChart />, label: 'bar', onSelect: noop },
-                //   ],
-                // },
               ]}
             />
             <>

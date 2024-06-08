@@ -89,15 +89,22 @@ export type TablePickerProps = { resetChart: () => void } & Pick<
 export interface ColumnActionBaseButton {
   icon: ReactNode;
   label: string;
+  onSelect?: (column: string) => void;
+}
+
+export interface ColumnActionBaseButtonWithAction
+  extends ColumnActionBaseButton {
   onSelect: (column: string) => void;
 }
 
-interface ColumnActionSimpleButton extends ColumnActionBaseButton {
+interface ColumnActionSimpleButton extends ColumnActionBaseButtonWithAction {
   type: 'simple';
 }
 
 interface ColumnActionSubmenuButton {
   type: 'submenu';
+  selected: string;
+  onSelect: (column: string) => void;
   options: ColumnActionBaseButton[];
 }
 
@@ -105,8 +112,9 @@ type ColumnActionButton = ColumnActionSimpleButton | ColumnActionSubmenuButton;
 
 export interface ColumnActionItemProps {
   columnNames: string[];
+  buttons: ColumnActionButton[];
+  preventDefault?: boolean;
   onSelect?: (column: string) => void;
   onDelete?: (column: string) => void;
   testIdPrefix?: string;
-  buttons: ColumnActionButton[];
 }
