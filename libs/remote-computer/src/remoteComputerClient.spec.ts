@@ -2,6 +2,7 @@ import { describe, it, beforeEach, afterEach } from 'vitest';
 import { createRemoteComputerClient } from './RemoteComputerClient';
 import { getIdentifiedBlocks } from './testUtils';
 import type { RemoteComputerClient } from './types/misc';
+import { r } from '@decipad/language-utils';
 
 describe('remote computer client', () => {
   const onError = (err: Error) => {
@@ -268,5 +269,54 @@ describe('remote computer client', () => {
     };
 
     await Promise.all([waitForResult$(), waitForResult()]);
+
+    expect(await computer.getBlockIdResult('block-0')).toMatchInlineSnapshot(`
+      {
+        "epoch": 1n,
+        "id": "block-0",
+        "result": {
+          "type": {
+            "kind": "number",
+            "unit": null,
+          },
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
+        },
+        "type": "computer-result",
+        "usedNames": [],
+        "visibleVariables": {
+          "global": Set {
+            "exprRef_block_0",
+            "A",
+            "exprRef_block_1",
+            "B",
+            "exprRef_block_2",
+            "C",
+          },
+          "local": Set {},
+        },
+      }
+    `);
+
+    expect(await computer.expressionResult(r('A'))).toMatchInlineSnapshot(`
+      {
+        "type": {
+          "kind": "number",
+          "unit": null,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+      }
+    `);
+
+    expect(await computer.getStatement('block-0')).toMatchInlineSnapshot(`undefined`);
   });
 });

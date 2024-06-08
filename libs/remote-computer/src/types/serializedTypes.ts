@@ -63,7 +63,7 @@ export type SerializedAutocompleteName = Omit<AutocompleteName, 'type'> & {
 };
 
 export type SerializedAutocompleteNames = {
-  subscriptionId: string;
+  subscriptionId?: string;
   names: SerializedAutocompleteName[];
 };
 

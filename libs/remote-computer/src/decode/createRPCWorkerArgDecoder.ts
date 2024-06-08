@@ -14,7 +14,9 @@ const noChangeArgEncoder = <Args extends Array<unknown>>(
 export const argDecoders: TRPCArgDecoders = {
   expressionResult: noChangeArgEncoder,
   getStatement: noChangeArgEncoder,
+  getSymbolDefinedInBlock: noChangeArgEncoder,
   variableExists: noChangeArgEncoder,
+  getNamesDefined: noChangeArgEncoder,
   getAvailableIdentifier: noChangeArgEncoder,
   expressionType: noChangeArgEncoder,
   pushComputeDelta: async (_store, [delta]) => [

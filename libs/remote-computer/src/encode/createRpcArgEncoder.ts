@@ -11,6 +11,8 @@ export const argEncoders: TRPCArgEncoders = {
   getStatement: identity,
   variableExists: identity,
   getAvailableIdentifier: identity,
+  getSymbolDefinedInBlock: identity,
+  getNamesDefined: identity,
   expressionType: identity,
   pushComputeDelta: async ([req]) => [await encodeComputeDeltaRequest(req)],
   computeDeltaRequest: async ([req]) => [await encodeComputeDeltaRequest(req)],

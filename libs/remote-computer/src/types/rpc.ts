@@ -1,5 +1,6 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import type {
+  SerializedAutocompleteNames,
   SerializedComputeDeltaRequest,
   SerializedNotebookResults,
   SerializedResult,
@@ -15,6 +16,8 @@ export type RPCMethodName =
   | 'getStatement'
   | 'variableExists'
   | 'getAvailableIdentifier'
+  | 'getSymbolDefinedInBlock'
+  | 'getNamesDefined'
   | 'expressionType'
   | 'pushComputeDelta'
   | 'computeDeltaRequest'
@@ -65,6 +68,8 @@ export type TRPCEncodedResult<TMethodName extends RPCMethodName> =
     ? SerializedUnit[] | null
     : TMethodName extends 'computeDeltaRequest'
     ? SerializedNotebookResults | null
+    : TMethodName extends 'getNamesDefined'
+    ? SerializedAutocompleteNames
     : Awaited<ReturnType<Computer[TMethodName]>>;
 
 export type TRPCResultEncoder<TMethodName extends RPCMethodName> = (

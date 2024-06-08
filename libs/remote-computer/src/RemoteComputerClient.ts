@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 import { createWorkerClient } from '@decipad/remote-computer-worker/client';
 import type {
   Computer,
@@ -12,18 +13,13 @@ import type {
 import { createComputerWorker } from './worker/createComputerWorker';
 import { remoteListenerHelper } from './utils/remoteListenerHelper';
 import { createSubscriptionCentral } from './SubscriptionCentral';
-import { encodeComputeDeltaRequest } from './encode/encodeComputeDeltaRequest';
 import { encodeSubscriptionArgs } from './encode/encodeSubscriptionArgs';
 import { decodeNotification } from './decode/decodeNotification';
 import { nanoid } from 'nanoid';
 import {
   Unknown,
-  type AST,
-  type AutocompleteName,
   type ExternalDataMap,
   type Result,
-  type SerializedType,
-  type Unit,
 } from '@decipad/language-interfaces';
 import type { Observable } from 'rxjs';
 import { remotePlainSubject } from './utils/remotePlainSubject';
@@ -38,7 +34,14 @@ import type { PlainSubjectPropName } from './types/plainSubjects';
 import type { GetRemoteComputerOptions } from './types/misc';
 import type { TSubscribeToRemote } from './types/SubscriptionCentral';
 import { debug } from './debug';
-import { decodeRootResult } from './decode/decodeRootResult';
+import type {
+  RPCMethodName,
+  TRPCDecodedArgs,
+  TRPCDecodedResult,
+} from './types/rpc';
+import { createRPCArgEncoder } from './encode/createRpcArgEncoder';
+import { createRPCResultDecoder } from './decode/createRpcResultDecoder';
+import type { PromiseOrType } from '@decipad/utils';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
@@ -143,6 +146,23 @@ export const createRemoteComputerClientFromWorker = (
     subscribeToRemote as TSubscribeToRemote,
     subscribeToRemoteStatic
   );
+
+  const calling = <TMethodName extends RPCMethodName>(
+    method: RPCMethodName
+  ): Computer[TMethodName] => {
+    const encodeArgs = createRPCArgEncoder(method);
+    const decodeResult = createRPCResultDecoder(method);
+    return (async (
+      ...args: TRPCDecodedArgs<TMethodName>
+    ): Promise<TRPCDecodedResult<TMethodName>> => {
+      const encodedArgs = encodeArgs(args);
+      return decodeResult(
+        context,
+        await worker.call(method, encodedArgs)
+      ) as PromiseOrType<TRPCDecodedResult<TMethodName>>;
+    }) as unknown as Computer[TMethodName];
+  };
+
   class RemoteComputerClient implements Computer {
     results: NotebookResultStream = remotePlainSubject(
       'results',
@@ -160,35 +180,15 @@ export const createRemoteComputerClientFromWorker = (
     ): Readonly<IdentifiedError | IdentifiedResult> | undefined {
       return this.results.value.blockResults[blockId];
     }
-    async expressionResult(expression: AST.Expression): Promise<Result.Result> {
-      return decodeRootResult(
-        context,
-        await this.#call('expressionResult', expression)
-      );
-    }
-    getStatement(blockId: string): Promise<AST.Statement | undefined> {
-      return this.#call('getStatement', { blockId });
-    }
-    getSymbolDefinedInBlock(blockId: string): string | undefined {
-      return this.#latestProgram.get(blockId)?.definesVariable;
-    }
-    variableExists(
-      name: string,
-      inBlockIds?: string[] | undefined
-    ): Promise<boolean> {
-      return this.#call('variableExists', { name, inBlockIds });
-    }
-    getAvailableIdentifier(
-      prefix: string,
-      start?: number | undefined,
-      attemptNumberless?: boolean | undefined
-    ): Promise<string> {
-      return this.#call('getAvailableIdentifier', {
-        prefix,
-        start,
-        attemptNumberless,
-      });
-    }
+    expressionResult = calling<'expressionResult'>('expressionResult');
+    getStatement = calling<'getStatement'>('getStatement');
+    getSymbolDefinedInBlock = calling<'getSymbolDefinedInBlock'>(
+      'getSymbolDefinedInBlock'
+    );
+    variableExists = calling<'variableExists'>('variableExists');
+    getAvailableIdentifier = calling<'getAvailableIdentifier'>(
+      'getAvailableIdentifier'
+    );
     getVarBlockId(varName: string): string | undefined {
       for (const block of this.#latestProgram.values()) {
         if (block.definesVariable === varName) {
@@ -197,9 +197,7 @@ export const createRemoteComputerClientFromWorker = (
       }
       return undefined;
     }
-    expressionType(expression: AST.Expression): Promise<SerializedType> {
-      return this.#call('expressionType', { expression });
-    }
+    expressionType = calling<'expressionType'>('expressionType');
     pushExternalDataUpdate(values: [string, Result.Result][]): Promise<void> {
       return this.pushComputeDelta({ external: { upsert: new Map(values) } });
     }
@@ -214,39 +212,23 @@ export const createRemoteComputerClientFromWorker = (
     pushExtraProgramBlocksDelete(ids: string[]): Promise<void> {
       return this.pushComputeDelta({ extra: { remove: ids } });
     }
-    getNamesDefined(
-      inBlockId?: string | undefined
-    ): Promise<AutocompleteName[]> {
-      return this.#call('getNamesDefined', { inBlockId });
-    }
-    computeDeltaRequest(
-      req: ComputeDeltaRequest
-    ): Promise<NotebookResults | null> {
-      return this.#call('computeDeltaRequest', req);
-    }
-    getUnitFromText(text: string): Promise<Unit[] | null> {
-      return this.#call('getUnitFromText', { text });
-    }
-    flush(): Promise<void> {
-      return this.#call('flush', {});
-    }
+    getNamesDefined = calling<'getNamesDefined'>('getNamesDefined');
+    computeDeltaRequest = calling<'computeDeltaRequest'>('computeDeltaRequest');
+    getUnitFromText = calling<'getUnitFromText'>('getUnitFromText');
+    flush = calling<'flush'>('flush');
     get latestExprRefToVarNameMap(): Map<string, string> {
       throw new Error('Not implemented');
     }
     getExternalData(): Promise<ExternalDataMap> {
-      return this.#call('getExternalData', {});
+      throw new Error('Not implemented');
     }
     getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>> {
-      return this.#call('getExtraProgramBlocks', {});
+      throw new Error('Not implemented');
     }
 
     // ----------------------- //
 
     type = RemoteComputerClientSymbol;
-    #call<T>(method: string, params: object) {
-      return worker.call<T>(method, params);
-    }
-
     #updateLatestProgram(req: ComputeDeltaRequest) {
       if (req.program) {
         if (req.program.upsert) {
@@ -276,12 +258,10 @@ export const createRemoteComputerClientFromWorker = (
       }
     }
 
+    #_pushComputeDelta = calling<'pushComputeDelta'>('pushComputeDelta');
     async pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
       this.#updateLatestProgram(req);
-      return this.#call(
-        'pushComputeDelta',
-        await encodeComputeDeltaRequest(req)
-      );
+      return this.#_pushComputeDelta(req);
     }
 
     expressionResultFromText$(decilang: string): Observable<ResultType> {

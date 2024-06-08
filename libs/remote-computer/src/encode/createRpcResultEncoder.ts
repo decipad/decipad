@@ -4,12 +4,15 @@ import { encodeResult } from './encodeResult';
 import { encodeSerializedType } from './encodeSerializedType';
 import { encodeUnit } from './encodeUnit';
 import { encodeNotebookResults } from './encodeNotebookResults';
+import { encodeAutoCompleteNames } from './encodeAutoCompleteNames';
 
 export const resultEncoders: TRPCResultEncoders = {
   expressionResult: encodeResult,
   getStatement: identity,
+  getSymbolDefinedInBlock: identity,
   variableExists: identity,
   getAvailableIdentifier: identity,
+  getNamesDefined: encodeAutoCompleteNames,
   expressionType: encodeSerializedType,
   pushComputeDelta: identity,
   computeDeltaRequest: (result, store) =>
