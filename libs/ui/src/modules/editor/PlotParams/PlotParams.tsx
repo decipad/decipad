@@ -3,10 +3,9 @@ import { PlotDefaultColorScheme, markTypes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Checkbox } from 'libs/ui/src/shared/atoms/Checkbox/Checkbox';
 import { getTypeIcon } from 'libs/ui/src/utils';
-
-import { noop } from '@decipad/utils';
-import _ from 'lodash';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+
+import _ from 'lodash';
 import {
   Add,
   BarChart,
@@ -35,6 +34,7 @@ import {
   plotParamsWrapperStyles,
 } from './styles';
 import {
+  ColumnActionButton,
   PlotParamsProps,
   SubMenuKey,
   markTypeIcons,
@@ -92,8 +92,6 @@ export const PlotParams = ({
 
   const onChangeOpen = useCallback(
     (key: SubMenuKey) => (isOpen: boolean) => {
-      // Have to check menu is definitely opening or this will be reset to the key when
-      // the main menu closes and reopen the submenu!
       if (isOpen) {
         setOpen(key);
       }
@@ -126,16 +124,13 @@ export const PlotParams = ({
     if (initValues) {
       return;
     }
-    // We can't set sensible defaults without these two, so we just return
     if (!tableVarName) return;
     if (columnNameOptions.length < 2) return;
 
-    // Not used for everything, but doesn't hurt to set it anyway
     if (!colorScheme) {
       setColorScheme(PlotDefaultColorScheme);
     }
 
-    // When a new chart is created, pick some sensible defaults once we kow what type of chart it's meant to be
     switch (markType) {
       case 'arc':
       case 'bar':
@@ -173,14 +168,17 @@ export const PlotParams = ({
     yColumnNames.length,
   ]);
 
-  const onToggleValue = (columnName: string) => {
-    if (yColumnNames.includes(columnName)) {
-      setYColumnNames(yColumnNames.filter((name) => name !== columnName));
-    } else {
-      setYColumnNames([...yColumnNames, columnName]);
-    }
-    setYColumnChartTypes([...yColumnChartTypes, 'bar']);
-  };
+  const onToggleValue = useCallback(
+    (columnName: string) => {
+      if (yColumnNames.includes(columnName)) {
+        setYColumnNames(yColumnNames.filter((name) => name !== columnName));
+      } else {
+        setYColumnNames([...yColumnNames, columnName]);
+      }
+      setYColumnChartTypes([...yColumnChartTypes, 'bar']);
+    },
+    [setYColumnChartTypes, setYColumnNames, yColumnChartTypes, yColumnNames]
+  );
 
   const onChangeXValue = (newX: string) => {
     setXColumnName(newX);
@@ -291,6 +289,76 @@ export const PlotParams = ({
       });
     },
     [availableColumns, columnNameOptions, columnTypeOptions]
+  );
+
+  const onMakeColumnLineType = useCallback(
+    (columnName: string) => {
+      const newChartTypes = yColumnNames.map((name, index) =>
+        name === columnName ? 'line' : yColumnChartTypes[index]
+      );
+      setYColumnChartTypes(newChartTypes);
+      console.log({ yColumnChartTypes, yColumnNames });
+    },
+    [setYColumnChartTypes, yColumnChartTypes, yColumnNames]
+  );
+
+  const onMakeColumnBarType = useCallback(
+    (columnName: string) => {
+      const newChartTypes = yColumnNames.map((name, index) =>
+        name === columnName ? 'bar' : yColumnChartTypes[index]
+      );
+      setYColumnChartTypes(newChartTypes);
+    },
+    [setYColumnChartTypes, yColumnChartTypes, yColumnNames]
+  );
+
+  const selectedChartTypeFor = useCallback(
+    (columnName: string) => {
+      const index = yColumnNames.indexOf(columnName);
+      return index !== -1 ? yColumnChartTypes[index] : 'bar';
+    },
+    [yColumnChartTypes, yColumnNames]
+  );
+
+  const getColumnActionButtons = useMemo(
+    () => (columnName: string) => {
+      const buttons: ColumnActionButton[] = [
+        {
+          icon: <Trash />,
+          label: 'Delete',
+          onSelect: () => onToggleValue(columnName),
+          type: 'simple',
+        },
+      ];
+
+      if (markType === 'combo') {
+        buttons.unshift({
+          type: 'combo',
+          selected: selectedChartTypeFor(columnName),
+          options: [
+            {
+              icon: <LineChart />,
+              label: 'line',
+              onSelect: () => onMakeColumnBarType(columnName),
+            },
+            {
+              icon: <BarChart />,
+              label: 'bar',
+              onSelect: () => onMakeColumnLineType(columnName),
+            },
+          ],
+        });
+      }
+
+      return buttons;
+    },
+    [
+      markType,
+      onMakeColumnBarType,
+      onMakeColumnLineType,
+      onToggleValue,
+      selectedChartTypeFor,
+    ]
   );
 
   return (
@@ -456,23 +524,7 @@ export const PlotParams = ({
             <Divider />
             <ColumnActionItem
               columnNames={yColumnNames}
-              buttons={[
-                {
-                  type: 'submenu',
-                  selected: 'line',
-                  onSelect: noop,
-                  options: [
-                    { icon: <LineChart />, label: 'line' },
-                    { icon: <BarChart />, label: 'bar' },
-                  ],
-                },
-                {
-                  icon: <Trash />,
-                  label: 'Delete',
-                  onSelect: onToggleValue,
-                  type: 'simple',
-                },
-              ]}
+              getButtons={getColumnActionButtons}
             />
             <>
               {(markType !== 'arc' ||

@@ -1,4 +1,5 @@
 import {
+  AcceptableChartShapesForCombo,
   MarkType,
   PlotArcVariant,
   PlotBarVariant,
@@ -89,12 +90,18 @@ export type TablePickerProps = { resetChart: () => void } & Pick<
 export interface ColumnActionBaseButton {
   icon: ReactNode;
   label: string;
-  onSelect?: (column: string) => void;
+  onSelect?: () => void;
+}
+
+export interface ColumnActionComboButton {
+  icon: ReactNode;
+  label: AcceptableChartShapesForCombo;
+  onSelect?: () => void;
 }
 
 export interface ColumnActionBaseButtonWithAction
   extends ColumnActionBaseButton {
-  onSelect: (column: string) => void;
+  onSelect: () => void;
 }
 
 interface ColumnActionSimpleButton extends ColumnActionBaseButtonWithAction {
@@ -102,19 +109,19 @@ interface ColumnActionSimpleButton extends ColumnActionBaseButtonWithAction {
 }
 
 interface ColumnActionSubmenuButton {
-  type: 'submenu';
-  selected: string;
-  onSelect: (column: string) => void;
-  options: ColumnActionBaseButton[];
+  type: 'combo';
+  selected: AcceptableChartShapesForCombo;
+  options: ColumnActionComboButton[];
 }
 
-type ColumnActionButton = ColumnActionSimpleButton | ColumnActionSubmenuButton;
+export type ColumnActionButton =
+  | ColumnActionSimpleButton
+  | ColumnActionSubmenuButton;
 
 export interface ColumnActionItemProps {
   columnNames: string[];
-  buttons: ColumnActionButton[];
+  getButtons: (columnName: string) => ColumnActionButton[];
   preventDefault?: boolean;
-  onSelect?: (column: string) => void;
-  onDelete?: (column: string) => void;
+  onSelect?: () => void;
   testIdPrefix?: string;
 }

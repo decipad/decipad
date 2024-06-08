@@ -14,7 +14,7 @@ export const ColumnActionItem = ({
   onSelect = noop,
   testIdPrefix = 'column-action-item',
   preventDefault = true,
-  buttons,
+  getButtons,
 }: ColumnActionItemProps) => {
   const handleClick = (
     event: React.MouseEvent,
@@ -27,60 +27,60 @@ export const ColumnActionItem = ({
 
   return (
     <>
-      {columnNames.map((columnNameOption) => (
-        <MenuItem
-          key={columnNameOption}
-          onSelect={(ev) => {
-            ev.preventDefault();
-            onSelect(columnNameOption);
-          }}
-          icon={<List />}
-          data-testid={`${testIdPrefix}__${columnNameOption}`}
-        >
-          <div css={menuItemWithIconOnEnd}>
-            <div css={constMenuMinWidth}>{columnNameOption} 𝑦</div>
-            <div css={chartMenuButtonStyles}>
-              {buttons.map((button, index) => {
-                if (button.type === 'simple') {
-                  return (
-                    <div
-                      key={`simple-${index}`}
-                      onClick={(event) =>
-                        handleClick(event, button, columnNameOption)
-                      }
-                      css={buttonInMenuStyles}
-                    >
-                      {button.icon}
-                    </div>
-                  );
-                }
-                if (button.type === 'submenu') {
-                  const selectedButton =
-                    button.options.find(
-                      (option) => option.label === button.selected
-                    ) || button.options?.[0];
-                  return (
-                    <div
-                      key={`submenu-${index}`}
-                      onClick={(event) =>
-                        handleClick(
-                          event,
-                          { onSelect: button.onSelect, ...selectedButton },
-                          columnNameOption
-                        )
-                      }
-                      css={buttonInMenuStyles}
-                    >
-                      {selectedButton.icon}
-                    </div>
-                  );
-                }
-                return null;
-              })}
+      {columnNames.map((columnNameOption) => {
+        const buttons = getButtons(columnNameOption);
+        return (
+          <MenuItem
+            key={columnNameOption}
+            onSelect={(ev) => {
+              ev.preventDefault();
+              onSelect();
+            }}
+            icon={<List />}
+            data-testid={`${testIdPrefix}__${columnNameOption}`}
+          >
+            <div css={menuItemWithIconOnEnd}>
+              <div css={constMenuMinWidth}>{columnNameOption} 𝑦</div>
+              <div css={chartMenuButtonStyles}>
+                {buttons.map((button, index) => {
+                  if (button.type === 'simple') {
+                    return (
+                      <div
+                        key={`simple-${index}`}
+                        onClick={(event) =>
+                          handleClick(event, button, columnNameOption)
+                        }
+                        css={buttonInMenuStyles}
+                      >
+                        {button.icon}
+                      </div>
+                    );
+                  }
+                  if (button.type === 'combo') {
+                    const isSelected = button.selected;
+                    const selectedButton =
+                      button.options.find(
+                        (option) => option.label === isSelected
+                      ) || button.options?.[0];
+                    return (
+                      <div
+                        key={`submenu-${index}`}
+                        onClick={(event) =>
+                          handleClick(event, selectedButton, columnNameOption)
+                        }
+                        css={buttonInMenuStyles}
+                      >
+                        {selectedButton.icon}
+                      </div>
+                    );
+                  }
+                  return null;
+                })}
+              </div>
             </div>
-          </div>
-        </MenuItem>
-      ))}
+          </MenuItem>
+        );
+      })}
     </>
   );
 };

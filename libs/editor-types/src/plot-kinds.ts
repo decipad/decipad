@@ -80,3 +80,4 @@ export const markTypes = [
 ] as const;
 
 export type MarkType = typeof markTypes[number];
+export type AcceptableChartShapesForCombo = 'bar' | 'line';

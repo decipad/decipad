@@ -99,9 +99,7 @@ export const ComboChart = ({
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
 
-  const radiusFor = (
-    isLastIteration: boolean
-  ): [number, number, number, number] =>
+  const radiusFor = (): [number, number, number, number] =>
     orientation === 'horizontal' ? roundedEndsHorizontal : roundedEndsVertical;
   return (
     <ResponsiveContainer
@@ -129,7 +127,6 @@ export const ComboChart = ({
         {yBarColumnNames?.map((columnName, i) => {
           const currentColor =
             colors[(i + yLineColumnNames.length) % colors.length].hex;
-          const isLastIteration = i === yBarColumnNames.length - 1;
 
           return (
             <Bar
@@ -137,7 +134,7 @@ export const ComboChart = ({
               dataKey={columnName}
               legendType="circle"
               fill={currentColor}
-              radius={radiusFor(isLastIteration)}
+              radius={radiusFor()}
               label={showDataLabel ? renderBarLabel : undefined}
             />
           );

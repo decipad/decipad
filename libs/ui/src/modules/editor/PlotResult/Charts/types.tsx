@@ -81,7 +81,7 @@ export interface ComboChartProps
     ChartProps,
     'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
   > {
-  readonly yColumnChartType: string[];
+  readonly yColumnChartType?: string[];
   readonly orientation?: 'horizontal' | 'vertical';
   readonly grid?: boolean;
   readonly startFromZero?: boolean;

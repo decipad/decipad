@@ -22,6 +22,7 @@ export const PlotResult = ({
   startFromZero,
   groupByX,
   yColumnNames,
+  yColumnChartTypes,
   barVariant,
   lineVariant,
   arcVariant,
@@ -107,7 +108,7 @@ export const PlotResult = ({
           table={data.table}
           xColumnName={xColumnName}
           yColumnNames={yColumnNames}
-          yColumnChartType={['bar']}
+          yColumnChartType={yColumnChartTypes}
           orientation={orientation}
           colorScheme={colorScheme}
           grid={grid}
