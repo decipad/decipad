@@ -1,26 +1,25 @@
-import './utils/workerPolyfills';
-import type { AST } from '@decipad/language-interfaces';
+import '../utils/workerPolyfills';
 /* eslint-disable no-console */
 /* eslint-disable no-restricted-globals */
 // eslint-disable-next-line no-restricted-imports
 import { getComputer } from '@decipad/computer';
 import type { CreateWorkerWorkerOptions } from '@decipad/remote-computer-worker/worker';
 import { createWorkerWorker } from '@decipad/remote-computer-worker/worker';
-import { decodeComputeDeltaRequest } from './decode/decodeComputeDeltaRequest';
+import { decodeComputeDeltaRequest } from '../decode/decodeComputeDeltaRequest';
 import { fnQueue } from '@decipad/fnqueue';
-import { subjectEncoders } from './encode/subjectEncoders';
+import { subjectEncoders } from '../encode/subjectEncoders';
 import { getDefined } from '@decipad/utils';
-import type { SerializedComputeDeltaRequest } from './types/serializedTypes';
-import type { ListenerMethodName } from './types/listeners';
-import type { SubjectEncoder } from './types/types';
+import type { SerializedComputeDeltaRequest } from '../types/serializedTypes';
+import type { ListenerMethodName } from '../types/listeners';
+import type { SubjectEncoder } from '../types/types';
 import type {
   TCommonSubjectName,
   TCommonTypedSubscriptionParams,
   TCommonSubject,
   TCommonSerializedSubject,
-} from './types/common';
-import { getObservable } from './utils/getObservable';
-import { encodeRootResult } from './encode/encodeRootResult';
+} from '../types/common';
+import { getObservable } from '../utils/getObservable';
+import { createWorkerHandler } from './createRpcEncoder';
 
 const computer = getComputer();
 
@@ -83,8 +82,41 @@ rpc.expose<SerializedComputeDeltaRequest>('pushComputeDelta', async (req) =>
   })
 );
 
-rpc.expose<AST.Expression>('expressionResult', async (expression) => {
-  return encodeRootResult(await computer.expressionResult(expression), remoteValueStore);
-}
+rpc.expose(
+  'expressionResult',
+  createWorkerHandler(computer, remoteValueStore, 'expressionResult')
+);
+
+rpc.expose(
+  'getStatement',
+  createWorkerHandler(computer, remoteValueStore, 'getStatement')
+);
+
+rpc.expose(
+  'variableExists',
+  createWorkerHandler(computer, remoteValueStore, 'variableExists')
+);
+
+rpc.expose(
+  'getAvailableIdentifier',
+  createWorkerHandler(computer, remoteValueStore, 'getAvailableIdentifier')
+);
+
+rpc.expose(
+  'expressionType',
+  createWorkerHandler(computer, remoteValueStore, 'expressionType')
+);
+
+rpc.expose(
+  'computeDeltaRequest',
+  createWorkerHandler(computer, remoteValueStore, 'computeDeltaRequest')
+);
+
+rpc.expose(
+  'getUnitFromText',
+  createWorkerHandler(computer, remoteValueStore, 'getUnitFromText')
+);
+
+rpc.expose('flush', createWorkerHandler(computer, remoteValueStore, 'flush'));
 
 console.log('worker: ready');

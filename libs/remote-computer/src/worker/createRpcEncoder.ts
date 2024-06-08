@@ -28,7 +28,7 @@ export const createWorkerHandler = <TMethodName extends RPCMethodName>(
     methodName
   ] as ComputerMethod<TMethodName>;
 
-  return (async (args: TRPCEncodedArgs<TMethodName>) => {
+  return (async (...args: TRPCEncodedArgs<TMethodName>) => {
     const decodedArgs = await decodeArgs(store, args);
     return encodeResult(
       // eslint-disable-next-line prefer-spread
