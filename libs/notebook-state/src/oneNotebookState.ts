@@ -53,7 +53,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
   createStore<NotebookState>((set, get) => ({
     ...initialState(),
     computer: createRemoteComputerClient((err) => {
-      console.error('Error in remote computer client', err);
+      console.error('notebook store: Error in remote computer client', err);
       captureException(err);
     }),
     initEditor: (

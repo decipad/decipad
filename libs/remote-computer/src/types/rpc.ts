@@ -1,0 +1,83 @@
+import type { Computer } from '@decipad/computer-interfaces';
+import type {
+  SerializedComputeDeltaRequest,
+  SerializedSerializedType,
+} from './serializedTypes';
+import type { PromiseOrType } from '@decipad/utils';
+
+export type RPCMethodName =
+  | 'expressionResult'
+  | 'getStatement'
+  | 'variableExists'
+  | 'getAvailableIdentifier'
+  | 'expressionType'
+  | 'pushComputeDelta'
+  | 'computeDeltaRequest'
+  | 'getUnitFromText'
+  | 'flush';
+
+// Args
+
+export type TRPCDecodedArgs<TMethodName extends RPCMethodName> = Parameters<
+  Computer[TMethodName]
+>;
+
+export type TRPCEncodedArgs<TMethodName extends RPCMethodName> =
+  TMethodName extends 'expressionType'
+    ? [SerializedSerializedType]
+    : TMethodName extends 'pushComputeDelta' | 'computeDeltaRequest'
+    ? [SerializedComputeDeltaRequest]
+    : Parameters<Computer[TMethodName]>;
+
+export type TRPCArgEncoder<TMethodName extends RPCMethodName> = (
+  args: TRPCDecodedArgs<TMethodName>
+) => PromiseOrType<TRPCEncodedArgs<TMethodName>>;
+
+export type TRPCArgEncoders = {
+  [methodName in RPCMethodName]: TRPCArgEncoder<methodName>;
+};
+
+export type TRPCArgDecoder<TMethodName extends RPCMethodName> = (
+  args: TRPCEncodedArgs<TMethodName>
+) => PromiseOrType<TRPCDecodedArgs<TMethodName>>;
+
+export type TRPCArgDecoders = {
+  [methodName in RPCMethodName]: TRPCArgDecoder<methodName>;
+};
+
+// Results
+
+export type TRPCDecodedResult<methodName extends RPCMethodName> = Awaited<
+  ReturnType<Computer[methodName]>
+>;
+
+// TODO: extend this type
+export type TRPCEncodedResult<methodName extends RPCMethodName> = Awaited<
+  ReturnType<Computer[methodName]>
+>;
+
+export type TRPCResultEncoder<TMethodName extends RPCMethodName> = (
+  result: TRPCDecodedResult<TMethodName>
+) => PromiseOrType<TRPCEncodedResult<TMethodName>>;
+
+export type TRPCResultEncoders = {
+  [methodName in RPCMethodName]: TRPCResultEncoder<methodName>;
+};
+
+export type TRPCResultDecoder<TMethodName extends RPCMethodName> = (
+  result: TRPCEncodedResult<TMethodName>
+) => PromiseOrType<TRPCDecodedResult<TMethodName>>;
+
+export type TRPCResultDecoders = {
+  [methodName in RPCMethodName]: TRPCResultDecoder<methodName>;
+};
+
+// Handler
+
+export type TRPCWorkerHandler = <TMethodName extends RPCMethodName>(
+  ...args: TRPCEncodedArgs<TMethodName>
+) => Promise<TRPCEncodedResult<TMethodName>>;
+
+export type TRPCClientHandler = <TMethodName extends RPCMethodName>(
+  ...args: TRPCEncodedArgs<TMethodName>
+) => Promise<TRPCDecodedResult<TMethodName>>;

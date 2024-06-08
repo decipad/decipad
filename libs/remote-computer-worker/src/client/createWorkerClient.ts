@@ -32,6 +32,7 @@ export interface RemoteWorker<TSubscriptionParams, TNotificationParams> {
   terminate: () => void;
   call: <T>(method: string, params: object) => Promise<T>;
   worker: Worker;
+  context: ClientWorkerContext;
 }
 
 const createRPCWorker = (worker: Worker) => {
@@ -64,7 +65,7 @@ export type TransformNotification<
   TSerNotificationParams,
   TNotificationParams
 > = (
-  ctx: ClientWorkerContext,
+  context: ClientWorkerContext,
   subscriptionParams: TSubscriptionParams,
   notification: TSerNotificationParams
 ) => PromiseOrType<TNotificationParams>;
@@ -99,15 +100,15 @@ export const createWorkerClient = <
     },
   });
 
-  const ctx: ClientWorkerContext = {
+  const context: ClientWorkerContext = {
     rpc,
     finalizationRegistry: new FinalizationRegistry((valueId: string) => {
-      const newRefCount = (ctx.refCounter.get(valueId) ?? 0) - 1;
+      const newRefCount = (context.refCounter.get(valueId) ?? 0) - 1;
       if (newRefCount <= 0) {
-        ctx.refCounter.delete(valueId);
+        context.refCounter.delete(valueId);
         rpc.call('releaseValue', { valueId }, false);
       } else {
-        ctx.refCounter.set(valueId, newRefCount);
+        context.refCounter.set(valueId, newRefCount);
       }
     }),
     refCounter: new Map(),
@@ -138,7 +139,7 @@ export const createWorkerClient = <
           (error != null && new Error(error)) || undefined,
           subscriber.subscriptionParams,
           await decodeNotification(
-            ctx,
+            context,
             subscriber.subscriptionParams,
             restParams as TSerNotificationParams
           )
@@ -176,5 +177,6 @@ export const createWorkerClient = <
       return rpc.call(method, params);
     },
     worker,
+    context,
   };
 };

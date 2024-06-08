@@ -9,7 +9,7 @@ import type {
   ResultType,
   NotebookResultStream,
 } from '@decipad/computer-interfaces';
-import { createComputerWorker } from './createComputerWorker';
+import { createComputerWorker } from './worker/createComputerWorker';
 import { remoteListenerHelper } from './utils/remoteListenerHelper';
 import { createSubscriptionCentral } from './SubscriptionCentral';
 import { encodeComputeDeltaRequest } from './encode/encodeComputeDeltaRequest';
@@ -37,6 +37,8 @@ import type {
 import type { PlainSubjectPropName } from './types/plainSubjects';
 import type { GetRemoteComputerOptions } from './types/misc';
 import type { TSubscribeToRemote } from './types/SubscriptionCentral';
+import { debug } from './debug';
+import { decodeRootResult } from './decode/decodeRootResult';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
@@ -58,6 +60,7 @@ export const createRemoteComputerClientFromWorker = (
     TCommonSubject<TCommonSubjectName>,
     TCommonSerializedSubject<TCommonSubjectName>
   >(workerWorker, decodeNotification);
+  const { context } = worker;
 
   const subscribeToRemote = async <
     TMethodName extends TCommonSubjectName,
@@ -74,8 +77,10 @@ export const createRemoteComputerClientFromWorker = (
         params: await encodeSubscriptionArgs(subjectName, args),
       },
       (err, _, result) => {
-        // console.log(`client: got result for ${subjectName}`, { err, result });
+        debug(`got result for ${subjectName}`, { err, result });
         if (err) {
+          // eslint-disable-next-line no-console
+          console.error('Error in remote computer client unsubscribe', err);
           onError(err);
         }
         if (result) {
@@ -110,6 +115,11 @@ export const createRemoteComputerClientFromWorker = (
       (err, _, result) => {
         // console.log(`client: got result for ${subjectName}`, { err, result });
         if (err) {
+          // eslint-disable-next-line no-console
+          console.error(
+            'Error in remote computer client unsubscribe to static',
+            err
+          );
           onError(err);
         }
         if (result) {
@@ -150,8 +160,11 @@ export const createRemoteComputerClientFromWorker = (
     ): Readonly<IdentifiedError | IdentifiedResult> | undefined {
       return this.results.value.blockResults[blockId];
     }
-    expressionResult(expression: AST.Expression): Promise<Result.Result> {
-      return this.#call('expressionResult', { expression });
+    async expressionResult(expression: AST.Expression): Promise<Result.Result> {
+      return decodeRootResult(
+        context,
+        await this.#call('expressionResult', expression)
+      );
     }
     getStatement(blockId: string): Promise<AST.Statement | undefined> {
       return this.#call('getStatement', { blockId });
@@ -408,6 +421,8 @@ export const createRemoteComputerClient = (
 ): Computer => {
   const worker = createComputerWorker();
   worker.onerror = (ev: ErrorEvent) => {
+    // eslint-disable-next-line no-console
+    console.error('Worker error', ev);
     ev.preventDefault();
     onError(ev.error);
   };

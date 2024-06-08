@@ -6,7 +6,11 @@ import type {
   NotebookResults,
   ProgramBlock,
 } from '@decipad/computer-interfaces';
-import type { AutocompleteName } from '@decipad/language-interfaces';
+import type {
+  AutocompleteName,
+  SerializedType,
+  Unit,
+} from '@decipad/language-interfaces';
 
 export type SerializedResult = {
   type: ArrayBuffer;
@@ -66,4 +70,14 @@ export type SerializedAutocompleteNames = {
 export type SerializedProgramBlock = {
   subscriptionId: string;
   programBlock?: ProgramBlock; // IdentifiedBlock.block contains a dehydrated AST
+};
+
+export type SerializedUnit = Omit<Unit, 'exp' | 'multiplier' | 'aliasFor'> & {
+  exp: ArrayBuffer;
+  multiplier: ArrayBuffer;
+  aliasFor?: SerializedUnit[];
+};
+
+export type SerializedSerializedType = Omit<SerializedType, 'unit'> & {
+  unit?: SerializedUnit[] | null;
 };

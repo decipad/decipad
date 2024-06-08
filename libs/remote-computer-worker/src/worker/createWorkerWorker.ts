@@ -112,5 +112,5 @@ export const createWorkerWorker = <
     }
   );
 
-  return rpc;
+  return { rpc, remoteValueStore };
 };

@@ -1,11 +1,11 @@
+import './utils/workerPolyfills';
+import type { AST } from '@decipad/language-interfaces';
 /* eslint-disable no-console */
 /* eslint-disable no-restricted-globals */
 // eslint-disable-next-line no-restricted-imports
 import { getComputer } from '@decipad/computer';
-import {
-  createWorkerWorker,
-  type CreateWorkerWorkerOptions,
-} from '@decipad/remote-computer-worker/worker';
+import type { CreateWorkerWorkerOptions } from '@decipad/remote-computer-worker/worker';
+import { createWorkerWorker } from '@decipad/remote-computer-worker/worker';
 import { decodeComputeDeltaRequest } from './decode/decodeComputeDeltaRequest';
 import { fnQueue } from '@decipad/fnqueue';
 import { subjectEncoders } from './encode/subjectEncoders';
@@ -20,6 +20,7 @@ import type {
   TCommonSerializedSubject,
 } from './types/common';
 import { getObservable } from './utils/getObservable';
+import { encodeRootResult } from './encode/encodeRootResult';
 
 const computer = getComputer();
 
@@ -40,7 +41,7 @@ const subscribe: CreateWorkerWorkerOptions<
   return () => subscription.unsubscribe();
 };
 
-const rpc = createWorkerWorker({
+const { rpc, remoteValueStore } = createWorkerWorker({
   postMessage: (data) => {
     self.postMessage(data);
   },
@@ -81,5 +82,9 @@ rpc.expose<SerializedComputeDeltaRequest>('pushComputeDelta', async (req) =>
     return computer.pushComputeDelta(await decodeComputeDeltaRequest(req));
   })
 );
+
+rpc.expose<AST.Expression>('expressionResult', async (expression) => {
+  return encodeRootResult(await computer.expressionResult(expression), remoteValueStore);
+}
 
 console.log('worker: ready');
