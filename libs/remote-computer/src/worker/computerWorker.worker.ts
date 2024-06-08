@@ -1,4 +1,4 @@
-import '../utils/workerPolyfills';
+import './workerPolyfills';
 /* eslint-disable no-console */
 /* eslint-disable no-restricted-globals */
 // eslint-disable-next-line no-restricted-imports
@@ -75,8 +75,9 @@ const { rpc, remoteValueStore } = createWorkerWorker({
 
 const queue = fnQueue();
 
-rpc.expose<SerializedComputeDeltaRequest>('pushComputeDelta', async (req) =>
+rpc.expose<[SerializedComputeDeltaRequest]>('pushComputeDelta', async ([req]) =>
   queue.push(async () => {
+    console.log('worker: pushComputeDelta', req);
     await rpc.isReady;
     return computer.pushComputeDelta(await decodeComputeDeltaRequest(req));
   })

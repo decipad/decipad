@@ -121,15 +121,15 @@ export const createWorkerClient = <
     }
   >('notify', async (notification) => {
     debug('Received notification from worker', notification);
+    const { error, subscriptionId, ...restParams } = notification;
     return queue.push(async () => {
-      const { error, subscriptionId, ...restParams } = notification;
-      // console.log('Worker client: got notification', {
-      //   subscriptionId,
-      //   error,
-      //   ...restParams,
-      // });
       const subscriber = subscribers.get(subscriptionId);
       if (subscriber) {
+        // console.log('Worker client: got notification', {
+        //   subscriptionId,
+        //   error,
+        //   ...restParams,
+        // });
         // console.log(
         //   'Worker client: have subscriber',
         //   subscriptionId,

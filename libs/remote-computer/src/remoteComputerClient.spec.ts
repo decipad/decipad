@@ -1,8 +1,9 @@
 import { describe, it, beforeEach, afterEach } from 'vitest';
+// eslint-disable-next-line no-restricted-imports
+import { r } from '@decipad/language-utils';
 import { createRemoteComputerClient } from './RemoteComputerClient';
 import { getIdentifiedBlocks } from './testUtils';
 import type { RemoteComputerClient } from './types/misc';
-import { r } from '@decipad/language-utils';
 
 describe('remote computer client', () => {
   const onError = (err: Error) => {
@@ -317,6 +318,125 @@ describe('remote computer client', () => {
       }
     `);
 
-    expect(await computer.getStatement('block-0')).toMatchInlineSnapshot(`undefined`);
+    expect(await computer.getStatement('block-0')).toMatchInlineSnapshot(
+      `
+      {
+        "args": [
+          {
+            "args": [
+              "exprRef_block_0",
+            ],
+            "end": {
+              "char": 0,
+              "column": 1,
+              "line": 1,
+            },
+            "start": {
+              "char": 0,
+              "column": 1,
+              "line": 1,
+            },
+            "type": "def",
+          },
+          {
+            "args": [
+              "number",
+              {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              undefined,
+            ],
+            "end": {
+              "char": 4,
+              "column": 5,
+              "line": 1,
+            },
+            "inferredType": {
+              "anythingness": false,
+              "atParentIndex": null,
+              "cellType": null,
+              "columnNames": null,
+              "columnTypes": null,
+              "date": null,
+              "delegatesIndexTo": undefined,
+              "errorCause": null,
+              "functionArgNames": undefined,
+              "functionBody": undefined,
+              "functionName": undefined,
+              "functionScopeDepth": undefined,
+              "functionness": false,
+              "indexName": null,
+              "indexedBy": null,
+              "node": null,
+              "nothingness": false,
+              "numberError": null,
+              "numberFormat": null,
+              "pending": false,
+              "rangeOf": null,
+              "rowCellNames": null,
+              "rowCellTypes": null,
+              "rowCount": undefined,
+              "rowIndexName": null,
+              "symbol": null,
+              "tree": undefined,
+              "type": "number",
+              "unit": null,
+            },
+            "start": {
+              "char": 4,
+              "column": 5,
+              "line": 1,
+            },
+            "type": "literal",
+          },
+        ],
+        "end": {
+          "char": 4,
+          "column": 5,
+          "line": 1,
+        },
+        "inferredType": {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgNames": undefined,
+          "functionBody": undefined,
+          "functionName": undefined,
+          "functionScopeDepth": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "tree": undefined,
+          "type": "number",
+          "unit": null,
+        },
+        "start": {
+          "char": 0,
+          "column": 1,
+          "line": 1,
+        },
+        "type": "assign",
+      }
+    `
+    );
   });
 });

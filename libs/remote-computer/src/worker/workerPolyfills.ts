@@ -21,11 +21,11 @@ globalThis.document = {
   getElementsByTagName: () => [],
 };
 
-globalThis.Element = {
-  prototype: {
-    getAttribute: () => {},
-  },
-};
+// globalThis.Element = {
+//   prototype: {
+//     getAttribute: () => {},
+//   },
+// };
 
 globalThis.window = globalThis;
 

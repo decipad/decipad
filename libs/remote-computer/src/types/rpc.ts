@@ -93,7 +93,7 @@ export type TRPCResultDecoders = {
 // Handler
 
 export type TRPCWorkerHandler<TMethodName extends RPCMethodName> = (
-  ...args: TRPCEncodedArgs<TMethodName>
+  args: TRPCEncodedArgs<TMethodName>
 ) => Promise<TRPCEncodedResult<TMethodName>>;
 
 export type TRPCClientHandler<TMethodName extends RPCMethodName> = (

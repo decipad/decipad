@@ -155,7 +155,12 @@ export const createRemoteComputerClientFromWorker = (
     return (async (
       ...args: TRPCDecodedArgs<TMethodName>
     ): Promise<TRPCDecodedResult<TMethodName>> => {
-      const encodedArgs = encodeArgs(args);
+      const encodedArgs = await encodeArgs(args);
+      if (!Array.isArray(encodedArgs)) {
+        // eslint-disable-next-line no-console
+        console.error(encodeArgs);
+        throw new TypeError('Decoded arguments should be array');
+      }
       return decodeResult(
         context,
         await worker.call(method, encodedArgs)
@@ -261,6 +266,7 @@ export const createRemoteComputerClientFromWorker = (
     #_pushComputeDelta = calling<'pushComputeDelta'>('pushComputeDelta');
     async pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
       this.#updateLatestProgram(req);
+      console.log('client: pushComputeDelta', req);
       return this.#_pushComputeDelta(req);
     }
 
