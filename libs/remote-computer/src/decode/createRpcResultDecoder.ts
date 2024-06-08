@@ -16,7 +16,8 @@ export const resultDecoders: TRPCResultDecoders = {
   getAvailableIdentifier: noopDecoder,
   expressionType: (_context, type) => decodeSerializedType(type),
   pushComputeDelta: noopDecoder,
-  computeDeltaRequest: decodeNotebookResults,
+  computeDeltaRequest: (context, results) =>
+    results ? decodeNotebookResults(context, results) : results,
   getUnitFromText: (_context, unit) =>
     unit != null ? unit.map(decodeUnit) : unit,
   flush: noopDecoder,

@@ -2,14 +2,13 @@
 
 import type { SerializedNotebookResults } from '../types/serializedTypes';
 import { encodeBlockResult } from './encodeBlockResult';
-import type { SubjectEncoder } from '../types/types';
+import type { NotebookResults } from '@decipad/computer-interfaces';
+import type { RemoteValueStore } from '@decipad/remote-computer-worker/client';
 
-export const encodeNotebookResults: SubjectEncoder<
-  'results$' | 'results'
-> = async (
-  results,
-  store,
-  subscriptionId
+export const encodeNotebookResults = async (
+  results: NotebookResults,
+  store: RemoteValueStore,
+  subscriptionId?: string
 ): Promise<SerializedNotebookResults> => {
   return {
     ...results,

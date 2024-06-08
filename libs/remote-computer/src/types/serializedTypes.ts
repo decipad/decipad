@@ -37,7 +37,7 @@ export type SerializedNotebookResults = Omit<
   NotebookResults,
   'blockResults'
 > & {
-  subscriptionId: string;
+  subscriptionId?: string;
   blockResults: {
     readonly [blockId: string]: SerializedBlockResult;
   };

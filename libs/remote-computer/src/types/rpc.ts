@@ -61,14 +61,15 @@ export type TRPCEncodedResult<TMethodName extends RPCMethodName> =
     ? SerializedResult
     : TMethodName extends 'expressionType'
     ? SerializedSerializedType
-    : TMethodName extends 'computeDeltaRequest'
-    ? SerializedNotebookResults
     : TMethodName extends 'getUnitFromText'
     ? SerializedUnit[] | null
+    : TMethodName extends 'computeDeltaRequest'
+    ? SerializedNotebookResults | null
     : Awaited<ReturnType<Computer[TMethodName]>>;
 
 export type TRPCResultEncoder<TMethodName extends RPCMethodName> = (
-  result: TRPCDecodedResult<TMethodName>
+  result: TRPCDecodedResult<TMethodName>,
+  store: RemoteValueStore
 ) => PromiseOrType<TRPCEncodedResult<TMethodName>>;
 
 export type TRPCResultEncoders = {
