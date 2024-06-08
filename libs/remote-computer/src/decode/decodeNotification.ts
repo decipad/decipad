@@ -11,6 +11,7 @@ import type {
   TCommonSubjectName,
 } from '../types/common';
 import type { SubjectDecoder } from '../types/types';
+import { debug } from '../debug';
 
 type DecodeNotification<key extends TCommonSubjectName> = TransformNotification<
   TCommonTypedSubscriptionParams<key>,
@@ -30,5 +31,6 @@ export const decodeNotification: DecodeNotification<TCommonSubjectName> = <
     subjectDecoders[methodName],
     `could not find decoder for method ${methodName}`
   );
+  debug(`Decoding notification for method ${methodName}: `, notification);
   return decoder(context, notification);
 };

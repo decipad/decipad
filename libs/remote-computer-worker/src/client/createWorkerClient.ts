@@ -7,6 +7,7 @@ import type {
 import type { ClientWorkerContext } from './types';
 import { SharedRPC } from '../utils/SharedRPC';
 import { decodeNotification as defaultDecodeNotification } from './decodeNotification';
+import { debug } from './debug';
 
 export type SubscriptionId = string;
 
@@ -37,11 +38,16 @@ const createRPCWorker = (worker: Worker) => {
   return new SharedRPC({
     target: {
       postMessage: (data) => {
+        debug('Sending message to worker', data);
         worker.postMessage(data);
       },
     },
     receiver: {
-      readMessages: (cb) => {
+      readMessages: (notify) => {
+        const cb = (event: MessageEvent) => {
+          debug('Received message from worker', event.data);
+          notify(event);
+        };
         worker.addEventListener('message', cb);
 
         return () => {
@@ -113,6 +119,7 @@ export const createWorkerClient = <
       subscriptionId: string;
     }
   >('notify', async (notification) => {
+    debug('Received notification from worker', notification);
     return queue.push(async () => {
       const { error, subscriptionId, ...restParams } = notification;
       // console.log('Worker client: got notification', {

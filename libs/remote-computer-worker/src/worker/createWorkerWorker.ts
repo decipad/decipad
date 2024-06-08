@@ -5,49 +5,17 @@ import type { Result } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 import { encodeColumn } from '@decipad/remote-computer-codec';
 import { SharedRPC } from '../utils/SharedRPC';
-import type { PromiseOrType } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import type { RemoteValueStore, TBaseNotificationParams } from '../types';
+import type { TBaseNotificationParams } from '../types';
 import { encodeTable } from '../encode/encodeTable';
 import { createNotificationEncoder } from '../encode/createNotificationEncoder';
-
-export interface RemoteValueReference {
-  type: 'remote-value-ref';
-  id: string;
-}
-
-export interface InlineValueReference {
-  type: 'inline-value-ref';
-  serialized: ArrayBuffer;
-}
-
-export type ValueReference = RemoteValueReference | InlineValueReference;
-
-export type TUnsubscribe = () => void;
+import type { CreateWorkerWorkerOptions, TUnsubscribe } from './types';
+import { debug } from './debug';
 
 const unknownRemoteValue: Result.Result = {
   type: { kind: 'anything' },
   value: Unknown,
 };
-
-export interface CreateWorkerWorkerOptions<
-  TSubscribeOptions,
-  TNotification,
-  TSerializedNotification
-> {
-  postMessage: (data: TNotification) => void;
-  readMessages: (cb: (ev: MessageEvent) => void) => () => void;
-  subscribe: (
-    options: TSubscribeOptions,
-    listener: (notificationParams: TNotification) => unknown
-  ) => PromiseOrType<TUnsubscribe>;
-  serializeNotificationFromStore?: (
-    remoteValueStore: RemoteValueStore
-  ) => (
-    subscriptionId: string,
-    notification: TNotification
-  ) => Promise<TSerializedNotification>;
-}
 
 export const createWorkerWorker = <
   TSubscribeOptions,
@@ -93,6 +61,7 @@ export const createWorkerWorker = <
       start: number;
       end: number;
     }): Promise<ArrayBuffer> => {
+      debug('getValue', valueId, { start, end });
       await rpc.isReady;
       const value = remoteValueStore.get(valueId) ?? unknownRemoteValue;
       if (
@@ -110,12 +79,14 @@ export const createWorkerWorker = <
 
   // This is called by the client to garbage-collect a value
   rpc.expose('releaseValue', ({ valueId }: { valueId: string }) => {
+    debug('releaseValue', valueId);
     remoteValueStore.delete(valueId);
   });
 
   const subscriptions = new Map<string, TUnsubscribe>();
 
   rpc.expose('subscribe', async (params: TSubscribeOptions) => {
+    debug('subscribe', params);
     await rpc.isReady;
     const subscriptionId = nanoid();
     const unsubscribe = await subscribe(params, async (notification) => {
@@ -132,6 +103,7 @@ export const createWorkerWorker = <
   rpc.expose(
     'unsubscribe',
     ({ subscriptionId }: { subscriptionId: string }) => {
+      debug('unsubscribe', { subscriptionId });
       const unsubscribe = subscriptions.get(subscriptionId);
       if (unsubscribe) {
         unsubscribe();
