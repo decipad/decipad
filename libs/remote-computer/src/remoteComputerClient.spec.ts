@@ -25,7 +25,13 @@ describe('remote computer client', () => {
   it('can push compute delta and observe results', async ({ expect }) => {
     computer.pushComputeDelta({
       program: {
-        upsert: getIdentifiedBlocks('A = 1', 'B = 2', 'C = A + B'),
+        upsert: getIdentifiedBlocks(
+          'A = 1',
+          'B = 2',
+          'C = A + B',
+          'T = {}',
+          'T.C1 = [1, 2 ,3]'
+        ),
       },
     });
 
@@ -39,108 +45,207 @@ describe('remote computer client', () => {
                 return;
               }
               expect(results).toMatchInlineSnapshot(`
-            {
-              "blockResults": {
-                "block-0": {
-                  "epoch": 1n,
-                  "id": "block-0",
-                  "result": {
-                    "type": {
-                      "kind": "number",
-                      "unit": null,
+                {
+                  "blockResults": {
+                    "block-0": {
+                      "epoch": 1n,
+                      "id": "block-0",
+                      "result": {
+                        "type": {
+                          "kind": "number",
+                          "unit": null,
+                        },
+                        "value": DeciNumber {
+                          "d": 1n,
+                          "infinite": false,
+                          "n": 1n,
+                          "s": 1n,
+                        },
+                      },
+                      "type": "computer-result",
+                      "usedNames": [],
+                      "visibleVariables": {
+                        "global": Set {
+                          "exprRef_block_0",
+                          "A",
+                          "exprRef_block_1",
+                          "B",
+                          "exprRef_block_2",
+                          "C",
+                          "exprRef_block_3",
+                          "exprRef_block_3.C1",
+                          "T.C1",
+                          "T",
+                          "exprRef_block_4",
+                        },
+                        "local": Set {},
+                      },
                     },
-                    "value": DeciNumber {
-                      "d": 1n,
-                      "infinite": false,
-                      "n": 1n,
-                      "s": 1n,
+                    "block-1": {
+                      "epoch": 1n,
+                      "id": "block-1",
+                      "result": {
+                        "type": {
+                          "kind": "number",
+                          "unit": null,
+                        },
+                        "value": DeciNumber {
+                          "d": 1n,
+                          "infinite": false,
+                          "n": 2n,
+                          "s": 1n,
+                        },
+                      },
+                      "type": "computer-result",
+                      "usedNames": [],
+                      "visibleVariables": {
+                        "global": Set {
+                          "exprRef_block_0",
+                          "A",
+                          "exprRef_block_1",
+                          "B",
+                          "exprRef_block_2",
+                          "C",
+                          "exprRef_block_3",
+                          "exprRef_block_3.C1",
+                          "T.C1",
+                          "T",
+                          "exprRef_block_4",
+                        },
+                        "local": Set {},
+                      },
+                    },
+                    "block-2": {
+                      "epoch": 1n,
+                      "id": "block-2",
+                      "result": {
+                        "type": {
+                          "kind": "number",
+                          "unit": null,
+                        },
+                        "value": DeciNumber {
+                          "d": 1n,
+                          "infinite": false,
+                          "n": 3n,
+                          "s": 1n,
+                        },
+                      },
+                      "type": "computer-result",
+                      "usedNames": [
+                        [
+                          "",
+                          "A",
+                        ],
+                        [
+                          "",
+                          "B",
+                        ],
+                      ],
+                      "visibleVariables": {
+                        "global": Set {
+                          "exprRef_block_0",
+                          "A",
+                          "exprRef_block_1",
+                          "B",
+                          "exprRef_block_2",
+                          "C",
+                          "exprRef_block_3",
+                          "exprRef_block_3.C1",
+                          "T.C1",
+                          "T",
+                          "exprRef_block_4",
+                        },
+                        "local": Set {},
+                      },
+                    },
+                    "block-3": {
+                      "epoch": 1n,
+                      "id": "block-3",
+                      "result": {
+                        "type": {
+                          "columnNames": [
+                            "C1",
+                          ],
+                          "columnTypes": [
+                            {
+                              "kind": "number",
+                              "unit": null,
+                            },
+                          ],
+                          "delegatesIndexTo": "exprRef_block_3",
+                          "indexName": "exprRef_block_3",
+                          "kind": "table",
+                        },
+                        "value": [
+                          [Function],
+                        ],
+                      },
+                      "type": "computer-result",
+                      "usedNames": [],
+                      "visibleVariables": {
+                        "global": Set {
+                          "exprRef_block_0",
+                          "A",
+                          "exprRef_block_1",
+                          "B",
+                          "exprRef_block_2",
+                          "C",
+                          "exprRef_block_3",
+                          "exprRef_block_3.C1",
+                          "T.C1",
+                          "T",
+                          "exprRef_block_4",
+                        },
+                        "local": Set {
+                          "C1",
+                        },
+                      },
+                    },
+                    "block-4": {
+                      "epoch": 1n,
+                      "id": "block-4",
+                      "result": {
+                        "type": {
+                          "cellType": {
+                            "kind": "number",
+                            "unit": null,
+                          },
+                          "indexedBy": "exprRef_block_3",
+                          "kind": "column",
+                        },
+                        "value": [Function],
+                      },
+                      "type": "computer-result",
+                      "usedNames": [],
+                      "visibleVariables": {
+                        "global": Set {
+                          "exprRef_block_0",
+                          "A",
+                          "exprRef_block_1",
+                          "B",
+                          "exprRef_block_2",
+                          "C",
+                          "exprRef_block_3",
+                          "exprRef_block_3.C1",
+                          "T.C1",
+                          "T",
+                          "exprRef_block_4",
+                        },
+                        "local": Set {
+                          "C1",
+                        },
+                      },
                     },
                   },
-                  "type": "computer-result",
-                  "usedNames": [],
-                  "visibleVariables": {
-                    "global": Set {
-                      "exprRef_block_0",
-                      "A",
-                      "exprRef_block_1",
-                      "B",
-                      "exprRef_block_2",
-                      "C",
-                    },
-                    "local": Set {},
-                  },
-                },
-                "block-1": {
-                  "epoch": 1n,
-                  "id": "block-1",
-                  "result": {
-                    "type": {
-                      "kind": "number",
-                      "unit": null,
-                    },
-                    "value": DeciNumber {
-                      "d": 1n,
-                      "infinite": false,
-                      "n": 2n,
-                      "s": 1n,
-                    },
-                  },
-                  "type": "computer-result",
-                  "usedNames": [],
-                  "visibleVariables": {
-                    "global": Set {
-                      "exprRef_block_0",
-                      "A",
-                      "exprRef_block_1",
-                      "B",
-                      "exprRef_block_2",
-                      "C",
-                    },
-                    "local": Set {},
-                  },
-                },
-                "block-2": {
-                  "epoch": 1n,
-                  "id": "block-2",
-                  "result": {
-                    "type": {
-                      "kind": "number",
-                      "unit": null,
-                    },
-                    "value": DeciNumber {
-                      "d": 1n,
-                      "infinite": false,
-                      "n": 3n,
-                      "s": 1n,
-                    },
-                  },
-                  "type": "computer-result",
-                  "usedNames": [
-                    [
-                      "",
-                      "A",
+                  "indexLabels": Map {
+                    "T" => [
+                      "1",
+                      "2",
+                      "3",
                     ],
-                    [
-                      "",
-                      "B",
-                    ],
-                  ],
-                  "visibleVariables": {
-                    "global": Set {
-                      "exprRef_block_0",
-                      "A",
-                      "exprRef_block_1",
-                      "B",
-                      "exprRef_block_2",
-                      "C",
-                    },
-                    "local": Set {},
                   },
-                },
-              },
-              "indexLabels": Map {},
-            }
-          `);
+                }
+              `);
               subscription?.unsubscribe();
               resolve();
             } catch (err) {
@@ -185,6 +290,11 @@ describe('remote computer client', () => {
                         "B",
                         "exprRef_block_2",
                         "C",
+                        "exprRef_block_3",
+                        "exprRef_block_3.C1",
+                        "T.C1",
+                        "T",
+                        "exprRef_block_4",
                       },
                       "local": Set {},
                     },
@@ -214,6 +324,11 @@ describe('remote computer client', () => {
                         "B",
                         "exprRef_block_2",
                         "C",
+                        "exprRef_block_3",
+                        "exprRef_block_3.C1",
+                        "T.C1",
+                        "T",
+                        "exprRef_block_4",
                       },
                       "local": Set {},
                     },
@@ -252,12 +367,101 @@ describe('remote computer client', () => {
                         "B",
                         "exprRef_block_2",
                         "C",
+                        "exprRef_block_3",
+                        "exprRef_block_3.C1",
+                        "T.C1",
+                        "T",
+                        "exprRef_block_4",
                       },
                       "local": Set {},
                     },
                   },
+                  "block-3": {
+                    "epoch": 1n,
+                    "id": "block-3",
+                    "result": {
+                      "type": {
+                        "columnNames": [
+                          "C1",
+                        ],
+                        "columnTypes": [
+                          {
+                            "kind": "number",
+                            "unit": null,
+                          },
+                        ],
+                        "delegatesIndexTo": "exprRef_block_3",
+                        "indexName": "exprRef_block_3",
+                        "kind": "table",
+                      },
+                      "value": [
+                        [Function],
+                      ],
+                    },
+                    "type": "computer-result",
+                    "usedNames": [],
+                    "visibleVariables": {
+                      "global": Set {
+                        "exprRef_block_0",
+                        "A",
+                        "exprRef_block_1",
+                        "B",
+                        "exprRef_block_2",
+                        "C",
+                        "exprRef_block_3",
+                        "exprRef_block_3.C1",
+                        "T.C1",
+                        "T",
+                        "exprRef_block_4",
+                      },
+                      "local": Set {
+                        "C1",
+                      },
+                    },
+                  },
+                  "block-4": {
+                    "epoch": 1n,
+                    "id": "block-4",
+                    "result": {
+                      "type": {
+                        "cellType": {
+                          "kind": "number",
+                          "unit": null,
+                        },
+                        "indexedBy": "exprRef_block_3",
+                        "kind": "column",
+                      },
+                      "value": [Function],
+                    },
+                    "type": "computer-result",
+                    "usedNames": [],
+                    "visibleVariables": {
+                      "global": Set {
+                        "exprRef_block_0",
+                        "A",
+                        "exprRef_block_1",
+                        "B",
+                        "exprRef_block_2",
+                        "C",
+                        "exprRef_block_3",
+                        "exprRef_block_3.C1",
+                        "T.C1",
+                        "T",
+                        "exprRef_block_4",
+                      },
+                      "local": Set {
+                        "C1",
+                      },
+                    },
+                  },
                 },
-                "indexLabels": Map {},
+                "indexLabels": Map {
+                  "T" => [
+                    "1",
+                    "2",
+                    "3",
+                  ],
+                },
               }
             `);
             subscription?.unsubscribe();
@@ -297,6 +501,11 @@ describe('remote computer client', () => {
             "B",
             "exprRef_block_2",
             "C",
+            "exprRef_block_3",
+            "exprRef_block_3.C1",
+            "T.C1",
+            "T",
+            "exprRef_block_4",
           },
           "local": Set {},
         },
@@ -483,6 +692,33 @@ describe('remote computer client', () => {
             "unit": null,
           },
         },
+        {
+          "blockId": "block-3",
+          "kind": "variable",
+          "name": "T",
+          "type": {
+            "columnNames": [],
+            "columnTypes": [],
+            "indexName": "exprRef_block_3",
+            "kind": "table",
+          },
+        },
+        {
+          "blockId": "block-3",
+          "columnId": "block-4",
+          "inTable": "T",
+          "isLocal": false,
+          "kind": "column",
+          "name": "T.C1",
+          "type": {
+            "cellType": {
+              "kind": "number",
+              "unit": null,
+            },
+            "indexedBy": "exprRef_block_3",
+            "kind": "column",
+          },
+        },
       ]
     `);
 
@@ -589,6 +825,11 @@ describe('remote computer client', () => {
                   "B",
                   "exprRef_block_2",
                   "C",
+                  "exprRef_block_3",
+                  "exprRef_block_3.C1",
+                  "T.C1",
+                  "T",
+                  "exprRef_block_4",
                 },
                 "local": Set {},
               },
@@ -728,10 +969,233 @@ describe('remote computer client', () => {
                   "B",
                   "exprRef_block_2",
                   "C",
+                  "exprRef_block_3",
+                  "exprRef_block_3.C1",
+                  "T.C1",
+                  "T",
+                  "exprRef_block_4",
                 },
                 "local": Set {},
               },
             }
+          `);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.getSetOfNamesDefined$
+        .observe()
+        .subscribe((result) => {
+          if (result.size === 0) {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`
+            Set {
+              "A",
+              "B",
+              "C",
+              "T",
+            }
+          `);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.getNamesDefined$
+        .observe()
+        .subscribe((result) => {
+          if (result.length === 0) {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`
+            [
+              {
+                "blockId": "block-0",
+                "kind": "variable",
+                "name": "A",
+                "type": {
+                  "kind": "number",
+                  "unit": null,
+                },
+              },
+              {
+                "blockId": "block-1",
+                "kind": "variable",
+                "name": "B",
+                "type": {
+                  "kind": "number",
+                  "unit": null,
+                },
+              },
+              {
+                "blockId": "block-2",
+                "kind": "variable",
+                "name": "C",
+                "type": {
+                  "kind": "number",
+                  "unit": null,
+                },
+              },
+              {
+                "blockId": "block-3",
+                "kind": "variable",
+                "name": "T",
+                "type": {
+                  "columnNames": [],
+                  "columnTypes": [],
+                  "indexName": "exprRef_block_3",
+                  "kind": "table",
+                },
+              },
+              {
+                "blockId": "block-3",
+                "columnId": "block-4",
+                "inTable": "T",
+                "isLocal": false,
+                "kind": "column",
+                "name": "T.C1",
+                "type": {
+                  "cellType": {
+                    "kind": "number",
+                    "unit": null,
+                  },
+                  "indexedBy": "exprRef_block_3",
+                  "kind": "column",
+                },
+              },
+            ]
+          `);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.blocksInUse$
+        .observe('block-0', 'block-1', 'block-2')
+        .subscribe((result) => {
+          if (result.length === 0) {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`
+            [
+              {
+                "dependentBlockIds": [
+                  "block-2",
+                ],
+                "inBlockId": "block-0",
+                "varName": "A",
+              },
+              {
+                "dependentBlockIds": [
+                  "block-2",
+                ],
+                "inBlockId": "block-1",
+                "varName": "B",
+              },
+            ]
+          `);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.getSymbolDefinedInBlock$
+        .observe('block-3')
+        .subscribe((result) => {
+          if (!result) {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`"T"`);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.getColumnNameDefinedInBlock$
+        .observe('block-4')
+        .subscribe((result) => {
+          if (!result) {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`"C1"`);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.getVarBlockId$
+        .observe('T')
+        .subscribe((result) => {
+          if (!result) {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`"block-3"`);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.getAllColumns$
+        .observe('block-3')
+        .subscribe((result) => {
+          if (!result.length) {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`
+            [
+              {
+                "blockId": "block-4",
+                "blockType": {
+                  "cellType": {
+                    "kind": "number",
+                    "unit": null,
+                  },
+                  "indexedBy": "exprRef_block_3",
+                  "kind": "column",
+                },
+                "columnName": "C1",
+                "readableTableName": "T",
+                "result": {
+                  "type": {
+                    "cellType": {
+                      "kind": "number",
+                      "unit": null,
+                    },
+                    "indexedBy": "exprRef_block_3",
+                    "kind": "column",
+                  },
+                  "value": [Function],
+                },
+                "tableName": "exprRef_block_3",
+              },
+            ]
+          `);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.getBlockIdAndColumnId$
+        .observe('block-4')
+        .subscribe((result) => {
+          if (!result) {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`
+            [
+              "block-3",
+              "block-4",
+            ]
           `);
           resolve();
           subscription.unsubscribe();
