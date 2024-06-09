@@ -77,7 +77,6 @@ const queue = fnQueue();
 
 rpc.expose<[SerializedComputeDeltaRequest]>('pushComputeDelta', async ([req]) =>
   queue.push(async () => {
-    console.log('worker: pushComputeDelta', req);
     await rpc.isReady;
     return computer.pushComputeDelta(await decodeComputeDeltaRequest(req));
   })
@@ -116,6 +115,11 @@ rpc.expose(
 rpc.expose(
   'getUnitFromText',
   createWorkerHandler(computer, remoteValueStore, 'getUnitFromText')
+);
+
+rpc.expose(
+  'getSymbolDefinedInBlock',
+  createWorkerHandler(computer, remoteValueStore, 'getSymbolDefinedInBlock')
 );
 
 rpc.expose('flush', createWorkerHandler(computer, remoteValueStore, 'flush'));

@@ -438,5 +438,9 @@ describe('remote computer client', () => {
       }
     `
     );
+
+    expect(
+      await computer.getSymbolDefinedInBlock('block-0')
+    ).toMatchInlineSnapshot(`"A"`);
   });
 });

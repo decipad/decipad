@@ -38,6 +38,7 @@ import type {
   RPCMethodName,
   TRPCDecodedArgs,
   TRPCDecodedResult,
+  TRPCEncodedResult,
 } from './types/rpc';
 import { createRPCArgEncoder } from './encode/createRpcArgEncoder';
 import { createRPCResultDecoder } from './decode/createRpcResultDecoder';
@@ -155,16 +156,21 @@ export const createRemoteComputerClientFromWorker = (
     return (async (
       ...args: TRPCDecodedArgs<TMethodName>
     ): Promise<TRPCDecodedResult<TMethodName>> => {
+      console.log('calling', method, args);
       const encodedArgs = await encodeArgs(args);
       if (!Array.isArray(encodedArgs)) {
         // eslint-disable-next-line no-console
         console.error(encodeArgs);
         throw new TypeError('Decoded arguments should be array');
       }
-      return decodeResult(
-        context,
-        await worker.call(method, encodedArgs)
-      ) as PromiseOrType<TRPCDecodedResult<TMethodName>>;
+      const encodedResult = (await worker.call(
+        method,
+        encodedArgs
+      )) as TRPCEncodedResult<TMethodName>;
+      console.log('got encoded result', encodedResult);
+      return decodeResult(context, encodedResult) as PromiseOrType<
+        TRPCDecodedResult<TMethodName>
+      >;
     }) as unknown as Computer[TMethodName];
   };
 
