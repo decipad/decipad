@@ -528,16 +528,213 @@ describe('remote computer client', () => {
       ]
     `);
 
+    // test listeners
     await new Promise<void>((resolve) => {
       const subscription = computer.getParseableTypeInBlock$
         .observe('block-0')
-        .subscribe((type) => {
-          if (type == null) {
+        .subscribe((result) => {
+          if (result == null) {
             return;
           }
-          expect(type).toMatchInlineSnapshot(`undefined`);
-          subscription.unsubscribe();
+          expect(result).toMatchInlineSnapshot(`
+            {
+              "kind": "number",
+              "varName": "exprRef_block_0",
+            }
+          `);
           resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.getBlockIdResult$
+        .observe('block-2')
+        .subscribe((result) => {
+          if (result == null) {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`
+            {
+              "epoch": 1n,
+              "id": "block-2",
+              "result": {
+                "type": {
+                  "kind": "number",
+                  "unit": null,
+                },
+                "value": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 3n,
+                  "s": 1n,
+                },
+              },
+              "type": "computer-result",
+              "usedNames": [
+                [
+                  "",
+                  "A",
+                ],
+                [
+                  "",
+                  "B",
+                ],
+              ],
+              "visibleVariables": {
+                "global": Set {
+                  "exprRef_block_0",
+                  "A",
+                  "exprRef_block_1",
+                  "B",
+                  "exprRef_block_2",
+                  "C",
+                },
+                "local": Set {},
+              },
+            }
+          `);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer
+        .expressionResultFromText$('C')
+        .subscribe((result) => {
+          if (result.type.kind === 'anything') {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`
+            {
+              "type": {
+                "kind": "number",
+                "unit": null,
+              },
+              "value": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 3n,
+                "s": 1n,
+              },
+            }
+          `);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer
+        .blockResultFromText$('32 kilomenters per mile')
+        .subscribe((result) => {
+          if (result.type.kind === 'anything') {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`
+            {
+              "type": {
+                "kind": "number",
+                "unit": [
+                  {
+                    "exp": DeciNumber {
+                      "d": 1n,
+                      "infinite": false,
+                      "n": 1n,
+                      "s": 1n,
+                    },
+                    "known": false,
+                    "multiplier": DeciNumber {
+                      "d": 1n,
+                      "infinite": false,
+                      "n": 1000n,
+                      "s": 1n,
+                    },
+                    "unit": "menters",
+                  },
+                  {
+                    "baseQuantity": "length",
+                    "baseSuperQuantity": "length",
+                    "exp": DeciNumber {
+                      "d": 1n,
+                      "infinite": false,
+                      "n": 1n,
+                      "s": -1n,
+                    },
+                    "known": true,
+                    "multiplier": DeciNumber {
+                      "d": 1n,
+                      "infinite": false,
+                      "n": 1n,
+                      "s": 1n,
+                    },
+                    "unit": "miles",
+                  },
+                ],
+              },
+              "value": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 32000n,
+                "s": 1n,
+              },
+            }
+          `);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.getVarResult$
+        .observe('exprRef_block_2')
+        .subscribe((result) => {
+          if (result == null) {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`
+            {
+              "epoch": 1n,
+              "id": "block-2",
+              "result": {
+                "type": {
+                  "kind": "number",
+                  "unit": null,
+                },
+                "value": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 3n,
+                  "s": 1n,
+                },
+              },
+              "type": "computer-result",
+              "usedNames": [
+                [
+                  "",
+                  "A",
+                ],
+                [
+                  "",
+                  "B",
+                ],
+              ],
+              "visibleVariables": {
+                "global": Set {
+                  "exprRef_block_0",
+                  "A",
+                  "exprRef_block_1",
+                  "B",
+                  "exprRef_block_2",
+                  "C",
+                },
+                "local": Set {},
+              },
+            }
+          `);
+          resolve();
+          subscription.unsubscribe();
         });
     });
   });
