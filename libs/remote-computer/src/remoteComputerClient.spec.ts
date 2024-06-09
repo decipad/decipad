@@ -5,7 +5,9 @@ import type { Result } from '@decipad/language-interfaces';
 import { createRemoteComputerClient } from './RemoteComputerClient';
 import { getIdentifiedBlocks } from './testUtils';
 import type { RemoteComputerClient } from './types/misc';
-import { materializeResult } from '.';
+import { buildResult, materializeResult } from '.';
+import { N } from '@decipad/number';
+import { getDefined, timeout } from '@decipad/utils';
 
 describe('remote computer client', () => {
   const onError = (err: Error) => {
@@ -1260,6 +1262,126 @@ describe('remote computer client', () => {
               },
             ]
           `);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.getSymbolOrTableDotColumn$
+        .observe('block-4', 'T')
+        .subscribe((result) => {
+          if (!result) {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`"T.C1"`);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer
+        .blockToMathML$('block-1')
+        .subscribe((result) => {
+          if (!result) {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`"<math><mn>2</mn></math>"`);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await computer.pushComputeDelta({
+      external: {
+        upsert: {
+          'external-ref-id-1': buildResult(
+            {
+              kind: 'materialized-column',
+              indexedBy: null,
+              cellType: { kind: 'number', unit: null },
+            },
+            [N(10), N(20), N(30)]
+          ),
+        },
+      },
+      extra: {
+        upsert: new Map([
+          [
+            'block-extra-1',
+            [
+              {
+                type: 'identified-block',
+                id: 'block-extra-1',
+                block: {
+                  type: 'block',
+                  id: 'block-extra-1',
+                  args: [
+                    {
+                      type: 'assign',
+                      args: [
+                        {
+                          type: 'def',
+                          args: ['exported-1'],
+                        },
+                        {
+                          type: 'externalref',
+                          args: ['external-ref-id-1'],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              },
+            ],
+          ],
+        ]),
+      },
+    });
+
+    await timeout(1000); // TODO: remove
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.getVarResult$
+        .observe('exported-1')
+        .subscribe(async (result) => {
+          if (result == null) {
+            return;
+          }
+          expect(await materializeResult(getDefined(result.result)))
+            .toMatchInlineSnapshot(`
+              {
+                "type": {
+                  "cellType": {
+                    "kind": "number",
+                    "unit": null,
+                  },
+                  "indexedBy": null,
+                  "kind": "column",
+                },
+                "value": [
+                  DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 10n,
+                    "s": 1n,
+                  },
+                  DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 20n,
+                    "s": 1n,
+                  },
+                  DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 30n,
+                    "s": 1n,
+                  },
+                ],
+              }
+            `);
           resolve();
           subscription.unsubscribe();
         });

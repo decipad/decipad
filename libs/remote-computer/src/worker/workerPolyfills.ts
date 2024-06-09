@@ -1,8 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
-import { Buffer } from 'buffer';
 
-globalThis.Buffer = Buffer;
+// globalThis.Buffer = Buffer;
 
 globalThis.process = {
   ...globalThis.process,

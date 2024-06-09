@@ -143,7 +143,7 @@ export class Computer implements ComputerInterface {
 
     return this.deltaQueue.push(
       async () =>
-        new Promise<void>((resolve) => {
+        new Promise<void>((resolve, reject) => {
           if (req.external?.upsert) {
             // TODO: we need to update the external data map, for now...
             this.latestExternalData = new Map([
@@ -165,6 +165,7 @@ export class Computer implements ComputerInterface {
           this.computeRequests.next({
             ...req,
             done: resolve,
+            error: reject,
           });
         })
     );
@@ -188,27 +189,33 @@ export class Computer implements ComputerInterface {
   }
 
   public async pushExtraProgramBlocksDelete(ids: string[]): Promise<void> {
-    return new Promise<void>((resolve) => {
-      this.computeRequests.next({ extra: { remove: ids }, done: resolve });
+    return new Promise<void>((resolve, reject) => {
+      this.computeRequests.next({
+        extra: { remove: ids },
+        done: resolve,
+        error: reject,
+      });
     });
   }
 
   public async pushExternalDataUpdate(
     values: Array<[string, Result.Result]>
   ): Promise<void> {
-    return new Promise<void>((resolve) => {
+    return new Promise<void>((resolve, reject) => {
       this.computeRequests.next({
         external: { upsert: new Map(values) },
         done: resolve,
+        error: reject,
       });
     });
   }
 
   public async pushExternalDataDelete(key: string[]): Promise<void> {
-    return new Promise<void>((resolve) => {
+    return new Promise<void>((resolve, reject) => {
       this.computeRequests.next({
         external: { remove: key },
         done: resolve,
+        error: reject,
       });
     });
   }
@@ -220,16 +227,23 @@ export class Computer implements ComputerInterface {
     this.computeRequests
       .pipe(
         // Compute me some computes!
-        concatMap(async ({ done, ...req }) => {
-          const result = await this.computeDeltaRequest(req);
-          return { result, done };
+        concatMap(async ({ done, error, ...req }) => {
+          try {
+            const result = await this.computeDeltaRequest(req);
+            return { result, done };
+          } catch (err) {
+            error(err);
+            return {};
+          }
         })
       )
       .subscribe(({ done, result }) => {
         if (result) {
           this.resultStreams.pushResults(result);
         }
-        done();
+        if (done) {
+          done();
+        }
       });
   }
 
@@ -795,11 +809,13 @@ export class Computer implements ComputerInterface {
   private ingestComputeRequest(
     delta: ComputeDeltaRequest
   ): IngestComputeRequestResponse {
+    console.log('ingestComputeRequest', delta);
     const { program, externalData } = updateProgram(
       this.latestProgram,
       this.latestExternalData,
       delta
     );
+    console.log('ingestComputeRequest, externalData =', externalData);
     const {
       program: newProgram,
       varNameToBlockMap,
