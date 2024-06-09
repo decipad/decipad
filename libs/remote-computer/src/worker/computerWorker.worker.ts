@@ -122,6 +122,11 @@ rpc.expose(
   createWorkerHandler(computer, remoteValueStore, 'getSymbolDefinedInBlock')
 );
 
+rpc.expose(
+  'getNamesDefined',
+  createWorkerHandler(computer, remoteValueStore, 'getNamesDefined')
+);
+
 rpc.expose('flush', createWorkerHandler(computer, remoteValueStore, 'flush'));
 
 console.log('worker: ready');

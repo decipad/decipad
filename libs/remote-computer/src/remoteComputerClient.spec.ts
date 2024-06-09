@@ -1,6 +1,6 @@
 import { describe, it, beforeEach, afterEach } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
-import { r } from '@decipad/language-utils';
+import { c, r } from '@decipad/language-utils';
 import { createRemoteComputerClient } from './RemoteComputerClient';
 import { getIdentifiedBlocks } from './testUtils';
 import type { RemoteComputerClient } from './types/misc';
@@ -442,5 +442,48 @@ describe('remote computer client', () => {
     expect(
       await computer.getSymbolDefinedInBlock('block-0')
     ).toMatchInlineSnapshot(`"A"`);
+
+    expect(await computer.variableExists('A')).toBe(true);
+    expect(await computer.variableExists('DOES NOT EXIST')).toBe(false);
+
+    expect(await computer.getAvailableIdentifier('A')).toBe('A2');
+    expect(await computer.getAvailableIdentifier('A', 10)).toBe('A10');
+    expect(await computer.getAvailableIdentifier('Z', 1, true)).toBe('Z');
+    expect(await computer.getVarBlockId('A')).toBe('block-0');
+    expect(await computer.getVarBlockId('Z')).toBe(undefined);
+
+    expect(
+      await computer.expressionType(
+        c('+', r('exprRef_block_0'), r('exprRef_block_1'))
+      )
+    ).toMatchInlineSnapshot(`
+      {
+        "kind": "number",
+        "unit": undefined,
+      }
+    `);
+
+    expect(await computer.getNamesDefined('block-0')).toMatchInlineSnapshot(`
+      [
+        {
+          "blockId": "block-1",
+          "kind": "variable",
+          "name": "B",
+          "type": {
+            "kind": "number",
+            "unit": null,
+          },
+        },
+        {
+          "blockId": "block-2",
+          "kind": "variable",
+          "name": "C",
+          "type": {
+            "kind": "number",
+            "unit": null,
+          },
+        },
+      ]
+    `);
   });
 });
