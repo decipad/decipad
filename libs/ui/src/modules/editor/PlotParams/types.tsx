@@ -9,9 +9,12 @@ import {
 import {
   AreaChart,
   BarChart,
+  CohortChart,
+  FunnelChart,
   LineChart,
   PieChart,
   PointChart,
+  RadarChart,
 } from 'libs/ui/src/icons';
 import { ComboChart } from 'libs/ui/src/icons/ComboChart';
 import { colorSchemes } from 'libs/ui/src/primitives';
@@ -28,6 +31,21 @@ export const markTypeIcons: Record<MarkType, ReactNode> = {
   arc: <PieChart />,
   area: <AreaChart />,
   combo: <ComboChart />,
+  funnel: <FunnelChart />,
+  radar: <RadarChart />,
+  cohort: <CohortChart />,
+};
+
+export const markTypeIsDisabled: Record<MarkType, boolean> = {
+  bar: false,
+  line: false,
+  point: false,
+  area: false,
+  arc: false,
+  combo: false,
+  radar: true,
+  cohort: true,
+  funnel: true,
 };
 
 export const markTypeNames: Record<MarkType, string> = {
@@ -37,6 +55,9 @@ export const markTypeNames: Record<MarkType, string> = {
   area: 'Area',
   arc: 'Pie',
   combo: 'Combo',
+  radar: 'Radar',
+  cohort: 'Cohort',
+  funnel: 'Funnel',
 };
 
 export interface LineChartStyleOption {

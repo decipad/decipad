@@ -77,6 +77,9 @@ export const markTypes = [
   'combo',
   'area',
   'point',
+  'funnel',
+  'cohort',
+  'radar',
 ] as const;
 
 export type MarkType = typeof markTypes[number];

@@ -16,6 +16,7 @@ import {
   Settings,
   TableSmall,
   Trash,
+  ZeroChart,
 } from '../../../icons';
 import {
   monochromeColorSchemes,
@@ -32,12 +33,14 @@ import {
   constMenuMinWidth,
   iconStyles,
   plotParamsWrapperStyles,
+  soonStyles,
 } from './styles';
 import {
   ColumnActionButton,
   PlotParamsProps,
   SubMenuKey,
   markTypeIcons,
+  markTypeIsDisabled,
   markTypeNames,
 } from './types';
 
@@ -434,6 +437,7 @@ export const PlotParams = ({
                   <MenuItem
                     key={mark}
                     selected={markType === mark}
+                    disabled={markTypeIsDisabled[mark]}
                     onSelect={() => {
                       if (mark === 'arc') {
                         setYColumnNames([yColumnNames[0]]);
@@ -444,7 +448,12 @@ export const PlotParams = ({
                     icon={markTypeIcons[mark]}
                     data-testid={`chart__settings__chart-type__${mark}`}
                   >
-                    <div css={constMenuMinWidth}>{markTypeNames[mark]}</div>
+                    <div css={constMenuMinWidth}>
+                      {markTypeNames[mark]}{' '}
+                      {markTypeIsDisabled[mark] && (
+                        <span css={soonStyles}>SOON</span>
+                      )}
+                    </div>
                   </MenuItem>
                 );
               })}
@@ -648,7 +657,7 @@ export const PlotParams = ({
                 />
                 <ToggleMenuItem
                   menuKey="start-from-zero"
-                  icon={<Settings />}
+                  icon={<ZeroChart />}
                   label="Start from zero"
                   active={startFromZero}
                   onChange={onToggleStartFromZero}

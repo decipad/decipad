@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { cssVar } from 'libs/ui/src/primitives';
+import { cssVar, p8Medium } from 'libs/ui/src/primitives';
 import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
 
 export const wrapperContainerStyles = css({
@@ -61,3 +61,11 @@ export const chartMenuButtonStyles = {
   gap: 4,
   cursor: 'pointer',
 };
+
+export const soonStyles = css(p8Medium, {
+  marginLeft: 5,
+  padding: '2px 4px',
+  borderRadius: '4px',
+  backgroundColor: cssVar('backgroundHeavy'),
+  height: '12px',
+});
