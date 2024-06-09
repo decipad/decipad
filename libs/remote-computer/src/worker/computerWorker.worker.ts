@@ -67,8 +67,11 @@ const { rpc, remoteValueStore } = createWorkerWorker({
         subjectEncoders[methodName as ListenerMethodName],
         `no subject encoder for method ${methodName}`
       );
-      const encodedValue = await encode(value, valueStore, subscriptionId);
-      return encodedValue;
+      const encodedValue = await encode(value, valueStore);
+      return {
+        subscriptionId,
+        notification: encodedValue,
+      };
     };
   },
 });

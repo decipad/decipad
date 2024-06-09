@@ -5,9 +5,8 @@ import type { SerializedProgramBlock } from '../types/serializedTypes';
 
 export const decodeRootProgramBlock = (
   _ctx: ClientWorkerContext,
-  _block: SerializedProgramBlock
+  programBlock: SerializedProgramBlock
 ): ProgramBlock | undefined => {
-  const { programBlock } = _block;
   if (programBlock?.type === 'identified-block') {
     return {
       ...programBlock,

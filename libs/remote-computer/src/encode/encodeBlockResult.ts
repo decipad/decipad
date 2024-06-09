@@ -7,9 +7,12 @@ import { createValueEncoder } from '@decipad/remote-computer-worker/worker';
 import type { SerializedBlockResult } from '../types/serializedTypes';
 
 export const encodeBlockResult = async (
-  result: BlockResult,
+  result: BlockResult | undefined,
   store: RemoteValueStore
-): Promise<NonNullable<SerializedBlockResult>> => {
+): Promise<SerializedBlockResult | undefined> => {
+  if (!result) {
+    return result;
+  }
   if (result.type === 'computer-result') {
     const encodeResult = createValueEncoder(store);
 

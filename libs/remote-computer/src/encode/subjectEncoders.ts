@@ -2,7 +2,7 @@ import { identity } from '@decipad/utils';
 import { encodeNotebookResults } from './encodeNotebookResults';
 import type { SubjectEncoders } from '../types/types';
 import { encodeColumnDescArray } from './encodeColumnDescArray';
-import { encodeRootBlockResult } from './encodeRootBlockResult';
+import { encodeBlockResult } from './encodeBlockResult';
 import { encodeAutoCompleteNames } from './encodeAutoCompleteNames';
 import { encodeRootResult } from './encodeRootResult';
 
@@ -12,8 +12,8 @@ export const subjectEncoders: SubjectEncoders = {
   blocksInUse$: identity,
   explainDimensions$: identity,
   getAllColumns$: encodeColumnDescArray,
-  getBlockIdResult$: encodeRootBlockResult,
-  getVarResult$: encodeRootBlockResult,
+  getBlockIdResult$: encodeBlockResult,
+  getVarResult$: encodeBlockResult,
   getVarBlockId$: identity,
   getNamesDefined$: encodeAutoCompleteNames,
   getSymbolDefinedInBlock$: identity,

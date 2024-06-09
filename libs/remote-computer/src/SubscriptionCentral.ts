@@ -47,7 +47,7 @@ export const createSubscriptionCentral = (
       const subscription = await subscribeToRemote(
         subjectName,
         args,
-        (data: TCommonSubject<TSubjectName>) => {
+        (data) => {
           subject!.next(data);
         }
       );
@@ -67,7 +67,7 @@ export const createSubscriptionCentral = (
       subject = new BehaviorSubject<TCommonSubject<TPropName>>(defaultValue);
       const subscription = await subscribeToRemoteStatic(
         subjectName,
-        (data: TCommonSubject<TPropName>) => {
+        (data) => {
           subject!.next(data);
         }
       );

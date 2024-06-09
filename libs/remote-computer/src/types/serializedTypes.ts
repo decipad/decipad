@@ -37,7 +37,6 @@ export type SerializedNotebookResults = Omit<
   NotebookResults,
   'blockResults'
 > & {
-  subscriptionId?: string;
   blockResults: {
     readonly [blockId: string]: SerializedBlockResult;
   };
@@ -48,29 +47,15 @@ export type SerializedColumnDesc = Omit<ColumnDesc, 'result' | 'blockType'> & {
   blockType: ArrayBuffer;
 };
 
-export type SerializedColumnDescArray = {
-  subscriptionId: string;
-  columnDescs: SerializedColumnDesc[];
-};
-
-export type SerializedRootBlockResult = {
-  subscriptionId: string;
-  blockResult?: SerializedBlockResult;
-};
+export type SerializedColumnDescArray = SerializedColumnDesc[];
 
 export type SerializedAutocompleteName = Omit<AutocompleteName, 'type'> & {
   type: ArrayBuffer;
 };
 
-export type SerializedAutocompleteNames = {
-  subscriptionId?: string;
-  names: SerializedAutocompleteName[];
-};
+export type SerializedAutocompleteNames = SerializedAutocompleteName[];
 
-export type SerializedProgramBlock = {
-  subscriptionId: string;
-  programBlock?: ProgramBlock; // IdentifiedBlock.block contains a dehydrated AST
-};
+export type SerializedProgramBlock = ProgramBlock; // IdentifiedBlock.block contains a dehydrated AST
 
 export type SerializedUnit = Omit<Unit, 'exp' | 'multiplier' | 'aliasFor'> & {
   exp: ArrayBuffer;

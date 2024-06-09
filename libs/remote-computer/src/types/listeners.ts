@@ -5,7 +5,6 @@ import type {
   SerializedColumnDescArray,
   SerializedNotebookResults,
   SerializedResult,
-  SerializedRootBlockResult,
 } from './serializedTypes';
 import type { SubscriptionLike } from 'rxjs';
 
@@ -45,7 +44,7 @@ export type TListenerSerializedSubject<TMethodName extends ListenerMethodName> =
     : TMethodName extends 'getAllColumns$'
     ? SerializedColumnDescArray
     : TMethodName extends 'getBlockIdResult$' | 'getVarResult$'
-    ? SerializedRootBlockResult
+    ? SerializedBlockResult | undefined
     : TMethodName extends 'getNamesDefined$'
     ? SerializedAutocompleteNames
     : TListenerSubject<TMethodName>; // TODO: extend this type

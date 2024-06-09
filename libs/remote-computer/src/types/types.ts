@@ -11,8 +11,7 @@ import type {
 
 export type SubjectEncoder<key extends TCommonSubjectName> = (
   value: TCommonSubject<key>,
-  store: RemoteValueStore,
-  subscriptionId: string
+  store: RemoteValueStore
 ) => PromiseOrType<TCommonSerializedSubject<key>>;
 
 export type SubjectEncoders = {

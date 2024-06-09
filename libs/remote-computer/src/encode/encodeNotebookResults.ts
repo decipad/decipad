@@ -7,12 +7,10 @@ import type { RemoteValueStore } from '@decipad/remote-computer-worker/client';
 
 export const encodeNotebookResults = async (
   results: NotebookResults,
-  store: RemoteValueStore,
-  subscriptionId?: string
+  store: RemoteValueStore
 ): Promise<SerializedNotebookResults> => {
   return {
     ...results,
-    subscriptionId,
     blockResults: Object.fromEntries(
       await Promise.all(
         Object.entries(results.blockResults).map(async ([key, value]) => {

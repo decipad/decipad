@@ -1,9 +1,9 @@
 import type { SubjectDecoder, SubjectDecoders } from '../types/types';
 import { decodeNotebookResults } from './decodeNotebookResults';
 import { decodeColumnDescArray } from './decodeColumnDescArray';
-import { decodeRootBlockResult } from './decodeRootBlockResult';
 import { decodeAutoCompleteNames } from './decodeAutocompleteNameArray';
 import { decodeRootResult } from './decodeResult';
+import { decodeBlockResult } from './decodeBlockResut';
 
 const noopDecoder: SubjectDecoder<
   | 'blocksInUse$'
@@ -24,8 +24,8 @@ export const subjectDecoders: SubjectDecoders = {
   blocksInUse$: noopDecoder,
   explainDimensions$: noopDecoder,
   getAllColumns$: decodeColumnDescArray,
-  getBlockIdResult$: decodeRootBlockResult,
-  getVarResult$: decodeRootBlockResult,
+  getBlockIdResult$: decodeBlockResult,
+  getVarResult$: decodeBlockResult,
   getVarBlockId$: noopDecoder,
   getNamesDefined$: decodeAutoCompleteNames,
   getSymbolDefinedInBlock$: noopDecoder,

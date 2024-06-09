@@ -8,8 +8,11 @@ import type { SerializedBlockResult } from '../types/serializedTypes';
 
 export const decodeBlockResult = async (
   context: ClientWorkerContext,
-  blockResult: SerializedBlockResult
+  blockResult?: SerializedBlockResult
 ): Promise<BlockResult | undefined> => {
+  if (blockResult == null) {
+    return blockResult;
+  }
   if (blockResult?.type === 'computer-result') {
     const { type, value } = blockResult.result;
     const [decodedType] = decodeType(new DataView(type), 0);

@@ -6,6 +6,4 @@ export const decodeColumnDescArray = async (
   context: ClientWorkerContext,
   value: SerializedColumnDescArray
 ) =>
-  Promise.all(
-    value.columnDescs.map((columnDesc) => decodeColumnDesc(context, columnDesc))
-  );
+  Promise.all(value.map((columnDesc) => decodeColumnDesc(context, columnDesc)));

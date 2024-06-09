@@ -527,5 +527,18 @@ describe('remote computer client', () => {
         },
       ]
     `);
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.getParseableTypeInBlock$
+        .observe('block-0')
+        .subscribe((type) => {
+          if (type == null) {
+            return;
+          }
+          expect(type).toMatchInlineSnapshot(`undefined`);
+          subscription.unsubscribe();
+          resolve();
+        });
+    });
   });
 });

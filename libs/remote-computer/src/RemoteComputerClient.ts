@@ -26,13 +26,12 @@ import { remotePlainSubject } from './utils/remotePlainSubject';
 import type {
   TCommonSubjectName,
   TCommonTypedSubscriptionParams,
-  TCommonSerializedSubject,
   TCommonSubject,
   TCommonSubscriptionParams,
+  TCommonSerializedNotification,
 } from './types/common';
 import type { PlainSubjectPropName } from './types/plainSubjects';
 import type { GetRemoteComputerOptions } from './types/misc';
-import type { TSubscribeToRemote } from './types/SubscriptionCentral';
 import { debug } from './debug';
 import type {
   RPCMethodName,
@@ -43,6 +42,7 @@ import type {
 import { createRPCArgEncoder } from './encode/createRpcArgEncoder';
 import { createRPCResultDecoder } from './decode/createRpcResultDecoder';
 import type { PromiseOrType } from '@decipad/utils';
+import type { TSubscribeToRemote } from './types/SubscriptionCentral';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
@@ -62,7 +62,7 @@ export const createRemoteComputerClientFromWorker = (
   const worker = createWorkerClient<
     TCommonTypedSubscriptionParams<TCommonSubjectName>,
     TCommonSubject<TCommonSubjectName>,
-    TCommonSerializedSubject<TCommonSubjectName>
+    TCommonSerializedNotification<TCommonSubjectName>
   >(workerWorker, decodeNotification);
   const { context } = worker;
 
@@ -105,11 +105,10 @@ export const createRemoteComputerClientFromWorker = (
   };
 
   const subscribeToRemoteStatic = async <
-    TPropName extends PlainSubjectPropName,
-    TSubject extends TCommonSubject<TPropName>
+    TPropName extends PlainSubjectPropName
   >(
     subjectName: TPropName,
-    listener: (_args: TSubject) => unknown
+    listener: (_args: TCommonSubject<TPropName>) => unknown
   ) => {
     const unsubscribe = await worker.subscribe(
       {
@@ -127,7 +126,7 @@ export const createRemoteComputerClientFromWorker = (
           onError(err);
         }
         if (result) {
-          listener(result as TSubject);
+          listener(result as TCommonSubject<TPropName>);
         }
       }
     );

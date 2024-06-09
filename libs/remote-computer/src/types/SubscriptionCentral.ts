@@ -45,20 +45,21 @@ export interface TSubscriptionCentral {
   ): Promise<SubscriptionLike>;
 }
 
+export type TNotification<TMethodName extends TCommonSubjectName> = {
+  subscriptionId: string;
+  notification: TCommonSubject<TMethodName>;
+};
+
 export type TSubscribeToRemote = <
   TMethodName extends TCommonSubjectName,
-  TArgs = TCommonSubscriptionParams<TMethodName>,
-  TSubject = TCommonSubject<TMethodName>
+  TArgs = TCommonSubscriptionParams<TMethodName>
 >(
   subjectName: TMethodName,
   args: TArgs,
-  listener: (_args: TSubject) => unknown
+  listener: (_args: TCommonSubject<TMethodName>) => unknown
 ) => Promise<SubscriptionLike>;
 
-export type TSubscribeToRemoteStatic = <
-  TPropName extends PlainSubjectPropName,
-  TSubject extends TCommonSubject<TPropName>
->(
+export type TSubscribeToRemoteStatic = <TPropName extends PlainSubjectPropName>(
   subjectName: TPropName,
-  listener: (_args: TSubject) => unknown
+  listener: (_args: TCommonSubject<TPropName>) => unknown
 ) => Promise<SubscriptionLike>;

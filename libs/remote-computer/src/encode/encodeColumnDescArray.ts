@@ -3,11 +3,8 @@ import { encodeColumnDesc } from './encodeColumnDesc';
 
 export const encodeColumnDescArray: SubjectEncoder<'getAllColumns$'> = async (
   columnDescs,
-  store,
-  subscriptionId
-) => ({
-  subscriptionId,
-  columnDescs: await Promise.all(
+  store
+) =>
+  Promise.all(
     columnDescs.map((columnDesc) => encodeColumnDesc(columnDesc, store))
-  ),
-});
+  );
