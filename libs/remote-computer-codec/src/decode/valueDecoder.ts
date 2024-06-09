@@ -101,8 +101,56 @@ export const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
   tree: decodeTree,
   table: refuse,
   'materialized-table': refuse,
-  'materialized-column': refuse,
-  column: refuse,
+  'materialized-column': async (type, buffer, _offset) => {
+    if (type.kind !== 'materialized-column') {
+      throw new TypeError('Column: Expected materialized-column type');
+    }
+    let offset = _offset;
+    const length = buffer.getUint32(offset);
+    offset += 8;
+    const column = [];
+    for (let i = 0; i < length; i += 1) {
+      let val: Result.OneResult;
+      // eslint-disable-next-line no-await-in-loop
+      [val, offset] = await decoders[type.cellType.kind](
+        type.cellType,
+        buffer,
+        offset,
+        decoders
+      );
+      column.push(val);
+    }
+    return [column, offset];
+  },
+  column: async (type, buffer, _offset) => {
+    let offset = _offset;
+    if (type.kind !== 'column') {
+      throw new TypeError('Column: Expected column type');
+    }
+    const decoder = decoders[type.cellType.kind];
+    const cellDecoder = async (
+      innerBuffer: DataView,
+      innerOffset: number
+    ): Promise<[Result.OneResult, number]> => {
+      const [value, newOffset] = await decoder(
+        type,
+        innerBuffer,
+        innerOffset,
+        decoders
+      );
+      offset = newOffset;
+      return [value, newOffset];
+    };
+
+    const column = new Value.ReadSerializedColumn(
+      type.cellType,
+      cellDecoder,
+      buffer,
+      []
+    );
+
+    return [await column.getData(), offset];
+  },
 };
 
 export const valueDecoder = (type: SerializedType): ValueDecoder => {

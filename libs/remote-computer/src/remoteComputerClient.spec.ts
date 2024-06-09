@@ -1249,8 +1249,15 @@ describe('remote computer client', () => {
           }
           expect(result).toMatchInlineSnapshot(`
             [
-              "block-3",
-              "block-4",
+              {
+                "dimensionLength": 3,
+                "indexedBy": "T",
+                "labels": [
+                  "1",
+                  "2",
+                  "3",
+                ],
+              },
             ]
           `);
           resolve();

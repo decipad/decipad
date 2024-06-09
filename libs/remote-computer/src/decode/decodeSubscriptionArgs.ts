@@ -17,8 +17,8 @@ export const decodeSubscriptionArgs = async <
         _params as TSerializedCommonSubscriptionParams<'explainDimensions$'>;
       return [
         await decodePlainResult(params[0]),
-      ] as unknown as TSerializedCommonSubscriptionParams<TMethodName>;
+      ] as TCommonSubscriptionParams<TMethodName>;
     }
   }
-  return _params as TSerializedCommonSubscriptionParams<TMethodName>;
+  return _params as TCommonSubscriptionParams<TMethodName>;
 };

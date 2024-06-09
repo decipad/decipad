@@ -103,12 +103,12 @@ export const recursiveEncoders: Record<
     if (!Array.isArray(value)) {
       throw new TypeError('Column: Expected array for column');
     }
-    if (type.kind !== 'column') {
-      throw new TypeError('Column: Expected column type');
+    if (type.kind !== 'materialized-column') {
+      throw new TypeError('Column: Expected materialized-column type');
     }
     let offset = _offset;
-    buffer.setUint8(offset, value.length);
-    offset += 1;
+    buffer.setUint32(offset, value.length);
+    offset += 8;
     for (const v of value) {
       // eslint-disable-next-line no-await-in-loop
       offset = await recursiveEncoders[type.cellType.kind](
