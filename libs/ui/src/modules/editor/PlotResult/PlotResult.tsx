@@ -4,11 +4,13 @@ import {
   AreaChart,
   BarChart,
   ComboChart,
+  FunnelChart,
   LineChart,
+  NoDataChart,
   PieChart,
   ScatterChart,
 } from './Charts';
-import { NoDataChart } from './Charts/NoDataChart';
+
 import { PlotResultProps } from './PlotResult.types';
 
 export const PlotResult = ({
@@ -40,6 +42,21 @@ export const PlotResult = ({
 
   let chart = <></>;
   switch (markType) {
+    case 'funnel':
+      chart = (
+        <FunnelChart
+          table={data.table}
+          xColumnName={xColumnName}
+          yColumnNames={yColumnNames}
+          orientation={orientation}
+          colorScheme={colorScheme}
+          grid={grid}
+          startFromZero={startFromZero}
+          showDataLabel={showDataLabel}
+          groupByX={groupByX}
+        />
+      );
+      break;
     case 'arc':
       chart = (
         <PieChart

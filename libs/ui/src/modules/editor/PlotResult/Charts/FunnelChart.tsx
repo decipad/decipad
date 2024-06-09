@@ -1,0 +1,50 @@
+import { useThemeFromStore } from '@decipad/react-contexts';
+import { colorSchemes } from 'libs/ui/src/primitives';
+import {
+  Funnel,
+  LabelList,
+  FunnelChart as ReFunnelChart,
+  ResponsiveContainer,
+} from 'recharts';
+import { chartHeight, defaultChartMargins } from '../helpers';
+
+export const FunnelChart = ({
+  table,
+  xColumnName,
+  yColumnNames,
+  orientation = 'horizontal',
+  colorScheme,
+}) => {
+  const [isDarkTheme] = useThemeFromStore();
+
+  const scheme = colorSchemes[colorScheme];
+  const colors = isDarkTheme
+    ? scheme.dark_mode_colors
+    : scheme.light_mode_colors;
+  console.log('do you even render');
+  return (
+    <ResponsiveContainer width={'100%'} height={chartHeight}>
+      <ReFunnelChart margin={defaultChartMargins} layout="vertical">
+        {yColumnNames?.map((columnName, i) => {
+          const currentColor = colors[(i + 1) % colors.length].hex;
+          console.log({ columnName, currentColor, xColumnName });
+          return (
+            <Funnel
+              key={`${columnName}-${i}`}
+              dataKey={columnName}
+              data={table}
+              fill={currentColor}
+            >
+              <LabelList
+                position="right"
+                fill="#000"
+                stroke="none"
+                dataKey={xColumnName}
+              />
+            </Funnel>
+          );
+        })}
+      </ReFunnelChart>
+    </ResponsiveContainer>
+  );
+};

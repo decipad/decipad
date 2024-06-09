@@ -45,7 +45,7 @@ export const markTypeIsDisabled: Record<MarkType, boolean> = {
   combo: false,
   radar: true,
   cohort: true,
-  funnel: true,
+  funnel: false,
 };
 
 export const markTypeNames: Record<MarkType, string> = {
