@@ -21,6 +21,7 @@ import type {
 import { getObservable } from '../utils/getObservable';
 import { createWorkerHandler } from './createRpcEncoder';
 import { decodeSubscriptionArgs } from '../decode/decodeSubscriptionArgs';
+import type { Subscription } from 'rxjs';
 
 const computer = getComputer();
 
@@ -34,13 +35,15 @@ const subscribe: CreateWorkerWorkerOptions<
   if (!Array.isArray(params)) {
     throw new TypeError('params must be an array');
   }
-  const deserializedParams = decodeSubscriptionArgs(params); // TODO: deserialize
-  const observable = getObservable(computer, methodName, deserializedParams);
-  const subscription = observable.subscribe(async (value) => {
-    // console.log('new value for subscription', { options, value });
-    notify([methodName, await value]);
+  let subscription: Subscription | undefined;
+  decodeSubscriptionArgs(methodName, params).then((deserializedParams) => {
+    const observable = getObservable(computer, methodName, deserializedParams);
+    subscription = observable.subscribe(async (value) => {
+      // console.log('new value for subscription', { options, value });
+      notify([methodName, await value]);
+    });
   });
-  return () => subscription.unsubscribe();
+  return () => subscription?.unsubscribe();
 };
 
 const { rpc, remoteValueStore } = createWorkerWorker({

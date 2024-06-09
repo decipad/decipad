@@ -56,9 +56,7 @@ export type TListenerNotificationListener<
 
 export type SerializedListenerSubscriptionParams<
   TMethodName extends ListenerMethodName
-> = TMethodName extends 'getVarResult$'
-  ? [SerializedBlockResult]
-  : TMethodName extends 'explainDimensions$'
+> = TMethodName extends 'explainDimensions$'
   ? [SerializedResult]
   : TListenerSubscriptionParams<TMethodName>;
 
