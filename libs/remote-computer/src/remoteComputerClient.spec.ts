@@ -4,6 +4,7 @@ import { c, r } from '@decipad/language-utils';
 import { createRemoteComputerClient } from './RemoteComputerClient';
 import { getIdentifiedBlocks } from './testUtils';
 import type { RemoteComputerClient } from './types/misc';
+import { materializeResult } from '.';
 
 describe('remote computer client', () => {
   const onError = (err: Error) => {
@@ -1146,7 +1147,7 @@ describe('remote computer client', () => {
     await new Promise<void>((resolve) => {
       const subscription = computer.getAllColumns$
         .observe('block-3')
-        .subscribe((result) => {
+        .subscribe(async (result) => {
           if (!result.length) {
             return;
           }
@@ -1178,6 +1179,39 @@ describe('remote computer client', () => {
                 "tableName": "exprRef_block_3",
               },
             ]
+          `);
+          expect(await materializeResult(result[0].result))
+            .toMatchInlineSnapshot(`
+            {
+              "type": {
+                "cellType": {
+                  "kind": "number",
+                  "unit": null,
+                },
+                "indexedBy": "exprRef_block_3",
+                "kind": "column",
+              },
+              "value": [
+                DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 1n,
+                  "s": 1n,
+                },
+                DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 2n,
+                  "s": 1n,
+                },
+                DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 3n,
+                  "s": 1n,
+                },
+              ],
+            }
           `);
           resolve();
           subscription.unsubscribe();
