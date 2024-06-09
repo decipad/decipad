@@ -37,14 +37,16 @@ const subscribe: CreateWorkerWorkerOptions<
   }
   let subscription: Subscription | undefined;
   decodeSubscriptionArgs(methodName, params).then((deserializedParams) => {
-    console.log('decoded subscriptio args', deserializedParams);
     const observable = getObservable(computer, methodName, deserializedParams);
     subscription = observable.subscribe(async (value) => {
       // console.log('new value for subscription', { options, value });
       notify([methodName, await value]);
     });
   });
-  return () => subscription?.unsubscribe();
+  return () => {
+    console.log('worker: unsubscribe', options);
+    subscription?.unsubscribe();
+  };
 };
 
 const { rpc, remoteValueStore } = createWorkerWorker({

@@ -1,5 +1,6 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import type {
+  SerializedASTExpression,
   SerializedAutocompleteNames,
   SerializedComputeDeltaRequest,
   SerializedNotebookResults,
@@ -33,6 +34,8 @@ export type TRPCDecodedArgs<TMethodName extends RPCMethodName> = Parameters<
 export type TRPCEncodedArgs<TMethodName extends RPCMethodName> =
   TMethodName extends 'pushComputeDelta' | 'computeDeltaRequest'
     ? [SerializedComputeDeltaRequest]
+    : TMethodName extends 'expressionType' | 'expressionResult'
+    ? [SerializedASTExpression]
     : Parameters<Computer[TMethodName]>;
 
 export type TRPCArgEncoder<TMethodName extends RPCMethodName> = (

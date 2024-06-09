@@ -862,6 +862,7 @@ export class Computer implements ComputerInterface {
   public async computeDeltaRequest(
     req: ComputeDeltaRequest
   ): Promise<NotebookResults | null> {
+    console.log('computeDeltaRequest', req);
     return this.enqueueComputation(async () => {
       this.computationRealm.epoch += 1n;
       /* istanbul ignore catch */

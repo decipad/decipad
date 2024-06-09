@@ -155,7 +155,6 @@ export const createRemoteComputerClientFromWorker = (
     return (async (
       ...args: TRPCDecodedArgs<TMethodName>
     ): Promise<TRPCDecodedResult<TMethodName>> => {
-      console.log('calling', method, args);
       const encodedArgs = await encodeArgs(args);
       if (!Array.isArray(encodedArgs)) {
         // eslint-disable-next-line no-console
@@ -166,7 +165,6 @@ export const createRemoteComputerClientFromWorker = (
         method,
         encodedArgs
       )) as TRPCEncodedResult<TMethodName>;
-      console.log('got encoded result', encodedResult);
       return decodeResult(context, encodedResult) as PromiseOrType<
         TRPCDecodedResult<TMethodName>
       >;

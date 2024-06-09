@@ -5,15 +5,16 @@ import type {
   TRPCArgEncoders,
 } from '../types/rpc';
 import { encodeComputeDeltaRequest } from './encodeComputeDeltaRequest';
+import { encodeAST } from './encodeAST';
 
 export const argEncoders: TRPCArgEncoders = {
-  expressionResult: identity,
+  expressionResult: ([exp]) => [encodeAST(exp)],
   getStatement: identity,
   variableExists: identity,
   getAvailableIdentifier: identity,
   getSymbolDefinedInBlock: identity,
   getNamesDefined: identity,
-  expressionType: identity,
+  expressionType: ([exp]) => [encodeAST(exp)],
   pushComputeDelta: async ([req]) => [await encodeComputeDeltaRequest(req)],
   computeDeltaRequest: async ([req]) => [await encodeComputeDeltaRequest(req)],
   getUnitFromText: identity,

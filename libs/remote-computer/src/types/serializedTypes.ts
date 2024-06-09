@@ -7,6 +7,7 @@ import type {
   ProgramBlock,
 } from '@decipad/computer-interfaces';
 import type {
+  AST,
   AutocompleteName,
   SerializedType,
   Unit,
@@ -56,6 +57,8 @@ export type SerializedAutocompleteName = Omit<AutocompleteName, 'type'> & {
 export type SerializedAutocompleteNames = SerializedAutocompleteName[];
 
 export type SerializedProgramBlock = ProgramBlock; // IdentifiedBlock.block contains a dehydrated AST
+
+export type SerializedASTExpression = AST.Expression; // AST.Expression contains a dehydrated AST
 
 export type SerializedUnit = Omit<Unit, 'exp' | 'multiplier' | 'aliasFor'> & {
   exp: ArrayBuffer;

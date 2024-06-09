@@ -120,7 +120,6 @@ export const createWorkerClient = <
       subscriptionId: string;
     }
   >('notify', async (notification) => {
-    console.log('Received notification from worker', notification);
     const { error, subscriptionId, ...restParams } = notification;
     return queue.push(async () => {
       const subscriber = subscribers.get(subscriptionId);
@@ -155,12 +154,10 @@ export const createWorkerClient = <
     subscribe: async (params, listener) => {
       return queue.push(async () => {
         await rpc.isReady;
-        console.log('client subscribing', params);
         const subscriptionId = await rpc.call<string>(
           'subscribe',
           params ?? {}
         );
-        console.log('client subscribed', subscriptionId);
         subscribers.set(subscriptionId, {
           subscriptionParams: params,
           listener,
