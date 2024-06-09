@@ -20,6 +20,7 @@ import type {
 } from '../types/common';
 import { getObservable } from '../utils/getObservable';
 import { createWorkerHandler } from './createRpcEncoder';
+import { decodeSubscriptionArgs } from '../decode/decodeSubscriptionArgs';
 
 const computer = getComputer();
 
@@ -28,11 +29,13 @@ const subscribe: CreateWorkerWorkerOptions<
   [string, TCommonSubject<TCommonSubjectName>],
   TCommonSerializedSubject<TCommonSubjectName>
 >['subscribe'] = (options, notify) => {
+  console.log('worker: subscribe', options);
   const { type: methodName, params } = options;
   if (!Array.isArray(params)) {
     throw new TypeError('params must be an array');
   }
-  const observable = getObservable(computer, methodName, params);
+  const deserializedParams = decodeSubscriptionArgs(params); // TODO: deserialize
+  const observable = getObservable(computer, methodName, deserializedParams);
   const subscription = observable.subscribe(async (value) => {
     // console.log('new value for subscription', { options, value });
     notify([methodName, await value]);

@@ -1,6 +1,7 @@
 import { describe, it, beforeEach, afterEach } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { c, r } from '@decipad/language-utils';
+import type { Result } from '@decipad/language-interfaces';
 import { createRemoteComputerClient } from './RemoteComputerClient';
 import { getIdentifiedBlocks } from './testUtils';
 import type { RemoteComputerClient } from './types/misc';
@@ -1144,6 +1145,8 @@ describe('remote computer client', () => {
         });
     });
 
+    let columnResult: Result.Result<'column'>;
+
     await new Promise<void>((resolve) => {
       const subscription = computer.getAllColumns$
         .observe('block-3')
@@ -1180,6 +1183,7 @@ describe('remote computer client', () => {
               },
             ]
           `);
+          columnResult = result[0].result;
           expect(await materializeResult(result[0].result))
             .toMatchInlineSnapshot(`
             {
@@ -1221,6 +1225,24 @@ describe('remote computer client', () => {
     await new Promise<void>((resolve) => {
       const subscription = computer.getBlockIdAndColumnId$
         .observe('block-4')
+        .subscribe((result) => {
+          if (!result) {
+            return;
+          }
+          expect(result).toMatchInlineSnapshot(`
+            [
+              "block-3",
+              "block-4",
+            ]
+          `);
+          resolve();
+          subscription.unsubscribe();
+        });
+    });
+
+    await new Promise<void>((resolve) => {
+      const subscription = computer.explainDimensions$
+        .observe(columnResult)
         .subscribe((result) => {
           if (!result) {
             return;

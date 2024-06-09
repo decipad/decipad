@@ -1,6 +1,6 @@
 import type { Result, SerializedType } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
+import { getResultGenerator, Value } from '@decipad/language-types';
 import { N } from '@decipad/number';
 import stringify from 'json-stringify-safe';
 import type { PromiseOrType } from '@decipad/utils';
@@ -125,9 +125,12 @@ export const recursiveEncoders: Record<
     if (type.kind !== 'column') {
       throw new TypeError('Column: Expected column type');
     }
-    if (!Value.isColumnLike(value)) {
-      throw new TypeError('Column: Expected column value');
-    }
+    const gen = getResultGenerator(value);
+    const colValue = Value.LeanColumn.fromGeneratorAndType(
+      gen,
+      type,
+      'valueEncoder'
+    );
     // eslint-disable-next-line no-use-before-define
     const encoder = recursiveEncoders[type.cellType.kind];
     const cellEncoder: Value.WriteSerializedColumnEncoder = (
@@ -143,7 +146,7 @@ export const recursiveEncoders: Record<
         recursiveEncoders
       );
     };
-    const col = new Value.WriteSerializedColumn(cellEncoder, value);
+    const col = new Value.WriteSerializedColumn(cellEncoder, colValue);
     return col.serialize(buffer, offset);
   },
   string: (_, buffer, value, offset) => {
@@ -186,9 +189,9 @@ const encoders: Record<
   row: (type, buffer, offset, value) =>
     recursiveEncoders.row(type, buffer, value, offset, recursiveEncoders),
   column: (type, buffer, offset, value) =>
-    recursiveEncoders.row(type, buffer, value, offset, recursiveEncoders),
+    recursiveEncoders.column(type, buffer, value, offset, recursiveEncoders),
   'materialized-column': (type, buffer, offset, value) =>
-    recursiveEncoders.row(type, buffer, value, offset, recursiveEncoders),
+    recursiveEncoders.column(type, buffer, value, offset, recursiveEncoders),
   table: (type, buffer, offset, value) =>
     recursiveEncoders.table(type, buffer, value, offset, recursiveEncoders),
   'materialized-table': (type, buffer, offset, value) =>

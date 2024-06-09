@@ -18,9 +18,9 @@ export const encodeSubscriptionArgs = async <
     }
     case 'explainDimensions$': {
       const params = _params as TCommonSubscriptionParams<'explainDimensions$'>;
-      return encodeResult(params[0] as Result.Result) as Promise<
-        TSerializedCommonSubscriptionParams<TMethodName>
-      >;
+      return [
+        await encodeResult(params[0] as Result.Result),
+      ] as unknown as TSerializedCommonSubscriptionParams<TMethodName>;
     }
   }
   return _params as TSerializedCommonSubscriptionParams<TMethodName>;
