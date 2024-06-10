@@ -13,7 +13,6 @@ import {
   Value,
   evaluateStatement,
   inferBlock,
-  serializeResult,
   validateResult,
   isErrorType,
   isFunctionType,
@@ -33,6 +32,7 @@ import { getVisibleVariables } from '../computer/getVisibleVariables';
 import { getExprRef, toUserlandResult } from '../exprRefs';
 import { identifiedResultForTable } from './identifiedResultForTable';
 import type { Computer } from '../computer';
+import { serializeResult } from '@decipad/computer-utils';
 
 /*
  - Skip cached stuff
@@ -102,6 +102,8 @@ const internalComputeStatement = async (
         undefined,
       ];
     }
+  } else {
+    value = Value.UnknownValue;
   }
 
   let data = await value?.getData();
@@ -160,6 +162,7 @@ export const resultFromError = (
   blockId: string,
   realm: ComputationRealm
 ): IdentifiedResult => {
+  console.log('resultFromError', error);
   // Not a user-facing error, so let's hide internal details
   const message = error.message.replace(
     /^panic: (.+)$/,
@@ -180,6 +183,16 @@ export const resultFromError = (
   };
 };
 
+/**
+ * Seperate function because of debugging reasons
+ */
+function resultsToCacheMap(result: CacheContents): CacheContents {
+  return {
+    result: { ...result.result },
+    value: result.value,
+  };
+}
+
 export const computeProgram = async (
   program: ComputerProgram,
   computer: Computer
@@ -198,7 +211,7 @@ export const computeProgram = async (
 
       resultsToCache.push({ result, value });
     } catch (err) {
-      console.error(err);
+      console.error('computeProgram: caught error', err);
       resultsToCache.push({
         result: resultFromError(err as Error, block.id, realm),
       });
@@ -208,10 +221,7 @@ export const computeProgram = async (
   // copying the result triggers the getter from the identified result,
   // ... effectively freezing the type
   // We can only do this after computing the whole program.
-  resultsToCache = resultsToCache.map((result) => ({
-    result: { ...result.result },
-    value: result.value,
-  }));
+  resultsToCache = resultsToCache.map(resultsToCacheMap);
 
   for (const [block, result] of zip(program.asSequence, resultsToCache)) {
     realm.addToCache(block.id, result);
