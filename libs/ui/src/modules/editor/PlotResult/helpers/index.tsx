@@ -272,6 +272,7 @@ export const renderFunnelLabel = ({
   width,
   height,
   localMax,
+  orientation,
 }: LabelProps & {
   barCategoryGap: number;
   nrBars: number;
@@ -327,6 +328,7 @@ export const renderFunnelLabel = ({
     const rectWidth = textWidth + padding * 2;
     const rectHeight = fontSize + padding;
 
+    const isVertical = orientation === 'vertical';
     let adjustedX = x;
 
     if (Math.abs(adjustedX - xPos) < barCategoryGap) {

@@ -99,13 +99,14 @@ export const FunnelChart = ({
   const renderLabelForFunnel = useCallback(
     (index: number) =>
       renderFunnelLabel({
+        orientation,
         barCategoryGap:
           orientation === 'horizontal' ? barCategoryGap : barCategoryGap / 2,
         nrBars: uniqueValueCount,
         localMax: localMaxForColumn[index],
         ...chartDimensions,
       }),
-    [chartDimensions, localMaxForColumn, uniqueValueCount]
+    [chartDimensions, localMaxForColumn, orientation, uniqueValueCount]
   );
 
   const scheme = colorSchemes[colorScheme];
