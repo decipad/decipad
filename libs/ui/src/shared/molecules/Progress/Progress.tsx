@@ -5,19 +5,19 @@ import { brand500, grey300, p12Medium } from '../../../primitives';
 
 const wrapper = css({
   width: '100%',
+  height: '100%',
   backgroundColor: grey300.rgb,
   borderRadius: 16,
 });
 
 const progressStyles = css({
-  minWidth: 30,
-  height: 20,
+  minWidth: 25,
+  height: '100%',
   borderRadius: 16,
   backgroundColor: brand500.rgb,
   display: 'flex',
   justifyContent: 'end',
   alignItems: 'center',
-  padding: '2px 6px 2px 0px',
   marginTop: 8,
   transition: 'width 0.5s',
 });

@@ -42,7 +42,7 @@ export const IntegrationItem: FC<IntegrationItemProps> = ({
     </div>
     <div css={IntegrationConnectButton}>
       <Button type="secondary" onClick={onClick} testId={testId}>
-        Connect
+        Add connection
       </Button>
     </div>
   </div>

@@ -46,18 +46,11 @@ export const Datasets: React.FC<DatasetsProps> = ({
       (e) => e.provider === 'notion' || e.provider === 'gsheets'
     ) ?? [];
 
-  return (
+  return datasets && datasets.length > 0 ? (
     <>
-      <Styled.Placeholder>
-        <Styled.PlaceholderIcon>
-          <ThumbnailChat />
-        </Styled.PlaceholderIcon>
-        <Styled.HelperTitle>No active datasets</Styled.HelperTitle>
-        <Styled.HelperText>
-          When you add a new dataset or CSV they will show up here
-        </Styled.HelperText>
-        <UploadCSV workspaceId={workspaceId} />
-      </Styled.Placeholder>
+      <p>
+        Storage Used: {storage.usage}MB out of {storage.quotaLimit}MB
+      </p>
 
       {filteredDataSources.map((externalDataSource) => (
         <IntegrationActionItem
@@ -79,12 +72,7 @@ export const Datasets: React.FC<DatasetsProps> = ({
           }}
         />
       ))}
-      <p>Data Sets</p>
 
-      <p>
-        Storage Used: {storage.usage}MB out of {storage.quotaLimit}MB
-      </p>
-      <p>Data Sets</p>
       {datasets.map((dataset) => (
         <DatasetItem
           key={dataset.dataset.id}
@@ -97,5 +85,16 @@ export const Datasets: React.FC<DatasetsProps> = ({
         />
       ))}
     </>
+  ) : (
+    <Styled.Placeholder>
+      <Styled.PlaceholderIcon>
+        <ThumbnailChat />
+      </Styled.PlaceholderIcon>
+      <Styled.HelperTitle>No active datasets</Styled.HelperTitle>
+      <Styled.HelperText>
+        When you add a new dataset it will show up here
+      </Styled.HelperText>
+      <UploadCSV workspaceId={workspaceId} />
+    </Styled.Placeholder>
   );
 };

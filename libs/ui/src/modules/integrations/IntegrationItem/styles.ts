@@ -102,4 +102,5 @@ export const IntegrationActionItemStyled = css(IntegrationItemStyled);
 
 export const IntegrationConnectButton = css({
   justifySelf: 'flex-end',
+  flexShrink: 0,
 });
