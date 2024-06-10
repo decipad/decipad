@@ -3,18 +3,21 @@ import { colorSchemes } from 'libs/ui/src/primitives';
 import {
   Funnel,
   LabelList,
+  Legend,
   FunnelChart as ReFunnelChart,
   ResponsiveContainer,
 } from 'recharts';
-import { chartHeight, defaultChartMargins } from '../helpers';
+import { chartHeight, defaultChartMargins, renderPieLegend } from '../helpers';
+import { FunnelChartProps } from './types';
 
 export const FunnelChart = ({
   table,
   xColumnName,
   yColumnNames,
-  orientation = 'horizontal',
   colorScheme,
-}) => {
+  orientation = 'horizontal',
+  showDataLabel = false,
+}: FunnelChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
 
   const scheme = colorSchemes[colorScheme];
@@ -44,6 +47,9 @@ export const FunnelChart = ({
             </Funnel>
           );
         })}
+        {yColumnNames && yColumnNames.length > 1 && (
+          <Legend content={renderPieLegend} />
+        )}
       </ReFunnelChart>
     </ResponsiveContainer>
   );

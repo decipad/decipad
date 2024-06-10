@@ -50,10 +50,7 @@ export const PlotResult = ({
           yColumnNames={yColumnNames}
           orientation={orientation}
           colorScheme={colorScheme}
-          grid={grid}
-          startFromZero={startFromZero}
           showDataLabel={showDataLabel}
-          groupByX={groupByX}
         />
       );
       break;

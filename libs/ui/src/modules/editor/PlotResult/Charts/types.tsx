@@ -94,3 +94,12 @@ export interface BarLabelProps {
   readonly barVariant: PlotBarVariant;
   readonly referenceValue: number;
 }
+
+export interface FunnelChartProps
+  extends Pick<
+    ChartProps,
+    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
+  > {
+  readonly orientation?: PlotOrientation;
+  readonly showDataLabel?: boolean;
+}
