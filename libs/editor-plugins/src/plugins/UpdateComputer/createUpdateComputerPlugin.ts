@@ -1,14 +1,17 @@
 import type { Subject } from 'rxjs';
-import type { RemoteComputer, ComputeRequest } from '@decipad/remote-computer';
+import type {
+  Computer,
+  ComputeDeltaRequest,
+} from '@decipad/computer-interfaces';
 import type { MyPlatePlugin } from '@decipad/editor-types';
 import { withUpdateComputerOverride } from './withUpdateComputerOverride';
 
 export interface UpdateComputerPluginProps {
-  computeRequests: Subject<ComputeRequest>;
+  computeRequests: Subject<ComputeDeltaRequest>;
 }
 
 export const createUpdateComputerPlugin = (
-  computer: RemoteComputer
+  computer: Computer
 ): MyPlatePlugin => ({
   key: 'UPDATE_COMPUTER_PLUGIN',
   withOverrides: withUpdateComputerOverride(computer),
