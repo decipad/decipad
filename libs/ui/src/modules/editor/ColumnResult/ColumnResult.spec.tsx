@@ -4,6 +4,9 @@ import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { runCode } from '../../../test-utils';
 import { ColumnResult } from './ColumnResult';
 import { timeout } from '@decipad/utils';
+import { useComputer } from '@decipad/editor-hooks';
+import { defaultComputerResults } from '@decipad/computer';
+import { FC, PropsWithChildren, useEffect } from 'react';
 
 // eslint-disable-next-line jest/no-disabled-tests
 it('renders a single column table', async () => {
@@ -54,17 +57,30 @@ describe('dimensions', () => {
     list = [1, 2, 3]
     list + table.H2
   `;
-  // const indexLabels = new Map([['table', ['A', 'B', 'C']]]);
+  const indexLabels = new Map([['table', ['A', 'B', 'C']]]);
 
   // eslint-disable-next-line jest/no-disabled-tests
   it('renders a bidimensional column', async () => {
+    const Wrapper: FC<PropsWithChildren> = ({ children }) => {
+      const computer = useComputer();
+
+      useEffect(() => {
+        computer.results.next({
+          ...defaultComputerResults,
+          indexLabels,
+        });
+      }, [computer]);
+
+      return <>{children}</>;
+    };
+
     const { container } = render(
       <ColumnResult
         {...((await runCode(code, { doNotMaterialiseResults: true })) as any)}
-      />
-      // {
-      //   wrapper: withResultContextWrapper({ indexLabels }),
-      // }
+      />,
+      {
+        wrapper: Wrapper,
+      }
     );
 
     // time to stream columns
