@@ -15,6 +15,7 @@ import {
   createDeduplicateElementIdsPlugin,
   createDisplayPlugin,
   createDividerPlugin,
+  createDndBlockPlugin,
   createDndSmartRefPlugin,
   createDragOverCursorPlugin,
   createDrawPlugin,
@@ -90,7 +91,6 @@ import { createSelectOnBackspacePlugin } from '@udecode/plate-select';
 import { createDeserializeDocxPlugin } from '@udecode/plate-serializer-docx';
 import { createDeserializeMdPlugin } from '@udecode/plate-serializer-md';
 import { createCaptionPlugin } from '@udecode/plate-caption';
-import { createNewDndPlugin } from './createNewDndPlugin';
 
 interface PluginOptions {
   computer: RemoteComputer;
@@ -152,7 +152,7 @@ export const plugins = ({
           scrollerProps: { strengthMultiplier: 30 },
         },
       }),
-      createNewDndPlugin(),
+      createDndBlockPlugin(),
       createAttachmentPlugin(),
       createDragOverCursorPlugin(),
       createBlockSelectionPlugin(),

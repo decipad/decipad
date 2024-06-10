@@ -33,8 +33,8 @@ import {
   useMergedRef,
   BlockAnnotations,
   BlockCommentButton,
-  cssVar,
 } from '@decipad/ui';
+import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { noop } from '@decipad/utils';
 import styled from '@emotion/styled';
 import {
@@ -62,13 +62,9 @@ import {
 import { useSelected } from 'slate-react';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { BlockSelectable } from '../BlockSelection/BlockSelectable';
-import type { UseDndNodeOptions } from '../utils/useDnd';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
-import { useDragLayer } from 'react-dnd';
-import { DragHandle } from 'libs/ui/src/icons';
-import { css } from '@emotion/react';
 
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   '> div': {
@@ -107,8 +103,7 @@ type DraggableBlockProps = {
   | 'isCentered'
   | 'isDownloadable'
   | 'onDownload'
-> &
-  Pick<UseDndNodeOptions, 'accept' | 'getAxis' | 'onDrop'>;
+>;
 
 const PLACEHOLDERS = {
   input: '100$',
@@ -125,9 +120,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       element,
       onDelete: parentOnDelete,
       onceDeleted = noop,
-      accept,
-      getAxis,
-      onDrop,
       hasPreviousSibling,
       isCentered,
       dependencyId,
@@ -173,20 +165,14 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       );
 
     const blockRef = useRef<HTMLDivElement>(null);
-    const previewRef = useRef<HTMLDivElement>(null);
 
     const ref = useMergedRef(blockRef, forwardedRef);
 
-    const { dragRef, /* dropLine, */ isDragging } = useDnd({
-      accept,
-      element,
-      getAxis,
-      onDrop,
-      previewRef,
-      nodeRef: blockRef,
-    });
+    const { dragRef, isDragging } = useDnd({ element });
 
     const draggingIds = dndStore.use.draggingIds();
+
+    const previewHtmlRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
       if (!isDragging) {
@@ -314,8 +300,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const [blockHighlighted, setBlockHighlighted] = useState(false);
 
-    const previewHTMLRef = useRef<HTMLDivElement>(null);
-
     if (deleted) {
       return null;
     }
@@ -356,50 +340,12 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const isBeingDragged = isDragging || draggingIds.has(element.id);
 
-    // TODO: Deduplicate with BlockDragHandle
-    const handleStyle = css({
-      gridArea: 'handle',
-      cursor: 'grab',
-      height: '20px',
-      width: '20px',
-      padding: '1px',
-      color: cssVar('iconColorHeavy'),
-      marginLeft: '2px',
-      marginTop: 'calc((1.5rem - 1.125rem) / 2)',
-
-      '> svg': {
-        height: '100%',
-      },
-    });
-
-    // TODO: Major refactoring needed here
-
     return (
       <>
         {isBeingDragged && (
-          <DragLayer>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'start',
-                gap: 16,
-                transform: 'rotate(3deg)',
-                transformOrigin: '0 0',
-              }}
-            >
-              <div css={handleStyle}>
-                <DragHandle />
-              </div>
-
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: previewHTMLRef.current?.innerHTML ?? '',
-                }}
-                style={{ maxWidth: 580, width: '100%' }}
-              />
-            </div>
-          </DragLayer>
+          <DraggableBlockOverlay previewHtmlRef={previewHtmlRef} />
         )}
+
         <UIDraggableBlock
           {...props}
           isHidden={element.isHidden}
@@ -407,8 +353,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           isSelected={selected}
           dragSource={dragRef}
           blockRef={ref}
-          previewRef={previewRef}
-          // dropLine={dropLine || undefined}
           isBeingDragged={isBeingDragged}
           onMouseDown={onMouseDown}
           onDelete={handleDelete}
@@ -437,7 +381,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
                 onComment={handleAnnotation}
               >
                 <BlockErrorBoundary element={element}>
-                  <div ref={previewHTMLRef}>{children}</div>
+                  <div ref={previewHtmlRef}>{children}</div>
                 </BlockErrorBoundary>
               </BlockCommentButton>
             </BlockSelectable>
@@ -457,36 +401,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     );
   }
 );
-
-const DragLayer = ({ children }: { children: ReactNode }) => {
-  const { currentOffset } = useDragLayer((monitor) => ({
-    currentOffset: monitor.getSourceClientOffset(),
-  }));
-
-  if (!currentOffset) return null;
-
-  return (
-    <div
-      style={{
-        position: 'fixed',
-        pointerEvents: 'none',
-        zIndex: 2000,
-        left: 0,
-        top: 0,
-        width: '100%',
-        height: '100%',
-      }}
-    >
-      <div
-        style={{
-          transform: `translate(${currentOffset.x}px, ${currentOffset.y}px)`,
-        }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-};
 
 const insertSameNodeType = async (
   prevNode: MyElement | undefined,
