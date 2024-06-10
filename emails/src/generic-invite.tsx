@@ -68,13 +68,7 @@ export default function GenericInvite({
             <strong>{serviceName}</strong>.
           </Text>
           <Section style={{ textAlign: 'center' }}>
-            <Button
-              pX={20}
-              pY={12}
-              style={btn}
-              href={resourceUrl}
-              className="button"
-            >
+            <Button style={btn} href={resourceUrl} className="button">
               View the {resourceType}
             </Button>
           </Section>
