@@ -101,5 +101,6 @@ export interface FunnelChartProps
     'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
   > {
   readonly orientation?: PlotOrientation;
+  readonly grid?: boolean;
   readonly showDataLabel?: boolean;
 }

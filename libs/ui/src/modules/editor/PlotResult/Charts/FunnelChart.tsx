@@ -20,7 +20,7 @@ import {
 } from '../helpers';
 import { roundedEndsHorizontal, roundedEndsVertical } from './BarChart';
 import { tooltipCursorStyle } from './styles';
-import { ComboChartProps } from './types';
+import { FunnelChartProps } from './types';
 
 const barCategoryGap = 40;
 
@@ -31,10 +31,8 @@ export const FunnelChart = ({
   colorScheme,
   orientation = 'horizontal',
   grid = true,
-  startFromZero = true,
-  groupByX = true,
   showDataLabel = false,
-}: ComboChartProps) => {
+}: FunnelChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const [chartDimensions, setChartDimensions] = useState({
     width: 0,
@@ -52,13 +50,13 @@ export const FunnelChart = ({
   );
 
   const xyAxis = useMemo(
-    () => horizontalAxis({ startFromZero, xColumnName, groupByX }),
-    [groupByX, startFromZero, xColumnName]
+    () => horizontalAxis({ xColumnName, startFromZero: true, groupByX: false }),
+    [xColumnName]
   );
 
   const yxAxis = useMemo(
-    () => verticalAxis({ startFromZero, xColumnName, groupByX }),
-    [groupByX, startFromZero, xColumnName]
+    () => verticalAxis({ startFromZero: true, groupByX: false, xColumnName }),
+    [xColumnName]
   );
 
   const maxAbsoluteValue = useMemo(() => {
@@ -83,11 +81,10 @@ export const FunnelChart = ({
   }, [table, yColumnNames]);
 
   const uniqueValueCount = useMemo(() => {
-    return yColumnNames.reduce((countAcc, columnName) => {
-      const uniqueValues = new Set(table.map((item) => item[columnName]));
-      return countAcc + uniqueValues.size;
-    }, 0);
-  }, [table, yColumnNames]);
+    if (!xColumnName) return 0;
+    const uniqueValues = new Set(table.map((item) => item[xColumnName]));
+    return uniqueValues.size;
+  }, [table, xColumnName]);
 
   const renderBarLabel = useMemo(
     () =>

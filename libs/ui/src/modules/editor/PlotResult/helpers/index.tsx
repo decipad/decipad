@@ -278,8 +278,20 @@ export const renderFunnelLabel = ({
   localMax: number;
 }) => {
   const posFor = ({ w, nr, i }: { [key: string]: number }) => (w / nr) * i;
+
   return (props: LabelProps): ReactElement<SVGElement> => {
     const { x, y, value, index } = props;
+
+    // Debugging logs
+    console.log('Rendering label with props:', props);
+    console.log('Component parameters:', {
+      barCategoryGap,
+      nrBars,
+      width,
+      height,
+      localMax,
+    });
+
     if (
       !value ||
       x === undefined ||
@@ -293,18 +305,24 @@ export const renderFunnelLabel = ({
       typeof x !== 'number' ||
       typeof y !== 'number'
     ) {
+      console.log('Exiting early due to invalid props or parameters.');
       return <></>;
     }
 
     const xPos = posFor({ w: width, nr: nrBars, i: index });
+    console.log('Calculated xPos:', xPos);
+
     const prettyValue =
       typeof value === 'number' ? toPercent(value / localMax) : value;
+    console.log('Formatted value (prettyValue):', prettyValue);
+
     const fontSize = 12;
     const padding = 5;
     const axisSize = 20;
     const borderRadius = 6;
 
     const textWidth = calculateTextWidth({ text: prettyValue, fontSize });
+    console.log('Calculated text width:', textWidth);
 
     const rectWidth = textWidth + padding * 2;
     const rectHeight = fontSize + padding;
@@ -312,18 +330,28 @@ export const renderFunnelLabel = ({
     let adjustedX = x;
 
     if (Math.abs(adjustedX - xPos) < barCategoryGap) {
+      console.log('Exiting due to adjustedX being too close to xPos.');
       return <></>;
     }
 
     adjustedX = xPos;
+    console.log('Adjusted X position:', adjustedX);
 
     const fitInside = rectWidth + padding + axisSize < height - y;
+    console.log('Fit inside condition:', fitInside);
 
     const middleY = y + rectHeight / 2 + padding;
     const adjustedY = fitInside ? middleY : y - rectHeight / 2 - padding / 2;
+    console.log('Adjusted Y position:', adjustedY);
 
     const rectX1 = adjustedX - rectWidth / 2;
     const rectY1 = adjustedY - rectHeight / 2;
+    console.log('Rectangle position and size:', {
+      rectX1,
+      rectY1,
+      rectWidth,
+      rectHeight,
+    });
 
     const svgRect = (
       <g>
@@ -349,6 +377,8 @@ export const renderFunnelLabel = ({
         </text>
       </g>
     );
+
+    console.log('Generated SVG element:', svgRect);
 
     return svgRect;
   };

@@ -636,18 +636,10 @@ export const PlotParams = ({
               active={showDataLabel}
               onChange={onToggleDataLabels}
             />
-            {markType === 'funnel' && (
-              <ToggleMenuItem
-                menuKey="flip-chart"
-                icon={<Settings />}
-                label="Vertical"
-                active={orientation === 'vertical'}
-                onChange={onToggleOrientation}
-              />
-            )}
             {(markType === 'line' ||
               markType === 'bar' ||
               markType === 'point' ||
+              markType === 'funnel' ||
               markType === 'area' ||
               markType === 'combo') && (
               <>
@@ -665,14 +657,20 @@ export const PlotParams = ({
                   active={orientation === 'vertical'}
                   onChange={onToggleOrientation}
                 />
-                <ToggleMenuItem
-                  menuKey="start-from-zero"
-                  icon={<ZeroChart />}
-                  label="Start from zero"
-                  active={startFromZero}
-                  onChange={onToggleStartFromZero}
-                />
               </>
+            )}
+            {(markType === 'line' ||
+              markType === 'bar' ||
+              markType === 'point' ||
+              markType === 'area' ||
+              markType === 'combo') && (
+              <ToggleMenuItem
+                menuKey="start-from-zero"
+                icon={<ZeroChart />}
+                label="Start from zero"
+                active={startFromZero}
+                onChange={onToggleStartFromZero}
+              />
             )}
           </>
         )}

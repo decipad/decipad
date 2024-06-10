@@ -50,6 +50,7 @@ export const PlotResult = ({
           yColumnNames={yColumnNames}
           orientation={orientation}
           colorScheme={colorScheme}
+          grid={grid}
           showDataLabel={showDataLabel}
         />
       );
