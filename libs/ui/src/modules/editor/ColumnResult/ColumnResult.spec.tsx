@@ -1,20 +1,9 @@
-import { FC } from 'react';
 import { render, act } from '@testing-library/react';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
-import { TestResultsProvider } from '@decipad/react-contexts';
-import type { NotebookResults } from '@decipad/remote-computer';
 
 import { runCode } from '../../../test-utils';
 import { ColumnResult } from './ColumnResult';
 import { timeout } from '@decipad/utils';
-
-function withResultContextWrapper(
-  value: Partial<NotebookResults>
-): FC<React.PropsWithChildren<unknown>> {
-  return ({ children }) => {
-    return <TestResultsProvider {...value}>{children}</TestResultsProvider>;
-  };
-}
 
 // eslint-disable-next-line jest/no-disabled-tests
 it('renders a single column table', async () => {
@@ -65,17 +54,17 @@ describe('dimensions', () => {
     list = [1, 2, 3]
     list + table.H2
   `;
-  const indexLabels = new Map([['table', ['A', 'B', 'C']]]);
+  // const indexLabels = new Map([['table', ['A', 'B', 'C']]]);
 
   // eslint-disable-next-line jest/no-disabled-tests
   it('renders a bidimensional column', async () => {
     const { container } = render(
       <ColumnResult
         {...((await runCode(code, { doNotMaterialiseResults: true })) as any)}
-      />,
-      {
-        wrapper: withResultContextWrapper({ indexLabels }),
-      }
+      />
+      // {
+      //   wrapper: withResultContextWrapper({ indexLabels }),
+      // }
     );
 
     // time to stream columns

@@ -13,10 +13,7 @@ import type { PlatePlugin } from '@udecode/plate-common';
 import { Plate, PlateContent } from '@udecode/plate-common';
 import { getRemoteComputer, parseBlock } from '@decipad/remote-computer';
 import { getDefined, timeout } from '@decipad/utils';
-import {
-  AnnotationsProvider,
-  ComputerContextProvider,
-} from '@decipad/react-contexts';
+import { AnnotationsProvider } from '@decipad/react-contexts';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { createCodeLinePlugin, createCodeVariableHighlightPlugin } from '..';
@@ -31,27 +28,25 @@ type PlateWrapperProps = Pick<DeprecatedCodeBlockElement, 'children'> & {
 };
 const PlateWrapper = ({ children, computer }: PlateWrapperProps) => (
   <DndProvider backend={HTML5Backend}>
-    <ComputerContextProvider computer={computer}>
-      <BrowserRouter>
-        ()
-        <Plate<MyValue>
-          initialValue={[
-            {
-              type: DEPRECATED_ELEMENT_CODE_BLOCK,
-              children,
-            } as never,
-          ]}
-          plugins={
-            [
-              createCodeLinePlugin(computer),
-              createCodeVariableHighlightPlugin(),
-            ] as PlatePlugin[]
-          }
-        >
-          <PlateContent />
-        </Plate>
-      </BrowserRouter>
-    </ComputerContextProvider>
+    <BrowserRouter>
+      ()
+      <Plate<MyValue>
+        initialValue={[
+          {
+            type: DEPRECATED_ELEMENT_CODE_BLOCK,
+            children,
+          } as never,
+        ]}
+        plugins={
+          [
+            createCodeLinePlugin(computer),
+            createCodeVariableHighlightPlugin(),
+          ] as PlatePlugin[]
+        }
+      >
+        <PlateContent />
+      </Plate>
+    </BrowserRouter>
   </DndProvider>
 );
 
