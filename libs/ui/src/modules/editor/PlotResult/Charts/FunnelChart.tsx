@@ -22,6 +22,8 @@ import { roundedEndsHorizontal, roundedEndsVertical } from './BarChart';
 import { tooltipCursorStyle } from './styles';
 import { ComboChartProps } from './types';
 
+const barCategoryGap = 40;
+
 export const FunnelChart = ({
   table,
   xColumnName,
@@ -69,6 +71,13 @@ export const FunnelChart = ({
     }, -Infinity);
   }, [table, yColumnNames]);
 
+  const uniqueValueCount = useMemo(() => {
+    return yColumnNames.reduce((countAcc, columnName) => {
+      const uniqueValues = new Set(table.map((item) => item[columnName]));
+      return countAcc + uniqueValues.size;
+    }, 0);
+  }, [table, yColumnNames]);
+
   const renderBarLabel = useMemo(
     () =>
       renderShapeLabel({
@@ -79,9 +88,14 @@ export const FunnelChart = ({
     [maxAbsoluteValue, orientation]
   );
 
-  const renderLabelForLine = useMemo(
-    () => renderFunnelLabel(chartDimensions),
-    [chartDimensions]
+  const renderLabelForFunnel = useMemo(
+    () =>
+      renderFunnelLabel({
+        barCategoryGap,
+        nrBars: uniqueValueCount,
+        ...chartDimensions,
+      }),
+    [chartDimensions, uniqueValueCount]
   );
 
   const scheme = colorSchemes[colorScheme];
@@ -108,7 +122,7 @@ export const FunnelChart = ({
         data={table}
         margin={defaultChartMargins}
         layout={orientation}
-        barCategoryGap={40}
+        barCategoryGap={barCategoryGap}
       >
         {grid && renderGrid('combo-chart')}
         <Tooltip
@@ -129,7 +143,7 @@ export const FunnelChart = ({
                 fill={currentColor}
                 opacity={0.2}
                 strokeWidth={0}
-                label={showDataLabel ? renderLabelForLine : undefined}
+                label={showDataLabel ? renderLabelForFunnel : undefined}
               />
               <Bar
                 key={`bar-${columnName}-${i}`}

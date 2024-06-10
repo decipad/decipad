@@ -266,36 +266,47 @@ export const renderScatterLabel = ({
   };
 };
 
-export const renderFunnelLabel = ({ width, height }: LabelProps) => {
+export const renderFunnelLabel = ({
+  barCategoryGap,
+  nrBars,
+  width,
+}: LabelProps & {
+  barCategoryGap: number;
+  nrBars: number;
+}) => {
+  const posFor = ({ w, nr, i }: { [key: string]: number }) => (w / nr) * i;
   return (props: LabelProps): ReactElement<SVGElement> => {
     const { x, y, value, index } = props;
 
-    console.log('Props received:', props);
+    // Log initial props
+    console.log('Initial props:', { x, y, value, index });
 
     if (
       !value ||
       x === undefined ||
+      width === undefined ||
       y === undefined ||
       index === undefined ||
+      index === 0 ||
+      typeof width !== 'number' ||
       typeof x !== 'number' ||
       typeof y !== 'number'
     ) {
-      console.log('Invalid props:', { value, x, y, index });
+      console.log('Invalid props, returning empty fragment.');
       return <></>;
     }
+
+    const xPos = posFor({ w: width, nr: nrBars, i: index });
+    console.log({ width, nrBars, index, xPos });
 
     const prettyValue =
       typeof value === 'number' ? formatNumbersForCharts(value) : value;
     const fontSize = 12;
     const padding = 5;
     const borderRadius = 6;
-    const shouldShow = index % 2 === 0;
 
-    console.log('Should show label:', shouldShow);
-
-    if (!shouldShow) {
-      return <></>;
-    }
+    // Log formatted value and calculated dimensions
+    console.log('Formatted value:', prettyValue);
 
     const textWidth = calculateTextWidth({ text: prettyValue, fontSize });
 
@@ -303,38 +314,37 @@ export const renderFunnelLabel = ({ width, height }: LabelProps) => {
     const rectHeight = fontSize + padding;
 
     let adjustedX = x;
-    let adjustedY = y;
+    const adjustedY = y;
 
-    if (x - rectWidth < 0 || y - rectHeight < 0) {
-      console.log('Label too close to axis:', { x, y, rectWidth, rectHeight });
-      return <></>; // don't render close to axis
+    // Log before adjusting X
+    console.log('Before adjusting X:', { adjustedX, xPos });
+
+    if (Math.abs(adjustedX - xPos) < barCategoryGap) {
+      console.log(
+        'Elements too close, update previousX and return empty fragment.'
+      );
+      return <></>;
     }
 
-    if (
-      width &&
-      height &&
-      typeof width === 'number' &&
-      typeof height === 'number'
-    ) {
-      if (x + rectWidth / 2 > width) {
-        adjustedX = width - padding - rectWidth / 2;
-        console.log('Adjusted X position:', adjustedX);
-      }
+    adjustedX = xPos;
 
-      if (y + rectHeight / 2 + padding / 2 > height) {
-        adjustedY = height - rectHeight / 2 - padding;
-        console.log('Adjusted Y position:', adjustedY);
-      }
-    }
+    // Log after adjusting X
+    console.log('After adjusting X:', { adjustedX, xPos });
+
+    // Log the final adjusted values
+    console.log('Final values:', { xPos, x, adjustedX, value });
 
     const rectX1 = adjustedX - rectWidth / 2;
     const rectY1 = -5 + adjustedY - rectHeight / 2 - padding / 2;
 
-    console.log('Rectangle coordinates and dimensions:', {
+    // Log rectangle positions and dimensions
+    console.log('Rectangle and text positions:', {
       rectX1,
       rectY1,
       rectWidth,
       rectHeight,
+      adjustedX,
+      adjustedY,
     });
 
     const svgRect = (
@@ -361,8 +371,6 @@ export const renderFunnelLabel = ({ width, height }: LabelProps) => {
         </text>
       </g>
     );
-
-    console.log('SVG Rect created:', svgRect);
 
     return svgRect;
   };
