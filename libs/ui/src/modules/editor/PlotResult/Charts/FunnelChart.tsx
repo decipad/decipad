@@ -1,6 +1,6 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes } from 'libs/ui/src/primitives';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Area,
   Bar,
@@ -71,6 +71,17 @@ export const FunnelChart = ({
     }, -Infinity);
   }, [table, yColumnNames]);
 
+  const localMaxForColumn = useMemo(() => {
+    return yColumnNames.map((columnName) => {
+      const columnMax = table.reduce(
+        (max, item) => Math.max(max, Math.abs(item[columnName])),
+        -Infinity
+      );
+
+      return columnMax === -Infinity ? undefined : columnMax;
+    });
+  }, [table, yColumnNames]);
+
   const uniqueValueCount = useMemo(() => {
     return yColumnNames.reduce((countAcc, columnName) => {
       const uniqueValues = new Set(table.map((item) => item[columnName]));
@@ -88,14 +99,15 @@ export const FunnelChart = ({
     [maxAbsoluteValue, orientation]
   );
 
-  const renderLabelForFunnel = useMemo(
-    () =>
+  const renderLabelForFunnel = useCallback(
+    (index: number) =>
       renderFunnelLabel({
         barCategoryGap,
         nrBars: uniqueValueCount,
+        localMax: localMaxForColumn[index],
         ...chartDimensions,
       }),
-    [chartDimensions, uniqueValueCount]
+    [chartDimensions, localMaxForColumn, uniqueValueCount]
   );
 
   const scheme = colorSchemes[colorScheme];
@@ -143,7 +155,7 @@ export const FunnelChart = ({
                 fill={currentColor}
                 opacity={0.2}
                 strokeWidth={0}
-                label={showDataLabel ? renderLabelForFunnel : undefined}
+                label={showDataLabel ? renderLabelForFunnel(i) : undefined}
               />
               <Bar
                 key={`bar-${columnName}-${i}`}

@@ -270,43 +270,39 @@ export const renderFunnelLabel = ({
   barCategoryGap,
   nrBars,
   width,
+  height,
+  localMax,
 }: LabelProps & {
   barCategoryGap: number;
   nrBars: number;
+  localMax: number;
 }) => {
   const posFor = ({ w, nr, i }: { [key: string]: number }) => (w / nr) * i;
   return (props: LabelProps): ReactElement<SVGElement> => {
     const { x, y, value, index } = props;
-
-    // Log initial props
-    console.log('Initial props:', { x, y, value, index });
-
     if (
       !value ||
       x === undefined ||
       width === undefined ||
+      height === undefined ||
       y === undefined ||
       index === undefined ||
       index === 0 ||
       typeof width !== 'number' ||
+      typeof height !== 'number' ||
       typeof x !== 'number' ||
       typeof y !== 'number'
     ) {
-      console.log('Invalid props, returning empty fragment.');
       return <></>;
     }
 
     const xPos = posFor({ w: width, nr: nrBars, i: index });
-    console.log({ width, nrBars, index, xPos });
-
     const prettyValue =
-      typeof value === 'number' ? formatNumbersForCharts(value) : value;
+      typeof value === 'number' ? toPercent(value / localMax) : value;
     const fontSize = 12;
     const padding = 5;
+    const axisSize = 20;
     const borderRadius = 6;
-
-    // Log formatted value and calculated dimensions
-    console.log('Formatted value:', prettyValue);
 
     const textWidth = calculateTextWidth({ text: prettyValue, fontSize });
 
@@ -314,38 +310,20 @@ export const renderFunnelLabel = ({
     const rectHeight = fontSize + padding;
 
     let adjustedX = x;
-    const adjustedY = y;
-
-    // Log before adjusting X
-    console.log('Before adjusting X:', { adjustedX, xPos });
 
     if (Math.abs(adjustedX - xPos) < barCategoryGap) {
-      console.log(
-        'Elements too close, update previousX and return empty fragment.'
-      );
       return <></>;
     }
 
     adjustedX = xPos;
 
-    // Log after adjusting X
-    console.log('After adjusting X:', { adjustedX, xPos });
+    const fitInside = rectWidth + padding + axisSize < height - y;
 
-    // Log the final adjusted values
-    console.log('Final values:', { xPos, x, adjustedX, value });
+    const middleY = y + rectHeight / 2 + padding;
+    const adjustedY = fitInside ? middleY : y - rectHeight / 2 - padding / 2;
 
     const rectX1 = adjustedX - rectWidth / 2;
-    const rectY1 = -5 + adjustedY - rectHeight / 2 - padding / 2;
-
-    // Log rectangle positions and dimensions
-    console.log('Rectangle and text positions:', {
-      rectX1,
-      rectY1,
-      rectWidth,
-      rectHeight,
-      adjustedX,
-      adjustedY,
-    });
+    const rectY1 = adjustedY - rectHeight / 2;
 
     const svgRect = (
       <g>
@@ -362,7 +340,7 @@ export const renderFunnelLabel = ({
         <text
           x={adjustedX}
           y={adjustedY}
-          dy={-4}
+          dy={fontSize / 2 - padding / 2}
           fill={plotTextColor}
           fontSize={fontSize}
           textAnchor="middle"
@@ -522,9 +500,9 @@ export const calculateLabelPosition = ({
   const rotate = isHorizontal && maxValueRotatedWidth > width;
   const canRender = rotate ? rectHeight < width : rectWidth < width;
 
-  const fitInside = rectWidth + minimumBarPadding < height; //
+  const fitInside = rectWidth + minimumBarPadding < height;
 
-  if ((!isGrouped || isVertical) && rectHeight > height) return null; //
+  if ((!isGrouped || isVertical) && rectHeight > height) return null;
 
   if (!canRender) return null;
 
