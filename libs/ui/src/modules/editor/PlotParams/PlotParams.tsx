@@ -635,6 +635,15 @@ export const PlotParams = ({
               active={showDataLabel}
               onChange={onToggleDataLabels}
             />
+            {markType === 'funnel' && (
+              <ToggleMenuItem
+                menuKey="flip-chart"
+                icon={<Settings />}
+                label="Vertical"
+                active={orientation === 'vertical'}
+                onChange={onToggleOrientation}
+              />
+            )}
             {(markType === 'line' ||
               markType === 'bar' ||
               markType === 'point' ||

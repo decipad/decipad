@@ -1,4 +1,5 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
+import styled from '@emotion/styled';
 import { colorSchemes } from 'libs/ui/src/primitives';
 import {
   Funnel,
@@ -24,33 +25,43 @@ export const FunnelChart = ({
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
-  console.log('do you even render');
+
+  const TransformContainer = styled.div`
+    transform: ${orientation === 'horizontal' ? 'rotate(90deg)' : 'none'};
+    transform-origin: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  `;
+
   return (
-    <ResponsiveContainer width={'100%'} height={chartHeight}>
-      <ReFunnelChart margin={defaultChartMargins} layout="vertical">
-        {yColumnNames?.map((columnName, i) => {
-          const currentColor = colors[(i + 1) % colors.length].hex;
-          console.log({ columnName, currentColor, xColumnName });
-          return (
-            <Funnel
-              key={`${columnName}-${i}`}
-              dataKey={columnName}
-              data={table}
-              fill={currentColor}
-            >
-              <LabelList
-                position="right"
-                fill="#000"
-                stroke="none"
-                dataKey={xColumnName}
-              />
-            </Funnel>
-          );
-        })}
-        {yColumnNames && yColumnNames.length > 1 && (
-          <Legend content={renderPieLegend} />
-        )}
-      </ReFunnelChart>
-    </ResponsiveContainer>
+    <TransformContainer>
+      <ResponsiveContainer height={chartHeight} width="100%">
+        <ReFunnelChart margin={defaultChartMargins}>
+          {yColumnNames?.map((columnName, i) => {
+            const currentColor = colors[(i + 1) % colors.length].hex;
+            console.log({ columnName, currentColor, xColumnName });
+            return (
+              <Funnel
+                key={`${columnName}-${i}`}
+                dataKey={columnName}
+                data={table}
+                fill={currentColor}
+              >
+                <LabelList
+                  position="right"
+                  fill="#000"
+                  stroke="none"
+                  dataKey={xColumnName}
+                />
+              </Funnel>
+            );
+          })}
+          {yColumnNames && yColumnNames.length > 1 && (
+            <Legend content={renderPieLegend} />
+          )}
+        </ReFunnelChart>
+      </ResponsiveContainer>
+    </TransformContainer>
   );
 };
