@@ -1,6 +1,6 @@
 import clone from 'lodash.clonedeep';
-import get from 'lodash.get';
-import set from 'lodash.set';
+// eslint-disable-next-line no-restricted-imports
+import { get, set } from 'lodash';
 import type { PlotSpec } from './plotUtils.interface';
 
 const colorSchemePaths = [
