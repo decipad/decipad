@@ -29,7 +29,10 @@ export const createSubscriptionCentral = (
   subscribeToRemoteStatic: TSubscribeToRemoteStatic
 ): TSubscriptionCentral => {
   const subscriptionCount = new Map<string, number>();
-  const subjects = new Map<string, TCommonSubject<TCommonSubjectName>>();
+  const subjects = new Map<
+    string,
+    BehaviorSubject<TCommonSubject<TCommonSubjectName>>
+  >();
   const subscriptions = new Map<string, SubscriptionLike>();
 
   const getObservable = async <TSubjectName extends TCommonSubjectName>(
@@ -37,13 +40,22 @@ export const createSubscriptionCentral = (
     args: TCommonSubscriptionParams<TSubjectName>,
     fullSubjectKey: string,
     defaultValue: TCommonSubject<TSubjectName>
-  ): Promise<Subject<TCommonSubject<TSubjectName>>> => {
-    let subject: Subject<TCommonSubject<TSubjectName>> | undefined =
+  ): Promise<BehaviorSubject<TCommonSubject<TSubjectName>>> => {
+    let subject: BehaviorSubject<TCommonSubject<TSubjectName>> | undefined =
       subjects.get(fullSubjectKey) as
-        | Subject<TCommonSubject<TSubjectName>>
+        | BehaviorSubject<TCommonSubject<TSubjectName>>
         | undefined;
     if (!subject) {
+      // creating subject
       subject = new BehaviorSubject<TCommonSubject<TSubjectName>>(defaultValue);
+      subjects.set(
+        fullSubjectKey,
+        subject as unknown as BehaviorSubject<
+          TCommonSubject<TCommonSubjectName>
+        >
+      );
+
+      // creating subscription
       const subscription = await subscribeToRemote(
         subjectName,
         args,
@@ -65,6 +77,14 @@ export const createSubscriptionCentral = (
     ) as Subject<TCommonSubject<TPropName>> | undefined;
     if (!subject) {
       subject = new BehaviorSubject<TCommonSubject<TPropName>>(defaultValue);
+
+      // creating subject
+      subjects.set(
+        subjectName,
+        subject as unknown as BehaviorSubject<
+          TCommonSubject<TCommonSubjectName>
+        >
+      );
       const subscription = await subscribeToRemoteStatic(
         subjectName,
         (data) => {
@@ -84,7 +104,7 @@ export const createSubscriptionCentral = (
   };
 
   const maybeDestroyObservable = (fullSubjectKey: string) => {
-    const count = subscriptionCount.get(fullSubjectKey);
+    const count = subscriptionCount.get(fullSubjectKey) ?? 0;
     if (count === 0) {
       subscriptions.get(fullSubjectKey)?.unsubscribe();
       subscriptionCount.delete(fullSubjectKey);

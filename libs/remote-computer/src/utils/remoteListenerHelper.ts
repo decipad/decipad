@@ -24,12 +24,23 @@ export const remoteListenerHelper = <
       defaultValue,
       args,
       (data) => {
+        // console.log(
+        //   'remoteListenerHelper, notifying',
+        //   methodName,
+        //   'with data:',
+        //   data
+        // );
         subject.next(data as unknown as TSubject);
       },
       getArgsKey
     );
     const previousSubscribe = subject.subscribe;
     subject.subscribe = (...subscribeArgs) => {
+      // console.log(
+      //   'remoteListenerHelper, subscribing',
+      //   methodName,
+      //   subscribeArgs
+      // );
       const subscription = previousSubscribe.apply(
         subject,
         subscribeArgs as Parameters<typeof subject.subscribe>
@@ -38,6 +49,7 @@ export const remoteListenerHelper = <
       const previousUnsubscribe = subscription.unsubscribe;
       subscription.unsubscribe = async () => {
         previousUnsubscribe.call(subscription);
+        // console.log('remoteListenerHelper: unsubscribing', methodName);
         (await centralSubscription).unsubscribe();
       };
       return subscription;

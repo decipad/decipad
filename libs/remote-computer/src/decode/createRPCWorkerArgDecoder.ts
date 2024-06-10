@@ -5,6 +5,7 @@ import type {
   TRPCArgDecoders,
 } from '../types/rpc';
 import { decodeComputeDeltaRequest } from './decodeComputeDeltaRequest';
+import { decodeAST } from './decodeAST';
 
 const noChangeArgEncoder = <Args extends Array<unknown>>(
   _store: RemoteValueStore,
@@ -12,13 +13,13 @@ const noChangeArgEncoder = <Args extends Array<unknown>>(
 ): Args => args;
 
 export const argDecoders: TRPCArgDecoders = {
-  expressionResult: noChangeArgEncoder,
+  expressionResult: (_store, [exp]) => [decodeAST(exp)],
   getStatement: noChangeArgEncoder,
   getSymbolDefinedInBlock: noChangeArgEncoder,
   variableExists: noChangeArgEncoder,
   getNamesDefined: noChangeArgEncoder,
   getAvailableIdentifier: noChangeArgEncoder,
-  expressionType: noChangeArgEncoder,
+  expressionType: (_store, [exp]) => [decodeAST(exp)],
   pushComputeDelta: async (_store, [delta]) => [
     await decodeComputeDeltaRequest(delta),
   ],

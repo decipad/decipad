@@ -1,6 +1,9 @@
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
-import type { BlockResult } from '@decipad/computer-interfaces';
+import type {
+  BlockResult,
+  IdentifiedError,
+} from '@decipad/computer-interfaces';
 import { encodeType } from '@decipad/remote-computer-codec';
 import type { RemoteValueStore } from '@decipad/remote-computer-worker/client';
 import { createValueEncoder } from '@decipad/remote-computer-worker/worker';
@@ -25,6 +28,22 @@ export const encodeBlockResult = async (
         value: await encodeResult(result.result),
       },
     };
+  }
+  if (
+    result.type === 'identified-error' &&
+    result.errorKind === 'parse-error'
+  ) {
+    return {
+      ...result,
+      error: {
+        ...result.error,
+        token: result.error?.token
+          ? {
+              ...result.error.token,
+            }
+          : undefined,
+      },
+    } as IdentifiedError;
   }
   return result;
 };

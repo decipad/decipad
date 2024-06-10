@@ -9,6 +9,7 @@ import type {
 import type {
   AST,
   AutocompleteName,
+  Parser,
   SerializedType,
   Unit,
 } from '@decipad/language-interfaces';
@@ -21,8 +22,18 @@ export type SerializedIdentifiedResult = Omit<IdentifiedResult, 'result'> & {
   result: SerializedResult;
 };
 
+export type SerializedToken = Omit<moo.Token, 'toString'>;
+
+export type SerializedParserError = Omit<Parser.ParserError, 'token'> & {
+  token?: SerializedToken;
+};
+
+export type SerializedIdentifiedError = Omit<IdentifiedError, 'error'> & {
+  error?: SerializedParserError | undefined;
+};
+
 export type SerializedBlockResult =
-  | IdentifiedError
+  | SerializedIdentifiedError
   | SerializedIdentifiedResult;
 
 export type SerializedComputeDeltaRequest = Omit<
