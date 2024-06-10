@@ -99,7 +99,8 @@ export const FunnelChart = ({
   const renderLabelForFunnel = useCallback(
     (index: number) =>
       renderFunnelLabel({
-        barCategoryGap,
+        barCategoryGap:
+          orientation === 'horizontal' ? barCategoryGap : barCategoryGap / 2,
         nrBars: uniqueValueCount,
         localMax: localMaxForColumn[index],
         ...chartDimensions,
@@ -131,7 +132,9 @@ export const FunnelChart = ({
         data={table}
         margin={defaultChartMargins}
         layout={orientation}
-        barCategoryGap={barCategoryGap}
+        barCategoryGap={
+          orientation === 'horizontal' ? barCategoryGap : barCategoryGap / 2
+        }
       >
         {grid && renderGrid('combo-chart')}
         <Tooltip
@@ -139,8 +142,7 @@ export const FunnelChart = ({
           cursor={tooltipCursorStyle(isDarkTheme)}
         />
         {yColumnNames?.map((columnName, i) => {
-          const currentColor =
-            colors[(i + yColumnNames.length) % colors.length].hex;
+          const currentColor = colors[i % colors.length].hex;
 
           return (
             <>
@@ -150,6 +152,7 @@ export const FunnelChart = ({
                 legendType="circle"
                 type="stepBefore"
                 fill={currentColor}
+                stroke={currentColor}
                 opacity={0.2}
                 strokeWidth={0}
                 label={showDataLabel ? renderLabelForFunnel(i) : undefined}

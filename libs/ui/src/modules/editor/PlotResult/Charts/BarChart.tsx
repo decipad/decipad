@@ -146,7 +146,7 @@ export const BarChart = ({
         />
         {yColumnNames?.map((columnName, i) => {
           const isLastIteration = i === yColumnNames.length - 1;
-          const currentColor = colors[(i + 1) % colors.length].hex;
+          const currentColor = colors[i % colors.length].hex;
 
           return (
             <Bar
