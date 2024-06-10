@@ -1,4 +1,4 @@
-import { Computer } from '@decipad/computer-interfaces';
+import type { Computer } from '@decipad/computer-interfaces';
 import { useNotebookState } from '@decipad/notebook-state';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { getDefined } from '@decipad/utils';
