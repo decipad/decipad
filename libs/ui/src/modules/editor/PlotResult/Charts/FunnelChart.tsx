@@ -1,15 +1,26 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
-import styled from '@emotion/styled';
 import { colorSchemes } from 'libs/ui/src/primitives';
+import { useMemo, useState } from 'react';
 import {
-  Funnel,
-  LabelList,
-  Legend,
-  FunnelChart as ReFunnelChart,
+  Area,
+  Bar,
+  ComposedChart,
   ResponsiveContainer,
+  Tooltip,
 } from 'recharts';
-import { chartHeight, defaultChartMargins, renderPieLegend } from '../helpers';
-import { FunnelChartProps } from './types';
+import { horizontalAxis, verticalAxis } from '../Components/axis';
+import { renderGrid } from '../Components/grid';
+import {
+  calculateGrowth,
+  chartHeight,
+  defaultChartMargins,
+  renderFunnelLabel,
+  renderLineTooltipWithData,
+  renderShapeLabel,
+} from '../helpers';
+import { roundedEndsHorizontal, roundedEndsVertical } from './BarChart';
+import { tooltipCursorStyle } from './styles';
+import { ComboChartProps } from './types';
 
 export const FunnelChart = ({
   table,
@@ -17,51 +28,123 @@ export const FunnelChart = ({
   yColumnNames,
   colorScheme,
   orientation = 'horizontal',
+  grid = true,
+  startFromZero = true,
+  groupByX = true,
   showDataLabel = false,
-}: FunnelChartProps) => {
+}: ComboChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
+  const [chartDimensions, setChartDimensions] = useState({
+    width: 0,
+    height: 0,
+  });
+  const tableWithGrowth = useMemo(
+    () => calculateGrowth({ table, yColumnNames }),
+    [table, yColumnNames]
+  );
+
+  const renderTooltip = useMemo(
+    () =>
+      renderLineTooltipWithData({ xColumnName, yColumnNames, tableWithGrowth }),
+    [xColumnName, yColumnNames, tableWithGrowth]
+  );
+
+  const xyAxis = useMemo(
+    () => horizontalAxis({ startFromZero, xColumnName, groupByX }),
+    [groupByX, startFromZero, xColumnName]
+  );
+
+  const yxAxis = useMemo(
+    () => verticalAxis({ startFromZero, xColumnName, groupByX }),
+    [groupByX, startFromZero, xColumnName]
+  );
+
+  const maxAbsoluteValue = useMemo(() => {
+    return yColumnNames.reduce((maxAcc, columnName) => {
+      const columnMax = table.reduce(
+        (max, item) => Math.max(max, Math.abs(item[columnName])),
+        -Infinity
+      );
+      return Math.max(maxAcc, columnMax);
+    }, -Infinity);
+  }, [table, yColumnNames]);
+
+  const renderBarLabel = useMemo(
+    () =>
+      renderShapeLabel({
+        orientation,
+        barVariant: 'grouped',
+        referenceValue: maxAbsoluteValue,
+      }),
+    [maxAbsoluteValue, orientation]
+  );
+
+  const renderLabelForLine = useMemo(
+    () => renderFunnelLabel(chartDimensions),
+    [chartDimensions]
+  );
 
   const scheme = colorSchemes[colorScheme];
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
 
-  const TransformContainer = styled.div`
-    transform: ${orientation === 'horizontal' ? 'rotate(90deg)' : 'none'};
-    transform-origin: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  `;
-
+  const radiusFor = (): [number, number, number, number] =>
+    orientation === 'horizontal' ? roundedEndsHorizontal : roundedEndsVertical;
   return (
-    <TransformContainer>
-      <ResponsiveContainer height={chartHeight} width="100%">
-        <ReFunnelChart margin={defaultChartMargins}>
-          {yColumnNames?.map((columnName, i) => {
-            const currentColor = colors[(i + 1) % colors.length].hex;
-            console.log({ columnName, currentColor, xColumnName });
-            return (
-              <Funnel
-                key={`${columnName}-${i}`}
+    <ResponsiveContainer
+      width={'100%'}
+      height={chartHeight}
+      onResize={(width, height) => {
+        if (width && height) {
+          setChartDimensions({
+            width,
+            height,
+          });
+        }
+      }}
+    >
+      <ComposedChart
+        data={table}
+        margin={defaultChartMargins}
+        layout={orientation}
+        barCategoryGap={40}
+      >
+        {grid && renderGrid('combo-chart')}
+        <Tooltip
+          content={renderTooltip}
+          cursor={tooltipCursorStyle(isDarkTheme)}
+        />
+        {yColumnNames?.map((columnName, i) => {
+          const currentColor =
+            colors[(i + yColumnNames.length) % colors.length].hex;
+
+          return (
+            <>
+              <Area
+                key={`area-${columnName}-${i}`}
                 dataKey={columnName}
-                data={table}
+                legendType="circle"
+                type="stepBefore"
                 fill={currentColor}
-              >
-                <LabelList
-                  position="right"
-                  fill="#000"
-                  stroke="none"
-                  dataKey={xColumnName}
-                />
-              </Funnel>
-            );
-          })}
-          {yColumnNames && yColumnNames.length > 1 && (
-            <Legend content={renderPieLegend} />
-          )}
-        </ReFunnelChart>
-      </ResponsiveContainer>
-    </TransformContainer>
+                opacity={0.2}
+                strokeWidth={0}
+                label={showDataLabel ? renderLabelForLine : undefined}
+              />
+              <Bar
+                key={`bar-${columnName}-${i}`}
+                dataKey={columnName}
+                legendType="circle"
+                fill={currentColor}
+                radius={radiusFor()}
+                label={showDataLabel ? renderBarLabel : undefined}
+              />
+            </>
+          );
+        })}
+
+        {orientation === 'horizontal' ? xyAxis : yxAxis}
+      </ComposedChart>
+    </ResponsiveContainer>
   );
 };

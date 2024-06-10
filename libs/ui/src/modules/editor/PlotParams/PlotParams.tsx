@@ -140,6 +140,7 @@ export const PlotParams = ({
       case 'area':
       case 'point':
       case 'line':
+      case 'funnel':
         const { initialX, initialY } = getInitialAxes(
           columnNameOptions,
           columnTypeOptions

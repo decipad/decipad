@@ -266,6 +266,108 @@ export const renderScatterLabel = ({
   };
 };
 
+export const renderFunnelLabel = ({ width, height }: LabelProps) => {
+  return (props: LabelProps): ReactElement<SVGElement> => {
+    const { x, y, value, index } = props;
+
+    console.log('Props received:', props);
+
+    if (
+      !value ||
+      x === undefined ||
+      y === undefined ||
+      index === undefined ||
+      typeof x !== 'number' ||
+      typeof y !== 'number'
+    ) {
+      console.log('Invalid props:', { value, x, y, index });
+      return <></>;
+    }
+
+    const prettyValue =
+      typeof value === 'number' ? formatNumbersForCharts(value) : value;
+    const fontSize = 12;
+    const padding = 5;
+    const borderRadius = 6;
+    const shouldShow = index % 2 === 0;
+
+    console.log('Should show label:', shouldShow);
+
+    if (!shouldShow) {
+      return <></>;
+    }
+
+    const textWidth = calculateTextWidth({ text: prettyValue, fontSize });
+
+    const rectWidth = textWidth + padding * 2;
+    const rectHeight = fontSize + padding;
+
+    let adjustedX = x;
+    let adjustedY = y;
+
+    if (x - rectWidth < 0 || y - rectHeight < 0) {
+      console.log('Label too close to axis:', { x, y, rectWidth, rectHeight });
+      return <></>; // don't render close to axis
+    }
+
+    if (
+      width &&
+      height &&
+      typeof width === 'number' &&
+      typeof height === 'number'
+    ) {
+      if (x + rectWidth / 2 > width) {
+        adjustedX = width - padding - rectWidth / 2;
+        console.log('Adjusted X position:', adjustedX);
+      }
+
+      if (y + rectHeight / 2 + padding / 2 > height) {
+        adjustedY = height - rectHeight / 2 - padding;
+        console.log('Adjusted Y position:', adjustedY);
+      }
+    }
+
+    const rectX1 = adjustedX - rectWidth / 2;
+    const rectY1 = -5 + adjustedY - rectHeight / 2 - padding / 2;
+
+    console.log('Rectangle coordinates and dimensions:', {
+      rectX1,
+      rectY1,
+      rectWidth,
+      rectHeight,
+    });
+
+    const svgRect = (
+      <g>
+        <rect
+          x={rectX1}
+          y={rectY1}
+          width={rectWidth}
+          height={rectHeight}
+          fill={plotBorder}
+          fillOpacity={0.5}
+          rx={borderRadius}
+          ry={borderRadius}
+        />
+        <text
+          x={adjustedX}
+          y={adjustedY}
+          dy={-4}
+          fill={plotTextColor}
+          fontSize={fontSize}
+          textAnchor="middle"
+        >
+          {prettyValue}
+        </text>
+      </g>
+    );
+
+    console.log('SVG Rect created:', svgRect);
+
+    return svgRect;
+  };
+};
+
 export const renderLineLabel = ({ width, height }: LabelProps) => {
   return (props: LabelProps): ReactElement<SVGElement> => {
     const { x, y, value, index } = props;
