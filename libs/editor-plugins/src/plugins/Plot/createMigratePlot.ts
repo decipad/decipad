@@ -6,11 +6,11 @@ import {
   OldPlotElement,
   PlotElement,
 } from '@decipad/editor-types';
-import { createNormalizerPluginFactory } from '../../pluginFactories';
 import { assertElementType } from '@decipad/editor-utils';
 import { dequal } from '@decipad/utils';
 import { setNodes } from '@udecode/plate-common';
 import { merge, omit } from 'lodash';
+import { createNormalizerPluginFactory } from '../../pluginFactories';
 
 function maybeColorScheme(
   colorScheme: string | undefined
@@ -29,7 +29,7 @@ function oldMarkTypeToNew(
     case 'circle':
     case 'square':
     case 'tick':
-      throw new Error('What should we return here?');
+      return 'point';
     case 'bar':
     case 'arc':
     case 'line':
@@ -41,19 +41,23 @@ function oldMarkTypeToNew(
 
 export function migrateOldSpecToNew(old: OldPlotElement): BasePlotProps {
   const newSpec: BasePlotProps = {
-    // TODO: what should these be?
     sourceVarName: old.sourceVarName,
 
     markType: oldMarkTypeToNew(old.markType),
     colorScheme: maybeColorScheme(old.colorScheme),
-    yColumnNames: old.yColumnName ? [old.yColumnName] : [],
+    yColumnNames:
+      old.yColumnName && old.y2ColumnName
+        ? [old.yColumnName, old.y2ColumnName]
+        : old.yColumnName
+        ? [old.yColumnName]
+        : [],
 
     labelColumnName: undefined,
     sizeColumnName: undefined,
 
     orientation: 'horizontal',
-    grid: false,
-    startFromZero: false,
+    grid: true,
+    startFromZero: true,
     groupByX: false,
     showDataLabel: false,
 

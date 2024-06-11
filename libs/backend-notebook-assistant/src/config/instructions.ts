@@ -93,7 +93,8 @@ NEVER remove a table.`,
   plots: `Plots, Graphs or Charts:
 An element of type \`plot\` can be used to print a chart or graphic.
 Always fill the \`xColumnName\` and the \`yColumnNames\` attributes with column names.,
-The chart type can be changed by changing the \`markType\` attribute to "bar", "circle", "line", or "area".
+The chart type can be changed by changing the \`markType\` attribute to "bar", "arc", "line", "funnel", "point", "radar", "combo", or "area".
+"arc" is for pie charts, "point" is for scatter charts.
 NEVER remove a table when adding or changing a chart.`,
 };
 

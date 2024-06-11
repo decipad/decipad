@@ -42,7 +42,7 @@ it('migrates old plot to new spec', () => {
         ],
         "colorColumnName": "Column1",
         "colorScheme": "multicolor_yellow",
-        "grid": false,
+        "grid": true,
         "groupByX": false,
         "id": "ES7z17-Msh_R0aJZmZmFP",
         "labelColumnName": undefined,
@@ -52,7 +52,7 @@ it('migrates old plot to new spec', () => {
         "showDataLabel": false,
         "sizeColumnName": "",
         "sourceVarName": "exprRef_JUmkupotEfOVRJ3mrWagC",
-        "startFromZero": false,
+        "startFromZero": true,
         "thetaColumnName": "",
         "title": "Table 9 Bar Simple",
         "type": "plot",
@@ -62,6 +62,7 @@ it('migrates old plot to new spec', () => {
         "yColumnName": "Column2",
         "yColumnNames": Array [
           "Column2",
+          "Column3BigLabelSizeTestingColumn3BigLabelSizeTesting",
         ],
       },
     ]
