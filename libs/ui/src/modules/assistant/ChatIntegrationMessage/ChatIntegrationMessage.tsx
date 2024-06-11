@@ -5,7 +5,8 @@ import { css } from '@emotion/react';
 import { EElementOrText } from '@udecode/plate-common';
 import copyToClipboard from 'copy-to-clipboard';
 import { nanoid } from 'nanoid';
-import { useWorker } from '@decipad/editor-hooks';
+import { Computer } from '@decipad/computer-interfaces';
+import { useComputer, useWorker } from '@decipad/editor-hooks';
 import { ELEMENT_INTEGRATION, MyValue } from '@decipad/editor-types';
 import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { AssistantMessage, ExecutionContext } from '@decipad/react-contexts';
@@ -163,8 +164,8 @@ const loadingContentStyles = css(p14Regular, {
   color: cssVar('textSubdued'),
 });
 
-const jsonToResult = (json: string) => {
-  return importFromUnknownJson(JSON.parse(json), {
+const jsonToResult = (computer: Computer, json: string) => {
+  return importFromUnknownJson(computer, JSON.parse(json), {
     columnTypeCoercions: columnTypeCoercionsToRec({}),
   });
 };
@@ -301,17 +302,19 @@ const Integration = ({
     undefined
   );
 
+  const computer = useComputer();
+
   useEffect(() => {
     async function getResult() {
       if (resultJSON.status !== 'success') {
         return;
       }
 
-      setDeciResult(await jsonToResult(resultJSON.result));
+      setDeciResult(await jsonToResult(computer, resultJSON.result));
     }
 
     getResult();
-  }, [resultJSON]);
+  }, [computer, resultJSON]);
 
   return (
     <div>

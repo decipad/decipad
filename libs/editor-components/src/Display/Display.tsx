@@ -1,6 +1,10 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { DraggableBlock, useUnnamedResults } from '@decipad/editor-components';
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
+import {
+  useNodePath,
+  usePathMutatorCallback,
+  useComputer,
+} from '@decipad/editor-hooks';
 import type {
   PlateComponent,
   UserIconKey,
@@ -9,10 +13,8 @@ import type {
 import { ELEMENT_DISPLAY, useMyEditorRef } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import {
-  useComputer,
   useEditorStylesContext,
   useIsEditorReadOnly,
-  useResult,
 } from '@decipad/react-contexts';
 import type { SelectItems, AvailableSwatchColor } from '@decipad/ui';
 import { DisplayWidget, VariableEditor } from '@decipad/ui';
@@ -71,8 +73,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     'Display'
   );
 
-  const res = useResult(element.blockId);
   const computer = useComputer();
+  const res = computer.getBlockIdResult$.use(element.blockId);
 
   // Results from computer are NOT calculated until the menu is actually open.
   // Saving a lot of CPU when the editor is re-rendering when the user is busy

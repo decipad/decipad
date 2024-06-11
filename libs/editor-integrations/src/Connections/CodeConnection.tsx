@@ -29,7 +29,7 @@ import type { RemoteData } from 'libs/editor-components/src/AIPanel/hooks';
 import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
 import { useDeciVariables } from '../hooks';
 import type { ConnectionProps } from './types';
-import { useWorker } from '@decipad/editor-hooks';
+import { useComputer, useWorker } from '@decipad/editor-hooks';
 
 const fieldsetStyles = css({
   display: 'grid',
@@ -216,6 +216,8 @@ export const CodeConnection: FC<ConnectionProps> = ({
 
   const deciVariables = useDeciVariables();
 
+  const computer = useComputer();
+
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
       const logsFromWorker = msg.logs.map((logLine: string) => ({
@@ -253,7 +255,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
           jsonMsg = tableFlip(jsonMsg);
         }
 
-        importFromUnknownJson(jsonMsg, {
+        importFromUnknownJson(computer, jsonMsg, {
           columnTypeCoercions: columnTypeCoercionsToRec(typeMapping),
         }).then((res) => {
           setResultPreview(res);
@@ -269,7 +271,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
         });
       }
     },
-    [onExecute, setRawResult, setResultPreview, typeMapping]
+    [computer, onExecute, setRawResult, setResultPreview, typeMapping]
   );
 
   const errorStream = useCallback(

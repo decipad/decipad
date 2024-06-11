@@ -1,5 +1,9 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { useFilteredTabs, useNodePath } from '@decipad/editor-hooks';
+import {
+  useComputer,
+  useFilteredTabs,
+  useNodePath,
+} from '@decipad/editor-hooks';
 import type {
   MyEditor,
   MyElement,
@@ -22,10 +26,9 @@ import {
 import {
   dndPreviewActions,
   useAnnotations,
-  useComputer,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import type { RemoteComputer } from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
 import { parseSimpleValue } from '@decipad/remote-computer';
 import {
   EditorBlock,
@@ -407,7 +410,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
 const insertSameNodeType = async (
   prevNode: MyElement | undefined,
-  computer: RemoteComputer
+  computer: Computer
 ): Promise<MyElementOrText> => {
   const id = nanoid();
   const { input, formula } = PLACEHOLDERS;

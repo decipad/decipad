@@ -6,7 +6,7 @@ import {
 } from '@decipad/editor-hooks';
 import type {
   MyEditor,
-  MyElement,
+  AnyElement,
   ParagraphElement,
   PlateComponent,
 } from '@decipad/editor-types';
@@ -29,7 +29,7 @@ import { ParagraphAIPanel } from '../AIPanel';
 import { DraggableBlock } from '../block-management';
 import { useTurnIntoProps } from '../utils';
 
-const isSelected = (editor: MyEditor, element: MyElement) => {
+const isSelected = (editor: MyEditor, element: AnyElement) => {
   if (!editor.selection) {
     return false;
   }

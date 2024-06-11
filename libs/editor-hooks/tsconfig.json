@@ -24,6 +24,15 @@
     },
     {
       "path": "../routing"
+    },
+    {
+      "path": "../computer-interfaces"
+    },
+    {
+      "path": "../language-interfaces"
+    },
+    {
+      "path": "../notebook-state"
     }
   ]
 }
