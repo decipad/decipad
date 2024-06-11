@@ -3,7 +3,6 @@ import type { ListenerMethodName } from './listeners';
 import type { ParametrizedSubjectMethodName } from './parametrizedSubjects';
 import type { PlainSubjectPropName } from './plainSubjects';
 import type {
-  TCommonNotificationListener,
   TCommonSubject,
   TCommonSubjectName,
   TCommonSubscriptionParams,
@@ -13,15 +12,13 @@ export interface TSubscriptionCentral {
   subscribe<
     TMethodName extends ListenerMethodName,
     TArgs extends TCommonSubscriptionParams<TMethodName> = TCommonSubscriptionParams<TMethodName>,
-    TSubj extends TCommonSubject<TMethodName> = TCommonSubject<TMethodName>,
-    TListener extends TCommonNotificationListener<TMethodName> = TCommonNotificationListener<TMethodName>
+    TSubj extends TCommonSubject<TMethodName> = TCommonSubject<TMethodName>
   >(
     subjectName: TMethodName,
     defaultValue: TSubj,
     args: TArgs,
-    listener: TListener,
     getArgsKey: (_args: TArgs) => string
-  ): Promise<SubscriptionLike>;
+  ): BehaviorSubject<TSubj>;
 
   subscribeParametrizedSubject<
     TMethodName extends ParametrizedSubjectMethodName,
@@ -36,13 +33,11 @@ export interface TSubscriptionCentral {
 
   subscribePlainSubject<
     TPropName extends PlainSubjectPropName,
-    TSubj extends TCommonSubject<TPropName> = TCommonSubject<TPropName>,
-    TListener extends TCommonNotificationListener<TPropName> = TCommonNotificationListener<TPropName>
+    TSubj extends TCommonSubject<TPropName> = TCommonSubject<TPropName>
   >(
     subjectName: TPropName,
-    defaultValue: TSubj,
-    listener: TListener
-  ): Promise<SubscriptionLike>;
+    defaultValue: TSubj
+  ): BehaviorSubject<TSubj>;
 }
 
 export type TNotification<TMethodName extends TCommonSubjectName> = {

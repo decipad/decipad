@@ -34,7 +34,6 @@ describe('SubscriptionCentral', () => {
       'results$',
       { blockResults: {}, indexLabels: new Map() },
       [],
-      () => {},
       () => ''
     );
 
@@ -44,7 +43,6 @@ describe('SubscriptionCentral', () => {
       'results$',
       { blockResults: {}, indexLabels: new Map() },
       [],
-      () => {},
       () => ''
     );
 

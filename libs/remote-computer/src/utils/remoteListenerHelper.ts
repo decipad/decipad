@@ -1,4 +1,4 @@
-import { BehaviorSubject } from 'rxjs';
+import type { BehaviorSubject } from 'rxjs';
 import { listenerHelper, type ListenerHelper } from '@decipad/listener-helper';
 import type { ListenerMethodName } from '../types/listeners';
 import type { TSubscriptionCentral } from '../types/SubscriptionCentral';
@@ -17,41 +17,8 @@ export const remoteListenerHelper = <
   defaultValue: TSubject,
   getArgsKey: (_args: TArgs) => string
 ): ListenerHelper<TArgs, TSubject> => {
-  const getSubject = (...args: TArgs): BehaviorSubject<TSubject> => {
-    const subject = new BehaviorSubject<TSubject>(defaultValue);
-    const centralSubscription = subscriptionCentral.subscribe(
-      methodName,
-      defaultValue,
-      args,
-      (data) => {
-        console.log('data received', { methodName, args, data });
-        return subject.next(data as TSubject);
-      },
-      getArgsKey
-    );
-    const previousSubscribe = subject.subscribe;
-    subject.subscribe = (...subscribeArgs) => {
-      console.log('remoteListenerHelper, subscribing', methodName, args);
-      const subscription = previousSubscribe.apply(
-        subject,
-        subscribeArgs as Parameters<typeof subject.subscribe>
-      );
-
-      const previousUnsubscribe = subscription.unsubscribe;
-      subscription.unsubscribe = async () => {
-        previousUnsubscribe.call(subscription);
-        console.log('remoteListenerHelper: unsubscribing', methodName);
-        (await centralSubscription).unsubscribe();
-      };
-      return subscription;
-    };
-
-    subject.subscribe((v) => {
-      console.log('SPY remoteListenerHelper: subject value', methodName, v);
-    });
-
-    return subject;
-  };
+  const getSubject = (...args: TArgs): BehaviorSubject<TSubject> =>
+    subscriptionCentral.subscribe(methodName, defaultValue, args, getArgsKey);
 
   return listenerHelper<TSubject, TArgs, TSubject>(getSubject);
 };
