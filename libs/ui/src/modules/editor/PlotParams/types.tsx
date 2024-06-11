@@ -9,7 +9,6 @@ import {
 import {
   AreaChart,
   BarChart,
-  CohortChart,
   FunnelChart,
   LineChart,
   PieChart,
@@ -33,7 +32,6 @@ export const markTypeIcons: Record<MarkType, ReactNode> = {
   combo: <ComboChart />,
   funnel: <FunnelChart />,
   radar: <RadarChart />,
-  cohort: <CohortChart />,
 };
 
 export const markTypeIsDisabled: Record<MarkType, boolean> = {
@@ -44,7 +42,6 @@ export const markTypeIsDisabled: Record<MarkType, boolean> = {
   arc: false,
   combo: false,
   radar: false,
-  cohort: true,
   funnel: false,
 };
 
@@ -56,7 +53,6 @@ export const markTypeNames: Record<MarkType, string> = {
   arc: 'Pie',
   combo: 'Combo',
   radar: 'Radar',
-  cohort: 'Cohort',
   funnel: 'Funnel',
 };
 
