@@ -30,6 +30,18 @@ import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
 
+// eslint-disable-next-line import/no-relative-packages
+import * as wasm from '../../wasm/compute_backend.js';
+
+function testingWasm() {
+  const compute = new wasm.ComputeBackend();
+
+  const numbers = new Float64Array([1, 2, 3]);
+  compute.insert(numbers);
+
+  console.log(compute.get_slice(0, 2));
+}
+
 /**
  * Entire Application Wrapper.
  *
@@ -109,6 +121,18 @@ export const Notebook: FC = () => {
     <EditorChangeContextProvider changeSubject={changeSubject}>
       <ControllerProvider.Provider value={docsync}>
         <ClientEventsContext.Provider value={editorClientEvents}>
+          <button
+            css={{
+              position: 'fixed',
+              top: 200,
+              left: 200,
+              zIndex: 9999,
+              backgroundColor: 'red',
+            }}
+            onClick={testingWasm}
+          >
+            Click me to test WASM
+          </button>
           <AnnotationsProvider
             value={{
               annotations,
