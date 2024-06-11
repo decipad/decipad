@@ -3,6 +3,7 @@
 /* eslint-disable jest/expect-expect */
 import { it, expect, vi, beforeAll, afterAll } from 'vitest';
 import type { Pad } from '@decipad/backendtypes';
+// eslint-disable-next-line import/no-extraneous-dependencies
 import fetchMocker from 'vitest-fetch-mock';
 import waitForExpect from 'wait-for-expect';
 import type { DocSyncEditor } from '.';
