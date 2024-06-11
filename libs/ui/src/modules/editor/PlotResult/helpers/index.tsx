@@ -278,7 +278,7 @@ export const renderFunnelLabel = ({
   nrBars: number;
   localMax: number;
 }) => {
-  const posFor = ({ w, nr, i }: { [key: string]: number }) => (w / nr) * i;
+  const posFor = ({ d, nr, i }: { [key: string]: number }) => (d / nr) * i;
 
   return (props: LabelProps): ReactElement<SVGElement> => {
     const { x, y, value, index } = props;
@@ -310,8 +310,10 @@ export const renderFunnelLabel = ({
       return <></>;
     }
 
-    const xPos = posFor({ w: width, nr: nrBars, i: index });
-    console.log('Calculated xPos:', xPos);
+    const funnelXPositionForIndex = posFor({ d: width, nr: nrBars, i: index });
+    const funnelYPositionForIndex = posFor({ d: height, nr: nrBars, i: index });
+    console.log('Calculated funnelXPositionForIndex:', funnelXPositionForIndex);
+    console.log('Calculated funnelYPositionForIndex:', funnelYPositionForIndex);
 
     const prettyValue =
       typeof value === 'number' ? toPercent(value / localMax) : value;
@@ -329,22 +331,35 @@ export const renderFunnelLabel = ({
     const rectHeight = fontSize + padding;
 
     const isVertical = orientation === 'vertical';
+    const isHorizontal = !isVertical;
     let adjustedX = x;
+    let adjustedY = y;
 
-    if (Math.abs(adjustedX - xPos) < barCategoryGap) {
-      console.log('Exiting due to adjustedX being too close to xPos.');
+    if (
+      isHorizontal &&
+      Math.abs(adjustedX - funnelXPositionForIndex) < barCategoryGap
+    ) {
+      console.log(
+        'Exiting due to adjustedX being too close to funnelXPositionForIndex.'
+      );
       return <></>;
     }
 
-    adjustedX = xPos;
+    adjustedX = funnelXPositionForIndex;
+    console.log('Adjusted X position:', adjustedX);
+    adjustedY = funnelYPositionForIndex;
     console.log('Adjusted X position:', adjustedX);
 
-    const fitInside = rectWidth + padding + axisSize < height - y;
-    console.log('Fit inside condition:', fitInside);
+    const fitInsideX = rectWidth + padding + axisSize < height - y;
+    const fitInsideY = rectHeight + padding + axisSize < width - x;
+    console.log('Fit inside x condition:', fitInsideX);
+    console.log('Fit inside y condition:', fitInsideY);
 
-    const middleY = y + rectHeight / 2 + padding;
-    const adjustedY = fitInside ? middleY : y - rectHeight / 2 - padding / 2;
-    console.log('Adjusted Y position:', adjustedY);
+    if (isHorizontal) {
+      const middleY = y + rectHeight / 2 + padding;
+      adjustedY = fitInsideX ? middleY : y - rectHeight / 2 - padding / 2;
+      console.log('Adjusted Y position:', adjustedY);
+    }
 
     const rectX1 = adjustedX - rectWidth / 2;
     const rectY1 = adjustedY - rectHeight / 2;
@@ -357,6 +372,22 @@ export const renderFunnelLabel = ({
 
     const svgRect = (
       <g>
+        <circle cx={x} cy={y} r={50} fill={'red'} fillOpacity={1} />
+        <circle cx={x} cy={y} r={2} fill={'yellow'} fillOpacity={1} />
+        <circle
+          cx={funnelXPositionForIndex}
+          cy={funnelYPositionForIndex}
+          r={20}
+          fill={'blue'}
+          fillOpacity={1}
+        />
+        <circle
+          cx={adjustedX}
+          cy={adjustedY}
+          r={20}
+          fill={'green'}
+          fillOpacity={1}
+        />
         <rect
           x={rectX1}
           y={rectY1}

@@ -642,6 +642,19 @@ export const PlotParams = ({
               markType === 'funnel' ||
               markType === 'area' ||
               markType === 'combo') && (
+              <ToggleMenuItem
+                menuKey="flip-chart"
+                icon={<Settings />}
+                label="Vertical"
+                active={orientation === 'vertical'}
+                onChange={onToggleOrientation}
+              />
+            )}
+            {(markType === 'line' ||
+              markType === 'bar' ||
+              markType === 'point' ||
+              markType === 'area' ||
+              markType === 'combo') && (
               <>
                 <ToggleMenuItem
                   menuKey="grid-option"
@@ -651,26 +664,13 @@ export const PlotParams = ({
                   onChange={onToggleGrid}
                 />
                 <ToggleMenuItem
-                  menuKey="flip-chart"
-                  icon={<Settings />}
-                  label="Vertical"
-                  active={orientation === 'vertical'}
-                  onChange={onToggleOrientation}
+                  menuKey="start-from-zero"
+                  icon={<ZeroChart />}
+                  label="Start from zero"
+                  active={startFromZero}
+                  onChange={onToggleStartFromZero}
                 />
               </>
-            )}
-            {(markType === 'line' ||
-              markType === 'bar' ||
-              markType === 'point' ||
-              markType === 'area' ||
-              markType === 'combo') && (
-              <ToggleMenuItem
-                menuKey="start-from-zero"
-                icon={<ZeroChart />}
-                label="Start from zero"
-                active={startFromZero}
-                onChange={onToggleStartFromZero}
-              />
             )}
           </>
         )}

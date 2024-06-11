@@ -9,7 +9,6 @@ import {
   Tooltip,
 } from 'recharts';
 import { horizontalAxis, verticalAxis } from '../Components/axis';
-import { renderGrid } from '../Components/grid';
 import {
   calculateGrowth,
   chartHeight,
@@ -30,7 +29,6 @@ export const FunnelChart = ({
   yColumnNames,
   colorScheme,
   orientation = 'horizontal',
-  grid = true,
   showDataLabel = false,
 }: FunnelChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
@@ -80,7 +78,7 @@ export const FunnelChart = ({
     });
   }, [table, yColumnNames]);
 
-  const uniqueValueCount = useMemo(() => {
+  const nrBars = useMemo(() => {
     if (!xColumnName) return 0;
     const uniqueValues = new Set(table.map((item) => item[xColumnName]));
     return uniqueValues.size;
@@ -96,17 +94,22 @@ export const FunnelChart = ({
     [maxAbsoluteValue, orientation]
   );
 
+  const barGap = useMemo(() => {
+    return orientation === 'horizontal'
+      ? chartDimensions.width / (nrBars * 4 - 1)
+      : chartDimensions.height / (nrBars * 4 - 1);
+  }, [chartDimensions, nrBars, orientation]);
+
   const renderLabelForFunnel = useCallback(
     (index: number) =>
       renderFunnelLabel({
         orientation,
-        barCategoryGap:
-          orientation === 'horizontal' ? barCategoryGap : barCategoryGap / 2,
-        nrBars: uniqueValueCount,
+        barCategoryGap: barGap,
+        nrBars,
         localMax: localMaxForColumn[index],
         ...chartDimensions,
       }),
-    [chartDimensions, localMaxForColumn, orientation, uniqueValueCount]
+    [orientation, barGap, nrBars, localMaxForColumn, chartDimensions]
   );
 
   const scheme = colorSchemes[colorScheme];
@@ -131,13 +134,15 @@ export const FunnelChart = ({
     >
       <ComposedChart
         data={table}
-        margin={defaultChartMargins}
+        margin={{
+          ...defaultChartMargins,
+          ...(orientation === 'horizontal'
+            ? { left: -barGap, right: -barGap }
+            : { top: -barGap, bottom: -barGap }),
+        }}
         layout={orientation}
-        barCategoryGap={
-          orientation === 'horizontal' ? barCategoryGap : barCategoryGap / 2
-        }
+        barCategoryGap={barGap}
       >
-        {grid && renderGrid('combo-chart')}
         <Tooltip
           content={renderTooltip}
           cursor={tooltipCursorStyle(isDarkTheme)}
@@ -151,7 +156,7 @@ export const FunnelChart = ({
                 key={`area-${columnName}-${i}`}
                 dataKey={columnName}
                 legendType="circle"
-                type="stepBefore"
+                type={orientation === 'horizontal' ? 'stepBefore' : 'stepAfter'}
                 fill={currentColor}
                 stroke={currentColor}
                 opacity={0.2}
