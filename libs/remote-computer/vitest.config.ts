@@ -7,7 +7,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       root: __dirname,
-      include: ['src/remoteComputerClient.spec.ts'],
+      include: ['src/**/*.spec.ts'],
       setupFiles: ['@vitest/web-worker'],
     },
   })

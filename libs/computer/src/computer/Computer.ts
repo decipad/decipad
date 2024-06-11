@@ -280,9 +280,6 @@ export class Computer implements ComputerInterface {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       _blockId?: string | null
     ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined => {
-      if (_blockId == null) {
-        console.log('BLOCK ID IS NULL');
-      }
       return result;
     }
   );
@@ -481,7 +478,6 @@ export class Computer implements ComputerInterface {
       results,
       result: Result.Result<'materialized-column'> | Result.Result<'column'>
     ): Promise<DimensionExplanation[] | undefined> => {
-      console.log('COMPUTER: explainDimensions$', result);
       // We now have a column or matrix
 
       const getDeepLengths = async (
@@ -812,13 +808,11 @@ export class Computer implements ComputerInterface {
   private ingestComputeRequest(
     delta: ComputeDeltaRequest
   ): IngestComputeRequestResponse {
-    console.log('ingestComputeRequest', delta);
     const { program, externalData } = updateProgram(
       this.latestProgram,
       this.latestExternalData,
       delta
     );
-    console.log('ingestComputeRequest, externalData =', externalData);
     const {
       program: newProgram,
       varNameToBlockMap,
@@ -865,7 +859,6 @@ export class Computer implements ComputerInterface {
   public async computeDeltaRequest(
     req: ComputeDeltaRequest
   ): Promise<NotebookResults | null> {
-    console.log('computeDeltaRequest', req);
     return this.enqueueComputation(async () => {
       this.computationRealm.epoch += 1n;
       /* istanbul ignore catch */

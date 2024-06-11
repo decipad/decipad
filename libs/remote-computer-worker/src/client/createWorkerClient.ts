@@ -123,16 +123,6 @@ export const createWorkerClient = <
     return queue.push(async () => {
       const subscriber = subscribers.get(subscriptionId);
       if (subscriber) {
-        // console.log('Worker client: got notification', {
-        //   subscriptionId,
-        //   error,
-        //   ...restParams,
-        // });
-        // console.log(
-        //   'Worker client: have subscriber',
-        //   subscriptionId,
-        //   subscriber.subscriptionParams
-        // );
         subscriber.listener(
           (error != null && new Error(error)) || undefined,
           subscriber.subscriptionParams,

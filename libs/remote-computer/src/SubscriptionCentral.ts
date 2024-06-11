@@ -16,8 +16,13 @@ import type {
 const methodArgsKey = (methodName: string, argsKey: string) =>
   `${methodName}:${argsKey}`;
 
+export interface TSubscribeToRemoteOptions {
+  waitForReleaseMs?: number;
+}
+
 export const createSubscriptionCentral = (
-  subscribeToRemote: TSubscribeToRemote
+  subscribeToRemote: TSubscribeToRemote,
+  { waitForReleaseMs = 10_000 }: TSubscribeToRemoteOptions = {}
 ): TSubscriptionCentral => {
   const subscriptionCount = new Map<string, number>();
   const subjects = new Map<
@@ -34,19 +39,32 @@ export const createSubscriptionCentral = (
     );
   };
 
+  const destroyObservable = (fullSubjectKey: string) => {
+    subscriptions.get(fullSubjectKey)?.unsubscribe();
+    subscriptionCount.delete(fullSubjectKey);
+    subscriptions.delete(fullSubjectKey);
+    subjects.delete(fullSubjectKey);
+  };
+
   const maybeDestroyObservableInTheNearFuture = (fullSubjectKey: string) => {
-    setTimeout(() => {
-      const count = subscriptionCount.get(fullSubjectKey) ?? 0;
-      if (count === 0) {
-        if (subscribing.get(fullSubjectKey)) {
-          return maybeDestroyObservableInTheNearFuture(fullSubjectKey);
+    if (
+      waitForReleaseMs === 0 &&
+      (subscriptionCount.get(fullSubjectKey) ?? 0) === 0 &&
+      !subscribing.get(fullSubjectKey)
+    ) {
+      // immediate release
+      destroyObservable(fullSubjectKey);
+    } else {
+      setTimeout(() => {
+        const count = subscriptionCount.get(fullSubjectKey) ?? 0;
+        if (count === 0) {
+          if (subscribing.get(fullSubjectKey)) {
+            return maybeDestroyObservableInTheNearFuture(fullSubjectKey);
+          }
+          destroyObservable(fullSubjectKey);
         }
-        subscriptions.get(fullSubjectKey)?.unsubscribe();
-        subscriptionCount.delete(fullSubjectKey);
-        subscriptions.delete(fullSubjectKey);
-        subjects.delete(fullSubjectKey);
-      }
-    }, 10000);
+      }, waitForReleaseMs);
+    }
   };
 
   const manageSubject = <TSubjectName extends TCommonSubjectName>(
@@ -62,7 +80,12 @@ export const createSubscriptionCentral = (
         subscribeArgs as Parameters<typeof subject.subscribe>
       );
       const previousUnsubscribe = subscription.unsubscribe;
+      let subscribed = true;
       subscription.unsubscribe = () => {
+        if (!subscribed) {
+          return;
+        }
+        subscribed = false;
         previousUnsubscribe.call(subscription);
         changeSubscriptionCount(fullSubjectKey, -1);
         maybeDestroyObservableInTheNearFuture(fullSubjectKey);

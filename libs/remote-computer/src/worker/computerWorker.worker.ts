@@ -30,7 +30,6 @@ const subscribe: CreateWorkerWorkerOptions<
   [string, TCommonSubject<TCommonSubjectName>],
   TCommonSerializedSubject<TCommonSubjectName>
 >['subscribe'] = (options, notify) => {
-  console.log('worker: subscribe', options);
   const { type: methodName, params } = options;
   if (!Array.isArray(params)) {
     throw new TypeError('params must be an array');
@@ -44,14 +43,12 @@ const subscribe: CreateWorkerWorkerOptions<
     });
   });
   return () => {
-    console.log('worker: unsubscribe', options);
     subscription?.unsubscribe();
   };
 };
 
 const { rpc, remoteValueStore } = createWorkerWorker({
   postMessage: (data) => {
-    console.log('POSTING', data);
     self.postMessage(data);
   },
   readMessages: (cb) => {
@@ -60,19 +57,12 @@ const { rpc, remoteValueStore } = createWorkerWorker({
       cb(ev);
     };
     return () => {
-      console.log('worker: unsubscribe');
       self.onmessage = previousOnMessage;
     };
   },
   subscribe,
   serializeNotificationFromStore: (valueStore) => {
     return async (subscriptionId, [methodName, value]) => {
-      // console.log('serializeNotificationFromStore', {
-      //   valueStore,
-      //   subscriptionId,
-      //   methodName,
-      //   value,
-      // });
       const encode: SubjectEncoder<TCommonSubjectName> = getDefined(
         subjectEncoders[methodName as ListenerMethodName],
         `no subject encoder for method ${methodName}`
@@ -143,3 +133,5 @@ rpc.expose(
 rpc.expose('flush', createWorkerHandler(computer, remoteValueStore, 'flush'));
 
 console.log('worker: ready');
+
+export default {};

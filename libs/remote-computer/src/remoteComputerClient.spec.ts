@@ -883,6 +883,7 @@ describe('remote computer client', () => {
                 "kind": "number",
                 "unit": [
                   {
+                    "aliasFor": undefined,
                     "exp": DeciNumber {
                       "d": 1n,
                       "infinite": false,
@@ -899,6 +900,7 @@ describe('remote computer client', () => {
                     "unit": "menters",
                   },
                   {
+                    "aliasFor": undefined,
                     "baseQuantity": "length",
                     "baseSuperQuantity": "length",
                     "exp": DeciNumber {

@@ -107,13 +107,10 @@ export const inferExpression = linkingToAST(
       }
       case 'externalref': {
         const [id] = expr.args;
-        console.log('externalref', id);
         const data = ctx.externalData.get(id);
         if (data) {
-          console.log('externalref: found data', data);
           return deserializeType(data.type);
         }
-        console.log('externalref: did not find data');
         return t.impossible(
           new InferError({ errType: 'unknown-reference', refName: id }),
           expr

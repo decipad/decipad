@@ -28,23 +28,29 @@ describe('SubscriptionCentral', () => {
         },
       };
     };
-    const central = createSubscriptionCentral(subscribeToRemote);
+    const central = createSubscriptionCentral(subscribeToRemote, {
+      waitForReleaseMs: 0,
+    });
 
-    const unsub1 = await central.subscribe(
-      'results$',
-      { blockResults: {}, indexLabels: new Map() },
-      [],
-      () => ''
-    );
+    const unsub1 = await central
+      .subscribe(
+        'results$',
+        { blockResults: {}, indexLabels: new Map() },
+        [],
+        () => ''
+      )
+      .subscribe(() => {});
 
     expect(remoteSubscriptionCounts.get('results$')).toBe(1);
 
-    const unsub2 = await central.subscribe(
-      'results$',
-      { blockResults: {}, indexLabels: new Map() },
-      [],
-      () => ''
-    );
+    const unsub2 = await central
+      .subscribe(
+        'results$',
+        { blockResults: {}, indexLabels: new Map() },
+        [],
+        () => ''
+      )
+      .subscribe(() => {});
 
     expect(remoteSubscriptionCounts.get('results$')).toBe(1);
 

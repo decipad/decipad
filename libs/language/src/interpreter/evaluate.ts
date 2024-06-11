@@ -87,7 +87,6 @@ async function internalEvaluate(
     case 'externalref': {
       const data = realm.externalData.get(node.args[0]);
       if (data) {
-        console.log('externalref', data);
         return resultToValue(data);
       }
       return Value.UnknownValue;
