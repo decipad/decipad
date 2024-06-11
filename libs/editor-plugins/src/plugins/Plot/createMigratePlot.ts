@@ -1,9 +1,15 @@
 import {
+  BasePlotProps,
   ChartColorSchemeKeys,
   ChartColorSchemeKeysArr,
+  ELEMENT_PLOT,
   OldPlotElement,
   PlotElement,
 } from '@decipad/editor-types';
+import { createNormalizerPlugin } from '../../pluginFactories';
+import { assertElementType } from '@decipad/editor-utils';
+import { dequal } from '@decipad/utils';
+import { setNodes } from '@udecode/plate-common';
 
 function maybeColorScheme(
   colorScheme: string | undefined
@@ -30,19 +36,13 @@ function oldMarkTypeToNew(
     case 'point':
       return old;
   }
-
-  throw new Error("unreachable");
 }
 
-export function migrateOldSpecToNew(old: OldPlotElement): PlotElement {
-  const newSpec: PlotElement = {
-    id: old.id,
-    type: old.type,
-    children: old.children,
-
+export function migrateOldSpecToNew(old: OldPlotElement): BasePlotProps {
+  const newSpec: BasePlotProps = {
     // TODO: what should these be?
+    sourceVarName: old.sourceVarName,
 
-    sourceVarName: '',
     markType: oldMarkTypeToNew(old.markType),
     colorScheme: maybeColorScheme(old.colorScheme),
     yColumnNames: old.yColumnName ? [old.yColumnName] : [],
@@ -55,12 +55,39 @@ export function migrateOldSpecToNew(old: OldPlotElement): PlotElement {
     startFromZero: false,
     groupByX: false,
     showDataLabel: false,
-    barVariant: ''
-    lineVariant,
-    arcVariant,
+
+    barVariant: 'grouped',
+    lineVariant: 'simple',
+    arcVariant: 'simple',
 
     yColumnChartTypes: [],
   };
 
   return newSpec;
 }
+
+export const createMigratePlotPlugin = createNormalizerPlugin({
+  name: 'CREATE_MIGRATE_PLOT_PLUGIN',
+  elementType: ELEMENT_PLOT,
+  plugin:
+    (editor) =>
+    ([node, path]) => {
+      if (node.type !== ELEMENT_PLOT) {
+        return false;
+      }
+      assertElementType(node, ELEMENT_PLOT);
+
+      const newPlotNode = migrateOldSpecToNew(node as OldPlotElement);
+
+      const migratedNode = {
+        ...node,
+        ...newPlotNode,
+      } as PlotElement;
+
+      if (dequal(migratedNode, node)) {
+        return false;
+      }
+
+      return () => setNodes(editor, migratedNode, { at: path });
+    },
+});

@@ -171,6 +171,8 @@ export interface BasePlotProps {
   readonly startFromZero: boolean;
   readonly groupByX: boolean;
   readonly showDataLabel: boolean;
+
+  // should these be undefined?
   readonly barVariant: PlotBarVariant;
   readonly lineVariant: PlotLineVariant;
   readonly arcVariant: PlotArcVariant;
