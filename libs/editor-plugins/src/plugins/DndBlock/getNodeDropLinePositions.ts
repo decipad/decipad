@@ -38,7 +38,7 @@ export const getNodeDropLinePositions = (
 
   /**
    * For most elements, vertical spacing is achieved through padding-top on the
-   * element DOM node. Column elements work differently; their spacing comes
+   * element DOM node. Columns elements work differently; their spacing comes
    * from the padding-top on their children.
    */
   const paddingTop = nodeIsColumns
