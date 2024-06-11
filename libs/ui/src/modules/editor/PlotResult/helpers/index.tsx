@@ -279,7 +279,7 @@ export const renderFunnelLabel = ({
   localMax: number;
 }) => {
   const posFor = ({ d, nr, i }: { [key: string]: number }) =>
-    ((d + barCategoryGap / 2) / nr) * i - barCategoryGap / 2;
+    ((d + barCategoryGap * 2) / nr) * i - barCategoryGap;
 
   return (props: LabelProps): ReactElement<SVGElement> => {
     const { x, y, value, index } = props;
@@ -363,22 +363,8 @@ export const renderFunnelLabel = ({
 
     const svgRect = (
       <g>
-        <circle cx={x} cy={y} r={50} fill={'red'} fillOpacity={1} />
-        <circle cx={x} cy={y} r={2} fill={'yellow'} fillOpacity={1} />
-        <circle
-          cx={funnelXPositionForIndex}
-          cy={funnelYPositionForIndex}
-          r={20}
-          fill={'blue'}
-          fillOpacity={1}
-        />
-        <circle
-          cx={adjustedX}
-          cy={adjustedY}
-          r={20}
-          fill={'green'}
-          fillOpacity={1}
-        />
+        <circle cx={x} cy={funnelYPositionForIndex} r={8} />
+        <circle cx={x} cy={adjustedY} r={8} fill="red" />
         <rect
           x={rectX1}
           y={rectY1}
