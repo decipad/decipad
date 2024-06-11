@@ -8,11 +8,13 @@ import type { XYCoord } from 'react-dnd';
 export interface DraggableBlockOverlayProps {
   previewHtmlRef: RefObject<HTMLDivElement>;
   position: XYCoord;
+  showDragHandle: boolean;
 }
 
 export const DraggableBlockOverlay = ({
   previewHtmlRef,
   position,
+  showDragHandle,
 }: DraggableBlockOverlayProps) => {
   return (
     <div
@@ -46,6 +48,7 @@ export const DraggableBlockOverlay = ({
               handleStyle,
               {
                 marginTop: 'calc((1.5rem - 1.125rem) / 2)',
+                visibility: showDragHandle ? 'visible' : 'hidden',
               },
             ]}
           >

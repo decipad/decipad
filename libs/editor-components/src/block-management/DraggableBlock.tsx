@@ -343,7 +343,10 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     return (
       <>
         {isBeingDragged && (
-          <DraggableBlockOverlay previewHtmlRef={previewHtmlRef} />
+          <DraggableBlockOverlay
+            element={element}
+            previewHtmlRef={previewHtmlRef}
+          />
         )}
 
         <UIDraggableBlock
