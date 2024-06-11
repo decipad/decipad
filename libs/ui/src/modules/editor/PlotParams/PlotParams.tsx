@@ -146,6 +146,7 @@ export const PlotParams = ({
       case 'line':
       case 'funnel':
       case 'radar':
+      case 'combo':
         const { initialX, initialY } = getInitialAxes(
           columnNameOptions,
           columnTypeOptions
