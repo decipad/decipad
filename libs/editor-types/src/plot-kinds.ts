@@ -1,21 +1,24 @@
 import { SerializedType } from '@decipad/language-interfaces';
 import type { BasePlotProps } from './interactive-elements';
 
-export type ChartColorSchemeKeys =
-  | 'monochrome_purple'
-  | 'monochrome_red'
-  | 'monochrome_gray'
-  | 'monochrome_yellow'
-  | 'monochrome_blue'
-  | 'monochrome_green'
-  | 'monochrome_orange'
-  | 'multicolor_purple'
-  | 'multicolor_red'
-  | 'multicolor_gray'
-  | 'multicolor_yellow'
-  | 'multicolor_blue'
-  | 'multicolor_green'
-  | 'multicolor_orange';
+export const ChartColorSchemeKeysArr = [
+  'monochrome_purple',
+  'monochrome_red',
+  'monochrome_gray',
+  'monochrome_yellow',
+  'monochrome_blue',
+  'monochrome_green',
+  'monochrome_orange',
+  'multicolor_purple',
+  'multicolor_red',
+  'multicolor_gray',
+  'multicolor_yellow',
+  'multicolor_blue',
+  'multicolor_green',
+  'multicolor_orange',
+] as const;
+
+export type ChartColorSchemeKeys = typeof ChartColorSchemeKeysArr[number];
 
 export const PlotDefaultColorScheme: ChartColorSchemeKeys = 'multicolor_orange';
 

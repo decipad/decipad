@@ -18,6 +18,7 @@ import type {
   MarkKind,
   UserIconKey,
   DEPRECATED_ELEMENT_INPUT,
+  BasePlotProps,
 } from '.';
 import {
   DEPRECATED_ELEMENT_CODE_BLOCK,
@@ -327,7 +328,7 @@ export interface FetchElement extends BaseElement {
   'data-varname': string;
 }
 
-export interface PlotElement extends BaseElement {
+export interface OldPlotElement extends BaseElement {
   type: typeof ELEMENT_PLOT;
   title?: string;
   colorScheme?: string;
@@ -349,6 +350,13 @@ export interface PlotElement extends BaseElement {
   children: [EmptyText];
   y2ColumnName?: string;
 }
+
+export type PlotElement = BaseElement &
+  BasePlotProps & {
+    type: typeof ELEMENT_PLOT;
+    children: [EmptyText];
+  };
+
 export interface DeprecatedInputElement extends BaseElement {
   type: typeof DEPRECATED_ELEMENT_INPUT;
   children: [EmptyText];
