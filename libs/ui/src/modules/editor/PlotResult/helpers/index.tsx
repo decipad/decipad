@@ -1,3 +1,4 @@
+/* eslint-disable complexity */
 import {
   offBlack,
   offWhite,
@@ -319,11 +320,17 @@ export const renderFunnelLabel = ({
 
     const textWidth = calculateTextWidth({ text: prettyValue, fontSize });
 
-    const rectWidth = textWidth + padding * 2;
-    const rectHeight = fontSize + padding;
-
     const isVertical = orientation === 'vertical';
     const isHorizontal = !isVertical;
+    const rectWidth = textWidth + padding * 2;
+    const maxRectWidth =
+      calculateTextWidth({ text: '100%', fontSize }) + padding * 2;
+    const rectHeight = fontSize + padding;
+
+    if (maxRectWidth > barCategoryGap * 2) {
+      return <></>;
+    }
+
     let adjustedX = x;
     let adjustedY = y;
 
