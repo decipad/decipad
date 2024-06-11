@@ -46,9 +46,6 @@ export const BlockDropLine = ({
         dropLineCommonStyles,
         {
           position: 'fixed',
-          [mainAxisProp]: mainAxis,
-          [crossAxisStartProp]: crossAxisStart,
-          [crossAxisLengthProp]: crossAxisEnd - crossAxisStart,
           [thicknessProp]: dropLineThickness,
           borderWidth: 1,
           borderStyle: 'solid',
@@ -58,6 +55,12 @@ export const BlockDropLine = ({
           pointerEvents: 'none',
         },
       ]}
+      // https://emotion.sh/docs/best-practices#use-the-style-prop-for-dynamic-styles
+      style={{
+        [mainAxisProp]: mainAxis,
+        [crossAxisStartProp]: crossAxisStart,
+        [crossAxisLengthProp]: crossAxisEnd - crossAxisStart,
+      }}
     />
   );
 };

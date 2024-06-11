@@ -27,7 +27,8 @@ export const DraggableBlockOverlay = ({
       }}
     >
       <div
-        css={{
+        // https://emotion.sh/docs/best-practices#use-the-style-prop-for-dynamic-styles
+        style={{
           transform: `translate(${position.x}px, ${position.y}px)`,
         }}
       >
