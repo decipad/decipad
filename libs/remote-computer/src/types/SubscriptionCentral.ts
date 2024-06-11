@@ -58,8 +58,3 @@ export type TSubscribeToRemote = <
   args: TArgs,
   listener: (_args: TCommonSubject<TMethodName>) => unknown
 ) => Promise<SubscriptionLike>;
-
-export type TSubscribeToRemoteStatic = <TPropName extends PlainSubjectPropName>(
-  subjectName: TPropName,
-  listener: (_args: TCommonSubject<TPropName>) => unknown
-) => Promise<SubscriptionLike>;

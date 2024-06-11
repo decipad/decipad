@@ -1,17 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { createSubscriptionCentral } from './SubscriptionCentral';
-import type {
-  TSubscribeToRemote,
-  TSubscribeToRemoteStatic,
-} from './types/SubscriptionCentral';
+import type { TSubscribeToRemote } from './types/SubscriptionCentral';
 
 describe('SubscriptionCentral', () => {
   it('should keep track of subscriptions to remote', async () => {
     const remoteSubscriptionCounts = new Map<string, number>();
 
-    const subscribeToRemote:
-      | TSubscribeToRemote
-      | TSubscribeToRemoteStatic = async (subjectName: string) => {
+    const subscribeToRemote: TSubscribeToRemote = async (
+      subjectName: string
+    ) => {
       remoteSubscriptionCounts.set(
         subjectName,
         (remoteSubscriptionCounts.get(subjectName) || 0) + 1
@@ -31,10 +28,7 @@ describe('SubscriptionCentral', () => {
         },
       };
     };
-    const central = createSubscriptionCentral(
-      subscribeToRemote as TSubscribeToRemote,
-      subscribeToRemote as TSubscribeToRemoteStatic
-    );
+    const central = createSubscriptionCentral(subscribeToRemote);
 
     const unsub1 = await central.subscribe(
       'results$',

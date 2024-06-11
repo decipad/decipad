@@ -108,6 +108,7 @@ export const CodeLineV2: PlateComponent = ({
       lineId
     );
 
+  console.log('CodeLineV2', lineResult?.result, lineResult?.error);
   const isReadOnly = useIsEditorReadOnly();
 
   const handleDragStartCell = useMemo(

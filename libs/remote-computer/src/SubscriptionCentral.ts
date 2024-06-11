@@ -11,7 +11,6 @@ import type { ListenerMethodName } from './types/listeners';
 import type { ParametrizedSubjectMethodName } from './types/parametrizedSubjects';
 import type {
   TSubscribeToRemote,
-  TSubscribeToRemoteStatic,
   TSubscriptionCentral,
 } from './types/SubscriptionCentral';
 import type {
@@ -25,8 +24,7 @@ const methodArgsKey = (methodName: string, argsKey: string) =>
   `${methodName}:${argsKey}`;
 
 export const createSubscriptionCentral = (
-  subscribeToRemote: TSubscribeToRemote,
-  subscribeToRemoteStatic: TSubscribeToRemoteStatic
+  subscribeToRemote: TSubscribeToRemote
 ): TSubscriptionCentral => {
   const subscriptionCount = new Map<string, number>();
   const subjects = new Map<
@@ -41,13 +39,14 @@ export const createSubscriptionCentral = (
     fullSubjectKey: string,
     defaultValue: TCommonSubject<TSubjectName>
   ): Promise<BehaviorSubject<TCommonSubject<TSubjectName>>> => {
+    console.log('getObservable', { subjectName, args, fullSubjectKey });
     let subject: BehaviorSubject<TCommonSubject<TSubjectName>> | undefined =
       subjects.get(fullSubjectKey) as
         | BehaviorSubject<TCommonSubject<TSubjectName>>
         | undefined;
     if (!subject) {
       // creating subject
-      subject = new BehaviorSubject<TCommonSubject<TSubjectName>>(defaultValue);
+      subject = new BehaviorSubject(defaultValue);
       subjects.set(
         fullSubjectKey,
         subject as unknown as BehaviorSubject<
@@ -60,6 +59,11 @@ export const createSubscriptionCentral = (
         subjectName,
         args,
         (data) => {
+          console.log('SubscriptionCentral: data received', {
+            subjectName,
+            args,
+            data,
+          });
           subject!.next(data);
         }
       );
@@ -72,28 +76,12 @@ export const createSubscriptionCentral = (
     subjectName: TPropName,
     defaultValue: TCommonSubject<TPropName>
   ): Promise<Subject<TCommonSubject<TPropName>>> => {
-    let subject: Subject<TCommonSubject<TPropName>> | undefined = subjects.get(
-      subjectName
-    ) as Subject<TCommonSubject<TPropName>> | undefined;
-    if (!subject) {
-      subject = new BehaviorSubject<TCommonSubject<TPropName>>(defaultValue);
-
-      // creating subject
-      subjects.set(
-        subjectName,
-        subject as unknown as BehaviorSubject<
-          TCommonSubject<TCommonSubjectName>
-        >
-      );
-      const subscription = await subscribeToRemoteStatic(
-        subjectName,
-        (data) => {
-          subject!.next(data);
-        }
-      );
-      subscriptions.set(subjectName, subscription);
-    }
-    return subject!;
+    return getObservable<TPropName>(
+      subjectName,
+      [] as TCommonSubscriptionParams<TPropName>,
+      subjectName,
+      defaultValue
+    );
   };
 
   const changeSubscriptionCount = (fullSubjectKey: string, delta: number) => {

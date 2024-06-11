@@ -30,7 +30,6 @@ import type {
   TCommonSubscriptionParams,
   TCommonSerializedNotification,
 } from './types/common';
-import type { PlainSubjectPropName } from './types/plainSubjects';
 import type { GetRemoteComputerOptions } from './types/misc';
 import { debug } from './debug';
 import type {
@@ -104,47 +103,8 @@ export const createRemoteComputerClientFromWorker = (
     };
   };
 
-  const subscribeToRemoteStatic = async <
-    TPropName extends PlainSubjectPropName
-  >(
-    subjectName: TPropName,
-    listener: (_args: TCommonSubject<TPropName>) => unknown
-  ) => {
-    const unsubscribe = await worker.subscribe(
-      {
-        type: subjectName,
-        params: [],
-      },
-      (err, _, result) => {
-        // console.log(`client: got result for ${subjectName}`, { err, result });
-        if (err) {
-          // eslint-disable-next-line no-console
-          console.error(
-            'Error in remote computer client unsubscribe to static',
-            err
-          );
-          onError(err);
-        }
-        if (result) {
-          listener(result as TCommonSubject<TPropName>);
-        }
-      }
-    );
-    let closed = false;
-    return {
-      unsubscribe: () => {
-        closed = true;
-        unsubscribe();
-      },
-      get closed() {
-        return closed;
-      },
-    };
-  };
-
   const subscriptionCentral = createSubscriptionCentral(
-    subscribeToRemote as TSubscribeToRemote,
-    subscribeToRemoteStatic
+    subscribeToRemote as TSubscribeToRemote
   );
 
   const calling = <TMethodName extends RPCMethodName>(

@@ -280,6 +280,9 @@ export class Computer implements ComputerInterface {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       _blockId?: string | null
     ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined => {
+      if (_blockId == null) {
+        console.log('BLOCK ID IS NULL');
+      }
       return result;
     }
   );
