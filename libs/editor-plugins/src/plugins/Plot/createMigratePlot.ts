@@ -6,10 +6,11 @@ import {
   OldPlotElement,
   PlotElement,
 } from '@decipad/editor-types';
-import { createNormalizerPlugin } from '../../pluginFactories';
+import { createNormalizerPluginFactory } from '../../pluginFactories';
 import { assertElementType } from '@decipad/editor-utils';
 import { dequal } from '@decipad/utils';
 import { setNodes } from '@udecode/plate-common';
+import { merge, omit } from 'lodash';
 
 function maybeColorScheme(
   colorScheme: string | undefined
@@ -66,7 +67,7 @@ export function migrateOldSpecToNew(old: OldPlotElement): BasePlotProps {
   return newSpec;
 }
 
-export const createMigratePlotPlugin = createNormalizerPlugin({
+export const createMigratePlotPlugin = createNormalizerPluginFactory({
   name: 'CREATE_MIGRATE_PLOT_PLUGIN',
   elementType: ELEMENT_PLOT,
   plugin:
@@ -79,15 +80,13 @@ export const createMigratePlotPlugin = createNormalizerPlugin({
 
       const newPlotNode = migrateOldSpecToNew(node as OldPlotElement);
 
-      const migratedNode = {
-        ...node,
-        ...newPlotNode,
-      } as PlotElement;
+      const migratedNode = merge(node, newPlotNode) as PlotElement;
 
       if (dequal(migratedNode, node)) {
         return false;
       }
 
-      return () => setNodes(editor, migratedNode, { at: path });
+      return () =>
+        setNodes(editor, { ...omit(migratedNode, 'children') }, { at: path });
     },
 });
