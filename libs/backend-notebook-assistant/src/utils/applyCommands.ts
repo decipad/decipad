@@ -1,6 +1,6 @@
 import type { RootDocument, TabElement } from '@decipad/editor-types';
 import { ELEMENT_TAB } from '@decipad/editor-types';
-import cloneDeep from 'lodash.clonedeep';
+import cloneDeep from 'lodash/cloneDeep';
 import { getCommands } from './getCommands';
 import { findPath } from './findPath';
 import set from 'lodash/set';
