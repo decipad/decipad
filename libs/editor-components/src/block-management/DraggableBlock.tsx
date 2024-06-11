@@ -68,6 +68,7 @@ import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
+import { Portal } from 'react-portal';
 
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   '> div': {
@@ -346,10 +347,12 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     return (
       <>
         {isBeingDragged && (
-          <DraggableBlockOverlay
-            element={element}
-            previewHtmlRef={previewHtmlRef}
-          />
+          <Portal>
+            <DraggableBlockOverlay
+              element={element}
+              previewHtmlRef={previewHtmlRef}
+            />
+          </Portal>
         )}
 
         <UIDraggableBlock
