@@ -21,8 +21,6 @@ import { roundedEndsHorizontal, roundedEndsVertical } from './BarChart';
 import { tooltipCursorStyle } from './styles';
 import { FunnelChartProps } from './types';
 
-const barCategoryGap = 40;
-
 export const FunnelChart = ({
   table,
   xColumnName,
@@ -45,16 +43,6 @@ export const FunnelChart = ({
     () =>
       renderLineTooltipWithData({ xColumnName, yColumnNames, tableWithGrowth }),
     [xColumnName, yColumnNames, tableWithGrowth]
-  );
-
-  const xyAxis = useMemo(
-    () => horizontalAxis({ xColumnName, startFromZero: true, groupByX: false }),
-    [xColumnName]
-  );
-
-  const yxAxis = useMemo(
-    () => verticalAxis({ startFromZero: true, groupByX: false, xColumnName }),
-    [xColumnName]
   );
 
   const maxAbsoluteValue = useMemo(() => {
@@ -100,11 +88,34 @@ export const FunnelChart = ({
       : chartDimensions.height / (nrBars * 4 - 1);
   }, [chartDimensions, nrBars, orientation]);
 
+  const xyAxis = useMemo(
+    () =>
+      horizontalAxis({
+        xColumnName,
+        startFromZero: true,
+        groupByX: false,
+        xAxisOffset: -barGap,
+      }),
+    [barGap, xColumnName]
+  );
+
+  const yxAxis = useMemo(
+    () =>
+      verticalAxis({
+        startFromZero: true,
+        groupByX: false,
+        xColumnName,
+        yAxisOffset: -barGap,
+      }),
+    [barGap, xColumnName]
+  );
+
   const renderLabelForFunnel = useCallback(
     (index: number) =>
       renderFunnelLabel({
         orientation,
         barCategoryGap: barGap,
+        axisHeight: 30,
         nrBars,
         localMax: localMaxForColumn[index],
         ...chartDimensions,

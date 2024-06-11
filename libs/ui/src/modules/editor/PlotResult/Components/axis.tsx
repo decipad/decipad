@@ -10,12 +10,15 @@ export const propsForAllAxis = {
 };
 
 export const propsForMirroredAxis = ({
-  yAxisOffset,
+  xAxisOffset = 0,
+  yAxisOffset = 0,
 }: {
-  yAxisOffset: number;
+  xAxisOffset?: number;
+  yAxisOffset?: number;
 }) => ({
   mirror: true,
   dy: -10 + yAxisOffset,
+  dx: xAxisOffset,
   orientation: 'right',
 });
 
@@ -35,6 +38,7 @@ export const horizontalAxis = ({
   xColumnName,
   groupByX,
   tickFormatter,
+  xAxisOffset = 0,
   yAxisOffset = 0,
 }: AxisProps) => [
   <XAxis
@@ -47,7 +51,7 @@ export const horizontalAxis = ({
   <YAxis
     key="y-axis"
     type="number"
-    {...propsForMirroredAxis({ yAxisOffset })}
+    {...propsForMirroredAxis({ xAxisOffset, yAxisOffset })}
     {...propsForNumberAxis({ tickFormatter, startFromZero })}
     {...propsForAllAxis}
   />,
@@ -58,11 +62,14 @@ export const verticalAxis = ({
   xColumnName,
   groupByX,
   tickFormatter,
+  xAxisOffset = 0,
   yAxisOffset = 0,
 }: AxisProps) => [
   <XAxis
     key="x-axis"
     type="number"
+    dx={xAxisOffset}
+    dy={yAxisOffset}
     {...propsForNumberAxis({ tickFormatter, startFromZero })}
     {...propsForAllAxis}
   />,
@@ -71,7 +78,7 @@ export const verticalAxis = ({
     type="category"
     dataKey={xColumnName}
     allowDuplicatedCategory={!groupByX}
-    {...propsForMirroredAxis({ yAxisOffset })}
+    {...propsForMirroredAxis({})}
     {...propsForAllAxis}
   />,
 ];

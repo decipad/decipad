@@ -56,8 +56,8 @@ export type RadiusProps = [number, number, number, number];
 export type AxisProps = {
   xColumnType?: SerializedType;
   tickFormatter?: (value: number) => string;
-  yAxisOffset?: number;
   xAxisOffset?: number;
+  yAxisOffset?: number;
 } & Pick<ChartProps, 'startFromZero' | 'xColumnName' | 'groupByX'>;
 
 export interface DataEntry {

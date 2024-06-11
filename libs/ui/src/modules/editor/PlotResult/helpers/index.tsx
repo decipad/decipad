@@ -273,26 +273,18 @@ export const renderFunnelLabel = ({
   height,
   localMax,
   orientation,
+  axisHeight = 30,
 }: LabelProps & {
+  axisHeight?: number;
   barCategoryGap: number;
   nrBars: number;
   localMax: number;
 }) => {
-  const posFor = ({ d, nr, i }: { [key: string]: number }) =>
-    ((d + barCategoryGap * 2) / nr) * i - barCategoryGap;
+  const posFor = ({ d, nr, i, a = 0 }: { [key: string]: number }) =>
+    ((d + a + barCategoryGap * 2) / nr) * i - barCategoryGap;
 
   return (props: LabelProps): ReactElement<SVGElement> => {
     const { x, y, value, index } = props;
-
-    // Debugging logs
-    console.log('Rendering label with props:', props);
-    console.log('Component parameters:', {
-      barCategoryGap,
-      nrBars,
-      width,
-      height,
-      localMax,
-    });
 
     if (
       !value ||
@@ -307,26 +299,25 @@ export const renderFunnelLabel = ({
       typeof x !== 'number' ||
       typeof y !== 'number'
     ) {
-      console.log('Exiting early due to invalid props or parameters.');
       return <></>;
     }
 
     const funnelXPositionForIndex = posFor({ d: width, nr: nrBars, i: index });
-    const funnelYPositionForIndex = posFor({ d: height, nr: nrBars, i: index });
-    console.log('Calculated funnelXPositionForIndex:', funnelXPositionForIndex);
-    console.log('Calculated funnelYPositionForIndex:', funnelYPositionForIndex);
+    const funnelYPositionForIndex = posFor({
+      d: height,
+      nr: nrBars,
+      i: index,
+      a: -axisHeight,
+    });
 
     const prettyValue =
       typeof value === 'number' ? toPercent(value / localMax) : value;
-    console.log('Formatted value (prettyValue):', prettyValue);
 
     const fontSize = 12;
     const padding = 5;
-    const axisSize = 20;
     const borderRadius = 6;
 
     const textWidth = calculateTextWidth({ text: prettyValue, fontSize });
-    console.log('Calculated text width:', textWidth);
 
     const rectWidth = textWidth + padding * 2;
     const rectHeight = fontSize + padding;
@@ -337,35 +328,33 @@ export const renderFunnelLabel = ({
     let adjustedY = y;
 
     adjustedX = funnelXPositionForIndex;
-    console.log('Adjusted X position:', adjustedX);
     adjustedY = funnelYPositionForIndex;
-    console.log('Adjusted X position:', adjustedX);
 
-    const fitInsideX = rectWidth + padding + axisSize < height - y;
-    const fitInsideY = rectHeight + padding + axisSize < width - x;
-    console.log('Fit inside x condition:', fitInsideX);
-    console.log('Fit inside y condition:', fitInsideY);
+    const fitInsideX = rectWidth + padding + axisHeight < height - y;
+    const fitInsideY = rectHeight + padding + axisHeight < x;
 
     if (isHorizontal) {
       const middleY = y + rectHeight / 2 + padding;
       adjustedY = fitInsideX ? middleY : y - rectHeight / 2 - padding / 2;
-      console.log('Adjusted Y position:', adjustedY);
+    }
+
+    if (isVertical) {
+      const middleX = x / 2;
+      adjustedX = fitInsideY ? middleX : x + rectWidth / 2;
     }
 
     const rectX1 = adjustedX - rectWidth / 2;
     const rectY1 = adjustedY - rectHeight / 2;
-    console.log('Rectangle position and size:', {
-      rectX1,
-      rectY1,
-      rectWidth,
-      rectHeight,
-    });
+
+    const centerX = rectX1 + rectWidth / 2;
+    const centerY = rectY1 + rectHeight / 2;
 
     const svgRect = (
       <g>
-        <circle cx={x} cy={funnelYPositionForIndex} r={8} />
-
         <rect
+          transform={
+            isVertical ? `rotate(90, ${centerX}, ${centerY}) ` : undefined
+          }
           x={rectX1}
           y={rectY1}
           width={rectWidth}
@@ -378,6 +367,9 @@ export const renderFunnelLabel = ({
         <text
           x={adjustedX}
           y={adjustedY}
+          transform={
+            isVertical ? `rotate(90, ${centerX}, ${centerY}) ` : undefined
+          }
           dy={fontSize / 2 - padding / 2}
           fill={plotTextColor}
           fontSize={fontSize}
@@ -387,8 +379,6 @@ export const renderFunnelLabel = ({
         </text>
       </g>
     );
-
-    console.log('Generated SVG element:', svgRect);
 
     return svgRect;
   };
