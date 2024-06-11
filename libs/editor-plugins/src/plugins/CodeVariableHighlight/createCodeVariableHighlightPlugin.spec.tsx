@@ -1,4 +1,5 @@
-import { FC, PropsWithChildren, useEffect } from 'react';
+import type { FC, PropsWithChildren } from 'react';
+import { useEffect } from 'react';
 import { applyCssVars, findParentWithStyle } from '@decipad/dom-test-utils';
 import type {
   CodeLineElement,
