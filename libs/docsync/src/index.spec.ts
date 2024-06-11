@@ -1,8 +1,9 @@
 /* eslint-disable no-console */
 /* eslint-disable jest/no-done-callback */
 /* eslint-disable jest/expect-expect */
+import { it, expect, vi, beforeAll, afterAll } from 'vitest';
 import type { Pad } from '@decipad/backendtypes';
-import fetch from 'jest-fetch-mock';
+import fetchMocker from 'vitest-fetch-mock';
 import waitForExpect from 'wait-for-expect';
 import type { DocSyncEditor } from '.';
 import { createDocSyncEditor } from '.';
@@ -15,7 +16,7 @@ waitForExpect.defaults.interval = 500;
 const replicaCount = 5;
 const randomChangeCountPerReplica = 50;
 
-jest.mock('nanoid', () => {
+vi.mock('nanoid', () => {
   let mockCounter = 0;
   return {
     nanoid: () => {
@@ -26,6 +27,8 @@ jest.mock('nanoid', () => {
     },
   };
 });
+
+const fetch = fetchMocker(vi);
 
 test('sync many', (ctx) => {
   const editors: DocSyncEditor[] = [];

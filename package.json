@@ -554,6 +554,7 @@
     "vite-plugin-pwa": "^0.19.8",
     "vite-tsconfig-paths": "^4.3.1",
     "vitest": "^1.6.0",
+    "vitest-fetch-mock": "^0.2.2",
     "webpack": "5.91.0",
     "webpack-bundle-analyzer": "^4.10.0",
     "worker-loader": "^3.0.8",
