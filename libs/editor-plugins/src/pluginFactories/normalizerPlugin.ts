@@ -31,7 +31,9 @@ export type NormalizerPlugin<TV extends Value, TE extends TEditor<TV>> = (
   editor: TE
 ) => (entry: ENodeEntry<TV>) => NormalizerReturnValue;
 
-const isTesting = !!process.env.JEST_WORKER_ID;
+const isTesting = !!(
+  process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
+);
 
 export interface NormalizerPluginProps<
   TV extends Value,

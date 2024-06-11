@@ -103,7 +103,9 @@ const identifiedErrorFromNode = (id: string): IdentifiedError => ({
   errorKind: 'dependency-cycle',
 });
 
-const isTesting = !!process.env.JEST_WORKER_ID;
+const isTesting = !!(
+  process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
+);
 
 // eslint-disable-next-line complexity
 export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {

@@ -20,7 +20,9 @@ export interface FnQueueOptions {
 
 const returnsFalse = () => false;
 
-const isTesting = process.env.JEST_WORKER_ID != null;
+const isTesting = !!(
+  process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
+);
 
 export function fnQueue({
   onError = noop,

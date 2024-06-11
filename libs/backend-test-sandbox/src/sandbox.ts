@@ -13,7 +13,7 @@ let started = false;
 let stoppedResolve: (code: number | null) => void;
 
 const workerId = Number(process.env.VITEST_WORKER_ID);
-assert(!!workerId, 'need JEST_WORKER_ID env var to be defined');
+assert(!!workerId, 'need VITEST_WORKER_ID env var to be defined');
 
 const verbose = !!process.env.DECI_VERBOSE;
 
