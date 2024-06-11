@@ -18,6 +18,7 @@ const getPlotElement = (
   markType,
   sizeColumnName: '',
   yColumnNames: [],
+  yColumnChartTypes: [],
   ...defaultPlotParams,
   children: [{ text: '' }],
 });

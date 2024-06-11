@@ -46,7 +46,7 @@ export function migrateOldSpecToNew(old: OldPlotElement): BasePlotProps {
     markType: oldMarkTypeToNew(old.markType),
     colorScheme: maybeColorScheme(old.colorScheme),
     yColumnNames:
-      old.yColumnName && old.y2ColumnName
+      old.yColumnName && old.y2ColumnName && old.y2ColumnName !== 'None'
         ? [old.yColumnName, old.y2ColumnName]
         : old.yColumnName
         ? [old.yColumnName]
