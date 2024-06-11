@@ -364,7 +364,7 @@ export const renderFunnelLabel = ({
     const svgRect = (
       <g>
         <circle cx={x} cy={funnelYPositionForIndex} r={8} />
-        <circle cx={x} cy={adjustedY} r={8} fill="red" />
+
         <rect
           x={rectX1}
           y={rectY1}
