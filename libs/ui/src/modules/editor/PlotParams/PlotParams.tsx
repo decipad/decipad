@@ -134,6 +134,10 @@ export const PlotParams = ({
       setColorScheme(PlotDefaultColorScheme);
     }
 
+    if (markType === 'funnel') {
+      setShowDataLabel(true);
+    }
+
     switch (markType) {
       case 'arc':
       case 'bar':
@@ -141,6 +145,7 @@ export const PlotParams = ({
       case 'point':
       case 'line':
       case 'funnel':
+      case 'radar':
         const { initialX, initialY } = getInitialAxes(
           columnNameOptions,
           columnTypeOptions
@@ -164,6 +169,7 @@ export const PlotParams = ({
     markType,
     setColorScheme,
     setInitValues,
+    setShowDataLabel,
     setXColumnName,
     setYColumnChartTypes,
     setYColumnNames,
@@ -629,13 +635,15 @@ export const PlotParams = ({
                 </MenuList>
               </>
             )}
-            <ToggleMenuItem
-              menuKey="show-data-labels"
-              icon={<Hashtag />}
-              label="Data values"
-              active={showDataLabel}
-              onChange={onToggleDataLabels}
-            />
+            {markType !== 'radar' && (
+              <ToggleMenuItem
+                menuKey="show-data-labels"
+                icon={<Hashtag />}
+                label="Data values"
+                active={showDataLabel}
+                onChange={onToggleDataLabels}
+              />
+            )}
             {(markType === 'line' ||
               markType === 'bar' ||
               markType === 'point' ||
@@ -654,23 +662,28 @@ export const PlotParams = ({
               markType === 'bar' ||
               markType === 'point' ||
               markType === 'area' ||
+              markType === 'combo' ||
+              markType === 'radar') && (
+              <ToggleMenuItem
+                menuKey="grid-option"
+                icon={<Settings />}
+                label="Grid line"
+                active={grid}
+                onChange={onToggleGrid}
+              />
+            )}
+            {(markType === 'line' ||
+              markType === 'bar' ||
+              markType === 'point' ||
+              markType === 'area' ||
               markType === 'combo') && (
-              <>
-                <ToggleMenuItem
-                  menuKey="grid-option"
-                  icon={<Settings />}
-                  label="Grid line"
-                  active={grid}
-                  onChange={onToggleGrid}
-                />
-                <ToggleMenuItem
-                  menuKey="start-from-zero"
-                  icon={<ZeroChart />}
-                  label="Start from zero"
-                  active={startFromZero}
-                  onChange={onToggleStartFromZero}
-                />
-              </>
+              <ToggleMenuItem
+                menuKey="start-from-zero"
+                icon={<ZeroChart />}
+                label="Start from zero"
+                active={startFromZero}
+                onChange={onToggleStartFromZero}
+              />
             )}
           </>
         )}

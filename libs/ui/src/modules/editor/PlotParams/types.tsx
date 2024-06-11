@@ -43,7 +43,7 @@ export const markTypeIsDisabled: Record<MarkType, boolean> = {
   area: false,
   arc: false,
   combo: false,
-  radar: true,
+  radar: false,
   cohort: true,
   funnel: false,
 };

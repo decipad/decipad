@@ -78,8 +78,8 @@ export const markTypes = [
   'area',
   'point',
   'funnel',
-  'cohort',
   'radar',
+  //  'cohort',
 ] as const;
 
 export type MarkType = typeof markTypes[number];

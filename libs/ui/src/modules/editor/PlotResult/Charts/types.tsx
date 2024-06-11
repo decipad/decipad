@@ -22,6 +22,14 @@ export interface PieChartProps
   readonly showDataLabel?: boolean;
 }
 
+export interface RadarChartProps
+  extends Pick<
+    ChartProps,
+    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
+  > {
+  readonly grid?: boolean;
+}
+
 export interface AreaChartProps
   extends Pick<
     ChartProps,

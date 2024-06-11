@@ -8,6 +8,7 @@ import {
   LineChart,
   NoDataChart,
   PieChart,
+  RadarChart,
   ScatterChart,
 } from './Charts';
 
@@ -42,6 +43,17 @@ export const PlotResult = ({
 
   let chart = <></>;
   switch (markType) {
+    case 'radar':
+      chart = (
+        <RadarChart
+          table={data.table}
+          xColumnName={xColumnName}
+          yColumnNames={yColumnNames}
+          colorScheme={colorScheme}
+          grid={grid}
+        />
+      );
+      break;
     case 'funnel':
       chart = (
         <FunnelChart
