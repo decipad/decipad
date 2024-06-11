@@ -9,11 +9,7 @@ export default mergeConfig(
     test: {
       root: __dirname,
       include: ['src/**/*.spec.ts'],
-      setupFiles: [
-        '@vitest/web-worker',
-        'fake-indexeddb/auto',
-        './vite.setup.js',
-      ],
+      setupFiles: ['./vite.setup.js'],
     },
   })
 );
