@@ -25,6 +25,7 @@ export const createSubscriptionCentral = (
     BehaviorSubject<TCommonSubject<TCommonSubjectName>>
   >();
   const subscriptions = new Map<string, SubscriptionLike>();
+  const subscribing = new Map<string, boolean>();
 
   const changeSubscriptionCount = (fullSubjectKey: string, delta: number) => {
     subscriptionCount.set(
@@ -37,6 +38,9 @@ export const createSubscriptionCentral = (
     setTimeout(() => {
       const count = subscriptionCount.get(fullSubjectKey) ?? 0;
       if (count === 0) {
+        if (subscribing.get(fullSubjectKey)) {
+          return maybeDestroyObservableInTheNearFuture(fullSubjectKey);
+        }
         subscriptions.get(fullSubjectKey)?.unsubscribe();
         subscriptionCount.delete(fullSubjectKey);
         subscriptions.delete(fullSubjectKey);
@@ -91,6 +95,7 @@ export const createSubscriptionCentral = (
       );
 
       // creating subscription
+      subscribing.set(fullSubjectKey, true);
       subscribeToRemote(subjectName, args, (data) => {
         console.log('SubscriptionCentral: data received', {
           subjectName,
@@ -99,6 +104,7 @@ export const createSubscriptionCentral = (
         });
         subject!.next(data);
       }).then((subscription) => {
+        subscribing.delete(fullSubjectKey);
         subscriptions.set(fullSubjectKey, subscription);
       });
     }
