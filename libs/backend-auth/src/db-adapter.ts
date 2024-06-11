@@ -8,7 +8,8 @@ import {
   isAllowedToLogIn,
 } from '@decipad/services/users';
 import { createVerifier } from '@decipad/services/authentication';
-import pick from 'lodash.pick';
+// eslint-disable-next-line no-restricted-imports
+import { pick } from 'lodash';
 import type { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { track } from '@decipad/backend-analytics';
 
