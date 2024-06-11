@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import type { Parser } from '@decipad/remote-computer';
 import { DECORATE_SYNTAX_ERROR } from '@decipad/editor-types';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
