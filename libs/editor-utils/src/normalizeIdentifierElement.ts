@@ -6,7 +6,7 @@ import {
   type Value,
 } from '@udecode/plate-common';
 import type { MyGenericEditor, MyValue } from '@decipad/editor-types';
-import type { Path } from 'slate';
+import { Path } from 'slate';
 import type { PromiseOrType } from '@decipad/utils';
 
 export const normalizeIdentifierElement = <
