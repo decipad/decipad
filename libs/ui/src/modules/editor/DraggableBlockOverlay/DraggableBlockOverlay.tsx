@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { RefObject } from 'react';
+import { RefObject, useEffect, useRef } from 'react';
 import { DragHandle } from '../../../icons';
 import { slimBlockWidth } from '../../../styles/editor-layout';
 import { handleStyle } from '../BlockDragHandle/BlockDragHandle';
@@ -16,6 +16,32 @@ export const DraggableBlockOverlay = ({
   position,
   showDragHandle,
 }: DraggableBlockOverlayProps) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Canvas content needs to be copied over manually
+  useEffect(() => {
+    const source = previewHtmlRef.current;
+    const target = ref.current;
+    if (!source || !target) return;
+
+    const sourceCanvases = source.querySelectorAll('canvas');
+    const targetCanvases = target.querySelectorAll('canvas');
+
+    if (sourceCanvases.length !== targetCanvases.length) {
+      throw new Error('Source should have same number of canvases as target');
+    }
+
+    for (let i = 0; i < sourceCanvases.length; i++) {
+      const sourceCanvas = sourceCanvases[i];
+      const targetCanvas = targetCanvases[i];
+
+      const targetContext = targetCanvas.getContext('2d');
+      if (!targetContext) continue;
+
+      targetContext.drawImage(sourceCanvas, 0, 0);
+    }
+  }, [ref, previewHtmlRef]);
+
   return (
     <div
       css={{
@@ -56,6 +82,7 @@ export const DraggableBlockOverlay = ({
           </div>
 
           <div
+            ref={ref}
             dangerouslySetInnerHTML={{
               __html: previewHtmlRef.current?.innerHTML ?? '',
             }}
