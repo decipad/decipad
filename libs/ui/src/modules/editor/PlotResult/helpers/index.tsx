@@ -278,7 +278,8 @@ export const renderFunnelLabel = ({
   nrBars: number;
   localMax: number;
 }) => {
-  const posFor = ({ d, nr, i }: { [key: string]: number }) => (d / nr) * i;
+  const posFor = ({ d, nr, i }: { [key: string]: number }) =>
+    ((d + barCategoryGap / 2) / nr) * i - barCategoryGap / 2;
 
   return (props: LabelProps): ReactElement<SVGElement> => {
     const { x, y, value, index } = props;
@@ -334,16 +335,6 @@ export const renderFunnelLabel = ({
     const isHorizontal = !isVertical;
     let adjustedX = x;
     let adjustedY = y;
-
-    if (
-      isHorizontal &&
-      Math.abs(adjustedX - funnelXPositionForIndex) < barCategoryGap
-    ) {
-      console.log(
-        'Exiting due to adjustedX being too close to funnelXPositionForIndex.'
-      );
-      return <></>;
-    }
 
     adjustedX = funnelXPositionForIndex;
     console.log('Adjusted X position:', adjustedX);
