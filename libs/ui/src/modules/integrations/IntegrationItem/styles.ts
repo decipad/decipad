@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { cssVar, p12Bold, p8Medium } from 'libs/ui/src/primitives';
+import { cssVar, p12Medium, p8Medium } from 'libs/ui/src/primitives';
 
 export const IntegrationItemStyled = css({
   display: 'flex',
@@ -41,18 +41,18 @@ export const IntegrationItemTextAndActions = css({
     flexDirection: 'column',
     gap: '4px',
 
-    'p:first-of-type': {
-      color: cssVar('textTitle'),
-    },
-
     'p:last-of-type': {
       color: cssVar('textSubdued'),
+    },
+
+    'p:first-of-type': {
+      color: cssVar('textTitle'),
     },
   },
 
   'div:last-of-type': {
     display: 'flex',
-    gap: '4px',
+    gap: '8px',
     marginLeft: 'auto',
 
     div: {
@@ -84,9 +84,9 @@ export const IntegrationItemDisabledTextAndActions = css(
   }
 );
 
-export const IntegrationDeleteText = css(p12Bold, {
+export const IntegrationDeleteText = css(p12Medium, {
   width: '160px',
-  textAlign: 'center',
+  textAlign: 'right',
 });
 
 export const IntegrationSoonTag = css(p8Medium, {
@@ -100,7 +100,10 @@ export const IntegrationSoonTag = css(p8Medium, {
 
 export const IntegrationActionItemStyled = css(IntegrationItemStyled);
 
-export const IntegrationConnectButton = css({
+export const IntegrationButton = css({
   justifySelf: 'flex-end',
   flexShrink: 0,
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
 });

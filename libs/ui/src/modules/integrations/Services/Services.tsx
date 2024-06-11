@@ -3,6 +3,8 @@ import {
   ExternalDataSourceFragmentFragment,
   ExternalProvider,
   useCreateExternalDataSourceMutation,
+  useDeleteExternalDataMutation,
+  useGetExternalDataSourcesWorkspaceQuery,
 } from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
@@ -10,7 +12,10 @@ import { nanoid } from 'nanoid';
 import { FC, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
-import { IntegrationItem } from '../IntegrationItem/IntegrationItem';
+import {
+  IntegrationActionItem,
+  IntegrationItem,
+} from '../IntegrationItem/IntegrationItem';
 import { useClientEvents } from '@decipad/client-events';
 import {
   ThumbnailGoogleSheet,
@@ -30,6 +35,11 @@ function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
   );
 }
 
+const IconMap: Partial<Record<ExternalProvider, ReactNode>> = {
+  notion: <ThumbnailNotion />,
+  gsheets: <ThumbnailGoogleSheet />,
+};
+
 /**
  * Connect to various OAuth services
  *
@@ -39,6 +49,17 @@ function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
 export const Services: FC<ServicesProps> = ({ workspaceId }) => {
   const [, createDataSource] = useCreateExternalDataSourceMutation();
   const [, setQueryParams] = useSearchParams();
+
+  const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
+    variables: { workspaceId },
+  });
+
+  const [, removeExternalData] = useDeleteExternalDataMutation();
+
+  const filteredDataSources =
+    data?.getExternalDataSourcesWorkspace.filter(
+      (e) => e.provider === 'notion' || e.provider === 'gsheets'
+    ) ?? [];
 
   const { connected } = useRouteParams(
     workspaces({}).workspace({ workspaceId }).connections({}).integrations
@@ -104,6 +125,22 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
           }}
         />
       )}
+      <Styled.Title>Existing connections</Styled.Title>
+      {filteredDataSources.map((externalDataSource) => (
+        <IntegrationActionItem
+          icon={IconMap[externalDataSource.provider]}
+          title={externalDataSource.name}
+          description={''}
+          onClick={() => {}}
+          onEdit={() => OnAuth(externalDataSource)}
+          onDelete={() => {
+            removeExternalData({
+              id: externalDataSource.id,
+              workspaceId,
+            });
+          }}
+        />
+      ))}
     </Styled.Wrapper>
   );
 };

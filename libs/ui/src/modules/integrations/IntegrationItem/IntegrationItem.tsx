@@ -1,5 +1,4 @@
 import { Prettify } from '@decipad/utils';
-import { Edit, Trash } from 'libs/ui/src/icons';
 import { p12Regular, p14Medium } from '../../../primitives';
 import { FC, ReactNode, useState } from 'react';
 import { Button } from '../../../shared';
@@ -12,7 +11,7 @@ import {
   IntegrationItemIconDisabledWrapper,
   IntegrationItemDisabledTextAndActions,
   IntegrationSoonTag,
-  IntegrationConnectButton,
+  IntegrationButton,
 } from './styles';
 
 type IntegrationItemProps = Readonly<{
@@ -40,7 +39,7 @@ export const IntegrationItem: FC<IntegrationItemProps> = ({
         {description.length > 0 && <p css={p12Regular}>{description}</p>}
       </div>
     </div>
-    <div css={IntegrationConnectButton}>
+    <div css={IntegrationButton}>
       <Button type="secondary" onClick={onClick} testId={testId}>
         Add connection
       </Button>
@@ -80,14 +79,14 @@ export const IntegrationActionItem: FC<IntegrationActionItemProps> = ({
             <p css={p14Medium}>{title}</p>
             <p css={p12Regular}>{description}</p>
           </div>
-          <div>
+          <div css={IntegrationButton}>
             <span css={IntegrationDeleteText}>
-              Notebooks with this connection could break.
+              Notebooks with this connection could break
             </span>
             <Button type="secondary" onClick={() => setIsDeleting(false)}>
               Cancel
             </Button>
-            <Button type="primary" onClick={onConfirmDelete}>
+            <Button type="danger" onClick={onConfirmDelete}>
               Delete
             </Button>
           </div>
@@ -104,15 +103,15 @@ export const IntegrationActionItem: FC<IntegrationActionItemProps> = ({
           <p css={p14Medium}>{title}</p>
           {description.length > 0 && <p css={p12Regular}>{description}</p>}
         </div>
-        <div>
+        <div css={IntegrationButton}>
           {onEdit != null && (
-            <div onClick={onEdit}>
-              <Edit />
-            </div>
+            <Button type="secondary" onClick={onEdit}>
+              Edit
+            </Button>
           )}
-          <div onClick={() => setIsDeleting(true)}>
-            <Trash />
-          </div>
+          <Button type="secondary" onClick={() => setIsDeleting(true)}>
+            Delete
+          </Button>
         </div>
       </div>
     </div>
