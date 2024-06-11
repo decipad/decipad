@@ -5,7 +5,7 @@ import {
   insertDataViewBelow,
   insertPlotBelow,
 } from '@decipad/editor-components';
-import { useNodePath } from '@decipad/editor-hooks';
+import { useComputer, useNodePath } from '@decipad/editor-hooks';
 import type {
   IntegrationTypes,
   MarkType,
@@ -21,7 +21,6 @@ import {
 import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
 import { pushResultToComputer } from '@decipad/live-connect';
 import {
-  useComputer,
   useCurrentWorkspaceStore,
   useIsEditorReadOnly,
   useResourceUsage,

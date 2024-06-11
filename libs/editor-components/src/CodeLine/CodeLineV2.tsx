@@ -1,4 +1,5 @@
 import {
+  useComputer,
   useEnsureValidVariableName,
   useGeneratedName,
   useNodePath,
@@ -22,7 +23,6 @@ import {
   isStructuredElement,
 } from '@decipad/editor-utils';
 import {
-  useComputer,
   useEditorTeleportContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';

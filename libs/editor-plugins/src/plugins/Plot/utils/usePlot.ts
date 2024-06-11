@@ -1,4 +1,9 @@
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
+import { Computer } from '@decipad/computer';
+import {
+  useComputer,
+  useNodePath,
+  usePathMutatorCallback,
+} from '@decipad/editor-hooks';
 import {
   defaultPlotParams,
   useMyEditorRef,
@@ -6,7 +11,6 @@ import {
   type PlotElement,
   type PlotParams,
 } from '@decipad/editor-types';
-import { useComputer } from '@decipad/react-contexts';
 import { useResolved } from '@decipad/react-utils';
 import {
   getExprRef,

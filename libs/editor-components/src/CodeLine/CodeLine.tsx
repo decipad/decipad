@@ -1,4 +1,4 @@
-import { useNodeText } from '@decipad/editor-hooks';
+import { useComputer, useNodeText } from '@decipad/editor-hooks';
 import type { DisplayElement, PlateComponent } from '@decipad/editor-types';
 import {
   ELEMENT_CODE_LINE,
@@ -11,7 +11,6 @@ import {
   placeholderForCalculationLine,
 } from '@decipad/editor-utils';
 import {
-  useComputer,
   useEditorTeleportContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';

@@ -4,6 +4,7 @@ import {
 } from '@decipad/editor-components';
 
 import {
+  useComputer,
   useParentNodeEntry,
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
@@ -22,7 +23,6 @@ import {
 import { assertElementType } from '@decipad/editor-utils';
 import type { SourceUrlParseResponse } from '@decipad/import';
 import { parseSourceUrl } from '@decipad/import';
-import { useComputer } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import { getExprRef } from '@decipad/remote-computer';
 import { useToast } from '@decipad/toast';

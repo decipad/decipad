@@ -1,11 +1,7 @@
 import type { PlotElement } from '@decipad/editor-types';
 import { ELEMENT_PLOT, PlotDefaultColorScheme } from '@decipad/editor-types';
 import { N } from '@decipad/number';
-import {
-  AnnotationsProvider,
-  ComputerContextProvider,
-  TestResultsProvider,
-} from '@decipad/react-contexts';
+import { AnnotationsProvider } from '@decipad/react-contexts';
 import type { NotebookResults, SerializedType } from '@decipad/remote-computer';
 import { render } from '@testing-library/react';
 import { Plate, PlateContent } from '@udecode/plate-common';
@@ -61,7 +57,6 @@ const tableData = [
 
 const PlotWithProviders = ({
   element: _element = {},
-  blockResults = {},
 }: PlotWithProvidersParams) => {
   const element: PlotElement = {
     id: 'block-id',
@@ -103,20 +98,16 @@ const PlotWithProviders = ({
     >
       <DndProvider backend={HTML5Backend}>
         <BrowserRouter>
-          <TestResultsProvider blockResults={blockResults}>
-            <ComputerContextProvider computer={getRemoteComputer()}>
-              <Plate>
-                <PlateContent />
-                <Plot
-                  attributes={{
-                    'data-slate-node': 'element',
-                    ref: createRef(),
-                  }}
-                  element={element}
-                />
-              </Plate>
-            </ComputerContextProvider>
-          </TestResultsProvider>
+          <Plate>
+            <PlateContent />
+            <Plot
+              attributes={{
+                'data-slate-node': 'element',
+                ref: createRef(),
+              }}
+              element={element}
+            />
+          </Plate>
         </BrowserRouter>
       </DndProvider>
     </AnnotationsProvider>
