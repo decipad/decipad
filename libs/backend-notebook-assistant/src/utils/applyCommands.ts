@@ -3,9 +3,9 @@ import { ELEMENT_TAB } from '@decipad/editor-types';
 import cloneDeep from 'lodash.clonedeep';
 import { getCommands } from './getCommands';
 import { findPath } from './findPath';
-// eslint-disable-next-line no-restricted-imports
-import { get, set } from 'lodash';
+import set from 'lodash/set';
 import { removePath } from './removePath';
+import get from 'lodash/get';
 import { debug } from '../debug';
 import { isElement, mergeProps } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';

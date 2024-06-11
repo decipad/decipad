@@ -1,8 +1,8 @@
 /* eslint-disable no-param-reassign */
 import { create } from 'zustand';
 import { Subject } from 'rxjs';
-// eslint-disable-next-line no-restricted-imports
-import { omit, pick } from 'lodash';
+import omit from 'lodash/omit';
+import pick from 'lodash/pick';
 import type { Result } from '@decipad/remote-computer';
 import { codePlaceholder } from '@decipad/frontend-config';
 import type {

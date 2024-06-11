@@ -10,8 +10,7 @@ import type {
   APIGatewayProxyHandlerV2,
   APIGatewayProxyEventV2,
 } from 'aws-lambda';
-// eslint-disable-next-line no-restricted-imports
-import { pick } from 'lodash';
+import pick from 'lodash/pick';
 import type { NextAuthOptions } from 'next-auth';
 import NextAuth from 'next-auth';
 import adaptReqRes from './adapt-req-res';
