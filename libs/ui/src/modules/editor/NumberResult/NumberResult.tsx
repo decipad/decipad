@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC } from 'react';
+import { FC, memo, useMemo } from 'react';
 import { characterLimitStyles } from '../../../styles/results';
 import { CodeResultProps } from '../../../types';
 import { Tooltip } from '../../../shared';
@@ -7,19 +7,23 @@ import { css } from '@emotion/react';
 import { useFormattedResultString } from '../../../hooks';
 import { formatNumber } from '@decipad/format';
 
-export const NumberResult: FC<CodeResultProps<'number'>> = ({
+const InternalNumberResult: FC<CodeResultProps<'number'>> = ({
   type,
   value,
   formatting = 'automatic',
   tooltip = true,
   variant = 'block',
 }) => {
-  const formatted = formatNumber(
-    'en-US',
-    type.unit,
-    value,
-    type.numberFormat,
-    type.numberError === 'month-day-conversion'
+  const formatted = useMemo(
+    () =>
+      formatNumber(
+        'en-US',
+        type.unit,
+        value,
+        type.numberFormat,
+        type.numberError === 'month-day-conversion'
+      ),
+    [type.numberError, type.numberFormat, type.unit, value]
   );
 
   const unitPart = formatted.partsOf?.find(
@@ -72,3 +76,5 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
     </Tooltip>
   );
 };
+
+export const NumberResult = memo(InternalNumberResult);

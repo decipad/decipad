@@ -23,7 +23,11 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
       );
       return csvRunner;
     case 'notion':
-      return new URLRunner(options.integration.url, options.types, 'notion');
+      return new URLRunner(
+        options.integration.notionUrl,
+        options.types,
+        'notion'
+      );
     case 'gsheets':
       const runner = new URLRunner(
         options.integration.spreadsheetUrl,
@@ -35,15 +39,15 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
 
       const spreadsheetUrl = url.searchParams.get('url');
       if (spreadsheetUrl == null) {
-        throw new Error(
-          'Cannot find spreadsheetUrl in the given `spreadsheetUrl` URL'
-        );
+        // Imported directly from GSheet URL.
+        runner.setUrl(url.toString());
+
+        return runner;
       }
 
       // data?url=googlehseeturl
       runner.setUrl(url.searchParams.get('url')!);
       runner.setProxy(url.origin + url.pathname);
-      runner.setIsFirstRowHeader(true);
 
       return runner;
     case 'mysql':

@@ -20,7 +20,7 @@ export interface SQLBlockIntegration {
 export interface NotionBlockIntegration {
   type: 'notion';
 
-  url: string;
+  notionUrl: string;
 }
 
 export interface GoogleSheetIntegration {
@@ -56,7 +56,6 @@ export interface IntegrationBlock<
   // TODO: migration to make this present everytime.
   isFirstRowHeader: boolean;
 
-  latestResult: string;
   timeOfLastRun: string | undefined | null;
 
   integrationType: Extract<IntegrationTypes, { type: T }>;

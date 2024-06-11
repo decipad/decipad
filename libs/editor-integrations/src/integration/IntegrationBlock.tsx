@@ -33,11 +33,6 @@ import { useCallback, useState } from 'react';
 import { useClientEvents } from '@decipad/client-events';
 import { useIntegration } from '../hooks/useIntegration';
 
-type IntegrationButtons = Pick<
-  ComponentProps<typeof UIIntegrationBlock>,
-  'actionButtons'
->;
-
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
     result?.type.kind === 'materialized-column' ||
@@ -94,22 +89,33 @@ export const IntegrationBlock: PlateComponent = ({
     [editor, element.id, path]
   );
 
-  const { actionButtons }: IntegrationButtons = {
-    actionButtons: canBePlotted(result)
-      ? [
+  const actionButtons: ComponentProps<
+    typeof UIIntegrationBlock
+  >['actionButtons'] = [
+    {
+      type: 'button',
+      text: 'Edit',
+      onClick: () => {
+        setSidebar('edit-integration');
+        setIntegrationBlockId(element.id);
+      },
+      icon: <icons.Edit />,
+    },
+    ...(!canBePlotted(result)
+      ? []
+      : [
           {
-            type: 'button',
+            type: 'button' as const,
             text: 'Pivot view',
             onClick: onAddDataViewButtonPress,
             icon: <icons.TableSmall />,
           },
           {
-            type: 'chart',
+            type: 'chart' as const,
             onClick: onAddChartViewButtonPress,
           },
-        ]
-      : [],
-  };
+        ]),
+  ];
 
   const track = useClientEvents();
   const { queries } = useResourceUsage();
@@ -161,13 +167,6 @@ export const IntegrationBlock: PlateComponent = ({
         text={ImportElementSourcePretty[element.integrationType.type]}
         actionButtons={actionButtons}
         buttons={[
-          {
-            children: <div>Edit source</div>,
-            onClick: () => {
-              setSidebar('edit-integration');
-              setIntegrationBlockId(element.id);
-            },
-          },
           {
             children: (
               <AnimatedIcon icon={<icons.Refresh />} animated={animated} />

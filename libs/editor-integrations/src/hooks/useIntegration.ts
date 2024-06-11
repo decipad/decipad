@@ -1,5 +1,5 @@
 import { IntegrationTypes } from '@decipad/editor-types';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { pushResultToComputer } from '@decipad/live-connect';
 import { getNodeString } from '@udecode/plate-common';
 import { useComputer } from '@decipad/react-contexts';
@@ -15,7 +15,11 @@ type UseIntegraionReturn = {
 export const useIntegration = (
   element: IntegrationTypes.IntegrationBlock
 ): UseIntegraionReturn => {
+  const [result, setResult] = useState<Result.Result | undefined>(undefined);
+
   const computer = useComputer();
+
+  const computerResult = computer.getBlockIdResult$.use(element.id);
 
   const runner = useRunner(
     element.integrationType,
@@ -23,32 +27,41 @@ export const useIntegration = (
     element.isFirstRowHeader
   );
 
-  const runIntegration = useCallback(async () => {
-    const varName = getNodeString(element.children[0]);
+  const varName = useMemo(
+    () => getNodeString(element.children[0]),
+    [element.children]
+  );
 
+  const runIntegration = useCallback(async () => {
     const res = await runner.import();
     if (res == null || res instanceof Error) {
       // TODO: Error handling
       return;
     }
 
-    pushResultToComputer(computer, element.id, varName, res);
-  }, [computer, element.children, element.id, runner]);
+    setResult(res);
+  }, [runner]);
 
   useEffect(() => {
-    const varName = getNodeString(element.children[0]);
+    if (result == null) {
+      return;
+    }
 
+    pushResultToComputer(computer, element.id, varName, result);
+  }, [computer, element.id, result, varName]);
+
+  useEffect(() => {
     runIntegration();
+  }, [runIntegration]);
 
+  useEffect(() => {
     return () => {
       pushResultToComputer(computer, element.id, varName, undefined);
     };
-  }, [computer, element.children, element.id, runIntegration]);
-
-  const result = computer.getBlockIdResult$.use(element.id);
+  }, [computer, element.id, varName]);
 
   return {
     onRefresh: runIntegration,
-    result: result?.result,
+    result: computerResult?.result,
   };
 };

@@ -8,6 +8,8 @@ import { useToast } from '@decipad/toast';
 import axios from 'axios';
 import { ChangeEvent, FormEvent, useState } from 'react';
 
+import { env } from '@decipad/client-env';
+
 const ONE_MEGABYTE = 1_000_000;
 
 async function isCSV(url: string) {
@@ -47,16 +49,28 @@ export const useOnAttachment = ({
 
   const [progress, setProgress] = useState<number | undefined>(undefined);
 
+  const [error, onError] = useState<string | undefined>(undefined);
+
   const { storage } = useResourceUsage();
 
   const onAttachment = async (
     e: ChangeEvent<HTMLInputElement>
   ): Promise<void> => {
     if (e.target.files == null || e.target.files.length === 0) {
-      throw new Error('No files were selected');
+      onError('No files were selected');
+      return;
     }
 
     const file = e.target.files[0];
+
+    if (file.size > env.VITE_MAX_ATTACHMENT_SIZE) {
+      onError(
+        `Sorry, but the selected file exceeds the ${
+          env.VITE_MAX_ATTACHMENT_SIZE / ONE_MEGABYTE
+        }MB limit.`
+      );
+      return;
+    }
 
     const form = await getCreateAttachmentFormWorkspace({
       workspaceId,
@@ -65,7 +79,8 @@ export const useOnAttachment = ({
     });
 
     if (form.data?.getCreateAttachmentFormWorkspace == null) {
-      throw new Error('Could not get createAttachmentForm');
+      onError('Sorry, an error occured :(. Try again later please!');
+      return;
     }
 
     const attachForm = form.data.getCreateAttachmentFormWorkspace;
@@ -83,7 +98,8 @@ export const useOnAttachment = ({
     });
 
     if (res.status >= 400) {
-      throw new Error('Could not upload the file.');
+      onError('Sorry, an error occured :(. Try again later please!');
+      return;
     }
 
     const attachRes = await attachFileToWorkspace({
@@ -91,7 +107,8 @@ export const useOnAttachment = ({
     });
 
     if (attachRes.data?.attachFileToWorkspace == null) {
-      throw new Error('Could not attach file to pad.');
+      onError('Sorry, an error occured :(. Try again later please!');
+      return;
     }
 
     storage.incrementUsageBy(file.size / ONE_MEGABYTE);
