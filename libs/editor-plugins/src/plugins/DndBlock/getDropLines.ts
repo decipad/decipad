@@ -15,21 +15,19 @@ export const getDropLines = (
 ): DropLine[] => {
   const editorChildren = Array.from(getNodeChildren(editor, []));
 
-  let firstDragging = true;
+  let previousWasBeingDragged = false;
 
   const horizontalDropLines: DropLine[] = editorChildren.flatMap(
     ([node, path]) => {
       /**
-       * Do not return a drop line above a node that is being dragged unless
-       * it's the first such node. This prevents us from placing drop lines
-       * between pairs of nodes that are both being dragged.
+       * Do not return a drop line between a pair of nodes that are both being
+       * dragged.
        */
-      if (draggingIds.includes(node.id)) {
-        if (firstDragging) {
-          firstDragging = false;
-        } else {
-          return [];
-        }
+      const isBeingDragged = draggingIds.includes(node.id);
+      const isPairOfDraggedNodes = isBeingDragged && previousWasBeingDragged;
+      previousWasBeingDragged = isBeingDragged;
+      if (isPairOfDraggedNodes) {
+        return [];
       }
 
       const positions = getNodeDropLinePositions(editor, node, path);
