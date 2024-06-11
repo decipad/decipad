@@ -5,6 +5,11 @@ import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import type { BuiltinSpec } from '../types';
 import { coherceToFraction } from '../utils/coherceToFraction';
 
+function callWasm(opName: string, types, [value1, value2]) {
+  if (value1.is_wasm) {
+  }
+}
+
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
     noAutoconvert: true,
@@ -12,6 +17,10 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCardinalities: [[2]],
     isReducer: true,
     fnValues: async ([nums]) => {
+      if (wasm_functions.total) {
+        return;
+      }
+
       let acc = 0;
       for await (const v of Value.getColumnLike(nums).values()) {
         const f = coherceToFraction(await v.getData());

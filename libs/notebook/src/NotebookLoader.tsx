@@ -16,6 +16,14 @@ import { notebooks } from '@decipad/routing';
 import { OutsideTabHiddenLanguageElements } from './OutsideTabHiddenLanguageElements';
 import { useEditorEvents } from './useEditorEvents';
 
+// eslint-disable-next-line import/no-relative-packages
+import * as wasm from '../../../apps/frontend/src/wasm/compute_backend.js';
+import { Result } from '@decipad/language-interfaces';
+import { N } from '@decipad/number';
+import { pushResultToComputer } from '@decipad/live-connect';
+
+const computeBackend = new wasm.ComputeBackend();
+
 type NotebookLoaderProps = Omit<
   NotebookProps,
   'getAttachmentForm' | 'onAttached'
@@ -53,6 +61,65 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     readOnly,
     interactions,
   });
+
+  window.wasmTest = (name: string, values: Array<number>) => {
+    debugger;
+    if (computer == null) {
+      console.log('no computer');
+      return;
+    }
+
+    wasm.greet();
+
+    const something = new Float64Array(values);
+
+    computeBackend.insert(something);
+
+    async function* getWasmValues(
+      start = 0,
+      end = Infinity
+    ): AsyncGenerator<Result.OneResult> {
+      const values = computeBackend.get_slice(
+        start,
+        end === Infinity ? 123 : end
+      );
+      console.log('Value from rust: ', values);
+
+      for (const value of values) {
+        yield N(value);
+      }
+    }
+
+    getWasmValues.wasm_id = 'h';
+
+    // const col = Value.LeanColumn.fromGeneratorAndType(getWasmValues, {
+    //   kind: 'column',
+    //   indexedBy: null,
+    //   cellType: { kind: 'number' },
+    // });
+    // const result: Result.ResultColumn = getWasmValues;
+    //
+    // computer.pushComputeDelta({
+    //   external: { upsert: [] }, // external data itself.
+    //   extra: { upsert: new Map() }, // assignment (Left = Name), (Right = ExternalRef[id])
+    // });
+
+    // Test1 = ref to external data.
+    // average(Test1)
+    //
+    // if you want WASM
+
+    // average(Test1)
+
+    pushResultToComputer(computer, name, name, {
+      type: {
+        kind: 'column',
+        indexedBy: null,
+        cellType: { kind: 'number' },
+      },
+      value: getWasmValues,
+    });
+  };
 
   useEditorEvents(editor);
 
