@@ -78,7 +78,6 @@ export const createSubscriptionCentral = (
     fullSubjectKey: string,
     defaultValue: TCommonSubject<TSubjectName>
   ): BehaviorSubject<TCommonSubject<TSubjectName>> => {
-    console.log('getObservable', { subjectName, args, fullSubjectKey });
     let subject: BehaviorSubject<TCommonSubject<TSubjectName>> | undefined =
       subjects.get(fullSubjectKey) as
         | BehaviorSubject<TCommonSubject<TSubjectName>>
@@ -97,11 +96,6 @@ export const createSubscriptionCentral = (
       // creating subscription
       subscribing.set(fullSubjectKey, true);
       subscribeToRemote(subjectName, args, (data) => {
-        console.log('SubscriptionCentral: data received', {
-          subjectName,
-          args,
-          data,
-        });
         subject!.next(data);
       }).then((subscription) => {
         subscribing.delete(fullSubjectKey);

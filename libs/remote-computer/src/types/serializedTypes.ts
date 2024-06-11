@@ -36,12 +36,21 @@ export type SerializedBlockResult =
   | SerializedIdentifiedError
   | SerializedIdentifiedResult;
 
+export type SerializedProgramBlock = ProgramBlock; // IdentifiedBlock.block contains a dehydrated AST
+
 export type SerializedComputeDeltaRequest = Omit<
   ComputeDeltaRequest,
-  'external'
+  'external' | 'program' | 'extra'
 > & {
   external?: Omit<ComputeDeltaRequest['external'], 'upsert'> & {
     upsert?: Map<string, ArrayBuffer>;
+  };
+  program?: Omit<ComputeDeltaRequest['program'], 'upsert'> & {
+    // eslint-disable-next-line no-use-before-define
+    upsert?: SerializedProgramBlock[];
+  };
+  extra?: Omit<ComputeDeltaRequest['extra'], 'upsert'> & {
+    upsert?: Map<string, SerializedProgramBlock[]>;
   };
 };
 
@@ -66,8 +75,6 @@ export type SerializedAutocompleteName = Omit<AutocompleteName, 'type'> & {
 };
 
 export type SerializedAutocompleteNames = SerializedAutocompleteName[];
-
-export type SerializedProgramBlock = ProgramBlock; // IdentifiedBlock.block contains a dehydrated AST
 
 export type SerializedASTExpression = AST.Expression; // AST.Expression contains a dehydrated AST
 

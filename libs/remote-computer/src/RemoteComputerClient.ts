@@ -83,7 +83,7 @@ export const createRemoteComputerClientFromWorker = (
         debug(`got result for ${subjectName}`, { err, result });
         if (err) {
           // eslint-disable-next-line no-console
-          console.error('Error in remote computer client unsubscribe', err);
+          console.error('Error in remote computer client subscribe', err);
           onError(err);
         }
         if (result) {
@@ -229,7 +229,6 @@ export const createRemoteComputerClientFromWorker = (
     #_pushComputeDelta = calling<'pushComputeDelta'>('pushComputeDelta');
     async pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
       this.#updateLatestProgram(req);
-      console.log('client: pushComputeDelta', req);
       return this.#_pushComputeDelta(req);
     }
 

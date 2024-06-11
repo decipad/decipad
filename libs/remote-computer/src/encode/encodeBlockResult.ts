@@ -7,7 +7,10 @@ import type {
 import { encodeType } from '@decipad/remote-computer-codec';
 import type { RemoteValueStore } from '@decipad/remote-computer-worker/client';
 import { createValueEncoder } from '@decipad/remote-computer-worker/worker';
+// eslint-disable-next-line no-restricted-imports
+import { createResizableArrayBuffer } from '@decipad/language-utils';
 import type { SerializedBlockResult } from '../types/serializedTypes';
+import omit from 'lodash.omit';
 
 export const encodeBlockResult = async (
   result: BlockResult | undefined,
@@ -19,7 +22,9 @@ export const encodeBlockResult = async (
   if (result.type === 'computer-result') {
     const encodeResult = createValueEncoder(store);
 
-    const typeBuffer = new Value.GrowableDataView(new ArrayBuffer(1024));
+    const typeBuffer = new Value.GrowableDataView(
+      createResizableArrayBuffer(1024)
+    );
     const typeSize = encodeType(typeBuffer, 0, result.result.type);
     return {
       ...result,
@@ -39,7 +44,7 @@ export const encodeBlockResult = async (
         ...result.error,
         token: result.error?.token
           ? {
-              ...result.error.token,
+              ...omit(result.error.token, 'toString', 'tokenToString'),
             }
           : undefined,
       },

@@ -51,6 +51,10 @@ export const decodeBlockResult = async (
                 blockResult.error?.token?.value ??
                 blockResult.error?.token?.type ??
                 '',
+              tokenToString: () =>
+                blockResult.error?.token?.value ??
+                blockResult.error?.token?.type ??
+                '',
             }
           : undefined,
       } as Parser.ParserError,

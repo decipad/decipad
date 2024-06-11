@@ -2,13 +2,15 @@
 import { Value } from '@decipad/language-types';
 import { encodeBigInt } from '../encode/encodeBigInt';
 import { decodeBigInt } from '../decode/decodeBigInt';
+// eslint-disable-next-line no-restricted-imports
+import { createResizableArrayBuffer } from '@decipad/language-utils';
 
 describe('encodes and decodes bigints', () => {
   let buffer: ArrayBuffer;
   let view: Value.GrowableDataView<ArrayBuffer>;
 
   beforeEach(() => {
-    buffer = new ArrayBuffer(2, { maxByteLength: 10000000 });
+    buffer = createResizableArrayBuffer(2);
     view = new Value.GrowableDataView(buffer);
   });
 

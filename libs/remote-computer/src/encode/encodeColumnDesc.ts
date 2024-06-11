@@ -5,6 +5,8 @@ import { encodeType } from '@decipad/remote-computer-codec';
 import type { RemoteValueStore } from '@decipad/remote-computer-worker/client';
 import { encodeMaybe } from './encodeMaybe';
 import type { Result } from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
+import { createResizableArrayBuffer } from '@decipad/language-utils';
 import type { SerializedColumnDesc } from '../types/serializedTypes';
 import { createResultEncoder } from './createResultEncoder';
 
@@ -12,7 +14,9 @@ export const encodeColumnDesc = async (
   columnDesc: ColumnDesc,
   store: RemoteValueStore
 ): Promise<SerializedColumnDesc> => {
-  const blockTypeBuffer = new Value.GrowableDataView(new ArrayBuffer(1024));
+  const blockTypeBuffer = new Value.GrowableDataView(
+    createResizableArrayBuffer(1024)
+  );
   const blockTypeBufferLength = encodeMaybe(
     blockTypeBuffer,
     0,

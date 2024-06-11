@@ -1,3 +1,6 @@
+// eslint-disable-next-line no-restricted-imports
+import { createResizableArrayBuffer } from '@decipad/language-utils';
+
 const hasSharedArrayBuffer = typeof SharedArrayBuffer !== 'undefined';
 
 export const decodeString = (
@@ -13,7 +16,7 @@ export const decodeString = (
     // copy the string in the shared array buffer of length length into a new ArrayBuffer
     // This is because the TextDecoder can only decode from an ArrayBuffer
     const oldParentBytes = new Uint8Array(parent, offset, length);
-    const newParent = new ArrayBuffer(length);
+    const newParent = createResizableArrayBuffer(length);
     // copy all bytes from bytes into newParent
     new Uint8Array(newParent).set(oldParentBytes);
     parent = newParent;

@@ -6,6 +6,8 @@ import {
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import { N } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
+import { createResizableArrayBuffer } from '@decipad/language-utils';
 import { valueEncoder } from '../encode/valueEncoder';
 import { valueDecoder } from '../decode/valueDecoder';
 
@@ -29,9 +31,7 @@ describe('encode and decode tree', () => {
       [],
       []
     );
-    const buffer = new DataView(
-      new ArrayBuffer(1024, { maxByteLength: 1000000000 })
-    );
+    const buffer = new DataView(createResizableArrayBuffer(1024));
     await treeEncoder(buffer, 0, tree);
     const [decodedTree] = await treeDecoder(buffer, 0);
     expect(decodedTree).toMatchObject(tree);
@@ -124,9 +124,7 @@ describe('encode and decode tree', () => {
         },
       ]
     );
-    const buffer = new Value.GrowableDataView(
-      new ArrayBuffer(1024, { maxByteLength: 1000000000 })
-    );
+    const buffer = new Value.GrowableDataView(createResizableArrayBuffer(1024));
     await treeEncoder(buffer, 0, tree);
     const [decodedTree] = await treeDecoder(buffer, 0);
     expect(decodedTree).toMatchObject(tree);
@@ -395,9 +393,7 @@ describe('encode and decode tree', () => {
         },
       ]
     );
-    const buffer = new Value.GrowableDataView(
-      new ArrayBuffer(1024, { maxByteLength: 1000000000 })
-    );
+    const buffer = new Value.GrowableDataView(createResizableArrayBuffer(1024));
     await treeEncoder(buffer, 0, tree);
     const [decodedTree] = await treeDecoder(buffer, 0);
     expect(decodedTree).toMatchObject(tree);

@@ -2,6 +2,8 @@
 import { Value } from '@decipad/language-types';
 import type { Result } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
+import { createResizableArrayBuffer } from '@decipad/language-utils';
 import { valueEncoder } from '../encode/valueEncoder';
 import { valueDecoder } from '../decode/valueDecoder';
 
@@ -10,7 +12,7 @@ describe('encodes and decodes dates', () => {
   const decodeDate = valueDecoder({ kind: 'date', date: 'day' });
 
   it('encodes and decodes a known date', async () => {
-    const buffer = new ArrayBuffer(2, { maxByteLength: 10000000 });
+    const buffer = createResizableArrayBuffer(2);
     const view = new Value.GrowableDataView(buffer);
     const date = BigInt(Date.now());
     await encodeDate(view, 0, date);
@@ -19,7 +21,7 @@ describe('encodes and decodes dates', () => {
   });
 
   it('encodes and decodes undefined date', async () => {
-    const buffer = new ArrayBuffer(2, { maxByteLength: 10000000 });
+    const buffer = createResizableArrayBuffer(2);
     const view = new Value.GrowableDataView(buffer);
     const date = undefined;
     await encodeDate(view, 0, date);
@@ -28,7 +30,7 @@ describe('encodes and decodes dates', () => {
   });
 
   it('encodes and decodes many dates', async () => {
-    const buffer = new ArrayBuffer(2, { maxByteLength: 10000000 });
+    const buffer = createResizableArrayBuffer(2);
     const view = new Value.GrowableDataView(buffer);
     const dates = [
       BigInt(Date.now()),

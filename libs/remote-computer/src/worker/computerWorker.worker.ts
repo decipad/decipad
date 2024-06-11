@@ -51,6 +51,7 @@ const subscribe: CreateWorkerWorkerOptions<
 
 const { rpc, remoteValueStore } = createWorkerWorker({
   postMessage: (data) => {
+    console.log('POSTING', data);
     self.postMessage(data);
   },
   readMessages: (cb) => {

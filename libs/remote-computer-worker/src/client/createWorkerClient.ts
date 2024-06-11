@@ -39,7 +39,6 @@ const createRPCWorker = (worker: Worker) => {
   return new SharedRPC({
     target: {
       postMessage: (data) => {
-        debug('Sending message to worker', data);
         worker.postMessage(data);
       },
     },

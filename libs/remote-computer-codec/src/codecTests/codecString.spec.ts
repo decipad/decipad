@@ -1,12 +1,14 @@
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { createResizableArrayBuffer } from '@decipad/language-utils';
 import { encodeString } from '../encode/encodeString';
 import { decodeString } from '../decode/decodeString';
 
 describe('encode and decode string', () => {
   it('encodes and decodes a string', () => {
     const string = 'Hello, world! and some emoji 🎉';
-    const buffer = new ArrayBuffer(2, { maxByteLength: 10000000 });
+    const buffer = createResizableArrayBuffer(2);
     const view = new Value.GrowableDataView(buffer);
     encodeString(view, 0, string);
     const [result] = decodeString(view, 0);
@@ -20,7 +22,7 @@ describe('encode and decode string', () => {
       'now some string with emojis 🎉',
       'now some string with foreign characters éèà',
     ];
-    const buffer = new ArrayBuffer(2, { maxByteLength: 10000000 });
+    const buffer = createResizableArrayBuffer(2);
     const view = new Value.GrowableDataView(buffer);
     let offset = 0;
     for (const string of strings) {
