@@ -101,6 +101,7 @@ export const TableResultCell: FC<TableResultCellProps> = ({
 
       <div
         css={[
+          { height: '100%' },
           css(table.getCellWrapperStyles(columnType)),
           colIndex === 0 && table.cellLeftPaddingStyles,
         ]}
