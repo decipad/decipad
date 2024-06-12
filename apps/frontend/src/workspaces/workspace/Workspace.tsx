@@ -33,7 +33,7 @@ import {
 } from '@decipad/ui';
 import { useIntercom } from '@decipad/react-utils';
 import { signOut, useSession } from 'next-auth/react';
-import { FC, Suspense, useCallback, useMemo } from 'react';
+import { FC, Suspense, useCallback, useMemo, useState } from 'react';
 import {
   Outlet,
   Route,
@@ -167,6 +167,7 @@ const Workspace: FC = () => {
     () => allWorkspaces.filter((w) => !w.isPremium).length < 1,
     [allWorkspaces]
   );
+  const [isCreatingNewWorkspace, setIsCreatingNewWorkspace] = useState(false);
 
   useInitializeResourceUsage(currentWorkspace);
 
@@ -231,9 +232,8 @@ const Workspace: FC = () => {
         workspaces={allWorkspaces}
         onCreateWorkspace={() => {
           if (!isFlagEnabled('ALLOW_CREATE_NEW_WORKSPACE')) {
-            navigate(
-              currentWorkspaceRoute.upgrade({ newWorkspace: 'newWorkspace' }).$
-            );
+            setIsCreatingNewWorkspace(true);
+            setIsUpgradeWorkspaceModalOpen(true);
             return;
           }
 
@@ -309,8 +309,9 @@ const Workspace: FC = () => {
                       <PaywallModal
                         onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
                         workspaceId={currentWorkspace.id ?? ''}
-                        hasFreeWorkspaceSlot={false}
+                        hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
                         currentPlan={currentWorkspace.plan ?? undefined}
+                        isCreatingNewWorkspace={isCreatingNewWorkspace}
                       />
                     )}
                   </Suspense>

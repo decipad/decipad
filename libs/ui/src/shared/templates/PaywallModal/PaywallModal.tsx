@@ -37,6 +37,7 @@ type PaywallModalProps = Omit<ComponentProps<typeof Modal>, 'children'> & {
   hasFreeWorkspaceSlot: boolean;
   currentPlan?: string;
   onClose: () => void;
+  isCreatingNewWorkspace: boolean;
 };
 
 const DEFAULT_SELECTED_PLAN = 'personal';
@@ -46,13 +47,14 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
   workspaceId,
   hasFreeWorkspaceSlot,
   currentPlan,
+  isCreatingNewWorkspace = false,
 }) => {
   const clientEvent = useContext(ClientEventsContext);
 
-  const params = useRouteParams(
-    workspaces({}).workspace({ workspaceId }).upgrade
-  );
-  const isCreatingNewWorkspace = !!params.newWorkspace;
+  // const params = useRouteParams(
+  //   workspaces({}).workspace({ workspaceId }).upgrade
+  // );
+  // const isCreatingNewWorkspace = !!params.newWorkspace;
 
   const hideFreePlan = !hasFreeWorkspaceSlot && isCreatingNewWorkspace;
   let modalContent: JSX.Element;
