@@ -27,6 +27,7 @@ export * from './getVariableRanges';
 export * from './hasPoint';
 export * from './hasTarget';
 export * from './insertNodes';
+export * from './isColumnableKind';
 export * from './isDOMNode';
 export * from './isDatabaseConnection';
 export * from './isDragAndDropHorizontal';

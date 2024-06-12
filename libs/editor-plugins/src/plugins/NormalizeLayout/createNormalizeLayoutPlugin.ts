@@ -1,28 +1,28 @@
 /* eslint-disable no-param-reassign */
 import type { MyEditor, MyNodeEntry } from '@decipad/editor-types';
-import { COLUMN_KINDS, ELEMENT_COLUMNS } from '@decipad/editor-types';
+import { ELEMENT_LAYOUT } from '@decipad/editor-types';
 import {
   getNodeChildren,
   isElement,
   isText,
   liftNodes,
   removeNodes,
-  unwrapNodes,
 } from '@udecode/plate-common';
 import type { NormalizerReturnValue } from '../../pluginFactories';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
+import { isColumnableKind } from '@decipad/editor-utils';
 
-const normalizeColumns =
+const normalizeLayout =
   (editor: MyEditor) =>
   (entry: MyNodeEntry): NormalizerReturnValue => {
     const [node, path] = entry;
-    if (isElement(node) && node.type === ELEMENT_COLUMNS) {
+    if (isElement(node) && node.type === ELEMENT_LAYOUT) {
       for (const childEntry of getNodeChildren(editor, path)) {
         const [childNode, childPath] = childEntry;
 
         if (
           isText(childNode) ||
-          (isElement(childNode) && !COLUMN_KINDS.includes(childNode.type))
+          (isElement(childNode) && !isColumnableKind(childNode.type))
         ) {
           return () => liftNodes(editor, { at: childPath });
         }
@@ -31,16 +31,13 @@ const normalizeColumns =
       if (node.children.length === 0) {
         return () => removeNodes(editor, { at: path });
       }
-      if (node.children.length === 1) {
-        return () => unwrapNodes(editor, { at: path });
-      }
     }
 
     return false;
   };
 
-export const createNormalizeColumnsPlugin = createNormalizerPluginFactory({
-  name: 'NORMALIZE_COLUMNS_PLUGIN',
-  elementType: ELEMENT_COLUMNS,
-  plugin: normalizeColumns,
+export const createNormalizeLayoutPlugin = createNormalizerPluginFactory({
+  name: 'NORMALIZE_LAYOUT_PLUGIN',
+  elementType: ELEMENT_LAYOUT,
+  plugin: normalizeLayout,
 });

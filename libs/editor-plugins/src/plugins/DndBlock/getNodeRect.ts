@@ -1,5 +1,5 @@
 import type { MyNode, MyEditor } from '@decipad/editor-types';
-import { ELEMENT_COLUMNS } from '@decipad/editor-types';
+import { ELEMENT_LAYOUT } from '@decipad/editor-types';
 import { toDOMNode, getParentNode, isElement } from '@udecode/plate-common';
 import { columnGap, blockGap } from './constants';
 import type { Path } from 'slate';
@@ -10,7 +10,7 @@ export const getNodeRect = (
   node: MyNode,
   path: Path
 ): Rect | null => {
-  const nodeIsColumns = isElement(node) && node.type === ELEMENT_COLUMNS;
+  const nodeIsColumns = isElement(node) && node.type === ELEMENT_LAYOUT;
 
   const domNode = toDOMNode(editor, node);
   if (!domNode) return null;
@@ -19,7 +19,7 @@ export const getNodeRect = (
   const computedStyle = window.getComputedStyle(domNode);
 
   const parentNode: MyNode | undefined = getParentNode(editor, path)?.[0];
-  const parentIsColumns = parentNode?.type === ELEMENT_COLUMNS;
+  const parentIsColumns = parentNode?.type === ELEMENT_LAYOUT;
 
   /**
    * If the parent is a columns element, use the bottom of the columns element

@@ -27,7 +27,7 @@ import {
   createSubmitFormPlugin,
   createImagePlugin,
   createImportPlugin,
-  createLayoutColumnsPlugin,
+  createLayoutPlugin,
   createLinkPlugin,
   createLiveConnectionPlugin,
   createLiveDataSetPlugin,
@@ -38,7 +38,7 @@ import {
   createMigrateTableDropdownToId,
   createNavigationPlugin,
   createNormalizeCodeLinePlugin,
-  createNormalizeColumnsPlugin,
+  createNormalizeLayoutPlugin,
   createNormalizeEditorPlugin,
   createNormalizeElementIdPlugin,
   createNormalizeLinkPlugin,
@@ -124,7 +124,7 @@ export const plugins = ({
       createSubmitFormPlugin(),
 
       // Layout blocks
-      createLayoutColumnsPlugin(),
+      createLayoutPlugin(),
 
       // structure enforcement
       createNormalizeEditorPlugin(),
@@ -138,7 +138,7 @@ export const plugins = ({
       createDeduplicateElementIdsPlugin()(),
       createNormalizeTextPlugin(),
       createTrailingParagraphPlugin(),
-      createNormalizeColumnsPlugin(),
+      createNormalizeLayoutPlugin(),
 
       // Drag and drop entities
       createDndSmartRefPlugin(computer),

@@ -1,4 +1,4 @@
-import type { TElement } from '@udecode/plate-common';
+import { type TElement } from '@udecode/plate-common';
 import type { TImageElement, TMediaEmbedElement } from '@udecode/plate-media';
 import type { TExcalidrawProps } from '@udecode/plate-excalidraw';
 import type { Mutable } from 'utility-types';
@@ -25,7 +25,7 @@ import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
   ELEMENT_CODE_LINE,
-  ELEMENT_COLUMNS,
+  ELEMENT_LAYOUT,
   ELEMENT_FETCH,
   ELEMENT_H1,
   ELEMENT_H2,
@@ -93,6 +93,7 @@ import {
   ELEMENT_SUBMIT_FORM,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
+import { UNCOLUMNABLE_KINDS } from './uncolumnable-kinds';
 
 export type SeriesType = 'date' | 'number';
 
@@ -669,13 +670,15 @@ export interface SmartRefElement extends BaseElement {
 }
 
 // Layout
-export interface ColumnsElement extends BaseElement {
-  type: typeof ELEMENT_COLUMNS;
-  children: [
-    VariableDefinitionElement,
-    VariableDefinitionElement,
-    ...Array<VariableDefinitionElement>
-  ];
+export type ColumnableElement = Exclude<
+  TopLevelValue,
+  { type: typeof UNCOLUMNABLE_KINDS[number] }
+>;
+
+export interface LayoutElement extends BaseElement {
+  type: typeof ELEMENT_LAYOUT;
+  width?: 'full' | 'default';
+  children: [ColumnableElement, ...Array<ColumnableElement>];
 }
 
 // Overall node types
@@ -711,7 +714,7 @@ export type BlockElement =
   | ListItemElement
   | ListItemContentElement
   // Layout
-  | ColumnsElement
+  | LayoutElement
   // Special elements
   | InteractiveElement
   | LiveConnectionVarNameElement
@@ -781,7 +784,7 @@ export type TopLevelValue =
   | DeprecatedCodeBlockElement
   | UnorderedListElement
   | OrderedListElement
-  | ColumnsElement
+  | LayoutElement
   | InteractiveElement
   | DataViewElement
   | IframeEmbedElement
@@ -837,7 +840,7 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_DATA_VIEW,
   ELEMENT_FETCH,
   ELEMENT_PLOT,
-  ELEMENT_COLUMNS,
+  ELEMENT_LAYOUT,
   ELEMENT_VARIABLE_DEF,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_DATASET,

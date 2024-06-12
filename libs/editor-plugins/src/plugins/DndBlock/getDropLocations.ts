@@ -1,8 +1,9 @@
 import type { MyEditor, MyElement } from '@decipad/editor-types';
-import { COLUMN_KINDS, ELEMENT_COLUMNS } from '@decipad/editor-types';
+import { ELEMENT_LAYOUT } from '@decipad/editor-types';
 import { findNode, getNode, getNodeChildren } from '@udecode/plate-common';
 import { getNodeRect } from './getNodeRect';
 import type { DropArea, DropLine, DropLocation } from './types';
+import { isColumnableKind } from '@decipad/editor-utils';
 
 export interface GetDropLocationsOptions {
   allowColumns?: boolean;
@@ -81,7 +82,7 @@ const getVerticalDropLines = (
        * If the node is a group of columns, we want to return drop lines
        * to the left and right of each column.
        */
-      if (node.type === ELEMENT_COLUMNS) {
+      if (node.type === ELEMENT_LAYOUT) {
         const nodeChildren = Array.from(getNodeChildren(editor, path));
 
         return nodeChildren.flatMap(([childNode, childPath]) =>
@@ -99,7 +100,7 @@ const getVerticalDropLines = (
        * Otherwise, if the node can form part of a column, return a drop line
        * either side of it.
        */
-      if (COLUMN_KINDS.includes(node.type)) {
+      if (isColumnableKind(node.type)) {
         return (['before', 'after'] as const).map((direction) => ({
           type: 'verticalDropLine',
           id: node.id,
