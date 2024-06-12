@@ -3,17 +3,13 @@ import { ELEMENT_COLUMNS } from '@decipad/editor-types';
 import { toDOMNode, getParentNode, isElement } from '@udecode/plate-common';
 import { columnGap, blockGap } from './constants';
 import type { Path } from 'slate';
+import type { Rect } from './types';
 
-export const getNodeDropLinePositions = (
+export const getNodeRect = (
   editor: MyEditor,
   node: MyNode,
   path: Path
-): null | {
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-} => {
+): Rect | null => {
   const nodeIsColumns = isElement(node) && node.type === ELEMENT_COLUMNS;
 
   const domNode = toDOMNode(editor, node);
@@ -53,9 +49,9 @@ export const getNodeDropLinePositions = (
     : parseFloat(computedStyle.paddingTop);
 
   return {
-    top: top + paddingTop / 2,
-    bottom: (parentIsColumns ? columnsBottom : bottom) + blockGap / 2,
-    left: left - parseFloat(computedStyle.marginLeft) - columnGap / 2,
-    right: right + columnGap / 2,
+    xStart: left - parseFloat(computedStyle.marginLeft) - columnGap / 2,
+    yStart: top + paddingTop / 2,
+    xEnd: right + columnGap / 2,
+    yEnd: (parentIsColumns ? columnsBottom : bottom) + blockGap / 2,
   };
 };

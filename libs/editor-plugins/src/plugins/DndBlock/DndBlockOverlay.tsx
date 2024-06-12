@@ -2,13 +2,13 @@ import { useRef } from 'react';
 import { useDrop } from 'react-dnd';
 import { useMyEditorRef, elementKinds } from '@decipad/editor-types';
 import type { DragItemNode } from '@decipad/editor-components';
-import type { BlockDropLineRef } from './BlockDropLine';
-import { BlockDropLine } from './BlockDropLine';
+import type { BlockDropLocationRef } from './BlockDropLocation';
+import { BlockDropLocation } from './BlockDropLocation';
 import { onDropNode } from './onDropNode';
 
 export const DndBlockOverlay = () => {
   const editor = useMyEditorRef();
-  const dropLineRef = useRef<BlockDropLineRef>(null);
+  const dropLocationRef = useRef<BlockDropLocationRef>(null);
 
   const [{ isDragging }, drop] = useDrop<
     DragItemNode,
@@ -21,7 +21,7 @@ export const DndBlockOverlay = () => {
       collect: (monitor) => ({
         isDragging: monitor.isOver(),
       }),
-      hover: () => dropLineRef.current?.update(),
+      hover: () => dropLocationRef.current?.update(),
     },
     [editor]
   );
@@ -29,5 +29,5 @@ export const DndBlockOverlay = () => {
   drop(document.body);
 
   if (!isDragging) return null;
-  return <BlockDropLine ref={dropLineRef} />;
+  return <BlockDropLocation ref={dropLocationRef} />;
 };

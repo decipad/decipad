@@ -4,10 +4,10 @@ import type { DragDropMonitor } from './types';
 import type { DropTargetMonitor } from 'react-dnd';
 import type { DragItemNode } from '@decipad/editor-components';
 import { getDraggingIds } from './getDraggingIds';
-import { getDropLines } from './getDropLines';
-import { getNearestDropLine } from './getNearestDropLine';
+import { getDropLocations } from './getDropLocations';
+import { getNearestDropLocation } from './getNearestDropLocation';
 
-export const getDropLineForMonitor = (
+export const getDropLocationForMonitor = (
   editor: MyEditor,
   monitor: DragDropMonitor | DropTargetMonitor
 ) => {
@@ -20,10 +20,10 @@ export const getDropLineForMonitor = (
     COLUMN_KINDS.includes(item.type) && item.selectedIds.size <= 1;
 
   const draggingIds = getDraggingIds(item);
-  const dropLines = getDropLines(editor, { allowColumns, draggingIds });
+  const dropLocations = getDropLocations(editor, { allowColumns, draggingIds });
 
   const mousePosition = monitor.getClientOffset();
   if (!mousePosition) return null;
 
-  return getNearestDropLine(dropLines, mousePosition);
+  return getNearestDropLocation(dropLocations, mousePosition);
 };

@@ -2,7 +2,7 @@ import type { MyEditor } from '@decipad/editor-types';
 import type { DropTargetMonitor } from 'react-dnd';
 import type { DragItemNode } from '@decipad/editor-components';
 import { hasLayoutAncestor, wrapIntoColumns } from '@decipad/editor-utils';
-import { getDropLineForMonitor } from './getDropLineForMonitor';
+import { getDropLocationForMonitor } from './getDropLocationForMonitor';
 import {
   createPathRef,
   findNode,
@@ -13,24 +13,26 @@ import {
 import { getAnalytics } from '@decipad/client-events';
 import { getDraggingIds } from './getDraggingIds';
 import { smartMoveNode, smartMoveNodes } from './smartMoveNodes';
-import type { DropLine } from './types';
+import type { DropArea, DropLine } from './types';
 
 export const onDropNode = (
   editor: MyEditor,
   item: DragItemNode,
   monitor: DropTargetMonitor
 ) => {
-  const dropLine = getDropLineForMonitor(editor, monitor);
-  if (!dropLine) return;
+  const dropLocation = getDropLocationForMonitor(editor, monitor);
+  if (!dropLocation) return;
 
-  if (dropLine.type === 'vertical') {
-    onDropNodeVertical(editor, item, dropLine);
-  } else {
-    onDropNodeHorizontal(editor, item, dropLine);
+  if (dropLocation.type === 'verticalDropLine') {
+    onDropNodeVertical(editor, item, dropLocation);
+  } else if (dropLocation.type === 'horizontalDropLine') {
+    onDropNodeHorizontal(editor, item, dropLocation);
+  } else if (dropLocation.type === 'dropArea') {
+    onDropNodeArea(editor, item, dropLocation);
   }
 };
 
-export const onDropNodeHorizontal = (
+const onDropNodeHorizontal = (
   editor: MyEditor,
   item: DragItemNode,
   dropLine: DropLine
@@ -50,7 +52,7 @@ export const onDropNodeHorizontal = (
   getAnalytics().then((analytics) => analytics?.track('move block'));
 };
 
-export const onDropNodeVertical = (
+const onDropNodeVertical = (
   editor: MyEditor,
   item: DragItemNode,
   dropLine: DropLine
@@ -78,4 +80,13 @@ export const onDropNodeVertical = (
 
     smartMoveNode(editor, dragPath, dropPathRef.unref()!, dropLine.direction);
   });
+};
+
+const onDropNodeArea = (
+  _editor: MyEditor,
+  _item: DragItemNode,
+  _dropArea: DropArea
+) => {
+  // eslint-disable-next-line no-alert
+  alert(`Dropped onto margin`);
 };

@@ -72,10 +72,10 @@ beforeEach(() => {
 });
 
 // Return a drop line below the second block
-jest.mock('./getDropLineForMonitor', () => ({
-  getDropLineForMonitor: () =>
+jest.mock('./getDropLocationForMonitor', () => ({
+  getDropLocationForMonitor: () =>
     ({
-      type: 'horizontal',
+      type: 'horizontalDropLine',
       id: '1',
       path: [1],
       direction: 'after',
