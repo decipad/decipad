@@ -6,7 +6,7 @@ import { Button, InputField, Loading } from '../../../shared';
 import { Check } from '../../../icons';
 import { CollabAccessDropdown } from '../CollabAccessDropdown/CollabAccessDropdown';
 import { CollabMembersRights } from '../CollabMembersRights/CollabMembersRights';
-import { cssVar, p14Medium, p14Regular } from '../../../primitives';
+import { cssVar, p13Bold, p14Medium, p14Regular } from '../../../primitives';
 import { PermissionType } from '../../../types';
 import { NotebookAccessActionsReturn } from '@decipad/interfaces';
 import { UserAccessMetaFragment } from '@decipad/graphql-client';
@@ -64,6 +64,11 @@ const invitationFormStyles = css({
     lineHeight: '100%',
     width: '100%',
   },
+});
+
+const upgradePlanButtonStyles = css(p13Bold, {
+  textDecoration: 'underline',
+  color: cssVar('textHeavy'),
 });
 
 const CheckMark = () => <Check width="16px" style={{ marginRight: '6px' }} />;
@@ -187,7 +192,8 @@ export const NotebookCollaborateTab = ({
               : 'Invitees of this notebook'}
           </p>
           <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
-            To invite more users to the notebook you must upgrade plan.
+            To invite more users to the notebook you must{' '}
+            <button css={upgradePlanButtonStyles}>upgrade plan</button>.
           </p>
         </div>
 
