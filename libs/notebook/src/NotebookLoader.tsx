@@ -17,12 +17,10 @@ import { OutsideTabHiddenLanguageElements } from './OutsideTabHiddenLanguageElem
 import { useEditorEvents } from './useEditorEvents';
 
 // eslint-disable-next-line import/no-relative-packages
-import * as wasm from '../../../apps/frontend/src/wasm/compute_backend.js';
+import { computeBackend } from '../../../apps/frontend/src/ComputeBackend';
 import { Result } from '@decipad/language-interfaces';
 import { N } from '@decipad/number';
 import { pushResultToComputer } from '@decipad/live-connect';
-
-const computeBackend = new wasm.ComputeBackend();
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
@@ -69,28 +67,30 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
       return;
     }
 
-    wasm.greet();
-
-    const something = new Float64Array(values);
-
-    computeBackend.insert(something);
+    const f64Values = new Float64Array(values);
+    computeBackend.insert_number_column(name, f64Values);
 
     async function* getWasmValues(
       start = 0,
       end = Infinity
     ): AsyncGenerator<Result.OneResult> {
       const values = computeBackend.get_slice(
-        start,
-        end === Infinity ? 123 : end
+        name,
+        BigInt(start),
+        BigInt(end === Infinity ? -1 : end)
       );
-      console.log('Value from rust: ', values);
+
+      if (values == null) {
+        throw new Error('Could not get any values with this name');
+      }
 
       for (const value of values) {
+        debugger;
         yield N(value);
       }
     }
 
-    getWasmValues.wasm_id = 'h';
+    getWasmValues.WASM_ID = name;
 
     // const col = Value.LeanColumn.fromGeneratorAndType(getWasmValues, {
     //   kind: 'column',

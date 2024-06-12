@@ -4,11 +4,7 @@ import { Value } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import type { BuiltinSpec } from '../types';
 import { coherceToFraction } from '../utils/coherceToFraction';
-
-function callWasm(opName: string, types, [value1, value2]) {
-  if (value1.is_wasm) {
-  }
-}
+import { computeBackend } from 'apps/frontend/src/ComputeBackend';
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
@@ -17,8 +13,16 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCardinalities: [[2]],
     isReducer: true,
     fnValues: async ([nums]) => {
-      if (wasm_functions.total) {
-        return;
+      const start = Date.now();
+
+      const wasmId = await Value.getWasmId(nums);
+      if (wasmId != null) {
+        const average = computeBackend.sum(wasmId);
+        const end = Date.now();
+        const scalarValue = Value.Scalar.fromValue(average);
+
+        console.log('Sum time taken: ', end - start);
+        return scalarValue;
       }
 
       let acc = 0;
@@ -31,7 +35,12 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
         acc += ff;
       }
 
-      return Value.Scalar.fromValue(acc);
+      const scalarValue = Value.Scalar.fromValue(acc);
+
+      const end = Date.now();
+
+      console.log('Sum time taken: ', end - start);
+      return scalarValue;
     },
     functionSignature: 'column<number:R> -> R',
     explanation: 'Adds all the elements of a column.`',

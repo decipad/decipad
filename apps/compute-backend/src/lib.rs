@@ -23,6 +23,7 @@ pub enum DeciValue {
 #[wasm_bindgen]
 pub enum ComputeErrors {
     IncorrectType,
+    UnknownId,
 }
 
 #[wasm_bindgen]
@@ -62,5 +63,20 @@ impl ComputeBackend {
         assert!(start_usize < end_usize);
 
         Some(number_column[start_usize..end_usize].to_vec())
+    }
+
+    fn get_value(&mut self, id: String) -> Result<&DeciValue, ComputeErrors> {
+        match self.values.get(&id) {
+            Some(v) => Ok(v),
+            None => Err(ComputeErrors::UnknownId),
+        }
+    }
+
+    pub fn sum(&mut self, id: String) -> Result<f64, ComputeErrors> {
+        let column = self.get_value(id)?;
+
+        match column {
+            DeciValue::NumberColumn(number_column) => Ok(number_column.iter().sum()),
+        }
     }
 }
