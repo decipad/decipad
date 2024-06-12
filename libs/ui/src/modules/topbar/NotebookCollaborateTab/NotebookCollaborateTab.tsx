@@ -12,6 +12,7 @@ import { NotebookAccessActionsReturn } from '@decipad/interfaces';
 import { UserAccessMetaFragment } from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
 import { useNavigate } from 'react-router-dom';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
 /**
  * The styles for the content rendered without the need for the toggle to be activated. This is also the parent of the toggle component.
@@ -66,9 +67,13 @@ const invitationFormStyles = css({
   },
 });
 
-const upgradePlanButtonStyles = css(p13Bold, {
-  textDecoration: 'underline',
-  color: cssVar('textHeavy'),
+const upgradeButtonStyles = css({
+  flexGrow: '0',
+  alignSelf: 'baseline',
+});
+
+const descriptionWrapperStyles = css({
+  display: 'inline-flex',
 });
 
 const CheckMark = () => <Check width="16px" style={{ marginRight: '6px' }} />;
@@ -118,6 +123,7 @@ export const NotebookCollaborateTab = ({
   const [loading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [permission, setPermission] = useState<PermissionType>('WRITE');
+  const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
 
   useEffect(() => {
     if (!canInviteEditors && permission === 'WRITE') {
@@ -191,10 +197,19 @@ export const NotebookCollaborateTab = ({
               ? 'Invite people to collaborate'
               : 'Invitees of this notebook'}
           </p>
-          <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
-            To invite more users to the notebook you must{' '}
-            <button css={upgradePlanButtonStyles}>upgrade plan</button>.
-          </p>
+          <div css={descriptionWrapperStyles}>
+            <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
+              To invite more users to the notebook you must upgrade plan.
+            </p>
+            <Button
+              type="primaryBrand"
+              size="extraExtraSlim"
+              onClick={() => setIsUpgradeWorkspaceModalOpen(true)}
+              styles={upgradeButtonStyles}
+            >
+              Upgrade
+            </Button>
+          </div>
         </div>
 
         <CollabMembersRights

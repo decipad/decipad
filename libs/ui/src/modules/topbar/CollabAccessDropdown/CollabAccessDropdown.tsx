@@ -150,6 +150,8 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
 
 const buttonExtraStyles = css(p12Bold, {
   marginLeft: '10px',
+  flexGrow: 0,
+  alignSelf: 'baseline',
 });
 
 const dropDownItemStyles = css(p12Regular, {
