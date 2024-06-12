@@ -19,6 +19,7 @@ type CollabMemberUserProps = {
   readonly disabled: boolean;
   readonly canInviteReaders?: boolean;
   readonly canInviteEditors?: boolean;
+  readonly workspaceId?: string;
 };
 
 type CollabMemberTeamProps = {

@@ -3,18 +3,19 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
 import { MenuList } from '../../../shared/molecules';
-import { MenuItem, TextAndIconButton, Tooltip } from '../../../shared/atoms';
+import { Button, MenuItem, TextAndIconButton } from '../../../shared';
 import {
-  componentCssVars,
   cssVar,
   p12Medium,
+  p12Bold,
   p12Regular,
   p13Medium,
   p14Medium,
   red500,
 } from '../../../primitives';
 import { PermissionType } from '../../../types';
-import { CaretDown, WarningCircle } from 'libs/ui/src/icons';
+import { CaretDown } from 'libs/ui/src/icons';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
 type CollabAccessDropdownProps = {
   isActivatedAccount?: boolean;
@@ -57,6 +58,8 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
     return <div css={css(p12Medium)}>{permissionLabel}</div>;
   }
 
+  const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
+
   const triggerElement = (caret = true) => (
     <div
       css={css(p12Medium, !caret && { button: { cursor: 'default' } })}
@@ -70,44 +73,6 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
         {caret && <CaretDown />}
       </TextAndIconButton>
     </div>
-  );
-
-  const tooltipContentEditor = (
-    <>
-      <p css={[p12Medium, { color: componentCssVars('TooltipText') }]}>
-        <strong>Unlock invite editors</strong>
-      </p>
-      <p
-        css={[
-          p12Regular,
-          {
-            color: componentCssVars('TooltipTextSecondary'),
-            textAlign: 'center',
-          },
-        ]}
-      >
-        Upgrade your plan to invite more editors.
-      </p>
-    </>
-  );
-
-  const tooltipContentReader = (
-    <>
-      <p css={[p12Medium, { color: componentCssVars('TooltipText') }]}>
-        <strong>Unlock invite readers</strong>
-      </p>
-      <p
-        css={[
-          p12Regular,
-          {
-            color: componentCssVars('TooltipTextSecondary'),
-            textAlign: 'center',
-          },
-        ]}
-      >
-        Upgrade your plan to invite more readers.
-      </p>
-    </>
   );
 
   return currentPermission === 'ADMIN' ? (
@@ -131,16 +96,19 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
         <div css={warningWrapperStyles}>
           <p css={dropDownItemStyles}>Can edit only this notebook</p>
           {!canInviteEditors && (
-            <Tooltip
-              side="top"
-              trigger={
-                <div>
-                  <WarningCircle />
-                </div>
-              }
+            <Button
+              type="primaryBrand"
+              size="extraExtraSlim"
+              styles={buttonExtraStyles}
+              onClick={() => {
+                setIsUpgradeWorkspaceModalOpen(true);
+                console.log('here');
+              }}
+              sameTab={true} // change this to false if you want to work on payments locally
+              testId="integration_upgrade_pro"
             >
-              {tooltipContentEditor}
-            </Tooltip>
+              Upgrade
+            </Button>
           )}
         </div>
       </MenuItem>
@@ -156,16 +124,18 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
             Can read and interact only with this notebook
           </p>
           {!canInviteReaders && (
-            <Tooltip
-              side="top"
-              trigger={
-                <div>
-                  <WarningCircle />
-                </div>
-              }
+            <Button
+              type="primaryBrand"
+              size="extraExtraSlim"
+              styles={buttonExtraStyles}
+              onClick={() => {
+                setIsUpgradeWorkspaceModalOpen(true);
+              }}
+              sameTab={true} // change this to false if you want to work on payments locally
+              testId="integration_upgrade_pro"
             >
-              {tooltipContentReader}
-            </Tooltip>
+              Upgrade
+            </Button>
           )}
         </div>
       </MenuItem>
@@ -178,6 +148,10 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
     </MenuList>
   );
 };
+
+const buttonExtraStyles = css(p12Bold, {
+  marginLeft: '10px',
+});
 
 const dropDownItemStyles = css(p12Regular, {
   color: cssVar('textSubdued'),
