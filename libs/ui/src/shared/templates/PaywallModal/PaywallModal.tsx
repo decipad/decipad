@@ -51,11 +51,6 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 }) => {
   const clientEvent = useContext(ClientEventsContext);
 
-  // const params = useRouteParams(
-  //   workspaces({}).workspace({ workspaceId }).upgrade
-  // );
-  // const isCreatingNewWorkspace = !!params.newWorkspace;
-
   const hideFreePlan = !hasFreeWorkspaceSlot && isCreatingNewWorkspace;
   let modalContent: JSX.Element;
   let paywallTitle: string;
