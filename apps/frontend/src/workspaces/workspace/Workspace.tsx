@@ -10,7 +10,11 @@ import {
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
 } from '@decipad/graphql-client';
-import { useNotebookMetaData, useResourceUsage } from '@decipad/react-contexts';
+import {
+  useCurrentWorkspaceStore,
+  useNotebookMetaData,
+  useResourceUsage,
+} from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
@@ -29,8 +33,7 @@ import {
 } from '@decipad/ui';
 import { useIntercom } from '@decipad/react-utils';
 import { signOut, useSession } from 'next-auth/react';
-import type { FC } from 'react';
-import { useCallback, useMemo } from 'react';
+import { FC, Suspense, useCallback, useMemo } from 'react';
 import {
   Outlet,
   Route,
@@ -45,7 +48,6 @@ import {
   LazyRoute,
   RequireFreePlanSlotRoute,
   RequirePaidPlanRoute,
-  RequireUpgradablePlanRoute,
 } from '../../meta';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
@@ -79,6 +81,9 @@ const Workspace: FC = () => {
 
   const { data: session } = useSession();
   const toast = useToast();
+
+  const { setIsUpgradeWorkspaceModalOpen, isUpgradeWorkspaceModalOpen } =
+    useCurrentWorkspaceStore();
 
   const [result] = useGetWorkspacesWithSharedNotebooksQuery();
 
@@ -299,6 +304,16 @@ const Workspace: FC = () => {
                       workspaceId={currentWorkspace.id}
                     />
                   </Frame>
+                  <Suspense>
+                    {isUpgradeWorkspaceModalOpen && (
+                      <PaywallModal
+                        onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
+                        workspaceId={currentWorkspace.id ?? ''}
+                        hasFreeWorkspaceSlot={false}
+                        currentPlan={currentWorkspace.plan ?? undefined}
+                      />
+                    )}
+                  </Suspense>
                 </>
               </Dashboard>
               <Outlet />
@@ -410,23 +425,6 @@ const Workspace: FC = () => {
                   resourceId={currentWorkspace.id}
                 ></AddCreditsModal>
               </LazyRoute>
-            }
-          />
-          <Route
-            path={currentWorkspaceRoute.upgrade.template}
-            element={
-              <RequireUpgradablePlanRoute
-                isPaidPlan={!!currentWorkspace.isPremium}
-              >
-                <LazyRoute>
-                  <PaywallModal
-                    onClose={() => navigate(currentWorkspaceRoute.$)}
-                    workspaceId={currentWorkspace.id}
-                    hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
-                    currentPlan={currentWorkspace.plan ?? undefined}
-                  />
-                </LazyRoute>
-              </RequireUpgradablePlanRoute>
             }
           />
         </Route>

@@ -6,8 +6,6 @@ import {
 import {
   AnnotationArray,
   useCurrentWorkspaceStore,
-} from '@decipad/react-contexts';
-import {
   ControllerProvider,
   EditorChangeContextProvider,
   useAiCreditsStore,

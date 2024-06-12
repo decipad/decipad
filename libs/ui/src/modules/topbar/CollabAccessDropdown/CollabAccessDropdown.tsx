@@ -54,11 +54,11 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
     onChange?.('WRITE');
   }, [onChange]);
 
+  const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
+
   if (disable) {
     return <div css={css(p12Medium)}>{permissionLabel}</div>;
   }
-
-  const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
 
   const triggerElement = (caret = true) => (
     <div
@@ -102,7 +102,6 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
               styles={buttonExtraStyles}
               onClick={() => {
                 setIsUpgradeWorkspaceModalOpen(true);
-                console.log('here');
               }}
               sameTab={true} // change this to false if you want to work on payments locally
               testId="integration_upgrade_pro"

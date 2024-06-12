@@ -23,29 +23,6 @@ export const RequirePaidPlanRoute: React.FC<RequirePaidPlanRouteProps> = ({
   return <Navigate to={currentWorkspaceRoute.upgrade({}).$} />;
 };
 
-type RequireUpgradablePlanRouteProps = {
-  isPaidPlan: boolean;
-  children: React.ReactNode;
-};
-
-export const RequireUpgradablePlanRoute: React.FC<
-  RequireUpgradablePlanRouteProps
-> = ({ isPaidPlan, children }) => {
-  const { workspaceId } = useRouteParams(workspaces({}).workspace);
-
-  const currentWorkspaceRoute = workspaces({}).workspace({
-    workspaceId,
-  });
-
-  const { newWorkspace } = useRouteParams(currentWorkspaceRoute.upgrade);
-
-  if (isPaidPlan && !newWorkspace) {
-    return <Navigate to={currentWorkspaceRoute.$} />;
-  }
-
-  return <>{children}</>;
-};
-
 type RequireFreePlanSlotRouteProps = {
   hasFreeWorkspaceSlot: boolean;
   children: React.ReactNode;
