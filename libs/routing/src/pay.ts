@@ -1,3 +1,3 @@
 import { route } from 'typesafe-routes';
 
-export default route('/upgrade', {}, {});
+export default route('/pay', {}, {});
