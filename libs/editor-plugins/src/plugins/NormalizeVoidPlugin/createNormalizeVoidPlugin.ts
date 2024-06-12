@@ -10,7 +10,6 @@ import {
   DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_FETCH,
   ELEMENT_IMPORT,
-  ELEMENT_PLOT,
 } from '@decipad/editor-types';
 import {
   deleteText,
@@ -38,29 +37,6 @@ const VOID_TYPE_PROPERTIES = {
     'data-provider',
     'data-varname',
   ],
-  [ELEMENT_PLOT]: [
-    'title',
-    'colorScheme',
-    'sourceVarName',
-    'markType',
-    'xColumnName',
-    'yColumnName', // deprecated property in chartsv2
-    'labelColumnName',
-    'sizeColumnName',
-    'colorColumnName', // deprecated property in chartsv2
-    'thetaColumnName', // deprecated property in chartsv2
-    'y2ColumnName', // deprecated property in chartsv2
-    'yColumnNames',
-    'yColumnChartTypes',
-    'orientation',
-    'grid',
-    'startFromZero',
-    'groupByX',
-    'lineVariant',
-    'showDataLabel',
-    'arcVariant',
-    'barVariant',
-  ],
   [DEPRECATED_ELEMENT_INPUT]: ['value', 'variableName'],
   [ELEMENT_IMPORT]: ['url', 'source', 'createdByUserId'],
 };
@@ -80,28 +56,6 @@ const MISSING_ATTRIBUTE_GENERATOR = {
     'data-href': emptyString,
     'data-provider': emptyString,
     'data-varname': emptyString,
-  },
-  [ELEMENT_PLOT]: {
-    colorScheme: emptyString,
-    sourceVarName: emptyString,
-    markType: emptyString,
-    xColumnName: emptyString,
-    yColumnName: emptyString, // deprecated property in chartsv2
-    labelColumnName: emptyString,
-    sizeColumnName: emptyString,
-    colorColumnName: emptyString, // deprecated property in chartsv2
-    thetaColumnName: emptyString, // deprecated property in chartsv2
-    y2ColumnName: emptyString, // deprecated property in chartsv2
-    orientation: emptyString,
-    barVariant: emptyString,
-    lineVariant: emptyString,
-    arcVariant: emptyString,
-    yColumnNames: () => [],
-    yColumnChartTypes: () => [],
-    startFromZero: () => true,
-    groupByX: () => true,
-    grid: () => true,
-    showDataLabel: () => false,
   },
   [DEPRECATED_ELEMENT_INPUT]: {
     value: emptyString,

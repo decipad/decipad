@@ -39,11 +39,13 @@ function oldMarkTypeToNew(
   }
 }
 
-export function migrateOldSpecToNew(old: OldPlotElement): BasePlotProps {
+export function migrateOldSpecToNew(
+  old: Partial<OldPlotElement>
+): BasePlotProps {
   const newSpec: BasePlotProps = {
     sourceVarName: old.sourceVarName,
 
-    markType: oldMarkTypeToNew(old.markType),
+    markType: oldMarkTypeToNew(old.markType ?? 'line'),
     colorScheme: maybeColorScheme(old.colorScheme),
     yColumnNames:
       old.yColumnName && old.y2ColumnName && old.y2ColumnName !== 'None'
@@ -66,6 +68,7 @@ export function migrateOldSpecToNew(old: OldPlotElement): BasePlotProps {
     arcVariant: 'simple',
 
     yColumnChartTypes: [],
+    schema: 'jun-2024',
   };
 
   return newSpec;
@@ -77,14 +80,20 @@ export const createMigratePlotPlugin = createNormalizerPluginFactory({
   plugin:
     (editor) =>
     ([node, path]) => {
+      // function to migrate from original plot to `jun-2024` version
       if (node.type !== ELEMENT_PLOT) {
         return false;
       }
       assertElementType(node, ELEMENT_PLOT);
 
+      if (node.schema === 'jun-2024') return false;
+
       const newPlotNode = migrateOldSpecToNew(node as OldPlotElement);
 
-      const migratedNode = merge(node, newPlotNode) as PlotElement;
+      const migratedNode = merge(
+        omit(node, 'children'),
+        omit(newPlotNode, 'children')
+      ) as PlotElement;
 
       if (dequal(migratedNode, node)) {
         return false;

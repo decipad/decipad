@@ -1,14 +1,16 @@
+import type {
+  Constant,
+  SerializedType,
+  SerializedTypes,
+  Unit,
+} from '@decipad/language-interfaces';
 import type { TElement } from '@udecode/plate-common';
-import type { TImageElement, TMediaEmbedElement } from '@udecode/plate-media';
 import type { TExcalidrawProps } from '@udecode/plate-excalidraw';
+import type { TImageElement, TMediaEmbedElement } from '@udecode/plate-media';
 import type { Mutable } from 'utility-types';
 import type {
-  Unit,
-  Constant,
-  SerializedTypes,
-  SerializedType,
-} from '@decipad/language-interfaces';
-import type {
+  BasePlotProps,
+  DEPRECATED_ELEMENT_INPUT,
   ELEMENT_INLINE_NUMBER,
   ELEMENT_LI,
   ELEMENT_LIC,
@@ -17,8 +19,6 @@ import type {
   IntegrationTypes,
   MarkKind,
   UserIconKey,
-  DEPRECATED_ELEMENT_INPUT,
-  BasePlotProps,
 } from '.';
 import {
   DEPRECATED_ELEMENT_CODE_BLOCK,
@@ -49,35 +49,35 @@ import type {
   DataViewNameElement,
 } from './data-view';
 import type {
+  ELEMENT_CAPTION,
   ELEMENT_CODE_LINE_V2_CODE,
-  ELEMENT_SMART_REF,
-  ELEMENT_STRUCTURED_IN_CHILD,
-  ELEMENT_STRUCTURED_VARNAME,
-  ELEMENT_TAB,
-  ELEMENT_TITLE,
-  ELEMENT_DRAW_IMAGE,
   ELEMENT_DIAMOND,
+  ELEMENT_DRAW_IMAGE,
+  ELEMENT_DROPDOWN,
   ELEMENT_ELLIPSE,
+  ELEMENT_EXPRESSION,
   ELEMENT_FREEDRAW,
   ELEMENT_LINE,
   ELEMENT_LINEAR,
-  ELEMENT_RECTANGLE,
-  ELEMENT_SELECTION,
-  ELEMENT_TEXT,
-  ELEMENT_TABLE_CAPTION,
-  ELEMENT_TABLE_COLUMN_FORMULA,
-  ELEMENT_TABLE_VARIABLE_NAME,
-  ELEMENT_TD,
-  ELEMENT_TH,
-  ELEMENT_TR,
-  ELEMENT_CAPTION,
-  ELEMENT_DROPDOWN,
-  ELEMENT_EXPRESSION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   ELEMENT_LIVE_DATASET_VARIABLE_NAME,
   ELEMENT_LIVE_QUERY_QUERY,
   ELEMENT_LIVE_QUERY_VARIABLE_NAME,
+  ELEMENT_RECTANGLE,
+  ELEMENT_SELECTION,
   ELEMENT_SLIDER,
+  ELEMENT_SMART_REF,
+  ELEMENT_STRUCTURED_IN_CHILD,
+  ELEMENT_STRUCTURED_VARNAME,
+  ELEMENT_TAB,
+  ELEMENT_TABLE_CAPTION,
+  ELEMENT_TABLE_COLUMN_FORMULA,
+  ELEMENT_TABLE_VARIABLE_NAME,
+  ELEMENT_TD,
+  ELEMENT_TEXT,
+  ELEMENT_TH,
+  ELEMENT_TITLE,
+  ELEMENT_TR,
 } from './element-kinds';
 import {
   ELEMENT_CODE_LINE_V2,

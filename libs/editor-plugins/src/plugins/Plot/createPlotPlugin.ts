@@ -1,6 +1,7 @@
 import { createMyPluginFactory, ELEMENT_PLOT } from '@decipad/editor-types';
 import { createEventInterceptorPluginFactory } from '../../pluginFactories';
 import { lazyElementComponent } from '../../utils/lazyElement';
+import { createMigratePlotPlugin } from './createMigratePlot';
 
 const LazyPlot = lazyElementComponent(() => import('./Plot'));
 
@@ -16,5 +17,6 @@ export const createPlotPlugin = createMyPluginFactory({
         return true;
       },
     })(),
+    createMigratePlotPlugin(),
   ],
 });

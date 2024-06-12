@@ -158,7 +158,7 @@ export interface FetchElement extends BaseElement {
 }
 
 export interface BasePlotProps {
-  readonly sourceVarName: string;
+  readonly sourceVarName?: string;
   readonly markType: MarkType;
   readonly xColumnName?: string;
   readonly yColumnNames: string[];
@@ -174,6 +174,7 @@ export interface BasePlotProps {
   readonly barVariant: PlotBarVariant;
   readonly lineVariant: PlotLineVariant;
   readonly arcVariant: PlotArcVariant;
+  readonly schema: 'jun-2024';
 }
 
 export interface PlotElement extends BaseElement, BasePlotProps {

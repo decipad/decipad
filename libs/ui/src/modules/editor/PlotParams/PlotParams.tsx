@@ -495,6 +495,7 @@ export const PlotParams = ({
             </MenuList>
             {(markType === 'line' ||
               markType === 'area' ||
+              markType === 'bar' ||
               markType === 'combo') && (
               <ToggleMenuItem
                 menuKey="group-by-category"
