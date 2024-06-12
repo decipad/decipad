@@ -34,7 +34,6 @@ type IntegrationBlockProps = {
   readonly error?: string;
   readonly result?: Result.Result;
   readonly integrationChildren?: ReactNode;
-  readonly firstTableRowControls?: ReactNode;
 } & LiveCodePartialProps &
   SegmentButtonsProps;
 
@@ -57,7 +56,6 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
   actionButtons = [],
   displayResults,
   result,
-  firstTableRowControls,
 }) => {
   const readOnly = useIsEditorReadOnly();
 
@@ -111,12 +109,7 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
 
       <div contentEditable={false}>
         {displayResults && result && (
-          <CodeResult
-            value={result.value}
-            type={result.type}
-            isLiveResult
-            firstTableRowControls={firstTableRowControls}
-          />
+          <CodeResult value={result.value} type={result.type} isLiveResult />
         )}
       </div>
     </div>
