@@ -156,7 +156,7 @@ describe('Create Integration Block Normalizer', () => {
           externalDataId: '',
           externalDataName: '',
           notionUrl:
-            'http://localhost/api/externaldatasources/notion/56a46e9f8d6d49e082641b7bd081fe65/data',
+            'http://localhost:3000/api/externaldatasources/notion/56a46e9f8d6d49e082641b7bd081fe65/data',
           type: 'notion',
         },
         latestResult: 'result',
