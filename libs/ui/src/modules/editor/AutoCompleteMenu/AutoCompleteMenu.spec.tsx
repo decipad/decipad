@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { act, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ACItemType } from '../AutoCompleteMenuItem/AutoCompleteMenuItem';
@@ -43,7 +44,7 @@ const identifiers = [
 ];
 
 it('renders menuitems triggering different commands', async () => {
-  const handleExecute = jest.fn();
+  const handleExecute = vi.fn();
   const { getByText } = render(
     <AutoCompleteMenu onExecuteItem={handleExecute} identifiers={identifiers} />
   );
@@ -60,7 +61,7 @@ it('renders menuitems triggering different commands', async () => {
 });
 
 it('focuses menuitems using the arrow keys', async () => {
-  const handleExecute = jest.fn();
+  const handleExecute = vi.fn();
   render(
     <AutoCompleteMenu onExecuteItem={handleExecute} identifiers={identifiers} />
   );
@@ -75,7 +76,7 @@ it('focuses menuitems using the arrow keys', async () => {
 });
 
 it('does not focus menuitems when holding shift', async () => {
-  const handleExecute = jest.fn();
+  const handleExecute = vi.fn();
   render(
     <AutoCompleteMenu onExecuteItem={handleExecute} identifiers={identifiers} />
   );
@@ -104,7 +105,7 @@ describe('search', () => {
   });
 
   it('updates pre-selected first option', () => {
-    const handleExecute = jest.fn();
+    const handleExecute = vi.fn();
     const { getAllByRole } = render(
       <AutoCompleteMenu
         identifiers={identifiers}
@@ -124,7 +125,7 @@ describe('search', () => {
   });
 
   it('affects arrow key selection', async () => {
-    const handleExecute = jest.fn();
+    const handleExecute = vi.fn();
     const { getAllByRole } = render(
       <AutoCompleteMenu
         identifiers={identifiers}

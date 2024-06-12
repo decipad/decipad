@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { FC } from 'react';
 import { useLocation, MemoryRouter, useNavigate } from 'react-router-dom';
 import { css } from '@emotion/react';
@@ -170,7 +171,7 @@ describe('Anchor', () => {
         { wrapper: MemoryRouter }
       );
       const main = getByRole('main');
-      const spyScrollIntoView = jest.spyOn(main, 'scrollIntoView');
+      const spyScrollIntoView = vi.spyOn(main, 'scrollIntoView');
 
       await userEvent.click(getByRole('link'));
       await waitFor(() =>
