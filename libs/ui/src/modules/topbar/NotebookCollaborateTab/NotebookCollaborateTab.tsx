@@ -6,7 +6,7 @@ import { Button, InputField, Loading } from '../../../shared';
 import { Check } from '../../../icons';
 import { CollabAccessDropdown } from '../CollabAccessDropdown/CollabAccessDropdown';
 import { CollabMembersRights } from '../CollabMembersRights/CollabMembersRights';
-import { cssVar, p13Bold, p14Medium, p14Regular } from '../../../primitives';
+import { cssVar, p14Medium, p14Regular } from '../../../primitives';
 import { PermissionType } from '../../../types';
 import { NotebookAccessActionsReturn } from '@decipad/interfaces';
 import { UserAccessMetaFragment } from '@decipad/graphql-client';

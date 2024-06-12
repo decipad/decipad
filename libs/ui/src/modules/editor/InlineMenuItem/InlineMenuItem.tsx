@@ -1,19 +1,36 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { useNotebookMetaData } from '@decipad/react-contexts';
+import {
+  useCurrentWorkspaceStore,
+  useNotebookMetaData,
+} from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Tooltip } from 'libs/ui/src/shared';
+import styled from '@emotion/styled';
+import { motion } from 'framer-motion';
+import { Button } from 'libs/ui/src/shared';
 import { FC, ReactNode, useCallback, useRef } from 'react';
-import {
-  componentCssVars,
-  cssVar,
-  p12Medium,
-  p12Regular,
-  p14Medium,
-} from '../../../primitives';
+import { cssVar, p12Regular, p14Medium } from '../../../primitives';
 import { soonStyles } from '../../../styles/menu';
 import { useCancelingEvent } from '../../../utils';
+
+type TextStylesProps = {
+  isFeatureAvailableForCurrentPlan?: boolean | '';
+};
+
+const TextStyles = styled(motion.div)<TextStylesProps>((props) => [
+  {
+    display: 'grid',
+    textAlign: 'start',
+    rowGap: '2px',
+    maxWidth: !props.isFeatureAvailableForCurrentPlan ? '120px' : 'inherit',
+  },
+]);
+
+const TextWrapperStyles = styled.div({
+  display: 'flex',
+  gap: '10px',
+});
 
 const inlineMenuStyles = css({
   display: 'grid',
@@ -35,12 +52,6 @@ const iconStyles = css({
   borderRadius: 8,
 });
 
-const textStyles = css({
-  display: 'grid',
-  textAlign: 'start',
-  rowGap: '2px',
-});
-
 const inlineStyles = css({
   display: 'flex',
   gap: '8px',
@@ -48,12 +59,6 @@ const inlineStyles = css({
 
 const titleStyles = css(p14Medium, { color: cssVar('textTitle') });
 const descriptionStyles = css(p12Regular);
-
-const PLAN_MAP: Record<string, string> = {
-  pro: 'plus',
-  personal: 'plus',
-  team: 'business',
-};
 
 interface InlineMenuItemProps {
   readonly icon: ReactNode;
@@ -81,6 +86,8 @@ export const InlineMenuItem = ({
   'data-testid': testId,
 }: InlineMenuItemProps): ReturnType<FC> => {
   const itemRef = useRef<HTMLButtonElement>(null);
+
+  const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -130,42 +137,29 @@ export const InlineMenuItem = ({
       >
         {icon}
       </span>
-      <div css={textStyles}>
-        <div css={inlineStyles}>
-          <strong css={titleStyles}>{title}</strong>
-          {!enabled && <span css={soonStyles}>SOON</span>}
-        </div>
-        <span css={descriptionStyles}>{description}</span>
-      </div>
+      <TextWrapperStyles>
+        <TextStyles
+          isFeatureAvailableForCurrentPlan={isFeatureAvailableForCurrentPlan}
+        >
+          <div css={inlineStyles}>
+            <strong css={titleStyles}>{title}</strong>
+            {!enabled && <span css={soonStyles}>SOON</span>}
+          </div>
+          <span css={descriptionStyles}>{description}</span>
+        </TextStyles>
+        {!isFeatureAvailableForCurrentPlan && (
+          <Button
+            type="primaryBrand"
+            size="extraExtraSlim"
+            onClick={() => setIsUpgradeWorkspaceModalOpen(true)}
+            styles={css({ alignSelf: 'baseline' })}
+          >
+            Upgrade
+          </Button>
+        )}
+      </TextWrapperStyles>
     </button>
   );
 
-  return isFeatureAvailableForCurrentPlan ? (
-    menuItem
-  ) : (
-    <Tooltip trigger={menuItem} side="right">
-      <div css={{ width: '140px' }}>
-        <p css={toolTipTitle}>Unlock submit form</p>
-        <p css={tooltipContent}>
-          Upgrade your current plan to{' '}
-          {(
-            restrictToPlans
-              .filter((r) => r !== 'pro')
-              .map((r) => PLAN_MAP[r]) ?? []
-          ).join(' or ')}{' '}
-          to use this feature
-        </p>
-      </div>
-    </Tooltip>
-  );
+  return menuItem;
 };
-
-const toolTipTitle = css(p12Medium, {
-  textAlign: 'center',
-  color: componentCssVars('TooltipText'),
-});
-const tooltipContent = css(p12Regular, {
-  marginTop: '6px',
-  color: componentCssVars('TooltipTextSecondary'),
-  textAlign: 'center',
-});
