@@ -1,4 +1,3 @@
-import './workerPolyfills';
 /* eslint-disable no-console */
 /* eslint-disable no-restricted-globals */
 // eslint-disable-next-line no-restricted-imports

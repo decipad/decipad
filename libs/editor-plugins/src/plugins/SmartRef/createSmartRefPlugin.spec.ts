@@ -21,10 +21,11 @@ import { editorToProgram } from '@decipad/editor-language-elements';
 import type { BaseEditor } from 'slate';
 import { Editor } from 'slate';
 import { createSmartRefPlugin } from './createSmartRefPlugin';
+import { vi, expect, beforeEach, it } from 'vitest';
 
 type VarAndCol = [string, string?];
 
-jest.mock('nanoid', () => ({
+vi.mock('nanoid', () => ({
   nanoid: () => 'nanoid()',
 }));
 
@@ -105,7 +106,7 @@ it('can turn text into smartrefs', async () => {
         },
       ],
       "columnId": null,
-      "id": "K07UYto0lpT3hr_SR-3Ft",
+      "id": "nanoid()",
       "type": "smart-ref",
     }
   `);

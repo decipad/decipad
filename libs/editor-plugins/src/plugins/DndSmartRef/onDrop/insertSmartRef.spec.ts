@@ -5,8 +5,9 @@ import {
 } from '@decipad/editor-types';
 import type { Text } from 'slate';
 import { insertSmartRef } from './insertSmartRef';
+import { vi, it, expect } from 'vitest';
 
-jest.mock('nanoid', () => ({ nanoid: () => 'randomId' }));
+vi.mock('nanoid', () => ({ nanoid: () => 'randomId' }));
 
 it('can insert a smart ref', () => {
   const ref = insertSmartRef(ELEMENT_CODE_LINE, 'block-id', null);
@@ -24,7 +25,7 @@ it('can insert a smart ref', () => {
           },
         ],
         "columnId": null,
-        "id": "BmrnOdk6JLo8hSdh_znAH",
+        "id": "randomId",
         "type": "smart-ref",
       },
       {
@@ -50,7 +51,7 @@ it('can insert a smart ref into table formula', () => {
           },
         ],
         "columnId": null,
-        "id": "_8DYX28bJ_ZxO3GlNV9ox",
+        "id": "randomId",
         "type": "smart-ref",
       },
       {
@@ -89,7 +90,7 @@ it('adds + if it will parse to something good', () => {
           },
         ],
         "columnId": null,
-        "id": "OOi6p1GSIZQgYh1JblVeU",
+        "id": "randomId",
         "type": "smart-ref",
       },
       {

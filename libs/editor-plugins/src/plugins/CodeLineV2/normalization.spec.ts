@@ -1,3 +1,4 @@
+import { vi, beforeEach, it, expect } from 'vitest';
 import type { CodeLineElement } from '@decipad/editor-types';
 import {
   createMyPlateEditor,
@@ -17,7 +18,7 @@ import {
   createNormalizeCodeLineVarnamePlugin,
 } from './normalization';
 
-jest.mock('nanoid', () => ({ nanoid: () => 'mocked-id' }));
+vi.mock('nanoid', () => ({ nanoid: () => 'mocked-id' }));
 
 function codeLine(varName?: string, code?: string): CodeLineElement {
   return {
@@ -135,7 +136,7 @@ describe('in a code line', () => {
                     "text": "",
                   },
                 ],
-                "id": "s1mb-n2Fj5rjNTAs2fjaK",
+                "id": "mocked-id",
                 "type": "structured_varname",
               },
               {
@@ -144,7 +145,7 @@ describe('in a code line', () => {
                     "text": "",
                   },
                 ],
-                "id": "8pzg_-zNeBCggJXkt-L_0",
+                "id": "mocked-id",
                 "type": "code_line_v2_code",
               },
             ],
@@ -181,7 +182,7 @@ describe('in a code line', () => {
                     "text": "",
                   },
                 ],
-                "id": "17OSsvlLgVsSQyMKp7a0d",
+                "id": "mocked-id",
                 "type": "code_line_v2_code",
               },
             ],
@@ -195,7 +196,7 @@ describe('in a code line', () => {
                     "text": "",
                   },
                 ],
-                "id": "HvKYbjkFUv-bmVqKbDZKq",
+                "id": "mocked-id",
                 "type": "structured_varname",
               },
               {
@@ -204,7 +205,7 @@ describe('in a code line', () => {
                     "text": "",
                   },
                 ],
-                "id": "KKHgXRYwfL5y9zo0D-w0A",
+                "id": "mocked-id",
                 "type": "code_line_v2_code",
               },
             ],
@@ -235,7 +236,7 @@ describe('in a code line', () => {
                     "text": "",
                   },
                 ],
-                "id": "4D-NfWGemxZ4bNAidz4Xu",
+                "id": "mocked-id",
                 "type": "structured_varname",
               },
               {
@@ -244,7 +245,7 @@ describe('in a code line', () => {
                     "text": "",
                   },
                 ],
-                "id": "QVqfU0E5VdadYQJrken0T",
+                "id": "mocked-id",
                 "type": "code_line_v2_code",
               },
             ],

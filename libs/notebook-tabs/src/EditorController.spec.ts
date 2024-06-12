@@ -10,9 +10,10 @@ import { EditorController } from './EditorController';
 import { nanoid } from 'nanoid';
 import { IsTab } from './utils';
 import { createTrailingParagraphPlugin } from './testPlugins';
+import { vi, it, describe, expect } from 'vitest';
 
 let mockedId = 0;
-jest.mock('nanoid', () => {
+vi.mock('nanoid', () => {
   return {
     nanoid: () => {
       return (mockedId++).toString();
