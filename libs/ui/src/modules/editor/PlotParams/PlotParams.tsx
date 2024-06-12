@@ -308,7 +308,6 @@ export const PlotParams = ({
         name === columnName ? 'line' : yColumnChartTypes[index]
       );
       setYColumnChartTypes(newChartTypes);
-      console.log({ yColumnChartTypes, yColumnNames });
     },
     [setYColumnChartTypes, yColumnChartTypes, yColumnNames]
   );
@@ -390,7 +389,7 @@ export const PlotParams = ({
           </button>
         }
       >
-        {!tableVarName ? (
+        {!sourceVarName ? (
           <TablePicker
             sourceVarNameOptions={sourceVarNameOptions}
             sourceExprRefOptions={sourceExprRefOptions}

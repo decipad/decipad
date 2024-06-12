@@ -1,20 +1,12 @@
-import {
-  DraggableBlock,
-  useDragAndDropGetAxis,
-  useDragAndDropOnDrop,
-} from '@decipad/editor-components';
+import { DraggableBlock } from '@decipad/editor-components';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
-  COLUMN_KINDS,
   ELEMENT_PLOT,
   useMyEditorRef,
   type PlateComponent,
   type PlotElement,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  isDragAndDropHorizontal,
-} from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { PlotBlock } from '@decipad/ui';
 import { useMemo, type ComponentProps } from 'react';
@@ -30,9 +22,6 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   const readOnly = useIsEditorReadOnly();
   const plot = usePlot(element);
   const path = useNodePath(element);
-  const isHorizontal = isDragAndDropHorizontal(false, editor, path);
-  const getAxis = useDragAndDropGetAxis({ isHorizontal });
-  const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
 
   const onTitleChange = usePathMutatorCallback<PlotElement>(
     editor,
@@ -67,9 +56,6 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
     <DraggableBlock
       element={element}
       blockKind="plot"
-      accept={isHorizontal ? COLUMN_KINDS : undefined}
-      getAxis={getAxis}
-      onDrop={onDrop}
       onDownloadChart={onDownloadChart}
       {...attributes}
     >

@@ -4,6 +4,7 @@ import {
   ChartColorSchemeKeysArr,
   ELEMENT_PLOT,
   OldPlotElement,
+  PlotDefaultColorScheme,
   PlotElement,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
@@ -19,7 +20,7 @@ function maybeColorScheme(
     return colorScheme as ChartColorSchemeKeys;
   }
 
-  return undefined;
+  return PlotDefaultColorScheme;
 }
 
 function oldMarkTypeToNew(
