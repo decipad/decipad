@@ -83,6 +83,7 @@ const plotParams: (
   groupByX: true,
   grid: true,
   showDataLabel: false,
+  schema: 'jun-2024',
   setSourceVarName: setter('sourceVarName'),
   setMarkType: setter('markType'),
   setXColumnName: setter('xColumnName'),

@@ -270,6 +270,7 @@ type VariableSliderElement = VariableBaseElement<
     lineVariant: string;
     arcVariant: string;
     barVariant: string;
+    schema: 'jun-2024';
   }`,
 } as const;
 

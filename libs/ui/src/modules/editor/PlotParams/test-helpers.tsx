@@ -25,6 +25,7 @@ export const plotParams: ComponentProps<typeof PlotParams> = {
   setXColumnName: setter('xColumnName'),
   setSizeColumnName: setter('sizeColumnName'),
   setColorScheme: setter('colorScheme'),
+  schema: 'jun-2024',
   yColumnNames: [],
   setYColumnNames: noop,
   yColumnChartTypes: [],

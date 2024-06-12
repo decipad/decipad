@@ -20,6 +20,7 @@ const getPlotElement = (
   yColumnNames: [],
   yColumnChartTypes: [],
   ...defaultPlotParams,
+  schema: 'jun-2024',
   children: [{ text: '' }],
 });
 
