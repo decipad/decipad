@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use js_sys::Float64Array;
 use wasm_bindgen::prelude::*;
 
@@ -12,42 +14,53 @@ pub fn greet() {
     log("Hello, compute-backend!");
 }
 
+// Results | Extract into seperate file
+
+pub enum DeciValue {
+    NumberColumn(Vec<f64>),
+}
+
+#[wasm_bindgen]
+pub enum ComputeErrors {
+    IncorrectType,
+}
+
 #[wasm_bindgen]
 pub struct ComputeBackend {
-    buffer: Vec<f64>,
+    // TODO: Learn about life times for the `str` type.
+    values: HashMap<String, DeciValue>,
 }
 
 #[wasm_bindgen]
 impl ComputeBackend {
     #[wasm_bindgen(constructor)]
     pub fn new() -> ComputeBackend {
-        ComputeBackend { buffer: Vec::new() }
+        ComputeBackend {
+            values: HashMap::new(),
+        }
     }
 
-    pub fn insert(&mut self, numbers: &Float64Array) {
-        self.buffer.extend(numbers.to_vec().iter());
-        log(&self.buffer.len().to_string());
+    pub fn insert_number_column(&mut self, id: String, value: &Float64Array) {
+        let numbers = value.to_vec();
+
+        self.values.insert(id, DeciValue::NumberColumn(numbers));
     }
 
-    pub fn something(&mut self, value1: JsValue, value2: JsValue) {
-        // let value1 = if (value.is_string()) { self.buffer_map[value] } else {value1.to_vec()}
-    }
-
-    pub fn get_slice(&mut self, start: usize, end: usize) -> Vec<f64> {
-        let end = if end == 123 || end > self.buffer.len() {
-            self.buffer.len()
-        } else {
-            end
+    pub fn get_slice(&mut self, id: String, start: i64, end: i64) -> Option<Vec<f64>> {
+        let column = self.values.get(&id)?;
+        let number_column = match column {
+            DeciValue::NumberColumn(col) => col,
         };
 
-        log(&end.to_string());
-        assert!(start < end && end <= self.buffer.len());
+        let end_usize = if end == -1 {
+            number_column.len()
+        } else {
+            end as usize
+        };
+        let start_usize = start as usize;
 
-        self.buffer[start..end].to_vec()
+        assert!(start_usize < end_usize);
+
+        Some(number_column[start_usize..end_usize].to_vec())
     }
-}
-
-#[test]
-fn simple_slice() {
-    let compute = ComputeBackend::new();
 }
