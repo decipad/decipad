@@ -9,7 +9,7 @@ import {
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { nanoid } from 'nanoid';
-import { FC, useEffect } from 'react';
+import { FC, ReactNode, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import {
@@ -125,22 +125,26 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
           }}
         />
       )}
-      <Styled.Title>Existing connections</Styled.Title>
-      {filteredDataSources.map((externalDataSource) => (
-        <IntegrationActionItem
-          icon={IconMap[externalDataSource.provider]}
-          title={externalDataSource.name}
-          description={''}
-          onClick={() => {}}
-          onEdit={() => OnAuth(externalDataSource)}
-          onDelete={() => {
-            removeExternalData({
-              id: externalDataSource.id,
-              workspaceId,
-            });
-          }}
-        />
-      ))}
+      {filteredDataSources.length > 0 && (
+        <>
+          <Styled.Title>Existing connections</Styled.Title>
+          {filteredDataSources.map((externalDataSource) => (
+            <IntegrationActionItem
+              icon={IconMap[externalDataSource.provider]}
+              title={externalDataSource.name}
+              description={''}
+              onClick={() => {}}
+              onEdit={() => OnAuth(externalDataSource)}
+              onDelete={() => {
+                removeExternalData({
+                  id: externalDataSource.id,
+                  workspaceId,
+                });
+              }}
+            />
+          ))}
+        </>
+      )}
     </Styled.Wrapper>
   );
 };

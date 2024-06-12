@@ -15,6 +15,8 @@ type DatasetsProps = {
   datasets: Array<Dataset>;
 };
 
+const ONE_KILOBYTE = 1_000;
+
 export const Datasets: React.FC<DatasetsProps> = ({
   workspaceId,
   datasets,
@@ -25,10 +27,18 @@ export const Datasets: React.FC<DatasetsProps> = ({
   const { storage } = useResourceUsage();
 
   return datasets && datasets.length > 0 ? (
-    <>
-      <p>
-        Storage Used: {storage.usage}MB out of {storage.quotaLimit}MB
-      </p>
+    <Styled.Wrapper>
+      <Styled.Header>
+        <Styled.Title>
+          Connected datasets{' '}
+          <Styled.Usage>
+            {storage.usage < ONE_KILOBYTE ? '<1kb' : `${storage.usage}mb`} /{' '}
+            {storage.quotaLimit}mb used in total
+          </Styled.Usage>
+        </Styled.Title>
+
+        <UploadCSV workspaceId={workspaceId} />
+      </Styled.Header>
 
       {datasets.map((dataset) => (
         <DatasetItem
@@ -41,7 +51,7 @@ export const Datasets: React.FC<DatasetsProps> = ({
           }
         />
       ))}
-    </>
+    </Styled.Wrapper>
   ) : (
     <Styled.Placeholder>
       <Styled.PlaceholderIcon>

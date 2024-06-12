@@ -8,17 +8,26 @@ export type DatasetItemProps = Readonly<{
 }>;
 
 const ONE_MEGABYTE = 1_000_000;
+const ONE_KILOBYTE = 1_000;
+
+const calculateSize = (size: number) => {
+  if (size < ONE_MEGABYTE) {
+    return `${(size / ONE_KILOBYTE).toFixed(2)}KB`;
+  }
+  return `${(size / ONE_MEGABYTE).toFixed(2)}MB`;
+};
 
 export const useDataset = ({
   dataset,
   incrementUsageBy,
   removeAttachment,
   removeDatasource,
-}: DatasetItemProps): [string, () => void] => {
+}: DatasetItemProps): [string, string, () => void] => {
   switch (dataset.type) {
     case 'attachment':
       return [
-        `${dataset.dataset.fileName} | Size: ${dataset.dataset.fileSize}`,
+        dataset.dataset.fileName,
+        calculateSize(dataset.dataset.fileSize),
         () => {
           incrementUsageBy(-(dataset.dataset.fileSize / ONE_MEGABYTE));
           removeAttachment(dataset.dataset.id);
@@ -26,12 +35,13 @@ export const useDataset = ({
       ];
     case 'data-source':
       return [
-        `${dataset.dataset.name} | URL`,
+        dataset.dataset.name,
+        'Imported from URL',
         () => {
           removeDatasource(dataset.dataset.id);
         },
       ];
     default:
-      return ['', () => {}];
+      return ['', '', () => {}];
   }
 };
