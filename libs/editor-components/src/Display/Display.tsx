@@ -1,30 +1,20 @@
 import { ClientEventsContext } from '@decipad/client-events';
+import { DraggableBlock, useUnnamedResults } from '@decipad/editor-components';
 import {
-  DraggableBlock,
-  useDragAndDropGetAxis,
-  useDragAndDropOnDrop,
-  useUnnamedResults,
-} from '@decipad/editor-components';
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
+  useNodePath,
+  usePathMutatorCallback,
+  useComputer,
+} from '@decipad/editor-hooks';
 import type {
   PlateComponent,
   UserIconKey,
   MyNode,
 } from '@decipad/editor-types';
+import { ELEMENT_DISPLAY, useMyEditorRef } from '@decipad/editor-types';
+import { assertElementType } from '@decipad/editor-utils';
 import {
-  COLUMN_KINDS,
-  ELEMENT_DISPLAY,
-  useMyEditorRef,
-} from '@decipad/editor-types';
-import {
-  assertElementType,
-  isDragAndDropHorizontal,
-} from '@decipad/editor-utils';
-import {
-  useComputer,
   useEditorStylesContext,
   useIsEditorReadOnly,
-  useResult,
 } from '@decipad/react-contexts';
 import type { SelectItems, AvailableSwatchColor } from '@decipad/ui';
 import { DisplayWidget, VariableEditor } from '@decipad/ui';
@@ -83,8 +73,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     'Display'
   );
 
-  const res = useResult(element.blockId);
   const computer = useComputer();
+  const res = computer.getBlockIdResult$.use(element.blockId);
 
   // Results from computer are NOT calculated until the menu is actually open.
   // Saving a lot of CPU when the editor is re-rendering when the user is busy
@@ -139,10 +129,6 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     [namesDefined, unnamedResults]
   );
 
-  const isHorizontal = isDragAndDropHorizontal(false, editor, path);
-  const getAxis = useDragAndDropGetAxis({ isHorizontal });
-  const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
-
   // Performance improvement: Because results are only calculated when
   // menu is open, we no longer have access to them all the time. So we
   // need to store a bit more information about it.
@@ -193,13 +179,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const { color = defaultColor } = element;
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
-      <DraggableBlock
-        blockKind="interactive"
-        element={element}
-        accept={isHorizontal ? COLUMN_KINDS : undefined}
-        getAxis={getAxis}
-        onDrop={onDrop}
-      >
+      <DraggableBlock blockKind="interactive" element={element}>
         <VariableEditor
           onChangeFormatting={changeFormatting}
           variant="display"
