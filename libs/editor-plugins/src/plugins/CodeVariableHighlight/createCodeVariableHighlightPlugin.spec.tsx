@@ -1,3 +1,4 @@
+import { it, expect, describe } from 'vitest';
 import type { FC, PropsWithChildren } from 'react';
 import { useEffect } from 'react';
 import { applyCssVars, findParentWithStyle } from '@decipad/dom-test-utils';
@@ -127,6 +128,8 @@ describe('variable highlights', () => {
       'backgroundColor'
     )?.backgroundColor;
     cleanup();
+
+    await timeout(100);
 
     expect(bubbleBackgroundColor).not.toEqual(normalBackgroundColor);
   });
@@ -350,7 +353,6 @@ describe('variable highlights', () => {
     );
   });
 
-  // eslint-disable-next-line jest/no-disabled-tests
   it.skip('does not mistake a table column access for another declared variable', async () => {
     const children = [
       {
