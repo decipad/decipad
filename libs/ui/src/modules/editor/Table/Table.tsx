@@ -19,6 +19,11 @@ const tableBaseStyles = css({
   // that's why we need `borderCollapse: separate` on the table and to style <th>
   // and <td> separately for borders and border radius.
   height: '100%',
+
+  '@-moz-document url-prefix()': {
+    height: 'auto',
+  },
+
   borderCollapse: 'inherit',
   borderSpacing: '0',
   tableLayout: 'auto',
