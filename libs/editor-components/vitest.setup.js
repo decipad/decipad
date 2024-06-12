@@ -1,4 +1,4 @@
-import { expect, afterEach, beforeEach, jsdom } from 'vitest';
+import { expect, afterEach, beforeEach } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import * as jestDomMatchers from '@testing-library/jest-dom/matchers';
@@ -60,10 +60,4 @@ expect.extend({
       pass: true,
     };
   },
-});
-
-beforeEach(() => {
-  jsdom.reconfigure({
-    url: 'http://localhost',
-  });
 });

@@ -23,7 +23,6 @@ export default mergeConfig(
           inline: [/react-tweet\/.*/],
         },
       },
-      css: true,
     },
   })
 );

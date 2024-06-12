@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { PropsWithChildren } from 'react';
 import React from 'react';
 import { createParagraphPlugin } from '@udecode/plate-paragraph';
@@ -250,7 +250,7 @@ describe('the menu', () => {
     )!.element;
 
     await act(async () => {
-      menuElement.scrollIntoView = jest.fn();
+      menuElement.scrollIntoView = vi.fn();
 
       insertText(editor, 'b');
       await timeout(500);
