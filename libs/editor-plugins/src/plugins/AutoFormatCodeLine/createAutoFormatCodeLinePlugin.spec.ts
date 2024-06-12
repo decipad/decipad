@@ -10,12 +10,12 @@ import {
 } from '@decipad/editor-types';
 import { createAutoFormatCodeLinePlugin } from './createAutoFormatCodeLinePlugin';
 import { createNormalizeCodeLinePlugin } from '../NormalizeCodeLine';
-import { getRemoteComputer } from '@decipad/remote-computer';
+import { getComputer } from '@decipad/computer';
 
 let editor: MyEditor;
 let plugin: MyPlatePlugin;
 beforeEach(() => {
-  const computer = getRemoteComputer();
+  const computer = getComputer();
   plugin = createAutoFormatCodeLinePlugin(computer)();
   editor = createMyPlateEditor({
     plugins: [plugin, createNormalizeCodeLinePlugin(computer)],

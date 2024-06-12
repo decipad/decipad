@@ -11,12 +11,12 @@ import {
 } from '@decipad/editor-types';
 import type { PlateEditor } from '@udecode/plate-common';
 import { normalizeEditor } from '@udecode/plate-common';
-import { getRemoteComputer } from '@decipad/remote-computer';
 import {
   createNormalizeCodeLineCodePlugin,
   createNormalizeCodeLineV2Plugin,
   createNormalizeCodeLineVarnamePlugin,
 } from './normalization';
+import { getComputer } from '@decipad/computer';
 
 vi.mock('nanoid', () => ({ nanoid: () => 'mocked-id' }));
 
@@ -46,7 +46,7 @@ function codeLine(varName?: string, code?: string): CodeLineElement {
 
 let editor: PlateEditor;
 beforeEach(() => {
-  const computer = getRemoteComputer();
+  const computer = getComputer();
   const plugins = createMyPlugins([
     createNormalizeCodeLineV2Plugin(),
     createNormalizeCodeLineCodePlugin(computer),

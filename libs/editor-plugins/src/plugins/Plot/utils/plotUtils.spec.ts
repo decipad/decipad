@@ -1,5 +1,4 @@
 import type { SerializedType } from '@decipad/language-interfaces';
-import { getRemoteComputer } from '@decipad/remote-computer';
 import { N } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 import type { DisplayProps } from './plotUtils';
@@ -8,6 +7,7 @@ import {
   resultToPlotResultData,
   specFromType,
 } from './plotUtils';
+import { getComputer } from '@decipad/computer';
 
 const defaultDisplayProps: DisplayProps = {
   sourceVarName: '',
@@ -67,7 +67,7 @@ const tableData = [
 ];
 
 describe('specFromType', () => {
-  const computer = getRemoteComputer();
+  const computer = getComputer();
   it('returns no spec if no type is provided', () => {
     expect(specFromType(computer, undefined, displayProps())).toBeUndefined();
   });
@@ -298,7 +298,7 @@ describe('resultToPlotResultData', () => {
 });
 
 describe('enhanceSpecFromWideData', () => {
-  const computer = getRemoteComputer();
+  const computer = getComputer();
   it('enhances spec when data are numbers', () => {
     const data = {
       table: [

@@ -5,12 +5,12 @@ import {
   ELEMENT_PARAGRAPH,
   createMyPlateEditor,
 } from '@decipad/editor-types';
-import { getRemoteComputer } from '@decipad/remote-computer';
 import { timeout } from '@decipad/utils';
 import { insertNodes, removeNodes, setNodes } from '@udecode/plate-common';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import type { Computer } from '@decipad/computer-interfaces';
 import { withUpdateComputerOverride } from './withUpdateComputerOverride';
+import { getComputer } from '@decipad/computer';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -34,7 +34,7 @@ describe('withUpdateComputerOverride', () => {
     ];
     editor = ed as MyEditor;
 
-    computer = getRemoteComputer();
+    computer = getComputer();
     withUpdateComputerOverride(computer, { debounceEditorChangesMs: 100 })(
       editor
     );
@@ -90,7 +90,9 @@ describe('withUpdateComputerOverride', () => {
       },
     ]);
     await timeout(1000);
-    expect(computer.results.getValue().blockResults).toMatchInlineSnapshot(`{}`);
+    expect(computer.results.getValue().blockResults).toMatchInlineSnapshot(
+      `{}`
+    );
   });
 
   it('allows removing code elements', async () => {
@@ -112,13 +114,17 @@ describe('withUpdateComputerOverride', () => {
     await timeout(200);
     removeNodes(editor, { at: [2] });
     await timeout(200);
-    expect(computer.results.getValue().blockResults).toMatchInlineSnapshot(`{}`);
+    expect(computer.results.getValue().blockResults).toMatchInlineSnapshot(
+      `{}`
+    );
   });
 
   it('allows changing ids of code elements', async () => {
     await timeout(500);
     setNodes(editor, { id: 'id3-new' }, { at: [2] });
     await timeout(500);
-    expect(computer.results.getValue().blockResults).toMatchInlineSnapshot(`{}`);
+    expect(computer.results.getValue().blockResults).toMatchInlineSnapshot(
+      `{}`
+    );
   });
 });

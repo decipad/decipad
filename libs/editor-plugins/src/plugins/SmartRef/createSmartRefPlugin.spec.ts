@@ -1,5 +1,4 @@
 import type { Computer } from '@decipad/computer-interfaces';
-import { getRemoteComputer } from '@decipad/remote-computer';
 import type {
   CodeLineElement,
   MyEditor,
@@ -22,6 +21,7 @@ import type { BaseEditor } from 'slate';
 import { Editor } from 'slate';
 import { createSmartRefPlugin } from './createSmartRefPlugin';
 import { vi, expect, beforeEach, it } from 'vitest';
+import { getComputer } from '@decipad/computer';
 
 type VarAndCol = [string, string?];
 
@@ -68,7 +68,7 @@ beforeEach(() => {
     createCodeLine({ id: 'varId', code: 'var = 1' }),
   ] as unknown as MyValue;
 
-  computer = getRemoteComputer();
+  computer = getComputer();
 });
 
 it('can turn text into smartrefs', async () => {
