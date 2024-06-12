@@ -97,15 +97,15 @@ it('can turn text into smartrefs', async () => {
   convertCodeSmartRefs(editor, [2], names);
 
   expect(editor.children[2].children[1]).toMatchInlineSnapshot(`
-    Object {
+    {
       "blockId": "varId",
-      "children": Array [
-        Object {
+      "children": [
+        {
           "text": "",
         },
       ],
       "columnId": null,
-      "id": "nanoid()",
+      "id": "K07UYto0lpT3hr_SR-3Ft",
       "type": "smart-ref",
     }
   `);
@@ -170,10 +170,10 @@ it('migrates old-style smart refs (just col ID) to NEW SMART REFS (blockId + col
   Editor.normalize(editor as BaseEditor, { force: true });
 
   expect(editor.children[2].children[1]).toMatchInlineSnapshot(`
-    Object {
+    {
       "blockId": "Table1Id",
-      "children": Array [
-        Object {
+      "children": [
+        {
           "text": "",
         },
       ],

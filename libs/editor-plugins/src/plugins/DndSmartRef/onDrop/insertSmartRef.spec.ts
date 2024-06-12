@@ -12,22 +12,22 @@ it('can insert a smart ref', () => {
   const ref = insertSmartRef(ELEMENT_CODE_LINE, 'block-id', null);
 
   expect(ref).toMatchInlineSnapshot(`
-    Array [
-      Object {
+    [
+      {
         "text": " ",
       },
-      Object {
+      {
         "blockId": "block-id",
-        "children": Array [
-          Object {
+        "children": [
+          {
             "text": "",
           },
         ],
         "columnId": null,
-        "id": "randomId",
+        "id": "BmrnOdk6JLo8hSdh_znAH",
         "type": "smart-ref",
       },
-      Object {
+      {
         "text": " ",
       },
     ]
@@ -38,22 +38,22 @@ it('can insert a smart ref into table formula', () => {
   const ref = insertSmartRef(ELEMENT_TABLE_COLUMN_FORMULA, 'block-id', null);
 
   expect(ref).toMatchInlineSnapshot(`
-    Array [
-      Object {
+    [
+      {
         "text": " ",
       },
-      Object {
+      {
         "blockId": "block-id",
-        "children": Array [
-          Object {
+        "children": [
+          {
             "text": "",
           },
         ],
         "columnId": null,
-        "id": "randomId",
+        "id": "_8DYX28bJ_ZxO3GlNV9ox",
         "type": "smart-ref",
       },
-      Object {
+      {
         "text": " ",
       },
     ]
@@ -64,8 +64,8 @@ it('can insert a magic number into a paragraph', () => {
   const newNodes = insertSmartRef(ELEMENT_PARAGRAPH, 'block-id', null);
 
   expect(newNodes).toMatchInlineSnapshot(`
-    Array [
-      Object {
+    [
+      {
         "magicnumberz": true,
         "text": "exprRef_block_id",
       },
@@ -77,22 +77,22 @@ it('adds + if it will parse to something good', () => {
   const newNodes = insertSmartRef(ELEMENT_CODE_LINE, 'block-id', null, '1');
 
   expect(newNodes).toMatchInlineSnapshot(`
-    Array [
-      Object {
+    [
+      {
         "text": " + ",
       },
-      Object {
+      {
         "blockId": "block-id",
-        "children": Array [
-          Object {
+        "children": [
+          {
             "text": "",
           },
         ],
         "columnId": null,
-        "id": "randomId",
+        "id": "OOi6p1GSIZQgYh1JblVeU",
         "type": "smart-ref",
       },
-      Object {
+      {
         "text": " ",
       },
     ]
@@ -109,12 +109,12 @@ it('eliminates spurious spaces', () => {
   ) as Text[];
 
   expect(before).toMatchInlineSnapshot(`
-    Object {
+    {
       "text": "+ ",
     }
   `);
   expect(after).toMatchInlineSnapshot(`
-    Object {
+    {
       "text": " +",
     }
   `);

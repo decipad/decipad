@@ -85,20 +85,20 @@ describe('in a code line', () => {
       normalizeEditor(editor, { force: true });
 
       expect(editor.children).toMatchInlineSnapshot(`
-        Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+        [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "varvarname",
                   },
                 ],
                 "type": "structured_varname",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "code",
                   },
                 ],
@@ -126,25 +126,25 @@ describe('in a code line', () => {
 
       normalizeEditor(editor, { force: true });
       expect(editor.children).toMatchInlineSnapshot(`
-        Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+        [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
-                "id": "mocked-id",
+                "id": "s1mb-n2Fj5rjNTAs2fjaK",
                 "type": "structured_varname",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
-                "id": "mocked-id",
+                "id": "8pzg_-zNeBCggJXkt-L_0",
                 "type": "code_line_v2_code",
               },
             ],
@@ -164,47 +164,47 @@ describe('in a code line', () => {
 
       normalizeEditor(editor, { force: true });
       expect(editor.children).toMatchInlineSnapshot(`
-        Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+        [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "varName",
                   },
                 ],
                 "type": "structured_varname",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
-                "id": "mocked-id",
+                "id": "17OSsvlLgVsSQyMKp7a0d",
                 "type": "code_line_v2_code",
               },
             ],
             "type": "code_line_v2",
           },
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
-                "id": "mocked-id",
+                "id": "HvKYbjkFUv-bmVqKbDZKq",
                 "type": "structured_varname",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
-                "id": "mocked-id",
+                "id": "KKHgXRYwfL5y9zo0D-w0A",
                 "type": "code_line_v2_code",
               },
             ],
@@ -226,25 +226,25 @@ describe('in a code line', () => {
 
       normalizeEditor(editor, { force: true });
       expect(editor.children).toMatchInlineSnapshot(`
-        Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+        [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
-                "id": "mocked-id",
+                "id": "4D-NfWGemxZ4bNAidz4Xu",
                 "type": "structured_varname",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "",
                   },
                 ],
-                "id": "mocked-id",
+                "id": "QVqfU0E5VdadYQJrken0T",
                 "type": "code_line_v2_code",
               },
             ],
@@ -261,20 +261,20 @@ describe('in a code line', () => {
 
       normalizeEditor(editor, { force: true });
       expect(editor.children).toMatchInlineSnapshot(`
-        Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+        [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "a",
                   },
                 ],
                 "type": "structured_varname",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "{
           b",
                   },
@@ -295,20 +295,20 @@ describe('in a code line', () => {
 
       normalizeEditor(editor, { force: true });
       expect(editor.children).toMatchInlineSnapshot(`
-        Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+        [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "a",
                   },
                 ],
                 "type": "structured_varname",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "{}",
                   },
                 ],
@@ -328,20 +328,20 @@ describe('in a code line', () => {
 
       normalizeEditor(editor, { force: true });
       expect(editor.children).toMatchInlineSnapshot(`
-        Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+        [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "a",
                   },
                 ],
                 "type": "structured_varname",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "{
         b
         }",
@@ -363,20 +363,20 @@ describe('in a code line', () => {
 
       normalizeEditor(editor, { force: true });
       expect(editor.children).toMatchInlineSnapshot(`
-        Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
+        [
+          {
+            "children": [
+              {
+                "children": [
+                  {
                     "text": "a",
                   },
                 ],
                 "type": "structured_varname",
               },
-              Object {
-                "children": Array [
-                  Object {
+              {
+                "children": [
+                  {
                     "text": "{
           b",
                   },

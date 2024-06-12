@@ -268,23 +268,23 @@ describe('resultToPlotResultData', () => {
         })
       )
     ).toMatchInlineSnapshot(`
-      Object {
-        "table": Array [
-          Object {
+      {
+        "table": [
+          {
             "date-day": "1970-01-01",
             "date-month": "1970-01",
             "date-year": "1970",
             "index": "label 1",
             "simple-number": 1,
           },
-          Object {
+          {
             "date-day": "1970-01-01",
             "date-month": "1970-01",
             "date-year": "1970",
             "index": "label 2",
             "simple-number": 2,
           },
-          Object {
+          {
             "date-day": "1970-01-01",
             "date-month": "1970-01",
             "date-year": "1970",
