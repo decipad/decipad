@@ -338,7 +338,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
             </BlockErrorBoundary>
           </BlockCommentButton>
 
-          {document.getElementById('annotations-container') &&
+          {'getElementById' in document &&
+            document.getElementById('annotations-container') &&
             createPortal(
               <BlockAnnotations
                 blockId={element.id}
@@ -395,7 +396,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           </BlockSelectable>
         </DraggableBlockStyled>
 
-        {document.getElementById('annotations-container') &&
+        {'getElementById' in document &&
+          document.getElementById('annotations-container') &&
           createPortal(
             <BlockAnnotations
               blockId={element.id}
