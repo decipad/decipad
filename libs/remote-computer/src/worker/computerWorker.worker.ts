@@ -1,5 +1,6 @@
-/* eslint-disable no-console */
 /* eslint-disable no-restricted-globals */
+/* eslint-disable no-console */
+import './workerPolyfills';
 // eslint-disable-next-line no-restricted-imports
 import { getComputer } from '@decipad/computer';
 import type { CreateWorkerWorkerOptions } from '@decipad/remote-computer-worker/worker';

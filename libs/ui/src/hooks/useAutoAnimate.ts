@@ -1,4 +1,5 @@
-import { AutoAnimateOptions } from '@formkit/auto-animate';
+import type { AutoAnimateOptions } from '@formkit/auto-animate';
+import autoAnimate from '@formkit/auto-animate';
 import { useEffect, useRef } from 'react';
 import { useCanUseDom } from '@decipad/react-utils';
 import {
