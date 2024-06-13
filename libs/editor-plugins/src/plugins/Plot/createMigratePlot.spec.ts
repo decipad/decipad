@@ -46,10 +46,10 @@ describe('spec tests', () => {
           "grid": true,
           "groupByX": false,
           "id": "ES7z17-Msh_R0aJZmZmFP",
-          "labelColumnName": undefined,
           "lineVariant": "simple",
           "markType": "bar",
           "orientation": "horizontal",
+          "schema": "jun-2024",
           "showDataLabel": false,
           "sizeColumnName": "",
           "sourceVarName": "exprRef_JUmkupotEfOVRJ3mrWagC",
@@ -110,10 +110,10 @@ describe('spec tests', () => {
           "grid": true,
           "groupByX": false,
           "id": "CDTeCltdYDmDGLJPCqsBC",
-          "labelColumnName": undefined,
           "lineVariant": "simple",
           "markType": "bar",
           "orientation": "horizontal",
+          "schema": "jun-2024",
           "showDataLabel": false,
           "sizeColumnName": "",
           "sourceVarName": "exprRef_IznRNH9oWPzprLcHSSw7y",
@@ -127,6 +127,65 @@ describe('spec tests', () => {
           "yColumnName": "Revenue",
           "yColumnNames": Array [
             "Revenue",
+          ],
+        },
+      ]
+    `);
+  });
+
+  it('meet Decipad! Learn the basics', () => {
+    editor.children = [
+      {
+        children: [
+          {
+            text: '',
+          },
+        ],
+        type: 'plot',
+        title: 'Chart',
+        sourceVarName: 'Routes',
+        xColumnName: 'Name',
+        yColumnName: 'Distance',
+        markType: 'bar',
+        thetaColumnName: '',
+        sizeColumnName: '',
+        colorColumnName: 'Name',
+        colorScheme: '',
+      } as any,
+    ];
+
+    editor.normalize({ force: true });
+
+    expect(editor.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "arcVariant": "simple",
+          "barVariant": "grouped",
+          "children": Array [
+            Object {
+              "text": "",
+            },
+          ],
+          "colorColumnName": "Name",
+          "colorScheme": "multicolor_orange",
+          "grid": true,
+          "groupByX": false,
+          "lineVariant": "simple",
+          "markType": "bar",
+          "orientation": "horizontal",
+          "schema": "jun-2024",
+          "showDataLabel": false,
+          "sizeColumnName": "",
+          "sourceVarName": "Routes",
+          "startFromZero": true,
+          "thetaColumnName": "",
+          "title": "Chart",
+          "type": "plot",
+          "xColumnName": "Name",
+          "yColumnChartTypes": Array [],
+          "yColumnName": "Distance",
+          "yColumnNames": Array [
+            "Distance",
           ],
         },
       ]
