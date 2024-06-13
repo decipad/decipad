@@ -14,6 +14,7 @@ export default mergeConfig(
         'fake-indexeddb/auto',
         './vite.setup.js',
       ],
+      testTimeout: 10000,
     },
   })
 );

@@ -23,6 +23,7 @@ import { createCodeLinePlugin, createCodeVariableHighlightPlugin } from '..';
 import { BrowserRouter } from 'react-router-dom';
 import type { NotebookResults, Program } from '@decipad/computer-interfaces';
 import { useComputer } from '@decipad/editor-hooks';
+import { nanoid } from 'nanoid';
 
 let cleanup: undefined | (() => void);
 afterEach(() => cleanup?.());
@@ -56,18 +57,20 @@ const PlateWrapper = ({ children }: PlateWrapperProps) => {
 };
 
 interface ComputerWrapperProps {
+  id: string;
   injectResults?: Partial<NotebookResults>;
   initialProgram?: Program;
 }
 
 const ComputerWrapper =
   ({
+    id,
     injectResults,
     initialProgram,
   }: ComputerWrapperProps): FC<PropsWithChildren> =>
   ({ children }) => {
     // eslint-disable-next-line react-hooks/rules-of-hooks
-    const computer = useComputer();
+    const computer = useComputer(id);
 
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useEffect(() => {
@@ -85,7 +88,7 @@ const ComputerWrapper =
     return <>{children}</>;
   };
 
-describe('variable highlights', () => {
+describe.sequential('variable highlights', () => {
   it('show bubbles in variable declarations', async () => {
     const children = [
       {
@@ -111,12 +114,13 @@ describe('variable highlights', () => {
       </AnnotationsProvider>,
       {
         wrapper: ComputerWrapper({
+          id: nanoid(),
           initialProgram: [getIdentifiedBlock('x1', 'id = 42')],
         }),
       }
     );
 
-    await timeout(100);
+    await act(() => timeout(100));
 
     cleanup = await applyCssVars();
     const bubbleBackgroundColor = findParentWithStyle(
@@ -129,7 +133,7 @@ describe('variable highlights', () => {
     )?.backgroundColor;
     cleanup();
 
-    await timeout(100);
+    await act(() => timeout(100));
 
     expect(bubbleBackgroundColor).not.toEqual(normalBackgroundColor);
   });
@@ -164,6 +168,7 @@ describe('variable highlights', () => {
       </AnnotationsProvider>,
       {
         wrapper: ComputerWrapper({
+          id: nanoid(),
           initialProgram: [
             getIdentifiedBlock('x1', 'x=42'),
             getIdentifiedBlock('x2', 'y=x'),
@@ -224,6 +229,7 @@ describe('variable highlights', () => {
       </AnnotationsProvider>,
       {
         wrapper: ComputerWrapper({
+          id: nanoid(),
           initialProgram: [
             getIdentifiedBlock('x1', 'MyTable = { A = [1] }'),
             getIdentifiedBlock('x2', 'MyTable.A'),
@@ -279,6 +285,7 @@ describe('variable highlights', () => {
       </AnnotationsProvider>,
       {
         wrapper: ComputerWrapper({
+          id: nanoid(),
           initialProgram: [
             getIdentifiedBlock('defining t for test purposes', 't = {A = 1}'),
             getIdentifiedBlock('x1', 'x = {\n  A = 1\n  B = A\n  C = t.A\n}'),
@@ -329,6 +336,7 @@ describe('variable highlights', () => {
       </AnnotationsProvider>,
       {
         wrapper: ComputerWrapper({
+          id: nanoid(),
           initialProgram: [
             getIdentifiedBlock('x1', 'x = {\n  A = 1\n  B = x . A\n}'),
           ],
@@ -374,6 +382,7 @@ describe('variable highlights', () => {
 
     const { getAllByText } = render(<PlateWrapper children={children} />, {
       wrapper: ComputerWrapper({
+        id: nanoid(),
         initialProgram: [
           getIdentifiedBlock('x1', 'x = { A = [1]}'),
           getIdentifiedBlock('x2', 'B = 2'),
@@ -423,6 +432,7 @@ describe('variable highlights', () => {
       </AnnotationsProvider>,
       {
         wrapper: ComputerWrapper({
+          id: nanoid(),
           initialProgram: [
             getIdentifiedBlock('x1', 'X=3'),
             getIdentifiedBlock('x2', 'F(A) = A+X'),

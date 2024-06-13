@@ -13,8 +13,8 @@ const useNotebookId = isTesting
   ? useTestNotebookId
   : () => useRouteParams(notebooks({}).notebook)?.notebook?.id ?? 'playground';
 
-export const useComputer = (): Computer => {
+export const useComputer = (myNotebookId?: string): Computer => {
   const notebookId = useNotebookId();
-  const notebook = useNotebookState(notebookId);
+  const notebook = useNotebookState(myNotebookId ?? notebookId);
   return getDefined(notebook.computer);
 };
