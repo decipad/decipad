@@ -26,6 +26,7 @@ export const RadarChart = ({
   xColumnName,
   yColumnNames,
   colorScheme,
+  groupByX,
   grid,
 }: RadarChartProps) => {
   const [isDarkTheme] = useThemeFromStore();

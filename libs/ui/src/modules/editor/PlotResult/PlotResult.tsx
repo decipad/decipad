@@ -73,6 +73,7 @@ export const PlotResult = ({
           xColumnName={xColumnName}
           yColumnNames={yColumnNames}
           colorScheme={colorScheme}
+          groupByX={groupByX}
           arcVariant={arcVariant || 'simple'}
           showDataLabel={showDataLabel || false}
         />

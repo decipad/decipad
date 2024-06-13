@@ -58,7 +58,7 @@ export type AxisProps = {
   tickFormatter?: (value: number) => string;
   xAxisOffset?: number;
   yAxisOffset?: number;
-} & Pick<ChartProps, 'startFromZero' | 'xColumnName' | 'groupByX'>;
+} & Pick<ChartProps, 'startFromZero' | 'xColumnName'>;
 
 export interface DataEntry {
   [key: string]: any;

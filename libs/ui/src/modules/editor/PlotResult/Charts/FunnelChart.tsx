@@ -93,7 +93,6 @@ export const FunnelChart = ({
       horizontalAxis({
         xColumnName,
         startFromZero: true,
-        groupByX: false,
         xAxisOffset: -barGap,
       }),
     [barGap, xColumnName]
@@ -103,7 +102,6 @@ export const FunnelChart = ({
     () =>
       verticalAxis({
         startFromZero: true,
-        groupByX: false,
         xColumnName,
         yAxisOffset: -barGap,
       }),

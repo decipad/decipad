@@ -43,7 +43,6 @@ export interface AreaChartProps
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
   readonly startFromZero?: boolean;
-  readonly groupByX?: boolean;
   readonly showDataLabel?: boolean;
 }
 
@@ -67,7 +66,6 @@ export interface LineChartProps
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
   readonly startFromZero?: boolean;
-  readonly groupByX?: boolean;
   readonly showDataLabel?: boolean;
 }
 
@@ -80,7 +78,6 @@ export interface BarChartProps
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
   readonly startFromZero?: boolean;
-  readonly groupByX?: boolean;
   readonly showDataLabel?: boolean;
 }
 
@@ -93,7 +90,6 @@ export interface ComboChartProps
   readonly orientation?: 'horizontal' | 'vertical';
   readonly grid?: boolean;
   readonly startFromZero?: boolean;
-  readonly groupByX?: boolean;
   readonly showDataLabel?: boolean;
 }
 

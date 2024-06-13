@@ -45,7 +45,6 @@ export const BarChart = ({
   colorScheme,
   grid,
   startFromZero = true,
-  groupByX = true,
   showDataLabel = false,
   barVariant = 'grouped',
 }: BarChartProps) => {
@@ -66,14 +65,13 @@ export const BarChart = ({
   );
 
   const xyAxis = useMemo(
-    () =>
-      horizontalAxis({ startFromZero, xColumnName, groupByX, tickFormatter }),
-    [groupByX, startFromZero, xColumnName, tickFormatter]
+    () => horizontalAxis({ startFromZero, xColumnName, tickFormatter }),
+    [startFromZero, xColumnName, tickFormatter]
   );
 
   const yxAxis = useMemo(
-    () => verticalAxis({ startFromZero, xColumnName, groupByX, tickFormatter }),
-    [groupByX, startFromZero, xColumnName, tickFormatter]
+    () => verticalAxis({ startFromZero, xColumnName, tickFormatter }),
+    [startFromZero, xColumnName, tickFormatter]
   );
 
   const maxAbsoluteValue = useMemo(() => {

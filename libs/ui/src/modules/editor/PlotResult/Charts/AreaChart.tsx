@@ -30,7 +30,6 @@ export const AreaChart = ({
   orientation = 'horizontal',
   grid = true,
   startFromZero = true,
-  groupByX = true,
   showDataLabel = false,
   stackOffset = 'none',
 }: AreaChartProps) => {
@@ -53,14 +52,13 @@ export const AreaChart = ({
   );
 
   const xyAxis = useMemo(
-    () =>
-      horizontalAxis({ startFromZero, xColumnName, groupByX, tickFormatter }),
-    [groupByX, startFromZero, xColumnName, tickFormatter]
+    () => horizontalAxis({ startFromZero, xColumnName, tickFormatter }),
+    [startFromZero, xColumnName, tickFormatter]
   );
 
   const yxAxis = useMemo(
-    () => verticalAxis({ startFromZero, xColumnName, groupByX, tickFormatter }),
-    [groupByX, startFromZero, xColumnName, tickFormatter]
+    () => verticalAxis({ startFromZero, xColumnName, tickFormatter }),
+    [startFromZero, xColumnName, tickFormatter]
   );
 
   const renderLabelForLine = useMemo(

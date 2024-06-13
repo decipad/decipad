@@ -36,7 +36,6 @@ export const propsForNumberAxis = ({
 export const horizontalAxis = ({
   startFromZero,
   xColumnName,
-  groupByX,
   tickFormatter,
   xAxisOffset = 0,
   yAxisOffset = 0,
@@ -45,7 +44,6 @@ export const horizontalAxis = ({
     key="x-axis"
     type="category"
     dataKey={xColumnName}
-    allowDuplicatedCategory={!groupByX}
     {...propsForAllAxis}
   />,
   <YAxis
@@ -60,7 +58,6 @@ export const horizontalAxis = ({
 export const verticalAxis = ({
   startFromZero,
   xColumnName,
-  groupByX,
   tickFormatter,
   xAxisOffset = 0,
   yAxisOffset = 0,
@@ -77,7 +74,6 @@ export const verticalAxis = ({
     key="y-axis"
     type="category"
     dataKey={xColumnName}
-    allowDuplicatedCategory={!groupByX}
     {...propsForMirroredAxis({})}
     {...propsForAllAxis}
   />,

@@ -61,7 +61,7 @@ export function migrateOldSpecToNew(
     orientation: 'horizontal',
     grid: true,
     startFromZero: true,
-    groupByX: false,
+    groupByX: true,
     showDataLabel: false,
 
     barVariant: 'grouped',

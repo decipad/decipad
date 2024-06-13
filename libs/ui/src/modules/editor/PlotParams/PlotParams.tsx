@@ -508,6 +508,8 @@ export const PlotParams = ({
             {(markType === 'line' ||
               markType === 'area' ||
               markType === 'bar' ||
+              markType === 'arc' ||
+              markType === 'radar' ||
               markType === 'combo') && (
               <ToggleMenuItem
                 menuKey="group-by-category"
