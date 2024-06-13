@@ -44,6 +44,28 @@ const autocompleteNameToExprRef = (
 const isTable = (name: AutocompleteName) =>
   !name.name.includes('.') && isComputerTable(name.type);
 
+function isNumber(type: SerializedType) {
+  return type.kind === 'number';
+}
+
+function isBoolean(type: SerializedType) {
+  return type.kind === 'boolean';
+}
+
+function isString(type: SerializedType) {
+  return type.kind === 'string';
+}
+
+function isDate(type: SerializedType) {
+  return type.kind === 'date';
+}
+
+const validTypes = [isNumber, isBoolean, isString, isDate];
+
+function isValidType(type: SerializedType) {
+  return validTypes.some((guard) => guard(type));
+}
+
 export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
   const editor = useMyEditorRef();
   const computer = useComputer();
@@ -167,16 +189,35 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     [element]
   );
 
+  const allNameOptions = useMemo(() => {
+    return isComputerTable(sourceType) ? sourceType.columnNames : [];
+  }, [sourceType]);
+
+  const allTypeOptions = useMemo(() => {
+    return isComputerTable(sourceType) ? sourceType.columnTypes : [];
+  }, [sourceType]);
+
+  const { columnNameOptions, columnTypeOptions } = useMemo(() => {
+    const fColumnNameOptions = [];
+    const fColumnTypeOptions = [];
+    for (let i = 0; i < allTypeOptions.length; i++) {
+      if (isValidType(allTypeOptions[i])) {
+        fColumnNameOptions.push(allNameOptions[i]);
+        fColumnTypeOptions.push(allTypeOptions[i]);
+      }
+    }
+    return {
+      columnTypeOptions: fColumnTypeOptions,
+      columnNameOptions: fColumnNameOptions,
+    };
+  }, [allNameOptions, allTypeOptions]);
+
   const plotParams: PlotParams = useMemo(
     () => ({
       sourceVarNameOptions: tableNames.map((name) => name.name),
       sourceExprRefOptions: tableNames.map((name) => name.exprRef),
-      columnNameOptions: isComputerTable(sourceType)
-        ? sourceType.columnNames
-        : [],
-      columnTypeOptions: isComputerTable(sourceType)
-        ? sourceType.columnTypes
-        : [],
+      columnNameOptions,
+      columnTypeOptions,
       setSourceVarName,
       setMarkType: setMarkType as (value: string) => void,
       setXColumnName,

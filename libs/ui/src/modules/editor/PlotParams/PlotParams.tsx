@@ -271,8 +271,6 @@ export const PlotParams = ({
     [columnTypeOptions, columnNameOptions, xColumnName, yColumnNames]
   );
 
-  console.log({ availableColumns, availableTypes });
-
   const hasColumnsAvailable = useMemo(
     () => availableColumns.length !== 0,
     [availableColumns.length]
