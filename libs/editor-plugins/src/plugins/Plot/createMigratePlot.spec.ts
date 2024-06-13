@@ -191,4 +191,69 @@ describe('spec tests', () => {
       ]
     `);
   });
+
+  it('throws ?', () => {
+    editor.children = [
+      {
+        children: [
+          {
+            text: '',
+          },
+        ],
+        type: 'plot',
+        title: 'Chart',
+        sourceVarName: 'Routes',
+        xColumnName: 'Name',
+        yColumnName: 'Distance',
+        markType: 'bar',
+        thetaColumnName: '',
+        sizeColumnName: '',
+        colorColumnName: 'Name',
+        colorScheme: '',
+        yColumnNames: [],
+        yColumnChartTypes: ['bar'],
+        id: 'k8ZbdTSZBVSU2F7_j1j9y',
+      } as any,
+    ];
+
+    editor.normalize({ force: true });
+
+    expect(editor.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "arcVariant": "simple",
+          "barVariant": "grouped",
+          "children": Array [
+            Object {
+              "text": "",
+            },
+          ],
+          "colorColumnName": "Name",
+          "colorScheme": "multicolor_orange",
+          "grid": true,
+          "groupByX": false,
+          "id": "k8ZbdTSZBVSU2F7_j1j9y",
+          "lineVariant": "simple",
+          "markType": "bar",
+          "orientation": "horizontal",
+          "schema": "jun-2024",
+          "showDataLabel": false,
+          "sizeColumnName": "",
+          "sourceVarName": "Routes",
+          "startFromZero": true,
+          "thetaColumnName": "",
+          "title": "Chart",
+          "type": "plot",
+          "xColumnName": "Name",
+          "yColumnChartTypes": Array [
+            "bar",
+          ],
+          "yColumnName": "Distance",
+          "yColumnNames": Array [
+            "Distance",
+          ],
+        },
+      ]
+    `);
+  });
 });

@@ -10,7 +10,7 @@ import {
 import { assertElementType } from '@decipad/editor-utils';
 import { dequal } from '@decipad/utils';
 import { setNodes } from '@udecode/plate-common';
-import { merge, omit } from 'lodash';
+import { cloneDeep, merge, omit } from 'lodash';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 
 function maybeColorScheme(
@@ -91,9 +91,12 @@ export const createMigratePlotPlugin = createNormalizerPluginFactory({
 
       const newPlotNode = migrateOldSpecToNew(node as OldPlotElement);
 
+      const clonedNode = cloneDeep(node);
+      const clonedNewPlotNode = cloneDeep(newPlotNode);
+
       const migratedNode = merge(
-        omit(node, 'children'),
-        omit(newPlotNode, 'children')
+        omit(clonedNode, 'children'),
+        omit(clonedNewPlotNode, 'children')
       ) as PlotElement;
 
       if (dequal(migratedNode, node)) {

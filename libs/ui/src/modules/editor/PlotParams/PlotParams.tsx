@@ -261,6 +261,16 @@ export const PlotParams = ({
     [columnNameOptions, xColumnName, yColumnNames]
   );
 
+  const availableTypes = useMemo(
+    () =>
+      columnTypeOptions.filter(
+        (__, index) =>
+          columnNameOptions[index] !== xColumnName &&
+          !yColumnNames.includes(columnNameOptions[index])
+      ),
+    [columnTypeOptions, columnNameOptions, xColumnName, yColumnNames]
+  );
+
   const hasColumnsAvailable = useMemo(
     () => availableColumns.length !== 0,
     [availableColumns.length]
@@ -281,7 +291,10 @@ export const PlotParams = ({
       return (
         filterAlreadyChoseColumns ? availableColumns : columnNameOptions
       ).map((columnNameOption, i) => {
-        const TypeIcon = getTypeIcon(columnTypeOptions[i]);
+        const typesForMenu = filterAlreadyChoseColumns
+          ? availableTypes
+          : columnTypeOptions;
+        const TypeIcon = getTypeIcon(typesForMenu[i]);
         return (
           <MenuItem
             key={columnNameOption}
