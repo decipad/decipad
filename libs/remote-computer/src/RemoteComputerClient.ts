@@ -377,7 +377,7 @@ export const createRemoteComputerClient = (
     ev.preventDefault();
     onError(ev.error);
   };
-  return createRemoteComputerClientFromWorker(worker, onError); // TODO: fixme
+  return createRemoteComputerClientFromWorker(worker, onError);
 };
 
 const defaultOnError = (err: Error) => {

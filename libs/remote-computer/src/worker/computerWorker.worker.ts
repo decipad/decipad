@@ -23,119 +23,126 @@ import { createWorkerHandler } from './createRpcEncoder';
 import { decodeSubscriptionArgs } from '../decode/decodeSubscriptionArgs';
 import type { Subscription } from 'rxjs';
 
-const computer = getComputer();
+if (typeof importScripts === 'function') {
+  const computer = getComputer();
 
-const subscribe: CreateWorkerWorkerOptions<
-  TCommonTypedSubscriptionParams<TCommonSubjectName>,
-  [string, TCommonSubject<TCommonSubjectName>],
-  TCommonSerializedSubject<TCommonSubjectName>
->['subscribe'] = (options, notify) => {
-  const { type: methodName, params } = options;
-  if (!Array.isArray(params)) {
-    throw new TypeError('params must be an array');
-  }
-  let subscription: Subscription | undefined;
-  decodeSubscriptionArgs(methodName, params).then((deserializedParams) => {
-    const observable = getObservable(computer, methodName, deserializedParams);
-    subscription = observable.subscribe(async (value) => {
-      // console.log('new value for subscription', { options, value });
-      notify([methodName, await value]);
-    });
-  });
-  return () => {
-    subscription?.unsubscribe();
-  };
-};
-
-const { rpc, remoteValueStore } = createWorkerWorker({
-  postMessage: (data) => {
-    self.postMessage(data);
-  },
-  readMessages: (cb) => {
-    const previousOnMessage = self.onmessage;
-    self.onmessage = (ev) => {
-      cb(ev);
-    };
-    return () => {
-      self.onmessage = previousOnMessage;
-    };
-  },
-  subscribe,
-  serializeNotificationFromStore: (valueStore) => {
-    return async (subscriptionId, [methodName, value]) => {
-      const encode: SubjectEncoder<TCommonSubjectName> = getDefined(
-        subjectEncoders[methodName as ListenerMethodName],
-        `no subject encoder for method ${methodName}`
+  const subscribe: CreateWorkerWorkerOptions<
+    TCommonTypedSubscriptionParams<TCommonSubjectName>,
+    [string, TCommonSubject<TCommonSubjectName>],
+    TCommonSerializedSubject<TCommonSubjectName>
+  >['subscribe'] = (options, notify) => {
+    const { type: methodName, params } = options;
+    if (!Array.isArray(params)) {
+      throw new TypeError('params must be an array');
+    }
+    let subscription: Subscription | undefined;
+    decodeSubscriptionArgs(methodName, params).then((deserializedParams) => {
+      const observable = getObservable(
+        computer,
+        methodName,
+        deserializedParams
       );
-      const encodedValue = await encode(value, valueStore);
-      return {
-        subscriptionId,
-        notification: encodedValue,
-      };
+      subscription = observable.subscribe(async (value) => {
+        // console.log('new value for subscription', { options, value });
+        notify([methodName, await value]);
+      });
+    });
+    return () => {
+      subscription?.unsubscribe();
     };
-  },
-});
+  };
 
-const queue = fnQueue();
+  const { rpc, remoteValueStore } = createWorkerWorker({
+    postMessage: (data) => {
+      self.postMessage(data);
+    },
+    readMessages: (cb) => {
+      const previousOnMessage = self.onmessage;
+      self.onmessage = (ev) => {
+        cb(ev);
+      };
+      return () => {
+        self.onmessage = previousOnMessage;
+      };
+    },
+    subscribe,
+    serializeNotificationFromStore: (valueStore) => {
+      return async (subscriptionId, [methodName, value]) => {
+        const encode: SubjectEncoder<TCommonSubjectName> = getDefined(
+          subjectEncoders[methodName as ListenerMethodName],
+          `no subject encoder for method ${methodName}`
+        );
+        const encodedValue = await encode(value, valueStore);
+        return {
+          subscriptionId,
+          notification: encodedValue,
+        };
+      };
+    },
+  });
 
-rpc.expose<[SerializedComputeDeltaRequest]>('pushComputeDelta', async ([req]) =>
-  queue.push(async () => {
-    await rpc.isReady;
-    return computer.pushComputeDelta(await decodeComputeDeltaRequest(req));
-  })
-);
+  const queue = fnQueue();
 
-rpc.expose(
-  'expressionResult',
-  createWorkerHandler(computer, remoteValueStore, 'expressionResult')
-);
+  rpc.expose<[SerializedComputeDeltaRequest]>(
+    'pushComputeDelta',
+    async ([req]) =>
+      queue.push(async () => {
+        await rpc.isReady;
+        return computer.pushComputeDelta(await decodeComputeDeltaRequest(req));
+      })
+  );
 
-rpc.expose(
-  'getStatement',
-  createWorkerHandler(computer, remoteValueStore, 'getStatement')
-);
+  rpc.expose(
+    'expressionResult',
+    createWorkerHandler(computer, remoteValueStore, 'expressionResult')
+  );
 
-rpc.expose(
-  'variableExists',
-  createWorkerHandler(computer, remoteValueStore, 'variableExists')
-);
+  rpc.expose(
+    'getStatement',
+    createWorkerHandler(computer, remoteValueStore, 'getStatement')
+  );
 
-rpc.expose(
-  'getAvailableIdentifier',
-  createWorkerHandler(computer, remoteValueStore, 'getAvailableIdentifier')
-);
+  rpc.expose(
+    'variableExists',
+    createWorkerHandler(computer, remoteValueStore, 'variableExists')
+  );
 
-rpc.expose(
-  'expressionType',
-  createWorkerHandler(computer, remoteValueStore, 'expressionType')
-);
+  rpc.expose(
+    'getAvailableIdentifier',
+    createWorkerHandler(computer, remoteValueStore, 'getAvailableIdentifier')
+  );
 
-rpc.expose(
-  'computeDeltaRequest',
-  createWorkerHandler(computer, remoteValueStore, 'computeDeltaRequest')
-);
+  rpc.expose(
+    'expressionType',
+    createWorkerHandler(computer, remoteValueStore, 'expressionType')
+  );
 
-rpc.expose(
-  'getUnitFromText',
-  createWorkerHandler(computer, remoteValueStore, 'getUnitFromText')
-);
+  rpc.expose(
+    'computeDeltaRequest',
+    createWorkerHandler(computer, remoteValueStore, 'computeDeltaRequest')
+  );
 
-rpc.expose(
-  'getSymbolDefinedInBlock',
-  createWorkerHandler(computer, remoteValueStore, 'getSymbolDefinedInBlock')
-);
+  rpc.expose(
+    'getUnitFromText',
+    createWorkerHandler(computer, remoteValueStore, 'getUnitFromText')
+  );
 
-rpc.expose(
-  'getNamesDefined',
-  createWorkerHandler(computer, remoteValueStore, 'getNamesDefined')
-);
+  rpc.expose(
+    'getSymbolDefinedInBlock',
+    createWorkerHandler(computer, remoteValueStore, 'getSymbolDefinedInBlock')
+  );
 
-rpc.expose('flush', createWorkerHandler(computer, remoteValueStore, 'flush'));
-rpc.expose(
-  'terminate',
-  createWorkerHandler(computer, remoteValueStore, 'terminate')
-);
+  rpc.expose(
+    'getNamesDefined',
+    createWorkerHandler(computer, remoteValueStore, 'getNamesDefined')
+  );
 
-console.log('worker: ready');
+  rpc.expose('flush', createWorkerHandler(computer, remoteValueStore, 'flush'));
+  rpc.expose(
+    'terminate',
+    createWorkerHandler(computer, remoteValueStore, 'terminate')
+  );
 
+  console.log('worker: ready');
+}
 export default {};
