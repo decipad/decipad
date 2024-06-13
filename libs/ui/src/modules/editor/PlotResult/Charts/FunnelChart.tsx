@@ -68,8 +68,7 @@ export const FunnelChart = ({
 
   const nrBars = useMemo(() => {
     if (!xColumnName) return 0;
-    const uniqueValues = new Set(table.map((item) => item[xColumnName]));
-    return uniqueValues.size;
+    return table.filter((item) => item[xColumnName]).length;
   }, [table, xColumnName]);
 
   const renderBarLabel = useMemo(

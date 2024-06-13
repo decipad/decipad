@@ -1,5 +1,6 @@
+/* eslint-disable complexity */
 import { PlotDefaultColorScheme } from '@decipad/editor-types';
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import {
   AreaChart,
   BarChart,
@@ -13,6 +14,31 @@ import {
 } from './Charts';
 
 import { PlotResultProps } from './PlotResult.types';
+
+const aggregateData = (
+  data: any[],
+  xColumnName: string,
+  yColumnNames: string[]
+): any[] => {
+  const aggregatedData = data.reduce(
+    (acc: { [key: string]: any }, item: any) => {
+      const key = item[xColumnName];
+      if (!acc[key]) {
+        acc[key] = { [xColumnName]: key };
+        yColumnNames.forEach((yColumnName) => {
+          acc[key][yColumnName] = 0;
+        });
+      }
+      yColumnNames.forEach((yColumnName) => {
+        acc[key][yColumnName] += +item[yColumnName];
+      });
+      return acc;
+    },
+    {}
+  );
+
+  return Object.values(aggregatedData);
+};
 
 export const PlotResult = ({
   data,
@@ -32,6 +58,14 @@ export const PlotResult = ({
   showDataLabel,
   colorScheme = PlotDefaultColorScheme,
 }: PlotResultProps): ReturnType<FC> => {
+  const processedData = useMemo(() => {
+    return data && data.table && xColumnName && yColumnNames
+      ? aggregateData(data.table, xColumnName, yColumnNames)
+      : data
+      ? data.table
+      : [];
+  }, [data, xColumnName, yColumnNames]);
+
   if (
     !xColumnName ||
     !Array.isArray(yColumnNames) ||
@@ -46,7 +80,7 @@ export const PlotResult = ({
     case 'radar':
       chart = (
         <RadarChart
-          table={data.table}
+          table={groupByX ? processedData : data.table}
           xColumnName={xColumnName}
           yColumnNames={yColumnNames}
           colorScheme={colorScheme}
@@ -57,7 +91,7 @@ export const PlotResult = ({
     case 'funnel':
       chart = (
         <FunnelChart
-          table={data.table}
+          table={processedData}
           xColumnName={xColumnName}
           yColumnNames={yColumnNames}
           orientation={orientation}
@@ -69,11 +103,10 @@ export const PlotResult = ({
     case 'arc':
       chart = (
         <PieChart
-          table={data.table}
+          table={groupByX ? processedData : data.table}
           xColumnName={xColumnName}
           yColumnNames={yColumnNames}
           colorScheme={colorScheme}
-          groupByX={groupByX}
           arcVariant={arcVariant || 'simple'}
           showDataLabel={showDataLabel || false}
         />
@@ -83,14 +116,13 @@ export const PlotResult = ({
       if (lineVariant === 'area') {
         chart = (
           <AreaChart
-            table={data.table}
+            table={groupByX ? processedData : data.table}
             xColumnName={xColumnName}
             orientation={orientation}
             yColumnNames={yColumnNames}
             colorScheme={colorScheme}
             grid={grid}
             startFromZero={startFromZero}
-            groupByX={groupByX}
             lineVariant={lineVariant}
             showDataLabel={showDataLabel}
             stackOffset="none"
@@ -99,7 +131,7 @@ export const PlotResult = ({
       } else if (lineVariant === 'area100') {
         chart = (
           <AreaChart
-            table={data.table}
+            table={groupByX ? processedData : data.table}
             xColumnName={xColumnName}
             yColumnNames={yColumnNames}
             orientation={orientation}
@@ -107,7 +139,6 @@ export const PlotResult = ({
             grid={grid}
             startFromZero={startFromZero}
             lineVariant={lineVariant}
-            groupByX={groupByX}
             showDataLabel={showDataLabel}
             stackOffset="expand"
           />
@@ -115,14 +146,13 @@ export const PlotResult = ({
       } else {
         chart = (
           <LineChart
-            table={data.table}
+            table={groupByX ? processedData : data.table}
             xColumnName={xColumnName}
             yColumnNames={yColumnNames}
             orientation={orientation}
             colorScheme={colorScheme}
             grid={grid}
             startFromZero={startFromZero}
-            groupByX={groupByX}
             showDataLabel={showDataLabel || false}
           />
         );
@@ -132,7 +162,7 @@ export const PlotResult = ({
     case 'combo':
       chart = (
         <ComboChart
-          table={data.table}
+          table={groupByX ? processedData : data.table}
           xColumnName={xColumnName}
           yColumnNames={yColumnNames}
           yColumnChartType={yColumnChartTypes}
@@ -140,7 +170,6 @@ export const PlotResult = ({
           colorScheme={colorScheme}
           grid={grid}
           startFromZero={startFromZero}
-          groupByX={groupByX}
           showDataLabel={showDataLabel || false}
         />
       );
@@ -148,7 +177,7 @@ export const PlotResult = ({
     case 'point':
       chart = (
         <ScatterChart
-          table={data.table}
+          table={processedData}
           xColumnName={xColumnName}
           yColumnNames={yColumnNames}
           orientation={orientation}
@@ -164,14 +193,13 @@ export const PlotResult = ({
     case 'area':
       chart = (
         <AreaChart
-          table={data.table}
+          table={groupByX ? processedData : data.table}
           xColumnName={xColumnName}
           yColumnNames={yColumnNames}
           orientation={orientation}
           colorScheme={colorScheme}
           grid={grid}
           startFromZero={startFromZero}
-          groupByX={groupByX}
           showDataLabel={showDataLabel}
           lineVariant={'area'}
         />
@@ -180,7 +208,7 @@ export const PlotResult = ({
     case 'bar':
       chart = (
         <BarChart
-          table={data.table}
+          table={groupByX ? processedData : data.table}
           xColumnName={xColumnName}
           yColumnNames={yColumnNames}
           orientation={orientation}
@@ -188,7 +216,6 @@ export const PlotResult = ({
           grid={grid}
           startFromZero={startFromZero}
           showDataLabel={showDataLabel}
-          groupByX={groupByX}
           barVariant={barVariant}
         />
       );
