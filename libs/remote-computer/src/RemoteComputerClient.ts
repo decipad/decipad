@@ -357,7 +357,10 @@ export const createRemoteComputerClientFromWorker = (
       () => nanoid()
     );
 
-    terminate() {
+    _terminate = calling<'terminate'>('terminate');
+
+    async terminate() {
+      await this._terminate();
       workerWorker.terminate();
     }
   }

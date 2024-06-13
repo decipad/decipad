@@ -23,7 +23,8 @@ export type RPCMethodName =
   | 'pushComputeDelta'
   | 'computeDeltaRequest'
   | 'getUnitFromText'
-  | 'flush';
+  | 'flush'
+  | 'terminate';
 
 // Args
 

@@ -27,6 +27,7 @@ export const resultDecoders: TRPCResultDecoders = {
   getUnitFromText: (_context, unit) =>
     unit != null ? unit.map(decodeUnit) : unit,
   flush: noopDecoder,
+  terminate: noopDecoder,
 };
 
 export const createRPCResultDecoder = <TMethodName extends RPCMethodName>(

@@ -19,6 +19,7 @@ export const resultEncoders: TRPCResultEncoders = {
     result ? encodeNotebookResults(result, store) : result,
   getUnitFromText: (unit) => unit?.map(encodeUnit) ?? null,
   flush: identity,
+  terminate: identity,
 };
 
 export const createRpcResultEncoder = <

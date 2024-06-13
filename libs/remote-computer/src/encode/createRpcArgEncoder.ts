@@ -19,6 +19,7 @@ export const argEncoders: TRPCArgEncoders = {
   computeDeltaRequest: async ([req]) => [await encodeComputeDeltaRequest(req)],
   getUnitFromText: identity,
   flush: identity,
+  terminate: identity,
 };
 
 export const createRPCArgEncoder = <TMethodName extends RPCMethodName>(

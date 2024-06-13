@@ -990,6 +990,10 @@ export class Computer implements ComputerInterface {
       });
     });
   }
+
+  async terminate(): Promise<void> {
+    // nothing to do here
+  }
 }
 
 export const getComputer = (options?: ComputerOpts): Computer =>

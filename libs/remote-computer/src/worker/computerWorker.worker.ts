@@ -131,6 +131,10 @@ rpc.expose(
 );
 
 rpc.expose('flush', createWorkerHandler(computer, remoteValueStore, 'flush'));
+rpc.expose(
+  'terminate',
+  createWorkerHandler(computer, remoteValueStore, 'terminate')
+);
 
 console.log('worker: ready');
 

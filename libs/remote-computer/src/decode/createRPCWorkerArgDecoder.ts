@@ -28,6 +28,7 @@ export const argDecoders: TRPCArgDecoders = {
   ],
   getUnitFromText: noChangeArgEncoder,
   flush: noChangeArgEncoder,
+  terminate: noChangeArgEncoder,
 };
 
 export const createRPCWorkerArgDecoder = <TMethodName extends RPCMethodName>(

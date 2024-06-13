@@ -117,6 +117,9 @@ export interface Computer {
   // flush
   flush(): Promise<void>;
 
+  // terminate
+  terminate(): Promise<void>;
+
   // expression refs
   latestExprRefToVarNameMap: Map<string, string>;
 
