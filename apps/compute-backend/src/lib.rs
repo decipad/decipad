@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{borrow::BorrowMut, collections::HashMap};
 
 use js_sys::Float64Array;
 use wasm_bindgen::prelude::*;
@@ -72,11 +72,21 @@ impl ComputeBackend {
         }
     }
 
+    /**
+     * Returns the sum of internal column values,
+     * and returns a regular JSNumber (f64).
+     *
+     * @throws Rust Result are exceptions in JS.
+     */
     pub fn sum(&mut self, id: String) -> Result<f64, ComputeErrors> {
         let column = self.get_value(id)?;
 
         match column {
             DeciValue::NumberColumn(number_column) => Ok(number_column.iter().sum()),
         }
+    }
+
+    pub fn sum_from_js(&mut self, value: &Float64Array) -> f64 {
+        value.to_vec().iter().sum()
     }
 }

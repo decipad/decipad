@@ -94,7 +94,6 @@ export const resultToValue = (result: Result.Result): Value.Value => {
         throw new Error(`panic: got invalid column: ${typeof value}`);
       }
 
-      debugger;
       return LeanColumn.fromGeneratorAndType(
         columnGen,
         columnType.cellType,

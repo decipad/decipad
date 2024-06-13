@@ -38,7 +38,6 @@ async function internalEvaluate(
   realm: TRealm,
   node: AST.Statement
 ): Promise<ValueTypes.Value> {
-  debugger;
   switch (node.type) {
     case 'noop': {
       return Value.UnknownValue;

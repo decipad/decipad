@@ -3,6 +3,7 @@ import type { DeciNumberInput } from '@decipad/number';
 import type DeciNumber from '@decipad/number';
 import { from } from '@decipad/generator-utils';
 import type { ColumnLike } from './ColumnLike';
+import type { ConcreteColumn } from './ConcreteColumn';
 
 export type Comparable =
   | string
@@ -19,7 +20,9 @@ export type Comparable =
 
 export type ColumnLikeResult<T extends Comparable = Comparable> = ColumnLike<T>;
 
-export class Column<T extends Comparable> implements ColumnLike<T> {
+export class Column<T extends Comparable>
+  implements ColumnLike<T>, ConcreteColumn<T>
+{
   readonly _values: ReadonlyArray<T>;
 
   constructor(values: T[]) {
@@ -37,6 +40,11 @@ export class Column<T extends Comparable> implements ColumnLike<T> {
   }
   rowCount() {
     return Promise.resolve(this._values.length);
+  }
+
+  // ConcreteColumn types
+  getConcreteValues() {
+    return this._values;
   }
 
   /**

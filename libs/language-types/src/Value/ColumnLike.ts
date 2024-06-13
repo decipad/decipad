@@ -1,4 +1,4 @@
-import type { Value } from '@decipad/language-interfaces';
+import type { Result, Value } from '@decipad/language-interfaces';
 import { LeanColumn } from './LeanColumn';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -33,3 +33,20 @@ export const getWasmId = async (
 
   return data.WASM_ID;
 };
+
+export const getWasmRealmId = async (
+  thing: Value.Value | undefined
+): Promise<Result.ResultGenerator['WASM_REALM_ID'] | undefined> => {
+  if (!(thing instanceof LeanColumn)) {
+    return undefined;
+  }
+
+  const data = await thing.getGetData();
+  if (typeof data !== 'function') {
+    return undefined;
+  }
+
+  return data.WASM_REALM_ID;
+};
+
+// const isConcreteColumn = (thing: Value.Value | undefined): thing is Value.

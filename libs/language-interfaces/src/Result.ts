@@ -10,6 +10,7 @@ export type GenericResultGenerator<T> = (
 export interface ResultGenerator {
   (start?: number, end?: number): AsyncGenerator<OneResult>;
   WASM_ID?: string;
+  WASM_REALM_ID?: 'compute-backend';
 }
 
 export type ResultNumber = DeciNumberBase;

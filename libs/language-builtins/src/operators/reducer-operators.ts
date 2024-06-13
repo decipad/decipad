@@ -5,6 +5,24 @@ import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import type { BuiltinSpec } from '../types';
 import { coherceToFraction } from '../utils/coherceToFraction';
 import { computeBackend } from 'apps/frontend/src/ComputeBackend';
+import DeciNumber from '@decipad/number';
+
+type Job = (...args: any[]) => any;
+type RustResult<T> = { ok: true; result: T } | { ok: false; error: Error };
+
+function caughtResult<T extends Job>(callback: T): RustResult<ReturnType<T>> {
+  try {
+    return { ok: true, result: callback() };
+  } catch (e) {
+    if (!(e instanceof Error)) {
+      throw new Error(
+        'catchedError failed because it didnt get Error instance'
+      );
+    }
+
+    return { ok: false, error: e };
+  }
+}
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
@@ -13,19 +31,68 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCardinalities: [[2]],
     isReducer: true,
     fnValues: async ([nums]) => {
-      const start = Date.now();
+      debugger;
+
+      let start = Date.now();
 
       const wasmId = await Value.getWasmId(nums);
-      if (wasmId != null) {
-        const average = computeBackend.sum(wasmId);
-        const end = Date.now();
-        const scalarValue = Value.Scalar.fromValue(average);
+      const wasmRealmId = await Value.getWasmRealmId(nums);
 
+      if (wasmId != null && wasmRealmId === 'compute-backend') {
+        const sumResult = caughtResult(() => computeBackend.sum(wasmId));
+
+        // super ugly error handling. Gotta do this better.
+        if (!sumResult.ok) {
+          throw sumResult.error;
+        }
+
+        const scalarValue = Value.Scalar.fromValue(sumResult.result);
+
+        const end = Date.now();
         console.log('Sum time taken: ', end - start);
         return scalarValue;
       }
 
+      // const bruh = Value.getColumnLike(nums);
+      //
+      // const numbers: Array<number> = [];
+      // for await (const v of Value.getColumnLike(nums).values()) {
+      //   const f = coherceToFraction(await v.getData());
+      //   numbers.push(Number(f.n! / f.d!));
+      // }
+      //
+      // ugly, but this is very fast.
+      const wasmSum = computeBackend.sum_from_js(
+        new Float64Array(
+          (nums._values as Array<{ value: DeciNumber }>).map((n) =>
+            Number(n.value.n! / n.value.d!)
+          )
+        )
+      );
+
+      console.log('WASM (JS converted): ', Date.now() - start);
+
+      start = Date.now();
+
+      for await (const v of Value.getColumnLike(nums).values()) {
+        // just go thought them
+      }
+      console.log('Generator generating time: ', Date.now() - start);
+
+      start = Date.now();
+      const columnLike = Value.getColumnLike(nums);
+      // solve this later.
+      const columnLength = nums._values.length;
+
+      const values = await columnLike.lowLevelGet(
+        ...Array(columnLength)
+          .fill(0)
+          .map((_, i) => i)
+      );
+
+      start = Date.now();
       let acc = 0;
+
       for await (const v of Value.getColumnLike(nums).values()) {
         const f = coherceToFraction(await v.getData());
         if (f.infinite) {
@@ -37,9 +104,7 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
 
       const scalarValue = Value.Scalar.fromValue(acc);
 
-      const end = Date.now();
-
-      console.log('Sum time taken: ', end - start);
+      console.log('Sum time taken: ', Date.now() - start);
       return scalarValue;
     },
     functionSignature: 'column<number:R> -> R',

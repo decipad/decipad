@@ -61,7 +61,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   });
 
   window.wasmTest = (name: string, values: Array<number>) => {
-    debugger;
     if (computer == null) {
       console.log('no computer');
       return;
@@ -70,10 +69,10 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     const f64Values = new Float64Array(values);
     computeBackend.insert_number_column(name, f64Values);
 
-    async function* getWasmValues(
+    const wasmValues: Result.ResultGenerator = async function* getWasmValues(
       start = 0,
       end = Infinity
-    ): AsyncGenerator<Result.OneResult> {
+    ) {
       const values = computeBackend.get_slice(
         name,
         BigInt(start),
@@ -85,12 +84,12 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
       }
 
       for (const value of values) {
-        debugger;
         yield N(value);
       }
-    }
+    };
 
-    getWasmValues.WASM_ID = name;
+    wasmValues.WASM_ID = name;
+    wasmValues.WASM_REALM_ID = 'compute-backend';
 
     // const col = Value.LeanColumn.fromGeneratorAndType(getWasmValues, {
     //   kind: 'column',
@@ -117,7 +116,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
         indexedBy: null,
         cellType: { kind: 'number' },
       },
-      value: getWasmValues,
+      value: wasmValues,
     });
   };
 
