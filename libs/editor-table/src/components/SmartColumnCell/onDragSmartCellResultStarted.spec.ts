@@ -8,7 +8,7 @@ import {
 } from './onDragSmartCellResultStarted';
 
 vi.mock('@udecode/plate-common', async (requireActual) => ({
-  ...(await requireActual()),
+  ...((await requireActual()) as object),
   findNodePath: () => [],
   getNodeString: () => '',
 }));

@@ -15,7 +15,7 @@ import { onDropTableCellResult } from './onDropTableCellResult';
 
 vi.mock('@udecode/plate-common', async (requireActual) => ({
   __esModule: true,
-  ...(await requireActual()),
+  ...((await requireActual()) as object),
 }));
 
 const testStorage = new Map();
