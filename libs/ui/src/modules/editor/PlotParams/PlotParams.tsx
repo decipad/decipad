@@ -271,6 +271,8 @@ export const PlotParams = ({
     [columnTypeOptions, columnNameOptions, xColumnName, yColumnNames]
   );
 
+  console.log({ availableColumns, availableTypes });
+
   const hasColumnsAvailable = useMemo(
     () => availableColumns.length !== 0,
     [availableColumns.length]
@@ -312,7 +314,7 @@ export const PlotParams = ({
         );
       });
     },
-    [availableColumns, columnNameOptions, columnTypeOptions]
+    [availableColumns, availableTypes, columnNameOptions, columnTypeOptions]
   );
 
   const onMakeColumnLineType = useCallback(
