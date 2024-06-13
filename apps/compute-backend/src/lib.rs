@@ -1,6 +1,7 @@
-use std::{borrow::BorrowMut, collections::HashMap};
+use std::collections::HashMap;
 
 use js_sys::Float64Array;
+use num::integer::lcm;
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
@@ -88,5 +89,23 @@ impl ComputeBackend {
 
     pub fn sum_from_js(&mut self, value: &Float64Array) -> f64 {
         value.to_vec().iter().sum()
+    }
+
+    // no floats here.
+    // +-Infinity = +-1/0
+    // Undefined = 0/0
+    pub fn sum_from_js_frac(&mut self, numerators: &[i64], denominator: &[i64]) -> Vec<i64> {
+        let mut my_lcm: i64 = 1;
+        for v in denominator.iter() {
+            my_lcm = lcm(my_lcm, *v);
+        }
+
+        let mut sum: i64 = 0;
+
+        for (index, numerator) in numerators.iter().enumerate() {
+            sum += numerator * (my_lcm / denominator[index])
+        }
+
+        return vec![sum, my_lcm];
     }
 }

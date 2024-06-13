@@ -53,15 +53,6 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
         return scalarValue;
       }
 
-      // const bruh = Value.getColumnLike(nums);
-      //
-      // const numbers: Array<number> = [];
-      // for await (const v of Value.getColumnLike(nums).values()) {
-      //   const f = coherceToFraction(await v.getData());
-      //   numbers.push(Number(f.n! / f.d!));
-      // }
-      //
-      // ugly, but this is very fast.
       const wasmSum = computeBackend.sum_from_js(
         new Float64Array(
           (nums._values as Array<{ value: DeciNumber }>).map((n) =>
@@ -69,26 +60,22 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
           )
         )
       );
-
       console.log('WASM (JS converted): ', Date.now() - start);
 
       start = Date.now();
 
-      for await (const v of Value.getColumnLike(nums).values()) {
-        // just go thought them
-      }
-      console.log('Generator generating time: ', Date.now() - start);
+      const fractions = nums._values as Array<{ value: DeciNumber }>;
 
-      start = Date.now();
-      const columnLike = Value.getColumnLike(nums);
-      // solve this later.
-      const columnLength = nums._values.length;
+      const numerators = new BigInt64Array(fractions.map((f) => f.value.n!));
+      const denominators = new BigInt64Array(fractions.map((f) => f.value.d!));
 
-      const values = await columnLike.lowLevelGet(
-        ...Array(columnLength)
-          .fill(0)
-          .map((_, i) => i)
+      const preciseWasmSum = computeBackend.sum_from_js_frac(
+        numerators,
+        denominators
       );
+      console.log(preciseWasmSum);
+
+      console.log('WASM (precise): ', Date.now() - start);
 
       start = Date.now();
       let acc = 0;
