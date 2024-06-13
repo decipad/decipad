@@ -16,6 +16,11 @@ export default mergeConfig(
       ],
       globals: true,
       css: true,
+      server: {
+        deps: {
+          inline: [/react-tweet\/.*/],
+        },
+      },
     },
   })
 );
