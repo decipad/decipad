@@ -28,7 +28,7 @@
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/coverage/libs/format"],
       "options": {
-        "command": "npx vitest",
+        "command": "npx vitest --run",
         "cwd": "libs/format"
       }
     }

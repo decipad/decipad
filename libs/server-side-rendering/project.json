@@ -42,7 +42,7 @@
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/coverage/libs/server-side-rendering"],
       "options": {
-        "command": "npx vitest",
+        "command": "npx vitest --run",
         "cwd": "libs/server-side-rendering"
       }
     }

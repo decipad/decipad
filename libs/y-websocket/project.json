@@ -24,7 +24,7 @@
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/coverage/libs/y-websocket"],
       "options": {
-        "command": "npx vitest",
+        "command": "npx vitest --run",
         "cwd": "libs/y-websocket"
       }
     },

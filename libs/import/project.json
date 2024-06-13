@@ -21,7 +21,7 @@
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/coverage/libs/import"],
       "options": {
-        "command": "npx vitest",
+        "command": "npx vitest --run",
         "cwd": "libs/import"
       }
     },

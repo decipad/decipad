@@ -23,7 +23,7 @@
     "test": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx vitest",
+        "command": "npx vitest --run",
         "cwd": "libs/remote-computer"
       }
     },
