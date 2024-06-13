@@ -131,15 +131,16 @@ export const recursiveEncoders: Record<
       type,
       'valueEncoder'
     );
+    const { cellType } = type;
     // eslint-disable-next-line no-use-before-define
-    const encoder = recursiveEncoders[type.cellType.kind];
+    const encoder = recursiveEncoders[cellType.kind];
     const cellEncoder: Value.WriteSerializedColumnEncoder = (
       subBuffer,
       subOffset,
       subValue
     ) => {
       return encoder(
-        type.cellType,
+        cellType,
         subBuffer,
         subValue,
         subOffset,

@@ -127,13 +127,14 @@ export const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
     if (type.kind !== 'column') {
       throw new TypeError('Column: Expected column type');
     }
-    const decoder = decoders[type.cellType.kind];
+    const { cellType } = type;
+    const decoder = decoders[cellType.kind];
     const cellDecoder = async (
       innerBuffer: DataView,
       innerOffset: number
     ): Promise<[Result.OneResult, number]> => {
       const [value, newOffset] = await decoder(
-        type,
+        cellType,
         innerBuffer,
         innerOffset,
         decoders
@@ -146,7 +147,8 @@ export const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
       type.cellType,
       cellDecoder,
       buffer,
-      []
+      [],
+      offset
     );
 
     return [await column.getData(), offset];

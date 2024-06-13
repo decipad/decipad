@@ -50,7 +50,8 @@ it('turns a decoration into a magic number and a code line', async () => {
         { id: expect.any(String), children: expect.any(Array) },
         { id: expect.any(String) },
       ],
-    }, `
+    },
+    `
     {
       "children": [
         {
@@ -71,13 +72,15 @@ it('turns a decoration into a magic number and a code line', async () => {
       "id": "id-of-thingy",
       "type": "code_line_v2",
     }
-  `);
+  `
+  );
 
   // It has an inline element instead of an expression
   expect(editor.children[0]).toMatchInlineSnapshot(
     {
       children: [{}, { id: expect.any(String) }, {}],
-    }, `
+    },
+    `
     {
       "children": [
         {
@@ -99,5 +102,6 @@ it('turns a decoration into a magic number and a code line', async () => {
       ],
       "type": "p",
     }
-  `);
+  `
+  );
 });

@@ -1,13 +1,14 @@
-import { describe, it, beforeEach, afterEach } from 'vitest';
+import { describe, it, beforeEach, afterEach, expect } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { c, r } from '@decipad/language-utils';
 import type { Result } from '@decipad/language-interfaces';
 import { createRemoteComputerClient } from './RemoteComputerClient';
-import { getIdentifiedBlocks } from './testUtils';
+import { getIdentifiedBlocks, pushResultToComputer } from './testUtils';
 import type { RemoteComputerClient } from './types/misc';
-import { buildResult, materializeResult } from '.';
+import { buildResult, materializeResult, runCode } from '.';
 import { N } from '@decipad/number';
 import { getDefined, timeout } from '@decipad/utils';
+import { serializeResult } from '@decipad/computer-utils';
 
 describe('remote computer client', () => {
   const onError = (err: Error) => {
@@ -26,7 +27,7 @@ describe('remote computer client', () => {
     computer.terminate();
   });
 
-  it('can push compute delta and observe results', async ({ expect }) => {
+  it('can push compute delta and observe results', async () => {
     computer.pushComputeDelta({
       program: {
         upsert: getIdentifiedBlocks(
@@ -1386,6 +1387,155 @@ describe('remote computer client', () => {
             `);
           resolve();
           subscription.unsubscribe();
+        });
+    });
+  });
+
+  it('can push tables and columns', async () => {
+    const { type, value } = await runCode(
+      'Table1 = { Column1 = [1], Column2 = [2] }\nTable1'
+    );
+    const result = serializeResult(type, value);
+
+    pushResultToComputer(computer, 'block-id', 'varName', result);
+
+    await new Promise<void>((resolve, reject) => {
+      const subscription = computer.results$
+        .observe()
+        .subscribe(async (results) => {
+          try {
+            if (!Object.values(results.blockResults).length) {
+              return;
+            }
+            subscription?.unsubscribe();
+            expect(results).toMatchInlineSnapshot(`
+              {
+                "blockResults": {
+                  "block-id": {
+                    "epoch": 1n,
+                    "id": "block-id",
+                    "result": {
+                      "type": {
+                        "columnNames": [
+                          "Column1",
+                          "Column2",
+                        ],
+                        "columnTypes": [
+                          {
+                            "kind": "number",
+                            "unit": null,
+                          },
+                          {
+                            "kind": "number",
+                            "unit": null,
+                          },
+                        ],
+                        "delegatesIndexTo": "exprRef_block_id",
+                        "indexName": "exprRef_block_id",
+                        "kind": "table",
+                      },
+                      "value": [
+                        [Function],
+                        [Function],
+                      ],
+                    },
+                    "type": "computer-result",
+                    "usedNames": [],
+                    "visibleVariables": {
+                      "global": Set {
+                        "exprRef_block_id",
+                        "exprRef_block_id.Column1",
+                        "exprRef_block_id.Column2",
+                        "varName.Column1",
+                        "varName.Column2",
+                        "varName",
+                        "exprRef_block_id__0",
+                        "exprRef_block_id__1",
+                      },
+                      "local": Set {
+                        "Column1",
+                        "Column2",
+                      },
+                    },
+                  },
+                  "block-id--0": {
+                    "epoch": 1n,
+                    "id": "block-id--0",
+                    "result": {
+                      "type": {
+                        "cellType": {
+                          "kind": "number",
+                          "unit": null,
+                        },
+                        "indexedBy": "exprRef_block_id",
+                        "kind": "column",
+                      },
+                      "value": [Function],
+                    },
+                    "type": "computer-result",
+                    "usedNames": [],
+                    "visibleVariables": {
+                      "global": Set {
+                        "exprRef_block_id",
+                        "exprRef_block_id.Column1",
+                        "exprRef_block_id.Column2",
+                        "varName.Column1",
+                        "varName.Column2",
+                        "varName",
+                        "exprRef_block_id__0",
+                        "exprRef_block_id__1",
+                      },
+                      "local": Set {
+                        "Column1",
+                        "Column2",
+                      },
+                    },
+                  },
+                  "block-id--1": {
+                    "epoch": 1n,
+                    "id": "block-id--1",
+                    "result": {
+                      "type": {
+                        "cellType": {
+                          "kind": "number",
+                          "unit": null,
+                        },
+                        "indexedBy": "exprRef_block_id",
+                        "kind": "column",
+                      },
+                      "value": [Function],
+                    },
+                    "type": "computer-result",
+                    "usedNames": [],
+                    "visibleVariables": {
+                      "global": Set {
+                        "exprRef_block_id",
+                        "exprRef_block_id.Column1",
+                        "exprRef_block_id.Column2",
+                        "varName.Column1",
+                        "varName.Column2",
+                        "varName",
+                        "exprRef_block_id__0",
+                        "exprRef_block_id__1",
+                      },
+                      "local": Set {
+                        "Column1",
+                        "Column2",
+                      },
+                    },
+                  },
+                },
+                "indexLabels": Map {
+                  "varName" => [
+                    "1",
+                  ],
+                },
+              }
+            `);
+            resolve();
+          } catch (err) {
+            return reject(err);
+          }
         });
     });
   });

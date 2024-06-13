@@ -23,7 +23,8 @@ describe('SerializedColumn', () => {
       { kind: 'number' },
       decoder,
       buffer,
-      []
+      [],
+      0
     );
 
     const values = await all(getResultGenerator(await column.getData())());
@@ -49,7 +50,8 @@ describe('SerializedColumn', () => {
       { kind: 'number' },
       decoder,
       buffer,
-      []
+      [],
+      0
     );
 
     const values = await all(
