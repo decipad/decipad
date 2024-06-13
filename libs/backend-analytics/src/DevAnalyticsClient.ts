@@ -4,7 +4,9 @@ import EventEmitter from 'events';
 import { noop } from '@decipad/utils';
 
 const isTesting = !!(
-  process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
+  process.env.JEST_WORKER_ID ??
+  process.env.VITEST_WORKER_ID ??
+  process.env.VITEST
 );
 const log = isTesting ? console.debug.bind(console) : noop;
 
