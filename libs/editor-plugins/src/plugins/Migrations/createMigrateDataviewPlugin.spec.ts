@@ -1,12 +1,56 @@
+import { getComputer, parseBlockOrThrow } from '@decipad/computer';
 import { createMyPlateEditor } from '@decipad/editor-types';
 import { createMigrateDataviewPlugin } from '.';
 
+const computer = getComputer();
 const editor = createMyPlateEditor({
-  plugins: [createMigrateDataviewPlugin()],
+  plugins: [createMigrateDataviewPlugin(computer)()],
 });
 
 describe('createMigrateDataviewPlugin', () => {
-  it('simple', () => {
+  beforeAll(async () => {
+    await computer.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            type: 'identified-block',
+            id: 'dataViewVarName-1',
+            block: parseBlockOrThrow(
+              'dataViewVarName = 5',
+              'dataViewVarName-1'
+            ),
+          },
+          {
+            type: 'identified-block',
+            id: 'column1-1',
+            block: parseBlockOrThrow('column1 = 5', 'column-1'),
+          },
+          {
+            type: 'identified-block',
+            id: 'column2-1',
+            block: parseBlockOrThrow('column2 = 5', 'column-2'),
+          },
+          {
+            type: 'identified-block',
+            id: 'column3-1',
+            block: parseBlockOrThrow('column3 = 5', 'column-3'),
+          },
+          {
+            type: 'identified-block',
+            id: 'column4-1',
+            block: parseBlockOrThrow('column4 = 5', 'column-4'),
+          },
+          {
+            type: 'identified-block',
+            id: 'column5-1',
+            block: parseBlockOrThrow('column5 = 5', 'column-5'),
+          },
+        ],
+      },
+    });
+  });
+
+  it('7DlPaLrn-QUtW2HJrJ2ye.json', () => {
     editor.children = [
       {
         children: [
@@ -38,7 +82,7 @@ describe('createMigrateDataviewPlugin', () => {
                 cellType: {
                   kind: 'string',
                 },
-                name: 'Category',
+                name: 'column1',
               },
               {
                 children: [
@@ -51,7 +95,7 @@ describe('createMigrateDataviewPlugin', () => {
                 cellType: {
                   kind: 'string',
                 },
-                name: 'Type',
+                name: 'column2',
               },
               {
                 children: [
@@ -98,7 +142,7 @@ describe('createMigrateDataviewPlugin', () => {
                     },
                   ],
                 },
-                name: 'Budget_Monthly',
+                name: 'column3',
               },
             ],
             id: '**ignored**',
@@ -107,7 +151,7 @@ describe('createMigrateDataviewPlugin', () => {
         ],
         id: '**ignored**',
         type: 'data-view',
-        varName: 'Other_RecurringCosts',
+        varName: 'dataViewVarName',
       } as any,
     ];
 
@@ -144,8 +188,8 @@ describe('createMigrateDataviewPlugin', () => {
                     },
                   ],
                   "id": "**ignored**",
-                  "label": "Category",
-                  "name": "tbd",
+                  "label": "column1",
+                  "name": "column1-1",
                   "type": "data-view-th",
                 },
                 Object {
@@ -158,8 +202,8 @@ describe('createMigrateDataviewPlugin', () => {
                     },
                   ],
                   "id": "**ignored**",
-                  "label": "Type",
-                  "name": "tbd",
+                  "label": "column2",
+                  "name": "column2-1",
                   "type": "data-view-th",
                 },
                 Object {
@@ -206,8 +250,8 @@ describe('createMigrateDataviewPlugin', () => {
                     },
                   ],
                   "id": "**ignored**",
-                  "label": "Budget_Monthly",
-                  "name": "tbd",
+                  "label": "column3",
+                  "name": "column3-1",
                   "type": "data-view-th",
                 },
               ],
@@ -219,7 +263,7 @@ describe('createMigrateDataviewPlugin', () => {
           "id": "**ignored**",
           "schema": "jun-2024",
           "type": "data-view",
-          "varName": "tbd",
+          "varName": "dataViewVarName-1",
         },
       ]
     `);
