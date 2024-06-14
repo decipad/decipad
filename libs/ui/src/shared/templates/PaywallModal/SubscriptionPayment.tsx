@@ -1,31 +1,53 @@
-import { FC, useMemo } from 'react';
+import { FC, useContext, useMemo } from 'react';
 import * as Styled from './styles';
 import {
   EmbeddedCheckout,
   EmbeddedCheckoutProvider,
 } from '@stripe/react-stripe-js';
-import { env } from '@decipad/client-env';
 import { loadStripe } from '@stripe/stripe-js';
+import { env } from '@decipad/client-env';
+import { ClientEventsContext, getAnalytics } from '@decipad/client-events';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { useNavigate, useParams } from 'react-router-dom';
 
-interface SubscriptionPaymentProps {
-  clientSecret: string;
-  handlePaymentButton: (paymentStatus: string) => void;
-}
+export const SubscriptionPayment: FC = () => {
+  const { cs, workspaceId, plan } = useParams();
+  const navigate = useNavigate();
+  const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
+  const clientEvent = useContext(ClientEventsContext);
 
-export const SubscriptionPayment: FC<SubscriptionPaymentProps> = ({
-  handlePaymentButton,
-  clientSecret,
-}) => {
   const stripePromise = loadStripe(env.VITE_STRIPE_API_KEY);
+
+  setIsUpgradeWorkspaceModalOpen(false);
+  clientEvent({
+    segmentEvent: {
+      type: 'action',
+      action: 'Checkout Modal Viewed',
+      props: {
+        analytics_source: 'frontend',
+      },
+    },
+  });
 
   const stripeOptions = useMemo(
     () => ({
-      clientSecret,
+      clientSecret: cs,
       onComplete: () => {
-        handlePaymentButton('success');
+        getAnalytics().then((analytics) =>
+          analytics?.track('Purchase', {
+            category: 'Subscription',
+            subCategory: 'Plan',
+            resource: {
+              type: 'workspace',
+              id: workspaceId,
+            },
+            plan,
+          })
+        );
+        navigate(-1);
       },
     }),
-    [clientSecret, handlePaymentButton]
+    [cs, workspaceId, plan, navigate]
   );
 
   return (

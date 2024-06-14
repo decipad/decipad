@@ -175,6 +175,7 @@ export const Notebook: FC = () => {
                   workspaceId={workspaceInfo.id ?? ''}
                   hasFreeWorkspaceSlot={false}
                   currentPlan={workspaceInfo.plan ?? undefined}
+                  isCreatingNewWorkspace={false}
                 />
               )}
             </Suspense>

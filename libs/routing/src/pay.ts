@@ -1,3 +1,7 @@
-import { route } from 'typesafe-routes';
+import { route, stringParser } from 'typesafe-routes';
 
-export default route('/pay', {}, {});
+export default route(
+  '/pay/:cs/:workspaceId/:plan',
+  { cs: stringParser, workspaceId: stringParser, plan: stringParser },
+  {}
+);

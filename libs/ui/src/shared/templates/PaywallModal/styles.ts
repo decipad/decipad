@@ -170,8 +170,6 @@ export const PaymentFormWrapper = styled.div(
     padding: 12,
     borderRadius: 12,
     width: '100%',
-    maxHeight: 'min(60vh, 640px)',
-    // we need hardcoded color to match stripe checkout page in dark mode
     backgroundColor: grey100.hex,
   },
   deciOverflowYStyles

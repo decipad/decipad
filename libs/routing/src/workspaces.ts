@@ -18,14 +18,6 @@ const integrations = route(
 );
 
 const addcredits = route('/add-credits', {}, {});
-const upgrade = route(
-  '/upgrade/:newWorkspace?',
-  {
-    newWorkspace: stringParser,
-  },
-  {}
-);
-
 export const connections = route(
   '/connections',
   {},
@@ -51,7 +43,6 @@ const workspace = route(
     shared,
     section,
     addcredits,
-    upgrade,
   }
 );
 
