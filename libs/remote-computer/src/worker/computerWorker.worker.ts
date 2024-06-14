@@ -5,10 +5,10 @@ import './workerPolyfills';
 import { getComputer } from '@decipad/computer';
 import type { CreateWorkerWorkerOptions } from '@decipad/remote-computer-worker/worker';
 import { createWorkerWorker } from '@decipad/remote-computer-worker/worker';
-import { decodeComputeDeltaRequest } from '../decode/decodeComputeDeltaRequest';
 import { fnQueue } from '@decipad/fnqueue';
-import { subjectEncoders } from '../encode/subjectEncoders';
 import { getDefined } from '@decipad/utils';
+import { decodeComputeDeltaRequest } from '../decode/decodeComputeDeltaRequest';
+import { subjectEncoders } from '../encode/subjectEncoders';
 import type { SerializedComputeDeltaRequest } from '../types/serializedTypes';
 import type { ListenerMethodName } from '../types/listeners';
 import type { SubjectEncoder } from '../types/types';
@@ -31,7 +31,6 @@ if (typeof importScripts === 'function') {
     [string, TCommonSubject<TCommonSubjectName>],
     TCommonSerializedSubject<TCommonSubjectName>
   >['subscribe'] = (options, notify) => {
-    console.log('subscribe', options);
     const { type: methodName, params } = options;
     if (!Array.isArray(params)) {
       throw new TypeError(
@@ -151,6 +150,6 @@ if (typeof importScripts === 'function') {
     createWorkerHandler(computer, remoteValueStore, 'terminate')
   );
 
-  console.log('worker: ready');
+  console.log('Computer worker started');
 }
 export default {};

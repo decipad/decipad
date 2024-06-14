@@ -1,0 +1,42 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-nocheck
+
+const isTesting = process.env.VITEST_WORKER_ID != null;
+
+if (!isTesting) {
+  // if (typeof globalThis.Buffer === 'undefined') {
+  //   globalThis.Buffer = Buffer;
+  // }
+
+  // if (typeof globalThis.process === 'undefined') {
+  //   globalThis.process = {
+  //     ...globalThis.process,
+  //     on: () => {},
+  //   };
+  // }
+
+  if (typeof globalThis.document === 'undefined') {
+    globalThis.document = {
+      ...globalThis.document,
+      createElement: () => ({
+        setAttribute: () => {},
+        style: {},
+        querySelectorAll: () => [],
+      }),
+      querySelectorAll: () => [],
+      addEventListener: () => {},
+      getElementsByTagName: () => [],
+    };
+  }
+
+  if (typeof globalThis.Element === 'undefined') {
+    globalThis.Element = class Element {
+      getAttribute() {}
+      append() {}
+    };
+  }
+
+  globalThis.window = globalThis;
+}
+
+export {};

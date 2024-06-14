@@ -2,11 +2,14 @@
 // @ts-nocheck
 import { createWorkerClient } from '@decipad/remote-computer-worker/client';
 import { captureException } from '@sentry/browser';
-import type { SubscribeParams } from './types';
-import Worker from './LiveConnect-2.worker?worker';
+import type { SubscribeParams } from '../types';
+import LiveConnWorker from './LiveConnect.worker?worker';
 
 export const createWorker = () => {
-  const worker = new Worker();
-  worker.onerror = captureException;
+  const worker = new LiveConnWorker();
+  worker.onerror = (err: unknown) => {
+    console.error('Error caught on worker', err);
+    captureException(err);
+  };
   return createWorkerClient<SubscribeParams>(worker);
 };
