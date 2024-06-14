@@ -2,7 +2,6 @@ import styled from '@emotion/styled';
 
 export const Wrapper = styled.div({
   display: 'flex',
-  padding: 8,
 });
 
 export const UploadProgressWrapper = styled.div({

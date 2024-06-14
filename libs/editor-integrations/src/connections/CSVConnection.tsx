@@ -2,11 +2,32 @@ import { type FC } from 'react';
 import { ConnectionProps } from './types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 
-import { UploadCSV, MenuItem, MenuList } from '@decipad/ui';
+import { UploadCSV, OptionsList } from '@decipad/ui';
 import { URLRunner } from '../runners';
 import { assertInstanceOf } from '@decipad/utils';
 import { useWorkspaceDatasets } from '../hooks';
 import { Loading } from './shared';
+import styled from '@emotion/styled';
+
+const Wrapper = styled.div({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+});
+
+const getDatasetNameAndId = (
+  dataset: ReturnType<typeof useWorkspaceDatasets>[number]
+): { id: string; name: string } => {
+  switch (dataset.type) {
+    case 'attachment':
+      return { id: dataset.dataset.url, name: dataset.dataset.fileName };
+    case 'data-source':
+      return {
+        id: dataset.dataset.externalId!,
+        name: dataset.dataset.externalId!,
+      };
+  }
+};
 
 export const CSVConnection: FC<ConnectionProps> = ({
   runner,
@@ -16,47 +37,38 @@ export const CSVConnection: FC<ConnectionProps> = ({
   assertInstanceOf(runner, URLRunner);
 
   const workspaceDatasets = useWorkspaceDatasets(workspaceId);
+  const selections = workspaceDatasets.map(getDatasetNameAndId);
 
   return (
-    <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      <MenuList root dropdown trigger={<div>Select CSV (click me)</div>}>
-        {workspaceDatasets.map((dataset) => (
-          <MenuItem
-            key={dataset.dataset.id}
-            onSelect={() => {
-              runner.setUrl(
-                dataset.type === 'attachment'
-                  ? dataset.dataset.url
-                  : dataset.dataset.externalId!
-              );
-              onRun();
-            }}
-          >
-            {dataset.type === 'attachment'
-              ? dataset.dataset.fileName
-              : dataset.dataset.externalId ?? 'Unknown'}
-          </MenuItem>
-        ))}
-      </MenuList>
+    <Wrapper>
+      <OptionsList
+        name={runner.getResourceName() ?? 'Select CSV'}
+        label="Select CSV"
+        disabled={workspaceDatasets.length === 0}
+        selections={selections}
+        onSelect={(selection) => {
+          runner.setUrl(selection.id);
+          runner.setResourceName(selection.name);
+          onRun();
+        }}
+      />
 
-      <div css={{ display: 'flex' }}>
-        <UploadCSV
-          workspaceId={workspaceId}
-          afterUpload={(url) => {
-            runner.setUrl(url);
-            onRun();
-          }}
-        />
-      </div>
+      <UploadCSV
+        workspaceId={workspaceId}
+        afterUpload={(url) => {
+          runner.setUrl(url);
+          onRun();
+        }}
+      />
+
       <Loading />
-      <div css={{ marginTop: 'auto' }}>
-        <UpgradeWarningBlock
-          type="storage"
-          variant="block"
-          workspaceId={workspaceId}
-          noun="MBs"
-        />
-      </div>
-    </div>
+
+      <UpgradeWarningBlock
+        type="storage"
+        variant="block"
+        workspaceId={workspaceId}
+        noun="MBs"
+      />
+    </Wrapper>
   );
 };
