@@ -1,9 +1,10 @@
-import type { IInferError } from '@decipad/language-interfaces';
-import { encodeErrorSpec } from './encodeErrorSpec';
+import type { ErrSpec, IInferError } from '@decipad/language-interfaces';
 
-export const encodeInferError = (error: IInferError): IInferError => {
-  return {
-    ...error,
-    spec: encodeErrorSpec(error.spec),
+export const encodeInferError =
+  (encodeErrorSpec: (spec: ErrSpec) => ErrSpec) =>
+  (error: IInferError): IInferError => {
+    return {
+      ...error,
+      spec: encodeErrorSpec(error.spec),
+    };
   };
-};

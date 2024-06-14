@@ -8,7 +8,9 @@ export const decodeType = (type: Type): Type => {
   return {
     ...type,
     node: type.node ? decodeAST(type.node) : null,
-    errorCause: type.errorCause ? decodeInferError(type.errorCause) : null,
+    errorCause: type.errorCause
+      ? decodeInferError(decodeType)(type.errorCause)
+      : null,
     unit: type.unit
       ? (type.unit as unknown as Array<SerializedUnit>).map(decodeUnit)
       : null,

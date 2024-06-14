@@ -2,6 +2,7 @@ import type { SerializedType } from '@decipad/language-interfaces';
 import type { SerializedSerializedType } from '../types/serializedTypes';
 import { encodeUnit } from './encodeUnit';
 import { encodeErrorSpec } from './encodeErrorSpec';
+import { encodeType } from './encodeType';
 
 export const encodeSerializedType = (
   type: SerializedType
@@ -15,7 +16,7 @@ export const encodeSerializedType = (
   if (type.kind === 'type-error') {
     return {
       ...type,
-      errorCause: encodeErrorSpec(type.errorCause),
+      errorCause: encodeErrorSpec(encodeType)(type.errorCause),
     } as SerializedSerializedType;
   }
   return type as SerializedSerializedType;

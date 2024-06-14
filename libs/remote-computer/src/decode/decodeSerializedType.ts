@@ -5,6 +5,7 @@ import type {
 import type { SerializedSerializedType } from '../types/serializedTypes';
 import { decodeUnit } from './decodeUnit';
 import { decodeErrorSpec } from './decodeErrorSpec';
+import { decodeType } from './decodeType';
 
 export const decodeSerializedType = (
   type: SerializedSerializedType
@@ -18,7 +19,7 @@ export const decodeSerializedType = (
   if (type.kind === 'type-error') {
     return {
       ...type,
-      errorCause: decodeErrorSpec(
+      errorCause: decodeErrorSpec(decodeType)(
         (type as SerializedTypes.TypeError).errorCause
       ),
     } as SerializedType;
