@@ -61,6 +61,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
               workspaceId,
               cs: result.data?.getStripeCheckoutSessionInfo?.clientSecret ?? '',
               plan: selectPlanInfo.title ?? '',
+              newWorkspace: isCreatingNewWorkspace ? 'newWorkspace' : undefined,
             }).$
           );
         });
