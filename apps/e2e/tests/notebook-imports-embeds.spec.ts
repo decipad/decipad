@@ -83,6 +83,7 @@ test('import image via link @imports @images', async ({ testUser }) => {
 test('import CSVs via link @imports @csv', async ({ testUser }) => {
   test.slow();
   const { page, notebook } = testUser;
+
   await notebook.focusOnBody();
   await notebook.closeSidebar();
 
@@ -170,8 +171,8 @@ test('check calculations from CSVs imported with link work across tabs @imports 
 }) => {
   test.slow();
   const { page, notebook } = testUser;
-  notebook.focusOnBody();
 
+  await notebook.focusOnBody();
   await notebook.closeSidebar();
 
   await test.step('importing csv link through csv panel with link', async () => {

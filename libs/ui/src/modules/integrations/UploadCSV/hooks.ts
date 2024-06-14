@@ -49,7 +49,7 @@ export const useOnAttachment = ({
 
   const [progress, setProgress] = useState<number | undefined>(undefined);
 
-  const [error, onError] = useState<string | undefined>(undefined);
+  const [, onError] = useState<string | undefined>(undefined);
 
   const { storage } = useResourceUsage();
 
