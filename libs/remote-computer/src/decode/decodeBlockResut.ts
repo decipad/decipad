@@ -9,6 +9,8 @@ import type { ClientWorkerContext } from '@decipad/remote-computer-worker/client
 import { decodeRemoteValue } from '@decipad/remote-computer-worker/client';
 import type { SerializedBlockResult } from '../types/serializedTypes';
 import type { Parser } from '@decipad/language-interfaces';
+import { decodeMooToken } from './decodeMooToken';
+import { decodeBracketError } from './decodeBracketError';
 
 export const decodeBlockResult = async (
   context: ClientWorkerContext,
@@ -45,17 +47,10 @@ export const decodeBlockResult = async (
       error: {
         ...blockResult.error,
         token: blockResult.error?.token
-          ? {
-              ...blockResult.error.token,
-              toString: () =>
-                blockResult.error?.token?.value ??
-                blockResult.error?.token?.type ??
-                '',
-              tokenToString: () =>
-                blockResult.error?.token?.value ??
-                blockResult.error?.token?.type ??
-                '',
-            }
+          ? decodeMooToken(blockResult.error.token)
+          : undefined,
+        bracketError: blockResult.error?.bracketError
+          ? decodeBracketError(blockResult.error.bracketError)
           : undefined,
       } as Parser.ParserError,
     } as IdentifiedError;

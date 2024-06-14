@@ -1,7 +1,8 @@
-import omit from 'lodash.omit';
 import type { ProgramBlock } from '@decipad/computer-interfaces';
 import type { SerializedProgramBlock } from '../types/serializedTypes';
 import { encodeAST } from './encodeAST';
+import { encodeBracketError } from './encodeBracketError';
+import { encodeMooToken } from './encodeMooToken';
 
 export const encodeProgramBlock = (
   block: ProgramBlock
@@ -18,9 +19,10 @@ export const encodeProgramBlock = (
       error: {
         ...block.error,
         token: block.error?.token
-          ? {
-              ...omit(block.error.token, 'toString', 'tokenToString'),
-            }
+          ? encodeMooToken(block.error.token)
+          : undefined,
+        bracketError: block.error.bracketError
+          ? encodeBracketError(block.error.bracketError)
           : undefined,
       },
     };

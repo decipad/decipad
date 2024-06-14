@@ -10,7 +10,8 @@ import { createValueEncoder } from '@decipad/remote-computer-worker/worker';
 // eslint-disable-next-line no-restricted-imports
 import { createResizableArrayBuffer } from '@decipad/language-utils';
 import type { SerializedBlockResult } from '../types/serializedTypes';
-import omit from 'lodash.omit';
+import { encodeBracketError } from './encodeBracketError';
+import { encodeMooToken } from './encodeMooToken';
 
 export const encodeBlockResult = async (
   result: BlockResult | undefined,
@@ -43,9 +44,10 @@ export const encodeBlockResult = async (
       error: {
         ...result.error,
         token: result.error?.token
-          ? {
-              ...omit(result.error.token, 'toString', 'tokenToString'),
-            }
+          ? encodeMooToken(result.error.token)
+          : undefined,
+        bracketError: result.error.bracketError
+          ? encodeBracketError(result.error.bracketError)
           : undefined,
       },
     } as IdentifiedError;
