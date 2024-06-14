@@ -43,6 +43,7 @@ export function migrateDataviewSpecToJun24(old: Partial<Node>): Node {
   const newSpec: Node = {
     ...old,
     schema: 'jun-2024',
+    type: old.type || ELEMENT_DATA_VIEW,
     children:
       old.children?.map((child) => {
         if (child.type === 'table-caption') {
@@ -81,6 +82,7 @@ export function migrateDataviewSpecToJun24(old: Partial<Node>): Node {
 function generateRandomId(): string {
   return Math.random().toString(36).substring(2, 15);
 }
+
 export const createMigrateDataviewPlugin = createNormalizerPluginFactory({
   name: 'CREATE_MIGRATE_PLOT_PLUGIN',
   elementType: ELEMENT_PLOT,
