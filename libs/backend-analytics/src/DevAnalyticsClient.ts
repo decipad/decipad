@@ -8,7 +8,7 @@ const isTesting = !!(
   process.env.VITEST_WORKER_ID ??
   process.env.VITEST
 );
-const log = isTesting ? console.debug.bind(console) : noop;
+const log = isTesting ? noop : console.debug.bind(console);
 
 // Analytics client for development environment
 export class DevAnalyticsClient extends EventEmitter implements CoreAnalytics {
