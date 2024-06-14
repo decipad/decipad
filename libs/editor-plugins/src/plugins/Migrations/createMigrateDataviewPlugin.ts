@@ -36,6 +36,7 @@ type Node = {
   cellType?: CellType;
   name?: string;
   text?: string;
+  label?: string;
   expandedGroups?: string[];
 };
 
