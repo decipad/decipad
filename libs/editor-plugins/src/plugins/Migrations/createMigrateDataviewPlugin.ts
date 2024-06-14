@@ -1,7 +1,7 @@
-import { ELEMENT_DATA_VIEW, ELEMENT_PLOT } from '@decipad/editor-types';
+import { ELEMENT_DATA_VIEW } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { dequal } from '@decipad/utils';
-import { setNodes } from '@udecode/plate-common';
+import { insertNodes, removeNodes, setNodes } from '@udecode/plate-common';
 import { cloneDeep, merge, omit } from 'lodash';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 
@@ -85,12 +85,12 @@ function generateRandomId(): string {
 }
 
 export const createMigrateDataviewPlugin = createNormalizerPluginFactory({
-  name: 'CREATE_MIGRATE_PLOT_PLUGIN',
-  elementType: ELEMENT_PLOT,
+  name: 'CREATE_MIGRATE_DATAVIEW_PLUGIN',
+  elementType: ELEMENT_DATA_VIEW,
   plugin:
     (editor) =>
     ([node, path]) => {
-      // function to migrate from original plot to `jun-2024` version
+      // function to migrate from original dataview to `jun-2024` version
       if (node.type !== ELEMENT_DATA_VIEW) {
         return false;
       }
@@ -98,21 +98,33 @@ export const createMigrateDataviewPlugin = createNormalizerPluginFactory({
 
       if (node.schema === 'jun-2024') return false;
 
-      const newPlotNode = migrateDataviewSpecToJun24(node as any);
+      const newDVNode = migrateDataviewSpecToJun24(node as any);
 
-      const clonedNode = cloneDeep(node);
-      const clonedNewPlotNode = cloneDeep(newPlotNode);
+      if (node.children[0].type !== 'data-view-caption') {
+        return () => {
+          removeNodes(editor, { at: [...path, 0] });
+          insertNodes(editor, newDVNode.children[0], { at: [...path, 0] });
+        };
+      }
 
-      const migratedNode = merge(
-        omit(clonedNode, 'children'),
-        omit(clonedNewPlotNode, 'children')
-      ) as any;
+      if (node.children[1].type !== 'data-view-tr') {
+        return () => {
+          removeNodes(editor, { at: [...path, 1] });
+          insertNodes(editor, newDVNode.children[1], { at: [...path, 1] });
+        };
+      }
+
+      const clonedNode = cloneDeep(omit(node, 'children'));
+      const clonedNewDVNode = cloneDeep(omit(newDVNode, 'children'));
+
+      const migratedNode = merge(clonedNode, clonedNewDVNode) as any;
 
       if (dequal(migratedNode, node)) {
         return false;
       }
 
-      return () =>
-        setNodes(editor, { ...omit(migratedNode, 'children') }, { at: path });
+      return () => {
+        setNodes(editor, omit(migratedNode, 'children'), { at: path });
+      };
     },
 });
