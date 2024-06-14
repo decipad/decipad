@@ -653,9 +653,9 @@ describe('remote computer client', () => {
     `
     );
 
-    expect(computer.getSymbolDefinedInBlock('block-0')).toMatchInlineSnapshot(
-      `"A"`
-    );
+    expect(
+      await computer.getSymbolDefinedInBlock('block-0')
+    ).toMatchInlineSnapshot(`"A"`);
 
     expect(computer.variableExists('A')).toBe(true);
     expect(computer.variableExists('DOES NOT EXIST')).toBe(false);
