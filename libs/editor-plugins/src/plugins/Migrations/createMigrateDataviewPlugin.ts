@@ -5,14 +5,82 @@ import { setNodes } from '@udecode/plate-common';
 import { cloneDeep, merge, omit } from 'lodash';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 
-export function migrateDataviewSpecToJun24(old: Partial<any>): any {
-  const newSpec: any = {
+type CellType = {
+  kind: 'string' | 'number';
+  unit?: Array<{
+    unit: string;
+    exp: {
+      s: string;
+      n: string;
+      d: string;
+      infinite?: boolean;
+    };
+    multiplier: {
+      s: string;
+      n: string;
+      d: string;
+      infinite?: boolean;
+    };
+    known: boolean;
+    baseQuantity: string;
+    baseSuperQuantity: string;
+  }>;
+};
+
+type Node = {
+  type: string;
+  schema?: string;
+  varName?: string;
+  id?: string;
+  children: Node[];
+  cellType?: CellType;
+  name?: string;
+  text?: string;
+  expandedGroups?: string[];
+};
+
+export function migrateDataviewSpecToJun24(old: Partial<Node>): Node {
+  const newSpec: Node = {
+    ...old,
     schema: 'jun-2024',
+    children:
+      old.children?.map((child) => {
+        if (child.type === 'table-caption') {
+          return {
+            ...child,
+            type: 'data-view-caption',
+            children:
+              child.children?.map((subChild) => {
+                if (subChild.type === 'table-var-name') {
+                  return { ...subChild, type: 'data-view-name' };
+                }
+                return subChild;
+              }) || [],
+          };
+        }
+        if (child.type === 'data-view-tr') {
+          return {
+            ...child,
+            children:
+              child.children?.map((subChild) => ({
+                ...subChild,
+                label: subChild.name,
+                name: generateRandomId(),
+              })) || [],
+          };
+        }
+        return child;
+      }) || [],
+    varName: generateRandomId(),
+    expandedGroups: [],
   };
 
   return newSpec;
 }
 
+function generateRandomId(): string {
+  return Math.random().toString(36).substring(2, 15);
+}
 export const createMigrateDataviewPlugin = createNormalizerPluginFactory({
   name: 'CREATE_MIGRATE_PLOT_PLUGIN',
   elementType: ELEMENT_PLOT,
