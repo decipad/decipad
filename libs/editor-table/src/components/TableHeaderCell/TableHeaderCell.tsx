@@ -30,10 +30,6 @@ export const TableHeaderCell: PlateComponent = ({
     element.id
   );
 
-  if (errorResult) {
-    console.log('errorResult', errorResult);
-  }
-
   const formulaIsSelected = useIsFormulaSelected(element.id);
   const isHeaderSelected = useSelection();
   const { ai } = useResourceUsage();
