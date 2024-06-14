@@ -265,7 +265,9 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
         typeMappings: runner.getTypes(),
       } satisfies Partial<IntegrationTypes.IntegrationBlock>,
     });
-  }, [block, controller, findNodeEntry, runner]);
+
+    setSidebar('closed');
+  }, [block, controller, findNodeEntry, runner, setSidebar]);
 
   const onRun = useCallback(async () => {
     if (queries.hasReachedLimit) return;
