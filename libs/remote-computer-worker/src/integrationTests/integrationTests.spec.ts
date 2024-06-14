@@ -35,9 +35,13 @@ describe('remote computer worker integration tests', () => {
         return () => w1.removeEventListener('message', cb as EventListener);
       },
       subscribe,
+      serviceId: 'service-id',
     });
 
-    const client = createWorkerClient<unknown, unknown, unknown>(w2);
+    const client = createWorkerClient<unknown, unknown, unknown>(
+      w2,
+      'service-id'
+    );
     connect();
 
     await client.subscribe(subscribeParams, notify);

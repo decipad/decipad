@@ -84,6 +84,7 @@ if (typeof importScripts === 'function') {
         };
       };
     },
+    serviceId: 'remote-computer-worker',
   });
 
   const queue = fnQueue();

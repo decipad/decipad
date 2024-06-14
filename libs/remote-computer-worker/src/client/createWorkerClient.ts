@@ -35,7 +35,10 @@ export interface RemoteWorker<TSubscriptionParams, TNotificationParams> {
   context: ClientWorkerContext;
 }
 
-const createRPCWorker = (worker: Worker) => {
+const createRPCWorker = (
+  worker: Worker,
+  serviceId = 'remote-computer-worker'
+) => {
   return new SharedRPC({
     target: {
       postMessage: (data) => {
@@ -55,7 +58,7 @@ const createRPCWorker = (worker: Worker) => {
         };
       },
     },
-    serviceId: 'remote-computer-worker',
+    serviceId,
   });
 };
 
@@ -75,6 +78,7 @@ export const createWorkerClient = <
   TSerNotificationParams = TSerializedNotificationParams<object>
 >(
   worker: Worker,
+  serviceId: string,
   decodeNotification: TransformNotification<
     TSubscriptionParams,
     TSerNotificationParams,
@@ -90,7 +94,7 @@ export const createWorkerClient = <
     SubscriptionId,
     Subscription<TSubscriptionParams, TNotificationParams>
   >();
-  const rpc = createRPCWorker(worker);
+  const rpc = createRPCWorker(worker, serviceId);
 
   const queue = fnQueue({
     onError: (err) => {

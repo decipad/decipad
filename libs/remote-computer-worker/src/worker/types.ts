@@ -41,4 +41,5 @@ export interface CreateWorkerWorkerOptions<
     subscriptionId: string,
     notification: TNotification
   ) => Promise<TSerializedNotification>;
+  serviceId: string;
 }

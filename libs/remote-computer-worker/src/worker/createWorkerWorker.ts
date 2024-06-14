@@ -26,6 +26,7 @@ export const createWorkerWorker = <
   readMessages,
   subscribe,
   serializeNotificationFromStore,
+  serviceId = 'remote-computer-worker',
 }: CreateWorkerWorkerOptions<
   TSubscribeOptions,
   TNotification,
@@ -43,7 +44,7 @@ export const createWorkerWorker = <
     receiver: {
       readMessages,
     },
-    serviceId: 'remote-computer-worker',
+    serviceId,
   });
 
   rpc.on('error', (error) => {

@@ -4,14 +4,16 @@ import { createWorkerClient } from '@decipad/remote-computer-worker/client';
 import { captureException } from '@sentry/browser';
 import type { SubscribeParams } from '../types';
 
+const workerUrl = new URL('./LiveConnect-4.worker.bundle.js', import.meta.url);
 export const createWorker = () => {
-  const worker = new Worker(
-    // eslint-disable-next-line no-useless-concat
-    new URL('LiveConnectWorker3.bundle' + '.js', import.meta.url)
-  );
+  const worker = new Worker(workerUrl, {
+    /* @vite-ignore */
+    name: 'live-connect',
+    type: 'module',
+  });
   worker.onerror = (err: unknown) => {
     console.error('Error caught on worker', err);
     captureException(err);
   };
-  return createWorkerClient<SubscribeParams>(worker);
+  return createWorkerClient<SubscribeParams>(worker, 'live-connect');
 };

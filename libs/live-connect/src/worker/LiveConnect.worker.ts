@@ -242,6 +242,7 @@ if (typeof importScripts === 'function') {
         unsubscribe(subscriptionId);
       };
     },
+    serviceId: 'live-connect',
   });
 
   // eslint-disable-next-line no-console

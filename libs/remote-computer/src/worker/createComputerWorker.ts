@@ -1,5 +1,5 @@
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-nocheck
-import Worker from './computerWorker.worker?worker';
-
-export const createComputerWorker = () => new Worker();
+export const createComputerWorker = () =>
+  new Worker(new URL('./computerWorker.worker', import.meta.url), {
+    name: 'computer-worker',
+    type: 'module',
+  });

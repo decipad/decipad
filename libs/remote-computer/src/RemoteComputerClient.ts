@@ -63,7 +63,7 @@ export const createRemoteComputerClientFromWorker = (
     TCommonTypedSubscriptionParams<TCommonSubjectName>,
     TCommonSubject<TCommonSubjectName>,
     TCommonSerializedNotification<TCommonSubjectName>
-  >(workerWorker, decodeNotification);
+  >(workerWorker, 'remote-computer-worker', decodeNotification);
   const { context } = worker;
 
   const subscribeToRemote = async <
