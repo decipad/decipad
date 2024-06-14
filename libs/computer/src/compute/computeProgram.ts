@@ -107,12 +107,14 @@ const internalComputeStatement = async (
   }
 
   let data = await value?.getData();
-  if (data) {
-    const newData = validateResult(valueType, data);
-    if (newData != null) {
-      data = newData;
-    }
-  }
+
+  // causes a lot of pain and is very slow.
+  // if (data) {
+  //   const newData = validateResult(valueType, data);
+  //   if (newData != null) {
+  //     data = newData;
+  //   }
+  // }
 
   const variableName =
     statement.type === 'assign' || statement.type === 'table'
