@@ -1289,7 +1289,7 @@ describe('Moving tabs', () => {
 });
 
 describe('With sub-editor plugins', () => {
-  it.only('works with a plugin that ensures a paragraph on every sub-editor', () => {
+  it('works with a plugin that ensures a paragraph on every sub-editor', () => {
     const controller = new EditorController('id', [
       createTrailingParagraphPlugin(),
     ]);
