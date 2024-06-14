@@ -14,7 +14,6 @@ import { ContentEditableInput } from 'libs/ui/src/shared';
 import { CodeResult } from '../../editor';
 import { TableColumnMenu } from '../../editor/TableColumnMenu/TableColumnMenu';
 import { ErrorMessage } from '../../editor/ErrorMessage/ErrorMessage';
-import { useComputer } from '@decipad/editor-hooks';
 
 interface ResultPreviewProps {
   result?: Result.Result;

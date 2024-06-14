@@ -4,7 +4,7 @@ import {
   insertDataViewBelow,
   insertPlotBelow,
 } from '@decipad/editor-components';
-import { useNodePath } from '@decipad/editor-hooks';
+import { useComputer, useNodePath } from '@decipad/editor-hooks';
 import type { MyElement, PlateComponent } from '@decipad/editor-types';
 import {
   ELEMENT_INTEGRATION,
@@ -13,7 +13,6 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
 import {
-  useComputer,
   useCurrentWorkspaceStore,
   useIsEditorReadOnly,
   useNotebookMetaData,

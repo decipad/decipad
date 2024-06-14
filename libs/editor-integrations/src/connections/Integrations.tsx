@@ -5,7 +5,6 @@ import {
   useNotebookMetaData,
   ExecutionContext,
   TExecution,
-  useComputer,
 } from '@decipad/react-contexts';
 import {
   S,
@@ -38,6 +37,7 @@ import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Close } from 'libs/ui/src/icons';
 import { Result } from '@decipad/remote-computer';
 import {
+  useComputer,
   useEditorController,
   useGlobalFindNode,
   useGlobalFindNodeEntry,

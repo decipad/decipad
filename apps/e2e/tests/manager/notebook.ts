@@ -1142,13 +1142,18 @@ export class Notebook {
         await test.step('Importing csv through file explorer', async () => {
           const fileChooserPromise = this.page.waitForEvent('filechooser');
 
-          await this.page.getByText('Upload CSV').click();
+          await this.page.getByText('Add CSV').click();
+          await this.page.getByText('Upload file').click();
+
           const fileChooser = await fileChooserPromise;
           await fileChooser.setFiles(option.file);
         });
         break;
       case 'link':
         await test.step('Importing csv via link', async () => {
+          await this.page.getByText('Add CSV').click();
+          await this.page.getByText('Import from link').click();
+
           await this.page.getByTestId('csv-link').fill(option.link);
           await this.page.getByTestId('import-link-csv').click();
         });
@@ -1163,7 +1168,7 @@ export class Notebook {
     await expect(this.page.getByTestId('result-preview')).toBeVisible();
 
     if (option.firstRowHeader != null && !option.firstRowHeader) {
-      this.page.getByTestId('result-preview-first-row-as-header').click();
+      this.page.getByTestId('toggle-cell-editor').click();
 
       // importing
       // eslint-disable-next-line playwright/no-wait-for-timeout

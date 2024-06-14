@@ -3,6 +3,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { workspaces } from '@decipad/routing';
 import {
   DatabaseConnectionScreen,
+  Datasets,
   Services,
   EditDataConnectionsModal as UIEditDataConnectionsModal,
   WorkspaceSecrets,
@@ -14,10 +15,10 @@ type EditDataConnectionsModalProps = ComponentProps<
   typeof UIEditDataConnectionsModal
 >;
 
-const SuspendingServices: FC<{ workspaceId: string }> = ({ workspaceId }) => {
+const SuspendedDatasets: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   const datasets = useWorkspaceDatasets(workspaceId);
 
-  return <Services workspaceId={workspaceId} datasets={datasets} />;
+  return <Datasets workspaceId={workspaceId} datasets={datasets} />;
 };
 
 const EditDataConnectionsModal: FC<EditDataConnectionsModalProps> = (props) => {
@@ -53,14 +54,21 @@ const EditDataConnectionsModal: FC<EditDataConnectionsModalProps> = (props) => {
           }
         />
         {isFlagEnabled('NOTION_CONNECTIONS') && (
-          <Route
-            path={currentWorkspaceRoute.connections({}).integrations.template}
-            element={
-              <Suspense>
-                <SuspendingServices workspaceId={props.currentWorkspace.id} />
-              </Suspense>
-            }
-          />
+          <>
+            <Route
+              path={currentWorkspaceRoute.connections({}).datasets.template}
+              element={
+                <Suspense>
+                  <SuspendedDatasets workspaceId={props.currentWorkspace.id} />
+                </Suspense>
+              }
+            />
+
+            <Route
+              path={currentWorkspaceRoute.connections({}).integrations.template}
+              element={<Services workspaceId={props.currentWorkspace.id} />}
+            />
+          </>
         )}
       </Route>
     </Routes>

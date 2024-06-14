@@ -2,9 +2,9 @@ import { IntegrationTypes } from '@decipad/editor-types';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { pushResultToComputer } from '@decipad/live-connect';
 import { getNodeString } from '@udecode/plate-common';
-import { useComputer } from '@decipad/react-contexts';
 import { Result } from '@decipad/language-interfaces';
 import { useRunner } from '../runners';
+import { useComputer } from '@decipad/editor-hooks';
 
 type UseIntegraionReturn = {
   onRefresh: () => void;

@@ -9,10 +9,12 @@ import {
   ContentEditableInput,
   LiveCode,
   LoadingIndicator,
+  Toggle,
   VariableTypeMenu,
   cssVar,
   getStringType,
   p12Medium,
+  p16Regular,
 } from '@decipad/ui';
 import { Settings } from 'libs/ui/src/icons';
 import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
@@ -76,14 +78,14 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
       css={resultPreviewWrapperStyles(!!isVariableResult)}
       data-testId="result-preview"
     >
-      <label>Use first row as header</label>
-      <input
-        type="checkbox"
-        data-testId="result-preview-first-row-as-header"
-        checked={isFirstRowHeader}
-        disabled={setFirstRowHeader == null}
-        onChange={(e) => setFirstRowHeader?.(e.target.checked)}
-      />
+      <div css={useFirstRowAsHeaderStyles}>
+        <label>Use first row as header</label>
+        <Toggle
+          variant="toggle"
+          active={isFirstRowHeader}
+          onChange={setFirstRowHeader}
+        ></Toggle>
+      </div>
       {shouldDisplayPreview && (
         <LiveCode
           type={result.type.kind}
@@ -221,4 +223,11 @@ const maxWidthParaStyles = css(deciOverflowStyles, {
     overflow: 'initial',
     whiteSpace: 'normal',
   },
+});
+
+const useFirstRowAsHeaderStyles = css(p16Regular, {
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  height: '32px',
 });

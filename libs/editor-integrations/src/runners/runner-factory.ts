@@ -3,7 +3,7 @@ import { CodeRunner, GenericContainerRunner, URLRunner } from './types';
 import { Computer } from '@decipad/computer-interfaces';
 import { useMemo } from 'react';
 import { notebooks, useRouteParams } from '@decipad/routing';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/editor-hooks';
 
 type RunnerFactoryParams = {
   integration: IntegrationTypes.IntegrationBlock['integrationType'];
