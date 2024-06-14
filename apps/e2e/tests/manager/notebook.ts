@@ -1163,7 +1163,7 @@ export class Notebook {
     await expect(this.page.getByTestId('result-preview')).toBeVisible();
 
     if (option.firstRowHeader != null && !option.firstRowHeader) {
-      this.page.getByTestId('result-preview-first-row-as-header').click();
+      this.page.getByTestId('toggle-cell-editor').click();
 
       // importing
       // eslint-disable-next-line playwright/no-wait-for-timeout
