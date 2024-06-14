@@ -125,9 +125,17 @@ export const createRemoteComputerClientFromWorker = (
         method,
         encodedArgs
       )) as TRPCEncodedResult<TMethodName>;
-      return decodeResult(context, encodedResult) as PromiseOrType<
-        TRPCDecodedResult<TMethodName>
-      >;
+      try {
+        return (await decodeResult(context, encodedResult)) as PromiseOrType<
+          TRPCDecodedResult<TMethodName>
+        >;
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.error('Error decoding result', encodedResult);
+        // eslint-disable-next-line no-console
+        console.log('method', method, args);
+        throw err;
+      }
     }) as unknown as Computer[TMethodName];
   };
 

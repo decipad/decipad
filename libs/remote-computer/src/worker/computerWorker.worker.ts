@@ -19,7 +19,7 @@ import type {
   TCommonSerializedSubject,
 } from '../types/common';
 import { getObservable } from '../utils/getObservable';
-import { createWorkerHandler } from './createRpcEncoder';
+import { createWorkerHandler as createCreateWorkerHandler } from './createRpcEncoder';
 import { decodeSubscriptionArgs } from '../decode/decodeSubscriptionArgs';
 import type { Subscription } from 'rxjs';
 
@@ -91,6 +91,8 @@ if (typeof importScripts === 'function') {
         return computer.pushComputeDelta(await decodeComputeDeltaRequest(req));
       })
   );
+
+  const createWorkerHandler = createCreateWorkerHandler(rpc.isReady);
 
   rpc.expose(
     'expressionResult',

@@ -162,6 +162,7 @@ export const createWorkerClient = <
       worker.terminate();
     },
     call: async (method: string, params: object) => {
+      await rpc.isReady;
       return rpc.call(method, params);
     },
     worker,

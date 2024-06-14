@@ -13,7 +13,7 @@ const getDataView = (buffer: ArrayBuffer): DataView => {
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error creating DataView from buffer', error);
-    return new DataView(buffer.slice(0));
+    throw error;
   }
 };
 

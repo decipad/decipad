@@ -16,26 +16,26 @@ type ComputerMethod<TMethodName extends RPCMethodName> = (
   ...args: TRPCDecodedArgs<TMethodName>
 ) => PromiseOrType<TRPCDecodedResult<TMethodName>>;
 
-export const createWorkerHandler = <TMethodName extends RPCMethodName>(
-  computer: Computer,
-  store: RemoteValueStore,
-  methodName: TMethodName
-): TRPCWorkerHandler<TMethodName> => {
-  const decodeArgs = createRPCWorkerArgDecoder(methodName);
-  const encodeResult = createRpcResultEncoder(methodName);
-  const method: ComputerMethod<TMethodName> = computer[
-    methodName
-  ] as ComputerMethod<TMethodName>;
+export const createWorkerHandler =
+  (ready: Promise<unknown>) =>
+  <TMethodName extends RPCMethodName>(
+    computer: Computer,
+    store: RemoteValueStore,
+    methodName: TMethodName
+  ): TRPCWorkerHandler<TMethodName> => {
+    const decodeArgs = createRPCWorkerArgDecoder(methodName);
+    const encodeResult = createRpcResultEncoder(methodName);
+    const method: ComputerMethod<TMethodName> = computer[
+      methodName
+    ] as ComputerMethod<TMethodName>;
 
-  return (async (args: TRPCEncodedArgs<TMethodName>) => {
-    const decodedArgs = await decodeArgs(store, args);
-    return encodeResult(
-      // eslint-disable-next-line prefer-spread
-      await method.apply(
+    return (async (args: TRPCEncodedArgs<TMethodName>) => {
+      await ready;
+      const decodedArgs = await decodeArgs(store, args);
+      const decodedResult = await method.apply(
         computer,
         decodedArgs as Parameters<typeof computer[typeof methodName]>
-      ),
-      store
-    );
-  }) as TRPCWorkerHandler<TMethodName>;
-};
+      );
+      return encodeResult(decodedResult, store);
+    }) as TRPCWorkerHandler<TMethodName>;
+  };
