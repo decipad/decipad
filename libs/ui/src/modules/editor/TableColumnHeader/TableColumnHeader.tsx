@@ -95,14 +95,15 @@ export const TableColumnHeader: FC<OptionalSetWidthTableColumnHeaderProps> = ({
       onPopulateColumn={onPopulateColumn}
       onAddColLeft={onAddColLeft}
       onAddColRight={onAddColRight}
-      isEditable={!readOnly}
+      isEditable={!readOnly && !isLiveResult}
       setWidth={setWidth}
       width={width}
       readOnly={readOnly}
       isFirst={isFirst}
       isLiveResult={isLiveResult}
       menu={
-        !readOnly && (
+        !readOnly &&
+        !isLiveResult && (
           <TableColumnMenu
             trigger={
               <button
