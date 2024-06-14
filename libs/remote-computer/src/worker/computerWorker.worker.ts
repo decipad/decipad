@@ -31,9 +31,12 @@ if (typeof importScripts === 'function') {
     [string, TCommonSubject<TCommonSubjectName>],
     TCommonSerializedSubject<TCommonSubjectName>
   >['subscribe'] = (options, notify) => {
+    console.log('subscribe', options);
     const { type: methodName, params } = options;
     if (!Array.isArray(params)) {
-      throw new TypeError('params must be an array');
+      throw new TypeError(
+        `error in subscribing ${methodName} params must be an array`
+      );
     }
     let subscription: Subscription | undefined;
     let unsubscribed = false;

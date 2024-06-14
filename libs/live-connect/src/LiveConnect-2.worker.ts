@@ -1,4 +1,5 @@
 /* eslint-disable no-restricted-globals */
+import './utils/workerPolyfills';
 import { nanoid } from 'nanoid';
 import type { ImportResult } from '@decipad/import';
 import { tryImport } from '@decipad/import';
