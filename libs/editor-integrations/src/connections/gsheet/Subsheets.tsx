@@ -8,8 +8,8 @@ import { env } from '@decipad/client-env';
 import { getExternalDataUrl } from '../../utils';
 import { URLRunner } from '../../runners';
 import { ImportParams, getGsheetMeta } from '@decipad/import';
-import { useComputer } from '@decipad/react-contexts';
 import { assertInstanceOf } from '@decipad/utils';
+import { useComputer } from '@decipad/editor-hooks';
 
 const Styles = {
   Trigger: styled.div({
