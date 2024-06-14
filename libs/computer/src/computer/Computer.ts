@@ -440,7 +440,8 @@ export class Computer implements ComputerInterface {
     this.getFunctionDefinition(funcName)
   );
 
-  private _variableExists(name: string, inBlockIds?: string[]) {
+  /** Does `name` exist? Ignores a block ID if you pass the second argument */
+  variableExists(name: string, inBlockIds?: string[]) {
     return this.latestProgram.asSequence.some((p) => {
       // Skip own block
       if (inBlockIds?.includes(p.id)) {
@@ -457,14 +458,6 @@ export class Computer implements ComputerInterface {
         return false;
       }
     });
-  }
-
-  /** Does `name` exist? Ignores a block ID if you pass the second argument */
-  async variableExists(
-    name: string,
-    inBlockIds?: string[] | undefined
-  ): Promise<boolean> {
-    return this._variableExists(name, inBlockIds);
   }
 
   /**
@@ -926,11 +919,11 @@ export class Computer implements ComputerInterface {
    * If `attemptNumberless` is true, then the first proposal will be `prefix` and
    * not `prefix1`.
    */
-  async getAvailableIdentifier(
+  getAvailableIdentifier(
     prefix: string,
     start = 2,
     attemptNumberless = true
-  ): Promise<string> {
+  ): string {
     const existingVars = new Set([
       ...this.computationRealm.inferContext.stack.globalVariables.keys(),
       ...this.computationRealm.inferContext.externalData.keys(),

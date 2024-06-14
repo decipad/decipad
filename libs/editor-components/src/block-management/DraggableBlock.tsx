@@ -412,19 +412,17 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
   }
 );
 
-const insertSameNodeType = async (
+const insertSameNodeType = (
   prevNode: MyElement | undefined,
   computer: Computer
-): Promise<MyElementOrText> => {
+): MyElementOrText => {
   const id = nanoid();
   const { input, formula } = PLACEHOLDERS;
   switch (prevNode?.type) {
     case ELEMENT_CODE_LINE_V2: {
       const prevNodeText = getCodeLineSource(prevNode.children[1]);
       const isSimpleValue = !!parseSimpleValue(prevNodeText);
-      const autoVarName = await computer.getAvailableIdentifier(
-        generateVarName()
-      );
+      const autoVarName = computer.getAvailableIdentifier(generateVarName());
       return createStructuredCodeLine({
         id,
         varName: autoVarName,

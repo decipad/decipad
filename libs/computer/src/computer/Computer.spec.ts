@@ -270,16 +270,16 @@ describe('expr refs', () => {
 });
 
 it('creates new, unused identifiers', async () => {
-  expect(
-    await computer.getAvailableIdentifier('Name', 1)
-  ).toMatchInlineSnapshot(`"Name"`);
+  expect(computer.getAvailableIdentifier('Name', 1)).toMatchInlineSnapshot(
+    `"Name"`
+  );
 
   await computeOnTestComputer({
     program: { upsert: getIdentifiedBlocks('AlreadyUsed = 1') },
   });
 
   expect(
-    await computer.getAvailableIdentifier('AlreadyUsed', 1)
+    computer.getAvailableIdentifier('AlreadyUsed', 1)
   ).toMatchInlineSnapshot(`"AlreadyUsed1"`);
 });
 

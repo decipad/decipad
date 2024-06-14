@@ -653,18 +653,18 @@ describe('remote computer client', () => {
     `
     );
 
-    expect(
-      await computer.getSymbolDefinedInBlock('block-0')
-    ).toMatchInlineSnapshot(`"A"`);
+    expect(computer.getSymbolDefinedInBlock('block-0')).toMatchInlineSnapshot(
+      `"A"`
+    );
 
-    expect(await computer.variableExists('A')).toBe(true);
-    expect(await computer.variableExists('DOES NOT EXIST')).toBe(false);
+    expect(computer.variableExists('A')).toBe(true);
+    expect(computer.variableExists('DOES NOT EXIST')).toBe(false);
 
-    expect(await computer.getAvailableIdentifier('A')).toBe('A2');
-    expect(await computer.getAvailableIdentifier('A', 10)).toBe('A10');
-    expect(await computer.getAvailableIdentifier('Z', 1, true)).toBe('Z');
-    expect(await computer.getVarBlockId('A')).toBe('block-0');
-    expect(await computer.getVarBlockId('Z')).toBe(undefined);
+    expect(computer.getAvailableIdentifier('A')).toBe('A2');
+    expect(computer.getAvailableIdentifier('A', 10)).toBe('A10');
+    expect(computer.getAvailableIdentifier('Z', 1, true)).toBe('Z');
+    expect(computer.getVarBlockId('A')).toBe('block-0');
+    expect(computer.getVarBlockId('Z')).toBe(undefined);
 
     expect(
       await computer.expressionType(

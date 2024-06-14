@@ -42,6 +42,7 @@ import { createRPCArgEncoder } from './encode/createRpcArgEncoder';
 import { createRPCResultDecoder } from './decode/createRpcResultDecoder';
 import type { PromiseOrType } from '@decipad/utils';
 import type { TSubscribeToRemote } from './types/SubscriptionCentral';
+import { getDefinedSymbol } from '../../computer/src/utils';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
@@ -156,14 +157,58 @@ export const createRemoteComputerClientFromWorker = (
     ): Readonly<IdentifiedError | IdentifiedResult> | undefined {
       return this.results.value.blockResults[blockId];
     }
+
+    #getAllExistingIdentifiers(): Set<string> {
+      const existingVars = new Set<string>();
+      for (const block of this.#latestProgram.values()) {
+        if (block.definesVariable) {
+          existingVars.add(block.definesVariable);
+        }
+      }
+      return existingVars;
+    }
+
+    getAvailableIdentifier(
+      prefix: string,
+      start = 2,
+      attemptNumberless = true
+    ) {
+      const existingVars = this.#getAllExistingIdentifiers();
+      let num = start;
+      const firstProposal = prefix;
+      if (attemptNumberless && !existingVars.has(firstProposal)) {
+        return firstProposal;
+      }
+      const nextProposal = () => `${prefix}${num}`;
+      let proposal = nextProposal();
+      while (existingVars.has(proposal)) {
+        num += 1;
+        proposal = nextProposal();
+      }
+      return proposal;
+    }
+
+    variableExists(name: string, inBlockIds?: string[]): boolean {
+      for (const block of this.#latestProgram.values()) {
+        if (inBlockIds?.includes(block.id)) {
+          continue;
+        }
+        if (block.definesVariable === name) {
+          return true;
+        }
+        if (block.type === 'identified-block' && block.block.args.length > 0) {
+          if (getDefinedSymbol(block.block.args[0], false) === name) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
     expressionResult = calling<'expressionResult'>('expressionResult');
     getStatement = calling<'getStatement'>('getStatement');
     getSymbolDefinedInBlock = calling<'getSymbolDefinedInBlock'>(
       'getSymbolDefinedInBlock'
-    );
-    variableExists = calling<'variableExists'>('variableExists');
-    getAvailableIdentifier = calling<'getAvailableIdentifier'>(
-      'getAvailableIdentifier'
     );
     getVarBlockId(varName: string): string | undefined {
       for (const block of this.#latestProgram.values()) {

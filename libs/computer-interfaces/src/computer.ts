@@ -34,12 +34,12 @@ export interface Computer {
   // --------------- symbols --------------//
   getStatement(blockId: string): Promise<AST.Statement | undefined>;
   getSymbolDefinedInBlock(blockId: string): string | undefined;
-  variableExists(name: string, inBlockIds?: string[]): Promise<boolean>;
+  variableExists(name: string, inBlockIds?: string[]): boolean;
   getAvailableIdentifier(
     prefix: string,
     start?: number,
     attemptNumberless?: boolean
-  ): Promise<string>;
+  ): string;
   getParseableTypeInBlock$: ListenerHelper<
     [blockId: string],
     Parser.Parseable | Parser.ParseableDate | null | undefined
