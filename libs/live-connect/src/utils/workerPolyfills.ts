@@ -6,6 +6,8 @@
 const isTesting = process.env.VITEST_WORKER_ID != null;
 
 if (!isTesting) {
+  globalThis.Buffer = Buffer;
+
   globalThis.process = {
     ...globalThis.process,
     on: () => {},
