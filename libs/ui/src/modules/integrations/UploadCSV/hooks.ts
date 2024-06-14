@@ -7,26 +7,25 @@ import { useResourceUsage } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import axios from 'axios';
 import { ChangeEvent, FormEvent, useState } from 'react';
+import Papaparse from 'papaparse';
 
 import { env } from '@decipad/client-env';
 
 const ONE_MEGABYTE = 1_000_000;
 
 async function isCSV(url: string) {
-  let contentType: string | null = null;
   try {
     const res = await fetch(url);
 
-    contentType = res.headers.get('Content-Type');
-    if (contentType == null) {
-      return false;
-    }
+    // Let's only get the first 10 lines. So this continues to be very fast.
+    const body = (await res.text()).split('\n').slice(0, 10).join('\n');
+
+    const result = Papaparse.parse(body);
+    return result.errors.length === 0;
   } catch (err) {
     console.error(err);
     return false;
   }
-
-  return contentType != null && contentType === 'text/csv';
 }
 
 type OnAttachmentProps = {
@@ -148,8 +147,7 @@ export const useOnImportUrl = ({
     const isCsv = await isCSV(url);
 
     if (!isCsv) {
-      toast.error('Imported file is not a CSV');
-      console.error('not a csv');
+      toast.error('Imported file is not a CSV.');
       return;
     }
 
