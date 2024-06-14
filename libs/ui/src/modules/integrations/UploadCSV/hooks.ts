@@ -62,11 +62,9 @@ export const useOnAttachment = ({
 
     const file = e.target.files[0];
 
-    if (file.size > env.VITE_MAX_ATTACHMENT_SIZE) {
+    if (file.size > env.VITE_MAX_ATTACHMENT_SIZE * ONE_MEGABYTE) {
       toast(
-        `Sorry, but the selected file exceeds the ${
-          env.VITE_MAX_ATTACHMENT_SIZE / ONE_MEGABYTE
-        }MB limit.`,
+        `Sorry, but the selected file exceeds the ${env.VITE_MAX_ATTACHMENT_SIZE}MB limit.`,
         'warning'
       );
       return;
