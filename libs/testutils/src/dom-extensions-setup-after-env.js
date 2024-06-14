@@ -97,8 +97,10 @@ Object.defineProperty(SVGSVGElement.prototype, 'viewBox', {
   },
 });
 
-document.addEventListener = window.addEventListener.bind(window);
-document.removeEventListener = window.removeEventListener.bind(window);
+if (typeof window?.addEventListener === 'function') {
+  document.addEventListener = window.addEventListener.bind(window);
+  document.removeEventListener = window.removeEventListener.bind(window);
+}
 
 document.createEvent = (...args) => {
   return new Event(...args);
