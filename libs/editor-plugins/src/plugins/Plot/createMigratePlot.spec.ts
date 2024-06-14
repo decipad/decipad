@@ -44,7 +44,7 @@ describe('spec tests', () => {
           "colorColumnName": "Column1",
           "colorScheme": "multicolor_yellow",
           "grid": true,
-          "groupByX": false,
+          "groupByX": true,
           "id": "ES7z17-Msh_R0aJZmZmFP",
           "lineVariant": "simple",
           "markType": "bar",
@@ -108,7 +108,7 @@ describe('spec tests', () => {
           "colorColumnName": "Date",
           "colorScheme": "multicolor_orange",
           "grid": true,
-          "groupByX": false,
+          "groupByX": true,
           "id": "CDTeCltdYDmDGLJPCqsBC",
           "lineVariant": "simple",
           "markType": "bar",
@@ -169,7 +169,7 @@ describe('spec tests', () => {
           "colorColumnName": "Name",
           "colorScheme": "multicolor_orange",
           "grid": true,
-          "groupByX": false,
+          "groupByX": true,
           "lineVariant": "simple",
           "markType": "bar",
           "orientation": "horizontal",
@@ -192,7 +192,7 @@ describe('spec tests', () => {
     `);
   });
 
-  it('throws ?', () => {
+  it('finance tracker 2023 bar chart', () => {
     editor.children = [
       {
         children: [
@@ -200,19 +200,18 @@ describe('spec tests', () => {
             text: '',
           },
         ],
+        id: 'LrWqU0eLVy9qZLH1kNCzX',
         type: 'plot',
-        title: 'Chart',
-        sourceVarName: 'Routes',
-        xColumnName: 'Name',
-        yColumnName: 'Distance',
+        title: 'Money Spent each Month',
+        sourceVarName: 'exprRef_QTF7OPDR0rb6H_bOyAbJm',
+        xColumnName: 'Month',
+        yColumnName: 'Expenses',
         markType: 'bar',
-        thetaColumnName: '',
+        thetaColumnName: 'Expenses',
         sizeColumnName: '',
-        colorColumnName: 'Name',
-        colorScheme: '',
-        yColumnNames: [],
-        yColumnChartTypes: ['bar'],
-        id: 'k8ZbdTSZBVSU2F7_j1j9y',
+        colorColumnName: 'Type',
+        colorScheme: 'monochrome_purple',
+        y2ColumnName: 'Cashflow',
       } as any,
     ];
 
@@ -228,29 +227,92 @@ describe('spec tests', () => {
               "text": "",
             },
           ],
-          "colorColumnName": "Name",
-          "colorScheme": "multicolor_orange",
+          "colorColumnName": "Type",
+          "colorScheme": "monochrome_purple",
           "grid": true,
-          "groupByX": false,
-          "id": "k8ZbdTSZBVSU2F7_j1j9y",
+          "groupByX": true,
+          "id": "LrWqU0eLVy9qZLH1kNCzX",
           "lineVariant": "simple",
           "markType": "bar",
           "orientation": "horizontal",
           "schema": "jun-2024",
           "showDataLabel": false,
           "sizeColumnName": "",
-          "sourceVarName": "Routes",
+          "sourceVarName": "exprRef_QTF7OPDR0rb6H_bOyAbJm",
           "startFromZero": true,
-          "thetaColumnName": "",
-          "title": "Chart",
+          "thetaColumnName": "Expenses",
+          "title": "Money Spent each Month",
           "type": "plot",
-          "xColumnName": "Name",
-          "yColumnChartTypes": Array [
-            "bar",
-          ],
-          "yColumnName": "Distance",
+          "xColumnName": "Month",
+          "y2ColumnName": "Cashflow",
+          "yColumnChartTypes": Array [],
+          "yColumnName": "Expenses",
           "yColumnNames": Array [
-            "Distance",
+            "Expenses",
+            "Cashflow",
+          ],
+        },
+      ]
+    `);
+  });
+
+  it('finance tracker 2023 pie chart', () => {
+    editor.children = [
+      {
+        children: [
+          {
+            text: '',
+          },
+        ],
+        id: 'GxpBCxtjTgsklLCod0RGn',
+        type: 'plot',
+        sizeColumnName: '',
+        title: 'Money Spent in 2023 ',
+        thetaColumnName: 'Expenses',
+        sourceVarName: 'exprRef_QTF7OPDR0rb6H_bOyAbJm',
+        colorScheme: 'monochrome_purple',
+        xColumnName: 'Type',
+        colorColumnName: 'Type',
+        yColumnName: 'Amount',
+        markType: 'arc',
+        y2ColumnName: '',
+      } as any,
+    ];
+
+    editor.normalize({ force: true });
+
+    expect(editor.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "arcVariant": "simple",
+          "barVariant": "grouped",
+          "children": Array [
+            Object {
+              "text": "",
+            },
+          ],
+          "colorColumnName": "Type",
+          "colorScheme": "monochrome_purple",
+          "grid": true,
+          "groupByX": true,
+          "id": "GxpBCxtjTgsklLCod0RGn",
+          "lineVariant": "simple",
+          "markType": "arc",
+          "orientation": "horizontal",
+          "schema": "jun-2024",
+          "showDataLabel": false,
+          "sizeColumnName": "",
+          "sourceVarName": "exprRef_QTF7OPDR0rb6H_bOyAbJm",
+          "startFromZero": true,
+          "thetaColumnName": "Expenses",
+          "title": "Money Spent in 2023 ",
+          "type": "plot",
+          "xColumnName": "Type",
+          "y2ColumnName": "",
+          "yColumnChartTypes": Array [],
+          "yColumnName": "Amount",
+          "yColumnNames": Array [
+            "Amount",
           ],
         },
       ]
