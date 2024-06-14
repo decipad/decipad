@@ -49,25 +49,25 @@ export const useOnAttachment = ({
 
   const [progress, setProgress] = useState<number | undefined>(undefined);
 
-  const [, onError] = useState<string | undefined>(undefined);
-
   const { storage } = useResourceUsage();
+  const toast = useToast();
 
   const onAttachment = async (
     e: ChangeEvent<HTMLInputElement>
   ): Promise<void> => {
     if (e.target.files == null || e.target.files.length === 0) {
-      onError('No files were selected');
+      toast('No files were selected', 'warning');
       return;
     }
 
     const file = e.target.files[0];
 
     if (file.size > env.VITE_MAX_ATTACHMENT_SIZE) {
-      onError(
+      toast(
         `Sorry, but the selected file exceeds the ${
           env.VITE_MAX_ATTACHMENT_SIZE / ONE_MEGABYTE
-        }MB limit.`
+        }MB limit.`,
+        'warning'
       );
       return;
     }
@@ -79,7 +79,7 @@ export const useOnAttachment = ({
     });
 
     if (form.data?.getCreateAttachmentFormWorkspace == null) {
-      onError('Sorry, an error occured :(. Try again later please!');
+      toast('Sorry, an error occured :(. Try again later please!', 'error');
       return;
     }
 
@@ -98,7 +98,7 @@ export const useOnAttachment = ({
     });
 
     if (res.status >= 400) {
-      onError('Sorry, an error occured :(. Try again later please!');
+      toast('Sorry, an error occured :(. Try again later please!', 'error');
       return;
     }
 
@@ -107,7 +107,7 @@ export const useOnAttachment = ({
     });
 
     if (attachRes.data?.attachFileToWorkspace == null) {
-      onError('Sorry, an error occured :(. Try again later please!');
+      toast('Sorry, an error occured :(. Try again later please!', 'error');
       return;
     }
 
