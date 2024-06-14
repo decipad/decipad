@@ -36,6 +36,7 @@ if (typeof importScripts === 'function') {
       throw new TypeError('params must be an array');
     }
     let subscription: Subscription | undefined;
+    let unsubscribed = false;
     decodeSubscriptionArgs(methodName, params).then((deserializedParams) => {
       const observable = getObservable(
         computer,
@@ -43,11 +44,13 @@ if (typeof importScripts === 'function') {
         deserializedParams
       );
       subscription = observable.subscribe(async (value) => {
-        // console.log('new value for subscription', { options, value });
-        notify([methodName, await value]);
+        if (!unsubscribed) {
+          notify([methodName, await value]);
+        }
       });
     });
     return () => {
+      unsubscribed = true;
       subscription?.unsubscribe();
     };
   };
