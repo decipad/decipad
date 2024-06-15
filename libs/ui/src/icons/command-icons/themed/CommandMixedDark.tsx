@@ -19,7 +19,7 @@ export const CommandMixedDark = (props: SVGProps<SVGSVGElement>) => {
         d="M11.75 11.75v16.5h16.5"
       />
       <path
-        stroke="#4D5664"
+        stroke="#9B9AAC"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
