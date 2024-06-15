@@ -4,14 +4,12 @@
 const isTesting =
   'process' in globalThis && process.env.VITEST_WORKER_ID != null;
 
-console.log('worker polyfills');
 if (!isTesting) {
   // if (typeof globalThis.Buffer === 'undefined') {
   //   globalThis.Buffer = Buffer;
   // }
 
   if (typeof globalThis.process === 'undefined') {
-    console.log('setting process');
     globalThis.process = {
       ...globalThis.process,
       on: () => {},
