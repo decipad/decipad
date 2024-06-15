@@ -1,4 +1,4 @@
-import { findNodePath, setNodes } from '@udecode/plate-common';
+import { findNode, findNodePath, setNodes } from '@udecode/plate-common';
 import type { Subscription } from 'rxjs';
 import { debounceTime, filter } from 'rxjs';
 import { useEffect, useState } from 'react';
@@ -24,10 +24,7 @@ export const useReinstateSmartRefBlockId = (element: SmartRefElement) => {
 
     const sub = undefinedSymbolName$.subscribe(
       (debouncedUndefinedSymbolName) => {
-        if (debouncedUndefinedSymbolName == null) {
-          // should always be true
-          setMissingRef(true);
-        }
+        setMissingRef(debouncedUndefinedSymbolName == null);
       }
     );
 
@@ -37,8 +34,13 @@ export const useReinstateSmartRefBlockId = (element: SmartRefElement) => {
   useEffect(() => {
     let sub: Subscription | undefined;
     const { lastSeenVariableName } = element;
-    if (missingRef && lastSeenVariableName) {
-      if (lastSeenVariableName.includes('.')) {
+    if (missingRef && lastSeenVariableName && element.blockId) {
+      const pointsTo = findNode(editor, { match: { id: element.blockId } });
+      if (pointsTo) {
+        // still exists, no need to reinstate
+        return;
+      }
+      if (lastSeenVariableName.includes('.') || element.columnId) {
         // table column smart refs are complicated, and we are bound to make a mistake if we're going
         // to try to reinstate them. So we'll just skip them for now.
         return;
@@ -47,12 +49,12 @@ export const useReinstateSmartRefBlockId = (element: SmartRefElement) => {
         .observe(lastSeenVariableName)
         .pipe(filter((blockId) => !!blockId));
       sub = doesThisVariableExist$.subscribe((newBlockId) => {
-        if (newBlockId) {
+        if (newBlockId && newBlockId !== element.blockId) {
           const elPath = findNodePath(editor, element);
           if (elPath) {
             // eslint-disable-next-line no-console
             console.log(
-              '>>>>>>>>>>>>>>> setting new reference to smart ref because the old one was missing'
+              `>>>>>>>>>>>>>>> ${lastSeenVariableName}: setting new reference of smart ref to new block id ${newBlockId} because the old one (${element.blockId}) was missing`
             );
             setNodes(editor, { blockId: newBlockId }, { at: elPath });
             setMissingRef(false);

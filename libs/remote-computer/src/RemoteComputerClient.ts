@@ -220,13 +220,20 @@ export const createRemoteComputerClientFromWorker = (
       return parsed?.definesVariable;
     }
     getVarBlockId(varName: string): string | undefined {
-      const mainIdentifier = varName.includes('.') // table.name
-        ? varName.split('.')[0]
+      const identifier = varName.includes('.') // table.name
+        ? varName.split('.')
         : varName;
       for (const block of this.#latestProgram.values()) {
         if (
-          block.definesVariable === mainIdentifier ||
-          getExprRef(block.id) === varName
+          typeof identifier === 'string' &&
+          (block.definesVariable === identifier ||
+            getExprRef(block.id) === identifier)
+        ) {
+          return block.id;
+        }
+        if (
+          block.definesTableColumn &&
+          block.definesTableColumn.join('.') === varName
         ) {
           return block.id;
         }

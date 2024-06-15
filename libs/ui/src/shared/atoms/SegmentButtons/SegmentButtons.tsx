@@ -71,6 +71,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
           hasTooltip && !disabled ? (
             experimentalTooltip ? (
               <ExperimentalTooltip
+                key={`figure-segment-tooltip-${i}`}
                 title={typeof tooltip === 'string' ? tooltip : ''}
                 trigger={trigger}
                 side="top"
