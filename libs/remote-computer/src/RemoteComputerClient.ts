@@ -42,7 +42,12 @@ import { createRPCArgEncoder } from './encode/createRpcArgEncoder';
 import { createRPCResultDecoder } from './decode/createRpcResultDecoder';
 import type { PromiseOrType } from '@decipad/utils';
 import type { TSubscribeToRemote } from './types/SubscriptionCentral';
-import { getDefinedSymbol } from '../../computer/src/utils';
+import {
+  getDefinedSymbol,
+  getIdentifierString,
+} from '../../computer/src/utils';
+import { listenerHelper } from '@decipad/listener-helper';
+import { isColumn } from '../../computer/src/utils/isColumn';
 
 const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
   return '';
@@ -207,9 +212,10 @@ export const createRemoteComputerClientFromWorker = (
 
     expressionResult = calling<'expressionResult'>('expressionResult');
     getStatement = calling<'getStatement'>('getStatement');
-    getSymbolDefinedInBlock = calling<'getSymbolDefinedInBlock'>(
-      'getSymbolDefinedInBlock'
-    );
+    getSymbolDefinedInBlock(blockId: string): string | undefined {
+      const parsed = this.#latestProgram.get(blockId);
+      return parsed?.definesVariable;
+    }
     getVarBlockId(varName: string): string | undefined {
       for (const block of this.#latestProgram.values()) {
         if (block.definesVariable === varName) {
@@ -332,25 +338,18 @@ export const createRemoteComputerClientFromWorker = (
       ([filterForBlockId]) => filterForBlockId ?? ''
     );
 
-    getBlockIdResult$ = remoteListenerHelper(
-      'getBlockIdResult$',
-      subscriptionCentral,
-      undefined,
-      ([blockId]) => blockId ?? ''
+    getBlockIdResult$ = listenerHelper(
+      this.results,
+      (results, blockId: string) => results.blockResults[blockId]
     );
 
-    getVarResult$ = remoteListenerHelper(
-      'getVarResult$',
-      subscriptionCentral,
-      undefined,
-      ([varName]) => varName
-    );
+    getVarResult$ = listenerHelper(this.results, (results, varName: string) => {
+      const blockId = this.getVarBlockId(varName);
+      return blockId ? results.blockResults[blockId] : undefined;
+    });
 
-    getVarBlockId$ = remoteListenerHelper(
-      'getVarBlockId$',
-      subscriptionCentral,
-      undefined,
-      ([varName]) => varName
+    getVarBlockId$ = listenerHelper(this.results, (_, varName: string) =>
+      this.getVarBlockId(varName)
     );
 
     getNamesDefined$ = remoteListenerHelper(
@@ -360,41 +359,77 @@ export const createRemoteComputerClientFromWorker = (
       ([inBlockId]) => inBlockId ?? ''
     );
 
-    getSymbolDefinedInBlock$ =
-      remoteListenerHelper(
-        'getSymbolDefinedInBlock$',
-        subscriptionCentral,
-        undefined,
-        ([blockId]) => blockId
-      ) ?? '';
-
-    getColumnNameDefinedInBlock$ = remoteListenerHelper(
-      'getColumnNameDefinedInBlock$',
-      subscriptionCentral,
-      undefined,
-      ([blockId]) => blockId ?? ''
+    getSymbolDefinedInBlock$ = listenerHelper(
+      this.results,
+      (_, blockId: string) => this.getSymbolDefinedInBlock(blockId)
     );
 
-    getSymbolOrTableDotColumn$ = remoteListenerHelper(
-      'getSymbolOrTableDotColumn$',
-      subscriptionCentral,
-      undefined,
-      ([blockId, columnId]) => `${blockId},${columnId}`
+    getColumnNameDefinedInBlock$ = listenerHelper(
+      this.results,
+      (results, blockId: string) => {
+        const block = results.blockResults[blockId];
+        if (isColumn(block?.result?.type)) {
+          const statement = this.#latestProgram.get(block.id)?.block?.args[0];
+          if (statement?.type === 'table-column-assign') {
+            return getIdentifierString(statement.args[1]);
+          }
+        }
+        return undefined;
+      }
     );
 
-    getBlockIdAndColumnId$ = remoteListenerHelper(
-      'getBlockIdAndColumnId$',
-      subscriptionCentral,
-      undefined,
-      ([blockId]) => blockId ?? ''
+    getSymbolOrTableDotColumn$ = listenerHelper(
+      this.results,
+      (_, blockId: string, columnId: string | null) => {
+        if (columnId) {
+          const column = this.#latestProgram.get(columnId);
+          if (column?.definesTableColumn) {
+            return column.definesTableColumn.join('.');
+          }
+        }
+
+        // Find just "Column" (or "Table.Column" when referred outside)
+        const column = this.#latestProgram.get(blockId);
+        if (column?.definesTableColumn) {
+          return columnId
+            ? column.definesTableColumn.join('.')
+            : column.definesTableColumn[1];
+        }
+
+        const programBlock = this.#latestProgram.get(blockId);
+        return (
+          programBlock?.definesVariable || this.getSymbolDefinedInBlock(blockId)
+        );
+      }
     );
 
-    getSetOfNamesDefined$ = remoteListenerHelper(
-      'getSetOfNamesDefined$',
-      subscriptionCentral,
-      new Set<string>(),
-      NO_ARGS_KEY_GEN
+    getBlockIdAndColumnId$ = listenerHelper(
+      this.results,
+      (_, blockId: string): [string, string | null] | undefined => {
+        const programBlock = this.#latestProgram.get(blockId);
+        if (programBlock?.definesTableColumn) {
+          const [tableName] = programBlock.definesTableColumn;
+          const tableId = this.getVarBlockId(tableName);
+          if (!tableId) {
+            return undefined;
+          }
+
+          return [tableId, blockId];
+        }
+
+        return [blockId, null];
+      }
     );
+
+    getSetOfNamesDefined$ = listenerHelper(this.results, (): Set<string> => {
+      const names = new Set<string>();
+      for (const block of this.#latestProgram.values()) {
+        if (block.definesVariable) {
+          names.add(block.definesVariable);
+        }
+      }
+      return names;
+    });
 
     getParseableTypeInBlock$ = remoteListenerHelper(
       'getParseableTypeInBlock$',
