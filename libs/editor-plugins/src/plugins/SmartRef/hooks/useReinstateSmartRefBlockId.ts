@@ -38,6 +38,11 @@ export const useReinstateSmartRefBlockId = (element: SmartRefElement) => {
     let sub: Subscription | undefined;
     const { lastSeenVariableName } = element;
     if (missingRef && lastSeenVariableName) {
+      if (lastSeenVariableName.includes('.')) {
+        // table column smart refs are complicated, and we are bound to make a mistake if we're going
+        // to try to reinstate them. So we'll just skip them for now.
+        return;
+      }
       const doesThisVariableExist$ = computer.getVarBlockId$
         .observe(lastSeenVariableName)
         .pipe(filter((blockId) => !!blockId));
