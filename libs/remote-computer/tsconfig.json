@@ -1,6 +1,11 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["src", ".eslintrc.js", "vitest.config.ts"],
+  "include": [
+    "src",
+    ".eslintrc.js",
+    "vitest.config.ts",
+    "../../vite.config.ts"
+  ],
   "references": [
     { "path": "../computer" },
     { "path": "../computer-interfaces" },
