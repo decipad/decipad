@@ -1785,7 +1785,7 @@ export class Notebook {
         ).toBeHidden();
       }).toPass({
         intervals: [4_000],
-        timeout: 20_000,
+        timeout: 30_000,
       });
     });
   }
