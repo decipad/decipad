@@ -86,20 +86,23 @@ export const createWorkerWorker = <
 
   const subscriptions = new Map<string, TUnsubscribe>();
 
-  rpc.expose('subscribe', async (params: TSubscribeOptions) => {
-    debug('subscribe', params);
-    await rpc.isReady;
-    const subscriptionId = nanoid();
-    const unsubscribe = await subscribe(params, async (notification) => {
-      const serializedNotification = await serializeNotification(
-        subscriptionId,
-        notification as TNotification & TBaseNotificationParams<object>
-      );
-      await rpc.call('notify', serializedNotification ?? {});
-    });
-    subscriptions.set(subscriptionId, unsubscribe);
-    return subscriptionId;
-  });
+  rpc.expose(
+    'subscribe',
+    async (params: TSubscribeOptions & { newSubscriptionId?: string }) => {
+      debug('subscribe', params);
+      await rpc.isReady;
+      const subscriptionId = params.newSubscriptionId ?? nanoid();
+      const unsubscribe = await subscribe(params, async (notification) => {
+        const serializedNotification = await serializeNotification(
+          subscriptionId,
+          notification as TNotification & TBaseNotificationParams<object>
+        );
+        await rpc.call('notify', serializedNotification ?? {});
+      });
+      subscriptions.set(subscriptionId, unsubscribe);
+      return subscriptionId;
+    }
+  );
 
   rpc.expose(
     'unsubscribe',

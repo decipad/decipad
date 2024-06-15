@@ -8,6 +8,7 @@ import type { ClientWorkerContext } from './types';
 import { SharedRPC } from '../utils/SharedRPC';
 import { decodeNotification as defaultDecodeNotification } from './decodeNotification';
 import { debug } from './debug';
+import { nanoid } from 'nanoid';
 
 export type SubscriptionId = string;
 
@@ -147,14 +148,20 @@ export const createWorkerClient = <
     subscribe: async (params, listener) => {
       return queue.push(async () => {
         await rpc.isReady;
-        const subscriptionId = await rpc.call<string>(
-          'subscribe',
-          params ?? {}
-        );
+        const subscriptionId = nanoid();
         subscribers.set(subscriptionId, {
           subscriptionParams: params,
           listener,
         });
+        const responseSubscriptionId = await rpc.call<string>('subscribe', {
+          ...(params ?? {}),
+          newSubscriptionId: subscriptionId,
+        });
+        if (responseSubscriptionId !== subscriptionId) {
+          throw new Error(
+            `Subscription id mismatch: ${responseSubscriptionId} !== ${subscriptionId}`
+          );
+        }
         return async () => {
           subscribers.delete(subscriptionId);
           await rpc.call('unsubscribe', { subscriptionId });
