@@ -173,7 +173,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
 }) => {
   test.slow();
   const { page, notebook } = testUser;
-  notebook.focusOnBody();
+  await notebook.focusOnBody();
   await test.step('importing csv link through csv panel with link', async () => {
     await notebook.addCSV({
       method: 'link',

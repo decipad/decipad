@@ -356,7 +356,7 @@ test('Check sql integrations is working correctly', async ({ testUser }) => {
       ).toBeVisible(),
     ]);
 
-    testUser.page
+    await testUser.page
       .getByTestId(/Go to page/)
       .nth(1)
       .click();

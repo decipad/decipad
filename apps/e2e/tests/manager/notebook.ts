@@ -460,7 +460,7 @@ export class Notebook {
       await this.page
         .getByTestId('segment-button-trigger-top-bar-sidebar')
         .click();
-      this.checkSidebarIsOpen();
+      await this.checkSidebarIsOpen();
     }
   }
 
@@ -505,7 +505,7 @@ export class Notebook {
    * ```
    */
   async openNumberCatalog() {
-    this.openSidebar();
+    await this.openSidebar();
     await this.page.getByTestId('sidebar-Data').click();
   }
 
@@ -745,7 +745,7 @@ export class Notebook {
       | 'pie-chart'
       | 'scatter-plot' = 'area-chart'
   ) {
-    this.addBlock(type);
+    await this.addBlock(type);
   }
 
   /**
@@ -758,7 +758,7 @@ export class Notebook {
    * ```
    */
   async addBlockquote() {
-    this.addBlock('blockquote');
+    await this.addBlock('blockquote');
   }
 
   /**
@@ -771,7 +771,7 @@ export class Notebook {
    * ```
    */
   async addCallout() {
-    this.addBlock('callout');
+    await this.addBlock('callout');
   }
 
   /**
@@ -784,7 +784,7 @@ export class Notebook {
    * ```
    */
   async addDataView() {
-    this.addBlock('data-view');
+    await this.addBlock('data-view');
   }
 
   /**
@@ -821,7 +821,7 @@ export class Notebook {
    * ```
    */
   async addDisplayWidget() {
-    this.addBlock('display');
+    await this.addBlock('display');
   }
 
   /**
@@ -834,7 +834,7 @@ export class Notebook {
    * ```
    */
   async addDivider() {
-    this.addBlock('divider');
+    await this.addBlock('divider');
   }
 
   /**
@@ -847,7 +847,7 @@ export class Notebook {
    * ```
    */
   async addDropdownWidget() {
-    this.addBlock('dropdown');
+    await this.addBlock('dropdown');
   }
 
   /**
@@ -924,7 +924,7 @@ export class Notebook {
    * ```
    */
   async selectDropdownOption(option: string) {
-    this.page
+    await this.page
       .getByTestId('dropdown-option')
       .filter({ hasText: option })
       .click();
@@ -957,7 +957,7 @@ export class Notebook {
    * ```
    */
   async addHeadding() {
-    this.addBlock('heading1');
+    await this.addBlock('heading1');
   }
 
   /**
@@ -970,7 +970,7 @@ export class Notebook {
    * ```
    */
   async addSubHeadding() {
-    this.addBlock('heading2');
+    await this.addBlock('heading2');
   }
 
   /**
@@ -983,7 +983,7 @@ export class Notebook {
    * ```
    */
   async addInputWidget(identifier: string, value: number | string) {
-    this.addBlock('input');
+    await this.addBlock('input');
 
     await this.page
       .locator('[data-testid="widget-caption"] >> text=/Input/')
@@ -1018,7 +1018,7 @@ export class Notebook {
    * ```
    */
   async openImageUploader(insertLastParagraph = true) {
-    this.addBlock('upload-image', undefined, insertLastParagraph);
+    await this.addBlock('upload-image', undefined, insertLastParagraph);
     await expect(async () => {
       await expect(this.page.getByText('Add an image')).toBeVisible();
     }, `Embed Image modal didn't open`).toPass();
@@ -1089,7 +1089,7 @@ export class Notebook {
         test.fail();
         break;
       default:
-        this.addImage({
+        await this.addImage({
           method: 'link',
           link: './__fixtures__/images/download.png',
         });
@@ -1155,7 +1155,7 @@ export class Notebook {
         });
         break;
       default:
-        this.addCSV({
+        await this.addCSV({
           method: 'link',
           link: './__fixtures__/images/download.png',
         });
@@ -1172,7 +1172,7 @@ export class Notebook {
    * ```
    */
   async openEmbedUploader() {
-    this.addBlock('upload-embed');
+    await this.addBlock('upload-embed');
     await expect(async () => {
       await expect(this.page.getByText('Embed URL')).toBeVisible();
     }, `Embed URL Modal didn't open.`).toPass();
@@ -1188,7 +1188,7 @@ export class Notebook {
    * ```
    */
   async openCSVUploader() {
-    this.addBlock('upload-csv');
+    await this.addBlock('upload-csv');
   }
 
   /**
@@ -1201,7 +1201,7 @@ export class Notebook {
    * ```
    */
   async addSketch() {
-    this.addBlock('sketch');
+    await this.addBlock('sketch');
   }
 
   /**
@@ -1214,7 +1214,7 @@ export class Notebook {
    * ```
    */
   async addSliderWidget() {
-    this.addBlock('slider');
+    await this.addBlock('slider');
   }
 
   /**
@@ -1227,7 +1227,7 @@ export class Notebook {
    * ```
    */
   async addToggleWidget() {
-    this.addBlock('toggle');
+    await this.addBlock('toggle');
   }
 
   /**
@@ -1288,7 +1288,7 @@ export class Notebook {
    * ```
    */
   async addNumber() {
-    this.addBlock('structured-input');
+    await this.addBlock('structured-input');
   }
 
   /**
