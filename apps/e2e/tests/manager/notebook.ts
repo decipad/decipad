@@ -659,7 +659,7 @@ export class Notebook {
    */
   async addAdvancedFormula(expression: string) {
     const checkIncremented = await this.page.getByTestId('code-line').count();
-    this.addBlock('calculation-block');
+    await this.addBlock('calculation-block');
     await expect(async () => {
       await expect(await this.page.getByTestId('code-line').count()).toBe(
         checkIncremented + 1
