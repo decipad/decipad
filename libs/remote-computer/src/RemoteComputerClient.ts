@@ -23,6 +23,9 @@ import {
   AST,
 } from '@decipad/language-interfaces';
 import type { Observable } from 'rxjs';
+import { listenerHelper } from '@decipad/listener-helper';
+// eslint-disable-next-line no-restricted-imports
+import { getExprRef } from '@decipad/computer';
 import { remotePlainSubject } from './utils/remotePlainSubject';
 import type {
   TCommonSubjectName,
@@ -47,7 +50,6 @@ import {
   getDefinedSymbol,
   getIdentifierString,
 } from '../../computer/src/utils';
-import { listenerHelper } from '@decipad/listener-helper';
 import { isColumn } from '../../computer/src/utils/isColumn';
 
 const unknownResult: ResultType = {
@@ -217,8 +219,14 @@ export const createRemoteComputerClientFromWorker = (
       return parsed?.definesVariable;
     }
     getVarBlockId(varName: string): string | undefined {
+      const mainIdentifier = varName.includes('.') // table.name
+        ? varName.split('.')[0]
+        : varName;
       for (const block of this.#latestProgram.values()) {
-        if (block.definesVariable === varName) {
+        if (
+          block.definesVariable === mainIdentifier ||
+          getExprRef(block.id) === varName
+        ) {
           return block.id;
         }
       }
