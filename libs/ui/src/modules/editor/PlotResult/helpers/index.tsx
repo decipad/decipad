@@ -10,13 +10,7 @@ import { Props as LabelProps } from 'recharts/types/component/Label';
 import { PieSectorDataItem } from 'recharts/types/polar/Pie';
 import { BarLabelProps } from '../Charts/types';
 import { CustomTooltip, PieLegend } from '../Components';
-import {
-  pieLabePercentageStyles,
-  pieLabelNameStyles,
-  pieLabelWrapperStyles,
-  plotBorder,
-  plotTextColor,
-} from '../Components/styles';
+import { plotBorder, plotTextColor } from '../Components/styles';
 import {
   CustomToolTripProps,
   DataEntry,
@@ -82,7 +76,6 @@ export const renderPieLabel =
   (total: number) =>
   ({
     value,
-    name,
     cx,
     cy,
     midAngle,
@@ -106,26 +99,41 @@ export const renderPieLabel =
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
     const percentage = prettyPercentage({ value, total });
 
-    const foreignObjectWidth = 50;
-    const foreignObjectHeight = 30;
-    const foreignObjectX = x - foreignObjectWidth / 2;
-    const foreignObjectY = y - foreignObjectHeight / 2;
+    const borderRadius = 6;
+    const fontSize = 12;
+    const padding = 5;
 
-    return (
-      <>
-        <foreignObject
-          x={foreignObjectX}
-          y={foreignObjectY}
-          width={foreignObjectWidth}
-          height={foreignObjectHeight}
+    const textWidth = calculateTextWidth({ text: '99.99%', fontSize });
+
+    const rectWidth = textWidth + padding * 2;
+    const rectHeight = fontSize + padding;
+    const rectX = x - rectWidth / 2;
+    const rectY = y - rectHeight / 2;
+
+    const svgRect = (
+      <g>
+        <rect
+          x={rectX}
+          y={rectY}
+          width={rectWidth}
+          height={rectHeight}
+          fill={plotBorder}
+          fillOpacity={0.5}
+          rx={borderRadius}
+          ry={borderRadius}
+        />
+        <text
+          x={x}
+          y={y + padding}
+          fill={plotTextColor}
+          fontSize={fontSize}
+          textAnchor="middle"
         >
-          <div css={pieLabelWrapperStyles}>
-            <div css={pieLabelNameStyles}>{name}</div>
-            <div css={pieLabePercentageStyles}>{percentage}</div>
-          </div>
-        </foreignObject>
-      </>
+          {percentage}
+        </text>
+      </g>
     );
+    return svgRect;
   };
 
 export const renderPieTooltipWithData =
