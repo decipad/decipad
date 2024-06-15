@@ -18,8 +18,9 @@ import { decodeNotification } from './decode/decodeNotification';
 import { nanoid } from 'nanoid';
 import {
   Unknown,
-  type ExternalDataMap,
-  type Result,
+  ExternalDataMap,
+  Result,
+  AST,
 } from '@decipad/language-interfaces';
 import type { Observable } from 'rxjs';
 import { remotePlainSubject } from './utils/remotePlainSubject';
@@ -40,7 +41,7 @@ import type {
 } from './types/rpc';
 import { createRPCArgEncoder } from './encode/createRpcArgEncoder';
 import { createRPCResultDecoder } from './decode/createRpcResultDecoder';
-import type { PromiseOrType } from '@decipad/utils';
+import { identity, type PromiseOrType } from '@decipad/utils';
 import type { TSubscribeToRemote } from './types/SubscriptionCentral';
 import {
   getDefinedSymbol,
@@ -48,10 +49,6 @@ import {
 } from '../../computer/src/utils';
 import { listenerHelper } from '@decipad/listener-helper';
 import { isColumn } from '../../computer/src/utils/isColumn';
-
-const NO_ARGS_KEY_GEN = function noArgsKeyGen() {
-  return '';
-};
 
 const unknownResult: ResultType = {
   type: { kind: 'anything' },
@@ -211,7 +208,10 @@ export const createRemoteComputerClientFromWorker = (
     }
 
     expressionResult = calling<'expressionResult'>('expressionResult');
-    getStatement = calling<'getStatement'>('getStatement');
+    getStatement(blockId: string): AST.Statement | undefined {
+      const block = this.#latestProgram.get(blockId)?.block;
+      return block?.args[0];
+    }
     getSymbolDefinedInBlock(blockId: string): string | undefined {
       const parsed = this.#latestProgram.get(blockId);
       return parsed?.definesVariable;
@@ -324,12 +324,7 @@ export const createRemoteComputerClientFromWorker = (
       (args) => args.join(',')
     );
 
-    results$ = remoteListenerHelper(
-      'results$',
-      subscriptionCentral,
-      { blockResults: {}, indexLabels: new Map() },
-      NO_ARGS_KEY_GEN
-    );
+    results$ = listenerHelper(this.results, identity);
 
     getAllColumns$ = remoteListenerHelper(
       'getAllColumns$',

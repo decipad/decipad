@@ -903,14 +903,10 @@ export class Computer implements ComputerInterface {
     this.wireRequestsToResults();
   }
 
-  _getStatement(blockId: string): AST.Statement | undefined {
+  getStatement(blockId: string): AST.Statement | undefined {
     const block = this.latestProgram?.asBlockIdMap.get(blockId)?.block;
 
     return block?.args[0];
-  }
-
-  async getStatement(blockId: string): Promise<AST.Statement | undefined> {
-    return this._getStatement(blockId);
   }
 
   /**

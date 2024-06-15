@@ -32,7 +32,7 @@ export interface Computer {
   expressionResult(_expression: AST.Expression): Promise<Result.Result>;
 
   // --------------- symbols --------------//
-  getStatement(blockId: string): Promise<AST.Statement | undefined>;
+  getStatement(blockId: string): AST.Statement | undefined;
   getSymbolDefinedInBlock(blockId: string): string | undefined;
   variableExists(name: string, inBlockIds?: string[]): boolean;
   getAvailableIdentifier(
