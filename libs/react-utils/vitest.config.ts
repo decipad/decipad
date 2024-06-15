@@ -10,11 +10,7 @@ export default mergeConfig(
       environment: 'jsdom',
       root: __dirname,
       include: ['src/**/*.spec.ts'],
-      setupFiles: [
-        '@vitest/web-worker',
-        'fake-indexeddb/auto',
-        // './vite.setup.js',
-      ],
+      setupFiles: ['@vitest/web-worker', 'fake-indexeddb/auto'],
       globals: true,
       css: true,
       server: {
