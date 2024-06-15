@@ -1,3 +1,4 @@
+import omit from 'lodash.omit';
 import { noop } from '@decipad/utils';
 import type { Result } from '@decipad/language-interfaces';
 import { createMockWorkerPair } from './createMockWorkerPair';
@@ -55,7 +56,7 @@ describe('remote computer worker integration tests', () => {
       return new Promise<void>(async (resolve) => {
         runTest({
           subscribe: (options, notify) => {
-            expect(options).toEqual({ a: 1 });
+            expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
             setTimeout(() => {
               notify({ b: 2 });
             }, 0);
@@ -82,7 +83,7 @@ describe('remote computer worker integration tests', () => {
       return new Promise<void>(async (resolve) => {
         runTest({
           subscribe: (options, notify) => {
-            expect(options).toEqual({ a: 1 });
+            expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
             setTimeout(() => {
               notify({ result: { type: { kind: 'number' }, value: N(10) } });
             }, 0);
@@ -111,7 +112,7 @@ describe('remote computer worker integration tests', () => {
       return new Promise<void>(async (resolve, reject) => {
         runTest({
           subscribe: (options, notify) => {
-            expect(options).toEqual({ a: 1 });
+            expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
             const result: Result.Result = {
               type: {
                 kind: 'materialized-column',
@@ -161,7 +162,7 @@ describe('remote computer worker integration tests', () => {
       return new Promise<void>(async (resolve, reject) => {
         runTest({
           subscribe: (options, notify) => {
-            expect(options).toEqual({ a: 1 });
+            expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
             const result: Result.Result = {
               type: {
                 kind: 'materialized-column',
@@ -211,7 +212,7 @@ describe('remote computer worker integration tests', () => {
       return new Promise<void>(async (resolve, reject) => {
         runTest({
           subscribe: (options, notify) => {
-            expect(options).toEqual({ a: 1 });
+            expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
             const result: Result.Result = {
               type: {
                 kind: 'column',
@@ -262,7 +263,7 @@ describe('remote computer worker integration tests', () => {
       return new Promise<void>(async (resolve, reject) => {
         runTest({
           subscribe: (options, notify) => {
-            expect(options).toEqual({ a: 1 });
+            expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
             const result: Result.Result = {
               type: {
                 kind: 'column',
@@ -313,7 +314,7 @@ describe('remote computer worker integration tests', () => {
       return new Promise<void>(async (resolve, reject) => {
         runTest({
           subscribe: (options, notify) => {
-            expect(options).toEqual({ a: 1 });
+            expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
             const result: Result.Result = {
               type: {
                 kind: 'table',
@@ -371,7 +372,7 @@ describe('remote computer worker integration tests', () => {
       return new Promise<void>(async (resolve, reject) => {
         runTest({
           subscribe: (options, notify) => {
-            expect(options).toEqual({ a: 1 });
+            expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
             const result: Result.Result = {
               type: {
                 kind: 'table',

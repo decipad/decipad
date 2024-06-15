@@ -51,6 +51,7 @@ import {
   getIdentifierString,
 } from '../../computer/src/utils';
 import { isColumn } from '../../computer/src/utils/isColumn';
+import { enrichComputeDelta } from './utils/enrichComputeDelta';
 
 const unknownResult: ResultType = {
   type: { kind: 'anything' },
@@ -294,7 +295,8 @@ export const createRemoteComputerClientFromWorker = (
     }
 
     #_pushComputeDelta = calling<'pushComputeDelta'>('pushComputeDelta');
-    async pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
+    async pushComputeDelta(_req: ComputeDeltaRequest): Promise<void> {
+      const req = enrichComputeDelta(_req);
       this.#updateLatestProgram(req);
       return this.#_pushComputeDelta(req);
     }

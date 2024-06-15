@@ -9,6 +9,7 @@ import { buildResult, materializeResult, runCode } from '.';
 import { N } from '@decipad/number';
 import { getDefined, timeout } from '@decipad/utils';
 import { serializeResult } from '@decipad/computer-utils';
+import { Subscription } from 'rxjs';
 
 describe('remote computer client', () => {
   const onError = (err: Error) => {
@@ -538,7 +539,7 @@ describe('remote computer client', () => {
         "args": [
           {
             "args": [
-              "exprRef_block_0",
+              "A",
             ],
             "end": {
               "char": 0,
@@ -555,49 +556,17 @@ describe('remote computer client', () => {
           {
             "args": [
               "number",
-              {
+              DeciNumber {
                 "d": 1n,
                 "infinite": false,
                 "n": 1n,
                 "s": 1n,
               },
-              undefined,
             ],
             "end": {
               "char": 4,
               "column": 5,
               "line": 1,
-            },
-            "inferredType": {
-              "anythingness": false,
-              "atParentIndex": null,
-              "cellType": null,
-              "columnNames": null,
-              "columnTypes": null,
-              "date": null,
-              "delegatesIndexTo": undefined,
-              "errorCause": null,
-              "functionArgNames": undefined,
-              "functionBody": undefined,
-              "functionName": undefined,
-              "functionScopeDepth": undefined,
-              "functionness": false,
-              "indexName": null,
-              "indexedBy": null,
-              "node": null,
-              "nothingness": false,
-              "numberError": null,
-              "numberFormat": null,
-              "pending": false,
-              "rangeOf": null,
-              "rowCellNames": null,
-              "rowCellTypes": null,
-              "rowCount": undefined,
-              "rowIndexName": null,
-              "symbol": null,
-              "tree": undefined,
-              "type": "number",
-              "unit": null,
             },
             "start": {
               "char": 4,
@@ -611,37 +580,6 @@ describe('remote computer client', () => {
           "char": 4,
           "column": 5,
           "line": 1,
-        },
-        "inferredType": {
-          "anythingness": false,
-          "atParentIndex": null,
-          "cellType": null,
-          "columnNames": null,
-          "columnTypes": null,
-          "date": null,
-          "delegatesIndexTo": undefined,
-          "errorCause": null,
-          "functionArgNames": undefined,
-          "functionBody": undefined,
-          "functionName": undefined,
-          "functionScopeDepth": undefined,
-          "functionness": false,
-          "indexName": null,
-          "indexedBy": null,
-          "node": null,
-          "nothingness": false,
-          "numberError": null,
-          "numberFormat": null,
-          "pending": false,
-          "rangeOf": null,
-          "rowCellNames": null,
-          "rowCellTypes": null,
-          "rowCount": undefined,
-          "rowIndexName": null,
-          "symbol": null,
-          "tree": undefined,
-          "type": "number",
-          "unit": null,
         },
         "start": {
           "char": 0,
@@ -769,9 +707,11 @@ describe('remote computer client', () => {
       ]
     `);
 
+    let subscription: Subscription | undefined;
+
     // test listeners
     await new Promise<void>((resolve) => {
-      const subscription = computer.getParseableTypeInBlock$
+      subscription = computer.getParseableTypeInBlock$
         .observe('block-0')
         .subscribe((result) => {
           if (result == null) {
@@ -784,12 +724,12 @@ describe('remote computer client', () => {
             }
           `);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer.getBlockIdResult$
+      subscription = computer.getBlockIdResult$
         .observe('block-2')
         .subscribe((result) => {
           if (result == null) {
@@ -841,12 +781,12 @@ describe('remote computer client', () => {
             }
           `);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer
+      subscription = computer
         .expressionResultFromText$('C')
         .subscribe((result) => {
           if (result.type.kind === 'anything') {
@@ -867,12 +807,12 @@ describe('remote computer client', () => {
             }
           `);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer
+      subscription = computer
         .blockResultFromText$('32 kilomenters per mile')
         .subscribe((result) => {
           if (result.type.kind === 'anything') {
@@ -930,12 +870,12 @@ describe('remote computer client', () => {
             }
           `);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer.getVarResult$
+      subscription = computer.getVarResult$
         .observe('exprRef_block_2')
         .subscribe((result) => {
           if (result == null) {
@@ -987,12 +927,12 @@ describe('remote computer client', () => {
             }
           `);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer.getSetOfNamesDefined$
+      subscription = computer.getSetOfNamesDefined$
         .observe()
         .subscribe((result) => {
           if (result.size === 0) {
@@ -1007,18 +947,16 @@ describe('remote computer client', () => {
             }
           `);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer.getNamesDefined$
-        .observe()
-        .subscribe((result) => {
-          if (result.length === 0) {
-            return;
-          }
-          expect(result).toMatchInlineSnapshot(`
+      subscription = computer.getNamesDefined$.observe().subscribe((result) => {
+        if (result.length === 0) {
+          return;
+        }
+        expect(result).toMatchInlineSnapshot(`
             [
               {
                 "blockId": "block-0",
@@ -1076,13 +1014,13 @@ describe('remote computer client', () => {
               },
             ]
           `);
-          resolve();
-          subscription.unsubscribe();
-        });
+        resolve();
+      });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer.blocksInUse$
+      subscription = computer.blocksInUse$
         .observe('block-0', 'block-1', 'block-2')
         .subscribe((result) => {
           if (result.length === 0) {
@@ -1107,12 +1045,12 @@ describe('remote computer client', () => {
             ]
           `);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer.getSymbolDefinedInBlock$
+      subscription = computer.getSymbolDefinedInBlock$
         .observe('block-3')
         .subscribe((result) => {
           if (!result) {
@@ -1120,12 +1058,12 @@ describe('remote computer client', () => {
           }
           expect(result).toMatchInlineSnapshot(`"T"`);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer.getColumnNameDefinedInBlock$
+      subscription = computer.getColumnNameDefinedInBlock$
         .observe('block-4')
         .subscribe((result) => {
           if (!result) {
@@ -1133,12 +1071,12 @@ describe('remote computer client', () => {
           }
           expect(result).toMatchInlineSnapshot(`"C1"`);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer.getVarBlockId$
+      subscription = computer.getVarBlockId$
         .observe('T')
         .subscribe((result) => {
           if (!result) {
@@ -1146,14 +1084,14 @@ describe('remote computer client', () => {
           }
           expect(result).toMatchInlineSnapshot(`"block-3"`);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     let columnResult: Result.Result<'column'>;
 
     await new Promise<void>((resolve) => {
-      const subscription = computer.getAllColumns$
+      subscription = computer.getAllColumns$
         .observe('block-3')
         .subscribe(async (result) => {
           if (!result.length) {
@@ -1223,12 +1161,12 @@ describe('remote computer client', () => {
             }
           `);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer.getBlockIdAndColumnId$
+      subscription = computer.getBlockIdAndColumnId$
         .observe('block-4')
         .subscribe((result) => {
           if (!result) {
@@ -1241,12 +1179,12 @@ describe('remote computer client', () => {
             ]
           `);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer.explainDimensions$
+      subscription = computer.explainDimensions$
         .observe(columnResult)
         .subscribe((result) => {
           if (!result) {
@@ -1266,12 +1204,12 @@ describe('remote computer client', () => {
             ]
           `);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer.getSymbolOrTableDotColumn$
+      subscription = computer.getSymbolOrTableDotColumn$
         .observe('block-4', 'T')
         .subscribe((result) => {
           if (!result) {
@@ -1279,22 +1217,20 @@ describe('remote computer client', () => {
           }
           expect(result).toMatchInlineSnapshot(`"T.C1"`);
           resolve();
-          subscription.unsubscribe();
         });
     });
+    subscription?.unsubscribe();
 
     await new Promise<void>((resolve) => {
-      const subscription = computer
-        .blockToMathML$('block-1')
-        .subscribe((result) => {
-          if (!result) {
-            return;
-          }
-          expect(result).toMatchInlineSnapshot(`"<math><mn>2</mn></math>"`);
-          resolve();
-          subscription.unsubscribe();
-        });
+      subscription = computer.blockToMathML$('block-1').subscribe((result) => {
+        if (!result) {
+          return;
+        }
+        expect(result).toMatchInlineSnapshot(`"<math><mn>2</mn></math>"`);
+        resolve();
+      });
     });
+    subscription?.unsubscribe();
 
     await computer.pushComputeDelta({
       external: {
@@ -1346,7 +1282,7 @@ describe('remote computer client', () => {
     await timeout(1000); // TODO: remove
 
     await new Promise<void>((resolve) => {
-      const subscription = computer.getVarResult$
+      subscription = computer.getVarResult$
         .observe('exported-1')
         .subscribe(async (result) => {
           if (result == null) {
@@ -1386,10 +1322,10 @@ describe('remote computer client', () => {
               }
             `);
           resolve();
-          subscription.unsubscribe();
         });
     });
-  });
+    subscription?.unsubscribe();
+  }, 10000);
 
   it('can push tables and columns', async () => {
     const { type, value } = await runCode(
@@ -1399,16 +1335,16 @@ describe('remote computer client', () => {
 
     pushResultToComputer(computer, 'block-id', 'varName', result);
 
+    let subscription: Subscription | undefined;
+
     await new Promise<void>((resolve, reject) => {
-      const subscription = computer.results$
-        .observe()
-        .subscribe(async (results) => {
-          try {
-            if (!Object.values(results.blockResults).length) {
-              return;
-            }
-            subscription?.unsubscribe();
-            expect(results).toMatchInlineSnapshot(`
+      subscription = computer.results$.observe().subscribe(async (results) => {
+        try {
+          if (!Object.values(results.blockResults).length) {
+            return;
+          }
+          subscription?.unsubscribe();
+          expect(results).toMatchInlineSnapshot(`
               {
                 "blockResults": {
                   "block-id": {
@@ -1532,11 +1468,12 @@ describe('remote computer client', () => {
                 },
               }
             `);
-            resolve();
-          } catch (err) {
-            return reject(err);
-          }
-        });
+          resolve();
+        } catch (err) {
+          return reject(err);
+        }
+      });
     });
+    subscription?.unsubscribe();
   });
 });
