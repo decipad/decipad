@@ -38,6 +38,10 @@ export const LineChart = ({
     width: 0,
     height: 0,
   });
+
+  const [xAxisLabel, setXAxisLabel] = useState('');
+  const [yAxisLabel, setYAxisLabel] = useState('');
+
   const tableWithGrowth = useMemo(
     () => calculateGrowth({ table, yColumnNames }),
     [table, yColumnNames]
@@ -50,13 +54,29 @@ export const LineChart = ({
   );
 
   const xyAxis = useMemo(
-    () => horizontalAxis({ startFromZero, xColumnName }),
-    [startFromZero, xColumnName]
+    () =>
+      horizontalAxis({
+        startFromZero,
+        xColumnName,
+        xAxisLabel,
+        setXAxisLabel,
+        yAxisLabel,
+        setYAxisLabel,
+      }),
+    [startFromZero, xAxisLabel, xColumnName, yAxisLabel]
   );
 
   const yxAxis = useMemo(
-    () => verticalAxis({ startFromZero, xColumnName }),
-    [startFromZero, xColumnName]
+    () =>
+      verticalAxis({
+        startFromZero,
+        xColumnName,
+        xAxisLabel,
+        setXAxisLabel,
+        yAxisLabel,
+        setYAxisLabel,
+      }),
+    [startFromZero, xAxisLabel, xColumnName, yAxisLabel]
   );
 
   const renderLabelForLine = useMemo(
