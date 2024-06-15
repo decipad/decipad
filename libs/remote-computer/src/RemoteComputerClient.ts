@@ -484,7 +484,9 @@ export const getRemoteComputer = ({
 }: GetRemoteComputerOptions = {}) => {
   const computer = createRemoteComputerClient(onError ?? defaultOnError);
   if (initialProgram) {
-    computer.pushComputeDelta({ program: { upsert: initialProgram } });
+    computer
+      .pushComputeDelta({ program: { upsert: initialProgram } })
+      .catch(onError ?? defaultOnError);
   }
   return computer;
 };

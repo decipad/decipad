@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import omit from 'lodash.omit';
 import { noop } from '@decipad/utils';
 import type { Result } from '@decipad/language-interfaces';

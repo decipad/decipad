@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import { describe, it, beforeEach, afterEach, expect } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { c, r } from '@decipad/language-utils';
@@ -24,9 +25,7 @@ describe('remote computer client', () => {
     )) as RemoteComputerClient;
   });
 
-  afterEach(() => {
-    computer.terminate();
-  });
+  afterEach(() => computer.terminate());
 
   it('can push compute delta and observe results', async () => {
     computer.pushComputeDelta({

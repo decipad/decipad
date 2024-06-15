@@ -120,10 +120,15 @@ export const createSubscriptionCentral = (
       subscribing.set(fullSubjectKey, true);
       subscribeToRemote(subjectName, args, (data) => {
         subject!.next(data);
-      }).then((subscription) => {
-        subscribing.delete(fullSubjectKey);
-        subscriptions.set(fullSubjectKey, subscription);
-      });
+      })
+        .then((subscription) => {
+          subscribing.delete(fullSubjectKey);
+          subscriptions.set(fullSubjectKey, subscription);
+        })
+        .catch((error) => {
+          // eslint-disable-next-line no-console
+          console.error('Error subscribing to remote', error);
+        });
     }
     return subject!;
   };

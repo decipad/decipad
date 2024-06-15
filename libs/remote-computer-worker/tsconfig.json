@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["src"],
+  "include": ["src", ".eslintrc.js"],
   "references": [
     { "path": "../language-types" },
     { "path": "../language-interfaces" },

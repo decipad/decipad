@@ -39,18 +39,22 @@ if (typeof importScripts === 'function') {
     }
     let subscription: Subscription | undefined;
     let unsubscribed = false;
-    decodeSubscriptionArgs(methodName, params).then((deserializedParams) => {
-      const observable = getObservable(
-        computer,
-        methodName,
-        deserializedParams
-      );
-      subscription = observable.subscribe(async (value) => {
-        if (!unsubscribed) {
-          notify([methodName, await value]);
-        }
+    decodeSubscriptionArgs(methodName, params)
+      .then((deserializedParams) => {
+        const observable = getObservable(
+          computer,
+          methodName,
+          deserializedParams
+        );
+        subscription = observable.subscribe(async (value) => {
+          if (!unsubscribed) {
+            notify([methodName, await value]);
+          }
+        });
+      })
+      .catch((error) => {
+        console.error('Error subscribing to remote', error);
       });
-    });
     return () => {
       unsubscribed = true;
       subscription?.unsubscribe();
