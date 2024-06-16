@@ -12,6 +12,7 @@ const jsonFiles = files
 
 for (const file of jsonFiles) {
   test(`Check gallery template: ${file}`, async ({ randomFreeUser }) => {
+    test.setTimeout(30000);
     await randomFreeUser.goToWorkspace();
 
     await test.step(`Load Notebook "${file}"`, async () => {
@@ -34,5 +35,5 @@ for (const file of jsonFiles) {
         await randomFreeUser.notebook.checkCalculationErrors();
       }
     });
-  }, 30000);
+  });
 }
