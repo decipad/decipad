@@ -1,9 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { FC, useCallback } from 'react';
 import { MenuList } from '../../../shared/molecules';
-import { Button, MenuItem, TextAndIconButton } from '../../../shared';
+import { MenuItem, TextAndIconButton } from '../../../shared';
 import {
   cssVar,
   p12Medium,
@@ -15,7 +16,7 @@ import {
 } from '../../../primitives';
 import { PermissionType } from '../../../types';
 import { CaretDown } from 'libs/ui/src/icons';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import * as Styled from './styles';
 
 type CollabAccessDropdownProps = {
   isActivatedAccount?: boolean;
@@ -47,16 +48,23 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
   hasPaywall,
 }) => {
   const permissionLabel = HumanReadablePermission[currentPermission];
+  const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
 
   const onReaderSelected = useCallback(() => {
-    onChange?.('READ');
-  }, [onChange]);
+    if (canInviteReaders) {
+      onChange?.('READ');
+    } else {
+      setIsUpgradeWorkspaceModalOpen(true);
+    }
+  }, [onChange, setIsUpgradeWorkspaceModalOpen, canInviteReaders]);
 
   const onCollaboratorSelected = useCallback(() => {
-    onChange?.('WRITE');
-  }, [onChange]);
-
-  const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
+    if (canInviteEditors) {
+      onChange?.('WRITE');
+    } else {
+      setIsUpgradeWorkspaceModalOpen(true);
+    }
+  }, [onChange, setIsUpgradeWorkspaceModalOpen, canInviteEditors]);
 
   if (disable) {
     return <div css={css(p12Medium)}>{permissionLabel}</div>;
@@ -92,23 +100,11 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
         onSelect={onCollaboratorSelected}
         selected={currentPermission === 'WRITE'}
         testid="notebook-editor"
-        disabled={!canInviteEditors}
       >
         <div css={warningWrapperStyles}>
           <p css={p13Medium}>Notebook editor</p>
           {!canInviteEditors && !hasPaywall && (
-            <Button
-              type="tagBrand"
-              size="tag"
-              styles={buttonExtraStyles}
-              onClick={() => {
-                setIsUpgradeWorkspaceModalOpen(true);
-              }}
-              sameTab={true} // change this to false if you want to work on payments locally
-              testId="integration_upgrade_pro"
-            >
-              Upgrade
-            </Button>
+            <Styled.Badge css={buttonExtraStyles}>Upgrade</Styled.Badge>
           )}
         </div>
         <p css={dropDownItemStyles}>Can edit only this notebook</p>
@@ -116,24 +112,12 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
       <MenuItem
         onSelect={onReaderSelected}
         selected={currentPermission === 'READ'}
-        disabled={!canInviteReaders}
         testid="notebook-reader"
       >
         <div css={warningWrapperStyles}>
           <p css={p13Medium}>Notebook reader</p>
           {!canInviteReaders && !hasPaywall && (
-            <Button
-              type="tagBrand"
-              size="tag"
-              styles={buttonExtraStyles}
-              onClick={() => {
-                setIsUpgradeWorkspaceModalOpen(true);
-              }}
-              sameTab={true} // change this to false if you want to work on payments locally
-              testId="integration_upgrade_pro"
-            >
-              Upgrade
-            </Button>
+            <Styled.Badge css={buttonExtraStyles}>Upgrade</Styled.Badge>
           )}
         </div>
         <p css={dropDownItemStyles}>
