@@ -2,6 +2,7 @@ import { useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes } from 'libs/ui/src/primitives';
 import { useMemo, useState } from 'react';
 import {
+  Cell,
   LabelList,
   ScatterChart as ReScatterChart,
   ResponsiveContainer,
@@ -53,23 +54,29 @@ export const ScatterChart = ({
   const colors = isDarkTheme
     ? scheme.dark_mode_colors
     : scheme.light_mode_colors;
-  const dotColor = colors[0].hex;
   const yColumnName = useMemo(() => yColumnNames[0], [yColumnNames]);
   const renderLabelForScatterTop = useMemo(
     () => renderScatterLabel({ ...chartDimensions, top: true }),
     [chartDimensions]
   );
-  const renderLabelForScatterBottom = useMemo(
-    () => renderScatterLabel({ ...chartDimensions, top: false }),
-    [chartDimensions]
-  );
+  const minRange = useMemo(() => {
+    return sizeColumnName
+      ? Math.min(...table.map((item) => item[sizeColumnName]))
+      : 10;
+  }, [sizeColumnName, table]);
+
+  const maxRange = useMemo(() => {
+    return sizeColumnName
+      ? Math.max(...table.map((item) => item[sizeColumnName]))
+      : 10;
+  }, [sizeColumnName, table]);
+
   const renderTooltip = useMemo(
     () =>
       renderScatterTooltip({
         labelColumnName,
-        dotColor,
       }),
-    [labelColumnName, dotColor]
+    [labelColumnName]
   );
   return (
     <ResponsiveContainer
@@ -115,7 +122,7 @@ export const ScatterChart = ({
                 yAxis: true,
               })}
               {...propsForNumberAxis({ startFromZero })}
-              {...propsForMirroredAxis}
+              {...propsForMirroredAxis({})}
               {...propsForAllAxis}
             />
           </>
@@ -144,29 +151,37 @@ export const ScatterChart = ({
                 yAxis: true,
               })}
               {...propsForNumberAxis({ startFromZero })}
-              {...propsForMirroredAxis}
+              {...propsForMirroredAxis({})}
               {...propsForAllAxis}
             />
           </>
         )}
-        {sizeColumnName && <ZAxis type="number" dataKey={sizeColumnName} />}
+        {sizeColumnName && (
+          <ZAxis
+            type="number"
+            dataKey={sizeColumnName}
+            range={[minRange, maxRange]}
+          />
+        )}
         <Scatter
           name={`scatter`}
           data={table}
-          fill={dotColor}
           shape={'circle'}
           legendType={'circle'}
         >
-          {showDataLabel && [
+          {table.map((_, index) => (
+            <Cell
+              key={`cell-${index}`}
+              fill={colors[index % colors.length].hex}
+              opacity={0.8}
+            />
+          ))}
+          {showDataLabel && (
             <LabelList
-              dataKey={yColumnName}
+              dataKey={labelColumnName || yColumnName}
               content={renderLabelForScatterTop}
-            />,
-            <LabelList
-              dataKey={xColumnName}
-              content={renderLabelForScatterBottom}
-            />,
-          ]}
+            />
+          )}
         </Scatter>
       </ReScatterChart>
     </ResponsiveContainer>

@@ -10,7 +10,6 @@ export type RechartPayloadProps = RechartTooltipProps['payload'];
 
 export type ScatterTooltipProps = {
   readonly labelColumnName?: string;
-  readonly customColor?: string;
   readonly payload: any[];
 };
 
@@ -45,7 +44,7 @@ export type CustomTooltipWithGrowth = CustomToolTripPropsWithPayload & {
   growth?: GrowthData;
 };
 export type TooltipAtomProps = {
-  readonly iconStyle: SerializedStyles;
+  readonly iconStyle?: SerializedStyles;
   readonly name: string | number;
   readonly value: number | string;
   readonly context?: React.ReactNode;

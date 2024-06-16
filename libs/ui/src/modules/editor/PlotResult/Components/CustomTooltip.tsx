@@ -1,5 +1,4 @@
 /** @jsxImportSource @emotion/react */
-import { cssVar } from 'libs/ui/src/primitives';
 import { MenuSeparator } from 'libs/ui/src/shared';
 import { JellyBean } from 'libs/ui/src/shared/atoms/Jellybeans/Jellybeans';
 import { FC } from 'react';
@@ -38,7 +37,7 @@ const TooltipAtom: FC<TooltipAtomProps> = ({
           <JellyBean
             text={name.toString()}
             backgroundColor="transparent"
-            icon={<span css={iconStyle} />}
+            icon={iconStyle ? <span css={iconStyle} /> : null}
           />
           <div css={valueStyle}>
             {typeof value === 'number' ? formatNumbersForCharts(value) : value}
@@ -66,11 +65,9 @@ const filterSeenNames = (
   });
 };
 
-const ScatterTooltip: FC<ScatterTooltipProps> = ({ customColor, payload }) => {
+const ScatterTooltip: FC<ScatterTooltipProps> = (opts) => {
+  const { payload } = opts;
   const filteredPayload = filterSeenNames(payload);
-  const iconStyle = customColor
-    ? quarterCircleStyle(customColor || cssVar('stateOkBackground'))
-    : undefined;
   return (
     <>
       {filteredPayload.map((entry, index) => {
@@ -87,7 +84,6 @@ const ScatterTooltip: FC<ScatterTooltipProps> = ({ customColor, payload }) => {
             key={`item-${entry.name}-tooltip-${index}`}
             name={entry.name}
             value={entry.value}
-            iconStyle={iconStyle}
           />
         );
       })}
@@ -197,7 +193,7 @@ export const CustomTooltip = (props: CustomTooltipWithGrowthProps) => {
     <div css={chartToolTipStyle}>
       {type === 'Scatter' ? (
         <>
-          <ScatterTooltip payload={payload} customColor={props.customColor} />
+          <ScatterTooltip payload={payload} />
           <ScatterLabel
             payload={payload}
             labelColumnName={props.labelColumnName}

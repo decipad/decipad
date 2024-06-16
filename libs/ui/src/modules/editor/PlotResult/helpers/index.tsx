@@ -172,20 +172,13 @@ export const renderLineTooltipWithData =
   };
 
 export const renderScatterTooltip =
-  ({
-    labelColumnName,
-    dotColor,
-  }: {
-    labelColumnName?: string;
-    dotColor: string;
-  }) =>
+  ({ labelColumnName }: { labelColumnName?: string }) =>
   (opts: Partial<CustomToolTripProps>) => {
     return (
       <CustomTooltip
         {...opts}
         type="Scatter"
         labelColumnName={labelColumnName}
-        customColor={dotColor}
       />
     );
   };
@@ -196,14 +189,18 @@ export const renderScatterLabel = ({
   top = true,
 }: LabelProps & { top?: boolean }) => {
   return (props: LabelProps): ReactElement<SVGElement> => {
-    const { x, y, value, index } = props;
+    const { cx: x, cy: y, value, index } = props;
     if (
       !value ||
       x === undefined ||
       y === undefined ||
       index === undefined ||
       typeof x !== 'number' ||
-      typeof y !== 'number'
+      typeof y !== 'number' ||
+      typeof index !== 'number' ||
+      isNaN(x) ||
+      isNaN(y) ||
+      isNaN(index)
     ) {
       return <></>;
     }
@@ -212,9 +209,8 @@ export const renderScatterLabel = ({
     const fontSize = 12;
     const padding = 5;
     const borderRadius = 6;
-    const prettyWithAxis = `${top ? '𝑥' : '𝑦'} ${prettyValue}`;
 
-    const textWidth = calculateTextWidth({ text: prettyWithAxis, fontSize });
+    const textWidth = calculateTextWidth({ text: prettyValue, fontSize });
 
     const rectWidth = textWidth + padding * 2;
     const rectHeight = fontSize + padding;
@@ -227,7 +223,7 @@ export const renderScatterLabel = ({
       (sign > 0 ? rectHeight - padding : 0);
 
     if (x - rectWidth < 0 || y - rectHeight < 0) {
-      return <></>; // dont render close to axis
+      return <></>;
     }
 
     if (
@@ -267,7 +263,7 @@ export const renderScatterLabel = ({
           fontSize={fontSize}
           textAnchor="middle"
         >
-          {prettyWithAxis}
+          {prettyValue}
         </text>
       </g>
     );
