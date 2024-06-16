@@ -40,30 +40,48 @@ export const getColorSchemePrettyName = (uniqueName: ColorSchemeUniqueName) => {
 
 export function getInitialAxes(
   columns: readonly string[],
-  types: readonly SerializedType[]
+  types: readonly SerializedType[],
+  isScatter: boolean
 ): { initialX: string; initialY: string } {
   let initialX = '';
   let initialY = '';
 
-  for (let i = 0; i < columns.length; i++) {
-    const column = columns[i];
-    const type = types[i];
+  if (isScatter) {
+    for (let i = 0; i < columns.length; i++) {
+      const column = columns[i];
+      const type = types[i];
 
-    if (!initialX && (type.kind === 'string' || type.kind === 'date')) {
-      initialX = column;
+      if (!initialX && type.kind === 'number') {
+        initialX = column;
+      } else if (!initialY && type.kind === 'number') {
+        initialY = column;
+      }
+
+      if (initialX && initialY) {
+        break;
+      }
     }
+  } else {
+    for (let i = 0; i < columns.length; i++) {
+      const column = columns[i];
+      const type = types[i];
 
-    if (!initialY && type.kind === 'number') {
-      initialY = column;
-    }
+      if (!initialX && (type.kind === 'string' || type.kind === 'date')) {
+        initialX = column;
+      }
 
-    if (initialX && initialY) {
-      break;
+      if (!initialY && type.kind === 'number') {
+        initialY = column;
+      }
+
+      if (initialX && initialY) {
+        break;
+      }
     }
   }
 
   return {
     initialX: initialX || columns[0],
-    initialY: initialY || columns[1],
+    initialY: initialY || (columns.length > 1 ? columns[1] : columns[0]),
   };
 }

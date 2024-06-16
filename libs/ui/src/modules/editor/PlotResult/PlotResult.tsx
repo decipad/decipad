@@ -205,7 +205,7 @@ export const PlotResult = ({
     case 'point':
       chart = (
         <ScatterChart
-          table={processedData}
+          table={data.table}
           xColumnName={xColumnName}
           yColumnNames={yColumnNames}
           orientation={orientation}

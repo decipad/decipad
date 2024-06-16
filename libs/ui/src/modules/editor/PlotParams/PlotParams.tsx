@@ -151,7 +151,8 @@ export const PlotParams = ({
       case 'combo':
         const { initialX, initialY } = getInitialAxes(
           columnNameOptions,
-          columnTypeOptions
+          columnTypeOptions,
+          markType === 'point'
         );
         if (!xColumnName) {
           setXColumnName(initialX);
@@ -222,7 +223,8 @@ export const PlotParams = ({
   const resetChart = useCallback(() => {
     const { initialX, initialY } = getInitialAxes(
       columnNameOptions,
-      columnTypeOptions
+      columnTypeOptions,
+      markType === 'point'
     );
     setXColumnName(initialX);
     setLabelColumnName('');
@@ -241,6 +243,7 @@ export const PlotParams = ({
   }, [
     columnNameOptions,
     columnTypeOptions,
+    markType,
     setXColumnName,
     setLabelColumnName,
     setYColumnNames,

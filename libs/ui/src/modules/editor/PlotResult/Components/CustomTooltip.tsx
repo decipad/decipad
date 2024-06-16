@@ -192,6 +192,7 @@ export const CustomTooltip = (props: CustomTooltipWithGrowthProps) => {
   if (!active || !payload || !payload.length) {
     return null;
   }
+
   return (
     <div css={chartToolTipStyle}>
       {type === 'Scatter' ? (
