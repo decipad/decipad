@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-floating-promises */
+/* eslint-disable @typescript-eslint/no-misused-promises */
 import { describe, it, beforeEach, afterEach, expect } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { c, r } from '@decipad/language-utils';

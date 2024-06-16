@@ -68,6 +68,7 @@ export async function createSandboxEnv(
     NODE_ENV: 'testing' as 'test',
     DEBUG: process.env.DEBUG,
     CI: process.env.CI,
+    DECI_E2E: process.env.DECI_E2E,
   };
 
   // configure Architect's ports

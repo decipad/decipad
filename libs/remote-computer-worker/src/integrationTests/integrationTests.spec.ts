@@ -54,7 +54,7 @@ describe('remote computer worker integration tests', () => {
     'can send and receive simple objects',
     () => {
       // eslint-disable-next-line no-async-promise-executor
-      return new Promise<void>(async (resolve) => {
+      return new Promise<void>((resolve) => {
         runTest({
           subscribe: (options, notify) => {
             expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
@@ -81,7 +81,7 @@ describe('remote computer worker integration tests', () => {
     'can send and receive numeric results',
     () => {
       // eslint-disable-next-line no-async-promise-executor
-      return new Promise<void>(async (resolve) => {
+      return new Promise<void>((resolve) => {
         runTest({
           subscribe: (options, notify) => {
             expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
@@ -110,7 +110,7 @@ describe('remote computer worker integration tests', () => {
     'can send and receive materialized columnar results',
     () => {
       // eslint-disable-next-line no-async-promise-executor
-      return new Promise<void>(async (resolve, reject) => {
+      return new Promise<void>((resolve, reject) => {
         runTest({
           subscribe: (options, notify) => {
             expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
@@ -160,7 +160,7 @@ describe('remote computer worker integration tests', () => {
     'can send and receive partial materialized columnar results',
     () => {
       // eslint-disable-next-line no-async-promise-executor
-      return new Promise<void>(async (resolve, reject) => {
+      return new Promise<void>((resolve, reject) => {
         runTest({
           subscribe: (options, notify) => {
             expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
@@ -210,7 +210,7 @@ describe('remote computer worker integration tests', () => {
     'can send and receive streaming columnar results',
     () => {
       // eslint-disable-next-line no-async-promise-executor
-      return new Promise<void>(async (resolve, reject) => {
+      return new Promise<void>((resolve, reject) => {
         runTest({
           subscribe: (options, notify) => {
             expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
@@ -261,7 +261,7 @@ describe('remote computer worker integration tests', () => {
     'can send and receive partial streaming columnar results',
     () => {
       // eslint-disable-next-line no-async-promise-executor
-      return new Promise<void>(async (resolve, reject) => {
+      return new Promise<void>((resolve, reject) => {
         runTest({
           subscribe: (options, notify) => {
             expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
@@ -312,7 +312,7 @@ describe('remote computer worker integration tests', () => {
     'can send and receive tabular results',
     () => {
       // eslint-disable-next-line no-async-promise-executor
-      return new Promise<void>(async (resolve, reject) => {
+      return new Promise<void>((resolve, reject) => {
         runTest({
           subscribe: (options, notify) => {
             expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
@@ -370,7 +370,7 @@ describe('remote computer worker integration tests', () => {
     'can send and receive partial tabular results',
     () => {
       // eslint-disable-next-line no-async-promise-executor
-      return new Promise<void>(async (resolve, reject) => {
+      return new Promise<void>((resolve, reject) => {
         runTest({
           subscribe: (options, notify) => {
             expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });

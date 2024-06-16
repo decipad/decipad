@@ -46,6 +46,7 @@ if (typeof importScripts === 'function') {
           methodName,
           deserializedParams
         );
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         subscription = observable.subscribe(async (value) => {
           if (!unsubscribed) {
             notify([methodName, await value]);
