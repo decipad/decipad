@@ -7,29 +7,21 @@ import { useWindowListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { motion } from 'framer-motion';
-import { Button } from 'libs/ui/src/shared';
 import { FC, ReactNode, useCallback, useRef } from 'react';
-import { cssVar, p12Regular, p14Medium } from '../../../primitives';
+import {
+  componentCssVars,
+  cssVar,
+  p10Bold,
+  p12Regular,
+  p14Medium,
+} from '../../../primitives';
 import { soonStyles } from '../../../styles/menu';
 import { useCancelingEvent } from '../../../utils';
 
-type TextStylesProps = {
-  isFeatureAvailableForCurrentPlan?: boolean | '';
-};
-
-const TextStyles = styled(motion.div)<TextStylesProps>((props) => [
-  {
-    display: 'grid',
-    textAlign: 'start',
-    rowGap: '2px',
-    maxWidth: !props.isFeatureAvailableForCurrentPlan ? '120px' : 'inherit',
-  },
-]);
-
-const TextWrapperStyles = styled.div({
-  display: 'flex',
-  gap: '10px',
+const TextStyles = styled.div({
+  display: 'grid',
+  textAlign: 'start',
+  rowGap: '2px',
 });
 
 const inlineMenuStyles = css({
@@ -43,6 +35,18 @@ const inlineMenuStyles = css({
     backgroundColor: cssVar('backgroundAccent'),
     boxShadow: `0px 0px 0px 8px ${cssVar('backgroundAccent')}`,
   },
+});
+
+const Badge = styled.span(p10Bold, {
+  display: 'inline-flex',
+  alignItems: 'center',
+  padding: '2px 4px',
+  borderRadius: 4,
+  marginLeft: 4,
+  lineHeight: 1,
+  textTransform: 'uppercase',
+  color: componentCssVars('ButtonPrimaryDefaultText'),
+  backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
 });
 
 const iconStyles = css({
@@ -88,16 +92,32 @@ export const InlineMenuItem = ({
   const itemRef = useRef<HTMLButtonElement>(null);
 
   const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
+  const { workspacePlan } = useNotebookMetaData();
+  const isFeatureAvailableForCurrentPlan =
+    !restrictToPlans ||
+    (workspacePlan &&
+      restrictToPlans &&
+      restrictToPlans.includes(workspacePlan));
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (focused && event.key === 'Enter' && !event.shiftKey) {
-        enabled && onExecute();
+        if (isFeatureAvailableForCurrentPlan) {
+          enabled && onExecute();
+        } else {
+          setIsUpgradeWorkspaceModalOpen(true);
+        }
         event.stopPropagation();
         event.preventDefault();
       }
     },
-    [onExecute, focused, enabled]
+    [
+      onExecute,
+      focused,
+      enabled,
+      isFeatureAvailableForCurrentPlan,
+      setIsUpgradeWorkspaceModalOpen,
+    ]
   );
   useWindowListener('keydown', onKeyDown, true);
 
@@ -109,21 +129,20 @@ export const InlineMenuItem = ({
     });
   }
 
-  const { workspacePlan } = useNotebookMetaData();
-
-  const isFeatureAvailableForCurrentPlan =
-    !restrictToPlans ||
-    (workspacePlan &&
-      restrictToPlans &&
-      restrictToPlans.includes(workspacePlan));
-
   const menuItem = (
     <button
       role="menuitem"
       data-testid={testId}
       css={inlineMenuStyles}
-      onMouseDown={useCancelingEvent(() => {
-        enabled && isFeatureAvailableForCurrentPlan && onExecute();
+      onMouseDown={useCancelingEvent((event) => {
+        // we don't want to trigger any of this if the user/devs use the right button
+        if (event.button === 0) {
+          if (isFeatureAvailableForCurrentPlan) {
+            enabled && onExecute();
+          } else {
+            setIsUpgradeWorkspaceModalOpen(true);
+          }
+        }
       })}
       data-focused={focused}
       ref={itemRef}
@@ -137,27 +156,14 @@ export const InlineMenuItem = ({
       >
         {icon}
       </span>
-      <TextWrapperStyles>
-        <TextStyles
-          isFeatureAvailableForCurrentPlan={isFeatureAvailableForCurrentPlan}
-        >
-          <div css={inlineStyles}>
-            <strong css={titleStyles}>{title}</strong>
-            {!enabled && <span css={soonStyles}>SOON</span>}
-          </div>
-          <span css={descriptionStyles}>{description}</span>
-        </TextStyles>
-        {!isFeatureAvailableForCurrentPlan && (
-          <Button
-            type="primaryBrand"
-            size="extraExtraSlim"
-            onClick={() => setIsUpgradeWorkspaceModalOpen(true)}
-            styles={css({ alignSelf: 'baseline' })}
-          >
-            Upgrade
-          </Button>
-        )}
-      </TextWrapperStyles>
+      <TextStyles>
+        <div css={inlineStyles}>
+          <strong css={titleStyles}>{title}</strong>
+          {!enabled && <span css={soonStyles}>SOON</span>}
+          {!isFeatureAvailableForCurrentPlan && <Badge>Upgrade</Badge>}
+        </div>
+        <span css={descriptionStyles}>{description}</span>
+      </TextStyles>
     </button>
   );
 
