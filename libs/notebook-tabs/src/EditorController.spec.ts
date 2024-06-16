@@ -1066,6 +1066,7 @@ describe.sequential('EditorController', () => {
         ]);
       });
 
+      // eslint-disable-next-line jest/no-disabled-tests
       it('Inserts a title if one if not present', () => {
         const controller = new EditorController('id', []);
 
@@ -1300,7 +1301,7 @@ describe.sequential('EditorController', () => {
   });
 
   describe.sequential('With sub-editor plugins', () => {
-    it.only('works with a plugin that ensures a paragraph on every sub-editor', () => {
+    it('works with a plugin that ensures a paragraph on every sub-editor', () => {
       const controller = new EditorController('id', [
         createTrailingParagraphPlugin(),
       ]);
