@@ -106,9 +106,7 @@ export const NotebookEmbedTab = ({
                 <Badge
                   styles={css({
                     marginLeft: 6,
-                    backgroundColor: componentCssVars(
-                      'ButtonPrimaryHoverBackground'
-                    ),
+                    backgroundColor: componentCssVars('backgroundHeavy'),
                   })}
                 >
                   beta
