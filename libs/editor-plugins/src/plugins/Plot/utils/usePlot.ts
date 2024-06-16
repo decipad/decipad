@@ -99,6 +99,18 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'sourceVarName',
     'usePlot'
   );
+  const setXAxisLabel = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'xAxisLabel',
+    'usePlot'
+  );
+  const setYAxisLabel = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'yAxisLabel',
+    'usePlot'
+  );
   const setXColumnName = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -226,6 +238,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setYColumnNames,
       setYColumnChartTypes,
       setOrientation,
+      setXAxisLabel,
+      setYAxisLabel,
       setStartFromZero,
       setGroupByX,
       setGrid,
@@ -251,6 +265,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setOrientation,
       setStartFromZero,
       setGroupByX,
+      setXAxisLabel,
+      setYAxisLabel,
       setGrid,
       setLineVariant,
       setShowDataLabel,

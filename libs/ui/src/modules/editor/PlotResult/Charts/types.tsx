@@ -13,6 +13,12 @@ export interface ChartProps extends BasePlotProps {
   readonly colorScheme: ChartColorSchemeKeys; // required
 }
 
+export interface WithAxisLabels {
+  readonly xAxisLabel?: string;
+  readonly yAxisLabel?: string;
+  readonly setXAxisLabel?: (label: string) => void;
+  readonly setYAxisLabel?: (label: string) => void;
+}
 export interface PieChartProps
   extends Pick<
     ChartProps,
@@ -31,15 +37,16 @@ export interface RadarChartProps
 }
 
 export interface AreaChartProps
-  extends Pick<
-    ChartProps,
-    | 'table'
-    | 'xColumnName'
-    | 'yColumnNames'
-    | 'colorScheme'
-    | 'stackOffset'
-    | 'lineVariant'
-  > {
+  extends WithAxisLabels,
+    Pick<
+      ChartProps,
+      | 'table'
+      | 'xColumnName'
+      | 'yColumnNames'
+      | 'colorScheme'
+      | 'stackOffset'
+      | 'lineVariant'
+    > {
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
   readonly startFromZero?: boolean;
@@ -47,21 +54,24 @@ export interface AreaChartProps
 }
 
 export interface ScatterChartProps
-  extends Pick<
-    ChartProps,
-    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme' | 'sizeColumnName'
-  > {
+  extends WithAxisLabels,
+    Pick<
+      ChartProps,
+      | 'table'
+      | 'xColumnName'
+      | 'yColumnNames'
+      | 'colorScheme'
+      | 'sizeColumnName'
+    > {
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
   readonly startFromZero?: boolean;
   readonly showDataLabel?: boolean;
-  readonly labelColumnName: string;
+  readonly labelColumnName?: string;
 }
 export interface LineChartProps
-  extends Pick<
-    ChartProps,
-    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
-  > {
+  extends WithAxisLabels,
+    Pick<ChartProps, 'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'> {
   readonly lineVariant?: PlotLineVariant;
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
@@ -70,10 +80,8 @@ export interface LineChartProps
 }
 
 export interface BarChartProps
-  extends Pick<
-    ChartProps,
-    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
-  > {
+  extends WithAxisLabels,
+    Pick<ChartProps, 'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'> {
   readonly barVariant?: PlotBarVariant;
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
@@ -82,10 +90,8 @@ export interface BarChartProps
 }
 
 export interface ComboChartProps
-  extends Pick<
-    ChartProps,
-    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
-  > {
+  extends WithAxisLabels,
+    Pick<ChartProps, 'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'> {
   readonly yColumnChartType?: string[];
   readonly orientation?: 'horizontal' | 'vertical';
   readonly grid?: boolean;

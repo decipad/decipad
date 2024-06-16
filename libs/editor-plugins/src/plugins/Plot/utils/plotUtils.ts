@@ -28,6 +28,8 @@ function relevantColumnNames(displayProps: BasePlotProps): string[] {
     displayProps.labelColumnName ?? '',
     displayProps.lineVariant ?? '',
     displayProps.arcVariant ?? '',
+    displayProps.xAxisLabel ?? '',
+    displayProps.yAxisLabel ?? '',
     ...(displayProps.yColumnNames ?? []),
     ...(displayProps.yColumnChartTypes ?? []),
   ].filter(Boolean);

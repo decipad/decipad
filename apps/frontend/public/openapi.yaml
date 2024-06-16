@@ -1027,6 +1027,10 @@ components:
                     type: string
                   arcVariant:
                     type: string
+                  xAxisLabel:
+                    type: string
+                  yAxisLabel:
+                    type: string
                   yColumnChartTypes:
                     type: array
                     items:

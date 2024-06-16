@@ -343,6 +343,8 @@ export interface OldPlotElement extends BaseElement {
     | 'point'
     | 'arc';
   xColumnName?: string;
+  xAxisLabel?: string;
+  yAxisLabel?: string;
   yColumnName?: string;
   sizeColumnName?: string;
   colorColumnName?: string;

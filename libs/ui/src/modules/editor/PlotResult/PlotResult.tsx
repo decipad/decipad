@@ -45,6 +45,10 @@ export const PlotResult = ({
   markType,
   sizeColumnName,
   xColumnName,
+  xAxisLabel,
+  yAxisLabel,
+  setXAxisLabel,
+  setYAxisLabel,
   labelColumnName,
   orientation,
   grid,
@@ -126,6 +130,10 @@ export const PlotResult = ({
             lineVariant={lineVariant}
             showDataLabel={showDataLabel}
             stackOffset="none"
+            xAxisLabel={xAxisLabel}
+            yAxisLabel={yAxisLabel}
+            setXAxisLabel={setXAxisLabel}
+            setYAxisLabel={setYAxisLabel}
           />
         );
       } else if (lineVariant === 'area100') {
@@ -141,6 +149,10 @@ export const PlotResult = ({
             lineVariant={lineVariant}
             showDataLabel={showDataLabel}
             stackOffset="expand"
+            xAxisLabel={xAxisLabel}
+            yAxisLabel={yAxisLabel}
+            setXAxisLabel={setXAxisLabel}
+            setYAxisLabel={setYAxisLabel}
           />
         );
       } else {
@@ -154,6 +166,10 @@ export const PlotResult = ({
             grid={grid}
             startFromZero={startFromZero}
             showDataLabel={showDataLabel || false}
+            xAxisLabel={xAxisLabel}
+            yAxisLabel={yAxisLabel}
+            setXAxisLabel={setXAxisLabel}
+            setYAxisLabel={setYAxisLabel}
           />
         );
       }
@@ -171,6 +187,10 @@ export const PlotResult = ({
           grid={grid}
           startFromZero={startFromZero}
           showDataLabel={showDataLabel || false}
+          xAxisLabel={xAxisLabel}
+          yAxisLabel={yAxisLabel}
+          setXAxisLabel={setXAxisLabel}
+          setYAxisLabel={setYAxisLabel}
         />
       );
       break;
@@ -187,6 +207,10 @@ export const PlotResult = ({
           labelColumnName={labelColumnName}
           sizeColumnName={sizeColumnName}
           showDataLabel={showDataLabel || false}
+          xAxisLabel={xAxisLabel}
+          yAxisLabel={yAxisLabel}
+          setXAxisLabel={setXAxisLabel}
+          setYAxisLabel={setYAxisLabel}
         />
       );
       break;
@@ -202,6 +226,10 @@ export const PlotResult = ({
           startFromZero={startFromZero}
           showDataLabel={showDataLabel}
           lineVariant={'area'}
+          xAxisLabel={xAxisLabel}
+          yAxisLabel={yAxisLabel}
+          setXAxisLabel={setXAxisLabel}
+          setYAxisLabel={setYAxisLabel}
         />
       );
       break;
@@ -217,6 +245,10 @@ export const PlotResult = ({
           startFromZero={startFromZero}
           showDataLabel={showDataLabel}
           barVariant={barVariant}
+          xAxisLabel={xAxisLabel}
+          yAxisLabel={yAxisLabel}
+          setXAxisLabel={setXAxisLabel}
+          setYAxisLabel={setYAxisLabel}
         />
       );
       break;

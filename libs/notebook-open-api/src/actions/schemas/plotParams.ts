@@ -13,6 +13,8 @@ export const plotParams = () =>
       'arc',
     ]),
     xColumnName: z.string().optional(),
+    yAxisLabel: z.string().optional(),
+    xAxisLabel: z.string().optional(),
     labelColumnName: z.string().optional(),
     sizeColumnName: z.string().optional(),
     orientation: z.string().optional(),

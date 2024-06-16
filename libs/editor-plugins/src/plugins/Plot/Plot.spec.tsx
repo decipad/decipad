@@ -64,6 +64,8 @@ const PlotWithProviders = ({
     sourceVarName: '',
     markType: 'bar',
     xColumnName: '',
+    xAxisLabel: '',
+    yAxisLabel: '',
     sizeColumnName: '',
     orientation: 'horizontal',
     barVariant: 'grouped',

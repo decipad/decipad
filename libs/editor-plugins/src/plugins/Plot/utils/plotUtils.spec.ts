@@ -1,6 +1,6 @@
 import type { SerializedType } from '@decipad/language-interfaces';
-import { getRemoteComputer } from '@decipad/remote-computer';
 import { N } from '@decipad/number';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import { getDefined } from '@decipad/utils';
 import type { DisplayProps } from './plotUtils';
 import {
@@ -12,6 +12,8 @@ import {
 const defaultDisplayProps: DisplayProps = {
   sourceVarName: '',
   xColumnName: '',
+  xAxisLabel: '',
+  yAxisLabel: '',
   yColumnName: '',
   y2ColumnName: '',
   sizeColumnName: '',

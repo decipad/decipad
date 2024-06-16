@@ -14,6 +14,8 @@ const getPlotElement = (
   title: '',
   sourceVarName,
   xColumnName: '',
+  xAxisLabel: '',
+  yAxisLabel: '',
   labelColumnName: '',
   markType,
   sizeColumnName: '',

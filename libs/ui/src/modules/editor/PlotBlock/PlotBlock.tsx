@@ -59,7 +59,11 @@ export const PlotBlock = ({
         )}
 
         <output css={plotStyles} id={chartUuid}>
-          <PlotResult {...result} typeForColumnName={typeForColumnName} />
+          <PlotResult
+            {...plotParams}
+            {...result}
+            typeForColumnName={typeForColumnName}
+          />
         </output>
       </div>
 

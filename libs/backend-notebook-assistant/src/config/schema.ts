@@ -257,6 +257,8 @@ type VariableSliderElement = VariableBaseElement<
       | 'point'
       | 'arc';
     xColumnName: string;
+    xAxisLabel: string;
+    yAxisLabel: string;
     labelColumnName: string;
     sizeColumnName: string;
     children: [EmptyText];

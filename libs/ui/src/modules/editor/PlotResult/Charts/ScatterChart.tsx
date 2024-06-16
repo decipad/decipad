@@ -15,6 +15,7 @@ import {
   propsForAllAxis,
   propsForMirroredAxis,
   propsForNumberAxis,
+  renderAxisLabel,
 } from '../Components/axis';
 import { renderGrid } from '../Components/grid';
 import {
@@ -37,6 +38,10 @@ export const ScatterChart = ({
   startFromZero = true,
   orientation = 'horizontal',
   showDataLabel = false,
+  xAxisLabel,
+  yAxisLabel,
+  setXAxisLabel,
+  setYAxisLabel,
 }: ScatterChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const [chartDimensions, setChartDimensions] = useState({
@@ -90,6 +95,10 @@ export const ScatterChart = ({
               type="number"
               dataKey={xColumnName}
               name={xColumnName}
+              label={renderAxisLabel({
+                axisLabel: xAxisLabel,
+                setAxisLabel: setXAxisLabel,
+              })}
               {...propsForNumberAxis({ startFromZero })}
               {...propsForAllAxis}
             />
@@ -97,6 +106,11 @@ export const ScatterChart = ({
               type="number"
               dataKey={yColumnName}
               name={yColumnName}
+              label={renderAxisLabel({
+                axisLabel: yAxisLabel,
+                setAxisLabel: setYAxisLabel,
+                yAxis: true,
+              })}
               {...propsForNumberAxis({ startFromZero })}
               {...propsForMirroredAxis}
               {...propsForAllAxis}
@@ -108,6 +122,10 @@ export const ScatterChart = ({
               type="number"
               dataKey={yColumnName}
               name={yColumnName}
+              label={renderAxisLabel({
+                axisLabel: xAxisLabel,
+                setAxisLabel: setXAxisLabel,
+              })}
               {...propsForNumberAxis({ startFromZero })}
               {...propsForAllAxis}
             />
@@ -115,6 +133,11 @@ export const ScatterChart = ({
               dataKey={xColumnName}
               name={xColumnName}
               type="number"
+              label={renderAxisLabel({
+                axisLabel: yAxisLabel,
+                setAxisLabel: setYAxisLabel,
+                yAxis: true,
+              })}
               {...propsForNumberAxis({ startFromZero })}
               {...propsForMirroredAxis}
               {...propsForAllAxis}

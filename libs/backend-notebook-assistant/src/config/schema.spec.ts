@@ -450,6 +450,8 @@ describe('schema generator', () => {
             | 'point'
             | 'arc';
           xColumnName: string;
+          xAxisLabel: string;
+          yAxisLabel: string;
           sizeColumnName: string;
           children: [EmptyText];
         }

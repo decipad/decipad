@@ -47,6 +47,10 @@ export const BarChart = ({
   startFromZero = true,
   showDataLabel = false,
   barVariant = 'grouped',
+  xAxisLabel,
+  yAxisLabel,
+  setXAxisLabel,
+  setYAxisLabel,
 }: BarChartProps) => {
   const stackId = barVariant && barVariant !== 'grouped' ? '1' : undefined;
   const [isDarkTheme] = useThemeFromStore();
@@ -65,13 +69,47 @@ export const BarChart = ({
   );
 
   const xyAxis = useMemo(
-    () => horizontalAxis({ startFromZero, xColumnName, tickFormatter }),
-    [startFromZero, xColumnName, tickFormatter]
+    () =>
+      horizontalAxis({
+        startFromZero,
+        xColumnName,
+        xAxisLabel,
+        setXAxisLabel,
+        yAxisLabel,
+        setYAxisLabel,
+        tickFormatter,
+      }),
+    [
+      setXAxisLabel,
+      setYAxisLabel,
+      startFromZero,
+      xAxisLabel,
+      xColumnName,
+      yAxisLabel,
+      tickFormatter,
+    ]
   );
 
   const yxAxis = useMemo(
-    () => verticalAxis({ startFromZero, xColumnName, tickFormatter }),
-    [startFromZero, xColumnName, tickFormatter]
+    () =>
+      verticalAxis({
+        startFromZero,
+        xColumnName,
+        xAxisLabel,
+        setXAxisLabel,
+        yAxisLabel,
+        setYAxisLabel,
+        tickFormatter,
+      }),
+    [
+      setXAxisLabel,
+      setYAxisLabel,
+      startFromZero,
+      xAxisLabel,
+      xColumnName,
+      yAxisLabel,
+      tickFormatter,
+    ]
   );
 
   const maxAbsoluteValue = useMemo(() => {

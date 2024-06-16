@@ -34,6 +34,10 @@ export const ComboChart = ({
   grid = true,
   startFromZero = true,
   showDataLabel = false,
+  xAxisLabel,
+  yAxisLabel,
+  setXAxisLabel,
+  setYAxisLabel,
 }: ComboChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const [chartDimensions, setChartDimensions] = useState({
@@ -52,13 +56,43 @@ export const ComboChart = ({
   );
 
   const xyAxis = useMemo(
-    () => horizontalAxis({ startFromZero, xColumnName }),
-    [startFromZero, xColumnName]
+    () =>
+      horizontalAxis({
+        startFromZero,
+        xColumnName,
+        xAxisLabel,
+        setXAxisLabel,
+        yAxisLabel,
+        setYAxisLabel,
+      }),
+    [
+      setXAxisLabel,
+      setYAxisLabel,
+      startFromZero,
+      xAxisLabel,
+      xColumnName,
+      yAxisLabel,
+    ]
   );
 
   const yxAxis = useMemo(
-    () => verticalAxis({ startFromZero, xColumnName }),
-    [startFromZero, xColumnName]
+    () =>
+      verticalAxis({
+        startFromZero,
+        xColumnName,
+        xAxisLabel,
+        setXAxisLabel,
+        yAxisLabel,
+        setYAxisLabel,
+      }),
+    [
+      setXAxisLabel,
+      setYAxisLabel,
+      startFromZero,
+      xAxisLabel,
+      xColumnName,
+      yAxisLabel,
+    ]
   );
 
   const renderLabelForLine = useMemo(

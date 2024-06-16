@@ -80,6 +80,8 @@ export const PlotParams = ({
   setYColumnNames,
   yColumnNames,
   setYColumnChartTypes,
+  setXAxisLabel,
+  setYAxisLabel,
   yColumnChartTypes,
 }: PlotParamsProps): ReturnType<FC> => {
   const [open, setOpen] = useState<SubMenuKey | null>(null);
@@ -234,21 +236,25 @@ export const PlotParams = ({
     setStartFromZero(true);
     setGroupByX(false);
     setShowDataLabel(false);
+    setYAxisLabel('');
+    setXAxisLabel('');
   }, [
     columnNameOptions,
     columnTypeOptions,
-    setArcVariant,
-    setBarVariant,
-    setGrid,
-    setLabelColumnName,
-    setLineVariant,
-    setOrientation,
-    setShowDataLabel,
-    setStartFromZero,
-    setGroupByX,
     setXColumnName,
+    setLabelColumnName,
     setYColumnNames,
     setYColumnChartTypes,
+    setBarVariant,
+    setLineVariant,
+    setArcVariant,
+    setOrientation,
+    setGrid,
+    setStartFromZero,
+    setGroupByX,
+    setShowDataLabel,
+    setYAxisLabel,
+    setXAxisLabel,
   ]);
 
   const availableColumns = useMemo(

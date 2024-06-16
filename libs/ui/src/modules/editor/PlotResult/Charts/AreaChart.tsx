@@ -32,6 +32,10 @@ export const AreaChart = ({
   startFromZero = true,
   showDataLabel = false,
   stackOffset = 'none',
+  xAxisLabel,
+  yAxisLabel,
+  setXAxisLabel,
+  setYAxisLabel,
 }: AreaChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const [chartDimensions, setChartDimensions] = useState({
@@ -52,13 +56,47 @@ export const AreaChart = ({
   );
 
   const xyAxis = useMemo(
-    () => horizontalAxis({ startFromZero, xColumnName, tickFormatter }),
-    [startFromZero, xColumnName, tickFormatter]
+    () =>
+      horizontalAxis({
+        startFromZero,
+        xColumnName,
+        xAxisLabel,
+        setXAxisLabel,
+        yAxisLabel,
+        setYAxisLabel,
+        tickFormatter,
+      }),
+    [
+      setXAxisLabel,
+      setYAxisLabel,
+      startFromZero,
+      xAxisLabel,
+      xColumnName,
+      yAxisLabel,
+      tickFormatter,
+    ]
   );
 
   const yxAxis = useMemo(
-    () => verticalAxis({ startFromZero, xColumnName, tickFormatter }),
-    [startFromZero, xColumnName, tickFormatter]
+    () =>
+      verticalAxis({
+        startFromZero,
+        xColumnName,
+        xAxisLabel,
+        setXAxisLabel,
+        yAxisLabel,
+        setYAxisLabel,
+        tickFormatter,
+      }),
+    [
+      setXAxisLabel,
+      setYAxisLabel,
+      startFromZero,
+      xAxisLabel,
+      xColumnName,
+      yAxisLabel,
+      tickFormatter,
+    ]
   );
 
   const renderLabelForLine = useMemo(
