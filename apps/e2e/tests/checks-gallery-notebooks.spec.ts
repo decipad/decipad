@@ -12,7 +12,6 @@ const jsonFiles = files
 
 for (const file of jsonFiles) {
   test(`Check gallery template: ${file}`, async ({ randomFreeUser }) => {
-    test.slow();
     await randomFreeUser.goToWorkspace();
 
     await test.step(`Load Notebook "${file}"`, async () => {
@@ -24,15 +23,16 @@ for (const file of jsonFiles) {
       await randomFreeUser.notebook.waitForEditorToLoad();
     });
 
-    const authorNotebookTabs = await randomFreeUser.notebook.getTabNames();
+    await test.step('Check notebook tabs', async () => {
+      // await timeout(Timeouts.)
+      const authorNotebookTabs = await randomFreeUser.notebook.getTabNames();
 
-    for (const tab of authorNotebookTabs) {
-      await test.step(`Author checks notebook tab "${tab}" for errors`, async () => {
+      for (const tab of authorNotebookTabs) {
         await randomFreeUser.notebook.selectTab(tab);
         await randomFreeUser.notebook.waitForEditorToLoad();
         await randomFreeUser.notebook.focusOnBody();
         await randomFreeUser.notebook.checkCalculationErrors();
-      });
-    }
-  });
+      }
+    });
+  }, 30000);
 }

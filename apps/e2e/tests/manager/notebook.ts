@@ -1784,8 +1784,8 @@ export class Notebook {
           `loading blocks visible`
         ).toBeHidden();
       }).toPass({
-        intervals: [4_000],
-        timeout: 30_000,
+        intervals: [2_000],
+        timeout: 20_000,
       });
     });
   }
