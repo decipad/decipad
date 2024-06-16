@@ -36,6 +36,7 @@ export const AreaChart = ({
   yAxisLabel,
   setXAxisLabel,
   setYAxisLabel,
+  isExporting,
 }: AreaChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const [chartDimensions, setChartDimensions] = useState({
@@ -65,6 +66,7 @@ export const AreaChart = ({
         yAxisLabel,
         setYAxisLabel,
         tickFormatter,
+        isExporting,
       }),
     [
       setXAxisLabel,
@@ -74,6 +76,7 @@ export const AreaChart = ({
       xColumnName,
       yAxisLabel,
       tickFormatter,
+      isExporting,
     ]
   );
 
@@ -87,6 +90,7 @@ export const AreaChart = ({
         yAxisLabel,
         setYAxisLabel,
         tickFormatter,
+        isExporting,
       }),
     [
       setXAxisLabel,
@@ -96,6 +100,7 @@ export const AreaChart = ({
       xColumnName,
       yAxisLabel,
       tickFormatter,
+      isExporting,
     ]
   );
 

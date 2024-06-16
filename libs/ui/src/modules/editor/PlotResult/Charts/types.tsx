@@ -10,6 +10,7 @@ import type {
 export interface ChartProps extends BasePlotProps {
   readonly table: any[];
   readonly stackOffset?: 'expand' | 'none' | 'wiggle' | 'silhouette';
+  readonly isExporting?: boolean;
   readonly colorScheme: ChartColorSchemeKeys; // required
 }
 
@@ -22,7 +23,7 @@ export interface WithAxisLabels {
 export interface PieChartProps
   extends Pick<
     ChartProps,
-    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
+    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme' | 'isExporting'
   > {
   readonly arcVariant?: PlotArcVariant;
   readonly showDataLabel?: boolean;
@@ -31,7 +32,7 @@ export interface PieChartProps
 export interface RadarChartProps
   extends Pick<
     ChartProps,
-    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
+    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme' | 'isExporting'
   > {
   readonly grid?: boolean;
 }
@@ -46,6 +47,7 @@ export interface AreaChartProps
       | 'colorScheme'
       | 'stackOffset'
       | 'lineVariant'
+      | 'isExporting'
     > {
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
@@ -62,16 +64,21 @@ export interface ScatterChartProps
       | 'yColumnNames'
       | 'colorScheme'
       | 'sizeColumnName'
+      | 'isExporting'
     > {
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
+  readonly isExporting?: boolean;
   readonly startFromZero?: boolean;
   readonly showDataLabel?: boolean;
   readonly labelColumnName?: string;
 }
 export interface LineChartProps
   extends WithAxisLabels,
-    Pick<ChartProps, 'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'> {
+    Pick<
+      ChartProps,
+      'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme' | 'isExporting'
+    > {
   readonly lineVariant?: PlotLineVariant;
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
@@ -81,7 +88,10 @@ export interface LineChartProps
 
 export interface BarChartProps
   extends WithAxisLabels,
-    Pick<ChartProps, 'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'> {
+    Pick<
+      ChartProps,
+      'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme' | 'isExporting'
+    > {
   readonly barVariant?: PlotBarVariant;
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;
@@ -91,7 +101,10 @@ export interface BarChartProps
 
 export interface ComboChartProps
   extends WithAxisLabels,
-    Pick<ChartProps, 'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'> {
+    Pick<
+      ChartProps,
+      'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme' | 'isExporting'
+    > {
   readonly yColumnChartType?: string[];
   readonly orientation?: 'horizontal' | 'vertical';
   readonly grid?: boolean;
@@ -108,7 +121,7 @@ export interface BarLabelProps {
 export interface FunnelChartProps
   extends Pick<
     ChartProps,
-    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme'
+    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme' | 'isExporting'
   > {
   readonly orientation?: PlotOrientation;
   readonly grid?: boolean;

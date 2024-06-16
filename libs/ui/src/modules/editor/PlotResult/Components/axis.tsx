@@ -39,9 +39,11 @@ export const renderAxisLabel =
     axisLabel,
     setAxisLabel,
     yAxis = false,
+    isExporting,
   }: {
     axisLabel?: string;
     yAxis?: boolean;
+    isExporting?: boolean;
     setAxisLabel?: (label: string) => void;
   }) =>
   ({ x, y, viewBox }: LabelProps) =>
@@ -54,6 +56,7 @@ export const renderAxisLabel =
         onTextChange={setAxisLabel}
         foreignObjectWidth={300}
         foreignObjectHeight={50}
+        isExporting={isExporting}
       />
     );
 
@@ -67,6 +70,7 @@ export const horizontalAxis = ({
   setXAxisLabel,
   yAxisLabel,
   setYAxisLabel,
+  isExporting,
 }: AxisProps) => [
   <XAxis
     key="x-axis"
@@ -74,6 +78,7 @@ export const horizontalAxis = ({
     label={renderAxisLabel({
       axisLabel: xAxisLabel,
       setAxisLabel: setXAxisLabel,
+      isExporting,
     })}
     dataKey={xColumnName}
     {...propsForAllAxis}
@@ -84,6 +89,7 @@ export const horizontalAxis = ({
     label={renderAxisLabel({
       axisLabel: yAxisLabel,
       setAxisLabel: setYAxisLabel,
+      isExporting,
       yAxis: true,
     })}
     {...propsForMirroredAxis({ xAxisOffset, yAxisOffset })}
@@ -102,6 +108,7 @@ export const verticalAxis = ({
   setXAxisLabel,
   yAxisLabel,
   setYAxisLabel,
+  isExporting,
 }: AxisProps) => [
   <XAxis
     key="x-axis"
@@ -111,6 +118,7 @@ export const verticalAxis = ({
     label={renderAxisLabel({
       axisLabel: xAxisLabel,
       setAxisLabel: setXAxisLabel,
+      isExporting,
     })}
     {...propsForNumberAxis({ tickFormatter, startFromZero })}
     {...propsForAllAxis}
@@ -122,6 +130,7 @@ export const verticalAxis = ({
     label={renderAxisLabel({
       axisLabel: yAxisLabel,
       setAxisLabel: setYAxisLabel,
+      isExporting,
       yAxis: true,
     })}
     {...propsForMirroredAxis({})}

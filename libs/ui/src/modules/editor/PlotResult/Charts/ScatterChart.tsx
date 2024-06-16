@@ -42,6 +42,7 @@ export const ScatterChart = ({
   yAxisLabel,
   setXAxisLabel,
   setYAxisLabel,
+  isExporting,
 }: ScatterChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const [chartDimensions, setChartDimensions] = useState({
@@ -98,6 +99,7 @@ export const ScatterChart = ({
               label={renderAxisLabel({
                 axisLabel: xAxisLabel,
                 setAxisLabel: setXAxisLabel,
+                isExporting,
               })}
               {...propsForNumberAxis({ startFromZero })}
               {...propsForAllAxis}
@@ -109,6 +111,7 @@ export const ScatterChart = ({
               label={renderAxisLabel({
                 axisLabel: yAxisLabel,
                 setAxisLabel: setYAxisLabel,
+                isExporting,
                 yAxis: true,
               })}
               {...propsForNumberAxis({ startFromZero })}
@@ -125,6 +128,7 @@ export const ScatterChart = ({
               label={renderAxisLabel({
                 axisLabel: xAxisLabel,
                 setAxisLabel: setXAxisLabel,
+                isExporting,
               })}
               {...propsForNumberAxis({ startFromZero })}
               {...propsForAllAxis}
@@ -136,6 +140,7 @@ export const ScatterChart = ({
               label={renderAxisLabel({
                 axisLabel: yAxisLabel,
                 setAxisLabel: setYAxisLabel,
+                isExporting,
                 yAxis: true,
               })}
               {...propsForNumberAxis({ startFromZero })}

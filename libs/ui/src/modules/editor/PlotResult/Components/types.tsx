@@ -62,6 +62,7 @@ export type AxisProps = {
   setXAxisLabel?: (label: string) => void;
   yAxisLabel?: string;
   setYAxisLabel?: (label: string) => void;
+  isExporting?: boolean;
 } & Pick<ChartProps, 'startFromZero' | 'xColumnName'>;
 
 export interface DataEntry {

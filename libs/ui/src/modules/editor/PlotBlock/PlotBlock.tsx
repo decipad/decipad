@@ -62,6 +62,7 @@ export const PlotBlock = ({
           <PlotResult
             {...plotParams}
             {...result}
+            isExporting={readOnly}
             typeForColumnName={typeForColumnName}
           />
         </output>

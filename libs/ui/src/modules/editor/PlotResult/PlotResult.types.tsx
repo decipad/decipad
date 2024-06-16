@@ -13,5 +13,6 @@ export type PlotResultProps = {
   typeForColumnName: (columnName: string) => SerializedType;
   setYAxisLabel: (label: string) => void;
   setXAxisLabel: (label: string) => void;
+  isExporting?: boolean;
 } & PlotResultNewProps &
   Partial<BasePlotProps>;

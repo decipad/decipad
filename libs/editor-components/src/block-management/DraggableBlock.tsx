@@ -398,6 +398,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           onCopyHref={onCopyHref}
           showLine={showLine}
           isCentered={isCentered}
+          handleDownloadChart={handleDownloadChart}
           hasPreviousSibling={hasPreviousSibling}
           path={path}
           disableDrag={disableDrag}

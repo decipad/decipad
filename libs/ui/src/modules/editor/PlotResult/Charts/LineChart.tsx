@@ -36,6 +36,7 @@ export const LineChart = ({
   yAxisLabel,
   setXAxisLabel,
   setYAxisLabel,
+  isExporting,
 }: LineChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const [chartDimensions, setChartDimensions] = useState({
@@ -63,6 +64,7 @@ export const LineChart = ({
         setXAxisLabel,
         yAxisLabel,
         setYAxisLabel,
+        isExporting,
       }),
     [
       setXAxisLabel,
@@ -71,6 +73,7 @@ export const LineChart = ({
       xAxisLabel,
       xColumnName,
       yAxisLabel,
+      isExporting,
     ]
   );
 
@@ -83,6 +86,7 @@ export const LineChart = ({
         setXAxisLabel,
         yAxisLabel,
         setYAxisLabel,
+        isExporting,
       }),
     [
       setXAxisLabel,
@@ -91,6 +95,7 @@ export const LineChart = ({
       xAxisLabel,
       xColumnName,
       yAxisLabel,
+      isExporting,
     ]
   );
 

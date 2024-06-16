@@ -12,6 +12,7 @@ interface EditableSvgLabelProps {
   foreignObjectHeight: number;
   transform?: string;
   placeholder?: string;
+  isExporting?: boolean;
 }
 
 export const EditableAxisLabel = ({
@@ -24,6 +25,7 @@ export const EditableAxisLabel = ({
   foreignObjectHeight = 30,
   transform,
   placeholder = 'Add label',
+  isExporting = false,
 }: EditableSvgLabelProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [inputValue, setInputValue] = useState(text);
@@ -42,7 +44,7 @@ export const EditableAxisLabel = ({
   const xOffset2 = yAxis ? 45 : 0;
   const inputOffset = -28;
 
-  const handleDoubleClick = () => {
+  const handleClick = () => {
     setIsEditing(true);
   };
 
@@ -67,45 +69,52 @@ export const EditableAxisLabel = ({
         fontStyle: 'italic',
       };
 
-  return dontRender ? (
-    <></>
-  ) : isEditing ? (
-    <foreignObject
-      x={x + xOffset + xOffset2}
-      y={y + inputOffset + yOffset}
-      style={{ ...chartAxisFontStyles, backgroundColor: 'transparent' }}
-      width={foreignObjectWidth}
-      height={foreignObjectHeight}
-    >
-      <input
-        type="text"
-        value={inputValue}
-        onChange={handleChange}
-        onBlur={handleBlur}
-        autoFocus
-        style={{
-          width: '100%',
-          height: '100%',
-          border: 'none',
-          background: 'transparent',
-          fontSize: 'inherit',
-          fontFamily: 'inherit',
-          textAlign: yAxis ? 'right' : 'left',
-          color: 'inherit',
-        }}
-        placeholder={placeholder}
-      />
-    </foreignObject>
-  ) : (
+  if (dontRender) {
+    return null;
+  }
+
+  if (isEditing) {
+    return (
+      <foreignObject
+        x={x + xOffset + xOffset2}
+        y={y + inputOffset + yOffset}
+        style={{ ...chartAxisFontStyles, backgroundColor: 'transparent' }}
+        width={foreignObjectWidth}
+        height={foreignObjectHeight}
+      >
+        <input
+          type="text"
+          value={inputValue}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          autoFocus
+          style={{
+            width: '100%',
+            height: '100%',
+            border: 'none',
+            background: 'transparent',
+            fontSize: 'inherit',
+            fontFamily: 'inherit',
+            textAlign: yAxis ? 'right' : 'left',
+            color: 'inherit',
+          }}
+          placeholder={placeholder}
+        />
+      </foreignObject>
+    );
+  }
+
+  return text || !isExporting ? (
     <text
       x={x + (yAxis ? -textWidth : 0) + xOffset2}
       y={y + yOffset}
       transform={transform}
-      onDoubleClick={handleDoubleClick}
+      onClick={handleClick}
       style={textStyle}
       ref={textRef}
+      data-remove-on-export={text ? 'false' : 'true'}
     >
       {text || placeholder}
     </text>
-  );
+  ) : null;
 };

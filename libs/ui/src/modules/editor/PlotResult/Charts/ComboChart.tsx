@@ -38,6 +38,7 @@ export const ComboChart = ({
   yAxisLabel,
   setXAxisLabel,
   setYAxisLabel,
+  isExporting,
 }: ComboChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const [chartDimensions, setChartDimensions] = useState({
@@ -64,6 +65,7 @@ export const ComboChart = ({
         setXAxisLabel,
         yAxisLabel,
         setYAxisLabel,
+        isExporting,
       }),
     [
       setXAxisLabel,
@@ -72,6 +74,7 @@ export const ComboChart = ({
       xAxisLabel,
       xColumnName,
       yAxisLabel,
+      isExporting,
     ]
   );
 
@@ -84,6 +87,7 @@ export const ComboChart = ({
         setXAxisLabel,
         yAxisLabel,
         setYAxisLabel,
+        isExporting,
       }),
     [
       setXAxisLabel,
@@ -92,6 +96,7 @@ export const ComboChart = ({
       xAxisLabel,
       xColumnName,
       yAxisLabel,
+      isExporting,
     ]
   );
 

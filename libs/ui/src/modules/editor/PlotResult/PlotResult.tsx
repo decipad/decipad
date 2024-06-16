@@ -60,6 +60,7 @@ export const PlotResult = ({
   lineVariant,
   arcVariant,
   showDataLabel,
+  isExporting,
   colorScheme = PlotDefaultColorScheme,
 }: PlotResultProps): ReturnType<FC> => {
   const processedData = useMemo(() => {
@@ -89,6 +90,7 @@ export const PlotResult = ({
           yColumnNames={yColumnNames}
           colorScheme={colorScheme}
           grid={grid}
+          isExporting={isExporting}
         />
       );
       break;
@@ -101,6 +103,7 @@ export const PlotResult = ({
           orientation={orientation}
           colorScheme={colorScheme}
           showDataLabel={showDataLabel}
+          isExporting={isExporting}
         />
       );
       break;
@@ -113,6 +116,7 @@ export const PlotResult = ({
           colorScheme={colorScheme}
           arcVariant={arcVariant || 'simple'}
           showDataLabel={showDataLabel || false}
+          isExporting={isExporting}
         />
       );
       break;
@@ -134,6 +138,7 @@ export const PlotResult = ({
             yAxisLabel={yAxisLabel}
             setXAxisLabel={setXAxisLabel}
             setYAxisLabel={setYAxisLabel}
+            isExporting={isExporting}
           />
         );
       } else if (lineVariant === 'area100') {
@@ -153,6 +158,7 @@ export const PlotResult = ({
             yAxisLabel={yAxisLabel}
             setXAxisLabel={setXAxisLabel}
             setYAxisLabel={setYAxisLabel}
+            isExporting={isExporting}
           />
         );
       } else {
@@ -170,6 +176,7 @@ export const PlotResult = ({
             yAxisLabel={yAxisLabel}
             setXAxisLabel={setXAxisLabel}
             setYAxisLabel={setYAxisLabel}
+            isExporting={isExporting}
           />
         );
       }
@@ -191,6 +198,7 @@ export const PlotResult = ({
           yAxisLabel={yAxisLabel}
           setXAxisLabel={setXAxisLabel}
           setYAxisLabel={setYAxisLabel}
+          isExporting={isExporting}
         />
       );
       break;
@@ -211,6 +219,7 @@ export const PlotResult = ({
           yAxisLabel={yAxisLabel}
           setXAxisLabel={setXAxisLabel}
           setYAxisLabel={setYAxisLabel}
+          isExporting={isExporting}
         />
       );
       break;
@@ -230,6 +239,7 @@ export const PlotResult = ({
           yAxisLabel={yAxisLabel}
           setXAxisLabel={setXAxisLabel}
           setYAxisLabel={setYAxisLabel}
+          isExporting={isExporting}
         />
       );
       break;
@@ -249,6 +259,7 @@ export const PlotResult = ({
           yAxisLabel={yAxisLabel}
           setXAxisLabel={setXAxisLabel}
           setYAxisLabel={setYAxisLabel}
+          isExporting={isExporting}
         />
       );
       break;

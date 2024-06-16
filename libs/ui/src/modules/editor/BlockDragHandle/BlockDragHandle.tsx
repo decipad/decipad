@@ -311,7 +311,7 @@ export const BlockDragHandle = ({
               })}
             </MenuList>
           )}
-          {!!handleDownloadChart && (
+          {handleDownloadChart && (
             <MenuItem
               icon={<Download />}
               onSelect={() => {

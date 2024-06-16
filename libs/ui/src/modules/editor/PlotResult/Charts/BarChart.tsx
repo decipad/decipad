@@ -51,6 +51,7 @@ export const BarChart = ({
   yAxisLabel,
   setXAxisLabel,
   setYAxisLabel,
+  isExporting,
 }: BarChartProps) => {
   const stackId = barVariant && barVariant !== 'grouped' ? '1' : undefined;
   const [isDarkTheme] = useThemeFromStore();
@@ -78,15 +79,17 @@ export const BarChart = ({
         yAxisLabel,
         setYAxisLabel,
         tickFormatter,
+        isExporting,
       }),
     [
-      setXAxisLabel,
-      setYAxisLabel,
       startFromZero,
-      xAxisLabel,
       xColumnName,
+      xAxisLabel,
+      setXAxisLabel,
       yAxisLabel,
+      setYAxisLabel,
       tickFormatter,
+      isExporting,
     ]
   );
 
@@ -100,6 +103,7 @@ export const BarChart = ({
         yAxisLabel,
         setYAxisLabel,
         tickFormatter,
+        isExporting,
       }),
     [
       setXAxisLabel,
@@ -109,6 +113,7 @@ export const BarChart = ({
       xColumnName,
       yAxisLabel,
       tickFormatter,
+      isExporting,
     ]
   );
 
