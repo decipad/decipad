@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { chartAxisFontStyles } from '../Charts/styles';
 
 interface EditableSvgLabelProps {
-  text: string;
-  onTextChange: (newText: string) => void;
+  text?: string;
+  onTextChange?: (newText: string) => void;
   x: number;
   y: number;
   yAxis?: boolean;
@@ -29,6 +29,7 @@ export const EditableAxisLabel = ({
   const [inputValue, setInputValue] = useState(text);
   const [textWidth, setTextWidth] = useState(0);
   const textRef = useRef<SVGTextElement>(null);
+  const dontRender = onTextChange === undefined;
 
   useEffect(() => {
     if (textRef.current) {
@@ -47,7 +48,7 @@ export const EditableAxisLabel = ({
 
   const handleBlur = () => {
     setIsEditing(false);
-    onTextChange(inputValue);
+    onTextChange && inputValue && onTextChange(inputValue);
   };
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -66,7 +67,9 @@ export const EditableAxisLabel = ({
         fontStyle: 'italic',
       };
 
-  return isEditing ? (
+  return dontRender ? (
+    <></>
+  ) : isEditing ? (
     <foreignObject
       x={x + xOffset + xOffset2}
       y={y + inputOffset + yOffset}

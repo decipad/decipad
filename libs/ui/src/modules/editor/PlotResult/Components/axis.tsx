@@ -1,4 +1,3 @@
-import { noop } from '@decipad/utils';
 import { LabelProps, XAxis, YAxis } from 'recharts';
 import { chartAxisFontStyles } from '../Charts/styles';
 import { chartHeight, domainPadded, formatNumbersForCharts } from '../helpers';
@@ -35,28 +34,28 @@ export const propsForNumberAxis = ({
         domainPadded([dataMin, dataMax]),
 });
 
-export const renderAxisLabel = ({
-  axisLabel,
-  setAxisLabel,
-  yAxis = false,
-}: {
-  axisLabel?: string;
-  yAxis?: boolean;
-  setAxisLabel?: (label: string) => void;
-}) =>
-  axisLabel && setAxisLabel
-    ? ({ x, y, viewBox }: LabelProps) => (
-        <EditableAxisLabel
-          x={(x || viewBox?.x || 0) + 5}
-          y={(y || viewBox?.y || chartHeight - 50) - 5}
-          text={axisLabel}
-          yAxis={yAxis}
-          onTextChange={setAxisLabel}
-          foreignObjectWidth={300}
-          foreignObjectHeight={50}
-        />
-      )
-    : noop;
+export const renderAxisLabel =
+  ({
+    axisLabel,
+    setAxisLabel,
+    yAxis = false,
+  }: {
+    axisLabel?: string;
+    yAxis?: boolean;
+    setAxisLabel?: (label: string) => void;
+  }) =>
+  ({ x, y, viewBox }: LabelProps) =>
+    (
+      <EditableAxisLabel
+        x={(x || viewBox?.x || 0) + 5}
+        y={(y || viewBox?.y || chartHeight - 50) - 5}
+        text={axisLabel}
+        yAxis={yAxis}
+        onTextChange={setAxisLabel}
+        foreignObjectWidth={300}
+        foreignObjectHeight={50}
+      />
+    );
 
 export const horizontalAxis = ({
   startFromZero,
