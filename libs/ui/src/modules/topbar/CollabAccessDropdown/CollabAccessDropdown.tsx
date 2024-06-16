@@ -7,11 +7,11 @@ import { Button, MenuItem, TextAndIconButton } from '../../../shared';
 import {
   cssVar,
   p12Medium,
-  p12Bold,
   p12Regular,
   p13Medium,
   p14Medium,
   red500,
+  p10Medium,
 } from '../../../primitives';
 import { PermissionType } from '../../../types';
 import { CaretDown } from 'libs/ui/src/icons';
@@ -27,6 +27,7 @@ type CollabAccessDropdownProps = {
   onChange?: (newPermission: PermissionType) => void;
   canInviteEditors?: boolean;
   canInviteReaders?: boolean;
+  hasPaywall?: boolean;
 };
 
 const HumanReadablePermission: Record<PermissionType, string> = {
@@ -43,6 +44,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
   disable,
   canInviteReaders,
   canInviteEditors,
+  hasPaywall,
 }) => {
   const permissionLabel = HumanReadablePermission[currentPermission];
 
@@ -92,13 +94,12 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
         testid="notebook-editor"
         disabled={!canInviteEditors}
       >
-        <p css={p13Medium}>Notebook editor</p>
         <div css={warningWrapperStyles}>
-          <p css={dropDownItemStyles}>Can edit only this notebook</p>
-          {!canInviteEditors && (
+          <p css={p13Medium}>Notebook editor</p>
+          {!canInviteEditors && !hasPaywall && (
             <Button
-              type="primaryBrand"
-              size="extraExtraSlim"
+              type="tagBrand"
+              size="tag"
               styles={buttonExtraStyles}
               onClick={() => {
                 setIsUpgradeWorkspaceModalOpen(true);
@@ -110,6 +111,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
             </Button>
           )}
         </div>
+        <p css={dropDownItemStyles}>Can edit only this notebook</p>
       </MenuItem>
       <MenuItem
         onSelect={onReaderSelected}
@@ -117,15 +119,12 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
         disabled={!canInviteReaders}
         testid="notebook-reader"
       >
-        <p css={p13Medium}>Notebook reader</p>
         <div css={warningWrapperStyles}>
-          <p css={dropDownItemStyles}>
-            Can read and interact only with this notebook
-          </p>
-          {!canInviteReaders && (
+          <p css={p13Medium}>Notebook reader</p>
+          {!canInviteReaders && !hasPaywall && (
             <Button
-              type="primaryBrand"
-              size="extraExtraSlim"
+              type="tagBrand"
+              size="tag"
               styles={buttonExtraStyles}
               onClick={() => {
                 setIsUpgradeWorkspaceModalOpen(true);
@@ -137,6 +136,9 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
             </Button>
           )}
         </div>
+        <p css={dropDownItemStyles}>
+          Can read and interact only with this notebook
+        </p>
       </MenuItem>
 
       {onRemove && (
@@ -148,8 +150,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
   );
 };
 
-const buttonExtraStyles = css(p12Bold, {
-  marginLeft: '10px',
+const buttonExtraStyles = css(p10Medium, {
   flexGrow: 0,
   alignSelf: 'baseline',
 });
