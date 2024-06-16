@@ -1066,7 +1066,6 @@ describe.sequential('EditorController', () => {
         ]);
       });
 
-      // eslint-disable-next-line jest/no-disabled-tests
       it('Inserts a title if one if not present', () => {
         const controller = new EditorController('id', []);
 

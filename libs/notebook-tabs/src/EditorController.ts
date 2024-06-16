@@ -64,7 +64,9 @@ import { normalizers } from './RootEditor/plugins';
 const INITIAL_TAB_NAME = 'New Tab';
 const TITLE_EDITOR_INDEX = 0;
 
-const isTesting = !!(process.env.JEST_WORKER_ID || process.env.JEST_WORKER_ID);
+const isTesting = !!(
+  process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID
+);
 
 /**
  * Helper error class to make errors more visible on sentry.
