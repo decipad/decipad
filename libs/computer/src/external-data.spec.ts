@@ -4,10 +4,12 @@ import {
   astNode,
   buildType,
   deserializeType,
+  materializeResult,
   serializeType,
 } from '.';
 import { Result } from '@decipad/language-interfaces';
 import { N } from '@decipad/number';
+import { getDefined, timeout } from '@decipad/utils';
 
 function getProgram(
   tableId: string,
@@ -27,6 +29,7 @@ function getProgram(
         args: [astNode('table', astNode('tabledef', tableName))],
       },
       definesVariable: tableName,
+      isArtificial: true,
     },
   ]);
 
@@ -47,6 +50,8 @@ function getProgram(
         ],
       },
       definesTableColumn: [tableName, columnName],
+      isArtificial: true,
+      artificiallyDerivedFrom: [tableId],
     },
   ]);
 
@@ -59,7 +64,7 @@ function getProgram(
   return [programBlocks, externalDatas];
 }
 
-it('pushes two external datas', async () => {
+it('pushes two external datas and removes the last one', async () => {
   const computer = new Computer();
 
   const [programBlocks, externalDatas] = getProgram(
@@ -76,6 +81,41 @@ it('pushes two external datas', async () => {
 
   expect(computer.getLatestProgram().length).toMatchInlineSnapshot(`2`);
 
+  await timeout(100);
+
+  expect(
+    await materializeResult(
+      getDefined(await computer.getBlockIdResult('table-1-id')?.result)
+    )
+  ).toMatchInlineSnapshot(`
+    Object {
+      "type": Object {
+        "columnNames": Array [
+          "column-1-name",
+        ],
+        "columnTypes": Array [
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+        ],
+        "delegatesIndexTo": "exprRef_table_1_id",
+        "indexName": "exprRef_table_1_id",
+        "kind": "table",
+      },
+      "value": Array [
+        Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 5n,
+            "s": 1n,
+          },
+        ],
+      ],
+    }
+  `);
+
   const [newProgramBlocks, newExternalDatas] = getProgram(
     'table-2-id',
     'table-2-name',
@@ -89,4 +129,80 @@ it('pushes two external datas', async () => {
   });
 
   expect(computer.getLatestProgram().length).toMatchInlineSnapshot(`4`);
+
+  await timeout(100);
+
+  expect(
+    await materializeResult(
+      getDefined(await computer.getBlockIdResult('table-1-id')?.result)
+    )
+  ).toMatchInlineSnapshot(`
+    Object {
+      "type": Object {
+        "columnNames": Array [
+          "column-1-name",
+        ],
+        "columnTypes": Array [
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+        ],
+        "delegatesIndexTo": "exprRef_table_1_id",
+        "indexName": "exprRef_table_1_id",
+        "kind": "table",
+      },
+      "value": Array [
+        Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 5n,
+            "s": 1n,
+          },
+        ],
+      ],
+    }
+  `);
+
+  await computer.pushComputeDelta({
+    extra: { remove: ['table-2-id', 'column-2-id'] },
+    external: { remove: ['column-2-id'] },
+  });
+
+  await timeout(100);
+  expect(computer.getLatestProgram().length).toMatchInlineSnapshot(`2`);
+
+  expect(
+    await materializeResult(
+      getDefined(await computer.getBlockIdResult('table-1-id')?.result)
+    )
+  ).toMatchInlineSnapshot(`
+    Object {
+      "type": Object {
+        "columnNames": Array [
+          "column-1-name",
+        ],
+        "columnTypes": Array [
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+        ],
+        "delegatesIndexTo": "exprRef_table_1_id",
+        "indexName": "exprRef_table_1_id",
+        "kind": "table",
+      },
+      "value": Array [
+        Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 5n,
+            "s": 1n,
+          },
+        ],
+      ],
+    }
+  `);
 });

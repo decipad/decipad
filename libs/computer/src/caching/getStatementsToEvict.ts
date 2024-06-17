@@ -69,16 +69,20 @@ export const getChangedBlocks = (
 /**
  * Find reassigned variables, variables being used before being defined
  */
-export const findSymbolErrors = (program: AST.Block[]) => {
+export const findSymbolErrors = (
+  program: AST.Block[],
+  artificialSymbols: Set<string>
+) => {
   const reassigned = new Set<string>();
   const maybeUsedBeforeDef = new Set<string>();
   const seenDefinitions = new Set<string>();
 
   iterProgram(program, (stmt) => {
     const sym = getDefinedSymbol(stmt, true);
+    if (sym == null || artificialSymbols.has(sym)) return;
 
     for (const usedSym of findSymbolsUsed(stmt)) {
-      if (sym === usedSym) continue;
+      if (sym === usedSym || artificialSymbols.has(usedSym)) continue;
 
       if (!seenDefinitions.has(usedSym)) {
         maybeUsedBeforeDef.add(usedSym);
@@ -115,6 +119,13 @@ export const findSymbolsAffectedByChange = (
   return new Set(getAllSymbolsDefined(codeWhichChanged));
 };
 
+const getArtificialSymbols = (programs: ComputerProgram[]): Set<string> =>
+  new Set(
+    programs.flatMap((ps) =>
+      ps.asSequence.filter((pb) => pb.isArtificial).map((pb) => pb.id)
+    )
+  );
+
 export interface GetStatementsToEvictArgs {
   oldProgram: ComputerProgram;
   newProgram: ComputerProgram;
@@ -134,12 +145,19 @@ export const getStatementsToEvict = ({
   const nu = programToBlocks(newProgram);
   const dirtyLocs = new Set(getExistingBlockIds(old, changedBlockIds));
 
+  console.log('dirtyLocs', dirtyLocs);
+
+  const artificialSymbols = getArtificialSymbols([oldProgram, newProgram]);
+  console.log('artificialSymbols', artificialSymbols);
+
   const dirtySymbols = new Set([
     ...getChangedMapKeys(oldExternalData, newExternalData, dequal),
     ...findSymbolsAffectedByChange(old, nu, changedBlockIds),
-    ...findSymbolErrors(old),
-    ...findSymbolErrors(nu),
+    ...findSymbolErrors(old, artificialSymbols),
+    ...findSymbolErrors(nu, artificialSymbols),
   ]);
+
+  console.log('dirtySymbols', dirtySymbols);
 
   const dependentsOfBlocksAndSymbols = getDependents(
     old,
