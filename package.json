@@ -35,6 +35,7 @@
     "build:graphql": "graphql-codegen --config codegen.yml",
     "build:backend:graphql": "./scripts/hacky-build-graphql.sh && graphql-codegen --config libs/graphqlserver-types/codegen.ts",
     "build:docs": "nx build docs",
+    "build:wasm": "wasm-pack build apps/compute-backend --out-dir ../../libs/compute-backend-js/src/wasm",
     "lint": "nx run-many --target=lint --all",
     "depcheck": "nx run-many --target=depcheck --all",
     "typecheck": "tsc -b libs/*/tsconfig.json apps/*/tsconfig.json",

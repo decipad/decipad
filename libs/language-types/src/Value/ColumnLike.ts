@@ -48,5 +48,3 @@ export const getWasmRealmId = async (
 
   return data.WASM_REALM_ID;
 };
-
-// const isConcreteColumn = (thing: Value.Value | undefined): thing is Value.

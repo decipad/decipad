@@ -4,8 +4,8 @@ import { Value } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import type { BuiltinSpec } from '../types';
 import { coherceToFraction } from '../utils/coherceToFraction';
-import { computeBackend } from 'apps/frontend/src/ComputeBackend';
-import DeciNumber from '@decipad/number';
+import { all } from '@decipad/generator-utils';
+import { computeBackend } from '@decipad/compute-backend-js';
 
 type Job = (...args: any[]) => any;
 type RustResult<T> = { ok: true; result: T } | { ok: false; error: Error };
@@ -31,10 +31,6 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCardinalities: [[2]],
     isReducer: true,
     fnValues: async ([nums]) => {
-      debugger;
-
-      let start = Date.now();
-
       const wasmId = await Value.getWasmId(nums);
       const wasmRealmId = await Value.getWasmRealmId(nums);
 
@@ -46,53 +42,39 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
           throw sumResult.error;
         }
 
-        const scalarValue = Value.Scalar.fromValue(sumResult.result);
-
-        const end = Date.now();
-        console.log('Sum time taken: ', end - start);
-        return scalarValue;
+        return Value.Scalar.fromValue(sumResult.result);
       }
 
-      const wasmSum = computeBackend.sum_from_js(
-        new Float64Array(
-          (nums._values as Array<{ value: DeciNumber }>).map((n) =>
-            Number(n.value.n! / n.value.d!)
-          )
-        )
+      //
+      // The `all` call eats away any gains we can make in WASM land.
+      // However, this is a potential start to our WASM work.
+      //
+      // Many improvements possible, for example we often get `Column`,
+      // instead of `LeanColumn` or `FMappedColumn`.
+      //
+      // So we could create an interface of `ConcreteValues`, which tells us
+      // the value owns its own data. The we don't need to make this call.
+      //
+
+      const values = await all(Value.getColumnLike(nums).values());
+      const cohersedValues = await Promise.all(
+        values.map((v) => v.getData().then(coherceToFraction))
       );
-      console.log('WASM (JS converted): ', Date.now() - start);
 
-      start = Date.now();
+      const numerators = new BigInt64Array(
+        cohersedValues.map((n) => n.n).filter((n): n is bigint => n != null)
+      );
 
-      const fractions = nums._values as Array<{ value: DeciNumber }>;
+      const denominators = new BigInt64Array(
+        cohersedValues.map((n) => n.d).filter((n): n is bigint => n != null)
+      );
 
-      const numerators = new BigInt64Array(fractions.map((f) => f.value.n!));
-      const denominators = new BigInt64Array(fractions.map((f) => f.value.d!));
-
-      const preciseWasmSum = computeBackend.sum_from_js_frac(
+      const summedValue = computeBackend.sum_from_js_frac(
         numerators,
         denominators
       );
-      console.log(preciseWasmSum);
 
-      console.log('WASM (precise): ', Date.now() - start);
-
-      start = Date.now();
-      let acc = 0;
-
-      for await (const v of Value.getColumnLike(nums).values()) {
-        const f = coherceToFraction(await v.getData());
-        if (f.infinite) {
-          return Value.Scalar.fromValue(f);
-        }
-        const ff = f.valueOf();
-        acc += ff;
-      }
-
-      const scalarValue = Value.Scalar.fromValue(acc);
-
-      console.log('Sum time taken: ', Date.now() - start);
-      return scalarValue;
+      return Value.Scalar.fromValue(summedValue[0]);
     },
     functionSignature: 'column<number:R> -> R',
     explanation: 'Adds all the elements of a column.`',
