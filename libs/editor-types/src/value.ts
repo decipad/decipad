@@ -9,7 +9,8 @@ import type { TExcalidrawProps } from '@udecode/plate-excalidraw';
 import type { TImageElement, TMediaEmbedElement } from '@udecode/plate-media';
 import type { Mutable } from 'utility-types';
 import type {
-  BasePlotProps,
+  AcceptableChartShapesForCombo,
+  ChartColorSchemeKeys,
   DEPRECATED_ELEMENT_INPUT,
   ELEMENT_INLINE_NUMBER,
   ELEMENT_LI,
@@ -18,6 +19,11 @@ import type {
   ElementKind,
   IntegrationTypes,
   MarkKind,
+  MarkType,
+  PlotArcVariant,
+  PlotBarVariant,
+  PlotLineVariant,
+  PlotOrientation,
   UserIconKey,
 } from '.';
 import {
@@ -343,14 +349,34 @@ export interface OldPlotElement extends BaseElement {
     | 'point'
     | 'arc';
   xColumnName?: string;
-  xAxisLabel?: string;
-  yAxisLabel?: string;
   yColumnName?: string;
   sizeColumnName?: string;
   colorColumnName?: string;
   thetaColumnName?: string;
   children: [EmptyText];
   y2ColumnName?: string;
+}
+
+export interface BasePlotProps {
+  readonly sourceVarName?: string;
+  readonly markType: MarkType;
+  readonly xColumnName?: string;
+  readonly xAxisLabel?: string;
+  readonly yAxisLabel?: string;
+  readonly yColumnNames: string[];
+  readonly yColumnChartTypes: AcceptableChartShapesForCombo[];
+  readonly labelColumnName?: string;
+  readonly sizeColumnName?: string;
+  readonly orientation: PlotOrientation;
+  readonly colorScheme?: ChartColorSchemeKeys;
+  readonly grid: boolean;
+  readonly startFromZero: boolean;
+  readonly groupByX: boolean;
+  readonly showDataLabel: boolean;
+  readonly barVariant: PlotBarVariant;
+  readonly lineVariant: PlotLineVariant;
+  readonly arcVariant: PlotArcVariant;
+  readonly schema: 'jun-2024';
 }
 
 export type PlotElement = BaseElement &

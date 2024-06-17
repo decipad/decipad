@@ -1,5 +1,5 @@
 import { SerializedType } from '@decipad/language-interfaces';
-import type { BasePlotProps } from './interactive-elements';
+import { BasePlotProps } from '.';
 
 export const ChartColorSchemeKeysArr = [
   'monochrome_purple',
