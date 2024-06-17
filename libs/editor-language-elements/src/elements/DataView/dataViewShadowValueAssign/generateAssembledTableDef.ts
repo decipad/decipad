@@ -61,7 +61,8 @@ export const generateAssembledTableDef = (
                 },
             headerIndex,
           ],
-        }
+        },
+        true
       );
     });
 
