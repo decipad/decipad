@@ -152,9 +152,12 @@ jobs:
       - name: Notify
         uses: decipad/discord-webhook@v5
         with:
-          title: "${{ needs.deploy.result == 'success' && '💚' || needs.deploy.result == 'cancelled' &&  '🗑️' || '🔴'}} Deploy PR #${{ github.event.pull_request.number }} ${{ needs.deploy.result }}"
+          title: "${{ needs.deploy.result == 'success' && '💚' || needs.deploy.result == 'cancelled' &&  '🗑️' || '🔴'}} Deploy PR #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }}"
+          description: 'https://${{  github.event.pull_request.number  }}.decipadstaging.com'
           github-token: ${{ secrets.github_token }}
+          avatar-url: "https://singlecolorimage.com/get/${{ needs.deploy.result == 'failure' && 'f6dae1' || 'd2ec7b' }}/100x100"
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          include-details: false
 
   performance-tests:
     name: 🔬 Run Staging Performance Tests
