@@ -26,14 +26,10 @@ export const Table: InteractiveLanguageElement = {
     const tableName = getNodeString(caption.children[0]);
     const rowCount = dataRows.length;
 
-    const tableItself = statementToIdentifiedBlock(
-      table.id,
-      {
-        type: 'table',
-        args: [{ type: 'tabledef', args: [tableName, rowCount] }],
-      } as AST.Table,
-      true
-    );
+    const tableItself = statementToIdentifiedBlock(table.id, {
+      type: 'table',
+      args: [{ type: 'tabledef', args: [tableName, rowCount] }],
+    } as AST.Table);
 
     const columnAssigns: Program = [];
     const categoriesAssigns: Program = [];
