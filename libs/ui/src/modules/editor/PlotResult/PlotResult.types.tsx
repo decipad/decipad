@@ -10,7 +10,7 @@ export interface PlotResultNewProps {
 }
 
 export type PlotResultProps = {
-  typeForColumnName: (columnName: string) => SerializedType;
+  typeForColumnName?: (columnName: string) => SerializedType;
   setYAxisLabel: (label: string) => void;
   setXAxisLabel: (label: string) => void;
   isExporting?: boolean;

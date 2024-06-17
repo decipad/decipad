@@ -26,6 +26,10 @@ beforeEach(() => {
   );
 });
 
+const setter = (prop: string) => (value: string) => {
+  props[prop] = value;
+};
+
 const firstDataLabel = 'label 1';
 const result: ComponentProps<typeof PlotBlock>['result'] = {
   data: {
@@ -36,10 +40,8 @@ const result: ComponentProps<typeof PlotBlock>['result'] = {
       { aa: 'label 4', bb: 17 },
     ],
   },
-};
-
-const setter = (prop: string) => (value: string) => {
-  props[prop] = value;
+  setYAxisLabel: setter('xAxisLabel'),
+  setXAxisLabel: setter('yAxisLabel'),
 };
 
 const setArray = () => {};
@@ -72,6 +74,8 @@ const plotParams: (
   thetaColumnName: 'color column name',
   colorScheme: 'monochrome_blue',
   shape: '',
+  xAxisLabel: '',
+  yAxisLabel: '',
   orientation: 'horizontal',
   otherColumnNames: [],
   yColumnNames: [],
@@ -94,10 +98,13 @@ const plotParams: (
   setThetaColumnName: setter('thetaColumnName'),
   setColorScheme: setter('colorScheme'),
   setShape: setter('shape'),
+  setYAxisLabel: setter('xAxisLabel'),
+  setXAxisLabel: setter('yAxisLabel'),
   setLabelColumnName: setter('labelColumnName'),
   setOtherYColumnNames: setArray,
   setOrientation: setter('orientation'),
   setYColumnNames: setArray,
+  setYColumnChartTypes: setArray,
   setBarVariant: setter('barVariant'),
   setLineVariant: setter('lineVariant'),
   setArcVariant: setter('arcVariant'),
