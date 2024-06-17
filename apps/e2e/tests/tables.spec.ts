@@ -553,7 +553,7 @@ test('Make sure deleting decimals does not break parsing', async ({
   });
 });
 
-test.only('Paste table from Wikipedia', async ({ randomFreeUser }) => {
+test('Paste table from Wikipedia', async ({ randomFreeUser }) => {
   const { page, notebook, workspace } = randomFreeUser;
   await test.step('set clipboard', async () => {
     const textTable = fs.readFileSync(
