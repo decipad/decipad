@@ -79,7 +79,6 @@ describe('renderShapeLabel', () => {
       expect(container.querySelector('rect')).not.toBeInTheDocument();
       expect(container.querySelector('text')).not.toBeInTheDocument();
     });
-
   });
 
   describe('horizontal & grouped', () => {

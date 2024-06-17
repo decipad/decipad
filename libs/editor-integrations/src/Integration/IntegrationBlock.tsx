@@ -46,6 +46,7 @@ import { CodeIntegration } from './CodeIntegration';
 import { GoogleSheetIntegration } from './GoogleSheetIntegration';
 import { NotionIntegration } from './NotionIntegration';
 import { SQLIntegration } from './SQLIntegration';
+
 function getIntegrationComponent(
   element: IntegrationTypes.IntegrationBlock
 ): ReactNode {
