@@ -28,10 +28,12 @@ function getProgram(
         type: 'block',
         args: [astNode('table', astNode('tabledef', tableName))],
       },
-      definesVariable: tableName,
       isArtificial: true,
+      definesVariable: tableName,
     },
   ]);
+
+  const externalColumnId = `${columnId}-external`;
 
   programBlocks.set(columnId, [
     {
@@ -45,7 +47,7 @@ function getProgram(
             'table-column-assign',
             astNode('tablepartialdef', tableName),
             astNode('coldef', columnName),
-            astNode('externalref', columnId)
+            astNode('externalref', externalColumnId)
           ),
         ],
       },
@@ -56,7 +58,7 @@ function getProgram(
   ]);
 
   const externalDatas = new Map<string, Result.Result>();
-  externalDatas.set(columnId, {
+  externalDatas.set(externalColumnId, {
     type: serializeType(buildType.column(deserializeType({ kind: 'number' }))),
     value: [N(5)],
   });
@@ -167,7 +169,7 @@ it('pushes two external datas and removes the last one', async () => {
 
   await computer.pushComputeDelta({
     extra: { remove: ['table-2-id', 'column-2-id'] },
-    external: { remove: ['column-2-id'] },
+    external: { remove: ['column-2-id-external'] },
   });
 
   await timeout(100);

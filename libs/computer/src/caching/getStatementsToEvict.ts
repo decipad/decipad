@@ -69,20 +69,16 @@ export const getChangedBlocks = (
 /**
  * Find reassigned variables, variables being used before being defined
  */
-export const findSymbolErrors = (
-  program: AST.Block[],
-  artificialSymbols: Set<string>
-) => {
+export const findSymbolErrors = (program: AST.Block[]) => {
   const reassigned = new Set<string>();
   const maybeUsedBeforeDef = new Set<string>();
   const seenDefinitions = new Set<string>();
 
   iterProgram(program, (stmt) => {
-    const sym = getDefinedSymbol(stmt, true);
-    if (sym == null || artificialSymbols.has(sym)) return;
+    const sym = getDefinedSymbol(stmt, false);
 
     for (const usedSym of findSymbolsUsed(stmt)) {
-      if (sym === usedSym || artificialSymbols.has(usedSym)) continue;
+      if (sym === usedSym) continue;
 
       if (!seenDefinitions.has(usedSym)) {
         maybeUsedBeforeDef.add(usedSym);
@@ -93,7 +89,6 @@ export const findSymbolErrors = (
       if (seenDefinitions.has(sym)) {
         reassigned.add(sym);
       }
-
       seenDefinitions.add(sym);
     }
   });
@@ -119,13 +114,6 @@ export const findSymbolsAffectedByChange = (
   return new Set(getAllSymbolsDefined(codeWhichChanged));
 };
 
-const getArtificialSymbols = (programs: ComputerProgram[]): Set<string> =>
-  new Set(
-    programs.flatMap((ps) =>
-      ps.asSequence.filter((pb) => pb.isArtificial).map((pb) => pb.id)
-    )
-  );
-
 export interface GetStatementsToEvictArgs {
   oldProgram: ComputerProgram;
   newProgram: ComputerProgram;
@@ -145,16 +133,11 @@ export const getStatementsToEvict = ({
   const nu = programToBlocks(newProgram);
   const dirtyLocs = new Set(getExistingBlockIds(old, changedBlockIds));
 
-  console.log('dirtyLocs', dirtyLocs);
-
-  const artificialSymbols = getArtificialSymbols([oldProgram, newProgram]);
-  console.log('artificialSymbols', artificialSymbols);
-
   const dirtySymbols = new Set([
     ...getChangedMapKeys(oldExternalData, newExternalData, dequal),
     ...findSymbolsAffectedByChange(old, nu, changedBlockIds),
-    ...findSymbolErrors(old, artificialSymbols),
-    ...findSymbolErrors(nu, artificialSymbols),
+    ...findSymbolErrors(old),
+    ...findSymbolErrors(nu),
   ]);
 
   console.log('dirtySymbols', dirtySymbols);

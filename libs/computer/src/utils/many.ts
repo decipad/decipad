@@ -113,7 +113,6 @@ const getReferredSymbol = (node: AST.Node) => {
   switch (node.type) {
     case 'ref':
     case 'funcref':
-    case 'externalref':
       return getIdentifierString(node);
     default:
       return null;

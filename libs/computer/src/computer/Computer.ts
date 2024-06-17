@@ -805,6 +805,7 @@ export class Computer implements ComputerInterface {
     );
 
     const newParse = topologicalSort(newProgram);
+
     const newExternalData = anyMappingToMap(externalData ?? new Map());
 
     const newComputerProgram = programToComputerProgram(newParse);
