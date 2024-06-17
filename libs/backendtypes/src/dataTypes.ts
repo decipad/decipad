@@ -1,7 +1,6 @@
 import type { PromiseOrType } from '@decipad/utils';
 import type { APIGatewayProxyEventV2 } from 'aws-lambda';
 import type { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
-import type { OBSERVED } from './constants';
 import type { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
 import type { ArcTable } from '@architect/functions/types/tables';
 import type { DynamoDB } from 'aws-sdk';
@@ -675,7 +674,6 @@ export interface DataTable<T extends TableRecordBase> {
     LastEvaluatedKey?: string;
   }>;
   update(params: UpdateParams<T>): Promise<UpdateOutput>;
-  [OBSERVED]?: boolean;
 }
 
 export interface EnhancedDataTable<T extends TableRecordBase>
@@ -755,7 +753,7 @@ export type TableRecord = VirtualRecord | ConcreteRecord;
 
 export type ConcreteDataTable = DataTable<ConcreteRecord>;
 
-export type TableName = keyof Omit<ConcreteDataTable, typeof OBSERVED>;
+export type TableName = keyof ConcreteDataTable;
 
 /* DynamoDB */
 

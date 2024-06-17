@@ -12,7 +12,6 @@ import type {
   VersionedDataTable,
   VersionedTableRecord,
 } from '@decipad/backendtypes';
-import { OBSERVED } from '@decipad/backendtypes';
 import { withLock, WithLockUserFunction } from '@decipad/dynamodb-lock';
 import { unique } from '@decipad/utils';
 import assert from 'assert';
@@ -21,12 +20,18 @@ import { debug } from './debug';
 import { batchDelete } from './batchDelete';
 import { ArcServices } from './types';
 
+const OBSERVED = Symbol('observed');
+
+type Observed = {
+  [OBSERVED]?: boolean;
+};
+
 export function observe(dataTables: DataTables, tableName: keyof DataTables) {
   const table = dataTables[tableName] as ConcreteDataTable;
   if (!table) {
     throw new Error(`No table named ${tableName}`);
   }
-  if (table[OBSERVED]) {
+  if ((table as Observed)[OBSERVED]) {
     return;
   }
 
