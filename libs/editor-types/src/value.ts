@@ -379,11 +379,10 @@ export interface BasePlotProps {
   readonly schema: 'jun-2024';
 }
 
-export type PlotElement = BaseElement &
-  BasePlotProps & {
-    type: typeof ELEMENT_PLOT;
-    children: [EmptyText];
-  };
+export interface PlotElement extends BaseElement, BasePlotProps {
+  type: typeof ELEMENT_PLOT;
+  children: [EmptyText];
+}
 
 export interface DeprecatedInputElement extends BaseElement {
   type: typeof DEPRECATED_ELEMENT_INPUT;
