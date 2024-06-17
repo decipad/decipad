@@ -1,6 +1,6 @@
 import type { Context } from 'react';
 import { useCallback, useEffect, useState } from 'react';
-import type { Computer, IdentifiedBlock } from '@decipad/computer-interfaces';
+import type { Computer } from '@decipad/computer-interfaces';
 import type { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import {
   astNode,
@@ -241,8 +241,7 @@ export async function pushResultToComputer(
                 args: [astNode('table', astNode('tabledef', variableName))],
               },
               definesVariable: variableName,
-              isArtificial: true,
-            } satisfies IdentifiedBlock,
+            },
           ],
         ],
       ]);
@@ -270,8 +269,6 @@ export async function pushResultToComputer(
                 ),
               ],
             },
-            isArtificial: true,
-            artificiallyDerivedFrom: [blockId],
             definesTableColumn: [variableName, colName],
           },
         ]);

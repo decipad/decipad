@@ -32,9 +32,6 @@ export const getChangedMapKeys = <T>(
 const programToBlocks = (program: ComputerProgram): AST.Block[] =>
   program.asSequence.map((pb) => pb.block).filter(Boolean) as AST.Block[];
 
-const getArtificialBlockIds = (program: ComputerProgram): string[] =>
-  program.asSequence.filter((p) => p.isArtificial).map((b) => b.id);
-
 export const getChangedBlocks = (
   oldProgram: ComputerProgram,
   newProgram: ComputerProgram
@@ -72,19 +69,12 @@ export const getChangedBlocks = (
 /**
  * Find reassigned variables, variables being used before being defined
  */
-export const findSymbolErrors = (
-  program: AST.Block[],
-  artificialBlockIds: Set<string>
-) => {
+export const findSymbolErrors = (program: AST.Block[]) => {
   const reassigned = new Set<string>();
   const maybeUsedBeforeDef = new Set<string>();
   const seenDefinitions = new Set<string>();
 
-  const nonArtificialProgram = program.filter(
-    (p) => !artificialBlockIds.has(p.id)
-  );
-
-  iterProgram(nonArtificialProgram, (stmt) => {
+  iterProgram(program, (stmt) => {
     const sym = getDefinedSymbol(stmt, true);
 
     for (const usedSym of findSymbolsUsed(stmt)) {
@@ -140,9 +130,6 @@ export const getStatementsToEvict = ({
 }: GetStatementsToEvictArgs) => {
   const changedBlockIds = getChangedBlocks(oldProgram, newProgram);
 
-  const oldArtificialBlockIds = getArtificialBlockIds(oldProgram);
-  const newArtificialBlockIds = getArtificialBlockIds(newProgram);
-
   const old = programToBlocks(oldProgram);
   const nu = programToBlocks(newProgram);
   const dirtyLocs = new Set(getExistingBlockIds(old, changedBlockIds));
@@ -150,8 +137,8 @@ export const getStatementsToEvict = ({
   const dirtySymbols = new Set([
     ...getChangedMapKeys(oldExternalData, newExternalData, dequal),
     ...findSymbolsAffectedByChange(old, nu, changedBlockIds),
-    ...findSymbolErrors(old, new Set(oldArtificialBlockIds)),
-    ...findSymbolErrors(nu, new Set(newArtificialBlockIds)),
+    ...findSymbolErrors(old),
+    ...findSymbolErrors(nu),
   ]);
 
   const dependentsOfBlocksAndSymbols = getDependents(
