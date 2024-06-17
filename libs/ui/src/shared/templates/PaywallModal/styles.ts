@@ -167,9 +167,10 @@ export const PaymentMethodTitle = styled.p(p16Medium, {
 
 export const PaymentFormWrapper = styled.div(
   {
-    padding: 12,
-    borderRadius: 12,
+    display: 'grid',
     width: '100%',
+    alignItems: 'center',
+    height: '100vh',
     backgroundColor: grey100.hex,
     ' iframe': {
       pointerEvents: 'all',
