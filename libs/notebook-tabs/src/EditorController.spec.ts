@@ -1305,36 +1305,21 @@ describe.sequential('EditorController', () => {
       const controller = new EditorController('id', [
         createTrailingParagraphPlugin(),
       ]);
+      controller.forceNormalize();
 
       controller.withoutNormalizing(() => {
         controller.apply({
           type: 'insert_node',
-          path: [0],
-          node: {
-            type: ELEMENT_TITLE,
-            children: [{ text: 'title here' }],
-          },
-        });
-        controller.apply({
-          type: 'insert_node',
-          path: [1],
-          node: {
-            type: ELEMENT_TAB,
-            children: [
-              {
-                type: ELEMENT_PARAGRAPH,
-                children: [{ text: 'my first paragraph' }],
-              },
-            ],
-          },
+          path: [1, 1],
+          node: { type: ELEMENT_PARAGRAPH, children: [{ text: 'not empty' }] },
         });
       });
-      controller.getAllTabEditors()[0].normalize();
+
       expect(controller.children).toMatchObject([
         {
           children: [
             {
-              text: 'title here',
+              text: 'Welcome to Decipad!',
             },
           ],
           type: 'title',
@@ -1344,7 +1329,15 @@ describe.sequential('EditorController', () => {
             {
               children: [
                 {
-                  text: 'my first paragraph',
+                  text: '',
+                },
+              ],
+              type: 'p',
+            },
+            {
+              children: [
+                {
+                  text: 'not empty',
                 },
               ],
               type: 'p',
@@ -1358,7 +1351,7 @@ describe.sequential('EditorController', () => {
               type: 'p',
             },
           ],
-          name: 'New Tab',
+          name: 'First tab',
           type: 'tab',
         },
       ]);
