@@ -8,6 +8,6 @@ export const Badge = styled.span(p10Bold, {
   marginLeft: 4,
   lineHeight: 1,
   textTransform: 'uppercase',
-  color: componentCssVars('ButtonPrimaryDefaultText'),
   backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
+  color: componentCssVars('ButtonPrimaryDefaultText'),
 });

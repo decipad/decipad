@@ -12,7 +12,6 @@ import {
   p13Medium,
   p14Medium,
   red500,
-  p10Medium,
 } from '../../../primitives';
 import { PermissionType } from '../../../types';
 import { CaretDown } from 'libs/ui/src/icons';
@@ -105,7 +104,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
         <div css={warningWrapperStyles}>
           <p css={p13Medium}>Notebook editor</p>
           {!canInviteEditors && !hasPaywall && (
-            <Styled.Badge css={buttonExtraStyles}>Upgrade</Styled.Badge>
+            <Styled.Badge>Upgrade</Styled.Badge>
           )}
         </div>
         <p css={dropDownItemStyles}>Can edit only this notebook</p>
@@ -118,7 +117,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
         <div css={warningWrapperStyles}>
           <p css={p13Medium}>Notebook reader</p>
           {!canInviteReaders && !hasPaywall && (
-            <Styled.Badge css={buttonExtraStyles}>Upgrade</Styled.Badge>
+            <Styled.Badge>Upgrade</Styled.Badge>
           )}
         </div>
         <p css={dropDownItemStyles}>
@@ -135,11 +134,6 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
   );
 };
 
-const buttonExtraStyles = css(p10Medium, {
-  flexGrow: 0,
-  alignSelf: 'baseline',
-});
-
 const dropDownItemStyles = css(p12Regular, {
   color: cssVar('textSubdued'),
   marginTop: '6px',
@@ -152,7 +146,7 @@ const dangerOptionStyles = css(p14Medium, {
 
 const warningWrapperStyles = css({
   display: 'flex',
-  justifyContent: 'space-between',
+  gap: '8px',
   '& > div': {
     width: '16px',
   },
