@@ -24,7 +24,6 @@ type NewAnnotationProps = {
 export const NewAnnotation: React.FC<NewAnnotationProps> = ({
   blockId,
   notebookId,
-
   isReply,
 }) => {
   const toast = useToast();

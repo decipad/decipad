@@ -1,5 +1,10 @@
-import type { MarkType, MyEditor, PlotElement } from '@decipad/editor-types';
-import { ELEMENT_PLOT, defaultPlotParams } from '@decipad/editor-types';
+import type {
+  ELEMENT_PLOT,
+  MarkType,
+  MyEditor,
+  PlotElement,
+  defaultPlotParams,
+} from '@decipad/editor-types';
 import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
 import cloneDeep from 'lodash.clonedeep';
 import { nanoid } from 'nanoid';
