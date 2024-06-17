@@ -41,7 +41,7 @@ export const fromJS = (
   defaultValue?: Value.Value
 ): Value.Value => {
   if (thing == null) {
-    return UnknownValue;
+    return defaultValue ?? UnknownValue;
   }
   // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
   if (!validateFromJsArg(thing)) {
