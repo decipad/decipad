@@ -171,6 +171,9 @@ export const PaymentFormWrapper = styled.div(
     borderRadius: 12,
     width: '100%',
     backgroundColor: grey100.hex,
+    ' iframe': {
+      pointerEvents: 'all',
+    },
   },
   deciOverflowYStyles
 );
