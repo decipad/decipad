@@ -52,6 +52,19 @@ export const PieChart = ({
   const colors = isDarkTheme
     ? supportLegacySchemes.dark_mode_colors
     : supportLegacySchemes.light_mode_colors;
+  const donutInnerRadius = 60;
+  const labelBox = useMemo(() => {
+    const diameter = 2 * donutInnerRadius;
+
+    const left = (chartDimensions.width - diameter) / 2;
+    const top = -20 + (chartDimensions.height - diameter) / 2;
+
+    return {
+      height: diameter,
+      left,
+      top,
+    };
+  }, [chartDimensions, donutInnerRadius]);
   return (
     <ResponsiveContainer
       width={'100%'}
@@ -75,10 +88,9 @@ export const PieChart = ({
           nameKey={xColumnName}
           cx="50%"
           cy="50%"
-          outerRadius={125}
           labelLine={false}
           label={showDataLabel ? renderLabelWithTotal : undefined}
-          innerRadius={arcVariant === 'donut' ? 60 : undefined}
+          innerRadius={arcVariant === 'donut' ? donutInnerRadius : undefined}
           fill={colors[0]?.hex}
         >
           {arcVariant === 'donut' && (
@@ -86,8 +98,7 @@ export const PieChart = ({
               content={renderAxisLabel({
                 axisLabel: xAxisLabel,
                 setAxisLabel: setXAxisLabel,
-                position: 'center',
-                chartDimensions,
+                labelBox,
               })}
             />
           )}

@@ -1,5 +1,5 @@
 import { CSSObject } from '@emotion/react';
-import { cssVar, p10Regular } from 'libs/ui/src/primitives';
+import { cssVar, p10Regular, p18Medium } from 'libs/ui/src/primitives';
 import { CSSProperties } from 'react';
 import { tooltipLineColor } from '../helpers';
 
@@ -41,6 +41,8 @@ function convertFontToRechartsStyle(emotionStyle: CSSObject): CSSProperties {
 }
 
 export const chartAxisFontStyles = convertFontToRechartsStyle(p10Regular);
+export const chartAxisBigFontStyles = convertFontToRechartsStyle(p18Medium);
+
 export const noDataChartStyles = {
   ...chartAxisFontStyles,
   display: 'flex',

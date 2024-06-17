@@ -1,6 +1,6 @@
 import { cssVar } from 'libs/ui/src/primitives';
 import { RefObject, useState } from 'react';
-import { chartAxisFontStyles } from '../Charts/styles';
+import { chartAxisBigFontStyles, chartAxisFontStyles } from '../Charts/styles';
 
 interface EditableSvgLabelProps {
   text?: string;
@@ -12,6 +12,8 @@ interface EditableSvgLabelProps {
   yAxis?: boolean;
   foreignObjectWidth: number;
   foreignObjectHeight: number;
+  textWidth?: number;
+  textHeight?: number;
   transform?: string;
   placeholder?: string;
   isExporting?: boolean;
@@ -30,6 +32,8 @@ export const EditableAxisLabel = ({
   yAxis = false,
   foreignObjectWidth,
   foreignObjectHeight,
+  textWidth,
+  textHeight,
   transform,
   placeholder = 'Add label',
   isExporting = false,
@@ -39,6 +43,8 @@ export const EditableAxisLabel = ({
 }: EditableSvgLabelProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const dontRender = onTextChange === undefined;
+  const isBigAndCentered = textWidth && textHeight;
+  const font = isBigAndCentered ? chartAxisBigFontStyles : chartAxisFontStyles;
 
   const handleClick = () => {
     setIsEditing(true);
@@ -56,10 +62,10 @@ export const EditableAxisLabel = ({
   const textStyle = text
     ? {
         cursor: 'pointer',
-        ...chartAxisFontStyles,
+        ...font,
       }
     : {
-        ...chartAxisFontStyles,
+        ...font,
         cursor: 'pointer',
         fill: cssVar('textDisabled'),
         fontStyle: 'italic',
@@ -69,12 +75,23 @@ export const EditableAxisLabel = ({
     return null;
   }
 
+  let adjustedX = textX;
+  let adjustedY = textY;
+
+  if (isBigAndCentered) {
+    adjustedY += 5 + textHeight / 2;
+    adjustedX =
+      textWidth > textHeight
+        ? textX
+        : -5 + textX + (textHeight - textWidth) / 2;
+  }
+
   if (isEditing) {
     return (
       <foreignObject
-        x={foreignObjectX}
+        x={isBigAndCentered ? adjustedX : foreignObjectX}
         y={foreignObjectY}
-        style={{ ...chartAxisFontStyles, backgroundColor: 'transparent' }}
+        style={{ ...font, backgroundColor: 'transparent' }}
         width={foreignObjectWidth}
         height={foreignObjectHeight}
       >
@@ -102,8 +119,8 @@ export const EditableAxisLabel = ({
 
   return text || !isExporting ? (
     <text
-      x={textX}
-      y={textY}
+      x={adjustedX}
+      y={adjustedY}
       transform={transform}
       onClick={handleClick}
       style={textStyle}

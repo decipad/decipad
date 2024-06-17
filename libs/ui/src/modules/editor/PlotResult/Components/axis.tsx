@@ -41,14 +41,12 @@ export const renderAxisLabel =
     setAxisLabel,
     yAxis = false,
     isExporting,
-    position,
-    chartDimensions,
+    labelBox,
   }: {
     axisLabel?: string;
     yAxis?: boolean;
     isExporting?: boolean;
-    position?: 'center';
-    chartDimensions?: { width: number; height: number };
+    labelBox?: { height: number; left: number; top: number };
     setAxisLabel?: (label: string) => void;
   }) =>
   ({ x, y, viewBox }: LabelProps) => {
@@ -63,6 +61,28 @@ export const renderAxisLabel =
       }
     }, [inputValue]);
 
+    if (labelBox) {
+      return (
+        <EditableAxisLabel
+          foreignObjectX={labelBox.left}
+          foreignObjectY={labelBox.top}
+          foreignObjectWidth={labelBox.height}
+          foreignObjectHeight={labelBox.height}
+          textX={labelBox.left}
+          textY={labelBox.top}
+          textHeight={labelBox.height}
+          textWidth={textWidth}
+          text={axisLabel}
+          yAxis={yAxis}
+          onTextChange={setAxisLabel}
+          isExporting={isExporting}
+          inputValue={inputValue}
+          setInputValue={setInputValue}
+          textRef={textRef}
+        />
+      );
+    }
+
     const foreignObjectWidth = 300;
     const foreignObjectHeight = 50;
     const adjustedX = (x || viewBox?.x || 0) + 5;
@@ -75,17 +95,18 @@ export const renderAxisLabel =
     const foreignObjectY = adjustedY + inputOffset + yOffset;
     const textX = adjustedX + (yAxis ? -textWidth : 0) + xOffset2;
     const textY = adjustedY + yOffset;
+
     return (
       <EditableAxisLabel
         foreignObjectX={foreignObjectX}
         foreignObjectY={foreignObjectY}
+        foreignObjectWidth={foreignObjectWidth}
+        foreignObjectHeight={foreignObjectHeight}
         textX={textX}
         textY={textY}
         text={axisLabel}
         yAxis={yAxis}
         onTextChange={setAxisLabel}
-        foreignObjectWidth={foreignObjectWidth}
-        foreignObjectHeight={foreignObjectHeight}
         isExporting={isExporting}
         inputValue={inputValue}
         setInputValue={setInputValue}
