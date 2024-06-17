@@ -1,5 +1,4 @@
-import type { Result, Value } from '@decipad/language-interfaces';
-import { LeanColumn } from './LeanColumn';
+import type { Value } from '@decipad/language-interfaces';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const isColumnLike = (thing: any): thing is Value.ColumnLikeValue => {
@@ -16,35 +15,4 @@ export const getColumnLike = (
     throw new Error(message);
   }
   return thing;
-};
-
-// move this somewhere else
-export const getWasmId = async (
-  thing: Value.Value | undefined
-): Promise<string | undefined> => {
-  if (!(thing instanceof LeanColumn)) {
-    return undefined;
-  }
-
-  const data = await thing.getGetData();
-  if (typeof data !== 'function') {
-    return undefined;
-  }
-
-  return data.WASM_ID;
-};
-
-export const getWasmRealmId = async (
-  thing: Value.Value | undefined
-): Promise<Result.ResultGenerator['WASM_REALM_ID'] | undefined> => {
-  if (!(thing instanceof LeanColumn)) {
-    return undefined;
-  }
-
-  const data = await thing.getGetData();
-  if (typeof data !== 'function') {
-    return undefined;
-  }
-
-  return data.WASM_REALM_ID;
 };

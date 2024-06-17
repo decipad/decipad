@@ -103,7 +103,7 @@ export class ComputationRealm {
 
       if (cellType.type === 'string' || cellType.type === 'number') {
         // this is causing big performance problems.
-        // labels.set(name, await all(map(data(), String)));
+        labels.set(name, await all(map(data(), String)));
       }
 
       const { date } = cellType;
