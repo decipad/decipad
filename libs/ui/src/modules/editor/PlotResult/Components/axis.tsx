@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { LabelProps, XAxis, YAxis } from 'recharts';
 import { chartAxisFontStyles } from '../Charts/styles';
 import { chartHeight, domainPadded, formatNumbersForCharts } from '../helpers';
@@ -40,25 +41,58 @@ export const renderAxisLabel =
     setAxisLabel,
     yAxis = false,
     isExporting,
+    position,
+    chartDimensions,
   }: {
     axisLabel?: string;
     yAxis?: boolean;
     isExporting?: boolean;
+    position?: 'center';
+    chartDimensions?: { width: number; height: number };
     setAxisLabel?: (label: string) => void;
   }) =>
-  ({ x, y, viewBox }: LabelProps) =>
-    (
+  ({ x, y, viewBox }: LabelProps) => {
+    const [textWidth, setTextWidth] = useState(0);
+    const [inputValue, setInputValue] = useState(axisLabel);
+
+    const textRef = useRef<SVGTextElement>(null);
+
+    useEffect(() => {
+      if (textRef.current) {
+        setTextWidth(textRef.current.getComputedTextLength());
+      }
+    }, [inputValue]);
+
+    const foreignObjectWidth = 300;
+    const foreignObjectHeight = 50;
+    const adjustedX = (x || viewBox?.x || 0) + 5;
+    const adjustedY = (y || viewBox?.y || chartHeight - 50) - 5;
+    const yOffset = yAxis ? 20 : 0;
+    const xOffset = yAxis ? -foreignObjectWidth : 0;
+    const xOffset2 = yAxis ? 45 : 0;
+    const inputOffset = -28;
+    const foreignObjectX = adjustedX + xOffset + xOffset2;
+    const foreignObjectY = adjustedY + inputOffset + yOffset;
+    const textX = adjustedX + (yAxis ? -textWidth : 0) + xOffset2;
+    const textY = adjustedY + yOffset;
+    return (
       <EditableAxisLabel
-        x={(x || viewBox?.x || 0) + 5}
-        y={(y || viewBox?.y || chartHeight - 50) - 5}
+        foreignObjectX={foreignObjectX}
+        foreignObjectY={foreignObjectY}
+        textX={textX}
+        textY={textY}
         text={axisLabel}
         yAxis={yAxis}
         onTextChange={setAxisLabel}
-        foreignObjectWidth={300}
-        foreignObjectHeight={50}
+        foreignObjectWidth={foreignObjectWidth}
+        foreignObjectHeight={foreignObjectHeight}
         isExporting={isExporting}
+        inputValue={inputValue}
+        setInputValue={setInputValue}
+        textRef={textRef}
       />
     );
+  };
 
 export const horizontalAxis = ({
   startFromZero,

@@ -117,6 +117,8 @@ export const PlotResult = ({
           arcVariant={arcVariant || 'simple'}
           showDataLabel={showDataLabel || false}
           isExporting={isExporting}
+          xAxisLabel={xAxisLabel}
+          setXAxisLabel={setXAxisLabel}
         />
       );
       break;

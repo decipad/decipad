@@ -1,48 +1,44 @@
 import { cssVar } from 'libs/ui/src/primitives';
-import { useEffect, useRef, useState } from 'react';
+import { RefObject, useState } from 'react';
 import { chartAxisFontStyles } from '../Charts/styles';
 
 interface EditableSvgLabelProps {
   text?: string;
   onTextChange?: (newText: string) => void;
-  x: number;
-  y: number;
+  textX: number;
+  textY: number;
+  foreignObjectX: number;
+  foreignObjectY: number;
   yAxis?: boolean;
   foreignObjectWidth: number;
   foreignObjectHeight: number;
   transform?: string;
   placeholder?: string;
   isExporting?: boolean;
+  inputValue?: string;
+  setInputValue: (label: string) => void;
+  textRef: RefObject<SVGTextElement>;
 }
 
 export const EditableAxisLabel = ({
   text,
   onTextChange,
-  x,
-  y,
+  foreignObjectX,
+  foreignObjectY,
+  textX,
+  textY,
   yAxis = false,
-  foreignObjectWidth = 100,
-  foreignObjectHeight = 30,
+  foreignObjectWidth,
+  foreignObjectHeight,
   transform,
   placeholder = 'Add label',
   isExporting = false,
+  inputValue,
+  setInputValue,
+  textRef,
 }: EditableSvgLabelProps) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [inputValue, setInputValue] = useState(text);
-  const [textWidth, setTextWidth] = useState(0);
-  const textRef = useRef<SVGTextElement>(null);
   const dontRender = onTextChange === undefined;
-
-  useEffect(() => {
-    if (textRef.current) {
-      setTextWidth(textRef.current.getComputedTextLength());
-    }
-  }, [text, inputValue]);
-
-  const yOffset = yAxis ? 20 : 0;
-  const xOffset = yAxis ? -foreignObjectWidth : 0;
-  const xOffset2 = yAxis ? 45 : 0;
-  const inputOffset = -28;
 
   const handleClick = () => {
     setIsEditing(true);
@@ -76,8 +72,8 @@ export const EditableAxisLabel = ({
   if (isEditing) {
     return (
       <foreignObject
-        x={x + xOffset + xOffset2}
-        y={y + inputOffset + yOffset}
+        x={foreignObjectX}
+        y={foreignObjectY}
         style={{ ...chartAxisFontStyles, backgroundColor: 'transparent' }}
         width={foreignObjectWidth}
         height={foreignObjectHeight}
@@ -106,8 +102,8 @@ export const EditableAxisLabel = ({
 
   return text || !isExporting ? (
     <text
-      x={x + (yAxis ? -textWidth : 0) + xOffset2}
-      y={y + yOffset}
+      x={textX}
+      y={textY}
       transform={transform}
       onClick={handleClick}
       style={textStyle}

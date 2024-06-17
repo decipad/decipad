@@ -1,15 +1,17 @@
 import { PlotDefaultColorScheme } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes } from 'libs/ui/src/primitives';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Cell,
+  Label,
   Legend,
   Pie,
   PieChart as RePieChart,
   ResponsiveContainer,
   Tooltip,
 } from 'recharts';
+import { renderAxisLabel } from '../Components/axis';
 import { renderGrid } from '../Components/grid';
 import {
   chartHeight,
@@ -26,15 +28,21 @@ export const PieChart = ({
   colorScheme,
   arcVariant = 'simple',
   showDataLabel = false,
+  xAxisLabel,
+  setXAxisLabel,
 }: PieChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const yColumnName = useMemo(() => yColumnNames[0], [yColumnNames]);
+  const [chartDimensions, setChartDimensions] = useState({
+    width: 0,
+    height: 0,
+  });
   const scheme = colorSchemes[colorScheme];
   const total = useMemo(() => {
     return table.reduce((acc, item) => acc + item[yColumnName], 0);
   }, [table, yColumnName]);
   const renderTooltip = renderPieTooltipWithData({ total, yColumnName });
-  const renderLabelWithTotal = renderPieLabel(total);
+  const renderLabelWithTotal = renderPieLabel(total, arcVariant);
   const supportLegacySchemes =
     scheme &&
     scheme.light_mode_colors != null &&
@@ -45,7 +53,18 @@ export const PieChart = ({
     ? supportLegacySchemes.dark_mode_colors
     : supportLegacySchemes.light_mode_colors;
   return (
-    <ResponsiveContainer width={'100%'} height={chartHeight}>
+    <ResponsiveContainer
+      width={'100%'}
+      height={chartHeight}
+      onResize={(width, height) => {
+        if (width && height) {
+          setChartDimensions({
+            width,
+            height,
+          });
+        }
+      }}
+    >
       <RePieChart>
         {renderGrid('pie-chart-1')}
         <Tooltip content={renderTooltip} />
@@ -62,6 +81,16 @@ export const PieChart = ({
           innerRadius={arcVariant === 'donut' ? 60 : undefined}
           fill={colors[0]?.hex}
         >
+          {arcVariant === 'donut' && (
+            <Label
+              content={renderAxisLabel({
+                axisLabel: xAxisLabel,
+                setAxisLabel: setXAxisLabel,
+                position: 'center',
+                chartDimensions,
+              })}
+            />
+          )}
           {table.map((_, index) => (
             <Cell
               key={`cell-${index}`}

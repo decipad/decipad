@@ -21,10 +21,11 @@ export interface WithAxisLabels {
   readonly setYAxisLabel?: (label: string) => void;
 }
 export interface PieChartProps
-  extends Pick<
-    ChartProps,
-    'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme' | 'isExporting'
-  > {
+  extends WithAxisLabels,
+    Pick<
+      ChartProps,
+      'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme' | 'isExporting'
+    > {
   readonly arcVariant?: PlotArcVariant;
   readonly showDataLabel?: boolean;
 }

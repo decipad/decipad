@@ -1,4 +1,5 @@
 /* eslint-disable complexity */
+import { PlotArcVariant } from '@decipad/editor-types';
 import {
   offBlack,
   offWhite,
@@ -73,7 +74,7 @@ export const renderPieLegend = (opts: PieLegendProps): ReactNode => {
 
 const RADIAN = Math.PI / 180;
 export const renderPieLabel =
-  (total: number) =>
+  (total: number, arcVariant: PlotArcVariant) =>
   ({
     value,
     cx,
@@ -93,7 +94,7 @@ export const renderPieLabel =
       return;
     }
 
-    const position = 0.65; // 0 in the center, 1 in the line, >1 outside the circle
+    const position = arcVariant === 'simple' ? 0.65 : 0.5; // 0 in the center, 1 in the line, >1 outside the circle
     const radius = innerRadius + (outerRadius - innerRadius) * position;
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
