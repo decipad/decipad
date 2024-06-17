@@ -53,6 +53,8 @@ const internalComputeStatement = async (
   if (block && cachedResult) {
     if (block?.inferredType) {
       return [getDefined(cachedResult.result), cachedResult.value];
+    } else if (!program.asBlockIdMap.get(blockId)?.isArtificial) {
+      realm.evictStatement(program, blockId);
     }
   }
 

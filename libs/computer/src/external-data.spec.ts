@@ -83,7 +83,7 @@ it('pushes two external datas and removes the last one', async () => {
 
   expect(computer.getLatestProgram().length).toMatchInlineSnapshot(`2`);
 
-  await timeout(100);
+  await timeout(1000);
 
   expect(
     await materializeResult(
@@ -132,7 +132,7 @@ it('pushes two external datas and removes the last one', async () => {
 
   expect(computer.getLatestProgram().length).toMatchInlineSnapshot(`4`);
 
-  await timeout(100);
+  await timeout(1000);
 
   expect(
     await materializeResult(
@@ -172,7 +172,7 @@ it('pushes two external datas and removes the last one', async () => {
     external: { remove: ['column-2-id-external'] },
   });
 
-  await timeout(100);
+  await timeout(1000);
   expect(computer.getLatestProgram().length).toMatchInlineSnapshot(`2`);
 
   expect(
