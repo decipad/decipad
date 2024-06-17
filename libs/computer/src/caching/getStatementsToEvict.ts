@@ -77,7 +77,7 @@ export const findSymbolErrors = (program: AST.Block[]) => {
   iterProgram(program, (stmt) => {
     const sym = getDefinedSymbol(stmt, false);
 
-    for (const usedSym of findSymbolsUsed(stmt)) {
+    for (const usedSym of findSymbolsUsed(stmt, new Set(['externalref']))) {
       if (sym === usedSym) continue;
 
       if (!seenDefinitions.has(usedSym)) {
@@ -133,11 +133,23 @@ export const getStatementsToEvict = ({
   const nu = programToBlocks(newProgram);
   const dirtyLocs = new Set(getExistingBlockIds(old, changedBlockIds));
 
+  const changedMapKeys = getChangedMapKeys(
+    oldExternalData,
+    newExternalData,
+    dequal
+  );
+  const symbolsAffectedByChange = findSymbolsAffectedByChange(
+    old,
+    nu,
+    changedBlockIds
+  );
+  const oldSymbolErrors = findSymbolErrors(old);
+  const newSymbolErrors = findSymbolErrors(nu);
   const dirtySymbols = new Set([
-    ...getChangedMapKeys(oldExternalData, newExternalData, dequal),
-    ...findSymbolsAffectedByChange(old, nu, changedBlockIds),
-    ...findSymbolErrors(old),
-    ...findSymbolErrors(nu),
+    ...changedMapKeys,
+    ...symbolsAffectedByChange,
+    ...oldSymbolErrors,
+    ...newSymbolErrors,
   ]);
 
   const dependentsOfBlocksAndSymbols = getDependents(

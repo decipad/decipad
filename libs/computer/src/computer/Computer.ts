@@ -795,6 +795,7 @@ export class Computer implements ComputerInterface {
       this.latestExternalData,
       delta
     );
+
     const {
       program: newProgram,
       varNameToBlockMap,
