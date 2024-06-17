@@ -6,7 +6,7 @@ import type {
 } from '@decipad/backendtypes';
 import { nanoid } from 'nanoid';
 import tables from '@decipad/tables';
-import { timestamp } from '@decipad/backend-utils';
+import { timestamp } from '../../../backend-utils/src/timestamp';
 import { create as createResourcePermission } from '../permissions';
 
 export async function create(

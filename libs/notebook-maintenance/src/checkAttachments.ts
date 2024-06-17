@@ -10,7 +10,8 @@ import {
 } from '@decipad/editor-types';
 import tables, { allPages, timestamp } from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
-import { blobs, resourceusage } from '@decipad/services';
+import * as blobs from '../../services/src/blobs';
+import * as resourceusage from '../../services/src/resource-usage';
 
 const ONE_MONTH = 30 * 24 * 60 * 60;
 

@@ -12,7 +12,8 @@ import type {
   VersionedDataTable,
   VersionedTableRecord,
 } from '@decipad/backendtypes';
-import { withLock, WithLockUserFunction } from '@decipad/dynamodb-lock';
+import { type WithLockUserFunction } from '@decipad/dynamodb-lock';
+import { withLock } from '../../dynamodb-lock/src/dynamodb-lock';
 import { unique } from '@decipad/utils';
 import assert from 'assert';
 import { timestamp } from './timestamp';
