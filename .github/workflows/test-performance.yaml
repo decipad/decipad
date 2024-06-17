@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 25
     runs-on: buildjet-4vcpu-ubuntu-2204
     concurrency:
-      group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+      group: ${{ github.workflow }}-${{ github.event.workflow_run.event.pull_request.number || github.ref }}
       cancel-in-progress: true
 
     steps:
@@ -81,8 +81,7 @@ jobs:
   notify:
     name: Discord Notification
     runs-on: ubuntu-latest
-    needs: # make sure the notification is sent AFTER the jobs you want included have completed
-      - build
+    needs: build
     if: ${{ failure() && github.ref == 'refs/heads/main' }}
 
     steps:
