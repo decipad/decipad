@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { extendZodWithOpenApi } from 'zod-openapi';
 import type { RequiresNotebookAction } from './types';
 import { getElementById } from './utils/getElementById';
-import { getPartialPlotParams } from './utils/getPartialPlotParams';
 import { plotParams } from './schemas/plotParams';
 
 extendZodWithOpenApi(z);
