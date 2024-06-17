@@ -78,14 +78,16 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
       css={resultPreviewWrapperStyles(!!isVariableResult)}
       data-testId="result-preview"
     >
-      <div css={useFirstRowAsHeaderStyles}>
-        <label>Use first row as header</label>
-        <Toggle
-          variant="toggle"
-          active={isFirstRowHeader}
-          onChange={setFirstRowHeader}
-        ></Toggle>
-      </div>
+      {!isVariableResult && (
+        <div css={useFirstRowAsHeaderStyles}>
+          <label>Use first row as header</label>
+          <Toggle
+            variant="toggle"
+            active={isFirstRowHeader}
+            onChange={setFirstRowHeader}
+          ></Toggle>
+        </div>
+      )}
       {shouldDisplayPreview && (
         <LiveCode
           type={result.type.kind}

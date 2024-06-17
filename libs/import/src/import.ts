@@ -1,5 +1,5 @@
 import { importFromUnknown } from './importFromUnknown';
-import { decipad, gsheets, notion, mysql } from './providers';
+import { decipad, gsheets, notion, mysql, csv } from './providers';
 import type { ImportOptions, ImportParams, ImportResult } from './types';
 
 const internalTryImport = (
@@ -16,6 +16,8 @@ const internalTryImport = (
         return notion.import(params, options);
       case 'mysql':
         return mysql.import(params, options);
+      case 'csv':
+        return csv.import(params, options);
     }
   }
   return importFromUnknown(params.computer, params.proxy ?? params.url, {
