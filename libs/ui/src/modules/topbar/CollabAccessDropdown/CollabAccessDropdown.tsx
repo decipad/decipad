@@ -92,6 +92,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
       portal
       root
       dropdown
+      modal={false}
       align="end"
       sideOffset={4}
       trigger={triggerElement(true)}
