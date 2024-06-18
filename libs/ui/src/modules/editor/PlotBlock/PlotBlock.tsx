@@ -46,7 +46,7 @@ export const PlotBlock = ({
         )}
 
         <output css={plotStyles} id={chartUuid}>
-          <PlotResult {...plotParams} {...result} isExporting={readOnly} />
+          <PlotResult {...result} {...plotParams} isExporting={readOnly} />
         </output>
       </div>
 
