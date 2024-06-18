@@ -29,7 +29,7 @@ test('workspaces', (ctx) => {
         client.mutate({
           mutation: ctx.gql`
           mutation {
-            createWorkspace(workspace: { name: "Workspace 1" }) {
+            createWorkspace(workspace: { name: "New Workspace" }) {
               id
               name
             }
@@ -57,7 +57,7 @@ test('workspaces', (ctx) => {
       created: Date.now(),
       data: {
         object: {
-          id: 'sub_123',
+          id: 'cs_test_123',
           object: 'checkout.session',
           after_expiration: null,
           allow_promotion_codes: true,
