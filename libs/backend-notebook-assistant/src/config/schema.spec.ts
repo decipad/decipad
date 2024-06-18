@@ -452,8 +452,20 @@ describe('schema generator', () => {
           xColumnName: string;
           xAxisLabel: string;
           yAxisLabel: string;
+          labelColumnName: string;
           sizeColumnName: string;
           children: [EmptyText];
+          yColumnNames: string[];
+          yColumnChartTypes: string[];
+          orientation: string;
+          startFromZero: boolean;
+          groupByX: boolean;
+          grid: boolean;
+          showDataLabel: boolean;
+          lineVariant: string;
+          arcVariant: string;
+          barVariant: string;
+          schema: 'jun-2024';
         }
 
       type BlockElement = ParagraphElement | TableElement | VariableElement | CodeLineV2Element;

@@ -11,6 +11,22 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BrowserRouter } from 'react-router-dom';
 import Plot from './Plot';
 
+class ResizeObserver {
+  [x: string]: any;
+  constructor(callback: any) {
+    this.callback = callback;
+  }
+  observe(element: any) {
+    this.callback([
+      { target: element, contentRect: { width: 500, height: 300 } },
+    ]);
+  }
+
+  unobserve() {}
+  disconnect() {}
+}
+
+global.ResizeObserver = ResizeObserver;
 interface PlotWithProvidersParams {
   element?: Partial<PlotElement>;
   blockResults?: NotebookResults['blockResults'];
@@ -118,24 +134,30 @@ const PlotWithProviders = ({
 };
 
 it('shows nothing if no var has been selected', async () => {
-  const { queryByRole } = render(<PlotWithProviders />);
-  expect(await queryByRole('graphics-document')).toBeNull();
+  const { queryByText } = render(<PlotWithProviders />);
+
+  expect(queryByText(/No data/i)).toBeInTheDocument();
 });
 
 it('shows nothing if var has been selected but no data', async () => {
-  const { queryByRole } = render(
+  const { queryByText } = render(
     <PlotWithProviders
       element={{ sourceVarName: 'varName' }}
     ></PlotWithProviders>
   );
-  expect(await queryByRole('graphics-document')).toBeNull();
+
+  expect(queryByText(/No data/i)).toBeInTheDocument();
 });
 
 it('shows a plot if has data and options', async () => {
   const blockId = 'block-id';
-  const { queryByRole } = render(
+  const { queryByText } = render(
     <PlotWithProviders
-      element={{ sourceVarName: 'varName' }}
+      element={{
+        sourceVarName: 'varName',
+        xColumnName: 'label 1',
+        yColumnNames: ['label 2'],
+      }}
       blockResults={{
         [blockId]: {
           type: 'computer-result',
@@ -149,5 +171,6 @@ it('shows a plot if has data and options', async () => {
       }}
     />
   );
-  expect(await queryByRole('graphics-document')).toBeDefined();
+
+  expect(queryByText(/No data/i)).not.toBeInTheDocument();
 });
