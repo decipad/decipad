@@ -66,6 +66,8 @@ export const getChangedBlocks = (
   ]);
 };
 
+const skipExternalRefs: Set<AST.Node['type']> = new Set(['externalref']);
+
 /**
  * Find reassigned variables, variables being used before being defined
  */
@@ -77,7 +79,7 @@ export const findSymbolErrors = (program: AST.Block[]) => {
   iterProgram(program, (stmt) => {
     const sym = getDefinedSymbol(stmt, false);
 
-    for (const usedSym of findSymbolsUsed(stmt, new Set(['externalref']))) {
+    for (const usedSym of findSymbolsUsed(stmt, skipExternalRefs)) {
       if (sym === usedSym) continue;
 
       if (!seenDefinitions.has(usedSym)) {
