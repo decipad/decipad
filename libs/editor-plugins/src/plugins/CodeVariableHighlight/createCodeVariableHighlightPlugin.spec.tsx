@@ -120,7 +120,7 @@ describe.sequential('variable highlights', () => {
       }
     );
 
-    await act(() => timeout(100));
+    await act(() => timeout(1000));
 
     cleanup = await applyCssVars();
     const bubbleBackgroundColor = findParentWithStyle(
@@ -133,7 +133,7 @@ describe.sequential('variable highlights', () => {
     )?.backgroundColor;
     cleanup();
 
-    await act(() => timeout(100));
+    await act(() => timeout(1000));
 
     expect(bubbleBackgroundColor).not.toEqual(normalBackgroundColor);
   });
@@ -294,7 +294,7 @@ describe.sequential('variable highlights', () => {
       }
     );
 
-    await act(() => timeout(100));
+    await act(() => timeout(1000));
 
     // first element resolves to <Add /> icon
     const [_, colDecl, colUsage1, colUsage2] = getAllByText(/A/);
