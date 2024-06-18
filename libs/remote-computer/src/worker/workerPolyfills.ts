@@ -3,7 +3,7 @@
 
 // globalThis.Buffer = Buffer;
 
-const isTesting = process.env.VITEST_WORKER_ID != null;
+const isTesting = !!process.env.VITEST;
 
 if (!isTesting) {
   globalThis.process = {
