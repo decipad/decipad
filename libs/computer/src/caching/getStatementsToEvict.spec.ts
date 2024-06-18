@@ -5,46 +5,12 @@ import { anyMappingToMap } from '@decipad/utils';
 import type { ComputerProgram } from '@decipad/computer-interfaces';
 import type { GetStatementsToEvictArgs } from './getStatementsToEvict';
 import {
-  findSymbolErrors,
   findSymbolsAffectedByChange,
   getChangedBlocks,
   getStatementsToEvict,
 } from './getStatementsToEvict';
 import { testBlocks, testProgramBlocks } from '../testUtils';
 import { programToComputerProgram } from '../utils/programToComputerProgram';
-
-describe('findSymbolErrors', () => {
-  it('finds variables which are reassigned', () => {
-    expect(findSymbolErrors(testBlocks('A = 0'))).toEqual(new Set([]));
-
-    expect(
-      findSymbolErrors(testBlocks('A = 1', 'Unrelated = 2', 'A = 4'))
-    ).toEqual(new Set(['A']));
-
-    expect(findSymbolErrors(testBlocks('A = 0', 'A = 1'))).toEqual(
-      new Set(['A'])
-    );
-  });
-
-  it('finds symbols which are being used before being assigned', () => {
-    expect(findSymbolErrors(testBlocks('A = B', 'B = 1'))).toEqual(
-      new Set(['B'])
-    );
-  });
-
-  it('works for categories', () => {
-    expect(
-      findSymbolErrors(
-        testBlocks(
-          'Cat = categories [1, 2]',
-          'Matrix{Cat} = 1',
-          'Matrix',
-          'Matrix{Cat}'
-        )
-      )
-    ).toEqual(new Set());
-  });
-});
 
 describe('getChangedBlocks', () => {
   it('finds changed blocks', () => {

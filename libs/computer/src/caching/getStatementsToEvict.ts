@@ -2,14 +2,7 @@ import type { AST, ExternalDataMap } from '@decipad/language-interfaces';
 import { dequal } from '@decipad/utils';
 import type { ComputerProgram } from '@decipad/computer-interfaces';
 import { getDependents } from './dependents';
-import {
-  findSymbolsUsed,
-  getAllSymbolsDefined,
-  getDefinedSymbol,
-  getExistingBlockIds,
-  iterProgram,
-  setIntersection,
-} from '../utils';
+import { getAllSymbolsDefined, getExistingBlockIds } from '../utils';
 import { areProgramBlocksEqual } from './areBlocksEqual';
 
 export const getChangedMapKeys = <T>(
@@ -66,41 +59,6 @@ export const getChangedBlocks = (
   ]);
 };
 
-const skipExternalRefs: Set<AST.Node['type']> = new Set(['externalref']);
-
-/**
- * Find reassigned variables, variables being used before being defined
- */
-export const findSymbolErrors = (program: AST.Block[]) => {
-  const reassigned = new Set<string>();
-  const maybeUsedBeforeDef = new Set<string>();
-  const seenDefinitions = new Set<string>();
-
-  iterProgram(program, (stmt) => {
-    const sym = getDefinedSymbol(stmt, false);
-
-    for (const usedSym of findSymbolsUsed(stmt, skipExternalRefs)) {
-      if (sym === usedSym) continue;
-
-      if (!seenDefinitions.has(usedSym)) {
-        maybeUsedBeforeDef.add(usedSym);
-      }
-    }
-
-    if (sym != null) {
-      if (seenDefinitions.has(sym)) {
-        reassigned.add(sym);
-      }
-      seenDefinitions.add(sym);
-    }
-  });
-
-  // It's only used before def, if it's actually defined
-  const usedBeforeDef = setIntersection(maybeUsedBeforeDef, seenDefinitions);
-
-  return new Set([...reassigned, ...usedBeforeDef]);
-};
-
 export const findSymbolsAffectedByChange = (
   oldBlocks: AST.Block[],
   newBlocks: AST.Block[],
@@ -145,14 +103,7 @@ export const getStatementsToEvict = ({
     nu,
     changedBlockIds
   );
-  const oldSymbolErrors = findSymbolErrors(old);
-  const newSymbolErrors = findSymbolErrors(nu);
-  const dirtySymbols = new Set([
-    ...changedMapKeys,
-    ...symbolsAffectedByChange,
-    ...oldSymbolErrors,
-    ...newSymbolErrors,
-  ]);
+  const dirtySymbols = new Set([...changedMapKeys, ...symbolsAffectedByChange]);
 
   const dependentsOfBlocksAndSymbols = getDependents(
     old,
