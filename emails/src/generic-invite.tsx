@@ -178,7 +178,7 @@ const btn = {
   lineHeight: '40px',
   textDecoration: 'none',
   textAlign: 'center' as const,
-  padding: '0 20px',
+  padding: '12px 20px',
 };
 
 const hr = {
