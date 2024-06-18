@@ -5,7 +5,7 @@ import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import type { BuiltinSpec } from '../types';
 import { coherceToFraction } from '../utils/coherceToFraction';
 import { all } from '@decipad/generator-utils';
-import { computeBackend } from '@decipad/compute-backend-js';
+import { computeBackendSingleton } from '@decipad/compute-backend-js';
 
 type Job = (...args: any[]) => any;
 type RustResult<T> = { ok: true; result: T } | { ok: false; error: Error };
@@ -35,7 +35,9 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
       const wasmRealmId = await Value.getWasmRealmId(nums);
 
       if (wasmId != null && wasmRealmId === 'compute-backend') {
-        const sumResult = caughtResult(() => computeBackend.sum(wasmId));
+        const sumResult = caughtResult(() =>
+          computeBackendSingleton.computeBackend.sum(wasmId)
+        );
 
         // super ugly error handling. Gotta do this better.
         if (!sumResult.ok) {
@@ -69,10 +71,11 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
         cohersedValues.map((n) => n.d).filter((n): n is bigint => n != null)
       );
 
-      const summedValue = computeBackend.sum_from_js_frac(
-        numerators,
-        denominators
-      );
+      const summedValue =
+        computeBackendSingleton.computeBackend.sum_from_js_frac(
+          numerators,
+          denominators
+        );
 
       return Value.Scalar.fromValue(summedValue[0]);
     },

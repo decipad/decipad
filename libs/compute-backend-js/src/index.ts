@@ -1,6 +1,19 @@
 // eslint-disable-next-line import/no-relative-packages
-import * as wasm from './wasm/compute_backend';
+import { ComputeBackend } from './wasm/compute_backend';
 
-const computeBackend = new wasm.ComputeBackend();
+class ComputeBackendSingleton {
+  private _computeBackend: ComputeBackend | undefined;
 
-export { computeBackend };
+  constructor() {}
+
+  get computeBackend() {
+    if (!this._computeBackend) {
+      this._computeBackend = new ComputeBackend();
+    }
+    return this._computeBackend;
+  }
+}
+
+const computeBackendSingleton = new ComputeBackendSingleton();
+
+export { computeBackendSingleton };

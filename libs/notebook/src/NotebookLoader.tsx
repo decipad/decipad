@@ -17,7 +17,7 @@ import { OutsideTabHiddenLanguageElements } from './OutsideTabHiddenLanguageElem
 import { useEditorEvents } from './useEditorEvents';
 
 // eslint-disable-next-line import/no-relative-packages
-import { computeBackend } from '../../../apps/frontend/src/ComputeBackend';
+import { computeBackendSingleton } from '@decipad/compute-backend-js';
 import { Result } from '@decipad/language-interfaces';
 import { N } from '@decipad/number';
 import { pushResultToComputer } from '@decipad/live-connect';
@@ -67,13 +67,16 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     }
 
     const f64Values = new Float64Array(values);
-    computeBackend.insert_number_column(name, f64Values);
+    computeBackendSingleton.computeBackend.insert_number_column(
+      name,
+      f64Values
+    );
 
     const wasmValues: Result.ResultGenerator = async function* getWasmValues(
       start = 0,
       end = Infinity
     ) {
-      const values = computeBackend.get_slice(
+      const values = computeBackendSingleton.computeBackend.get_slice(
         name,
         BigInt(start),
         BigInt(end === Infinity ? -1 : end)
