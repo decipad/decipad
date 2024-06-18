@@ -7,6 +7,8 @@ const isTesting =
   'process' in globalThis && process.env.VITEST_WORKER_ID != null;
 
 if (!isTesting) {
+  // eslint-disable-next-line no-console
+  console.log('setting up worker polyfills (1)');
   if (typeof globalThis.Buffer === 'undefined') {
     globalThis.Buffer = Buffer;
   }

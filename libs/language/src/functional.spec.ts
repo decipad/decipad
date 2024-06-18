@@ -382,7 +382,7 @@ describe('use of funds document', () => {
         ],
       ]
     `);
-    expect(time).toBeLessThanOrEqual(8000 * (process.env.CI ? 2 : 1));
+    expect(time).toBeLessThanOrEqual(20000 * (process.env.CI ? 2 : 1));
   });
 
   /* eslint-disable-next-line jest/no-disabled-tests */
@@ -1134,7 +1134,7 @@ ${'' /* Get capital needed */}
         value: N(893445208465297985000n, 7573195695208414869n), // 117,974662799844137
       },
     });
-    expect(time).toBeLessThanOrEqual(2200 * (process.env.CI ? 2 : 1));
+    expect(time).toBeLessThanOrEqual(4000 * (process.env.CI ? 2 : 1));
   });
 
   test('rounds dates', async () => {

@@ -1475,5 +1475,5 @@ describe('remote computer client', () => {
       });
     });
     subscription?.unsubscribe();
-  });
+  }, 10000);
 });

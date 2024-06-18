@@ -74,4 +74,5 @@ const createWorkspaceButtonStyle = css({
   display: 'flex',
   gap: '8px',
   button: { flexGrow: 0 },
+  pointerEvents: 'all',
 });

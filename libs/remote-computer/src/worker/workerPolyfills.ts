@@ -6,6 +6,8 @@
 const isTesting = !!process.env.VITEST;
 
 if (!isTesting) {
+  // eslint-disable-next-line no-console
+  console.log('setting up worker polyfills (2)');
   globalThis.process = {
     ...globalThis.process,
     on: () => {},

@@ -1,15 +1,20 @@
 /// <reference types="vitest" />
 import { mergeConfig, defineConfig } from 'vitest/config';
 // eslint-disable-next-line import/no-relative-packages
-import rootViteConfig from '../../vite.config';
+import rootViteConfig from '../../vite.web.config';
 
 export default mergeConfig(
   rootViteConfig,
   defineConfig({
     test: {
       root: __dirname,
+      environment: 'jsdom',
       include: ['src/**/*.spec.ts'],
-      setupFiles: ['@vitest/web-worker', 'fake-indexeddb/auto'],
+      setupFiles: [
+        '@vitest/web-worker',
+        'fake-indexeddb/auto',
+        '../testutils/src/dom-extensions-setup-after-env',
+      ],
       globals: true,
       css: true,
       server: {

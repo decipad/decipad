@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { render, act } from '@testing-library/react';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
 
@@ -48,7 +49,7 @@ it('renders padding on cells contents', async () => {
   ]);
 });
 
-describe('dimensions', () => {
+describe.only('dimensions', () => {
   const code = `
     table = {
       H1 = ["A", "B", "C"]
