@@ -32,7 +32,7 @@ export const streamingColumn = (
     const decode = decoders[cellType.kind];
     const column = new Value.ReadSerializedColumn(
       cellType,
-      recursiveDecoderToReadSerializedColumnDecoder(decode, type, decoders),
+      recursiveDecoderToReadSerializedColumnDecoder(decode, cellType, decoders),
       new DataView(value),
       [],
       0

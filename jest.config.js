@@ -27,5 +27,6 @@ module.exports = {
     '<rootDir>/libs/backend-code-assistant',
     '<rootDir>/apps/backend-tests',
     '<rootDir>/libs/listener-helper',
+    '<rootDir>/libs/remote-computer-codec',
   ],
 };

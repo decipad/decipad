@@ -7,6 +7,8 @@ import { createWorkerWorker } from '../worker/createWorkerWorker';
 import { createWorkerClient } from '../client/createWorkerClient';
 import { N } from '@decipad/number';
 import { all, from, slice } from '@decipad/generator-utils';
+// eslint-disable-next-line no-restricted-imports
+import { getResultGenerator } from '@decipad/language-types';
 
 interface RunTestParams {
   subscribe: (
@@ -411,6 +413,90 @@ describe('remote computer worker integration tests', () => {
               const [col1, col2] = value;
               const col1ResultValue = await all(col1(1, 3));
               expect(col1ResultValue).toMatchObject([N(11), N(12)]);
+              const col2ResultValue = await all(col2(1, 3));
+              expect(col2ResultValue).toMatchObject([N(17), N(18)]);
+              resolve();
+            } catch (error) {
+              reject(error);
+            }
+          },
+        });
+      });
+    },
+    ONE_MINUTE_MS
+  );
+
+  it(
+    'can send and receive columns of columns',
+    () => {
+      // eslint-disable-next-line no-async-promise-executor
+      return new Promise<void>((resolve, reject) => {
+        runTest({
+          subscribe: (options, notify) => {
+            expect(omit(options, 'newSubscriptionId')).toEqual({ a: 1 });
+            const result: Result.Result = {
+              type: {
+                kind: 'table',
+                columnTypes: [
+                  {
+                    kind: 'column',
+                    cellType: { kind: 'number' },
+                    indexedBy: null,
+                  },
+                  { kind: 'number' },
+                ],
+                columnNames: ['a', 'b'],
+                indexName: null,
+              },
+              value: [
+                [
+                  [N(10), N(11), N(12), N(13), N(14), N(15)],
+                  [N(100), N(110), N(120), N(130), N(140), N(150)],
+                ],
+                [N(16), N(17), N(18), N(19), N(20), N(21)],
+              ],
+            };
+            setTimeout(() => {
+              notify({ result });
+            }, 0);
+
+            return noop;
+          },
+          subscribeParams: { a: 1 },
+          notify: async (err, subscribeParams, notificationParams) => {
+            try {
+              expect(err).toBeUndefined();
+              expect(subscribeParams).toEqual({ a: 1 });
+              // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+              // @ts-ignore
+              const { result } = notificationParams;
+              const { type, value } = result;
+              expect(type).toEqual({
+                kind: 'table',
+                columnTypes: [
+                  {
+                    kind: 'column',
+                    cellType: { kind: 'number' },
+                    indexedBy: null,
+                  },
+                  { kind: 'number' },
+                ],
+                columnNames: ['a', 'b'],
+                indexName: null,
+              });
+              expect(value).toHaveLength(2);
+              const [col1, col2] = value;
+              const col1ResultValue = await all(col1());
+              expect(col1ResultValue).toHaveLength(2);
+              const [col11, col12] = col1ResultValue as Result.OneResult[];
+              const col11ResultValue = await all(
+                getResultGenerator(col11)(1, 3)
+              );
+              expect(col11ResultValue).toMatchObject([N(11), N(12)]);
+              const col12ResultValue = await all(
+                getResultGenerator(col12)(1, 3)
+              );
+              expect(col12ResultValue).toMatchObject([N(110), N(120)]);
               const col2ResultValue = await all(col2(1, 3));
               expect(col2ResultValue).toMatchObject([N(17), N(18)]);
               resolve();

@@ -62,8 +62,11 @@ export class ReadSerializedColumn<T extends Result.OneResult>
     }
     return memoizing(
       (async function* serializedColumnAllData() {
-        let offset = initialOffset;
-        while (offset < buffer.byteLength) {
+        const maxCount = buffer.getUint32(initialOffset);
+        let offset = initialOffset + 4;
+        let count = 0;
+        while (count < maxCount) {
+          count += 1;
           // eslint-disable-next-line no-await-in-loop
           const [value, newOffset] = await decode(buffer, offset);
           offset = newOffset;

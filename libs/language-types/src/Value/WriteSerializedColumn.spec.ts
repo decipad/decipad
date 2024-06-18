@@ -30,12 +30,14 @@ describe('WriteSerializedColumn', () => {
     const buffer = new GrowableDataView(createResizableArrayBuffer(2));
 
     const offset = await column.serialize(buffer);
-    expect(offset).toBe(160); // 10 * 16
+    expect(offset).toBe(164); // 4 + 10 * 16
     const result = new DataView(buffer.seal(offset));
-    expect(result.byteLength).toBe(160);
+    expect(result.byteLength).toBe(164);
+
+    expect(result.getUint32(0)).toBe(10); // length (in number of elements)
 
     for (let i = 0; i < 10; i++) {
-      const startOffset = i * 16;
+      const startOffset = i * 16 + 4;
       expect(result.getBigInt64(startOffset)).toBe(BigInt(i + 1)); // numerator
       expect(result.getBigInt64(startOffset + 8)).toBe(BigInt(1)); // denominator
     }

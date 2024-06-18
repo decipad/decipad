@@ -14,10 +14,11 @@ describe('SerializedColumn', () => {
 
   it('decodes on generator from .getData()', async () => {
     const count = 100;
-    const underlyingBuffer = createResizableArrayBuffer(8 * count);
+    const underlyingBuffer = createResizableArrayBuffer(8 * count + 4);
     const buffer = new DataView(underlyingBuffer);
+    buffer.setUint32(0, count);
     for (let i = 0; i < count; i++) {
-      buffer.setBigInt64(i * 8, BigInt(i));
+      buffer.setBigInt64(i * 8 + 4, BigInt(i));
     }
     const column = new ReadSerializedColumn(
       { kind: 'number' },
@@ -41,10 +42,11 @@ describe('SerializedColumn', () => {
 
   it('decodes on partial generator from .getData()', async () => {
     const count = 100;
-    const underlyingBuffer = createResizableArrayBuffer(8 * count);
+    const underlyingBuffer = createResizableArrayBuffer(8 * count + 4);
     const buffer = new DataView(underlyingBuffer);
+    buffer.setUint32(0, count);
     for (let i = 0; i < count; i++) {
-      buffer.setBigInt64(i * 8, BigInt(i));
+      buffer.setBigInt64(i * 8 + 4, BigInt(i));
     }
     const column = new ReadSerializedColumn(
       { kind: 'number' },

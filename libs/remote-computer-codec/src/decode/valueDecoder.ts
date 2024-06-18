@@ -4,11 +4,12 @@ import {
   type SerializedType,
 } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
+import { Value, getResultGenerator } from '@decipad/language-types';
 import { decodeString } from './decodeString';
 import { decodeNumber } from './decodeNumber';
 import { decodeTree } from './decodeTree';
 import type { RecursiveDecoder, ValueDecoder } from './types';
+import { scan } from '@decipad/generator-utils';
 
 const decodeNothing: RecursiveDecoder = (_, __, offset) => [Unknown, offset];
 
@@ -151,7 +152,11 @@ export const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
       offset
     );
 
-    return [await column.getData(), offset];
+    const resultGen = getResultGenerator(await column.getData());
+
+    await scan(resultGen());
+
+    return [resultGen, offset];
   },
 };
 
