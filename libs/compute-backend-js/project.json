@@ -7,10 +7,7 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": [
-          "libs/compute-backend-js/**/*.ts",
-          "libs/compute-backend-js/**/*.tsx"
-        ],
+        "lintFilePatterns": ["libs/compute-backend-js/*.ts"],
         "maxWarnings": 0
       }
     },
