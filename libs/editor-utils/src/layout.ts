@@ -1,18 +1,16 @@
-import {
-  isElement,
-  withoutNormalizing,
-  wrapNodes,
-} from '@udecode/plate-common';
+import { isElement, wrapNodes } from '@udecode/plate-common';
 import { Path } from 'slate';
 import type {
+  ColumnableElement,
   LayoutElement,
   MyEditor,
-  MyElementOrText,
+  ParagraphElement,
 } from '@decipad/editor-types';
-import { ELEMENT_LAYOUT } from '@decipad/editor-types';
+import { ELEMENT_LAYOUT, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
-import { insertNodes } from './insertNodes';
 import { getAboveNodeSafe } from './getAboveNodeSafe';
+import { insertNodes } from './insertNodes';
+import { requirePathBelowBlock } from './path';
 
 export const hasLayoutAncestor = (editor: MyEditor, path: Path): boolean => {
   return !!getAboveNodeSafe(editor, {
@@ -21,7 +19,7 @@ export const hasLayoutAncestor = (editor: MyEditor, path: Path): boolean => {
   });
 };
 
-export const wrapIntoColumns = (editor: MyEditor, path: Path) => {
+export const wrapIntoLayout = (editor: MyEditor, path: Path) => {
   const hasLayoutAncestorElement = hasLayoutAncestor(editor, path);
   if (!hasLayoutAncestorElement) {
     wrapNodes(
@@ -35,19 +33,28 @@ export const wrapIntoColumns = (editor: MyEditor, path: Path) => {
   }
 };
 
-export const insertNodeIntoColumns = (
+export const insertLayoutBelow = async (
   editor: MyEditor,
-  node: MyElementOrText,
   path: Path
-): void => {
-  withoutNormalizing(editor, () => {
-    const hasLayoutAncestorElement = hasLayoutAncestor(editor, path);
-    if (!hasLayoutAncestorElement) {
-      wrapIntoColumns(editor, path);
-    }
+): Promise<void> => {
+  const getEmptyParagraph = (): ParagraphElement => ({
+    id: nanoid(),
+    type: ELEMENT_PARAGRAPH,
+    children: [{ text: '' }],
+  });
 
-    insertNodes(editor, [node], {
-      at: hasLayoutAncestorElement ? Path.next(path) : [...path, 1],
-    });
+  const layout: LayoutElement = {
+    id: nanoid(),
+    type: ELEMENT_LAYOUT,
+    children: [getEmptyParagraph(), getEmptyParagraph()],
+  };
+
+  insertNodes(editor, [layout], {
+    at: requirePathBelowBlock(editor, path),
   });
 };
+
+export const isEmptyColumn = (element: ColumnableElement): boolean =>
+  element.type === ELEMENT_PARAGRAPH &&
+  element.children.length === 1 &&
+  (element.children[0].text as string).trim().length === 0;

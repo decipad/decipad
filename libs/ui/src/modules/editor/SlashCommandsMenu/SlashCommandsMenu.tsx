@@ -331,6 +331,14 @@ const writingGroup = {
       enabled: true,
       extraSearchTerms: ['draw', 'paint'],
     },
+    {
+      command: 'layout',
+      title: 'Layout',
+      icon: <CommandSketch />, // TODO
+      description: 'Structure notebook with columns and widths',
+      enabled: true,
+      extraSearchTerms: ['columns', 'full width'],
+    },
   ],
 };
 

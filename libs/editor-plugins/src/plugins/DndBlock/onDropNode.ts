@@ -1,7 +1,7 @@
 import type { MyEditor } from '@decipad/editor-types';
 import type { DropTargetMonitor } from 'react-dnd';
 import type { DragItemNode } from '@decipad/editor-components';
-import { hasLayoutAncestor, wrapIntoColumns } from '@decipad/editor-utils';
+import { hasLayoutAncestor, wrapIntoLayout } from '@decipad/editor-utils';
 import { getDropLocationForMonitor } from './getDropLocationForMonitor';
 import {
   createPathRef,
@@ -68,14 +68,14 @@ const onDropNodeVertical = (
 
   /**
    * Using a path ref means that the path will be updated even if the node is
-   * wrapped in a new column.
+   * wrapped in a new layout.
    */
   const dropPathRef = createPathRef(editor, originalDropPath);
 
   withoutNormalizing(editor, () => {
-    // Wrap the node in a column if it isn't already in one
+    // Wrap the node in a layout if it isn't already in one
     if (!hasLayoutAncestor(editor, originalDropPath)) {
-      wrapIntoColumns(editor, originalDropPath);
+      wrapIntoLayout(editor, originalDropPath);
     }
 
     smartMoveNode(editor, dragPath, dropPathRef.unref()!, dropLine.direction);

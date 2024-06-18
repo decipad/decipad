@@ -26,6 +26,7 @@ import {
 import {
   dndPreviewActions,
   useAnnotations,
+  useInsideLayoutContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import type { Computer } from '@decipad/computer-interfaces';
@@ -69,6 +70,7 @@ import { dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
 import { Portal } from 'react-portal';
+import { hasPaddingInsideColumnKinds } from '../Layout/LayoutColumn';
 
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   '> div': {
@@ -100,7 +102,6 @@ type DraggableBlockProps = {
 } & Pick<
   ComponentProps<typeof UIDraggableBlock>,
   | 'blockKind'
-  | 'disableDrag'
   | 'onDelete'
   | 'onTurnInto'
   | 'turnInto'
@@ -127,7 +128,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       hasPreviousSibling,
       isCentered,
       dependencyId,
-      disableDrag,
       ...props
     },
     forwardedRef
@@ -138,6 +138,10 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const readOnly = useIsEditorReadOnly();
     const computer = useComputer();
     const tabs = useFilteredTabs();
+    const insideLayout = useInsideLayoutContext();
+
+    const hasPadding =
+      insideLayout && hasPaddingInsideColumnKinds.includes(element.type as any);
 
     const event = useContext(ClientEventsContext);
 
@@ -207,6 +211,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       onDelete(parentOnDelete);
       onceDeleted();
     }, [parentOnDelete, event, element, onDelete, onceDeleted]);
+
+    const canComment = !!permission && !insideLayout;
 
     const handleAnnotation = useCallback(() => {
       handleExpandedBlockId(element.id);
@@ -321,7 +327,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           annotationsHovered={blockHighlighted}
         >
           <BlockCommentButton
-            canComment={!!permission && !disableDrag}
+            canComment={canComment}
             onComment={handleAnnotation}
           >
             <BlockErrorBoundary element={element}>
@@ -378,7 +384,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           isCentered={isCentered}
           hasPreviousSibling={hasPreviousSibling}
           path={path}
-          disableDrag={disableDrag}
+          insideLayout={insideLayout}
+          hasPadding={hasPadding}
         >
           <DraggableBlockStyled
             blockHighlighted={blockHighlighted}
@@ -386,7 +393,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           >
             <BlockSelectable element={element}>
               <BlockCommentButton
-                canComment={!!permission && !disableDrag}
+                canComment={canComment}
                 onComment={handleAnnotation}
               >
                 <BlockErrorBoundary element={element}>

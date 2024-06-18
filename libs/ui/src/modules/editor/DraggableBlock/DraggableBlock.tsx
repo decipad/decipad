@@ -67,7 +67,8 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
 
   readonly children: ReactNode;
 
-  readonly disableDrag?: boolean;
+  readonly insideLayout?: boolean;
+  readonly hasPadding?: boolean;
   readonly isMultipleSelection?: boolean;
 
   /** Should the icons on the left be centered?
@@ -113,7 +114,8 @@ export const DraggableBlock = ({
   children,
 
   isMultipleSelection = false,
-  disableDrag = false,
+  insideLayout = false,
+  hasPadding = false,
   isCentered = false,
   hasPreviousSibling,
 
@@ -196,64 +198,66 @@ export const DraggableBlock = ({
             },
             isCentered && {
               marginTop: 8,
-              marginLeft: '-32px',
             },
             draggableCss,
+            insideLayout && {
+              transform: 'translateX(39px)',
+              zIndex: 1,
+            },
           ]}
         >
-          {!disableDrag && (
-            <BlockDragHandle
-              menuOpen={menuOpen}
-              isHidden={isHidden}
-              isMultipleSelection={isMultipleSelection}
-              dependenciesForBlock={dependenciesForBlock}
-              onMouseDown={onMouseDown}
-              onChangeMenuOpen={setMenuOpen}
-              onPlus={onPlus}
-              onAnnotation={onAnnotation}
-              onDelete={onDelete}
-              onDuplicate={onDuplicate}
-              onShowHide={onShowHide}
-              onMoveToTab={onMoveToTab}
-              tabs={tabs}
-              showEyeLabel={showEyeLabel}
-              showAddBlock={!isHidden}
-              onCopyHref={onCopyHref}
-              aiPanel={aiPanel}
-              isDownloadable={isDownloadable}
-              onDownload={onDownload}
-              needsUpgrade={needsUpgrade}
-              path={path}
-            >
-              {!isMultipleSelection &&
-                turnInto != null &&
-                turnInto.length > 0 && (
-                  <MenuList
-                    itemTrigger={
-                      <TriggerMenuItem icon={<Rotate />}>
-                        Turn into
-                      </TriggerMenuItem>
-                    }
-                  >
-                    {turnInto.map((option) => (
-                      <MenuItem
-                        key={option.value}
-                        onSelect={() => onTurnInto?.(option.value)}
-                      >
-                        {option.title}
-                      </MenuItem>
-                    ))}
-                  </MenuList>
-                )}
-            </BlockDragHandle>
-          )}
+          <BlockDragHandle
+            menuOpen={menuOpen}
+            isHidden={isHidden}
+            isMultipleSelection={isMultipleSelection}
+            dependenciesForBlock={dependenciesForBlock}
+            onMouseDown={onMouseDown}
+            onChangeMenuOpen={setMenuOpen}
+            onPlus={onPlus}
+            onAnnotation={onAnnotation}
+            onDelete={onDelete}
+            onDuplicate={onDuplicate}
+            onShowHide={onShowHide}
+            onMoveToTab={onMoveToTab}
+            tabs={tabs}
+            showEyeLabel={showEyeLabel}
+            showAddBlock={!isHidden && !insideLayout}
+            onCopyHref={onCopyHref}
+            aiPanel={aiPanel}
+            isDownloadable={isDownloadable}
+            onDownload={onDownload}
+            needsUpgrade={needsUpgrade}
+            path={path}
+          >
+            {!isMultipleSelection &&
+              turnInto != null &&
+              turnInto.length > 0 && (
+                <MenuList
+                  itemTrigger={
+                    <TriggerMenuItem icon={<Rotate />}>
+                      Turn into
+                    </TriggerMenuItem>
+                  }
+                >
+                  {turnInto.map((option) => (
+                    <MenuItem
+                      key={option.value}
+                      onSelect={() => onTurnInto?.(option.value)}
+                    >
+                      {option.title}
+                    </MenuItem>
+                  ))}
+                </MenuList>
+              )}
+          </BlockDragHandle>
         </div>
         <div
           css={[
             isHidden ? hiddenEditorBlockStyle : {},
             isSelected || menuOpen ? hiddenFocusedStyle : {},
             // Duplication from `EditorBlock` but forces any rogue elements not to overflow.
-            { maxWidth: slimBlockWidth, width: '100%' },
+            !insideLayout && { maxWidth: slimBlockWidth, width: '100%' },
+            hasPadding && { padding: '0.75rem' },
           ]}
         >
           <NewElementLine

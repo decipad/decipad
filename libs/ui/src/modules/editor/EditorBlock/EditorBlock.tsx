@@ -57,8 +57,15 @@ const spacingStyles = css({
     paddingTop: '40px',
   },
 
-  // Columns
-  '&[data-type$=columns]': {
+  // Layout
+
+  // Remove paddingTop on layout element
+  // '&[data-type$=layout]': {
+  //   paddingTop: 0,
+  // },
+
+  // Remove paddingTop on children of layout
+  '[data-type$=layout] &': {
     paddingTop: 0,
   },
 });

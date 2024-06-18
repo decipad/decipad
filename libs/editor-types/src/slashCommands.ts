@@ -24,6 +24,7 @@ export type SlashCommand =
   | 'callout'
   | 'blockquote'
   | 'sketch'
+  | 'layout'
   | 'upload-image'
   | 'upload-csv'
   | 'upload-embed'
