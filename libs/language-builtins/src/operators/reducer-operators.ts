@@ -1,28 +1,8 @@
 /* eslint-disable no-bitwise */
-// eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import type { BuiltinSpec } from '../types';
 import { coherceToFraction } from '../utils/coherceToFraction';
-import { all } from '@decipad/generator-utils';
-import { computeBackendSingleton } from '@decipad/compute-backend-js';
-
-type Job = (...args: any[]) => any;
-type RustResult<T> = { ok: true; result: T } | { ok: false; error: Error };
-
-function caughtResult<T extends Job>(callback: T): RustResult<ReturnType<T>> {
-  try {
-    return { ok: true, result: callback() };
-  } catch (e) {
-    if (!(e instanceof Error)) {
-      throw new Error(
-        'catchedError failed because it didnt get Error instance'
-      );
-    }
-
-    return { ok: false, error: e };
-  }
-}
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
@@ -31,53 +11,17 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCardinalities: [[2]],
     isReducer: true,
     fnValues: async ([nums]) => {
-      const wasmId = await Value.getWasmId(nums);
-      const wasmRealmId = await Value.getWasmRealmId(nums);
-
-      if (wasmId != null && wasmRealmId === 'compute-backend') {
-        const sumResult = caughtResult(() =>
-          computeBackendSingleton.computeBackend.sum(wasmId)
-        );
-
-        // super ugly error handling. Gotta do this better.
-        if (!sumResult.ok) {
-          throw sumResult.error;
+      let acc = 0;
+      for await (const v of Value.getColumnLike(nums).values()) {
+        const f = coherceToFraction(await v.getData());
+        if (f.infinite) {
+          return Value.Scalar.fromValue(f);
         }
-
-        return Value.Scalar.fromValue(sumResult.result);
+        const ff = f.valueOf();
+        acc += ff;
       }
 
-      //
-      // The `all` call eats away any gains we can make in WASM land.
-      // However, this is a potential start to our WASM work.
-      //
-      // Many improvements possible, for example we often get `Column`,
-      // instead of `LeanColumn` or `FMappedColumn`.
-      //
-      // So we could create an interface of `ConcreteValues`, which tells us
-      // the value owns its own data. The we don't need to make this call.
-      //
-
-      const values = await all(Value.getColumnLike(nums).values());
-      const cohersedValues = await Promise.all(
-        values.map((v) => v.getData().then(coherceToFraction))
-      );
-
-      const numerators = new BigInt64Array(
-        cohersedValues.map((n) => n.n).filter((n): n is bigint => n != null)
-      );
-
-      const denominators = new BigInt64Array(
-        cohersedValues.map((n) => n.d).filter((n): n is bigint => n != null)
-      );
-
-      const summedValue =
-        computeBackendSingleton.computeBackend.sum_from_js_frac(
-          numerators,
-          denominators
-        );
-
-      return Value.Scalar.fromValue(summedValue[0]);
+      return Value.Scalar.fromValue(acc);
     },
     functionSignature: 'column<number:R> -> R',
     explanation: 'Adds all the elements of a column.`',

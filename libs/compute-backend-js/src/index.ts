@@ -1,10 +1,9 @@
+/* eslint-disable no-underscore-dangle */
 // eslint-disable-next-line import/no-relative-packages
 import { ComputeBackend } from './wasm/compute_backend';
 
 class ComputeBackendSingleton {
   private _computeBackend: ComputeBackend | undefined;
-
-  constructor() {}
 
   get computeBackend() {
     if (!this._computeBackend) {
