@@ -1,4 +1,4 @@
-import groupBy from 'lodash.groupby';
+import groupBy from 'lodash/groupBy';
 import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { decilang } from '@decipad/language';
@@ -45,6 +45,8 @@ export const flattenTableDeclarations = (programs: ProgramBlock[]) => {
         decilang`${{ name: tableName }} = {}`
       ),
       definesVariable: program.definesVariable,
+      isArtificial: program.isArtificial,
+      artificiallyDerivedFrom: program.artificiallyDerivedFrom,
     };
 
     const assigns = [tableItself];
