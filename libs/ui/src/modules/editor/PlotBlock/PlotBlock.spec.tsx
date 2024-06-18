@@ -99,6 +99,141 @@ const plotParamSetters = {
   },
 };
 
+const founderEquityPlotBlockParams = {
+  readOnly: false,
+  plotParams: {
+    ...plotParamSetters,
+    sourceVarNameOptions: [
+      'Founders',
+      'Allocations',
+      'InitialStakeHolders',
+      'NewRound',
+      'Cap',
+      'Cap Table',
+    ],
+    sourceExprRefOptions: [
+      'exprRef_4VtgkVbL8xGrDW2h7QyWk',
+      'exprRef_oxsvH18KL5Qk8S7Ykjby_',
+      'exprRef_pe_FDBtTOr0n_SSq6fKX_',
+      'exprRef_jcHzlY3Jjq73U_K878Jdd',
+      'exprRef__lu8bjAbBxiVdA9tIx8Pk',
+      'exprRef_fPQZ3RrPR1bsYb4aP5BNi',
+    ],
+    columnNameOptions: ['Holder', 'Class', 'Shares', 'Percentage'],
+    columnTypeOptions: [
+      {
+        kind: 'string',
+      },
+      {
+        kind: 'string',
+      },
+      {
+        kind: 'number',
+        unit: [
+          {
+            unit: 'shares',
+            exp: {
+              n: '1',
+              d: '1',
+              s: '1',
+              infinite: false,
+            },
+            multiplier: {
+              n: '1',
+              d: '1',
+              s: '1',
+              infinite: false,
+            },
+            known: false,
+          },
+        ],
+      },
+      {
+        kind: 'number',
+        numberFormat: 'percentage',
+      },
+    ],
+    barVariant: 'grouped',
+    lineVariant: 'simple',
+    arcVariant: 'simple',
+    orientation: 'horizontal',
+    grid: true,
+    startFromZero: true,
+    showDataLabel: false,
+    groupByX: false,
+    colorScheme: 'multicolor_orange',
+    children: [
+      {
+        text: '',
+      },
+    ],
+    id: 'ZjW3TseoZvbgF6AO4zFQ4',
+    type: 'plot',
+    title: '',
+    sourceVarName: 'exprRef_4VtgkVbL8xGrDW2h7QyWk',
+    xColumnName: 'Holder',
+    xAxisLabel: '',
+    yAxisLabel: '',
+    labelColumnName: '',
+    markType: 'combo',
+    sizeColumnName: '',
+    yColumnNames: ['Shares'],
+    yColumnChartTypes: ['bar'],
+    schema: 'jun-2024',
+  },
+  result: {
+    data: {
+      table: [
+        {
+          Holder: 'Sarah Johnson',
+          Shares: 4000000,
+        },
+        {
+          Holder: 'Michael Smith',
+          Shares: 3000000,
+        },
+        {
+          Holder: 'Alice Williams',
+          Shares: 3000000,
+        },
+        {
+          Holder: 'ESOP',
+          Shares: 1000000,
+        },
+      ],
+    },
+    children: [
+      {
+        text: '',
+      },
+    ],
+    id: 'ZjW3TseoZvbgF6AO4zFQ4',
+    type: 'plot',
+    title: '',
+    sourceVarName: 'exprRef_4VtgkVbL8xGrDW2h7QyWk',
+    xColumnName: 'Holder',
+    xAxisLabel: '',
+    yAxisLabel: '',
+    labelColumnName: '',
+    markType: 'combo',
+    sizeColumnName: '',
+    yColumnNames: ['Shares'],
+    yColumnChartTypes: ['bar'],
+    barVariant: 'grouped',
+    lineVariant: 'simple',
+    arcVariant: 'simple',
+    orientation: 'horizontal',
+    grid: true,
+    startFromZero: true,
+    showDataLabel: false,
+    groupByX: false,
+    colorScheme: 'multicolor_orange',
+    schema: 'jun-2024',
+  },
+  title: '',
+  chartUuid: 'chart-ZjW3TseoZvbgF6AO4zFQ4-18.6.2024',
+} as PlotBlockProps;
+
 const revBarChartPlotBlockParams = {
   readOnly: false,
   plotParams: {
@@ -576,5 +711,143 @@ describe('pipeline chart from sample in sales doc', () => {
 
     expect(negotiationsInXAxis).toBe(false);
     expect(negotiationsInYAxis).toBe(true);
+  });
+
+  it('Doesnt have a legend when we have only one column to plot', () => {
+    const { container } = render(
+      <PlotBlock
+        {...revBarChartPlotBlockParams}
+        plotParams={{
+          ...revBarChartPlotBlockParams.plotParams,
+          markType: 'line',
+          grid: false,
+          yColumnNames: [revBarChartPlotBlockParams.plotParams.yColumnNames[0]],
+        }}
+        readOnly={true}
+      />,
+      { wrapper }
+    );
+
+    const legend = container.querySelector('.recharts-legend-wrapper');
+
+    expect(legend).not.toBeInTheDocument();
+  });
+});
+
+describe('founder equity', () => {
+  beforeEach(() => {
+    SVGElement.prototype.getComputedTextLength = () => 100;
+  });
+  it('can render a combo chart', () => {
+    const { container } = render(
+      <PlotBlock {...founderEquityPlotBlockParams} />,
+      { wrapper }
+    );
+
+    // one set, four data points
+    expect(container.querySelectorAll('.recharts-bar')).toHaveLength(1);
+    expect(container.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(
+      4
+    );
+  });
+
+  it('combo chart supports lines', () => {
+    const { container } = render(
+      <PlotBlock
+        {...founderEquityPlotBlockParams}
+        plotParams={{
+          ...founderEquityPlotBlockParams.plotParams,
+          yColumnChartTypes: ['line'],
+        }}
+      />,
+      { wrapper }
+    );
+
+    expect(container.querySelectorAll('.recharts-bar')).toHaveLength(0);
+    expect(container.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(
+      0
+    );
+    expect(container.querySelectorAll('.recharts-line')).toHaveLength(1);
+  });
+
+  it('can do pie charts', () => {
+    const { container } = render(
+      <PlotBlock
+        {...founderEquityPlotBlockParams}
+        plotParams={{
+          ...founderEquityPlotBlockParams.plotParams,
+          markType: 'arc',
+        }}
+      />,
+      { wrapper }
+    );
+
+    expect(container.querySelectorAll('.recharts-pie')).toHaveLength(1);
+  });
+
+  it('can do donut charts', () => {
+    const { container, getAllByText } = render(
+      <PlotBlock
+        {...founderEquityPlotBlockParams}
+        plotParams={{
+          ...founderEquityPlotBlockParams.plotParams,
+          markType: 'arc',
+          arcVariant: 'donut',
+        }}
+      />,
+      { wrapper }
+    );
+
+    // still a pie chart, but you can set a label in the hole
+    expect(getAllByText('Add label')).toHaveLength(1);
+    expect(container.querySelectorAll('.recharts-pie')).toHaveLength(1);
+  });
+
+  it('can do an area chart', () => {
+    const { container } = render(
+      <PlotBlock
+        {...founderEquityPlotBlockParams}
+        plotParams={{
+          ...founderEquityPlotBlockParams.plotParams,
+          markType: 'area',
+        }}
+      />,
+      { wrapper }
+    );
+
+    expect(container.querySelectorAll('.recharts-curve')).toHaveLength(2);
+  });
+
+  it('Funnel is a bunch of bar charts', () => {
+    const { container } = render(
+      <PlotBlock
+        {...founderEquityPlotBlockParams}
+        plotParams={{
+          ...founderEquityPlotBlockParams.plotParams,
+          markType: 'funnel',
+        }}
+      />,
+      { wrapper }
+    );
+
+    expect(container.querySelectorAll('.recharts-bar')).toHaveLength(1);
+    expect(container.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(
+      4
+    );
+  });
+
+  it('Radar chart is at least polar, and renders', () => {
+    const { container } = render(
+      <PlotBlock
+        {...founderEquityPlotBlockParams}
+        plotParams={{
+          ...founderEquityPlotBlockParams.plotParams,
+          markType: 'radar',
+        }}
+      />,
+      { wrapper }
+    );
+
+    expect(container.querySelectorAll('.recharts-polar-grid')).toHaveLength(1);
   });
 });
