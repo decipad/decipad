@@ -28,6 +28,8 @@ export const plotParams: ComponentProps<typeof PlotParams> = {
   schema: 'jun-2024',
   yColumnNames: [],
   setYColumnNames: noop,
+  setXAxisLabel: noop,
+  setYAxisLabel: noop,
   yColumnChartTypes: [],
   setYColumnChartTypes: noop,
   columnTypeOptions: [],

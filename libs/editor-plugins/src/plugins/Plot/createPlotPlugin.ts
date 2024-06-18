@@ -16,7 +16,7 @@ export const createPlotPlugin = createMyPluginFactory({
       interceptor: () => {
         return true;
       },
-    })(),
+    })() as any,
     createMigratePlotPlugin(),
   ],
 });

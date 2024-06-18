@@ -6,7 +6,7 @@ describe('calculateLabelPosition', () => {
     const { input, output } = fixture;
 
     it(`calculates label position correctly for fixture ${index + 1}`, () => {
-      const result = calculateLabelPosition(input);
+      const result = calculateLabelPosition(input as any);
 
       expect(result).toEqual(output);
     });

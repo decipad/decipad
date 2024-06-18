@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LabelProps, XAxis, YAxis } from 'recharts';
+import { AxisDomain } from 'recharts/types/util/types';
 import { chartAxisFontStyles } from '../Charts/styles';
 import { chartHeight, domainPadded, formatNumbersForCharts } from '../helpers';
 import { EditableAxisLabel } from './EditableAxisLabel';
@@ -30,7 +31,7 @@ export const propsForNumberAxis = ({
 }: Pick<AxisProps, 'startFromZero' | 'tickFormatter'>) => ({
   tickFormatter: tickFormatter || formatNumbersForCharts,
   domain: startFromZero
-    ? [0, 'auto']
+    ? ([0, 'auto'] as AxisDomain)
     : ([dataMin, dataMax]: [number, number]) =>
         domainPadded([dataMin, dataMax]),
 });
@@ -49,6 +50,7 @@ export const renderAxisLabel =
     labelBox?: { height: number; left: number; top: number };
     setAxisLabel?: (label: string) => void;
   }) =>
+  // eslint-disable-next-line complexity
   ({ x, y, viewBox }: LabelProps) => {
     const [textWidth, setTextWidth] = useState(0);
     const [inputValue, setInputValue] = useState(axisLabel);
@@ -83,10 +85,28 @@ export const renderAxisLabel =
       );
     }
 
+    let adjustedX = 5;
+    let adjustedY = -5;
+
+    if (typeof x === 'number' && typeof y === 'number') {
+      adjustedX += x;
+      adjustedY += y;
+    } else if (
+      viewBox &&
+      'x' in viewBox &&
+      'y' in viewBox &&
+      typeof viewBox.x === 'number' &&
+      typeof viewBox.y === 'number'
+    ) {
+      adjustedX += viewBox.x;
+      adjustedY += viewBox.y;
+    } else {
+      adjustedY += chartHeight - 50;
+    }
+
     const foreignObjectWidth = 300;
     const foreignObjectHeight = 50;
-    const adjustedX = (x || viewBox?.x || 0) + 5;
-    const adjustedY = (y || viewBox?.y || chartHeight - 50) - 5;
+
     const yOffset = yAxis ? 20 : 0;
     const xOffset = yAxis ? -foreignObjectWidth : 0;
     const xOffset2 = yAxis ? 45 : 0;

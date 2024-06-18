@@ -4,7 +4,7 @@ import type {
   PlateComponent,
 } from '@decipad/editor-types';
 import { cn, componentCssVars, p14Regular } from '@decipad/ui';
-import { css } from '@emotion/react';
+import { SerializedStyles, css } from '@emotion/react';
 import { PlateElement, withHOC } from '@udecode/plate-common';
 import {
   ELEMENT_MEDIA_EMBED,
@@ -35,6 +35,7 @@ type Component = PlateComponent<{
     ComponentProps<typeof DraggableBlock> & {
       readonly element: MyElement;
       readonly children: ReactNode;
+      draggableCss?: SerializedStyles;
     }
   >;
   readOnly?: boolean;

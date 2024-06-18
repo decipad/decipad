@@ -381,6 +381,7 @@ export interface BasePlotProps {
 
 export interface PlotElement extends BaseElement, BasePlotProps {
   type: typeof ELEMENT_PLOT;
+  title?: string;
   children: [EmptyText];
 }
 

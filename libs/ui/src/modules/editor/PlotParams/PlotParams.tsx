@@ -119,7 +119,9 @@ export const PlotParams = ({
     }
   }, [tempColorScheme, cachedColorScheme, setColorScheme, columnNameOptions]);
 
-  const tableExpressionRefIndex = sourceExprRefOptions?.indexOf(sourceVarName);
+  const tableExpressionRefIndex = sourceVarName
+    ? sourceExprRefOptions?.indexOf(sourceVarName)
+    : undefined;
   const tableVarName =
     tableExpressionRefIndex === undefined
       ? undefined

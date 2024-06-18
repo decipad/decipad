@@ -1,4 +1,3 @@
-import { noop } from '@decipad/utils';
 import { List } from 'libs/ui/src/icons';
 import { MenuItem } from 'libs/ui/src/shared';
 import {
@@ -11,18 +10,17 @@ import { ColumnActionBaseButton, ColumnActionItemProps } from './types';
 
 export const ColumnActionItem = ({
   columnNames,
-  onSelect = noop,
+  onSelect,
   testIdPrefix = 'column-action-item',
   preventDefault = true,
   getButtons,
 }: ColumnActionItemProps) => {
   const handleClick = (
     event: React.MouseEvent,
-    button: ColumnActionBaseButton,
-    columnNameOption: string
+    button: ColumnActionBaseButton
   ) => {
     preventDefault && event.preventDefault();
-    typeof button.onSelect === 'function' && button.onSelect(columnNameOption);
+    typeof button.onSelect === 'function' && button.onSelect();
   };
 
   return (
@@ -34,7 +32,7 @@ export const ColumnActionItem = ({
             key={columnNameOption}
             onSelect={(ev) => {
               ev.preventDefault();
-              onSelect();
+              onSelect && onSelect();
             }}
             icon={<List />}
             data-testid={`${testIdPrefix}__${columnNameOption}`}
@@ -47,9 +45,7 @@ export const ColumnActionItem = ({
                     return (
                       <div
                         key={`simple-${index}`}
-                        onClick={(event) =>
-                          handleClick(event, button, columnNameOption)
-                        }
+                        onClick={(event) => handleClick(event, button)}
                         css={buttonInMenuStyles}
                       >
                         {button.icon}
@@ -65,9 +61,7 @@ export const ColumnActionItem = ({
                     return (
                       <div
                         key={`submenu-${index}`}
-                        onClick={(event) =>
-                          handleClick(event, selectedButton, columnNameOption)
-                        }
+                        onClick={(event) => handleClick(event, selectedButton)}
                         css={buttonInMenuStyles}
                       >
                         {selectedButton.icon}

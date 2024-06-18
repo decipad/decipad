@@ -1,9 +1,9 @@
-import type {
+import {
   ELEMENT_PLOT,
-  MarkType,
-  MyEditor,
-  PlotElement,
   defaultPlotParams,
+  type MarkType,
+  type MyEditor,
+  type PlotElement,
 } from '@decipad/editor-types';
 import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
 import cloneDeep from 'lodash.clonedeep';

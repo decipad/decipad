@@ -1,6 +1,12 @@
 import { SerializedType } from '@decipad/language-interfaces';
 import { SerializedStyles } from '@emotion/react';
-import React, { CSSProperties, ComponentProps } from 'react';
+import React, {
+  CSSProperties,
+  ComponentProps,
+  ReactElement,
+  ReactNode,
+  SVGProps,
+} from 'react';
 import { Tooltip } from 'recharts';
 import { Props as DefaultLegendContentProps } from 'recharts/types/component/DefaultLegendContent';
 import { ChartProps } from '../Charts/types';
@@ -26,7 +32,7 @@ export type CustomToolTripProps = RechartTooltipProps &
       }
     | {
         readonly type: 'Pie';
-        readonly total: number;
+        readonly total?: number;
       }
     | {
         readonly type: 'Line' | 'Area' | 'Default';
@@ -87,3 +93,66 @@ export interface calculateTextWithProps {
   readonly text: string;
   readonly defaultResponse?: number;
 }
+
+export type RechartContentType =
+  | ReactElement
+  | ((props: RechartLabelProps) => ReactNode);
+export type RechartLabelPosition =
+  | 'top'
+  | 'left'
+  | 'right'
+  | 'bottom'
+  | 'inside'
+  | 'outside'
+  | 'insideLeft'
+  | 'insideRight'
+  | 'insideTop'
+  | 'insideBottom'
+  | 'insideTopLeft'
+  | 'insideBottomLeft'
+  | 'insideTopRight'
+  | 'insideBottomRight'
+  | 'insideStart'
+  | 'insideEnd'
+  | 'end'
+  | 'center'
+  | 'centerTop'
+  | 'centerBottom'
+  | 'middle'
+  | {
+      x?: number;
+      y?: number;
+    };
+export interface RechartBaseLabelProps {
+  viewBox?: RechartViewBox;
+  parentViewBox?: RechartViewBox;
+  formatter?: Function;
+  value?: number | string;
+  offset?: number;
+  position?: RechartLabelPosition;
+  children?: ReactNode;
+  className?: string;
+  content?: RechartContentType;
+  textBreakAll?: boolean;
+  angle?: number;
+  index?: number;
+}
+export interface RechartPolarViewBox {
+  cx?: number;
+  cy?: number;
+  innerRadius?: number;
+  outerRadius?: number;
+  startAngle?: number;
+  endAngle?: number;
+  clockWise?: boolean;
+}
+export interface RechartCartesianViewBox {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+}
+export type RechartViewBox = RechartCartesianViewBox | RechartPolarViewBox;
+
+export type RechartLabelProps = Omit<SVGProps<SVGTextElement>, 'viewBox'> &
+  RechartBaseLabelProps;

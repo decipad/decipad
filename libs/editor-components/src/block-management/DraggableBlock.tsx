@@ -92,10 +92,21 @@ const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   },
 }));
 
+interface AIPanel {
+  text: string;
+  visible: boolean;
+  toggle: () => void;
+}
+
 type DraggableBlockProps = {
   readonly element: MyElement;
   readonly children: ReactNode;
   readonly dependencyId?: string | string[]; // block id
+  readonly aiPanel?: AIPanel;
+  readonly needsUpgrade?: boolean;
+  readonly contentEditable?: boolean;
+  readonly suppressContentEditableWarning?: boolean;
+  readonly id?: string; // element id for variable def
   readonly onceDeleted?: () => void;
   readonly hasPreviousSibling?: boolean; // used for code line blocks
   readonly onDownloadChart?: () => void;

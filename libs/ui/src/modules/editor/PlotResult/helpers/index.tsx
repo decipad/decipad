@@ -7,7 +7,6 @@ import {
   weakOpacity,
 } from 'libs/ui/src/primitives';
 import { ReactElement, ReactNode } from 'react';
-import { Props as LabelProps } from 'recharts/types/component/Label';
 import { PieSectorDataItem } from 'recharts/types/polar/Pie';
 import { BarLabelProps } from '../Charts/types';
 import { CustomTooltip, PieLegend } from '../Components';
@@ -18,6 +17,7 @@ import {
   DataWithGrowth,
   GrowthData,
   PieLegendProps,
+  RechartLabelProps,
   calculateTextWithProps,
 } from '../Components/types';
 
@@ -188,8 +188,8 @@ export const renderScatterLabel = ({
   width,
   height,
   top = true,
-}: LabelProps & { top?: boolean }) => {
-  return (props: LabelProps): ReactElement<SVGElement> => {
+}: RechartLabelProps & { top?: boolean }) => {
+  return (props: RechartLabelProps): ReactElement<SVGElement> => {
     const { cx: x, cy: y, value, index } = props;
     if (
       !value ||
@@ -280,7 +280,7 @@ export const renderFunnelLabel = ({
   localMax,
   orientation,
   axisHeight = 30,
-}: LabelProps & {
+}: RechartLabelProps & {
   axisHeight?: number;
   barCategoryGap: number;
   nrBars: number;
@@ -289,7 +289,7 @@ export const renderFunnelLabel = ({
   const posFor = ({ d, nr, i, a = 0 }: { [key: string]: number }) =>
     ((d + a + barCategoryGap * 2) / nr) * i - barCategoryGap;
 
-  return (props: LabelProps): ReactElement<SVGElement> => {
+  return (props: RechartLabelProps): ReactElement<SVGElement> => {
     const { x, y, value, index } = props;
 
     if (
@@ -396,8 +396,8 @@ export const renderFunnelLabel = ({
   };
 };
 
-export const renderLineLabel = ({ width, height }: LabelProps) => {
-  return (props: LabelProps): ReactElement<SVGElement> => {
+export const renderLineLabel = ({ width, height }: RechartLabelProps) => {
+  return (props: RechartLabelProps): ReactElement<SVGElement> => {
     const { x, y, value, index } = props;
     if (
       !value ||
@@ -497,7 +497,7 @@ export const calculateLabelPosition = ({
   orientation,
   barVariant,
   referenceValue,
-}: LabelProps & BarLabelProps) => {
+}: RechartLabelProps & BarLabelProps) => {
   if (
     !value ||
     x === undefined ||
@@ -592,7 +592,7 @@ export const calculateLabelPosition = ({
 export const renderShapeLabel =
   ({ orientation, barVariant, referenceValue }: BarLabelProps) =>
   // eslint-disable-next-line complexity
-  (props: LabelProps): ReactElement<SVGElement> => {
+  (props: RechartLabelProps): ReactElement<SVGElement> => {
     const labelPosition = calculateLabelPosition({
       ...props,
       orientation,
