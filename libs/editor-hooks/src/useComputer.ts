@@ -15,6 +15,7 @@ const useNotebookId = isTesting
 
 export const useComputer = (myNotebookId?: string): Computer => {
   const notebookId = useNotebookId();
-  const notebook = useNotebookState(myNotebookId ?? notebookId);
+  const effectiveId = myNotebookId ?? notebookId;
+  const notebook = useNotebookState(effectiveId);
   return getDefined(notebook.computer);
 };

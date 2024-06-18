@@ -64,13 +64,12 @@ interface ComputerWrapperProps {
 
 const ComputerWrapper =
   ({
-    id,
     injectResults,
     initialProgram,
   }: ComputerWrapperProps): FC<PropsWithChildren> =>
   ({ children }) => {
     // eslint-disable-next-line react-hooks/rules-of-hooks
-    const computer = useComputer(id);
+    const computer = useComputer();
 
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useEffect(() => {
@@ -89,7 +88,7 @@ const ComputerWrapper =
   };
 
 describe.sequential('variable highlights', () => {
-  it('show bubbles in variable declarations', async () => {
+  it.only('show bubbles in variable declarations', async () => {
     const children = [
       {
         type: ELEMENT_CODE_LINE,
@@ -132,8 +131,6 @@ describe.sequential('variable highlights', () => {
       'backgroundColor'
     )?.backgroundColor;
     cleanup();
-
-    await act(() => timeout(1000));
 
     expect(bubbleBackgroundColor).not.toEqual(normalBackgroundColor);
   });

@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { test } from './manager/decipad-tests';
+import { timeout } from '@decipad/utils';
+import { Timeouts } from '../utils/src';
 
 const matcher = process.env.SELECT_NOTEBOOK || '';
 
@@ -32,6 +34,7 @@ for (const file of jsonFiles) {
         await randomFreeUser.notebook.selectTab(tab);
         await randomFreeUser.notebook.waitForEditorToLoad();
         await randomFreeUser.notebook.focusOnBody();
+        await timeout(Timeouts.computerDelay);
         await randomFreeUser.notebook.checkCalculationErrors();
       }
     });

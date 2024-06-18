@@ -11,7 +11,7 @@ import { ELEMENT_INTEGRATION, MyValue } from '@decipad/editor-types';
 import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { AssistantMessage, ExecutionContext } from '@decipad/react-contexts';
 import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
-import { IntegrationMessageData, addEnvVars } from '@decipad/utils';
+import { addEnvVars } from '@decipad/utils';
 import { CaretDown, CaretUp, Code, DeciAi, Duplicate } from '../../../icons';
 import {
   componentCssVars,
@@ -19,6 +19,7 @@ import {
   p13Medium,
   p14Regular,
 } from '../../../primitives';
+import type { IntegrationMessageData } from '../../../types/integrationMessageData';
 
 import {
   columnTypeCoercionsToRec,

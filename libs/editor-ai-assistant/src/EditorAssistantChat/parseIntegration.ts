@@ -4,17 +4,6 @@ import type { Root, Code } from 'mdast';
 import remarkParse from 'remark-parse';
 import { parser } from '@lezer/javascript';
 
-export const addEnvVars = (js: string, envVars: Map<string, string>) => {
-  const processString = `const process = {
-  env: {
-${Array.from(envVars)
-  .map(([key, value]) => `    ${key}: "{{{secrets.${value}}}}"`)
-  .join(',\n')}
-  }
-};`;
-  return `${processString}\n\n${js}`;
-};
-
 type JsDocParams = {
   [key: string]: {
     type: string;
