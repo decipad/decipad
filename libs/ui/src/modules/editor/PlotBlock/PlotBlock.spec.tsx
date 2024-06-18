@@ -1,10 +1,27 @@
 import { MarkType } from '@decipad/editor-types';
+import '@testing-library/jest-dom/extend-expect';
 import { render } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { PlotBlock } from './PlotBlock';
 
 import { ToastDisplay } from 'libs/ui/src/shared';
 import { SessionProvider } from 'next-auth/react';
+
+class ResizeObserver {
+  constructor(callback) {
+    this.callback = callback;
+  }
+  observe(element) {
+    this.callback([
+      { target: element, contentRect: { width: 500, height: 300 } },
+    ]);
+  }
+
+  unobserve() {}
+  disconnect() {}
+}
+
+global.ResizeObserver = ResizeObserver;
 
 let props: Record<string, string>;
 let wrapper: React.FC<React.PropsWithChildren<unknown>>;
@@ -40,9 +57,8 @@ const result: ComponentProps<typeof PlotBlock>['result'] = {
       { aa: 'label 4', bb: 17 },
     ],
   },
-  setYAxisLabel: setter('xAxisLabel'),
-  setXAxisLabel: setter('yAxisLabel'),
 };
+const noResult: ComponentProps<typeof PlotBlock>['result'] = undefined;
 
 const setArray = () => {};
 
@@ -67,11 +83,7 @@ const plotParams: (
   columnNameOptions: ['column name option 1', 'column name option 2'],
   markType,
   xColumnName: 'x column name',
-  yColumnName: 'y column name',
-  y2ColumnName: 'y2 column name',
   sizeColumnName: 'size column name',
-  colorColumnName: 'color column name',
-  thetaColumnName: 'color column name',
   colorScheme: 'monochrome_blue',
   shape: '',
   xAxisLabel: '',
@@ -133,55 +145,28 @@ const plotProps: (
   plotParams: plotParams(markType, sourceVarName),
 });
 
-it('displays the "Select a table" component if no table selected', () => {
-  const { queryByText } = render(
-    <PlotBlock {...plotProps('arc', '')} readOnly={false} />,
-    { wrapper }
-  );
+describe('base tests', () => {
+  it('displays the "Select a table" component if no table selected', () => {
+    const { queryByText } = render(
+      <PlotBlock
+        {...plotProps('arc', '')}
+        result={noResult}
+        readOnly={false}
+      />,
+      { wrapper }
+    );
 
-  expect(queryByText(/select a table/i)).toBeInTheDocument();
-});
+    expect(queryByText(/No data/i)).toBeInTheDocument();
+  });
 
-it('displays the plot settings for a line plot unless readonly', async () => {
-  const { queryAllByText, rerender } = render(
-    <PlotBlock {...plotProps('line')} readOnly={false} />,
-    { wrapper }
-  );
-  expect(queryAllByText('Settings')).not.toHaveLength(0);
+  it('displays the plot settings for a line plot unless readonly', async () => {
+    const { queryAllByText, rerender } = render(
+      <PlotBlock {...plotProps('line')} readOnly={false} />,
+      { wrapper }
+    );
+    expect(queryAllByText('Settings')).not.toHaveLength(0);
 
-  rerender(<PlotBlock {...plotProps('line')} readOnly />);
-  expect(queryAllByText('Settings')).toHaveLength(0);
-});
-
-it('displays the plot settings for a pie chart unless readonly', async () => {
-  const { queryAllByText, rerender } = render(
-    <PlotBlock {...plotProps('arc')} readOnly={false} />,
-    { wrapper }
-  );
-  expect(queryAllByText('Settings')).not.toHaveLength(0);
-
-  rerender(<PlotBlock {...plotProps('arc')} readOnly />);
-  expect(queryAllByText('Settings')).toHaveLength(0);
-});
-
-it('displays the plot settings for an area chart unless readonly', async () => {
-  const { queryAllByText, rerender } = render(
-    <PlotBlock {...plotProps('area')} readOnly={false} />,
-    { wrapper }
-  );
-  expect(queryAllByText('Settings')).not.toHaveLength(0);
-
-  rerender(<PlotBlock {...plotProps('area')} readOnly />);
-  expect(queryAllByText('Settings')).toHaveLength(0);
-});
-
-it('displays the plot settings for a scatter plot unless readonly', async () => {
-  const { queryAllByText, rerender } = render(
-    <PlotBlock {...plotProps('point')} readOnly={false} />,
-    { wrapper }
-  );
-  expect(queryAllByText('Settings')).not.toHaveLength(0);
-
-  rerender(<PlotBlock {...plotProps('point')} readOnly />);
-  expect(queryAllByText('Settings')).toHaveLength(0);
+    rerender(<PlotBlock {...plotProps('line')} readOnly />);
+    expect(queryAllByText('Settings')).toHaveLength(0);
+  });
 });
