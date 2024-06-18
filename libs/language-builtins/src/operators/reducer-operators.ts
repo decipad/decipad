@@ -1,4 +1,5 @@
 /* eslint-disable no-bitwise */
+// eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import type { BuiltinSpec } from '../types';
