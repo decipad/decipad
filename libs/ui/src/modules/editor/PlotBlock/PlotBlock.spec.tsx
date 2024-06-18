@@ -561,7 +561,7 @@ describe('base tests', () => {
 
 describe('pipeline chart from sample in sales doc', () => {
   beforeEach(() => {
-    (SVGElement.prototype as any).prototype.getComputedTextLength = () => 100;
+    (SVGElement.prototype as any).getComputedTextLength = () => 100;
   });
   it('has settings', () => {
     const { queryByText } = render(
@@ -736,7 +736,7 @@ describe('pipeline chart from sample in sales doc', () => {
 
 describe('founder equity', () => {
   beforeEach(() => {
-    (SVGElement.prototype as any).prototype.getComputedTextLength = () => 100;
+    (SVGElement.prototype as any).getComputedTextLength = () => 100;
   });
   it('can render a combo chart', () => {
     const { container } = render(
