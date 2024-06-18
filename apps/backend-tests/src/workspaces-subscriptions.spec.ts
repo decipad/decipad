@@ -57,27 +57,23 @@ test('workspaces', (ctx) => {
       created: Date.now(),
       data: {
         object: {
-          id: 'cs_test_123',
+          id: 'cs_test_b11KItOQtrUG1sGt1Qm7EfUXb9NArrVo1TF12KQHlRAhrRjiUmbytqyR0N',
           object: 'checkout.session',
           after_expiration: null,
           allow_promotion_codes: true,
           amount_subtotal: 1000,
           amount_total: 1000,
           automatic_tax: {
-            enabled: true,
-            status: 'complete',
+            enabled: false,
+            status: null,
+            liability: null,
           },
-          billing_address_collection: 'auto',
-          cancel_url: 'https://stripe.com',
+          billing_address_collection: null,
+          cancel_url: null,
           client_reference_id: workspace.id,
-          consent: {
-            promotions: null,
-            terms_of_service: 'accepted',
-          },
-          consent_collection: {
-            promotions: 'none',
-            terms_of_service: 'required',
-          },
+          client_secret: null,
+          consent: null,
+          consent_collection: null,
           created: Date.now(),
           currency: 'usd',
           currency_conversion: null,
@@ -95,11 +91,11 @@ test('workspaces', (ctx) => {
               country: 'GB',
               line1: null,
               line2: null,
-              postal_code: '123',
+              postal_code: 'EC1M 3JB',
               state: null,
             },
             email: 'test@decipad.com',
-            name: 'test user',
+            name: 'Test User',
             phone: null,
             tax_exempt: 'none',
             tax_ids: [],
@@ -118,6 +114,12 @@ test('workspaces', (ctx) => {
             readers: '10',
             key: 'personal',
             storage: '10',
+            description:
+              'Ideal for individuals or teams with more stakeholders. Get publishing controls and monthly AI credits.',
+            publishingControls: 'false',
+            documentGuests: 'true',
+            type: 'plan',
+            title: 'Plus',
           },
           mode: 'subscription',
           payment_intent: null,
@@ -126,13 +128,23 @@ test('workspaces', (ctx) => {
             id: 'pmc_1NI6ldB0kCiHMJmLs8LIhAeB',
             parent: null,
           },
-          payment_method_options: null,
+          payment_method_options: {
+            card: {
+              request_three_d_secure: 'automatic',
+            },
+          },
           payment_method_types: ['card', 'link', 'cashapp'],
           payment_status: 'paid',
           phone_number_collection: {
             enabled: false,
           },
           recovered_from: null,
+          redirect_on_completion: 'never',
+          saved_payment_method_options: {
+            allow_redisplay_filters: ['always'],
+            payment_method_remove: null,
+            payment_method_save: null,
+          },
           setup_intent: null,
           shipping_address_collection: null,
           shipping_cost: null,
@@ -140,7 +152,7 @@ test('workspaces', (ctx) => {
           shipping_options: [],
           status: 'complete',
           submit_type: 'auto',
-          subscription: 'sub_123',
+          subscription: 'sub_1PSzUDB0kCiHMJmLlmanj5Qc',
           success_url: 'https://stripe.com',
           total_details: {
             amount_discount: 0,
@@ -159,7 +171,7 @@ test('workspaces', (ctx) => {
       type: 'checkout.session.completed',
     };
 
-    expect(workspace).toMatchObject({ name: 'Workspace 1' });
+    expect(workspace).toMatchObject({ name: 'New Workspace' });
   });
 
   it('can subscribe to a paid plan', async () => {
