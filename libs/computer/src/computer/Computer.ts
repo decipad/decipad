@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 import type { Observable } from 'rxjs';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
@@ -25,7 +26,6 @@ import {
   parseExpression,
   parseExpressionOrThrow,
   runCode,
-  serializeResult,
   deserializeType,
   serializeType,
   buildResult,
@@ -40,6 +40,7 @@ import {
 } from '@decipad/utils';
 import type {
   BlockResult,
+  Computer as ComputerInterface,
   ComputerProgram,
   IdentifiedError,
   IdentifiedResult,
@@ -51,6 +52,7 @@ import type {
   TableDesc,
   ComputeDeltaRequest,
 } from '@decipad/computer-interfaces';
+import { listenerHelper } from '@decipad/listener-helper';
 import { findNames } from '../autocomplete';
 import { computeProgram } from '../compute/computeProgram';
 import { blocksInUse, isInUse, programDependencies } from '../dependencies';
@@ -59,7 +61,6 @@ import {
   programWithAbstractNamesAndReferences,
   statementWithAbstractRefs,
 } from '../exprRefs';
-import { listenerHelper } from '../hooks';
 import { captureException } from '../reporting';
 import { ResultStreams } from '../resultStreams';
 import {
@@ -67,6 +68,7 @@ import {
   getGoodBlocks,
   getIdentifierString,
   isTableResult,
+  isEmptyDelta,
 } from '../utils';
 import { isColumn } from '../utils/isColumn';
 import { isTable } from '../utils/isTable';
@@ -84,6 +86,7 @@ import { statementToML } from '../mathML/statementToML';
 import { count, first } from '@decipad/generator-utils';
 import { updateProgram } from './updateProgram';
 import type { ComputeDeltaRequestWithDone } from '../../../computer-interfaces/src/types';
+import { serializeResult } from '@decipad/computer-utils';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -95,7 +98,7 @@ export interface IngestComputeRequestResponse {
   program: ComputerProgram;
 }
 
-export class Computer {
+export class Computer implements ComputerInterface {
   private latestProgram: ComputerProgram = emptyComputerProgram();
   public latestExternalData: ExternalDataMap = new Map();
   computationRealm = new ComputationRealm({
@@ -111,8 +114,13 @@ export class Computer {
   private readonly computeRequests = new Subject<ComputeDeltaRequestWithDone>();
   private resultStreams = new ResultStreams(this);
   public results = this.resultStreams.global;
-
   private flushedSubject = new BehaviorSubject<boolean>(true);
+
+  private deltaQueue = fnQueue({
+    onError: (err) => {
+      console.error('error on computer delta queue:', err);
+    },
+  });
 
   constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
@@ -121,32 +129,7 @@ export class Computer {
     }
   }
 
-  async getExternalData(): Promise<
-    Map<
-      string,
-      [
-        id: string,
-        injectedResult: Result.Result<
-          | 'string'
-          | 'number'
-          | 'boolean'
-          | 'function'
-          | 'column'
-          | 'materialized-column'
-          | 'table'
-          | 'tree'
-          | 'materialized-table'
-          | 'row'
-          | 'date'
-          | 'range'
-          | 'pending'
-          | 'nothing'
-          | 'anything'
-          | 'type-error'
-        >
-      ][]
-    >
-  > {
+  async getExternalData(): Promise<ExternalDataMap> {
     throw new Error('Method not implemented.');
   }
   async getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>> {
@@ -154,28 +137,37 @@ export class Computer {
   }
 
   public async pushComputeDelta(req: ComputeDeltaRequest): Promise<void> {
-    return new Promise<void>((resolve) => {
-      if (req.external?.upsert) {
-        // TODO: we need to update the external data map, for now...
-        this.latestExternalData = new Map([
-          ...this.latestExternalData,
-          ...anyMappingToMap(req.external.upsert),
-        ]);
-      }
-      if (req.external?.remove) {
-        // TODO: we need to update the external data map, for now...
-        for (const key of req.external.remove) {
-          this.latestExternalData = new Map(
-            Object.entries(this.latestExternalData).filter(([k]) => k !== key)
-          );
-        }
-      }
+    if (isEmptyDelta(req)) {
+      return Promise.resolve();
+    }
 
-      this.computeRequests.next({
-        ...req,
-        done: resolve,
-      });
-    });
+    return this.deltaQueue.push(
+      async () =>
+        new Promise<void>((resolve) => {
+          if (req.external?.upsert) {
+            // TODO: we need to update the external data map, for now...
+            this.latestExternalData = new Map([
+              ...this.latestExternalData,
+              ...anyMappingToMap(req.external.upsert),
+            ]);
+          }
+          if (req.external?.remove) {
+            // TODO: we need to update the external data map, for now...
+            for (const key of req.external.remove) {
+              this.latestExternalData = new Map(
+                Object.entries(this.latestExternalData).filter(
+                  ([k]) => k !== key
+                )
+              );
+            }
+          }
+
+          this.computeRequests.next({
+            ...req,
+            done: resolve,
+          });
+        })
+    );
   }
 
   public async pushProgramBlocks(blocks: ProgramBlock[]): Promise<void> {
@@ -212,10 +204,10 @@ export class Computer {
     });
   }
 
-  public async pushExternalDataDelete(key: string): Promise<void> {
+  public async pushExternalDataDelete(key: string[]): Promise<void> {
     return new Promise<void>((resolve) => {
       this.computeRequests.next({
-        external: { remove: [key] },
+        external: { remove: key },
         done: resolve,
       });
     });
@@ -308,7 +300,7 @@ export class Computer {
   );
 
   getSymbolDefinedInBlock(blockId: string): string | undefined {
-    const parsed = this.latestProgram.asBlockIdMap.get(blockId);
+    const parsed = this.latestProgram?.asBlockIdMap.get(blockId);
     return parsed?.definesVariable;
   }
 
@@ -317,21 +309,21 @@ export class Computer {
     (_, blockId: string, columnId: string | null) => {
       // Find "Table.Column"
       if (columnId) {
-        const column = this.latestProgram.asBlockIdMap.get(columnId);
+        const column = this.latestProgram?.asBlockIdMap.get(columnId);
         if (column?.definesTableColumn) {
           return column.definesTableColumn.join('.');
         }
       }
 
       // Find just "Column" (or "Table.Column" when referred outside)
-      const column = this.latestProgram.asBlockIdMap.get(blockId);
+      const column = this.latestProgram?.asBlockIdMap.get(blockId);
       if (column?.definesTableColumn) {
         return columnId
           ? column.definesTableColumn.join('.')
           : column.definesTableColumn[1];
       }
 
-      const programBlock = this.latestProgram.asBlockIdMap.get(blockId);
+      const programBlock = this.latestProgram?.asBlockIdMap.get(blockId);
       return (
         programBlock?.definesVariable || this.getSymbolDefinedInBlock(blockId)
       );
@@ -342,7 +334,7 @@ export class Computer {
   getBlockIdAndColumnId$ = listenerHelper(
     this.results,
     (_, blockId: string): [string, string | null] | undefined => {
-      const programBlock = this.latestProgram.asBlockIdMap.get(blockId);
+      const programBlock = this.latestProgram?.asBlockIdMap.get(blockId);
 
       if (programBlock?.definesTableColumn) {
         const [tableName] = programBlock.definesTableColumn;
@@ -389,7 +381,7 @@ export class Computer {
   );
 
   getParseableTypeInBlock(blockId: string) {
-    const parsed = this.latestProgram.asBlockIdMap.get(blockId);
+    const parsed = this.latestProgram?.asBlockIdMap.get(blockId);
     if (parsed && parsed.type === 'identified-block') {
       return astToParseable(parsed.block.args[0]);
     }
@@ -401,17 +393,21 @@ export class Computer {
     (_, blockId: string) => this.getParseableTypeInBlock(blockId)
   );
 
-  /**
-   * Get names for the autocomplete, and information about them
-   */
-  getNamesDefined(inBlockId?: string): AutocompleteName[] {
+  private _getNamesDefined(inBlockId?: string): AutocompleteName[] {
     const program = getGoodBlocks(this.latestProgram.asSequence);
     const toIgnore = new Set(this.automaticallyGeneratedNames);
     return Array.from(findNames(this, program, toIgnore, inBlockId));
   }
 
+  /**
+   * Get names for the autocomplete, and information about them
+   */
+  async getNamesDefined(inBlockId?: string): Promise<AutocompleteName[]> {
+    return this._getNamesDefined(inBlockId);
+  }
+
   getNamesDefined$ = listenerHelper(this.results, (_, inBlockId?: string) =>
-    this.getNamesDefined(inBlockId)
+    this._getNamesDefined(inBlockId)
   );
 
   getFunctionDefinition(_funcName: string): AST.FunctionDefinition | undefined {
@@ -427,8 +423,7 @@ export class Computer {
     this.getFunctionDefinition(funcName)
   );
 
-  /** Does `name` exist? Ignores a block ID if you pass the second argument */
-  variableExists(name: string, inBlockIds?: string[]) {
+  private _variableExists(name: string, inBlockIds?: string[]) {
     return this.latestProgram.asSequence.some((p) => {
       // Skip own block
       if (inBlockIds?.includes(p.id)) {
@@ -445,6 +440,14 @@ export class Computer {
         return false;
       }
     });
+  }
+
+  /** Does `name` exist? Ignores a block ID if you pass the second argument */
+  async variableExists(
+    name: string,
+    inBlockIds?: string[] | undefined
+  ): Promise<boolean> {
+    return this._variableExists(name, inBlockIds);
   }
 
   /**
@@ -568,7 +571,7 @@ export class Computer {
                   }
                 );
               } else {
-                const statement = this.latestProgram.asBlockIdMap.get(b.id)
+                const statement = this.latestProgram?.asBlockIdMap.get(b.id)
                   ?.block?.args[0];
                 if (
                   (statement?.type !== 'table' &&
@@ -608,8 +611,8 @@ export class Computer {
                 );
               }
             } else if (isColumn(b.result?.type)) {
-              const statement = this.latestProgram.asBlockIdMap.get(b.id)?.block
-                ?.args[0];
+              const statement = this.latestProgram?.asBlockIdMap.get(b.id)
+                ?.block?.args[0];
               if (statement?.type !== 'table-column-assign') {
                 return [];
               }
@@ -647,7 +650,7 @@ export class Computer {
     (blockId: string) => this.resultStreams.blockSubject(blockId),
     (block): string | undefined => {
       if (isColumn(block?.result?.type)) {
-        const statement = this.latestProgram.asBlockIdMap.get(block.id)?.block
+        const statement = this.latestProgram?.asBlockIdMap.get(block.id)?.block
           ?.args[0];
         if (statement?.type === 'table-column-assign') {
           return getIdentifierString(statement.args[1]);
@@ -691,7 +694,7 @@ export class Computer {
 
   blockToMathML$(blockId: string): Observable<string> {
     return this.results.pipe(
-      map(() => this.latestProgram.asBlockIdMap.get(blockId)?.block?.args[0]),
+      map(() => this.latestProgram?.asBlockIdMap.get(blockId)?.block?.args[0]),
       map((_statement) => {
         let statement = _statement;
         if (statement?.type === 'assign') {
@@ -880,6 +883,7 @@ export class Computer {
    * Reset computer's state
    */
   reset() {
+    console.debug('Computer was reset');
     this.latestProgram = emptyComputerProgram();
     this.latestExternalData = new Map();
     this.computationRealm = new ComputationRealm();
@@ -888,10 +892,14 @@ export class Computer {
     this.wireRequestsToResults();
   }
 
-  getStatement(blockId: string): AST.Statement | undefined {
-    const block = this.latestProgram.asBlockIdMap.get(blockId)?.block;
+  _getStatement(blockId: string): AST.Statement | undefined {
+    const block = this.latestProgram?.asBlockIdMap.get(blockId)?.block;
 
     return block?.args[0];
+  }
+
+  async getStatement(blockId: string): Promise<AST.Statement | undefined> {
+    return this._getStatement(blockId);
   }
 
   /**
@@ -928,7 +936,7 @@ export class Computer {
    * Parses a unit from text.
    * NOTE: Don't use with '%', percentages are NOT units. I will crash
    */
-  async getUnitFromText(text: string): Promise<Unit.Unit[] | null> {
+  async getUnitFromText(text: string): Promise<Unit[] | null> {
     if (text.trim() === '%') {
       throw new Error('% is not a unit!');
     }

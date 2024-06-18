@@ -1,4 +1,5 @@
 import { isElement } from '@udecode/plate-common';
+import type { Computer } from '@decipad/computer-interfaces';
 import type { MyPlatePlugin } from '@decipad/editor-types';
 import {
   ELEMENT_CAPTION,
@@ -24,11 +25,10 @@ import { createNormalizeSliderPlugin } from './createNormalizeSliderPlugin';
 import { Dropdown } from '../components/Dropdown';
 import { createNormalizeCaptionPlugin } from './createNormalizeCaptionPlugin';
 import { createNormalizeExpressionPlugin } from './createNormalizeExpressionPlugin';
-import type { RemoteComputer } from '@decipad/remote-computer';
 import { createUpdateSuggestionPlugin } from './createUpdateSuggestionsPlugin';
 
 export const createVariableDefPlugin = (
-  computer: RemoteComputer,
+  computer: Computer,
   onUpdateSuggestion: (params: { blockId: string; value: string }) => void
 ): MyPlatePlugin => ({
   key: ELEMENT_VARIABLE_DEF,

@@ -1,14 +1,13 @@
 import { pushResultToComputer } from '@decipad/live-connect';
 import {
   useCodeConnectionStore,
-  useComputer,
   useConnectionStore,
   useNotebookId,
 } from '@decipad/react-contexts';
 import { useCallback, useEffect, useMemo } from 'react';
 import { useDeciVariables, useIntegrationOptions } from '../hooks';
 import { importFromJSONAndCoercions } from '@decipad/import';
-import { useWorker } from '@decipad/editor-hooks';
+import { useComputer, useWorker } from '@decipad/editor-hooks';
 import { findNodePath, getNodeString, setNodes } from '@udecode/plate-common';
 import type { ResultMessageType } from '@decipad/safejs';
 import { useMyEditorRef, type IntegrationTypes } from '@decipad/editor-types';
@@ -40,6 +39,7 @@ export const CodeIntegration: FC<
     let canceled = false;
     (async () => {
       const result = await importFromJSONAndCoercions(
+        computer,
         latestResult,
         typeMappings
       );
@@ -60,6 +60,7 @@ export const CodeIntegration: FC<
       (msg: ResultMessageType) => {
         (async () => {
           const result = await importFromJSONAndCoercions(
+            computer,
             msg.result,
             typeMappings
           );
@@ -108,6 +109,7 @@ export const CodeIntegration: FC<
           store.abort();
 
           importFromJSONAndCoercions(
+            computer,
             latestResult,
             store.resultTypeMapping
           ).then((res) => {
@@ -131,6 +133,7 @@ export const CodeIntegration: FC<
         },
       }),
       [
+        computer,
         deciVars,
         id,
         integrationType.code,
