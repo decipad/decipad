@@ -7,13 +7,7 @@ import {
   materializeResult,
   safeNumberForPrecision,
 } from '@decipad/remote-computer';
-import type {
-  AllowedPlotValue,
-  FieldType,
-  PlotData,
-  PlotSpec,
-  Row,
-} from './plotUtils.interface';
+import { AllowedPlotValue, PlotData } from './plotUtils.interface';
 
 function relevantColumnNames(displayProps: BasePlotProps): string[] {
   return [
@@ -110,57 +104,4 @@ export async function resultToPlotResultData(
   });
 
   return { table: makeWide(returnValue) };
-}
-
-function findWideDataDomain(
-  key: FieldType | undefined,
-  data: Row[]
-): [number, number] | void {
-  let min = Infinity;
-  let max = -Infinity;
-
-  if (typeof key === 'string') {
-    for (const row of data) {
-      const value = row[key];
-      if (value) {
-        if (typeof value === 'number') {
-          if (value < min) {
-            min = value;
-          }
-          if (value > max) {
-            max = value;
-          }
-        }
-      }
-    }
-  }
-
-  if (Number.isFinite(min) && Number.isFinite(max)) {
-    const range = max - min;
-    return [Math.min(min, 0), Math.ceil(max + range / 10)];
-  }
-}
-
-export function enhanceSpecFromWideData(
-  spec: PlotSpec,
-  data: PlotData
-): PlotSpec {
-  if (spec.mark.type !== 'arc') {
-    for (const encValue of Object.values(spec?.encoding)) {
-      if (encValue) {
-        const { field, type } = encValue;
-        if (type === 'quantitative') {
-          const domain = findWideDataDomain(field, data.table);
-          if (domain) {
-            if (!encValue.scale) {
-              encValue.scale = {};
-            }
-            encValue.scale.domain = domain;
-          }
-        }
-      }
-    }
-  }
-
-  return spec;
 }
