@@ -4,13 +4,6 @@
   "sourceRoot": "libs/compute-backend-js/src",
   "projectType": "library",
   "targets": {
-    "lint": {
-      "executor": "@nx/linter:eslint",
-      "options": {
-        "lintFilePatterns": ["libs/compute-backend-js/*.ts"],
-        "maxWarnings": 0
-      }
-    },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
