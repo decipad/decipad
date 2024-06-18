@@ -113,7 +113,7 @@ export function* getSymbolsDefinedInBlocks(
 
 const getReferredSymbol = (
   node: AST.Node,
-  excludeTypes: Set<AST.Node['type']>
+  excludeTypes: ReadonlySet<AST.Node['type']>
 ) => {
   if (excludeTypes.has(node.type)) return null;
   switch (node.type) {
@@ -128,7 +128,7 @@ const getReferredSymbol = (
 
 export const findSymbolsUsed = (
   stmt: AST.Statement,
-  excludeTypes: Set<AST.Node['type']> = new Set()
+  excludeTypes: ReadonlySet<AST.Node['type']> = new Set()
 ) => {
   const symbols: string[] = [];
 
