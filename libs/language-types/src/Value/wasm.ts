@@ -1,5 +1,5 @@
 import type { Result, Value } from '@decipad/language-interfaces';
-import { LeanColumn } from '../Value';
+import { LeanColumn } from '.';
 
 // move this somewhere else
 export const getWasmId = async (

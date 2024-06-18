@@ -16,12 +16,6 @@ import { notebooks } from '@decipad/routing';
 import { OutsideTabHiddenLanguageElements } from './OutsideTabHiddenLanguageElements';
 import { useEditorEvents } from './useEditorEvents';
 
-// eslint-disable-next-line import/no-relative-packages
-import { computeBackendSingleton } from '@decipad/compute-backend-js';
-import { Result } from '@decipad/language-interfaces';
-import { N } from '@decipad/number';
-import { pushResultToComputer } from '@decipad/live-connect';
-
 type NotebookLoaderProps = Omit<
   NotebookProps,
   'getAttachmentForm' | 'onAttached'
@@ -59,69 +53,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     readOnly,
     interactions,
   });
-
-  window.wasmTest = (name: string, values: Array<number>) => {
-    if (computer == null) {
-      console.log('no computer');
-      return;
-    }
-
-    const f64Values = new Float64Array(values);
-    computeBackendSingleton.computeBackend.insert_number_column(
-      name,
-      f64Values
-    );
-
-    const wasmValues: Result.ResultGenerator = async function* getWasmValues(
-      start = 0,
-      end = Infinity
-    ) {
-      const values = computeBackendSingleton.computeBackend.get_slice(
-        name,
-        BigInt(start),
-        BigInt(end === Infinity ? -1 : end)
-      );
-
-      if (values == null) {
-        throw new Error('Could not get any values with this name');
-      }
-
-      for (const value of values) {
-        yield N(value);
-      }
-    };
-
-    wasmValues.WASM_ID = name;
-    wasmValues.WASM_REALM_ID = 'compute-backend';
-
-    // const col = Value.LeanColumn.fromGeneratorAndType(getWasmValues, {
-    //   kind: 'column',
-    //   indexedBy: null,
-    //   cellType: { kind: 'number' },
-    // });
-    // const result: Result.ResultColumn = getWasmValues;
-    //
-    // computer.pushComputeDelta({
-    //   external: { upsert: [] }, // external data itself.
-    //   extra: { upsert: new Map() }, // assignment (Left = Name), (Right = ExternalRef[id])
-    // });
-
-    // Test1 = ref to external data.
-    // average(Test1)
-    //
-    // if you want WASM
-
-    // average(Test1)
-
-    pushResultToComputer(computer, name, name, {
-      type: {
-        kind: 'column',
-        indexedBy: null,
-        cellType: { kind: 'number' },
-      },
-      value: wasmValues,
-    });
-  };
 
   useEditorEvents(editor);
 
