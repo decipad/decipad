@@ -61,9 +61,7 @@ export const generateAssembledTableDef = (
                 },
             headerIndex,
           ],
-        },
-        true,
-        [dataView.id]
+        }
       );
     });
 
