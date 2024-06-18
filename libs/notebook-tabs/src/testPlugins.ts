@@ -26,8 +26,6 @@ export const createTrailingParagraphPlugin = createPluginFactory({
         return normalizeNode(entry);
       }
 
-      debugger;
-
       insertNodes(
         editor,
         {
