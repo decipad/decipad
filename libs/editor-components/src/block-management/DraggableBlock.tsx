@@ -153,9 +153,16 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const computer = useComputer();
     const tabs = useFilteredTabs();
 
-    const {
-      notebook: { id: notebookId },
-    } = useRouteParams(notebooks({}).notebook);
+    let notebookId: string | undefined;
+    try {
+      const routeParams = useRouteParams(notebooks({}).notebook);
+      notebookId = routeParams.notebook.id;
+    } catch (error) {
+      console.warn(
+        'Notebook ID could not be found. Some functionalities will be disabled.'
+      );
+      notebookId = undefined;
+    }
 
     const event = useContext(ClientEventsContext);
 
@@ -256,7 +263,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     );
 
     const handleDownloadChart = useMemo(() => {
-      if (!onDownloadChart) {
+      if (!onDownloadChart || !notebookId) {
         return;
       }
       return () => {
