@@ -30,6 +30,7 @@ export const getPlotParams = (
     ...defaultPlotParams,
     yColumnNames: plotParams.yColumnNames ?? [columnNames[1]],
     xColumnName: plotParams.xColumnName ?? columnNames[0],
+    yColumnChartTypes: plotParams.yColumnChartTypes ?? ['bar'],
     schema: 'jun-2024',
     title: `Data view for ${tableName}`,
     children: [{ text: '' }],
