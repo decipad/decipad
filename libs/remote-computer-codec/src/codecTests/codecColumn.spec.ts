@@ -83,19 +83,19 @@ describe('encode and decode column', () => {
           DeciNumber {
             "d": 1n,
             "infinite": false,
-            "n": 1n,
+            "n": 4n,
             "s": 1n,
           },
           DeciNumber {
             "d": 1n,
             "infinite": false,
-            "n": 2n,
+            "n": 5n,
             "s": 1n,
           },
           DeciNumber {
             "d": 1n,
             "infinite": false,
-            "n": 3n,
+            "n": 6n,
             "s": 1n,
           },
         ],
