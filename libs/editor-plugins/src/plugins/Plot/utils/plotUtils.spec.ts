@@ -80,7 +80,7 @@ describe('resultToPlotResultData', () => {
         { value: tableData, type: tableType },
         displayProps({
           xColumnName: 'index',
-          yColumnNames: ['date-year'],
+          yColumnNames: ['date-day', 'date-month', 'date-year'],
           sizeColumnName: 'simple-number',
         })
       )
