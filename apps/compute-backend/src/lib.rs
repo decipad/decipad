@@ -1,7 +1,11 @@
+mod infer;
+mod types;
+
 use std::collections::HashMap;
 
 use js_sys::Float64Array;
 use num::integer::lcm;
+use types::DeciValue;
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
@@ -13,12 +17,6 @@ extern "C" {
 #[wasm_bindgen]
 pub fn greet() {
     log("Hello, compute-backend!");
-}
-
-// Results | Extract into seperate file
-
-pub enum DeciValue {
-    NumberColumn(Vec<f64>),
 }
 
 #[wasm_bindgen]
@@ -52,6 +50,7 @@ impl ComputeBackend {
         let column = self.values.get(&id)?;
         let number_column = match column {
             DeciValue::NumberColumn(col) => col,
+            _ => panic!("bruh"),
         };
 
         let end_usize = if end == -1 {
@@ -84,6 +83,7 @@ impl ComputeBackend {
 
         match column {
             DeciValue::NumberColumn(number_column) => Ok(number_column.iter().sum()),
+            _ => panic!("bruh"),
         }
     }
 
