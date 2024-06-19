@@ -39,7 +39,7 @@ const defaultStyles = css(
 );
 
 const triggerStyles = css({
-  display: 'flex',
+  display: 'contents',
   height: '100%',
   width: '100%',
 });

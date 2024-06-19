@@ -31,29 +31,31 @@ export const SQLConnection: FC<ConnectionProps> = ({
 
   return (
     <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      <OptionsList
-        name={externalData?.dataSourceName ?? undefined}
-        label="Select SQL Connection"
-        selections={conn.map((c) => ({
-          ...c,
-          name: c.dataSourceName ?? '',
-        }))}
-        onSelect={(c) => {
-          runner.setUrl(c.dataUrl!);
-          setExternalData(c);
-        }}
-        extraOption={{
-          label: '+ SQL Connection',
-          callback() {
-            nav(
-              workspaces({})
-                .workspace({ workspaceId })
-                .connections({})
-                .sqlConnections({}).$
-            );
-          },
-        }}
-      />
+      <div>
+        <OptionsList
+          name={externalData?.dataSourceName ?? undefined}
+          label="Select SQL Connection"
+          selections={conn.map((c) => ({
+            ...c,
+            name: c.dataSourceName ?? '',
+          }))}
+          onSelect={(c) => {
+            runner.setUrl(c.dataUrl!);
+            setExternalData(c);
+          }}
+          extraOption={{
+            label: '+ SQL Connection',
+            callback() {
+              nav(
+                workspaces({})
+                  .workspace({ workspaceId })
+                  .connections({})
+                  .sqlConnections({}).$
+              );
+            },
+          }}
+        />
+      </div>
       <CodeEditor
         code={query}
         setCode={(q) => {

@@ -1,5 +1,6 @@
 import { importFromUnknownJson } from '../../importFromUnknownJson';
 import type { ImportParams, ImportResult } from '../../types';
+import { columnTypeCoercionsToRec } from '../../utils/columnTypeCoersionsToRec';
 import type { Provider } from '../types';
 
 type FetchQueryRes =
@@ -67,7 +68,11 @@ export const mysql: Provider = {
     const imported = await importFromUnknownJson(
       params.computer,
       fetchRes.data,
-      {}
+      {
+        columnTypeCoercions: columnTypeCoercionsToRec(
+          options.columnTypeCoercions ?? {}
+        ),
+      }
     );
 
     const res: ImportResult = {

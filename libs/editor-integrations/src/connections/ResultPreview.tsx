@@ -54,6 +54,8 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   const onChangeColumnType = useCallback(
     (index: number, type: TableCellType | undefined) => {
       if (!type) return;
+
+      debugger;
       setTypeMapping(index, type as SimpleTableCellType);
     },
     [setTypeMapping]
