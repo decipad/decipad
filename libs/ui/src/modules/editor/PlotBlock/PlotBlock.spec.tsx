@@ -599,6 +599,42 @@ describe('pipeline chart from sample in sales doc', () => {
     expect(queryByText('Add label')).not.toBeInTheDocument();
   });
 
+  it('renders input placeholder when readOnly is false', () => {
+    const { container } = render(
+      <PlotBlock {...revBarChartPlotBlockParams} readOnly={false} />,
+      { wrapper }
+    );
+
+    const captionInput = container.querySelector(
+      'input[placeholder="Add a caption to this chart"]'
+    );
+    expect(captionInput).toBeInTheDocument();
+  });
+
+  it('renders the input when readOnly is true if we have a title in element', () => {
+    const { container } = render(
+      <PlotBlock {...revBarChartPlotBlockParams} readOnly={true} />,
+      { wrapper }
+    );
+
+    const captionInput = container.querySelector(
+      'input[placeholder="Add a caption to this chart"]'
+    );
+    expect(captionInput).toBeInTheDocument();
+  });
+
+  it('doesnt render input readOnly is true and there is no caption', () => {
+    const { container } = render(
+      <PlotBlock {...revBarChartPlotBlockParams} title="" readOnly={true} />,
+      { wrapper }
+    );
+
+    const captionInput = container.querySelector(
+      'input[placeholder="Add a caption to this chart"]'
+    );
+    expect(captionInput).not.toBeInTheDocument();
+  });
+
   it('renders the text "negotiations"', () => {
     const { getByText } = render(
       <PlotBlock {...revBarChartPlotBlockParams} />,
