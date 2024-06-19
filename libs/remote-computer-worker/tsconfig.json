@@ -1,6 +1,11 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["src", ".eslintrc.js"],
+  "include": [
+    "src",
+    ".eslintrc.js",
+    "vitest.config.ts",
+    "../../vite.config.ts"
+  ],
   "references": [
     { "path": "../language-types" },
     { "path": "../language-interfaces" },
