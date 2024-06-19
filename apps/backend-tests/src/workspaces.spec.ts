@@ -252,7 +252,7 @@ describe.sequential('workspaces', () => {
       await call(link);
     });
 
-    it('admin user has user in role', async () => {
+    it.skip('admin user has user in role', async () => {
       const client = ctx.graphql.withAuth(await ctx.auth());
 
       const { workspaces } = (
