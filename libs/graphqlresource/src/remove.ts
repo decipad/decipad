@@ -4,7 +4,7 @@ import { removeAllPermissionsFor } from '@decipad/services/permissions';
 import { track } from '@decipad/backend-analytics';
 import { expectAuthenticatedAndAuthorized } from './authorization';
 import { getResources } from './utils/getResources';
-import pick from 'lodash.pick';
+import pick from 'lodash/pick';
 
 export function remove<
   RecordT extends ConcreteRecord,
