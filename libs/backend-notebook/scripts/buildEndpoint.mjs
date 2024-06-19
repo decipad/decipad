@@ -14,6 +14,9 @@ import esbuild from 'esbuild';
     alias: {
       '@decipad/remote-computer': '@decipad/computer',
     },
+    loader: {
+      '.wasm': 'file',
+    },
   });
 
   console.log('Finished building API spec...');

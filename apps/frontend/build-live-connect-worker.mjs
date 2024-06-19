@@ -13,6 +13,9 @@ await build({
     global: 'globalThis',
     'process.env.NODE_ENV': '"production"',
   },
+  loader: {
+    '.wasm': 'file',
+  },
 });
 
 // Important that this one comes second.
@@ -27,6 +30,10 @@ await build({
   logLevel: 'info',
   define: {
     global: 'globalThis',
+  },
+
+  loader: {
+    '.wasm': 'file',
   },
 });
 
