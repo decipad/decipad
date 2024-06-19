@@ -44,7 +44,7 @@ import {
 } from '@decipad/editor-hooks';
 import { ResultPreview } from './ResultPreview';
 import { getNodeString } from '@udecode/plate-common';
-import omit from 'lodash.omit';
+import omit from 'lodash/omit';
 import { Computer } from '@decipad/computer-interfaces';
 
 interface IntegrationProps {
