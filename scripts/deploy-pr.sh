@@ -24,6 +24,9 @@ echo "VITE_DECI_APP_URL_BASE"=${DECI_APP_URL_BASE:-} >> apps/frontend/.env.produ
 echo "VITE_MAX_ATTACHMENT_SIZE"=${DECI_MAX_ATTACHMENT_SIZE:-} >> apps/frontend/.env.production
 
 
+echo "Build WASM"
+yarn build:wasm
+
 echo "Building frontend..."
 yarn build:frontend
 cp -rT dist/apps/frontend/. apps/backend/public
