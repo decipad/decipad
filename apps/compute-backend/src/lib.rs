@@ -1,4 +1,5 @@
 mod infer;
+mod parse;
 mod types;
 
 use std::collections::HashMap;
