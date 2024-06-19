@@ -1,5 +1,6 @@
 import { N } from '@decipad/number';
-import { ScopedRealm, Unknown, Value, buildType, makeInferContext } from '..';
+import { Unknown } from '@decipad/language-interfaces';
+import { ScopedRealm, Value, buildType, makeInferContext } from '..';
 import { treeToTable } from './treeToTable';
 
 describe('treeToTable value', () => {
@@ -56,7 +57,10 @@ describe('treeToTable value', () => {
                 },
               },
             ],
+            "dataCache": undefined,
             "defaultValue": undefined,
+            "dimensionsCache": undefined,
+            "rowCountCache": undefined,
           },
         ],
       }
@@ -144,7 +148,10 @@ describe('treeToTable value', () => {
                 },
               },
             ],
+            "dataCache": undefined,
             "defaultValue": undefined,
+            "dimensionsCache": undefined,
+            "rowCountCache": undefined,
           },
         ],
       }
@@ -211,7 +218,10 @@ describe('treeToTable value', () => {
                 },
               },
             ],
+            "dataCache": undefined,
             "defaultValue": undefined,
+            "dimensionsCache": undefined,
+            "rowCountCache": undefined,
           },
           Column {
             "_values": Array [
@@ -224,7 +234,10 @@ describe('treeToTable value', () => {
                 },
               },
             ],
+            "dataCache": undefined,
             "defaultValue": undefined,
+            "dimensionsCache": undefined,
+            "rowCountCache": undefined,
           },
         ],
       }
@@ -361,7 +374,10 @@ describe('treeToTable value', () => {
                 },
               },
             ],
+            "dataCache": undefined,
             "defaultValue": undefined,
+            "dimensionsCache": undefined,
+            "rowCountCache": undefined,
           },
           Column {
             "_values": Array [
@@ -390,7 +406,10 @@ describe('treeToTable value', () => {
                 },
               },
             ],
+            "dataCache": undefined,
             "defaultValue": undefined,
+            "dimensionsCache": undefined,
+            "rowCountCache": undefined,
           },
         ],
       }

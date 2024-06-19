@@ -1,9 +1,11 @@
+import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import type { AST, Value } from '@decipad/language-types';
+import type { Value } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { materializeOneResult, buildType as t } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { c, col, l, r, tableColAssign } from '@decipad/language-utils';
 import { inferStatement } from '../infer';
-import { c, col, l, r, tableColAssign } from '../utils';
 import { evaluateColumnAssign, inferColumnAssign } from './column-assign';
 import type { ScopedInferContext, TRealm } from '..';
 import { ScopedRealm, makeInferContext, parseExpressionOrThrow } from '..';
@@ -306,13 +308,6 @@ describe('Column assignment inference', () => {
   });
 
   it('propagates multiple errors', async () => {
-    const duplicatedColumn = await inferColumnAssign(
-      realm,
-      tableColAssign('Table', 'Col1', col('1', '2'))
-    );
-    expect(duplicatedColumn.errorCause?.spec.errType).toEqual(
-      'duplicated-table-column'
-    );
     expect(ctx.stack.globalVariables.get('Table')).toMatchObject({
       columnNames: ['Col1'],
       columnTypes: [{ type: 'number' }],

@@ -7,15 +7,14 @@ import type {
 import {
   ControllerProvider,
   useAIChatHistory,
-  useAiUsage,
-  useComputer,
+  useResourceUsage,
 } from '@decipad/react-contexts';
 import * as Sentry from '@sentry/react';
 import { useCallback, useContext, useRef } from 'react';
 
 import { nanoid } from 'nanoid';
 
-import { useActiveEditor } from '@decipad/editor-hooks';
+import { useActiveEditor, useComputer } from '@decipad/editor-hooks';
 import type {
   Action,
   GenericSummaryResult,
@@ -50,7 +49,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
 
   const subEditor = useActiveEditor(controller);
 
-  const { updateUsage } = useAiUsage();
+  const { ai } = useResourceUsage();
 
   const abortController = useRef(new AbortController());
 
@@ -82,7 +81,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           },
           signal
         );
-        updateUsage(usage);
+        ai.updateUsage({ usage });
 
         if (mode === 'creation') {
           if (message.function_call) {
@@ -344,14 +343,14 @@ export const useAgent = ({ notebookId }: AgentParams) => {
     [
       remoteAgent,
       signal,
-      updateUsage,
+      ai,
+      handleUpdateMessageStatus,
       controller,
+      subEditor,
       computer,
       handleAddEventToMessage,
       handleAddMessage,
       handleDeleteMessage,
-      handleUpdateMessageStatus,
-      subEditor,
     ]
   );
 

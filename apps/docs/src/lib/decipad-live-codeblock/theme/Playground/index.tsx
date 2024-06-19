@@ -17,11 +17,11 @@ import {
   type IdentifiedError,
   identifiedErrorToMessage,
 } from '@decipad/remote-computer';
-import { useComputer, ComputerContextProvider } from '@decipad/react-contexts';
 import { formatError } from '@decipad/format';
 import { CodeResult } from '@decipad/ui';
-import maxBy from 'lodash.maxby';
+import maxBy from 'lodash/maxBy';
 import styles from './styles.module.css';
+import { useComputer } from '@decipad/editor-hooks';
 
 interface PreviewProps {
   result: Result.Result;
@@ -89,18 +89,22 @@ function LivePreviewOrError({ code: liveCode }: LivePreviewProps) {
   }, [code, liveCode]);
 
   useEffect(() => {
-    if (code && needsCompute) {
-      try {
-        setNeedsCompute(false);
-        computer.pushCompute({
-          program: createProgramFromMultipleStatements(code),
-        });
-      } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error(err);
-        setError(err as Error);
+    (async () => {
+      if (code && needsCompute) {
+        try {
+          setNeedsCompute(false);
+          await computer.pushComputeDelta({
+            program: {
+              upsert: createProgramFromMultipleStatements(code),
+            },
+          });
+        } catch (err) {
+          // eslint-disable-next-line no-console
+          console.error(err);
+          setError(err as Error);
+        }
       }
-    }
+    })();
   }, [code, computer, needsCompute]);
 
   useEffect(() => {
@@ -231,12 +235,10 @@ const Playground: FC<PlaygroundProps> = ({ children, ...props }) => {
   return (
     <div className={styles.playgroundContainer}>
       {isBrowser && (
-        <ComputerContextProvider>
-          <EditorWithHeaderAndResults
-            code={isBrowser ? children.replace(/\n$/, '') : ''}
-            {...props}
-          />
-        </ComputerContextProvider>
+        <EditorWithHeaderAndResults
+          code={isBrowser ? children.replace(/\n$/, '') : ''}
+          {...props}
+        />
       )}
     </div>
   );

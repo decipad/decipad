@@ -1,9 +1,10 @@
-import type DeciNumber from '@decipad/number';
-import type { Value } from './Value';
+import type { Value } from '@decipad/language-interfaces';
+import type { DeciNumberBase } from '@decipad/number';
 import { Column } from './Column';
 import type { ValueGeneratorFunction } from './ValueGenerator';
 import { Scalar } from './Scalar';
 import { FunctionValue } from './Function';
+import { UnknownValue } from './Unknown';
 
 type ValidFromJSArg =
   | string
@@ -11,7 +12,7 @@ type ValidFromJSArg =
   | number
   | bigint
   | Date
-  | DeciNumber
+  | DeciNumberBase
   | FunctionValue
   // eslint-disable-next-line @typescript-eslint/ban-types
   | Function;
@@ -35,13 +36,22 @@ const validateFromJsArg = (thing: FromJSArg): thing is ValidFromJSArg => {
   return true;
 };
 
-export const fromJS = (thing: FromJSArg, defaultValue?: Value): Value => {
+export const fromJS = (
+  thing: FromJSArg,
+  defaultValue?: Value.Value
+): Value.Value => {
+  if (thing == null) {
+    return defaultValue ?? UnknownValue;
+  }
   // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
   if (!validateFromJsArg(thing)) {
     throw new TypeError(`invalid result ${thing?.toString()}`);
   }
   if (typeof thing === 'function') {
-    return Column.fromGenerator(thing as ValueGeneratorFunction);
+    return Column.fromGenerator(
+      thing as ValueGeneratorFunction,
+      `fromJS(${thing.toString()})`
+    );
   }
   if (thing instanceof FunctionValue) {
     return thing;

@@ -10,7 +10,7 @@ import {
   ELEMENT_TABLE,
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
-import { getRemoteComputer } from '@decipad/remote-computer';
+import { getComputer } from '@decipad/computer';
 import { createCodeBlockPlugin } from '@udecode/plate-code-block';
 import { execute } from './slashCommands';
 
@@ -29,7 +29,7 @@ const getAvailableIdentifier = (prefix: string, start?: number) =>
 
 test.each(Object.entries(expectedTypes) as [SlashCommand, ElementKind][])(
   'command "%s" replaces the block with a "%s" block',
-  (command, expectedType) => {
+  async (command, expectedType) => {
     const editor = createMyPlateEditor({
       plugins: [createCodeBlockPlugin()],
     });
@@ -37,9 +37,9 @@ test.each(Object.entries(expectedTypes) as [SlashCommand, ElementKind][])(
       { type: ELEMENT_PARAGRAPH, children: [{ text: '/cmd' }] } as never,
     ];
 
-    execute({
+    await execute({
       editor,
-      computer: getRemoteComputer(),
+      computer: getComputer(),
       path: [0],
       command,
       getAvailableIdentifier,

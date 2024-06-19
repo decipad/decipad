@@ -5,11 +5,11 @@ import type {
   ColumnMenuDropdown,
   TableCellType,
 } from '@decipad/editor-types';
+import type { Unit } from '@decipad/language-interfaces';
 import { formatUnit } from '@decipad/format';
 import { commonCurrencies } from '@decipad/language-units';
 import { N, ONE } from '@decipad/number';
-import { useComputer, useCurrentWorkspaceStore } from '@decipad/react-contexts';
-import { Unit, UnitOfMeasure, currencyUnits } from '@decipad/remote-computer';
+import { UnitOfMeasure, currencyUnits } from '@decipad/remote-computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { cssVar, p12Medium } from 'libs/ui/src/primitives';
@@ -47,6 +47,7 @@ import {
 import { getFormulaType } from '../../../utils/table';
 import { UnitMenuItem, UnitsAction } from '../UnitMenuItem/UnitMenuItem';
 import { typeFromUnitsAction } from './typeFromUnitsAction';
+import { useComputer } from '@decipad/editor-hooks';
 
 const tableColumnMenuStyles = css({
   mixBlendMode: 'luminosity',
@@ -68,6 +69,7 @@ interface TableColumnMenuProps
   readonly type: CellValueType;
   readonly isForImportedColumn?: boolean;
   readonly isLiveResult?: boolean;
+  readonly isAiEnabled?: boolean;
   readonly dropdownNames?: ColumnMenuDropdown[];
   readonly onRemoveColumn?: () => void;
   readonly onAddColRight?: () => void;
@@ -76,7 +78,7 @@ interface TableColumnMenuProps
 }
 
 const sameUnits = (
-  unit: Unit.Unit[] | null | undefined,
+  unit: Unit[] | null | undefined,
   um: UnitOfMeasure
 ): boolean => {
   if (!unit || unit.length !== 1) {
@@ -106,6 +108,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   type,
   isForImportedColumn = false,
   isLiveResult = false,
+  isAiEnabled = true,
   dropdownNames = [],
   onAddColLeft,
   onAddColRight,
@@ -131,12 +134,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
     () => onChangeOpen?.(true),
     [onChangeOpen]
   );
-  const {
-    workspaceInfo: { queryCount, quotaLimit },
-  } = useCurrentWorkspaceStore();
-  const shouldDisableAI = useMemo(() => {
-    return !!quotaLimit && !!queryCount && queryCount >= quotaLimit;
-  }, [quotaLimit, queryCount]);
+
   return (
     <div contentEditable={false} css={tableColumnMenuStyles}>
       {open ? (
@@ -196,7 +194,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                           known: true,
                           unit: unit.name,
                           baseSuperQuantity: unit.superBaseQuantity,
-                          baseQuantity: unit.name as Unit.Unit['baseQuantity'],
+                          baseQuantity: unit.name as Unit['baseQuantity'],
                         },
                       ])
                     )
@@ -380,7 +378,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                 key="populate-column"
                 icon={<Sparkles />}
                 onSelect={onPopulateColumn}
-                disabled={shouldDisableAI}
+                disabled={!isAiEnabled}
               >
                 Populate with AI
               </MenuItem>

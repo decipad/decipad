@@ -7,11 +7,14 @@ import {
   ELEMENT_TH,
   ELEMENT_TR,
 } from '@decipad/editor-types';
-import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
-import { generateTableName } from '@decipad/utils';
+import type { GetAvailableIdentifier } from '@decipad/editor-utils';
+import {
+  generateTableName,
+  insertNodes,
+  requirePathBelowBlock,
+} from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import type { Path } from 'slate';
-import type { GetAvailableIdentifier } from './slashCommands';
 
 const initialTableElement = () => {
   return {
@@ -90,13 +93,13 @@ const initialTableElement = () => {
   } as TableElement;
 };
 
-export const insertTableBelow = (
+export const insertTableBelow = async (
   editor: MyEditor,
   path: Path,
   getAvailableIdentifier: GetAvailableIdentifier
-): void => {
+): Promise<void> => {
   const table = initialTableElement();
-  table.children[0].children[0].children[0].text = getAvailableIdentifier(
+  table.children[0].children[0].children[0].text = await getAvailableIdentifier(
     generateTableName()
   );
   insertNodes(editor, [table], {

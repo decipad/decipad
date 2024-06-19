@@ -1,12 +1,13 @@
 import DeciNumber from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import { Type, Value, compare, buildType as t } from '@decipad/language-types';
-import { overloadBuiltin } from '../overloadBuiltin';
-import type { BuiltinSpec } from '../interfaces';
+import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import { getDefined, getInstanceof } from '@decipad/utils';
+import { overloadBuiltin } from '../overloadBuiltin';
+import type { BuiltinSpec } from '../types';
 import { concat } from './concat';
 
-const extractDateValues = async (a: Value.Value) => {
+const extractDateValues = async (a: ValueTypes.Value) => {
   const aVal = getInstanceof(a, Value.DateValue);
   return [await aVal.getData(), aVal.getEnd()];
 };
@@ -28,7 +29,8 @@ export const miscOperators: Record<string, BuiltinSpec> = {
   contains: {
     ...overloadBuiltin('contains', 2, [
       {
-        argTypes: ['range', 'number'],
+        argCount: 2,
+        argCardinalities: [[1, 1]],
         fnValues: async ([a, b]) => {
           const [aStart, aEnd] = (await a.getData()) as DeciNumber[];
           const bNumber = getInstanceof(await b.getData(), DeciNumber);
@@ -45,7 +47,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
           ),
       },
       {
-        argTypes: ['date', 'date'],
+        argCount: 2,
         fnValues: async ([a, b]) => {
           const [[aDate, aEndDate], [bDate, bEndDate]] = await Promise.all(
             [a, b].map(extractDateValues)
@@ -63,7 +65,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
           Type.combine(a.isDate(), b.isDate(), t.boolean()),
       },
       {
-        argTypes: ['range', 'date'],
+        argCount: 2,
         fnValues: async ([rangeV, dateD]) => {
           const { start, end } = getInstanceof(rangeV, Value.Range);
           const [[startDate], [endDate]] = await Promise.all(

@@ -1,16 +1,16 @@
-import type { RemoteComputer } from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
 import { identifierRegExpGlobal } from '@decipad/remote-computer';
 import type { MyElement, PlainText } from '@decipad/editor-types';
 import { useMyEditorRef } from '@decipad/editor-types';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import { useComputer } from '@decipad/react-contexts';
 import { useBehaviorSubject } from '@decipad/react-utils';
-import { generateVarName, timeout } from '@decipad/utils';
+import { timeout } from '@decipad/utils';
 import { findNodePath, getNodeString, insertText } from '@udecode/plate-common';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Observable } from 'rxjs';
 import { BehaviorSubject, switchMap } from 'rxjs';
 import { useSelected } from 'slate-react';
+import { generateVarName } from '@decipad/editor-utils';
+import { useComputer } from './useComputer';
 
 /**
  * Makes sure a variable name is not empty or duplicate
@@ -26,7 +26,7 @@ import { useSelected } from 'slate-react';
 export function useEnsureValidVariableName(
   element: MyElement & { children: [PlainText] },
   blockIds: Array<string | undefined> = [],
-  defaultVarName = generateVarName(isFlagEnabled('SILLY_NAMES'))
+  defaultVarName = generateVarName()
 ): string | undefined {
   const editor = useMyEditorRef();
   const computer = useComputer();
@@ -37,11 +37,11 @@ export function useEnsureValidVariableName(
 
   useSlateOnBlur(
     computer,
-    useCallback(() => {
+    useCallback(async () => {
       const path = findNodePath(editor, element);
       const currentVarName = getNodeString(element);
 
-      const varExists = computer.variableExists(
+      const varExists = await computer.variableExists(
         currentVarName,
         blockIds.filter(Boolean) as string[]
       );
@@ -61,7 +61,7 @@ export function useEnsureValidVariableName(
             /\d+$/,
             ''
           ) || defaultVarName;
-        const newName = computer.getAvailableIdentifier(tentativeNewName);
+        const newName = await computer.getAvailableIdentifier(tentativeNewName);
 
         insertText(editor, newName, { at: path });
       }
@@ -123,7 +123,7 @@ function stripOffInvalidIdentifierCharacters(varName: string) {
 }
 
 /** Calls callback when slate useSelected() changes to false */
-function useSlateOnBlur(computer: RemoteComputer, onBlur: () => void) {
+function useSlateOnBlur(computer: Computer, onBlur: () => void) {
   const selected = useSelected();
   const previouslySelected = useRef(selected);
 

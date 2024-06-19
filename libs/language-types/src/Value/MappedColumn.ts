@@ -1,25 +1,25 @@
 import { first } from '@decipad/generator-utils';
 import { MappedColumn as MappedColumnBase } from '@decipad/column';
-import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
-import type { Value } from './Value';
+import { once } from '@decipad/utils';
+import type { Result, Value } from '@decipad/language-interfaces';
+import { isColumnLike } from './ColumnLike';
 import { Column } from './Column';
-import type { OneResult } from '../Result';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 import { getLabelIndex } from '../Dimension/getLabelIndex';
 import { columnValueToValueGeneratorFunction } from './columnValueToValueGeneratorFunction';
 import { lowLevelGet } from './lowLevelGet';
 
 export class MappedColumn
-  extends MappedColumnBase<Value>
-  implements ColumnLikeValue
+  extends MappedColumnBase<Value.Value>
+  implements Value.ColumnLikeValue
 {
-  private sourceColumn: ColumnLikeValue;
+  private sourceColumn: Value.ColumnLikeValue;
 
-  constructor(source: ColumnLikeValue, map: number[]) {
+  constructor(source: Value.ColumnLikeValue, map: number[]) {
     super(source, map);
     this.sourceColumn = source;
   }
-  async getData(): Promise<OneResult> {
+  async getData(): Promise<Result.OneResult> {
     return columnValueToResultValue(this);
   }
 
@@ -30,22 +30,21 @@ export class MappedColumn
   async dimensions() {
     const contents = first(this.values());
 
-    if (isColumnLike(contents)) {
-      return [
-        { dimensionLength: await this.rowCount() },
-        ...(await contents.dimensions()),
-      ];
-    } else {
-      return [{ dimensionLength: await this.rowCount() }];
-    }
+    return [
+      { dimensionLength: once(async () => this.rowCount()) },
+      ...(isColumnLike(contents) ? await contents.dimensions() : []),
+    ];
   }
 
   static fromColumnValueAndMap(
-    column: ColumnLikeValue,
+    column: Value.ColumnLikeValue,
     map: number[]
   ): MappedColumn {
     return new MappedColumn(
-      Column.fromGenerator(columnValueToValueGeneratorFunction(column)),
+      Column.fromGenerator(
+        columnValueToValueGeneratorFunction(column),
+        `MappedColumn`
+      ),
       map
     );
   }

@@ -1,12 +1,12 @@
-import { Avatar } from 'libs/ui/src/shared';
+import { useMemo } from 'react';
 import { GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
+import { pluralize } from '@decipad/language-units';
+
+import { Avatar } from 'libs/ui/src/shared';
 
 import { CaretDown } from 'libs/ui/src/icons';
 
-import { useMemo } from 'react';
-
 import * as Styled from './styles';
-import { pluralize } from '@decipad/language-utils';
 
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -17,11 +17,11 @@ type User = Annotation['user'];
 
 export const CollapsedAnnotation = ({
   collapsed,
-  setCollapsed,
+  expandAnnotation,
   annotations,
 }: {
   collapsed: boolean;
-  setCollapsed: (value: boolean) => void;
+  expandAnnotation: () => void;
   annotations: AnnotationArray;
 }) => {
   const users = useMemo(() => {
@@ -39,15 +39,7 @@ export const CollapsedAnnotation = ({
   }, [annotations]);
 
   return (
-    <Styled.Wrapper
-      onClick={() => {
-        if (collapsed) {
-          setCollapsed(false);
-        } else {
-          setCollapsed(true);
-        }
-      }}
-    >
+    <Styled.Wrapper onClick={expandAnnotation}>
       {collapsed && (
         <>
           <Styled.AvatarStack>

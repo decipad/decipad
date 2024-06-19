@@ -1,9 +1,11 @@
 import { getDefined, getInstanceof, zip } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import type { AST, Type } from '@decipad/language-types';
+import type { Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { InferError, Value, buildType as t } from '@decipad/language-types';
-import { getIdentifierString } from '../utils';
+import type { AST, Value as ValueTypes } from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
+import { getIdentifierString } from '@decipad/language-utils';
 import { inferTableColumn } from './inference';
 import { evaluateTableColumn } from './evaluate';
 import { shouldEvaluate } from './shouldEvaluate';
@@ -28,10 +30,6 @@ export const inferColumnAssign = async (
     return table ?? t.impossible(InferError.missingVariable(tableName));
   }
 
-  if (ctx.stack.hasNamespaced([tableName, columnName])) {
-    return t.impossible(InferError.duplicateTableColumn(columnName));
-  }
-
   const newColumnAtParentIndex =
     sortOrder ?? getDefined(table.columnNames).length;
 
@@ -51,7 +49,7 @@ export const inferColumnAssign = async (
 export async function evaluateColumnAssign(
   realm: TRealm,
   assign: AST.TableColumnAssign
-): Promise<Value.Value> {
+): Promise<ValueTypes.Value> {
   const [tableNameAst, tableColAst, expAst] = assign.args;
 
   const tableName = getIdentifierString(tableNameAst);

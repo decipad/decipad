@@ -9,7 +9,7 @@ import {
   useConnectionStore,
   useCurrentWorkspaceStore,
   useNotebookId,
-  useAiUsage,
+  useResourceUsage,
   type TExecution,
 } from '@decipad/react-contexts';
 import type { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
@@ -29,7 +29,7 @@ import type { RemoteData } from 'libs/editor-components/src/AIPanel/hooks';
 import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
 import { useDeciVariables } from '../hooks';
 import type { ConnectionProps } from './types';
-import { useWorker } from '@decipad/editor-hooks';
+import { useComputer, useWorker } from '@decipad/editor-hooks';
 
 const fieldsetStyles = css({
   display: 'grid',
@@ -198,14 +198,14 @@ export const CodeConnection: FC<ConnectionProps> = ({
 }) => {
   const { stage } = useConnectionStore();
 
-  const { setCode, setLatestResult, code, showAi, toggleShowAi, onReset } =
+  const { setCode, code, showAi, toggleShowAi, onReset } =
     useCodeConnectionStore();
 
-  const { onExecute, info } = useContext(ExecutionContext);
+  const { info, onExecute } = useContext(ExecutionContext);
   const [log, setLog] = useState<TExecution<boolean>[]>([]);
 
   const { workspaceInfo } = useCurrentWorkspaceStore();
-  const { hasReachedLimit, updateUsage } = useAiUsage();
+  const { ai } = useResourceUsage();
 
   useEffect(() => {
     if (stage === 'connect') {
@@ -215,6 +215,8 @@ export const CodeConnection: FC<ConnectionProps> = ({
   }, [onExecute, stage]);
 
   const deciVariables = useDeciVariables();
+
+  const computer = useComputer();
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
@@ -236,7 +238,6 @@ export const CodeConnection: FC<ConnectionProps> = ({
       }
 
       setRawResult(msg.result);
-      setLatestResult(msg.result);
       try {
         let jsonMsg = JSON.parse(msg.result);
 
@@ -254,7 +255,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
           jsonMsg = tableFlip(jsonMsg);
         }
 
-        importFromUnknownJson(jsonMsg, {
+        importFromUnknownJson(computer, jsonMsg, {
           columnTypeCoercions: columnTypeCoercionsToRec(typeMapping),
         }).then((res) => {
           setResultPreview(res);
@@ -270,7 +271,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
         });
       }
     },
-    [onExecute, setLatestResult, setRawResult, setResultPreview, typeMapping]
+    [computer, onExecute, setRawResult, setResultPreview, typeMapping]
   );
 
   const errorStream = useCallback(
@@ -339,12 +340,12 @@ export const CodeConnection: FC<ConnectionProps> = ({
         toggleShowAi(false);
         setCode(rd.result?.completion?.replace(/\n {2}/g, '\n'));
 
-        if (rd.result.usage) {
-          updateUsage(rd.result.usage);
+        if (rd.result.usage != null) {
+          ai.updateUsage({ usage: rd.result.usage });
         }
       }
     }
-  }, [rd, setCode, toggleShowAi, updateUsage]);
+  }, [ai, rd, setCode, toggleShowAi]);
 
   const onSubmitAi = async () => {
     fetchRd({
@@ -367,7 +368,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
           setPrompt={setPrompt}
           onSubmit={onSubmitAi}
           generationRD={rd}
-          maxQueryExecution={hasReachedLimit ?? false}
+          maxQueryExecution={ai.hasReachedLimit}
         />
       ) : (
         <CodeEditor

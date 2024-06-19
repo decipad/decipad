@@ -1,6 +1,6 @@
-import { ClientEventsContext } from '@decipad/client-events';
-import type { RemoteComputer } from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
 import { getExprRef } from '@decipad/remote-computer';
+import { ClientEventsContext } from '@decipad/client-events';
 import type {
   InlineNumberElement,
   MyEditor,
@@ -15,16 +15,16 @@ import {
 } from '@decipad/editor-types';
 import {
   createStructuredCodeLine,
+  generateVarName,
   getAboveNodeSafe,
   insertNodes,
   isElementOfType,
   magicNumberId,
 } from '@decipad/editor-utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import type { ShadowCalcReference } from '@decipad/react-contexts';
-import { useComputer, useEditorTeleportContext } from '@decipad/react-contexts';
+import { useEditorTeleportContext } from '@decipad/react-contexts';
 import { PotentialFormulaHighlight as UIPotentialFormulaHighlight } from '@decipad/ui';
-import { generateVarName, noop } from '@decipad/utils';
+import { noop } from '@decipad/utils';
 import {
   findNodePath,
   getEndPoint,
@@ -35,6 +35,7 @@ import { useCallback, useContext, useEffect } from 'react';
 import type { BaseRange, Path, Point } from 'slate';
 import type { PotentialFormulaDecoration } from '../decorate/interface';
 import { useIsPotentialFormulaSelected } from './useIsPotentialFormulaSelected';
+import { useComputer } from '@decipad/editor-hooks';
 
 export const PotentialFormulaHighlight: PlateComponent<{
   leaf: PotentialFormulaDecoration & RichText;
@@ -96,9 +97,9 @@ export const PotentialFormulaHighlight: PlateComponent<{
   );
 };
 
-export const commitPotentialFormula = (
+export const commitPotentialFormula = async (
   editor: MyEditor,
-  computer: RemoteComputer,
+  computer: Computer,
   path: Path,
   leaf: RichText & PotentialFormulaDecoration,
   mode: 'magic' | 'inline',
@@ -114,9 +115,7 @@ export const commitPotentialFormula = (
 
   const codeLineBelow = createStructuredCodeLine({
     id,
-    varName: computer.getAvailableIdentifier(
-      generateVarName(isFlagEnabled('SILLY_NAMES'))
-    ),
+    varName: await computer.getAvailableIdentifier(generateVarName()),
     code: getNodeString(leaf as RichText),
   });
 

@@ -1,12 +1,11 @@
 import type { RootEditorController } from '@decipad/notebook-tabs';
-import type { RemoteComputer } from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
 import { fullRootEditorToProgram } from '@decipad/editor-language-elements';
 
 export const syncComputer = async (
   editor: RootEditorController,
-  computer: RemoteComputer
+  computer: Computer
 ): Promise<void> => {
   const program = await fullRootEditorToProgram(editor, computer);
-  computer.pushCompute({ program });
-  await computer.flush();
+  return computer.pushComputeDelta({ program: { upsert: program } });
 };

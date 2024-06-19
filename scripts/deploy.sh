@@ -16,10 +16,13 @@ echo "VITE_SENTRY_AUTH_TOKEN=${SENTRY_AUTH_TOKEN:-}" >> apps/frontend/.env.produ
 echo "VITE_SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT}" >> apps/frontend/.env.production
 echo "VITE_ANALYTICS_WRITE_KEY=${VITE_ANALYTICS_WRITE_KEY:-}" >> apps/frontend/.env.production
 echo "VITE_GOOGLE_ANALYTICS_ID=${VITE_GOOGLE_ANALYTICS_ID:-}" >> apps/frontend/.env.production
-echo "VITE_GOOGLE_SHEETS_KEY=${VITE_GOOGLE_SHEETS_KEY:-}" >> apps/frontend/.env.production
+echo "VITE_GOOGLESHEETS_API_KEY=${VITE_GOOGLESHEETS_API_KEY:-}" >> apps/frontend/.env.production
 echo "VITE_STRIPE_CUSTOMER_PORTAL_LINK"=${VITE_STRIPE_CUSTOMER_PORTAL_LINK:-} >> apps/frontend/.env.production
 echo "VITE_STRIPE_API_KEY"=${VITE_STRIPE_API_KEY:-} >> apps/frontend/.env.production
 echo "VITE_DECI_APP_URL_BASE"=${DECI_APP_URL_BASE:-} >> apps/frontend/.env.production
+
+echo "Build WASM"
+yarn build:wasm
 
 echo "Building frontend..."
 yarn build:frontend
@@ -36,6 +39,7 @@ echo "Building docs..."
 yarn build:docs
 mkdir -p apps/backend/public/docs
 cp -rT apps/docs/build/. apps/backend/public/docs
+
 
 echo "Building the backend..."
 yarn build:backend:ssr

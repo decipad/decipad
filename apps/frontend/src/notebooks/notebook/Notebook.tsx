@@ -1,8 +1,3 @@
-/* eslsnt-disable prefer-destructuring */
-import {
-  type RemoteComputer,
-  getRemoteComputer,
-} from '@decipad/remote-computer';
 import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useFinishOnboarding,
@@ -10,7 +5,6 @@ import {
 } from '@decipad/graphql-client';
 import type { AnnotationArray } from '@decipad/react-contexts';
 import {
-  ComputerContextProvider,
   ControllerProvider,
   EditorChangeContextProvider,
   useAiCreditsStore,
@@ -26,7 +20,7 @@ import {
   useSetCssVarWidth,
 } from '@decipad/ui';
 import type { FC } from 'react';
-import { Suspense, useState, useEffect, useMemo } from 'react';
+import { Suspense, useState, useEffect, useCallback } from 'react';
 import { Subject } from 'rxjs';
 import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
@@ -34,6 +28,7 @@ import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
 import { useScenarioNavigate } from './hooks/useScenarioNavigate';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
+import { useInitializeResourceUsage } from '../../hooks';
 
 /**
  * Entire Application Wrapper.
@@ -52,7 +47,6 @@ export const Notebook: FC = () => {
 
   const [changeSubject] = useState(() => new Subject<undefined>());
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
-  const [computer, setComputer] = useState<RemoteComputer>(getRemoteComputer());
   const [error, setError] = useState<Error | undefined>(undefined);
 
   const { setWorkspacePlan } = useNotebookMetaData();
@@ -60,6 +54,8 @@ export const Notebook: FC = () => {
   const [{ data: notebookMetadaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+
+  useInitializeResourceUsage(notebookMetadaData?.getPadById?.workspace);
 
   useEffect(() => {
     setWorkspacePlan(notebookMetadaData?.getPadById?.workspace?.plan || 'free');
@@ -82,11 +78,23 @@ export const Notebook: FC = () => {
     docsync,
   };
 
-  const canDeleteComments = useMemo(() => {
-    return notebookMetadaData?.getPadById?.myPermissionType === 'ADMIN';
-  }, [notebookMetadaData?.getPadById?.myPermissionType]);
-
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
+
+  const { setSidebar, sidebar } = useNotebookMetaData((state) => ({
+    setSidebar: state.setSidebar,
+    sidebar: state.sidebarComponent,
+  }));
+
+  const handleExpandedBlockId = useCallback(
+    (blockId: string | null) => {
+      if (sidebar !== 'annotations') {
+        setSidebar('annotations');
+      }
+      setExpandedBlockId(blockId);
+    },
+    [setExpandedBlockId, setSidebar, sidebar]
+  );
+
   const [annotations, setAnnotations] = useState<AnnotationArray | undefined>(
     undefined
   );
@@ -101,62 +109,61 @@ export const Notebook: FC = () => {
     <EditorChangeContextProvider changeSubject={changeSubject}>
       <ControllerProvider.Provider value={docsync}>
         <ClientEventsContext.Provider value={editorClientEvents}>
-          <ComputerContextProvider computer={computer}>
-            <AnnotationsProvider
-              value={{
-                annotations,
-                setAnnotations,
-                articleRef,
-                scenarioId: scenarioId || null,
-                expandedBlockId,
-                setExpandedBlockId,
-                canDeleteComments,
-              }}
-            >
-              <NotebookPage
-                notebook={
-                  <Suspense fallback={<EditorPlaceholder />}>
-                    <Editor
-                      notebookId={notebookId}
-                      docsync={docsync}
-                      setDocsync={setDocsync}
-                      setComputer={setComputer}
-                      setError={setError}
-                    />
-                  </Suspense>
-                }
-                topbar={
-                  <Suspense fallback={<TopbarPlaceholder />}>
-                    <Topbar {...props} />
-                  </Suspense>
-                }
-                articleRef={articleRef}
-                sidebar={
-                  <Suspense>
-                    <Sidebar {...props} />
-                  </Suspense>
-                }
-                tabs={
-                  !isEmbed && docsync ? (
-                    <Tabs
-                      notebookId={notebookId}
-                      controller={docsync}
-                      docsync={docsync}
-                    />
-                  ) : null
-                }
-                isEmbed={isEmbed}
-                isReadOnly={docsync?.isReadOnly}
-              />
-              <Suspense>
-                {isBuyCreditsModalOpen && (
-                  <AddCreditsModal
-                    closeAction={() => setIsBuyCreditsModalOpen(false)}
+          <AnnotationsProvider
+            value={{
+              annotations,
+              setAnnotations,
+              articleRef,
+              scenarioId: scenarioId || null,
+              expandedBlockId,
+              handleExpandedBlockId,
+              permission:
+                notebookMetadaData?.getPadById?.myPermissionType ?? null,
+            }}
+          >
+            <NotebookPage
+              notebook={
+                <Suspense fallback={<EditorPlaceholder />}>
+                  <Editor
+                    notebookId={notebookId}
+                    docsync={docsync}
+                    setDocsync={setDocsync}
+                    setError={setError}
                   />
-                )}
-              </Suspense>
-            </AnnotationsProvider>
-          </ComputerContextProvider>
+                </Suspense>
+              }
+              topbar={
+                <Suspense fallback={<TopbarPlaceholder />}>
+                  <Topbar {...props} />
+                </Suspense>
+              }
+              articleRef={articleRef}
+              sidebar={
+                <Suspense>
+                  <Sidebar {...props} />
+                </Suspense>
+              }
+              tabs={
+                !isEmbed && docsync ? (
+                  <Tabs
+                    notebookId={notebookId}
+                    controller={docsync}
+                    docsync={docsync}
+                  />
+                ) : null
+              }
+              isEmbed={isEmbed}
+              isReadOnly={docsync?.isReadOnly}
+              permission={notebookMetadaData?.getPadById?.myPermissionType}
+            />
+            <Suspense>
+              {isBuyCreditsModalOpen && (
+                <AddCreditsModal
+                  closeAction={() => setIsBuyCreditsModalOpen(false)}
+                />
+              )}
+            </Suspense>
+          </AnnotationsProvider>
         </ClientEventsContext.Provider>
       </ControllerProvider.Provider>
     </EditorChangeContextProvider>

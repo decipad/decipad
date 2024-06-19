@@ -1,5 +1,4 @@
-import type { RemoteComputer } from '@decipad/remote-computer';
-import { getRemoteComputer } from '@decipad/remote-computer';
+import { getComputer } from '@decipad/computer';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
@@ -7,18 +6,19 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
+import type { Computer } from '@decipad/computer-interfaces';
 import { clone } from '.';
 
 jest.mock('nanoid', () => ({ nanoid: () => 'mock-nanoid' }));
 
-let computer: RemoteComputer;
+let computer: Computer;
 beforeEach(() => {
-  computer = getRemoteComputer();
+  computer = getComputer();
 });
 
-it('clones and uses a new nanoid', () => {
+it('clones and uses a new nanoid', async () => {
   expect(
-    clone(computer, {
+    await clone(computer, {
       type: ELEMENT_PARAGRAPH,
       id: 'old-id',
       children: [{ text: 'hello' }],
@@ -36,9 +36,9 @@ it('clones and uses a new nanoid', () => {
   `);
 });
 
-it('clones while using a different varname', () => {
+it('clones while using a different varname', async () => {
   expect(
-    clone(computer, {
+    await clone(computer, {
       type: ELEMENT_CODE_LINE,
       id: 'old-id',
       children: [{ text: 'hello = "world"' }],
@@ -56,9 +56,9 @@ it('clones while using a different varname', () => {
   `);
 });
 
-it('clones while using a different varname (2)', () => {
+it('clones while using a different varname (2)', async () => {
   expect(
-    clone(computer, {
+    await clone(computer, {
       type: ELEMENT_CODE_LINE_V2,
       id: 'old-id',
       children: [
@@ -106,9 +106,9 @@ it('clones while using a different varname (2)', () => {
 //
 //
 
-it('only changes ID field', () => {
+it('only changes ID field', async () => {
   expect(
-    clone(computer, {
+    await clone(computer, {
       type: ELEMENT_CODE_LINE_V2,
       id: 'old-id',
       children: [

@@ -1,87 +1,50 @@
-import type { TExecution } from '@decipad/react-contexts';
 import {
   ExecutionContext,
   getConnectionDisplayLabel,
   useCodeConnectionStore,
   useConnectionStore,
+  TExecution,
+  useResourceUsage,
 } from '@decipad/react-contexts';
 import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
 import type { FC } from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
+  useAnalytics,
   useConnectionActionMenu,
   useCreateIntegration,
   useIntegrationScreenFactory,
+  useResetState,
+  useTrackIntegrationRun,
 } from '../hooks';
-import { useClientEvents } from '@decipad/client-events';
+import { UpgradeWarningBlock } from '@decipad/editor-components';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
 }
 
-/**
- * When you navigate to the workspace, you might `leave` the store open.
- * So we need to clean up after the user.
- */
-function useAbortOnMount() {
-  const abort = useConnectionStore((store) => store.abort);
-
-  useEffect(() => {
-    abort();
-
-    return () => {
-      abort();
-    };
-  }, [abort]);
-}
-
-function useAnalytics() {
-  const [stage, connectionType, createIntegration] = useConnectionStore((s) => [
+export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
+  const [
+    open,
+    changeOpen,
+    stage,
+    connectionType,
+    setter,
+    next,
+    back,
+    existingIntegration,
+  ] = useConnectionStore((s) => [
+    s.open,
+    s.changeOpen,
     s.stage,
     s.connectionType,
-    s.createIntegration,
+    s.Set,
+    s.next,
+    s.back,
+    s.existingIntegration,
   ]);
+  const codeStoreReset = useCodeConnectionStore((s) => s.reset);
 
-  const track = useClientEvents();
-
-  useEffect(() => {
-    if (
-      connectionType !== 'notion' &&
-      connectionType !== 'codeconnection' &&
-      connectionType !== 'mysql'
-    ) {
-      return;
-    }
-
-    if (stage === 'connect') {
-      track({
-        segmentEvent: {
-          type: 'action',
-          action: 'Integration: Notebook viewed',
-          props: { type: connectionType },
-        },
-      });
-    }
-
-    if (createIntegration) {
-      track({
-        segmentEvent: {
-          type: 'action',
-          action: 'Integration: Notebook Integration added',
-          props: { type: connectionType },
-        },
-      });
-    }
-  }, [connectionType, stage, track, createIntegration]);
-}
-
-export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
-  const store = useConnectionStore();
-  const codeStore = useCodeConnectionStore();
-
-  useAbortOnMount();
-
-  // TODO: Remove this from here, but for now it works.
   const [info, onExecute] = useState<TExecution<boolean>>({
     status: 'unset',
   });
@@ -89,27 +52,48 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   const screen = useIntegrationScreenFactory(workspaceId);
   const actionMenu = useConnectionActionMenu(workspaceId, onExecute);
 
+  const { queries } = useResourceUsage();
+
   useCreateIntegration();
   useAnalytics();
+  useResetState();
+
+  const onRun = useTrackIntegrationRun();
 
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>
-      <Dialog open={store.open} setOpen={store.changeOpen}>
+      <Dialog open={open} setOpen={changeOpen}>
         <WrapperIntegrationModalDialog
           title="Connect to your data"
-          workspaceId={workspaceId}
-          tabStage={store.stage}
-          connectionTabLabel={getConnectionDisplayLabel(store.connectionType)}
-          showTabs={store.stage !== 'pick-integration'}
-          onTabClick={(stage) => store.Set({ stage })}
-          onBack={store.back}
-          onReset={codeStore.reset}
-          onContinue={store.next}
-          setOpen={store.changeOpen}
-          isEditing={!!store.existingIntegration}
+          tabStage={stage}
+          connectionTabLabel={getConnectionDisplayLabel(connectionType)}
+          showTabs={stage !== 'pick-integration'}
+          onTabClick={(s) => setter({ stage: s })}
+          onBack={back}
+          onReset={codeStoreReset}
+          onRun={() => {
+            if (queries.hasReachedLimit) return;
+
+            onRun(connectionType!);
+            onExecute({ status: 'run' });
+            queries.incrementUsageWithBackend(workspaceId);
+          }}
+          disableRunButton={info.status === 'run' || queries.hasReachedLimit}
+          infoPanel={
+            <UpgradeWarningBlock
+              type="queries"
+              variant="block"
+              workspaceId={workspaceId}
+            />
+          }
+          onContinue={next}
+          setOpen={changeOpen}
+          isEditing={!!existingIntegration}
           actionMenu={actionMenu}
-          isCode={store.connectionType === 'codeconnection'}
-          hideRunButton={store.connectionType === 'notion'}
+          isCode={connectionType === 'codeconnection'}
+          hideRunButton={
+            connectionType === 'notion' || connectionType === 'gsheets'
+          }
         >
           {screen}
         </WrapperIntegrationModalDialog>

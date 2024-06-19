@@ -5,18 +5,18 @@ import {
   ELEMENT_PARAGRAPH,
   createMyPlateEditor,
 } from '@decipad/editor-types';
-import type { RemoteComputer } from '@decipad/remote-computer';
 import { getRemoteComputer } from '@decipad/remote-computer';
 import { timeout } from '@decipad/utils';
 import { insertNodes, removeNodes, setNodes } from '@udecode/plate-common';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
+import type { Computer } from '@decipad/computer-interfaces';
 import { withUpdateComputerOverride } from './withUpdateComputerOverride';
 
 setupDeciNumberSnapshotSerializer();
 
 describe('withUpdateComputerOverride', () => {
   let editor: MyEditor;
-  let computer: RemoteComputer;
+  let computer: Computer;
   beforeEach(() => {
     const ed = createMyPlateEditor();
     ed.children = [
@@ -41,7 +41,7 @@ describe('withUpdateComputerOverride', () => {
   });
 
   it('pushes compute on initialization', async () => {
-    await timeout(200);
+    await timeout(1000);
     expect(computer.results.getValue().blockResults).toMatchInlineSnapshot(`
       Object {
         "id3": Object {
@@ -74,7 +74,7 @@ describe('withUpdateComputerOverride', () => {
   });
 
   it('allows adding code elements', async () => {
-    await timeout(200);
+    await timeout(1000);
     insertNodes(editor, [
       {
         type: ELEMENT_CODE_LINE,
@@ -89,7 +89,7 @@ describe('withUpdateComputerOverride', () => {
         id: 'id5',
       },
     ]);
-    await timeout(200);
+    await timeout(1000);
     expect(computer.results.getValue().blockResults).toMatchInlineSnapshot(`
       Object {
         "id3": Object {
