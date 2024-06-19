@@ -1,0 +1,148 @@
+import { render } from '@testing-library/react';
+import { CustomTooltip } from '.';
+import { CustomTooltipWithGrowthProps } from './types';
+
+const funnelTooltipProps = {
+  type: 'Line',
+  viewBox: {
+    top: 1,
+    bottom: 31,
+    left: -38.666666666666664,
+    right: -38.666666666666664,
+    width: 657.3333333333333,
+    height: 333,
+    x: -38.666666666666664,
+    y: 1,
+  },
+  active: true,
+  label: 'We are all in this together',
+  payload: [
+    {
+      fill: '#ffba75',
+      stroke: '#ffba75',
+      opacity: 0.2,
+      strokeWidth: 0,
+      fillOpacity: 0.6,
+      dataKey: 'Valuation',
+      name: 'Valuation',
+      color: '#ffba75',
+      value: 50000000,
+      payload: {
+        Scenario: 'We are all in this together',
+        Valuation: 50000000,
+      },
+      hide: false,
+    },
+    {
+      fill: '#ffba75',
+      radius: [4, 4, 0, 0],
+      dataKey: 'Valuation',
+      name: 'Valuation',
+      color: '#ffba75',
+      value: 50000000,
+      payload: {
+        Scenario: 'We are all in this together',
+        Valuation: 50000000,
+      },
+      hide: false,
+    },
+  ],
+  growth: {
+    Valuation: 233,
+  },
+} as CustomTooltipWithGrowthProps;
+
+const pieTooltipProps = {
+  type: 'Pie',
+  viewBox: {
+    top: 5,
+    bottom: 53,
+    left: 5,
+    right: 5,
+    width: 570,
+    height: 307,
+    x: 5,
+    y: 5,
+  },
+  active: true,
+  label: 'Valuation',
+  payload: [
+    {
+      name: 'A wild creature appears',
+      value: 1000000000,
+      payload: {
+        payload: {
+          Scenario: 'A wild creature appears',
+          Valuation: 1000000000,
+        },
+        cx: '50%',
+        cy: '50%',
+        fill: '#e5e9f0',
+        stroke: '#fff',
+        Scenario: 'A wild creature appears',
+        Valuation: 1000000000,
+      },
+      dataKey: 'Valuation',
+    },
+  ],
+  total: 1065000000,
+} as CustomTooltipWithGrowthProps;
+
+describe('CustomTooltip', () => {
+  describe('Pie charts', () => {
+    it('Works on a pie chart', () => {
+      const { getByText, getAllByText } = render(
+        <CustomTooltip {...pieTooltipProps} />
+      );
+
+      expect(getByText('Valuation')).toBeInTheDocument();
+      const percentageElement = getAllByText((_, element) => {
+        return element?.textContent?.includes('93.90%') || false;
+      }).find((el) => el.textContent?.includes('of total'));
+
+      expect(percentageElement).toBeInTheDocument();
+      expect(getByText('A wild creature appears')).toBeInTheDocument();
+    });
+
+    it('Doesnt render when inactive', () => {
+      const { queryByText } = render(
+        <CustomTooltip {...pieTooltipProps} active={false} />
+      );
+
+      expect(queryByText('Valuation')).not.toBeInTheDocument();
+    });
+
+    it('Handles no payload gracefully', () => {
+      const incorrectPayloadProps = {
+        ...pieTooltipProps,
+        payload: [],
+      } as CustomTooltipWithGrowthProps;
+
+      const { queryByText } = render(
+        <CustomTooltip {...incorrectPayloadProps} />
+      );
+
+      expect(queryByText('Valuation')).not.toBeInTheDocument();
+    });
+
+    it('Handles incorrect dataKey gracefully', () => {
+      const incorrectDataKeyProps = {
+        ...pieTooltipProps,
+        payload: [
+          {
+            ...pieTooltipProps.payload?.[0],
+            dataKey: 'IncorrectValuation',
+          },
+        ],
+      } as CustomTooltipWithGrowthProps;
+
+      const { queryByText, container, debug } = render(
+        <CustomTooltip {...incorrectDataKeyProps} />
+      );
+
+      debug(container);
+
+      expect(queryByText('Valuation')).toBeInTheDocument();
+    });
+  });
+});

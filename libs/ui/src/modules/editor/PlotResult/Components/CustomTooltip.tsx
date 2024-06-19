@@ -184,6 +184,7 @@ const ScatterLabel: FC<ScatterTooltipProps> = ({
 };
 
 export const CustomTooltip = (props: CustomTooltipWithGrowthProps) => {
+  console.log(props);
   const { active, payload, label, type, growth } = props;
   if (!active || !payload || !payload.length) {
     return null;
