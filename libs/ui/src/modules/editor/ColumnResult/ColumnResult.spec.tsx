@@ -61,7 +61,7 @@ describe.sequential('ColumnResult', () => {
     ];
 
     // eslint-disable-next-line jest/no-disabled-tests
-    it.only('renders a bidimensional column', async () => {
+    it('renders a bidimensional column', async () => {
       const Wrapper: FC = () => {
         const computer = useComputer();
 
