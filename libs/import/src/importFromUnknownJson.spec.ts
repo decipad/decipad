@@ -23,7 +23,7 @@ it('allows different "types" to be in the same columns', async () => {
           },
         ],
         "indexName": "hello",
-        "kind": "materialized-table",
+        "kind": "table",
       },
       "value": [
         [
@@ -59,7 +59,7 @@ describe('Inferring types', () => {
             },
           ],
           "indexName": "hello",
-          "kind": "materialized-table",
+          "kind": "table",
         },
         "value": [
           [
@@ -129,7 +129,7 @@ describe('Inferring types', () => {
             },
           ],
           "indexName": "price",
-          "kind": "materialized-table",
+          "kind": "table",
         },
         "value": [
           [
@@ -227,11 +227,11 @@ describe('Nested objects', () => {
                 },
               ],
               "indexName": "world",
-              "kind": "materialized-table",
+              "kind": "table",
             },
           ],
           "indexName": "hello",
-          "kind": "materialized-table",
+          "kind": "table",
         },
         "value": [
           [
@@ -273,7 +273,7 @@ describe('Nested objects', () => {
             },
           ],
           "indexName": "col1",
-          "kind": "materialized-table",
+          "kind": "table",
         },
         "value": [
           [
