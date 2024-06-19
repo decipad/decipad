@@ -42,7 +42,7 @@ export const OptionsList = <T extends BasicSelector>({
       sideOffset={6}
       trigger={
         <Trigger ref={sizeRef}>
-          {name ?? label}
+          <span>{name ?? label}</span>
           {open ? <CaretUp /> : <CaretDown />}
         </Trigger>
       }
