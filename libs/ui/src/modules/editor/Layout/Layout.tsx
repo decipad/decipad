@@ -6,9 +6,6 @@ const styles = css({
   display: 'flex',
   flexWrap: 'wrap',
   gap: '24px',
-  '&:hover li': {
-    borderColor: 'lightgrey',
-  },
 });
 
 export const Layout: FC<React.PropsWithChildren<unknown>> = ({ children }) => {
