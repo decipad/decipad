@@ -4,18 +4,15 @@ import {
   type SerializedType,
 } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { Value, getResultGenerator } from '@decipad/language-types';
+import { Value } from '@decipad/language-types';
 import { decodeString } from './decodeString';
 import { decodeNumber } from './decodeNumber';
 import { decodeTree } from './decodeTree';
 import type { RecursiveDecoder, ValueDecoder } from './types';
-import { scan } from '@decipad/generator-utils';
+import { decodeTable } from './decodeTable';
+import { decodeColumn } from './decodeColumn';
 
 const decodeNothing: RecursiveDecoder = (_, __, offset) => [Unknown, offset];
-
-const refuse: RecursiveDecoder = (type) => {
-  throw new Error(`Should not try to decode value of type ${type.kind}`);
-};
 
 export const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
   anything: decodeNothing,
@@ -100,64 +97,10 @@ export const decoders: Record<SerializedType['kind'], RecursiveDecoder> = {
     return [row, offset];
   },
   tree: decodeTree,
-  table: refuse,
-  'materialized-table': refuse,
-  'materialized-column': async (type, buffer, _offset) => {
-    if (type.kind !== 'materialized-column') {
-      throw new TypeError('Column: Expected materialized-column type');
-    }
-    let offset = _offset;
-    const length = buffer.getUint32(offset);
-    offset += 8;
-    const column = [];
-    for (let i = 0; i < length; i += 1) {
-      let val: Result.OneResult;
-      // eslint-disable-next-line no-await-in-loop
-      [val, offset] = await decoders[type.cellType.kind](
-        type.cellType,
-        buffer,
-        offset,
-        decoders
-      );
-      column.push(val);
-    }
-    return [column, offset];
-  },
-  column: async (type, buffer, _offset) => {
-    let offset = _offset;
-    if (type.kind !== 'column') {
-      throw new TypeError('Column: Expected column type');
-    }
-    const { cellType } = type;
-    const decoder = decoders[cellType.kind];
-    const cellDecoder = async (
-      innerBuffer: DataView,
-      innerOffset: number
-    ): Promise<[Result.OneResult, number]> => {
-      const [value, newOffset] = await decoder(
-        cellType,
-        innerBuffer,
-        innerOffset,
-        decoders
-      );
-      offset = newOffset;
-      return [value, newOffset];
-    };
-
-    const column = new Value.ReadSerializedColumn(
-      type.cellType,
-      cellDecoder,
-      buffer,
-      [],
-      offset
-    );
-
-    const resultGen = getResultGenerator(await column.getData());
-
-    await scan(resultGen());
-
-    return [resultGen, offset];
-  },
+  table: decodeTable,
+  'materialized-table': decodeTable,
+  'materialized-column': decodeColumn,
+  column: decodeColumn,
 };
 
 export const valueDecoder = (type: SerializedType): ValueDecoder => {

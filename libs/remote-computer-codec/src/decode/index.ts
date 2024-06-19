@@ -2,6 +2,7 @@ export * from './decodeBigInt';
 export * from './decodeNumber';
 export * from './decodeResult';
 export * from './decodeString';
+export * from './decodeTable';
 export * from './decodeTree';
 export * from './decodeType';
 export * from './valueDecoder';

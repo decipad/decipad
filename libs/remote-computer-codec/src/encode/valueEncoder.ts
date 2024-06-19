@@ -1,6 +1,6 @@
 import type { Result, SerializedType } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { getResultGenerator, Value } from '@decipad/language-types';
+import { Value } from '@decipad/language-types';
 import { N } from '@decipad/number';
 import stringify from 'json-stringify-safe';
 import type { PromiseOrType } from '@decipad/utils';
@@ -10,6 +10,7 @@ import { encodeNumber } from './encodeNumber';
 import { encodeTable } from './encodeTable';
 import { encodeTree } from './encodeTree';
 import type { RecursiveEncoder } from './types';
+import { recursiveEncodeColumn } from './recursiveEncodeColumn';
 
 const recNoop = (
   _: SerializedType,
@@ -99,57 +100,8 @@ export const recursiveEncoders: Record<
     }
     return offset;
   },
-  'materialized-column': async (type, buffer, value, _offset) => {
-    if (!Array.isArray(value)) {
-      throw new TypeError('Column: Expected array for column');
-    }
-    if (type.kind !== 'materialized-column') {
-      throw new TypeError('Column: Expected materialized-column type');
-    }
-    let offset = _offset;
-    buffer.setUint32(offset, value.length);
-    offset += 8;
-    for (const v of value) {
-      // eslint-disable-next-line no-await-in-loop
-      offset = await recursiveEncoders[type.cellType.kind](
-        type.cellType,
-        buffer,
-        v,
-        offset,
-        recursiveEncoders
-      );
-    }
-    return offset;
-  },
-  column: (type, buffer, value, offset) => {
-    if (type.kind !== 'column') {
-      throw new TypeError('Column: Expected column type');
-    }
-    const gen = getResultGenerator(value);
-    const colValue = Value.LeanColumn.fromGeneratorAndType(
-      gen,
-      type,
-      'valueEncoder'
-    );
-    const { cellType } = type;
-    // eslint-disable-next-line no-use-before-define
-    const encoder = recursiveEncoders[cellType.kind];
-    const cellEncoder: Value.WriteSerializedColumnEncoder = (
-      subBuffer,
-      subOffset,
-      subValue
-    ) => {
-      return encoder(
-        cellType,
-        subBuffer,
-        subValue,
-        subOffset,
-        recursiveEncoders
-      );
-    };
-    const col = new Value.WriteSerializedColumn(cellEncoder, colValue);
-    return col.serialize(buffer, offset);
-  },
+  'materialized-column': recursiveEncodeColumn,
+  column: recursiveEncodeColumn,
   string: (_, buffer, value, offset) => {
     return encodeString(buffer, offset, value?.toString() ?? '');
   },

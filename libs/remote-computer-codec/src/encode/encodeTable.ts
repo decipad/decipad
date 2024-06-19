@@ -28,7 +28,7 @@ export const encodeTable = async (
     const colType = type.columnTypes[colIndex];
     // eslint-disable-next-line no-await-in-loop
     offset = await encoder(
-      { kind: 'column', cellType: colType, indexedBy: null },
+      { kind: encoderType, cellType: colType, indexedBy: null },
       buffer,
       col,
       offset,

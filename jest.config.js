@@ -3,7 +3,6 @@ module.exports = {
   projects: [
     '<rootDir>/apps/backend',
     '<rootDir>/apps/docs',
-    '<rootDir>/libs/language-utils',
     '<rootDir>/libs/language-units',
     '<rootDir>/libs/language-types',
     '<rootDir>/libs/language',
