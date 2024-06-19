@@ -31,7 +31,7 @@ export const CreateWorkspaceModal = ({
         setIsUpgradeWorkspaceModalOpen(false);
       }
     },
-    [name, onCreate, setIsSubmitting]
+    [name, onCreate, setIsSubmitting, setIsUpgradeWorkspaceModalOpen]
   );
 
   return (

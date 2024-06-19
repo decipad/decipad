@@ -103,7 +103,6 @@ export const SubscriptionPayment: FC = () => {
         isFetching.current = false;
         const workspace = data?.getWorkspaceById;
 
-        console.log('workspace: ', workspace);
         if (
           workspace?.workspaceSubscription?.credits &&
           workspace?.plan !== workspaceInfo.plan
@@ -111,7 +110,7 @@ export const SubscriptionPayment: FC = () => {
           ai.increaseQuotaLimit(workspace?.workspaceSubscription?.credits);
         }
       });
-  }, [client, workspaceId, getAnalytics, ai.increaseQuotaLimit]);
+  }, [client, workspaceId, ai, workspaceInfo.plan]);
 
   useEffect(() => {
     if (!isPollingData) {
@@ -145,6 +144,7 @@ export const SubscriptionPayment: FC = () => {
     intervalId,
     onExecuteGetWSNoNotebooksQuery,
     navigate,
+    onExecuteGetWSByIdQuery,
   ]);
 
   const stripeOptions = useMemo(
