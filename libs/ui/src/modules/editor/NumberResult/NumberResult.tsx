@@ -1,11 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FC, memo, useMemo } from 'react';
-import { characterLimitStyles } from '../../../styles/results';
-import { CodeResultProps } from '../../../types';
-import { Tooltip } from '../../../shared';
+import { formatNumber } from '@decipad/format';
 import { css } from '@emotion/react';
 import { useFormattedResultString } from '../../../hooks';
-import { formatNumber } from '@decipad/format';
+import { Tooltip } from '../../../shared';
+import { characterLimitStyles } from '../../../styles/results';
+import { CodeResultProps } from '../../../types';
 
 const InternalNumberResult: FC<CodeResultProps<'number'>> = ({
   type,
