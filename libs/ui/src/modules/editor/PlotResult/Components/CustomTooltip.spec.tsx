@@ -50,6 +50,60 @@ const funnelTooltipProps = {
   growth: {
     Valuation: 233,
   },
+} as unknown as CustomTooltipWithGrowthProps;
+
+const scatterTooltipProps = {
+  viewBox: {
+    top: 1,
+    bottom: 31,
+    left: 1,
+    right: 1,
+    width: 578,
+    height: 333,
+    x: 1,
+    y: 1,
+  },
+  active: true,
+  payload: [
+    {
+      name: 'Revenue_Opportunity',
+      unit: '',
+      value: 150000,
+      payload: {
+        Revenue_Opportunity: 150000,
+        Revenue_Booked: 50000,
+        Company: 'Company Thirteen',
+        Deal_Stage: 'closed',
+      },
+      dataKey: 'Revenue_Opportunity',
+    },
+    {
+      name: 'Revenue_Opportunity',
+      unit: '',
+      value: 150000,
+      payload: {
+        Revenue_Opportunity: 150000,
+        Revenue_Booked: 50000,
+        Company: 'Company Thirteen',
+        Deal_Stage: 'closed',
+      },
+      dataKey: 'Revenue_Opportunity',
+    },
+    {
+      name: 'Revenue_Booked',
+      unit: '',
+      value: 50000,
+      payload: {
+        Revenue_Opportunity: 150000,
+        Revenue_Booked: 50000,
+        Company: 'Company Thirteen',
+        Deal_Stage: 'closed',
+      },
+      dataKey: 'Revenue_Booked',
+    },
+  ],
+  type: 'Scatter',
+  labelColumnName: 'Company',
 } as CustomTooltipWithGrowthProps;
 
 const pieTooltipProps = {
@@ -157,6 +211,37 @@ describe('CustomTooltip', () => {
 
       expect(percentageElement).toBeInTheDocument();
       expect(queryByText('We are all in this together')).toBeInTheDocument();
+    });
+  });
+
+  describe('ScatterTooltip', () => {
+    it('Works on a scatter chart', () => {
+      const { queryByText, getByText, getAllByText, container } = render(
+        <CustomTooltip {...scatterTooltipProps} />
+      );
+
+      const revenueOpportunityButton = getByText('Revenue_Opportunity');
+      expect(revenueOpportunityButton).toBeInTheDocument();
+
+      expect(queryByText('Company Thirteen')).toBeInTheDocument();
+
+      const separator = container.querySelector('div[role="separator"]');
+      expect(separator).toBeInTheDocument();
+
+      const revenueOpportunityValue = getAllByText((_, element) => {
+        return element?.textContent?.includes('150K') || false;
+      }).find((_, i) => i === 0);
+
+      expect(revenueOpportunityValue).toBeInTheDocument();
+
+      const revenueBookedButton = getByText('Revenue_Booked');
+      expect(revenueBookedButton).toBeInTheDocument();
+
+      const revenueBookedValue = getAllByText((_, element) => {
+        return element?.textContent?.includes('50K') || false;
+      }).find((_, i) => i === 0);
+
+      expect(revenueBookedValue).toBeInTheDocument();
     });
   });
 });

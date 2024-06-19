@@ -1,19 +1,19 @@
+import { useComputer } from '@decipad/editor-hooks';
 import type { PlotElement } from '@decipad/editor-types';
 import { ELEMENT_PLOT, PlotDefaultColorScheme } from '@decipad/editor-types';
+import { Result } from '@decipad/language-interfaces';
 import { N } from '@decipad/number';
 import { AnnotationsProvider } from '@decipad/react-contexts';
 import { type SerializedType } from '@decipad/remote-computer';
+import { timeout } from '@decipad/utils';
 import { act, render } from '@testing-library/react';
 import { Plate, PlateContent } from '@udecode/plate-common';
+import { nanoid } from 'nanoid';
 import { createRef, useEffect } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BrowserRouter } from 'react-router-dom';
 import Plot from './Plot';
-import { useComputer } from '@decipad/editor-hooks';
-import { Result } from '@decipad/language-interfaces';
-import { nanoid } from 'nanoid';
-import { timeout } from '@decipad/utils';
 
 class ResizeObserver {
   [x: string]: any;
@@ -198,7 +198,7 @@ it('shows nothing if var has been selected but no data', async () => {
 });
 
 it('shows a plot if has data and options', async () => {
-  const { queryByText } = render(
+  const { queryByText, container } = render(
     <PlotWithProviders
       element={{
         sourceVarName: 'varName',
@@ -213,7 +213,29 @@ it('shows a plot if has data and options', async () => {
     />
   );
 
-  await act(() => timeout(1000)); // wait for the computer to compute
+  await act(() => timeout(1000));
 
   expect(queryByText(/No data/i)).not.toBeInTheDocument();
+
+  const svgElement = container.querySelector('svg.recharts-surface');
+  expect(svgElement).toBeInTheDocument();
+
+  const bars = container.querySelectorAll('.recharts-bar-rectangle');
+  expect(bars.length).toBeGreaterThan(0);
+
+  const plotContainer = container.querySelector('[data-type="plot"]');
+  expect(plotContainer).toBeVisible();
+
+  const captionInput = container.querySelector(
+    'input[placeholder="Add a caption to this chart"]'
+  );
+  expect(captionInput).toBeInTheDocument();
+
+  const tooltip = container.querySelector('.recharts-tooltip-wrapper');
+  expect(tooltip).toBeInTheDocument();
+
+  const lines = container.querySelectorAll(
+    'line.recharts-cartesian-grid-horizontal'
+  );
+  expect(lines.length).toBe(3);
 });
