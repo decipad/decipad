@@ -251,7 +251,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       [event, element, onShowHide]
     );
 
-    const onAdd = useCallback(async () => {
+    const onAdd = useCallback(() => {
       if (path == null) return;
       const entry = getPreviousNode(editor, {
         at: path,
@@ -259,7 +259,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       const [prevNode] = entry || [];
       insertNodes(
         editor,
-        [await insertSameNodeType(prevNode as MyElement, computer)],
+        [insertSameNodeType(prevNode as MyElement, computer)],
         {
           at: path,
         }
