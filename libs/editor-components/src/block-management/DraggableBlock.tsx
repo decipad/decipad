@@ -37,6 +37,7 @@ import {
   useMergedRef,
   BlockAnnotations,
   BlockCommentButton,
+  EditorBlockProps,
 } from '@decipad/ui';
 import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { noop } from '@decipad/utils';
@@ -99,6 +100,7 @@ type DraggableBlockProps = {
   readonly [key: string]: unknown; // For organisms.DraggableBlock
   readonly onceDeleted?: () => void;
   readonly hasPreviousSibling?: boolean; // used for code line blocks
+  readonly fullWidth?: boolean;
 } & Pick<
   ComponentProps<typeof UIDraggableBlock>,
   | 'blockKind'
@@ -128,6 +130,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       hasPreviousSibling,
       isCentered,
       dependencyId,
+      fullWidth = false,
       ...props
     },
     forwardedRef
@@ -310,6 +313,12 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const [blockHighlighted, setBlockHighlighted] = useState(false);
 
+    const widthMode: EditorBlockProps['widthMode'] = (() => {
+      if (fullWidth) return 'full';
+      if (insideLayout) return 'unconstrained';
+      return 'slim';
+    })();
+
     if (deleted) {
       return null;
     }
@@ -318,6 +327,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         <EditorBlock
           {...props}
           isHidden={element.isHidden}
+          widthMode={widthMode}
           ref={ref}
           onAnnotation={handleAnnotation}
           contentEditable={
@@ -386,6 +396,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           path={path}
           insideLayout={insideLayout}
           hasPadding={hasPadding}
+          widthMode={widthMode}
         >
           <DraggableBlockStyled
             blockHighlighted={blockHighlighted}

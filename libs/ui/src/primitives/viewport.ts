@@ -30,3 +30,8 @@ export const tabletScreenQuery = `@media (max-width: ${smallestDesktop.landscape
 export const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 export const mobileQuery = `@media (max-width: ${smallestMobile.landscape.width}px)`;
 export const tinyPhone = `@media (max-width: ${smallestMobile.portrait.width}px)`;
+
+export const notTabletScreenQuery = `@media (min-width: ${smallestDesktop.landscape.width}px)`;
+export const notSmallScreenQuery = `@media (min-width: ${smallestDesktop.portrait.width}px)`;
+export const notMobileQuery = `@media (min-width: ${smallestMobile.landscape.width}px)`;
+export const notTinyPhone = `@media (min-width: ${smallestMobile.portrait.width}px)`;

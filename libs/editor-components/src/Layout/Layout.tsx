@@ -23,6 +23,7 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
     <DraggableBlock
       blockKind="layout"
       element={element}
+      fullWidth
       dependencyId={dependencyId}
       {...attributes}
     >

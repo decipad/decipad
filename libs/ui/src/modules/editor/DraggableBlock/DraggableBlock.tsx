@@ -14,7 +14,6 @@ import {
   shortAnimationDuration,
 } from '../../../primitives';
 import { blockAlignment, editorLayout } from '../../../styles';
-import { slimBlockWidth } from '../../../styles/editor-layout';
 import { TabElement } from '@decipad/editor-types';
 import { EditorBlock } from '../EditorBlock/EditorBlock';
 import { BlockDragHandle } from '../BlockDragHandle/BlockDragHandle';
@@ -131,6 +130,16 @@ export const DraggableBlock = ({
 
   const { typography } = blockAlignment[blockKind];
 
+  const handleInset = typography
+    ? // Align with first line of text in addition to paddingTop
+      `calc((
+                  ${typography.lineHeight}
+                  -
+                  ${editorLayout.gutterHandleHeight()}
+                ) / 2
+              )`
+    : 0;
+
   const showEyeLabel = isHidden && !menuOpen;
 
   return (
@@ -181,18 +190,9 @@ export const DraggableBlock = ({
                   },
                 },
             {
+              zIndex: 1,
               transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
-
-              paddingTop: typography
-                ? // Align with first line of text in addition to paddingTop
-                  `calc((
-                  ${typography.lineHeight}
-                  -
-                  ${editorLayout.gutterHandleHeight()}
-                ) / 2
-              )`
-                : 0,
-
+              paddingTop: handleInset,
               // Draw over following blocks instead of increasing the current block's height
               height: 0,
             },
@@ -201,8 +201,8 @@ export const DraggableBlock = ({
             },
             draggableCss,
             insideLayout && {
-              transform: 'translateX(39px)',
-              zIndex: 1,
+              // TODO: Figure out where 36px comes from and deduplicate
+              transform: `translateX(36px) translateX(${handleInset})`,
             },
           ]}
         >
@@ -255,8 +255,6 @@ export const DraggableBlock = ({
           css={[
             isHidden ? hiddenEditorBlockStyle : {},
             isSelected || menuOpen ? hiddenFocusedStyle : {},
-            // Duplication from `EditorBlock` but forces any rogue elements not to overflow.
-            !insideLayout && { maxWidth: slimBlockWidth, width: '100%' },
             hasPadding && { padding: '0.75rem' },
           ]}
         >
