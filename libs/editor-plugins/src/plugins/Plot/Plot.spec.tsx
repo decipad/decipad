@@ -2,14 +2,18 @@ import type { PlotElement } from '@decipad/editor-types';
 import { ELEMENT_PLOT, PlotDefaultColorScheme } from '@decipad/editor-types';
 import { N } from '@decipad/number';
 import { AnnotationsProvider } from '@decipad/react-contexts';
-import type { NotebookResults, SerializedType } from '@decipad/remote-computer';
-import { render } from '@testing-library/react';
+import { type SerializedType } from '@decipad/remote-computer';
+import { act, render } from '@testing-library/react';
 import { Plate, PlateContent } from '@udecode/plate-common';
-import { createRef } from 'react';
+import { createRef, useEffect } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BrowserRouter } from 'react-router-dom';
 import Plot from './Plot';
+import { useComputer } from '@decipad/editor-hooks';
+import { Result } from '@decipad/language-interfaces';
+import { nanoid } from 'nanoid';
+import { timeout } from '@decipad/utils';
 
 class ResizeObserver {
   [x: string]: any;
@@ -29,7 +33,9 @@ class ResizeObserver {
 global.ResizeObserver = ResizeObserver;
 interface PlotWithProvidersParams {
   element?: Partial<PlotElement>;
-  blockResults?: NotebookResults['blockResults'];
+  injectResult?: Result.Result;
+  resultBlockId?: string;
+  resultVarName?: string;
 }
 
 const tableType: SerializedType = {
@@ -73,7 +79,49 @@ const tableData = [
 
 const PlotWithProviders = ({
   element: _element = {},
+  injectResult,
+  resultBlockId = 'block-id',
+  resultVarName = 'varName',
 }: PlotWithProvidersParams) => {
+  const computer = useComputer();
+
+  useEffect(() => {
+    if (injectResult) {
+      const externalDataId = nanoid();
+      computer.pushComputeDelta({
+        external: {
+          upsert: {
+            [externalDataId]: injectResult,
+          },
+        },
+        program: {
+          upsert: [
+            {
+              type: 'identified-block',
+              id: resultBlockId,
+              block: {
+                type: 'block',
+                id: resultBlockId,
+                args: [
+                  {
+                    type: 'assign',
+                    args: [
+                      { type: 'def', args: [resultVarName] },
+                      {
+                        type: 'externalref',
+                        args: [externalDataId],
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      });
+    }
+  }, [computer, injectResult, resultBlockId, resultVarName]);
+
   const element: PlotElement = {
     id: 'block-id',
     type: ELEMENT_PLOT,
@@ -150,7 +198,6 @@ it('shows nothing if var has been selected but no data', async () => {
 });
 
 it('shows a plot if has data and options', async () => {
-  const blockId = 'block-id';
   const { queryByText } = render(
     <PlotWithProviders
       element={{
@@ -158,19 +205,15 @@ it('shows a plot if has data and options', async () => {
         xColumnName: 'label 1',
         yColumnNames: ['label 2'],
       }}
-      blockResults={{
-        [blockId]: {
-          type: 'computer-result',
-          id: blockId,
-          result: {
-            type: tableType,
-            value: tableData,
-          },
-          epoch: 1n,
-        },
+      injectResult={{
+        type: tableType,
+        value: tableData,
       }}
+      resultVarName="varName"
     />
   );
+
+  await act(() => timeout(1000)); // wait for the computer to compute
 
   expect(queryByText(/No data/i)).not.toBeInTheDocument();
 });
