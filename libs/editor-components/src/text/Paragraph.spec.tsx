@@ -101,7 +101,7 @@ it.skip('shows a placeholder when empty and selected', async () => {
   await waitFor(() => expect(paragraphElement).toHaveTextContent('Type'));
 });
 
-it.only('does not show a placeholder when not empty', async () => {
+it('does not show a placeholder when not empty', async () => {
   const { getByText, getAllByTestId } = render(
     <Plate {...plateProps} editor={editor}>
       <PlateContent />
