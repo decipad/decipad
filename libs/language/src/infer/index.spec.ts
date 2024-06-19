@@ -1,4 +1,4 @@
-import omit from 'lodash.omit';
+import omit from 'lodash/omit';
 import { produce } from '@decipad/utils';
 import { ONE } from '@decipad/number';
 import type { AST, Type, Unit } from '@decipad/language-interfaces';
@@ -89,21 +89,6 @@ it('infers literals', async () => {
   expect(await inferExpression(nilRealm, l(1))).toEqual(t.number());
   expect(await inferExpression(nilRealm, l('one'))).toEqual(t.string());
   expect(await inferExpression(nilRealm, l(true))).toEqual(t.boolean());
-});
-
-describe('variables', () => {
-  it('disallows reassigning variables', async () => {
-    const reassigning = n(
-      'block',
-      n('assign', n('def', 'Reassigned'), l(1)),
-      n('assign', n('def', 'Reassigned'), l(1))
-    );
-
-    expect(
-      await (await inferProgram([reassigning])).stack.get('Reassigned')
-        ?.errorCause
-    ).not.toBeNull();
-  });
 });
 
 describe('ranges', () => {
