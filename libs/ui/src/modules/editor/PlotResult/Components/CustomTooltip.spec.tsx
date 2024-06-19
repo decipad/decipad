@@ -89,7 +89,7 @@ const pieTooltipProps = {
 } as CustomTooltipWithGrowthProps;
 
 describe('CustomTooltip', () => {
-  describe('Pie charts', () => {
+  describe('PieTooltip', () => {
     it('Works on a pie chart', () => {
       const { getByText, getAllByText } = render(
         <CustomTooltip {...pieTooltipProps} />
@@ -136,13 +136,27 @@ describe('CustomTooltip', () => {
         ],
       } as CustomTooltipWithGrowthProps;
 
-      const { queryByText, container, debug } = render(
+      const { queryByText } = render(
         <CustomTooltip {...incorrectDataKeyProps} />
       );
 
-      debug(container);
+      expect(queryByText('Valuation')).toBeInTheDocument();
+    });
+  });
+
+  describe('DefaultTooltip', () => {
+    it('Works on a chart', () => {
+      const { queryByText, getAllByText } = render(
+        <CustomTooltip {...funnelTooltipProps} />
+      );
 
       expect(queryByText('Valuation')).toBeInTheDocument();
+      const percentageElement = getAllByText((_, element) => {
+        return element?.textContent?.includes('233') || false;
+      }).find((el) => el.textContent?.includes('vs. previous'));
+
+      expect(percentageElement).toBeInTheDocument();
+      expect(queryByText('We are all in this together')).toBeInTheDocument();
     });
   });
 });
