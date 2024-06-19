@@ -15,6 +15,9 @@
 import { RemoteComputer } from '@decipad/remote-computer';
 import { inferType } from './inferType';
 import { inferTable } from './inferTable';
+//
+// This file will act as a specification for specific decisions to do with parsing.
+//
 
 let computer = new RemoteComputer();
 beforeEach(() => {

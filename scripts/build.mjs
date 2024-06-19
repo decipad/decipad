@@ -65,6 +65,7 @@ const envVarNames = [
   'WORKSPACE_PRO_PLAN',
   'WORKSPACE_FREE_PLAN',
   'WORKSPACE_FREE_PLAN_NAME',
+  'DECI_MAX_ATTACHMENT_SIZE',
 
   'NOTION_CLIENT_ID',
   'NOTION_CLIENT_SECRET',
@@ -143,6 +144,7 @@ async function esBuildOptions(env) {
       '.woff2': 'file',
       '.svg': 'file',
       '.png': 'file',
+      '.wasm': 'file',
     },
     treeShaking: true,
     plugins: [

@@ -13,6 +13,9 @@ await build({
     global: 'globalThis',
     'process.env.NODE_ENV': '"production"',
   },
+  loader: {
+    '.wasm': 'file',
+  },
 });
 
 // Important that this one comes second.
@@ -21,13 +24,17 @@ await build({
   bundle: true,
   outfile: '../../libs/live-connect/src/LiveConnect-2.worker.bundle.js',
   treeShaking: true,
-  minify: true,
+  minify: false, // TODO CHANGE FOR NOW
   metafile: true,
   format: 'esm',
   logLevel: 'info',
   define: {
     global: 'globalThis',
     'process.env.NODE_ENV': '"production"',
+  },
+
+  loader: {
+    '.wasm': 'file',
   },
 });
 
