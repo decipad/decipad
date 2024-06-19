@@ -15,12 +15,18 @@ import {
 import { loadStripe } from '@stripe/stripe-js';
 import { env } from '@decipad/client-env';
 import { ClientEventsContext, getAnalytics } from '@decipad/client-events';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import {
+  useCurrentWorkspaceStore,
+  useResourceUsage,
+} from '@decipad/react-contexts';
 import { useNavigate, useParams } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { getLatestWorkspace } from './helpers';
 import { useClient } from 'urql';
 import {
+  GetWorkspaceByIdDocument,
+  GetWorkspaceByIdQuery,
+  GetWorkspaceByIdQueryVariables,
   GetWorkspacesWithSharedNotebooksDocument,
   GetWorkspacesWithSharedNotebooksQuery,
   GetWorkspacesWithSharedNotebooksQueryVariables,
@@ -29,7 +35,9 @@ import {
 export const SubscriptionPayment: FC = () => {
   const { cs, workspaceId, plan, newWorkspace } = useParams();
   const navigate = useNavigate();
-  const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
+  const { setIsUpgradeWorkspaceModalOpen, workspaceInfo } =
+    useCurrentWorkspaceStore();
+  const { ai } = useResourceUsage();
   const clientEvent = useContext(ClientEventsContext);
   const [shouldNavigate, setShouldNavigate] = useState(false);
   const [isPollingData, setIsPollingData] = useState(false);
@@ -76,6 +84,35 @@ export const SubscriptionPayment: FC = () => {
       });
   }, [client, navigate]);
 
+  const onExecuteGetWSByIdQuery = useCallback(() => {
+    if (isFetching.current) {
+      return;
+    }
+
+    isFetching.current = true;
+    const wsId: string = workspaceId || '';
+
+    client
+      .query<GetWorkspaceByIdQuery, GetWorkspaceByIdQueryVariables>(
+        GetWorkspaceByIdDocument,
+        { workspaceId: wsId },
+        { requestPolicy: 'network-only' }
+      )
+      .toPromise()
+      .then(({ data }) => {
+        isFetching.current = false;
+        const workspace = data?.getWorkspaceById;
+
+        console.log('workspace: ', workspace);
+        if (
+          workspace?.workspaceSubscription?.credits &&
+          workspace?.plan !== workspaceInfo.plan
+        ) {
+          ai.increaseQuotaLimit(workspace?.workspaceSubscription?.credits);
+        }
+      });
+  }, [client, workspaceId, getAnalytics, ai.increaseQuotaLimit]);
+
   useEffect(() => {
     if (!isPollingData) {
       if (intervalId != null) {
@@ -90,6 +127,7 @@ export const SubscriptionPayment: FC = () => {
           if (newWorkspace) {
             onExecuteGetWSNoNotebooksQuery();
           } else {
+            onExecuteGetWSByIdQuery();
             navigate(-1);
           }
         }, 2000)
