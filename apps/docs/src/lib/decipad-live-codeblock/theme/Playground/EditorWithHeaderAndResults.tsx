@@ -21,7 +21,7 @@ import { identity } from '@decipad/utils';
 import { usePrismTheme } from '@docusaurus/theme-common';
 import { formatError } from '@decipad/format';
 import { CodeResult } from '@decipad/ui';
-import maxBy from 'lodash.maxby';
+import maxBy from 'lodash/maxBy';
 import styles from './styles.module.css';
 import { Result } from '@decipad/language-interfaces';
 
