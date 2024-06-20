@@ -19,7 +19,7 @@ export const DndBlockOverlay = () => {
       accept: elementKinds,
       drop: (item, monitor) => onDropNode(editor, item, monitor),
       collect: (monitor) => ({
-        isDragging: monitor.isOver(),
+        isDragging: monitor.isOver({ shallow: true }),
       }),
       hover: () => dropLocationRef.current?.update(),
     },

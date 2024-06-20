@@ -29,8 +29,9 @@ export const BlockDropLocation = forwardRef<BlockDropLocationRef>(
 
       return (
         <>
-          {rects.map(({ xStart, xEnd, yStart, yEnd }) => (
+          {rects.map(({ xStart, xEnd, yStart, yEnd }, index) => (
             <div
+              key={index}
               style={{
                 position: 'fixed',
                 left: xStart,

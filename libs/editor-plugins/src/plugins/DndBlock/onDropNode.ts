@@ -1,7 +1,12 @@
 import type { MyEditor } from '@decipad/editor-types';
 import type { DropTargetMonitor } from 'react-dnd';
 import type { DragItemNode } from '@decipad/editor-components';
-import { hasLayoutAncestor, wrapIntoLayout } from '@decipad/editor-utils';
+import {
+  hasLayoutAncestor,
+  wrapIntoLayout,
+  smartMoveNode,
+  smartMoveNodes,
+} from '@decipad/editor-utils';
 import { getDropLocationForMonitor } from './getDropLocationForMonitor';
 import {
   createPathRef,
@@ -12,7 +17,6 @@ import {
 } from '@udecode/plate-common';
 import { getAnalytics } from '@decipad/client-events';
 import { getDraggingIds } from './getDraggingIds';
-import { smartMoveNode, smartMoveNodes } from './smartMoveNodes';
 import type { DropArea, DropLine } from './types';
 
 export const onDropNode = (

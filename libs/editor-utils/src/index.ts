@@ -56,6 +56,7 @@ export * from './serializeDocument';
 export * from './setSelection';
 export * from './setSelectionNext';
 export * from './setSlateFragment';
+export * from './smartMoveNodes';
 export * from './turnInto';
 export * from './useCache';
 export * from './useIsOffline';

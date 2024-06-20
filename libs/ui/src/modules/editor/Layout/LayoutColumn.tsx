@@ -1,22 +1,27 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC, ReactNode } from 'react';
+import { ReactNode, forwardRef } from 'react';
 import { css } from '@emotion/react';
 import { slimBlockWidth } from '../../../styles/editor-layout';
-import { cssVar, shortAnimationDuration } from 'libs/ui/src/primitives';
+import {
+  componentCssVars,
+  cssVar,
+  shortAnimationDuration,
+} from 'libs/ui/src/primitives';
 
 const borderColor = cssVar('borderDefault');
 
 export type LayoutColumnBorderMode = 'always' | 'hover' | 'never';
 
-const itemStyles = (borderMode: LayoutColumnBorderMode) =>
-  css(
-    {
-      flexGrow: 1,
-      flexBasis: `calc((${slimBlockWidth}px - 100%) * 999)`,
-    },
+const itemStyles = css({
+  flexGrow: 1,
+  flexBasis: `calc((${slimBlockWidth}px - 100%) * 999)`,
+  border: 'solid 1px transparent',
+  borderRadius: '0.5rem',
+});
+
+const borderStyles = (borderMode: LayoutColumnBorderMode) =>
+  css([
     borderMode !== 'never' && {
-      border: 'solid 1px transparent',
-      borderRadius: '0.5rem',
       transitionProperty: 'border-color',
       transitionDuration: shortAnimationDuration,
     },
@@ -27,17 +32,36 @@ const itemStyles = (borderMode: LayoutColumnBorderMode) =>
     },
     borderMode === 'always' && {
       borderColor,
-    }
-  );
+    },
+  ]);
+
+const dragOverStyles = css({
+  /**
+   * Can't use border, since increasing border width causes layout shift even
+   * with box-sizing: border-box.
+   */
+  boxShadow: `0 0 0 2px ${componentCssVars('DropLineColor')}`,
+});
 
 interface LayoutColumnProps {
   readonly children: ReactNode;
   readonly borderMode: LayoutColumnBorderMode;
+  readonly isDragOver: boolean;
 }
 
-export const LayoutColumn: FC<LayoutColumnProps> = ({
-  children,
-  borderMode,
-}) => {
-  return <li css={itemStyles(borderMode)}>{children}</li>;
-};
+export const LayoutColumn = forwardRef<HTMLLIElement, LayoutColumnProps>(
+  ({ children, borderMode, isDragOver }, ref) => {
+    return (
+      <li
+        ref={ref}
+        css={[
+          itemStyles,
+          borderStyles(borderMode),
+          isDragOver && dragOverStyles,
+        ]}
+      >
+        {children}
+      </li>
+    );
+  }
+);

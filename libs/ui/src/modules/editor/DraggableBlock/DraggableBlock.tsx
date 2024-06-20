@@ -257,6 +257,8 @@ export const DraggableBlock = ({
             isSelected || menuOpen ? hiddenFocusedStyle : {},
             hasPadding && { padding: '0.75rem' },
           ]}
+          // See LayoutColumn in @decipad/editor-components
+          data-draggable-inside
         >
           <NewElementLine
             onAdd={onAdd}

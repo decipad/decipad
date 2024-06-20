@@ -1,16 +1,31 @@
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useCallback, useEffect, useRef } from 'react';
 import {
   ColumnableElement,
   ELEMENT_PARAGRAPH,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  elementKinds,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import {
   LayoutColumnBorderMode,
   LayoutColumn as UILayoutColumn,
 } from '@decipad/ui';
-import { isEmptyColumn } from '@decipad/editor-utils';
+import {
+  isColumnableKind,
+  isEmptyColumn,
+  smartMoveNode,
+} from '@decipad/editor-utils';
+import { DragItemNode } from '../utils';
+import { useDrop } from 'react-dnd';
+import {
+  createPathRef,
+  findNode,
+  findNodePath,
+  removeNodes,
+  withoutNormalizing,
+} from '@udecode/plate-common';
 
 const showColumnBorderKinds: ColumnableElement['type'][] = [
   ELEMENT_PARAGRAPH,
@@ -32,6 +47,7 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
   layoutSelected = false,
   children,
 }) => {
+  const editor = useMyEditorRef();
   const isEmpty = isEmptyColumn(element);
 
   const borderMode: LayoutColumnBorderMode = (() => {
@@ -41,5 +57,79 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
     return 'hover';
   })();
 
-  return <UILayoutColumn borderMode={borderMode}>{children}</UILayoutColumn>;
+  // Handle dropping onto an empty column
+  const onDrop = useCallback(
+    (item: DragItemNode) => {
+      const dropPath = findNodePath(editor, element);
+      if (!dropPath) return;
+      const dropPathRef = createPathRef(editor, dropPath);
+
+      const dragEntry = findNode(editor, {
+        at: [],
+        match: { id: item.id },
+      });
+      if (!dragEntry) return;
+      const [, dragPath] = dragEntry;
+
+      withoutNormalizing(editor, () => {
+        smartMoveNode(editor, dragPath, dropPath, 'before');
+        removeNodes(editor, { at: dropPathRef.unref()! });
+      });
+    },
+    [editor, element]
+  );
+
+  const [{ isOver, canDrop }, drop] = useDrop<
+    DragItemNode,
+    unknown,
+    { isOver: boolean; canDrop: boolean }
+  >(
+    {
+      accept: elementKinds,
+      drop: onDrop,
+      collect: (monitor) => {
+        const item = monitor.getItem() as DragItemNode | null;
+
+        return {
+          isOver: monitor.isOver(),
+          canDrop: !!item && isColumnableKind(item.type),
+        };
+      },
+    },
+    [onDrop]
+  );
+
+  /**
+   * Tricky problem here: Attaching the drop target to the LI doesn't work,
+   * since the negative margin used by the DraggableBlock inside the LI causes
+   * the LI to receive pointer events when the cursor is in the gap to the left
+   * of a column. When the cursor is in this gap, we need DndBlockOverlay's
+   * drop target to be firing instead of this one so that we can position
+   * column drop lines.
+   *
+   * The solution is to use a DOM query to reach inside the LI and pull out an
+   * element representing the inside of the DraggableBlock, one that isn't
+   * affected by the negative margin shenanigans. In order to reliably update
+   * the drop target, we add the element object to the deps array of the
+   * useEffect.
+   *
+   * This is likely to be error prone, so if something is going wrong with
+   * dragging onto empty columns, check this first.
+   */
+  const ref = useRef<HTMLLIElement>(null);
+
+  useEffect(() => {
+    if (isEmpty && canDrop) {
+      drop(ref.current?.querySelector('[data-draggable-inside]') ?? null);
+    } else {
+      drop(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [element, drop, isEmpty, canDrop]);
+
+  return (
+    <UILayoutColumn ref={ref} borderMode={borderMode} isDragOver={isOver}>
+      {children}
+    </UILayoutColumn>
+  );
 };
