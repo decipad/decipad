@@ -1,7 +1,6 @@
 /* eslint-disable import/first */
 /* eslint-disable import/no-relative-packages */
 /* eslint-disable import/no-extraneous-dependencies */
-import polluteGlobals from './pollute-global';
 import { useState, useEffect, FC, useMemo } from 'react';
 import Editor from 'react-simple-code-editor';
 import { Highlight, Prism, PrismTheme } from 'prism-react-renderer';
@@ -63,7 +62,6 @@ interface LivePreviewProps {
 }
 
 function LivePreviewOrError({ code: liveCode }: LivePreviewProps) {
-  polluteGlobals();
   const computer = useMemo(() => getComputer(), []);
   const [code, setCode] = useState<string | null>(null);
   const [needsCompute, setNeedsCompute] = useState(false);

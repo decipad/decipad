@@ -1,7 +1,10 @@
+import polluteGlobals from './pollute-global';
 import { Suspense, lazy, type FC } from 'react';
 // eslint-disable-next-line import/no-unresolved
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import styles from './styles.module.css';
+
+polluteGlobals();
 
 const EditorWithHeaderAndResults = lazy(
   () => import('./EditorWithHeaderAndResults')
