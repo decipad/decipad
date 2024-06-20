@@ -1,14 +1,9 @@
 /* eslint-disable no-console */
 import type { CoreAnalytics } from '@segment/analytics-core';
 import EventEmitter from 'events';
-import { noop } from '@decipad/utils';
+import { isTesting, noop } from '@decipad/utils';
 
-const isTesting = !!(
-  process.env.JEST_WORKER_ID ??
-  process.env.VITEST_WORKER_ID ??
-  process.env.VITEST
-);
-const log = isTesting ? noop : console.debug.bind(console);
+const log = isTesting() ? noop : console.debug.bind(console);
 
 // Analytics client for development environment
 export class DevAnalyticsClient extends EventEmitter implements CoreAnalytics {

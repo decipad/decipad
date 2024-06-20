@@ -25,6 +25,7 @@ export * from './getInstanceOf';
 export * from './getTrue';
 export * from './identity';
 export * from './isTableIdentifier';
+export * from './isTesting';
 export * from './last';
 export * from './lenient-zip';
 export * from './match-item-blocks';

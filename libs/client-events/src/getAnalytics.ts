@@ -7,15 +7,12 @@ import { getSession } from 'next-auth/react';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
+import { isTesting } from '@decipad/utils';
 
 let globalAnalytics: Analytics | undefined;
 
-const isTesting = !!(
-  process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
-);
-
 export const getAnalytics = async (): Promise<Analytics | undefined> => {
-  if (isTesting) {
+  if (isTesting()) {
     return undefined;
   }
   if (globalAnalytics) {
@@ -56,7 +53,7 @@ export const useGAPageTracking = () => {
 
   useEffect(() => {
     (async () => {
-      if (!isTesting && env.VITE_GOOGLE_ANALYTICS_ID) {
+      if (!isTesting() && env.VITE_GOOGLE_ANALYTICS_ID) {
         const ReactGA = await import('react-ga');
         ReactGA.initialize(env.VITE_GOOGLE_ANALYTICS_ID);
         ReactGA.pageview(window.location.pathname + window.location.search);
