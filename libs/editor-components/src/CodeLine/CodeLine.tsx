@@ -12,6 +12,7 @@ import {
 } from '@decipad/editor-utils';
 import {
   useEditorTeleportContext,
+  useInsideLayoutContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { useComputer, useNodeText } from '@decipad/editor-hooks';
@@ -46,6 +47,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const editor = useMyEditorRef();
   const computer = useComputer();
+  const insideLayout = useInsideLayoutContext();
 
   useCodeLineClickReference(editor, selected, codeLineContent);
 
@@ -170,8 +172,12 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
             onDragStartCell={handleDragStartCell}
             onDragEnd={onDragEnd}
             onClickedResult={isReadOnly ? undefined : onClickedResult}
-            hasNextSibling={!teleport && siblingCodeLines?.hasNext}
-            hasPreviousSibling={!teleport && siblingCodeLines?.hasPrevious}
+            hasNextSibling={
+              !teleport && !insideLayout && siblingCodeLines?.hasNext
+            }
+            hasPreviousSibling={
+              !teleport && !insideLayout && siblingCodeLines?.hasPrevious
+            }
             element={element}
           >
             {children}
