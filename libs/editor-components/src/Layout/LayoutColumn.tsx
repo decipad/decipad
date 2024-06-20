@@ -7,6 +7,7 @@ import {
   ELEMENT_H3,
   elementKinds,
   useMyEditorRef,
+  ELEMENT_BLOCKQUOTE,
 } from '@decipad/editor-types';
 import {
   LayoutColumnBorderMode,
@@ -32,6 +33,7 @@ const showColumnBorderKinds: ColumnableElement['type'][] = [
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_BLOCKQUOTE,
 ];
 
 export const hasPaddingInsideColumnKinds = showColumnBorderKinds;
