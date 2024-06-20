@@ -20,7 +20,7 @@ export const ChartColorSchemeKeysArr = [
 
 export type ChartColorSchemeKeys = typeof ChartColorSchemeKeysArr[number];
 
-export const PlotDefaultColorScheme: ChartColorSchemeKeys = 'multicolor_orange';
+export const PlotDefaultColorScheme: ChartColorSchemeKeys = 'multicolor_gray';
 
 export type PlotOrientation = 'vertical' | 'horizontal';
 export type PlotBarVariant = 'grouped' | 'stacked' | 'stacked100';

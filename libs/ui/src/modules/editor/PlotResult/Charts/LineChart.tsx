@@ -127,7 +127,13 @@ export const LineChart = ({
         layout={orientation}
       >
         <defs>
-          <linearGradient id="colorGradient" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient
+            id={`colorGradient-${colorScheme}`}
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+          >
             <stop
               offset="5%"
               stopColor={colors[0].hex}
@@ -165,7 +171,7 @@ export const LineChart = ({
             stroke={'none'}
             strokeWidth={2}
             fillOpacity={1}
-            fill="url(#colorGradient)"
+            fill={`url(#colorGradient-${colorScheme})`}
           />
         )}
         {orientation === 'horizontal' ? xyAxis : yxAxis}

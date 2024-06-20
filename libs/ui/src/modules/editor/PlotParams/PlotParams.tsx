@@ -486,7 +486,7 @@ export const PlotParams = ({
             <ColorSchemeMenu
               onChangeOpen={onChangeOpen}
               open={open}
-              selectedColorScheme={PlotDefaultColorScheme}
+              selectedColorScheme={colorScheme || PlotDefaultColorScheme}
               setColorScheme={setColorScheme}
               setCachedColorScheme={setCachedColorScheme}
               setTempColorScheme={setTempColorScheme}
