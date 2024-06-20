@@ -26,7 +26,7 @@ import {
   importFromUnknownJson,
 } from '@decipad/import';
 import { useToast } from '@decipad/toast';
-import type { Result } from '@decipad/remote-computer';
+import type { Result } from '@decipad/language-interfaces';
 import { Button, CodeEditor, InputField, Tooltip } from '../../../shared';
 import { ChatMarkdownRenderer } from '../ChatMarkdownRenderer/ChatMarkdownRenderer';
 import { ResultPreview } from './ResultPreview';

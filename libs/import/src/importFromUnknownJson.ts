@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-import type { Result, SerializedTypes } from '@decipad/remote-computer';
+import type { Result, SerializedTypes } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { isColumn, buildResult, hydrateResult } from '@decipad/computer';

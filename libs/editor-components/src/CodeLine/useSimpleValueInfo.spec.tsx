@@ -14,7 +14,7 @@ import {
 } from '@decipad/editor-types';
 import { getNodeString, Plate, PlateContent } from '@udecode/plate-common';
 import { useState } from 'react';
-import type { AST } from '@decipad/remote-computer';
+import type { AST } from '@decipad/language-interfaces';
 import { parseSimpleValueUnit, prettyPrintAST } from '@decipad/remote-computer';
 import { timeout } from '@decipad/utils';
 import { useComputer } from '@decipad/editor-hooks';

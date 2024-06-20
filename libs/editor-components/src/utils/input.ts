@@ -1,4 +1,4 @@
-import type { SerializedTypeKind } from '@decipad/remote-computer';
+import type { SerializedTypeKind } from '@decipad/language-interfaces';
 import type {
   DisplayElement,
   DropdownElement,
