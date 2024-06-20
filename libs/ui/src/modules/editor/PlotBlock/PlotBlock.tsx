@@ -30,8 +30,6 @@ export const PlotBlock = ({
     [noAxis, plotParams.sourceVarName, result]
   );
 
-  console.log({ readOnly, caption });
-
   return (
     <section
       data-testid="chart-styles"

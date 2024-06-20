@@ -47,11 +47,6 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
 
   const onDownloadChart = handleExportSVGUsingHtml2Canvas(chartUuid);
 
-  // IMPORTANT NOTE: do not remove the children elements from rendering.
-  // Even though they're one element with an empty text property, their absence triggers
-  // an uncaught exception in slate-react.
-  // Also, be careful with the element structure:
-  // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
   return (
     <DraggableBlock
       element={element}
@@ -62,14 +57,15 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
       {plot != null && (
         <PlotBlock
           readOnly={readOnly}
-          plotParams={plot.plotParams as unknown as PlotParamsProps}
+          plotParams={plot.plotParams as PlotParamsProps}
           result={result}
           title={element.title}
           onTitleChange={onTitleChange}
           chartUuid={chartUuid}
         />
       )}
-      {children}
+      {/** dont remove */}
+      <div css={{ position: 'absolute', right: -15000 }}>{children}</div>
     </DraggableBlock>
   );
 };

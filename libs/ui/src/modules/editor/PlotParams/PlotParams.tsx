@@ -156,10 +156,11 @@ export const PlotParams = ({
           columnTypeOptions,
           markType === 'point'
         );
+
         if (!xColumnName) {
           setXColumnName(initialX);
         }
-        if (yColumnNames.length === 0) {
+        if (yColumnNames.length === 0 && initialY) {
           setYColumnNames([initialY]);
           setYColumnChartTypes(['bar']);
         }
@@ -181,6 +182,7 @@ export const PlotParams = ({
     setYColumnNames,
     tableVarName,
     xColumnName,
+    yColumnNames,
     yColumnNames.length,
   ]);
 
@@ -223,14 +225,8 @@ export const PlotParams = ({
   };
 
   const resetChart = useCallback(() => {
-    const { initialX, initialY } = getInitialAxes(
-      columnNameOptions,
-      columnTypeOptions,
-      markType === 'point'
-    );
-    setXColumnName(initialX);
     setLabelColumnName('');
-    setYColumnNames([initialY]);
+    setYColumnNames([]);
     setYColumnChartTypes(['bar']);
     setBarVariant('grouped');
     setLineVariant('simple');
@@ -242,11 +238,8 @@ export const PlotParams = ({
     setShowDataLabel(false);
     setYAxisLabel('');
     setXAxisLabel('');
+    setInitValues(false);
   }, [
-    columnNameOptions,
-    columnTypeOptions,
-    markType,
-    setXColumnName,
     setLabelColumnName,
     setYColumnNames,
     setYColumnChartTypes,

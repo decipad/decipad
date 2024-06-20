@@ -28,7 +28,10 @@ export const getPlotParams = (
     ...baseParams,
     ...plotParams,
     ...defaultPlotParams,
-    yColumnNames: plotParams.yColumnNames ?? [columnNames[1]],
+    yColumnNames:
+      plotParams.yColumnNames ?? typeof columnNames[1] === 'string'
+        ? [columnNames[1]]
+        : [],
     xColumnName: plotParams.xColumnName ?? columnNames[0],
     yColumnChartTypes: plotParams.yColumnChartTypes ?? ['bar'],
     schema: 'jun-2024',

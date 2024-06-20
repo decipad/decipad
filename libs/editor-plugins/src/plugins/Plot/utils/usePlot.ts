@@ -79,9 +79,10 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
         .map((table) => autocompleteNameToExprRef(computer, table))
   );
 
-  const source = element.sourceVarName
-    ? computer.getVarResult$.use(element.sourceVarName)?.result
-    : undefined;
+  const source = computer.getVarResult$.use(
+    element.sourceVarName ?? ''
+  )?.result;
+
   const sourceType: SerializedType | undefined = source?.type;
 
   const data = useResolved<PlotData | undefined>(
