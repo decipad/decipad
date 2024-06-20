@@ -1,18 +1,5 @@
 const plugins = [
   [
-    './plugins/blog-plugin.js',
-    {
-      showReadingTime: false,
-      routeBasePath: '/releases',
-      blogSidebarCount: 'ALL',
-      postsPerPage: 5,
-      blogTitle: 'Decipad Releases',
-      blogSidebarTitle: 'Recent Releases',
-      blogDescription: 'Decipad Releases',
-      /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
-    },
-  ],
-  [
     '@docusaurus/plugin-content-docs',
     {
       id: 'language',
@@ -89,7 +76,15 @@ const config = {
             return removeAcceptanceTests(sidebarItems);
           },
         },
-        blog: false,
+        blog: {
+          showReadingTime: false,
+          routeBasePath: '/releases',
+          blogSidebarCount: 'ALL',
+          postsPerPage: 5,
+          blogTitle: 'Decipad Releases',
+          blogSidebarTitle: 'Recent Releases',
+          blogDescription: 'Decipad Releases',
+        },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
