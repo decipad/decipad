@@ -3,7 +3,7 @@ use core::cmp::min;
 use js_sys::{BigInt64Array, Float64Array};
 use num::integer::lcm;
 use wasm_bindgen::prelude::*;
-use std::ops::Add;
+use std::ops::{Add, Sub, Mul, Div};
 use num::traits::Zero;
 
 #[wasm_bindgen]
@@ -154,6 +154,69 @@ impl Add for DeciFrac {
       d: denlcm,
       inf: self.inf || other.inf,
       und: self.und || other.und
+    }
+  }
+}
+
+impl Sub for DeciFloat {
+  type Output = DeciFloat;
+
+  fn sub(self, other: DeciFloat) -> DeciFloat {
+      DeciFloat {
+        val: self.val - other.val,
+        inf: self.inf || other.inf,
+        und: self.und || other.und
+      }
+  }
+}
+
+impl Sub for DeciFrac {
+  type Output = DeciFrac;
+
+  fn sub(self, other: DeciFrac) -> DeciFrac {
+    let denlcm = lcm(self.d, other.d);
+    DeciFrac {
+      n: (self.n * denlcm / self.d) - (other.n * denlcm / other.d),
+      d: denlcm,
+      inf: self.inf || other.inf,
+      und: self.und || other.und
+    }
+  }
+}
+
+impl Mul for DeciFloat {
+  type Output = DeciFloat;
+
+  fn mul(self, other: DeciFloat) -> DeciFloat {
+    DeciFloat {
+      val: self.val * other.val,
+      inf: self.inf || other.inf,
+      und: self.und || other.und
+    }
+  }
+}
+
+impl Mul for DeciFrac {
+  type Output = DeciFrac;
+
+  fn mul(self, other: DeciFrac) -> DeciFrac {
+    DeciFrac {
+      n: self.n * other.n,
+      d: self.d * other.d,
+      inf: self.inf || other.inf,
+      und: self.und || other.und
+    }
+  }
+}
+
+impl Div for DeciFloat {
+  type Output = DeciFloat;
+
+  fn div(self, other: DeciFloat) -> DeciFloat {
+    DeciFloat {
+      val: if other.val != 0.0 {self.val / other.val} else {0.0},
+      inf: self.inf,
+      und: self.und || other.inf || other.und || other.val == 0.0
     }
   }
 }
