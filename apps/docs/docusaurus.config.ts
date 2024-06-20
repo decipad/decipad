@@ -84,6 +84,15 @@ const config = {
           blogTitle: 'Decipad Releases',
           blogSidebarTitle: 'Recent Releases',
           blogDescription: 'Decipad Releases',
+          async sidebarItemsGenerator({
+            defaultSidebarItemsGenerator,
+            ...args
+          }) {
+            return customBlogSidebarItemsGenerator({
+              defaultSidebarItemsGenerator,
+              ...args,
+            });
+          },
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
