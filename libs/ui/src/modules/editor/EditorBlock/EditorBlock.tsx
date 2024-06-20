@@ -2,7 +2,7 @@
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { forwardRef, ReactNode } from 'react';
-import { cssVar, notSmallScreenQuery, p16Regular } from '../../../primitives';
+import { cssVar, p16Regular } from '../../../primitives';
 import { blockAlignment } from '../../../styles';
 import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 
@@ -88,14 +88,19 @@ export interface EditorBlockProps {
 }
 
 const editorBlockOffset = 30;
+const fullWidthPadding = 60;
+
+// editorBlockOffset contributes additional padding on the right
+const fullWidthPaddingLeft = fullWidthPadding;
+const fullWidthPaddingRight = fullWidthPadding - editorBlockOffset;
 
 const fullWidthStyles = css({
-  marginLeft: `calc(-1 * (${cssVar('editorWidth')} - ${slimBlockWidth}px) / 2)`,
-  width: cssVar('editorWidth'),
-
-  [notSmallScreenQuery]: {
-    padding: '0 60px',
-  },
+  transform: `translateX(calc(-1 * (${cssVar(
+    'editorWidth'
+  )} - ${slimBlockWidth}px) / 2 + ${fullWidthPaddingLeft}px))`,
+  width: `calc(${cssVar('editorWidth')} - ${
+    fullWidthPaddingLeft + fullWidthPaddingRight
+  }px)`,
 });
 
 export const EditorBlock: React.FC<EditorBlockProps> = forwardRef<
@@ -105,24 +110,23 @@ export const EditorBlock: React.FC<EditorBlockProps> = forwardRef<
   const readOnly = useIsEditorReadOnly();
 
   return (
-    <div css={[fullWidth && fullWidthStyles]}>
-      <div
-        {...props}
-        css={[
-          readOnly && isHidden && isHiddenStyles,
-          {
-            position: 'relative',
-            marginLeft: -editorBlockOffset,
-            paddingLeft: editorBlockOffset,
-            transition: 'all 0.2s ease-out',
-          },
-          spacingStyles,
-        ]}
-        data-type={blockKind}
-        ref={ref}
-      >
-        {children}
-      </div>
+    <div
+      {...props}
+      css={[
+        readOnly && isHidden && isHiddenStyles,
+        {
+          position: 'relative',
+          marginLeft: -editorBlockOffset,
+          paddingLeft: editorBlockOffset,
+          transition: 'all 0.2s ease-out',
+        },
+        spacingStyles,
+        fullWidth && fullWidthStyles,
+      ]}
+      data-type={blockKind}
+      ref={ref}
+    >
+      {children}
     </div>
   );
 });
