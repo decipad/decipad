@@ -1,6 +1,10 @@
 /* eslint-disable no-console */
 import type { PromiseOrType } from '@decipad/utils';
-import { isTesting, noop, timeout } from '@decipad/utils';
+import { noop, timeout } from '@decipad/utils';
+
+const isTesting =
+  typeof process !== 'undefined' &&
+  (!!process.env.JEST_WORKER_ID || !!process.env.VITEST_WORKER_ID);
 
 type AsyncFunction<T> = () => PromiseOrType<T>;
 type Fn<T> = (value: T) => void;
@@ -39,7 +43,7 @@ export function fnQueue({
         const shouldRetry = isRetryable(err);
         if (shouldRetry) {
           onError(err, false);
-          if (!isTesting()) {
+          if (!isTesting) {
             console.log('going to retry');
           }
           if (shouldRetry === true) {
