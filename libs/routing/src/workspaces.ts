@@ -16,6 +16,7 @@ const integrations = route(
   },
   {}
 );
+const datasets = route('/datasets', {}, {});
 
 const addcredits = route('/add-credits', {}, {});
 export const connections = route(
@@ -26,6 +27,7 @@ export const connections = route(
     webhooks,
     sqlConnections,
     integrations,
+    datasets,
   }
 );
 
