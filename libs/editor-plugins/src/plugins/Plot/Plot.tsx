@@ -8,7 +8,7 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { PlotBlock } from '@decipad/ui';
+import { Invisible, PlotBlock } from '@decipad/ui';
 import { useMemo, type ComponentProps } from 'react';
 import { handleExportSVGUsingHtml2Canvas } from './utils/download-chart';
 import { usePlot } from './utils/usePlot';
@@ -65,7 +65,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
         />
       )}
       {/** dont remove */}
-      <div css={{ position: 'absolute', right: -15000 }}>{children}</div>
+      <Invisible>{children}</Invisible>
     </DraggableBlock>
   );
 };

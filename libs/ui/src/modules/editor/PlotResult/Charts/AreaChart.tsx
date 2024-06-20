@@ -135,7 +135,7 @@ export const AreaChart = ({
           {yColumnNames?.map((_, i) => (
             <linearGradient
               key={i}
-              id={`colorGradient${i}`}
+              id={`colorGradient-${colorScheme}-${i}`}
               x1="0"
               y1="0"
               x2="0"
@@ -176,7 +176,7 @@ export const AreaChart = ({
               fillOpacity={1}
               fill={
                 stackOffset === 'none'
-                  ? `url(#colorGradient${i})`
+                  ? `url(#colorGradient-${colorScheme}-${i})`
                   : currentColor
               }
               stackId="1"
