@@ -40,7 +40,7 @@ import {
   ELEMENT_TAB,
   ELEMENT_TITLE,
 } from '@decipad/editor-types';
-import { assertEqual, getDefined, isTesting } from '@decipad/utils';
+import { assertEqual, getDefined } from '@decipad/utils';
 import {
   childIndexForOp,
   translateOpDown,
@@ -63,6 +63,10 @@ import { normalizers } from './RootEditor/plugins';
 
 const INITIAL_TAB_NAME = 'New Tab';
 const TITLE_EDITOR_INDEX = 0;
+
+const isTesting = !!(
+  process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID
+);
 
 /**
  * Helper error class to make errors more visible on sentry.
@@ -282,7 +286,7 @@ export class EditorController implements RootEditorController {
   }
 
   public onChange() {
-    if (isTesting() && !isEditorNormalizing(this.mirrorEditor)) {
+    if (isTesting && !isEditorNormalizing(this.mirrorEditor)) {
       assertEqual(this.children, this.mirrorEditor.children);
     }
   }

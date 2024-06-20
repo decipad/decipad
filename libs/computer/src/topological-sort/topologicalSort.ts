@@ -1,4 +1,4 @@
-import { getDefined, isTesting } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { isAssignment } from '@decipad/language';
 import type {
@@ -103,6 +103,10 @@ const identifiedErrorFromNode = (id: string): IdentifiedError => ({
   errorKind: 'dependency-cycle',
 });
 
+const isTesting = !!(
+  process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
+);
+
 const getBlockName = (block: IdentifiedBlock): string =>
   block.definesVariable ??
   (block.definesTableColumn ? block.definesTableColumn.join('.') : block.id);
@@ -162,7 +166,7 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
     }
     if (n.temporaryMark) {
       // Circular dep
-      if (!isTesting()) {
+      if (!isTesting) {
         printDependencyCycle(n);
       }
       if (!n.permanentMark) {

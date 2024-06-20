@@ -4,7 +4,11 @@ import { useCallback, useEffect, useRef } from 'react';
 import { setNodes } from '@udecode/plate-common';
 import type { Path } from 'slate';
 import { getNodeEntrySafe } from '@decipad/editor-utils';
-import { dequal, isTesting } from '@decipad/utils';
+import { dequal } from '@decipad/utils';
+
+const isTesting = !!(
+  process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
+);
 
 export const usePathMutatorCallback = <
   E extends MyElement,
@@ -37,7 +41,7 @@ export const usePathMutatorCallback = <
         if (dequal((entry[0] as E)[propName], newValue)) {
           return;
         }
-        if (!isTesting()) {
+        if (!isTesting) {
           console.debug(
             `>>>>>>>>>> usePathMutatorCallback(${origin})${
               reason ? ` (${reason})` : ''
@@ -46,7 +50,7 @@ export const usePathMutatorCallback = <
         }
         setNodes(editor, mutation, { at: pathRef.current });
         sideEffects?.();
-        if (!isTesting()) {
+        if (!isTesting) {
           console.debug(
             `<<<<<<<<<< usePathMutatorCallback(${origin})${
               reason ? ` (${reason})` : ''

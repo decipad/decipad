@@ -111,7 +111,7 @@ const schedule = () => {
 };
 
 export const animateMutations = () => {
-  if (typeof process !== 'undefined' && process.env.NODE_ENV === 'production') {
+  if (process.env.NODE_ENV === 'production') {
     if (initialized) {
       return;
     }

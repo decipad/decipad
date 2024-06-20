@@ -22,7 +22,6 @@ import type {
 } from '@decipad/editor-types';
 import { createMyPluginFactory, getMyEditor } from '@decipad/editor-types';
 import { captureException } from '@sentry/browser';
-import { isTesting } from '@decipad/utils';
 
 export type NormalizerNormaliser = () => void;
 
@@ -31,6 +30,10 @@ export type NormalizerReturnValue = false | NormalizerNormaliser;
 export type NormalizerPlugin<TV extends Value, TE extends TEditor<TV>> = (
   editor: TE
 ) => (entry: ENodeEntry<TV>) => NormalizerReturnValue;
+
+const isTesting = !!(
+  process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
+);
 
 export interface NormalizerPluginProps<
   TV extends Value,
@@ -180,12 +183,12 @@ const withNormalizerOverride = <
           if (newNormalize) {
             const normalize = newNormalize(entry);
             if (normalize) {
-              if (!isTesting()) {
+              if (!isTesting) {
                 // eslint-disable-next-line no-console
                 console.debug(`Normalizer ${pluginName} >>>>>>>>>>>>>>>>>>`);
               }
               normalize();
-              if (!isTesting()) {
+              if (!isTesting) {
                 // eslint-disable-next-line no-console
                 console.debug(`Normalizer ${pluginName} <<<<<<<<<<<<<<<<<<`);
               }

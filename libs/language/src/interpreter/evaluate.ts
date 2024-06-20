@@ -267,11 +267,10 @@ const loggedError = Symbol('loggedError');
 type ErrorWithLoggedError = Error & { [loggedError]?: boolean };
 
 const shouldOutputDebugInfo =
-  typeof process !== 'undefined' &&
-  (!!process.env.DEBUG ||
-    (process.env.NODE_ENV !== 'test' &&
-      !process.env.JEST_WORKER_ID &&
-      !!process.env.VITEST_WORKER_ID));
+  !!process.env.DEBUG ||
+  (process.env.NODE_ENV !== 'test' &&
+    !process.env.JEST_WORKER_ID &&
+    !!process.env.VITEST_WORKER_ID);
 
 export async function evaluate(
   realm: TRealm,

@@ -1,11 +1,15 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import { useNotebookState } from '@decipad/notebook-state';
-import { getDefined, isTesting } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 import { useMemo } from 'react';
+
+const isTesting = !!(
+  process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
+);
 
 const useTestNotebookId = () => 'testing';
 
-const useNotebookId = isTesting()
+const useNotebookId = isTesting
   ? useTestNotebookId
   : () => {
       const pathname =
