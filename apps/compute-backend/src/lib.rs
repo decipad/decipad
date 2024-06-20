@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-
+use core::cmp::min;
 use js_sys::{BigInt64Array, Float64Array};
 use num::integer::lcm;
 use wasm_bindgen::prelude::*;
@@ -295,6 +295,35 @@ impl NCol {
       },
       NCol::FloatCol(a) => {
         a.iter().map(|x| x.get_float()).collect()
+      }
+    }
+  }
+}
+
+impl Add for NCol {
+  type Output = NCol;
+
+  fn add(self, other:NCol) -> NCol {
+    match (self, other) {
+      (NCol::FloatCol(a), NCol::FloatCol(b)) => {
+        let num: usize = min(a.len(), b.len());
+        let tuples = a[0..num].iter().zip(b[0..num].iter());
+        NCol::from_decifloat(tuples.map(|(a, b)| *a + *b).collect())
+      },
+      (NCol::FracCol(a), NCol::FracCol(b)) => {
+        let num: usize = min(a.len(), b.len());
+        let tuples = a[0..num].iter().zip(b[0..num].iter());
+        NCol::from_decifrac(tuples.map(|(a, b)| *a + *b).collect())
+      },
+      (NCol::FloatCol(a), NCol::FracCol(b)) => {
+        let num: usize = min(a.len(), b.len());
+        let tuples = a[0..num].iter().zip(b[0..num].iter());
+        NCol::from_decifrac(tuples.map(|(a, b)| *a + *b).collect())
+      },
+      (NCol::FracCol(a), NCol::FloatCol(b)) => {
+        let num: usize = min(a.len(), b.len());
+        let tuples = a[0..num].iter().zip(b[0..num].iter());
+        NCol::from_decifrac(tuples.map(|(a, b)| *a + *b).collect())
       }
     }
   }
