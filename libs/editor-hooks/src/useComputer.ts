@@ -1,15 +1,17 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import { useNotebookState } from '@decipad/notebook-state';
 import { getDefined, isTesting } from '@decipad/utils';
+import { useMemo } from 'react';
 
 const useTestNotebookId = () => 'testing';
 
 const useNotebookId = isTesting()
   ? useTestNotebookId
   : () => {
-      const notebookId = 'playground';
-      if (typeof window.location !== 'undefined') {
-        const { pathname } = window.location;
+      const pathname =
+        typeof window !== 'undefined' && window.location.pathname;
+      return useMemo(() => {
+        const notebookId = 'playground';
         if (pathname) {
           const notebookName = pathname.match(/\/n\/([^/]+)/)?.[1];
           if (notebookName) {
@@ -20,8 +22,8 @@ const useNotebookId = isTesting()
             return parts.slice(1).join(':') || notebookId;
           }
         }
-      }
-      return notebookId;
+        return notebookId;
+      }, [pathname]);
     };
 
 export const useComputer = (myNotebookId?: string): Computer => {
