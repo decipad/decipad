@@ -9,6 +9,8 @@ export * from './createDefaultNotebook';
 export * from './decorateCode';
 export * from './filterDecorate';
 export * from './findDomNodePath';
+export * from './findElementById';
+export * from './findPathById';
 export * from './focusAndSetSelection';
 export * from './forceDownload';
 export * from './generateHash';

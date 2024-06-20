@@ -1,12 +1,13 @@
 import type { MyEditor, MyElement } from '@decipad/editor-types';
 import { ELEMENT_LAYOUT } from '@decipad/editor-types';
-import { findNode, getNode, getNodeChildren } from '@udecode/plate-common';
+import { getNode, getNodeChildren } from '@udecode/plate-common';
 import { getNodeRect } from './getNodeRect';
 import type { DropArea, DropLine, DropLocation } from './types';
-import { isColumnableKind } from '@decipad/editor-utils';
+import { findElementById, isColumnableKind } from '@decipad/editor-utils';
 
 export interface GetDropLocationsOptions {
   allowColumns?: boolean;
+  allowDragOntoOwnMargin?: boolean;
   draggingIds?: string[];
 }
 
@@ -136,15 +137,14 @@ const getVerticalDropLines = (
 
 const getDropAreas = (
   editor: MyEditor,
-  { draggingIds = [] }: GetDropLocationsOptions
+  { draggingIds = [], allowDragOntoOwnMargin }: GetDropLocationsOptions
 ): DropArea[] => {
+  if (!allowDragOntoOwnMargin) return [];
+
   if (draggingIds.length !== 1) return [];
   const itemId = draggingIds[0];
 
-  const entry = findNode<MyElement>(editor, {
-    at: [],
-    match: { id: itemId },
-  });
+  const entry = findElementById<MyElement>(editor, itemId);
   if (!entry) return [];
 
   const [node, path] = entry;

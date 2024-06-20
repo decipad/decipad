@@ -6,18 +6,18 @@ import {
   wrapIntoLayout,
   smartMoveNode,
   smartMoveNodes,
+  findPathById,
 } from '@decipad/editor-utils';
 import { getDropLocationForMonitor } from './getDropLocationForMonitor';
 import {
   createPathRef,
-  findNode,
   getNodeEntries,
   isElement,
   withoutNormalizing,
 } from '@udecode/plate-common';
 import { getAnalytics } from '@decipad/client-events';
 import { getDraggingIds } from './getDraggingIds';
-import type { DropArea, DropLine } from './types';
+import type { DropLine } from './types';
 
 export const onDropNode = (
   editor: MyEditor,
@@ -32,7 +32,7 @@ export const onDropNode = (
   } else if (dropLocation.type === 'horizontalDropLine') {
     onDropNodeHorizontal(editor, item, dropLocation);
   } else if (dropLocation.type === 'dropArea') {
-    onDropNodeArea(editor, item, dropLocation);
+    onDropNodeArea(editor, item);
   }
 };
 
@@ -61,12 +61,8 @@ const onDropNodeVertical = (
   item: DragItemNode,
   dropLine: DropLine
 ) => {
-  const dragEntry = findNode(editor, {
-    at: [],
-    match: { id: item.id },
-  });
-  if (!dragEntry) return;
-  const [, dragPath] = dragEntry;
+  const dragPath = findPathById(editor, item.id);
+  if (!dragPath) return;
 
   const originalDropPath = dropLine.path;
 
@@ -86,11 +82,9 @@ const onDropNodeVertical = (
   });
 };
 
-const onDropNodeArea = (
-  _editor: MyEditor,
-  _item: DragItemNode,
-  _dropArea: DropArea
-) => {
-  // eslint-disable-next-line no-alert
-  alert(`Dropped onto margin`);
+const onDropNodeArea = (editor: MyEditor, item: DragItemNode) => {
+  const dragPath = findPathById(editor, item.id);
+  if (!dragPath) return;
+
+  wrapIntoLayout(editor, dragPath, 'full');
 };

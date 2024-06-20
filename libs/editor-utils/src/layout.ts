@@ -19,7 +19,11 @@ export const hasLayoutAncestor = (editor: MyEditor, path: Path): boolean => {
   });
 };
 
-export const wrapIntoLayout = (editor: MyEditor, path: Path) => {
+export const wrapIntoLayout = (
+  editor: MyEditor,
+  path: Path,
+  width?: LayoutElement['width']
+) => {
   const hasLayoutAncestorElement = hasLayoutAncestor(editor, path);
   if (!hasLayoutAncestorElement) {
     wrapNodes(
@@ -27,6 +31,7 @@ export const wrapIntoLayout = (editor: MyEditor, path: Path) => {
       {
         id: nanoid(),
         type: ELEMENT_LAYOUT,
+        width,
       } as LayoutElement,
       { at: path }
     );
