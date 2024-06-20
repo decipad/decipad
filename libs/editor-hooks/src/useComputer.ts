@@ -17,7 +17,7 @@ const useNotebookId = isTesting()
             if (parts.length === 1) {
               return parts[0];
             }
-            return parts.slice(1).join(':');
+            return parts.slice(1).join(':') || notebookId;
           }
         }
       }
