@@ -39,7 +39,6 @@ export const onConnect = async ({
 }: OnConnectParams) => {
   console.log('CONNECTING SYNC SCENARIOS');
   console.log('resources', JSON.stringify(resources));
-  // ["/pads/HiN4sdqMd0QuP8dXYBznq","/workspaces/1koaCJHVwpDBsDq7t7Yc3"]
   if (protocol !== 'sync-scenarios-1') {
     throw notAcceptable(`Invalid protocol ${protocol}`);
   }
@@ -71,7 +70,7 @@ export const onConnect = async ({
   // get scenarios form the database
   const padId = resourceFromRoomName(resources[0]).id;
   console.log('ACCORDING TO THE ROOM THE PADID IS', padId);
-  let query = {
+  const query = {
     IndexName: 'byPadId',
     KeyConditionExpression: 'pad_id = :padId',
     ExpressionAttributeValues: {

@@ -19,6 +19,7 @@ const isSyncConnectionRecord = (
   typeof conn.protocol === 'string' &&
   conn.protocol?.startsWith('sync-scenarios');
 
+// eslint-disable-next-line no-underscore-dangle
 const _onMessaage = async (conn: ConnectionRecord, message: RequestMessage) => {
   if (!conn.room) {
     throw new Error('No room');
@@ -27,7 +28,9 @@ const _onMessaage = async (conn: ConnectionRecord, message: RequestMessage) => {
   if (!conn.user_id) {
     throw new Error('No user');
   }
+
   const data = await tables();
+
   switch (message.type) {
     case 'create_scenario': {
       const scenario: _Scenario = {
