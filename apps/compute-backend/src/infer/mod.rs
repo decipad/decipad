@@ -9,7 +9,7 @@ pub fn infer_single(value: &str) -> DeciType {
     }
 }
 
-pub fn infer_column(column: &Vec<&str>) -> Result<DeciType, String> {
+pub fn infer_column(column: &Vec<String>) -> Result<DeciType, String> {
     if column.len() == 0 {
         return Err("Need length".to_string());
     }
@@ -28,11 +28,11 @@ pub fn infer_column(column: &Vec<&str>) -> Result<DeciType, String> {
     return Ok(inferred_type);
 }
 
-pub fn infer_columns(columns: Vec<Vec<&str>>) -> Result<Vec<DeciType>, String> {
+pub fn infer_columns(columns: &Vec<Vec<String>>) -> Result<Vec<DeciType>, String> {
     let mut column_types: Vec<DeciType> = Vec::new();
 
     for col in columns {
-        let col_type = infer_column(&col)?;
+        let col_type = infer_column(col)?;
 
         column_types.push(col_type);
     }
@@ -42,46 +42,46 @@ pub fn infer_columns(columns: Vec<Vec<&str>>) -> Result<Vec<DeciType>, String> {
 
 #[test]
 fn boolean_infer() {
-    let boolean_vec = vec!["True", "True"];
+    let boolean_vec = vec!["True".to_string(), "True".to_string()];
     assert_eq!(infer_column(&boolean_vec).unwrap(), DeciType::Boolean);
 
-    let boolean_vec = vec!["True", "False", "false", "true"];
+    let boolean_vec = vec!["True".to_string(), "False".to_string(), "false".to_string(), "true".to_string()];
     assert_eq!(infer_column(&boolean_vec).unwrap(), DeciType::Boolean);
 
-    let boolean_vec = vec!["false"];
+    let boolean_vec = vec!["false".to_string()];
     assert_eq!(infer_column(&boolean_vec).unwrap(), DeciType::Boolean);
 
-    let boolean_vec = vec!["true", "True", "False"];
+    let boolean_vec = vec!["true".to_string(), "True".to_string(), "False".to_string()];
     assert_eq!(infer_column(&boolean_vec).unwrap(), DeciType::Boolean);
 }
 
 #[test]
 fn number_infer() {
-    let number_vec = vec!["123", "32"];
+    let number_vec = vec!["123".to_string(), "32".to_string()];
     assert_eq!(infer_column(&number_vec).unwrap(), DeciType::Number);
 
-    let number_vec = vec!["2312", "321312321", "9019202"];
+    let number_vec = vec!["2312".to_string(), "321312321".to_string(), "9019202".to_string()];
     assert_eq!(infer_column(&number_vec).unwrap(), DeciType::Number);
 
-    let number_vec = vec!["-0.12", "322", "22.1"];
+    let number_vec = vec!["-0.12".to_string(), "322".to_string(), "22.1".to_string()];
     assert_eq!(infer_column(&number_vec).unwrap(), DeciType::Number);
 
-    let number_vec = vec!["-.12", ".3", "22.1"];
+    let number_vec = vec!["-.12".to_string(), ".3".to_string(), "22.1".to_string()];
     assert_eq!(infer_column(&number_vec).unwrap(), DeciType::Number);
 }
 
 #[test]
 fn columns_infer() {
-    let boolean_vec = vec!["True", "False", "false", "true"];
+    let boolean_vec = vec!["True".to_string(), "False".to_string(), "false".to_string(), "true".to_string()];
     assert_eq!(infer_column(&boolean_vec).unwrap(), DeciType::Boolean);
 
-    let number_vec = vec!["-.12", ".3", "22.1", "0239813971"];
+    let number_vec = vec!["-.12".to_string(), ".3".to_string(), "22.1".to_string(), "0239813971".to_string()];
     assert_eq!(infer_column(&number_vec).unwrap(), DeciType::Number);
 
-    let string_vec = vec!["hello", "world", "true", "321321"];
+    let string_vec = vec!["hello".to_string(), "world".to_string(), "true".to_string(), "321321".to_string()];
     assert_eq!(infer_column(&string_vec).unwrap(), DeciType::String);
 
-    let column_types = infer_columns(vec![boolean_vec, number_vec, string_vec]).unwrap();
+    let column_types = infer_columns(&vec![boolean_vec, number_vec, string_vec]).unwrap();
     assert_eq!(column_types[0], DeciType::Boolean);
     assert_eq!(column_types[1], DeciType::Number);
     assert_eq!(column_types[2], DeciType::String);

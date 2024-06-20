@@ -1,3 +1,4 @@
+
 //
 // Let's assume that the first row is a header.
 //
@@ -27,4 +28,5 @@ fn test_simple_csv() {
     let columns = parse_csv(&csv);
 
     assert_eq!(columns[0], vec!["1948", "1967"]);
+    assert_eq!(columns[1], vec!["Porsche", "Ford"]);
 }
