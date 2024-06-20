@@ -27,7 +27,6 @@ for (const file of jsonFiles) {
     });
 
     await test.step('Check notebook tabs', async () => {
-      // await timeout(Timeouts.)
       const authorNotebookTabs = await randomFreeUser.notebook.getTabNames();
 
       for (const tab of authorNotebookTabs) {
