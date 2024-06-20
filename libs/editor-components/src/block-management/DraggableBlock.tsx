@@ -37,7 +37,6 @@ import {
   useMergedRef,
   BlockAnnotations,
   BlockCommentButton,
-  EditorBlockProps,
 } from '@decipad/ui';
 import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { noop } from '@decipad/utils';
@@ -313,12 +312,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const [blockHighlighted, setBlockHighlighted] = useState(false);
 
-    const widthMode: EditorBlockProps['widthMode'] = (() => {
-      if (fullWidth) return 'full';
-      if (insideLayout) return 'unconstrained';
-      return 'slim';
-    })();
-
     if (deleted) {
       return null;
     }
@@ -327,7 +320,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         <EditorBlock
           {...props}
           isHidden={element.isHidden}
-          widthMode={widthMode}
+          fullWidth={fullWidth}
           ref={ref}
           onAnnotation={handleAnnotation}
           contentEditable={
@@ -396,7 +389,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           path={path}
           insideLayout={insideLayout}
           hasPadding={hasPadding}
-          widthMode={widthMode}
+          fullWidth={fullWidth}
         >
           <DraggableBlockStyled
             blockHighlighted={blockHighlighted}

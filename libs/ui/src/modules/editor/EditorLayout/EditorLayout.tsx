@@ -1,4 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { FC, forwardRef, ReactNode } from 'react';
 
 export const EditorLayout = forwardRef<HTMLDivElement, { children: ReactNode }>(
@@ -11,7 +12,7 @@ export const EditorLayout = forwardRef<HTMLDivElement, { children: ReactNode }>(
         }}
         css={{
           '[data-slate-editor]': {
-            // maxWidth: slimBlockWidth,
+            maxWidth: slimBlockWidth,
             margin: '0 auto',
             zIndex: 10,
           },

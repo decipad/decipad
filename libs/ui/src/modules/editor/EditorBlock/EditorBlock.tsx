@@ -2,9 +2,9 @@
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { forwardRef, ReactNode } from 'react';
-import { notSmallScreenQuery, p16Regular } from '../../../primitives';
+import { cssVar, notSmallScreenQuery, p16Regular } from '../../../primitives';
 import { blockAlignment } from '../../../styles';
-import { slimBlockStyles } from 'libs/ui/src/styles/editor-layout';
+import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 
 // Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
 const defaultVerticalSpacing = `calc(${p16Regular.lineHeight})`;
@@ -79,46 +79,33 @@ export interface EditorBlockProps {
   readonly blockKind: keyof typeof blockAlignment;
   readonly children: ReactNode;
   readonly isHidden?: boolean;
-
-  /**
-   * slim (default): Limit the width of the block.
-   *
-   * full: Do not limit the width of the block, but do add padding to ensure
-   * that the drag handle remains visible.
-   *
-   * unconstrained: Do not limit the width of the block and do not add
-   * padding.
-   */
-  readonly widthMode?: 'slim' | 'full' | 'unconstrained';
-
+  readonly fullWidth?: boolean;
   // This component is one of the main points of contact when integrating between editor and UI. As
   // such, we'll allow it to receive an arbitrary amount of props in order to facilitate said
   // integration.
   readonly [prop: string]: unknown;
-
   readonly onAnnotation?: () => void;
 }
 
 const editorBlockOffset = 30;
 
+const fullWidthStyles = css({
+  marginLeft: `calc(-1 * (${cssVar('editorWidth')} - ${slimBlockWidth}px) / 2)`,
+  width: cssVar('editorWidth'),
+
+  [notSmallScreenQuery]: {
+    padding: '0 60px',
+  },
+});
+
 export const EditorBlock: React.FC<EditorBlockProps> = forwardRef<
   HTMLDivElement,
   EditorBlockProps
->(({ blockKind, children, isHidden, widthMode = 'slim', ...props }, ref) => {
+>(({ blockKind, children, isHidden, fullWidth, ...props }, ref) => {
   const readOnly = useIsEditorReadOnly();
 
-  const widthStyles = {
-    slim: slimBlockStyles,
-    full: {
-      [notSmallScreenQuery]: {
-        padding: '0 60px',
-      },
-    },
-    unconstrained: {},
-  }[widthMode];
-
   return (
-    <div css={widthStyles}>
+    <div css={[fullWidth && fullWidthStyles]}>
       <div
         {...props}
         css={[

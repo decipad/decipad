@@ -133,11 +133,11 @@ export const DraggableBlock = ({
   const handleInset = typography
     ? // Align with first line of text in addition to paddingTop
       `calc((
-                  ${typography.lineHeight}
-                  -
-                  ${editorLayout.gutterHandleHeight()}
-                ) / 2
-              )`
+          ${typography.lineHeight}
+          -
+          ${editorLayout.gutterHandleHeight()}
+        ) / 2
+      )`
     : 0;
 
   const showEyeLabel = isHidden && !menuOpen;

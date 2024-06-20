@@ -12,12 +12,6 @@ export const gutterHandleWidth = once(
   () => `calc(${getSvgAspectRatio(<DragHandle />)} * ${gutterHandleHeight()})`
 );
 
-export const slimBlockStyles = css({
-  maxWidth: slimBlockWidth,
-  width: '100%',
-  margin: '0 auto',
-});
-
 export const gutterGap = 16;
 // TODO when implementing the editor page,
 // make sure to include this in the side padding (plus any non-negative further gutter)
