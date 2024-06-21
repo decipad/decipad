@@ -1,14 +1,32 @@
 import { decodeString } from '@decipad/remote-computer-codec';
 import { VALUE_TYPE_ARRAY_BUFFER, VALUE_TYPE_JSON } from './constants';
 
+const pushKey = <TTarget extends object>(
+  target: TTarget,
+  keyParts: string[],
+  value: unknown
+) => {
+  const key = keyParts[0] as keyof TTarget;
+  if (keyParts.length === 1) {
+    // eslint-disable-next-line no-param-reassign
+    target[key] = value as never;
+    return;
+  }
+  if (!target[key]) {
+    // eslint-disable-next-line no-param-reassign
+    target[key] = {} as never;
+  }
+  pushKey(target[key] as object, keyParts.slice(1), value);
+};
+
 export const decodeFromBuffer = async <T extends object>(
   dataView: DataView,
   _offset = 0
 ): Promise<T> => {
   let offset = _offset;
-  const keyCount = dataView.getUint16(0);
-  const entries: Record<string, unknown> = {};
+  const keyCount = dataView.getUint16(offset);
   offset += 2;
+  const entries: Record<string, unknown> = {};
   for (let keyIndex = 0; keyIndex < keyCount; keyIndex += 1) {
     const [key, newOffset] = decodeString(dataView, offset);
     offset = newOffset;
@@ -18,7 +36,9 @@ export const decodeFromBuffer = async <T extends object>(
     switch (valueType) {
       case VALUE_TYPE_ARRAY_BUFFER: {
         const length = dataView.getUint32(offset);
+        offset += 4;
         value = dataView.buffer.slice(offset, offset + length);
+        offset += length;
         break;
       }
       case VALUE_TYPE_JSON: {
@@ -32,7 +52,7 @@ export const decodeFromBuffer = async <T extends object>(
       }
     }
     if (value != null) {
-      entries[key] = value;
+      pushKey(entries, key.split('.'), value);
     }
   }
   return entries as T;

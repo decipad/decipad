@@ -18,6 +18,9 @@ export const encodingToBuffer = (options: EncodeToBufferOptions) => {
     let keyCount = _keyCount;
     for (const [key, keyValue] of Object.entries(value)) {
       const composedKey = prefix ? `${prefix}.${key}` : key;
+      if (!options.rootValueKeys.some((k) => k.startsWith(composedKey))) {
+        continue;
+      }
       if (isArrayBuffer(keyValue)) {
         keyCount += 1;
         offset = encodeString(dataView, offset, composedKey);
@@ -30,24 +33,22 @@ export const encodingToBuffer = (options: EncodeToBufferOptions) => {
       } else if (rootValueKeys.has(composedKey)) {
         keyCount += 1;
         offset = encodeString(dataView, offset, composedKey);
-        const encodedValue = stringify(keyValue);
         dataView.setUint8(offset, VALUE_TYPE_JSON);
         offset += 1;
+        const encodedValue = stringify(keyValue);
         offset = encodeString(dataView, offset, encodedValue);
-      } else if (options.rootValueKeys.some((k) => k.startsWith(composedKey))) {
-        if (keyValue != null && typeof keyValue === 'object') {
-          // eslint-disable-next-line no-await-in-loop
-          const [newOffset, newKeyCount] = await innerEncodeToBuffer(
-            keyValue,
-            buffer,
-            dataView,
-            offset,
-            keyCount,
-            composedKey
-          );
-          offset = newOffset;
-          keyCount = newKeyCount;
-        }
+      } else if (keyValue != null && typeof keyValue === 'object') {
+        // eslint-disable-next-line no-await-in-loop
+        const [newOffset, newKeyCount] = await innerEncodeToBuffer(
+          keyValue,
+          buffer,
+          dataView,
+          offset,
+          keyCount,
+          composedKey
+        );
+        offset = newOffset;
+        keyCount = newKeyCount;
       }
     }
     return [offset, keyCount];
