@@ -9,6 +9,7 @@ export const findElementById = <T extends AnyElement>(
 ): TNodeEntry<T> | undefined => {
   return findNode<AnyElement>(editor, {
     match: { id },
+    at: [],
     ...options,
   }) as TNodeEntry<T>;
 };
