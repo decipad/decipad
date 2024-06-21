@@ -143,6 +143,6 @@ test.describe('staging performance checks', () => {
     // restored an empty workspace for the next test
     await deleteAllWorkspaceNotebooks(page, workspace);
 
-    page.close();
+    await page.close();
   });
 });

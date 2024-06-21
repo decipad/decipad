@@ -1,13 +1,13 @@
 //
 // This file will act as a specification for specific decisions to do with parsing.
 //
-
-import { RemoteComputer } from '@decipad/remote-computer';
+// eslint-disable-next-line no-restricted-imports
+import { getComputer } from '@decipad/computer';
 import { inferType } from './inferType';
 
-let computer = new RemoteComputer();
+let computer = getComputer();
 beforeEach(() => {
-  computer = new RemoteComputer();
+  computer = getComputer();
 });
 
 it('does not parse dates', async () => {
