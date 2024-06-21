@@ -18,6 +18,9 @@ import {
 } from '../types';
 import type { StartNotebook } from '../notebook';
 import { getNotebook, getURLComponents } from './getEditorDeps';
+import { encodeImportResult } from './encodeImportResult';
+import { SerializedImportResult } from './types';
+import { decodeImportResult } from './decodeImportResult';
 
 if (typeof importScripts === 'function') {
   // eslint-disable-next-line no-console
@@ -201,9 +204,18 @@ if (typeof importScripts === 'function') {
     const computer = getComputer();
     const doDoImport = _internalTryImport(computer);
     const cachedDoDoImport = params.useCache
-      ? caching<ImportResult[], [SubscribeParams]>({
+      ? caching<
+          ImportResult[],
+          { result: SerializedImportResult[] },
+          [SubscribeParams]
+        >({
           name: 'live-connect',
-          rootValueKeys: ['data'],
+          rootValueKeys: ['meta', 'result', 'rawResult'],
+          encode: async (value) => ({
+            result: await Promise.all(value.map(encodeImportResult)),
+          }),
+          decode: async (value) =>
+            Promise.all(value.result.map(decodeImportResult)),
         })(doDoImport)
       : doDoImport;
     const doImport = async () => {

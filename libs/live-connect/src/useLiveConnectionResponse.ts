@@ -30,6 +30,7 @@ export interface LiveConnectionProps {
   jsonPath?: string;
   delimiter?: string;
   liveQuery?: LiveQueryElement;
+  useCache?: boolean;
 }
 
 export const useLiveConnectionResponse = ({
@@ -43,6 +44,7 @@ export const useLiveConnectionResponse = ({
   jsonPath,
   delimiter,
   liveQuery,
+  useCache,
 }: LiveConnectionProps): LiveConnectionResponseResult => {
   const [workerGen, setWorkerGen] = useState(0);
   const worker = useLiveConnectionWorker(workerGen);
@@ -68,6 +70,7 @@ export const useLiveConnectionResponse = ({
               jsonPath,
               delimiter,
               liveQuery,
+              useCache,
             },
             (err, _, res) => {
               if (!canceled) {
@@ -126,6 +129,7 @@ export const useLiveConnectionResponse = ({
     useFirstRowAsHeader,
     worker,
     liveQuery,
+    useCache,
   ]);
 
   useEffect(() => {

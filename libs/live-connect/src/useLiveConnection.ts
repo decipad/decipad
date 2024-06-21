@@ -108,6 +108,7 @@ export const useLiveConnection = (
     columnTypeCoercions,
     maxCellCount,
     liveQuery,
+    useCache: source === 'csv', // TODO: add more?
   });
 
   const result = liveConnectionResult;
