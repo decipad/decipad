@@ -17,6 +17,13 @@
         "command": "yarn tsc -b libs/client-cache"
       }
     },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx vitest --run",
+        "cwd": "libs/client-cache"
+      }
+    },
     "depcheck": {
       "executor": "nx:run-commands",
       "options": {

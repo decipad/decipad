@@ -31,13 +31,7 @@ export const caching = <TValue extends object, TArgs extends Array<unknown>>(
     dataView.setUint8(offset, PROTOCOL_VERSION);
     offset += 1;
     offset += 2; // Skip the length
-    const [length, keyCount] = await encodeToBuffer(
-      value,
-      buffer,
-      dataView,
-      offset
-    );
-    dataView.setUint16(1, keyCount);
+    const length = await encodeToBuffer(value, buffer, dataView, offset);
     return new Response(dataView.seal(length));
   };
 
