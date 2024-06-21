@@ -8,14 +8,14 @@ pub trait DeciCommon {
     fn to_float(&self) -> DeciFloat;
 }
 
-#[derive(Debug, PartialEq, Copy, Clone)]
+#[derive(Debug, Copy, Clone)]
 pub struct DeciFloat {
     pub val: f64,
     pub inf: bool,
     pub und: bool,
 }
 
-#[derive(Debug, PartialEq, Copy, Clone)]
+#[derive(Debug, Copy, Clone)]
 pub struct DeciFrac {
     pub n: i64,
     pub d: i64,
@@ -23,7 +23,7 @@ pub struct DeciFrac {
     pub und: bool,
 }
 
-#[derive(Debug, PartialEq, Clone)]
+#[derive(Debug, Clone)]
 pub enum NCol {
     FracCol(Vec<DeciFrac>),
     FloatCol(Vec<DeciFloat>),
