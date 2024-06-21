@@ -1,5 +1,6 @@
 import { decodeString } from '@decipad/remote-computer-codec';
 import { VALUE_TYPE_ARRAY_BUFFER, VALUE_TYPE_JSON } from './constants';
+import { debug } from './debug';
 
 const pushKey = <TTarget extends object>(
   target: TTarget,
@@ -25,6 +26,7 @@ export const decodeFromBuffer = async <T extends object>(
 ): Promise<T> => {
   let offset = _offset;
   const keyCount = dataView.getUint16(offset);
+  debug('decode: key count', keyCount);
   offset += 2;
   const entries: Record<string, unknown> = {};
   for (let keyIndex = 0; keyIndex < keyCount; keyIndex += 1) {

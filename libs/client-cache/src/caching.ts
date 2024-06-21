@@ -10,9 +10,10 @@ import { CachingConfig } from './types';
 import { encodingToBuffer } from './encode';
 import { PROTOCOL_VERSION } from './constants';
 import { decodeFromBuffer } from './decode';
+import { debug } from './debug';
 
 const getArgsKey = (...args: Array<unknown>) =>
-  `${globalThis.location.origin}/canonical/${encodeURIComponent(
+  `${globalThis.location.origin}/cache/${encodeURIComponent(
     md5(canonicalize(args))
   )}`;
 
@@ -30,13 +31,15 @@ export const caching = <TValue extends object, TArgs extends Array<unknown>>(
     let offset = 0;
     dataView.setUint8(offset, PROTOCOL_VERSION);
     offset += 1;
-    offset += 2; // Skip the length
     const length = await encodeToBuffer(value, buffer, dataView, offset);
-    return new Response(dataView.seal(length));
+    const responseBody = dataView.seal(length);
+    debug('encoded response body', responseBody);
+    return new Response(responseBody);
   };
 
   const decode = async (cachedResponse: Response): Promise<TValue> => {
     const buffer = await cachedResponse.arrayBuffer();
+    debug('decoding response body', buffer);
     const dataView = new DataView(buffer);
     let offset = 0;
     const protocolVersion = dataView.getUint8(offset);
@@ -54,7 +57,9 @@ export const caching = <TValue extends object, TArgs extends Array<unknown>>(
       const key = `${config.name}:${getArgsKey(args)}`;
       const response = await (await cache).match(key);
       if (response) {
-        return decode(response);
+        const decoded = await decode(response);
+        debug('decoded response:', decoded);
+        return decoded;
       }
       const value = await gen(...args);
       encode(value)
@@ -62,7 +67,7 @@ export const caching = <TValue extends object, TArgs extends Array<unknown>>(
           (await cache)
             .put(key, encodedValue)
             .then(() => {
-              console.log('Cached value');
+              debug('Cached value for key', key);
             })
             .catch((err) => {
               console.error('Failed to cache value', err);

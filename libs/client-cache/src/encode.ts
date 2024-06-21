@@ -3,6 +3,7 @@ import { encodeString } from '@decipad/remote-computer-codec';
 import stringify from 'json-stringify-safe';
 import { VALUE_TYPE_ARRAY_BUFFER, VALUE_TYPE_JSON } from './constants';
 import { EncodeToBufferOptions } from './types';
+import { debug } from './debug';
 
 export const encodingToBuffer = (options: EncodeToBufferOptions) => {
   const rootValueKeys = new Set(options.rootValueKeys);
@@ -68,6 +69,7 @@ export const encodingToBuffer = (options: EncodeToBufferOptions) => {
       dataView,
       offset
     );
+    debug('encode: key count', keyCount);
     dataView.setUint16(initialOffset, keyCount);
     return length;
   };
