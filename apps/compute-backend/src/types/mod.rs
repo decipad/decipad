@@ -1,4 +1,7 @@
-#[derive(PartialEq, Debug, Clone)]
+use wasm_bindgen::prelude::*;
+
+#[derive(PartialEq, Debug, Clone, Copy)]
+#[wasm_bindgen]
 pub enum DeciType {
     Number,
     String,

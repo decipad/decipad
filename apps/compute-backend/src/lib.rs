@@ -30,11 +30,19 @@ pub enum ComputeErrors {
     InferError,
 }
 
-#[wasm_bindgen]
 #[derive(Debug, PartialEq)]
+#[wasm_bindgen]
 pub struct InjestedResult {
     result_id: String,
-    result_type: DeciType,
+    pub result_type: DeciType,
+}
+
+#[wasm_bindgen]
+impl InjestedResult {
+    #[wasm_bindgen(getter)]
+    pub fn result_id(&self) -> String {
+        self.result_id.clone()
+    }
 }
 
 #[wasm_bindgen]
@@ -49,6 +57,10 @@ impl ComputeBackend {
         ComputeBackend {
             values: HashMap::new(),
         }
+    }
+
+    pub fn bro(&self) -> String {
+        "hello".into()
     }
 
     /*
@@ -106,10 +118,35 @@ impl ComputeBackend {
         self.values.insert(id, DeciColumns::NumberColumn(numbers));
     }
 
+    /*
+     * only for floats and such
+     */
     pub fn get_slice(&mut self, id: String, start: i64, end: i64) -> Option<Vec<f64>> {
         let column = self.values.get(&id)?;
         let number_column = match column {
             DeciColumns::NumberColumn(col) => col,
+            _ => panic!("bruh"),
+        };
+
+        let end_usize = if end == -1 {
+            number_column.len()
+        } else {
+            end as usize
+        };
+        let start_usize = start as usize;
+
+        assert!(start_usize < end_usize);
+
+        Some(number_column[start_usize..end_usize].to_vec())
+    }
+
+    /*
+     * for strings
+     */
+    pub fn get_slice_string(&mut self, id: String, start: i64, end: i64) -> Option<Vec<String>> {
+        let column = self.values.get(&id)?;
+        let number_column = match column {
+            DeciColumns::StringColumn(col) => col,
             _ => panic!("bruh"),
         };
 
