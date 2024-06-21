@@ -8,14 +8,11 @@ use infer::infer_columns;
 use js_sys::Float64Array;
 use num::integer::lcm;
 use parse::parse_csv;
-use types::{DeciColumns, DeciType};
+use types::{DeciType, NCol};
 use crate::types::DeciCommon;
-mod types;
 mod types_impl;
 
-use js_sys::{BigInt64Array, Float64Array};
-use num::integer::lcm;
-use std::collections::HashMap;
+use js_sys::BigInt64Array;
 use types::DeciValue;
 use wasm_bindgen::prelude::*;
 
@@ -55,7 +52,7 @@ impl InjestedResult {
 
 #[wasm_bindgen]
 pub struct ComputeBackend {
-    values: HashMap<String, DeciColumns>,
+    values: HashMap<String, DeciValue>,
 }
 
 ///
@@ -111,13 +108,14 @@ impl ComputeBackend {
             let column_id = csv_id.to_string() + "-" + index.to_string().as_str();
 
             let cohersed_column = match inferred_column_type {
-                DeciType::String => DeciColumns::StringColumn(col.to_vec()),
-                DeciType::Number => DeciColumns::NumberColumn(
-                    col.iter()
+                DeciType::String => DeciValue::StringColumn(col.to_vec()),
+                DeciType::Number => DeciValue::NumberColumn(
+                    NCol::from_float(
+                      col.iter()
                         .map(|value| value.parse::<f64>().expect("could not parse inferred col"))
-                        .collect(),
+                        .collect())
                 ),
-                DeciType::Boolean => DeciColumns::BooleanColumn(
+                DeciType::Boolean => DeciValue::BooleanColumn(
                     col.iter()
                         .map(|value| {
                             value
@@ -144,7 +142,7 @@ impl ComputeBackend {
     pub fn insert_number_column(&mut self, id: String, value: &Float64Array) {
         let numbers = value.to_vec();
 
-        self.values.insert(id, DeciColumns::NumberColumn(numbers));
+        self.values.insert(id, DeciValue::from_floats(numbers));
     }
 
     /*
@@ -153,7 +151,7 @@ impl ComputeBackend {
     pub fn get_slice(&mut self, id: String, start: i64, end: i64) -> Option<Vec<f64>> {
         let column = self.values.get(&id)?;
         let number_column = match column {
-            DeciColumns::NumberColumn(col) => col,
+            DeciValue::NumberColumn(col) => col,
             _ => panic!("bruh"),
         };
 
@@ -179,7 +177,7 @@ impl ComputeBackend {
     pub fn get_slice_string(&mut self, id: String, start: i64, end: i64) -> Option<Vec<String>> {
         let column = self.values.get(&id)?;
         let number_column = match column {
-            DeciColumns::StringColumn(col) => col,
+            DeciValue::StringColumn(col) => col,
             _ => panic!("bruh"),
         };
 
@@ -195,7 +193,7 @@ impl ComputeBackend {
         Some(number_column[start_usize..end_usize].to_vec())
     }
 
-    fn get_value(&mut self, id: String) -> Result<&DeciColumns, ComputeErrors> {
+    fn get_value(&mut self, id: String) -> Result<&DeciValue, ComputeErrors> {
         match self.values.get(&id) {
             Some(v) => Ok(v),
             None => Err(ComputeErrors::UnknownId),
@@ -213,6 +211,7 @@ impl ComputeBackend {
 
         match column {
             DeciValue::NumberColumn(number_column) => Ok(number_column.sum_float().get_float()),
+            _ => unreachable!()
         }
     }
 
@@ -295,26 +294,26 @@ fn test_inject_csv() {
         compute
             .get_value("id-0".to_string())
             .expect("to return defined"),
-        &DeciColumns::NumberColumn(vec![1948.0, 1967.0])
+        &DeciValue::from_floats(vec![1948.0, 1967.0])
     );
 
     assert_eq!(
         compute
             .get_value("id-1".to_string())
             .expect("to return defined"),
-        &DeciColumns::StringColumn(vec!["Porsche".to_string(), "Ford".to_string()])
+        &DeciValue::StringColumn(vec!["Porsche".to_string(), "Ford".to_string()])
     );
     assert_eq!(
         compute
             .get_value("id-2".to_string())
             .expect("to return defined"),
-        &DeciColumns::StringColumn(vec!["356".to_string(), "Mustang fastback 1967".to_string()])
+        &DeciValue::StringColumn(vec!["356".to_string(), "Mustang fastback 1967".to_string()])
     );
     assert_eq!(
         compute
             .get_value("id-3".to_string())
             .expect("to return defined"),
-        &DeciColumns::StringColumn(vec![
+        &DeciValue::StringColumn(vec![
             "Luxury sports car".to_string(),
             "American car".to_string()
         ])
@@ -323,6 +322,6 @@ fn test_inject_csv() {
         compute
             .get_value("id-4".to_string())
             .expect("to return defined"),
-        &DeciColumns::BooleanColumn(vec![true, false])
+        &DeciValue::BooleanColumn(vec![true, false])
     );
 }
