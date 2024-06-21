@@ -5,8 +5,9 @@
   },
   "include": ["src"],
   "references": [
-    {
-      "path": "../utils"
-    }
+    { "path": "../utils" },
+    { "path": "../language-utils" },
+    { "path": "../language-types" },
+    { "path": "../remote-computer-codec" }
   ]
 }

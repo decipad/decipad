@@ -1,31 +1,32 @@
-import { type PromiseOrType } from '@decipad/utils';
-import { canonicalize } from 'json-canonicalize';
-import { CachingConfig } from './types';
+/* eslint-disable no-console */
 import md5 from 'md5';
-import isArrayBuffer from 'lodash/isArrayBuffer';
+import { canonicalize } from 'json-canonicalize';
+import { type PromiseOrType } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
+import { createResizableArrayBuffer } from '@decipad/language-utils';
+// eslint-disable-next-line no-restricted-imports
+import { Value } from '@decipad/language-types';
+import { CachingConfig } from './types';
+import { encodingToBuffer } from './encode';
 
 const getArgsKey = (...args: Array<unknown>) =>
-  `${location.origin}/canonical/${encodeURIComponent(md5(canonicalize(args)))}`;
+  `${globalThis.location.origin}/canonical/${encodeURIComponent(
+    md5(canonicalize(args))
+  )}`;
 
 export const caching = <TValue extends object, TArgs extends Array<unknown>>(
-  config: CachingConfig<TValue>
+  config: CachingConfig
 ) => {
   const cache = globalThis.caches.open('decipad');
 
-  const encodeToBuffer = async (
-    value: object,
-    buffer: ArrayBuffer,
-    offset = 0
-  ): Promise<void> => {
-    for (const [key, keyValue] of Object.entries(value)) {
-      if (isArrayBuffer(keyValue)) {
-      }
-    }
-  };
+  const encodeToBuffer = encodingToBuffer({
+    rootValueKeys: config.rootValueKeys,
+  });
   const encode = async (value: TValue): Promise<Response> => {
-    return new Response(
-      await encodeToBuffer(value, createResizeableArrayBuffer())
-    );
+    const buffer = createResizableArrayBuffer();
+    const dataView = new Value.GrowableDataView(buffer);
+    const length = await encodeToBuffer(value, buffer, dataView, 0);
+    return new Response(dataView.seal(length));
   };
 
   const decode = async (cachedResponse: Response): Promise<TValue> => {};
@@ -38,9 +39,20 @@ export const caching = <TValue extends object, TArgs extends Array<unknown>>(
         return decode(response);
       }
       const value = await gen(...args);
-      encode(value).then(async (encodedValue) => {
-        (await cache).put(key, encodedValue);
-      });
+      encode(value)
+        .then(async (encodedValue) => {
+          (await cache)
+            .put(key, encodedValue)
+            .then(() => {
+              console.log('Cached value');
+            })
+            .catch((err) => {
+              console.error('Failed to cache value', err);
+            });
+        })
+        .catch((err) => {
+          console.error('Failed to cache value', err);
+        });
       return value;
     };
 };
