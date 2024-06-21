@@ -40,16 +40,6 @@ export type AnnotationUser = {
   username: Scalars['String']['output'];
 };
 
-export type AnonUser = {
-  __typename?: 'AnonUser';
-  createdAt: Scalars['DateTime']['output'];
-  first_login?: Maybe<Scalars['DateTime']['output']>;
-  id: Scalars['ID']['output'];
-  image?: Maybe<Scalars['String']['output']>;
-  last_login?: Maybe<Scalars['DateTime']['output']>;
-  name: Scalars['String']['output'];
-};
-
 export type Attachment = {
   __typename?: 'Attachment';
   createdAt?: Maybe<Scalars['DateTime']['output']>;
@@ -57,12 +47,20 @@ export type Attachment = {
   fileSize: Scalars['Int']['output'];
   fileType: Scalars['String']['output'];
   id: Scalars['ID']['output'];
-  pad?: Maybe<Pad>;
-  padId: Scalars['String']['output'];
+  padId?: Maybe<Scalars['String']['output']>;
+  resource?: Maybe<AttachmentResource>;
+  resourceId: Scalars['String']['output'];
+  resourceType: AttachmentOwnership;
   uploadedBy?: Maybe<User>;
   url: Scalars['String']['output'];
   userId?: Maybe<Scalars['String']['output']>;
 };
+
+export type AttachmentOwnership =
+  | 'PAD'
+  | 'WORKSPACE';
+
+export type AttachmentResource = Pad | Workspace;
 
 export type CheckoutSessionInfo = {
   __typename?: 'CheckoutSessionInfo';
@@ -204,6 +202,7 @@ export type Mutation = {
   addSectionToWorkspace?: Maybe<Section>;
   addTagToPad?: Maybe<Scalars['Boolean']['output']>;
   attachFileToPad?: Maybe<Attachment>;
+  attachFileToWorkspace?: Maybe<Attachment>;
   claimNotebook?: Maybe<Pad>;
   createAnnotation?: Maybe<Annotation>;
   createExternalDataSource?: Maybe<ExternalDataSource>;
@@ -211,18 +210,15 @@ export type Mutation = {
   createOrUpdateSnapshot: Scalars['Boolean']['output'];
   createPad: Pad;
   createRole: Role;
-  createScenario?: Maybe<Scenario>;
   createSecret: Secret;
   createSnapshot: Scalars['Boolean']['output'];
-  createSuggestion?: Maybe<Suggestion>;
   createUserViaMagicLink: User;
   createWorkspace: Workspace;
   deleteAnnotation?: Maybe<Annotation>;
-  deleteScenario?: Maybe<Scalars['Boolean']['output']>;
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
   getCreateAttachmentForm: CreateAttachmentForm;
-  getOrCreateAnonUser?: Maybe<AnonUser>;
+  getCreateAttachmentFormWorkspace: CreateAttachmentForm;
   importPad: Pad;
   incrementQueryCount: WorkspaceExecutedQuery;
   incrementResourceUsage?: Maybe<ResourceUsage>;
@@ -230,6 +226,7 @@ export type Mutation = {
   movePad: Pad;
   refreshExternalDataToken: Scalars['String']['output'];
   removeAttachmentFromPad?: Maybe<Scalars['Boolean']['output']>;
+  removeAttachmentFromWorkspace?: Maybe<AttachmentResource>;
   removeExternalDataSource?: Maybe<Scalars['Boolean']['output']>;
   removePad?: Maybe<Scalars['Boolean']['output']>;
   removeRole?: Maybe<Scalars['Boolean']['output']>;
@@ -292,6 +289,11 @@ export type MutationAttachFileToPadArgs = {
 };
 
 
+export type MutationAttachFileToWorkspaceArgs = {
+  handle: Scalars['ID']['input'];
+};
+
+
 export type MutationClaimNotebookArgs = {
   notebookId: Scalars['ID']['input'];
 };
@@ -332,12 +334,6 @@ export type MutationCreateRoleArgs = {
 };
 
 
-export type MutationCreateScenarioArgs = {
-  name: Scalars['String']['input'];
-  padId: Scalars['String']['input'];
-};
-
-
 export type MutationCreateSecretArgs = {
   secret: SecretInput;
   workspaceId: Scalars['ID']['input'];
@@ -346,13 +342,6 @@ export type MutationCreateSecretArgs = {
 
 export type MutationCreateSnapshotArgs = {
   notebookId: Scalars['ID']['input'];
-};
-
-
-export type MutationCreateSuggestionArgs = {
-  blockId: Scalars['String']['input'];
-  scenarioId: Scalars['String']['input'];
-  value: Scalars['String']['input'];
 };
 
 
@@ -371,11 +360,6 @@ export type MutationDeleteAnnotationArgs = {
 };
 
 
-export type MutationDeleteScenarioArgs = {
-  scenarioId: Scalars['String']['input'];
-};
-
-
 export type MutationDuplicatePadArgs = {
   document?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
@@ -390,8 +374,10 @@ export type MutationGetCreateAttachmentFormArgs = {
 };
 
 
-export type MutationGetOrCreateAnonUserArgs = {
-  padId: Scalars['String']['input'];
+export type MutationGetCreateAttachmentFormWorkspaceArgs = {
+  fileName: Scalars['String']['input'];
+  fileType: Scalars['String']['input'];
+  workspaceId: Scalars['ID']['input'];
 };
 
 
@@ -433,6 +419,11 @@ export type MutationRefreshExternalDataTokenArgs = {
 
 
 export type MutationRemoveAttachmentFromPadArgs = {
+  attachmentId: Scalars['ID']['input'];
+};
+
+
+export type MutationRemoveAttachmentFromWorkspaceArgs = {
   attachmentId: Scalars['ID']['input'];
 };
 
@@ -783,10 +774,8 @@ export type Query = {
   getExternalDataSources: Array<ExternalDataSource>;
   getExternalDataSourcesWorkspace: Array<ExternalDataSource>;
   getPadById?: Maybe<Pad>;
-  getScenariosByPadId?: Maybe<Array<Maybe<Scenario>>>;
   getStripeCheckoutSessionInfo?: Maybe<CheckoutSessionInfo>;
   getSubscriptionsPlans?: Maybe<Array<Maybe<SubscriptionPlan>>>;
-  getSuggestionsByScenarioId?: Maybe<Array<Maybe<Suggestion>>>;
   getWorkspaceById?: Maybe<Workspace>;
   getWorkspaceSecrets: Array<Secret>;
   me?: Maybe<User>;
@@ -805,7 +794,6 @@ export type Query = {
 
 export type QueryGetAnnotationsByPadIdArgs = {
   padId: Scalars['String']['input'];
-  scenarios?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 
@@ -830,20 +818,9 @@ export type QueryGetPadByIdArgs = {
 };
 
 
-export type QueryGetScenariosByPadIdArgs = {
-  padId: Scalars['String']['input'];
-  scenarios?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-};
-
-
 export type QueryGetStripeCheckoutSessionInfoArgs = {
   priceId: Scalars['ID']['input'];
   workspaceId: Scalars['ID']['input'];
-};
-
-
-export type QueryGetSuggestionsByScenarioIdArgs = {
-  scenarioId: Scalars['String']['input'];
 };
 
 
@@ -946,14 +923,6 @@ export type RoleInvitation = {
   id: Scalars['ID']['output'];
   role: Role;
   user: User;
-};
-
-export type Scenario = {
-  __typename?: 'Scenario';
-  id: Scalars['ID']['output'];
-  name: Scalars['String']['output'];
-  pad_id: Scalars['String']['output'];
-  user_id: Scalars['String']['output'];
 };
 
 export type Secret = {
@@ -1122,16 +1091,6 @@ export type SubscriptionStatus =
   | 'trialing'
   | 'unpaid';
 
-export type Suggestion = {
-  __typename?: 'Suggestion';
-  block_id: Scalars['String']['output'];
-  date_created?: Maybe<Scalars['Float']['output']>;
-  id: Scalars['ID']['output'];
-  scenario_id?: Maybe<Scalars['String']['output']>;
-  user_id: Scalars['String']['output'];
-  value: Scalars['String']['output'];
-};
-
 export type TagChanges = {
   __typename?: 'TagChanges';
   added: Array<TagRecord>;
@@ -1206,6 +1165,7 @@ export type UsernameInput = {
 export type Workspace = {
   __typename?: 'Workspace';
   access?: Maybe<WorkspaceAccess>;
+  attachments: Array<Attachment>;
   createdAt?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['ID']['output'];
   isPremium?: Maybe<Scalars['Boolean']['output']>;
@@ -1338,6 +1298,7 @@ export type DirectiveResolverFn<TResult = {}, TParent = {}, TContext = {}, TArgs
 
 /** Mapping of union types */
 export type ResolversUnionTypes<RefType extends Record<string, unknown>> = {
+  AttachmentResource: ( Pad ) | ( Workspace );
   Pageable: ( SharedResource );
 };
 
@@ -1346,8 +1307,9 @@ export type ResolversUnionTypes<RefType extends Record<string, unknown>> = {
 export type ResolversTypes = {
   Annotation: ResolverTypeWrapper<Annotation>;
   AnnotationUser: ResolverTypeWrapper<AnnotationUser>;
-  AnonUser: ResolverTypeWrapper<AnonUser>;
-  Attachment: ResolverTypeWrapper<Attachment>;
+  Attachment: ResolverTypeWrapper<Omit<Attachment, 'resource'> & { resource?: Maybe<ResolversTypes['AttachmentResource']> }>;
+  AttachmentOwnership: AttachmentOwnership;
+  AttachmentResource: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['AttachmentResource']>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
   CheckoutSessionInfo: ResolverTypeWrapper<CheckoutSessionInfo>;
   CreateAttachmentForm: ResolverTypeWrapper<CreateAttachmentForm>;
@@ -1393,7 +1355,6 @@ export type ResolversTypes = {
   RoleAccess: ResolverTypeWrapper<RoleAccess>;
   RoleInput: RoleInput;
   RoleInvitation: ResolverTypeWrapper<RoleInvitation>;
-  Scenario: ResolverTypeWrapper<Scenario>;
   Secret: ResolverTypeWrapper<Secret>;
   SecretAccess: ResolverTypeWrapper<SecretAccess>;
   SecretInput: SecretInput;
@@ -1415,7 +1376,6 @@ export type ResolversTypes = {
   SubscriptionPlan: ResolverTypeWrapper<SubscriptionPlan>;
   SubscriptionPlansNames: SubscriptionPlansNames;
   SubscriptionStatus: SubscriptionStatus;
-  Suggestion: ResolverTypeWrapper<Suggestion>;
   TagChanges: ResolverTypeWrapper<TagChanges>;
   TagRecord: ResolverTypeWrapper<TagRecord>;
   TemplateSearchResult: ResolverTypeWrapper<TemplateSearchResult>;
@@ -1438,8 +1398,8 @@ export type ResolversTypes = {
 export type ResolversParentTypes = {
   Annotation: Annotation;
   AnnotationUser: AnnotationUser;
-  AnonUser: AnonUser;
-  Attachment: Attachment;
+  Attachment: Omit<Attachment, 'resource'> & { resource?: Maybe<ResolversParentTypes['AttachmentResource']> };
+  AttachmentResource: ResolversUnionTypes<ResolversParentTypes>['AttachmentResource'];
   Boolean: Scalars['Boolean']['output'];
   CheckoutSessionInfo: CheckoutSessionInfo;
   CreateAttachmentForm: CreateAttachmentForm;
@@ -1478,7 +1438,6 @@ export type ResolversParentTypes = {
   RoleAccess: RoleAccess;
   RoleInput: RoleInput;
   RoleInvitation: RoleInvitation;
-  Scenario: Scenario;
   Secret: Secret;
   SecretAccess: SecretAccess;
   SecretInput: SecretInput;
@@ -1497,7 +1456,6 @@ export type ResolversParentTypes = {
   String: Scalars['String']['output'];
   Subscription: {};
   SubscriptionPlan: SubscriptionPlan;
-  Suggestion: Suggestion;
   TagChanges: TagChanges;
   TagRecord: TagRecord;
   TemplateSearchResult: TemplateSearchResult;
@@ -1536,28 +1494,24 @@ export type AnnotationUserResolvers<ContextType = GraphqlContext, ParentType ext
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type AnonUserResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['AnonUser'] = ResolversParentTypes['AnonUser']> = {
-  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  first_login?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  image?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  last_login?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
 export type AttachmentResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Attachment'] = ResolversParentTypes['Attachment']> = {
   createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   fileName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   fileSize?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   fileType?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  pad?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType>;
-  padId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  padId?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  resource?: Resolver<Maybe<ResolversTypes['AttachmentResource']>, ParentType, ContextType>;
+  resourceId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  resourceType?: Resolver<ResolversTypes['AttachmentOwnership'], ParentType, ContextType>;
   uploadedBy?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   userId?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type AttachmentResourceResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['AttachmentResource'] = ResolversParentTypes['AttachmentResource']> = {
+  __resolveType: TypeResolveFn<'Pad' | 'Workspace', ParentType, ContextType>;
 };
 
 export type CheckoutSessionInfoResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['CheckoutSessionInfo'] = ResolversParentTypes['CheckoutSessionInfo']> = {
@@ -1633,6 +1587,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   addSectionToWorkspace?: Resolver<Maybe<ResolversTypes['Section']>, ParentType, ContextType, RequireFields<MutationAddSectionToWorkspaceArgs, 'section' | 'workspaceId'>>;
   addTagToPad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationAddTagToPadArgs, 'padId' | 'tag'>>;
   attachFileToPad?: Resolver<Maybe<ResolversTypes['Attachment']>, ParentType, ContextType, RequireFields<MutationAttachFileToPadArgs, 'handle'>>;
+  attachFileToWorkspace?: Resolver<Maybe<ResolversTypes['Attachment']>, ParentType, ContextType, RequireFields<MutationAttachFileToWorkspaceArgs, 'handle'>>;
   claimNotebook?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<MutationClaimNotebookArgs, 'notebookId'>>;
   createAnnotation?: Resolver<Maybe<ResolversTypes['Annotation']>, ParentType, ContextType, RequireFields<MutationCreateAnnotationArgs, 'blockId' | 'content' | 'padId'>>;
   createExternalDataSource?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationCreateExternalDataSourceArgs, 'dataSource'>>;
@@ -1640,18 +1595,15 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   createOrUpdateSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateOrUpdateSnapshotArgs, 'params'>>;
   createPad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationCreatePadArgs, 'pad' | 'workspaceId'>>;
   createRole?: Resolver<ResolversTypes['Role'], ParentType, ContextType, RequireFields<MutationCreateRoleArgs, 'role'>>;
-  createScenario?: Resolver<Maybe<ResolversTypes['Scenario']>, ParentType, ContextType, RequireFields<MutationCreateScenarioArgs, 'name' | 'padId'>>;
   createSecret?: Resolver<ResolversTypes['Secret'], ParentType, ContextType, RequireFields<MutationCreateSecretArgs, 'secret' | 'workspaceId'>>;
   createSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateSnapshotArgs, 'notebookId'>>;
-  createSuggestion?: Resolver<Maybe<ResolversTypes['Suggestion']>, ParentType, ContextType, RequireFields<MutationCreateSuggestionArgs, 'blockId' | 'scenarioId' | 'value'>>;
   createUserViaMagicLink?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationCreateUserViaMagicLinkArgs, 'email'>>;
   createWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationCreateWorkspaceArgs, 'workspace'>>;
   deleteAnnotation?: Resolver<Maybe<ResolversTypes['Annotation']>, ParentType, ContextType, RequireFields<MutationDeleteAnnotationArgs, 'id'>>;
-  deleteScenario?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationDeleteScenarioArgs, 'scenarioId'>>;
   doNothing?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   duplicatePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationDuplicatePadArgs, 'id' | 'targetWorkspace'>>;
   getCreateAttachmentForm?: Resolver<ResolversTypes['CreateAttachmentForm'], ParentType, ContextType, RequireFields<MutationGetCreateAttachmentFormArgs, 'fileName' | 'fileType' | 'padId'>>;
-  getOrCreateAnonUser?: Resolver<Maybe<ResolversTypes['AnonUser']>, ParentType, ContextType, RequireFields<MutationGetOrCreateAnonUserArgs, 'padId'>>;
+  getCreateAttachmentFormWorkspace?: Resolver<ResolversTypes['CreateAttachmentForm'], ParentType, ContextType, RequireFields<MutationGetCreateAttachmentFormWorkspaceArgs, 'fileName' | 'fileType' | 'workspaceId'>>;
   importPad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationImportPadArgs, 'source' | 'workspaceId'>>;
   incrementQueryCount?: Resolver<ResolversTypes['WorkspaceExecutedQuery'], ParentType, ContextType, RequireFields<MutationIncrementQueryCountArgs, 'id'>>;
   incrementResourceUsage?: Resolver<Maybe<ResolversTypes['ResourceUsage']>, ParentType, ContextType, RequireFields<MutationIncrementResourceUsageArgs, 'amount' | 'resourceType' | 'workspaceId'>>;
@@ -1659,6 +1611,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   movePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationMovePadArgs, 'id' | 'workspaceId'>>;
   refreshExternalDataToken?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<MutationRefreshExternalDataTokenArgs, 'id'>>;
   removeAttachmentFromPad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveAttachmentFromPadArgs, 'attachmentId'>>;
+  removeAttachmentFromWorkspace?: Resolver<Maybe<ResolversTypes['AttachmentResource']>, ParentType, ContextType, RequireFields<MutationRemoveAttachmentFromWorkspaceArgs, 'attachmentId'>>;
   removeExternalDataSource?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveExternalDataSourceArgs, 'id'>>;
   removePad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemovePadArgs, 'id'>>;
   removeRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveRoleArgs, 'roleId'>>;
@@ -1799,10 +1752,8 @@ export type QueryResolvers<ContextType = GraphqlContext, ParentType extends Reso
   getExternalDataSources?: Resolver<Array<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<QueryGetExternalDataSourcesArgs, 'notebookId'>>;
   getExternalDataSourcesWorkspace?: Resolver<Array<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<QueryGetExternalDataSourcesWorkspaceArgs, 'workspaceId'>>;
   getPadById?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<QueryGetPadByIdArgs, 'id'>>;
-  getScenariosByPadId?: Resolver<Maybe<Array<Maybe<ResolversTypes['Scenario']>>>, ParentType, ContextType, RequireFields<QueryGetScenariosByPadIdArgs, 'padId'>>;
   getStripeCheckoutSessionInfo?: Resolver<Maybe<ResolversTypes['CheckoutSessionInfo']>, ParentType, ContextType, RequireFields<QueryGetStripeCheckoutSessionInfoArgs, 'priceId' | 'workspaceId'>>;
   getSubscriptionsPlans?: Resolver<Maybe<Array<Maybe<ResolversTypes['SubscriptionPlan']>>>, ParentType, ContextType>;
-  getSuggestionsByScenarioId?: Resolver<Maybe<Array<Maybe<ResolversTypes['Suggestion']>>>, ParentType, ContextType, RequireFields<QueryGetSuggestionsByScenarioIdArgs, 'scenarioId'>>;
   getWorkspaceById?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceByIdArgs, 'id'>>;
   getWorkspaceSecrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceSecretsArgs, 'workspaceId'>>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
@@ -1857,14 +1808,6 @@ export type RoleInvitationResolvers<ContextType = GraphqlContext, ParentType ext
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   role?: Resolver<ResolversTypes['Role'], ParentType, ContextType>;
   user?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
-  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type ScenarioResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Scenario'] = ResolversParentTypes['Scenario']> = {
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  pad_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  user_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1986,16 +1929,6 @@ export type SubscriptionPlanResolvers<ContextType = GraphqlContext, ParentType e
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SuggestionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Suggestion'] = ResolversParentTypes['Suggestion']> = {
-  block_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  date_created?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  scenario_id?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  user_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  value?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
 export type TagChangesResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['TagChanges'] = ResolversParentTypes['TagChanges']> = {
   added?: Resolver<Array<ResolversTypes['TagRecord']>, ParentType, ContextType>;
   removed?: Resolver<Array<ResolversTypes['TagRecord']>, ParentType, ContextType>;
@@ -2058,6 +1991,7 @@ export type UserAccessResolvers<ContextType = GraphqlContext, ParentType extends
 
 export type WorkspaceResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Workspace'] = ResolversParentTypes['Workspace']> = {
   access?: Resolver<Maybe<ResolversTypes['WorkspaceAccess']>, ParentType, ContextType>;
+  attachments?: Resolver<Array<ResolversTypes['Attachment']>, ParentType, ContextType>;
   createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   isPremium?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
@@ -2116,8 +2050,8 @@ export type WorkspacesChangesResolvers<ContextType = GraphqlContext, ParentType 
 export type Resolvers<ContextType = GraphqlContext> = {
   Annotation?: AnnotationResolvers<ContextType>;
   AnnotationUser?: AnnotationUserResolvers<ContextType>;
-  AnonUser?: AnonUserResolvers<ContextType>;
   Attachment?: AttachmentResolvers<ContextType>;
+  AttachmentResource?: AttachmentResourceResolvers<ContextType>;
   CheckoutSessionInfo?: CheckoutSessionInfoResolvers<ContextType>;
   CreateAttachmentForm?: CreateAttachmentFormResolvers<ContextType>;
   CreditPricePlan?: CreditPricePlanResolvers<ContextType>;
@@ -2143,7 +2077,6 @@ export type Resolvers<ContextType = GraphqlContext> = {
   Role?: RoleResolvers<ContextType>;
   RoleAccess?: RoleAccessResolvers<ContextType>;
   RoleInvitation?: RoleInvitationResolvers<ContextType>;
-  Scenario?: ScenarioResolvers<ContextType>;
   Secret?: SecretResolvers<ContextType>;
   SecretAccess?: SecretAccessResolvers<ContextType>;
   Section?: SectionResolvers<ContextType>;
@@ -2159,7 +2092,6 @@ export type Resolvers<ContextType = GraphqlContext> = {
   SharedWithUser?: SharedWithUserResolvers<ContextType>;
   Subscription?: SubscriptionResolvers<ContextType>;
   SubscriptionPlan?: SubscriptionPlanResolvers<ContextType>;
-  Suggestion?: SuggestionResolvers<ContextType>;
   TagChanges?: TagChangesResolvers<ContextType>;
   TagRecord?: TagRecordResolvers<ContextType>;
   TemplateSearchResult?: TemplateSearchResultResolvers<ContextType>;
