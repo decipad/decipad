@@ -23,7 +23,7 @@ pub struct DeciFrac {
     pub und: bool,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum NCol {
     FracCol(Vec<DeciFrac>),
     FloatCol(Vec<DeciFloat>),

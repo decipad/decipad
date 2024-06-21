@@ -11,6 +11,7 @@ use parse::parse_csv;
 use types::{DeciType, NCol};
 use crate::types::DeciCommon;
 mod types_impl;
+mod comparators;
 
 use js_sys::BigInt64Array;
 use types::DeciValue;
