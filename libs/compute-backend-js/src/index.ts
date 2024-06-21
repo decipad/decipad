@@ -1,6 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable import/no-relative-packages */
-import { ComputeBackend, DeciType } from './wasm/compute_backend';
+import { ComputeBackend } from './wasm/compute_backend';
 
 class ComputeBackendSingleton {
   private _computeBackend: ComputeBackend | undefined;
@@ -15,4 +15,4 @@ class ComputeBackendSingleton {
 
 const computeBackendSingleton = new ComputeBackendSingleton();
 
-export { computeBackendSingleton, DeciType };
+export { computeBackendSingleton };
