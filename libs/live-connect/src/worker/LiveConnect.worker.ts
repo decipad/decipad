@@ -207,11 +207,13 @@ if (typeof importScripts === 'function') {
         })(doDoImport)
       : doDoImport;
     const doImport = async () => {
+      console.log('doImport', params);
       notify({ loading: true });
       try {
         const results = await cachedDoDoImport(params);
+        console.log('doImport results', results);
         for (const result of results) {
-          reply(subscriptionId, undefined, result);
+          notify(result);
         }
       } catch (err) {
         console.error(
