@@ -42,9 +42,11 @@ describe('client caching', () => {
 
   it('should cache the response', async () => {
     const gen = async (value: number) => ({ result: value * 2 });
-    const cache = caching<{ result: number }, [number]>({
+    const cache = caching<{ result: number }, { result: string }, [number]>({
       name: 'test',
       rootValueKeys: ['result'],
+      encode: (value) => ({ result: JSON.stringify(value.result) }),
+      decode: (value) => ({ result: JSON.parse(value.result) }),
     })(gen);
 
     expect(await cache(2)).toEqual({ result: 4 });

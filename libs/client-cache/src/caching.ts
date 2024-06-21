@@ -17,8 +17,12 @@ const getArgsKey = (...args: Array<unknown>) =>
     md5(canonicalize(args))
   )}`;
 
-export const caching = <TValue extends object, TArgs extends Array<unknown>>(
-  config: CachingConfig
+export const caching = <
+  TValue extends object,
+  TEncodedValue extends object,
+  TArgs extends Array<unknown>
+>(
+  config: CachingConfig<TEncodedValue, TValue>
 ) => {
   const cache = globalThis.caches.open('decipad');
 
@@ -31,7 +35,8 @@ export const caching = <TValue extends object, TArgs extends Array<unknown>>(
     let offset = 0;
     dataView.setUint8(offset, PROTOCOL_VERSION);
     offset += 1;
-    const length = await encodeToBuffer(value, buffer, dataView, offset);
+    const encoded = await config.encode(value);
+    const length = await encodeToBuffer(encoded, buffer, dataView, offset);
     const responseBody = dataView.seal(length);
     debug('encoded response body', responseBody);
     return new Response(responseBody);
@@ -49,7 +54,8 @@ export const caching = <TValue extends object, TArgs extends Array<unknown>>(
         `Protocol version mismatch. Expected ${PROTOCOL_VERSION}, got ${protocolVersion}`
       );
     }
-    return decodeFromBuffer<TValue>(dataView, offset);
+    const encoded = await decodeFromBuffer<TEncodedValue>(dataView, offset);
+    return config.decode(encoded);
   };
 
   return (gen: (...args: TArgs) => PromiseOrType<TValue>) =>
