@@ -49,6 +49,10 @@ pub struct DeciFrac {
   pub und:bool,
 }
 
+
+/* ----Implements easy to use zero (mostly good for summing and similar)----  */
+
+
 impl Zero for DeciFloat {
   fn zero() -> DeciFloat {
     DeciFloat { val: 0.0, inf: false, und: false }
@@ -74,6 +78,9 @@ impl Zero for DeciFrac {
       return false
   }
 }
+
+
+/* ----Implements DeciCommon for DeciFloat and DeciFrac (Trait mainly to ensure functions that could get used on either are implemented)---- */
 
 impl DeciCommon for DeciFloat {
   fn get_frac(&self) -> (i64, i64) {
@@ -132,6 +139,9 @@ impl DeciCommon for DeciFrac {
   }
 }
 
+
+/* ----Implements basic arithmetic functions for DeciFloat and DeciFrac---- */
+
 impl Add for DeciFloat {
   type Output = DeciFloat;
 
@@ -155,6 +165,22 @@ impl Add for DeciFrac {
       inf: self.inf || other.inf,
       und: self.und || other.und
     }
+  }
+}
+
+impl Add<DeciFrac> for DeciFloat {
+  type Output = DeciFrac;
+
+  fn add(self, other: DeciFrac) -> DeciFrac {
+    other + self.to_frac()
+  }
+}
+
+impl Add<DeciFloat> for DeciFrac {
+  type Output = DeciFrac;
+
+  fn add(self, other: DeciFloat) -> DeciFrac {
+    self + other.to_frac()
   }
 }
 
@@ -218,22 +244,6 @@ impl Div for DeciFloat {
       inf: self.inf,
       und: self.und || other.inf || other.und || other.val == 0.0
     }
-  }
-}
-
-impl Add<DeciFrac> for DeciFloat {
-  type Output = DeciFrac;
-
-  fn add(self, other: DeciFrac) -> DeciFrac {
-    other + self.to_frac()
-  }
-}
-
-impl Add<DeciFloat> for DeciFrac {
-  type Output = DeciFrac;
-
-  fn add(self, other: DeciFloat) -> DeciFrac {
-    self + other.to_frac()
   }
 }
 
