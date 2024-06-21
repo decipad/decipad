@@ -9,10 +9,6 @@ import { useWorkspaceDatasets } from '../hooks';
 import { Loading } from './shared';
 import styled from '@emotion/styled';
 
-import { computeBackendSingleton } from '../../../compute-backend-js/src';
-
-const { computeBackend } = computeBackendSingleton;
-
 const Wrapper = styled.div({
   display: 'flex',
   flexDirection: 'column',
@@ -43,24 +39,6 @@ export const CSVConnection: FC<ConnectionProps> = ({
   const workspaceDatasets = useWorkspaceDatasets(workspaceId);
   const selections = workspaceDatasets.map(getDatasetNameAndId);
 
-  async function testingWasm(url: string) {
-    const textResponse = await fetch(url).then((res) => res.text());
-    try {
-      const res = computeBackend.inject_csv(textResponse, 'csv-id');
-
-      for (const id of res) {
-        console.log(id.result_id);
-        console.log(id.result_type);
-
-        const result = computeBackend.get_slice(id.result_id, 0n, -1n);
-        console.log(result);
-      }
-    } catch (e) {
-      const bruh = 'hello?';
-      console.log(e);
-    }
-  }
-
   return (
     <Wrapper>
       <OptionsList
@@ -71,7 +49,6 @@ export const CSVConnection: FC<ConnectionProps> = ({
         onSelect={(selection) => {
           runner.setUrl(selection.id);
           runner.setResourceName(selection.name);
-          testingWasm(selection.id);
           onRun();
         }}
       />
