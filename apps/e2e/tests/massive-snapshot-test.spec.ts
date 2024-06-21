@@ -34,6 +34,9 @@ test('Loading and snapshot of big notebook darkmode', async ({ testUser }) => {
       'Everything, everywhere, all at once'
     );
 
+    await testUser.page.getByText('≈1,491.43 weeks').first().waitFor();
+    await testUser.page.getByText('≈1,594.29 weeks').first().waitFor();
+
     await testUser.notebook.waitForEditorToLoad();
     await snapshot(testUser.page, 'Notebook: All elements');
   });
@@ -80,6 +83,9 @@ test('Loading and snapshot of big notebook', async ({
     await waitForPageLoad(testUser.page);
     testUser.notebook.checkNotebookTitle('Everything, everywhere, all at once');
     await waitForPageLoad(testUser.page);
+
+    await unregisteredUser.page.getByText('≈1,491.43 weeks').first().waitFor();
+    await unregisteredUser.page.getByText('≈1,594.29 weeks').first().waitFor();
 
     await snapshot(testUser.page, 'Notebook: All elements');
   });
@@ -145,6 +151,9 @@ test('Loading and snapshot of big notebook', async ({
         .filter({ hasText: 'Mar' })
         .locator('span')
     ).toBeVisible();
+
+    await unregisteredUser.page.getByText('≈1,491.43 weeks').first().waitFor();
+    await unregisteredUser.page.getByText('≈1,594.29 weeks').first().waitFor();
 
     await snapshot(
       unregisteredUser.page,
