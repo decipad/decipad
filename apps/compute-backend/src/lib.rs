@@ -9,6 +9,14 @@ use js_sys::Float64Array;
 use num::integer::lcm;
 use parse::parse_csv;
 use types::{DeciColumns, DeciType};
+use crate::types::DeciCommon;
+mod types;
+mod types_impl;
+
+use js_sys::{BigInt64Array, Float64Array};
+use num::integer::lcm;
+use std::collections::HashMap;
+use types::DeciValue;
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
@@ -50,6 +58,31 @@ pub struct ComputeBackend {
     values: HashMap<String, DeciColumns>,
 }
 
+///
+/// Utility functions to inject values into RustLand.
+///
+
+#[wasm_bindgen]
+impl ComputeBackend {
+    pub fn insert_number_column_float(&mut self, id: String, value: &Float64Array) {
+        let numbers = value.to_vec();
+
+        self.values.insert(id, DeciValue::from_floats(numbers));
+    }
+
+    pub fn insert_number_column_frac(
+        &mut self,
+        id: String,
+        nums: &BigInt64Array,
+        dens: &BigInt64Array,
+    ) {
+        let num = nums.to_vec();
+        let den = dens.to_vec();
+
+        self.values.insert(id, DeciValue::from_fracs(num, den));
+    }
+}
+
 #[wasm_bindgen]
 impl ComputeBackend {
     #[wasm_bindgen(constructor)]
@@ -57,10 +90,6 @@ impl ComputeBackend {
         ComputeBackend {
             values: HashMap::new(),
         }
-    }
-
-    pub fn bro(&self) -> String {
-        "hello".into()
     }
 
     /*
@@ -137,7 +166,11 @@ impl ComputeBackend {
 
         assert!(start_usize < end_usize);
 
-        Some(number_column[start_usize..end_usize].to_vec())
+        Some(
+            number_column
+                .get_slice(start_usize, end_usize)
+                .to_vec_float(),
+        )
     }
 
     /*
@@ -179,8 +212,7 @@ impl ComputeBackend {
         let column = self.get_value(id)?;
 
         match column {
-            DeciColumns::NumberColumn(number_column) => Ok(number_column.iter().sum()),
-            _ => panic!("bruh"),
+            DeciValue::NumberColumn(number_column) => Ok(number_column.sum_float().get_float()),
         }
     }
 
