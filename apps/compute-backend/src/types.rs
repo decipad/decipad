@@ -30,7 +30,7 @@ pub enum NCol {
 }
 
 // Results | Extract into seperate file
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum DeciValue {
     NumberColumn(NCol),
     BooleanColumn(Vec<bool>),

@@ -694,12 +694,12 @@ where
       NCol::FloatCol(col) => {
         let num: usize = col.len();
         let v = NCol::from_decifloat(vec![DeciFloat{ val: other.approx_into().unwrap(), inf: false, und: false }; num]);
-        NCol::from_decifloat(col) * v
+        NCol::from_decifloat(col) / v
       },
       NCol::FracCol(col) => {
         let num: usize = col.len();
         let v = NCol::from_decifrac(vec![DeciFloat{ val: other.approx_into().unwrap(), inf: false, und: false }.to_frac(); num]);
-        NCol::from_decifrac(col) * v
+        NCol::from_decifrac(col) / v
       }
     }
   }
@@ -714,4 +714,104 @@ impl DeciValue {
     pub fn from_fracs(nums: Vec<i64>, dens: Vec<i64>) -> DeciValue {
         DeciValue::NumberColumn(NCol::from_frac(nums, dens).unwrap())
     }
+}
+
+impl Add for DeciValue {
+  type Output = DeciValue;
+
+  fn add(self, other: DeciValue) -> DeciValue {
+    match (self, other) {
+      (DeciValue::NumberColumn(a), DeciValue::NumberColumn(b)) => DeciValue::NumberColumn(a+b),
+      _ => panic!("Can't add this value")
+    }
+  }
+}
+
+impl Sub for DeciValue {
+  type Output = DeciValue;
+
+  fn sub(self, other: DeciValue) -> DeciValue {
+    match (self, other) {
+      (DeciValue::NumberColumn(a), DeciValue::NumberColumn(b)) => DeciValue::NumberColumn(a-b),
+      _ => panic!("Can't subtract this value")
+    }
+  }
+}
+
+impl Mul for DeciValue {
+  type Output = DeciValue;
+
+  fn mul(self, other: DeciValue) -> DeciValue {
+    match (self, other) {
+      (DeciValue::NumberColumn(a), DeciValue::NumberColumn(b)) => DeciValue::NumberColumn(a*b),
+      _ => panic!("Can't multiply this value")
+    }
+  }
+}
+
+impl Div for DeciValue {
+  type Output = DeciValue;
+
+  fn div(self, other: DeciValue) -> DeciValue {
+    match (self, other) {
+      (DeciValue::NumberColumn(a), DeciValue::NumberColumn(b)) => DeciValue::NumberColumn(a/b),
+      _ => panic!("Can't divide this value")
+    }
+  }
+}
+
+impl<T> Add<T> for DeciValue
+where
+  T: ApproxInto<f64>,
+{
+  type Output = DeciValue;
+
+  fn add(self, other: T) -> DeciValue {
+    match self {
+      DeciValue::NumberColumn(a) => DeciValue::NumberColumn(a + other.approx_into().unwrap()),
+      _ => panic!("Can't add this value")
+    }
+  }
+}
+
+impl<T> Sub<T> for DeciValue
+where
+  T: ApproxInto<f64>,
+{
+  type Output = DeciValue;
+
+  fn sub(self, other: T) -> DeciValue {
+    match self {
+      DeciValue::NumberColumn(a) => DeciValue::NumberColumn(a - other.approx_into().unwrap()),
+      _ => panic!("Can't add this value")
+    }
+  }
+}
+
+impl<T> Mul<T> for DeciValue
+where
+  T: ApproxInto<f64>,
+{
+  type Output = DeciValue;
+
+  fn mul(self, other: T) -> DeciValue {
+    match self {
+      DeciValue::NumberColumn(a) => DeciValue::NumberColumn(a * other.approx_into().unwrap()),
+      _ => panic!("Can't add this value")
+    }
+  }
+}
+
+impl<T> Div<T> for DeciValue
+where
+  T: ApproxInto<f64>,
+{
+  type Output = DeciValue;
+
+  fn div(self, other: T) -> DeciValue {
+    match self {
+      DeciValue::NumberColumn(a) => DeciValue::NumberColumn(a / other.approx_into().unwrap()),
+      _ => panic!("Can't add this value")
+    }
+  }
 }

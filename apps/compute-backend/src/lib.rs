@@ -240,6 +240,34 @@ impl ComputeBackend {
 }
 
 #[test]
+fn test_column_math() {
+  let mut compute = ComputeBackend::new();
+  let csv = "a,b,c,d,e
+        1,2,3,4,5
+        2,4,6,8,10
+        1,1,1,1,1";
+
+  let res = compute
+      .inject_csv(csv.to_string(), "id".to_string())
+      .expect("to not have errors");
+
+  // Test Adding Scalar to col
+  assert_eq!(compute.get_value("id-0".to_string()).expect("to return defined").clone() + 1, DeciValue::from_floats(vec![2.0, 3.0, 2.0]));
+
+
+  //Test Adding col to col
+  assert_eq!(compute.get_value("id-0".to_string()).expect("to return defined").clone() + compute.get_value("id-1".to_string()).expect("to return defined").clone(), DeciValue::from_floats(vec![3.0, 6.0, 2.0]));
+
+
+  //Test column scalar multiplication, subtraction, equating
+  let myvar = compute.get_value("id-0".to_string()).expect("to return defined").clone() * 2;
+  assert_eq!(myvar - DeciValue::from_floats(vec![0.0, 0.0, 1.0]), *compute.get_value("id-1".to_string()).expect("to return defined"));
+  let temp1 = compute.get_value("id-1".to_string()).expect("").clone();
+
+  println!("{}", compute.get_value("id-0".to_string()).expect("").clone() == temp1 + DeciValue::from_floats(vec![-1.0, -2.0, 0.0]))
+}
+
+#[test]
 fn test_inject_csv() {
     let csv = "year,make,model,description,good
         1948,Porsche,356,Luxury sports car,true
