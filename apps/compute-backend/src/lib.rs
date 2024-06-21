@@ -4,6 +4,8 @@ use js_sys::Float64Array;
 use num::integer::lcm;
 use wasm_bindgen::prelude::*;
 
+mod NewDeciValue;
+
 #[wasm_bindgen]
 extern "C" {
     #[wasm_bindgen(js_namespace = console)]

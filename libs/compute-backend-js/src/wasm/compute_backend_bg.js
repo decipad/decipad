@@ -8,18 +8,9 @@ const heap = new Array(128).fill(undefined);
 
 heap.push(undefined, null, true, false);
 
-let heap_next = heap.length;
-
-function addHeapObject(obj) {
-    if (heap_next === heap.length) heap.push(heap.length + 1);
-    const idx = heap_next;
-    heap_next = heap[idx];
-
-    heap[idx] = obj;
-    return idx;
-}
-
 function getObject(idx) { return heap[idx]; }
+
+let heap_next = heap.length;
 
 function dropObject(idx) {
     if (idx < 132) return;
@@ -31,6 +22,15 @@ function takeObject(idx) {
     const ret = getObject(idx);
     dropObject(idx);
     return ret;
+}
+
+function addHeapObject(obj) {
+    if (heap_next === heap.length) heap.push(heap.length + 1);
+    const idx = heap_next;
+    heap_next = heap[idx];
+
+    heap[idx] = obj;
+    return idx;
 }
 
 const lTextDecoder = typeof TextDecoder === 'undefined' ? (0, module.require)('util').TextDecoder : TextDecoder;
@@ -177,6 +177,13 @@ function getArrayI64FromWasm0(ptr, len) {
     return getBigInt64Memory0().subarray(ptr / 8, ptr / 8 + len);
 }
 /**
+* @param {any} js_value
+*/
+export function do_something(js_value) {
+    wasm.do_something(addHeapObject(js_value));
+}
+
+/**
 */
 export const ComputeErrors = Object.freeze({ IncorrectType:0,"0":"IncorrectType",UnknownId:1,"1":"UnknownId", });
 
@@ -305,17 +312,50 @@ export class ComputeBackend {
     }
 }
 
-export function __wbindgen_number_new(arg0) {
-    const ret = arg0;
-    return addHeapObject(ret);
-};
-
 export function __wbg_log_369e1e0d6b6cd9dc(arg0, arg1) {
     console.log(getStringFromWasm0(arg0, arg1));
 };
 
 export function __wbindgen_object_drop_ref(arg0) {
     takeObject(arg0);
+};
+
+export function __wbindgen_number_new(arg0) {
+    const ret = arg0;
+    return addHeapObject(ret);
+};
+
+export function __wbg_instanceof_BigInt_26994e44759bbe22(arg0) {
+    let result;
+    try {
+        result = getObject(arg0) instanceof BigInt;
+    } catch (_) {
+        result = false;
+    }
+    const ret = result;
+    return ret;
+};
+
+export function __wbg_instanceof_Boolean_1ec289ee080a5746(arg0) {
+    let result;
+    try {
+        result = getObject(arg0) instanceof Boolean;
+    } catch (_) {
+        result = false;
+    }
+    const ret = result;
+    return ret;
+};
+
+export function __wbg_instanceof_JsString_475bf222aa372d77(arg0) {
+    let result;
+    try {
+        result = getObject(arg0) instanceof String;
+    } catch (_) {
+        result = false;
+    }
+    const ret = result;
+    return ret;
 };
 
 export function __wbg_buffer_12d079cc21e14bdb(arg0) {

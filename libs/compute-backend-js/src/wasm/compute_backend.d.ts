@@ -4,6 +4,10 @@
 */
 export function greet(): void;
 /**
+* @param {any} js_value
+*/
+export function do_something(js_value: any): void;
+/**
 */
 export enum ComputeErrors {
   IncorrectType = 0,
