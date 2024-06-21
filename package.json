@@ -157,7 +157,7 @@
     "@storybook/addon-essentials": "7.6.1",
     "@storybook/builder-manager": "^8.1.10",
     "@storybook/core-common": "^8.1.10",
-    "@storybook/core-server": "7.6.1",
+    "@storybook/core-server": "^8.1.10",
     "@storybook/react": "7.6.1",
     "@stripe/react-stripe-js": "^2.6.0",
     "@stripe/stripe-js": "^3.4.0",
