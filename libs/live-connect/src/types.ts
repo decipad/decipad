@@ -31,6 +31,7 @@ export interface SubscribeParams {
   liveQuery?: LiveQueryElement;
   subId?: string;
   query?: string;
+  useCache?: boolean;
 }
 
 export interface Subscription {
@@ -38,11 +39,12 @@ export interface Subscription {
   params: SubscribeParams;
   timer?: ReturnType<typeof setTimeout>;
   subscription?: SubscriptionLike;
-  notify: (result: RPCResponse) => void | Promise<void>;
+  notify: (result: RPCResponse) => unknown;
+  import: () => Promise<void>;
 }
 
 export type Observe = (
-  subscription: Omit<Subscription, 'id'>,
+  subscription: Omit<Subscription, 'id' | 'import'>,
   throwOnError?: boolean
 ) => Promise<SubscriptionLike | undefined>;
 

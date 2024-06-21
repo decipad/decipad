@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable no-restricted-globals */
 import './workerPolyfills';
 import { nanoid } from 'nanoid';
@@ -7,8 +8,9 @@ import { tryImport } from '@decipad/import';
 import { getComputer, setErrorReporter } from '@decipad/computer';
 // import { getNotebook, getURLComponents } from '@decipad/editor-utils';
 import { createWorkerWorker } from '@decipad/remote-computer-worker/worker';
+import { caching } from '@decipad/client-cache';
 import type { Computer } from '@decipad/computer-interfaces';
-import type {
+import {
   Observe,
   SubscribeParams,
   Subscription,
@@ -44,49 +46,29 @@ if (typeof importScripts === 'function') {
     }
   };
 
-  const internalTryImport = async (computer: Computer, sub: Subscription) => {
-    try {
-      sub.notify({ loading: true });
-      const results = await tryImport(
+  const _internalTryImport =
+    (computer: Computer) => async (params: SubscribeParams) => {
+      return tryImport(
         {
           computer,
-          url: new URL(sub.params.url),
-          proxy: sub.params.proxy ? new URL(sub.params.proxy) : undefined,
-          provider: sub.params.source,
+          url: new URL(params.url),
+          proxy: params.proxy ? new URL(params.proxy) : undefined,
+          provider: params.source,
         },
         {
-          ...sub.params,
+          ...params,
         }
       );
-      for (const result of results) {
-        sub.notify(result);
-      }
-    } catch (err) {
-      console.error(
-        `subscription ${sub.id}: caught error while trying to import from ${sub.params.url}`,
-        err
-      );
-      onError(sub.id, sub.params)(err as Error);
-    } finally {
-      schedule(computer, sub.id);
-    }
-  };
+    };
 
-  const tryImportPerhapsWithCache = async (
-    computer: Computer,
-    subscriptionId: SubscriptionId
-  ) => {
-    const sub = subscriptions.get(subscriptionId);
-    if (sub) {
-      return internalTryImport(computer, sub);
-    }
-  };
-
-  const schedule = (computer: Computer, subscriptionId: SubscriptionId) => {
+  const schedule = (subscriptionId: SubscriptionId) => {
     const sub = subscriptions.get(subscriptionId);
     if (sub) {
       setTimeout(
-        () => tryImportPerhapsWithCache(computer, subscriptionId),
+        () =>
+          sub.import().finally(() => {
+            schedule(subscriptionId);
+          }),
         (sub.params.pollIntervalSeconds || 60) * 1000
       );
     }
@@ -106,7 +88,7 @@ if (typeof importScripts === 'function') {
   };
 
   const hasCircularDependency = (
-    subscriptionRequest: Omit<Subscription, 'id'>
+    subscriptionRequest: Omit<Subscription, 'id' | 'import'>
   ): boolean => {
     // detect find out if we're already subscribed
     for (const subscription of subscriptions.values()) {
@@ -133,6 +115,7 @@ if (typeof importScripts === 'function') {
         const subscriptionId = nanoid();
         await subscribeInternal(subscriptionId, {
           id: subscriptionId,
+          import: async () => {}, // observing a notebook does not trigger import
           ...subscriptionRequest,
         });
         let closed = false;
@@ -192,8 +175,6 @@ if (typeof importScripts === 'function') {
         return;
       }
 
-      // Hacky, but gets types working!
-      // eslint-ignore-next-line import/no-unresolved
       const { startNotebook: _startNotebook } = await import('../notebook');
 
       const startNotebook = _startNotebook as StartNotebook;
@@ -204,9 +185,10 @@ if (typeof importScripts === 'function') {
         onError(subscriptionId, params)
       );
     } else {
-      const computer = getComputer();
       setTimeout(() => {
-        tryImportPerhapsWithCache(computer, subscriptionId);
+        subscription.import().finally(() => {
+          schedule(subscriptionId);
+        });
       }, 0);
     }
   };
@@ -216,7 +198,35 @@ if (typeof importScripts === 'function') {
     notify: (result: ImportResult) => void | Promise<void>
   ) => {
     const subscriptionId = nanoid();
-    const subscription: Subscription = { id: subscriptionId, params, notify };
+    const computer = getComputer();
+    const doDoImport = _internalTryImport(computer);
+    const cachedDoDoImport = params.useCache
+      ? caching<ImportResult[], [SubscribeParams]>({
+          name: 'live-connect',
+          rootValueKeys: ['data'],
+        })(doDoImport)
+      : doDoImport;
+    const doImport = async () => {
+      notify({ loading: true });
+      try {
+        const results = await cachedDoDoImport(params);
+        for (const result of results) {
+          reply(subscriptionId, undefined, result);
+        }
+      } catch (err) {
+        console.error(
+          `subscription ${subscriptionId}: caught error while trying to import from ${params.url}`,
+          err
+        );
+        onError(subscriptionId, params)(err as Error);
+      }
+    };
+    const subscription: Subscription = {
+      id: subscriptionId,
+      params,
+      notify,
+      import: doImport,
+    };
     await subscribeInternal(subscriptionId, subscription);
 
     return subscriptionId;
