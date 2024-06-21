@@ -44,43 +44,41 @@ if (typeof importScripts === 'function') {
     }
   };
 
-  const tryImportHere = async (
+  const internalTryImport = async (computer: Computer, sub: Subscription) => {
+    try {
+      sub.notify({ loading: true });
+      const results = await tryImport(
+        {
+          computer,
+          url: new URL(sub.params.url),
+          proxy: sub.params.proxy ? new URL(sub.params.proxy) : undefined,
+          provider: sub.params.source,
+        },
+        {
+          ...sub.params,
+        }
+      );
+      for (const result of results) {
+        sub.notify(result);
+      }
+    } catch (err) {
+      console.error(
+        `subscription ${sub.id}: caught error while trying to import from ${sub.params.url}`,
+        err
+      );
+      onError(sub.id, sub.params)(err as Error);
+    } finally {
+      schedule(computer, sub.id);
+    }
+  };
+
+  const tryImportPerhapsWithCache = async (
     computer: Computer,
     subscriptionId: SubscriptionId
   ) => {
     const sub = subscriptions.get(subscriptionId);
     if (sub) {
-      try {
-        sub.notify({ loading: true });
-        const results = await tryImport(
-          {
-            computer,
-            url: new URL(sub.params.url),
-            proxy: sub.params.proxy ? new URL(sub.params.proxy) : undefined,
-            provider: sub.params.source,
-          },
-          {
-            useFirstRowAsHeader: sub.params.useFirstRowAsHeader,
-            columnTypeCoercions: sub.params.columnTypeCoercions,
-            maxCellCount: sub.params.maxCellCount,
-            jsonPath: sub.params.jsonPath,
-            delimiter: sub.params.delimiter,
-            subId: sub.params.subId,
-            query: sub.params.query,
-          }
-        );
-        for (const result of results) {
-          sub.notify(result);
-        }
-      } catch (err) {
-        console.error(
-          `subscription ${subscriptionId}: caught error while trying to import from ${sub.params.url}`,
-          err
-        );
-        onError(subscriptionId, sub.params)(err as Error);
-      } finally {
-        schedule(computer, subscriptionId);
-      }
+      return internalTryImport(computer, sub);
     }
   };
 
@@ -88,7 +86,7 @@ if (typeof importScripts === 'function') {
     const sub = subscriptions.get(subscriptionId);
     if (sub) {
       setTimeout(
-        () => tryImportHere(computer, subscriptionId),
+        () => tryImportPerhapsWithCache(computer, subscriptionId),
         (sub.params.pollIntervalSeconds || 60) * 1000
       );
     }
@@ -108,7 +106,7 @@ if (typeof importScripts === 'function') {
   };
 
   const hasCircularDependency = (
-    subscriptionRequest: Subscription
+    subscriptionRequest: Omit<Subscription, 'id'>
   ): boolean => {
     // detect find out if we're already subscribed
     for (const subscription of subscriptions.values()) {
@@ -125,7 +123,7 @@ if (typeof importScripts === 'function') {
 
   const observe =
     (parentSubscriptionId: string): Observe =>
-    async (subscriptionRequest: Subscription, throwOnError = false) => {
+    async (subscriptionRequest, throwOnError = false) => {
       try {
         if (hasCircularDependency(subscriptionRequest)) {
           throw new Error(
@@ -133,7 +131,10 @@ if (typeof importScripts === 'function') {
           );
         }
         const subscriptionId = nanoid();
-        await subscribeInternal(subscriptionId, subscriptionRequest);
+        await subscribeInternal(subscriptionId, {
+          id: subscriptionId,
+          ...subscriptionRequest,
+        });
         let closed = false;
         return {
           get closed() {
@@ -204,9 +205,8 @@ if (typeof importScripts === 'function') {
       );
     } else {
       const computer = getComputer();
-      schedule(computer, subscriptionId);
       setTimeout(() => {
-        tryImportHere(computer, subscriptionId);
+        tryImportPerhapsWithCache(computer, subscriptionId);
       }, 0);
     }
   };
@@ -216,7 +216,7 @@ if (typeof importScripts === 'function') {
     notify: (result: ImportResult) => void | Promise<void>
   ) => {
     const subscriptionId = nanoid();
-    const subscription: Subscription = { params, notify };
+    const subscription: Subscription = { id: subscriptionId, params, notify };
     await subscribeInternal(subscriptionId, subscription);
 
     return subscriptionId;

@@ -34,6 +34,7 @@ export interface SubscribeParams {
 }
 
 export interface Subscription {
+  id: SubscriptionId;
   params: SubscribeParams;
   timer?: ReturnType<typeof setTimeout>;
   subscription?: SubscriptionLike;
@@ -41,7 +42,7 @@ export interface Subscription {
 }
 
 export type Observe = (
-  subscription: Subscription,
+  subscription: Omit<Subscription, 'id'>,
   throwOnError?: boolean
 ) => Promise<SubscriptionLike | undefined>;
 
