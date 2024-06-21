@@ -9,8 +9,11 @@ export default mergeConfig(
     test: {
       root: __dirname,
       include: ['src/**/*.spec.ts'],
-      setupFiles: ['@vitest/web-worker', 'fake-indexeddb/auto'],
-      globals: true,
+      setupFiles: [
+        './vitest.setup.ts',
+        '@vitest/web-worker',
+        'fake-indexeddb/auto',
+      ],
       css: true,
       server: {
         deps: {
