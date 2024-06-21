@@ -1,5 +1,9 @@
 import { decodeString } from '@decipad/remote-computer-codec';
-import { VALUE_TYPE_ARRAY_BUFFER, VALUE_TYPE_JSON } from './constants';
+import {
+  VALUE_TYPE_ARRAY,
+  VALUE_TYPE_ARRAY_BUFFER,
+  VALUE_TYPE_JSON,
+} from './constants';
 import { debug } from './debug';
 
 const pushKey = <TTarget extends object>(
@@ -47,6 +51,28 @@ export const decodeFromBuffer = async <T extends object>(
         const [resultString, newOffset2] = decodeString(dataView, offset);
         offset = newOffset2;
         value = JSON.parse(resultString);
+        break;
+      }
+      case VALUE_TYPE_ARRAY: {
+        const length = dataView.getUint32(offset);
+        offset += 4;
+        value = new Array(length);
+        for (let index = 0; index < length; index += 1) {
+          const subValueType = dataView.getUint8(offset);
+          offset += 1;
+          let subValue;
+          if (subValueType === VALUE_TYPE_ARRAY_BUFFER) {
+            const length2 = dataView.getUint32(offset);
+            offset += 4;
+            subValue = dataView.buffer.slice(offset, offset + length2);
+            offset += length2;
+          } else if (subValueType === VALUE_TYPE_JSON) {
+            const [resultString, newOffset2] = decodeString(dataView, offset);
+            offset = newOffset2;
+            subValue = JSON.parse(resultString);
+          }
+          (value as Array<unknown>)[index] = subValue;
+        }
         break;
       }
       default: {

@@ -1,7 +1,11 @@
 import isArrayBuffer from 'lodash/isArrayBuffer';
 import { encodeString } from '@decipad/remote-computer-codec';
 import stringify from 'json-stringify-safe';
-import { VALUE_TYPE_ARRAY_BUFFER, VALUE_TYPE_JSON } from './constants';
+import {
+  VALUE_TYPE_ARRAY,
+  VALUE_TYPE_ARRAY_BUFFER,
+  VALUE_TYPE_JSON,
+} from './constants';
 import { EncodeToBufferOptions } from './types';
 import { debug } from './debug';
 
@@ -34,10 +38,32 @@ export const encodingToBuffer = (options: EncodeToBufferOptions) => {
       } else if (rootValueKeys.has(composedKey)) {
         keyCount += 1;
         offset = encodeString(dataView, offset, composedKey);
-        dataView.setUint8(offset, VALUE_TYPE_JSON);
-        offset += 1;
-        const encodedValue = stringify(keyValue);
-        offset = encodeString(dataView, offset, encodedValue);
+        if (Array.isArray(keyValue)) {
+          dataView.setUint8(offset, VALUE_TYPE_ARRAY);
+          offset += 1;
+          dataView.setUint32(offset, keyValue.length);
+          offset += 4;
+          for (const item of keyValue) {
+            if (isArrayBuffer(item)) {
+              dataView.setUint8(offset, VALUE_TYPE_ARRAY_BUFFER);
+              offset += 1;
+              dataView.setUint32(offset, item.byteLength);
+              offset += 4;
+              new Uint8Array(buffer).set(new Uint8Array(item), offset);
+              offset += item.byteLength;
+            } else {
+              dataView.setUint8(offset, VALUE_TYPE_JSON);
+              offset += 1;
+              const encodedValue = stringify(item);
+              offset = encodeString(dataView, offset, encodedValue);
+            }
+          }
+        } else {
+          dataView.setUint8(offset, VALUE_TYPE_JSON);
+          offset += 1;
+          const encodedValue = stringify(keyValue);
+          offset = encodeString(dataView, offset, encodedValue);
+        }
       } else if (keyValue != null && typeof keyValue === 'object') {
         // eslint-disable-next-line no-await-in-loop
         const [newOffset, newKeyCount] = await innerEncodeToBuffer(

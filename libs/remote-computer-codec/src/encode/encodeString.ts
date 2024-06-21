@@ -8,9 +8,9 @@ export const encodeString = (
   const encoded = enc.encode(value);
   buffer.setUint32(offset, encoded.length);
   offset += 4;
-  // copy encoded into buffer
-  new Uint8Array(buffer.buffer).set(encoded, offset);
-  offset += encoded.length;
-
+  for (const byte of encoded) {
+    buffer.setUint8(offset, byte);
+    offset += 1;
+  }
   return offset;
 };

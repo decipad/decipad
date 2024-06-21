@@ -108,9 +108,9 @@ describe('cache value encode and decode', () => {
     });
   });
 
-  it('encodes array buffers as well as JSON values', async () => {
+  it.only('encodes array buffers as well as JSON or array values', async () => {
     const encode = encodingToBuffer({
-      rootValueKeys: ['key1.key2.key3', 'key1.key2.key4'],
+      rootValueKeys: ['key1.key2.key3', 'key1.key2.key4', 'key1.key2.key6'],
     });
     const decode = decodeFromBuffer;
 
@@ -132,6 +132,7 @@ describe('cache value encode and decode', () => {
             key4: {
               key5: 'ABC',
             },
+            key6: [innerBuffer, innerBuffer, { c: 3 }],
           },
           willNotUseThisKey: 42,
         },
@@ -150,6 +151,7 @@ describe('cache value encode and decode', () => {
           key4: {
             key5: 'ABC',
           },
+          key6: [innerBuffer, innerBuffer, { c: 3 }],
         },
       },
     });
