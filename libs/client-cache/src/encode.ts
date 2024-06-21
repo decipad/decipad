@@ -1,7 +1,7 @@
 import isArrayBuffer from 'lodash/isArrayBuffer';
 import { encodeString } from '@decipad/remote-computer-codec';
 import stringify from 'json-stringify-safe';
-import { ARRAY_BUFFER, JSON } from './constants';
+import { VALUE_TYPE_ARRAY_BUFFER, VALUE_TYPE_JSON } from './constants';
 import { EncodeToBufferOptions } from './types';
 
 export const encodingToBuffer = (options: EncodeToBufferOptions) => {
@@ -11,38 +11,46 @@ export const encodingToBuffer = (options: EncodeToBufferOptions) => {
     buffer: ArrayBuffer,
     dataView: DataView,
     _offset = 0,
+    _keyCount = 0,
     prefix = ''
-  ): Promise<number> => {
+  ): Promise<[number, number]> => {
     let offset = _offset;
+    let keyCount = _keyCount;
     for (const [key, keyValue] of Object.entries(value)) {
       const composedKey = prefix ? `${prefix}.${key}` : key;
-      offset = encodeString(dataView, offset, composedKey);
       if (isArrayBuffer(keyValue)) {
-        dataView.setUint8(offset, ARRAY_BUFFER);
+        keyCount += 1;
+        offset = encodeString(dataView, offset, composedKey);
+        dataView.setUint8(offset, VALUE_TYPE_ARRAY_BUFFER);
         offset += 1;
         dataView.setUint32(offset, keyValue.byteLength);
         offset += 4;
         new Uint8Array(buffer).set(new Uint8Array(keyValue), offset);
         offset += keyValue.byteLength;
       } else if (rootValueKeys.has(composedKey)) {
+        keyCount += 1;
+        offset = encodeString(dataView, offset, composedKey);
         const encodedValue = stringify(keyValue);
-        dataView.setUint8(offset, JSON);
+        dataView.setUint8(offset, VALUE_TYPE_JSON);
         offset += 1;
         offset = encodeString(dataView, offset, encodedValue);
       } else if (options.rootValueKeys.some((k) => k.startsWith(composedKey))) {
         if (keyValue != null && typeof keyValue === 'object') {
           // eslint-disable-next-line no-await-in-loop
-          offset = await innerEncodeToBuffer(
+          const [newOffset, newKeyCount] = await innerEncodeToBuffer(
             keyValue,
             buffer,
             dataView,
             offset,
+            keyCount,
             composedKey
           );
+          offset = newOffset;
+          keyCount = newKeyCount;
         }
       }
     }
-    return offset;
+    return [offset, keyCount];
   };
 
   return innerEncodeToBuffer;

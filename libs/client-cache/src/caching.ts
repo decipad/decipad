@@ -8,6 +8,8 @@ import { createResizableArrayBuffer } from '@decipad/language-utils';
 import { Value } from '@decipad/language-types';
 import { CachingConfig } from './types';
 import { encodingToBuffer } from './encode';
+import { PROTOCOL_VERSION } from './constants';
+import { decodeFromBuffer } from './decode';
 
 const getArgsKey = (...args: Array<unknown>) =>
   `${globalThis.location.origin}/canonical/${encodeURIComponent(
@@ -25,11 +27,33 @@ export const caching = <TValue extends object, TArgs extends Array<unknown>>(
   const encode = async (value: TValue): Promise<Response> => {
     const buffer = createResizableArrayBuffer();
     const dataView = new Value.GrowableDataView(buffer);
-    const length = await encodeToBuffer(value, buffer, dataView, 0);
+    let offset = 0;
+    dataView.setUint8(offset, PROTOCOL_VERSION);
+    offset += 1;
+    offset += 2; // Skip the length
+    const [length, keyCount] = await encodeToBuffer(
+      value,
+      buffer,
+      dataView,
+      offset
+    );
+    dataView.setUint16(1, keyCount);
     return new Response(dataView.seal(length));
   };
 
-  const decode = async (cachedResponse: Response): Promise<TValue> => {};
+  const decode = async (cachedResponse: Response): Promise<TValue> => {
+    const buffer = await cachedResponse.arrayBuffer();
+    const dataView = new DataView(buffer);
+    let offset = 0;
+    const protocolVersion = dataView.getUint8(offset);
+    offset += 1;
+    if (protocolVersion !== PROTOCOL_VERSION) {
+      throw new TypeError(
+        `Protocol version mismatch. Expected ${PROTOCOL_VERSION}, got ${protocolVersion}`
+      );
+    }
+    return decodeFromBuffer<TValue>(dataView, offset);
+  };
 
   return (gen: (...args: TArgs) => PromiseOrType<TValue>) =>
     async (...args: TArgs): Promise<TValue> => {
