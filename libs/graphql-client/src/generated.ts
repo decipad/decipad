@@ -41,6 +41,16 @@ export type AnnotationUser = {
   username: Scalars['String']['output'];
 };
 
+export type AnonUser = {
+  __typename?: 'AnonUser';
+  createdAt: Scalars['DateTime']['output'];
+  first_login?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  image?: Maybe<Scalars['String']['output']>;
+  last_login?: Maybe<Scalars['DateTime']['output']>;
+  name: Scalars['String']['output'];
+};
+
 export type Attachment = {
   __typename?: 'Attachment';
   createdAt?: Maybe<Scalars['DateTime']['output']>;
@@ -211,15 +221,19 @@ export type Mutation = {
   createOrUpdateSnapshot: Scalars['Boolean']['output'];
   createPad: Pad;
   createRole: Role;
+  createScenario?: Maybe<Scenario>;
   createSecret: Secret;
   createSnapshot: Scalars['Boolean']['output'];
+  createSuggestion?: Maybe<Suggestion>;
   createUserViaMagicLink: User;
   createWorkspace: Workspace;
   deleteAnnotation?: Maybe<Annotation>;
+  deleteScenario?: Maybe<Scalars['Boolean']['output']>;
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
   getCreateAttachmentForm: CreateAttachmentForm;
   getCreateAttachmentFormWorkspace: CreateAttachmentForm;
+  getOrCreateAnonUser?: Maybe<AnonUser>;
   importPad: Pad;
   incrementQueryCount: WorkspaceExecutedQuery;
   incrementResourceUsage?: Maybe<ResourceUsage>;
@@ -335,6 +349,12 @@ export type MutationCreateRoleArgs = {
 };
 
 
+export type MutationCreateScenarioArgs = {
+  name: Scalars['String']['input'];
+  padId: Scalars['String']['input'];
+};
+
+
 export type MutationCreateSecretArgs = {
   secret: SecretInput;
   workspaceId: Scalars['ID']['input'];
@@ -343,6 +363,13 @@ export type MutationCreateSecretArgs = {
 
 export type MutationCreateSnapshotArgs = {
   notebookId: Scalars['ID']['input'];
+};
+
+
+export type MutationCreateSuggestionArgs = {
+  blockId: Scalars['String']['input'];
+  scenarioId: Scalars['String']['input'];
+  value: Scalars['String']['input'];
 };
 
 
@@ -358,6 +385,11 @@ export type MutationCreateWorkspaceArgs = {
 
 export type MutationDeleteAnnotationArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type MutationDeleteScenarioArgs = {
+  scenarioId: Scalars['String']['input'];
 };
 
 
@@ -379,6 +411,11 @@ export type MutationGetCreateAttachmentFormWorkspaceArgs = {
   fileName: Scalars['String']['input'];
   fileType: Scalars['String']['input'];
   workspaceId: Scalars['ID']['input'];
+};
+
+
+export type MutationGetOrCreateAnonUserArgs = {
+  padId: Scalars['String']['input'];
 };
 
 
@@ -775,8 +812,10 @@ export type Query = {
   getExternalDataSources: Array<ExternalDataSource>;
   getExternalDataSourcesWorkspace: Array<ExternalDataSource>;
   getPadById?: Maybe<Pad>;
+  getScenariosByPadId?: Maybe<Array<Maybe<Scenario>>>;
   getStripeCheckoutSessionInfo?: Maybe<CheckoutSessionInfo>;
   getSubscriptionsPlans?: Maybe<Array<Maybe<SubscriptionPlan>>>;
+  getSuggestionsByScenarioId?: Maybe<Array<Maybe<Suggestion>>>;
   getWorkspaceById?: Maybe<Workspace>;
   getWorkspaceSecrets: Array<Secret>;
   me?: Maybe<User>;
@@ -795,6 +834,7 @@ export type Query = {
 
 export type QueryGetAnnotationsByPadIdArgs = {
   padId: Scalars['String']['input'];
+  scenarios?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 
@@ -819,9 +859,20 @@ export type QueryGetPadByIdArgs = {
 };
 
 
+export type QueryGetScenariosByPadIdArgs = {
+  padId: Scalars['String']['input'];
+  scenarios?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+
 export type QueryGetStripeCheckoutSessionInfoArgs = {
   priceId: Scalars['ID']['input'];
   workspaceId: Scalars['ID']['input'];
+};
+
+
+export type QueryGetSuggestionsByScenarioIdArgs = {
+  scenarioId: Scalars['String']['input'];
 };
 
 
@@ -924,6 +975,14 @@ export type RoleInvitation = {
   id: Scalars['ID']['output'];
   role: Role;
   user: User;
+};
+
+export type Scenario = {
+  __typename?: 'Scenario';
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  pad_id: Scalars['String']['output'];
+  user_id: Scalars['String']['output'];
 };
 
 export type Secret = {
@@ -1091,6 +1150,16 @@ export type SubscriptionStatus =
   | 'paused'
   | 'trialing'
   | 'unpaid';
+
+export type Suggestion = {
+  __typename?: 'Suggestion';
+  block_id: Scalars['String']['output'];
+  date_created?: Maybe<Scalars['Float']['output']>;
+  id: Scalars['ID']['output'];
+  scenario_id?: Maybe<Scalars['String']['output']>;
+  user_id: Scalars['String']['output'];
+  value: Scalars['String']['output'];
+};
 
 export type TagChanges = {
   __typename?: 'TagChanges';
@@ -1295,6 +1364,7 @@ export type CreateAnnotationMutationVariables = Exact<{
   content: Scalars['String']['input'];
   padId: Scalars['String']['input'];
   blockId: Scalars['String']['input'];
+  scenarioId?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
@@ -1324,6 +1394,14 @@ export type CreateNotebookMutationVariables = Exact<{
 
 export type CreateNotebookMutation = { __typename?: 'Mutation', createPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, sectionId?: string | null, workspaceId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
 
+export type CreateScenarioMutationVariables = Exact<{
+  name: Scalars['String']['input'];
+  padId: Scalars['String']['input'];
+}>;
+
+
+export type CreateScenarioMutation = { __typename?: 'Mutation', createScenario?: { __typename?: 'Scenario', id: string, name: string, pad_id: string, user_id: string } | null };
+
 export type CreateSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
   name: Scalars['String']['input'];
@@ -1339,6 +1417,15 @@ export type CreateNotebookSnapshotMutationVariables = Exact<{
 
 
 export type CreateNotebookSnapshotMutation = { __typename?: 'Mutation', createSnapshot: boolean };
+
+export type CreateSuggestionMutationVariables = Exact<{
+  value: Scalars['String']['input'];
+  blockId: Scalars['String']['input'];
+  scenarioId: Scalars['String']['input'];
+}>;
+
+
+export type CreateSuggestionMutation = { __typename?: 'Mutation', createSuggestion?: { __typename?: 'Suggestion', id: string, value: string, block_id: string, scenario_id?: string | null, date_created?: number | null } | null };
 
 export type CreateOrUpdateNotebookSnapshotMutationVariables = Exact<{
   params: CreateOrUpdateSnapshotInput;
@@ -1375,6 +1462,13 @@ export type DeleteNotebookMutationVariables = Exact<{
 
 
 export type DeleteNotebookMutation = { __typename?: 'Mutation', removePad?: boolean | null };
+
+export type DeleteScenarioMutationVariables = Exact<{
+  scenarioId: Scalars['String']['input'];
+}>;
+
+
+export type DeleteScenarioMutation = { __typename?: 'Mutation', deleteScenario?: boolean | null };
 
 export type DeleteSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -1423,6 +1517,13 @@ export type GetCreateAttachmentFormMutationVariables = Exact<{
 
 
 export type GetCreateAttachmentFormMutation = { __typename?: 'Mutation', getCreateAttachmentForm: { __typename?: 'CreateAttachmentForm', url: string, handle: string, fields: Array<{ __typename?: 'KeyValue', key: string, value: string }> } };
+
+export type GetOrCreateAnonUserMutationVariables = Exact<{
+  padId: Scalars['String']['input'];
+}>;
+
+
+export type GetOrCreateAnonUserMutation = { __typename?: 'Mutation', getOrCreateAnonUser?: { __typename?: 'AnonUser', id: string, createdAt: any, name: string, image?: string | null, last_login?: any | null, first_login?: any | null } | null };
 
 export type ImportNotebookMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -1654,6 +1755,7 @@ export type GetExternalDataSourcesWorkspaceQuery = { __typename?: 'Query', getEx
 
 export type GetNotebookAnnotationsQueryVariables = Exact<{
   notebookId: Scalars['String']['input'];
+  scenarios?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
 }>;
 
 
@@ -1690,6 +1792,14 @@ export type GetNotebookMetaQueryVariables = Exact<{
 
 export type GetNotebookMetaQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, userAllowsPublicHighlighting?: boolean | null, createdAt: any, initialState?: string | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, archived?: boolean | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, myPermissionType?: PermissionType | null, membersCount?: number | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number } | null> | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, paymentStatus: SubscriptionPaymentStatus, credits: number, queries: number, seats?: number | null, editors?: number | null, readers?: number | null, storage: number } | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> } } | null, workspaces: Array<{ __typename?: 'Workspace', id: string, name: string }> };
 
+export type GetScenariosByPadIdQueryVariables = Exact<{
+  padId: Scalars['String']['input'];
+  scenarios?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>> | InputMaybe<Scalars['String']['input']>>;
+}>;
+
+
+export type GetScenariosByPadIdQuery = { __typename?: 'Query', getScenariosByPadId?: Array<{ __typename?: 'Scenario', id: string, name: string, user_id: string } | null> | null };
+
 export type GetStripeCheckoutSessionInfoQueryVariables = Exact<{
   priceId: Scalars['ID']['input'];
   workspaceId: Scalars['ID']['input'];
@@ -1704,6 +1814,13 @@ export type GetSubscriptionsPlansQueryVariables = Exact<{ [key: string]: never; 
 
 
 export type GetSubscriptionsPlansQuery = { __typename?: 'Query', getSubscriptionsPlans?: Array<{ __typename?: 'SubscriptionPlan', paymentLink?: string | null, credits?: number | null, queries?: number | null, seats?: number | null, editors?: number | null, readers?: number | null, storage?: number | null, description?: string | null, price?: number | null, currency?: string | null, title?: string | null, id: string, key: string, isDefault?: boolean | null } | null> | null };
+
+export type GetSuggestionsByScenarioIdQueryVariables = Exact<{
+  scenarioId: Scalars['String']['input'];
+}>;
+
+
+export type GetSuggestionsByScenarioIdQuery = { __typename?: 'Query', getSuggestionsByScenarioId?: Array<{ __typename?: 'Suggestion', id: string, value: string, block_id: string, scenario_id?: string | null, date_created?: number | null } | null> | null };
 
 export type UserQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2185,8 +2302,13 @@ export function useClaimNotebookMutation() {
   return Urql.useMutation<ClaimNotebookMutation, ClaimNotebookMutationVariables>(ClaimNotebookDocument);
 };
 export const CreateAnnotationDocument = gql`
-    mutation CreateAnnotation($content: String!, $padId: String!, $blockId: String!) {
-  createAnnotation(content: $content, padId: $padId, blockId: $blockId) {
+    mutation CreateAnnotation($content: String!, $padId: String!, $blockId: String!, $scenarioId: String) {
+  createAnnotation(
+    content: $content
+    padId: $padId
+    blockId: $blockId
+    scenarioId: $scenarioId
+  ) {
     id
     content
     pad_id
@@ -2238,6 +2360,20 @@ ${WorkspaceNotebookFragmentDoc}`;
 export function useCreateNotebookMutation() {
   return Urql.useMutation<CreateNotebookMutation, CreateNotebookMutationVariables>(CreateNotebookDocument);
 };
+export const CreateScenarioDocument = gql`
+    mutation CreateScenario($name: String!, $padId: String!) {
+  createScenario(name: $name, padId: $padId) {
+    id
+    name
+    pad_id
+    user_id
+  }
+}
+    `;
+
+export function useCreateScenarioMutation() {
+  return Urql.useMutation<CreateScenarioMutation, CreateScenarioMutationVariables>(CreateScenarioDocument);
+};
 export const CreateSectionDocument = gql`
     mutation CreateSection($workspaceId: ID!, $name: String!, $color: String!) {
   addSectionToWorkspace(
@@ -2263,6 +2399,21 @@ export const CreateNotebookSnapshotDocument = gql`
 
 export function useCreateNotebookSnapshotMutation() {
   return Urql.useMutation<CreateNotebookSnapshotMutation, CreateNotebookSnapshotMutationVariables>(CreateNotebookSnapshotDocument);
+};
+export const CreateSuggestionDocument = gql`
+    mutation CreateSuggestion($value: String!, $blockId: String!, $scenarioId: String!) {
+  createSuggestion(value: $value, blockId: $blockId, scenarioId: $scenarioId) {
+    id
+    value
+    block_id
+    scenario_id
+    date_created
+  }
+}
+    `;
+
+export function useCreateSuggestionMutation() {
+  return Urql.useMutation<CreateSuggestionMutation, CreateSuggestionMutationVariables>(CreateSuggestionDocument);
 };
 export const CreateOrUpdateNotebookSnapshotDocument = gql`
     mutation CreateOrUpdateNotebookSnapshot($params: CreateOrUpdateSnapshotInput!) {
@@ -2320,6 +2471,15 @@ export const DeleteNotebookDocument = gql`
 
 export function useDeleteNotebookMutation() {
   return Urql.useMutation<DeleteNotebookMutation, DeleteNotebookMutationVariables>(DeleteNotebookDocument);
+};
+export const DeleteScenarioDocument = gql`
+    mutation DeleteScenario($scenarioId: String!) {
+  deleteScenario(scenarioId: $scenarioId)
+}
+    `;
+
+export function useDeleteScenarioMutation() {
+  return Urql.useMutation<DeleteScenarioMutation, DeleteScenarioMutationVariables>(DeleteScenarioDocument);
 };
 export const DeleteSectionDocument = gql`
     mutation DeleteSection($workspaceId: ID!, $sectionId: ID!) {
@@ -2389,6 +2549,22 @@ export const GetCreateAttachmentFormDocument = gql`
 
 export function useGetCreateAttachmentFormMutation() {
   return Urql.useMutation<GetCreateAttachmentFormMutation, GetCreateAttachmentFormMutationVariables>(GetCreateAttachmentFormDocument);
+};
+export const GetOrCreateAnonUserDocument = gql`
+    mutation GetOrCreateAnonUser($padId: String!) {
+  getOrCreateAnonUser(padId: $padId) {
+    id
+    createdAt
+    name
+    image
+    last_login
+    first_login
+  }
+}
+    `;
+
+export function useGetOrCreateAnonUserMutation() {
+  return Urql.useMutation<GetOrCreateAnonUserMutation, GetOrCreateAnonUserMutationVariables>(GetOrCreateAnonUserDocument);
 };
 export const ImportNotebookDocument = gql`
     mutation ImportNotebook($workspaceId: ID!, $source: String!) {
@@ -2787,8 +2963,8 @@ export function useGetExternalDataSourcesWorkspaceQuery(options: Omit<Urql.UseQu
   return Urql.useQuery<GetExternalDataSourcesWorkspaceQuery, GetExternalDataSourcesWorkspaceQueryVariables>({ query: GetExternalDataSourcesWorkspaceDocument, ...options });
 };
 export const GetNotebookAnnotationsDocument = gql`
-    query GetNotebookAnnotations($notebookId: String!) {
-  getAnnotationsByPadId(padId: $notebookId) {
+    query GetNotebookAnnotations($notebookId: String!, $scenarios: [String!]) {
+  getAnnotationsByPadId(padId: $notebookId, scenarios: $scenarios) {
     id
     content
     pad_id
@@ -2834,6 +3010,19 @@ ${NotebookWorkspacesDataFragmentDoc}`;
 export function useGetNotebookMetaQuery(options: Omit<Urql.UseQueryArgs<GetNotebookMetaQueryVariables>, 'query'>) {
   return Urql.useQuery<GetNotebookMetaQuery, GetNotebookMetaQueryVariables>({ query: GetNotebookMetaDocument, ...options });
 };
+export const GetScenariosByPadIdDocument = gql`
+    query GetScenariosByPadId($padId: String!, $scenarios: [String]) {
+  getScenariosByPadId(padId: $padId, scenarios: $scenarios) {
+    id
+    name
+    user_id
+  }
+}
+    `;
+
+export function useGetScenariosByPadIdQuery(options: Omit<Urql.UseQueryArgs<GetScenariosByPadIdQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetScenariosByPadIdQuery, GetScenariosByPadIdQueryVariables>({ query: GetScenariosByPadIdDocument, ...options });
+};
 export const GetStripeCheckoutSessionInfoDocument = gql`
     query getStripeCheckoutSessionInfo($priceId: ID!, $workspaceId: ID!) {
   getStripeCheckoutSessionInfo(priceId: $priceId, workspaceId: $workspaceId) {
@@ -2856,6 +3045,21 @@ export const GetSubscriptionsPlansDocument = gql`
 
 export function useGetSubscriptionsPlansQuery(options?: Omit<Urql.UseQueryArgs<GetSubscriptionsPlansQueryVariables>, 'query'>) {
   return Urql.useQuery<GetSubscriptionsPlansQuery, GetSubscriptionsPlansQueryVariables>({ query: GetSubscriptionsPlansDocument, ...options });
+};
+export const GetSuggestionsByScenarioIdDocument = gql`
+    query GetSuggestionsByScenarioId($scenarioId: String!) {
+  getSuggestionsByScenarioId(scenarioId: $scenarioId) {
+    id
+    value
+    block_id
+    scenario_id
+    date_created
+  }
+}
+    `;
+
+export function useGetSuggestionsByScenarioIdQuery(options: Omit<Urql.UseQueryArgs<GetSuggestionsByScenarioIdQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetSuggestionsByScenarioIdQuery, GetSuggestionsByScenarioIdQueryVariables>({ query: GetSuggestionsByScenarioIdDocument, ...options });
 };
 export const UserDocument = gql`
     query User {
@@ -2982,6 +3186,7 @@ export type WithTypename<T extends { __typename?: any }> = Partial<T> & { __type
 export type GraphCacheKeysConfig = {
   Annotation?: (data: WithTypename<Annotation>) => null | string,
   AnnotationUser?: (data: WithTypename<AnnotationUser>) => null | string,
+  AnonUser?: (data: WithTypename<AnonUser>) => null | string,
   Attachment?: (data: WithTypename<Attachment>) => null | string,
   CheckoutSessionInfo?: (data: WithTypename<CheckoutSessionInfo>) => null | string,
   CreateAttachmentForm?: (data: WithTypename<CreateAttachmentForm>) => null | string,
@@ -3004,6 +3209,7 @@ export type GraphCacheKeysConfig = {
   Role?: (data: WithTypename<Role>) => null | string,
   RoleAccess?: (data: WithTypename<RoleAccess>) => null | string,
   RoleInvitation?: (data: WithTypename<RoleInvitation>) => null | string,
+  Scenario?: (data: WithTypename<Scenario>) => null | string,
   Secret?: (data: WithTypename<Secret>) => null | string,
   SecretAccess?: (data: WithTypename<SecretAccess>) => null | string,
   Section?: (data: WithTypename<Section>) => null | string,
@@ -3018,6 +3224,7 @@ export type GraphCacheKeysConfig = {
   SharedWithRole?: (data: WithTypename<SharedWithRole>) => null | string,
   SharedWithUser?: (data: WithTypename<SharedWithUser>) => null | string,
   SubscriptionPlan?: (data: WithTypename<SubscriptionPlan>) => null | string,
+  Suggestion?: (data: WithTypename<Suggestion>) => null | string,
   TagChanges?: (data: WithTypename<TagChanges>) => null | string,
   TagRecord?: (data: WithTypename<TagRecord>) => null | string,
   TemplateSearchResult?: (data: WithTypename<TemplateSearchResult>) => null | string,
@@ -3042,8 +3249,10 @@ export type GraphCacheResolvers = {
     getExternalDataSources?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourcesArgs, Array<WithTypename<ExternalDataSource> | string>>,
     getExternalDataSourcesWorkspace?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourcesWorkspaceArgs, Array<WithTypename<ExternalDataSource> | string>>,
     getPadById?: GraphCacheResolver<WithTypename<Query>, QueryGetPadByIdArgs, WithTypename<Pad> | string>,
+    getScenariosByPadId?: GraphCacheResolver<WithTypename<Query>, QueryGetScenariosByPadIdArgs, Array<WithTypename<Scenario> | string>>,
     getStripeCheckoutSessionInfo?: GraphCacheResolver<WithTypename<Query>, QueryGetStripeCheckoutSessionInfoArgs, WithTypename<CheckoutSessionInfo> | string>,
     getSubscriptionsPlans?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, Array<WithTypename<SubscriptionPlan> | string>>,
+    getSuggestionsByScenarioId?: GraphCacheResolver<WithTypename<Query>, QueryGetSuggestionsByScenarioIdArgs, Array<WithTypename<Suggestion> | string>>,
     getWorkspaceById?: GraphCacheResolver<WithTypename<Query>, QueryGetWorkspaceByIdArgs, WithTypename<Workspace> | string>,
     getWorkspaceSecrets?: GraphCacheResolver<WithTypename<Query>, QueryGetWorkspaceSecretsArgs, Array<WithTypename<Secret> | string>>,
     me?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, WithTypename<User> | string>,
@@ -3073,6 +3282,14 @@ export type GraphCacheResolvers = {
     avatar?: GraphCacheResolver<WithTypename<AnnotationUser>, Record<string, never>, Scalars['String'] | string>,
     id?: GraphCacheResolver<WithTypename<AnnotationUser>, Record<string, never>, Scalars['ID'] | string>,
     username?: GraphCacheResolver<WithTypename<AnnotationUser>, Record<string, never>, Scalars['String'] | string>
+  },
+  AnonUser?: {
+    createdAt?: GraphCacheResolver<WithTypename<AnonUser>, Record<string, never>, Scalars['DateTime'] | string>,
+    first_login?: GraphCacheResolver<WithTypename<AnonUser>, Record<string, never>, Scalars['DateTime'] | string>,
+    id?: GraphCacheResolver<WithTypename<AnonUser>, Record<string, never>, Scalars['ID'] | string>,
+    image?: GraphCacheResolver<WithTypename<AnonUser>, Record<string, never>, Scalars['String'] | string>,
+    last_login?: GraphCacheResolver<WithTypename<AnonUser>, Record<string, never>, Scalars['DateTime'] | string>,
+    name?: GraphCacheResolver<WithTypename<AnonUser>, Record<string, never>, Scalars['String'] | string>
   },
   Attachment?: {
     createdAt?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['DateTime'] | string>,
@@ -3242,6 +3459,12 @@ export type GraphCacheResolvers = {
     role?: GraphCacheResolver<WithTypename<RoleInvitation>, Record<string, never>, WithTypename<Role> | string>,
     user?: GraphCacheResolver<WithTypename<RoleInvitation>, Record<string, never>, WithTypename<User> | string>
   },
+  Scenario?: {
+    id?: GraphCacheResolver<WithTypename<Scenario>, Record<string, never>, Scalars['ID'] | string>,
+    name?: GraphCacheResolver<WithTypename<Scenario>, Record<string, never>, Scalars['String'] | string>,
+    pad_id?: GraphCacheResolver<WithTypename<Scenario>, Record<string, never>, Scalars['String'] | string>,
+    user_id?: GraphCacheResolver<WithTypename<Scenario>, Record<string, never>, Scalars['String'] | string>
+  },
   Secret?: {
     id?: GraphCacheResolver<WithTypename<Secret>, Record<string, never>, Scalars['ID'] | string>,
     name?: GraphCacheResolver<WithTypename<Secret>, Record<string, never>, Scalars['String'] | string>,
@@ -3322,6 +3545,14 @@ export type GraphCacheResolvers = {
     seats?: GraphCacheResolver<WithTypename<SubscriptionPlan>, Record<string, never>, Scalars['Int'] | string>,
     storage?: GraphCacheResolver<WithTypename<SubscriptionPlan>, Record<string, never>, Scalars['Int'] | string>,
     title?: GraphCacheResolver<WithTypename<SubscriptionPlan>, Record<string, never>, Scalars['String'] | string>
+  },
+  Suggestion?: {
+    block_id?: GraphCacheResolver<WithTypename<Suggestion>, Record<string, never>, Scalars['String'] | string>,
+    date_created?: GraphCacheResolver<WithTypename<Suggestion>, Record<string, never>, Scalars['Float'] | string>,
+    id?: GraphCacheResolver<WithTypename<Suggestion>, Record<string, never>, Scalars['ID'] | string>,
+    scenario_id?: GraphCacheResolver<WithTypename<Suggestion>, Record<string, never>, Scalars['String'] | string>,
+    user_id?: GraphCacheResolver<WithTypename<Suggestion>, Record<string, never>, Scalars['String'] | string>,
+    value?: GraphCacheResolver<WithTypename<Suggestion>, Record<string, never>, Scalars['String'] | string>
   },
   TagChanges?: {
     added?: GraphCacheResolver<WithTypename<TagChanges>, Record<string, never>, Array<WithTypename<TagRecord> | string>>,
@@ -3430,15 +3661,19 @@ export type GraphCacheOptimisticUpdaters = {
   createOrUpdateSnapshot?: GraphCacheOptimisticMutationResolver<MutationCreateOrUpdateSnapshotArgs, Scalars['Boolean']>,
   createPad?: GraphCacheOptimisticMutationResolver<MutationCreatePadArgs, WithTypename<Pad>>,
   createRole?: GraphCacheOptimisticMutationResolver<MutationCreateRoleArgs, WithTypename<Role>>,
+  createScenario?: GraphCacheOptimisticMutationResolver<MutationCreateScenarioArgs, Maybe<WithTypename<Scenario>>>,
   createSecret?: GraphCacheOptimisticMutationResolver<MutationCreateSecretArgs, WithTypename<Secret>>,
   createSnapshot?: GraphCacheOptimisticMutationResolver<MutationCreateSnapshotArgs, Scalars['Boolean']>,
+  createSuggestion?: GraphCacheOptimisticMutationResolver<MutationCreateSuggestionArgs, Maybe<WithTypename<Suggestion>>>,
   createUserViaMagicLink?: GraphCacheOptimisticMutationResolver<MutationCreateUserViaMagicLinkArgs, WithTypename<User>>,
   createWorkspace?: GraphCacheOptimisticMutationResolver<MutationCreateWorkspaceArgs, WithTypename<Workspace>>,
   deleteAnnotation?: GraphCacheOptimisticMutationResolver<MutationDeleteAnnotationArgs, Maybe<WithTypename<Annotation>>>,
+  deleteScenario?: GraphCacheOptimisticMutationResolver<MutationDeleteScenarioArgs, Maybe<Scalars['Boolean']>>,
   doNothing?: GraphCacheOptimisticMutationResolver<Record<string, never>, Maybe<Scalars['Boolean']>>,
   duplicatePad?: GraphCacheOptimisticMutationResolver<MutationDuplicatePadArgs, WithTypename<Pad>>,
   getCreateAttachmentForm?: GraphCacheOptimisticMutationResolver<MutationGetCreateAttachmentFormArgs, WithTypename<CreateAttachmentForm>>,
   getCreateAttachmentFormWorkspace?: GraphCacheOptimisticMutationResolver<MutationGetCreateAttachmentFormWorkspaceArgs, WithTypename<CreateAttachmentForm>>,
+  getOrCreateAnonUser?: GraphCacheOptimisticMutationResolver<MutationGetOrCreateAnonUserArgs, Maybe<WithTypename<AnonUser>>>,
   importPad?: GraphCacheOptimisticMutationResolver<MutationImportPadArgs, WithTypename<Pad>>,
   incrementQueryCount?: GraphCacheOptimisticMutationResolver<MutationIncrementQueryCountArgs, WithTypename<WorkspaceExecutedQuery>>,
   incrementResourceUsage?: GraphCacheOptimisticMutationResolver<MutationIncrementResourceUsageArgs, Maybe<WithTypename<ResourceUsage>>>,
@@ -3494,8 +3729,10 @@ export type GraphCacheUpdaters = {
     getExternalDataSources?: GraphCacheUpdateResolver<{ getExternalDataSources: Array<WithTypename<ExternalDataSource>> }, QueryGetExternalDataSourcesArgs>,
     getExternalDataSourcesWorkspace?: GraphCacheUpdateResolver<{ getExternalDataSourcesWorkspace: Array<WithTypename<ExternalDataSource>> }, QueryGetExternalDataSourcesWorkspaceArgs>,
     getPadById?: GraphCacheUpdateResolver<{ getPadById: Maybe<WithTypename<Pad>> }, QueryGetPadByIdArgs>,
+    getScenariosByPadId?: GraphCacheUpdateResolver<{ getScenariosByPadId: Maybe<Array<WithTypename<Scenario>>> }, QueryGetScenariosByPadIdArgs>,
     getStripeCheckoutSessionInfo?: GraphCacheUpdateResolver<{ getStripeCheckoutSessionInfo: Maybe<WithTypename<CheckoutSessionInfo>> }, QueryGetStripeCheckoutSessionInfoArgs>,
     getSubscriptionsPlans?: GraphCacheUpdateResolver<{ getSubscriptionsPlans: Maybe<Array<WithTypename<SubscriptionPlan>>> }, Record<string, never>>,
+    getSuggestionsByScenarioId?: GraphCacheUpdateResolver<{ getSuggestionsByScenarioId: Maybe<Array<WithTypename<Suggestion>>> }, QueryGetSuggestionsByScenarioIdArgs>,
     getWorkspaceById?: GraphCacheUpdateResolver<{ getWorkspaceById: Maybe<WithTypename<Workspace>> }, QueryGetWorkspaceByIdArgs>,
     getWorkspaceSecrets?: GraphCacheUpdateResolver<{ getWorkspaceSecrets: Array<WithTypename<Secret>> }, QueryGetWorkspaceSecretsArgs>,
     me?: GraphCacheUpdateResolver<{ me: Maybe<WithTypename<User>> }, Record<string, never>>,
@@ -3523,15 +3760,19 @@ export type GraphCacheUpdaters = {
     createOrUpdateSnapshot?: GraphCacheUpdateResolver<{ createOrUpdateSnapshot: Scalars['Boolean'] }, MutationCreateOrUpdateSnapshotArgs>,
     createPad?: GraphCacheUpdateResolver<{ createPad: WithTypename<Pad> }, MutationCreatePadArgs>,
     createRole?: GraphCacheUpdateResolver<{ createRole: WithTypename<Role> }, MutationCreateRoleArgs>,
+    createScenario?: GraphCacheUpdateResolver<{ createScenario: Maybe<WithTypename<Scenario>> }, MutationCreateScenarioArgs>,
     createSecret?: GraphCacheUpdateResolver<{ createSecret: WithTypename<Secret> }, MutationCreateSecretArgs>,
     createSnapshot?: GraphCacheUpdateResolver<{ createSnapshot: Scalars['Boolean'] }, MutationCreateSnapshotArgs>,
+    createSuggestion?: GraphCacheUpdateResolver<{ createSuggestion: Maybe<WithTypename<Suggestion>> }, MutationCreateSuggestionArgs>,
     createUserViaMagicLink?: GraphCacheUpdateResolver<{ createUserViaMagicLink: WithTypename<User> }, MutationCreateUserViaMagicLinkArgs>,
     createWorkspace?: GraphCacheUpdateResolver<{ createWorkspace: WithTypename<Workspace> }, MutationCreateWorkspaceArgs>,
     deleteAnnotation?: GraphCacheUpdateResolver<{ deleteAnnotation: Maybe<WithTypename<Annotation>> }, MutationDeleteAnnotationArgs>,
+    deleteScenario?: GraphCacheUpdateResolver<{ deleteScenario: Maybe<Scalars['Boolean']> }, MutationDeleteScenarioArgs>,
     doNothing?: GraphCacheUpdateResolver<{ doNothing: Maybe<Scalars['Boolean']> }, Record<string, never>>,
     duplicatePad?: GraphCacheUpdateResolver<{ duplicatePad: WithTypename<Pad> }, MutationDuplicatePadArgs>,
     getCreateAttachmentForm?: GraphCacheUpdateResolver<{ getCreateAttachmentForm: WithTypename<CreateAttachmentForm> }, MutationGetCreateAttachmentFormArgs>,
     getCreateAttachmentFormWorkspace?: GraphCacheUpdateResolver<{ getCreateAttachmentFormWorkspace: WithTypename<CreateAttachmentForm> }, MutationGetCreateAttachmentFormWorkspaceArgs>,
+    getOrCreateAnonUser?: GraphCacheUpdateResolver<{ getOrCreateAnonUser: Maybe<WithTypename<AnonUser>> }, MutationGetOrCreateAnonUserArgs>,
     importPad?: GraphCacheUpdateResolver<{ importPad: WithTypename<Pad> }, MutationImportPadArgs>,
     incrementQueryCount?: GraphCacheUpdateResolver<{ incrementQueryCount: WithTypename<WorkspaceExecutedQuery> }, MutationIncrementQueryCountArgs>,
     incrementResourceUsage?: GraphCacheUpdateResolver<{ incrementResourceUsage: Maybe<WithTypename<ResourceUsage>> }, MutationIncrementResourceUsageArgs>,
@@ -3600,6 +3841,14 @@ export type GraphCacheUpdaters = {
     avatar?: GraphCacheUpdateResolver<Maybe<WithTypename<AnnotationUser>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<AnnotationUser>>, Record<string, never>>,
     username?: GraphCacheUpdateResolver<Maybe<WithTypename<AnnotationUser>>, Record<string, never>>
+  },
+  AnonUser?: {
+    createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<AnonUser>>, Record<string, never>>,
+    first_login?: GraphCacheUpdateResolver<Maybe<WithTypename<AnonUser>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<AnonUser>>, Record<string, never>>,
+    image?: GraphCacheUpdateResolver<Maybe<WithTypename<AnonUser>>, Record<string, never>>,
+    last_login?: GraphCacheUpdateResolver<Maybe<WithTypename<AnonUser>>, Record<string, never>>,
+    name?: GraphCacheUpdateResolver<Maybe<WithTypename<AnonUser>>, Record<string, never>>
   },
   Attachment?: {
     createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
@@ -3769,6 +4018,12 @@ export type GraphCacheUpdaters = {
     role?: GraphCacheUpdateResolver<Maybe<WithTypename<RoleInvitation>>, Record<string, never>>,
     user?: GraphCacheUpdateResolver<Maybe<WithTypename<RoleInvitation>>, Record<string, never>>
   },
+  Scenario?: {
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<Scenario>>, Record<string, never>>,
+    name?: GraphCacheUpdateResolver<Maybe<WithTypename<Scenario>>, Record<string, never>>,
+    pad_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Scenario>>, Record<string, never>>,
+    user_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Scenario>>, Record<string, never>>
+  },
   Secret?: {
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<Secret>>, Record<string, never>>,
     name?: GraphCacheUpdateResolver<Maybe<WithTypename<Secret>>, Record<string, never>>,
@@ -3849,6 +4104,14 @@ export type GraphCacheUpdaters = {
     seats?: GraphCacheUpdateResolver<Maybe<WithTypename<SubscriptionPlan>>, Record<string, never>>,
     storage?: GraphCacheUpdateResolver<Maybe<WithTypename<SubscriptionPlan>>, Record<string, never>>,
     title?: GraphCacheUpdateResolver<Maybe<WithTypename<SubscriptionPlan>>, Record<string, never>>
+  },
+  Suggestion?: {
+    block_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Suggestion>>, Record<string, never>>,
+    date_created?: GraphCacheUpdateResolver<Maybe<WithTypename<Suggestion>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<Suggestion>>, Record<string, never>>,
+    scenario_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Suggestion>>, Record<string, never>>,
+    user_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Suggestion>>, Record<string, never>>,
+    value?: GraphCacheUpdateResolver<Maybe<WithTypename<Suggestion>>, Record<string, never>>
   },
   TagChanges?: {
     added?: GraphCacheUpdateResolver<Maybe<WithTypename<TagChanges>>, Record<string, never>>,
