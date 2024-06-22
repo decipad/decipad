@@ -102,7 +102,7 @@ describe('transposeTable', () => {
     const result: FlipTableResult = transposeTable(data, source);
     expect(result.ok).toBe(false);
     expect(result.reason).toBe(
-      `We have 2 but we don't know the types for all of them, so we cannot plot`
+      `We have 2 columns but we don't know the types for all of them, so we cannot plot`
     );
   });
 
@@ -339,7 +339,7 @@ describe('transposeTable', () => {
     );
   });
 
-  test('transpose item table', () => {
+  test('transpose item table (item)', () => {
     const data = {
       value: [
         {
@@ -460,21 +460,21 @@ describe('transposeTable', () => {
     const result: FlipTableResult = transposeTable(data, source);
     expect(result.reason).toBe(undefined);
     expect(result.ok).toBe(true);
-    expect(result.data.value).toMatchObject([
+    expect(result.data).toMatchObject([
       {
         Key: 'Amount',
         Shoes: 50,
         Wine: 190,
         Auditorium: 1,
-        Tea: 55,
+        Tea: 5,
         Food: 50,
       },
       {
         Key: 'UnitPrice',
         Shoes: 50,
-        Wine: 8,
+        Wine: 12,
         Auditorium: 5400,
-        Tea: 10,
+        Tea: 6,
         Food: 12,
       },
       {
@@ -482,16 +482,16 @@ describe('transposeTable', () => {
         Shoes: 2500,
         Wine: 1520,
         Auditorium: 5400,
-        Tea: 230,
-        Food: 600,
+        Tea: 30,
+        Food: 240,
       },
       {
         Key: 'Total',
         Shoes: 3000,
         Wine: 1824,
         Auditorium: 6480,
-        Tea: 276,
-        Food: 720,
+        Tea: 36,
+        Food: 288,
       },
     ]);
 

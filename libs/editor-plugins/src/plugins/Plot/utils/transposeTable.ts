@@ -52,10 +52,17 @@ export const transposeTable = (
     )
     .map(({ index }) => index);
 
+  if (validColumnIndices.length > columnTypes.length) {
+    return {
+      ok: false,
+      reason: `We have ${validColumnIndices.length} columns but we don't know the types for all of them, so we cannot plot`,
+    };
+  }
+
   if (
     !validColumnIndices
       .slice(1)
-      .every((index) => columnTypes[index].kind === 'number')
+      .every((index) => columnTypes[index]?.kind === 'number')
   ) {
     return {
       ok: false,
@@ -63,26 +70,26 @@ export const transposeTable = (
     };
   }
 
-  if (validColumnIndices.length !== columnNames.length) {
+  const firstRowHeader = columnNames[validColumnIndices[0]];
+  if (!tableValue[0][firstRowHeader]) {
     return {
       ok: false,
-      reason: `We have ${columnNames.length} but we don't know the types for all of them, so we cannot plot`,
+      reason: `First column header '${firstRowHeader}' does not exist in table values`,
     };
   }
 
-  const firstRowHeader = columnNames[0];
   const transposedData = validColumnIndices.slice(1).map((index) => {
     const colName = columnNames[index];
     const row = { Key: colName };
-    tableValue.forEach((player) => {
-      row[player[firstRowHeader]] = player[colName];
+    tableValue.forEach((val) => {
+      row[val[firstRowHeader]] = val[colName];
     });
     return row;
   });
 
   const newColumnNames = [
     'Key',
-    ...tableValue.map((player) => player[firstRowHeader]),
+    ...tableValue.map((val) => val[firstRowHeader]),
   ];
 
   const newColumnTypes = [

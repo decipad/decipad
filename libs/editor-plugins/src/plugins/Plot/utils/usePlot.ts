@@ -89,8 +89,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     useMemo(() => resultToPlotResultData(source, element), [element, source])
   );
 
-  console.log({ data, source });
-
   const setMarkType = usePathMutatorCallback(
     editor,
     path,
