@@ -38,7 +38,7 @@ module.exports = {
     '<rootDir>/libs/notebook-tabs',
     '<rootDir>/libs/number',
     '<rootDir>/libs/message-packer',
-    '<rootDir>/libs/live-connect',
+    '<rootDir>/libs/editor-live-connect',
     '<rootDir>/libs/column',
     '<rootDir>/libs/server-side-rendering',
     '<rootDir>/libs/backend-notebook-assistant',
@@ -48,6 +48,5 @@ module.exports = {
     '<rootDir>/libs/notebook-open-api',
     '<rootDir>/apps/backend-tests',
     '<rootDir>/libs/listener-helper',
-    '<rootDir>/libs/editor-live-connect',
   ],
 };

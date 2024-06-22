@@ -37,11 +37,11 @@ it('can push a new table into the computer', async () => {
       )
     )
   ).toMatchInlineSnapshot(`
-    Array [
-      Array [
+    [
+      [
         "blockid",
-        Array [
-          Array [
+        [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -49,7 +49,7 @@ it('can push a new table into the computer', async () => {
               "s": 1n,
             },
           ],
-          Array [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -59,9 +59,9 @@ it('can push a new table into the computer', async () => {
           ],
         ],
       ],
-      Array [
+      [
         "blockid--0",
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -70,9 +70,9 @@ it('can push a new table into the computer', async () => {
           },
         ],
       ],
-      Array [
+      [
         "blockid--1",
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
