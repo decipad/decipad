@@ -459,6 +459,8 @@ describe('schema generator', () => {
           yColumnChartTypes: string[];
           orientation: string;
           startFromZero: boolean;
+          mirrorYAxis: boolean;
+          flipTable: boolean;
           groupByX: boolean;
           grid: boolean;
           showDataLabel: boolean;

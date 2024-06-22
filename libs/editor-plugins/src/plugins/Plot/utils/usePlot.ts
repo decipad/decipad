@@ -89,6 +89,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     useMemo(() => resultToPlotResultData(source, element), [element, source])
   );
 
+  console.log({ data, source });
+
   const setMarkType = usePathMutatorCallback(
     editor,
     path,
@@ -174,6 +176,20 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'startFromZero',
     'usePlot'
   );
+  const setMirrorYAxis = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'mirrorYAxis',
+    'usePlot'
+  );
+
+  const setFlipTable = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'flipTable',
+    'usePlot'
+  );
+
   const setGroupByX = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -245,6 +261,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       setYAxisLabel,
       setStartFromZero,
       setGroupByX,
+      setMirrorYAxis,
+      setFlipTable,
       setGrid,
       setLineVariant,
       setShowDataLabel,
@@ -259,12 +277,14 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       columnNameOptions,
       columnTypeOptions,
       setSourceVarName,
+      setFlipTable,
       setMarkType,
       setXColumnName,
       setSizeColumnName,
       setColorScheme,
       setYColumnNames,
       setYColumnChartTypes,
+      setMirrorYAxis,
       setOrientation,
       setStartFromZero,
       setGroupByX,

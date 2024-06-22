@@ -28,6 +28,7 @@ export interface PieChartProps
     > {
   readonly arcVariant?: PlotArcVariant;
   readonly showDataLabel?: boolean;
+  readonly flipTable?: boolean;
 }
 
 export interface RadarChartProps
@@ -36,6 +37,7 @@ export interface RadarChartProps
     'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme' | 'isExporting'
   > {
   readonly grid?: boolean;
+  readonly flipTable?: boolean;
 }
 
 export interface AreaChartProps
@@ -125,6 +127,7 @@ export interface FunnelChartProps
     'table' | 'xColumnName' | 'yColumnNames' | 'colorScheme' | 'isExporting'
   > {
   readonly orientation?: PlotOrientation;
+  readonly mirrorYAxis?: boolean;
   readonly grid?: boolean;
   readonly showDataLabel?: boolean;
 }

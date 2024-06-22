@@ -27,6 +27,7 @@ export const FunnelChart = ({
   yColumnNames,
   colorScheme,
   orientation = 'horizontal',
+  mirrorYAxis,
   showDataLabel = false,
 }: FunnelChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
@@ -93,8 +94,9 @@ export const FunnelChart = ({
         xColumnName,
         startFromZero: true,
         xAxisOffset: -barGap,
+        reverseY: mirrorYAxis,
       }),
-    [barGap, xColumnName]
+    [barGap, mirrorYAxis, xColumnName]
   );
 
   const yxAxis = useMemo(
@@ -103,8 +105,9 @@ export const FunnelChart = ({
         startFromZero: true,
         xColumnName,
         yAxisOffset: -barGap,
+        reverseY: mirrorYAxis,
       }),
-    [barGap, xColumnName]
+    [barGap, mirrorYAxis, xColumnName]
   );
 
   const renderLabelForFunnel = useCallback(

@@ -30,6 +30,7 @@ export const PieChart = ({
   showDataLabel = false,
   xAxisLabel,
   setXAxisLabel,
+  flipTable,
 }: PieChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const yColumnName = useMemo(() => yColumnNames[0], [yColumnNames]);

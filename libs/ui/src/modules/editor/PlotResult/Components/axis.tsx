@@ -25,6 +25,15 @@ export const propsForMirroredAxis = ({
   orientation: 'right' as const,
 });
 
+export const propsForReversedYAxis = ({ reverseY }: { reverseY: boolean }) => ({
+  orientation: reverseY ? ('left' as const) : ('right' as const),
+  reversed: reverseY,
+});
+
+export const propsForReversedXAxis = ({ reverseY }: { reverseY: boolean }) => ({
+  reversed: reverseY,
+});
+
 export const propsForNumberAxis = ({
   tickFormatter,
   startFromZero,
@@ -146,6 +155,7 @@ export const horizontalAxis = ({
   yAxisLabel,
   setYAxisLabel,
   isExporting,
+  reverseY = false,
 }: AxisProps) => [
   <XAxis
     key="x-axis"
@@ -167,6 +177,7 @@ export const horizontalAxis = ({
       isExporting,
       yAxis: true,
     })}
+    {...propsForReversedYAxis({ reverseY })}
     {...propsForMirroredAxis({ xAxisOffset, yAxisOffset })}
     {...propsForNumberAxis({ tickFormatter, startFromZero })}
     {...propsForAllAxis}
@@ -184,6 +195,7 @@ export const verticalAxis = ({
   yAxisLabel,
   setYAxisLabel,
   isExporting,
+  reverseY = false,
 }: AxisProps) => [
   <XAxis
     key="x-axis"
@@ -195,6 +207,7 @@ export const verticalAxis = ({
       setAxisLabel: setXAxisLabel,
       isExporting,
     })}
+    {...propsForReversedXAxis({ reverseY })}
     {...propsForNumberAxis({ tickFormatter, startFromZero })}
     {...propsForAllAxis}
   />,

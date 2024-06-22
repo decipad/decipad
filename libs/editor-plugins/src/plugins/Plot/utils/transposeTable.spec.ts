@@ -1,0 +1,341 @@
+import { FlipTableResult, transposeTable } from './transposeTable';
+
+describe('transposeTable', () => {
+  test('should return an error for invalid data', () => {
+    const result: FlipTableResult = transposeTable(
+      null as any,
+      {
+        value: [],
+        type: {
+          kind: 'table',
+          indexName: 'index',
+          columnTypes: [],
+          columnNames: [],
+          delegatesIndexTo: 'index',
+        },
+      } as any
+    );
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('Invalid table');
+  });
+
+  test('should return an error for invalid table type or value', () => {
+    const result: FlipTableResult = transposeTable(
+      { value: null } as any,
+      { value: [], type: null } as any
+    );
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('Invalid table type(s) or value(s)');
+  });
+
+  test('should return an error for non-table type', () => {
+    const result: FlipTableResult = transposeTable(
+      { value: [] } as any,
+      {
+        value: [],
+        type: { kind: 'non-table' },
+      } as any
+    );
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('Cannot flip non-table, only tables.');
+  });
+
+  test('should return an error for exceeding maximum rows', () => {
+    const data = {
+      value: Array.from({ length: 21 }, (_, i) => ({ Name: `Player ${i}` })),
+    };
+    const source = {
+      value: [],
+      type: {
+        kind: 'table',
+        indexName: 'index',
+        columnTypes: [{ kind: 'string' }],
+        columnNames: ['Name'],
+        delegatesIndexTo: 'index',
+      },
+    };
+    const result: FlipTableResult = transposeTable(data, source);
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe(
+      'We do not support flipping more than 20, but this table has 21.'
+    );
+  });
+
+  test('should return an error for non-number columns', () => {
+    const data = {
+      value: [
+        { Name: 'Player 1', Age: 'Twenty' },
+        { Name: 'Player 2', Age: 'Thirty' },
+      ],
+    };
+    const source = {
+      value: [],
+      type: {
+        kind: 'table',
+        indexName: 'index',
+        columnTypes: [{ kind: 'string' }, { kind: 'string' }],
+        columnNames: ['Name', 'Age'],
+        delegatesIndexTo: 'index',
+      },
+    };
+    const result: FlipTableResult = transposeTable(data, source);
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe(
+      'You can only flip tables when all columns are numbers, as otherwise we cannot plot it'
+    );
+  });
+
+  test('should return an error for mismatched column names and types', () => {
+    const data = {
+      value: [{ Name: 'Person 1', Age: 20 }],
+    };
+    const source = {
+      value: [],
+      type: {
+        kind: 'table',
+        indexName: 'index',
+        columnTypes: [{ kind: 'string' }],
+        columnNames: ['Name', 'Age'],
+        delegatesIndexTo: 'index',
+      },
+    };
+    const result: FlipTableResult = transposeTable(data, source);
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe(
+      `We have 2 but we don't know the types for all of them, so we cannot plot`
+    );
+  });
+
+  test('transpose footballers table', () => {
+    const data = {
+      value: [
+        {
+          Name: 'Lamine Yamal',
+          Shooting: 72,
+          Passing: 68,
+          Dribbling: 81,
+          Defensive: 23,
+          Physical: 48,
+          Pace: 82,
+        },
+        {
+          Name: 'Kai Havertz',
+          Shooting: 81,
+          Passing: 79,
+          Dribbling: 83,
+          Defensive: 49,
+          Physical: 70,
+          Pace: 78,
+        },
+        {
+          Name: 'Khvicha Kvaratskhelia',
+          Shooting: 79,
+          Passing: 81,
+          Dribbling: 87,
+          Defensive: 41,
+          Physical: 71,
+          Pace: 86,
+        },
+        {
+          Name: 'Jamal Musiala',
+          Shooting: 75,
+          Passing: 76,
+          Dribbling: 91,
+          Defensive: 63,
+          Physical: 61,
+          Pace: 85,
+        },
+        {
+          Name: 'Rafael Leão',
+          Shooting: 78,
+          Passing: 79,
+          Dribbling: 88,
+          Defensive: 28,
+          Physical: 77,
+          Pace: 93,
+        },
+      ],
+    };
+
+    const source = {
+      value: [null, null, null, null, null, null, null],
+      type: {
+        kind: 'table',
+        indexName: 'exprRef_CAG1rSx4_L_5o7NiYx_rc',
+        columnTypes: [
+          { kind: 'string' },
+          { kind: 'number', unit: null },
+          { kind: 'number', unit: null },
+          { kind: 'number', unit: null },
+          { kind: 'number', unit: null },
+          { kind: 'number', unit: null },
+          { kind: 'number', unit: null },
+        ],
+        columnNames: [
+          'Name',
+          'Shooting',
+          'Passing',
+          'Dribbling',
+          'Defensive',
+          'Physical',
+          'Pace',
+        ],
+        delegatesIndexTo: 'exprRef_CAG1rSx4_L_5o7NiYx_rc',
+      },
+    };
+
+    const result: FlipTableResult = transposeTable(data, source);
+    expect(result.reason).toBe(undefined);
+    expect(result.ok).toBe(true);
+    expect(result.data).toMatchObject([
+      {
+        Key: 'Shooting',
+        'Lamine Yamal': 72,
+        'Kai Havertz': 81,
+        'Khvicha Kvaratskhelia': 79,
+        'Jamal Musiala': 75,
+        'Rafael Leão': 78,
+      },
+      {
+        Key: 'Passing',
+        'Lamine Yamal': 68,
+        'Kai Havertz': 79,
+        'Khvicha Kvaratskhelia': 81,
+        'Jamal Musiala': 76,
+        'Rafael Leão': 79,
+      },
+      {
+        Key: 'Dribbling',
+        'Lamine Yamal': 81,
+        'Kai Havertz': 83,
+        'Khvicha Kvaratskhelia': 87,
+        'Jamal Musiala': 91,
+        'Rafael Leão': 88,
+      },
+      {
+        Key: 'Defensive',
+        'Lamine Yamal': 23,
+        'Kai Havertz': 49,
+        'Khvicha Kvaratskhelia': 41,
+        'Jamal Musiala': 63,
+        'Rafael Leão': 28,
+      },
+      {
+        Key: 'Physical',
+        'Lamine Yamal': 48,
+        'Kai Havertz': 70,
+        'Khvicha Kvaratskhelia': 71,
+        'Jamal Musiala': 61,
+        'Rafael Leão': 77,
+      },
+      {
+        Key: 'Pace',
+        'Lamine Yamal': 82,
+        'Kai Havertz': 78,
+        'Khvicha Kvaratskhelia': 86,
+        'Jamal Musiala': 85,
+        'Rafael Leão': 93,
+      },
+    ]);
+
+    expect(result.source.columnNames).toMatchObject([
+      'Key',
+      'Lamine Yamal',
+      'Kai Havertz',
+      'Khvicha Kvaratskhelia',
+      'Jamal Musiala',
+      'Rafael Leão',
+    ]);
+    expect(result.source.columnTypes).toEqual([
+      { kind: 'string' },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+    ]);
+    expect(result.source.columnTypes.length).toEqual(
+      result.source.columnNames.length
+    );
+  });
+
+  test('transpose shares table', () => {
+    const data = {
+      value: [
+        {
+          Shares: 5000000,
+          Shareholder: 'Joanne',
+          Perc: 0.188679245283019,
+        },
+        {
+          Shares: 15000000,
+          Shareholder: 'Isabelle',
+          Perc: 0.566037735849057,
+        },
+        {
+          Shares: 4000000,
+          Shareholder: 'Marsha',
+          Perc: 0.150943396226415,
+        },
+        {
+          Shares: 2500000,
+          Shareholder: 'Tricapital',
+          Perc: 0.094339622641509,
+        },
+      ],
+    };
+
+    const source = {
+      value: [null, null, null],
+      type: {
+        kind: 'table',
+        indexName: 'exprRef_LvHzhXeLhcCKLnnGBBE8i',
+        columnTypes: [
+          { kind: 'string' },
+          { kind: 'number', unit: null },
+          { kind: 'number', numberFormat: 'percentage' },
+        ],
+        columnNames: ['Shareholder', 'Shares', 'Perc'],
+        delegatesIndexTo: 'exprRef_LvHzhXeLhcCKLnnGBBE8i',
+      },
+    };
+
+    const result: FlipTableResult = transposeTable(data, source);
+    expect(result.reason).toBe(undefined);
+    expect(result.ok).toBe(true);
+    expect(result.data).toMatchObject([
+      {
+        Key: 'Shares',
+        Joanne: 5000000,
+        Isabelle: 15000000,
+        Marsha: 4000000,
+        Tricapital: 2500000,
+      },
+      {
+        Key: 'Perc',
+        Joanne: 0.188679245283019,
+        Isabelle: 0.566037735849057,
+        Marsha: 0.150943396226415,
+        Tricapital: 0.094339622641509,
+      },
+    ]);
+
+    expect(result.source.columnNames).toMatchObject([
+      'Key',
+      'Joanne',
+      'Isabelle',
+      'Marsha',
+      'Tricapital',
+    ]);
+    expect(result.source.columnTypes).toEqual([
+      { kind: 'string' },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+    ]);
+    expect(result.source.columnTypes.length).toEqual(
+      result.source.columnNames.length
+    );
+  });
+});

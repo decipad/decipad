@@ -15,6 +15,7 @@ import {
   List,
   Settings,
   TableSmall,
+  Transpose,
   Trash,
   ZeroChart,
 } from '../../../icons';
@@ -75,6 +76,10 @@ export const PlotParams = ({
   setArcVariant,
   barVariant,
   setBarVariant,
+  mirrorYAxis,
+  setMirrorYAxis,
+  flipTable,
+  setFlipTable,
   labelColumnName,
   setLabelColumnName,
   setYColumnNames,
@@ -218,6 +223,14 @@ export const PlotParams = ({
 
   const onToggleStartFromZero = () => {
     setStartFromZero(!startFromZero);
+  };
+
+  const onToggleMirrorYAxis = () => {
+    setMirrorYAxis(!mirrorYAxis);
+  };
+
+  const onToggleFlipTable = () => {
+    setFlipTable(!flipTable);
   };
 
   const onToggleGroupByX = () => {
@@ -690,6 +703,24 @@ export const PlotParams = ({
                 label="Grid line"
                 active={grid}
                 onChange={onToggleGrid}
+              />
+            )}
+            {markType === 'funnel' && (
+              <ToggleMenuItem
+                menuKey="mirror-y-axis"
+                icon={<Settings />}
+                label="Mirror axis"
+                active={mirrorYAxis}
+                onChange={onToggleMirrorYAxis}
+              />
+            )}
+            {(markType === 'radar' || markType === 'arc') && (
+              <ToggleMenuItem
+                menuKey="flip-table"
+                icon={<Transpose />}
+                label="Flip table"
+                active={flipTable}
+                onChange={onToggleFlipTable}
               />
             )}
             {(markType === 'line' ||

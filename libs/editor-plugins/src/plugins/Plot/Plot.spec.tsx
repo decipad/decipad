@@ -137,6 +137,8 @@ const PlotWithProviders = ({
     arcVariant: 'simple',
     grid: true,
     startFromZero: true,
+    mirrorYAxis: false,
+    flipTable: false,
     groupByX: true,
     showDataLabel: false,
     yColumnNames: [],

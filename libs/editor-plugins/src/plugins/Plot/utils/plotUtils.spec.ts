@@ -15,6 +15,8 @@ const defaultDisplayProps: BasePlotProps = {
   orientation: 'horizontal',
   grid: false,
   startFromZero: true,
+  mirrorYAxis: false,
+  flipTable: false,
   groupByX: false,
   showDataLabel: true,
   barVariant: 'grouped',

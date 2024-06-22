@@ -15,6 +15,8 @@ function relevantColumnNames(displayProps: BasePlotProps): string[] {
     displayProps.sizeColumnName ?? '',
     displayProps.orientation ?? '',
     displayProps.startFromZero ? 'startFromZero' : '',
+    displayProps.mirrorYAxis ? 'mirrorYAxis' : '',
+    displayProps.flipTable ? 'flipTable' : '',
     displayProps.groupByX ? 'groupByX' : '',
     displayProps.grid ? 'grid' : '',
     displayProps.showDataLabel ? 'showDataLabel' : '',
@@ -86,6 +88,7 @@ export async function resultToPlotResultData(
   }
   const result = await materializeResult(_result);
   const value = result?.value;
+  console.log(value);
   if (!value) {
     return;
   }

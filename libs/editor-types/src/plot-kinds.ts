@@ -47,7 +47,9 @@ export type PlotParams = BasePlotProps & {
   readonly setArcVariant: (variant: PlotArcVariant) => void;
   readonly setGrid: (grid: boolean) => void;
   readonly setShowDataLabel: (show: boolean) => void;
-  readonly setStartFromZero: (grid: boolean) => void;
+  readonly setStartFromZero: (start: boolean) => void;
+  readonly setFlipTable: (flip: boolean) => void;
+  readonly setMirrorYAxis: (mirror: boolean) => void;
   readonly setGroupByX: (group: boolean) => void;
   readonly setLabelColumnName: (value: string) => void;
 };
@@ -63,6 +65,8 @@ export const defaultPlotParams: Pick<
   | 'groupByX'
   | 'orientation'
   | 'colorScheme'
+  | 'mirrorYAxis'
+  | 'flipTable'
 > = {
   barVariant: 'grouped',
   lineVariant: 'simple',
@@ -70,6 +74,8 @@ export const defaultPlotParams: Pick<
   orientation: 'horizontal',
   grid: true,
   startFromZero: true,
+  mirrorYAxis: false,
+  flipTable: false,
   showDataLabel: false,
   groupByX: false,
   colorScheme: PlotDefaultColorScheme,

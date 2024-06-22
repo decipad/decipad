@@ -53,6 +53,8 @@ export const PlotResult = ({
   orientation,
   grid,
   startFromZero,
+  mirrorYAxis,
+  flipTable,
   groupByX,
   yColumnNames,
   yColumnChartTypes,
@@ -91,6 +93,7 @@ export const PlotResult = ({
           colorScheme={colorScheme}
           grid={grid}
           isExporting={isExporting}
+          flipTable={flipTable}
         />
       );
       break;
@@ -103,6 +106,7 @@ export const PlotResult = ({
           orientation={orientation}
           colorScheme={colorScheme}
           showDataLabel={showDataLabel}
+          mirrorYAxis={mirrorYAxis}
           isExporting={isExporting}
         />
       );
@@ -119,6 +123,7 @@ export const PlotResult = ({
           isExporting={isExporting}
           xAxisLabel={xAxisLabel}
           setXAxisLabel={setXAxisLabel}
+          flipTable={flipTable}
         />
       );
       break;

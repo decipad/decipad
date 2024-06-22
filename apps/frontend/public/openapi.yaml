@@ -1015,6 +1015,10 @@ components:
                     type: string
                   startFromZero:
                     type: boolean
+                  mirrorYAxis:
+                    type: boolean
+                  flipTable:
+                    type: boolean
                   grid:
                     type: boolean
                   showDataLabel:

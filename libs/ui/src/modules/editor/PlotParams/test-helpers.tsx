@@ -46,6 +46,8 @@ export const plotParams: ComponentProps<typeof PlotParams> = {
   showDataLabel: false,
   setShowDataLabel: noop,
   startFromZero: true,
+  mirrorYAxis: false,
+  flipTable: false,
   groupByX: true,
   setStartFromZero: noop,
   setGroupByX: noop,
