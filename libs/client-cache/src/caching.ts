@@ -63,16 +63,19 @@ export const caching = <
       const key = `${config.name}:${getArgsKey(args)}`;
       const response = await (await cache).match(key);
       if (response) {
+        console.log('Cache hit for key', config.name, key);
         const decoded = await decode(response);
         debug('decoded response:', decoded);
         return decoded;
       }
+      console.log('Cache miss for key', config.name, key);
       const value = await gen(...args);
       encode(value)
         .then(async (encodedValue) => {
           (await cache)
             .put(key, encodedValue)
             .then(() => {
+              console.log('Cached value for key', config.name, key);
               debug('Cached value for key', key);
             })
             .catch((err) => {

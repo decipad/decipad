@@ -73,6 +73,8 @@ export const useLiveConnection = (
 ): LiveConnectionResult => {
   const [jsonPath] = useDebounce(_jsonPath, 2000);
 
+  console.log('source', source);
+
   // timeout
   const [timedout, setTimedout] = useState(false);
   useEffect(() => {
