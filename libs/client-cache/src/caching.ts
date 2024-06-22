@@ -49,7 +49,6 @@ export const caching = <
 
   const decode = async (cachedResponse: Response): Promise<TValue> => {
     const buffer = await cachedResponse.arrayBuffer();
-    console.log('decoding response body', buffer);
     debug('decoding response body', buffer);
     const dataView = new DataView(buffer);
     let offset = 0;
@@ -61,18 +60,15 @@ export const caching = <
       );
     }
     const encoded = await decodeFromBuffer<TEncodedValue>(dataView, offset);
-    console.log('decoded response', encoded);
     return config.decode(encoded);
   };
 
   return (gen: (...args: TArgs) => PromiseOrType<TValue>) =>
     async (...args: TArgs): Promise<TValue> => {
-      console.log('Args:', args);
       const key = getArgsKey(config.name, ...config.getCacheKeyArgs(...args));
       const response = await (await cache).match(key);
       if (response) {
         try {
-          console.log('Cache hit for key', key);
           const decoded = await decode(response);
           debug('decoded response:', decoded);
           return decoded;
@@ -81,7 +77,7 @@ export const caching = <
           captureException(err);
         }
       } else {
-        console.log('Cache miss for key', key);
+        debug('Cache miss for key', key);
       }
       const value = await gen(...args);
       encode(value)
@@ -89,7 +85,6 @@ export const caching = <
           (await cache)
             .put(key, encodedValue)
             .then(() => {
-              console.log('Cached value for key', key);
               debug('Cached value for key', key);
             })
             .catch((err) => {

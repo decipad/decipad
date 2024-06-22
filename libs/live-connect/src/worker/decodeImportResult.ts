@@ -1,5 +1,9 @@
 import type { ImportResult } from '@decipad/import';
-import { decodeResult, decoders } from '@decipad/remote-computer-codec';
+import {
+  decodeResult,
+  decodeString,
+  decoders,
+} from '@decipad/remote-computer-codec';
 // eslint-disable-next-line no-restricted-imports
 // eslint-disable-next-line no-restricted-imports
 import { SerializedImportResult } from './types';
@@ -7,13 +11,40 @@ import { SerializedImportResult } from './types';
 export const decodeImportResult = async (
   importResult: SerializedImportResult
 ): Promise<ImportResult> => {
-  if (importResult.result == null) {
-    return importResult as ImportResult;
+  const result: ImportResult = {};
+  const buffer = importResult;
+  const dataView = new DataView(buffer);
+  let offset = 0;
+
+  // result.meta
+  const hasMeta = dataView.getUint8(offset);
+  offset += 1;
+  if (hasMeta) {
+    const [encodedMeta, newOffset] = decodeString(dataView, offset);
+    result.meta = JSON.parse(encodedMeta);
+    offset = newOffset;
   }
-  const buffer = importResult.result;
-  const [result] = await decodeResult(new DataView(buffer), 0, decoders);
-  return {
-    ...importResult,
-    result,
-  };
+
+  // result.rawResult
+  const hasRawResult = dataView.getUint8(offset);
+  offset += 1;
+  if (hasRawResult) {
+    const [encodeRawResult, newOffset] = decodeString(dataView, offset);
+    result.rawResult = JSON.parse(encodeRawResult);
+    offset = newOffset;
+  }
+
+  // result.result
+  const hasResult = dataView.getUint8(offset);
+  offset += 1;
+  if (hasResult) {
+    const [innerResult, newOffset] = await decodeResult(
+      dataView,
+      offset,
+      decoders
+    );
+    result.result = innerResult;
+    offset = newOffset;
+  }
+  return result;
 };

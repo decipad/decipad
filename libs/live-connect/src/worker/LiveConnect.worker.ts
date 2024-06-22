@@ -201,7 +201,6 @@ if (typeof importScripts === 'function') {
     params: SubscribeParams,
     notify: (result: ImportResult) => void | Promise<void>
   ) => {
-    console.log('LiveConnect worker subscribe', params);
     const subscriptionId = nanoid();
     const computer = getComputer();
     const doDoImport = _internalTryImport(computer);
@@ -213,7 +212,7 @@ if (typeof importScripts === 'function') {
           [Omit<SubscribeParams, 'newSubscriptionId'>]
         >({
           name: params.url,
-          rootValueKeys: ['result.meta', 'result.result', 'result.rawResult'],
+          rootValueKeys: ['result'],
           encode: async (value) => ({
             result: await Promise.all(value.map(encodeImportResult)),
           }),
@@ -229,13 +228,11 @@ if (typeof importScripts === 'function') {
         })(doDoImport)
       : doDoImport;
     const doImport = async () => {
-      console.log('doImport', params);
       notify({ loading: true });
       try {
         const results = await cachedDoDoImport(params);
-        console.log('doImport results', results);
         for (const result of results) {
-          notify(result);
+          notify({ ...result, loading: false });
         }
       } catch (err) {
         console.error(

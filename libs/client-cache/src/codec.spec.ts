@@ -108,7 +108,7 @@ describe('cache value encode and decode', () => {
     });
   });
 
-  it.only('encodes array buffers as well as JSON or array values', async () => {
+  it('encodes array buffers as well as JSON or array values', async () => {
     const encode = encodingToBuffer({
       rootValueKeys: ['key1.key2.key3', 'key1.key2.key4', 'key1.key2.key6'],
     });
@@ -154,6 +154,36 @@ describe('cache value encode and decode', () => {
           key6: [innerBuffer, innerBuffer, { c: 3 }],
         },
       },
+    });
+  });
+
+  it('encodes array buffers after root', async () => {
+    const encode = encodingToBuffer({
+      rootValueKeys: ['key1'],
+    });
+    const decode = decodeFromBuffer;
+
+    const buffer = createResizableArrayBuffer();
+    const dataView = new Value.GrowableDataView(buffer);
+
+    const innerBuffer = new ArrayBuffer(3);
+    const view = new Uint8Array(innerBuffer);
+    view[0] = 65;
+    view[1] = 66;
+    view[2] = 67;
+
+    const length = await encode(
+      {
+        key1: [innerBuffer, innerBuffer, innerBuffer],
+      },
+      buffer,
+      dataView
+    );
+    const finalBuffer = dataView.seal(length);
+
+    const result = await decode(new DataView(finalBuffer));
+    expect(result).toEqual({
+      key1: [innerBuffer, innerBuffer, innerBuffer],
     });
   });
 });
