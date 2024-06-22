@@ -464,34 +464,34 @@ describe('transposeTable', () => {
       {
         Key: 'Amount',
         Shoes: 50,
-        Wine: 190,
+        Wine: 210,
         Auditorium: 1,
-        Tea: 5,
+        Tea: 55,
         Food: 50,
       },
       {
         Key: 'UnitPrice',
         Shoes: 50,
-        Wine: 12,
+        Wine: 20,
         Auditorium: 5400,
-        Tea: 6,
+        Tea: 10,
         Food: 12,
       },
       {
         Key: 'Subtotal',
         Shoes: 2500,
-        Wine: 1520,
+        Wine: 1760,
         Auditorium: 5400,
-        Tea: 30,
-        Food: 240,
+        Tea: 230,
+        Food: 600,
       },
       {
         Key: 'Total',
         Shoes: 3000,
-        Wine: 1824,
+        Wine: 2112,
         Auditorium: 6480,
-        Tea: 36,
-        Food: 288,
+        Tea: 276,
+        Food: 720,
       },
     ]);
 
@@ -505,6 +505,189 @@ describe('transposeTable', () => {
     ]);
     expect(result.source.columnTypes).toEqual([
       { kind: 'string' },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+    ]);
+    expect(result.source.columnTypes.length).toEqual(
+      result.source.columnNames.length
+    );
+  });
+
+  test('transpose companies table', () => {
+    const data = {
+      value: [
+        {
+          Company: 'ACME Inc',
+          Opportunity: 500000,
+          Booked: 250000,
+          Realized: 0,
+        },
+        {
+          Company: 'Dunder Mif',
+          Opportunity: 750000,
+          Booked: 750000,
+          Realized: 750000,
+        },
+        {
+          Company: 'Retry Inc',
+          Opportunity: 40000,
+          Booked: 100000,
+          Realized: 100000,
+        },
+        {
+          Company: 'Wegovy Capital',
+          Opportunity: 1500000,
+          Booked: 500000,
+          Realized: 5000,
+        },
+        {
+          Company: 'Tronter LLC',
+          Opportunity: 430234,
+          Booked: 350000,
+          Realized: 150000,
+        },
+        {
+          Company: 'Ewww Inc.',
+          Opportunity: 450000,
+          Booked: 450000,
+          Realized: 450000,
+        },
+        {
+          Company: 'Pongyan Ltd',
+          Opportunity: 32000,
+          Booked: 10000,
+          Realized: 5000,
+        },
+        {
+          Company: 'Qovan Inc',
+          Opportunity: 850000,
+          Booked: 0,
+          Realized: 0,
+        },
+        {
+          Company: 'Marshmeme Inc',
+          Opportunity: 350000,
+          Booked: 0,
+          Realized: 0,
+        },
+        {
+          Company: 'UgeEgu',
+          Opportunity: 100000,
+          Booked: 15000,
+          Realized: 0,
+        },
+      ],
+    };
+
+    const source = {
+      value: [null, null, null, null, null],
+      type: {
+        kind: 'table',
+        indexName: 'exprRef_kY8WvZHcbuwpUBGfNbnR5',
+        columnTypes: [
+          { kind: 'string' },
+          { kind: 'string' },
+          {
+            kind: 'number',
+            unit: [
+              {
+                unit: 'USD',
+                exp: { n: '1', d: '1', s: '1', infinite: false },
+                multiplier: { n: '1', d: '1', s: '1', infinite: false },
+                known: true,
+                baseQuantity: 'USD',
+                baseSuperQuantity: 'currency',
+              },
+            ],
+          },
+          {
+            kind: 'number',
+            unit: [
+              {
+                unit: 'usd',
+                exp: { n: '1', d: '1', s: '1', infinite: false },
+                multiplier: { n: '1', d: '1', s: '1', infinite: false },
+                known: true,
+                baseQuantity: 'USD',
+                baseSuperQuantity: 'currency',
+              },
+            ],
+          },
+          { kind: 'number', unit: null },
+        ],
+        columnNames: ['Company', 'Sector', 'Opportunity', 'Booked', 'Realized'],
+        delegatesIndexTo: 'exprRef_kY8WvZHcbuwpUBGfNbnR5',
+      },
+    };
+
+    const result = transposeTable(data, source);
+    expect(result.reason).toBe(undefined);
+    expect(result.ok).toBe(true);
+    expect(result.data).toMatchObject([
+      {
+        Key: 'Opportunity',
+        'ACME Inc': 500000,
+        'Dunder Mif': 750000,
+        'Retry Inc': 40000,
+        'Wegovy Capital': 1500000,
+        'Tronter LLC': 430234,
+        'Ewww Inc.': 450000,
+        'Pongyan Ltd': 32000,
+        'Qovan Inc': 850000,
+        'Marshmeme Inc': 350000,
+        UgeEgu: 100000,
+      },
+      {
+        Key: 'Booked',
+        'ACME Inc': 250000,
+        'Dunder Mif': 750000,
+        'Retry Inc': 100000,
+        'Wegovy Capital': 500000,
+        'Tronter LLC': 350000,
+        'Ewww Inc.': 450000,
+        'Pongyan Ltd': 10000,
+        'Qovan Inc': 0,
+        'Marshmeme Inc': 0,
+        UgeEgu: 15000,
+      },
+      {
+        Key: 'Realized',
+        'ACME Inc': 0,
+        'Dunder Mif': 750000,
+        'Retry Inc': 100000,
+        'Wegovy Capital': 5000,
+        'Tronter LLC': 150000,
+        'Ewww Inc.': 450000,
+        'Pongyan Ltd': 5000,
+        'Qovan Inc': 0,
+        'Marshmeme Inc': 0,
+        UgeEgu: 0,
+      },
+    ]);
+
+    expect(result.source.columnNames).toMatchObject([
+      'Key',
+      'ACME Inc',
+      'Dunder Mif',
+      'Retry Inc',
+      'Wegovy Capital',
+      'Tronter LLC',
+      'Ewww Inc.',
+      'Pongyan Ltd',
+      'Qovan Inc',
+      'Marshmeme Inc',
+      'UgeEgu',
+    ]);
+    expect(result.source.columnTypes).toEqual([
+      { kind: 'string' },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
       { kind: 'number', unit: null },
       { kind: 'number', unit: null },
       { kind: 'number', unit: null },
