@@ -7,13 +7,8 @@ import type {
 } from '@decipad/editor-types';
 import { formatError } from '@decipad/format';
 import type { ImportResult } from '@decipad/import';
-<<<<<<< HEAD:libs/live-connect/src/useLiveConnectionResponse.ts
-// eslint-disable-next-line no-restricted-imports
-import { hydrateType } from '@decipad/language-types';
-=======
 import { hydrateType } from '@decipad/remote-computer';
 import { useLiveConnectionWorker } from '@decipad/editor-hooks';
->>>>>>> feat/one-live-connection-worker:libs/editor-live-connect/src/useLiveConnectionResponse.ts
 import type { Unsubscribe } from './types';
 import { isFatalError } from './utils/isFatalError';
 import { noop } from '@decipad/utils';
@@ -60,51 +55,6 @@ export const useLiveConnectionResponse = ({
   const subscribe = useCallback(async (): Promise<Unsubscribe> => {
     let realUnsubscribe: Unsubscribe | undefined;
     let canceled = false;
-<<<<<<< HEAD:libs/live-connect/src/useLiveConnectionResponse.ts
-    (async () => {
-      if (worker) {
-        try {
-          unsubscribe = await worker.subscribe(
-            {
-              url,
-              proxy,
-              options,
-              source,
-              useFirstRowAsHeader,
-              columnTypeCoercions,
-              maxCellCount,
-              jsonPath,
-              delimiter,
-              liveQuery,
-              useCache,
-            },
-            (err, _, res) => {
-              if (!canceled) {
-                if (err && !isFatalError(err.message)) {
-                  return;
-                }
-                setError(err);
-                if (res) {
-                  if (res.result?.type.kind === 'type-error') {
-                    setError(
-                      new Error(
-                        formatError('en-US', res.result.type.errorCause)
-                      )
-                    );
-                  } else if (res.result) {
-                    setResult({
-                      ...res,
-                      result: {
-                        ...res.result,
-                        type: hydrateType(res.result.type),
-                      },
-                    });
-                  }
-                  if (res.loading != null) {
-                    setLoading(res.loading);
-                  }
-                }
-=======
     try {
       realUnsubscribe = await worker.subscribe(
         {
@@ -118,8 +68,9 @@ export const useLiveConnectionResponse = ({
           jsonPath,
           delimiter,
           liveQuery,
+          useCache,
         },
-        (err, res) => {
+        (err, _, res) => {
           if (!canceled) {
             if (err && !isFatalError(err.message)) {
               return;
@@ -141,7 +92,6 @@ export const useLiveConnectionResponse = ({
               }
               if (res.loading != null) {
                 setLoading(res.loading);
->>>>>>> feat/one-live-connection-worker:libs/editor-live-connect/src/useLiveConnectionResponse.ts
               }
             }
           }
@@ -154,7 +104,6 @@ export const useLiveConnectionResponse = ({
       console.error(err);
       setError(err as Error);
     }
-
     return () => {
       canceled = true;
       realUnsubscribe?.();
@@ -169,13 +118,9 @@ export const useLiveConnectionResponse = ({
     proxy,
     source,
     url,
+    useCache,
     useFirstRowAsHeader,
     worker,
-<<<<<<< HEAD:libs/live-connect/src/useLiveConnectionResponse.ts
-    liveQuery,
-    useCache,
-=======
->>>>>>> feat/one-live-connection-worker:libs/editor-live-connect/src/useLiveConnectionResponse.ts
   ]);
 
   useEffect(() => {
