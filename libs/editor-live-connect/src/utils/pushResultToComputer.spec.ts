@@ -6,7 +6,7 @@ import {
 } from '@decipad/remote-computer';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { serializeResult } from '@decipad/computer-utils';
-import { pushResultToComputer } from './useLiveConnection';
+import { pushResultToComputer } from './pushResultToComputer';
 
 setupDeciNumberSnapshotSerializer();
 

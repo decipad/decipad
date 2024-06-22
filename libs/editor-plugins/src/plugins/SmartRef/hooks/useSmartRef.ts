@@ -5,7 +5,11 @@ import {
   useNodePath,
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
-import type { MyElement, SmartRefElement } from '@decipad/editor-types';
+import type {
+  AnyElement,
+  MyElement,
+  SmartRefElement,
+} from '@decipad/editor-types';
 import { ELEMENT_SMART_REF, useMyEditorRef } from '@decipad/editor-types';
 import {
   getNextNode,
@@ -44,7 +48,8 @@ export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
       })?.[0];
       const hasPrevious = previousStr.length
         ? /\w$/.test(previousStr)
-        : previousElement?.type === ELEMENT_SMART_REF;
+        : (previousElement as AnyElement | undefined)?.type ===
+          ELEMENT_SMART_REF;
 
       const nextNode = getNextNode<MyElement>(editor, {
         at: ReactEditor.findPath(editor as ReactEditor, element),
@@ -56,7 +61,7 @@ export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
       })?.[0];
       const hasNext = nextStr.length
         ? /^\w/.test(nextStr)
-        : nextElement?.type === ELEMENT_SMART_REF;
+        : (nextElement as AnyElement | undefined)?.type === ELEMENT_SMART_REF;
 
       return {
         hasPrevious,

@@ -48,5 +48,6 @@ module.exports = {
     '<rootDir>/libs/notebook-open-api',
     '<rootDir>/apps/backend-tests',
     '<rootDir>/libs/listener-helper',
+    '<rootDir>/libs/editor-live-connect',
   ],
 };

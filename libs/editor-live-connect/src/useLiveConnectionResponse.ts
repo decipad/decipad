@@ -8,8 +8,8 @@ import type {
 import { formatError } from '@decipad/format';
 import type { ImportResult } from '@decipad/import';
 import { hydrateType } from '@decipad/remote-computer';
+import { useLiveConnectionWorker } from '@decipad/editor-hooks';
 import type { Unsubscribe } from './types';
-import { useLiveConnectionWorker } from './useLiveConnectionWorker';
 import { isFatalError } from './utils/isFatalError';
 
 export interface LiveConnectionResponseResult {
@@ -43,8 +43,7 @@ export const useLiveConnectionResponse = ({
   delimiter,
   liveQuery,
 }: LiveConnectionProps): LiveConnectionResponseResult => {
-  const [workerGen, setWorkerGen] = useState(0);
-  const worker = useLiveConnectionWorker(workerGen);
+  const worker = useLiveConnectionWorker();
   const [error, setError] = useState<Error | undefined>();
   const [result, setResult] = useState<ImportResult | undefined>();
   const [loading, setLoading] = useState<boolean>(true);
@@ -144,7 +143,6 @@ export const useLiveConnectionResponse = ({
   const retry = useCallback(() => {
     setError(undefined);
     setResult(undefined);
-    setWorkerGen((gen) => gen + 1);
   }, []);
 
   return useMemo(
