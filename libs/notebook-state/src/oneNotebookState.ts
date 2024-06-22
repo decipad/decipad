@@ -245,8 +245,9 @@ export const createNotebookStore = (onDestroy: () => void) =>
       set({ initialFocusDone: true });
     },
     destroy: () => {
-      const { syncClientState, editor } = get();
+      const { syncClientState, editor, liveConnectionWorker } = get();
       if (syncClientState === 'created') {
+        liveConnectionWorker().terminate();
         editor?.disconnect();
         editor?.destroy();
         set({ ...initialState(), destroyed: true });
