@@ -81,7 +81,7 @@ describe('transposeTable', () => {
     const result: FlipTableResult = transposeTable(data, source);
     expect(result.ok).toBe(false);
     expect(result.reason).toBe(
-      'You can only flip tables when all columns are numbers, as otherwise we cannot plot it'
+      'You can only flip tables when all selected columns are numbers, as otherwise we cannot plot it'
     );
   });
 
@@ -329,6 +329,183 @@ describe('transposeTable', () => {
     ]);
     expect(result.source.columnTypes).toEqual([
       { kind: 'string' },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+    ]);
+    expect(result.source.columnTypes.length).toEqual(
+      result.source.columnNames.length
+    );
+  });
+
+  test('transpose item table', () => {
+    const data = {
+      value: [
+        {
+          Item: 'Shoes',
+          Amount: 50,
+          UnitPrice: 50,
+          Subtotal: 2500,
+          Total: 3000,
+        },
+        {
+          Item: 'Wine',
+          Amount: 190,
+          UnitPrice: 8,
+          Subtotal: 1520,
+          Total: 1824,
+        },
+        {
+          Item: 'Auditorium',
+          Amount: 1,
+          UnitPrice: 5400,
+          Subtotal: 5400,
+          Total: 6480,
+        },
+        {
+          Item: 'Tea',
+          Amount: 50,
+          UnitPrice: 4,
+          Subtotal: 200,
+          Total: 240,
+        },
+        {
+          Item: 'Food',
+          Amount: 50,
+          UnitPrice: 12,
+          Subtotal: 600,
+          Total: 720,
+        },
+        {
+          Item: 'Wine',
+          Amount: 20,
+          UnitPrice: 12,
+          Subtotal: 240,
+          Total: 288,
+        },
+        {
+          Item: 'Tea',
+          Amount: 5,
+          UnitPrice: 6,
+          Subtotal: 30,
+          Total: 36,
+        },
+      ],
+    };
+
+    const source = {
+      value: [null, null, null, null, null, null, null],
+      type: {
+        kind: 'table',
+        indexName: 'exprRef_cGVUc_hrYH2AJaIPF5aFP',
+        columnTypes: [
+          { kind: 'date', date: 'day' },
+          { kind: 'string' },
+          { kind: 'number', unit: null },
+          {
+            kind: 'number',
+            unit: [
+              {
+                unit: 'euros',
+                exp: { n: '1', d: '1', s: '1', infinite: false },
+                multiplier: { n: '1', d: '1', s: '1', infinite: false },
+                known: true,
+                baseQuantity: 'EUR',
+                baseSuperQuantity: 'currency',
+              },
+            ],
+          },
+          {
+            kind: 'number',
+            unit: [
+              {
+                unit: 'euros',
+                exp: { n: '1', d: '1', s: '1', infinite: false },
+                multiplier: { n: '1', d: '1', s: '1', infinite: false },
+                known: true,
+                baseQuantity: 'EUR',
+                baseSuperQuantity: 'currency',
+              },
+            ],
+          },
+          {
+            kind: 'number',
+            unit: [
+              {
+                unit: 'euros',
+                exp: { n: '1', d: '1', s: '1', infinite: false },
+                multiplier: { n: '1', d: '1', s: '1', infinite: false },
+                known: true,
+                baseQuantity: 'EUR',
+                baseSuperQuantity: 'currency',
+              },
+            ],
+          },
+          { kind: 'boolean' },
+        ],
+        columnNames: [
+          'When',
+          'Item',
+          'Amount',
+          'UnitPrice',
+          'Subtotal',
+          'Total',
+          'Approved',
+        ],
+        delegatesIndexTo: 'exprRef_cGVUc_hrYH2AJaIPF5aFP',
+      },
+    };
+
+    const result: FlipTableResult = transposeTable(data, source);
+    expect(result.reason).toBe(undefined);
+    expect(result.ok).toBe(true);
+    expect(result.data.value).toMatchObject([
+      {
+        Key: 'Amount',
+        Shoes: 50,
+        Wine: 190,
+        Auditorium: 1,
+        Tea: 55,
+        Food: 50,
+      },
+      {
+        Key: 'UnitPrice',
+        Shoes: 50,
+        Wine: 8,
+        Auditorium: 5400,
+        Tea: 10,
+        Food: 12,
+      },
+      {
+        Key: 'Subtotal',
+        Shoes: 2500,
+        Wine: 1520,
+        Auditorium: 5400,
+        Tea: 230,
+        Food: 600,
+      },
+      {
+        Key: 'Total',
+        Shoes: 3000,
+        Wine: 1824,
+        Auditorium: 6480,
+        Tea: 276,
+        Food: 720,
+      },
+    ]);
+
+    expect(result.source.columnNames).toMatchObject([
+      'Key',
+      'Shoes',
+      'Wine',
+      'Auditorium',
+      'Tea',
+      'Food',
+    ]);
+    expect(result.source.columnTypes).toEqual([
+      { kind: 'string' },
+      { kind: 'number', unit: null },
       { kind: 'number', unit: null },
       { kind: 'number', unit: null },
       { kind: 'number', unit: null },

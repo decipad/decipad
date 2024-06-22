@@ -45,14 +45,25 @@ export const transposeTable = (
     };
   }
 
-  if (!columnTypes.slice(1).every((ct) => ct.kind === 'number')) {
+  const validColumnIndices = columnNames
+    .map((name, index) => ({ name, index }))
+    .filter(({ name }) =>
+      Object.prototype.hasOwnProperty.call(tableValue[0], name)
+    )
+    .map(({ index }) => index);
+
+  if (
+    !validColumnIndices
+      .slice(1)
+      .every((index) => columnTypes[index].kind === 'number')
+  ) {
     return {
       ok: false,
-      reason: `You can only flip tables when all columns are numbers, as otherwise we cannot plot it`,
+      reason: `You can only flip tables when all selected columns are numbers, as otherwise we cannot plot it`,
     };
   }
 
-  if (columnTypes.length !== columnNames.length) {
+  if (validColumnIndices.length !== columnNames.length) {
     return {
       ok: false,
       reason: `We have ${columnNames.length} but we don't know the types for all of them, so we cannot plot`,
@@ -60,13 +71,14 @@ export const transposeTable = (
   }
 
   const firstRowHeader = columnNames[0];
-  const transposedData = columnNames.slice(1).map((colName) => {
+  const transposedData = validColumnIndices.slice(1).map((index) => {
+    const colName = columnNames[index];
     const row = { Key: colName };
     tableValue.forEach((player) => {
       row[player[firstRowHeader]] = player[colName];
     });
     return row;
-  }) as Result.Result;
+  });
 
   const newColumnNames = [
     'Key',
@@ -86,7 +98,7 @@ export const transposeTable = (
       ...type,
       columnNames: newColumnNames,
       columnTypes: newColumnTypes,
-    } as Result.Result,
+    },
     data: transposedData,
     ok: true,
   };
