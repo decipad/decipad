@@ -42,7 +42,12 @@ describe('client caching', () => {
 
   it('should cache the response', async () => {
     const gen = async (value: number) => ({ result: value * 2 });
-    const cache = caching<{ result: number }, { result: string }, [number], [number]>({
+    const cache = caching<
+      { result: number },
+      { result: string },
+      [number],
+      [number]
+    >({
       name: 'test',
       rootValueKeys: ['result'],
       encode: (value) => ({ result: JSON.stringify(value.result) }),
@@ -63,8 +68,8 @@ describe('client caching', () => {
 
     expect(hits).toMatchInlineSnapshot(`
       Map {
-        "test:https://decipad.com/cache/42849996bebdb03f329890f622b760c9" => 1,
-        "test:https://decipad.com/cache/3a32ac8e887e786ef0ec3b404237c50b" => 1,
+        "https://decipad.com/cache/test/beb4dbf9af069aa2df7b147229965085" => 1,
+        "https://decipad.com/cache/test/f2577a6fc29b900fe7d4c6321346be48" => 1,
       }
     `);
   });

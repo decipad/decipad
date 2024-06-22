@@ -3,7 +3,7 @@
   "compilerOptions": {
     "lib": ["esnext", "dom", "WebWorker"]
   },
-  "include": ["src"],
+  "include": ["src", "vitest.config.ts"],
   "references": [
     { "path": "../utils" },
     { "path": "../language-utils" },
