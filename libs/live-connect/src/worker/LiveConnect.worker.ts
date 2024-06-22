@@ -213,7 +213,7 @@ if (typeof importScripts === 'function') {
           [Omit<SubscribeParams, 'newSubscriptionId'>]
         >({
           name: params.url,
-          rootValueKeys: ['meta', 'result', 'rawResult'],
+          rootValueKeys: ['result.meta', 'result.result', 'result.rawResult'],
           encode: async (value) => ({
             result: await Promise.all(value.map(encodeImportResult)),
           }),

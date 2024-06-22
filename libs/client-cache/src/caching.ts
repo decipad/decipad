@@ -6,6 +6,7 @@ import { type PromiseOrType } from '@decipad/utils';
 import { createResizableArrayBuffer } from '@decipad/language-utils';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
+import { captureException } from '@sentry/browser';
 import { CachingConfig } from './types';
 import { encodingToBuffer } from './encode';
 import { PROTOCOL_VERSION } from './constants';
@@ -70,12 +71,18 @@ export const caching = <
       const key = getArgsKey(config.name, ...config.getCacheKeyArgs(...args));
       const response = await (await cache).match(key);
       if (response) {
-        console.log('Cache hit for key', key);
-        const decoded = await decode(response);
-        debug('decoded response:', decoded);
-        return decoded;
+        try {
+          console.log('Cache hit for key', key);
+          const decoded = await decode(response);
+          debug('decoded response:', decoded);
+          return decoded;
+        } catch (err) {
+          console.error('Error decoding result from cache', err);
+          captureException(err);
+        }
+      } else {
+        console.log('Cache miss for key', key);
       }
-      console.log('Cache miss for key', key);
       const value = await gen(...args);
       encode(value)
         .then(async (encodedValue) => {
