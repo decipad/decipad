@@ -12,17 +12,21 @@ import { PROTOCOL_VERSION } from './constants';
 import { decodeFromBuffer } from './decode';
 import { debug } from './debug';
 
-const getArgsKey = (...args: Array<unknown>) =>
+const getArgsKey = <TArgs extends Array<unknown>>(
+  name: string,
+  ...args: TArgs
+): string =>
   `${globalThis.location.origin}/cache/${encodeURIComponent(
-    md5(canonicalize(args))
-  )}`;
+    name
+  )}/${encodeURIComponent(md5(canonicalize(args)))}`;
 
 export const caching = <
   TValue extends object,
   TEncodedValue extends object,
-  TArgs extends Array<unknown>
+  TArgs extends Array<unknown>,
+  TCacheKeyArgs extends Array<unknown>
 >(
-  config: CachingConfig<TEncodedValue, TValue>
+  config: CachingConfig<TEncodedValue, TValue, TArgs, TCacheKeyArgs>
 ) => {
   const cache = globalThis.caches.open('decipad');
 
@@ -44,6 +48,7 @@ export const caching = <
 
   const decode = async (cachedResponse: Response): Promise<TValue> => {
     const buffer = await cachedResponse.arrayBuffer();
+    console.log('decoding response body', buffer);
     debug('decoding response body', buffer);
     const dataView = new DataView(buffer);
     let offset = 0;
@@ -55,27 +60,29 @@ export const caching = <
       );
     }
     const encoded = await decodeFromBuffer<TEncodedValue>(dataView, offset);
+    console.log('decoded response', encoded);
     return config.decode(encoded);
   };
 
   return (gen: (...args: TArgs) => PromiseOrType<TValue>) =>
     async (...args: TArgs): Promise<TValue> => {
-      const key = `${config.name}:${getArgsKey(args)}`;
+      console.log('Args:', args);
+      const key = getArgsKey(config.name, ...config.getCacheKeyArgs(...args));
       const response = await (await cache).match(key);
       if (response) {
-        console.log('Cache hit for key', config.name, key);
+        console.log('Cache hit for key', key);
         const decoded = await decode(response);
         debug('decoded response:', decoded);
         return decoded;
       }
-      console.log('Cache miss for key', config.name, key);
+      console.log('Cache miss for key', key);
       const value = await gen(...args);
       encode(value)
         .then(async (encodedValue) => {
           (await cache)
             .put(key, encodedValue)
             .then(() => {
-              console.log('Cached value for key', config.name, key);
+              console.log('Cached value for key', key);
               debug('Cached value for key', key);
             })
             .catch((err) => {

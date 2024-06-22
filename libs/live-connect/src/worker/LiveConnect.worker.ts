@@ -2,6 +2,7 @@
 /* eslint-disable no-restricted-globals */
 import './workerPolyfills';
 import { nanoid } from 'nanoid';
+import omit from 'lodash/omit';
 import type { ImportResult } from '@decipad/import';
 import { tryImport } from '@decipad/import';
 // eslint-disable-next-line no-restricted-imports
@@ -200,6 +201,7 @@ if (typeof importScripts === 'function') {
     params: SubscribeParams,
     notify: (result: ImportResult) => void | Promise<void>
   ) => {
+    console.log('LiveConnect worker subscribe', params);
     const subscriptionId = nanoid();
     const computer = getComputer();
     const doDoImport = _internalTryImport(computer);
@@ -207,15 +209,23 @@ if (typeof importScripts === 'function') {
       ? caching<
           ImportResult[],
           { result: SerializedImportResult[] },
-          [SubscribeParams]
+          [SubscribeParams],
+          [Omit<SubscribeParams, 'newSubscriptionId'>]
         >({
-          name: 'live-connect',
+          name: params.url,
           rootValueKeys: ['meta', 'result', 'rawResult'],
           encode: async (value) => ({
             result: await Promise.all(value.map(encodeImportResult)),
           }),
           decode: async (value) =>
             Promise.all(value.result.map(decodeImportResult)),
+          getCacheKeyArgs: (subscribeParams) =>
+            [
+              omit(
+                subscribeParams,
+                'newSubscriptionId' as keyof SubscribeParams
+              ),
+            ] as [Omit<SubscribeParams, 'newSubscriptionId'>],
         })(doDoImport)
       : doDoImport;
     const doImport = async () => {
