@@ -345,9 +345,6 @@ describe('evictCache', () => {
     const externalDataMap1 = anyMappingToMap({
       extDataId: 1 as unknown as Result.Result,
     });
-    const externalDataMap2 = anyMappingToMap({
-      extDataId: 2 as unknown as Result.Result,
-    });
 
     const useExternalData: ComputerProgram = programToComputerProgram([
       {
