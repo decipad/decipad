@@ -1216,6 +1216,7 @@ export class Notebook {
   async openCSVUploader() {
     await this.addBlock('upload-csv');
   }
+
   async openIntegrations(): Promise<void> {
     if (await this.page.getByTestId('integration-wrapper').isVisible()) {
       return;

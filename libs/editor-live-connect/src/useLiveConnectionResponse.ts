@@ -7,11 +7,16 @@ import type {
 } from '@decipad/editor-types';
 import { formatError } from '@decipad/format';
 import type { ImportResult } from '@decipad/import';
+<<<<<<< HEAD:libs/live-connect/src/useLiveConnectionResponse.ts
 // eslint-disable-next-line no-restricted-imports
 import { hydrateType } from '@decipad/language-types';
+=======
+import { hydrateType } from '@decipad/remote-computer';
+import { useLiveConnectionWorker } from '@decipad/editor-hooks';
+>>>>>>> feat/one-live-connection-worker:libs/editor-live-connect/src/useLiveConnectionResponse.ts
 import type { Unsubscribe } from './types';
-import { useLiveConnectionWorker } from './useLiveConnectionWorker';
 import { isFatalError } from './utils/isFatalError';
+import { noop } from '@decipad/utils';
 
 export interface LiveConnectionResponseResult {
   error?: Error;
@@ -46,15 +51,16 @@ export const useLiveConnectionResponse = ({
   liveQuery,
   useCache,
 }: LiveConnectionProps): LiveConnectionResponseResult => {
-  const [workerGen, setWorkerGen] = useState(0);
-  const worker = useLiveConnectionWorker(workerGen);
+  const worker = useLiveConnectionWorker();
+  const [gen, setGen] = useState(0);
   const [error, setError] = useState<Error | undefined>();
   const [result, setResult] = useState<ImportResult | undefined>();
   const [loading, setLoading] = useState<boolean>(true);
 
-  useEffect(() => {
-    let unsubscribe: Unsubscribe | undefined;
+  const subscribe = useCallback(async (): Promise<Unsubscribe> => {
+    let realUnsubscribe: Unsubscribe | undefined;
     let canceled = false;
+<<<<<<< HEAD:libs/live-connect/src/useLiveConnectionResponse.ts
     (async () => {
       if (worker) {
         try {
@@ -98,29 +104,66 @@ export const useLiveConnectionResponse = ({
                     setLoading(res.loading);
                   }
                 }
+=======
+    try {
+      realUnsubscribe = await worker.subscribe(
+        {
+          url,
+          proxy,
+          options,
+          source,
+          useFirstRowAsHeader,
+          columnTypeCoercions,
+          maxCellCount,
+          jsonPath,
+          delimiter,
+          liveQuery,
+        },
+        (err, res) => {
+          if (!canceled) {
+            if (err && !isFatalError(err.message)) {
+              return;
+            }
+            setError(err);
+            if (res) {
+              if (res.result?.type.kind === 'type-error') {
+                setError(
+                  new Error(formatError('en-US', res.result.type.errorCause))
+                );
+              } else if (res.result) {
+                setResult({
+                  ...res,
+                  result: {
+                    ...res.result,
+                    type: hydrateType(res.result.type),
+                  },
+                });
+              }
+              if (res.loading != null) {
+                setLoading(res.loading);
+>>>>>>> feat/one-live-connection-worker:libs/editor-live-connect/src/useLiveConnectionResponse.ts
               }
             }
-          );
-        } catch (err) {
-          if (err && !isFatalError((err as Error).message)) {
-            return;
           }
-          console.error(err);
-          setError(err as Error);
         }
+      );
+    } catch (err) {
+      if (err && !isFatalError((err as Error).message)) {
+        return noop;
       }
-    })();
+      console.error(err);
+      setError(err as Error);
+    }
 
     return () => {
       canceled = true;
-      if (unsubscribe) {
-        unsubscribe();
-      }
+      realUnsubscribe?.();
     };
   }, [
     columnTypeCoercions,
     delimiter,
     jsonPath,
+    liveQuery,
     maxCellCount,
     options,
     proxy,
@@ -128,9 +171,23 @@ export const useLiveConnectionResponse = ({
     url,
     useFirstRowAsHeader,
     worker,
+<<<<<<< HEAD:libs/live-connect/src/useLiveConnectionResponse.ts
     liveQuery,
     useCache,
+=======
+>>>>>>> feat/one-live-connection-worker:libs/editor-live-connect/src/useLiveConnectionResponse.ts
   ]);
+
+  useEffect(() => {
+    let unsubscribe: Unsubscribe | undefined;
+    (async () => {
+      unsubscribe = await subscribe();
+    })();
+
+    return () => {
+      unsubscribe?.();
+    };
+  }, [subscribe, gen]); // make unsubscribe / subscribe happen again when gen changes
 
   useEffect(() => {
     const { worker: workerWorker } = worker ?? {};
@@ -149,7 +206,7 @@ export const useLiveConnectionResponse = ({
   const retry = useCallback(() => {
     setError(undefined);
     setResult(undefined);
-    setWorkerGen((gen) => gen + 1);
+    setGen((g) => g + 1); // will make the subscribe happen again
   }, []);
 
   return useMemo(
