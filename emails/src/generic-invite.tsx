@@ -68,7 +68,13 @@ export default function GenericInvite({
             <strong>{serviceName}</strong>.
           </Text>
           <Section style={{ textAlign: 'center' }}>
-            <Button style={btn} href={resourceUrl} className="button">
+            <Button
+              pX={20}
+              pY={12}
+              style={btn}
+              href={resourceUrl}
+              className="button"
+            >
               View the {resourceType}
             </Button>
           </Section>
@@ -123,16 +129,14 @@ const main: React.CSSProperties = {
   backgroundColor: '#f5f7Fa',
   margin: '0 auto',
   padding: 0,
-  tableLayout: 'fixed',
-  wordBreak: 'break-all',
 };
 
 const container = {
   backgroundColor: '#fff',
   borderRadius: '24px',
   margin: '40px auto',
+  padding: '20px',
   width: '465px',
-  padding: '12px 20px',
 };
 
 const logo: React.CSSProperties = {
