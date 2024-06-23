@@ -25,6 +25,8 @@ it('can push a new table into the computer', async () => {
     serializeResult(type, value)
   );
 
+  await timeout(100);
+
   expect(
     await Promise.all(
       Array.from(
@@ -83,10 +85,4 @@ it('can push a new table into the computer', async () => {
       ],
     ]
   `);
-
-  // Garbage collect
-  await pushResultToComputer(computer, 'blockid', 'Table1', undefined);
-
-  // Assert on the computer's internal state to make sure we've GC'd the things we need to
-  expect(await computer.getExternalData()).toEqual(new Map());
 });

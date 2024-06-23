@@ -5,12 +5,8 @@ import {
   useNodePath,
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
-import type {
-  AnyElement,
-  MyElement,
-  SmartRefElement,
-} from '@decipad/editor-types';
-import { ELEMENT_SMART_REF, useMyEditorRef } from '@decipad/editor-types';
+import type { MyElement, SmartRefElement } from '@decipad/editor-types';
+import { useMyEditorRef } from '@decipad/editor-types';
 import {
   getNextNode,
   getNodeString,
@@ -22,6 +18,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounceTime, filter } from 'rxjs';
 import { ReactEditor, useSelected } from 'slate-react';
+import { isSmartRef } from '../utils/isSmartRef';
 
 interface UseSmartRefResult {
   symbolName?: string;
@@ -48,8 +45,7 @@ export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
       })?.[0];
       const hasPrevious = previousStr.length
         ? /\w$/.test(previousStr)
-        : (previousElement as AnyElement | undefined)?.type ===
-          ELEMENT_SMART_REF;
+        : isSmartRef(previousElement);
 
       const nextNode = getNextNode<MyElement>(editor, {
         at: ReactEditor.findPath(editor as ReactEditor, element),
@@ -61,7 +57,7 @@ export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
       })?.[0];
       const hasNext = nextStr.length
         ? /^\w/.test(nextStr)
-        : (nextElement as AnyElement | undefined)?.type === ELEMENT_SMART_REF;
+        : isSmartRef(nextElement);
 
       return {
         hasPrevious,
