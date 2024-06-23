@@ -57,6 +57,7 @@
       "@decipad/client-events": ["libs/client-events/src/index.ts"],
       "@decipad/client-env": ["libs/client-env/src/index.ts"],
       "@decipad/column": ["libs/column/src/index.ts"],
+      "@decipad/compute-backend-js": ["libs/compute-backend-js/src/index.ts"],
       "@decipad/computer": ["libs/computer/src/index.ts"],
       "@decipad/computer-interfaces": ["libs/computer-interfaces/src/index.ts"],
       "@decipad/computer-utils": ["libs/computer-utils/src/index.ts"],
@@ -78,6 +79,9 @@
       "@decipad/editor-integrations": ["libs/editor-integrations/src/index.ts"],
       "@decipad/editor-language-elements": [
         "libs/editor-language-elements/src/index.ts"
+      ],
+      "@decipad/editor-plugin-factories": [
+        "libs/editor-plugin-factories/src/index.ts"
       ],
       "@decipad/editor-plugins": ["libs/editor-plugins/src/index.ts"],
       "@decipad/editor-table": ["libs/editor-table/src/index.ts"],
