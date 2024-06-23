@@ -12,6 +12,7 @@ import { Invisible, PlotBlock } from '@decipad/ui';
 import { useMemo, type ComponentProps } from 'react';
 import { handleExportSVGUsingHtml2Canvas } from './utils/download-chart';
 import { usePlot } from './utils/usePlot';
+import { useTableFlip } from './utils/useTableFlip';
 
 type PlotBlockProps = ComponentProps<typeof PlotBlock>;
 type PlotParamsProps = PlotBlockProps['plotParams'];
@@ -21,6 +22,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   const editor = useMyEditorRef();
   const readOnly = useIsEditorReadOnly();
   const plot = usePlot(element);
+  const { isFlipped, doFlipTable, toggleFlip, flipStatus } = useTableFlip();
   const path = useNodePath(element);
   const onTitleChange = usePathMutatorCallback<PlotElement>(
     editor,
@@ -56,7 +58,15 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
       {plot != null && (
         <PlotBlock
           readOnly={readOnly}
-          plotParams={plot.plotParams as PlotParamsProps}
+          plotParams={
+            {
+              ...plot.plotParams,
+              isFlipped,
+              doFlipTable,
+              toggleFlip,
+              flipStatus,
+            } as PlotParamsProps
+          }
           result={result}
           title={element.title}
           onTitleChange={onTitleChange}

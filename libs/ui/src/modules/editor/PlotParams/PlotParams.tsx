@@ -92,6 +92,10 @@ export const PlotParams = ({
   setXAxisLabel,
   setYAxisLabel,
   yColumnChartTypes,
+  isFlipped,
+  doFlipTable,
+  toggleFlip,
+  flipStatus,
 }: PlotParamsProps): ReturnType<FC> => {
   const [open, setOpen] = useState<SubMenuKey | null>(null);
   const [initValues, setInitValues] = useState(false);
@@ -160,10 +164,6 @@ export const PlotParams = ({
       case 'funnel':
       case 'radar':
       case 'combo':
-        if (flipTable) {
-          console.log(columnNameOptions, columnTypeOptions);
-          return;
-        }
         const { initialX, initialY } = getInitialAxes(
           columnNameOptions,
           columnTypeOptions,
@@ -185,6 +185,7 @@ export const PlotParams = ({
     colorScheme,
     columnNameOptions,
     columnTypeOptions,
+    flipTable,
     initValues,
     markType,
     setColorScheme,
@@ -240,12 +241,32 @@ export const PlotParams = ({
   const onToggleFlipTable = () => {
     resetChart();
     setXColumnName('');
+    toggleFlip();
     setFlipTable(!flipTable);
   };
 
   const onToggleGroupByX = () => {
     setGroupByX(!groupByX);
   };
+
+  useEffect(() => {
+    console.log(`PlotParams: flipping table to ${!flipTable}`);
+    console.log('PlotParams: columnNameOptions', columnNameOptions);
+    console.log('PlotParams: columnTypeOptions', columnTypeOptions);
+    console.log('PlotParams: xColumnName', xColumnName);
+    console.log('PlotParams: yColumnNames', yColumnNames);
+    console.log('PlotParams: yColumnNames', yColumnNames);
+    console.log('PlotParams: yColumnNames', isFlipped);
+    console.log('PlotParams: yColumnNames', flipStatus);
+  }, [
+    isFlipped,
+    flipStatus,
+    columnNameOptions,
+    columnTypeOptions,
+    xColumnName,
+    yColumnNames,
+    flipTable,
+  ]);
 
   const resetChart = useCallback(() => {
     setLabelColumnName('');

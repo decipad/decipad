@@ -18,7 +18,6 @@ import {
   type AutocompleteName,
   type SerializedType,
 } from '@decipad/remote-computer';
-import { useToast } from '@decipad/toast';
 import { useMemo } from 'react';
 import { resultToPlotResultData } from './plotUtils';
 import type { PlotData } from './plotUtils.interface';
@@ -71,7 +70,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
   const editor = useMyEditorRef();
   const computer = useComputer();
   const path = useNodePath(element);
-  const toast = useToast();
 
   const setMarkType = usePathMutatorCallback(
     editor,
@@ -79,7 +77,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'markType' as keyof MyNode,
     'usePlot'
   );
-
   const setSourceVarName = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -164,14 +161,12 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     'mirrorYAxis',
     'usePlot'
   );
-
   const setFlipTable = usePathMutatorCallback<PlotElement>(
     editor,
     path,
     'flipTable',
     'usePlot'
   );
-
   const setGroupByX = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -208,7 +203,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
   const source = computer.getVarResult$.use(
     element.sourceVarName ?? ''
   )?.result;
-
   const sourceType: SerializedType | undefined = source?.type;
 
   const resolvedResult = useResolved(
@@ -243,20 +237,12 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     };
   }, [allNameOptions, allTypeOptions]);
 
-  const finalData = resolvedResult?.data;
-  const finalColumnNames = resolvedResult?.columnNames || columnNameOptions;
-  const finalColumnTypes = resolvedResult?.columnTypes || columnTypeOptions;
-
-  if (resolvedResult && !resolvedResult.ok && resolvedResult.reason) {
-    toast.error(resolvedResult.reason);
-  }
-
   const plotParams: PlotParams = useMemo(
     () => ({
       sourceVarNameOptions: tableNames.map((name) => name.name),
       sourceExprRefOptions: tableNames.map((name) => name.exprRef),
-      columnNameOptions: finalColumnNames,
-      columnTypeOptions: finalColumnTypes,
+      columnNameOptions,
+      columnTypeOptions,
       setSourceVarName,
       setMarkType: setMarkType as (value: string) => void,
       setXColumnName,
@@ -282,22 +268,22 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     }),
     [
       tableNames,
-      finalColumnNames,
-      finalColumnTypes,
+      columnNameOptions,
+      columnTypeOptions,
       setSourceVarName,
-      setFlipTable,
       setMarkType,
       setXColumnName,
       setSizeColumnName,
       setColorScheme,
       setYColumnNames,
       setYColumnChartTypes,
-      setMirrorYAxis,
       setOrientation,
-      setStartFromZero,
-      setGroupByX,
       setXAxisLabel,
       setYAxisLabel,
+      setStartFromZero,
+      setGroupByX,
+      setMirrorYAxis,
+      setFlipTable,
       setGrid,
       setLineVariant,
       setShowDataLabel,
@@ -309,7 +295,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
   );
 
   return useMemo(
-    () => ({ data: finalData, plotParams }),
-    [finalData, plotParams]
+    () => ({ data: resolvedResult?.data, plotParams }),
+    [plotParams, resolvedResult?.data]
   );
 };
