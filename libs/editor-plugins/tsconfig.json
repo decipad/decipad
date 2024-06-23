@@ -71,10 +71,10 @@
       "path": "../support"
     },
     {
-      "path": "../editor-plugin-factories"
+      "path": "../editor-live-connect"
     },
     {
-      "path": "../editor-live-connect"
+      "path": "../editor-plugin-factories"
     }
   ]
 }
