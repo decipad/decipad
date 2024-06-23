@@ -1,4 +1,7 @@
-import { type BasePlotProps } from '@decipad/editor-types';
+import {
+  markTypesThatCanFlip,
+  type BasePlotProps,
+} from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
 import type DeciNumber from '@decipad/number';
 import type { Result, SerializedType } from '@decipad/remote-computer';
@@ -8,6 +11,7 @@ import {
   safeNumberForPrecision,
 } from '@decipad/remote-computer';
 import { PlotData } from './plotUtils.interface';
+import { transposeTable } from './transposeTable';
 
 function relevantColumnNames(displayProps: BasePlotProps): string[] {
   return [
@@ -68,7 +72,16 @@ function makeWide(
 export async function resultToPlotResultData(
   _result: undefined | Result.Result,
   displayProps: BasePlotProps
-): Promise<undefined | PlotData> {
+): Promise<
+  | undefined
+  | {
+      data: PlotData;
+      columnNames: string[];
+      columnTypes: SerializedType[];
+      ok: boolean;
+      reason?: string;
+    }
+> {
   if (!_result || _result.type.kind !== 'table') {
     return;
   }
@@ -99,5 +112,36 @@ export async function resultToPlotResultData(
     }
   });
 
-  return { table: makeWide(returnValue) };
+  const wideTable = makeWide(returnValue);
+
+  if (
+    markTypesThatCanFlip.includes(displayProps.markType) &&
+    displayProps.flipTable
+  ) {
+    const flipResult = transposeTable(wideTable);
+    if (flipResult.ok) {
+      return {
+        data: { table: flipResult.data },
+        columnNames: flipResult.columnNames,
+        columnTypes: flipResult.columnTypes,
+        ok: true,
+      };
+    }
+    return {
+      data: { table: [] },
+      columnNames: [],
+      columnTypes: [],
+      ok: false,
+      reason: flipResult.reason,
+    };
+  }
+
+  return {
+    data: { table: wideTable },
+    columnNames: columnNames,
+    columnTypes: type.columnTypes.filter((_, i) =>
+      columnNames.includes(type.columnNames[i])
+    ),
+    ok: true,
+  };
 }

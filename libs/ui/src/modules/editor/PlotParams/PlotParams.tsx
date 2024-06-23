@@ -160,6 +160,10 @@ export const PlotParams = ({
       case 'funnel':
       case 'radar':
       case 'combo':
+        if (flipTable) {
+          console.log(columnNameOptions, columnTypeOptions);
+          return;
+        }
         const { initialX, initialY } = getInitialAxes(
           columnNameOptions,
           columnTypeOptions,
@@ -235,6 +239,7 @@ export const PlotParams = ({
 
   const onToggleFlipTable = () => {
     resetChart();
+    setXColumnName('');
     setFlipTable(!flipTable);
   };
 

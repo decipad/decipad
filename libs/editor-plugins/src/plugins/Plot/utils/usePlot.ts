@@ -6,7 +6,6 @@ import {
 } from '@decipad/editor-hooks';
 import {
   defaultPlotParams,
-  markTypesThatCanFlip,
   useMyEditorRef,
   type MyNode,
   type PlotElement,
@@ -23,7 +22,6 @@ import { useToast } from '@decipad/toast';
 import { useMemo } from 'react';
 import { resultToPlotResultData } from './plotUtils';
 import type { PlotData } from './plotUtils.interface';
-import { transposeTable } from './transposeTable'; // Ensure this import is correct
 
 type UsePlotReturn = {
   data?: PlotData;
@@ -213,7 +211,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
 
   const sourceType: SerializedType | undefined = source?.type;
 
-  const data = useResolved<PlotData | undefined>(
+  const resolvedResult = useResolved(
     useMemo(() => resultToPlotResultData(source, element), [element, source])
   );
 
@@ -245,23 +243,12 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     };
   }, [allNameOptions, allTypeOptions]);
 
-  let finalData = data;
-  let finalColumnNames = columnNameOptions;
-  let finalColumnTypes = columnTypeOptions;
+  const finalData = resolvedResult?.data;
+  const finalColumnNames = resolvedResult?.columnNames || columnNameOptions;
+  const finalColumnTypes = resolvedResult?.columnTypes || columnTypeOptions;
 
-  if (
-    element.flipTable &&
-    markTypesThatCanFlip.includes(element.markType) &&
-    data?.table
-  ) {
-    const flipResult = transposeTable(data.table);
-    if (flipResult.ok) {
-      finalData = { ...data, table: flipResult.data };
-      finalColumnNames = flipResult.columnNames;
-      finalColumnTypes = flipResult.columnTypes;
-    } else {
-      toast.error(flipResult.reason);
-    }
+  if (resolvedResult && !resolvedResult.ok && resolvedResult.reason) {
+    toast.error(resolvedResult.reason);
   }
 
   const plotParams: PlotParams = useMemo(
