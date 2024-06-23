@@ -35,7 +35,6 @@ import {
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
   BlockAnnotations,
-  BlockCommentButton,
 } from '@decipad/ui';
 import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { noop } from '@decipad/utils';
@@ -141,7 +140,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const event = useContext(ClientEventsContext);
 
-    const { handleExpandedBlockId, permission } = useAnnotations();
+    const { handleExpandedBlockId } = useAnnotations();
 
     const dependencyArray = Array.isArray(dependencyId)
       ? dependencyId
@@ -320,14 +319,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           suppressContentEditableWarning
           annotationsHovered={blockHighlighted}
         >
-          <BlockCommentButton
-            canComment={!!permission && !disableDrag}
-            onComment={handleAnnotation}
-          >
-            <BlockErrorBoundary element={element}>
-              {children}
-            </BlockErrorBoundary>
-          </BlockCommentButton>
+          <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
 
           {document.getElementById('annotations-container') &&
             createPortal(
@@ -385,14 +377,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
             data-testid="draggable-block"
           >
             <BlockSelectable element={element}>
-              <BlockCommentButton
-                canComment={!!permission && !disableDrag}
-                onComment={handleAnnotation}
-              >
-                <BlockErrorBoundary element={element}>
-                  <div ref={previewHtmlRef}>{children}</div>
-                </BlockErrorBoundary>
-              </BlockCommentButton>
+              <BlockErrorBoundary element={element}>
+                <div ref={previewHtmlRef}>{children}</div>
+              </BlockErrorBoundary>
             </BlockSelectable>
           </DraggableBlockStyled>
 
