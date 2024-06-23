@@ -1,4 +1,5 @@
 import { SerializedType } from '@decipad/language-interfaces';
+import { AllowedPlotValue } from './plotUtils.interface';
 
 const MAX_ROWS = 20;
 
@@ -17,7 +18,7 @@ type FlipTableData = {
 };
 
 export const transposeTable = (
-  data: Array<Record<string, number | string>>
+  data: Array<Record<string, AllowedPlotValue>>
 ): FlipTableResult => {
   if (!data) {
     return { ok: false, reason: 'Invalid table' };

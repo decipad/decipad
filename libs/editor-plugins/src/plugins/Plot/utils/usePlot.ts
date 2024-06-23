@@ -6,6 +6,7 @@ import {
 } from '@decipad/editor-hooks';
 import {
   defaultPlotParams,
+  markTypesThatCanFlip,
   useMyEditorRef,
   type MyNode,
   type PlotElement,
@@ -18,9 +19,11 @@ import {
   type AutocompleteName,
   type SerializedType,
 } from '@decipad/remote-computer';
+import { useToast } from '@decipad/toast';
 import { useMemo } from 'react';
 import { resultToPlotResultData } from './plotUtils';
 import type { PlotData } from './plotUtils.interface';
+import { transposeTable } from './transposeTable'; // Ensure this import is correct
 
 type UsePlotReturn = {
   data?: PlotData;
@@ -70,6 +73,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
   const editor = useMyEditorRef();
   const computer = useComputer();
   const path = useNodePath(element);
+  const toast = useToast();
 
   const setMarkType = usePathMutatorCallback(
     editor,
@@ -241,12 +245,31 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     };
   }, [allNameOptions, allTypeOptions]);
 
+  let finalData = data;
+  let finalColumnNames = columnNameOptions;
+  let finalColumnTypes = columnTypeOptions;
+
+  if (
+    element.flipTable &&
+    markTypesThatCanFlip.includes(element.markType) &&
+    data?.table
+  ) {
+    const flipResult = transposeTable(data.table);
+    if (flipResult.ok) {
+      finalData = { ...data, table: flipResult.data };
+      finalColumnNames = flipResult.columnNames;
+      finalColumnTypes = flipResult.columnTypes;
+    } else {
+      toast.error(flipResult.reason);
+    }
+  }
+
   const plotParams: PlotParams = useMemo(
     () => ({
       sourceVarNameOptions: tableNames.map((name) => name.name),
       sourceExprRefOptions: tableNames.map((name) => name.exprRef),
-      columnNameOptions,
-      columnTypeOptions,
+      columnNameOptions: finalColumnNames,
+      columnTypeOptions: finalColumnTypes,
       setSourceVarName,
       setMarkType: setMarkType as (value: string) => void,
       setXColumnName,
@@ -272,8 +295,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     }),
     [
       tableNames,
-      columnNameOptions,
-      columnTypeOptions,
+      finalColumnNames,
+      finalColumnTypes,
       setSourceVarName,
       setFlipTable,
       setMarkType,
@@ -298,5 +321,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     ]
   );
 
-  return useMemo(() => ({ data, plotParams }), [data, plotParams]);
+  return useMemo(
+    () => ({ data: finalData, plotParams }),
+    [finalData, plotParams]
+  );
 };

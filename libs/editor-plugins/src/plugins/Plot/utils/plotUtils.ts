@@ -1,7 +1,4 @@
-import {
-  markTypesThatCanFlip,
-  type BasePlotProps,
-} from '@decipad/editor-types';
+import { type BasePlotProps } from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
 import type DeciNumber from '@decipad/number';
 import type { Result, SerializedType } from '@decipad/remote-computer';
@@ -11,7 +8,6 @@ import {
   safeNumberForPrecision,
 } from '@decipad/remote-computer';
 import { PlotData } from './plotUtils.interface';
-import { transposeTable } from './transposeTable';
 
 function relevantColumnNames(displayProps: BasePlotProps): string[] {
   return [
@@ -100,15 +96,5 @@ export async function resultToPlotResultData(
     }
   });
 
-  const { flipTable, markType } = displayProps;
-  let wideTable = makeWide(returnValue);
-
-  if (markTypesThatCanFlip.includes(markType) && flipTable) {
-    const { data, ok, reason } = transposeTable(wideTable);
-    if (ok && !reason && data) {
-      wideTable = data;
-    }
-  }
-
-  return { table: wideTable };
+  return { table: makeWide(returnValue) };
 }

@@ -234,6 +234,7 @@ export const PlotParams = ({
   };
 
   const onToggleFlipTable = () => {
+    resetChart();
     setFlipTable(!flipTable);
   };
 

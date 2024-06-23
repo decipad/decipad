@@ -30,8 +30,8 @@ export type PlotArcVariant = 'simple' | 'donut';
 export type PlotParams = BasePlotProps & {
   readonly sourceVarNameOptions: string[];
   readonly sourceExprRefOptions: string[];
-  readonly columnNameOptions: string[];
-  readonly columnTypeOptions: SerializedType[];
+  columnNameOptions: string[];
+  columnTypeOptions: SerializedType[];
   readonly setSourceVarName: (value: string) => void;
   readonly setMarkType: (value: string) => void;
   readonly setXColumnName: (value: string) => void;
