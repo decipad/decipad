@@ -22,7 +22,6 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   const readOnly = useIsEditorReadOnly();
   const plot = usePlot(element);
   const path = useNodePath(element);
-
   const onTitleChange = usePathMutatorCallback<PlotElement>(
     editor,
     path,

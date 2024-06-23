@@ -36,6 +36,9 @@ function toPlotColumn(
   if (type.kind === 'boolean') {
     return (column as Array<boolean>).map((d) => (d ? 'True' : 'False'));
   }
+  if (type.kind === 'string') {
+    return column as Array<string>;
+  }
   return null;
 }
 
