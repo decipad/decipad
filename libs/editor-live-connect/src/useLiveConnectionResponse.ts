@@ -67,7 +67,7 @@ export const useLiveConnectionResponse = ({
           delimiter,
           liveQuery,
         },
-        (err, res) => {
+        (err, _, res) => {
           if (!canceled) {
             if (err && !isFatalError(err.message)) {
               return;
