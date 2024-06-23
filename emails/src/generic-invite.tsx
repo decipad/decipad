@@ -123,6 +123,8 @@ const main: React.CSSProperties = {
   backgroundColor: '#f5f7Fa',
   margin: '0 auto',
   padding: 0,
+  tableLayout: 'fixed',
+  wordBreak: 'break-all',
 };
 
 const container = {
