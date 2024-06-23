@@ -1,9 +1,10 @@
 import type { Context } from 'react';
 import { useCallback, useEffect, useState } from 'react';
+import { useDebounce } from 'use-debounce';
 import type { Computer } from '@decipad/computer-interfaces';
 import type { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 // eslint-disable-next-line no-restricted-imports
-import { astNode } from '@decipad/computer';
+import { astNode } from '@decipad/remote-computer';
 import type { Result } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 import type { PromiseOrType } from '@decipad/utils';
@@ -15,7 +16,6 @@ import type {
 } from '@decipad/editor-types';
 import type { ImportResult } from '@decipad/import';
 import type { ExternalDataSourcesContextValue } from '@decipad/interfaces';
-import { useDebounce } from 'use-debounce';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
 import { useLiveConnectionAuth } from './useLiveConnectionAuth';
 import { pushResultToComputer } from './utils/pushResultToComputer';
