@@ -27,7 +27,7 @@ export const useTableFlip = () => {
 
       setFlipStatus({ ok: false, reason: flipResult.reason });
       console.error(flipResult.reason);
-      return { ok: false, reason: flipResult.reason };
+      return { data, ok: false, reason: flipResult.reason };
     },
     [isFlipped]
   );
