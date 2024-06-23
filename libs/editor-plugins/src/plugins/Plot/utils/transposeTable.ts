@@ -1,32 +1,29 @@
-import type { Result } from '@decipad/language-interfaces';
+import { SerializedType } from '@decipad/language-interfaces';
 
 const MAX_ROWS = 20;
 
-export interface FlipTableResult {
-  readonly data?: Result.Result;
-  readonly source?: Result.Result;
-  readonly ok: boolean;
-  readonly reason?: string;
-}
+export type FlipTableResult = FlipTableError | FlipTableData;
 
-export const transposeTable = (data, source) => {
+type FlipTableError = {
+  readonly ok: false;
+  readonly reason: string;
+};
+
+type FlipTableData = {
+  readonly ok: true;
+  readonly data: Array<Record<string, number | string>>;
+  readonly columnNames: string[];
+  readonly columnTypes: SerializedType[];
+};
+
+export const transposeTable = (
+  data: Array<Record<string, number | string>>
+): FlipTableResult => {
   if (!data) {
     return { ok: false, reason: 'Invalid table' };
   }
 
-  const { value } = data;
-  const { type } = source;
-
-  if (!type || !value) {
-    return { ok: false, reason: 'Invalid table type(s) or value(s)' };
-  }
-
-  if (type.kind !== 'table') {
-    return { ok: false, reason: `Cannot flip ${type.kind}, only tables.` };
-  }
-
-  const { columnNames, columnTypes } = type;
-  const tableValue = value;
+  const tableValue = data;
   const nrRows = tableValue.length;
 
   if (nrRows > MAX_ROWS) {
@@ -36,25 +33,32 @@ export const transposeTable = (data, source) => {
     };
   }
 
-  const validColumnIndices = columnNames
-    .map((name, index) => ({ name, index }))
-    .filter(({ name }) =>
-      Object.prototype.hasOwnProperty.call(tableValue[0], name)
-    )
-    .map(({ index }) => index);
-
-  if (validColumnIndices.length > columnTypes.length) {
+  if (nrRows === 0) {
     return {
-      ok: false,
-      reason: `We have ${validColumnIndices.length} columns but we don't know the types for all of them, so we cannot plot`,
+      ok: true,
+      data: [],
+      columnNames: [],
+      columnTypes: [],
     };
   }
 
-  if (
-    !validColumnIndices
-      .slice(1)
-      .every((index) => columnTypes[index]?.kind === 'number')
-  ) {
+  let firstColumnName: string;
+
+  const columnNames = Object.keys(tableValue[0]);
+  const firstRow = tableValue[0];
+  const hasMoreThanTwoNaNs = columnNames.some((colName: string) => {
+    const cellValue = firstRow[colName];
+    const isNumber = typeof cellValue === 'number';
+    if (!isNumber) {
+      if (firstColumnName) {
+        return true;
+      }
+      firstColumnName = colName;
+    }
+    return false;
+  });
+
+  if (hasMoreThanTwoNaNs) {
     return {
       ok: false,
       reason:
@@ -62,29 +66,27 @@ export const transposeTable = (data, source) => {
     };
   }
 
-  const firstRowHeader = columnNames[validColumnIndices[0]];
-  if (!tableValue[0][firstRowHeader]) {
-    return {
-      ok: false,
-      reason: `First column header '${firstRowHeader}' does not exist in table values`,
-    };
-  }
-
   const uniqueItems = Array.from(
-    new Set(tableValue.map((val) => val[firstRowHeader]))
+    new Set(tableValue.map((val) => val[firstColumnName]))
   );
 
-  const transposedData = validColumnIndices.slice(1).map((index) => {
-    const colName = columnNames[index];
-    const row = { Key: colName };
-    uniqueItems.forEach((item) => {
-      const itemValues = tableValue.filter(
-        (val) => val[firstRowHeader] === item
-      );
-      row[item] = itemValues.reduce((sum, val) => sum + val[colName], 0);
+  const transposedData = columnNames
+    .filter((colName) => colName !== firstColumnName)
+    .map((colName: string) => {
+      const row = { Key: colName };
+      uniqueItems.forEach((item) => {
+        const itemValues = tableValue.filter(
+          (val) => val[firstColumnName] === item
+        );
+        row[item] = itemValues.reduce((sum, val) => {
+          const currentValForCol = val[colName];
+          return (
+            sum + (typeof currentValForCol === 'number' ? currentValForCol : 0)
+          );
+        }, 0);
+      });
+      return row;
     });
-    return row;
-  });
 
   const newColumnNames = ['Key', ...uniqueItems];
   const newColumnTypes = [
@@ -96,12 +98,9 @@ export const transposeTable = (data, source) => {
   ];
 
   return {
-    source: {
-      ...type,
-      columnNames: newColumnNames,
-      columnTypes: newColumnTypes,
-    },
     data: transposedData,
+    columnNames: newColumnNames,
+    columnTypes: newColumnTypes,
     ok: true,
   };
 };

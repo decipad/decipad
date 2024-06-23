@@ -1,5 +1,9 @@
 /* eslint-disable complexity */
-import { PlotDefaultColorScheme, markTypes } from '@decipad/editor-types';
+import {
+  PlotDefaultColorScheme,
+  markTypes,
+  markTypesThatCanFlip,
+} from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Checkbox } from 'libs/ui/src/shared/atoms/Checkbox/Checkbox';
 import { getTypeIcon } from 'libs/ui/src/utils';
@@ -714,7 +718,7 @@ export const PlotParams = ({
                 onChange={onToggleMirrorYAxis}
               />
             )}
-            {(markType === 'radar' || markType === 'arc') && (
+            {markTypesThatCanFlip.includes(markType) && (
               <ToggleMenuItem
                 menuKey="flip-table"
                 icon={<Transpose />}

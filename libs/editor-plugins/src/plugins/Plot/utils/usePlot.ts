@@ -71,24 +71,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
   const computer = useComputer();
   const path = useNodePath(element);
 
-  const tableNames = computer.getNamesDefined$.useWithSelectorDebounced(
-    500,
-    (n) =>
-      n
-        .filter(isTable)
-        .map((table) => autocompleteNameToExprRef(computer, table))
-  );
-
-  const source = computer.getVarResult$.use(
-    element.sourceVarName ?? ''
-  )?.result;
-
-  const sourceType: SerializedType | undefined = source?.type;
-
-  const data = useResolved<PlotData | undefined>(
-    useMemo(() => resultToPlotResultData(source, element), [element, source])
-  );
-
   const setMarkType = usePathMutatorCallback(
     editor,
     path,
@@ -211,6 +193,24 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     path,
     'colorScheme',
     'usePlot'
+  );
+
+  const tableNames = computer.getNamesDefined$.useWithSelectorDebounced(
+    500,
+    (n) =>
+      n
+        .filter(isTable)
+        .map((table) => autocompleteNameToExprRef(computer, table))
+  );
+
+  const source = computer.getVarResult$.use(
+    element.sourceVarName ?? ''
+  )?.result;
+
+  const sourceType: SerializedType | undefined = source?.type;
+
+  const data = useResolved<PlotData | undefined>(
+    useMemo(() => resultToPlotResultData(source, element), [element, source])
   );
 
   const mergedElement = useMemo(

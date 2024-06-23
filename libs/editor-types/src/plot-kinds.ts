@@ -93,5 +93,7 @@ export const markTypes = [
   //  'cohort',
 ] as const;
 
+export const markTypesThatCanFlip = ['arc', 'radar'];
+
 export type MarkType = typeof markTypes[number];
 export type AcceptableChartShapesForCombo = 'bar' | 'line';

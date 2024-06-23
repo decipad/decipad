@@ -1,4 +1,7 @@
-import type { BasePlotProps } from '@decipad/editor-types';
+import {
+  markTypesThatCanFlip,
+  type BasePlotProps,
+} from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
 import type DeciNumber from '@decipad/number';
 import type { Result, SerializedType } from '@decipad/remote-computer';
@@ -7,37 +10,22 @@ import {
   materializeResult,
   safeNumberForPrecision,
 } from '@decipad/remote-computer';
-import { AllowedPlotValue, PlotData } from './plotUtils.interface';
+import { PlotData } from './plotUtils.interface';
+import { transposeTable } from './transposeTable';
 
 function relevantColumnNames(displayProps: BasePlotProps): string[] {
   return [
     displayProps.xColumnName ?? '',
-    displayProps.sizeColumnName ?? '',
-    displayProps.orientation ?? '',
-    displayProps.startFromZero ? 'startFromZero' : '',
-    displayProps.mirrorYAxis ? 'mirrorYAxis' : '',
-    displayProps.flipTable ? 'flipTable' : '',
-    displayProps.groupByX ? 'groupByX' : '',
-    displayProps.grid ? 'grid' : '',
-    displayProps.showDataLabel ? 'showDataLabel' : '',
-    displayProps.barVariant ?? '',
-    displayProps.labelColumnName ?? '',
-    displayProps.lineVariant ?? '',
-    displayProps.arcVariant ?? '',
-    displayProps.xAxisLabel ?? '',
-    displayProps.yAxisLabel ?? '',
     ...(displayProps.yColumnNames ?? []),
-    ...(displayProps.yColumnChartTypes ?? []),
+    displayProps.sizeColumnName ?? '',
+    displayProps.labelColumnName ?? '',
   ].filter(Boolean);
 }
 
 function toPlotColumn(
   type: SerializedType,
   column: Array<Result.OneResult>
-): Array<AllowedPlotValue> {
-  if (!column || !column.length) {
-    return column as Array<AllowedPlotValue>;
-  }
+): Array<number | string> | null {
   if (type.kind === 'number') {
     return (column as Array<DeciNumber>).map((f) => {
       const [rounded] = safeNumberForPrecision(
@@ -49,13 +37,16 @@ function toPlotColumn(
   if (type.kind === 'date') {
     return (column as Array<bigint>).map((d) => formatResult('en-US', d, type));
   }
-  return column as Array<AllowedPlotValue>;
+  if (type.kind === 'boolean') {
+    return (column as Array<boolean>).map((d) => (d ? 'True' : 'False'));
+  }
+  return null;
 }
 
 function makeWide(
-  table: Record<string, Array<AllowedPlotValue>>
-): Array<Record<string, AllowedPlotValue>> {
-  const rows: Array<Array<[string, AllowedPlotValue]>> = [];
+  table: Record<string, Array<number | string>>
+): Array<Record<string, number | string>> {
+  const rows: Array<Array<[string, number | string]>> = [];
   let first = true;
   for (const [key, values] of Object.entries(table)) {
     if (!key || !values) {
@@ -84,11 +75,11 @@ export async function resultToPlotResultData(
   }
   const type = _result?.type;
   if (!type || type.kind !== 'table') {
-    return undefined;
+    return;
   }
   const result = await materializeResult(_result);
   const value = result?.value;
-  console.log(value);
+
   if (!value) {
     return;
   }
@@ -100,11 +91,24 @@ export async function resultToPlotResultData(
       const index = type.columnNames.indexOf(columnName);
       return [type.columnTypes[index], tableValue[index]];
     });
-  const returnValue: Record<string, Array<AllowedPlotValue>> = {};
+  const returnValue: Record<string, Array<number | string>> = {};
   columnNames.forEach((columnName, index) => {
     const [columnType, values] = columnsTypesAndResults[index];
-    returnValue[columnName] = toPlotColumn(columnType, values);
+    const plotValueThatIsAcceptable = toPlotColumn(columnType, values);
+    if (plotValueThatIsAcceptable) {
+      returnValue[columnName] = plotValueThatIsAcceptable;
+    }
   });
 
-  return { table: makeWide(returnValue) };
+  const { flipTable, markType } = displayProps;
+  let wideTable = makeWide(returnValue);
+
+  if (markTypesThatCanFlip.includes(markType) && flipTable) {
+    const { data, ok, reason } = transposeTable(wideTable);
+    if (ok && !reason && data) {
+      wideTable = data;
+    }
+  }
+
+  return { table: wideTable };
 }
