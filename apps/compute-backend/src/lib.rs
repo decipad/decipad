@@ -166,7 +166,7 @@ impl ComputeBackend {
         let column = self.values.get(&id)?;
         let number_column = match column {
             DeciValue::NumberColumn(col) => col,
-            _ => panic!("bruh"),
+            _ => unreachable!(),
         };
 
         let end_usize = if end == -1 {
@@ -192,7 +192,7 @@ impl ComputeBackend {
         let column = self.values.get(&id)?;
         let number_column = match column {
             DeciValue::StringColumn(col) => col,
-            _ => panic!("bruh"),
+            _ => unreachable!(),
         };
 
         let end_usize = if end == -1 {
