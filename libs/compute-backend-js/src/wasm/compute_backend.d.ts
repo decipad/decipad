@@ -4,10 +4,6 @@
 */
 export function greet(): void;
 /**
-* @param {any} js_value
-*/
-export function do_something(js_value: any): void;
-/**
 */
 export enum ComputeErrors {
   IncorrectType = 0,
@@ -54,4 +50,9 @@ export class ComputeBackend {
 * @returns {BigInt64Array}
 */
   sum_from_js_frac(numerators: BigInt64Array, denominator: BigInt64Array): BigInt64Array;
+/**
+* @param {object} result
+* @returns {boolean}
+*/
+  test_deserialization(result: object): boolean;
 }

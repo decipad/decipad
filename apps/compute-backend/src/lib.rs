@@ -1,10 +1,12 @@
 use std::collections::HashMap;
 
 use js_sys::Float64Array;
+use js_sys;
 use num::integer::lcm;
 use wasm_bindgen::prelude::*;
+use new_deci_value::decode_serialized_result;
 
-mod NewDeciValue;
+mod new_deci_value;
 
 #[wasm_bindgen]
 extern "C" {
@@ -34,6 +36,7 @@ pub struct ComputeBackend {
     // TODO: Learn about life times for the `str` type.
     values: HashMap<String, DeciValue>,
 }
+
 
 #[wasm_bindgen]
 impl ComputeBackend {
@@ -109,5 +112,11 @@ impl ComputeBackend {
         }
 
         return vec![sum, my_lcm];
+    }
+
+    pub fn test_deserialization(&mut self, result: js_sys::Object) -> bool {
+        let res = decode_serialized_result(result);
+        log(&format!("{:?}", res));
+        return true;
     }
 }

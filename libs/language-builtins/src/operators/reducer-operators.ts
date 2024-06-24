@@ -1,12 +1,20 @@
 /* eslint-disable no-bitwise */
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
+import { Value, serializeResultForRust } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import type { BuiltinSpec } from '../types';
 import { coherceToFraction } from '../utils/coherceToFraction';
 import { computeBackendSingleton } from '@decipad/compute-backend-js';
 
-console.log('computeBackendSingleton', computeBackendSingleton);
+(async () => {
+  console.log('this fn running!');
+
+  const resultTrue = await serializeResultForRust({
+    type: { kind: 'boolean' },
+    value: true,
+  });
+  computeBackendSingleton.computeBackend.test_deserialization(resultTrue);
+})();
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {

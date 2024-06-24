@@ -20,3 +20,4 @@ export * from './utils';
 export { type ContextUtils } from './ContextUtils';
 export * from './autoconvert/autoconvert';
 export * from './hydrateType';
+export * from './serializeResultForRust';

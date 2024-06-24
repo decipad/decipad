@@ -1,5 +1,6 @@
 import DeciNumber from '@decipad/number';
 import { serializeResultForRust } from './serializeResultForRust';
+import { computeBackendSingleton } from '@decipad/compute-backend-js';
 
 describe('serializeResultForRust', () => {
   it('should serialize a boolean', async () => {

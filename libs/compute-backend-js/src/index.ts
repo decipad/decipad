@@ -15,7 +15,6 @@ class ComputeBackendSingleton {
 
 const computeBackendSingleton = new ComputeBackendSingleton();
 
-console.log('this code is running!');
 (globalThis as any).cbe = computeBackendSingleton;
 
 export { computeBackendSingleton };
