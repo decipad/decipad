@@ -24,6 +24,7 @@ import type { PlotData } from './plotUtils.interface';
 
 type UsePlotReturn = {
   data?: PlotData;
+  unfiltered?: PlotData;
   plotParams: PlotParams;
 };
 
@@ -295,7 +296,11 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
   );
 
   return useMemo(
-    () => ({ data: resolvedResult?.data, plotParams }),
-    [plotParams, resolvedResult?.data]
+    () => ({
+      data: resolvedResult?.data,
+      unfiltered: resolvedResult?.unfiltered,
+      plotParams,
+    }),
+    [plotParams, resolvedResult?.data, resolvedResult?.unfiltered]
   );
 };

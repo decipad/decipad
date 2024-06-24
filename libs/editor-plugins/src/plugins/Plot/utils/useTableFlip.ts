@@ -1,4 +1,4 @@
-import { PlotElement } from '@decipad/editor-types';
+import { PlotElement, markTypesThatCanFlip } from '@decipad/editor-types';
 import { SerializedType } from '@decipad/language-interfaces';
 import { PlainObject } from 'libs/ui/src/modules/editor/PlotResult/PlotResult.types';
 import { useCallback, useEffect, useState } from 'react';
@@ -56,14 +56,21 @@ export const useTableFlip = (
   );
 
   useEffect(() => {
-    if (isFlipped && data) {
+    if (
+      isFlipped &&
+      data &&
+      data.table &&
+      data.table.length > 0 &&
+      markTypesThatCanFlip.includes(element.markType)
+    ) {
       doFlipTable(data.table);
-    } else {
+    }
+    if (!isFlipped) {
       setFlippedData({ table: [] });
       setFlippedColumnNames([]);
       setFlippedColumnTypes([]);
     }
-  }, [data, doFlipTable, isFlipped]);
+  }, [data, doFlipTable, element.markType, isFlipped]);
 
   return { flipStatus, flippedData, flippedColumnNames, flippedColumnTypes };
 };

@@ -1,7 +1,4 @@
-import {
-  markTypesThatCanFlip,
-  type BasePlotProps,
-} from '@decipad/editor-types';
+import { type BasePlotProps } from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
 import type DeciNumber from '@decipad/number';
 import type { Result, SerializedType } from '@decipad/remote-computer';
@@ -11,7 +8,6 @@ import {
   safeNumberForPrecision,
 } from '@decipad/remote-computer';
 import { PlotData } from './plotUtils.interface';
-import { transposeTable } from './transposeTable';
 
 function relevantColumnNames(displayProps: BasePlotProps): string[] {
   return [
@@ -76,10 +72,7 @@ export async function resultToPlotResultData(
   | undefined
   | {
       data: PlotData;
-      columnNames: string[];
-      columnTypes: SerializedType[];
-      ok: boolean;
-      reason?: string;
+      unfiltered: PlotData;
     }
 > {
   if (!_result || _result.type.kind !== 'table') {
@@ -89,6 +82,8 @@ export async function resultToPlotResultData(
   if (!type || type.kind !== 'table') {
     return;
   }
+
+  const allColumnNames = _result.type.columnNames;
   const result = await materializeResult(_result);
   const value = result?.value;
 
@@ -97,51 +92,26 @@ export async function resultToPlotResultData(
   }
   const tableValue = value as Result.ResultMaterializedTable;
   const columnNames = relevantColumnNames(displayProps);
-
-  const columnsTypesAndResults: Array<[SerializedType, Result.OneResult[]]> =
-    columnNames.map((columnName): [SerializedType, Result.OneResult[]] => {
+  const columnsAllTypesAndResults: Array<[SerializedType, Result.OneResult[]]> =
+    allColumnNames.map((columnName): [SerializedType, Result.OneResult[]] => {
       const index = type.columnNames.indexOf(columnName);
       return [type.columnTypes[index], tableValue[index]];
     });
   const returnValue: Record<string, Array<number | string>> = {};
-  columnNames.forEach((columnName, index) => {
-    const [columnType, values] = columnsTypesAndResults[index];
+  const returnValueUnfiltered: Record<string, Array<number | string>> = {};
+  allColumnNames.forEach((columnName, index) => {
+    const [columnType, values] = columnsAllTypesAndResults[index];
     const plotValueThatIsAcceptable = toPlotColumn(columnType, values);
     if (plotValueThatIsAcceptable) {
-      returnValue[columnName] = plotValueThatIsAcceptable;
+      returnValueUnfiltered[columnName] = plotValueThatIsAcceptable;
+      if (columnNames.includes(columnName)) {
+        returnValue[columnName] = plotValueThatIsAcceptable;
+      }
     }
   });
 
-  const wideTable = makeWide(returnValue);
-
-  if (
-    markTypesThatCanFlip.includes(displayProps.markType) &&
-    displayProps.flipTable
-  ) {
-    const flipResult = transposeTable(wideTable);
-    if (flipResult.ok) {
-      return {
-        data: { table: flipResult.data },
-        columnNames: flipResult.columnNames,
-        columnTypes: flipResult.columnTypes,
-        ok: true,
-      };
-    }
-    return {
-      data: { table: [] },
-      columnNames: [],
-      columnTypes: [],
-      ok: false,
-      reason: flipResult.reason,
-    };
-  }
-
   return {
-    data: { table: wideTable },
-    columnNames: columnNames,
-    columnTypes: type.columnTypes.filter((_, i) =>
-      columnNames.includes(type.columnNames[i])
-    ),
-    ok: true,
+    unfiltered: { table: makeWide(returnValueUnfiltered) },
+    data: { table: makeWide(returnValue) },
   };
 }

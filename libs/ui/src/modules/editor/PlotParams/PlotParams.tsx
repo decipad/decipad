@@ -92,13 +92,10 @@ export const PlotParams = ({
   setXAxisLabel,
   setYAxisLabel,
   yColumnChartTypes,
-  flipStatus,
-  flippedData,
-  flippedColumnNames,
-  flippedColumnTypes,
 }: PlotParamsProps): ReturnType<FC> => {
   const [open, setOpen] = useState<SubMenuKey | null>(null);
   const [initValues, setInitValues] = useState(false);
+  const [initValuesForFlipping, setInitValuesForFlipping] = useState(false);
 
   const currentVariant = useMemo(() => {
     return markType === 'line'
@@ -139,6 +136,37 @@ export const PlotParams = ({
     tableExpressionRefIndex === undefined
       ? undefined
       : sourceVarNameOptions[tableExpressionRefIndex];
+
+  useEffect(() => {
+    if (initValuesForFlipping) {
+      return;
+    }
+    if (
+      flipTable &&
+      markTypesThatCanFlip.includes(markType) &&
+      columnNameOptions.length > 0
+    ) {
+      setXColumnName('Key');
+      setYColumnNames([columnNameOptions[1]]);
+      setInitValuesForFlipping(true);
+    }
+  }, [
+    columnNameOptions,
+    flipTable,
+    initValuesForFlipping,
+    markType,
+    setXColumnName,
+    setYColumnNames,
+  ]);
+
+  useEffect(() => {
+    if (!flipTable && initValuesForFlipping) {
+      setXColumnName('');
+      setYColumnNames([]);
+      setInitValuesForFlipping(false);
+      setInitValues(false);
+    }
+  }, [flipTable, initValuesForFlipping, setXColumnName, setYColumnNames]);
 
   useEffect(() => {
     if (initValues) {
@@ -239,22 +267,12 @@ export const PlotParams = ({
   };
 
   const onToggleFlipTable = () => {
-    resetChart();
-    setXColumnName('');
     setFlipTable(!flipTable);
   };
 
   const onToggleGroupByX = () => {
     setGroupByX(!groupByX);
   };
-
-  console.log(`PlotParams: flipping table to ${!flipTable}`);
-  console.log('PlotParams: columnNameOptions', columnNameOptions);
-  console.log('PlotParams: columnTypeOptions', columnTypeOptions);
-  console.log('PlotParams: xColumnName', xColumnName);
-  console.log('PlotParams: yColumnNames', yColumnNames);
-  console.log('PlotParams: flipStatus', flipStatus);
-  console.log({ flippedData, flippedColumnNames, flippedColumnTypes });
 
   const resetChart = useCallback(() => {
     setLabelColumnName('');

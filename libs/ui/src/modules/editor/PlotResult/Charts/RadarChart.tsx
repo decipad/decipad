@@ -27,7 +27,6 @@ export const RadarChart = ({
   yColumnNames,
   colorScheme,
   grid,
-  flipTable,
 }: RadarChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const renderTooltip = useMemo(
