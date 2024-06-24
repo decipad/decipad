@@ -88,29 +88,68 @@ describe('resultToPlotResultData', () => {
       )
     ).toMatchInlineSnapshot(`
       Object {
-        "table": Array [
-          Object {
-            "date-day": "1970-01-01",
-            "date-month": "1970-01",
-            "date-year": "1970",
-            "index": "label 1",
-            "simple-number": 1,
-          },
-          Object {
-            "date-day": "1970-01-01",
-            "date-month": "1970-01",
-            "date-year": "1970",
-            "index": "label 2",
-            "simple-number": 2,
-          },
-          Object {
-            "date-day": "1970-01-01",
-            "date-month": "1970-01",
-            "date-year": "1970",
-            "index": "label 3",
-            "simple-number": 3,
-          },
-        ],
+        "data": Object {
+          "table": Array [
+            Object {
+              "date-day": "1970-01-01",
+              "date-month": "1970-01",
+              "date-year": "1970",
+              "index": "label 1",
+              "simple-number": 1,
+            },
+            Object {
+              "date-day": "1970-01-01",
+              "date-month": "1970-01",
+              "date-year": "1970",
+              "index": "label 2",
+              "simple-number": 2,
+            },
+            Object {
+              "date-day": "1970-01-01",
+              "date-month": "1970-01",
+              "date-year": "1970",
+              "index": "label 3",
+              "simple-number": 3,
+            },
+          ],
+        },
+        "unfiltered": Object {
+          "table": Array [
+            Object {
+              "date-day": "1970-01-01",
+              "date-hour": "1970-01-01 00:00",
+              "date-millisecond": "1970-01-01 00:00",
+              "date-minute": "1970-01-01 00:00",
+              "date-month": "1970-01",
+              "date-second": "1970-01-01 00:00",
+              "date-year": "1970",
+              "index": "label 1",
+              "simple-number": 1,
+            },
+            Object {
+              "date-day": "1970-01-01",
+              "date-hour": "1970-01-01 00:00",
+              "date-millisecond": "1970-01-01 00:00",
+              "date-minute": "1970-01-01 00:00",
+              "date-month": "1970-01",
+              "date-second": "1970-01-01 00:00",
+              "date-year": "1970",
+              "index": "label 2",
+              "simple-number": 2,
+            },
+            Object {
+              "date-day": "1970-01-01",
+              "date-hour": "1970-01-01 00:00",
+              "date-millisecond": "1970-01-01 00:00",
+              "date-minute": "1970-01-01 00:00",
+              "date-month": "1970-01",
+              "date-second": "1970-01-01 00:00",
+              "date-year": "1970",
+              "index": "label 3",
+              "simple-number": 3,
+            },
+          ],
+        },
       }
     `);
   });
