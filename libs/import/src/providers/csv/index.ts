@@ -1,14 +1,4 @@
 import { request } from '../../http/request';
-import {
-  parse,
-  array,
-  boolean,
-  number,
-  object,
-  string,
-  union,
-  InferOutput,
-} from 'valibot';
 import type { Provider } from '../types';
 
 // eslint-disable-next-line import/no-relative-packages, camelcase
@@ -17,15 +7,13 @@ import { buildResult } from '@decipad/remote-computer';
 import { SerializedType } from '@decipad/language-interfaces';
 import DeciNumber, { N } from '@decipad/number';
 
-const parseCsvValidator = object({
-  column_names: array(string()),
-  column_values: array(
-    union([array(string()), array(boolean()), array(number())])
-  ),
-});
+type ParsedCsv = {
+  column_names: Array<string>;
+  column_values: Array<Array<string> | Array<boolean> | Array<number>>;
+};
 
 function getTypedColumn(
-  column: InferOutput<typeof parseCsvValidator>['column_values'][number]
+  column: ParsedCsv['column_values'][number]
 ): Array<string> | Array<boolean> | Array<DeciNumber> {
   if (column.length === 0) {
     throw new Error('cannot operate on empty columns. TODO');
@@ -40,7 +28,7 @@ function getTypedColumn(
 }
 
 function getColumnTypes(
-  column: InferOutput<typeof parseCsvValidator>['column_values'][number]
+  column: ParsedCsv['column_values'][number]
 ): SerializedType {
   if (column.length === 0) {
     throw new Error('cannot operate on empty columns. TODO');
@@ -76,8 +64,7 @@ export const csv: Provider = {
       throw new Error('Expected string body');
     }
 
-    const rawCsv = parse_csv(textBody);
-    const parsedCsv = parse(parseCsvValidator, rawCsv);
+    const parsedCsv = parse_csv(textBody) as ParsedCsv;
 
     const tableResult = buildResult(
       {
