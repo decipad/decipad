@@ -240,6 +240,7 @@ describe('serializeResultForRust', () => {
         type: 'column',
         length: 3,
         content_type: { type: 'string' },
+        content_lengths: [5, 5, 1],
       },
       data: new Uint8Array(new TextEncoder().encode('HelloWorld!').buffer),
     });

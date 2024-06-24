@@ -19,6 +19,7 @@ type ColumnTypeDescription = {
   type: 'column';
   length: number;
   content_type: TypeDescription;
+  content_lengths?: number[];
 };
 
 type TableTypeDescription = {
@@ -105,6 +106,7 @@ export const serializeResultForRust = async (
       };
 
       let dataLength = 0;
+      let contentLengths: number[] = [];
       const dataArr = [];
       for await (const val of resGenerator) {
         const serializedVal = await serializeResultForRust({
@@ -118,8 +120,13 @@ export const serializeResultForRust = async (
         }
         (type_description.length as number) += 1;
         dataLength += serializedVal.data.length;
+        contentLengths.push(serializedVal.data.length);
 
         dataArr.push(serializedVal.data);
+      }
+
+      if (type_description.content_type?.type === 'string') {
+        type_description.content_lengths = contentLengths;
       }
 
       const data = new Uint8Array(dataLength);
