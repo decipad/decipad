@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 import { Unknown, type Result } from '@decipad/language-interfaces';
 import { encodeType, valueEncoder } from '@decipad/remote-computer-codec';
 // eslint-disable-next-line no-restricted-imports
@@ -12,6 +13,7 @@ export const encodeResult = async (
 ): Promise<WithDecoded<SerializedResult, Result.Result>> => {
   const { type, value, __encoded } = result;
   if (__encoded) {
+    __encoded.__decoded = result;
     return __encoded;
   }
   const typeBuffer = new Value.GrowableDataView(
