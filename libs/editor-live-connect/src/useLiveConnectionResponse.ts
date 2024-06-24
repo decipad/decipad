@@ -104,6 +104,7 @@ export const useLiveConnectionResponse = ({
       console.error(err);
       setError(err as Error);
     }
+
     return () => {
       canceled = true;
       realUnsubscribe?.();
