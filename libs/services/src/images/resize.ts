@@ -17,6 +17,5 @@ export const resize = async (imageSource: Buffer): Promise<Buffer> => {
   const { width, height } = resizeToDimensions(image);
   image.resize(width, height);
 
-  console.log('>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> image: ', image);
   return image.getBufferAsync(Jimp.MIME_PNG);
 };
