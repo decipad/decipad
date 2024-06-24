@@ -7,6 +7,7 @@ import type { SubscribeParams } from '../types';
 const workerUrl = new URL('./LiveConnect-4.worker.bundle.js', import.meta.url);
 export const createWorker = () => {
   const worker = new Worker(workerUrl, {
+    /* @vite-ignore */
     name: 'live-connect',
     type: 'module',
   });
