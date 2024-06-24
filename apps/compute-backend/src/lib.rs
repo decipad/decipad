@@ -2,11 +2,11 @@ mod infer;
 mod parse;
 mod types;
 
-use std::collections::HashMap;
+use std::{collections::HashMap, iter::FromIterator};
 
 use crate::types::DeciCommon;
 use infer::infer_columns;
-use js_sys::Float64Array;
+use js_sys::{Array, Float64Array};
 use num::integer::lcm;
 use parse::parse_csv_internal;
 use types::{DeciType, NCol};
@@ -39,7 +39,7 @@ pub enum ComputeErrors {
  * Takes the raw string of CSV, coherses it and stores the type in WASM.
  * It then returns the IDs of the columns or an error.
  */
-pub fn parse_csv(csv: String) -> Result<Vec<DeciValue>, ComputeErrors> {
+pub fn parse_csv(csv: &String) -> Result<Vec<DeciValue>, ComputeErrors> {
     let parsed_csv = parse_csv_internal(&csv);
     let inferred_columns = infer_columns(&parsed_csv).expect("could not parse");
 
@@ -72,6 +72,24 @@ pub fn parse_csv(csv: String) -> Result<Vec<DeciValue>, ComputeErrors> {
     }
 
     Ok(injested_result)
+}
+
+pub fn another_parse_csv(csv: String) -> Result<Array, ComputeErrors> {
+    let csv_columns = parse_csv(&csv)?;
+
+    let js_array = Array::new();
+
+    for col in csv_columns {
+        let js_value_arr: Vec<JsValue> = match col {
+            DeciValue::NumberColumn(_c) => todo!(),
+            DeciValue::BooleanColumn(c) => c.iter().map(|v| JsValue::from_bool(*v)).collect(),
+            DeciValue::StringColumn(c) => c.iter().map(|v| JsValue::from_str(v)).collect(),
+        };
+
+        js_array.push(&Array::from_iter(js_value_arr.iter()));
+    }
+
+    Ok(js_array)
 }
 
 #[wasm_bindgen]
@@ -218,7 +236,7 @@ fn test_inject_csv() {
         1948,Porsche,356,Luxury sports car,true
         1967,Ford,Mustang fastback 1967,American car,False";
 
-    let res = parse_csv(csv.to_string()).expect("to not have errors");
+    let res = parse_csv(&csv.to_string()).expect("to not have errors");
 
     assert_eq!(res[0], DeciValue::from_floats(vec![1948.0, 1967.0]));
 
