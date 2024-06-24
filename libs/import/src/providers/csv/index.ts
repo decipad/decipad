@@ -1,16 +1,9 @@
-import { inferTable } from '@decipad/parse';
 import { request } from '../../http/request';
-import { Sheet, SpreadsheetValue } from '../../types';
-import { trimSheet } from '../../utils/trimSheet';
 import type { Provider } from '../types';
-import Papaparse from 'papaparse';
-import { pivot } from '../../utils/pivot';
 
-const toColumnOriented = (rowOrientedData: SpreadsheetValue[][]): Sheet => {
-  return {
-    values: pivot(rowOrientedData),
-  };
-};
+// eslint-disable-next-line import/no-relative-packages, camelcase
+import { another_parse_csv } from '../../../../compute-backend-js/src/wasm/compute_backend';
+import { importFromUnknownJson } from '../../importFromUnknownJson';
 
 export const csv: Provider = {
   name: 'csv',
@@ -26,20 +19,17 @@ export const csv: Provider = {
       throw new Error('Expected string body');
     }
 
-    const results = Papaparse.parse(textBody);
+    const parsedCsv = another_parse_csv(textBody);
 
-    const sheet = trimSheet(
-      toColumnOriented(results.data as SpreadsheetValue[][])
+    const importedCsv = await importFromUnknownJson(
+      params.computer,
+      parsedCsv,
+      { ...options, doNotTryExpressionNumbersParse: true }
     );
-
-    const inferredCsv = await inferTable(params.computer, sheet, {
-      ...options,
-      doNotTryExpressionNumbersParse: true,
-    });
 
     return [
       {
-        result: inferredCsv,
+        result: importedCsv,
         rawResult: textBody,
         loading: false,
       },

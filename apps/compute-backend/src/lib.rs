@@ -49,14 +49,16 @@ pub fn parse_csv(csv: &String) -> Result<Vec<DeciValue>, ComputeErrors> {
         let inferred_column_type = &inferred_columns[index];
 
         let cohersed_column = match inferred_column_type {
-            DeciType::String => DeciValue::StringColumn(col.to_vec()),
+            DeciType::String => DeciValue::StringColumn(col.value.to_vec()),
             DeciType::Number => DeciValue::NumberColumn(NCol::from_float(
-                col.iter()
+                col.value
+                    .iter()
                     .map(|value| value.parse::<f64>().expect("could not parse inferred col"))
                     .collect(),
             )),
             DeciType::Boolean => DeciValue::BooleanColumn(
-                col.iter()
+                col.value
+                    .iter()
                     .map(|value| {
                         value
                             .to_lowercase()
@@ -74,6 +76,7 @@ pub fn parse_csv(csv: &String) -> Result<Vec<DeciValue>, ComputeErrors> {
     Ok(injested_result)
 }
 
+#[wasm_bindgen]
 pub fn another_parse_csv(csv: String) -> Result<Array, ComputeErrors> {
     let csv_columns = parse_csv(&csv)?;
 
@@ -81,7 +84,12 @@ pub fn another_parse_csv(csv: String) -> Result<Array, ComputeErrors> {
 
     for col in csv_columns {
         let js_value_arr: Vec<JsValue> = match col {
-            DeciValue::NumberColumn(_c) => todo!(),
+            DeciValue::NumberColumn(c) => match c {
+                NCol::FloatCol(float_col) => {
+                    float_col.iter().map(|v| JsValue::from_f64(v.val)).collect()
+                }
+                _ => unreachable!(),
+            },
             DeciValue::BooleanColumn(c) => c.iter().map(|v| JsValue::from_bool(*v)).collect(),
             DeciValue::StringColumn(c) => c.iter().map(|v| JsValue::from_str(v)).collect(),
         };
