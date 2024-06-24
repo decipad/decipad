@@ -5,16 +5,9 @@
 export function greet(): void;
 /**
 * @param {string} csv
-* @returns {Array<any>}
+* @returns {object}
 */
-export function another_parse_csv(csv: string): Array<any>;
-/**
-*/
-export enum ComputeErrors {
-  IncorrectType = 0,
-  UnknownId = 1,
-  InferError = 2,
-}
+export function parse_csv(csv: string): object;
 /**
 */
 export enum DeciType {
@@ -23,6 +16,13 @@ export enum DeciType {
   Boolean = 2,
   Column = 3,
   Table = 4,
+}
+/**
+*/
+export enum ComputeErrors {
+  IncorrectType = 0,
+  UnknownId = 1,
+  InferError = 2,
 }
 /**
 */

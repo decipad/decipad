@@ -8,7 +8,7 @@ use crate::types::DeciCommon;
 use infer::infer_columns;
 use js_sys::{Array, Float64Array, Object};
 use num::integer::lcm;
-use parse::parse_csv_internal;
+use parse::csv_to_parsed;
 use types::{DeciType, NCol};
 mod types_impl;
 
@@ -40,7 +40,7 @@ pub enum ComputeErrors {
  * It then returns the IDs of the columns or an error.
  */
 pub fn internal_parse_csv(csv: &String) -> Result<(Vec<String>, Vec<DeciValue>), ComputeErrors> {
-    let parsed_csv = parse_csv_internal(&csv);
+    let parsed_csv = csv_to_parsed(&csv);
     let inferred_columns = infer_columns(&parsed_csv).expect("could not parse");
 
     let mut injected_result_names: Vec<String> = Vec::new();

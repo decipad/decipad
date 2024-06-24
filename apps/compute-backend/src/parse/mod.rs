@@ -7,7 +7,7 @@ pub struct ParsedColumn {
 //
 // Let's assume that the first row is a header.
 //
-pub fn parse_csv_internal(csv_string: &str) -> Vec<ParsedColumn> {
+pub fn csv_to_parsed(csv_string: &str) -> Vec<ParsedColumn> {
     let mut reader = csv::Reader::from_reader(csv_string.as_bytes());
 
     let headers = reader.headers().expect("Cannot find header row");
@@ -37,7 +37,7 @@ fn test_simple_csv() {
         1948,Porsche,356,Luxury sports car
         1967,Ford,Mustang fastback 1967,American car";
 
-    let columns = parse_csv_internal(&csv);
+    let columns = csv_to_parsed(&csv);
 
     assert_eq!(columns[0].name, "year");
     assert_eq!(columns[1].name, "make");
