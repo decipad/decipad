@@ -494,7 +494,7 @@
     "debug": "^4.3.4",
     "diff": "5.2.0",
     "emotion-swc-plugin": "^0.0.5",
-    "esbuild": "0.21.0",
+    "esbuild": "0.21.5",
     "eslint": "8.57.0",
     "eslint-config-airbnb-base": "15.0.0",
     "eslint-config-prettier": "9.1.0",
@@ -568,7 +568,7 @@
     "csstype": "3.1.1",
     "@types/unist": "3.0.0",
     "nth-check": "2.0.1",
-    "esbuild": "0.21.0",
+    "esbuild": "0.21.5",
     "next": "14.2.0"
   }
 }
