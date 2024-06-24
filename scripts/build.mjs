@@ -201,7 +201,6 @@ const buildSSRLambdas = async (watch) => {
 
 (async () => {
   await hackyGraphqlBuild();
-  await installLambdaDependencies();
   await buildTraditionalLambdas();
   if (process.env.DECI_SSR) {
     // await buildSSRLambdas();
