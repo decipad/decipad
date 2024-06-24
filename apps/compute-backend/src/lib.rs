@@ -8,7 +8,7 @@ use infer::infer_columns;
 use js_sys::Float64Array;
 use num::integer::lcm;
 use parse::parse_csv;
-use types::{DeciType, NCol};
+use types::{DeciType, NCol, DeciFrac, DeciFloat};
 use crate::types::DeciCommon;
 mod types_impl;
 mod comparators;
@@ -207,11 +207,14 @@ impl ComputeBackend {
      *
      * @throws Rust Result are exceptions in JS.
      */
-    pub fn sum(&mut self, id: String) -> Result<f64, ComputeErrors> {
+    pub fn sum(&mut self, id: String) -> Result<Vec<i64>, ComputeErrors> {
         let column = self.get_value(id)?;
 
         match column {
-            DeciValue::NumberColumn(number_column) => Ok(number_column.sum_float().get_float()),
+            DeciValue::NumberColumn(number_column) => {
+                let sum = number_column.sum_frac().get_frac();
+                Ok(vec![sum.0, sum.1])
+            }
             _ => unreachable!()
         }
     }
@@ -223,19 +226,62 @@ impl ComputeBackend {
     // no floats here.
     // +-Infinity = +-1/0
     // Undefined = 0/0
-    pub fn sum_from_js_frac(&mut self, numerators: &[i64], denominator: &[i64]) -> Vec<i64> {
-        let mut my_lcm: i64 = 1;
-        for v in denominator.iter() {
-            my_lcm = lcm(my_lcm, *v);
+    pub fn sum_from_js_frac(&mut self, numerators: &[i64], denominators: &[i64]) -> Vec<i64> {
+        let sumfrac = NCol::from_frac(numerators.to_vec(), denominators.to_vec()).sum_frac().get_frac();
+        return vec![sumfrac.0, sumfrac.1]
+    }
+
+    pub fn min(&mut self, id: String) -> Result<Vec<i64>, ComputeErrors> {
+        let col = self.get_value(id)?;
+        match col {
+            DeciValue::NumberColumn(num_col) => Ok(num_col.min_frac()),
+            _ => unreachable!()
         }
+    }
+    pub fn min_from_js(&self, nums: &[i64], dens: &[i64]) -> Vec<i64> {
+        NCol::from_frac(nums.to_vec(), dens.to_vec()).min_frac()
+    }
 
-        let mut sum: i64 = 0;
-
-        for (index, numerator) in numerators.iter().enumerate() {
-            sum += numerator * (my_lcm / denominator[index])
+    pub fn max(&mut self, id: String) -> Result<Vec<i64>, ComputeErrors> {
+        let col = self.get_value(id)?;
+        match col {
+            DeciValue::NumberColumn(num_col) => Ok(num_col.max_frac()),
+            _ => unreachable!()
         }
+    }
+    pub fn max_from_js(&self, nums: &[i64], dens: &[i64]) -> Vec<i64> {
+        NCol::from_frac(nums.to_vec(), dens.to_vec()).max_frac()
+    }
 
-        return vec![sum, my_lcm];
+    pub fn mean(&mut self, id: String) -> Result<Vec<i64>, ComputeErrors> {
+        let sum = self.sum(id.clone());
+        let leng = self.get_value(id)?.len();
+        match sum {
+            Ok(frac) => Ok(vec![frac[0], frac[1] * leng as i64]),
+            _ => unreachable!()
+        }
+    }
+
+    pub fn mean_from_js(&self, nums: &[i64], dens: &[i64]) -> Vec<i64> {
+        let meanfrac = NCol::from_frac(nums.to_vec(), dens.to_vec()).sum_frac() / nums.len();
+        vec![meanfrac.n, meanfrac.d]
+    }
+
+    pub fn range(&mut self, id: String) -> Result<Vec<i64>, ComputeErrors> {
+        let min = self.min(id.clone())?;
+        let max = self.max(id)?;
+        let minfrac = DeciFrac{n: min[0], d: min[1], inf: false, und: false};
+        let maxfrac = DeciFrac{n: max[0], d: max[1], inf: false, und: false};
+        let rangefrac = maxfrac - minfrac;
+        Ok(vec![rangefrac.n, rangefrac.d])
+    }
+
+    pub fn range_from_js(&self, nums: &[i64], dens: &[i64]) -> Vec<i64> {
+        let tempcol = NCol::from_frac(nums.to_vec(), dens.to_vec());
+        let maxfrac = tempcol.max_frac();
+        let minfrac = tempcol.min_frac();
+        let rangefrac = DeciFrac{n: maxfrac[0], d: maxfrac[1], inf: false, und: false} - DeciFrac{n: minfrac[0], d: minfrac[0], inf: false, und: false};
+        vec![rangefrac.n, rangefrac.d]
     }
 }
 
