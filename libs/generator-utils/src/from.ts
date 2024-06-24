@@ -10,7 +10,9 @@ async function* fromImpl<T>(
   }
 }
 
-export const from = <T>(values: PromiseOrType<Array<T>>): AsyncGenerator<T> => {
+export const from = <T>(
+  values: PromiseOrType<Array<T>>
+): WithFromArray<T> & AsyncGenerator<T> => {
   const gen = fromImpl(values);
   (gen as WithFromArray<T>).__fromArray = values;
   return gen;

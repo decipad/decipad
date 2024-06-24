@@ -13,9 +13,8 @@ export const memoizing = async function* memoizing<T>(
   const gen = await genP;
   if (gen.__fromArray) {
     const all = await gen.__fromArray;
-    const part = all.slice(0, max);
-    yield* from(part);
-    done(part, all.length !== part.length);
+    yield* from(all);
+    done(all, false);
     return;
   }
   const acc = [];
