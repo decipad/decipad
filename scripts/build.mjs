@@ -116,7 +116,6 @@ async function esBuildOptions(env) {
     external: [
       'aws-sdk',
       '@aws-sdk/*',
-      'sharp',
       'canvas',
       'jsdom',
       'better-sqlite3',
