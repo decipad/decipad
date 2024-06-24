@@ -5,6 +5,7 @@ import { Result } from '@decipad/language-interfaces';
 import { N } from '@decipad/number';
 import { AnnotationsProvider } from '@decipad/react-contexts';
 import { type SerializedType } from '@decipad/remote-computer';
+import { ToastDisplay } from '@decipad/ui';
 import { timeout } from '@decipad/utils';
 import { act, render } from '@testing-library/react';
 import { Plate, PlateContent } from '@udecode/plate-common';
@@ -165,20 +166,22 @@ const PlotWithProviders = ({
         permission: 'WRITE',
       }}
     >
-      <DndProvider backend={HTML5Backend}>
-        <BrowserRouter>
-          <Plate>
-            <PlateContent />
-            <Plot
-              attributes={{
-                'data-slate-node': 'element',
-                ref: createRef(),
-              }}
-              element={element}
-            />
-          </Plate>
-        </BrowserRouter>
-      </DndProvider>
+      <ToastDisplay>
+        <DndProvider backend={HTML5Backend}>
+          <BrowserRouter>
+            <Plate>
+              <PlateContent />
+              <Plot
+                attributes={{
+                  'data-slate-node': 'element',
+                  ref: createRef(),
+                }}
+                element={element}
+              />
+            </Plate>
+          </BrowserRouter>
+        </DndProvider>
+      </ToastDisplay>
     </AnnotationsProvider>
   );
 };
