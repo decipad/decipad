@@ -5,11 +5,15 @@ import { Value } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { createResizableArrayBuffer } from '@decipad/language-utils';
 import type { SerializedResult } from '../types/serializedTypes';
+import { WithDecoded, WithEncoded } from '../types/WithDecoded';
 
 export const encodeResult = async (
-  result: Result.Result
-): Promise<SerializedResult> => {
-  const { type, value } = result;
+  result: WithEncoded<Result.Result, SerializedResult>
+): Promise<WithDecoded<SerializedResult, Result.Result>> => {
+  const { type, value, __encoded } = result;
+  if (__encoded) {
+    return __encoded;
+  }
   const typeBuffer = new Value.GrowableDataView(
     createResizableArrayBuffer(1024)
   );
@@ -22,6 +26,7 @@ export const encodeResult = async (
   const valueLength = await encodeValue(valueBuffer, 0, value ?? Unknown);
 
   return {
+    __decoded: result,
     type: typeBuffer.seal(typeLength),
     value: valueBuffer.seal(valueLength),
   };
