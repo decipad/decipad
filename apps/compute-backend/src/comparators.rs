@@ -47,6 +47,111 @@ where
   }
 }
 
+impl PartialOrd for DeciFloat {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        match self.val.partial_cmp(&other.val) {
+            Some(core::cmp::Ordering::Equal) => {}
+            ord => return ord,
+        }
+        match self.inf.partial_cmp(&other.inf) {
+            Some(core::cmp::Ordering::Equal) => {}
+            ord => return ord,
+        }
+        self.und.partial_cmp(&other.und)
+    }
+
+    fn lt(&self, other: &DeciFloat) -> bool {
+      return self.val < other.val
+    }
+
+    fn le(&self, other: &DeciFloat) -> bool {
+      return self.val <= other.val
+    }
+    fn gt(&self, other: &DeciFloat) -> bool {
+      return self.val > other.val
+    }
+    fn ge(&self, other: &DeciFloat) -> bool {
+      return self.val >= other.val
+    }
+}
+
+impl PartialOrd for DeciFrac {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        match self.n.partial_cmp(&other.n) {
+            Some(core::cmp::Ordering::Equal) => {}
+            ord => return ord,
+        }
+        match self.d.partial_cmp(&other.d) {
+            Some(core::cmp::Ordering::Equal) => {}
+            ord => return ord,
+        }
+        match self.inf.partial_cmp(&other.inf) {
+            Some(core::cmp::Ordering::Equal) => {}
+            ord => return ord,
+        }
+        self.und.partial_cmp(&other.und)
+    }
+
+    fn lt(&self, other: &DeciFrac) -> bool {
+      return (self.n as f64 / self.d as f64) < (other.n as f64 / other.d as f64)
+    }
+
+    fn le(&self, other: &DeciFrac) -> bool {
+      return self.n as f64 / self.d as f64 <= other.n as f64 / other.d as f64
+    }
+    fn gt(&self, other: &DeciFrac) -> bool {
+      return self.n as f64 / self.d as f64 > other.n as f64 / other.d as f64
+    }
+    fn ge(&self, other: &DeciFrac) -> bool {
+      return self.n as f64 / self.d as f64 >= other.n as f64 / other.d as f64
+    }
+}
+
+impl PartialOrd<DeciFrac> for DeciFloat {
+  fn partial_cmp(&self, other: &DeciFrac) -> Option<std::cmp::Ordering> {
+    return None
+  }
+
+  fn lt(&self, other: &DeciFrac) -> bool {
+    *self < other.to_float()
+  }
+
+  fn le(&self, other: &DeciFrac) -> bool {
+    *self <= other.to_float()
+  }
+
+  fn gt(&self, other: &DeciFrac) -> bool {
+    *self > other.to_float()
+  }
+
+  fn ge(&self, other: &DeciFrac) -> bool {
+    *self >= other.to_float()
+  }
+}
+
+impl PartialOrd<DeciFloat> for DeciFrac {
+  fn partial_cmp(&self, other: &DeciFloat) -> Option<std::cmp::Ordering> {
+    return None
+  }
+
+  fn lt(&self, other: &DeciFloat) -> bool {
+    self.to_float() < *other
+  }
+
+  fn le(&self, other: &DeciFloat) -> bool {
+    self.to_float() <= *other
+  }
+
+  fn gt(&self, other: &DeciFloat) -> bool {
+    self.to_float() > *other
+  }
+
+  fn ge(&self, other: &DeciFloat) -> bool {
+    self.to_float() >= *other
+  }
+}
+
+
 impl PartialEq for NCol {
   fn eq(&self, other: &NCol) -> bool {
     match (self, other) {

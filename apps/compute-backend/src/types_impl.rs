@@ -384,20 +384,19 @@ where
 }
 
 impl NCol {
-    pub fn from_frac(nums: Vec<i64>, dens: Vec<i64>) -> Option<NCol> {
-        let mut fracs = vec![];
-        if nums.len() == dens.len() {
-            for (n, d) in nums.iter().zip(dens.iter()) {
-                fracs.push(DeciFrac {
-                    n: *n,
-                    d: *d,
-                    inf: false,
-                    und: false,
-                });
-            }
-            return Some(NCol::FracCol(fracs));
-        }
-        None
+    pub fn from_frac(nums: Vec<i64>, dens: Vec<i64>) -> NCol{
+      assert_eq!(nums.len(), dens.len());
+
+      let mut fracs = vec![];
+      for (n, d) in nums.iter().zip(dens.iter()) {
+          fracs.push(DeciFrac {
+              n: *n,
+              d: *d,
+              inf: false,
+              und: false,
+          });
+      }
+      NCol::FracCol(fracs)
     }
 
     pub fn from_float(nums: Vec<f64>) -> NCol {
@@ -498,6 +497,54 @@ impl NCol {
             NCol::FracCol(a) => a.iter().map(|x| x.get_float()).collect(),
             NCol::FloatCol(a) => a.iter().map(|x| x.get_float()).collect(),
         }
+    }
+
+    pub fn min_frac(&self) -> Vec<i64> {
+      match self {
+        NCol::FracCol(a) => {
+          let mut minfrac = a[0];
+          for frac in a.iter().skip(1) {
+            if *frac < minfrac {
+              minfrac = *frac;
+            }
+          }
+          vec![minfrac.n, minfrac.d]
+        }
+        NCol::FloatCol(a) => {
+          let mut minval = a[0];
+          for val in a.iter().skip(1) {
+            if *val < minval {
+              minval = *val;
+            }
+          }
+          let minfrac = minval.to_frac();
+          vec![minfrac.n, minfrac.d]
+        }
+      }
+    }
+
+    pub fn max_frac(&self) -> Vec<i64> {
+      match self {
+        NCol::FracCol(a) => {
+          let mut maxfrac = a[0];
+          for frac in a.iter().skip(1) {
+            if *frac > maxfrac {
+              maxfrac = *frac;
+            }
+          }
+          vec![maxfrac.n, maxfrac.d]
+        }
+        NCol::FloatCol(a) => {
+          let mut maxval = a[0];
+          for val in a.iter().skip(1) {
+            if *val > maxval {
+              maxval = *val;
+            }
+          }
+          let maxfrac = maxval.to_frac();
+          vec![maxfrac.n, maxfrac.d]
+        }
+      }
     }
 }
 
@@ -712,7 +759,15 @@ impl DeciValue {
     }
 
     pub fn from_fracs(nums: Vec<i64>, dens: Vec<i64>) -> DeciValue {
-        DeciValue::NumberColumn(NCol::from_frac(nums, dens).unwrap())
+        DeciValue::NumberColumn(NCol::from_frac(nums, dens))
+    }
+
+    pub fn len(&self) -> usize {
+      match self {
+        DeciValue::NumberColumn(a) => a.len(),
+        DeciValue::BooleanColumn(a) => a.len(),
+        DeciValue::StringColumn(a) => a.len(),
+        }
     }
 }
 
