@@ -4,12 +4,12 @@ mod types;
 
 use std::collections::HashMap;
 
+use crate::types::DeciCommon;
 use infer::infer_columns;
 use js_sys::Float64Array;
 use num::integer::lcm;
-use parse::parse_csv;
+use parse::parse_csv_internal;
 use types::{DeciType, NCol};
-use crate::types::DeciCommon;
 mod types_impl;
 
 use js_sys::BigInt64Array;
@@ -35,19 +35,43 @@ pub enum ComputeErrors {
     InferError,
 }
 
-#[derive(Debug, PartialEq)]
-#[wasm_bindgen]
-pub struct InjestedResult {
-    result_id: String,
-    pub result_type: DeciType,
-}
+/*
+ * Takes the raw string of CSV, coherses it and stores the type in WASM.
+ * It then returns the IDs of the columns or an error.
+ */
+pub fn parse_csv(csv: String) -> Result<Vec<DeciValue>, ComputeErrors> {
+    let parsed_csv = parse_csv_internal(&csv);
+    let inferred_columns = infer_columns(&parsed_csv).expect("could not parse");
 
-#[wasm_bindgen]
-impl InjestedResult {
-    #[wasm_bindgen(getter)]
-    pub fn result_id(&self) -> String {
-        self.result_id.clone()
+    let mut injested_result: Vec<DeciValue> = Vec::new();
+
+    for (index, col) in parsed_csv.iter().enumerate() {
+        let inferred_column_type = &inferred_columns[index];
+
+        let cohersed_column = match inferred_column_type {
+            DeciType::String => DeciValue::StringColumn(col.to_vec()),
+            DeciType::Number => DeciValue::NumberColumn(NCol::from_float(
+                col.iter()
+                    .map(|value| value.parse::<f64>().expect("could not parse inferred col"))
+                    .collect(),
+            )),
+            DeciType::Boolean => DeciValue::BooleanColumn(
+                col.iter()
+                    .map(|value| {
+                        value
+                            .to_lowercase()
+                            .parse::<bool>()
+                            .expect("could not parse inferred col")
+                    })
+                    .collect(),
+            ),
+            _ => unreachable!(),
+        };
+
+        injested_result.push(cohersed_column);
     }
+
+    Ok(injested_result)
 }
 
 #[wasm_bindgen]
@@ -87,56 +111,6 @@ impl ComputeBackend {
         ComputeBackend {
             values: HashMap::new(),
         }
-    }
-
-    /*
-     * Takes the raw string of CSV, coherses it and stores the type in WASM.
-     * It then returns the IDs of the columns or an error.
-     */
-    pub fn inject_csv(
-        &mut self,
-        csv: String,
-        csv_id: String,
-    ) -> Result<Vec<InjestedResult>, ComputeErrors> {
-        let parsed_csv = parse_csv(&csv);
-        let inferred_columns = infer_columns(&parsed_csv).expect("could not parse");
-
-        let mut injested_result: Vec<InjestedResult> = Vec::new();
-
-        for (index, col) in parsed_csv.iter().enumerate() {
-            let inferred_column_type = &inferred_columns[index];
-            let column_id = csv_id.to_string() + "-" + index.to_string().as_str();
-
-            let cohersed_column = match inferred_column_type {
-                DeciType::String => DeciValue::StringColumn(col.to_vec()),
-                DeciType::Number => DeciValue::NumberColumn(
-                    NCol::from_float(
-                      col.iter()
-                        .map(|value| value.parse::<f64>().expect("could not parse inferred col"))
-                        .collect())
-                ),
-                DeciType::Boolean => DeciValue::BooleanColumn(
-                    col.iter()
-                        .map(|value| {
-                            value
-                                .to_lowercase()
-                                .parse::<bool>()
-                                .expect("could not parse inferred col")
-                        })
-                        .collect(),
-                ),
-                _ => unreachable!(),
-            };
-
-            injested_result.push(InjestedResult {
-                result_id: column_id.clone(),
-                result_type: inferred_column_type.clone(),
-            });
-
-            self.values.insert(column_id, cohersed_column);
-        }
-
-        Ok(injested_result)
     }
 
     pub fn insert_number_column(&mut self, id: String, value: &Float64Array) {
@@ -211,7 +185,7 @@ impl ComputeBackend {
 
         match column {
             DeciValue::NumberColumn(number_column) => Ok(number_column.sum_float().get_float()),
-            _ => unreachable!()
+            _ => unreachable!(),
         }
     }
 
@@ -244,84 +218,24 @@ fn test_inject_csv() {
         1948,Porsche,356,Luxury sports car,true
         1967,Ford,Mustang fastback 1967,American car,False";
 
-    let mut compute = ComputeBackend::new();
+    let res = parse_csv(csv.to_string()).expect("to not have errors");
 
-    let res = compute
-        .inject_csv(csv.to_string(), "id".to_string())
-        .expect("to not have errors");
-
-    assert_eq!(
-        res[0],
-        InjestedResult {
-            result_id: "id-0".to_string(),
-            result_type: DeciType::Number
-        }
-    );
+    assert_eq!(res[0], DeciValue::from_floats(vec![1948.0, 1967.0]));
 
     assert_eq!(
         res[1],
-        InjestedResult {
-            result_id: "id-1".to_string(),
-            result_type: DeciType::String
-        }
+        DeciValue::StringColumn(vec!["Porsche".to_string(), "Ford".to_string()])
     );
-
     assert_eq!(
         res[2],
-        InjestedResult {
-            result_id: "id-2".to_string(),
-            result_type: DeciType::String
-        }
+        DeciValue::StringColumn(vec!["356".to_string(), "Mustang fastback 1967".to_string()])
     );
-
     assert_eq!(
         res[3],
-        InjestedResult {
-            result_id: "id-3".to_string(),
-            result_type: DeciType::String
-        }
-    );
-
-    assert_eq!(
-        res[4],
-        InjestedResult {
-            result_id: "id-4".to_string(),
-            result_type: DeciType::Boolean
-        }
-    );
-
-    assert_eq!(
-        compute
-            .get_value("id-0".to_string())
-            .expect("to return defined"),
-        &DeciValue::from_floats(vec![1948.0, 1967.0])
-    );
-
-    assert_eq!(
-        compute
-            .get_value("id-1".to_string())
-            .expect("to return defined"),
-        &DeciValue::StringColumn(vec!["Porsche".to_string(), "Ford".to_string()])
-    );
-    assert_eq!(
-        compute
-            .get_value("id-2".to_string())
-            .expect("to return defined"),
-        &DeciValue::StringColumn(vec!["356".to_string(), "Mustang fastback 1967".to_string()])
-    );
-    assert_eq!(
-        compute
-            .get_value("id-3".to_string())
-            .expect("to return defined"),
-        &DeciValue::StringColumn(vec![
+        DeciValue::StringColumn(vec![
             "Luxury sports car".to_string(),
             "American car".to_string()
         ])
     );
-    assert_eq!(
-        compute
-            .get_value("id-4".to_string())
-            .expect("to return defined"),
-        &DeciValue::BooleanColumn(vec![true, false])
-    );
+    assert_eq!(res[4], DeciValue::BooleanColumn(vec![true, false]));
 }
