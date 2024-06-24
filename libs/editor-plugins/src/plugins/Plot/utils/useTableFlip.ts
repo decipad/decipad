@@ -1,40 +1,69 @@
-import { useCallback, useState } from 'react';
+import { PlotElement } from '@decipad/editor-types';
+import { SerializedType } from '@decipad/language-interfaces';
+import { PlainObject } from 'libs/ui/src/modules/editor/PlotResult/PlotResult.types';
+import { useCallback, useEffect, useState } from 'react';
 import { AllowedPlotValue } from './plotUtils.interface';
-import { FlipTableResult, transposeTable } from './transposeTable'; // Import your transpose function here
+import { transposeTable } from './transposeTable';
 
-export const useTableFlip = () => {
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [flipStatus, setFlipStatus] = useState({ ok: true, reason: '' });
+export interface FlipStatus {
+  ok: boolean;
+  reason: string;
+}
+
+export interface FlipResult {
+  flipStatus: FlipStatus;
+  flippedData: PlainObject;
+  flippedColumnNames: string[];
+  flippedColumnTypes: SerializedType[];
+}
+
+export const useTableFlip = (
+  element: PlotElement,
+  data: PlainObject | undefined
+): FlipResult => {
+  const isFlipped = element.flipTable;
+
+  const [flipStatus, setFlipStatus] = useState<FlipStatus>({
+    ok: true,
+    reason: '',
+  });
+  const [flippedData, setFlippedData] = useState<PlainObject>({ table: [] });
+  const [flippedColumnNames, setFlippedColumnNames] = useState<string[]>([]);
+  const [flippedColumnTypes, setFlippedColumnTypes] = useState<
+    SerializedType[]
+  >([]);
 
   const doFlipTable = useCallback(
-    (data: Array<Record<string, AllowedPlotValue>>): FlipTableResult => {
+    (table: Array<Record<string, AllowedPlotValue>>) => {
       if (!isFlipped) {
         setFlipStatus({ ok: true, reason: '' });
-        return { data, ok: true };
       }
 
-      const flipResult = transposeTable(data);
+      const flipResult = transposeTable(table);
       if (flipResult.ok) {
+        const { data: dataResult, columnNames, columnTypes } = flipResult;
         setFlipStatus({ ok: true, reason: '' });
-        const { data, columnNames, columnTypes } = flipResult;
-        return {
-          data,
-          ok: true,
-          columnNames,
-          columnTypes,
-        };
+        setFlippedData({ table: dataResult });
+        setFlippedColumnNames(columnNames);
+        setFlippedColumnTypes(columnTypes);
       }
-
-      setFlipStatus({ ok: false, reason: flipResult.reason });
-      console.error(flipResult.reason);
-      return { data, ok: false, reason: flipResult.reason };
+      if (flipResult.ok === false) {
+        setFlipStatus({ ok: false, reason: flipResult.reason });
+        console.error(flipResult.reason);
+      }
     },
     [isFlipped]
   );
 
-  const toggleFlip = () => {
-    setIsFlipped((prevState) => !prevState);
-  };
+  useEffect(() => {
+    if (isFlipped && data) {
+      doFlipTable(data.table);
+    } else {
+      setFlippedData({ table: [] });
+      setFlippedColumnNames([]);
+      setFlippedColumnTypes([]);
+    }
+  }, [data, doFlipTable, isFlipped]);
 
-  return { isFlipped, doFlipTable, toggleFlip, flipStatus };
+  return { flipStatus, flippedData, flippedColumnNames, flippedColumnTypes };
 };

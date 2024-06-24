@@ -15,14 +15,12 @@ import { usePlot } from './utils/usePlot';
 import { useTableFlip } from './utils/useTableFlip';
 
 type PlotBlockProps = ComponentProps<typeof PlotBlock>;
-type PlotParamsProps = PlotBlockProps['plotParams'];
 
 const Plot: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_PLOT);
   const editor = useMyEditorRef();
   const readOnly = useIsEditorReadOnly();
   const plot = usePlot(element);
-  const { isFlipped, doFlipTable, toggleFlip, flipStatus } = useTableFlip();
   const path = useNodePath(element);
   const onTitleChange = usePathMutatorCallback<PlotElement>(
     editor,
@@ -41,6 +39,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
       undefined,
     [element, plot]
   );
+  const tableFlipHook = useTableFlip(element, result?.data);
 
   const chartUuid = `chart-${element.id}-${new Date().toLocaleDateString(
     'de-DE' // de-DE use dots as separators which is convenient for file names
@@ -58,15 +57,10 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
       {plot != null && (
         <PlotBlock
           readOnly={readOnly}
-          plotParams={
-            {
-              ...plot.plotParams,
-              isFlipped,
-              doFlipTable,
-              toggleFlip,
-              flipStatus,
-            } as PlotParamsProps
-          }
+          plotParams={{
+            ...plot.plotParams,
+            ...tableFlipHook,
+          }}
           result={result}
           title={element.title}
           onTitleChange={onTitleChange}

@@ -6,6 +6,7 @@ import {
   PlotLineVariant,
   PlotParams,
 } from '@decipad/editor-types';
+import { SerializedType } from '@decipad/language-interfaces';
 import {
   AreaChart,
   BarChart,
@@ -79,7 +80,19 @@ export type ChartStyleOption =
   | BarChartStyleOption
   | ArcChartStyleOption;
 
-export type PlotParamsProps = PlotParams;
+export interface FlipStatus {
+  ok: boolean;
+  reason: string;
+}
+
+export interface FlipResult {
+  flipStatus: FlipStatus;
+  flippedData: { table: any[] };
+  flippedColumnNames: string[];
+  flippedColumnTypes: SerializedType[];
+}
+
+export type PlotParamsProps = PlotParams & FlipResult;
 
 export type SubMenuKey =
   | 'source-table'

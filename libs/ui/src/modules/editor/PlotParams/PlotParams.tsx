@@ -92,10 +92,10 @@ export const PlotParams = ({
   setXAxisLabel,
   setYAxisLabel,
   yColumnChartTypes,
-  isFlipped,
-  doFlipTable,
-  toggleFlip,
   flipStatus,
+  flippedData,
+  flippedColumnNames,
+  flippedColumnTypes,
 }: PlotParamsProps): ReturnType<FC> => {
   const [open, setOpen] = useState<SubMenuKey | null>(null);
   const [initValues, setInitValues] = useState(false);
@@ -241,7 +241,6 @@ export const PlotParams = ({
   const onToggleFlipTable = () => {
     resetChart();
     setXColumnName('');
-    toggleFlip();
     setFlipTable(!flipTable);
   };
 
@@ -249,24 +248,13 @@ export const PlotParams = ({
     setGroupByX(!groupByX);
   };
 
-  useEffect(() => {
-    console.log(`PlotParams: flipping table to ${!flipTable}`);
-    console.log('PlotParams: columnNameOptions', columnNameOptions);
-    console.log('PlotParams: columnTypeOptions', columnTypeOptions);
-    console.log('PlotParams: xColumnName', xColumnName);
-    console.log('PlotParams: yColumnNames', yColumnNames);
-    console.log('PlotParams: yColumnNames', yColumnNames);
-    console.log('PlotParams: yColumnNames', isFlipped);
-    console.log('PlotParams: yColumnNames', flipStatus);
-  }, [
-    isFlipped,
-    flipStatus,
-    columnNameOptions,
-    columnTypeOptions,
-    xColumnName,
-    yColumnNames,
-    flipTable,
-  ]);
+  console.log(`PlotParams: flipping table to ${!flipTable}`);
+  console.log('PlotParams: columnNameOptions', columnNameOptions);
+  console.log('PlotParams: columnTypeOptions', columnTypeOptions);
+  console.log('PlotParams: xColumnName', xColumnName);
+  console.log('PlotParams: yColumnNames', yColumnNames);
+  console.log('PlotParams: flipStatus', flipStatus);
+  console.log({ flippedData, flippedColumnNames, flippedColumnTypes });
 
   const resetChart = useCallback(() => {
     setLabelColumnName('');

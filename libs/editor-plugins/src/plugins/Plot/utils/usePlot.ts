@@ -66,7 +66,7 @@ function isValidType(type: SerializedType) {
   return validTypes.some((guard) => guard(type));
 }
 
-export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
+export const usePlot = (element: PlotElement): UsePlotReturn => {
   const editor = useMyEditorRef();
   const computer = useComputer();
   const path = useNodePath(element);
