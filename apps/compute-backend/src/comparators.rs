@@ -1,5 +1,8 @@
+use conv::ApproxInto;
+
 use crate::types::{DeciCommon, DeciFloat, DeciFrac, DeciValue, NCol};
 
+use core::fmt;
 use std::cmp::{PartialEq, PartialOrd};
 
 impl PartialEq for DeciFloat {
@@ -23,6 +26,24 @@ impl PartialEq<DeciFrac> for DeciFloat {
 impl PartialEq<DeciFloat> for DeciFrac {
   fn eq(&self, other: &DeciFloat) -> bool {
     self.to_float() == *other
+  }
+}
+
+impl<T> PartialEq<T> for DeciFloat
+where
+  T: ApproxInto<f64> + Copy
+{
+  fn eq(&self, other: &T) -> bool {
+      self.val == other.clone().approx_into().unwrap()
+  }
+}
+
+impl<T> PartialEq<T> for DeciFrac
+where
+  T: ApproxInto<f64> + Copy
+{
+  fn eq(&self, other: &T) -> bool {
+      self.n as f64 / self.d as f64 == other.clone().approx_into().unwrap()
   }
 }
 
@@ -50,13 +71,10 @@ impl PartialEq for DeciValue {
     match (self, other) {
         (DeciValue::NumberColumn(a), DeciValue::NumberColumn(b)) => a == b,
         (DeciValue::NumberColumn(a), DeciValue::BooleanColumn(b)) => *a == NCol::from_float(b.iter().map(|x| if *x {1.0} else {0.0}).collect()),
-        (DeciValue::NumberColumn(a), DeciValue::StringColumn(b)) => todo!(),
         (DeciValue::BooleanColumn(a), DeciValue::NumberColumn(b)) => *b == NCol::from_float(a.iter().map(|x| if *x {1.0} else {0.0}).collect()),
         (DeciValue::BooleanColumn(a), DeciValue::BooleanColumn(b)) => a.iter().zip(b.iter()).map(|(a, b)| *a == *b).all(|x| x),
-        (DeciValue::BooleanColumn(a), DeciValue::StringColumn(b)) => todo!(),
-        (DeciValue::StringColumn(a), DeciValue::NumberColumn(b)) => todo!(),
-        (DeciValue::StringColumn(a), DeciValue::BooleanColumn(b)) => todo!(),
-        (DeciValue::StringColumn(a), DeciValue::StringColumn(b)) => todo!(),
+        (DeciValue::StringColumn(a), DeciValue::StringColumn(b)) => a.iter().zip(b.iter()).map(|(a, b)| a == b).all(|x| x),
+        _ => false
     }
   }
 }
