@@ -171,10 +171,6 @@ const env = getEnv();
 printEnv(env);
 console.log('');
 
-const installLambdaDependencies = async () => {
-  await pExec(join(__dirname, '..', 'apps', 'backend', 'scripts', 'build.mjs'));
-};
-
 const hackyGraphqlBuild = async () => {
   await pExec(join(__dirname, 'hacky-build-graphql.sh'));
 };
@@ -187,8 +183,6 @@ const buildTraditionalLambdas = async () => {
     const ctx = await esbuild.context({ ...buildOptions });
     await ctx.watch();
   } else {
-    // console.log('esbuild options: ', buildOptions);
-    // console.log('');
     await esbuild.build(buildOptions);
   }
 };
