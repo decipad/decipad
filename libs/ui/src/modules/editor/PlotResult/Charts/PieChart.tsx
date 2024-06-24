@@ -56,7 +56,7 @@ export const PieChart = ({
   const labelBox = useMemo(() => {
     const diameter = 2 * donutInnerRadius;
 
-    const left = (chartDimensions.width - diameter) / 2;
+    const left = -8 + (chartDimensions.width - diameter) / 2;
     const top = -20 + (chartDimensions.height - diameter) / 2;
 
     return {
