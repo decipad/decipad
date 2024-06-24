@@ -22,6 +22,7 @@ describe('remote computer client', () => {
 
   beforeEach(async () => {
     computer = (await createRemoteComputerClient(
+      'notebookId',
       onError
     )) as RemoteComputerClient;
   });
