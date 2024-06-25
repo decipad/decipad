@@ -237,6 +237,62 @@ impl ComputeBackend {
 
         return vec![sum, my_lcm];
     }
+
+    pub fn gt_mask(&mut self, id: String, val: f64) -> Result<&DeciValue, ComputeErrors> {
+      let column = self.get_value(id)?;
+
+      match column.gt_num(val) {
+        Some(out) => {
+          let outcol = DeciValue::BooleanColumn(out);
+          Ok(&outcol)
+        },
+        None => Err(ComputeErrors::IncorrectType)
+      }
+    }
+    pub fn ge_mask(&mut self, id: String, val: f64) -> Result<&DeciValue, ComputeErrors> {
+      let column = self.get_value(id)?;
+
+      match column.ge_num(val) {
+        Some(out) => {
+          let outcol = DeciValue::BooleanColumn(out);
+          Ok(&outcol)
+        },
+        None => Err(ComputeErrors::IncorrectType)
+      }
+    }
+    pub fn lt_mask(&mut self, id: String, val: f64) -> Result<&DeciValue, ComputeErrors> {
+      let column = self.get_value(id)?;
+
+      match column.lt_num(val) {
+        Some(out) => {
+          let outcol = DeciValue::BooleanColumn(out);
+          Ok(&outcol)
+        },
+        None => Err(ComputeErrors::IncorrectType)
+      }
+    }
+    pub fn le_mask(&mut self, id: String, val: f64) -> Result<&DeciValue, ComputeErrors> {
+      let column = self.get_value(id)?;
+
+      match column.le_num(val) {
+        Some(out) => {
+          let outcol = DeciValue::BooleanColumn(out);
+          Ok(&outcol)
+        },
+        None => Err(ComputeErrors::IncorrectType)
+      }
+    }
+    pub fn eq_mask(&mut self, id: String, val: f64) -> Result<&DeciValue, ComputeErrors> {
+      let column = self.get_value(id)?;
+
+      match column.eq_num(val) {
+        Some(out) => {
+          let outcol = DeciValue::BooleanColumn(out);
+          Ok(&outcol)
+        },
+        None => Err(ComputeErrors::IncorrectType)
+      }
+    }
 }
 
 #[test]

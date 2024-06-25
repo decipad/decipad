@@ -814,6 +814,7 @@ impl DeciValue {
         DeciValue::StringColumn(a) => None
       }
     }
+
     pub fn gt_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
       match self {
         DeciValue::NumberColumn(a) => Some(a.gt_num(val)),
@@ -821,6 +822,7 @@ impl DeciValue {
         DeciValue::StringColumn(a) => None
       }
     }
+
     pub fn ge_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
       match self {
         DeciValue::NumberColumn(a) => Some(a.ge_num(val)),
@@ -828,6 +830,7 @@ impl DeciValue {
         DeciValue::StringColumn(a) => None
       }
     }
+
     pub fn lt_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
       match self {
         DeciValue::NumberColumn(a) => Some(a.lt_num(val)),
@@ -835,11 +838,30 @@ impl DeciValue {
         DeciValue::StringColumn(a) => None
       }
     }
+
     pub fn le_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
       match self {
         DeciValue::NumberColumn(a) => Some(a.le_num(val)),
         DeciValue::BooleanColumn(a) => None,
         DeciValue::StringColumn(a) => None
+      }
+    }
+
+    pub fn mask_with(&self, other: DeciValue) -> Option<DeciValue> {
+      match (self, other) {
+        (DeciValue::NumberColumn(v), DeciValue::BooleanColumn(m)) => {
+          match v {
+            NCol::FracCol(f) => Some(DeciValue::NumberColumn(NCol::from_decifrac(f.iter().zip(m.iter()).filter_map(|(val, mask)| if *mask {Some(*val)} else {None}).collect()))),
+            NCol::FloatCol(f) => Some(DeciValue::NumberColumn(NCol::from_decifloat(f.iter().zip(m.iter()).filter_map(|(val, mask)| if *mask {Some(*val)} else {None}).collect())))
+          }
+        },
+        (DeciValue::BooleanColumn(v), DeciValue::BooleanColumn(m)) => {
+          Some(DeciValue::BooleanColumn(v.iter().zip(m.iter()).filter_map(|(val, mask)| if *mask {Some(*val)} else {None}).collect()))
+        },
+        (DeciValue::StringColumn(v), DeciValue::BooleanColumn(m)) => {
+          Some(DeciValue::StringColumn(v.iter().zip(m.iter()).filter_map(|(val, mask)| if *mask {Some(val.clone())} else {None}).collect()))
+        },
+        _ => None
       }
     }
 }
