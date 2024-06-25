@@ -8,7 +8,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       root: __dirname,
-      include: ['src/**/*.spec.ts'],
+      include: ['src/**/*.spec.ts', 'src/**/*.bench.ts'],
     },
   })
 );
