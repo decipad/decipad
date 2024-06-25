@@ -1,18 +1,23 @@
+#![cfg(target_arch = "wasm32")]
+extern crate wasm_bindgen_test;
 use js_sys::Object;
 use js_sys::Reflect;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
 use std::convert::TryInto;
+use wasm_bindgen_test::*;
+
+wasm_bindgen_test_configure!(run_in_browser);
 
 #[derive(Eq, PartialEq, Debug)]
-struct ColumnType {
+pub struct ColumnType {
     pub length: i32,
     pub content_type: Box<TypeDescription>,
     pub content_lengths: Vec<i32>,
 }
 
 #[derive(Eq, PartialEq, Debug)]
-enum TypeDescription {
+pub enum TypeDescription {
     Boolean,
     Fraction,
     String,
@@ -20,7 +25,7 @@ enum TypeDescription {
 }
 
 
-fn decode_js_type_description(obj: JsValue) -> TypeDescription {
+pub fn decode_js_type_description(obj: JsValue) -> TypeDescription {
     // check whether jsvalue is an object
     if !obj.is_object() {
         panic!("Expected an object");
@@ -162,26 +167,4 @@ pub fn decode_serialized_result(val: Object) -> Result {
 
     let data = js_sys::Uint8Array::from(data);
     return decode_data(data, type_description);
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use wasm_bindgen_test::*;
-
-    // #[cfg(feature = "wasm_test")]
-    #[wasm_bindgen_test]
-    fn test_deserialize_atomic_type_string() {
-        let obj = Object::new();
-        Reflect::set(
-            &obj,
-            &JsValue::from_str("type"),
-            &JsValue::from_str("string"),
-        )
-        .unwrap();
-
-        let result: TypeDescription = decode_js_type_description(obj.into());
-
-        assert_eq!(result, TypeDescription::String);
-    }
 }

@@ -6,7 +6,7 @@ use num::integer::lcm;
 use wasm_bindgen::prelude::*;
 use new_deci_value::decode_serialized_result;
 
-mod new_deci_value;
+pub mod new_deci_value;
 
 #[wasm_bindgen]
 extern "C" {
