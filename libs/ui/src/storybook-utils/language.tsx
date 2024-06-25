@@ -7,11 +7,9 @@ type CodeDecoratorFactory = (code: string, asResult?: boolean) => Decorator;
 
 export type WithCodeProps<T extends SerializedTypeKind> = Result.Result<T>;
 
-export const withCode: CodeDecoratorFactory = (
-  code: string,
-  asResult = false
-) =>
-  function (Story, context) {
+export const withCode: CodeDecoratorFactory =
+  (code: string, asResult = false) =>
+  (Story, context) => {
     const [resultProps, setResultProps] = useState<Result.Result | null>(null);
 
     useEffect(() => {
