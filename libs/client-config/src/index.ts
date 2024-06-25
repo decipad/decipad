@@ -5,7 +5,10 @@ import { env } from '@decipad/client-env';
 
 export { defaultEnv };
 
-const valueOrDefault = (key: SupportedEnvKey, value?: string): string => {
+export const valueOrDefault = (
+  key: SupportedEnvKey,
+  value?: string
+): string => {
   if (!value) {
     // empty string or undefined
     return defaultEnv(key);
@@ -15,9 +18,6 @@ const valueOrDefault = (key: SupportedEnvKey, value?: string): string => {
 
 export const thirdParty = once(() => ({
   googleSheets: {
-    apiKey: valueOrDefault(
-      'VITE_GOOGLESHEETS_API_KEY',
-      env.VITE_GOOGLESHEETS_API_KEY
-    ),
+    apiKey: env.VITE_GOOGLESHEETS_API_KEY,
   },
 }));
