@@ -1,7 +1,6 @@
 #![cfg(target_arch = "wasm32")]
 extern crate wasm_bindgen_test;
-use js_sys::Object;
-use js_sys::Reflect;
+use js_sys::{Object, Reflect, Uint8Array};
 use std::convert::TryInto;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
@@ -86,8 +85,8 @@ pub enum Result {
     Column(Vec<Result>),
 }
 
-fn decode_data(data: js_sys::Uint8Array, type_descripption: TypeDescription) -> Result {
-    match type_descripption {
+fn decode_data(data: js_sys::Uint8Array, type_description: TypeDescription) -> Result {
+    match type_description {
         TypeDescription::String => {
             let data = String::from_utf8(data.to_vec()).unwrap();
             Result::String(data)
@@ -161,11 +160,11 @@ pub fn decode_serialized_result(val: Object) -> Result {
 wasm_bindgen_test_configure!(run_in_browser);
 
 #[cfg(test)]
-mod tests {
+mod decode_js_type_description_tests {
     use super::*;
-    
+
     #[wasm_bindgen_test]
-    fn test_deserialize_atomic_type_string() {
+    fn decode_atomic_type_string() {
         let obj = Object::new();
         Reflect::set(
             &obj,
@@ -180,7 +179,7 @@ mod tests {
     }
 
     #[wasm_bindgen_test]
-    fn test_deserialize_atomic_type_boolean() {
+    fn decode_atomic_type_boolean() {
         let obj = Object::new();
         Reflect::set(
             &obj,
@@ -195,7 +194,7 @@ mod tests {
     }
 
     #[wasm_bindgen_test]
-    fn test_deserialize_atomic_type_fraction() {
+    fn decode_atomic_type_fraction() {
         let obj = Object::new();
         Reflect::set(
             &obj,
@@ -210,7 +209,7 @@ mod tests {
     }
 
     #[wasm_bindgen_test]
-    fn test_deserialization_column() {
+    fn decode_type_column_test() {
         let obj = Object::new();
         Reflect::set(
             &obj,
@@ -245,5 +244,144 @@ mod tests {
                 content_lengths: None
             })
         );
+    }
+}
+
+#[cfg(test)]
+mod decode_serialized_result_tests {
+    use super::*;
+
+    #[wasm_bindgen_test]
+    fn deserialize_fraction_test() {
+        // Create the JavaScript object
+        let obj = Object::new();
+
+        // Set up the type description
+        let type_description = Object::new();
+        Reflect::set(
+            &type_description,
+            &JsValue::from_str("type"),
+            &JsValue::from_str("fraction"),
+        )
+        .unwrap();
+        Reflect::set(
+            &obj,
+            &JsValue::from_str("type_description"),
+            &type_description,
+        )
+        .unwrap();
+
+        // Set up the data
+        let numerator: i64 = 42;
+        let denominator: i64 = 7;
+        let mut data = Vec::new();
+        data.extend_from_slice(&numerator.to_le_bytes());
+        data.extend_from_slice(&denominator.to_le_bytes());
+        let uint8_array = Uint8Array::from(&data[..]);
+        Reflect::set(&obj, &JsValue::from_str("data"), &uint8_array).unwrap();
+
+        // Decode the serialized result
+        let result = decode_serialized_result(obj);
+
+        // Assert the result
+        assert_eq!(result, Result::Fraction(42, 7));
+    }
+
+    #[wasm_bindgen_test]
+    fn deserialize_boolean_test() {
+        // Test for true value
+        {
+            let obj = Object::new();
+
+            // Set up the type description
+            let type_description = Object::new();
+            Reflect::set(
+                &type_description,
+                &JsValue::from_str("type"),
+                &JsValue::from_str("boolean"),
+            )
+            .unwrap();
+            Reflect::set(
+                &obj,
+                &JsValue::from_str("type_description"),
+                &type_description,
+            )
+            .unwrap();
+
+            // Set up the data for true (1)
+            let data = Uint8Array::new_with_length(1);
+            data.set_index(0, 1);
+            Reflect::set(&obj, &JsValue::from_str("data"), &data).unwrap();
+
+            // Decode the serialized result
+            let result = decode_serialized_result(obj);
+
+            // Assert the result
+            assert_eq!(result, Result::Boolean(true));
+        }
+
+        // Test for false value
+        {
+            let obj = Object::new();
+
+            // Set up the type description
+            let type_description = Object::new();
+            Reflect::set(
+                &type_description,
+                &JsValue::from_str("type"),
+                &JsValue::from_str("boolean"),
+            )
+            .unwrap();
+            Reflect::set(
+                &obj,
+                &JsValue::from_str("type_description"),
+                &type_description,
+            )
+            .unwrap();
+
+            // Set up the data for false (0)
+            let data = Uint8Array::new_with_length(1);
+            data.set_index(0, 0);
+            Reflect::set(&obj, &JsValue::from_str("data"), &data).unwrap();
+
+            // Decode the serialized result
+            let result = decode_serialized_result(obj);
+
+            // Assert the result
+            assert_eq!(result, Result::Boolean(false));
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn deserialize_string_test() {
+        let obj = Object::new();
+
+        // Set up the type description
+        let type_description = Object::new();
+        Reflect::set(
+            &type_description,
+            &JsValue::from_str("type"),
+            &JsValue::from_str("string"),
+        )
+        .unwrap();
+        Reflect::set(
+            &obj,
+            &JsValue::from_str("type_description"),
+            &type_description,
+        )
+        .unwrap();
+
+        // Set up the data
+        let test_string = "Hello, World!";
+        let string_bytes = test_string.as_bytes();
+        let data = Uint8Array::new_with_length(string_bytes.len() as u32);
+        data.copy_from(string_bytes);
+        Reflect::set(&obj, &JsValue::from_str("data"), &data).unwrap();
+
+        // Decode the serialized result
+        let result = decode_serialized_result(obj);
+
+        // Assert the result
+        assert_eq!(result, Result::String(test_string.to_string()));
     }
 }
