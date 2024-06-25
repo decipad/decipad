@@ -74,12 +74,12 @@ export const transposeTable = (
   const transposedData = columnNames
     .filter((colName) => colName !== firstColumnName)
     .map((colName: string) => {
-      const row = { Key: colName };
+      const row: { [key: string]: string | number } = { Key: colName };
       uniqueItems.forEach((item) => {
         const itemValues = tableValue.filter(
           (val) => val[firstColumnName] === item
         );
-        row[item] = itemValues.reduce((sum, val) => {
+        row[String(item)] = itemValues.reduce((sum, val) => {
           const currentValForCol = val[colName];
           return (
             sum + (typeof currentValForCol === 'number' ? currentValForCol : 0)
@@ -100,7 +100,7 @@ export const transposeTable = (
 
   return {
     data: transposedData,
-    columnNames: newColumnNames,
+    columnNames: newColumnNames.map((e) => String(e)),
     columnTypes: newColumnTypes,
     ok: true,
   };

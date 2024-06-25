@@ -5,14 +5,18 @@ describe('transposeTable', () => {
   test('should return an error for invalid data', () => {
     const result: FlipTableResult = transposeTable(null as any);
     expect(result.ok).toBe(false);
+    // @ts-ignore
     expect(result.reason).toBe('Invalid table');
   });
 
   test('should return the original table if empty', () => {
     const result: FlipTableResult = transposeTable([] as any);
     expect(result.ok).toBe(true);
+    // @ts-ignore
     expect(result.data).toMatchObject([]);
+    // @ts-ignore
     expect(result.columnTypes).toMatchObject([]);
+    // @ts-ignore
     expect(result.columnNames).toMatchObject([]);
   });
 
@@ -22,6 +26,7 @@ describe('transposeTable', () => {
     }));
     const result: FlipTableResult = transposeTable(data);
     expect(result.ok).toBe(false);
+    // @ts-ignore
     expect(result.reason).toBe(
       'We do not support flipping more than 20, but this table has 21.'
     );
@@ -34,6 +39,7 @@ describe('transposeTable', () => {
     ];
     const result: FlipTableResult = transposeTable(data);
     expect(result.ok).toBe(false);
+    // @ts-ignore
     expect(result.reason).toBe(
       'You can only flip tables when all selected columns are numbers, as otherwise we cannot plot it'
     );
@@ -43,11 +49,14 @@ describe('transposeTable', () => {
     const data = [{ Name: 'Person 1', Age: 20 }];
     const result: FlipTableResult = transposeTable(data);
     expect(result.ok).toBe(true);
+    // @ts-ignore
     expect(result.data).toMatchObject([{ Key: 'Age', 'Person 1': 20 }]);
+    // @ts-ignore
     expect(result.columnTypes).toMatchObject([
       { kind: 'string' },
       { kind: 'number', unit: null },
     ]);
+    // @ts-ignore
     expect(result.columnNames).toMatchObject(['Key', 'Person 1']);
   });
 
@@ -101,8 +110,10 @@ describe('transposeTable', () => {
     ];
 
     const result: FlipTableResult = transposeTable(data);
+    // @ts-ignore
     expect(result.reason).toBe(undefined);
     expect(result.ok).toBe(true);
+    // @ts-ignore
     expect(result.data).toMatchObject([
       {
         Key: 'Shooting',
@@ -153,6 +164,7 @@ describe('transposeTable', () => {
         'Rafael Leão': 93,
       },
     ]);
+    // @ts-ignore
     expect(result.columnNames).toMatchObject([
       'Key',
       'Lamine Yamal',
@@ -161,6 +173,7 @@ describe('transposeTable', () => {
       'Jamal Musiala',
       'Rafael Leão',
     ]);
+    // @ts-ignore
     expect(result.columnTypes).toEqual([
       { kind: 'string' },
       { kind: 'number', unit: null },
@@ -169,6 +182,7 @@ describe('transposeTable', () => {
       { kind: 'number', unit: null },
       { kind: 'number', unit: null },
     ]);
+    // @ts-ignore
     expect(result.columnTypes.length).toEqual(result.columnNames.length);
   });
 
@@ -197,8 +211,10 @@ describe('transposeTable', () => {
     ];
 
     const result: FlipTableResult = transposeTable(data);
+    // @ts-ignore
     expect(result.reason).toBe(undefined);
     expect(result.ok).toBe(true);
+    // @ts-ignore
     expect(result.data).toMatchObject([
       {
         Key: 'Shares',
@@ -215,6 +231,7 @@ describe('transposeTable', () => {
         Tricapital: 0.094339622641509,
       },
     ]);
+    // @ts-ignore
     expect(result.columnNames).toMatchObject([
       'Key',
       'Joanne',
@@ -222,6 +239,7 @@ describe('transposeTable', () => {
       'Marsha',
       'Tricapital',
     ]);
+    // @ts-ignore
     expect(result.columnTypes).toEqual([
       { kind: 'string' },
       { kind: 'number', unit: null },
@@ -229,6 +247,7 @@ describe('transposeTable', () => {
       { kind: 'number', unit: null },
       { kind: 'number', unit: null },
     ]);
+    // @ts-ignore
     expect(result.columnTypes.length).toEqual(result.columnNames.length);
   });
 
@@ -286,8 +305,10 @@ describe('transposeTable', () => {
     ];
 
     const result: FlipTableResult = transposeTable(data);
+    // @ts-ignore
     expect(result.reason).toBe(undefined);
     expect(result.ok).toBe(true);
+    // @ts-ignore
     expect(result.data).toMatchObject([
       {
         Key: 'Amount',
@@ -322,7 +343,7 @@ describe('transposeTable', () => {
         Food: 720,
       },
     ]);
-
+    // @ts-ignore
     expect(result.columnNames).toMatchObject([
       'Key',
       'Shoes',
@@ -331,6 +352,7 @@ describe('transposeTable', () => {
       'Tea',
       'Food',
     ]);
+    // @ts-ignore
     expect(result.columnTypes).toEqual([
       { kind: 'string' },
       { kind: 'number', unit: null },
@@ -339,6 +361,7 @@ describe('transposeTable', () => {
       { kind: 'number', unit: null },
       { kind: 'number', unit: null },
     ]);
+    // @ts-ignore
     expect(result.columnTypes.length).toEqual(result.columnNames.length);
   });
 
@@ -407,8 +430,10 @@ describe('transposeTable', () => {
     ];
 
     const result = transposeTable(data);
+    // @ts-ignore
     expect(result.reason).toBe(undefined);
     expect(result.ok).toBe(true);
+    // @ts-ignore
     expect(result.data).toMatchObject([
       {
         Key: 'Opportunity',
@@ -450,6 +475,7 @@ describe('transposeTable', () => {
         UgeEgu: 0,
       },
     ]);
+    // @ts-ignore
     expect(result.columnNames).toMatchObject([
       'Key',
       'ACME Inc',
@@ -463,6 +489,7 @@ describe('transposeTable', () => {
       'Marshmeme Inc',
       'UgeEgu',
     ]);
+    // @ts-ignore
     expect(result.columnTypes).toEqual([
       { kind: 'string' },
       { kind: 'number', unit: null },
@@ -476,6 +503,7 @@ describe('transposeTable', () => {
       { kind: 'number', unit: null },
       { kind: 'number', unit: null },
     ]);
+    // @ts-ignore
     expect(result.columnTypes.length).toEqual(result.columnNames.length);
   });
 });
