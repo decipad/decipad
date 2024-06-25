@@ -40,7 +40,7 @@ pub enum ComputeErrors {
  * It then returns the IDs of the columns or an error.
  */
 pub fn internal_parse_csv(csv: &String) -> Result<(Vec<String>, Vec<DeciValue>), ComputeErrors> {
-    let parsed_csv = csv_to_parsed(&csv);
+    let parsed_csv = csv_to_parsed(&csv, true);
     let inferred_columns = infer_columns(&parsed_csv).expect("could not parse");
 
     let mut injected_result_names: Vec<String> = Vec::new();
