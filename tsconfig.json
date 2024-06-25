@@ -53,6 +53,7 @@
       "@decipad/backend-trace": ["libs/backend-trace/src/index.ts"],
       "@decipad/backend-utils": ["libs/backend-utils/src/index.ts"],
       "@decipad/backendtypes": ["libs/backendtypes/src/index.ts"],
+      "@decipad/client-cache": ["libs/client-cache/src/index.ts"],
       "@decipad/client-config": ["libs/client-config/src/index.ts"],
       "@decipad/client-events": ["libs/client-events/src/index.ts"],
       "@decipad/client-env": ["libs/client-env/src/index.ts"],
@@ -79,6 +80,10 @@
       "@decipad/editor-integrations": ["libs/editor-integrations/src/index.ts"],
       "@decipad/editor-language-elements": [
         "libs/editor-language-elements/src/index.ts"
+      ],
+      "@decipad/editor-live-connect": ["libs/editor-live-connect/src/index.ts"],
+      "@decipad/editor-plugin-factories": [
+        "libs/editor-plugin-factories/src/index.ts"
       ],
       "@decipad/editor-plugins": ["libs/editor-plugins/src/index.ts"],
       "@decipad/editor-table": ["libs/editor-table/src/index.ts"],
