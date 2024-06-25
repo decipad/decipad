@@ -15,6 +15,4 @@ class ComputeBackendSingleton {
 
 const computeBackendSingleton = new ComputeBackendSingleton();
 
-(globalThis as any).cbe = computeBackendSingleton;
-
 export { computeBackendSingleton };
