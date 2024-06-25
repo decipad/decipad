@@ -1,4 +1,4 @@
-#![cfg(target_arch = "wasm32")]
+// #![cfg(target_arch = "wasm32")]
 extern crate wasm_bindgen_test;
 use js_sys::{Object, Reflect, Uint8Array};
 use std::convert::TryInto;
@@ -127,17 +127,38 @@ fn decode_data(data: js_sys::Uint8Array, type_description: TypeDescription) -> R
         TypeDescription::Column(column_type) => {
             // let data = data.to_vec();
             let mut results = vec![];
+            let content_type = column_type.content_type;
+            let length = column_type.length;
 
-            // let mut offset = 0;
-            // for _ in 0..column_type.length {
-            //     let result = decode_data(
-            //         js_sys::Uint8Array::new(&data[offset..]),
-            //         *column_type.content_type.clone(),
-            //     );
-
-            //     results.push(result);
-            //     offset += 1;
-            // }
+            match content_type.as_ref() {
+                TypeDescription::Fraction => {
+                    for i in 0..length {
+                        let offset = (i * 16) as u32; // Convert i32 to u32
+                        let numerator = i64::from_le_bytes(
+                            data.slice(offset, offset + 8).to_vec().try_into().unwrap(),
+                        );
+                        let denominator = i64::from_le_bytes(
+                            data.slice(offset + 8, offset + 16)
+                                .to_vec()
+                                .try_into()
+                                .unwrap(),
+                        );
+                        results.push(Result::Fraction(numerator, denominator));
+                    }
+                }
+                TypeDescription::Boolean => {
+                    for i in 0..length {
+                        let offset = i as u32;
+                        let value = data.get_index(offset);
+                        results.push(match value {
+                            0 => Result::Boolean(false),
+                            1 => Result::Boolean(true),
+                            _ => panic!("Invalid boolean value in column: expected 0 or 1"),
+                        });
+                    }
+                }
+                _ => panic!("Unsupported content type"),
+            }
 
             Result::Column(results)
         }
@@ -383,5 +404,166 @@ mod decode_serialized_result_tests {
 
         // Assert the result
         assert_eq!(result, Result::String(test_string.to_string()));
+    }
+
+    #[wasm_bindgen_test]
+    fn deserialize_column_of_fractions_test() {
+        let obj = Object::new();
+
+        // Set up the type description
+        let type_description = Object::new();
+        Reflect::set(
+            &type_description,
+            &JsValue::from_str("type"),
+            &JsValue::from_str("column"),
+        )
+        .unwrap();
+        Reflect::set(
+            &type_description,
+            &JsValue::from_str("length"),
+            &JsValue::from_f64(3.0),
+        )
+        .unwrap();
+
+        let content_type = Object::new();
+        Reflect::set(
+            &content_type,
+            &JsValue::from_str("type"),
+            &JsValue::from_str("fraction"),
+        )
+        .unwrap();
+        Reflect::set(
+            &type_description,
+            &JsValue::from_str("content_type"),
+            &content_type,
+        )
+        .unwrap();
+
+        Reflect::set(
+            &obj,
+            &JsValue::from_str("type_description"),
+            &type_description,
+        )
+        .unwrap();
+
+        // Set up the data
+        let fractions = vec![(1i64, 2i64), (3i64, 4i64), (5i64, 6i64)];
+
+        let mut data = Vec::new();
+        for (numerator, denominator) in fractions.iter() {
+            data.extend_from_slice(&numerator.to_le_bytes());
+            data.extend_from_slice(&denominator.to_le_bytes());
+        }
+
+        let uint8_array = Uint8Array::from(&data[..]);
+        Reflect::set(&obj, &JsValue::from_str("data"), &uint8_array).unwrap();
+
+        // Decode the serialized result
+        let result = decode_serialized_result(obj);
+
+        // Debug print
+        console_log!("Decoded result: {:?}", result);
+
+        // Assert the result
+        match result {
+            Result::Column(column) => {
+                assert_eq!(
+                    column.len(),
+                    3,
+                    "Column length mismatch. Expected 3, got {}",
+                    column.len()
+                );
+                for (i, fraction) in column.iter().enumerate() {
+                    match fraction {
+                        Result::Fraction(num, den) => {
+                            assert_eq!(
+                                (*num, *den),
+                                fractions[i],
+                                "Fraction at index {} doesn't match",
+                                i
+                            );
+                        }
+                        _ => panic!("Expected a Fraction at index {}, got {:?}", i, fraction),
+                    }
+                }
+            }
+            _ => panic!("Expected a Column result, got {:?}", result),
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn deserialize_column_of_booleans_test() {
+        let obj = Object::new();
+
+        // Set up the type description
+        let type_description = Object::new();
+        Reflect::set(
+            &type_description,
+            &JsValue::from_str("type"),
+            &JsValue::from_str("column"),
+        )
+        .unwrap();
+        Reflect::set(
+            &type_description,
+            &JsValue::from_str("length"),
+            &JsValue::from_f64(5.0),
+        )
+        .unwrap();
+
+        let content_type = Object::new();
+        Reflect::set(
+            &content_type,
+            &JsValue::from_str("type"),
+            &JsValue::from_str("boolean"),
+        )
+        .unwrap();
+        Reflect::set(
+            &type_description,
+            &JsValue::from_str("content_type"),
+            &content_type,
+        )
+        .unwrap();
+
+        Reflect::set(
+            &obj,
+            &JsValue::from_str("type_description"),
+            &type_description,
+        )
+        .unwrap();
+
+        // Set up the data
+        let booleans = vec![true, false, true, true, false];
+        let data = Uint8Array::new_with_length(booleans.len() as u32);
+        for (i, &value) in booleans.iter().enumerate() {
+            data.set_index(i as u32, if value { 1 } else { 0 });
+        }
+        Reflect::set(&obj, &JsValue::from_str("data"), &data).unwrap();
+
+        // Decode the serialized result
+        let result = decode_serialized_result(obj);
+
+        // Debug print
+        console_log!("Decoded result: {:?}", result);
+
+        // Assert the result
+        match result {
+            Result::Column(column) => {
+                assert_eq!(
+                    column.len(),
+                    5,
+                    "Column length mismatch. Expected 5, got {}",
+                    column.len()
+                );
+                for (i, boolean) in column.iter().enumerate() {
+                    match boolean {
+                        Result::Boolean(value) => {
+                            assert_eq!(*value, booleans[i], "Boolean at index {} doesn't match", i);
+                        }
+                        _ => panic!("Expected a Boolean at index {}, got {:?}", i, boolean),
+                    }
+                }
+            }
+            _ => panic!("Expected a Column result, got {:?}", result),
+        }
     }
 }
