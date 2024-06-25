@@ -39,8 +39,11 @@ pub enum ComputeErrors {
  * Takes the raw string of CSV, coherses it and stores the type in WASM.
  * It then returns the IDs of the columns or an error.
  */
-pub fn internal_parse_csv(csv: &String) -> Result<(Vec<String>, Vec<DeciValue>), ComputeErrors> {
-    let parsed_csv = csv_to_parsed(&csv, true);
+pub fn internal_parse_csv(
+    csv: &String,
+    is_first_header_row: bool,
+) -> Result<(Vec<String>, Vec<DeciValue>), ComputeErrors> {
+    let parsed_csv = csv_to_parsed(&csv, is_first_header_row);
     let inferred_columns = infer_columns(&parsed_csv).expect("could not parse");
 
     let mut injected_result_names: Vec<String> = Vec::new();
@@ -79,8 +82,8 @@ pub fn internal_parse_csv(csv: &String) -> Result<(Vec<String>, Vec<DeciValue>),
 }
 
 #[wasm_bindgen]
-pub fn parse_csv(csv: String) -> Result<Object, ComputeErrors> {
-    let (column_names, csv_columns) = internal_parse_csv(&csv)?;
+pub fn parse_csv(csv: String, is_first_header_row: bool) -> Result<Object, ComputeErrors> {
+    let (column_names, csv_columns) = internal_parse_csv(&csv, is_first_header_row)?;
 
     let column_values = Array::new();
 

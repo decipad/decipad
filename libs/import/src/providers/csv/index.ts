@@ -53,7 +53,7 @@ function getColumnTypes(
 export const csv: Provider = {
   name: 'csv',
   matchUrl: () => true, // not used
-  async import(params) {
+  async import(params, options) {
     if (params.provider !== 'csv') {
       throw new Error('Should only have CSV provider here');
     }
@@ -64,7 +64,10 @@ export const csv: Provider = {
       throw new Error('Expected string body');
     }
 
-    const parsedCsv = parse_csv(textBody) as ParsedCsv;
+    const parsedCsv = parse_csv(
+      textBody,
+      Boolean(options.useFirstRowAsHeader)
+    ) as ParsedCsv;
 
     const tableResult = buildResult(
       {
