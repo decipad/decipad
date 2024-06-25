@@ -6,16 +6,6 @@ import type { BuiltinSpec } from '../types';
 import { coherceToFraction } from '../utils/coherceToFraction';
 import { computeBackendSingleton } from '@decipad/compute-backend-js';
 
-(async () => {
-  console.log('this fn running!');
-
-  const resultTrue = await serializeResultForRust({
-    type: { kind: 'boolean' },
-    value: true,
-  });
-  computeBackendSingleton.computeBackend.test_deserialization(resultTrue);
-})();
-
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
     noAutoconvert: true,
