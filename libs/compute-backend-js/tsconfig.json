@@ -4,9 +4,5 @@
     "lib": ["esnext", "dom", "WebWorker"]
   },
   "include": ["src"],
-  "references": [
-    {
-      "path": "../remote-computer"
-    }
-  ]
+  "references": [{}]
 }
