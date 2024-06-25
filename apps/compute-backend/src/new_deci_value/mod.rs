@@ -2,18 +2,16 @@
 extern crate wasm_bindgen_test;
 use js_sys::Object;
 use js_sys::Reflect;
+use std::convert::TryInto;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
-use std::convert::TryInto;
 use wasm_bindgen_test::*;
-
-wasm_bindgen_test_configure!(run_in_browser);
 
 #[derive(Eq, PartialEq, Debug)]
 pub struct ColumnType {
     pub length: i32,
     pub content_type: Box<TypeDescription>,
-    pub content_lengths: Vec<i32>,
+    pub content_lengths: Option<Vec<i32>>,
 }
 
 #[derive(Eq, PartialEq, Debug)]
@@ -23,7 +21,6 @@ pub enum TypeDescription {
     String,
     Column(ColumnType),
 }
-
 
 pub fn decode_js_type_description(obj: JsValue) -> TypeDescription {
     // check whether jsvalue is an object
@@ -57,7 +54,7 @@ pub fn decode_js_type_description(obj: JsValue) -> TypeDescription {
 
         "column" => {
             let length = Reflect::get(&obj, &JsValue::from_str("length")).unwrap();
-            if length.js_typeof().as_string().unwrap() != "number"  {
+            if length.js_typeof().as_string().unwrap() != "number" {
                 panic!("Expected a number");
             }
 
@@ -66,18 +63,12 @@ pub fn decode_js_type_description(obj: JsValue) -> TypeDescription {
             let content_type = Reflect::get(&obj, &JsValue::from_str("content_type")).unwrap();
             let content_type = decode_js_type_description(content_type);
 
-            let content_lengths =
-                Reflect::get(&obj, &JsValue::from_str("content_lengths")).unwrap();
-            if !content_lengths.is_object() {
-                panic!("Expected an object");
-            }
-
             // TODO handle content_lengths
 
             TypeDescription::Column(ColumnType {
                 length,
                 content_type: Box::new(content_type),
-                content_lengths: vec![],
+                content_lengths: None,
             })
         }
 
@@ -91,7 +82,7 @@ pub fn decode_js_type_description(obj: JsValue) -> TypeDescription {
 pub enum Result {
     Boolean(bool),
     String(String),
-    Fraction(i64, i64), 
+    Fraction(i64, i64),
     Column(Vec<Result>),
 }
 
@@ -125,12 +116,11 @@ fn decode_data(data: js_sys::Uint8Array, type_descripption: TypeDescription) -> 
 
             let mut bytes = vec![0u8; 16];
             data.copy_to(&mut bytes);
-        
+
             // Convert the first 8 bytes to i64
             let numerator = i64::from_le_bytes(bytes[0..8].try_into().unwrap());
             // Convert the next 8 bytes to i64
             let denominator = i64::from_le_bytes(bytes[8..16].try_into().unwrap());
-        
 
             Result::Fraction(numerator, denominator)
         }
@@ -153,7 +143,6 @@ fn decode_data(data: js_sys::Uint8Array, type_descripption: TypeDescription) -> 
             Result::Column(results)
         }
     }
-
 }
 
 pub fn decode_serialized_result(val: Object) -> Result {
@@ -167,4 +156,93 @@ pub fn decode_serialized_result(val: Object) -> Result {
 
     let data = js_sys::Uint8Array::from(data);
     return decode_data(data, type_description);
+}
+
+wasm_bindgen_test_configure!(run_in_browser);
+
+#[wasm_bindgen_test]
+fn test_deserialize_atomic_type_string() {
+    let obj = Object::new();
+    Reflect::set(
+        &obj,
+        &JsValue::from_str("type"),
+        &JsValue::from_str("string"),
+    )
+    .unwrap();
+
+    let result: TypeDescription = decode_js_type_description(obj.into());
+
+    assert_eq!(result, TypeDescription::String);
+}
+
+#[wasm_bindgen_test]
+fn test_deserialize_atomic_type_boolean() {
+    let obj = Object::new();
+    Reflect::set(
+        &obj,
+        &JsValue::from_str("type"),
+        &JsValue::from_str("boolean"),
+    )
+    .unwrap();
+
+    let result: TypeDescription = decode_js_type_description(obj.into());
+
+    assert_eq!(result, TypeDescription::Boolean);
+}
+
+#[wasm_bindgen_test]
+fn test_deserialize_atomic_type_fraction() {
+    let obj = Object::new();
+    Reflect::set(
+        &obj,
+        &JsValue::from_str("type"),
+        &JsValue::from_str("fraction"),
+    )
+    .unwrap();
+
+    let result: TypeDescription = decode_js_type_description(obj.into());
+
+    assert_eq!(result, TypeDescription::Fraction);
+}
+
+#[wasm_bindgen_test]
+fn test_deserialization_column() {
+    let obj = Object::new();
+    Reflect::set(
+        &obj,
+        &JsValue::from_str("type"),
+        &JsValue::from_str("column"),
+    )
+    .unwrap();
+
+    Reflect::set(
+        &obj,
+        &JsValue::from_str("length"),
+        &JsValue::from_f64(3.0),
+    )
+    .unwrap();
+
+    let content_type = Object::new();
+    Reflect::set(
+        &content_type,
+        &JsValue::from_str("type"),
+        &JsValue::from_str("fraction"),
+    ).unwrap();
+
+    Reflect::set(
+        &obj,
+        &JsValue::from_str("content_type"),
+        &content_type.into(),
+    );
+
+    let result: TypeDescription = decode_js_type_description(obj.into());
+
+    assert_eq!(
+        result,
+        TypeDescription::Column(ColumnType {
+            length: 3,
+            content_type: Box::new(TypeDescription::Fraction),
+            content_lengths: None
+        })
+    );
 }

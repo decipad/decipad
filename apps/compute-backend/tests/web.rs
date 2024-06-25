@@ -25,33 +25,3 @@ fn simple_slice() {
 
     assert_eq!(slice, vec![1.0, 2.0, 3.0]);
 }
-
-#[wasm_bindgen_test]
-fn test_deserialize_atomic_type_string() {
-    let obj = Object::new();
-    Reflect::set(
-        &obj,
-        &JsValue::from_str("type"),
-        &JsValue::from_str("string"),
-    )
-    .unwrap();
-
-    let result: TypeDescription = decode_js_type_description(obj.into());
-
-    assert_eq!(result, TypeDescription::String);
-}
-
-#[wasm_bindgen_test]
-fn test_deserialize_atomic_type_boolean() {
-    let obj = Object::new();
-    Reflect::set(
-        &obj,
-        &JsValue::from_str("type"),
-        &JsValue::from_str("boolean"),
-    )
-    .unwrap();
-
-    let result: TypeDescription = decode_js_type_description(obj.into());
-
-    assert_eq!(result, TypeDescription::Boolean);
-}
