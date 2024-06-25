@@ -1,12 +1,12 @@
 use std::collections::HashMap;
 
-use js_sys::Float64Array;
+use deci_result::{decode_serialized_result, DeciResult};
 use js_sys;
+use js_sys::Float64Array;
 use num::integer::lcm;
 use wasm_bindgen::prelude::*;
-use new_deci_value::decode_serialized_result;
 
-pub mod new_deci_value;
+pub mod deci_result;
 
 #[wasm_bindgen]
 extern "C" {
@@ -36,7 +36,6 @@ pub struct ComputeBackend {
     // TODO: Learn about life times for the `str` type.
     values: HashMap<String, DeciValue>,
 }
-
 
 #[wasm_bindgen]
 impl ComputeBackend {
@@ -112,6 +111,36 @@ impl ComputeBackend {
         }
 
         return vec![sum, my_lcm];
+    }
+
+    pub fn sum_result_fraction_column(&mut self, result: js_sys::Object) -> f64 {
+        let res = decode_serialized_result(result);
+        // implement the rest of this function
+        match res {
+            DeciResult::Column(column) => {
+                let mut sum_numerator: i64 = 0;
+                let mut sum_denominator: i64 = 1;
+
+                for fraction in column {
+                    match fraction {
+                        DeciResult::Fraction(numerator, denominator) => {
+                            // Use the existing lcm function to find the common denominator
+                            let new_denominator = lcm(sum_denominator, denominator);
+
+                            // Adjust the existing sum and the new fraction to the common denominator
+                            sum_numerator = sum_numerator * (new_denominator / sum_denominator)
+                                + numerator * (new_denominator / denominator);
+                            sum_denominator = new_denominator;
+                        }
+                        _ => panic!("Expected a Fraction in the Column"),
+                    }
+                }
+
+                // Convert the final sum to a floating-point number
+                sum_numerator as f64 / sum_denominator as f64
+            }
+            _ => panic!("Expected a Column of Fractions"),
+        }
     }
 
     pub fn test_deserialization(&mut self, result: js_sys::Object) -> bool {

@@ -78,18 +78,18 @@ pub fn decode_js_type_description(obj: JsValue) -> TypeDescription {
 }
 
 #[derive(Eq, PartialEq, Debug)]
-pub enum Result {
+pub enum DeciResult {
     Boolean(bool),
     String(String),
     Fraction(i64, i64),
-    Column(Vec<Result>),
+    Column(Vec<DeciResult>),
 }
 
-fn decode_data(data: js_sys::Uint8Array, type_description: TypeDescription) -> Result {
+fn decode_data(data: js_sys::Uint8Array, type_description: TypeDescription) -> DeciResult {
     match type_description {
         TypeDescription::String => {
             let data = String::from_utf8(data.to_vec()).unwrap();
-            Result::String(data)
+            DeciResult::String(data)
         }
 
         TypeDescription::Boolean => {
@@ -100,9 +100,9 @@ fn decode_data(data: js_sys::Uint8Array, type_description: TypeDescription) -> R
 
             let data = data[0];
             if data == 0 {
-                Result::Boolean(false)
+                DeciResult::Boolean(false)
             } else if data == 1 {
-                Result::Boolean(true)
+                DeciResult::Boolean(true)
             } else {
                 panic!("Expected a boolean value");
             }
@@ -121,7 +121,7 @@ fn decode_data(data: js_sys::Uint8Array, type_description: TypeDescription) -> R
             // Convert the next 8 bytes to i64
             let denominator = i64::from_le_bytes(bytes[8..16].try_into().unwrap());
 
-            Result::Fraction(numerator, denominator)
+            DeciResult::Fraction(numerator, denominator)
         }
 
         TypeDescription::Column(column_type) => {
@@ -143,7 +143,7 @@ fn decode_data(data: js_sys::Uint8Array, type_description: TypeDescription) -> R
                                 .try_into()
                                 .unwrap(),
                         );
-                        results.push(Result::Fraction(numerator, denominator));
+                        results.push(DeciResult::Fraction(numerator, denominator));
                     }
                 }
                 TypeDescription::Boolean => {
@@ -151,8 +151,8 @@ fn decode_data(data: js_sys::Uint8Array, type_description: TypeDescription) -> R
                         let offset = i as u32;
                         let value = data.get_index(offset);
                         results.push(match value {
-                            0 => Result::Boolean(false),
-                            1 => Result::Boolean(true),
+                            0 => DeciResult::Boolean(false),
+                            1 => DeciResult::Boolean(true),
                             _ => panic!("Invalid boolean value in column: expected 0 or 1"),
                         });
                     }
@@ -160,12 +160,12 @@ fn decode_data(data: js_sys::Uint8Array, type_description: TypeDescription) -> R
                 _ => panic!("Unsupported content type"),
             }
 
-            Result::Column(results)
+            DeciResult::Column(results)
         }
     }
 }
 
-pub fn decode_serialized_result(val: Object) -> Result {
+pub fn decode_serialized_result(val: Object) -> DeciResult {
     let type_description = Reflect::get(&val, &JsValue::from_str("type_description")).unwrap();
     let type_description = decode_js_type_description(type_description);
 
@@ -305,7 +305,7 @@ mod decode_serialized_result_tests {
         let result = decode_serialized_result(obj);
 
         // Assert the result
-        assert_eq!(result, Result::Fraction(42, 7));
+        assert_eq!(result, DeciResult::Fraction(42, 7));
     }
 
     #[wasm_bindgen_test]
@@ -338,7 +338,7 @@ mod decode_serialized_result_tests {
             let result = decode_serialized_result(obj);
 
             // Assert the result
-            assert_eq!(result, Result::Boolean(true));
+            assert_eq!(result, DeciResult::Boolean(true));
         }
 
         // Test for false value
@@ -369,7 +369,7 @@ mod decode_serialized_result_tests {
             let result = decode_serialized_result(obj);
 
             // Assert the result
-            assert_eq!(result, Result::Boolean(false));
+            assert_eq!(result, DeciResult::Boolean(false));
         }
     }
 
@@ -403,7 +403,7 @@ mod decode_serialized_result_tests {
         let result = decode_serialized_result(obj);
 
         // Assert the result
-        assert_eq!(result, Result::String(test_string.to_string()));
+        assert_eq!(result, DeciResult::String(test_string.to_string()));
     }
 
     #[wasm_bindgen_test]
@@ -462,11 +462,11 @@ mod decode_serialized_result_tests {
         let result = decode_serialized_result(obj);
 
         // Debug print
-        console_log!("Decoded result: {:?}", result);
+        // console_log!("Decoded result: {:?}", result);
 
         // Assert the result
         match result {
-            Result::Column(column) => {
+            DeciResult::Column(column) => {
                 assert_eq!(
                     column.len(),
                     3,
@@ -475,7 +475,7 @@ mod decode_serialized_result_tests {
                 );
                 for (i, fraction) in column.iter().enumerate() {
                     match fraction {
-                        Result::Fraction(num, den) => {
+                        DeciResult::Fraction(num, den) => {
                             assert_eq!(
                                 (*num, *den),
                                 fractions[i],
@@ -547,7 +547,7 @@ mod decode_serialized_result_tests {
 
         // Assert the result
         match result {
-            Result::Column(column) => {
+            DeciResult::Column(column) => {
                 assert_eq!(
                     column.len(),
                     5,
@@ -556,7 +556,7 @@ mod decode_serialized_result_tests {
                 );
                 for (i, boolean) in column.iter().enumerate() {
                     match boolean {
-                        Result::Boolean(value) => {
+                        DeciResult::Boolean(value) => {
                             assert_eq!(*value, booleans[i], "Boolean at index {} doesn't match", i);
                         }
                         _ => panic!("Expected a Boolean at index {}, got {:?}", i, boolean),

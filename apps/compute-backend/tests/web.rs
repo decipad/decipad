@@ -5,7 +5,7 @@
 extern crate wasm_bindgen_test;
 use compute_backend::ComputeBackend;
 use js_sys::{Float64Array, Object, Reflect};
-use compute_backend::new_deci_value::{decode_js_type_description, TypeDescription};
+use compute_backend::deci_result::{decode_js_type_description, TypeDescription};
 use wasm_bindgen_test::*;
 use wasm_bindgen::JsValue;
 
