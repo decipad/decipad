@@ -54,7 +54,6 @@ export const PlotResult = ({
   grid,
   startFromZero,
   mirrorYAxis,
-  flipTable,
   groupByX,
   yColumnNames,
   yColumnChartTypes,

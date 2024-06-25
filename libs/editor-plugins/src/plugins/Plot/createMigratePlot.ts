@@ -1,3 +1,4 @@
+import { createNormalizerPluginFactory } from '@decipad/editor-plugin-factories';
 import {
   BasePlotProps,
   ChartColorSchemeKeys,
@@ -11,7 +12,6 @@ import { assertElementType } from '@decipad/editor-utils';
 import { dequal } from '@decipad/utils';
 import { setNodes } from '@udecode/plate-common';
 import { cloneDeep, merge, omit } from 'lodash';
-import { createNormalizerPluginFactory } from '../../pluginFactories';
 
 function maybeColorScheme(
   colorScheme: string | undefined
