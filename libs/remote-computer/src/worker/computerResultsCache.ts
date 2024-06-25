@@ -21,9 +21,14 @@ export const createComputerResultsCache = (
   });
 
   let emittedFirstResults = false;
+  let latestCachedResults: NotebookResults | undefined;
 
   const onNewResults = (results: NotebookResults) => {
     emittedFirstResults = true;
+    if (results === latestCachedResults) {
+      return;
+    }
+    latestCachedResults = results;
     // eslint-disable-next-line no-use-before-define
     emittedCachedResults
       .then(() => {
@@ -51,7 +56,7 @@ export const createComputerResultsCache = (
     try {
       const cachedResults = await cache.get(notebookId);
       if (cachedResults != null && !emittedFirstResults) {
-        console.log('Emitting cached results', cachedResults);
+        latestCachedResults = cachedResults;
         computer.results.next(cachedResults);
       } else {
         console.log('No cached results found');
