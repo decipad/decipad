@@ -8,24 +8,21 @@ import { encodeType } from '@decipad/remote-computer-codec';
 import type { RemoteValueStore } from '@decipad/remote-computer-worker/client';
 import { createValueEncoder } from '@decipad/remote-computer-worker/worker';
 import type { SerializedResult } from '../types/serializedTypes';
-import { WithDecoded, WithEncoded } from '../types/WithDecoded';
+import { WithEncoded } from '../types/WithEncoded';
 
 export const createResultEncoder = (store: RemoteValueStore) => {
   const encodeValue = createValueEncoder(store);
   return async (
     result: WithEncoded<Result.Result, SerializedResult>
-  ): Promise<WithDecoded<SerializedResult, Result.Result>> => {
+  ): Promise<SerializedResult> => {
     if (result.__encoded) {
-      const { __encoded } = result;
-      __encoded.__decoded = result;
-      return __encoded;
+      return result.__encoded;
     }
     const typeBuffer = new Value.GrowableDataView(
       createResizableArrayBuffer(1024)
     );
     const typeLength = encodeType(typeBuffer, 0, result.type);
     return {
-      __decoded: result,
       type: typeBuffer.seal(typeLength),
       value: await encodeValue(result),
     };

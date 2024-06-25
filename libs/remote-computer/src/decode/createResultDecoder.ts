@@ -6,7 +6,7 @@ import {
 import { decodeType } from '@decipad/remote-computer-codec';
 // eslint-disable-next-line no-restricted-imports
 import type { SerializedResult } from '../types/serializedTypes';
-import { WithDecoded, WithEncoded } from '../types/WithDecoded';
+import { WithEncoded } from '../types/WithEncoded';
 
 const getDataView = (buffer: ArrayBuffer): DataView => {
   try {
@@ -20,12 +20,9 @@ const getDataView = (buffer: ArrayBuffer): DataView => {
 
 export const createResultDecoder = (context: ClientWorkerContext) => {
   return async (
-    result: WithDecoded<SerializedResult, Result.Result>
+    result: SerializedResult
   ): Promise<WithEncoded<Result.Result, SerializedResult>> => {
-    const { type: typeBuffer, value: valueBuffer, __decoded } = result;
-    if (__decoded) {
-      return __decoded;
-    }
+    const { type: typeBuffer, value: valueBuffer } = result;
     const typeView = getDataView(typeBuffer);
     const [type] = decodeType(typeView, 0);
 
