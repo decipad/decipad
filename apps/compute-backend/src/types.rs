@@ -1,4 +1,5 @@
-use wasm_bindgen::prelude::*;
+use js_sys::{Array, BigInt64Array, Object};
+use wasm_bindgen::{convert::WasmAbi, prelude::*};
 
 pub trait DeciCommon {
     fn get_frac(&self) -> (i64, i64);

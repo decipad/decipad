@@ -4,16 +4,16 @@ mod types;
 
 use std::collections::HashMap;
 
+use crate::types::DeciCommon;
 use infer::infer_columns;
 use js_sys::Float64Array;
 use num::integer::lcm;
 use parse::parse_csv;
 use types::{DeciType, NCol};
-use crate::types::DeciCommon;
-mod types_impl;
 mod comparators;
+mod types_impl;
 
-use js_sys::BigInt64Array;
+use js_sys::{BigInt64Array, Object};
 use types::DeciValue;
 use wasm_bindgen::prelude::*;
 
@@ -110,12 +110,11 @@ impl ComputeBackend {
 
             let cohersed_column = match inferred_column_type {
                 DeciType::String => DeciValue::StringColumn(col.to_vec()),
-                DeciType::Number => DeciValue::NumberColumn(
-                    NCol::from_float(
-                      col.iter()
+                DeciType::Number => DeciValue::NumberColumn(NCol::from_float(
+                    col.iter()
                         .map(|value| value.parse::<f64>().expect("could not parse inferred col"))
-                        .collect())
-                ),
+                        .collect(),
+                )),
                 DeciType::Boolean => DeciValue::BooleanColumn(
                     col.iter()
                         .map(|value| {
@@ -212,7 +211,7 @@ impl ComputeBackend {
 
         match column {
             DeciValue::NumberColumn(number_column) => Ok(number_column.sum_float().get_float()),
-            _ => unreachable!()
+            _ => unreachable!(),
         }
     }
 
@@ -238,89 +237,131 @@ impl ComputeBackend {
         return vec![sum, my_lcm];
     }
 
-    pub fn gt_mask(&mut self, id: String, val: f64) -> Result<&DeciValue, ComputeErrors> {
-      let column = self.get_value(id)?;
+    pub fn gt_mask(&mut self, id: String, val: f64) -> Result<Object, ComputeErrors> {
+        let column = self.get_value(id)?;
 
-      match column.gt_num(val) {
-        Some(out) => {
-          let outcol = DeciValue::BooleanColumn(out);
-          Ok(&outcol)
-        },
-        None => Err(ComputeErrors::IncorrectType)
-      }
+        match column.gt_num(val) {
+            Some(out) => {
+                let outcol = DeciValue::BooleanColumn(out);
+                Ok(column.mask_with(outcol).unwrap().toJsVal())
+            }
+            None => Err(ComputeErrors::IncorrectType),
+        }
     }
-    pub fn ge_mask(&mut self, id: String, val: f64) -> Result<&DeciValue, ComputeErrors> {
-      let column = self.get_value(id)?;
+    pub fn ge_mask(&mut self, id: String, val: f64) -> Result<Object, ComputeErrors> {
+        let column = self.get_value(id)?;
 
-      match column.ge_num(val) {
-        Some(out) => {
-          let outcol = DeciValue::BooleanColumn(out);
-          Ok(&outcol)
-        },
-        None => Err(ComputeErrors::IncorrectType)
-      }
+        match column.ge_num(val) {
+            Some(out) => {
+                let outcol = DeciValue::BooleanColumn(out);
+                Ok(column.mask_with(outcol).unwrap().toJsVal())
+            }
+            None => Err(ComputeErrors::IncorrectType),
+        }
     }
-    pub fn lt_mask(&mut self, id: String, val: f64) -> Result<&DeciValue, ComputeErrors> {
-      let column = self.get_value(id)?;
+    pub fn lt_mask(&mut self, id: String, val: f64) -> Result<Object, ComputeErrors> {
+        let column = self.get_value(id)?;
 
-      match column.lt_num(val) {
-        Some(out) => {
-          let outcol = DeciValue::BooleanColumn(out);
-          Ok(&outcol)
-        },
-        None => Err(ComputeErrors::IncorrectType)
-      }
+        match column.lt_num(val) {
+            Some(out) => {
+                let outcol = DeciValue::BooleanColumn(out);
+                Ok(column.mask_with(outcol).unwrap().toJsVal())
+            }
+            None => Err(ComputeErrors::IncorrectType),
+        }
     }
-    pub fn le_mask(&mut self, id: String, val: f64) -> Result<&DeciValue, ComputeErrors> {
-      let column = self.get_value(id)?;
+    pub fn le_mask(&mut self, id: String, val: f64) -> Result<Object, ComputeErrors> {
+        let column = self.get_value(id)?;
 
-      match column.le_num(val) {
-        Some(out) => {
-          let outcol = DeciValue::BooleanColumn(out);
-          Ok(&outcol)
-        },
-        None => Err(ComputeErrors::IncorrectType)
-      }
+        match column.le_num(val) {
+            Some(out) => {
+                let outcol = DeciValue::BooleanColumn(out);
+                Ok(column.mask_with(outcol).unwrap().toJsVal())
+            }
+            None => Err(ComputeErrors::IncorrectType),
+        }
     }
-    pub fn eq_mask(&mut self, id: String, val: f64) -> Result<&DeciValue, ComputeErrors> {
-      let column = self.get_value(id)?;
+    pub fn eq_mask(&mut self, id: String, val: f64) -> Result<Object, ComputeErrors> {
+        let column = self.get_value(id)?;
 
-      match column.eq_num(val) {
-        Some(out) => {
-          let outcol = DeciValue::BooleanColumn(out);
-          Ok(&outcol)
-        },
-        None => Err(ComputeErrors::IncorrectType)
-      }
+        match column.eq_num(val) {
+            Some(out) => {
+                let outcol = DeciValue::BooleanColumn(out);
+                Ok(column.mask_with(outcol).unwrap().toJsVal())
+            }
+            None => Err(ComputeErrors::IncorrectType),
+        }
+    }
+}
+
+#[test]
+fn test_masking() {
+    let myVec = vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
+    let myDeciVal = DeciValue::from_floats(myVec);
+    let boolmask = DeciValue::BooleanColumn(myDeciVal.ge_num(4.0).unwrap());
+    let out = myDeciVal.mask_with(boolmask).unwrap();
+    match out {
+        DeciValue::NumberColumn(col) => {
+            assert_eq!(col.to_vec_float(), vec![4.0, 5.0, 6.0])
+        }
+        _ => panic!("wrong type"),
     }
 }
 
 #[test]
 fn test_column_math() {
-  let mut compute = ComputeBackend::new();
-  let csv = "a,b,c,d,e
+    let mut compute = ComputeBackend::new();
+    let csv = "a,b,c,d,e
         1,2,3,4,5
         2,4,6,8,10
         1,1,1,1,1";
 
-  let res = compute
-      .inject_csv(csv.to_string(), "id".to_string())
-      .expect("to not have errors");
+    let res = compute
+        .inject_csv(csv.to_string(), "id".to_string())
+        .expect("to not have errors");
 
-  // Test Adding Scalar to col
-  assert_eq!(compute.get_value("id-0".to_string()).expect("to return defined").clone() + 1, DeciValue::from_floats(vec![2.0, 3.0, 2.0]));
+    // Test Adding Scalar to col
+    assert_eq!(
+        compute
+            .get_value("id-0".to_string())
+            .expect("to return defined")
+            .clone()
+            + 1,
+        DeciValue::from_floats(vec![2.0, 3.0, 2.0])
+    );
 
+    //Test Adding col to col
+    assert_eq!(
+        compute
+            .get_value("id-0".to_string())
+            .expect("to return defined")
+            .clone()
+            + compute
+                .get_value("id-1".to_string())
+                .expect("to return defined")
+                .clone(),
+        DeciValue::from_floats(vec![3.0, 6.0, 2.0])
+    );
 
-  //Test Adding col to col
-  assert_eq!(compute.get_value("id-0".to_string()).expect("to return defined").clone() + compute.get_value("id-1".to_string()).expect("to return defined").clone(), DeciValue::from_floats(vec![3.0, 6.0, 2.0]));
+    //Test column scalar multiplication, subtraction, equating
+    let myvar = compute
+        .get_value("id-0".to_string())
+        .expect("to return defined")
+        .clone()
+        * 2;
+    assert_eq!(
+        myvar - DeciValue::from_floats(vec![0.0, 0.0, 1.0]),
+        *compute
+            .get_value("id-1".to_string())
+            .expect("to return defined")
+    );
+    let temp1 = compute.get_value("id-1".to_string()).expect("").clone();
 
-
-  //Test column scalar multiplication, subtraction, equating
-  let myvar = compute.get_value("id-0".to_string()).expect("to return defined").clone() * 2;
-  assert_eq!(myvar - DeciValue::from_floats(vec![0.0, 0.0, 1.0]), *compute.get_value("id-1".to_string()).expect("to return defined"));
-  let temp1 = compute.get_value("id-1".to_string()).expect("").clone();
-
-  println!("{}", compute.get_value("id-0".to_string()).expect("").clone() == temp1 + DeciValue::from_floats(vec![-1.0, -2.0, 0.0]))
+    println!(
+        "{}",
+        compute.get_value("id-0".to_string()).expect("").clone()
+            == temp1 + DeciValue::from_floats(vec![-1.0, -2.0, 0.0])
+    )
 }
 
 #[test]
