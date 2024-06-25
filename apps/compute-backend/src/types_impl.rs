@@ -546,6 +546,43 @@ impl NCol {
         }
       }
     }
+
+    pub fn eq_num(&self, num: impl ApproxInto<f64>) -> Vec<bool> {
+      let parsednum = num.approx_into().unwrap();
+      match self {
+        NCol::FracCol(a) => a.iter().map(|x| *x == parsednum).collect(),
+        NCol::FloatCol(a) => a.iter().map(|x| *x == parsednum).collect()
+      }
+    }
+
+    pub fn gt_num(&self, num: impl ApproxInto<f64>) -> Vec<bool> {
+      let parsednum = num.approx_into().unwrap();
+      match self {
+        NCol::FracCol(a) => a.iter().map(|x| *x > parsednum).collect(),
+        NCol::FloatCol(a) => a.iter().map(|x| *x > parsednum).collect()
+      }
+    }
+    pub fn ge_num(&self, num: impl ApproxInto<f64>) -> Vec<bool> {
+      let parsednum = num.approx_into().unwrap();
+      match self {
+        NCol::FracCol(a) => a.iter().map(|x| *x >= parsednum).collect(),
+        NCol::FloatCol(a) => a.iter().map(|x| *x >= parsednum).collect()
+      }
+    }
+    pub fn lt_num(&self, num: impl ApproxInto<f64>) -> Vec<bool> {
+      let parsednum = num.approx_into().unwrap();
+      match self {
+        NCol::FracCol(a) => a.iter().map(|x| *x < parsednum).collect(),
+        NCol::FloatCol(a) => a.iter().map(|x| *x < parsednum).collect()
+      }
+    }
+    pub fn le_num(&self, num: impl ApproxInto<f64>) -> Vec<bool> {
+      let parsednum = num.approx_into().unwrap();
+      match self {
+        NCol::FracCol(a) => a.iter().map(|x| *x <= parsednum).collect(),
+        NCol::FloatCol(a) => a.iter().map(|x| *x <= parsednum).collect()
+      }
+    }
 }
 
 impl Add for NCol {
@@ -768,6 +805,42 @@ impl DeciValue {
         DeciValue::BooleanColumn(a) => a.len(),
         DeciValue::StringColumn(a) => a.len(),
         }
+    }
+
+    pub fn eq_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
+      match self {
+        DeciValue::NumberColumn(a) => Some(a.eq_num(val)),
+        DeciValue::BooleanColumn(a) => None,
+        DeciValue::StringColumn(a) => None
+      }
+    }
+    pub fn gt_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
+      match self {
+        DeciValue::NumberColumn(a) => Some(a.gt_num(val)),
+        DeciValue::BooleanColumn(a) => None,
+        DeciValue::StringColumn(a) => None
+      }
+    }
+    pub fn ge_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
+      match self {
+        DeciValue::NumberColumn(a) => Some(a.ge_num(val)),
+        DeciValue::BooleanColumn(a) => None,
+        DeciValue::StringColumn(a) => None
+      }
+    }
+    pub fn lt_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
+      match self {
+        DeciValue::NumberColumn(a) => Some(a.lt_num(val)),
+        DeciValue::BooleanColumn(a) => None,
+        DeciValue::StringColumn(a) => None
+      }
+    }
+    pub fn le_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
+      match self {
+        DeciValue::NumberColumn(a) => Some(a.le_num(val)),
+        DeciValue::BooleanColumn(a) => None,
+        DeciValue::StringColumn(a) => None
+      }
     }
 }
 

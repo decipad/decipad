@@ -151,6 +151,56 @@ impl PartialOrd<DeciFloat> for DeciFrac {
   }
 }
 
+impl<T> PartialOrd<T> for DeciFrac
+where
+  T: ApproxInto<f64> + Copy
+{
+  fn partial_cmp(&self, other: &T) -> Option<std::cmp::Ordering> {
+    return None
+  }
+
+  fn lt(&self, other: &T) -> bool {
+    self.to_float().val < other.clone().approx_into().unwrap()
+  }
+
+  fn le(&self, other: &T) -> bool {
+    self.to_float().val <= other.clone().approx_into().unwrap()
+  }
+
+  fn gt(&self, other: &T) -> bool {
+    self.to_float().val > other.clone().approx_into().unwrap()
+  }
+
+  fn ge(&self, other: &T) -> bool {
+    self.to_float().val >= other.clone().approx_into().unwrap()
+  }
+}
+
+impl<T> PartialOrd<T> for DeciFloat
+where
+  T: ApproxInto<f64> + Copy
+{
+  fn partial_cmp(&self, other: &T) -> Option<std::cmp::Ordering> {
+    return None
+  }
+
+  fn lt(&self, other: &T) -> bool {
+    self.val < other.clone().approx_into().unwrap()
+  }
+
+  fn le(&self, other: &T) -> bool {
+    self.val <= other.clone().approx_into().unwrap()
+  }
+
+  fn gt(&self, other: &T) -> bool {
+    self.val > other.clone().approx_into().unwrap()
+  }
+
+  fn ge(&self, other: &T) -> bool {
+    self.val >= other.clone().approx_into().unwrap()
+  }
+}
+
 
 impl PartialEq for NCol {
   fn eq(&self, other: &NCol) -> bool {
