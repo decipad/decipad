@@ -1,11 +1,11 @@
 import { MarkType } from '@decipad/editor-types';
-import '@testing-library/jest-dom/extend-expect';
 import { render } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { PlotBlock } from './PlotBlock';
 
 import { ToastDisplay } from 'libs/ui/src/shared';
 import { SessionProvider } from 'next-auth/react';
+import { beforeEach } from 'vitest';
 import { PlotBlockProps } from './types';
 
 class ResizeObserver {
