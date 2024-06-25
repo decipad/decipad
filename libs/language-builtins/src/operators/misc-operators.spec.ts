@@ -1,4 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
+import { it, expect } from 'vitest';
 import { Time, Value, buildType as t } from '@decipad/language-types';
 import { makeContext } from '../utils/testUtils';
 import { miscOperators as operators } from './misc-operators';
