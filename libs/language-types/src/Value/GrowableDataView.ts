@@ -13,8 +13,11 @@ const defaults: AllWriteSerializedColumnOptions = {
 
 const supportsSharedArrayBuffer = typeof SharedArrayBuffer !== 'undefined';
 
-export class GrowableDataView<TBuffer extends SharedArrayBuffer | ArrayBuffer>
-  implements DataView
+export class GrowableDataView<
+  TBuffer extends SharedArrayBuffer | ArrayBuffer =
+    | SharedArrayBuffer
+    | ArrayBuffer
+> implements DataView
 {
   private buf: TBuffer;
   private inner: DataView;
@@ -35,22 +38,25 @@ export class GrowableDataView<TBuffer extends SharedArrayBuffer | ArrayBuffer>
     return this.inner.buffer;
   }
 
-  private ensureCapacity(size: number) {
+  public ensureCapacity(size: number) {
     while (size > this.buf.byteLength) {
-      if (supportsSharedArrayBuffer && this.buf instanceof SharedArrayBuffer) {
-        if (!this.buf.growable) {
-          throw new Error(
-            "You have an outdated browser, please update. If you're using Firefox, please use another browser"
-          );
-        }
-        this.buf.grow(this.buf.byteLength + this.options.pageSize);
-      } else if (this.buf instanceof ArrayBuffer) {
+      if (this.buf instanceof ArrayBuffer) {
         if (!this.buf.resizable) {
           throw new Error(
             "You have an outdated browser, please update. If you're using Firefox, please use another browser"
           );
         }
         this.buf.resize(this.buf.byteLength + this.options.pageSize);
+      } else if (
+        supportsSharedArrayBuffer &&
+        this.buf instanceof SharedArrayBuffer
+      ) {
+        if (!this.buf.growable) {
+          throw new Error(
+            "You have an outdated browser, please update. If you're using Firefox, please use another browser"
+          );
+        }
+        this.buf.grow(this.buf.byteLength + this.options.pageSize);
       }
     }
   }

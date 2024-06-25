@@ -15,11 +15,15 @@ export default function theme() {
 
     configureWebpack() {
       return {
+        experiments: {
+          asyncWebAssembly: true,
+        },
         resolve: {
           plugins: [new TsconfigPathsPlugin()],
           alias: {
             stream: 'stream-browserify',
             process: 'process/browser',
+            '@decipad/remote-computer': '@decipad/computer',
           },
         },
         module: {
