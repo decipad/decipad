@@ -1,16 +1,15 @@
 import { getDefined } from '@decipad/utils';
 import DeciNumber, { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import {
-  Value,
-  buildType as t,
-  serializeResultForRust,
-} from '@decipad/language-types';
+import { Value, buildType as t } from '@decipad/language-types';
 import { parseFunctor } from '../parseFunctor';
 import { reducerOperators as operators } from './reducer-operators';
 import { makeContext } from '../utils/testUtils';
 import type { FullBuiltinSpec } from '../types';
-import { computeBackendSingleton } from '@decipad/compute-backend-js';
+import {
+  computeBackendSingleton,
+  serializeResultForRust,
+} from '@decipad/compute-backend-js';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -18,7 +17,7 @@ const sumif = parseFunctor(
   getDefined((operators.sumif as FullBuiltinSpec).functionSignature)
 );
 
-describe.only('wasm stuff lessgo', async () => {
+describe('wasm stuff lessgo', async () => {
   const column = await serializeResultForRust({
     type: {
       kind: 'column',

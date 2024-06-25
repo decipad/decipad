@@ -25,9 +25,6 @@
     },
     {
       "path": "../language-units"
-    },
-    {
-      "path": "../compute-backend-js"
     }
   ]
 }
