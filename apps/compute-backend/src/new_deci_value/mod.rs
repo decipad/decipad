@@ -160,89 +160,90 @@ pub fn decode_serialized_result(val: Object) -> Result {
 
 wasm_bindgen_test_configure!(run_in_browser);
 
-#[wasm_bindgen_test]
-fn test_deserialize_atomic_type_string() {
-    let obj = Object::new();
-    Reflect::set(
-        &obj,
-        &JsValue::from_str("type"),
-        &JsValue::from_str("string"),
-    )
-    .unwrap();
+#[cfg(test)]
+mod tests {
+    use super::*;
+    
+    #[wasm_bindgen_test]
+    fn test_deserialize_atomic_type_string() {
+        let obj = Object::new();
+        Reflect::set(
+            &obj,
+            &JsValue::from_str("type"),
+            &JsValue::from_str("string"),
+        )
+        .unwrap();
 
-    let result: TypeDescription = decode_js_type_description(obj.into());
+        let result: TypeDescription = decode_js_type_description(obj.into());
 
-    assert_eq!(result, TypeDescription::String);
-}
+        assert_eq!(result, TypeDescription::String);
+    }
 
-#[wasm_bindgen_test]
-fn test_deserialize_atomic_type_boolean() {
-    let obj = Object::new();
-    Reflect::set(
-        &obj,
-        &JsValue::from_str("type"),
-        &JsValue::from_str("boolean"),
-    )
-    .unwrap();
+    #[wasm_bindgen_test]
+    fn test_deserialize_atomic_type_boolean() {
+        let obj = Object::new();
+        Reflect::set(
+            &obj,
+            &JsValue::from_str("type"),
+            &JsValue::from_str("boolean"),
+        )
+        .unwrap();
 
-    let result: TypeDescription = decode_js_type_description(obj.into());
+        let result: TypeDescription = decode_js_type_description(obj.into());
 
-    assert_eq!(result, TypeDescription::Boolean);
-}
+        assert_eq!(result, TypeDescription::Boolean);
+    }
 
-#[wasm_bindgen_test]
-fn test_deserialize_atomic_type_fraction() {
-    let obj = Object::new();
-    Reflect::set(
-        &obj,
-        &JsValue::from_str("type"),
-        &JsValue::from_str("fraction"),
-    )
-    .unwrap();
+    #[wasm_bindgen_test]
+    fn test_deserialize_atomic_type_fraction() {
+        let obj = Object::new();
+        Reflect::set(
+            &obj,
+            &JsValue::from_str("type"),
+            &JsValue::from_str("fraction"),
+        )
+        .unwrap();
 
-    let result: TypeDescription = decode_js_type_description(obj.into());
+        let result: TypeDescription = decode_js_type_description(obj.into());
 
-    assert_eq!(result, TypeDescription::Fraction);
-}
+        assert_eq!(result, TypeDescription::Fraction);
+    }
 
-#[wasm_bindgen_test]
-fn test_deserialization_column() {
-    let obj = Object::new();
-    Reflect::set(
-        &obj,
-        &JsValue::from_str("type"),
-        &JsValue::from_str("column"),
-    )
-    .unwrap();
+    #[wasm_bindgen_test]
+    fn test_deserialization_column() {
+        let obj = Object::new();
+        Reflect::set(
+            &obj,
+            &JsValue::from_str("type"),
+            &JsValue::from_str("column"),
+        )
+        .unwrap();
 
-    Reflect::set(
-        &obj,
-        &JsValue::from_str("length"),
-        &JsValue::from_f64(3.0),
-    )
-    .unwrap();
+        Reflect::set(&obj, &JsValue::from_str("length"), &JsValue::from_f64(3.0)).unwrap();
 
-    let content_type = Object::new();
-    Reflect::set(
-        &content_type,
-        &JsValue::from_str("type"),
-        &JsValue::from_str("fraction"),
-    ).unwrap();
+        let content_type = Object::new();
+        Reflect::set(
+            &content_type,
+            &JsValue::from_str("type"),
+            &JsValue::from_str("fraction"),
+        )
+        .unwrap();
 
-    Reflect::set(
-        &obj,
-        &JsValue::from_str("content_type"),
-        &content_type.into(),
-    );
+        Reflect::set(
+            &obj,
+            &JsValue::from_str("content_type"),
+            &content_type.into(),
+        );
 
-    let result: TypeDescription = decode_js_type_description(obj.into());
+        let result: TypeDescription = decode_js_type_description(obj.into());
 
-    assert_eq!(
-        result,
-        TypeDescription::Column(ColumnType {
-            length: 3,
-            content_type: Box::new(TypeDescription::Fraction),
-            content_lengths: None
-        })
-    );
+        assert_eq!(
+            result,
+            TypeDescription::Column(ColumnType {
+                length: 3,
+                content_type: Box::new(TypeDescription::Fraction),
+                content_lengths: None
+            })
+        );
+    }
 }
