@@ -5,9 +5,10 @@
 export function greet(): void;
 /**
 * @param {string} csv
+* @param {boolean} is_first_header_row
 * @returns {object}
 */
-export function parse_csv(csv: string): object;
+export function parse_csv(csv: string, is_first_header_row: boolean): object;
 /**
 */
 export enum DeciType {

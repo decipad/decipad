@@ -2,7 +2,7 @@
 /* eslint-disable */
 export const memory: WebAssembly.Memory;
 export function greet(): void;
-export function parse_csv(a: number, b: number, c: number): void;
+export function parse_csv(a: number, b: number, c: number, d: number): void;
 export function __wbg_computebackend_free(a: number): void;
 export function computebackend_insert_number_column_frac(a: number, b: number, c: number, d: number, e: number): void;
 export function computebackend_new(): number;

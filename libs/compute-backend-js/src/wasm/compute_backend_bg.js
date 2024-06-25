@@ -126,14 +126,15 @@ function getInt32Memory0() {
 }
 /**
 * @param {string} csv
+* @param {boolean} is_first_header_row
 * @returns {object}
 */
-export function parse_csv(csv) {
+export function parse_csv(csv, is_first_header_row) {
     try {
         const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
         const ptr0 = passStringToWasm0(csv, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        wasm.parse_csv(retptr, ptr0, len0);
+        wasm.parse_csv(retptr, ptr0, len0, is_first_header_row);
         var r0 = getInt32Memory0()[retptr / 4 + 0];
         var r1 = getInt32Memory0()[retptr / 4 + 1];
         var r2 = getInt32Memory0()[retptr / 4 + 2];
