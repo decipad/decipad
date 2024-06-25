@@ -8,8 +8,7 @@ import {
   TopLevelValue,
   useMyEditorRef,
 } from '@decipad/editor-types';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import type { BlockDependents } from '@decipad/remote-computer';
+import type { BlockDependents } from '@decipad/computer-interfaces';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { getNode } from '@udecode/plate-common';
@@ -173,7 +172,6 @@ export const BlockDragHandle = ({
   isDownloadable = false,
   onDownload = noop,
   handleDownloadChart,
-  needsUpgrade = false,
   path,
 }: BlockDragHandleProps): ReturnType<FC> => {
   const [isHovered, setIsHovered] = useState(false);
@@ -226,8 +224,6 @@ export const BlockDragHandle = ({
       <Add />
     </button>
   );
-
-  const downloadMenuItem = <p>Download table</p>;
 
   const aiButton = aiPanel ? (
     <MenuItem icon={<Sparkles />} onSelect={aiPanel.toggle} isNew>
@@ -322,24 +318,8 @@ export const BlockDragHandle = ({
             </MenuItem>
           )}
           {isDownloadable && (
-            <MenuItem
-              icon={<Download />}
-              onSelect={onDownload}
-              disabled={needsUpgrade}
-            >
-              {!needsUpgrade && downloadMenuItem}
-              {needsUpgrade && (
-                <Tooltip trigger={downloadMenuItem} side="right">
-                  <div css={{ width: '140px' }}>
-                    <p css={[toolTipTitle, { textAlign: 'left' }]}>
-                      Unlock CSV downloads
-                    </p>
-                    <p css={[tooltipContent, { textAlign: 'left' }]}>
-                      Upgrade your plan to unlock all the features
-                    </p>
-                  </div>
-                </Tooltip>
-              )}
+            <MenuItem icon={<Download />} onSelect={onDownload}>
+              <p>Download as CSV</p>
             </MenuItem>
           )}
           {children}

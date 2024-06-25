@@ -1,7 +1,7 @@
-import { type BasePlotProps } from '@decipad/editor-types';
+import type { BasePlotProps } from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
 import type DeciNumber from '@decipad/number';
-import type { Result, SerializedType } from '@decipad/remote-computer';
+import type { Result, SerializedType } from '@decipad/language-interfaces';
 import {
   Unit,
   materializeResult,

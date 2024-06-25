@@ -1,22 +1,23 @@
 import { css } from '@emotion/react';
-import { workspaces } from '@decipad/routing';
-import { useNavigate } from 'react-router-dom';
 import { Button } from '../Button/Button';
 import { cssVar, p13Medium, p13Regular, p14Medium } from '../../../primitives';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
 interface UpgradePlanWarningProps {
   readonly quotaLimit: number;
   readonly workspaceId: string;
   readonly maxQueryExecution?: boolean;
   readonly showQueryQuotaLimit?: boolean;
+  readonly noun?: string;
 }
 export const UpgradePlanWarning = ({
   quotaLimit,
   workspaceId,
   maxQueryExecution = false,
   showQueryQuotaLimit = false,
+  noun = 'credits',
 }: UpgradePlanWarningProps): ReturnType<React.FC> => {
-  const navigate = useNavigate();
+  const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
 
   return (
     <div css={upgradeProStyles} contentEditable={false}>
@@ -24,7 +25,7 @@ export const UpgradePlanWarning = ({
         {maxQueryExecution && (
           <>
             <p css={p14Medium}>
-              You have used all of your {quotaLimit} credits.
+              You have used all of your {quotaLimit} {noun}.
             </p>
             <p css={p13Regular}>Upgrade workspace to bypass this limitation.</p>
           </>
@@ -32,7 +33,7 @@ export const UpgradePlanWarning = ({
         {showQueryQuotaLimit && (
           <>
             <p css={p14Medium}>
-              You are about to reach the limit of {quotaLimit} credits.{<br />}
+              You are about to reach the limit of {quotaLimit} {noun}.{<br />}
             </p>
             <p css={p13Regular}>Upgrade workspace to bypass this limitation.</p>
           </>
@@ -44,14 +45,7 @@ export const UpgradePlanWarning = ({
           size="extraSlim"
           onClick={() => {
             if (workspaceId) {
-              navigate(
-                workspaces({})
-                  .workspace({
-                    workspaceId,
-                  })
-                  .members({}).$,
-                { replace: true }
-              );
+              setIsUpgradeWorkspaceModalOpen(true);
             }
           }}
           sameTab={true} // change this to false if you want to work on payments locally

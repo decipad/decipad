@@ -1,4 +1,5 @@
 import { useComputer, useNodeText } from '@decipad/editor-hooks';
+import type { Result } from '@decipad/language-interfaces';
 import type { DisplayElement, PlateComponent } from '@decipad/editor-types';
 import {
   ELEMENT_CODE_LINE,
@@ -14,7 +15,6 @@ import {
   useEditorTeleportContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import type { Result } from '@decipad/remote-computer';
 import { ParagraphFormulaEditor, CodeLine as UICodeLine } from '@decipad/ui';
 import { findNodePath } from '@udecode/plate-common';
 import { Formula } from 'libs/ui/src/icons';

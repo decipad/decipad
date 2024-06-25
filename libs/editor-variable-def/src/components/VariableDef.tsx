@@ -1,4 +1,5 @@
 import { ClientEventsContext } from '@decipad/client-events';
+import type { SerializedType } from '@decipad/language-interfaces';
 import {
   DraggableBlock,
   useTextTypeInference,
@@ -15,7 +16,6 @@ import {
   useEditorStylesContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import { type SerializedType } from '@decipad/remote-computer';
 import { VariableEditor } from '@decipad/ui';
 import { findNodePath, getNodeString } from '@udecode/plate-common';
 import type { AvailableSwatchColor } from 'libs/ui/src/utils';

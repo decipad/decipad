@@ -65,6 +65,7 @@ const envVarNames = [
   'WORKSPACE_PRO_PLAN',
   'WORKSPACE_FREE_PLAN',
   'WORKSPACE_FREE_PLAN_NAME',
+  'DECI_MAX_ATTACHMENT_SIZE',
 
   'NOTION_CLIENT_ID',
   'NOTION_CLIENT_SECRET',
@@ -128,6 +129,9 @@ async function esBuildOptions(env) {
       'pg-native',
       'oracledb',
     ],
+    alias: {
+      '@decipad/remote-computer': '@decipad/computer',
+    },
     legalComments: 'none',
     sourcemap: true,
     outdir: 'apps/backend/src',
