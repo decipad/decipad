@@ -1,11 +1,8 @@
 /* eslint-disable no-restricted-globals */
-import type { Result, SerializedTypes } from '@decipad/remote-computer';
-import {
-  isColumn,
-  Unknown,
-  buildResult,
-  hydrateResult,
-} from '@decipad/remote-computer';
+import type { Result, SerializedTypes } from '@decipad/language-interfaces';
+import { Unknown } from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
+import { isColumn, buildResult, hydrateResult } from '@decipad/computer';
 import type { ColIndex, TableCellType } from '@decipad/editor-types';
 import {
   columnNameFromIndex,
@@ -19,7 +16,7 @@ import { normalizeColumnName } from './utils/normalizeColumnName';
 import { rowsToColumns } from './utils/rowsToColumns';
 import { sameType } from './utils/sameType';
 import { selectUsingJsonPath } from './utils/selectUsingJsonPath';
-import omit from 'lodash.omit';
+import omit from 'lodash/omit';
 import { isValid, parseISO } from 'date-fns';
 import type { Computer } from '@decipad/computer-interfaces';
 import type { ImportOptions } from './types';
@@ -130,7 +127,7 @@ const importTableFromObject = async (
 
   return buildResult(
     {
-      kind: 'materialized-table',
+      kind: 'table',
       columnNames,
       columnTypes: results.map((res) => {
         if (isColumn(res.type)) {
