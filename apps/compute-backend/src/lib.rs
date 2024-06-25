@@ -9,7 +9,7 @@ use infer::infer_columns;
 use js_sys::Float64Array;
 use num::integer::lcm;
 use parse::parse_csv;
-use types::{DeciType, NCol};
+use types::{DeciFloat, DeciFrac, DeciType, NCol};
 mod comparators;
 mod types_impl;
 
@@ -237,10 +237,15 @@ impl ComputeBackend {
         return vec![sum, my_lcm];
     }
 
-    pub fn gt_mask(&mut self, id: String, val: f64) -> Result<Object, ComputeErrors> {
+    pub fn gt_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
         let column = self.get_value(id)?;
 
-        match column.gt_num(val) {
+        match column.gt_num(DeciFrac {
+            n: n,
+            d: d,
+            inf: false,
+            und: false,
+        }) {
             Some(out) => {
                 let outcol = DeciValue::BooleanColumn(out);
                 Ok(column.mask_with(outcol).unwrap().toJsVal())
@@ -248,10 +253,15 @@ impl ComputeBackend {
             None => Err(ComputeErrors::IncorrectType),
         }
     }
-    pub fn ge_mask(&mut self, id: String, val: f64) -> Result<Object, ComputeErrors> {
+    pub fn ge_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
         let column = self.get_value(id)?;
 
-        match column.ge_num(val) {
+        match column.ge_num(DeciFrac {
+            n: n,
+            d: d,
+            inf: false,
+            und: false,
+        }) {
             Some(out) => {
                 let outcol = DeciValue::BooleanColumn(out);
                 Ok(column.mask_with(outcol).unwrap().toJsVal())
@@ -259,10 +269,15 @@ impl ComputeBackend {
             None => Err(ComputeErrors::IncorrectType),
         }
     }
-    pub fn lt_mask(&mut self, id: String, val: f64) -> Result<Object, ComputeErrors> {
+    pub fn lt_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
         let column = self.get_value(id)?;
 
-        match column.lt_num(val) {
+        match column.lt_num(DeciFrac {
+            n: n,
+            d: d,
+            inf: false,
+            und: false,
+        }) {
             Some(out) => {
                 let outcol = DeciValue::BooleanColumn(out);
                 Ok(column.mask_with(outcol).unwrap().toJsVal())
@@ -270,10 +285,15 @@ impl ComputeBackend {
             None => Err(ComputeErrors::IncorrectType),
         }
     }
-    pub fn le_mask(&mut self, id: String, val: f64) -> Result<Object, ComputeErrors> {
+    pub fn le_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
         let column = self.get_value(id)?;
 
-        match column.le_num(val) {
+        match column.le_num(DeciFrac {
+            n: n,
+            d: d,
+            inf: false,
+            und: false,
+        }) {
             Some(out) => {
                 let outcol = DeciValue::BooleanColumn(out);
                 Ok(column.mask_with(outcol).unwrap().toJsVal())
@@ -281,10 +301,15 @@ impl ComputeBackend {
             None => Err(ComputeErrors::IncorrectType),
         }
     }
-    pub fn eq_mask(&mut self, id: String, val: f64) -> Result<Object, ComputeErrors> {
+    pub fn eq_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
         let column = self.get_value(id)?;
 
-        match column.eq_num(val) {
+        match column.eq_num(DeciFrac {
+            n: n,
+            d: d,
+            inf: false,
+            und: false,
+        }) {
             Some(out) => {
                 let outcol = DeciValue::BooleanColumn(out);
                 Ok(column.mask_with(outcol).unwrap().toJsVal())
@@ -298,7 +323,16 @@ impl ComputeBackend {
 fn test_masking() {
     let myVec = vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
     let myDeciVal = DeciValue::from_floats(myVec);
-    let boolmask = DeciValue::BooleanColumn(myDeciVal.ge_num(4.0).unwrap());
+    let boolmask = DeciValue::BooleanColumn(
+        myDeciVal
+            .ge_num(DeciFrac {
+                n: 8,
+                d: 2,
+                inf: false,
+                und: false,
+            })
+            .unwrap(),
+    );
     let out = myDeciVal.mask_with(boolmask).unwrap();
     match out {
         DeciValue::NumberColumn(col) => {

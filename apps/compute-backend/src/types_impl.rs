@@ -583,40 +583,35 @@ impl NCol {
         }
     }
 
-    pub fn eq_num(&self, num: impl ApproxInto<f64>) -> Vec<bool> {
-        let parsednum = num.approx_into().unwrap();
+    pub fn eq_num(&self, num: DeciFrac) -> Vec<bool> {
         match self {
-            NCol::FracCol(a) => a.iter().map(|x| *x == parsednum).collect(),
-            NCol::FloatCol(a) => a.iter().map(|x| *x == parsednum).collect(),
+            NCol::FracCol(a) => a.iter().map(|x| *x == num).collect(),
+            NCol::FloatCol(a) => a.iter().map(|x| *x == num).collect(),
         }
     }
 
-    pub fn gt_num(&self, num: impl ApproxInto<f64>) -> Vec<bool> {
-        let parsednum = num.approx_into().unwrap();
+    pub fn gt_num(&self, num: DeciFrac) -> Vec<bool> {
         match self {
-            NCol::FracCol(a) => a.iter().map(|x| *x > parsednum).collect(),
-            NCol::FloatCol(a) => a.iter().map(|x| *x > parsednum).collect(),
+            NCol::FracCol(a) => a.iter().map(|x| *x > num).collect(),
+            NCol::FloatCol(a) => a.iter().map(|x| *x > num).collect(),
         }
     }
-    pub fn ge_num(&self, num: impl ApproxInto<f64>) -> Vec<bool> {
-        let parsednum = num.approx_into().unwrap();
+    pub fn ge_num(&self, num: DeciFrac) -> Vec<bool> {
         match self {
-            NCol::FracCol(a) => a.iter().map(|x| *x >= parsednum).collect(),
-            NCol::FloatCol(a) => a.iter().map(|x| *x >= parsednum).collect(),
+            NCol::FracCol(a) => a.iter().map(|x| *x >= num).collect(),
+            NCol::FloatCol(a) => a.iter().map(|x| *x >= num).collect(),
         }
     }
-    pub fn lt_num(&self, num: impl ApproxInto<f64>) -> Vec<bool> {
-        let parsednum = num.approx_into().unwrap();
+    pub fn lt_num(&self, num: DeciFrac) -> Vec<bool> {
         match self {
-            NCol::FracCol(a) => a.iter().map(|x| *x < parsednum).collect(),
-            NCol::FloatCol(a) => a.iter().map(|x| *x < parsednum).collect(),
+            NCol::FracCol(a) => a.iter().map(|x| *x < num).collect(),
+            NCol::FloatCol(a) => a.iter().map(|x| *x < num).collect(),
         }
     }
-    pub fn le_num(&self, num: impl ApproxInto<f64>) -> Vec<bool> {
-        let parsednum = num.approx_into().unwrap();
+    pub fn le_num(&self, num: DeciFrac) -> Vec<bool> {
         match self {
-            NCol::FracCol(a) => a.iter().map(|x| *x <= parsednum).collect(),
-            NCol::FloatCol(a) => a.iter().map(|x| *x <= parsednum).collect(),
+            NCol::FracCol(a) => a.iter().map(|x| *x <= num).collect(),
+            NCol::FloatCol(a) => a.iter().map(|x| *x <= num).collect(),
         }
     }
 }
@@ -902,7 +897,7 @@ impl DeciValue {
         }
     }
 
-    pub fn eq_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
+    pub fn eq_num(&self, val: DeciFrac) -> Option<Vec<bool>> {
         match self {
             DeciValue::NumberColumn(a) => Some(a.eq_num(val)),
             DeciValue::BooleanColumn(a) => None,
@@ -910,7 +905,7 @@ impl DeciValue {
         }
     }
 
-    pub fn gt_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
+    pub fn gt_num(&self, val: DeciFrac) -> Option<Vec<bool>> {
         match self {
             DeciValue::NumberColumn(a) => Some(a.gt_num(val)),
             DeciValue::BooleanColumn(a) => None,
@@ -918,7 +913,7 @@ impl DeciValue {
         }
     }
 
-    pub fn ge_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
+    pub fn ge_num(&self, val: DeciFrac) -> Option<Vec<bool>> {
         match self {
             DeciValue::NumberColumn(a) => Some(a.ge_num(val)),
             DeciValue::BooleanColumn(a) => None,
@@ -926,7 +921,7 @@ impl DeciValue {
         }
     }
 
-    pub fn lt_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
+    pub fn lt_num(&self, val: DeciFrac) -> Option<Vec<bool>> {
         match self {
             DeciValue::NumberColumn(a) => Some(a.lt_num(val)),
             DeciValue::BooleanColumn(a) => None,
@@ -934,7 +929,7 @@ impl DeciValue {
         }
     }
 
-    pub fn le_num(&self, val: impl ApproxInto<f64>) -> Option<Vec<bool>> {
+    pub fn le_num(&self, val: DeciFrac) -> Option<Vec<bool>> {
         match self {
             DeciValue::NumberColumn(a) => Some(a.le_num(val)),
             DeciValue::BooleanColumn(a) => None,
