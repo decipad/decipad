@@ -219,27 +219,12 @@ impl ComputeBackend {
         }
     }
 
-    pub fn sum_from_js(&mut self, value: &Float64Array) -> f64 {
-        value.to_vec().iter().sum()
-    }
-
-    // no floats here.
-    // +-Infinity = +-1/0
-    // Undefined = 0/0
-    pub fn sum_from_js_frac(&mut self, numerators: &[i64], denominators: &[i64]) -> Vec<i64> {
-        let sumfrac = NCol::from_frac(numerators.to_vec(), denominators.to_vec()).sum_frac().get_frac();
-        return vec![sumfrac.0, sumfrac.1]
-    }
-
     pub fn min(&mut self, id: String) -> Result<Vec<i64>, ComputeErrors> {
         let col = self.get_value(id)?;
         match col {
             DeciValue::NumberColumn(num_col) => Ok(num_col.min_frac()),
             _ => unreachable!()
         }
-    }
-    pub fn min_from_js(&self, nums: &[i64], dens: &[i64]) -> Vec<i64> {
-        NCol::from_frac(nums.to_vec(), dens.to_vec()).min_frac()
     }
 
     pub fn max(&mut self, id: String) -> Result<Vec<i64>, ComputeErrors> {
@@ -248,9 +233,6 @@ impl ComputeBackend {
             DeciValue::NumberColumn(num_col) => Ok(num_col.max_frac()),
             _ => unreachable!()
         }
-    }
-    pub fn max_from_js(&self, nums: &[i64], dens: &[i64]) -> Vec<i64> {
-        NCol::from_frac(nums.to_vec(), dens.to_vec()).max_frac()
     }
 
     pub fn mean(&mut self, id: String) -> Result<Vec<i64>, ComputeErrors> {
@@ -262,11 +244,6 @@ impl ComputeBackend {
         }
     }
 
-    pub fn mean_from_js(&self, nums: &[i64], dens: &[i64]) -> Vec<i64> {
-        let meanfrac = NCol::from_frac(nums.to_vec(), dens.to_vec()).sum_frac() / nums.len();
-        vec![meanfrac.n, meanfrac.d]
-    }
-
     pub fn range(&mut self, id: String) -> Result<Vec<i64>, ComputeErrors> {
         let min = self.min(id.clone())?;
         let max = self.max(id)?;
@@ -275,14 +252,44 @@ impl ComputeBackend {
         let rangefrac = maxfrac - minfrac;
         Ok(vec![rangefrac.n, rangefrac.d])
     }
+}
 
-    pub fn range_from_js(&self, nums: &[i64], dens: &[i64]) -> Vec<i64> {
-        let tempcol = NCol::from_frac(nums.to_vec(), dens.to_vec());
-        let maxfrac = tempcol.max_frac();
-        let minfrac = tempcol.min_frac();
-        let rangefrac = DeciFrac{n: maxfrac[0], d: maxfrac[1], inf: false, und: false} - DeciFrac{n: minfrac[0], d: minfrac[0], inf: false, und: false};
-        vec![rangefrac.n, rangefrac.d]
-    }
+#[wasm_bindgen]
+pub fn range_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
+  let tempcol = NCol::from_frac(nums.to_vec(), dens.to_vec());
+  let maxfrac = tempcol.max_frac();
+  let minfrac = tempcol.min_frac();
+  let rangefrac = DeciFrac{n: maxfrac[0], d: maxfrac[1], inf: false, und: false} - DeciFrac{n: minfrac[0], d: minfrac[0], inf: false, und: false};
+  vec![rangefrac.n, rangefrac.d]
+}
+
+#[wasm_bindgen]
+pub fn mean_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
+  let meanfrac = NCol::from_frac(nums.to_vec(), dens.to_vec()).sum_frac() / nums.len();
+  vec![meanfrac.n, meanfrac.d]
+}
+
+#[wasm_bindgen]
+pub fn max_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
+  NCol::from_frac(nums.to_vec(), dens.to_vec()).max_frac()
+}
+#[wasm_bindgen]
+pub fn min_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
+  NCol::from_frac(nums.to_vec(), dens.to_vec()).min_frac()
+}
+
+#[wasm_bindgen]
+pub fn sum_from_js(value: &Float64Array) -> f64 {
+  value.to_vec().iter().sum()
+}
+
+// no floats here.
+// +-Infinity = +-1/0
+// Undefined = 0/0
+#[wasm_bindgen]
+pub fn sum_from_js_frac(numerators: &[i64], denominators: &[i64]) -> Vec<i64> {
+  let sumfrac = NCol::from_frac(numerators.to_vec(), denominators.to_vec()).sum_frac().get_frac();
+  return vec![sumfrac.0, sumfrac.1]
 }
 
 #[test]
