@@ -1,46 +1,50 @@
 // eslint-disable-next-line no-restricted-imports
 
-import type {
-  BlockResult,
-  IdentifiedError,
-} from '@decipad/computer-interfaces';
-import type { SerializedBlockResult } from '../types/serializedTypes';
-import type { Parser } from '@decipad/language-interfaces';
-import { decodeMooToken } from './decodeMooToken';
-import { decodeBracketError } from './decodeBracketError';
-import { decodePlainResult } from './decodePlainResult';
+import type { BlockResult } from '@decipad/computer-interfaces';
+import {
+  decodeResult,
+  decodeString,
+  decoders,
+} from '@decipad/remote-computer-codec';
 
 export const decodeFullBlockResult = async (
-  blockResult: SerializedBlockResult
-): Promise<BlockResult | undefined> => {
-  if (blockResult == null) {
-    return blockResult;
-  }
-  if (blockResult?.type === 'computer-result') {
-    const result = await decodePlainResult(blockResult.result);
+  buffer: DataView,
+  _offset: number
+): Promise<[BlockResult, number]> => {
+  let offset = _offset;
+  const resultType = buffer.getUint8(offset);
+  offset += 1;
+  if (resultType === 0) {
+    // computer-result
+
+    // rest
+    const [encodedRest, newOffset] = decodeString(buffer, offset);
+    offset = newOffset;
+    const rest = JSON.parse(encodedRest);
+
+    // visibleVariables
+    const [globalVisibleEncoded, newOffset2] = decodeString(buffer, offset);
+    offset = newOffset2;
+    const globalVisible = JSON.parse(globalVisibleEncoded);
+    const [localVisibleEncoded, newOffset3] = decodeString(buffer, offset);
+    offset = newOffset3;
+    const localVisible = JSON.parse(localVisibleEncoded);
+    const visibleVariables = {
+      global: new Set(globalVisible),
+      local: new Set(localVisible),
+    };
+
+    // result
+    const [result, newOffset4] = await decodeResult(buffer, offset, decoders);
+    offset = newOffset4;
 
     return {
-      ...blockResult,
+      visibleVariables,
       result,
+      ...rest,
     };
   }
-  if (
-    blockResult?.type === 'identified-error' &&
-    blockResult.errorKind === 'parse-error'
-  ) {
-    return {
-      ...blockResult,
-      errorKind: 'parse-error',
-      error: {
-        ...blockResult.error,
-        token: blockResult.error?.token
-          ? decodeMooToken(blockResult.error.token)
-          : undefined,
-        bracketError: blockResult.error?.bracketError
-          ? decodeBracketError(blockResult.error.bracketError)
-          : undefined,
-      } as Parser.ParserError,
-    } as IdentifiedError;
-  }
-  return blockResult as BlockResult;
+  const [encoded, newOffset] = decodeString(buffer, offset);
+  offset = newOffset;
+  return [JSON.parse(encoded), offset];
 };

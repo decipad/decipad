@@ -2,7 +2,7 @@
 import { Computer, NotebookResults } from '@decipad/computer-interfaces';
 import { createCache } from '@decipad/client-cache';
 import { ComputerResultsCache } from './types';
-import { Subscription, debounceTime } from 'rxjs';
+import { debounceTime } from 'rxjs';
 import { captureException } from '@sentry/browser';
 import { SerializedNotebookResults } from '../types/serializedTypes';
 import { encodeFullNotebookResults } from '../encode/encodeFullNotebookResults';
@@ -27,10 +27,15 @@ export const createComputerResultsCache = (
     // eslint-disable-next-line no-use-before-define
     emittedCachedResults
       .then(() => {
-        cache.set(notebookId, results).catch((err) => {
-          console.error('Failed to cache results', err);
-          captureException(err);
-        });
+        cache
+          .set(notebookId, results)
+          .finally(() => {
+            console.log('Cached results', results);
+          })
+          .catch((err) => {
+            console.error('Failed to cache results', err);
+            captureException(err);
+          });
       })
       .catch((err) => {
         console.error('Failed to emit cached results', err);
@@ -38,21 +43,22 @@ export const createComputerResultsCache = (
       });
   };
 
-  let resultsSubscription: Subscription | undefined;
+  const resultsSubscription = computer.results
+    .pipe(debounceTime(CACHE_RESULTS_DEBOUNCE_TIME_MS))
+    .subscribe(onNewResults);
 
   const emittedCachedResults = (async () => {
     try {
       const cachedResults = await cache.get(notebookId);
       if (cachedResults != null && !emittedFirstResults) {
+        console.log('Emitting cached results', cachedResults);
         computer.results.next(cachedResults);
+      } else {
+        console.log('No cached results found');
       }
     } catch (err) {
       console.error('Error decoding cached results', err);
       captureException(err);
-    } finally {
-      resultsSubscription = computer.results
-        .pipe(debounceTime(CACHE_RESULTS_DEBOUNCE_TIME_MS))
-        .subscribe(onNewResults);
     }
   })();
 
