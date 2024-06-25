@@ -93,7 +93,6 @@ export const PlotResult = ({
           colorScheme={colorScheme}
           grid={grid}
           isExporting={isExporting}
-          flipTable={flipTable}
         />
       );
       break;
@@ -123,7 +122,6 @@ export const PlotResult = ({
           isExporting={isExporting}
           xAxisLabel={xAxisLabel}
           setXAxisLabel={setXAxisLabel}
-          flipTable={flipTable}
         />
       );
       break;

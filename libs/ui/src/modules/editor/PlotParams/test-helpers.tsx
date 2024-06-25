@@ -52,4 +52,6 @@ export const plotParams: ComponentProps<typeof PlotParams> = {
   setStartFromZero: noop,
   setGroupByX: noop,
   setLabelColumnName: noop,
+  setFlipTable: noop,
+  setMirrorYAxis: noop,
 };

@@ -1,11 +1,9 @@
 import { MarkType } from '@decipad/editor-types';
 import { render } from '@testing-library/react';
-import { ComponentProps } from 'react';
-import { PlotBlock } from './PlotBlock';
-
 import { ToastDisplay } from 'libs/ui/src/shared';
 import { SessionProvider } from 'next-auth/react';
-import { beforeEach } from 'vitest';
+import { ComponentProps } from 'react';
+import { PlotBlock } from './PlotBlock';
 import { PlotBlockProps } from './types';
 
 class ResizeObserver {
@@ -91,6 +89,12 @@ const plotParamSetters = {
   setStartFromZero: (value: boolean) => {
     props.startFromZero = value ? 'true' : 'false';
   },
+  setMirrorYAxis: (value: boolean) => {
+    props.startFromZero = value ? 'true' : 'false';
+  },
+  setFlipTable: (value: boolean) => {
+    props.startFromZero = value ? 'true' : 'false';
+  },
   setGroupByX: (group: boolean) => {
     props.groupByX = group ? 'true' : 'false';
   },
@@ -160,6 +164,8 @@ const founderEquityPlotBlockParams = {
     grid: true,
     startFromZero: true,
     showDataLabel: false,
+    flipTable: false,
+    mirrorYAxis: false,
     groupByX: false,
     colorScheme: 'multicolor_orange',
     children: [
@@ -340,6 +346,8 @@ const revBarChartPlotBlockParams = {
     lineVariant: 'simple',
     arcVariant: 'simple',
     orientation: 'horizontal',
+    flipTable: false,
+    mirrorYAxis: false,
     grid: true,
     startFromZero: true,
     showDataLabel: false,
@@ -513,6 +521,8 @@ const plotParams: (
   yColumnChartTypes: [],
   barVariant: 'grouped',
   lineVariant: 'area100',
+  flipTable: false,
+  mirrorYAxis: false,
   arcVariant: 'simple',
   startFromZero: true,
   groupByX: true,

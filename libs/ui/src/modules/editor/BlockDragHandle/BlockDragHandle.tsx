@@ -1,4 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import type { BlockDependents } from '@decipad/computer-interfaces';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
@@ -8,7 +9,7 @@ import {
   TopLevelValue,
   useMyEditorRef,
 } from '@decipad/editor-types';
-import type { BlockDependents } from '@decipad/computer-interfaces';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { getNode } from '@udecode/plate-common';
