@@ -365,13 +365,27 @@ fn test_masking() {
 #[test]
 fn test_column_math() {
     let mut compute = ComputeBackend::new();
-    let csv = "a,b,c,d,e
-        2,4,6,8,10
-        1,1,1,1,1";
 
-    let res = compute
-        .inject_csv(csv.to_string(), "id".to_string())
-        .expect("to not have errors");
+    compute.values.insert(
+        "id-0".to_string(),
+        DeciValue::NumberColumn(NCol::from_float(vec![1.0, 2.0, 1.0])),
+    );
+    compute.values.insert(
+        "id-1".to_string(),
+        DeciValue::NumberColumn(NCol::from_float(vec![2.0, 4.0, 1.0])),
+    );
+    compute.values.insert(
+        "id-2".to_string(),
+        DeciValue::NumberColumn(NCol::from_float(vec![3.0, 6.0, 1.0])),
+    );
+    compute.values.insert(
+        "id-3".to_string(),
+        DeciValue::NumberColumn(NCol::from_float(vec![4.0, 8.0, 1.0])),
+    );
+    compute.values.insert(
+        "id-4".to_string(),
+        DeciValue::NumberColumn(NCol::from_float(vec![5.0, 10.0, 1.0])),
+    );
 
     // Test Adding Scalar to col
     assert_eq!(
