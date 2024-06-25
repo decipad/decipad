@@ -14,9 +14,8 @@ await build({
     global: 'globalThis',
     'process.env.NODE_ENV': '"production"',
   },
-  loader: {
-    '.wasm': 'file',
-  },
+
+  plugins: [wasmLoader()],
 });
 
 // Important that this one comes second.
@@ -33,7 +32,7 @@ await build({
     global: 'globalThis',
   },
 
-  plugins: [wasmLoader()],
+  plugins: [wasmLoader({ mode: 'embedded' })],
 });
 
 // console.log(JSON.stringify(out.metafile));
