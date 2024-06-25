@@ -206,3 +206,63 @@ describe('reverse', () => {
     );
   });
 });
+
+describe('equality', () => {
+  bench('1_000 numbers (equal)', async () => {
+    await (operators['=='] as FullBuiltinSpec).fnValues?.(
+      [getNums(1_000, 0), getNums(10_000, 0)],
+      [],
+      makeContext(),
+      []
+    );
+  });
+
+  bench('1_000 numbers (not equal)', async () => {
+    await (operators['=='] as FullBuiltinSpec).fnValues?.(
+      [getNums(1_000), getNums(10_000)],
+      [],
+      makeContext(),
+      []
+    );
+  });
+});
+
+describe('average', () => {
+  bench('10_000 numbers', async () => {
+    await (operators.average as FullBuiltinSpec).fnValues?.(
+      [getNums(10_000)],
+      [],
+      makeContext(),
+      []
+    );
+  });
+
+  bench('100_000 numbers', async () => {
+    await (operators.average as FullBuiltinSpec).fnValues?.(
+      [getNums(100_000)],
+      [],
+      makeContext(),
+      []
+    );
+  });
+});
+
+describe('mediam', () => {
+  bench('10_000 numbers', async () => {
+    await (operators.median as FullBuiltinSpec).fnValues?.(
+      [getNums(10_000)],
+      [],
+      makeContext(),
+      []
+    );
+  });
+
+  bench('100_000 numbers', async () => {
+    await (operators.median as FullBuiltinSpec).fnValues?.(
+      [getNums(100_000)],
+      [],
+      makeContext(),
+      []
+    );
+  });
+});
