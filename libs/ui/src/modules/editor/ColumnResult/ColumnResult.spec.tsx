@@ -21,7 +21,7 @@ describe.sequential('ColumnResult', () => {
     );
 
     // time to stream columns
-    await act(() => timeout(1000));
+    await act(() => timeout(2000));
 
     const rows = getAllByRole('row');
     const cells = getAllByRole('cell');

@@ -15,6 +15,7 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BrowserRouter } from 'react-router-dom';
 import Plot from './Plot';
+import { describe, expect, it } from 'vitest';
 
 class ResizeObserver {
   [x: string]: any;
@@ -186,58 +187,60 @@ const PlotWithProviders = ({
   );
 };
 
-it('shows nothing if no var has been selected', async () => {
-  const { queryByText } = render(<PlotWithProviders />);
+describe.sequential('Plot', () => {
+  it('shows nothing if no var has been selected', async () => {
+    const { queryByText } = render(<PlotWithProviders />);
 
-  expect(queryByText(/No data/i)).toBeInTheDocument();
-});
+    expect(queryByText(/No data/i)).toBeInTheDocument();
+  });
 
-it('shows nothing if var has been selected but no data', async () => {
-  const { queryByText } = render(
-    <PlotWithProviders
-      element={{ sourceVarName: 'varName' }}
-    ></PlotWithProviders>
-  );
+  it('shows nothing if var has been selected but no data', async () => {
+    const { queryByText } = render(
+      <PlotWithProviders
+        element={{ sourceVarName: 'varName' }}
+      ></PlotWithProviders>
+    );
 
-  expect(queryByText(/No data/i)).toBeInTheDocument();
-});
+    expect(queryByText(/No data/i)).toBeInTheDocument();
+  });
 
-it('shows a plot if has data and options', async () => {
-  const { queryByText, container } = render(
-    <PlotWithProviders
-      element={{
-        sourceVarName: 'varName',
-        xColumnName: 'label 1',
-        yColumnNames: ['label 2'],
-      }}
-      injectResult={{
-        type: tableType,
-        value: tableData,
-      }}
-      resultVarName="varName"
-    />
-  );
+  it('shows a plot if has data and options', async () => {
+    const { queryByText, container } = render(
+      <PlotWithProviders
+        element={{
+          sourceVarName: 'varName',
+          xColumnName: 'label 1',
+          yColumnNames: ['label 2'],
+        }}
+        injectResult={{
+          type: tableType,
+          value: tableData,
+        }}
+        resultVarName="varName"
+      />
+    );
 
-  await act(() => timeout(1000));
+    await act(() => timeout(1000));
 
-  expect(queryByText(/No data/i)).not.toBeInTheDocument();
+    expect(queryByText(/No data/i)).not.toBeInTheDocument();
 
-  const svgElement = container.querySelector('svg.recharts-surface');
-  expect(svgElement).toBeInTheDocument();
+    const svgElement = container.querySelector('svg.recharts-surface');
+    expect(svgElement).toBeInTheDocument();
 
-  const plotContainer = container.querySelector('[data-type="plot"]');
-  expect(plotContainer).toBeVisible();
+    const plotContainer = container.querySelector('[data-type="plot"]');
+    expect(plotContainer).toBeVisible();
 
-  const captionInput = container.querySelector(
-    'input[placeholder="Add a caption to this chart"]'
-  );
-  expect(captionInput).toBeInTheDocument();
+    const captionInput = container.querySelector(
+      'input[placeholder="Add a caption to this chart"]'
+    );
+    expect(captionInput).toBeInTheDocument();
 
-  const tooltip = container.querySelector('.recharts-tooltip-wrapper');
-  expect(tooltip).toBeInTheDocument();
+    const tooltip = container.querySelector('.recharts-tooltip-wrapper');
+    expect(tooltip).toBeInTheDocument();
 
-  const lines = container.querySelectorAll(
-    '.recharts-cartesian-grid-horizontal'
-  );
-  expect(lines.length).toBeGreaterThan(0);
+    const lines = container.querySelectorAll(
+      '.recharts-cartesian-grid-horizontal'
+    );
+    expect(lines.length).toBeGreaterThan(0);
+  });
 });
