@@ -432,7 +432,7 @@
     "@nx/storybook": "16.10.0",
     "@nx/web": "16.10.0",
     "@nx/workspace": "16.10.0",
-    "@percy/cli": "^1.28.8",
+    "@percy/cli": "^1.27.4",
     "@percy/playwright": "^1.0.4",
     "@storybook/addon-a11y": "7.6.1",
     "@storybook/addon-interactions": "^7.2.1",
@@ -494,7 +494,8 @@
     "debug": "^4.3.4",
     "diff": "5.2.0",
     "emotion-swc-plugin": "^0.0.5",
-    "esbuild": "0.20.0",
+    "esbuild": "0.21.5",
+    "esbuild-plugin-wasm": "^1.1.0",
     "eslint": "8.57.0",
     "eslint-config-airbnb-base": "15.0.0",
     "eslint-config-prettier": "9.1.0",
@@ -568,6 +569,6 @@
     "csstype": "3.1.1",
     "@types/unist": "3.0.0",
     "nth-check": "2.0.1",
-    "esbuild": "0.20.0"
+    "esbuild": "0.21.5"
   }
 }
