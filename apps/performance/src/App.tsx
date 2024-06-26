@@ -1,6 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import './App.css';
 import { SessionProvider } from 'next-auth/react';
+import { Homepage } from './Homepage';
+import { RequireSession } from '@decipad/frontend/src/meta/authentication/RequireSession';
 
 const App = () => {
   return (
@@ -8,7 +10,14 @@ const App = () => {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Navigate to="/performance" />} />
-          <Route path="/performance" element={<h1>Hello!</h1>} />
+          <Route
+            path="/performance"
+            element={
+              <RequireSession>
+                <Homepage />
+              </RequireSession>
+            }
+          />
         </Routes>
       </BrowserRouter>
     </SessionProvider>

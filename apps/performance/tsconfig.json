@@ -21,7 +21,7 @@
     "types": ["jest", "vite-plugin-pwa/client"]
   },
   "files": [],
-  "include": ["src"],
+  "include": ["src", "../frontend/src"],
   "references": [
     {
       "path": "./tsconfig.app.json"

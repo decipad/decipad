@@ -19,6 +19,7 @@ export default defineConfig({
   },
   server: {
     port: 3001,
+    open: 'http://localhost:3001/api/auth/8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI?redirect=/performance',
     proxy: {
       '/api': {
         target: 'http://localhost:3333',
