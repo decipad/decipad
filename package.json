@@ -572,7 +572,7 @@
     "esbuild": "0.21.5",
     "next": "14.2.0",
     "webpack-dev-middleware": "7.2.1",
-    "busboy": "1.6.0",
+    "busboy": "1.0.0",
     "ws": "8.17.1"
   }
 }
