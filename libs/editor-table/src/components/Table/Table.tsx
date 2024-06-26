@@ -90,7 +90,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
         >
           <TableDndProvider editor={editor} table={element}>
             <EditorTable
-              id={element.id}
+              id={blockId}
               onChangeIcon={onSaveIcon}
               onChangeColor={onSaveColor}
               onSetCollapsed={onSetCollapsed}
