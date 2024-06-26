@@ -1,8 +1,9 @@
-import { describe, expect } from 'vitest';
+import { it, expect } from 'vitest';
 import { computeBackendSingleton, serializeResultForRust } from './index';
 import DeciNumber from '@decipad/number';
 
-describe('wasm tests', async () => {
+// cd into libs/compute-backend-js and run `npx vitest --run`
+it('should sum first 10,000 ints', async () => {
   const column = await serializeResultForRust({
     type: {
       kind: 'column',
@@ -17,5 +18,5 @@ describe('wasm tests', async () => {
   });
   const x =
     computeBackendSingleton.computeBackend.sum_result_fraction_column(column);
-  expect(x).toEqual(50005000); // Sum of numbers from 1 to 10000
+  expect(x).toEqual(50005000);
 });
