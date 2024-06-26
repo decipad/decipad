@@ -18,6 +18,10 @@ const App = () => {
               </RequireSession>
             }
           />
+          <Route
+            path="/performance/tests/:testId"
+            element={<PerformanceTest />}
+          />
         </Routes>
       </BrowserRouter>
     </SessionProvider>
