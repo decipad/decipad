@@ -608,6 +608,9 @@ it('tests every action', () => {
                 "barVariant": {
                   "type": "string",
                 },
+                "flipTable": {
+                  "type": "boolean",
+                },
                 "grid": {
                   "type": "boolean",
                 },
@@ -619,6 +622,9 @@ it('tests every action', () => {
                 },
                 "lineVariant": {
                   "type": "string",
+                },
+                "mirrorYAxis": {
+                  "type": "boolean",
                 },
                 "orientation": {
                   "type": "string",
@@ -698,6 +704,9 @@ it('tests every action', () => {
                 "barVariant": {
                   "type": "string",
                 },
+                "flipTable": {
+                  "type": "boolean",
+                },
                 "grid": {
                   "type": "boolean",
                 },
@@ -709,6 +718,9 @@ it('tests every action', () => {
                 },
                 "lineVariant": {
                   "type": "string",
+                },
+                "mirrorYAxis": {
+                  "type": "boolean",
                 },
                 "orientation": {
                   "type": "string",

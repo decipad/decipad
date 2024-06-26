@@ -12,6 +12,8 @@ export const createCache = <TValue, TEncodedValue extends object>(
   config: CacheConfig<TValue, TEncodedValue>
 ): Cache<TValue> => {
   if (!globalThis.caches) {
+    // eslint-disable-next-line no-console
+    console.warn('Cache API not available');
     return {
       get: async () => undefined,
       set: async () => undefined,

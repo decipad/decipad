@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { useComputer } from '@decipad/editor-hooks';
 import type { PlotElement } from '@decipad/editor-types';
 import { ELEMENT_PLOT, PlotDefaultColorScheme } from '@decipad/editor-types';
@@ -15,7 +16,6 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BrowserRouter } from 'react-router-dom';
 import Plot from './Plot';
-import { describe, expect, it } from 'vitest';
 
 class ResizeObserver {
   [x: string]: any;
