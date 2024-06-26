@@ -171,7 +171,7 @@ describe('spec tests', () => {
             },
           ],
           "colorColumnName": "Name",
-          "colorScheme": "multicolor_gray",
+          "colorScheme": "monochrome_gray",
           "flipTable": false,
           "grid": true,
           "groupByX": true,
