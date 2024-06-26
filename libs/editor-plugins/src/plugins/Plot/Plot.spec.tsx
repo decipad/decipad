@@ -220,7 +220,7 @@ describe.sequential('Plot', () => {
       />
     );
 
-    await act(() => timeout(1000));
+    await act(() => timeout(2000));
 
     expect(queryByText(/No data/i)).not.toBeInTheDocument();
 

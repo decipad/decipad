@@ -11,6 +11,12 @@ import { encodingToBuffer } from './encode';
 export const createCache = <TValue, TEncodedValue extends object>(
   config: CacheConfig<TValue, TEncodedValue>
 ): Cache<TValue> => {
+  if (!globalThis.caches) {
+    return {
+      get: async () => undefined,
+      set: async () => undefined,
+    };
+  }
   const cache = globalThis.caches.open('decipad');
 
   const encodeToBuffer = encodingToBuffer({
