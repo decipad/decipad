@@ -444,7 +444,7 @@
     "@storybook/react-webpack5": "^8.1.10",
     "@storybook/test-runner": "^0.17.0",
     "@storybook/testing-library": "~0.2.0",
-    "@storybook/theming": "7.6.1",
+    "@storybook/theming": "^8.1.10",
     "@svgr/webpack": "8.1.0",
     "@testing-library/jest-dom": "6.4.6",
     "@testing-library/react": "16.0.0",
