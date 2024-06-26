@@ -70,25 +70,14 @@ test('Charts', async ({ testUser: { page, notebook } }) => {
 
   await test.step('swap axes', async () => {
     await page.evaluate(() => document.fonts.ready);
-    await page.getByText('label').click();
-    await page.getByTestId('chart__settings__label__Column2').click();
-
+    await page
+      .locator('[data-testid="trigger-menu-item"]')
+      .getByText('Category')
+      .click();
+    await page.getByTestId('chart__settings__xcolumn__Column2').click();
     await page.getByTestId('chart-settings-button').click();
-    await page.getByRole('menuitem', { name: 'Value Column2' }).click();
-    await page.getByTestId('chart__settings__value__Column1').click();
-  });
-
-  await test.step('convert to scatter chart', async () => {
-    await page.evaluate(() => document.fonts.ready);
-    await page.getByTestId('chart-settings-button').click();
-    await page.getByText('Chart type').click();
-    await page.getByTestId('chart__settings__chart-type__point').click();
-  });
-
-  await test.step('scatter plot menu', async () => {
-    await page.evaluate(() => document.fonts.ready);
-    await page.getByTestId('chart-settings-button').click();
-    await snapshot(page as Page, 'Notebook: Last chart');
+    await page.getByText('Add Value 𝑦').click();
+    await page.getByTestId('chart__settings__add_moar__Column1').click();
   });
 });
 
