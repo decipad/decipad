@@ -17,7 +17,7 @@ const sumif = parseFunctor(
   getDefined((operators.sumif as FullBuiltinSpec).functionSignature)
 );
 
-describe('wasm stuff lessgo', async () => {
+describe('wasm tests', async () => {
   const column = await serializeResultForRust({
     type: {
       kind: 'column',

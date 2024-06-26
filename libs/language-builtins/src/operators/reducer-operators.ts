@@ -1,10 +1,9 @@
 /* eslint-disable no-bitwise */
 // eslint-disable-next-line no-restricted-imports
-import { Value, serializeResultForRust } from '@decipad/language-types';
+import { Value } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import type { BuiltinSpec } from '../types';
 import { coherceToFraction } from '../utils/coherceToFraction';
-import { computeBackendSingleton } from '@decipad/compute-backend-js';
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
