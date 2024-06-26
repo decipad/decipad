@@ -86,15 +86,21 @@ const getVerticalDropLines = (
       if (node.type === ELEMENT_LAYOUT) {
         const nodeChildren = Array.from(getNodeChildren(editor, path));
 
-        return nodeChildren.flatMap(([childNode, childPath]) =>
-          (['before', 'after'] as const).map((direction) => ({
+        return nodeChildren.flatMap(([childNode, childPath], index) => {
+          const isLast = index === nodeChildren.length - 1;
+
+          const directions: ('before' | 'after')[] = isLast
+            ? ['before', 'after']
+            : ['before'];
+
+          return directions.map((direction) => ({
             type: 'verticalDropLine',
             id: childNode.id,
             path: childPath,
             direction,
             confineToCrossAxis: true,
-          }))
-        );
+          }));
+        });
       }
 
       /**

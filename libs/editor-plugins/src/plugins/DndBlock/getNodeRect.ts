@@ -1,6 +1,6 @@
 import type { MyNode, MyEditor } from '@decipad/editor-types';
 import { ELEMENT_LAYOUT } from '@decipad/editor-types';
-import { toDOMNode, getParentNode, isElement } from '@udecode/plate-common';
+import { toDOMNode, getParentNode } from '@udecode/plate-common';
 import { columnGap, blockGap } from './constants';
 import type { Path } from 'slate';
 import type { Rect } from './types';
@@ -10,48 +10,40 @@ export const getNodeRect = (
   node: MyNode,
   path: Path
 ): Rect | null => {
-  const nodeIsColumns = isElement(node) && node.type === ELEMENT_LAYOUT;
-
   const domNode = toDOMNode(editor, node);
   if (!domNode) return null;
 
-  const { top, bottom, left, right } = domNode.getBoundingClientRect();
-  const computedStyle = window.getComputedStyle(domNode);
+  const selfRect = domNode.getBoundingClientRect();
+  const selfComputedStyle = window.getComputedStyle(domNode);
 
   const parentNode: MyNode | undefined = getParentNode(editor, path)?.[0];
-  const parentIsColumns = parentNode?.type === ELEMENT_LAYOUT;
+  const parentIsLayout = parentNode?.type === ELEMENT_LAYOUT;
 
   /**
-   * If the parent is a columns element, use the bottom of the columns element
-   * to ensure that all columns' drop lines end at the same point.
+   * yStart and yEnd are dependent on the parent layout if it exists, or the
+   * block itself otherwise.
    */
-  const columnsBottom: number = (() => {
-    if (!parentIsColumns) return 0;
-    const parentDomNode = toDOMNode(editor, parentNode);
-    if (!parentDomNode) return 0;
-    return parentDomNode.getBoundingClientRect().bottom;
+  const [layoutOrSelfRect, layoutOrSelfComputedStyle] = (() => {
+    const selfPair = [selfRect, selfComputedStyle] as const;
+
+    if (!parentIsLayout) return selfPair;
+
+    const layoutDomNode = toDOMNode(editor, parentNode);
+    if (!layoutDomNode) return selfPair;
+
+    const layoutRect = layoutDomNode.getBoundingClientRect();
+    const layoutComputedStyle = window.getComputedStyle(layoutDomNode);
+
+    return [layoutRect, layoutComputedStyle];
   })();
 
-  /**
-   * For most elements, vertical spacing is achieved through padding-top on the
-   * element DOM node. Columns elements work differently; their spacing comes
-   * from the padding-top on their children.
-   */
-  const paddingTop = nodeIsColumns
-    ? (() => {
-        const firstChildNode = node.children[0];
-        const firstChildDOMNode = toDOMNode(editor, firstChildNode);
-        if (!firstChildDOMNode) return 0;
-        const firstChildComputedStyles =
-          window.getComputedStyle(firstChildDOMNode);
-        return parseFloat(firstChildComputedStyles.paddingTop);
-      })()
-    : parseFloat(computedStyle.paddingTop);
+  const xStart =
+    selfRect.left - parseFloat(selfComputedStyle.marginLeft) - columnGap / 2;
+  const xEnd = selfRect.right + columnGap / 2;
 
-  return {
-    xStart: left - parseFloat(computedStyle.marginLeft) - columnGap / 2,
-    yStart: top + paddingTop / 2,
-    xEnd: right + columnGap / 2,
-    yEnd: (parentIsColumns ? columnsBottom : bottom) + blockGap / 2,
-  };
+  const yStart =
+    layoutOrSelfRect.top + parseFloat(layoutOrSelfComputedStyle.paddingTop) / 2;
+  const yEnd = layoutOrSelfRect.bottom + blockGap / 2;
+
+  return { xStart, xEnd, yStart, yEnd };
 };
