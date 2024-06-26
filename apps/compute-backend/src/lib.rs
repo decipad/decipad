@@ -2,19 +2,16 @@ mod infer;
 mod parse;
 mod types;
 
-use std::collections::HashMap;
-
-use infer::infer_columns;
-use js_sys::Float64Array;
-use num::integer::lcm;
-use parse::parse_csv;
-use types::{DeciType, NCol, DeciFrac, DeciFloat};
 use crate::types::DeciCommon;
-mod types_impl;
-mod comparators;
+use infer::infer_columns;
 
-use js_sys::BigInt64Array;
-use types::DeciValue;
+use num::integer::lcm;
+use types::{DeciFloat, DeciFrac, DeciType, DeciValue, NCol};
+mod comparators;
+mod types_impl;
+use js_sys::{Array, BigInt64Array, Float64Array, Object};
+use parse::csv_to_parsed;
+use std::{collections::HashMap, iter::FromIterator};
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
@@ -36,19 +33,86 @@ pub enum ComputeErrors {
     InferError,
 }
 
-#[derive(Debug, PartialEq)]
-#[wasm_bindgen]
-pub struct InjestedResult {
-    result_id: String,
-    pub result_type: DeciType,
+/*
+ * Takes the raw string of CSV, coherses it and stores the type in WASM.
+ * It then returns the IDs of the columns or an error.
+ */
+pub fn internal_parse_csv(
+    csv: &String,
+    is_first_header_row: bool,
+) -> Result<(Vec<String>, Vec<DeciValue>), ComputeErrors> {
+    let parsed_csv = csv_to_parsed(&csv, is_first_header_row);
+    let inferred_columns = infer_columns(&parsed_csv).expect("could not parse");
+
+    let mut injected_result_names: Vec<String> = Vec::new();
+    let mut injested_result: Vec<DeciValue> = Vec::new();
+
+    for (index, col) in parsed_csv.iter().enumerate() {
+        let inferred_column_type = &inferred_columns[index];
+
+        let cohersed_column = match inferred_column_type {
+            DeciType::String => DeciValue::StringColumn(col.value.to_vec()),
+            DeciType::Number => DeciValue::NumberColumn(NCol::from_float(
+                col.value
+                    .iter()
+                    .map(|value| value.parse::<f64>().expect("could not parse inferred col"))
+                    .collect(),
+            )),
+            DeciType::Boolean => DeciValue::BooleanColumn(
+                col.value
+                    .iter()
+                    .map(|value| {
+                        value
+                            .to_lowercase()
+                            .parse::<bool>()
+                            .expect("could not parse inferred col")
+                    })
+                    .collect(),
+            ),
+            _ => unreachable!(),
+        };
+
+        injected_result_names.push(col.name.clone());
+        injested_result.push(cohersed_column);
+    }
+
+    Ok((injected_result_names, injested_result))
 }
 
 #[wasm_bindgen]
-impl InjestedResult {
-    #[wasm_bindgen(getter)]
-    pub fn result_id(&self) -> String {
-        self.result_id.clone()
+pub fn parse_csv(csv: String, is_first_header_row: bool) -> Result<Object, ComputeErrors> {
+    let (column_names, csv_columns) = internal_parse_csv(&csv, is_first_header_row)?;
+
+    let column_values = Array::new();
+
+    for col in csv_columns {
+        let js_value_arr: Vec<JsValue> = match col {
+            DeciValue::NumberColumn(c) => match c {
+                NCol::FloatCol(float_col) => {
+                    float_col.iter().map(|v| JsValue::from_f64(v.val)).collect()
+                }
+                _ => unreachable!(),
+            },
+            DeciValue::BooleanColumn(c) => c.iter().map(|v| JsValue::from_bool(*v)).collect(),
+            DeciValue::StringColumn(c) => c.iter().map(|v| JsValue::from_str(v)).collect(),
+        };
+
+        column_values.push(&Array::from_iter(js_value_arr.iter()));
     }
+
+    let js_column_names: Vec<JsValue> = column_names.iter().map(|v| JsValue::from_str(v)).collect();
+
+    let obj = Object::new();
+
+    _ = js_sys::Reflect::set(
+        &obj,
+        &"column_names".into(),
+        &Array::from_iter(js_column_names.iter()),
+    );
+
+    _ = js_sys::Reflect::set(&obj, &"column_values".into(), &column_values);
+
+    Ok(obj)
 }
 
 #[wasm_bindgen]
@@ -94,51 +158,6 @@ impl ComputeBackend {
      * Takes the raw string of CSV, coherses it and stores the type in WASM.
      * It then returns the IDs of the columns or an error.
      */
-    pub fn inject_csv(
-        &mut self,
-        csv: String,
-        csv_id: String,
-    ) -> Result<Vec<InjestedResult>, ComputeErrors> {
-        let parsed_csv = parse_csv(&csv);
-        let inferred_columns = infer_columns(&parsed_csv).expect("could not parse");
-
-        let mut injested_result: Vec<InjestedResult> = Vec::new();
-
-        for (index, col) in parsed_csv.iter().enumerate() {
-            let inferred_column_type = &inferred_columns[index];
-            let column_id = csv_id.to_string() + "-" + index.to_string().as_str();
-
-            let cohersed_column = match inferred_column_type {
-                DeciType::String => DeciValue::StringColumn(col.to_vec()),
-                DeciType::Number => DeciValue::NumberColumn(
-                    NCol::from_float(
-                      col.iter()
-                        .map(|value| value.parse::<f64>().expect("could not parse inferred col"))
-                        .collect())
-                ),
-                DeciType::Boolean => DeciValue::BooleanColumn(
-                    col.iter()
-                        .map(|value| {
-                            value
-                                .to_lowercase()
-                                .parse::<bool>()
-                                .expect("could not parse inferred col")
-                        })
-                        .collect(),
-                ),
-                _ => unreachable!(),
-            };
-
-            injested_result.push(InjestedResult {
-                result_id: column_id.clone(),
-                result_type: inferred_column_type.clone(),
-            });
-
-            self.values.insert(column_id, cohersed_column);
-        }
-
-        Ok(injested_result)
-    }
 
     pub fn insert_number_column(&mut self, id: String, value: &Float64Array) {
         let numbers = value.to_vec();
@@ -153,7 +172,7 @@ impl ComputeBackend {
         let column = self.values.get(&id)?;
         let number_column = match column {
             DeciValue::NumberColumn(col) => col,
-            _ => panic!("bruh"),
+            _ => unreachable!(),
         };
 
         let end_usize = if end == -1 {
@@ -179,7 +198,7 @@ impl ComputeBackend {
         let column = self.values.get(&id)?;
         let number_column = match column {
             DeciValue::StringColumn(col) => col,
-            _ => panic!("bruh"),
+            _ => unreachable!(),
         };
 
         let end_usize = if end == -1 {
@@ -215,7 +234,7 @@ impl ComputeBackend {
                 let sum = number_column.sum_frac().get_frac();
                 Ok(vec![sum.0, sum.1])
             }
-            _ => unreachable!()
+            _ => unreachable!(),
         }
     }
 
@@ -223,7 +242,7 @@ impl ComputeBackend {
         let col = self.get_value(id)?;
         match col {
             DeciValue::NumberColumn(num_col) => Ok(num_col.min_frac()),
-            _ => unreachable!()
+            _ => unreachable!(),
         }
     }
 
@@ -231,7 +250,7 @@ impl ComputeBackend {
         let col = self.get_value(id)?;
         match col {
             DeciValue::NumberColumn(num_col) => Ok(num_col.max_frac()),
-            _ => unreachable!()
+            _ => unreachable!(),
         }
     }
 
@@ -240,84 +259,201 @@ impl ComputeBackend {
         let leng = self.get_value(id)?.len();
         match sum {
             Ok(frac) => Ok(vec![frac[0], frac[1] * leng as i64]),
-            _ => unreachable!()
+            _ => unreachable!(),
         }
     }
 
     pub fn range(&mut self, id: String) -> Result<Vec<i64>, ComputeErrors> {
         let min = self.min(id.clone())?;
         let max = self.max(id)?;
-        let minfrac = DeciFrac{n: min[0], d: min[1], inf: false, und: false};
-        let maxfrac = DeciFrac{n: max[0], d: max[1], inf: false, und: false};
+        let minfrac = DeciFrac {
+            n: min[0],
+            d: min[1],
+            inf: false,
+            und: false,
+        };
+        let maxfrac = DeciFrac {
+            n: max[0],
+            d: max[1],
+            inf: false,
+            und: false,
+        };
         let rangefrac = maxfrac - minfrac;
         Ok(vec![rangefrac.n, rangefrac.d])
     }
+
+    pub fn gt_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
+        let column = self.get_value(id)?;
+
+        match column.gt_num(DeciFrac {
+            n: n,
+            d: d,
+            inf: false,
+            und: false,
+        }) {
+            Some(out) => {
+                let outcol = DeciValue::BooleanColumn(out);
+                Ok(column.mask_with(outcol).unwrap().toJsVal())
+            }
+            None => Err(ComputeErrors::IncorrectType),
+        }
+    }
+    pub fn ge_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
+        let column = self.get_value(id)?;
+
+        match column.ge_num(DeciFrac {
+            n: n,
+            d: d,
+            inf: false,
+            und: false,
+        }) {
+            Some(out) => {
+                let outcol = DeciValue::BooleanColumn(out);
+                Ok(column.mask_with(outcol).unwrap().toJsVal())
+            }
+            None => Err(ComputeErrors::IncorrectType),
+        }
+    }
+    pub fn lt_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
+        let column = self.get_value(id)?;
+
+        match column.lt_num(DeciFrac {
+            n: n,
+            d: d,
+            inf: false,
+            und: false,
+        }) {
+            Some(out) => {
+                let outcol = DeciValue::BooleanColumn(out);
+                Ok(column.mask_with(outcol).unwrap().toJsVal())
+            }
+            None => Err(ComputeErrors::IncorrectType),
+        }
+    }
+    pub fn le_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
+        let column = self.get_value(id)?;
+
+        match column.le_num(DeciFrac {
+            n: n,
+            d: d,
+            inf: false,
+            und: false,
+        }) {
+            Some(out) => {
+                let outcol = DeciValue::BooleanColumn(out);
+                Ok(column.mask_with(outcol).unwrap().toJsVal())
+            }
+            None => Err(ComputeErrors::IncorrectType),
+        }
+    }
+    pub fn eq_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
+        let column = self.get_value(id)?;
+
+        match column.eq_num(DeciFrac {
+            n: n,
+            d: d,
+            inf: false,
+            und: false,
+        }) {
+            Some(out) => {
+                let outcol = DeciValue::BooleanColumn(out);
+                Ok(column.mask_with(outcol).unwrap().toJsVal())
+            }
+            None => Err(ComputeErrors::IncorrectType),
+        }
+    }
 }
 
-#[wasm_bindgen]
-pub fn range_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
-  let tempcol = NCol::from_frac(nums.to_vec(), dens.to_vec());
-  let maxfrac = tempcol.max_frac();
-  let minfrac = tempcol.min_frac();
-  let rangefrac = DeciFrac{n: maxfrac[0], d: maxfrac[1], inf: false, und: false} - DeciFrac{n: minfrac[0], d: minfrac[0], inf: false, und: false};
-  vec![rangefrac.n, rangefrac.d]
-}
-
-#[wasm_bindgen]
-pub fn mean_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
-  let meanfrac = NCol::from_frac(nums.to_vec(), dens.to_vec()).sum_frac() / nums.len();
-  vec![meanfrac.n, meanfrac.d]
-}
-
-#[wasm_bindgen]
-pub fn max_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
-  NCol::from_frac(nums.to_vec(), dens.to_vec()).max_frac()
-}
-#[wasm_bindgen]
-pub fn min_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
-  NCol::from_frac(nums.to_vec(), dens.to_vec()).min_frac()
-}
-
-#[wasm_bindgen]
-pub fn sum_from_js(value: &Float64Array) -> f64 {
-  value.to_vec().iter().sum()
-}
-
-// no floats here.
-// +-Infinity = +-1/0
-// Undefined = 0/0
-#[wasm_bindgen]
-pub fn sum_from_js_frac(numerators: &[i64], denominators: &[i64]) -> Vec<i64> {
-  let sumfrac = NCol::from_frac(numerators.to_vec(), denominators.to_vec()).sum_frac().get_frac();
-  return vec![sumfrac.0, sumfrac.1]
+#[test]
+fn test_masking() {
+    let myVec = vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
+    let myDeciVal = DeciValue::from_floats(myVec);
+    let boolmask = DeciValue::BooleanColumn(
+        myDeciVal
+            .ge_num(DeciFrac {
+                n: 8,
+                d: 2,
+                inf: false,
+                und: false,
+            })
+            .unwrap(),
+    );
+    let out = myDeciVal.mask_with(boolmask).unwrap();
+    match out {
+        DeciValue::NumberColumn(col) => {
+            assert_eq!(col.to_vec_float(), vec![4.0, 5.0, 6.0])
+        }
+        _ => panic!("wrong type"),
+    }
 }
 
 #[test]
 fn test_column_math() {
-  let mut compute = ComputeBackend::new();
-  let csv = "a,b,c,d,e
-        1,2,3,4,5
-        2,4,6,8,10
-        1,1,1,1,1";
+    let mut compute = ComputeBackend::new();
 
-  let res = compute
-      .inject_csv(csv.to_string(), "id".to_string())
-      .expect("to not have errors");
+    compute.values.insert(
+        "id-0".to_string(),
+        DeciValue::NumberColumn(NCol::from_float(vec![1.0, 2.0, 1.0])),
+    );
+    compute.values.insert(
+        "id-1".to_string(),
+        DeciValue::NumberColumn(NCol::from_float(vec![2.0, 4.0, 1.0])),
+    );
+    compute.values.insert(
+        "id-2".to_string(),
+        DeciValue::NumberColumn(NCol::from_float(vec![3.0, 6.0, 1.0])),
+    );
+    compute.values.insert(
+        "id-3".to_string(),
+        DeciValue::NumberColumn(NCol::from_float(vec![4.0, 8.0, 1.0])),
+    );
+    compute.values.insert(
+        "id-4".to_string(),
+        DeciValue::NumberColumn(NCol::from_float(vec![5.0, 10.0, 1.0])),
+    );
 
-  // Test Adding Scalar to col
-  assert_eq!(compute.get_value("id-0".to_string()).expect("to return defined").clone() + 1, DeciValue::from_floats(vec![2.0, 3.0, 2.0]));
+    // Test Adding Scalar to col
+    assert_eq!(
+        compute
+            .get_value("id-0".to_string())
+            .expect("to return defined")
+            .clone()
+            + 1,
+        DeciValue::from_floats(vec![2.0, 3.0, 2.0])
+    );
 
+    //Test Adding col to col
+    assert_eq!(
+        compute
+            .get_value("id-0".to_string())
+            .expect("to return defined")
+            .clone()
+            + compute
+                .get_value("id-1".to_string())
+                .expect("to return defined")
+                .clone(),
+        DeciValue::from_floats(vec![3.0, 6.0, 2.0])
+    );
 
-  //Test Adding col to col
-  assert_eq!(compute.get_value("id-0".to_string()).expect("to return defined").clone() + compute.get_value("id-1".to_string()).expect("to return defined").clone(), DeciValue::from_floats(vec![3.0, 6.0, 2.0]));
+    //Test column scalar multiplication, subtraction, equating
+    let myvar = compute
+        .get_value("id-0".to_string())
+        .expect("to return defined")
+        .clone()
+        * 2;
+    assert_eq!(
+        myvar - DeciValue::from_floats(vec![0.0, 0.0, 1.0]),
+        *compute
+            .get_value("id-1".to_string())
+            .expect("to return defined")
+    );
+    let temp1 = compute.get_value("id-1".to_string()).expect("").clone();
 
-
-  //Test column scalar multiplication, subtraction, equating
-  let myvar = compute.get_value("id-0".to_string()).expect("to return defined").clone() * 2;
-  assert_eq!(myvar - DeciValue::from_floats(vec![0.0, 0.0, 1.0]), *compute.get_value("id-1".to_string()).expect("to return defined"));
-  let temp1 = compute.get_value("id-1".to_string()).expect("").clone();
-
-  println!("{}", compute.get_value("id-0".to_string()).expect("").clone() == temp1 + DeciValue::from_floats(vec![-1.0, -2.0, 0.0]))
+    println!(
+        "{}",
+        compute.get_value("id-0".to_string()).expect("").clone()
+            == temp1 + DeciValue::from_floats(vec![-1.0, -2.0, 0.0])
+    )
 }
 
 #[test]
@@ -326,84 +462,80 @@ fn test_inject_csv() {
         1948,Porsche,356,Luxury sports car,true
         1967,Ford,Mustang fastback 1967,American car,False";
 
-    let mut compute = ComputeBackend::new();
+    let (names, res) = internal_parse_csv(&csv.to_string(), true).expect("to not have errors");
 
-    let res = compute
-        .inject_csv(csv.to_string(), "id".to_string())
-        .expect("to not have errors");
+    assert_eq!(names[0], "year");
+    assert_eq!(names[1], "make");
+    assert_eq!(names[2], "model");
+    assert_eq!(names[3], "description");
+    assert_eq!(names[4], "good");
 
-    assert_eq!(
-        res[0],
-        InjestedResult {
-            result_id: "id-0".to_string(),
-            result_type: DeciType::Number
-        }
-    );
+    assert_eq!(res[0], DeciValue::from_floats(vec![1948.0, 1967.0]));
 
     assert_eq!(
         res[1],
-        InjestedResult {
-            result_id: "id-1".to_string(),
-            result_type: DeciType::String
-        }
+        DeciValue::StringColumn(vec!["Porsche".to_string(), "Ford".to_string()])
     );
-
     assert_eq!(
         res[2],
-        InjestedResult {
-            result_id: "id-2".to_string(),
-            result_type: DeciType::String
-        }
+        DeciValue::StringColumn(vec!["356".to_string(), "Mustang fastback 1967".to_string()])
     );
-
     assert_eq!(
         res[3],
-        InjestedResult {
-            result_id: "id-3".to_string(),
-            result_type: DeciType::String
-        }
-    );
-
-    assert_eq!(
-        res[4],
-        InjestedResult {
-            result_id: "id-4".to_string(),
-            result_type: DeciType::Boolean
-        }
-    );
-
-    assert_eq!(
-        compute
-            .get_value("id-0".to_string())
-            .expect("to return defined"),
-        &DeciValue::from_floats(vec![1948.0, 1967.0])
-    );
-
-    assert_eq!(
-        compute
-            .get_value("id-1".to_string())
-            .expect("to return defined"),
-        &DeciValue::StringColumn(vec!["Porsche".to_string(), "Ford".to_string()])
-    );
-    assert_eq!(
-        compute
-            .get_value("id-2".to_string())
-            .expect("to return defined"),
-        &DeciValue::StringColumn(vec!["356".to_string(), "Mustang fastback 1967".to_string()])
-    );
-    assert_eq!(
-        compute
-            .get_value("id-3".to_string())
-            .expect("to return defined"),
-        &DeciValue::StringColumn(vec![
+        DeciValue::StringColumn(vec![
             "Luxury sports car".to_string(),
             "American car".to_string()
         ])
     );
-    assert_eq!(
-        compute
-            .get_value("id-4".to_string())
-            .expect("to return defined"),
-        &DeciValue::BooleanColumn(vec![true, false])
-    );
+    assert_eq!(res[4], DeciValue::BooleanColumn(vec![true, false]));
+}
+
+#[wasm_bindgen]
+pub fn range_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
+    let tempcol = NCol::from_frac(nums.to_vec(), dens.to_vec());
+    let maxfrac = tempcol.max_frac();
+    let minfrac = tempcol.min_frac();
+    let rangefrac = DeciFrac {
+        n: maxfrac[0],
+        d: maxfrac[1],
+        inf: false,
+        und: false,
+    } - DeciFrac {
+        n: minfrac[0],
+        d: minfrac[0],
+        inf: false,
+        und: false,
+    };
+    vec![rangefrac.n, rangefrac.d]
+}
+
+#[wasm_bindgen]
+pub fn mean_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
+    let meanfrac = NCol::from_frac(nums.to_vec(), dens.to_vec()).sum_frac() / nums.len();
+    vec![meanfrac.n, meanfrac.d]
+}
+
+#[wasm_bindgen]
+pub fn max_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
+    NCol::from_frac(nums.to_vec(), dens.to_vec()).max_frac()
+}
+#[wasm_bindgen]
+pub fn min_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
+    NCol::from_frac(nums.to_vec(), dens.to_vec()).min_frac()
+}
+
+#[wasm_bindgen]
+pub fn sum_from_js(value: &Float64Array) -> f64 {
+    value.to_vec().iter().sum()
+}
+
+// no floats here.
+// +-Infinity = +-1/0
+// Undefined = 0/0
+#[wasm_bindgen]
+pub fn sum_from_js_frac(numerators: &[i64], denominators: &[i64]) -> Vec<i64> {
+    let sumfrac = NCol::from_frac(numerators.to_vec(), denominators.to_vec())
+        .sum_frac()
+        .get_frac();
+    return vec![sumfrac.0, sumfrac.1];
 }
