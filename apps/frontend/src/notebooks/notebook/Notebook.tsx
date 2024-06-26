@@ -93,19 +93,11 @@ export const Notebook: FC = () => {
 
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
 
-  const { setSidebar, sidebar } = useNotebookMetaData((state) => ({
-    setSidebar: state.setSidebar,
-    sidebar: state.sidebarComponent,
-  }));
-
   const handleExpandedBlockId = useCallback(
     (blockId: string | null) => {
-      if (sidebar !== 'annotations') {
-        setSidebar('annotations');
-      }
       setExpandedBlockId(blockId);
     },
-    [setExpandedBlockId, setSidebar, sidebar]
+    [setExpandedBlockId]
   );
 
   const [annotations, setAnnotations] = useState<AnnotationArray | undefined>(
@@ -166,7 +158,6 @@ export const Notebook: FC = () => {
                   <Topbar {...props} />
                 </Suspense>
               }
-              articleRef={articleRef}
               sidebar={
                 <Suspense>
                   <Sidebar {...props} />

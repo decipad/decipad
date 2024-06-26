@@ -6,8 +6,8 @@ import { useAnnotations } from '@decipad/react-contexts';
 import { useActiveElement } from '@decipad/react-utils';
 import { DragHandle } from 'libs/ui/src/icons';
 import { ThumbnailChat } from 'libs/ui/src/icons/thumbnail-icons';
-import { useEffect, useMemo } from 'react';
-import { ScenarioPicker } from '../Scenarios/Scenarios';
+import { useMemo } from 'react';
+
 import * as Styled from './styles';
 
 type AnnotationArray = NonNullable<
@@ -29,7 +29,7 @@ export const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
     variables: {
       notebookId,
     },
-    requestPolicy: 'network-only',
+    requestPolicy: 'cache-and-network',
   });
 
   const annotations = annotationData?.data
@@ -44,7 +44,6 @@ export const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
 
   return (
     <Styled.Container ref={containerRef}>
-      <ScenarioPicker padId={notebookId} />
       {showPlaceholder && (
         <Styled.Placeholder>
           <Styled.PlaceholderIcon>

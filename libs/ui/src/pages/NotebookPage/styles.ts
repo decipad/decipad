@@ -91,7 +91,7 @@ const ComponentWidths: Record<
   publishing: { default: SIDEBAR_WIDTH },
   ai: { default: ASSISTANT_WIDTH },
   closed: { default: '0px' },
-  annotations: { default: SIDEBAR_WIDTH, tablet: '0px' },
+  annotations: { default: SIDEBAR_WIDTH },
   integrations: { default: INTEGRATIONS_WIDTH },
   'edit-integration': { default: INTEGRATIONS_WIDTH },
 };
@@ -186,7 +186,7 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
     overflow: 'visible',
     '& > :first-child': css({
       maxHeight: 'calc(100vh - 80px)',
-      position: props.sidebarComponent === 'annotations' ? 'static' : 'fixed',
+      position: 'fixed',
       width: ComponentWidths[props.sidebarComponent].default,
       height: props.sidebarComponent === 'publishing' ? 'auto' : '100%',
     }),
@@ -195,7 +195,7 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
     },
     [tabletScreenQuery]: {
       background: cssVar('backgroundMain'),
-      position: props.sidebarComponent === 'annotations' ? 'static' : 'fixed',
+      position: 'fixed',
       ...(ComponentWidths[props.sidebarComponent].tablet && {
         width: ComponentWidths[props.sidebarComponent].tablet,
       }),
@@ -204,8 +204,7 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
       },
 
       height:
-        props.sidebarComponent === 'publishing' ||
-        props.sidebarComponent === 'annotations'
+        props.sidebarComponent === 'publishing'
           ? 'fit-content'
           : 'calc(100vh - 80px)',
       border: `solid 1px ${cssVar('borderDefault')}`,

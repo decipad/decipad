@@ -35,7 +35,7 @@ const getTriggerMetaForTab = (tab: SelectedTab) => {
   }
 };
 
-export const EditorSidebar: FC<EditorSidebarProps> = ({ children }) => {
+export const AnnotationsSidebar: FC<EditorSidebarProps> = ({ children }) => {
   const [comment, scenario] = Children.toArray(children);
   const [activeTab, setActiveTab] = useState<SelectedTab>('block');
 

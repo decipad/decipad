@@ -2,7 +2,7 @@ import { useAnnotations } from '@decipad/react-contexts';
 import type { CreateScenarioMessage } from '@decipad/backendtypes';
 import { Button, cssVarHex } from '@decipad/ui';
 
-export const ScenarioPicker = () => {
+export const Scenarios = () => {
   const { sendMessage, scenarios, activeScenario, setActiveScenario } =
     useAnnotations();
 
