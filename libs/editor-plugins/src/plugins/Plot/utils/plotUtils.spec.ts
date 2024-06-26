@@ -87,24 +87,24 @@ describe('resultToPlotResultData', () => {
         })
       )
     ).toMatchInlineSnapshot(`
-      Object {
-        "data": Object {
-          "table": Array [
-            Object {
+      {
+        "data": {
+          "table": [
+            {
               "date-day": "1970-01-01",
               "date-month": "1970-01",
               "date-year": "1970",
               "index": "label 1",
               "simple-number": 1,
             },
-            Object {
+            {
               "date-day": "1970-01-01",
               "date-month": "1970-01",
               "date-year": "1970",
               "index": "label 2",
               "simple-number": 2,
             },
-            Object {
+            {
               "date-day": "1970-01-01",
               "date-month": "1970-01",
               "date-year": "1970",
@@ -113,9 +113,9 @@ describe('resultToPlotResultData', () => {
             },
           ],
         },
-        "unfiltered": Object {
-          "table": Array [
-            Object {
+        "unfiltered": {
+          "table": [
+            {
               "date-day": "1970-01-01",
               "date-hour": "1970-01-01 00:00",
               "date-millisecond": "1970-01-01 00:00",
@@ -126,7 +126,7 @@ describe('resultToPlotResultData', () => {
               "index": "label 1",
               "simple-number": 1,
             },
-            Object {
+            {
               "date-day": "1970-01-01",
               "date-hour": "1970-01-01 00:00",
               "date-millisecond": "1970-01-01 00:00",
@@ -137,7 +137,7 @@ describe('resultToPlotResultData', () => {
               "index": "label 2",
               "simple-number": 2,
             },
-            Object {
+            {
               "date-day": "1970-01-01",
               "date-hour": "1970-01-01 00:00",
               "date-millisecond": "1970-01-01 00:00",

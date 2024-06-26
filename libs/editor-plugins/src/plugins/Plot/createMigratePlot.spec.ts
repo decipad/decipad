@@ -32,22 +32,24 @@ describe('spec tests', () => {
     editor.normalize({ force: true });
 
     expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
+      [
+        {
           "arcVariant": "simple",
           "barVariant": "grouped",
-          "children": Array [
-            Object {
+          "children": [
+            {
               "text": "",
             },
           ],
           "colorColumnName": "Column1",
           "colorScheme": "multicolor_yellow",
+          "flipTable": false,
           "grid": true,
           "groupByX": true,
           "id": "ES7z17-Msh_R0aJZmZmFP",
           "lineVariant": "simple",
           "markType": "bar",
+          "mirrorYAxis": false,
           "orientation": "horizontal",
           "schema": "jun-2024",
           "showDataLabel": false,
@@ -59,9 +61,9 @@ describe('spec tests', () => {
           "type": "plot",
           "xColumnName": "Column1",
           "y2ColumnName": "Column3BigLabelSizeTestingColumn3BigLabelSizeTesting",
-          "yColumnChartTypes": Array [],
+          "yColumnChartTypes": [],
           "yColumnName": "Column2",
-          "yColumnNames": Array [
+          "yColumnNames": [
             "Column2",
             "Column3BigLabelSizeTestingColumn3BigLabelSizeTesting",
           ],
@@ -96,22 +98,24 @@ describe('spec tests', () => {
     editor.normalize({ force: true });
 
     expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
+      [
+        {
           "arcVariant": "simple",
           "barVariant": "grouped",
-          "children": Array [
-            Object {
+          "children": [
+            {
               "text": "",
             },
           ],
           "colorColumnName": "Date",
           "colorScheme": "multicolor_orange",
+          "flipTable": false,
           "grid": true,
           "groupByX": true,
           "id": "CDTeCltdYDmDGLJPCqsBC",
           "lineVariant": "simple",
           "markType": "bar",
+          "mirrorYAxis": false,
           "orientation": "horizontal",
           "schema": "jun-2024",
           "showDataLabel": false,
@@ -123,9 +127,9 @@ describe('spec tests', () => {
           "type": "plot",
           "xColumnName": "Date",
           "y2ColumnName": "None",
-          "yColumnChartTypes": Array [],
+          "yColumnChartTypes": [],
           "yColumnName": "Revenue",
-          "yColumnNames": Array [
+          "yColumnNames": [
             "Revenue",
           ],
         },
@@ -157,21 +161,23 @@ describe('spec tests', () => {
     editor.normalize({ force: true });
 
     expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
+      [
+        {
           "arcVariant": "simple",
           "barVariant": "grouped",
-          "children": Array [
-            Object {
+          "children": [
+            {
               "text": "",
             },
           ],
           "colorColumnName": "Name",
-          "colorScheme": "multicolor_orange",
+          "colorScheme": "multicolor_gray",
+          "flipTable": false,
           "grid": true,
           "groupByX": true,
           "lineVariant": "simple",
           "markType": "bar",
+          "mirrorYAxis": false,
           "orientation": "horizontal",
           "schema": "jun-2024",
           "showDataLabel": false,
@@ -182,9 +188,9 @@ describe('spec tests', () => {
           "title": "Chart",
           "type": "plot",
           "xColumnName": "Name",
-          "yColumnChartTypes": Array [],
+          "yColumnChartTypes": [],
           "yColumnName": "Distance",
-          "yColumnNames": Array [
+          "yColumnNames": [
             "Distance",
           ],
         },
@@ -218,22 +224,24 @@ describe('spec tests', () => {
     editor.normalize({ force: true });
 
     expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
+      [
+        {
           "arcVariant": "simple",
           "barVariant": "grouped",
-          "children": Array [
-            Object {
+          "children": [
+            {
               "text": "",
             },
           ],
           "colorColumnName": "Type",
           "colorScheme": "monochrome_purple",
+          "flipTable": false,
           "grid": true,
           "groupByX": true,
           "id": "LrWqU0eLVy9qZLH1kNCzX",
           "lineVariant": "simple",
           "markType": "bar",
+          "mirrorYAxis": false,
           "orientation": "horizontal",
           "schema": "jun-2024",
           "showDataLabel": false,
@@ -245,9 +253,9 @@ describe('spec tests', () => {
           "type": "plot",
           "xColumnName": "Month",
           "y2ColumnName": "Cashflow",
-          "yColumnChartTypes": Array [],
+          "yColumnChartTypes": [],
           "yColumnName": "Expenses",
-          "yColumnNames": Array [
+          "yColumnNames": [
             "Expenses",
             "Cashflow",
           ],
@@ -282,22 +290,24 @@ describe('spec tests', () => {
     editor.normalize({ force: true });
 
     expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
+      [
+        {
           "arcVariant": "simple",
           "barVariant": "grouped",
-          "children": Array [
-            Object {
+          "children": [
+            {
               "text": "",
             },
           ],
           "colorColumnName": "Type",
           "colorScheme": "monochrome_purple",
+          "flipTable": false,
           "grid": true,
           "groupByX": true,
           "id": "GxpBCxtjTgsklLCod0RGn",
           "lineVariant": "simple",
           "markType": "arc",
+          "mirrorYAxis": false,
           "orientation": "horizontal",
           "schema": "jun-2024",
           "showDataLabel": false,
@@ -309,9 +319,9 @@ describe('spec tests', () => {
           "type": "plot",
           "xColumnName": "Type",
           "y2ColumnName": "",
-          "yColumnChartTypes": Array [],
+          "yColumnChartTypes": [],
           "yColumnName": "Amount",
-          "yColumnNames": Array [
+          "yColumnNames": [
             "Amount",
           ],
         },
