@@ -1,6 +1,14 @@
 /* eslint-disable @typescript-eslint/no-floating-promises */
 /* eslint-disable @typescript-eslint/no-misused-promises */
-import { describe, it, beforeEach, afterEach, expect } from 'vitest';
+import {
+  describe,
+  it,
+  beforeEach,
+  afterEach,
+  expect,
+  afterAll,
+  beforeAll,
+} from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { c, r } from '@decipad/language-utils';
 import type { Result } from '@decipad/language-interfaces';
@@ -22,11 +30,49 @@ describe('remote computer client', () => {
 
   beforeEach(async () => {
     computer = (await createRemoteComputerClient(
+      'notebookId',
       onError
     )) as RemoteComputerClient;
   });
 
   afterEach(() => computer.terminate());
+
+  const previousCaches = globalThis.caches;
+  const previousLocation = globalThis.location;
+  const hits = new Map<string, number>();
+
+  afterEach(() => {
+    hits.clear();
+  });
+
+  beforeAll(() => {
+    const cache = new Map<string, Response>();
+    globalThis.caches = {
+      open: (cacheName: string) => {
+        expect(cacheName).toBe('decipad');
+        return {
+          match: async (key: string) => {
+            const got = cache.get(key);
+            if (got) {
+              hits.set(key, (hits.get(key) || 0) + 1);
+            }
+            return got;
+          },
+          put: async (key: string, value: Response) => {
+            // console.log('putting', key, value);
+            cache.set(key, value);
+          },
+        };
+      },
+    } as unknown as typeof globalThis.caches;
+
+    globalThis.location = new URL('https://decipad.com') as unknown as Location;
+  });
+
+  afterAll(() => {
+    globalThis.caches = previousCaches;
+    globalThis.location = previousLocation;
+  });
 
   it('can push compute delta and observe results', async () => {
     computer.pushComputeDelta({
@@ -520,6 +566,10 @@ describe('remote computer client', () => {
 
     expect(await computer.expressionResult(r('A'))).toMatchInlineSnapshot(`
       {
+        "__encoded": {
+          "type": ArrayBuffer [],
+          "value": ArrayBuffer [],
+        },
         "type": {
           "kind": "number",
           "unit": null,
@@ -794,6 +844,10 @@ describe('remote computer client', () => {
           }
           expect(result).toMatchInlineSnapshot(`
             {
+              "__encoded": {
+                "type": ArrayBuffer [],
+                "value": ArrayBuffer [],
+              },
               "type": {
                 "kind": "number",
                 "unit": null,
@@ -820,6 +874,10 @@ describe('remote computer client', () => {
           }
           expect(result).toMatchInlineSnapshot(`
             {
+              "__encoded": {
+                "type": ArrayBuffer [],
+                "value": ArrayBuffer [],
+              },
               "type": {
                 "kind": "number",
                 "unit": [
@@ -1112,6 +1170,10 @@ describe('remote computer client', () => {
                 "columnName": "C1",
                 "readableTableName": "T",
                 "result": {
+                  "__encoded": {
+                    "type": ArrayBuffer [],
+                    "value": ArrayBuffer [],
+                  },
                   "type": {
                     "cellType": {
                       "kind": "number",
@@ -1129,37 +1191,41 @@ describe('remote computer client', () => {
           columnResult = result[0].result;
           expect(await materializeResult(result[0].result))
             .toMatchInlineSnapshot(`
-            {
-              "type": {
-                "cellType": {
-                  "kind": "number",
-                  "unit": null,
+              {
+                "__encoded": {
+                  "type": ArrayBuffer [],
+                  "value": ArrayBuffer [],
                 },
-                "indexedBy": "exprRef_block_3",
-                "kind": "column",
-              },
-              "value": [
-                DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 1n,
-                  "s": 1n,
+                "type": {
+                  "cellType": {
+                    "kind": "number",
+                    "unit": null,
+                  },
+                  "indexedBy": "exprRef_block_3",
+                  "kind": "column",
                 },
-                DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 2n,
-                  "s": 1n,
-                },
-                DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 3n,
-                  "s": 1n,
-                },
-              ],
-            }
-          `);
+                "value": [
+                  DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 1n,
+                    "s": 1n,
+                  },
+                  DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 2n,
+                    "s": 1n,
+                  },
+                  DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 3n,
+                    "s": 1n,
+                  },
+                ],
+              }
+            `);
           resolve();
         });
     });
@@ -1193,7 +1259,7 @@ describe('remote computer client', () => {
           expect(result).toMatchInlineSnapshot(`
             [
               {
-                "dimensionLength": 3,
+                "dimensionLength": 21,
                 "indexedBy": "T",
                 "labels": [
                   "1",

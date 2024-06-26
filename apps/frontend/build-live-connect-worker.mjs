@@ -1,4 +1,5 @@
 import { build } from 'esbuild';
+import { wasmLoader } from 'esbuild-plugin-wasm';
 
 await build({
   entryPoints: ['../../libs/live-connect/src/notebook/index.ts'],
@@ -13,18 +14,17 @@ await build({
     global: 'globalThis',
     'process.env.NODE_ENV': '"production"',
   },
-  loader: {
-    '.wasm': 'file',
-  },
+
+  plugins: [wasmLoader()],
 });
 
 // Important that this one comes second.
 await build({
   entryPoints: ['../../libs/live-connect/src/worker/LiveConnect.worker.ts'],
   bundle: true,
-  outfile: '../../libs/live-connect/src/worker/LiveConnect-4.worker.bundle.js',
+  outfile: '../../libs/live-connect/src/worker/LiveConnect-5.worker.bundle.js',
   treeShaking: true,
-  minify: false, // TODO CHANGE FOR NOW
+  minify: true,
   metafile: true,
   format: 'esm',
   logLevel: 'info',
@@ -32,9 +32,7 @@ await build({
     global: 'globalThis',
   },
 
-  loader: {
-    '.wasm': 'file',
-  },
+  plugins: [wasmLoader({ mode: 'embedded' })],
 });
 
 // console.log(JSON.stringify(out.metafile));

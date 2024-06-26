@@ -7,11 +7,13 @@ import { take } from 'rxjs';
 import { createRemoteComputerClient } from '@decipad/remote-computer';
 import { isServerSideRendering } from '@decipad/support';
 import { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
+import debounce from 'lodash/debounce';
+import * as idb from 'lib0/indexeddb';
+import { once } from '@decipad/utils';
+import { createWorker as createLiveConnectWorker } from '@decipad/live-connect';
 import type { EnhancedPromise, NotebookState } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { cursorAwareness } from './cursors';
-import debounce from 'lodash/debounce';
-import * as idb from 'lib0/indexeddb';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -46,18 +48,22 @@ const initialState = (): Omit<
     resolveNotebookLoadedPromise: () => {
       return resolveNotebookLoadedPromise;
     },
+    liveConnectionWorker: once(() => createLiveConnectWorker()),
   };
 };
 
-export const createNotebookStore = (onDestroy: () => void) =>
+export const createNotebookStore = (
+  notebookId: string,
+  onDestroy: () => void
+) =>
   createStore<NotebookState>((set, get) => ({
     ...initialState(),
-    computer: createRemoteComputerClient((err) => {
+    computer: createRemoteComputerClient(notebookId, (err) => {
       console.error('notebook store: Error in remote computer client', err);
       captureException(err);
     }),
     initEditor: (
-      notebookId,
+      _notebookId,
       { docsync, plugins, onChangeTitle },
       getSession
     ) => {
@@ -242,8 +248,9 @@ export const createNotebookStore = (onDestroy: () => void) =>
       set({ initialFocusDone: true });
     },
     destroy: () => {
-      const { syncClientState, editor } = get();
+      const { syncClientState, editor, liveConnectionWorker } = get();
       if (syncClientState === 'created') {
+        liveConnectionWorker().terminate();
         editor?.disconnect();
         editor?.destroy();
         set({ ...initialState(), destroyed: true });
