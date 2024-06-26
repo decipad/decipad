@@ -8,12 +8,15 @@ import {
   elementKinds,
   useMyEditorRef,
   ELEMENT_BLOCKQUOTE,
+  MyEditor,
 } from '@decipad/editor-types';
 import {
   LayoutColumnBorderMode,
   LayoutColumn as UILayoutColumn,
 } from '@decipad/ui';
 import {
+  hasLayoutAncestor,
+  insertNodes,
   isColumnableKind,
   isEmptyColumn,
   smartMoveNode,
@@ -27,6 +30,8 @@ import {
   removeNodes,
   withoutNormalizing,
 } from '@udecode/plate-common';
+import { Path } from 'slate';
+import { nanoid } from 'nanoid';
 
 const showColumnBorderKinds: ColumnableElement['type'][] = [
   ELEMENT_PARAGRAPH,
@@ -37,6 +42,34 @@ const showColumnBorderKinds: ColumnableElement['type'][] = [
 ];
 
 export const hasPaddingInsideColumnKinds = showColumnBorderKinds;
+
+/**
+ * If moving a node out of a layout, leave behind an empty paragraph in its
+ * place.
+ */
+export const maybeLeaveBehindEmptyColumn = (
+  editor: MyEditor,
+  fromPath: Path,
+  toPath: Path
+) => {
+  if (
+    hasLayoutAncestor(editor, fromPath) &&
+    !Path.isSibling(fromPath, toPath) &&
+    !Path.equals(fromPath, toPath)
+  ) {
+    insertNodes(
+      editor,
+      [
+        {
+          type: ELEMENT_PARAGRAPH,
+          id: nanoid(),
+          children: [{ text: '' }],
+        },
+      ],
+      { at: Path.next(fromPath) }
+    );
+  }
+};
 
 interface LayoutColumnProps {
   readonly element: ColumnableElement;
@@ -74,6 +107,7 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
       const [, dragPath] = dragEntry;
 
       withoutNormalizing(editor, () => {
+        maybeLeaveBehindEmptyColumn(editor, dragPath, dropPath);
         smartMoveNode(editor, dragPath, dropPath, 'before');
         removeNodes(editor, { at: dropPathRef.unref()! });
       });
