@@ -21,12 +21,7 @@ type AnnotationsProps = {
 };
 
 export const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
-  const {
-    annotations,
-    setAnnotations,
-    expandedBlockId,
-    handleExpandedBlockId,
-  } = useAnnotations();
+  const { expandedBlockId, handleExpandedBlockId } = useAnnotations();
 
   const containerRef = useActiveElement(() => handleExpandedBlockId(null));
 
@@ -37,13 +32,8 @@ export const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
     requestPolicy: 'network-only',
   });
 
-  useEffect(() => {
-    if (annotationData) {
-      setAnnotations(
-        annotationData.data?.getAnnotationsByPadId as Annotation[]
-      );
-    }
-  }, [annotationData, setAnnotations]);
+  const annotations = annotationData?.data
+    ?.getAnnotationsByPadId as Annotation[];
 
   const showPlaceholder = useMemo(
     () =>
@@ -53,7 +43,7 @@ export const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
   );
 
   return (
-    <Styled.Container id="annotations-container" ref={containerRef}>
+    <Styled.Container ref={containerRef}>
       <ScenarioPicker padId={notebookId} />
       {showPlaceholder && (
         <Styled.Placeholder>

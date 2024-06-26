@@ -1,4 +1,7 @@
-import { useDeleteAnnotationMutation } from '@decipad/graphql-client';
+import {
+  GetNotebookAnnotationsQuery,
+  useDeleteAnnotationMutation,
+} from '@decipad/graphql-client';
 import { useAnnotations, useNotebookId } from '@decipad/react-contexts';
 import { CollapsedAnnotation } from '../CollapsedAnnotation/CollapsedAnnotation';
 import { useVerticalOffset } from 'libs/ui/src/hooks';
@@ -32,11 +35,10 @@ export const BlockAnnotations = ({
     articleRef,
     expandedBlockId,
     handleExpandedBlockId,
-    scenarioId,
+    activeScenario: scenarioId,
   } = useAnnotations();
-  const notbeookId = useNotebookId();
 
-  const { suggestions } = useAnnotationsWs(notebookId);
+  const notbeookId = useNotebookId();
 
   const collapseAnnotation = useCallback(() => {
     if (blockId === expandedBlockId) {

@@ -1,4 +1,3 @@
-import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useFinishOnboarding,
   useGetNotebookMetaQuery,
@@ -32,6 +31,7 @@ import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
 import { useAnnotationsWs } from './hooks/useAnnotationsWs';
+import { DocSyncEditor } from '@decipad/docsync';
 
 /**
  * Entire Application Wrapper.

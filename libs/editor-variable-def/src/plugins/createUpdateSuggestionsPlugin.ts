@@ -22,6 +22,8 @@ export const createUpdateSuggestionPlugin = (
           // TODO handle dropdown
           return false;
         }
+        console.log('node', node);
+        console.log(callback);
         const expressionElement = node.children[1];
         const expressionString = getNodeString(expressionElement);
         callback({

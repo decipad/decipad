@@ -34,7 +34,6 @@ import {
   EditorBlock,
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
-  BlockAnnotations,
 } from '@decipad/ui';
 import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { noop } from '@decipad/utils';
@@ -66,26 +65,13 @@ import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
-import { createPortal } from 'react-dom';
+
 import { Portal } from 'react-portal';
 
-const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
+const DraggableBlockStyled = styled.div(() => ({
   '> div': {
     position: 'relative',
     borderRadius: 8,
-    // comment this out for now, because it's causing issues
-    // ...(blockHighlighted
-    //   ? {
-    //       '&:before': {
-    //         content: '""',
-    //         position: 'absolute',
-    //         width: 4,
-    //         height: '100%',
-    //         left: -16,
-    //         background: componentCssVars('ButtonPrimaryDefaultBackground'),
-    //       },
-    //     }
-    //   : {}),
   },
 }));
 
@@ -301,8 +287,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       });
     }, [element.id, element.type, event]);
 
-    const [blockHighlighted, setBlockHighlighted] = useState(false);
-
     if (deleted) {
       return null;
     }
@@ -317,20 +301,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
             !readOnly || alwaysWritableElementTypes.includes(element.type)
           }
           suppressContentEditableWarning
-          annotationsHovered={blockHighlighted}
         >
           <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
-
-          {'getElementById' in document &&
-            document.getElementById('annotations-container') &&
-            createPortal(
-              <BlockAnnotations
-                blockId={element.id}
-                blockRef={blockRef}
-                setBlockHighlighted={setBlockHighlighted}
-              />,
-              document.getElementById('annotations-container')!
-            )}
         </EditorBlock>
       );
     }
@@ -373,26 +345,13 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           path={path}
           disableDrag={disableDrag}
         >
-          <DraggableBlockStyled
-            blockHighlighted={blockHighlighted}
-            data-testid="draggable-block"
-          >
+          <DraggableBlockStyled data-testid="draggable-block">
             <BlockSelectable element={element}>
               <BlockErrorBoundary element={element}>
                 <div ref={previewHtmlRef}>{children}</div>
               </BlockErrorBoundary>
             </BlockSelectable>
           </DraggableBlockStyled>
-
-          {document.getElementById('annotations-container') &&
-            createPortal(
-              <BlockAnnotations
-                blockId={element.id}
-                blockRef={blockRef}
-                setBlockHighlighted={setBlockHighlighted}
-              />,
-              document.getElementById('annotations-container')!
-            )}
         </UIDraggableBlock>
       </>
     );
