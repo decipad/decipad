@@ -1,14 +1,14 @@
-import { useAnnotations } from '@decipad/react-contexts';
-import { useEffect, useMemo } from 'react';
-import * as Styled from './styles';
-import { ThumbnailChat } from 'libs/ui/src/icons/thumbnail-icons';
-import { DragHandle } from 'libs/ui/src/icons';
 import {
   GetNotebookAnnotationsQuery,
   useGetNotebookAnnotationsQuery,
 } from '@decipad/graphql-client';
+import { useAnnotations } from '@decipad/react-contexts';
 import { useActiveElement } from '@decipad/react-utils';
+import { DragHandle } from 'libs/ui/src/icons';
+import { ThumbnailChat } from 'libs/ui/src/icons/thumbnail-icons';
+import { useEffect, useMemo } from 'react';
 import { ScenarioPicker } from '../Scenarios/Scenarios';
+import * as Styled from './styles';
 
 type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']

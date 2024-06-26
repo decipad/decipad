@@ -47,7 +47,14 @@ function getShowSidebar(
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
-  const { topbar, notebook, sidebar, tabs, isEmbed = false } = props;
+  const {
+    topbar,
+    notebook,
+    sidebar,
+    tabs,
+    isEmbed = false,
+    articleRef,
+  } = props;
 
   const sidebarComponent = useNotebookMetaData(
     (state) => state.sidebarComponent
@@ -72,6 +79,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
           isEmbed={isEmbed}
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}
+          ref={articleRef}
         >
           <S.NotebookSpacingWrapper
             ref={overflowingDiv}

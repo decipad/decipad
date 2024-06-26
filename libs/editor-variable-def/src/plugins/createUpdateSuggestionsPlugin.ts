@@ -1,5 +1,5 @@
 import { ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
-import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
+import { createNormalizerPluginFactory } from '@decipad/editor-plugin-factories';
 import { getNodeString } from '@udecode/plate-common';
 import { assertElementType } from '@decipad/editor-utils';
 
