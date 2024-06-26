@@ -7,8 +7,9 @@ export const ChartColorSchemeKeysArr = [
   'monochrome_gray',
   'monochrome_yellow',
   'monochrome_blue',
-  'monochrome_green',
+  'monochrome_brand',
   'monochrome_orange',
+  'monochrome_teal',
   'multicolor_purple',
   'multicolor_red',
   'multicolor_gray',
@@ -20,7 +21,7 @@ export const ChartColorSchemeKeysArr = [
 
 export type ChartColorSchemeKeys = typeof ChartColorSchemeKeysArr[number];
 
-export const PlotDefaultColorScheme: ChartColorSchemeKeys = 'multicolor_gray';
+export const PlotDefaultColorScheme: ChartColorSchemeKeys = 'monochrome_gray';
 
 export type PlotOrientation = 'vertical' | 'horizontal';
 export type PlotBarVariant = 'grouped' | 'stacked' | 'stacked100';
