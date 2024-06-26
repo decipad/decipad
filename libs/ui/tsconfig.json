@@ -4,7 +4,11 @@
     "lib": ["esnext", "dom", "dom.iterable"],
     "jsx": "react-jsx",
     "jsxImportSource": "@emotion/react",
-    "types": ["@testing-library/jest-dom"]
+    "types": [
+      "vitest/globals",
+      "@testing-library/jest-dom",
+      "vitest-dom/matchers"
+    ]
   },
   "include": [
     "src",
