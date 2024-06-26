@@ -1,4 +1,3 @@
-import '@testing-library/jest-dom/extend-expect';
 import { render } from '@testing-library/react';
 import { renderShapeLabel } from '.';
 import { BarLabelProps } from '../Charts/types';
