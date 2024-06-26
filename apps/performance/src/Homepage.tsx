@@ -1,5 +1,5 @@
-import { type FC } from 'react';
+import { PropsWithChildren, type FC } from 'react';
 
-export const Homepage: FC = () => {
+export const Homepage: FC<PropsWithChildren> = () => {
   return <h1>Hello thre!!</h1>;
 };

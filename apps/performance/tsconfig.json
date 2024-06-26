@@ -1,5 +1,25 @@
 {
   "extends": "../frontend/tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable", "WebWorker"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "@emotion/react",
+
+    /* Linting */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "types": ["jest", "vite-plugin-pwa/client"]
+  },
   "files": [],
   "include": ["src"],
   "references": [
@@ -8,9 +28,6 @@
     },
     {
       "path": "./tsconfig.node.json"
-    },
-    {
-      "path": "../../libs/ui/tsconfig.json"
     }
   ]
 }

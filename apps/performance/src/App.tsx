@@ -1,15 +1,19 @@
-import { useState } from 'react';
-import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import './App.css';
-import { RequireSession } from '../../frontend/src/meta/authentication/RequireSession';
-import { Homepage } from './Homepage';
+import { SessionProvider } from 'next-auth/react';
 
-function App() {
+const App = () => {
   return (
-    <>
-      <Homepage></Homepage>
-    </>
+    // <SessionProvider>
+    //   <BrowserRouter>
+    //     <Routes>
+    //       <Route path="/" element={<Navigate to="/performance" />} />
+    //       <Route path="/performance" element={<h1>Hello!</h1>} />
+    //     </Routes>
+    //   </BrowserRouter>
+    // </SessionProvider>
+    <h1>Hello!</h1>
   );
-}
+};
 
 export default App;
