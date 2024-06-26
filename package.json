@@ -570,6 +570,9 @@
     "@types/unist": "3.0.0",
     "nth-check": "2.0.1",
     "esbuild": "0.21.5",
-    "next": "14.2.0"
+    "next": "14.2.0",
+    "webpack-dev-middleware": "7.2.1",
+    "busboy": "1.6.0",
+    "ws": "8.17.1"
   }
 }
