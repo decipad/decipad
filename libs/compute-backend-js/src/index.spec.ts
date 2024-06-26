@@ -1,3 +1,4 @@
+import { describe, expect } from 'vitest';
 import { computeBackendSingleton, serializeResultForRust } from './index';
 import DeciNumber from '@decipad/number';
 

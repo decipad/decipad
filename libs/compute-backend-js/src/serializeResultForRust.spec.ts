@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import DeciNumber from '@decipad/number';
 import { serializeResultForRust } from 'libs/compute-backend-js/src/serializeResultForRust';
 
