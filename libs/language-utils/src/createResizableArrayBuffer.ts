@@ -15,10 +15,6 @@ export const createResizableArrayBuffer = (
     try {
       return new ArrayBuffer(maxLength);
     } catch (err) {
-      console.warn(
-        `Error trying to create an array buffer of size of ${maxLength}`,
-        err
-      );
       const newLengthAttempt = Math.round(maxLength / 2);
       if (newLengthAttempt < size) {
         throw err;
@@ -31,10 +27,6 @@ export const createResizableArrayBuffer = (
       maxByteLength: maxLength,
     });
   } catch (err) {
-    console.warn(
-      `Error trying to create an array buffer of size ${size} and maxByteLength of ${maxLength}`,
-      err
-    );
     const newLengthAttempt = Math.round(maxLength / 2);
     if (newLengthAttempt < size) {
       supportsResizableArrayBuffer = false;
