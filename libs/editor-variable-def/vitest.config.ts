@@ -1,5 +1,5 @@
 /// <reference types="vitest" />
-import { mergeConfig, defineConfig } from 'vitest/config';
+import { defineConfig, mergeConfig } from 'vitest/config';
 // eslint-disable-next-line import/no-relative-packages
 import rootViteConfig from '../../vite.config';
 
@@ -8,7 +8,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       root: __dirname,
-      include: ['src/**/*.spec.ts'],
+      include: ['src/**/*.spec.ts', 'src/**/*.spec.tsx'],
       setupFiles: ['@vitest/web-worker', 'fake-indexeddb/auto'],
       globals: true,
       css: true,

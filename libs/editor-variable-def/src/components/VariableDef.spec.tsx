@@ -5,7 +5,6 @@ import {
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
 import { AnnotationsProvider } from '@decipad/react-contexts';
-import { useRouteParams } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
 import type {
@@ -24,23 +23,8 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BrowserRouter } from 'react-router-dom';
 import { VariableDef } from './VariableDef';
 
-type UseRouteParams = typeof useRouteParams;
-
-jest.mock('@decipad/routing', () => ({
-  ...jest.requireActual('@decipad/routing'),
-  useRouteParams: jest.fn<
-    ReturnType<UseRouteParams>,
-    Parameters<UseRouteParams>
-  >(),
-}));
-
 describe('Variable def expression element', () => {
-  beforeEach(() => {
-    // Set up the mock to return a specific value for notebookId
-    (useRouteParams as jest.Mock).mockReturnValue({
-      notebook: { id: 'mockNotebookId' },
-    });
-  });
+  beforeEach(() => {});
   let plateProps: Omit<PlateProps, 'children'>;
   let editor: PlateEditor;
   let wrapper: React.FC<

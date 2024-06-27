@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { useComputer } from '@decipad/editor-hooks';
 import type { PlotElement } from '@decipad/editor-types';
 import { ELEMENT_PLOT, PlotDefaultColorScheme } from '@decipad/editor-types';
@@ -15,24 +14,9 @@ import { createRef, useEffect } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BrowserRouter } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
 import Plot from './Plot';
 
-class ResizeObserver {
-  [x: string]: any;
-  constructor(callback: any) {
-    this.callback = callback;
-  }
-  observe(element: any) {
-    this.callback([
-      { target: element, contentRect: { width: 500, height: 300 } },
-    ]);
-  }
-
-  unobserve() {}
-  disconnect() {}
-}
-
-global.ResizeObserver = ResizeObserver;
 interface PlotWithProvidersParams {
   element?: Partial<PlotElement>;
   injectResult?: Result.Result;

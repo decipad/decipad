@@ -4,6 +4,7 @@ import {
   useComputer,
   useFilteredTabs,
   useNodePath,
+  useNotebookId,
 } from '@decipad/editor-hooks';
 import type {
   MyEditor,
@@ -30,7 +31,6 @@ import {
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { parseSimpleValue } from '@decipad/remote-computer';
-import { notebooks, useRouteParams } from '@decipad/routing';
 import {
   BlockAnnotations,
   BlockCommentButton,
@@ -59,7 +59,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -141,7 +140,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       isCentered,
       dependencyId,
       disableDrag,
-      onDownloadChart,
+      onDownloadChart = noop,
       ...props
     },
     forwardedRef
@@ -153,16 +152,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const computer = useComputer();
     const tabs = useFilteredTabs();
 
-    let notebookId: string | undefined;
-    try {
-      const routeParams = useRouteParams(notebooks({}).notebook);
-      notebookId = routeParams.notebook.id;
-    } catch (error) {
-      console.warn(
-        'Notebook ID could not be found. Some functionalities will be disabled.'
-      );
-      notebookId = undefined;
-    }
+    const notebookId = useNotebookId();
 
     const event = useContext(ClientEventsContext);
 
@@ -262,20 +252,18 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       [event, element, onMoveTab]
     );
 
-    const handleDownloadChart = useMemo(() => {
-      if (!onDownloadChart || !notebookId) {
+    const handleDownloadChart = useCallback(() => {
+      if (!notebookId) {
         return;
       }
-      return () => {
-        event({
-          segmentEvent: {
-            type: 'action',
-            action: 'Chart Downloaded',
-            props: { notebook_id: notebookId, analytics_source: 'frontend' },
-          },
-        });
-        onDownloadChart();
-      };
+      event({
+        segmentEvent: {
+          type: 'action',
+          action: 'Chart Downloaded',
+          props: { notebook_id: notebookId, analytics_source: 'frontend' },
+        },
+      });
+      onDownloadChart();
     }, [onDownloadChart, event, notebookId]);
 
     const handleShowHide = useCallback(

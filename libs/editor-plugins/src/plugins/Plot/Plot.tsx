@@ -84,9 +84,9 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
     plot.plotParams.columnTypeOptions,
   ]);
 
-  const chartUuid = `chart-${element.id}-${new Date().toLocaleDateString(
-    'de-DE' // de-DE use dots as separators which is convenient for file names
-  )}`;
+  const chartUuid = useMemo(() => {
+    return `chart-${element.id}-${new Date().toLocaleDateString('de-DE')}`;
+  }, [element.id]);
 
   const onDownloadChart = handleExportSVGUsingHtml2Canvas(chartUuid);
 
