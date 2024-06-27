@@ -234,7 +234,7 @@ impl ComputeBackend {
             _ => unreachable!(),
         }
     }
-    /*
+
     pub fn gt_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
         let column = self.get_value(id)?;
 
@@ -315,7 +315,6 @@ impl ComputeBackend {
             None => Err(ComputeErrors::IncorrectType),
         }
     }
-    */
 }
 /*
 #[test]
