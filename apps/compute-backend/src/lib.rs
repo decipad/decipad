@@ -96,12 +96,12 @@ impl ComputeBackend {
         }
     }
 
-    /**
+
      * Returns the sum of internal column values,
      * and returns a regular JSNumber (f64).
      *
      * @throws Rust Result are exceptions in JS.
-     
+
     pub fn sum(&mut self, id: String) -> Result<f64, ComputeErrors> {
         let column = self.get_value(id)?;
 
