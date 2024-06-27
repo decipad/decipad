@@ -17,6 +17,23 @@ import { BrowserRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import Plot from './Plot';
 
+class ResizeObserver {
+  [x: string]: any;
+  constructor(callback: any) {
+    this.callback = callback;
+  }
+  observe(element: any) {
+    this.callback([
+      { target: element, contentRect: { width: 500, height: 300 } },
+    ]);
+  }
+
+  unobserve() {}
+  disconnect() {}
+}
+
+global.ResizeObserver = ResizeObserver;
+
 interface PlotWithProvidersParams {
   element?: Partial<PlotElement>;
   injectResult?: Result.Result;
