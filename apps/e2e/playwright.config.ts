@@ -144,6 +144,21 @@ const config: PlaywrightTestConfig = {
         },
       },
     },
+    {
+      name: 'mobile-safari',
+      dependencies: ['setup_localhost'],
+      testMatch: '**/checks-gallery-notebooks.spec.ts',
+      testIgnore: '**/**/*.smoke.ts',
+      use: {
+        ...devices['iPhone 13'],
+        storageState: STORAGE_STATE,
+        trace: 'retain-on-failure',
+        contextOptions: {
+          // chromium-specific permissions
+          permissions: ['clipboard-read', 'clipboard-write'],
+        },
+      },
+    },
   ],
 };
 

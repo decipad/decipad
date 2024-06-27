@@ -30,7 +30,7 @@ services_setup
 echo "running E2E tests and snapshots..."
 cd apps/e2e
 if [ -n "${CI:-}" ]; then
-  npx percy exec --parallel -- playwright test --shard=$1/$2 --project=chromium
+  npx percy exec --parallel -- playwright test --shard=$1/$2 --project=chromium --project=mobile-safari
 
 else
   npx playwright test $@
