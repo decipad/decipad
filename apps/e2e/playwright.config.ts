@@ -74,6 +74,16 @@ const config: PlaywrightTestConfig = {
       testDir: './utils/src',
     },
     {
+      name: 'setup_localhost_safari',
+      testMatch: '**/**/login-localhost.setup.ts',
+      testDir: './utils/src',
+      use: {
+        ...devices['iPhone 13'],
+        storageState: STORAGE_STATE,
+        trace: 'retain-on-failure',
+      },
+    },
+    {
       name: 'setup_production',
       testMatch: '**/**/login-production.setup.ts',
       testDir: './utils/src',
@@ -146,7 +156,7 @@ const config: PlaywrightTestConfig = {
     },
     {
       name: 'mobile-safari',
-      dependencies: ['setup_localhost'],
+      dependencies: ['setup_localhost_safari'],
       testMatch: '**/checks-gallery-notebooks.spec.ts',
       testIgnore: '**/**/*.smoke.ts',
       use: {
