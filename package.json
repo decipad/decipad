@@ -568,8 +568,10 @@
     "csstype": "3.1.1",
     "@types/unist": "3.0.0",
     "ws": "8.17.1",
+    "webpack": "5.91.0",
     "webpack-dev-middleware": "5.3.4",
     "nth-check": "2.0.1",
+    "busboy": "1.6.0",
     "esbuild": "0.21.5",
     "next": "14.2.0"
   }
