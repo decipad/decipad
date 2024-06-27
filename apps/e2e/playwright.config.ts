@@ -153,10 +153,6 @@ const config: PlaywrightTestConfig = {
         ...devices['iPhone 13'],
         storageState: STORAGE_STATE,
         trace: 'retain-on-failure',
-        contextOptions: {
-          // chromium-specific permissions
-          permissions: ['clipboard-read', 'clipboard-write'],
-        },
       },
     },
   ],
