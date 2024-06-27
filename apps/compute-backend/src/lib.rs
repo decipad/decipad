@@ -120,10 +120,6 @@ pub struct ComputeBackend {
     values: HashMap<String, DeciValue>,
 }
 
-///
-/// Utility functions to inject values into RustLand.
-///
-
 #[wasm_bindgen]
 impl ComputeBackend {
     pub fn insert_number_column_float(&mut self, id: String, value: &Float64Array) {
@@ -145,6 +141,7 @@ impl ComputeBackend {
     }
 }
 
+/*
 #[wasm_bindgen]
 impl ComputeBackend {
     #[wasm_bindgen(constructor)]
@@ -154,20 +151,12 @@ impl ComputeBackend {
         }
     }
 
-    /*
-     * Takes the raw string of CSV, coherses it and stores the type in WASM.
-     * It then returns the IDs of the columns or an error.
-     */
-
     pub fn insert_number_column(&mut self, id: String, value: &Float64Array) {
         let numbers = value.to_vec();
 
         self.values.insert(id, DeciValue::from_floats(numbers));
     }
 
-    /*
-     * only for floats and such
-     */
     pub fn get_slice(&mut self, id: String, start: i64, end: i64) -> Option<Vec<f64>> {
         let column = self.values.get(&id)?;
         let number_column = match column {
@@ -191,9 +180,6 @@ impl ComputeBackend {
         )
     }
 
-    /*
-     * for strings
-     */
     pub fn get_slice_string(&mut self, id: String, start: i64, end: i64) -> Option<Vec<String>> {
         let column = self.values.get(&id)?;
         let number_column = match column {
@@ -220,12 +206,6 @@ impl ComputeBackend {
         }
     }
 
-    /**
-     * Returns the sum of internal column values,
-     * and returns a regular JSNumber (f64).
-     *
-     * @throws Rust Result are exceptions in JS.
-     */
     pub fn sum(&mut self, id: String) -> Result<f64, ComputeErrors> {
         let column = self.get_value(id)?;
 
@@ -338,7 +318,9 @@ impl ComputeBackend {
         }
     }
 }
+*/
 
+/*
 #[test]
 fn test_masking() {
     let myVec = vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
@@ -464,3 +446,4 @@ fn test_inject_csv() {
     );
     assert_eq!(res[4], DeciValue::BooleanColumn(vec![true, false]));
 }
+*/
