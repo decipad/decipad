@@ -70,15 +70,7 @@ jobs:
           PLAYWRIGHT_VERSION=$(node -p "require('@playwright/test/package.json').version")
           echo "PLAYWRIGHT_VERSION=$PLAYWRIGHT_VERSION" >> $GITHUB_ENV
 
-      - name: Cache playwright binaries
-        uses: buildjet/cache@v4
-        id: playwright-cache-2
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
-
       - run: npx playwright install
-        if: steps.playwright-cache-2.outputs.cache-hit != 'true'
 
       - name: Build Back-End
         run: yarn build:backend
