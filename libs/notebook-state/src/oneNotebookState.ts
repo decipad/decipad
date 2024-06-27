@@ -58,7 +58,7 @@ const initialState = (): Omit<
 const supportsRemoteComputer = () => {
   if (typeof navigator !== 'undefined') {
     const { browser, device } = UAParser(navigator.userAgent);
-    if (browser.name === 'Safari' && device.type === 'mobile') {
+    if (browser.name?.includes('Safari') && device.type === 'mobile') {
       return false;
     }
   }
