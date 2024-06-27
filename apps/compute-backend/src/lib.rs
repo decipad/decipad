@@ -122,7 +122,6 @@ pub struct ComputeBackend {
     values: HashMap<String, DeciValue>,
 }
 
-/*
 #[wasm_bindgen]
 impl ComputeBackend {
     pub fn insert_number_column_float(&mut self, id: String, value: &Float64Array) {
@@ -143,7 +142,7 @@ impl ComputeBackend {
         self.values.insert(id, DeciValue::from_fracs(num, den));
     }
 }
-
+/*
 #[wasm_bindgen]
 impl ComputeBackend {
     #[wasm_bindgen(constructor)]
