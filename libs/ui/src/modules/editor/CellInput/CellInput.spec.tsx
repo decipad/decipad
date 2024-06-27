@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { vi, it, expect, describe } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CellInput } from './CellInput';
