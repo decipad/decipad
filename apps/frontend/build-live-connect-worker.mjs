@@ -32,7 +32,7 @@ await build({
     global: 'globalThis',
   },
 
-  plugins: [wasmLoader({ mode: 'embedded' })],
+  plugins: [wasmLoader()],
 });
 
 // console.log(JSON.stringify(out.metafile));
