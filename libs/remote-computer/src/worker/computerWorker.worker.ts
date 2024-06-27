@@ -44,11 +44,6 @@ if (typeof importScripts === 'function') {
       let unsubscribed = false;
       initialized
         .then(() => {
-          console.log(
-            'computerWorker: subscribing to remote',
-            methodName,
-            params
-          );
           decodeSubscriptionArgs(methodName, params)
             .then((deserializedParams) => {
               const observable = getObservable(
@@ -112,7 +107,6 @@ if (typeof importScripts === 'function') {
       'pushComputeDelta',
       async ([req]) =>
         queue.push(async () => {
-          console.log('pushComputeDelta', req);
           await rpc.isReady;
           return computer.pushComputeDelta(
             await decodeComputeDeltaRequest(req)

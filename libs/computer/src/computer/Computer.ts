@@ -221,7 +221,6 @@ export class Computer implements ComputerInterface {
       )
       .subscribe(({ done, result }) => {
         if (result) {
-          console.log('pushing new results');
           this.resultStreams.pushResults(result);
         }
         if (done) {
