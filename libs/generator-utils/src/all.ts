@@ -1,16 +1,10 @@
-/* eslint-disable no-underscore-dangle */
 import type { PromiseOrType } from '@decipad/utils';
-import { WithFromArray } from './types';
 
 export const all = async <T>(
-  genP: PromiseOrType<WithFromArray<T> & (AsyncGenerator<T> | AsyncIterable<T>)>
+  gen: PromiseOrType<AsyncGenerator<T> | AsyncIterable<T>>
 ): Promise<Array<T>> => {
-  const gen = await genP;
-  if (gen.__fromArray) {
-    return gen.__fromArray;
-  }
   const acc = [];
-  for await (const v of gen) {
+  for await (const v of await gen) {
     acc.push(v);
   }
   return acc;
