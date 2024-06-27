@@ -79,7 +79,6 @@ const config: PlaywrightTestConfig = {
       testDir: './utils/src',
       use: {
         ...devices['iPhone 13'],
-        storageState: STORAGE_STATE,
         trace: 'retain-on-failure',
       },
     },
