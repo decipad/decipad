@@ -2,7 +2,7 @@
 import { Computer, NotebookResults } from '@decipad/computer-interfaces';
 import { createCache } from '@decipad/client-cache';
 import { ComputerResultsCache } from './types';
-import { Subscription, debounceTime, shareReplay } from 'rxjs';
+import { debounceTime, shareReplay } from 'rxjs';
 import { captureException } from '@sentry/browser';
 import { SerializedNotebookResults } from '../types/serializedTypes';
 import { encodeFullNotebookResults } from '../encode/encodeFullNotebookResults';
@@ -48,7 +48,10 @@ export const createComputerResultsCache = (
       });
   };
 
-  let resultsSubscription: Subscription | undefined;
+  const resultsSubscription = computer.results
+    .asObservable()
+    .pipe(shareReplay(2), debounceTime(CACHE_RESULTS_DEBOUNCE_TIME_MS))
+    .subscribe(onNewResults);
 
   const emittedCachedResults = (async () => {
     try {
@@ -63,11 +66,6 @@ export const createComputerResultsCache = (
     } catch (err) {
       console.error('Error decoding cached results', err);
       captureException(err);
-    } finally {
-      resultsSubscription = computer.results
-        .asObservable()
-        .pipe(shareReplay(2), debounceTime(CACHE_RESULTS_DEBOUNCE_TIME_MS))
-        .subscribe(onNewResults);
     }
   })();
 

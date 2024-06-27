@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /* eslint-disable no-underscore-dangle */
 import { createWorkerClient } from '@decipad/remote-computer-worker/client';
 import type {
