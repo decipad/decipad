@@ -14,7 +14,10 @@ export const createResizableArrayBuffer = (
       maxByteLength: maxLength,
     });
   } catch (err) {
-    console.error('Error trying to create array buffer', err);
+    console.warn(
+      `Error trying to create an array buffer of size ${size} and maxByteLength of ${maxLength}`,
+      err
+    );
     const newLengthAttempt = Math.round(maxLength / 2);
     if (newLengthAttempt < size) {
       throw err;
