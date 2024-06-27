@@ -122,10 +122,7 @@ pub struct ComputeBackend {
     values: HashMap<String, DeciValue>,
 }
 
-///
-/// Utility functions to inject values into RustLand.
-///
-
+/*
 #[wasm_bindgen]
 impl ComputeBackend {
     pub fn insert_number_column_float(&mut self, id: String, value: &Float64Array) {
@@ -466,3 +463,4 @@ fn test_inject_csv() {
     );
     assert_eq!(res[4], DeciValue::BooleanColumn(vec![true, false]));
 }
+*/
