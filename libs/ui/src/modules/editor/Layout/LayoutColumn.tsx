@@ -6,7 +6,11 @@ import {
   componentCssVars,
   cssVar,
   shortAnimationDuration,
+  transparencyHex,
 } from 'libs/ui/src/primitives';
+import { droppablePatternStyles } from 'libs/ui/src/styles/droppablePattern';
+import { useThemeFromStore } from '@decipad/react-contexts';
+import { swatchesThemed } from 'libs/ui/src/utils';
 
 const borderColor = cssVar('borderDefault');
 
@@ -46,17 +50,32 @@ const dragOverStyles = css({
 interface LayoutColumnProps {
   readonly children: ReactNode;
   readonly borderMode: LayoutColumnBorderMode;
+  readonly isDragging: boolean;
   readonly isDragOver: boolean;
 }
 
 export const LayoutColumn = forwardRef<HTMLLIElement, LayoutColumnProps>(
-  ({ children, borderMode, isDragOver }, ref) => {
+  ({ children, borderMode, isDragging, isDragOver }, ref) => {
+    const [darkTheme] = useThemeFromStore();
+    const { Catskill, Malibu } = swatchesThemed(darkTheme);
+
+    const draggingStyles = isDragOver
+      ? droppablePatternStyles(
+          transparencyHex(Malibu.hex, 0.16),
+          transparencyHex(Malibu.hex, 0.3)
+        )
+      : droppablePatternStyles(
+          transparencyHex(Catskill.hex, 0.08),
+          transparencyHex(Catskill.hex, 0.2)
+        );
+
     return (
       <li
         ref={ref}
         css={[
           itemStyles,
           borderStyles(borderMode),
+          isDragging && draggingStyles,
           isDragOver && dragOverStyles,
         ]}
       >

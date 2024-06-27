@@ -115,10 +115,10 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
     [editor, element]
   );
 
-  const [{ isOver, canDrop }, drop] = useDrop<
+  const [{ isDragging, isOver, canDrop: rawCanDrop }, drop] = useDrop<
     DragItemNode,
     unknown,
-    { isOver: boolean; canDrop: boolean }
+    { isDragging: boolean; isOver: boolean; canDrop: boolean }
   >(
     {
       accept: elementKinds,
@@ -127,6 +127,7 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
         const item = monitor.getItem() as DragItemNode | null;
 
         return {
+          isDragging: !!item,
           isOver: monitor.isOver(),
           canDrop: !!item && isColumnableKind(item.type),
         };
@@ -134,6 +135,8 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
     },
     [onDrop]
   );
+
+  const canDrop = rawCanDrop && isEmpty;
 
   /**
    * Tricky problem here: Attaching the drop target to the LI doesn't work,
@@ -155,7 +158,7 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
   const ref = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
-    if (isEmpty && canDrop) {
+    if (canDrop) {
       drop(ref.current?.querySelector('[data-draggable-inside]') ?? null);
     } else {
       drop(null);
@@ -164,7 +167,12 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
   }, [element, drop, isEmpty, canDrop]);
 
   return (
-    <UILayoutColumn ref={ref} borderMode={borderMode} isDragOver={isOver}>
+    <UILayoutColumn
+      ref={ref}
+      borderMode={borderMode}
+      isDragging={canDrop && isDragging}
+      isDragOver={isOver}
+    >
       {children}
     </UILayoutColumn>
   );
