@@ -24,12 +24,12 @@ import { BrowserRouter } from 'react-router-dom';
 import { VariableDef } from './VariableDef';
 
 describe('Variable def expression element', () => {
-  beforeEach(() => {});
   let plateProps: Omit<PlateProps, 'children'>;
   let editor: PlateEditor;
   let wrapper: React.FC<
     React.PropsWithChildren<React.PropsWithChildren<unknown>>
   >;
+
   beforeEach(() => {
     const inputPlugin: PlatePlugin = {
       key: ELEMENT_VARIABLE_DEF,
@@ -104,6 +104,7 @@ describe('Variable def slider element', () => {
   let wrapper: React.FC<
     React.PropsWithChildren<React.PropsWithChildren<unknown>>
   >;
+
   beforeEach(() => {
     const inputPlugin: PlatePlugin = {
       key: ELEMENT_VARIABLE_DEF,
