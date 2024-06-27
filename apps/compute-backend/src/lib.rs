@@ -1,4 +1,6 @@
-use std::collections::HashMap;
+mod infer;
+mod parse;
+mod types;
 
 use crate::types::DeciCommon;
 use infer::infer_columns;
@@ -24,11 +26,6 @@ pub fn greet() {
 }
 
 // Results | Extract into seperate file
-
-pub enum DeciValue {
-    NumberColumn(Vec<f64>),
-}
-
 #[wasm_bindgen]
 pub enum ComputeErrors {
     IncorrectType,
