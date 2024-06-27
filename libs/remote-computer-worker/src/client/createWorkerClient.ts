@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 import { fnQueue } from '@decipad/fnqueue';
-import type { PromiseOrType } from '@decipad/utils';
+import { timeout, type PromiseOrType } from '@decipad/utils';
 import type {
   TBaseNotificationParams,
   TSerializedNotificationParams,
@@ -145,31 +145,43 @@ export const createWorkerClient = <
     });
   });
 
-  return {
-    subscribe: async (params, listener) => {
-      return queue.push(async () => {
-        await rpc.isReady;
-        const subscriptionId = nanoid();
-        subscribers.set(subscriptionId, {
-          subscriptionParams: params,
-          listener,
-        });
-        const responseSubscriptionId = await rpc.call<string>('subscribe', {
-          ...(params ?? {}),
-          newSubscriptionId: subscriptionId,
-        });
-        if (responseSubscriptionId !== subscriptionId) {
-          console.error('Subscription id mismatch, params are', params);
-          throw new Error(
-            `Subscription id mismatch: ${responseSubscriptionId} !== ${subscriptionId}`
-          );
-        }
-        return async () => {
-          subscribers.delete(subscriptionId);
-          await rpc.call('unsubscribe', { subscriptionId });
-        };
+  const subscribe = async (
+    params: TSubscriptionParams,
+    listener: SubscriptionListener<TSubscriptionParams, TNotificationParams>
+  ): Promise<Unsubscribe> => {
+    return queue.push(async () => {
+      await rpc.isReady;
+      const subscriptionId = nanoid();
+      subscribers.set(subscriptionId, {
+        subscriptionParams: params,
+        listener,
       });
-    },
+      const responseSubscriptionId = await rpc.call<string>('subscribe', {
+        ...(params ?? {}),
+        newSubscriptionId: subscriptionId,
+      });
+      if (responseSubscriptionId !== subscriptionId) {
+        console.error('Subscription id mismatch, params are', params);
+        console.log('responseSubscriptionId', responseSubscriptionId);
+        await timeout(1000);
+        console.log('trying again...');
+        return subscribe(params, listener);
+        // throw new Error(
+        //   `Subscription id mismatch: ${responseSubscriptionId} !== ${subscriptionId}`
+        // );
+      }
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
+      return async () => {
+        subscribers.delete(subscriptionId);
+        rpc.call('unsubscribe', { subscriptionId }).catch((err) => {
+          console.error('Error unsubscribing', err);
+        });
+      };
+    });
+  };
+
+  return {
+    subscribe,
     terminate: () => {
       subscribers.clear();
       worker.terminate();

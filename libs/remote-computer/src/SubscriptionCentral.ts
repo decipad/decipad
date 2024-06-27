@@ -117,8 +117,14 @@ export const createSubscriptionCentral = (
       );
 
       // creating subscription
+      console.log('subscribing to remote', subjectName, args);
       subscribing.set(fullSubjectKey, true);
       subscribeToRemote(subjectName, args, (data) => {
+        console.log('Subscription central: received remote data for ', {
+          subjectName,
+          args,
+          data,
+        });
         subject!.next(data);
       })
         .then((subscription) => {
