@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import type { PlateComponent } from '@decipad/editor-types';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
@@ -72,8 +73,8 @@ beforeEach(() => {
 });
 
 // Return a drop line below the second block
-jest.mock('./getDropLocationForMonitor', () => ({
-  getDropLocationForMonitor: () =>
+vi.mock('./getDropLineForMonitor', () => ({
+  getDropLineForMonitor: () =>
     ({
       type: 'horizontalDropLine',
       id: '1',

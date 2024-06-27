@@ -8,8 +8,8 @@ import {
   liftNodes,
   removeNodes,
 } from '@udecode/plate-common';
-import type { NormalizerReturnValue } from '../../pluginFactories';
-import { createNormalizerPluginFactory } from '../../pluginFactories';
+import type { NormalizerReturnValue } from '@decipad/editor-plugin-factories';
+import { createNormalizerPluginFactory } from '@decipad/editor-plugin-factories';
 import { isColumnableKind } from '@decipad/editor-utils';
 
 const normalizeLayout =

@@ -65,6 +65,7 @@ const envVarNames = [
   'WORKSPACE_PRO_PLAN',
   'WORKSPACE_FREE_PLAN',
   'WORKSPACE_FREE_PLAN_NAME',
+  'DECI_MAX_ATTACHMENT_SIZE',
 
   'NOTION_CLIENT_ID',
   'NOTION_CLIENT_SECRET',
@@ -115,7 +116,6 @@ async function esBuildOptions(env) {
     external: [
       'aws-sdk',
       '@aws-sdk/*',
-      'sharp',
       'canvas',
       'jsdom',
       'better-sqlite3',
@@ -128,6 +128,9 @@ async function esBuildOptions(env) {
       'pg-native',
       'oracledb',
     ],
+    alias: {
+      '@decipad/remote-computer': '@decipad/computer',
+    },
     legalComments: 'none',
     sourcemap: true,
     outdir: 'apps/backend/src',
@@ -143,6 +146,7 @@ async function esBuildOptions(env) {
       '.woff2': 'file',
       '.svg': 'file',
       '.png': 'file',
+      '.wasm': 'file',
     },
     treeShaking: true,
     plugins: [
@@ -167,10 +171,6 @@ const env = getEnv();
 printEnv(env);
 console.log('');
 
-const installLambdaDependencies = async () => {
-  await pExec(join(__dirname, '..', 'apps', 'backend', 'scripts', 'build.mjs'));
-};
-
 const hackyGraphqlBuild = async () => {
   await pExec(join(__dirname, 'hacky-build-graphql.sh'));
 };
@@ -183,8 +183,6 @@ const buildTraditionalLambdas = async () => {
     const ctx = await esbuild.context({ ...buildOptions });
     await ctx.watch();
   } else {
-    // console.log('esbuild options: ', buildOptions);
-    // console.log('');
     await esbuild.build(buildOptions);
   }
 };
@@ -203,7 +201,6 @@ const buildSSRLambdas = async (watch) => {
 
 (async () => {
   await hackyGraphqlBuild();
-  await installLambdaDependencies();
   await buildTraditionalLambdas();
   if (process.env.DECI_SSR) {
     // await buildSSRLambdas();

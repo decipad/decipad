@@ -44,7 +44,7 @@ import {
   withoutNormalizing,
 } from '@udecode/plate-common';
 import { Path, type BaseRange } from 'slate';
-import { createOnKeyDownPluginFactory } from '../../pluginFactories';
+import { createOnKeyDownPluginFactory } from '@decipad/editor-plugin-factories';
 import { getTextBeforeCursor } from './utils';
 
 type LastFormattedBlock = null | {
