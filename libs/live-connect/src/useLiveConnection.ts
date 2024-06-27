@@ -1,13 +1,27 @@
 import type { Context } from 'react';
 import { useCallback, useEffect, useState } from 'react';
+<<<<<<< HEAD:libs/editor-live-connect/src/useLiveConnection.ts
 import { useDebounce } from 'use-debounce';
 import type { Computer } from '@decipad/computer-interfaces';
 import type { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 // eslint-disable-next-line no-restricted-imports
 import { astNode } from '@decipad/remote-computer';
+=======
+import type { Computer, ProgramBlock } from '@decipad/computer-interfaces';
+import type { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
+// eslint-disable-next-line no-restricted-imports
+import {
+  astNode,
+  buildType,
+  deserializeType,
+  serializeType,
+  isTableResult,
+} from '@decipad/computer';
+>>>>>>> parent of d6fba3ca7 (Feat(live conns): one live connection worker (#6077)):libs/live-connect/src/useLiveConnection.ts
 import type { Result } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 import type { PromiseOrType } from '@decipad/utils';
+import { zip } from '@decipad/utils';
 import type {
   ColIndex,
   ImportElementSource,
@@ -18,7 +32,6 @@ import type { ImportResult } from '@decipad/import';
 import type { ExternalDataSourcesContextValue } from '@decipad/interfaces';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
 import { useLiveConnectionAuth } from './useLiveConnectionAuth';
-import { pushResultToComputer } from './utils/pushResultToComputer';
 
 export interface LiveConnectionResult {
   error?: Error;
@@ -200,4 +213,133 @@ async function pushPendingResultToComputer(
       ]),
     },
   });
+}
+
+/**
+ * Inject a table into the computer so the rest of the notebook can read isTableResult
+ * Pass `computerResult` as `undefined` if you want to erase the result.
+ */
+export async function pushResultToComputer(
+  computer: Computer,
+  blockId: string,
+  variableName: string,
+  computerResult: Result.Result | undefined
+) {
+  if (
+    computerResult?.type &&
+    computerResult?.value != null &&
+    typeof computerResult.value !== 'symbol'
+  ) {
+    if (isTableResult(computerResult)) {
+      const { type, value } = computerResult as Result.Result<
+        'table' | 'materialized-table'
+      >;
+
+      const externalDatas: Map<string, Result.Result> = new Map();
+      const programBlocks: Map<string, ProgramBlock[]> = new Map([
+        [
+          blockId,
+          // Table = {}
+          [
+            {
+              type: 'identified-block',
+              id: blockId,
+              block: {
+                id: blockId,
+                type: 'block',
+                args: [astNode('table', astNode('tabledef', variableName))],
+              },
+              definesVariable: variableName,
+              isArtificial: true,
+            },
+          ],
+        ],
+      ]);
+
+      for (const [index, [colName, colType]] of zip(
+        type.columnNames,
+        type.columnTypes
+      ).entries()) {
+        const dataRef = `${blockId}--${index}`;
+
+        // Table.Column = {Data}
+        programBlocks.set(dataRef, [
+          {
+            type: 'identified-block',
+            id: dataRef,
+            block: {
+              id: dataRef,
+              type: 'block',
+              args: [
+                astNode(
+                  'table-column-assign',
+                  astNode('tablepartialdef', variableName),
+                  astNode('coldef', colName),
+                  astNode('externalref', dataRef)
+                ),
+              ],
+            },
+            definesTableColumn: [variableName, colName],
+            isArtificial: true,
+            artificiallyDerivedFrom: [blockId],
+          },
+        ]);
+
+        // the {Data} for the thing above
+        externalDatas.set(dataRef, {
+          type: serializeType(
+            buildType.column(deserializeType(colType), variableName, index)
+          ),
+          value: value[index],
+        });
+      }
+
+      await computer.pushComputeDelta({
+        external: { upsert: externalDatas },
+        extra: { upsert: programBlocks },
+      });
+    } else {
+      const externalRef = `${blockId}-external`;
+      await computer.pushComputeDelta({
+        external: {
+          upsert: {
+            [externalRef]: {
+              type: serializeType(computerResult.type),
+              value: computerResult.value,
+            },
+          },
+        },
+        extra: {
+          upsert: new Map([
+            [
+              blockId,
+              [
+                {
+                  type: 'identified-block',
+                  id: blockId,
+                  block: {
+                    id: blockId,
+                    type: 'block',
+                    args: [
+                      astNode(
+                        'assign',
+                        astNode('def', variableName),
+                        astNode('externalref', externalRef)
+                      ),
+                    ],
+                  },
+                  isArtificial: true,
+                },
+              ],
+            ],
+          ]),
+        },
+      });
+    }
+  } else {
+    await computer.pushComputeDelta({
+      external: { remove: [`${blockId}-external`] },
+      extra: { remove: [blockId] },
+    });
+  }
 }

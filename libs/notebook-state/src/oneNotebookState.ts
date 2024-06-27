@@ -9,11 +9,14 @@ import { isServerSideRendering } from '@decipad/support';
 import { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
 import debounce from 'lodash/debounce';
 import * as idb from 'lib0/indexeddb';
+<<<<<<< HEAD
 import { once } from '@decipad/utils';
 import { createWorker as createLiveConnectWorker } from '@decipad/live-connect';
 import type { EnhancedPromise, NotebookState } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { cursorAwareness } from './cursors';
+=======
+>>>>>>> parent of d6fba3ca7 (Feat(live conns): one live connection worker (#6077))
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -48,7 +51,6 @@ const initialState = (): Omit<
     resolveNotebookLoadedPromise: () => {
       return resolveNotebookLoadedPromise;
     },
-    liveConnectionWorker: once(() => createLiveConnectWorker()),
   };
 };
 
@@ -248,9 +250,8 @@ export const createNotebookStore = (
       set({ initialFocusDone: true });
     },
     destroy: () => {
-      const { syncClientState, editor, liveConnectionWorker } = get();
+      const { syncClientState, editor } = get();
       if (syncClientState === 'created') {
-        liveConnectionWorker().terminate();
         editor?.disconnect();
         editor?.destroy();
         set({ ...initialState(), destroyed: true });

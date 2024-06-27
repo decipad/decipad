@@ -1,1 +1,1 @@
-module.exports = require('../../babel-web.config');
+module.exports = require('../../babel-web.babelrc');
