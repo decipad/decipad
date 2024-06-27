@@ -151,7 +151,7 @@ describe('serializeResultForRust', () => {
         indexedBy: 'number',
         cellType: { kind: 'boolean' },
       },
-      value: async function* () {
+      async *value() {
         yield true;
         yield false;
         yield true;
@@ -180,7 +180,7 @@ describe('serializeResultForRust', () => {
         indexedBy: 'number',
         cellType: { kind: 'number' },
       },
-      value: async function* () {
+      async *value() {
         yield new DeciNumber({ infinite: true, s: -1n });
         yield new DeciNumber({ n: 2n, d: 1n, s: -1n });
         yield new DeciNumber({ n: 1n, d: 3n, s: -1n });
@@ -228,7 +228,7 @@ describe('serializeResultForRust', () => {
         indexedBy: 'number',
         cellType: { kind: 'string' },
       },
-      value: async function* () {
+      async *value() {
         yield 'Hello';
         yield 'World';
         yield '!';
@@ -257,18 +257,18 @@ describe('serializeResultForRust', () => {
           cellType: { kind: 'number' },
         },
       },
-      value: async function* () {
-        yield async function* () {
+      async *value() {
+        yield async function* column1() {
           yield new DeciNumber({ n: 1n, d: 1n, s: 1n });
           yield new DeciNumber({ n: 1n, d: 2n, s: 1n });
           yield new DeciNumber({ n: 1n, d: 3n, s: 1n });
         };
-        yield async function* () {
+        yield async function* column2() {
           yield new DeciNumber({ n: 2n, d: 1n, s: 1n });
           yield new DeciNumber({ n: 2n, d: 2n, s: 1n });
           yield new DeciNumber({ n: 2n, d: 3n, s: 1n });
         };
-        yield async function* () {
+        yield async function* column3() {
           yield new DeciNumber({ n: 3n, d: 1n, s: 1n });
           yield new DeciNumber({ n: 3n, d: 2n, s: 1n });
           yield new DeciNumber({ n: 3n, d: 3n, s: 1n });

@@ -1,3 +1,4 @@
+/* eslint-disable camelcase */
 import {
   SerializedType,
   SerializedTypeKind,
@@ -59,7 +60,6 @@ const getOneResultType = (result: OneResult): SerializedTypeKind => {
   if (Array.isArray(result)) {
     return 'table';
   }
-  console.log(result);
   throw new Error('Unsupported type');
 };
 
@@ -106,7 +106,7 @@ export const serializeResultForRust = async (
       };
 
       let dataLength = 0;
-      let contentLengths: number[] = [];
+      const contentLengths: number[] = [];
       const dataArr = [];
       for await (const val of resGenerator) {
         const serializedVal = await serializeResultForRust({
