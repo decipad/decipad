@@ -14,6 +14,8 @@ use parse::csv_to_parsed;
 use std::{collections::HashMap, iter::FromIterator};
 use wasm_bindgen::prelude::*;
 
+// Fixing WASM Issues
+
 #[wasm_bindgen]
 extern "C" {
     #[wasm_bindgen(js_namespace = console)]
