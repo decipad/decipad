@@ -225,7 +225,7 @@
     "@uiw/codemirror-themes": "^4.20.2",
     "@uiw/react-codemirror": "^4.20.2",
     "@urql/devtools": "2.0.3",
-    "@urql/exchange-graphcache": "5.2.0",
+    "@urql/exchange-graphcache": "7.1.1",
     "@vitest/coverage-v8": "^1.6.0",
     "@xzar90/react-router-hash-link": "6.0.4",
     "add": "^2.0.6",
