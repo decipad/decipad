@@ -132,15 +132,16 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
       drop: onDrop,
       collect: (monitor) => {
         const item = monitor.getItem() as DragItemNode | null;
+        const isSelf = item?.id === element.id;
 
         return {
           isDragging: !!item,
           isOver: monitor.isOver(),
-          canDrop: !!item && isColumnableKind(item.type),
+          canDrop: !!item && !isSelf && isColumnableKind(item.type),
         };
       },
     },
-    [onDrop]
+    [onDrop, element.id]
   );
 
   const canDrop = rawCanDrop && isEmpty;
