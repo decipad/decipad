@@ -7,25 +7,13 @@ import type {
   TableCellType,
 } from '@decipad/editor-types';
 import type { ImportResult } from '@decipad/import';
+import type { RemoteWorker } from '@decipad/remote-computer-worker/client';
 
 export type SubscriptionId = string;
 
-export type RPCResponse = ImportResult;
-
-export type SubscriptionListener = (
-  error: Error | undefined,
-  newResponse?: ImportResult
-) => void;
-export type Unsubscribe = () => void;
-
-export interface LiveConnectionWorker {
-  subscribe: (
-    props: Omit<SubscribeParams, 'pollIntervalSeconds'>,
-    listener: SubscriptionListener
-  ) => Promise<Unsubscribe>;
-  terminate: () => void;
-  worker: Worker;
-}
+export type RPCResponse = ImportResult & {
+  error?: string;
+};
 
 export interface SubscribeParams {
   url: string;
@@ -39,17 +27,22 @@ export interface SubscribeParams {
   jsonPath?: string;
   delimiter?: string;
   liveQuery?: LiveQueryElement;
+  subId?: string;
+  query?: string;
+  useCache?: boolean;
 }
 
 export interface Subscription {
+  id: SubscriptionId;
   params: SubscribeParams;
   timer?: ReturnType<typeof setTimeout>;
   subscription?: SubscriptionLike;
-  notify: (result: ImportResult) => void | Promise<void>;
+  notify: (result: RPCResponse) => unknown;
+  import: () => Promise<void>;
 }
 
 export type Observe = (
-  subscription: Subscription,
+  subscription: Omit<Subscription, 'id' | 'import'>,
   throwOnError?: boolean
 ) => Promise<SubscriptionLike | undefined>;
 
@@ -57,3 +50,5 @@ export type ConnectionResult = {
   source: LiveConnectionElement | LiveDataSetElement;
   result: ImportResult;
 };
+
+export type LiveConnectionWorker = RemoteWorker<SubscribeParams, RPCResponse>;

@@ -52,6 +52,13 @@ type CreateAttachmentForm {
   fields: [KeyValue!]!
 }
 
+union AttachmentResource = Pad | Workspace
+
+enum AttachmentOwnership {
+  PAD
+  WORKSPACE
+}
+
 type Attachment {
   id: ID!
   fileName: String!
@@ -61,8 +68,12 @@ type Attachment {
   uploadedBy: User
   createdAt: DateTime
   url: String!
-  padId: String!
-  pad: Pad
+
+  padId: String # DEPRECATE LATER.
+  resourceId: String!
+  resourceType: AttachmentOwnership!
+
+  resource: AttachmentResource
 }
 
 extend type Mutation {
@@ -71,12 +82,29 @@ extend type Mutation {
     fileName: String!
     fileType: String!
   ): CreateAttachmentForm!
+
+  getCreateAttachmentFormWorkspace(
+    workspaceId: ID!
+    fileName: String!
+    fileType: String!
+  ): CreateAttachmentForm!
+
   attachFileToPad(handle: ID!): Attachment
+  attachFileToWorkspace(handle: ID!): Attachment
+
   removeAttachmentFromPad(attachmentId: ID!): Boolean
+
+  # Return atachment resource so the frontend can do some caching
+  removeAttachmentFromWorkspace(attachmentId: ID!): AttachmentResource
+
   undeleteAttachment(attachmentId: ID!): Boolean
 }
 
 extend type Pad {
+  attachments: [Attachment!]!
+}
+
+extend type Workspace {
   attachments: [Attachment!]!
 }
 type Query {
@@ -120,6 +148,7 @@ enum HTTPMethods {
 
 type ExternalKey {
   id: ID!
+  access: String
   lastError: String
   createdAt: DateTime!
   expiresAt: DateTime
@@ -142,14 +171,6 @@ input ExternalDataSourceUpdateInput {
   externalId: String
 }
 
-type ExternalDataSourceDataLink {
-  id: ID!
-  name: String!
-  url: String!
-
-  method: HTTPMethods
-}
-
 enum ExternalDataSourceOwnership {
   PAD
   WORKSPACE
@@ -169,8 +190,6 @@ type ExternalDataSource {
 
   access: ResourceAccess!
   keys: [ExternalKey!]!
-
-  dataLinks: [ExternalDataSourceDataLink!]!
 }
 
 extend type Query {
@@ -184,13 +203,6 @@ extend type Mutation {
   createExternalDataSource(
     dataSource: ExternalDataSourceCreateInput!
   ): ExternalDataSource
-
-  createExternalDataLink(
-    externalDataId: String!
-    name: String!
-    url: String!
-    method: HTTPMethods
-  ): ExternalDataSourceDataLink
 
   # WorkspaceID used for caching on frontend, not used in backend.
   removeExternalDataSource(id: ID!, workspaceId: ID): Boolean
@@ -221,6 +233,8 @@ extend type Mutation {
     email: String!
     permissionType: PermissionType!
   ): ExternalDataSource
+
+  refreshExternalDataToken(id: ID!): String!
 }
 type User {
   id: ID!
@@ -508,6 +522,7 @@ extend type Mutation {
 enum ResourceTypes {
   openai
   storage
+  queries
 }
 
 type ResourceUsage {
@@ -527,6 +542,12 @@ extend type Mutation {
     resourceId: String!
     paymentMethodId: String!
   ): NewResourceQuotaLimit
+
+  incrementResourceUsage(
+    resourceType: ResourceTypes!
+    workspaceId: String!
+    amount: Int!
+  ): ResourceUsage
 }
 
 extend type User {
@@ -847,9 +868,9 @@ type WorkspaceSubscription {
   seats: Int
   editors: Int
   readers: Int
-  credits: Int
-  queries: Int
-  storage: Int
+  credits: Int!
+  queries: Int!
+  storage: Int!
 }
 
 extend type Mutation {

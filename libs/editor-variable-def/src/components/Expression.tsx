@@ -4,12 +4,12 @@ import type {
   VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { ELEMENT_EXPRESSION, useMyEditorRef } from '@decipad/editor-types';
-import type { SerializedType } from '@decipad/remote-computer';
+import type { SerializedType } from '@decipad/language-interfaces';
 import { useSelected } from 'slate-react';
 import { getNodeString, getParentNode } from '@udecode/plate-common';
-import { useNodePath } from '@decipad/editor-hooks';
+import { useComputer, useNodePath } from '@decipad/editor-hooks';
 import { useContext, useRef, useEffect, useMemo } from 'react';
-import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { formatError } from '@decipad/format';
 import { docs } from '@decipad/routing';
 import { useDelayedTrue } from '@decipad/react-utils';

@@ -29,6 +29,9 @@
       "path": "../computer"
     },
     {
+      "path": "../computer-interfaces"
+    },
+    {
       "path": "../fraction"
     },
     {
@@ -48,6 +51,9 @@
     },
     {
       "path": "../language-filters"
+    },
+    {
+      "path": "../editor-plugin-factories"
     }
   ]
 }

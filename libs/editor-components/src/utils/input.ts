@@ -1,7 +1,4 @@
-import type {
-  SerializedTypeKind,
-  RemoteComputer,
-} from '@decipad/remote-computer';
+import type { SerializedTypeKind } from '@decipad/language-interfaces';
 import type {
   DisplayElement,
   DropdownElement,
@@ -19,16 +16,15 @@ import {
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
-import {
-  insertNodes,
-  requirePathBelowBlock,
-  setSelection,
-} from '@decipad/editor-utils';
+import type { GetAvailableIdentifier } from '@decipad/editor-utils';
 import {
   generateDropdownName,
   generateInputName,
   generateSliderName,
-} from '@decipad/utils';
+  insertNodes,
+  requirePathBelowBlock,
+  setSelection,
+} from '@decipad/editor-utils';
 import { getEndPoint, getStartPoint } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import type { Path } from 'slate';
@@ -84,7 +80,7 @@ export const insertInputBelow = (
   editor: MyEditor,
   path: Path,
   kind: SerializedTypeKind,
-  getAvailableIdentifier: RemoteComputer['getAvailableIdentifier']
+  getAvailableIdentifier: GetAvailableIdentifier
 ): void => {
   const [variant, placeholder] = getVariantAndHolder(kind);
   const name = getAvailableIdentifier(generateInputName());
@@ -140,7 +136,7 @@ const getSliderInputElement = () => {
 export const insertSliderInputBelow = (
   editor: MyEditor,
   path: Path,
-  getAvailableIdentifier: RemoteComputer['getAvailableIdentifier']
+  getAvailableIdentifier: GetAvailableIdentifier
 ): void => {
   const input = getSliderInputElement();
   input.children[0].children[0].text = getAvailableIdentifier(
@@ -198,7 +194,7 @@ const getDropdownElement = () =>
 export const insertDropdownBelow = (
   editor: MyEditor,
   path: Path,
-  getAvailableIdentifier: RemoteComputer['getAvailableIdentifier']
+  getAvailableIdentifier: GetAvailableIdentifier
 ): void => {
   const dropdown = getDropdownElement();
   dropdown.children[0].children[0].text = getAvailableIdentifier(

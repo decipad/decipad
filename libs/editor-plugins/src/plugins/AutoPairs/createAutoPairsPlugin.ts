@@ -1,4 +1,4 @@
-import type { RemoteComputer } from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2_CODE,
@@ -13,7 +13,7 @@ import {
   moveSelection,
 } from '@udecode/plate-common';
 import { Path, Range } from 'slate';
-import { createOnKeyDownPluginFactory } from '../../pluginFactories';
+import { createOnKeyDownPluginFactory } from '@decipad/editor-plugin-factories';
 
 const pairs = [
   { start: '{', end: '}' },
@@ -24,7 +24,7 @@ const pairs = [
 const isAtEndOfLine = (text: string, cursorOffset: number) =>
   text[cursorOffset] === '\n' || text[cursorOffset] === undefined;
 
-export const createAutoPairsPlugin = (computer: RemoteComputer) =>
+export const createAutoPairsPlugin = (computer: Computer) =>
   createOnKeyDownPluginFactory({
     name: 'AUTO_PAIR_PLUGIN',
     plugin: (editor) => (event) => {

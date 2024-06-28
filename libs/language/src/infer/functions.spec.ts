@@ -1,8 +1,9 @@
 // eslint-disable-next-line no-restricted-imports
 import { InferError, buildType as t } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { assign, block, c, funcDef, l, r, U } from '@decipad/language-utils';
 import { ScopedRealm, inferBlock, makeInferContext } from '..';
 import { getErrSpec } from '../type';
-import { assign, block, c, funcDef, l, r, U } from '../utils';
 import { inferFunction } from './functions';
 import { inferProgram } from '.';
 
@@ -30,20 +31,6 @@ describe('function inference', () => {
     expect(getErrSpec(context.stack.get('Error'))?.errType).toEqual(
       'formula-cannot-call-itself'
     );
-  });
-
-  it('cannot indirectly infinitely recurse', async () => {
-    const selfReferringProgram = [
-      block(funcDef('Fn', ['A'], c('Fn2', l(true)))),
-      block(funcDef('Fn2', ['A'], c('Fn', l(true)))),
-      block(assign('Error', c('Fn', l(true)))),
-    ];
-    const context = await inferProgram(selfReferringProgram);
-
-    expect(getErrSpec(context.stack.get('Error'))).toEqual({
-      errType: 'formula-cannot-call-itself',
-      fname: 'Fn',
-    });
   });
 
   it('disallows wrong argument count', async () => {

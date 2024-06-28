@@ -1,3 +1,7 @@
+import type {
+  ExternalDataMap,
+  Value as ValueTypes,
+} from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import type * as language from '@decipad/language';
 // eslint-disable-next-line no-restricted-imports
@@ -7,18 +11,21 @@ import {
   makeInferContext,
   ScopedRealm,
   functionCallValue,
+  getResultGenerator,
 } from '@decipad/language';
 import { all, map } from '@decipad/generator-utils';
+import type {
+  ComputerProgram,
+  IdentifiedResult,
+} from '@decipad/computer-interfaces';
 import type { GetStatementsToEvictArgs } from '../caching/getStatementsToEvict';
 import { getStatementsToEvict } from '../caching/getStatementsToEvict';
-import type { ComputerProgram, IdentifiedResult } from '../types';
 import { getDefinedSymbol, getStatementFromProgram } from '../utils';
-import { getResultGenerator } from '../utils/getResultGenerator';
 import type { ReadOnlyVarNameToBlockMap } from '../internalTypes';
 
 export type CacheContents = {
   result: IdentifiedResult;
-  value?: Value.Value;
+  value?: ValueTypes.Value;
 };
 
 export class ComputationRealm {
@@ -43,7 +50,7 @@ export class ComputationRealm {
     );
   }
 
-  setExternalData(externalData: language.ExternalDataMap) {
+  setExternalData(externalData: ExternalDataMap) {
     this.interpreterRealm.setExternalData(externalData);
   }
 
@@ -84,7 +91,7 @@ export class ComputationRealm {
 
     const addLabels = async (
       _name: string,
-      column?: Value.ColumnLikeValue,
+      column?: ValueTypes.ColumnLikeValue,
       cellType?: language.Type
     ) => {
       if (!column || !cellType) {
@@ -95,6 +102,7 @@ export class ComputationRealm {
       const data = getResultGenerator(await column.getData());
 
       if (cellType.type === 'string' || cellType.type === 'number') {
+        // this is causing big performance problems.
         labels.set(name, await all(map(data(), String)));
       }
 

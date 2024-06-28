@@ -1,5 +1,5 @@
-import type { RemoteComputer } from '@decipad/remote-computer';
-import { createEventInterceptorPluginFactory } from '@decipad/editor-plugins';
+import type { Computer } from '@decipad/computer-interfaces';
+import { createEventInterceptorPluginFactory } from '@decipad/editor-plugin-factories';
 import type { MyGenericEditor, MyPlatePlugin } from '@decipad/editor-types';
 import {
   ELEMENT_TABLE,
@@ -47,7 +47,7 @@ export const createTablePlugin = <
   TV extends Value,
   TE extends MyGenericEditor<TV>
 >(
-  computer: RemoteComputer
+  computer: Computer
 ): MyPlatePlugin<TablePlugin<TV>, TV> => ({
   key: ELEMENT_TABLE,
   isElement: true,

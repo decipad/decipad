@@ -1,5 +1,6 @@
 import type {
   LiveQueryQueryElement,
+  LiveQueryVarNameElement,
   MyGenericEditor,
 } from '@decipad/editor-types';
 import {
@@ -22,10 +23,9 @@ import {
 import { lazyElementComponent } from '../../utils/lazyElement';
 import { LiveQueryVarName } from './components/LiveQueryVarName';
 import { LiveQueryQuery } from './components/LiveQueryQuery';
-import type { NormalizerReturnValue } from '../../pluginFactories';
-import { createNormalizerPlugin } from '../../pluginFactories';
+import type { NormalizerReturnValue } from '@decipad/editor-plugin-factories';
+import { createNormalizerPlugin } from '@decipad/editor-plugin-factories';
 import { createSoftBreakLiveQueryPluginFactory } from './createSoftBreakLiveQueryPluginFactory';
-import type { LiveQueryVarNameElement } from '../../../../editor-types/src/interactive-elements';
 
 const LazyLiveQuery = lazyElementComponent(
   () =>

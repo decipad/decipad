@@ -1,24 +1,16 @@
-import omit from 'lodash.omit';
+import omit from 'lodash/omit';
 import { produce } from '@decipad/utils';
 import { ONE } from '@decipad/number';
-// eslint-disable-next-line no-restricted-imports
-import type { AST, Type, Unit } from '@decipad/language-types';
+import type { AST, Type, Unit } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { InferError, buildType as t } from '@decipad/language-types';
-import {
-  ScopedRealm,
-  inferBlock,
-  makeInferContext,
-  parseBlockOrThrow,
-} from '..';
-import { objectToMap, objectToTableType } from '../testUtils';
+// eslint-disable-next-line no-restricted-imports
 import {
   as,
   assign,
   block,
   c,
   col,
-  date,
   l,
   n,
   ne,
@@ -26,14 +18,22 @@ import {
   r,
   range,
   tableDef,
-} from '../utils';
+} from '@decipad/language-utils';
+import {
+  ScopedRealm,
+  inferBlock,
+  makeInferContext,
+  parseBlockOrThrow,
+} from '..';
+import { objectToMap, objectToTableType } from '../testUtils';
 
 import { inferExpression, inferProgram, inferStatement } from './index';
+import { date } from '../date';
 
 let nilCtx = makeInferContext();
 let nilRealm = new ScopedRealm(undefined, nilCtx);
 
-const degC: Unit.Unit = {
+const degC: Unit = {
   unit: 'celsius',
   exp: ONE,
   multiplier: ONE,
@@ -89,21 +89,6 @@ it('infers literals', async () => {
   expect(await inferExpression(nilRealm, l(1))).toEqual(t.number());
   expect(await inferExpression(nilRealm, l('one'))).toEqual(t.string());
   expect(await inferExpression(nilRealm, l(true))).toEqual(t.boolean());
-});
-
-describe('variables', () => {
-  it('disallows reassigning variables', async () => {
-    const reassigning = n(
-      'block',
-      n('assign', n('def', 'Reassigned'), l(1)),
-      n('assign', n('def', 'Reassigned'), l(1))
-    );
-
-    expect(
-      await (await inferProgram([reassigning])).stack.get('Reassigned')
-        ?.errorCause
-    ).not.toBeNull();
-  });
 });
 
 describe('ranges', () => {

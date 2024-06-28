@@ -1,14 +1,16 @@
 import { captureException } from '@sentry/react';
-import type { RemoteComputer, Result } from '@decipad/remote-computer';
-import { Unknown } from '@decipad/remote-computer';
+import { Unknown } from '@decipad/language-interfaces';
 import { inferTable } from '@decipad/parse';
 import { getDefined } from '@decipad/utils';
+import type { Result } from '@decipad/language-interfaces';
+import type { Computer } from '@decipad/computer-interfaces';
 import type {
+  ImportOptions,
+  ImportParams,
   ImportResult,
   ImportResultWithMandatoryResult,
   Sheet,
 } from '../../types';
-import type { ImportOptions, ImportParams } from '../../import';
 import { getSheetMeta } from './getSheetMeta';
 import { getSheetRequestDataFromUrl } from './getSheetRequestDataFromUrl';
 import { getDataUrlFromSheetMeta } from './getDataUrlFromSheetUrl';
@@ -62,7 +64,7 @@ const getSheet = (response: unknown): Sheet => {
 };
 
 const handleGsheetsResponse = async (
-  computer: RemoteComputer,
+  computer: Computer,
   resp: unknown,
   options: ImportOptions
 ): Promise<Result.Result> => {
@@ -111,7 +113,7 @@ const loadAllSubsheets = async (
       const subMeta: ImportResult['meta'] = {
         title: subsheet.properties.title,
         importedAt: new Date(),
-        sourceUrl: url,
+        sourceUrl: url.toString(),
         sheetId,
         gid: subsheet.properties.sheetId,
         sourceMeta: meta,
@@ -137,32 +139,70 @@ const importGsheetIslands = async (
   );
 };
 
+const importOneGsheetFromResponse = async (
+  resp: Awaited<ReturnType<typeof request>>,
+  title: string,
+  params: ImportParams,
+  options: ImportOptions,
+  sourceUrl?: URL
+): Promise<ImportResult[]> => {
+  const result = await handleGsheetsResponse(params.computer, resp, options);
+
+  const importResult: ImportResult = {
+    meta: {
+      title,
+      importedAt: new Date(),
+    },
+    result,
+    loading: false,
+    rawResult: resp.body as string,
+  };
+
+  if (sourceUrl != null) {
+    importResult.meta!.sourceUrl = sourceUrl.toString();
+  }
+  return [importResult];
+};
+
 const importOneGsheet = async (
   params: ImportParams,
   options: ImportOptions
 ): Promise<ImportResult[]> => {
   const { sheetId, gid } = getSheetRequestDataFromUrl(params.url);
   const meta = await getSheetMeta(sheetId, params);
-  const url = getDataUrlFromSheetMeta(sheetId, gid, meta);
+  const url = getDataUrlFromSheetMeta(sheetId, options.subId ?? gid, meta);
   try {
     const resp = await request(url, true, params);
-    const result = await handleGsheetsResponse(params.computer, resp, options);
-
-    const importResult = {
-      meta: {
-        title: meta.properties.title,
-        importedAt: new Date(),
-      },
-      result,
-      loading: false,
-    };
-    return [importResult];
+    return importOneGsheetFromResponse(
+      resp,
+      meta.properties.title,
+      params,
+      options,
+      url
+    );
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error('Error importing one Gsheet', err);
     captureException(err as Error);
     return [errorResult((err as Error).message)];
   }
+};
+
+export interface GoogleSheetMeta {
+  sheetId: number;
+  sheetName: string;
+}
+
+export const getGsheetMeta = async (
+  params: ImportParams
+): Promise<Array<GoogleSheetMeta>> => {
+  const { sheetId } = getSheetRequestDataFromUrl(params.url);
+  const meta = await getSheetMeta(sheetId, params);
+
+  return meta.sheets.map((s) => ({
+    sheetId: s.properties.sheetId,
+    sheetName: s.properties.title,
+  }));
 };
 
 export const importGsheet = (

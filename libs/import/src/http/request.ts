@@ -1,5 +1,3 @@
-import fetch from 'isomorphic-fetch';
-
 interface ErrorResponseBody {
   error: {
     code: number;
@@ -14,10 +12,24 @@ interface RequestResponse {
   body: string | JSON;
 }
 
+interface RequestOptions {
+  proxy?: URL;
+}
+
+function getFetchUrl(url: URL, proxy?: URL): URL {
+  if (proxy == null) {
+    return url;
+  }
+
+  const proxyUrl = new URL(proxy);
+  proxyUrl.searchParams.set('url', url.toString());
+  return proxyUrl;
+}
+
 export async function request(
   url: URL,
   json = false,
-  { proxy }: { proxy?: URL } = {}
+  options: RequestOptions = {}
 ): Promise<RequestResponse> {
   const fetchOptions = {
     method: 'GET',
@@ -25,9 +37,9 @@ export async function request(
       Referer: global.location.toString(),
     },
   };
-  const fetchUrl = proxy
-    ? `${proxy.toString()}?url=${encodeURIComponent(url.toString())}`
-    : url.toString();
+
+  const fetchUrl = getFetchUrl(url, options.proxy);
+
   const response = await fetch(fetchUrl, fetchOptions);
 
   if (!response.ok) {

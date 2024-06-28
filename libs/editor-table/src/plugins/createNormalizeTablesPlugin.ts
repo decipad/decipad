@@ -1,4 +1,12 @@
-import type { NormalizerReturnValue } from '@decipad/editor-plugins';
+import type {
+  EElementOrText,
+  ENodeEntry,
+  PlateEditor,
+  TNodeEntry,
+  Value,
+} from '@udecode/plate-common';
+import type { Computer } from '@decipad/computer-interfaces';
+import type { NormalizerReturnValue } from '@decipad/editor-plugin-factories';
 import type {
   DeprecatedTableInputElement,
   TableElement,
@@ -7,19 +15,11 @@ import {
   ELEMENT_TABLE,
   DEPRECATED_ELEMENT_TABLE_INPUT,
 } from '@decipad/editor-types';
-import type {
-  EElementOrText,
-  ENodeEntry,
-  PlateEditor,
-  TNodeEntry,
-  Value,
-} from '@udecode/plate-common';
 import { deleteText, isElement } from '@udecode/plate-common';
 import { insertNodes } from '@decipad/editor-utils';
-import type { RemoteComputer } from '@decipad/remote-computer';
+import { createNormalizerPluginFactory } from '@decipad/editor-plugin-factories';
 import { tableFromLegacyTableInputElement } from '../utils/tableFromLegacyTableInputElement';
 import { normalizeTable } from '../utils/normalizeTable';
-import { createNormalizerPluginFactory } from '../../../editor-plugins/src/pluginFactories/normalizerPlugin';
 
 const normalizeTableInput = <TV extends Value, TE extends PlateEditor<TV>>(
   editor: TE,
@@ -37,7 +37,7 @@ export const createNormalizeTablesPlugin = <
   TV extends Value,
   TE extends PlateEditor<TV>
 >(
-  computer: RemoteComputer
+  computer: Computer
 ) =>
   createNormalizerPluginFactory<TV, TE>({
     name: 'NORMALIZE_TABLES_PLUGIN',

@@ -2,10 +2,7 @@ import type { PromiseOrType } from '@decipad/utils';
 import type { APIGatewayProxyEventV2 } from 'aws-lambda';
 import type { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
 import type { OBSERVED } from './constants';
-import type {
-  HttpMethods,
-  SubscriptionPlansNames,
-} from '@decipad/graphqlserver-types';
+import type { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
 import type { ArcTable } from '@architect/functions/types/tables';
 import type { DynamoDB } from 'aws-sdk';
 
@@ -46,6 +43,7 @@ export interface UserInput {
   image?: string | null;
   provider?: string;
   providerId?: string;
+  previous_login?: number;
   last_login?: number;
   first_login?: number;
   hideChecklist?: boolean;
@@ -232,13 +230,6 @@ export interface ExternalDataSource extends ExternalDataSourceCreateInput {
   authUrl: string;
 }
 
-export interface ExternalDataSourceDataLinks extends TableRecordIdentifier {
-  resource_uri: string;
-  name: string;
-  url: string;
-  method?: HttpMethods;
-}
-
 export type ExternalDataSourceProvider =
   | 'decipad'
   | 'gsheets'
@@ -339,6 +330,7 @@ export type TableRecordChanges<T extends TableRecord> = (
 export interface UserRecord extends TableRecordBase {
   name: string;
   last_login?: number;
+  previous_login?: number;
   // image hash
   image?: string | null;
   email?: string | null;
@@ -570,12 +562,7 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   provider: ExternalDataSourceProvider;
   externalId: string;
   dataSourceName?: string;
-
-  //
-  // We create the external data source before finishing its completion
-  // So, we must keep track of whether it is currently being processed or not.
-  //
-  isProcessing?: boolean;
+  expires_at?: number;
 }
 
 export interface SecretRecord extends TableRecordBase {
@@ -597,12 +584,6 @@ export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   readers?: number;
 }
 
-export interface WorkspaceExecutedQueryRecord extends TableRecordBase {
-  queryCount: number;
-  query_reset_date?: number;
-  quotaLimit: number;
-}
-
 export interface SecretInput {
   name: string;
   secret: string;
@@ -619,6 +600,9 @@ export interface SetUsernameInput {
 export interface ExternalKeyRecord extends TableRecordBase {
   resource_uri: string;
   access_token: string;
+  createdBy: ID;
+  provider: ExternalDataSourceProvider;
+  createdAt: number;
 
   /**
    * Some OAuth providers don't issue refresh_tokens
@@ -628,16 +612,14 @@ export interface ExternalKeyRecord extends TableRecordBase {
 
   /**
    * Optional, because some access_tokens don't expire
+   * This is also a TTL record, so be careful.
    */
   expiresAt?: number;
 
   token_type?: string;
   scope?: string;
   lastError?: string;
-  createdAt: number;
   lastUsedAt?: number;
-  createdBy: ID;
-  provider: ExternalDataSourceProvider;
 }
 
 export interface AnnotationRecord extends TableRecordBase {
@@ -719,10 +701,8 @@ export interface EnhancedDataTables {
   fileattachments: EnhancedDataTable<FileAttachmentRecord>;
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
-  externaldatasourcedatalinks: DataTable<ExternalDataSourceDataLinks>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
-  workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
   annotations: EnhancedDataTable<AnnotationRecord>;
   scenarios: EnhancedDataTable<ScenarioRecord>;
@@ -769,7 +749,6 @@ export type ConcreteRecord =
   | LogRecord
   | SecretRecord
   | WorkspaceSubscriptionRecord
-  | WorkspaceExecutedQueryRecord
   | ResourceUsageRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
@@ -851,8 +830,9 @@ export type ResourceConsumer = 'users' | 'workspaces' | 'pads';
 export type StorageSubtypes = 'files';
 export type AiSubtypes = 'gpt-4-1106-preview';
 export type AiFields = 'promptTokensUsed' | 'completionTokensUsed';
+export type QuerySubtypes = 'queries';
 
-export type ResourceTypes = 'openai' | 'storage';
+export type ResourceTypes = 'openai' | 'storage' | 'queries';
 
 type AiExtraCreditsKeyWithoutID = `openai/extra-credits/null/workspaces`;
 
@@ -868,7 +848,16 @@ export type StorageResourceUsageKeyWithoutID =
 export type StorageResourceUsageKey =
   `${StorageResourceUsageKeyWithoutID}/${string}`;
 
-export type ResourceUsageKeys = AiResourceUsageKey | StorageResourceUsageKey;
+export type QueryResourceUsageKeyWithoutId =
+  `queries/${QuerySubtypes}/null/${ResourceConsumer}`;
+
+export type QueryResourceUsageKey =
+  `${QueryResourceUsageKeyWithoutId}/${string}`;
+
+export type ResourceUsageKeys =
+  | AiResourceUsageKey
+  | StorageResourceUsageKey
+  | QueryResourceUsageKey;
 
 // =============== END RESOURCE USAGE =====================
 

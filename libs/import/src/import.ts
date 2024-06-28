@@ -1,29 +1,6 @@
-import type { RemoteComputer } from '@decipad/remote-computer';
-import type {
-  ColIndex,
-  ImportElementSource,
-  TableCellType,
-} from '@decipad/editor-types';
 import { importFromUnknown } from './importFromUnknown';
-import { decipad, gsheets } from './providers';
-import type { ImportResult } from './types';
-
-export interface ImportParams {
-  computer: RemoteComputer;
-  url: URL;
-  proxy?: URL;
-  provider?: ImportElementSource;
-}
-export interface ImportOptions {
-  identifyIslands?: boolean;
-  useFirstRowAsHeader?: boolean;
-  columnTypeCoercions?: Record<ColIndex, TableCellType>;
-  doNotTryExpressionNumbersParse?: boolean;
-  maxCellCount?: number;
-  jsonPath?: string;
-  delimiter?: string;
-  provider?: ImportElementSource;
-}
+import { decipad, gsheets, notion, mysql, csv } from './providers';
+import type { ImportOptions, ImportParams, ImportResult } from './types';
 
 const internalTryImport = (
   params: ImportParams,
@@ -35,6 +12,12 @@ const internalTryImport = (
         return gsheets.import(params, options);
       case 'decipad':
         return decipad.import(params.url);
+      case 'notion':
+        return notion.import(params, options);
+      case 'mysql':
+        return mysql.import(params, options);
+      case 'csv':
+        return csv.import(params, options);
     }
   }
   return importFromUnknown(params.computer, params.proxy ?? params.url, {

@@ -18,6 +18,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Uses wasm-pack
+        uses: jetli/wasm-pack-action@v0.4.0
+        with:
+          version: 'latest'
+
       - name: Use Node.js
         uses: buildjet/setup-node@v4
         with:
@@ -40,7 +45,7 @@ jobs:
       - name: Run e2e Regression Tests
         env:
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
-          VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
+          VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{vars.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
           TESTMAIL_APIKEY: '${{secrets.TESTMAIL_APIKEY}}'
           TESTMAIL_NAMESPACE: '${{secrets.TESTMAIL_NAMESPACE}}'
           USER_AGENT_KEY: '${{secrets.USER_AGENT_KEY}}'

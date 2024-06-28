@@ -1,17 +1,19 @@
 import { BehaviorSubject, distinctUntilChanged } from 'rxjs';
+import { Unknown } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { InferError, Unknown } from '@decipad/language';
-import type { Computer } from '..';
-import { defaultComputerResults } from '../computer/defaultComputerResults';
+import { InferError } from '@decipad/language';
 import type {
   IdentifiedError,
   IdentifiedResult,
   NotebookResultStream,
   NotebookResults,
-} from '../types';
+} from '@decipad/computer-interfaces';
+import type { Computer } from '..';
+import { defaultComputerResults } from '../computer/defaultComputerResults';
 import type { BlockResultObservableStream, BlockResultStream } from './types';
 import { defaultBlockResults } from './defaultBlockResults';
 import { areBlockResultsEqual } from '../utils/areBlockResultsEqual';
+import { dequal } from '@decipad/utils';
 
 export class ResultStreams {
   global: NotebookResultStream = new BehaviorSubject(defaultComputerResults);
@@ -40,17 +42,21 @@ export class ResultStreams {
   }
 
   pushResults(results: NotebookResults) {
-    const existingBlockIds = new Map(
-      Array.from(this.blocks.keys()).map((key) => [key, true])
-    );
-    for (const [blockId, blockResult] of Object.entries(results.blockResults)) {
-      existingBlockIds.delete(blockId);
-      this.blockSubject(blockId).next(blockResult);
-    }
-    this.global.next(results);
-    // remove blocks that no longer exist
-    for (const toDeleteBlockId of existingBlockIds.keys()) {
-      this.close(toDeleteBlockId, true);
+    if (!dequal(results, this.global.value)) {
+      const existingBlockIds = new Map(
+        Array.from(this.blocks.keys()).map((key) => [key, true])
+      );
+      for (const [blockId, blockResult] of Object.entries(
+        results.blockResults
+      )) {
+        existingBlockIds.delete(blockId);
+        this.blockSubject(blockId).next(blockResult);
+      }
+      this.global.next(results);
+      // remove blocks that no longer exist
+      for (const toDeleteBlockId of existingBlockIds.keys()) {
+        this.close(toDeleteBlockId, true);
+      }
     }
   }
 

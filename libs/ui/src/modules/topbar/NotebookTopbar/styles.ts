@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
+import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import {
   componentCssVars,
   cssVar,
@@ -87,6 +87,32 @@ export const TitleContainer = styled.div({
       width: '16px',
       height: '16px',
     },
+  },
+  'div:nth-of-type(2)': {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '0px 8px',
+    gap: '4px',
+    borderRadius: '6px',
+    outline: `2px solid ${cssVar('backgroundAccent')}`,
+  },
+});
+
+export const AiContainer = styled.div({
+  display: 'flex',
+  // To make the items overlap slightly.
+  gap: '-6px',
+  backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
+  borderRadius: '6px',
+  color: cssVar('textDefault'),
+  height: '100%',
+  textTransform: 'capitalize',
+
+  'div:nth-of-type(1)': {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   'div:nth-of-type(2)': {
     display: 'flex',
@@ -197,7 +223,7 @@ export const GPTNotification = styled.div(p13Medium, {
   transform: 'translateX(-50%)',
   bottom: '-32px',
   width: '100%',
-  maxWidth: '580px',
+  maxWidth: `${slimBlockWidth}px`,
   height: 32,
   display: 'flex',
   alignItems: 'center',

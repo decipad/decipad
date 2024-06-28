@@ -1,4 +1,4 @@
-import type { AutocompleteName } from '@decipad/remote-computer';
+import type { AutocompleteName } from '@decipad/language-interfaces';
 import { getBuiltinsForAutocomplete } from '@decipad/remote-computer';
 import type { PlateComponent } from '@decipad/editor-types';
 import {
@@ -6,7 +6,6 @@ import {
   useMyEditorRef,
 } from '@decipad/editor-types';
 import type { AutocompleteDecorationProps } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import type { ACItemType, AutoCompleteMenuMode, Identifier } from '@decipad/ui';
 import { AutoCompleteMenu as UIAutoCompleteMenu } from '@decipad/ui';
@@ -17,7 +16,8 @@ import { useFocused, useSelected } from 'slate-react';
 import { commitAutocompleteItem } from './commitAutocompleteItem';
 import { useTableCaption } from './useTableCaption';
 import { getPluginOptions } from '@udecode/plate-common';
-import type { AutoCompletePlugin } from './types';
+import type { AutoCompletePlugin, MenuItem } from './types';
+import { useComputer } from '@decipad/editor-hooks';
 
 const localNamesFirst = (names: AutocompleteName[]): AutocompleteName[] =>
   sortBy(names, (name) => (name.isLocal ? 0 : 1));
@@ -39,10 +39,6 @@ const nameToIdentifier = (name: AutocompleteName): Identifier => ({
 
 const builtInIdentifiers: Identifier[] =
   getBuiltinsForAutocomplete().map(nameToIdentifier);
-
-export type MenuItem = Parameters<
-  NonNullable<ComponentProps<typeof UIAutoCompleteMenu>['onExecuteItem']>
->[0];
 
 export const AutoCompleteMenu: PlateComponent<{
   leaf: AutocompleteDecorationProps;

@@ -1,4 +1,4 @@
-import type { Result } from '@decipad/remote-computer';
+import type { Result } from '@decipad/language-interfaces';
 import type { MyEditor, MyElement } from '@decipad/editor-types';
 import { ELEMENT_VARIABLE_DEF, useMyEditorRef } from '@decipad/editor-types';
 import {
@@ -8,7 +8,6 @@ import {
   isElementOfType,
 } from '@decipad/editor-utils';
 import { textify } from '@decipad/parse';
-import { useComputer } from '@decipad/react-contexts';
 import {
   findNodePath,
   focusEditor,
@@ -17,6 +16,7 @@ import {
   setNodes,
 } from '@udecode/plate-common';
 import { useMemo } from 'react';
+import { useComputer } from '@decipad/editor-hooks';
 
 export const defaultWidgetConversions: { title: string; value: string }[] = [
   { title: 'Input', value: 'expression' },

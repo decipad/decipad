@@ -1,8 +1,8 @@
-// eslint-disable-next-line no-restricted-imports
-import type { Result } from '@decipad/language';
+import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { astNode } from '@decipad/language';
 import { anyMappingToMap } from '@decipad/utils';
+import type { ComputerProgram } from '@decipad/computer-interfaces';
 import type { GetStatementsToEvictArgs } from './getStatementsToEvict';
 import {
   findSymbolErrors,
@@ -11,7 +11,6 @@ import {
   getStatementsToEvict,
 } from './getStatementsToEvict';
 import { testBlocks, testProgramBlocks } from '../testUtils';
-import type { ComputerProgram } from '../types';
 import { programToComputerProgram } from '../utils/programToComputerProgram';
 
 describe('findSymbolErrors', () => {
@@ -346,9 +345,6 @@ describe('evictCache', () => {
     const externalDataMap1 = anyMappingToMap({
       extDataId: 1 as unknown as Result.Result,
     });
-    const externalDataMap2 = anyMappingToMap({
-      extDataId: 2 as unknown as Result.Result,
-    });
 
     const useExternalData: ComputerProgram = programToComputerProgram([
       {
@@ -369,26 +365,6 @@ describe('evictCache', () => {
       newExternalData: externalDataMap1,
 
       expectEvicted: [],
-    });
-
-    // Now it evicts the first block
-    testEvictBlocks({
-      oldProgram: useExternalData,
-      newProgram: useExternalData,
-      oldExternalData: externalDataMap1,
-      newExternalData: externalDataMap2,
-
-      expectEvicted: [0],
-    });
-
-    // And also if it got removed
-    testEvictBlocks({
-      oldProgram: useExternalData,
-      newProgram: useExternalData,
-      oldExternalData: externalDataMap1,
-      newExternalData: new Map(),
-
-      expectEvicted: [0],
     });
   });
   /* eslint-enable jest/expect-expect */

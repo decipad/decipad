@@ -1,5 +1,5 @@
-import { editorStatsStore } from '@decipad/react-contexts';
-import { Value, type Result } from '@decipad/remote-computer';
+import { type Result } from '@decipad/language-interfaces';
+import { Value } from '@decipad/language-types';
 import { type DataViewFilter } from '@decipad/editor-types';
 import type { AggregationKind, DataGroup } from '../../types';
 import { generateGroups } from './generateGroups';
@@ -31,7 +31,6 @@ export const layoutPowerData = async ({
     console.error('Expected tree value', tree);
     throw new Error('Expected tree value');
   }
-  const start = Date.now();
   const rootGroups = await generateGroups({
     tableName,
     tree,
@@ -71,10 +70,6 @@ export const layoutPowerData = async ({
       ? [totalGroup]
       : []),
   ];
-  const elapsedMs = Date.now() - start;
-  editorStatsStore
-    .getState()
-    .pushDataViewStat({ computeLayoutElapsedTimeMs: elapsedMs });
 
   return result;
 };

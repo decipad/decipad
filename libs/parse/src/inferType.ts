@@ -1,4 +1,4 @@
-import type { RemoteComputer, SerializedType } from '@decipad/remote-computer';
+import type { SerializedType } from '@decipad/language-interfaces';
 import { containsNumber } from '@decipad/utils';
 import type { CoercibleType } from './types';
 import { inferBoolean } from './inferBoolean';
@@ -6,6 +6,7 @@ import { inferDate } from './inferDate';
 import { inferExpression } from './inferExpression';
 import { inferText } from './inferText';
 import { inferNumber } from './inferNumber';
+import type { Computer } from '@decipad/computer-interfaces';
 
 const inferParseError = (
   text: string,
@@ -29,15 +30,12 @@ interface InferTypeOptions {
 }
 
 const tryInferChain = async (
-  computer: RemoteComputer,
+  computer: Computer,
   text: string,
   options: InferTypeOptions
 ): Promise<CoercibleType> => {
-  let inferResult = inferDate(text, 'month') ??
-    inferDate(text, 'day') ??
-    inferBoolean(text) ??
+  let inferResult = inferBoolean(text) ??
     (await inferNumber(computer, text, options)) ??
-    inferDate(text) ??
     (options.doNotTryExpressionNumbersParse
       ? undefined
       : await inferExpression(computer, text)) ?? {
@@ -55,7 +53,7 @@ const tryInferChain = async (
 };
 
 export const inferType = async (
-  computer: RemoteComputer,
+  computer: Computer,
   _text: string,
   options: InferTypeOptions = {}
 ): Promise<CoercibleType> => {

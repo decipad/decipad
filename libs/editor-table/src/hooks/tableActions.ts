@@ -1,5 +1,9 @@
 /* eslint-disable no-underscore-dangle */
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
+import {
+  useComputer,
+  useNodePath,
+  usePathMutatorCallback,
+} from '@decipad/editor-hooks';
 import type {
   MyEditor,
   MyValue,
@@ -25,8 +29,7 @@ import {
   withPath,
 } from '@decipad/editor-utils';
 import {
-  useAiUsage,
-  useComputer,
+  useResourceUsage,
   useCurrentWorkspaceStore,
   useEditorTableContext,
 } from '@decipad/react-contexts';
@@ -43,15 +46,16 @@ import {
 } from '@udecode/plate-common';
 import { useToast } from '@decipad/toast';
 import { nanoid } from 'nanoid';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useContext } from 'react';
 import { type Path } from 'slate';
 import * as Sentry from '@sentry/react';
 import { exportCsv } from '@decipad/export';
-import type { Result } from '@decipad/computer';
+import type { Result } from '@decipad/language-interfaces';
 import { materializeResult } from '@decipad/computer';
 import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
 import { getColumnName, setCellText } from '../utils';
 import { changeColumnType } from '../utils/changeColumnType';
+import { ClientEventsContext } from '@decipad/client-events';
 
 export interface TableActions {
   onChangeColumnName: (columnIndex: number, newColumnName: string) => void;
@@ -195,6 +199,8 @@ export const useTableActions = (
   editor: MyEditor,
   element: TableElement | null | undefined
 ): TableActions => {
+  const clientEvent = useContext(ClientEventsContext);
+
   const onChangeColumnName = useCallback(
     (columnIndex: number, newColumnName: string) => {
       withPath(editor, element, (path) => {
@@ -423,7 +429,7 @@ export const useTableActions = (
   const [rd, fetchRd] = useRdFetch('complete-column');
   const toast = useToast();
   const { workspaceInfo } = useCurrentWorkspaceStore();
-  const { updateUsage } = useAiUsage();
+  const { ai } = useResourceUsage();
 
   const { setTableFrozen } = useEditorTableContext();
   // populate column
@@ -466,8 +472,8 @@ export const useTableActions = (
               setCellText(editor, columnCellPath, suggestion.suggestion);
             }
           });
-          if (rd.result.usage) {
-            updateUsage(rd.result.usage);
+          if (rd.result.usage != null) {
+            ai.updateUsage({ usage: rd.result.usage });
           }
           return;
         }
@@ -485,7 +491,7 @@ export const useTableActions = (
         extra: { data: rd },
       });
     }
-  }, [rd, setTableFrozen, editor, path, toast, updateUsage]);
+  }, [rd, setTableFrozen, editor, path, toast, ai]);
 
   const onPopulateColumn = useCallback(
     async (columnHeaderId: string) => {
@@ -588,8 +594,17 @@ export const useTableActions = (
       }
       const csv = exportCsv(rResult as Result.Result<'materialized-table'>);
       forceDownload(`${tableName}.csv`, new Blob([csv]));
+      clientEvent({
+        segmentEvent: {
+          type: 'action',
+          action: 'Table CSV Downloaded',
+          props: {
+            analytics_source: 'frontend',
+          },
+        },
+      });
     }
-  }, [computer, element, toast]);
+  }, [clientEvent, computer, element, toast]);
 
   return {
     onChangeColumnName,

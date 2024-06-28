@@ -460,7 +460,7 @@ export class Notebook {
       await this.page
         .getByTestId('segment-button-trigger-top-bar-sidebar')
         .click();
-      this.checkSidebarIsOpen();
+      await this.checkSidebarIsOpen();
     }
   }
 
@@ -505,7 +505,7 @@ export class Notebook {
    * ```
    */
   async openNumberCatalog() {
-    this.openSidebar();
+    await this.openSidebar();
     await this.page.getByTestId('sidebar-Data').click();
   }
 
@@ -557,11 +557,11 @@ export class Notebook {
    */
   async addBlockSlashCommand(
     command: SlashCommand,
-    insertLastParagraph = true
+    selectLastParagraph = true
   ) {
     await expect(async () => {
-      if (insertLastParagraph) {
-        this.selectLastParagraph();
+      if (selectLastParagraph) {
+        await this.selectLastParagraph();
       }
       await expect(this.page.getByText('for new blocks')).toBeVisible();
       await this.page
@@ -633,7 +633,11 @@ export class Notebook {
    */
   async addBlock(
     command: SlashCommand,
-    menu: 'slashmenu' | 'sidebar' | 'plusblockmenu' = 'slashmenu',
+    menu:
+      | 'slashmenu'
+      | 'sidebar'
+      | 'upload-csv'
+      | 'plusblockmenu' = 'slashmenu',
     insertLastParagraph = true
   ) {
     switch (menu) {
@@ -659,7 +663,7 @@ export class Notebook {
    */
   async addAdvancedFormula(expression: string) {
     const checkIncremented = await this.page.getByTestId('code-line').count();
-    this.addBlock('calculation-block');
+    await this.addBlock('calculation-block');
     await expect(async () => {
       await expect(await this.page.getByTestId('code-line').count()).toBe(
         checkIncremented + 1
@@ -725,7 +729,7 @@ export class Notebook {
    * ```
    */
   async addTable() {
-    this.addBlock('table');
+    return this.addBlock('table');
   }
 
   /**
@@ -745,7 +749,7 @@ export class Notebook {
       | 'pie-chart'
       | 'scatter-plot' = 'area-chart'
   ) {
-    this.addBlock(type);
+    await this.addBlock(type);
   }
 
   /**
@@ -758,7 +762,7 @@ export class Notebook {
    * ```
    */
   async addBlockquote() {
-    this.addBlock('blockquote');
+    await this.addBlock('blockquote');
   }
 
   /**
@@ -771,7 +775,7 @@ export class Notebook {
    * ```
    */
   async addCallout() {
-    this.addBlock('callout');
+    await this.addBlock('callout');
   }
 
   /**
@@ -784,7 +788,7 @@ export class Notebook {
    * ```
    */
   async addDataView() {
-    this.addBlock('data-view');
+    await this.addBlock('data-view');
   }
 
   /**
@@ -821,7 +825,7 @@ export class Notebook {
    * ```
    */
   async addDisplayWidget() {
-    this.addBlock('display');
+    await this.addBlock('display');
   }
 
   /**
@@ -834,7 +838,7 @@ export class Notebook {
    * ```
    */
   async addDivider() {
-    this.addBlock('divider');
+    await this.addBlock('divider');
   }
 
   /**
@@ -847,7 +851,7 @@ export class Notebook {
    * ```
    */
   async addDropdownWidget() {
-    this.addBlock('dropdown');
+    await this.addBlock('dropdown');
   }
 
   /**
@@ -924,7 +928,7 @@ export class Notebook {
    * ```
    */
   async selectDropdownOption(option: string) {
-    this.page
+    await this.page
       .getByTestId('dropdown-option')
       .filter({ hasText: option })
       .click();
@@ -957,7 +961,7 @@ export class Notebook {
    * ```
    */
   async addHeadding() {
-    this.addBlock('heading1');
+    await this.addBlock('heading1');
   }
 
   /**
@@ -970,7 +974,7 @@ export class Notebook {
    * ```
    */
   async addSubHeadding() {
-    this.addBlock('heading2');
+    await this.addBlock('heading2');
   }
 
   /**
@@ -983,7 +987,7 @@ export class Notebook {
    * ```
    */
   async addInputWidget(identifier: string, value: number | string) {
-    this.addBlock('input');
+    await this.addBlock('input');
 
     await this.page
       .locator('[data-testid="widget-caption"] >> text=/Input/')
@@ -1018,7 +1022,7 @@ export class Notebook {
    * ```
    */
   async openImageUploader(insertLastParagraph = true) {
-    this.addBlock('upload-image', undefined, insertLastParagraph);
+    await this.addBlock('upload-image', undefined, insertLastParagraph);
     await expect(async () => {
       await expect(this.page.getByText('Add an image')).toBeVisible();
     }, `Embed Image modal didn't open`).toPass();
@@ -1089,7 +1093,7 @@ export class Notebook {
         test.fail();
         break;
       default:
-        this.addImage({
+        await this.addImage({
           method: 'link',
           link: './__fixtures__/images/download.png',
         });
@@ -1128,38 +1132,64 @@ export class Notebook {
    * ```
    */
   async addCSV(
-    option:
+    option: (
       | { method: 'upload'; file: string }
       | { method: 'link'; link: string }
+    ) &
+      Partial<{ firstRowHeader: boolean; varName: string }>
   ) {
+    await this.openIntegrations();
+    await this.page.getByTestId('select-integration:CSV').click();
+
     switch (option.method) {
       case 'upload':
         await test.step('Importing csv through file explorer', async () => {
-          await this.openCSVUploader();
-          await this.page.getByTestId('upload-file-tab').click();
-          await this.page.getByRole('button', { name: 'Choose file' }).click();
           const fileChooserPromise = this.page.waitForEvent('filechooser');
-          await this.page.getByText('Choose file').click();
+
+          await this.page.getByText('Add CSV').click();
+          await this.page.getByText('Upload file').click();
+
           const fileChooser = await fileChooserPromise;
           await fileChooser.setFiles(option.file);
         });
         break;
       case 'link':
         await test.step('Importing csv via link', async () => {
-          await this.openCSVUploader();
-          await this.page.getByTestId('link-file-tab').click();
-          await this.page
-            .getByPlaceholder('Paste the data link here')
-            .fill(option.link);
-          await this.page.getByRole('button', { name: 'insert data' }).click();
+          await this.page.getByText('Add CSV').click();
+          await this.page.getByText('Import from link').click();
+
+          await this.page.getByTestId('csv-link').fill(option.link);
+          await this.page.getByTestId('import-link-csv').click();
         });
         break;
       default:
-        this.addCSV({
+        await this.addCSV({
           method: 'link',
           link: './__fixtures__/images/download.png',
         });
     }
+
+    // uploading the file
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(5_000);
+    await this.page.getByText('Continue').click();
+
+    await expect(this.page.getByTestId('result-preview')).toBeVisible();
+
+    if (option.firstRowHeader != null && !option.firstRowHeader) {
+      await this.page.getByTestId('toggle-cell-editor').click();
+
+      // importing
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await this.page.waitForTimeout(5_000);
+    }
+
+    if (option.varName != null) {
+      await this.page.getByTestId('result-preview-input').dblclick();
+      await this.page.keyboard.type(option.varName);
+    }
+
+    await this.page.getByText('Continue').click();
   }
 
   /**
@@ -1172,23 +1202,18 @@ export class Notebook {
    * ```
    */
   async openEmbedUploader() {
-    this.addBlock('upload-embed');
+    await this.addBlock('upload-embed');
     await expect(async () => {
       await expect(this.page.getByText('Embed URL')).toBeVisible();
     }, `Embed URL Modal didn't open.`).toPass();
   }
 
-  /**
-   * Open CSV uploader.
-   *
-   * **Usage**
-   *
-   * ```js
-   * await notebook.openCSVUploader();
-   * ```
-   */
-  async openCSVUploader() {
-    this.addBlock('upload-csv');
+  async openIntegrations(): Promise<void> {
+    if (await this.page.getByTestId('integration-wrapper').isVisible()) {
+      return;
+    }
+
+    await this.addBlockSlashCommand('open-integration');
   }
 
   /**
@@ -1201,7 +1226,7 @@ export class Notebook {
    * ```
    */
   async addSketch() {
-    this.addBlock('sketch');
+    await this.addBlock('sketch');
   }
 
   /**
@@ -1214,7 +1239,7 @@ export class Notebook {
    * ```
    */
   async addSliderWidget() {
-    this.addBlock('slider');
+    await this.addBlock('slider');
   }
 
   /**
@@ -1227,7 +1252,7 @@ export class Notebook {
    * ```
    */
   async addToggleWidget() {
-    this.addBlock('toggle');
+    await this.addBlock('toggle');
   }
 
   /**
@@ -1288,7 +1313,7 @@ export class Notebook {
    * ```
    */
   async addNumber() {
-    this.addBlock('structured-input');
+    await this.addBlock('structured-input');
   }
 
   /**
@@ -1627,6 +1652,7 @@ export class Notebook {
     }
 
     await this.page.getByTestId('send-invitation').click();
+    await expect(this.page.getByText(email)).toBeVisible();
     await this.focusOnBody();
   }
 
@@ -1783,7 +1809,7 @@ export class Notebook {
           `loading blocks visible`
         ).toBeHidden();
       }).toPass({
-        intervals: [4_000],
+        intervals: [2_000],
         timeout: 20_000,
       });
     });

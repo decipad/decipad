@@ -1,18 +1,14 @@
 // eslint-disable-next-line no-restricted-imports
-import {
-  walkAst,
-  type SyntaxError,
-  type BracketError,
-  type AST,
-} from '@decipad/language';
+import { walkAst, type SyntaxError } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
+import type { AST, Parser } from '@decipad/language-interfaces';
 import type {
   ComputerProgram,
   IdentifiedBlock,
   IdentifiedError,
   IdentifiedResult,
   Program,
-} from '../types';
+} from '@decipad/computer-interfaces';
 
 export const getBlockFromProgram = (
   program: ComputerProgram,
@@ -67,8 +63,10 @@ export const getIdentifierString = (ident: AST.Identifier): string =>
 
 export const getDefinedSymbol = (
   stmt: AST.Statement,
-  findIncrementalDefinitions = true
+  findIncrementalDefinitions = true,
+  excludeTypes: Set<AST.Node['type']> = new Set()
 ) => {
+  if (excludeTypes.has(stmt.type)) return null;
   switch (stmt.type) {
     case 'function-definition':
     case 'assign':
@@ -113,7 +111,11 @@ export function* getSymbolsDefinedInBlocks(
   }
 }
 
-const getReferredSymbol = (node: AST.Node) => {
+const getReferredSymbol = (
+  node: AST.Node,
+  excludeTypes: ReadonlySet<AST.Node['type']>
+) => {
+  if (excludeTypes.has(node.type)) return null;
   switch (node.type) {
     case 'ref':
     case 'funcref':
@@ -124,11 +126,14 @@ const getReferredSymbol = (node: AST.Node) => {
   }
 };
 
-export const findSymbolsUsed = (stmt: AST.Statement) => {
+export const findSymbolsUsed = (
+  stmt: AST.Statement,
+  excludeTypes: ReadonlySet<AST.Node['type']> = new Set()
+) => {
   const symbols: string[] = [];
 
   walkAst(stmt, (node) => {
-    const sym = getReferredSymbol(node);
+    const sym = getReferredSymbol(node, excludeTypes);
     if (sym != null) symbols.push(sym);
   });
 
@@ -147,7 +152,9 @@ export const isSyntaxError = (error: unknown): error is SyntaxError =>
   'message' in error &&
   ('token' in error || 'isEmptyExpressionError' in error);
 
-export const isBracketError = (error: unknown): error is BracketError => {
+export const isBracketError = (
+  error: unknown
+): error is Parser.BracketError => {
   return (
     error instanceof Object &&
     'type' in error &&
@@ -169,11 +176,13 @@ export const isTypeError = (
 
 export const hasBracketError = (
   error: unknown
-): error is { bracketError: BracketError } => {
+): error is { bracketError: Parser.BracketError } => {
   return (
     error instanceof Object &&
     'bracketError' in error &&
-    isBracketError((error as { bracketError: BracketError }).bracketError)
+    isBracketError(
+      (error as { bracketError: Parser.BracketError }).bracketError
+    )
   );
 };
 

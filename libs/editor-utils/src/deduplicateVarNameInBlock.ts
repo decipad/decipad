@@ -1,4 +1,4 @@
-import type { RemoteComputer } from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
 import { parseStatement } from '@decipad/remote-computer';
 import type {
   AnyElement,
@@ -20,7 +20,7 @@ import {
 import { getNodeString } from '@udecode/plate-common';
 
 function deduplicateVarNameInDef(
-  computer: RemoteComputer,
+  computer: Computer,
   e: VariableDefinitionElement
 ) {
   e.children[0].children[0].text = computer.getAvailableIdentifier(
@@ -28,8 +28,8 @@ function deduplicateVarNameInDef(
   );
 }
 
-function deduplicateAssignmentVarName(
-  computer: RemoteComputer,
+async function deduplicateAssignmentVarName(
+  computer: Computer,
   e: CodeLineElement
 ) {
   const code = getNodeString(e);
@@ -42,7 +42,7 @@ function deduplicateAssignmentVarName(
 }
 
 function deduplicateVarNameInCodeLineV2(
-  computer: RemoteComputer,
+  computer: Computer,
   e: CodeLineV2Element
 ) {
   e.children[0].children[0].text = computer.getAvailableIdentifier(
@@ -51,7 +51,7 @@ function deduplicateVarNameInCodeLineV2(
 }
 
 function deduplicateVarNameInStructuredIn(
-  computer: RemoteComputer,
+  computer: Computer,
   e: StructuredInputElement
 ) {
   e.children[0].children[0].text = computer.getAvailableIdentifier(
@@ -59,7 +59,7 @@ function deduplicateVarNameInStructuredIn(
   );
 }
 
-function deduplicateTableVarName(computer: RemoteComputer, e: TableElement) {
+function deduplicateTableVarName(computer: Computer, e: TableElement) {
   const captionEl = e.children[0].children[0];
   const varName = getNodeString(captionEl);
   e.children[0].children[0].children[0].text = computer.getAvailableIdentifier(
@@ -68,7 +68,7 @@ function deduplicateTableVarName(computer: RemoteComputer, e: TableElement) {
 }
 
 function deduplicateIntegrationVarName(
-  computer: RemoteComputer,
+  computer: Computer,
   e: IntegrationTypes.IntegrationBlock
 ): void {
   const varName = getNodeString(e.children[0]);
@@ -76,10 +76,10 @@ function deduplicateIntegrationVarName(
   e.children[0].text = computer.getAvailableIdentifier(`${varName}Copy`);
 }
 
-export const deduplicateVarNameInBlock = <T extends AnyElement>(
-  computer: RemoteComputer,
+export const deduplicateVarNameInBlock = async <T extends AnyElement>(
+  computer: Computer,
   el: T
-): T => {
+): Promise<T> => {
   switch (el.type) {
     case ELEMENT_VARIABLE_DEF:
       deduplicateVarNameInDef(computer, el);

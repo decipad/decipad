@@ -1,5 +1,5 @@
-import { ErrSpec, Result } from '@decipad/remote-computer';
-import { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
+import type { ErrSpec, Result } from '@decipad/language-interfaces';
+import type { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
 import { formatError } from '@decipad/format';
 import { IntegrationStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
@@ -19,7 +19,11 @@ interface ResultPreviewProps {
   result?: Result.Result;
   name: string;
   setName: (n: string) => void;
-  setTypeMapping: IntegrationStore['setResultTypeMapping'];
+  setTypeMapping: (index: number, type: SimpleTableCellType) => void;
+  timeOfLastRun: IntegrationStore['timeOfLastRun'];
+
+  columnsToHide: Array<string>;
+  setColumnsToHide: (newColumnsToHide: Array<string>) => void;
 }
 
 const typePickerButtonStyles = {

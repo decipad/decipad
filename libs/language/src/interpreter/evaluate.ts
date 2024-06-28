@@ -1,14 +1,19 @@
 /* eslint-disable no-underscore-dangle */
 // eslint-disable-next-line no-restricted-imports
 import { callBuiltin, getConstantByName } from '@decipad/language-builtins';
+import type { AST, Value as ValueTypes } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import type { AST } from '@decipad/language-types';
-// eslint-disable-next-line no-restricted-imports
-import { Unit, Value, resultToValue } from '@decipad/language-types';
+import {
+  Unit,
+  Value,
+  isErrorType,
+  resultToValue,
+} from '@decipad/language-types';
 import { getDefined } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
+import { getIdentifierString } from '@decipad/language-utils';
 import type { TRealm, TScopedRealm } from '..';
 import { prettyPrintAST } from '..';
-import { getIdentifierString } from '../utils';
 import { getDateFromAstForm } from '../date';
 import { expandDirectiveToValue } from '../directives';
 import { columnFromDateSequence, columnFromSequence } from '../value';
@@ -32,7 +37,7 @@ import { scopedToDepthAndWithPush } from '../scopedRealm/ScopedRealm';
 async function internalEvaluate(
   realm: TRealm,
   node: AST.Statement
-): Promise<Value.Value> {
+): Promise<ValueTypes.Value> {
   switch (node.type) {
     case 'noop': {
       return Value.UnknownValue;
@@ -150,7 +155,17 @@ async function internalEvaluate(
           )
         );
         const returnType = getDefined(node.inferredType);
-        return callBuiltin(realm.utils, funcName, args, argTypes, returnType);
+        if (isErrorType(returnType)) {
+          return Value.UnknownValue;
+        }
+        return callBuiltin(
+          realm.utils,
+          funcName,
+          args,
+          argTypes,
+          returnType,
+          funcArgs
+        );
       }
     }
     case 'range': {
@@ -196,7 +211,7 @@ async function internalEvaluate(
       return Value.DateValue.fromDateAndSpecificity(dateMs, specificity);
     }
     case 'column': {
-      const values: Value.Value[] = await Promise.all(
+      const values: ValueTypes.Value[] = await Promise.all(
         node.args[0].args.map(async (v) => evaluate(realm, v))
       );
 
@@ -253,12 +268,14 @@ type ErrorWithLoggedError = Error & { [loggedError]?: boolean };
 
 const shouldOutputDebugInfo =
   !!process.env.DEBUG ||
-  (process.env.NODE_ENV !== 'test' && !process.env.JEST_WORKER_ID);
+  (process.env.NODE_ENV !== 'test' &&
+    !process.env.JEST_WORKER_ID &&
+    !!process.env.VITEST_WORKER_ID);
 
 export async function evaluate(
   realm: TRealm,
   node: AST.Statement
-): Promise<Value.Value> {
+): Promise<ValueTypes.Value> {
   const cachedValue = node.cacheKey
     ? realm.expressionCache.getCacheResult(node.cacheKey)
     : undefined;
@@ -301,7 +318,7 @@ export const evaluateStatement = evaluate;
 export async function evaluateBlock(
   realm: TRealm,
   block: AST.Block
-): Promise<Value.Value> {
+): Promise<ValueTypes.Value> {
   let previous;
   for (const statement of block.args) {
     // eslint-disable-next-line no-await-in-loop

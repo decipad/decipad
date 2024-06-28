@@ -8,10 +8,9 @@ import {
   ELEMENT_LIVE_DATASET_VARIABLE_NAME,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import type { SourceUrlParseResponse } from '@decipad/import';
 import { parseSourceUrl } from '@decipad/import';
-import { useConnectionStore } from '@decipad/react-contexts';
+import { useNotebookMetaData } from '@decipad/react-contexts';
 import {
   EditableLiveDataCaption,
   LiveDataSetParams,
@@ -38,7 +37,7 @@ export const LiveDataSetVarName: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_LIVE_DATASET_VARIABLE_NAME);
 
-  const { changeOpen } = useConnectionStore();
+  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
   // refactor to useeditorselector
   const parent = useParentNodeEntry<LiveDataSetElement>(element);
   if (parent) {
@@ -74,8 +73,8 @@ export const LiveDataSetVarName: PlateComponent = ({
   const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
 
   const onOptionsPress = useCallback(() => {
-    changeOpen(true);
-  }, [changeOpen]);
+    setSidebar('integrations');
+  }, [setSidebar]);
 
   const [loading, setLoading] = useState(false);
   const result$ = useLiveConnectionResult$();
@@ -84,7 +83,7 @@ export const LiveDataSetVarName: PlateComponent = ({
       return;
     }
     const sub = result$
-      .pipe(map((r) => r.result.loading))
+      .pipe(map((r) => r.result.loading ?? false))
       .subscribe(setLoading);
 
     return () => sub.unsubscribe();
@@ -106,11 +105,9 @@ export const LiveDataSetVarName: PlateComponent = ({
         <LiveDataSetCaption source={sourceName} />
       </div>
 
-      {isFlagEnabled('LIVE_CONN_OPTIONS') && (
-        <div contentEditable={false}>
-          <LiveDataSetParams onClick={onOptionsPress} />
-        </div>
-      )}
+      <div contentEditable={false}>
+        <LiveDataSetParams onClick={onOptionsPress} />
+      </div>
     </div>
   );
 

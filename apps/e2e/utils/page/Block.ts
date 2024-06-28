@@ -187,7 +187,7 @@ export async function createSliderBelow(
         .fill(String(options.step));
     }
 
-    page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
   }
 }
 
@@ -233,10 +233,6 @@ export async function createCodeLineV2Below(
   await page.keyboard.type(decilang);
 
   await page.waitForSelector('[data-slate-editor] code >> nth=-1');
-}
-
-export async function createCSVBelow(page: Page) {
-  await createWithSlashCommand(page, '/csv', 'upload-csv');
 }
 
 export async function createEmbedBelow(page: Page) {

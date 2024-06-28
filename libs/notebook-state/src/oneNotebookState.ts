@@ -1,17 +1,22 @@
 /* eslint-disable no-labels */
+import { createStore } from 'zustand';
+import { UAParser } from 'ua-parser-js';
+import { take } from 'rxjs';
 import type { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
 import { createDocSyncEditor } from '@decipad/docsync';
-import { createStore } from 'zustand';
 import { captureException } from '@sentry/browser';
-import { take } from 'rxjs';
-import { getRemoteComputer } from '@decipad/remote-computer';
+import { createRemoteComputerClient } from '@decipad/remote-computer';
+import { getComputer } from '@decipad/computer';
 import { isServerSideRendering } from '@decipad/support';
+import { type Computer } from '@decipad/computer-interfaces';
 import { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
+import debounce from 'lodash/debounce';
+import * as idb from 'lib0/indexeddb';
+import { once } from '@decipad/utils';
+import { createWorker as createLiveConnectWorker } from '@decipad/live-connect';
 import type { EnhancedPromise, NotebookState } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { cursorAwareness } from './cursors';
-import debounce from 'lodash.debounce';
-import * as idb from 'lib0/indexeddb';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -46,15 +51,44 @@ const initialState = (): Omit<
     resolveNotebookLoadedPromise: () => {
       return resolveNotebookLoadedPromise;
     },
+    liveConnectionWorker: once(() => createLiveConnectWorker()),
   };
 };
 
-export const createNotebookStore = (onDestroy: () => void) =>
+const supportsRemoteComputer = () => {
+  if (typeof navigator !== 'undefined') {
+    const { browser, device } = UAParser(navigator.userAgent);
+    if (browser.name?.includes('Safari') && device.type === 'mobile') {
+      return false;
+    }
+  }
+  if (typeof globalThis.location !== 'undefined') {
+    if (globalThis.location.pathname.startsWith('/docs')) {
+      return false;
+    }
+  }
+  return true;
+};
+
+const createComputer = (notebookId: string): Computer => {
+  if (supportsRemoteComputer()) {
+    return createRemoteComputerClient(notebookId, (err) => {
+      console.error('notebook store: Error in remote computer client', err);
+      captureException(err);
+    });
+  }
+  return getComputer();
+};
+
+export const createNotebookStore = (
+  notebookId: string,
+  onDestroy: () => void
+) =>
   createStore<NotebookState>((set, get) => ({
     ...initialState(),
-    computer: getRemoteComputer(),
+    computer: createComputer(notebookId),
     initEditor: (
-      notebookId,
+      _notebookId,
       { docsync, plugins, onChangeTitle },
       getSession
     ) => {
@@ -239,8 +273,9 @@ export const createNotebookStore = (onDestroy: () => void) =>
       set({ initialFocusDone: true });
     },
     destroy: () => {
-      const { syncClientState, editor } = get();
+      const { syncClientState, editor, liveConnectionWorker } = get();
       if (syncClientState === 'created') {
+        liveConnectionWorker().terminate();
         editor?.disconnect();
         editor?.destroy();
         set({ ...initialState(), destroyed: true });

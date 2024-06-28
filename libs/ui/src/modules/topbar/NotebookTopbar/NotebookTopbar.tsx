@@ -175,11 +175,11 @@ const BackButton: FC<AccessInfo & TopbarActions> = ({
   }
 
   return (
-    <Styled.IconWrap>
-      <Link href="https://decipad.com">
+    <Link href="https://decipad.com">
+      <Styled.IconWrap>
         <Deci />
-      </Link>
-    </Styled.IconWrap>
+      </Styled.IconWrap>
+    </Link>
   );
 };
 
@@ -189,9 +189,13 @@ const TryOrDuplicate: FC<TopbarActions & AccessInfo> = ({
   onDuplicateNotebook,
   isDuplicateAllowed,
 }) => {
+  // We are temporarily disabling the redirects, all access needs to be done via a booking link on our marketing website
+  /*
   const href = `/?redirectAfterLogin=${encodeURIComponent(
     window.location.pathname
   )}`;
+*/
+  const href = 'https://www.decipad.com/request-access';
 
   if (isAuthenticated && !isDuplicateAllowed) {
     return null;
@@ -301,7 +305,9 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({
         <Styled.RightContainer>
           <ReadOnlyWriting />
           <NotebookAuthors {...authors} />
-
+          {isFlagEnabled('ENABLE_COMMENTS') && (
+            <AnnotationsToggle {...actions} />
+          )}
           <Help />
         </Styled.RightContainer>
       </Styled.InnerStyles>
@@ -341,8 +347,6 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
   authors,
   status,
 }) => {
-  const canAccessComments =
-    access.permissionType === 'WRITE' || access.permissionType === 'ADMIN';
   return (
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
@@ -355,13 +359,17 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
             </Styled.Status>
           </Styled.TitleContainer>
           {UndoButtons}
-          {AiModeSwitch}
+          <Styled.HiddenFromSmallScreens>
+            <Styled.AiContainer>
+              {AiModeSwitch}
+              <Styled.Status>Beta</Styled.Status>
+            </Styled.AiContainer>
+          </Styled.HiddenFromSmallScreens>
         </Styled.LeftContainer>
         <Styled.RightContainer>
-          {isFlagEnabled('ENABLE_COMMENTS') && canAccessComments && (
+          {isFlagEnabled('ENABLE_COMMENTS') && (
             <AnnotationsToggle {...actions} />
           )}
-
           <TemplatesLink {...actions} />
           <Help />
           <SidebarToggle {...actions} />
@@ -411,12 +419,11 @@ export const NotebookTopbar: FC<TopbarGenericProps> = (props) => {
 
   switch (props.access.permissionType) {
     case undefined:
-    case null:
-    case 'READ': {
-      if (props.access.hasWorkspaceAccess) {
-        return <ReaderTopbar {...props} />;
-      }
+    case null: {
       return <NoAccessReaderTopbar {...props} />;
+    }
+    case 'READ': {
+      return <ReaderTopbar {...props} />;
     }
     case 'WRITE':
     case 'ADMIN':

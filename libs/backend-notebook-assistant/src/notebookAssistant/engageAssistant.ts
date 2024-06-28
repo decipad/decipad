@@ -13,7 +13,8 @@ import { track } from '@decipad/backend-analytics';
 import type { User } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { openApiSchema } from '@decipad/notebook-open-api';
-import { getRemoteComputer } from '@decipad/remote-computer';
+// eslint-disable-next-line no-restricted-imports
+import { getComputer } from '@decipad/computer';
 import {
   CONVERSATION_SYSTEM_PROMPT,
   CREATION_SYSTEM_PROMPT,
@@ -47,15 +48,10 @@ export interface EngageAssistantParams {
   forceMode: string;
 }
 
-export interface ChatUsage {
-  promptTokensUsed: number;
-  completionTokensUsed: number;
-}
-
 export interface EngageAssistantResponse {
   mode: string;
   message: ChatCompletionMessage;
-  usage: ChatUsage;
+  usage: number;
 }
 
 // eslint-disable-next-line complexity
@@ -108,7 +104,7 @@ export const engageAssistant = async ({
   let idMapping: string;
 
   try {
-    const { verbalized } = verbalizeDoc(doc, getRemoteComputer());
+    const { verbalized } = verbalizeDoc(doc, getComputer());
 
     verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
     idMapping = verbalized
@@ -300,17 +296,11 @@ export const engageAssistant = async ({
     message = completion.choices[0].message;
   }
 
-  const [newPrompt, newCompletion] = await resourceusage.getAiTokens(
-    'workspaces',
-    workspaceId
-  );
+  const usage = await resourceusage.ai.getUsage(workspaceId);
 
   return {
     mode,
     message,
-    usage: {
-      promptTokensUsed: newPrompt,
-      completionTokensUsed: newCompletion,
-    },
+    usage,
   };
 };

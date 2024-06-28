@@ -1,15 +1,10 @@
 // eslint-disable-next-line no-restricted-imports
-import {
-  type Result,
-  type Type,
-  Value,
-  buildType,
-  compare,
-} from '@decipad/language-types';
+import { type Type, Value, buildType, compare } from '@decipad/language-types';
 import { sortMap, contiguousSlices } from '@decipad/column';
+import { getDefined } from '@decipad/utils';
+import type { Result } from '@decipad/language-interfaces';
 import { type BuiltinContextUtils } from '../../types';
 import { maybeAggregateColumn } from './maybeAggregateColumn';
-import { getDefined } from '@decipad/utils';
 
 export const makeRecursiveTreeValue = async (
   fullTable: Value.Table,
@@ -46,8 +41,9 @@ export const makeRecursiveTreeValue = async (
   // create all the children slices, which will later constitute the children nodes
   const childrenSlices = await Promise.all(
     slicesMap.map(async ([start, end]) => {
-      const slicedFirstColumn = Value.Column.fromGenerator(() =>
-        firstColumn.values(start, end + 1)
+      const slicedFirstColumn = Value.Column.fromGenerator(
+        () => firstColumn.values(start, end + 1),
+        'makeRecursiveTreeValue'
       );
       return {
         root: (await firstSortedColumn.atIndex(start)) ?? Value.UnknownValue,
@@ -61,7 +57,10 @@ export const makeRecursiveTreeValue = async (
         ),
         // slices each column to the corresponding slice in the first column:
         childColumns: restSortedColumns.map((column) =>
-          Value.Column.fromGenerator(() => column.values(start, end + 1))
+          Value.Column.fromGenerator(
+            () => column.values(start, end + 1),
+            'makeRecursiveTreeValue'
+          )
         ),
         originalCardinality: end - start + 1,
       };

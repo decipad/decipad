@@ -1,14 +1,15 @@
 // eslint-disable-next-line no-restricted-imports
-import { Unknown, Value, buildType } from '@decipad/language-types';
+import { Value, buildType } from '@decipad/language-types';
 import { makeContext } from '../../utils/testUtils';
 import { getInstanceof } from '@decipad/utils';
 import { N } from '@decipad/number';
 import { tree } from './tree';
+import { Unknown } from '@decipad/language-interfaces';
 
 describe('tree', () => {
   it('needs a table as first arg', async () => {
     await expect(
-      tree.fnValuesNoAutomap?.([], [], makeContext())
+      tree.fnValuesNoAutomap?.([], [], makeContext(), [])
     ).rejects.toThrow(
       'panic: getInstanceof expected an instance of Table and got undefined'
     );
@@ -19,7 +20,8 @@ describe('tree', () => {
       tree.fnValuesNoAutomap?.(
         [Value.BooleanValue.fromValue(true)],
         [],
-        makeContext()
+        makeContext(),
+        []
       )
     ).rejects.toThrow(
       'panic: getInstanceof expected an instance of Table and got BooleanValue'
@@ -31,7 +33,8 @@ describe('tree', () => {
       await tree.fnValuesNoAutomap?.(
         [Value.Table.fromMapping({})],
         [],
-        makeContext()
+        makeContext(),
+        []
       ),
       Value.Tree
     );
@@ -56,7 +59,8 @@ describe('tree', () => {
             columnNames: ['a'],
           }),
         ],
-        makeContext()
+        makeContext(),
+        []
       ),
       Value.Tree
     );
@@ -94,7 +98,8 @@ describe('tree', () => {
             columnNames: ['a'],
           }),
         ],
-        makeContext()
+        makeContext(),
+        []
       ),
       Value.Tree
     );
@@ -135,7 +140,8 @@ describe('tree', () => {
             columnNames: ['a', 'b'],
           }),
         ],
-        makeContext()
+        makeContext(),
+        []
       ),
       Value.Tree
     );
@@ -200,7 +206,8 @@ describe('tree', () => {
             columnNames: ['a', 'b', 'c'],
           }),
         ],
-        makeContext()
+        makeContext(),
+        []
       ),
       Value.Tree
     );
@@ -226,7 +233,6 @@ describe('tree', () => {
     let i = 0;
     for (const child of treeValue.children) {
       i += 1;
-      // eslint-disable-next-line no-await-in-loop
       expect(child.root).toEqual(N(i));
       expect(child.columns).toEqual([{ name: 'b' }, { name: 'c' }]);
       const { children: subChildren } = child;

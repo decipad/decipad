@@ -1,4 +1,4 @@
-import { getRemoteComputer } from '@decipad/remote-computer';
+import { getComputer } from '@decipad/computer';
 import type { TableElement } from '@decipad/editor-types';
 import {
   ELEMENT_TABLE,
@@ -136,11 +136,7 @@ describe('Table', () => {
       ],
     };
 
-    const result = await getParsedBlockFromElement(
-      editor,
-      getRemoteComputer(),
-      node
-    );
+    const result = await getParsedBlockFromElement(editor, getComputer(), node);
 
     expect(
       result.map((ex) => ({
@@ -149,13 +145,13 @@ describe('Table', () => {
         errors: ex.type === 'identified-error' && ex.error,
       }))
     ).toMatchInlineSnapshot(`
-      Array [
-        Object {
+      [
+        {
           "blockId": "table1",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "tableVariableName",
                   3,
                 ],
@@ -166,38 +162,38 @@ describe('Table', () => {
           },
           "errors": false,
         },
-        Object {
+        {
           "blockId": "th1",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "tableVariableName",
                 ],
                 "type": "tablepartialdef",
               },
-              Object {
-                "args": Array [
+              {
+                "args": [
                   "column1",
                 ],
                 "type": "coldef",
               },
-              Object {
-                "args": Array [
-                  Object {
-                    "args": Array [
-                      Object {
-                        "args": Array [
-                          Object {
-                            "args": Array [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
                               "implicit*",
                             ],
                             "type": "funcref",
                           },
-                          Object {
-                            "args": Array [
-                              Object {
-                                "args": Array [
+                          {
+                            "args": [
+                              {
+                                "args": [
                                   "number",
                                   DeciNumber {
                                     "d": 1n,
@@ -208,16 +204,16 @@ describe('Table', () => {
                                 ],
                                 "type": "literal",
                               },
-                              Object {
-                                "args": Array [
+                              {
+                                "args": [
                                   "bananas",
                                 ],
-                                "end": Object {
+                                "end": {
                                   "char": 6,
                                   "column": 7,
                                   "line": 1,
                                 },
-                                "start": Object {
+                                "start": {
                                   "char": 0,
                                   "column": 1,
                                   "line": 1,
@@ -230,18 +226,18 @@ describe('Table', () => {
                         ],
                         "type": "function-call",
                       },
-                      Object {
-                        "args": Array [
-                          Object {
-                            "args": Array [
+                      {
+                        "args": [
+                          {
+                            "args": [
                               "implicit*",
                             ],
                             "type": "funcref",
                           },
-                          Object {
-                            "args": Array [
-                              Object {
-                                "args": Array [
+                          {
+                            "args": [
+                              {
+                                "args": [
                                   "number",
                                   DeciNumber {
                                     "d": 1n,
@@ -252,16 +248,16 @@ describe('Table', () => {
                                 ],
                                 "type": "literal",
                               },
-                              Object {
-                                "args": Array [
+                              {
+                                "args": [
                                   "bananas",
                                 ],
-                                "end": Object {
+                                "end": {
                                   "char": 6,
                                   "column": 7,
                                   "line": 1,
                                 },
-                                "start": Object {
+                                "start": {
                                   "char": 0,
                                   "column": 1,
                                   "line": 1,
@@ -274,18 +270,18 @@ describe('Table', () => {
                         ],
                         "type": "function-call",
                       },
-                      Object {
-                        "args": Array [
-                          Object {
-                            "args": Array [
+                      {
+                        "args": [
+                          {
+                            "args": [
                               "implicit*",
                             ],
                             "type": "funcref",
                           },
-                          Object {
-                            "args": Array [
-                              Object {
-                                "args": Array [
+                          {
+                            "args": [
+                              {
+                                "args": [
                                   "number",
                                   DeciNumber {
                                     "d": 1n,
@@ -296,16 +292,16 @@ describe('Table', () => {
                                 ],
                                 "type": "literal",
                               },
-                              Object {
-                                "args": Array [
+                              {
+                                "args": [
                                   "bananas",
                                 ],
-                                "end": Object {
+                                "end": {
                                   "char": 6,
                                   "column": 7,
                                   "line": 1,
                                 },
-                                "start": Object {
+                                "start": {
                                   "char": 0,
                                   "column": 1,
                                   "line": 1,
@@ -330,42 +326,42 @@ describe('Table', () => {
           },
           "errors": false,
         },
-        Object {
+        {
           "blockId": "th2",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "tableVariableName",
                 ],
                 "type": "tablepartialdef",
               },
-              Object {
-                "args": Array [
+              {
+                "args": [
                   "column2",
                 ],
                 "type": "coldef",
               },
-              Object {
-                "args": Array [
-                  Object {
-                    "args": Array [
-                      Object {
-                        "args": Array [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
                           "string",
                           "string 1",
                         ],
                         "type": "literal",
                       },
-                      Object {
-                        "args": Array [
+                      {
+                        "args": [
                           "string",
                           "string 2",
                         ],
                         "type": "literal",
                       },
-                      Object {
-                        "args": Array [
+                      {
+                        "args": [
                           "string",
                           "string 3",
                         ],
@@ -383,28 +379,28 @@ describe('Table', () => {
           },
           "errors": false,
         },
-        Object {
+        {
           "blockId": "th3",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "tableVariableName",
                 ],
                 "type": "tablepartialdef",
               },
-              Object {
-                "args": Array [
+              {
+                "args": [
                   "column3",
                 ],
                 "type": "coldef",
               },
-              Object {
-                "args": Array [
-                  Object {
-                    "args": Array [
-                      Object {
-                        "args": Array [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
                           "year",
                           2022n,
                           "month",
@@ -414,8 +410,8 @@ describe('Table', () => {
                         ],
                         "type": "date",
                       },
-                      Object {
-                        "args": Array [
+                      {
+                        "args": [
                           "year",
                           2022n,
                           "month",
@@ -425,8 +421,8 @@ describe('Table', () => {
                         ],
                         "type": "date",
                       },
-                      Object {
-                        "args": Array [
+                      {
+                        "args": [
                           "year",
                           2022n,
                           "month",
@@ -514,7 +510,7 @@ describe('Table', () => {
     };
 
     expect(
-      (await getParsedBlockFromElement(editor, getRemoteComputer(), node)).map(
+      (await getParsedBlockFromElement(editor, getComputer(), node)).map(
         (ex) => ({
           blockId: ex.id,
           column: ex.block?.args[0],
@@ -522,13 +518,13 @@ describe('Table', () => {
         })
       )
     ).toMatchInlineSnapshot(`
-      Array [
-        Object {
+      [
+        {
           "blockId": "table1",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "tableVariableName",
                   1,
                 ],
@@ -539,28 +535,28 @@ describe('Table', () => {
           },
           "errors": false,
         },
-        Object {
+        {
           "blockId": "th1",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "tableVariableName",
                 ],
                 "type": "tablepartialdef",
               },
-              Object {
-                "args": Array [
+              {
+                "args": [
                   "column1",
                 ],
                 "type": "coldef",
               },
-              Object {
-                "args": Array [
-                  Object {
-                    "args": Array [
-                      Object {
-                        "args": Array [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
                           "string",
                           "Hello",
                         ],
@@ -578,44 +574,44 @@ describe('Table', () => {
           },
           "errors": false,
         },
-        Object {
+        {
           "blockId": "th2",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "tableVariableName",
                 ],
                 "type": "tablepartialdef",
               },
-              Object {
-                "args": Array [
+              {
+                "args": [
                   "column2",
                 ],
                 "type": "coldef",
               },
-              Object {
-                "args": Array [
-                  Object {
-                    "args": Array [
+              {
+                "args": [
+                  {
+                    "args": [
                       "+",
                     ],
-                    "end": Object {
+                    "end": {
                       "char": 2,
                       "column": 3,
                       "line": 1,
                     },
-                    "start": Object {
+                    "start": {
                       "char": 2,
                       "column": 3,
                       "line": 1,
                     },
                     "type": "funcref",
                   },
-                  Object {
-                    "args": Array [
-                      Object {
-                        "args": Array [
+                  {
+                    "args": [
+                      {
+                        "args": [
                           "number",
                           DeciNumber {
                             "d": 1n,
@@ -624,20 +620,20 @@ describe('Table', () => {
                             "s": 1n,
                           },
                         ],
-                        "end": Object {
+                        "end": {
                           "char": 0,
                           "column": 1,
                           "line": 1,
                         },
-                        "start": Object {
+                        "start": {
                           "char": 0,
                           "column": 1,
                           "line": 1,
                         },
                         "type": "literal",
                       },
-                      Object {
-                        "args": Array [
+                      {
+                        "args": [
                           "number",
                           DeciNumber {
                             "d": 1n,
@@ -646,12 +642,12 @@ describe('Table', () => {
                             "s": 1n,
                           },
                         ],
-                        "end": Object {
+                        "end": {
                           "char": 4,
                           "column": 5,
                           "line": 1,
                         },
-                        "start": Object {
+                        "start": {
                           "char": 4,
                           "column": 5,
                           "line": 1,
@@ -659,12 +655,12 @@ describe('Table', () => {
                         "type": "literal",
                       },
                     ],
-                    "end": Object {
+                    "end": {
                       "char": 4,
                       "column": 5,
                       "line": 1,
                     },
-                    "start": Object {
+                    "start": {
                       "char": 0,
                       "column": 1,
                       "line": 1,
@@ -672,12 +668,12 @@ describe('Table', () => {
                     "type": "argument-list",
                   },
                 ],
-                "end": Object {
+                "end": {
                   "char": 4,
                   "column": 5,
                   "line": 1,
                 },
-                "start": Object {
+                "start": {
                   "char": 0,
                   "column": 1,
                   "line": 1,
@@ -751,7 +747,7 @@ describe('Table', () => {
     };
 
     expect(
-      (await getParsedBlockFromElement(editor, getRemoteComputer(), node)).map(
+      (await getParsedBlockFromElement(editor, getComputer(), node)).map(
         (ex) => ({
           blockId: ex.id,
           column: ex.block?.args[0],
@@ -759,13 +755,13 @@ describe('Table', () => {
         })
       )
     ).toMatchInlineSnapshot(`
-      Array [
-        Object {
+      [
+        {
           "blockId": "table1",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "tableVariableName",
                   2,
                 ],
@@ -776,28 +772,28 @@ describe('Table', () => {
           },
           "errors": false,
         },
-        Object {
+        {
           "blockId": "th1",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "tableVariableName",
                 ],
                 "type": "tablepartialdef",
               },
-              Object {
-                "args": Array [
+              {
+                "args": [
                   "column1",
                 ],
                 "type": "coldef",
               },
-              Object {
-                "args": Array [
-                  Object {
-                    "args": Array [
-                      Object {
-                        "args": Array [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
                           "year",
                           2020n,
                           "month",
@@ -805,8 +801,8 @@ describe('Table', () => {
                         ],
                         "type": "date",
                       },
-                      Object {
-                        "args": Array [
+                      {
+                        "args": [
                           "year",
                           2020n,
                           "month",
@@ -934,7 +930,7 @@ describe('Table', () => {
         },
       ],
     };
-    const computer = getRemoteComputer();
+    const computer = getComputer();
     expect(
       (await getParsedBlockFromElement(editor, computer, node)).map((ex) => ({
         blockId: ex.id,
@@ -942,13 +938,13 @@ describe('Table', () => {
         errors: ex.type === 'identified-error' && ex.error,
       }))
     ).toMatchInlineSnapshot(`
-      Array [
-        Object {
+      [
+        {
           "blockId": "table1",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "Table",
                   1,
                 ],
@@ -959,28 +955,28 @@ describe('Table', () => {
           },
           "errors": false,
         },
-        Object {
+        {
           "blockId": "th1",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "Table",
                 ],
                 "type": "tablepartialdef",
               },
-              Object {
-                "args": Array [
+              {
+                "args": [
                   "Column1",
                 ],
                 "type": "coldef",
               },
-              Object {
-                "args": Array [
-                  Object {
-                    "args": Array [
-                      Object {
-                        "args": Array [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
                           "exprRef_categoryValue1",
                         ],
                         "type": "ref",
@@ -997,28 +993,28 @@ describe('Table', () => {
           },
           "errors": false,
         },
-        Object {
+        {
           "blockId": "th2",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "Table",
                 ],
                 "type": "tablepartialdef",
               },
-              Object {
-                "args": Array [
+              {
+                "args": [
                   "Column2",
                 ],
                 "type": "coldef",
               },
-              Object {
-                "args": Array [
-                  Object {
-                    "args": Array [
-                      Object {
-                        "args": Array [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
                           "string",
                           "categoryValue4",
                         ],
@@ -1036,27 +1032,27 @@ describe('Table', () => {
           },
           "errors": false,
         },
-        Object {
+        {
           "blockId": "categoryValue1",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "exprRef_categoryValue1",
                 ],
                 "type": "def",
               },
-              Object {
-                "args": Array [
+              {
+                "args": [
                   "string",
                   "1",
                 ],
-                "end": Object {
+                "end": {
                   "char": 2,
                   "column": 3,
                   "line": 1,
                 },
-                "start": Object {
+                "start": {
                   "char": 0,
                   "column": 1,
                   "line": 1,
@@ -1068,27 +1064,27 @@ describe('Table', () => {
           },
           "errors": false,
         },
-        Object {
+        {
           "blockId": "categoryValue2",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "exprRef_categoryValue2",
                 ],
                 "type": "def",
               },
-              Object {
-                "args": Array [
+              {
+                "args": [
                   "string",
                   "2",
                 ],
-                "end": Object {
+                "end": {
                   "char": 2,
                   "column": 3,
                   "line": 1,
                 },
-                "start": Object {
+                "start": {
                   "char": 0,
                   "column": 1,
                   "line": 1,
@@ -1100,27 +1096,27 @@ describe('Table', () => {
           },
           "errors": false,
         },
-        Object {
+        {
           "blockId": "categoryValue3",
-          "column": Object {
-            "args": Array [
-              Object {
-                "args": Array [
+          "column": {
+            "args": [
+              {
+                "args": [
                   "exprRef_categoryValue3",
                 ],
                 "type": "def",
               },
-              Object {
-                "args": Array [
+              {
+                "args": [
                   "string",
                   "3",
                 ],
-                "end": Object {
+                "end": {
                   "char": 2,
                   "column": 3,
                   "line": 1,
                 },
-                "start": Object {
+                "start": {
                   "char": 0,
                   "column": 1,
                   "line": 1,

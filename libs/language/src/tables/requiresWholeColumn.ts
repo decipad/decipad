@@ -1,10 +1,11 @@
 // eslint-disable-next-line no-restricted-imports
-import type { AST } from '@decipad/language-types';
+import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import type { FullBuiltinSpec } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
 import { operators } from '@decipad/language-builtins';
-import { walkAst, getIdentifierString } from '../utils';
+// eslint-disable-next-line no-restricted-imports
+import { walkAst, getIdentifierString } from '@decipad/language-utils';
 
 export const fakeFunctionCall = (
   fnCall: AST.FunctionCall,

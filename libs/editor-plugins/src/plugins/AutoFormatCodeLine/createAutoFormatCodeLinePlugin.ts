@@ -1,5 +1,5 @@
 import { getAnalytics } from '@decipad/client-events';
-import type { RemoteComputer } from '@decipad/remote-computer';
+import type { Computer } from '@decipad/computer-interfaces';
 import { getExprRef } from '@decipad/remote-computer';
 import { editorAnalytics$, openEditor$ } from '@decipad/editor-components';
 import type {
@@ -17,14 +17,13 @@ import {
 } from '@decipad/editor-types';
 import {
   createStructuredCodeLine,
+  generateVarName,
   getAboveNodeSafe,
   insertNodes,
   isElementOfType,
   pluginStore,
 } from '@decipad/editor-utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import type { ShadowCalcReference } from '@decipad/react-contexts';
-import { generateVarName } from '@decipad/utils';
 import type {
   EElement,
   EElementOrText,
@@ -44,7 +43,7 @@ import {
   toDOMNode,
 } from '@udecode/plate-common';
 import type { BaseRange, Point } from 'slate';
-import { createOnKeyDownPluginFactory } from '../../pluginFactories';
+import { createOnKeyDownPluginFactory } from '@decipad/editor-plugin-factories';
 import { getTextBeforeCursor } from './utils';
 
 type LastFormattedBlock = null | {
@@ -62,7 +61,7 @@ export const createAutoFormatCodeLinePlugin = <
   TV extends Value,
   TE extends MyGenericEditor<TV>
 >(
-  computer: RemoteComputer
+  computer: Computer
 ) =>
   createOnKeyDownPluginFactory<TV, TE>({
     name: pluginName,
@@ -108,7 +107,7 @@ export const createAutoFormatCodeLinePlugin = <
             );
 
             const autoVarName = computer.getAvailableIdentifier(
-              generateVarName(isFlagEnabled('SILLY_NAMES'))
+              generateVarName()
             );
             const newCodeLine = createStructuredCodeLine({
               varName: autoVarName,
@@ -196,7 +195,7 @@ const commitPotentialFormula = <
   TE extends MyGenericEditor<TV>
 >(
   editor: TE,
-  computer: RemoteComputer,
+  computer: Computer,
   expressionRange: BaseRange,
   onCommit: (ref: ShadowCalcReference) => void,
   id?: string
@@ -210,9 +209,7 @@ const commitPotentialFormula = <
 
   const codeLineBelow = createStructuredCodeLine({
     id,
-    varName: computer.getAvailableIdentifier(
-      generateVarName(isFlagEnabled('SILLY_NAMES'))
-    ),
+    varName: computer.getAvailableIdentifier(generateVarName()),
     code: '100$',
   }) as EElementOrText<TV>;
 

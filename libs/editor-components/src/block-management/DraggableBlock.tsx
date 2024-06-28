@@ -1,5 +1,11 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { useFilteredTabs, useNodePath } from '@decipad/editor-hooks';
+import type { Computer } from '@decipad/computer-interfaces';
+import {
+  useComputer,
+  useFilteredTabs,
+  useNodePath,
+  useNotebookId,
+} from '@decipad/editor-hooks';
 import type {
   MyEditor,
   MyElement,
@@ -15,26 +21,24 @@ import {
 } from '@decipad/editor-types';
 import {
   createStructuredCodeLine,
+  generateVarName,
   getCodeLineSource,
   insertNodes,
 } from '@decipad/editor-utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   dndPreviewActions,
   useAnnotations,
-  useComputer,
   useIsEditorReadOnly,
-  useNotebookMetaData,
 } from '@decipad/react-contexts';
-import type { RemoteComputer } from '@decipad/remote-computer';
 import { parseSimpleValue } from '@decipad/remote-computer';
 import {
+  BlockAnnotations,
+  BlockCommentButton,
   EditorBlock,
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
-  BlockAnnotations,
 } from '@decipad/ui';
-import { generateVarName, noop } from '@decipad/utils';
+import { noop } from '@decipad/utils';
 import styled from '@emotion/styled';
 import {
   findNodePath,
@@ -58,13 +62,14 @@ import {
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
+import { Portal } from 'react-portal';
 import { useSelected } from 'slate-react';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { BlockSelectable } from '../BlockSelection/BlockSelectable';
-import type { UseDndNodeOptions } from '../utils/useDnd';
 import { dndStore, useDnd } from '../utils/useDnd';
+import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { useBlockActions } from './hooks';
-import { createPortal } from 'react-dom';
 
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   '> div': {
@@ -86,13 +91,24 @@ const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   },
 }));
 
+interface AIPanel {
+  text: string;
+  visible: boolean;
+  toggle: () => void;
+}
+
 type DraggableBlockProps = {
   readonly element: MyElement;
   readonly children: ReactNode;
   readonly dependencyId?: string | string[]; // block id
-  readonly [key: string]: unknown; // For organisms.DraggableBlock
+  readonly aiPanel?: AIPanel;
+  readonly needsUpgrade?: boolean;
+  readonly contentEditable?: boolean;
+  readonly suppressContentEditableWarning?: boolean;
+  readonly id?: string; // element id for variable def
   readonly onceDeleted?: () => void;
   readonly hasPreviousSibling?: boolean; // used for code line blocks
+  readonly onDownloadChart?: () => void;
 } & Pick<
   ComponentProps<typeof UIDraggableBlock>,
   | 'blockKind'
@@ -103,8 +119,7 @@ type DraggableBlockProps = {
   | 'isCentered'
   | 'isDownloadable'
   | 'onDownload'
-> &
-  Pick<UseDndNodeOptions, 'accept' | 'getAxis' | 'onDrop'>;
+>;
 
 const PLACEHOLDERS = {
   input: '100$',
@@ -121,12 +136,11 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       element,
       onDelete: parentOnDelete,
       onceDeleted = noop,
-      accept,
-      getAxis,
-      onDrop,
       hasPreviousSibling,
       isCentered,
       dependencyId,
+      disableDrag,
+      onDownloadChart = noop,
       ...props
     },
     forwardedRef
@@ -138,9 +152,11 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const computer = useComputer();
     const tabs = useFilteredTabs();
 
+    const notebookId = useNotebookId();
+
     const event = useContext(ClientEventsContext);
 
-    const { setExpandedBlockId } = useAnnotations();
+    const { handleExpandedBlockId, permission } = useAnnotations();
 
     const dependencyArray = Array.isArray(dependencyId)
       ? dependencyId
@@ -168,20 +184,14 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       );
 
     const blockRef = useRef<HTMLDivElement>(null);
-    const previewRef = useRef<HTMLDivElement>(null);
 
     const ref = useMergedRef(blockRef, forwardedRef);
 
-    const { dragRef, dropLine, isDragging } = useDnd({
-      accept,
-      element,
-      getAxis,
-      onDrop,
-      previewRef,
-      nodeRef: blockRef,
-    });
+    const { dragRef, isDragging } = useDnd({ element });
 
     const draggingIds = dndStore.use.draggingIds();
+
+    const previewHtmlRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
       if (!isDragging) {
@@ -213,21 +223,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       onceDeleted();
     }, [parentOnDelete, event, element, onDelete, onceDeleted]);
 
-    const { setSidebar } = useNotebookMetaData((state) => ({
-      setSidebar: state.setSidebar,
-    }));
-    const [showNewAnnotation, setShowNewAnnotation] = useState<boolean>(false);
     const handleAnnotation = useCallback(() => {
-      setSidebar('annotations');
-
-      // TODO: reveal the relevant block!
-      setExpandedBlockId(element.id);
-
-      // TODO if I don't do this, then creating a new annotation with the sidebar closed never brings up new annotation. Come back and fix this properly.
-      setTimeout(() => {
-        setShowNewAnnotation(true);
-      }, 250);
-    }, [element.id, setExpandedBlockId, setSidebar]);
+      handleExpandedBlockId(element.id);
+    }, [element.id, handleExpandedBlockId]);
 
     const handleDuplicate = useCallback(() => {
       event({
@@ -253,6 +251,20 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       },
       [event, element, onMoveTab]
     );
+
+    const handleDownloadChart = useCallback(() => {
+      if (!notebookId) {
+        return;
+      }
+      event({
+        segmentEvent: {
+          type: 'action',
+          action: 'Chart Downloaded',
+          props: { notebook_id: notebookId, analytics_source: 'frontend' },
+        },
+      });
+      onDownloadChart();
+    }, [onDownloadChart, event, notebookId]);
 
     const handleShowHide = useCallback(
       (action: 'show' | 'hide') => {
@@ -334,18 +346,23 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           contentEditable={
             !readOnly || alwaysWritableElementTypes.includes(element.type)
           }
-          suppressContentEditableWarning
           annotationsHovered={blockHighlighted}
         >
-          <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
+          <BlockCommentButton
+            canComment={!!permission && !disableDrag}
+            onComment={handleAnnotation}
+          >
+            <BlockErrorBoundary element={element}>
+              {children}
+            </BlockErrorBoundary>
+          </BlockCommentButton>
 
-          {document.getElementById('annotations-container') &&
+          {'getElementById' in document &&
+            document.getElementById('annotations-container') &&
             createPortal(
               <BlockAnnotations
                 blockId={element.id}
                 blockRef={blockRef}
-                showNewAnnotation={showNewAnnotation}
-                setShowNewAnnotation={setShowNewAnnotation}
                 setBlockHighlighted={setBlockHighlighted}
               />,
               document.getElementById('annotations-container')!
@@ -354,63 +371,79 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       );
     }
 
-    return (
-      <UIDraggableBlock
-        {...props}
-        isHidden={element.isHidden}
-        isMultipleSelection={isMultipleSelection}
-        isSelected={selected}
-        dragSource={dragRef}
-        blockRef={ref}
-        previewRef={previewRef}
-        dropLine={dropLine || undefined}
-        isBeingDragged={isDragging || draggingIds.has(element.id)}
-        onMouseDown={onMouseDown}
-        onDelete={handleDelete}
-        onAnnotation={handleAnnotation}
-        dependenciesForBlock={dependenciesForBlock}
-        onDuplicate={handleDuplicate}
-        onShowHide={handleShowHide}
-        onMoveToTab={handleMoveTab}
-        tabs={tabs}
-        onAdd={onAdd}
-        onPlus={onPlus}
-        onCopyHref={onCopyHref}
-        showLine={showLine}
-        isCentered={isCentered}
-        hasPreviousSibling={hasPreviousSibling}
-        path={path}
-      >
-        <DraggableBlockStyled
-          blockHighlighted={blockHighlighted}
-          data-testid="draggable-block"
-        >
-          <BlockSelectable element={element}>
-            <BlockErrorBoundary element={element}>
-              {children}
-            </BlockErrorBoundary>
-          </BlockSelectable>
-        </DraggableBlockStyled>
+    const isBeingDragged = isDragging || draggingIds.has(element.id);
 
-        {document.getElementById('annotations-container') &&
-          createPortal(
-            <BlockAnnotations
-              blockId={element.id}
-              blockRef={blockRef}
-              showNewAnnotation={showNewAnnotation}
-              setShowNewAnnotation={setShowNewAnnotation}
-              setBlockHighlighted={setBlockHighlighted}
-            />,
-            document.getElementById('annotations-container')!
-          )}
-      </UIDraggableBlock>
+    return (
+      <>
+        {isBeingDragged && (
+          <Portal>
+            <DraggableBlockOverlay
+              element={element}
+              previewHtmlRef={previewHtmlRef}
+            />
+          </Portal>
+        )}
+
+        <UIDraggableBlock
+          {...props}
+          isHidden={element.isHidden}
+          isMultipleSelection={isMultipleSelection}
+          isSelected={selected}
+          dragSource={dragRef}
+          blockRef={ref}
+          isBeingDragged={isBeingDragged}
+          onMouseDown={onMouseDown}
+          onDelete={handleDelete}
+          onAnnotation={handleAnnotation}
+          dependenciesForBlock={dependenciesForBlock}
+          onDuplicate={handleDuplicate}
+          onShowHide={handleShowHide}
+          onMoveToTab={handleMoveTab}
+          tabs={tabs}
+          onAdd={onAdd}
+          onPlus={onPlus}
+          onCopyHref={onCopyHref}
+          showLine={showLine}
+          isCentered={isCentered}
+          handleDownloadChart={handleDownloadChart}
+          hasPreviousSibling={hasPreviousSibling}
+          path={path}
+          disableDrag={disableDrag}
+        >
+          <DraggableBlockStyled
+            blockHighlighted={blockHighlighted}
+            data-testid="draggable-block"
+          >
+            <BlockSelectable element={element}>
+              <BlockCommentButton
+                canComment={!!permission && !disableDrag}
+                onComment={handleAnnotation}
+              >
+                <BlockErrorBoundary element={element}>
+                  <div ref={previewHtmlRef}>{children}</div>
+                </BlockErrorBoundary>
+              </BlockCommentButton>
+            </BlockSelectable>
+          </DraggableBlockStyled>
+
+          {document.getElementById('annotations-container') &&
+            createPortal(
+              <BlockAnnotations
+                blockId={element.id}
+                blockRef={blockRef}
+                setBlockHighlighted={setBlockHighlighted}
+              />,
+              document.getElementById('annotations-container')!
+            )}
+        </UIDraggableBlock>
+      </>
     );
   }
 );
 
 const insertSameNodeType = (
   prevNode: MyElement | undefined,
-  computer: RemoteComputer
+  computer: Computer
 ): MyElementOrText => {
   const id = nanoid();
   const { input, formula } = PLACEHOLDERS;
@@ -418,9 +451,7 @@ const insertSameNodeType = (
     case ELEMENT_CODE_LINE_V2: {
       const prevNodeText = getCodeLineSource(prevNode.children[1]);
       const isSimpleValue = !!parseSimpleValue(prevNodeText);
-      const autoVarName = computer.getAvailableIdentifier(
-        generateVarName(isFlagEnabled('SILLY_NAMES'))
-      );
+      const autoVarName = computer.getAvailableIdentifier(generateVarName());
       return createStructuredCodeLine({
         id,
         varName: autoVarName,

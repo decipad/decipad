@@ -43,6 +43,7 @@ import { NavigationItem } from '../NavigationItem/NavigationItem';
 import { NavigationList } from '../NavigationList/NavigationList';
 import { SectionItem } from '../SectionItem/SectionItem';
 import * as Styled from './styles';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
 interface WorkspaceNavigationProps {
   readonly activeWorkspace: ShallowWorkspaceFragment;
@@ -84,6 +85,7 @@ export const WorkspaceNavigation = ({
   const [openRenameMenu, setOpenRenameMenu] = useState(false);
 
   const location = useLocation();
+  const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
   const clientEvent = useContext(ClientEventsContext);
 
   const customerPortalLink = useMemo(
@@ -99,7 +101,7 @@ export const WorkspaceNavigation = ({
       <NavigationList>
         {!activeWorkspace.isPremium && (
           <NavigationItem
-            href={activeWorkspaceRoute.upgrade({}).$}
+            onClick={() => setIsUpgradeWorkspaceModalOpen(true)}
             key="workspace-upgrade-pro"
           >
             <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
@@ -297,15 +299,27 @@ export const WorkspaceNavigation = ({
       </NavigationList>
       <NavigationList>
         <NavigationItem
-          href={'http://www.decipad.com/templates'}
           key="templates"
+          onClick={() => {
+            clientEvent({
+              segmentEvent: {
+                type: 'action',
+                action: 'Templates Button Clicked',
+                props: {
+                  analytics_source: 'frontend',
+                },
+              },
+            });
+            window.open('http://www.decipad.com/templates', '_blank');
+          }}
         >
           <Styled.ItemWrapper>
             <Styled.IconWrapper>
               <Templates />
             </Styled.IconWrapper>
             <Styled.TextWrapper>
-              Templates <ArrowDiagonalTopRight />
+              Templates
+              <ArrowDiagonalTopRight />
             </Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
@@ -326,7 +340,10 @@ export const WorkspaceNavigation = ({
             clientEvent({
               segmentEvent: {
                 type: 'action',
-                action: 'send feedback',
+                action: 'Feedback Button Clicked',
+                props: {
+                  analytics_source: 'frontend',
+                },
               },
             });
             onShowFeedback();

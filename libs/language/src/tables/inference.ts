@@ -1,18 +1,19 @@
 import { getDefined, produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import type { AST, Type } from '@decipad/language-types';
+import type { Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import {
-  InferError,
-  Value,
-  buildType,
-  buildType as t,
-} from '@decipad/language-types';
+import { Value, buildType } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import type { FullBuiltinSpec } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
 import { operators } from '@decipad/language-builtins';
-import { getIdentifierString, walkAst, mutateAst } from '../utils';
+import type { AST } from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
+import {
+  getIdentifierString,
+  walkAst,
+  mutateAst,
+} from '@decipad/language-utils';
 import { inferExpression, linkToAST } from '../infer';
 import { coerceTableColumnTypeIndices } from './dimensionCoersion';
 import { sortType } from '../infer/sortType';
@@ -24,9 +25,6 @@ export const inferTable = async (realm: TRealm, table: AST.Table) => {
 
   const tableDef = table.args[0];
   const tableName = getIdentifierString(tableDef);
-  if (ctx.stack.has(tableName)) {
-    return t.impossible(InferError.duplicatedName(tableName));
-  }
 
   ctx.stack.createNamespace(tableName);
   const type = await withPush(

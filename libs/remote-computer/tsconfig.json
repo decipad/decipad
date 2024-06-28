@@ -1,5 +1,20 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["src"],
-  "references": [{ "path": "../computer" }, { "path": "../utils" }]
+  "include": [
+    "src",
+    ".eslintrc.js",
+    "vitest.config.ts",
+    "../../vite.config.ts"
+  ],
+  "references": [
+    { "path": "../computer" },
+    { "path": "../computer-interfaces" },
+    { "path": "../utils" },
+    { "path": "../remote-computer-worker" },
+    { "path": "../listener-helper" },
+    { "path": "../client-cache" }
+  ],
+  "compilerOptions": {
+    "lib": ["esnext", "webworker"]
+  }
 }

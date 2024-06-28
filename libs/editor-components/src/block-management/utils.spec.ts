@@ -1,19 +1,20 @@
+import { it, expect, beforeEach, describe, vi } from 'vitest';
 import type { TableElement } from '@decipad/editor-types';
-import { getRemoteComputer } from '@decipad/remote-computer';
+import { getComputer } from '@decipad/computer';
 import utils from './utils';
 
-jest.mock('nanoid', () => ({
+vi.mock('nanoid', () => ({
   nanoid: () => 'mocked-nano-id',
 }));
 
 describe('Clone proxy', () => {
-  let computer = getRemoteComputer();
+  let computer = getComputer();
 
   beforeEach(() => {
-    computer = getRemoteComputer();
+    computer = getComputer();
   });
 
-  it('deduplicates the IDs in category values in tables', () => {
+  it('deduplicates the IDs in category values in tables', async () => {
     const tableElement: TableElement = {
       type: 'table',
       id: '0',
@@ -54,7 +55,7 @@ describe('Clone proxy', () => {
       ],
     };
 
-    expect(utils.cloneProxy(computer, tableElement)).toMatchObject({
+    expect(await utils.cloneProxy(computer, tableElement)).toMatchObject({
       children: [
         {
           children: [

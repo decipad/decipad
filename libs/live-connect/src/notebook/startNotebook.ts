@@ -1,20 +1,20 @@
 /* eslint-disable no-await-in-loop */
-import { dequal, getDefined } from '@decipad/utils';
+import debounce from 'lodash/debounce';
 import { map, debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import debounce from 'lodash.debounce';
+import { dequal, getDefined } from '@decipad/utils';
+import type {
+  Computer,
+  IdentifiedError,
+  IdentifiedResult,
+} from '@decipad/computer-interfaces';
 import { createDocSyncEditor } from '@decipad/docsync';
 import { editorToProgram } from '@decipad/editor-language-elements';
-import {
-  getRemoteComputer,
-  type IdentifiedError,
-  type IdentifiedResult,
-  identifiedErrorToMessage,
-  type RemoteComputer,
-} from '@decipad/remote-computer';
+// eslint-disable-next-line no-restricted-imports
+import { identifiedErrorToMessage, getComputer } from '@decipad/computer';
 import { getURLComponents } from '@decipad/editor-utils';
+import { EditorController } from '@decipad/notebook-tabs';
 import type { Observe, Subscription } from '../types';
 import { liveConnections } from './liveConnections';
-import { EditorController } from '@decipad/notebook-tabs';
 
 const debounceGetValueMs = 500;
 
@@ -24,7 +24,7 @@ export type StartNotebook = (
   subscription: Subscription,
   observeExternal: Observe,
   onError: OnErrorCallback
-) => RemoteComputer;
+) => Computer;
 
 export const startNotebook: StartNotebook = (
   subscription,
@@ -40,27 +40,29 @@ export const startNotebook: StartNotebook = (
     protocolVersion: 2,
   });
 
-  const computer = getRemoteComputer();
+  const computer = getComputer();
   const { unsubscribe } = computer.results
     .pipe(
       map((result) => result.blockResults[blockId]),
       debounceTime(250),
       distinctUntilChanged((cur, next) => dequal(cur, next))
     )
-    .subscribe((result: IdentifiedResult | IdentifiedError | undefined) => {
-      if (result) {
-        const identifier = computer.getSymbolDefinedInBlock(blockId);
-        if (result.type === 'identified-error') {
-          onError(new Error(identifiedErrorToMessage(result)));
-        } else if (result.type === 'computer-result') {
-          subscription.notify({
-            meta: { title: identifier },
-            result: result.result,
-            loading: false,
-          });
+    .subscribe(
+      async (result: IdentifiedResult | IdentifiedError | undefined) => {
+        if (result) {
+          const identifier = await computer.getSymbolDefinedInBlock(blockId);
+          if (result.type === 'identified-error') {
+            onError(new Error(identifiedErrorToMessage(result)));
+          } else if (result.type === 'computer-result') {
+            subscription.notify({
+              meta: { title: identifier },
+              result: result.result,
+              loading: false,
+            });
+          }
         }
       }
-    });
+    );
 
   const {
     update: updateLiveConnections,
@@ -74,9 +76,7 @@ export const startNotebook: StartNotebook = (
       syncEditor.children.filter(Boolean),
       computer
     );
-    computer.pushCompute({
-      program,
-    });
+    await computer.pushProgramBlocks(program);
   }, debounceGetValueMs);
 
   const externalDataSubscription = getExternalData$.subscribe((data) => {

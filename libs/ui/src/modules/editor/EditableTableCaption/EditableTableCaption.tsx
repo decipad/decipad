@@ -1,5 +1,8 @@
 /* eslint-disable decipad/css-prop-named-variable */
+import { ClientEventsContext } from '@decipad/client-events';
+import { markTypes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
+import { Formula, Hide, Show, Source, Table } from 'libs/ui/src/icons';
 import {
   Children,
   FC,
@@ -18,8 +21,6 @@ import { slimBlockWidth, wideBlockWidth } from '../../../styles/editor-layout';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { FormulasDrawer } from '../FormulasDrawer/FormulasDrawer';
-import { markTypes } from '../PlotParams/PlotParams';
-import { Formula, Hide, Show, Source, Table } from 'libs/ui/src/icons';
 
 const tableCaptionWideStyles = css({
   maxWidth: `${wideBlockWidth}px`,
@@ -76,8 +77,10 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
     setHideCellFormulas,
   } = useContext(TableStyleContext);
 
-  const Icon = userIcons[icon];
+  const Icon = userIcons[icon] || userIcons.Deci;
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
+
+  const clientEvent = useContext(ClientEventsContext);
 
   const onPivotViewButtonPress = useCallback(
     () => onAddDataViewButtonPress(),
@@ -117,10 +120,22 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               {
                 children: <Formula />,
                 tooltip: `${hideFormulas ? 'Show' : 'Hide'} column formulas`,
-                onClick: () =>
-                  tableFormulaEditors.length !== 0
-                    ? setHideFormulas(!hideFormulas)
-                    : null,
+                onClick: () => {
+                  if (tableFormulaEditors.length !== 0) {
+                    setHideFormulas(!hideFormulas);
+                    clientEvent({
+                      segmentEvent: {
+                        type: 'action',
+                        action: hideFormulas
+                          ? 'Show Table Formulas Button Clicked'
+                          : 'Hide Table Formulas Button Clicked',
+                        props: {
+                          analytics_source: 'frontend',
+                        },
+                      },
+                    });
+                  }
+                },
                 testId: 'formula',
               },
               {

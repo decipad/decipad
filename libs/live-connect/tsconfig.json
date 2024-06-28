@@ -8,6 +8,7 @@
   "references": [
     { "path": "../utils" },
     { "path": "../remote-computer" },
+    { "path": "../computer-interfaces" },
     { "path": "../import" },
     { "path": "../react-contexts" },
     { "path": "../docsync" },
@@ -16,6 +17,9 @@
     { "path": "../editor-utils" },
     { "path": "../toast" },
     { "path": "../interfaces" },
-    { "path": "../notebook-tabs" }
+    { "path": "../notebook-tabs" },
+    { "path": "../remote-computer-worker" },
+    { "path": "../computer-utils" },
+    { "path": "../client-cache" }
   ]
 }

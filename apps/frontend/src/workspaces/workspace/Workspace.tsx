@@ -10,7 +10,11 @@ import {
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
 } from '@decipad/graphql-client';
-import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import {
+  useCurrentWorkspaceStore,
+  useNotebookMetaData,
+  useResourceUsage,
+} from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
@@ -29,8 +33,7 @@ import {
 } from '@decipad/ui';
 import { useIntercom } from '@decipad/react-utils';
 import { signOut, useSession } from 'next-auth/react';
-import type { FC } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FC, Suspense, useCallback, useMemo, useState } from 'react';
 import {
   Outlet,
   Route,
@@ -45,18 +48,16 @@ import {
   LazyRoute,
   RequireFreePlanSlotRoute,
   RequirePaidPlanRoute,
-  RequireUpgradablePlanRoute,
 } from '../../meta';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
 import { initNewDocument } from '@decipad/docsync';
-import { getDefined } from '@decipad/utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { NotebookList } from './NotebookList';
+import { useInitializeResourceUsage } from '../../hooks';
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
-  const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
 
   const showFeedback = useCallback(() => {
     show();
@@ -80,6 +81,9 @@ const Workspace: FC = () => {
 
   const { data: session } = useSession();
   const toast = useToast();
+
+  const { setIsUpgradeWorkspaceModalOpen, isUpgradeWorkspaceModalOpen } =
+    useCurrentWorkspaceStore();
 
   const [result] = useGetWorkspacesWithSharedNotebooksQuery();
 
@@ -163,76 +167,11 @@ const Workspace: FC = () => {
     () => allWorkspaces.filter((w) => !w.isPremium).length < 1,
     [allWorkspaces]
   );
+  const [isCreatingNewWorkspace, setIsCreatingNewWorkspace] = useState(false);
 
-  const {
-    updateUsage,
-    promptTokensUsed,
-    tokensQuotaLimit,
-    completionTokensUsed,
-  } = useAiUsage();
+  useInitializeResourceUsage(currentWorkspace);
 
-  // hack to check if the workspace Id has changed
-  const [prevWorkspaceId, setPrevWorkspaceId] = useState(currentWorkspace?.id);
-
-  useEffect(() => {
-    let quotaLimit = currentWorkspace?.workspaceSubscription?.credits || 0;
-    let pTokens = 0;
-    let cTokens = 0;
-
-    (currentWorkspace?.resourceUsages || [])
-      .filter((u) => u?.resourceType === 'openai')
-      .forEach((u) => {
-        if (u?.id.includes('prompt')) {
-          pTokens = u.consumption;
-        }
-
-        if (u?.id.includes('completion')) {
-          cTokens = u.consumption;
-        }
-
-        if (u?.id.includes('extra-credits')) {
-          quotaLimit += getDefined(
-            u.originalAmount,
-            'extra credit records always have `originalAmount`'
-          );
-        }
-      });
-
-    /* we only want to update the usage with the DB values when the user refreshes the page OR
-     * if the workspace Id has changed
-     */
-    if (
-      (!promptTokensUsed && !completionTokensUsed && !tokensQuotaLimit) ||
-      prevWorkspaceId !== currentWorkspace?.id
-    ) {
-      updateUsage({
-        promptTokensUsed: pTokens,
-        completionTokensUsed: cTokens,
-        tokensQuotaLimit: quotaLimit,
-      });
-      setPrevWorkspaceId(currentWorkspace?.id);
-    }
-  }, [
-    updateUsage,
-    currentWorkspace?.isPremium,
-    currentWorkspace?.resourceUsages,
-    promptTokensUsed,
-    completionTokensUsed,
-    tokensQuotaLimit,
-    currentWorkspace?.id,
-    prevWorkspaceId,
-    currentWorkspace?.workspaceSubscription?.credits,
-  ]);
-
-  useEffect(() => {
-    setCurrentWorkspaceInfo({
-      id: currentWorkspace?.id,
-      isPremium: !!currentWorkspace?.isPremium,
-      quotaLimit: currentWorkspace?.workspaceExecutedQuery?.quotaLimit,
-      queryCount: currentWorkspace?.workspaceExecutedQuery?.queryCount,
-      plan: currentWorkspace?.plan || undefined,
-    });
-  }, [currentWorkspace, setCurrentWorkspaceInfo]);
+  const { ai } = useResourceUsage();
 
   const pageInfo = useMemo(() => {
     if (isArchivePage) return 'archived';
@@ -263,11 +202,17 @@ const Workspace: FC = () => {
       const initResult = await initNewDocument(
         createdNotebookData.createPad.id
       );
+
+      const { sidebarComponent, toggleSidebar } =
+        useNotebookMetaData.getState();
+      if (sidebarComponent !== 'default-sidebar') {
+        toggleSidebar('default-sidebar');
+      }
+
       navigate(
         notebooks({}).notebook({
           notebook: initResult,
           tab: initResult.tabId,
-          openAiPanel: true,
         }).$
       );
     } catch (e) {
@@ -286,13 +231,9 @@ const Workspace: FC = () => {
         email={session.user?.email}
         workspaces={allWorkspaces}
         onCreateWorkspace={() => {
-          if (
-            isFlagEnabled('NEW_PAYMENTS') &&
-            !isFlagEnabled('ALLOW_CREATE_NEW_WORKSPACE')
-          ) {
-            navigate(
-              currentWorkspaceRoute.upgrade({ newWorkspace: 'newWorkspace' }).$
-            );
+          if (!isFlagEnabled('ALLOW_CREATE_NEW_WORKSPACE')) {
+            setIsCreatingNewWorkspace(true);
+            setIsUpgradeWorkspaceModalOpen(true);
             return;
           }
 
@@ -336,11 +277,13 @@ const Workspace: FC = () => {
                     name={currentWorkspace.name}
                     isPremium={!!currentWorkspace.isPremium}
                     planName={currentSubscriptionPlan?.title ?? ''}
-                    creditsPlan={currentSubscriptionPlan?.credits ?? 0}
                     membersCount={currentWorkspace.membersCount ?? 1}
                     onCreateNotebook={handleCreateNotebook}
+                    aiCreditsLeft={ai.quotaLimit - ai.usage}
+                    hasReachedAiLimit={ai.hasReachedLimit}
                     membersHref={currentWorkspaceRoute.members({}).$}
                     creditsHref={currentWorkspaceRoute.addcredits({}).$}
+                    permissionType={currentWorkspace.myPermissionType}
                   />
                   <Frame
                     Heading="h1"
@@ -361,6 +304,17 @@ const Workspace: FC = () => {
                       workspaceId={currentWorkspace.id}
                     />
                   </Frame>
+                  <Suspense>
+                    {isUpgradeWorkspaceModalOpen && (
+                      <PaywallModal
+                        onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
+                        workspaceId={currentWorkspace.id ?? ''}
+                        hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
+                        currentPlan={currentWorkspace.plan ?? undefined}
+                        isCreatingNewWorkspace={isCreatingNewWorkspace}
+                      />
+                    )}
+                  </Suspense>
                 </>
               </Dashboard>
               <Outlet />
@@ -472,23 +426,6 @@ const Workspace: FC = () => {
                   resourceId={currentWorkspace.id}
                 ></AddCreditsModal>
               </LazyRoute>
-            }
-          />
-          <Route
-            path={currentWorkspaceRoute.upgrade.template}
-            element={
-              <RequireUpgradablePlanRoute
-                isPaidPlan={!!currentWorkspace.isPremium}
-              >
-                <LazyRoute>
-                  <PaywallModal
-                    onClose={() => navigate(currentWorkspaceRoute.$)}
-                    workspaceId={currentWorkspace.id}
-                    hasFreeWorkspaceSlot={hasFreeWorkspaceSlot}
-                    currentPlan={currentWorkspace.plan ?? undefined}
-                  />
-                </LazyRoute>
-              </RequireUpgradablePlanRoute>
             }
           />
         </Route>

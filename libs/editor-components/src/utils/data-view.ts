@@ -1,4 +1,12 @@
-import type { DataViewElement } from '@decipad/editor-types';
+import type { Path } from 'slate';
+import cloneDeep from 'lodash/cloneDeep';
+import { nanoid } from 'nanoid';
+import type { TEditor } from '@udecode/plate-common';
+import type { Computer } from '@decipad/computer-interfaces';
+import type {
+  DataViewElement,
+  DataViewHeaderRowElement,
+} from '@decipad/editor-types';
 import {
   ELEMENT_DATA_VIEW,
   ELEMENT_DATA_VIEW_TR,
@@ -6,14 +14,9 @@ import {
   ELEMENT_DATA_VIEW_NAME,
 } from '@decipad/editor-types';
 import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
-import type { TEditor } from '@udecode/plate-common';
-import cloneDeep from 'lodash.clonedeep';
-import { nanoid } from 'nanoid';
-import type { Path } from 'slate';
-import type { RemoteComputer } from '@decipad/remote-computer';
 
 const getInitialDataViewElement = (
-  computer: RemoteComputer,
+  computer: Computer,
   blockId?: string,
   varName?: string
 ): DataViewElement => {
@@ -43,21 +46,21 @@ const getInitialDataViewElement = (
       {
         id: nanoid(),
         type: ELEMENT_DATA_VIEW_TR,
-        children: [],
-      },
+        children: [{ text: '' }],
+      } as unknown as DataViewHeaderRowElement,
     ],
   };
 };
 
-export const insertDataViewBelow = (
+export const insertDataViewBelow = async (
   editor: TEditor,
   path: Path,
-  computer: RemoteComputer,
+  computer: Computer,
   blockId?: string,
   varName?: string
-): void => {
+): Promise<void> => {
   const dataView = cloneDeep(
-    getInitialDataViewElement(computer, blockId, varName)
+    await getInitialDataViewElement(computer, blockId, varName)
   );
   insertNodes(editor, [dataView], { at: requirePathBelowBlock(editor, path) });
 };

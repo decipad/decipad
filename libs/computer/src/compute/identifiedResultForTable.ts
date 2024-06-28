@@ -1,13 +1,12 @@
-// eslint-disable-next-line no-restricted-imports
-import type { AST, Result } from '@decipad/language';
+import type { AST, Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import {
   Value,
   buildType as t,
-  serializeResult,
   tableValueToTableResultValue,
 } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
+import { serializeResult } from '@decipad/computer-utils';
 import stringify from 'json-stringify-safe';
 import type { ComputationRealm } from '../computer/ComputationRealm';
 
