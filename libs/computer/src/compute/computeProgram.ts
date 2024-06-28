@@ -53,8 +53,6 @@ const internalComputeStatement = async (
   if (block && cachedResult) {
     if (block?.inferredType) {
       return [getDefined(cachedResult.result), cachedResult.value];
-    } else {
-      realm.evictStatement(program, blockId);
     }
   }
 
@@ -107,6 +105,8 @@ const internalComputeStatement = async (
   }
 
   let data = await value?.getData();
+
+  // causes a lot of pain and is very slow.
   if (data) {
     const newData = validateResult(valueType, data);
     if (newData != null) {

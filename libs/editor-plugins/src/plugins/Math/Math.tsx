@@ -1,8 +1,9 @@
 import { DraggableBlock } from '@decipad/editor-components';
+import { useComputer } from '@decipad/editor-hooks';
 import type { PlateComponent } from '@decipad/editor-types';
 import { ELEMENT_MATH, useMyEditorRef } from '@decipad/editor-types';
 import { assertElementType, setSelection } from '@decipad/editor-utils';
-import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { MathBlock as UIMathBlock } from '@decipad/ui';
 import {
@@ -67,12 +68,7 @@ const Math: PlateComponent = ({ attributes, element, children }) => {
   }, [editor, element]);
 
   return (
-    <DraggableBlock
-      element={element}
-      blockKind="math"
-      contentEditable={false}
-      {...attributes}
-    >
+    <DraggableBlock element={element} blockKind="math" {...attributes}>
       <UIMathBlock
         readOnly={readOnly}
         onReference={onScrollToRef}

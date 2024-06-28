@@ -3,7 +3,8 @@
   "compilerOptions": {
     "lib": ["esnext", "dom", "dom.iterable"],
     "jsx": "react-jsx",
-    "jsxImportSource": "@emotion/react"
+    "jsxImportSource": "@emotion/react",
+    "types": ["@testing-library/jest-dom"]
   },
   "include": ["src"],
   "references": [
@@ -11,7 +12,13 @@
       "path": "../dom-test-utils"
     },
     {
-      "path": "../remote-computer"
+      "path": "../computer"
+    },
+    {
+      "path": "../computer-interfaces"
+    },
+    {
+      "path": "../computer-interfaces"
     },
     {
       "path": "../computer-interfaces"
@@ -63,6 +70,12 @@
     },
     {
       "path": "../support"
+    },
+    {
+      "path": "../editor-live-connect"
+    },
+    {
+      "path": "../editor-plugin-factories"
     }
   ]
 }

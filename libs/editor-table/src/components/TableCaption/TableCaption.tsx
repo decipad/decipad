@@ -2,17 +2,20 @@ import {
   insertDataViewBelow,
   insertPlotBelow,
 } from '@decipad/editor-components';
-import { useEnsureValidVariableName } from '@decipad/editor-hooks';
-import type { PlateComponent, TableElement } from '@decipad/editor-types';
+import { useComputer, useEnsureValidVariableName } from '@decipad/editor-hooks';
+import type {
+  MarkType,
+  PlateComponent,
+  TableElement,
+} from '@decipad/editor-types';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   useMyEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, getAboveNodeSafe } from '@decipad/editor-utils';
-import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { getExprRef } from '@decipad/remote-computer';
-import type { MarkType } from '@decipad/ui';
 import { EditableTableCaption, Tooltip } from '@decipad/ui';
 import {
   findNodePath,

@@ -1,5 +1,9 @@
 /* eslint-disable no-underscore-dangle */
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
+import {
+  useComputer,
+  useNodePath,
+  usePathMutatorCallback,
+} from '@decipad/editor-hooks';
 import type {
   MyEditor,
   MyValue,
@@ -26,7 +30,6 @@ import {
 } from '@decipad/editor-utils';
 import {
   useResourceUsage,
-  useComputer,
   useCurrentWorkspaceStore,
   useEditorTableContext,
 } from '@decipad/react-contexts';
@@ -47,7 +50,7 @@ import { useCallback, useEffect, useContext } from 'react';
 import { type Path } from 'slate';
 import * as Sentry from '@sentry/react';
 import { exportCsv } from '@decipad/export';
-import type { Result } from '@decipad/remote-computer';
+import type { Result } from '@decipad/language-interfaces';
 import { materializeResult } from '@decipad/computer';
 import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
 import { getColumnName, setCellText } from '../utils';

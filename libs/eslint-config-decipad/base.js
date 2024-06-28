@@ -66,7 +66,6 @@ module.exports = {
 
     '@typescript-eslint/no-unused-vars': 'off', // or "@typescript-eslint/no-unused-vars": "off",
     '@typescript-eslint/no-useless-constructor': 'off',
-    '@typescript-eslint/consistent-type-imports': 'error',
     'unused-imports/no-unused-imports': 'error',
     'unused-imports/no-unused-vars': [
       'warn',
@@ -127,7 +126,7 @@ module.exports = {
           {
             name: 'lodash',
             message:
-              'Use @decipad/utils or specific lodash functions like lodash.maxby',
+              'Use @decipad/utils or specific lodash functions like lodash/maxby',
           },
           {
             name: 'react-use-intercom',

@@ -1,4 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import type { BlockDependents } from '@decipad/computer-interfaces';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
@@ -8,9 +9,10 @@ import {
   TopLevelValue,
   useMyEditorRef,
 } from '@decipad/editor-types';
-import type { BlockDependents } from '@decipad/remote-computer';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
+import { getNode } from '@udecode/plate-common';
 import {
   FC,
   HTMLProps,
@@ -19,18 +21,19 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { Path } from 'slate';
 import {
+  Add,
   Chat,
-  Trash,
   Download,
   DragHandle,
   Duplicate,
   Hide,
   Link,
-  Sparkles,
-  Add,
-  Show,
   Move,
+  Show,
+  Sparkles,
+  Trash,
 } from '../../../icons';
 import * as userIcons from '../../../icons/user-icons';
 import {
@@ -49,9 +52,6 @@ import {
 import { editorLayout } from '../../../styles';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import { Path } from 'slate';
-import { getNode } from '@udecode/plate-common';
 
 const gridStyles = once(() =>
   css({
@@ -93,7 +93,7 @@ const eyeLabelStyles = css(handleButtonStyle, {
   },
 });
 
-const handleStyle = css(handleButtonStyle, {
+export const handleStyle = css(handleButtonStyle, {
   gridArea: 'handle',
   cursor: 'grab',
   height: '20px',
@@ -145,6 +145,7 @@ interface BlockDragHandleProps {
   };
   readonly isDownloadable?: boolean;
   readonly onDownload?: () => void;
+  readonly handleDownloadChart?: () => void;
   readonly needsUpgrade?: boolean;
   readonly path?: Path;
 }
@@ -171,7 +172,7 @@ export const BlockDragHandle = ({
   aiPanel,
   isDownloadable = false,
   onDownload = noop,
-  needsUpgrade = false,
+  handleDownloadChart,
   path,
 }: BlockDragHandleProps): ReturnType<FC> => {
   const [isHovered, setIsHovered] = useState(false);
@@ -224,8 +225,6 @@ export const BlockDragHandle = ({
       <Add />
     </button>
   );
-
-  const downloadMenuItem = <p>Download as CSV</p>;
 
   const aiButton = aiPanel ? (
     <MenuItem icon={<Sparkles />} onSelect={aiPanel.toggle} isNew>
@@ -309,23 +308,19 @@ export const BlockDragHandle = ({
               })}
             </MenuList>
           )}
-          {isDownloadable && (
+          {handleDownloadChart && (
             <MenuItem
               icon={<Download />}
-              onSelect={onDownload}
-              disabled={needsUpgrade}
+              onSelect={() => {
+                handleDownloadChart();
+              }}
             >
-              {!needsUpgrade && downloadMenuItem}
-              {needsUpgrade && (
-                <Tooltip trigger={downloadMenuItem} side="right">
-                  <div css={{ width: '140px' }}>
-                    <p css={toolTipTitle}>Unlock CSV downloads</p>
-                    <p css={tooltipContent}>
-                      Upgrade your plan to unlock all the features
-                    </p>
-                  </div>
-                </Tooltip>
-              )}
+              Download chart
+            </MenuItem>
+          )}
+          {isDownloadable && (
+            <MenuItem icon={<Download />} onSelect={onDownload}>
+              <p>Download as CSV</p>
             </MenuItem>
           )}
           {children}

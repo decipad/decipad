@@ -5,7 +5,8 @@ export type TrackedIntegrations =
   | 'notion'
   | 'codeconnection'
   | 'mysql'
-  | 'gsheets';
+  | 'gsheets'
+  | 'csv';
 
 type Action =
   // NEW TRACKERS
@@ -21,6 +22,13 @@ type Action =
       props: {
         notebook_id: string;
         permissions_type: PermissionType | null | undefined;
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Chart Downloaded';
+      props: {
+        notebook_id?: string;
         analytics_source: 'frontend' | 'backend';
       };
     }

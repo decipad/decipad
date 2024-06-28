@@ -1,4 +1,5 @@
 /* eslint-disable no-param-reassign */
+
 import { createHmac } from 'crypto';
 import { identify, track } from '@decipad/backend-analytics';
 import type { UserWithSecret } from '@decipad/backendtypes';
@@ -10,7 +11,7 @@ import type {
   APIGatewayProxyHandlerV2,
   APIGatewayProxyEventV2,
 } from 'aws-lambda';
-import pick from 'lodash.pick';
+import pick from 'lodash/pick';
 import type { NextAuthOptions } from 'next-auth';
 import NextAuth from 'next-auth';
 import adaptReqRes from './adapt-req-res';

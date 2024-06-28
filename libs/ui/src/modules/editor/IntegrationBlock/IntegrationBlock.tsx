@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { SimpleTableCellType } from '@decipad/editor-types';
+import { MarkType } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { type Result } from '@decipad/remote-computer';
+import type { Result } from '@decipad/language-interfaces';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode } from 'react';
 import { cssVar, p12Medium } from '../../../primitives';
@@ -14,7 +14,6 @@ import { Height } from '../../../styles/spacings';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { LiveCode } from '../LiveCode/LiveCode';
-import { MarkType } from '../PlotParams/PlotParams';
 
 type IntegrationButton =
   | {
@@ -35,17 +34,12 @@ type IntegrationBlockProps = {
   readonly error?: string;
   readonly result?: Result.Result;
   readonly integrationChildren?: ReactNode;
-  readonly firstTableRowControls?: ReactNode;
-  readonly onChangeColumnType: (
-    columnIndex: number,
-    colType?: SimpleTableCellType
-  ) => void;
 } & LiveCodePartialProps &
   SegmentButtonsProps;
 
 type LiveCodePartialProps = Pick<
   ComponentProps<typeof LiveCode>,
-  'type' | 'text' | 'meta'
+  'text' | 'meta'
 >;
 
 type SegmentButtonsProps = Pick<
@@ -56,15 +50,12 @@ type SegmentButtonsProps = Pick<
 export const IntegrationBlock: FC<IntegrationBlockProps> = ({
   children,
   meta,
-  type,
   error,
   text,
   buttons,
   actionButtons = [],
   displayResults,
   result,
-  firstTableRowControls,
-  onChangeColumnType,
 }) => {
   const readOnly = useIsEditorReadOnly();
 
@@ -74,11 +65,11 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
       css={integrationBlockStyles}
       data-testid={'integration-block'}
     >
-      <div css={css({ display: 'flex', alignItems: 'center' })}>
+      <div css={css(hideOnPrint, { display: 'flex', alignItems: 'center' })}>
         <LiveCode
           meta={meta}
           error={typeof error === 'string' ? new Error(error) : undefined}
-          type={type}
+          type={result?.type.kind}
           text={text}
         >
           {children}
@@ -118,13 +109,7 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
 
       <div contentEditable={false}>
         {displayResults && result && (
-          <CodeResult
-            value={result.value}
-            type={result.type}
-            onChangeColumnType={onChangeColumnType}
-            isLiveResult
-            firstTableRowControls={firstTableRowControls}
-          />
+          <CodeResult value={result.value} type={result.type} isLiveResult />
         )}
       </div>
     </div>
