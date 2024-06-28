@@ -20,7 +20,6 @@ smoketest(
     await smoketest.step('create team workspace', async () => {
       await userA.goToWorkspace();
       await userA.workspace.newWorkspaceWithPlan('plus');
-      await expect(userAPage.getByText('breking rest')).toBeVisible();
     });
 
     await smoketest.step(
