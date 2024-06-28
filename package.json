@@ -574,6 +574,7 @@
     "nth-check": "2.0.1",
     "esbuild": "0.21.5",
     "next": "14.2.0",
-    "braces": "3.0.3"
+    "braces": "3.0.3",
+    "remark-parse": "9.0.0"
   }
 }
