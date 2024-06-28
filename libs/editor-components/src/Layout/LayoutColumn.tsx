@@ -1,4 +1,4 @@
-import { FC, ReactNode, useCallback, useEffect, useRef } from 'react';
+import { FC, ReactNode, useCallback } from 'react';
 import {
   ColumnableElement,
   ELEMENT_PARAGRAPH,
@@ -146,40 +146,12 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
 
   const canDrop = rawCanDrop && isEmpty;
 
-  /**
-   * Tricky problem here: Attaching the drop target to the LI doesn't work,
-   * since the negative margin used by the DraggableBlock inside the LI causes
-   * the LI to receive pointer events when the cursor is in the gap to the left
-   * of a column. When the cursor is in this gap, we need DndBlockOverlay's
-   * drop target to be firing instead of this one so that we can position
-   * column drop lines.
-   *
-   * The solution is to use a DOM query to reach inside the LI and pull out an
-   * element representing the inside of the DraggableBlock, one that isn't
-   * affected by the negative margin shenanigans. In order to reliably update
-   * the drop target, we add the element object to the deps array of the
-   * useEffect.
-   *
-   * This is likely to be error prone, so if something is going wrong with
-   * dragging onto empty columns, check this first.
-   */
-  const ref = useRef<HTMLLIElement>(null);
-
-  useEffect(() => {
-    if (canDrop) {
-      drop(ref.current?.querySelector('[data-draggable-inside]') ?? null);
-    } else {
-      drop(null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [element, drop, isEmpty, canDrop]);
-
   return (
     <UILayoutColumn
-      ref={ref}
       borderMode={borderMode}
       isDragging={canDrop && isDragging}
       isDragOver={isOver}
+      connectDropTarget={drop}
     >
       {children}
     </UILayoutColumn>
