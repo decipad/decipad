@@ -575,7 +575,6 @@
     "esbuild": "0.21.5",
     "next": "14.2.0",
     "braces": "3.0.3",
-    "remark-parse": "9.0.0",
     "trim-newlines": "5.0.0",
     "browserify-sign": "4.2.3"
   }
