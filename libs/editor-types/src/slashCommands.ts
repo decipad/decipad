@@ -17,6 +17,9 @@ export type SlashCommand =
   | 'bar-chart'
   | 'area-chart'
   | 'scatter-plot'
+  | 'combo-chart'
+  | 'funnel-plot'
+  | 'radar-plot'
   | 'import'
   | 'heading1'
   | 'heading2'
@@ -26,4 +29,5 @@ export type SlashCommand =
   | 'sketch'
   | 'upload-image'
   | 'upload-embed'
+  | 'upload-csv'
   | 'submit-form';

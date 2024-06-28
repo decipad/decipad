@@ -7,8 +7,8 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 const getItem =
   // eslint-disable-next-line no-constant-condition
   typeof localStorage !== 'undefined'
-    ? global.localStorage.getItem.bind(global.localStorage)
-    : (_key: string) => false;
+    ? localStorage.getItem.bind(localStorage)
+    : (_key: string) => null;
 
 const isSystemThemeDark = (): boolean => {
   if (!(typeof matchMedia === 'function')) {

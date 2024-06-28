@@ -3,9 +3,18 @@
   "compilerOptions": {
     "lib": ["esnext", "dom", "dom.iterable"],
     "jsx": "react-jsx",
-    "jsxImportSource": "@emotion/react"
+    "jsxImportSource": "@emotion/react",
+    "types": [
+      "vitest/globals",
+      "@testing-library/jest-dom",
+      "vitest-dom/matchers"
+    ]
   },
-  "include": ["src", "storybook"],
+  "include": [
+    "src",
+    "storybook",
+    "src/modules/editor/PlotResult/helpers/**/*.json"
+  ],
   "references": [
     {
       "path": "../dom-test-utils"
